@@ -1,0 +1,78 @@
+packages:
+  - "Frontend/*"
+  - "Backend/packages/*"
+  - "Backend/services/**/*"
+  - "Backend/platform/*"
+  - "Backend/database/*"
+  - "Backend/*"
+
+# Moved from the root package.json's "pnpm.overrides" field -- pnpm 9 no
+# longer reads overrides from there (silently ignored, logged as a warning
+# on every install), so this whole security-pin list had been inert. Also
+# bumps fast-uri/js-yaml/tar/hono/undici/ip-address past newer CVEs
+# disclosed since those pins were set, and adds @hono/node-server and
+# @opentelemetry/propagator-jaeger, which were resolving to vulnerable
+# versions with no override at all.
+overrides:
+  '@types/react': 18.3.29
+  '@types/react-dom': 18.3.7
+  cross-spawn: 7.0.5
+  next: 15.5.21
+  handlebars: 4.7.9
+  protobufjs: 7.6.5
+  '@protobufjs/utf8': 1.1.1
+  fast-uri: 3.1.5
+  follow-redirects: 1.16.0
+  node-forge: 1.4.0
+  lodash: 4.18.0
+  axios: 1.18.0
+  postcss: 8.5.23
+  qs: 6.15.2
+  tmp: 0.2.7
+  js-yaml: 4.3.1
+  yaml: 2.8.3
+  prismjs: 1.30.0
+  '@babel/core': 7.29.7
+  vitest: 4.1.8
+  d3-color: 3.1.0
+  '@tootallnate/once': 2.0.1
+  webpack: 5.104.1
+  fast-xml-builder: 1.1.7
+  fast-xml-parser@4: 4.5.5
+  brace-expansion@1: 1.1.16
+  brace-expansion@2: 2.1.2
+  brace-expansion@5: 5.0.9
+  minimatch@3: 3.1.4
+  minimatch@9: 9.0.7
+  picomatch@2: 2.3.2
+  picomatch@4: 4.0.4
+  path-to-regexp@<0.1.13: 0.1.13
+  ajv@8: 8.18.0
+  nodemailer: 9.0.1
+  dompurify@3: 3.4.11
+  tar@7: 7.5.22
+  rollup@3: 3.30.0
+  adm-zip: 0.6.0
+  form-data@4: 4.0.6
+  form-data@2: 2.5.6
+  vite@7: 7.3.5
+  vite@6: 6.4.3
+  ws: 8.21.0
+  hono: 4.13.1
+  undici: 7.29.0
+  multer: 2.2.0
+  http-proxy-middleware@3: 3.0.7
+  glob@10: 10.5.0
+  file-type@21: 21.3.2
+  '@modelcontextprotocol/sdk': 1.26.0
+  ip-address: 10.4.0
+  uuid: 11.1.1
+  esbuild: 0.28.1
+  '@opentelemetry/core': 2.9.0
+  '@opentelemetry/resources': 2.9.0
+  '@opentelemetry/sdk-trace-base': 2.9.0
+  '@opentelemetry/sdk-metrics': 2.9.0
+  '@opentelemetry/sdk-node': 0.217.0
+  '@opentelemetry/auto-instrumentations-node': 0.75.0
+  '@opentelemetry/propagator-jaeger': 2.10.0
+  '@hono/node-server': 2.1.0
