@@ -280,6 +280,12 @@ export default async function PersonPage({ params }: { params: Params }) {
     ["Born", `${fmt(person.birthDate)}${person.birthPlace ? ` · ${person.birthPlace}` : ""}`],
     ["Political party", person.party ?? "—"],
     ["In office since", fmt(office?.start)],
+    ...(person.education?.length
+      ? ([["Education", person.education.join(" · ")]] as Array<[string, React.ReactNode]>)
+      : []),
+    ...(person.occupations?.length
+      ? ([["Background", person.occupations.join(", ")]] as Array<[string, React.ReactNode]>)
+      : []),
   ];
 
   const personSchema = {
@@ -530,6 +536,24 @@ export default async function PersonPage({ params }: { params: Params }) {
                 <RailHeading>International relations</RailHeading>
                 <ul className="space-y-2">
                   {person.internationalRelations.map((l) => (
+                    <li key={l.href}>
+                      <Link
+                        href={l.href}
+                        className="block py-1.5 text-sm font-medium text-foreground transition-colors hover:text-primary"
+                      >
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {person.relatedPeople && person.relatedPeople.length > 0 && (
+              <section>
+                <RailHeading>Succession</RailHeading>
+                <ul className="space-y-2">
+                  {person.relatedPeople.map((l) => (
                     <li key={l.href}>
                       <Link
                         href={l.href}

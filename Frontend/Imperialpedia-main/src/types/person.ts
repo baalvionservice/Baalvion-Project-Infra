@@ -84,6 +84,11 @@ export interface PersonEntity extends BaseEntity {
   biography: string[];
   currentRole?: string[];
 
+  /** Institutions attended, as recorded. */
+  education?: string[];
+  /** Recorded occupations beyond the office itself. */
+  occupations?: string[];
+
   policyAreas?: PersonLink[];
   internationalRelations?: PersonLink[];
   relatedPeople?: PersonLink[];

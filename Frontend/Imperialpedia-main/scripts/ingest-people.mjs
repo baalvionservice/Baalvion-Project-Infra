@@ -242,36 +242,154 @@ async function downloadPhoto(thumbUrl, dest) {
 
 // ---------------------------------------------------------------------------
 
+/**
+ * Second pass: everything Wikidata holds about these people beyond the single
+ * office that put them in the set. This is what makes a profile substantial
+ * without inventing anything — the full career, education, and the
+ * predecessor/successor edges that turn isolated pages into a graph.
+ */
+async function enrich(qids) {
+  const data = new Map(qids.map((q) => [q, { careers: [], education: [], occupations: [], citizenship: [], prev: [], next: [], birthName: undefined, social: undefined }]));
+  const BATCH = 60;
+
+  for (let i = 0; i < qids.length; i += BATCH) {
+    const values = qids.slice(i, i + BATCH).map((q) => `wd:${q}`).join(' ');
+    process.stdout.write(`\r  enriching ${Math.min(i + BATCH, qids.length)}/${qids.length}…`);
+
+    // Career history, with the office's own predecessor/successor edges.
+    try {
+      const rows = await sparql(`
+        SELECT ?p ?posLabel ?start ?end ?ofLabel ?prev ?next WHERE {
+          VALUES ?p { ${values} }
+          ?p p:P39 ?st . ?st ps:P39 ?pos .
+          OPTIONAL { ?st pq:P580 ?start } OPTIONAL { ?st pq:P582 ?end }
+          OPTIONAL { ?st pq:P642 ?of }
+          OPTIONAL { ?st pq:P1365 ?prev } OPTIONAL { ?st pq:P1366 ?next }
+          SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" }
+        }`);
+      for (const r of rows) {
+        const q = v(r, 'p').split('/').pop();
+        const label = v(r, 'posLabel');
+        if (!label || /^Q\d+$/.test(label)) continue;
+        // Transitional statuses are not offices, and a bare lowercase label
+        // ("president") is an office whose jurisdiction qualifier is missing —
+        // both read as errors on a profile.
+        if (/-elect\b|-designate\b/i.test(label) || !/^[A-Z]/.test(label)) continue;
+        const d = data.get(q);
+        if (!d) continue;
+        d.careers.push({
+          office: v(r, 'ofLabel') && !/^Q\d+$/.test(v(r, 'ofLabel')) ? `${label} (${v(r, 'ofLabel')})` : label,
+          start: dateOf(r, 'start'),
+          end: dateOf(r, 'end'),
+        });
+        if (v(r, 'prev')) d.prev.push(v(r, 'prev').split('/').pop());
+        if (v(r, 'next')) d.next.push(v(r, 'next').split('/').pop());
+      }
+    } catch (e) { console.warn(`\n  careers batch failed: ${e.message}`); }
+
+    // Biographical attributes.
+    try {
+      const rows = await sparql(`
+        SELECT ?p ?eduLabel ?occLabel ?citLabel ?birthName ?social WHERE {
+          VALUES ?p { ${values} }
+          OPTIONAL { ?p wdt:P69 ?edu } OPTIONAL { ?p wdt:P106 ?occ }
+          OPTIONAL { ?p wdt:P27 ?cit } OPTIONAL { ?p wdt:P1477 ?birthName }
+          OPTIONAL { ?p wdt:P2002 ?social }
+          SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" }
+        }`);
+      for (const r of rows) {
+        const q = v(r, 'p').split('/').pop();
+        const d = data.get(q);
+        if (!d) continue;
+        const push = (arr, val) => { if (val && !/^Q\d+$/.test(val) && !arr.includes(val)) arr.push(val); };
+        push(d.education, v(r, 'eduLabel'));
+        push(d.occupations, v(r, 'occLabel'));
+        push(d.citizenship, v(r, 'citLabel'));
+        if (!d.birthName && v(r, 'birthName')) d.birthName = v(r, 'birthName');
+        if (!d.social && v(r, 'social')) d.social = v(r, 'social');
+      }
+    } catch (e) { console.warn(`\n  attributes batch failed: ${e.message}`); }
+
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  process.stdout.write('\n');
+  return data;
+}
+
+/** ISO 3166-1 alpha-2 → world region routes that actually exist on the site. */
+const EU_ISO = new Set('AL AD AT BY BE BA BG HR CY CZ DK EE FI FR DE GR HU IS IE IT XK LV LI LT LU MT MD MC ME NL MK NO PL PT RO RU SM RS SK SI ES SE CH UA GB VA'.split(' '));
+const ASIA_ISO = new Set('AF AM AZ BH BD BT BN KH CY GE IN ID IR IQ IL JP JO KZ KW KG LA LB MY MV MN MM NP KP OM PK PS PH QA SA SG KR LK SY TW TJ TH TL TR TM AE UZ VN YE'.split(' '));
+
+function regionLinks(iso2) {
+  const out = [];
+  if (iso2 === 'US') out.push({ href: '/world/us', label: 'United States' });
+  else if (iso2 === 'CN') out.push({ href: '/world/china', label: 'China' });
+  else if (EU_ISO.has(iso2)) out.push({ href: '/world/europe', label: 'Europe' });
+  else if (ASIA_ISO.has(iso2)) out.push({ href: '/world/asia', label: 'Asia' });
+  return out;
+}
+
 function composeSummary(p, primary) {
   const year = primary.start ? new Date(primary.start).getFullYear() : undefined;
   const since = primary.start ? ` since ${year}` : '';
   return `${primary.office}${since}.`;
 }
 
-function composeBiography(p, primary) {
+function composeBiography(p, primary, extra) {
   const out = [];
-  const startFmt = primary.start
-    ? new Date(primary.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-    : undefined;
+  const fmt = (d) =>
+    new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const first = p.name.split(' ')[0];
+
+  // Opening: office and tenure.
   out.push(
-    startFmt
-      ? `${p.name} has held the office of ${primary.office} since ${startFmt}.`
+    primary.start
+      ? `${p.name} has held the office of ${primary.office} since ${fmt(primary.start)}.`
       : `${p.name} currently holds the office of ${primary.office}.`,
   );
-  const extras = p.positions.filter((pos) => pos !== primary);
+
+  // Concurrent offices.
+  const extras = p.positions.filter((pos) => pos !== primary && !pos.end);
   if (extras.length) {
-    out.push(`${p.name} also holds the office of ${extras.map((e) => e.office).join(' and of ')}.`);
+    out.push(`${first} also serves as ${extras.map((e) => e.office).join(' and as ')}.`);
   }
-  const facts = [];
-  if (p.dob) {
-    const dobFmt = new Date(p.dob).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-    facts.push(p.birthPlace ? `born on ${dobFmt} in ${p.birthPlace}` : `born on ${dobFmt}`);
+
+  // Prior public offices, most recent first — real career, not a template.
+  const prior = (extra?.careers ?? [])
+    .filter((c) => c.end && c.office !== primary.office)
+    .sort((a, b) => (b.end ?? '').localeCompare(a.end ?? ''))
+    .slice(0, 4);
+  if (prior.length === 1) {
+    const c = prior[0];
+    out.push(`${first} previously served as ${c.office}${c.end ? `, a post held until ${fmt(c.end)}` : ''}.`);
+  } else if (prior.length > 1) {
+    const list = prior.map((c) => (c.start && c.end ? `${c.office} (${c.start.slice(0, 4)}–${c.end.slice(0, 4)})` : c.office));
+    out.push(`Earlier offices include ${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}.`);
   }
-  if (p.party) facts.push(`a member of ${p.party}`);
-  if (facts.length) {
-    out.push(`${p.name.split(' ')[0]} was ${facts.join(', and is ')}.`);
+
+  // Personal and background facts, only where recorded.
+  const bio = [];
+  if (p.dob) bio.push(p.birthPlace ? `born on ${fmt(p.dob)} in ${p.birthPlace}` : `born on ${fmt(p.dob)}`);
+  if (p.party) bio.push(`a member of ${p.party}`);
+  if (bio.length) out.push(`${first} was ${bio.join(', and is ')}.`);
+
+  const edu = extra?.education ?? [];
+  const occ = (extra?.occupations ?? []).filter((o) => !/politician/i.test(o)).slice(0, 3);
+  if (edu.length) {
+    out.push(
+      edu.length === 1
+        ? `${first} was educated at ${edu[0]}.`
+        : `${first} studied at ${edu.slice(0, 3).slice(0, -1).join(', ')} and ${edu.slice(0, 3).slice(-1)[0]}.`,
+    );
+  }
+  if (occ.length) {
+    out.push(`Before and alongside public office, ${first} is recorded as working as ${occ.join(', ')}.`);
   }
   return out;
+}
+
+function primaryJurisdiction(p) {
+  return p.positions[0].jurisdiction.split(', ').pop();
 }
 
 const PRIORITY = { 'head-of-state': 0, 'head-of-government': 1, 'central-bank': 2 };
@@ -308,6 +426,11 @@ async function main() {
   console.log(`checking licences for ${files.length} portraits…`);
   const licences = await fetchLicences(files);
 
+  console.log('enriching from Wikidata (careers, education, succession)…');
+  const extras = await enrich(merged.filter((p) => !CURATED_SLUGS.has(p.slug)).map((p) => p.qid));
+  const slugByQid = new Map(merged.map((p) => [p.qid, p.slug]));
+  const nameByQid = new Map(merged.map((p) => [p.qid, p.name]));
+
   fs.mkdirSync(PHOTO_DIR, { recursive: true });
   let downloaded = 0, skippedLicence = 0, noPhoto = 0, failed = 0;
   const records = [];
@@ -315,7 +438,31 @@ async function main() {
   for (const p of merged) {
     if (CURATED_SLUGS.has(p.slug)) continue; // curated record wins entirely
 
-    p.positions.sort((a, b) => PRIORITY[a.officeType] - PRIORITY[b.officeType]);
+    const extra = extras.get(p.qid);
+    // Merge historical offices in as dated, ended positions.
+    for (const c of extra?.careers ?? []) {
+      if (!c.end) continue;
+      const already = p.positions.some(
+        (pos) => pos.office === c.office && (pos.end ?? null) === c.end,
+      );
+      if (already) continue;
+      p.positions.push({
+        office: c.office,
+        officeType: 'other',
+        jurisdiction: primaryJurisdiction(p),
+        iso2: p.positions[0].iso2,
+        ...(c.start ? { start: c.start } : {}),
+        end: c.end,
+      });
+    }
+    // Same-rank offices tie-break toward the person's own country: Macron is
+    // genuinely a Co-Prince of Andorra, but his page should lead with the
+    // French presidency.
+    const home = extra?.citizenship?.[0];
+    const away = (pos) => (home && pos.jurisdiction.split(', ').pop() !== home ? 1 : 0);
+    p.positions.sort(
+      (a, b) => PRIORITY[a.officeType] - PRIORITY[b.officeType] || away(a) - away(b),
+    );
     const primary = p.positions[0];
     const category = primary.officeType === 'central-bank' ? 'Central Banks' : 'World Leaders';
 
@@ -371,9 +518,20 @@ async function main() {
       ...(p.party && !/^Q\d+$/.test(p.party) ? { party: p.party } : {}),
       ...(p.website ? { officialWebsite: p.website } : {}),
       country: primary.jurisdiction.split(', ').pop(),
+      ...(extra?.citizenship?.length ? { nationality: extra.citizenship[0] } : {}),
+      ...(extra?.education?.length ? { education: extra.education.slice(0, 4) } : {}),
+      ...(extra?.occupations?.length ? { occupations: extra.occupations.slice(0, 4) } : {}),
+      relatedRegions: regionLinks(primary.iso2),
+      relatedPeople: [
+        ...(extra?.prev ?? []).map((q) => ({ q, rel: 'Predecessor' })),
+        ...(extra?.next ?? []).map((q) => ({ q, rel: 'Successor' })),
+      ]
+        .filter(({ q }) => slugByQid.has(q))
+        .slice(0, 4)
+        .map(({ q, rel }) => ({ href: `/people/${slugByQid.get(q)}`, label: `${rel}: ${nameByQid.get(q)}` })),
       ...(photo ? { photo } : {}),
       positions: p.positions,
-      biography: composeBiography(p, primary),
+      biography: composeBiography(p, primary, extra),
       sources,
       lastVerified: TODAY,
       verifiedBy: 'Automated sync — Wikidata (unreviewed)',
