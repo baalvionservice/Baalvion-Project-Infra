@@ -1,0 +1,133 @@
+{
+  "id": "person-narendra-modi",
+  "name": "Narendra Modi",
+  "fullName": "Narendra Damodardas Modi",
+  "slug": "narendra-modi",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "Prime Minister of India since May 2014 and the country's longest-serving prime minister from outside the Indian National Congress.",
+  "tags": ["india", "world-leaders", "heads-of-government", "asia"],
+  "wikidataId": "Q1058",
+  "birthDate": "1950-09-17",
+  "birthPlace": "Vadnagar, Gujarat, India",
+  "nationality": "Indian",
+  "party": "Bharatiya Janata Party",
+  "officialWebsite": "https://www.narendramodi.in",
+  "country": "India",
+  "photo": {
+    "src": "/people/narendra-modi.jpg",
+    "width": 672,
+    "height": 737,
+    "alt": "Portrait of Narendra Modi, Prime Minister of India",
+    "licence": "GODL-India",
+    "author": "Prime Minister's Office, Government of India",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Prime_Minister_Of_Bharat_Shri_Narendra_Damodardas_Modi.jpg"
+  },
+  "positions": [
+    {
+      "office": "Prime Minister of India",
+      "officeType": "head-of-government",
+      "jurisdiction": "India",
+      "iso2": "IN",
+      "start": "2014-05-26",
+      "party": "Bharatiya Janata Party"
+    },
+    {
+      "office": "Minister of Personnel, Public Grievances and Pensions",
+      "officeType": "cabinet-minister",
+      "jurisdiction": "India",
+      "iso2": "IN",
+      "start": "2014-05-26"
+    },
+    {
+      "office": "Leader of the House, Lok Sabha",
+      "officeType": "legislature",
+      "jurisdiction": "India",
+      "iso2": "IN",
+      "start": "2019-05-23"
+    },
+    {
+      "office": "Member of Parliament, Lok Sabha (Varanasi)",
+      "officeType": "legislature",
+      "jurisdiction": "India",
+      "iso2": "IN",
+      "start": "2014-05-16"
+    },
+    {
+      "office": "Chief Minister of Gujarat",
+      "officeType": "other",
+      "jurisdiction": "Gujarat, India",
+      "iso2": "IN",
+      "start": "2001-10-07",
+      "end": "2014-05-22",
+      "party": "Bharatiya Janata Party"
+    },
+    {
+      "office": "Member of the Gujarat Legislative Assembly",
+      "officeType": "legislature",
+      "jurisdiction": "Gujarat, India",
+      "iso2": "IN",
+      "start": "2002-01-01",
+      "end": "2014-05-16"
+    }
+  ],
+  "biography": [
+    "Narendra Damodardas Modi has served as Prime Minister of India since 26 May 2014, making him the longest-serving Indian prime minister from outside the Indian National Congress. He was born on 17 September 1950 in Vadnagar, in what is now the state of Gujarat.",
+    "His electoral career began in state politics rather than national office. He became Chief Minister of Gujarat in October 2001 and held the post for just over twelve years, a tenure that shaped both his administrative reputation and the political coalition that carried him to national leadership.",
+    "He led the Bharatiya Janata Party to a parliamentary majority in 2014 and has since sat in the Lok Sabha, currently representing the Varanasi constituency. Alongside the premiership he holds the portfolio for Personnel, Public Grievances and Pensions, and serves as Leader of the House in the lower chamber."
+  ],
+  "currentRole": [
+    "As head of government, the Prime Minister chairs the Union Council of Ministers, directs the executive, and represents India at multilateral forums including the G20, BRICS, the Shanghai Cooperation Organisation and the Commonwealth.",
+    "The office is distinct from the head of state. India's President is the constitutional head of state, while executive authority in practice rests with the Prime Minister and the Council of Ministers — a separation that matters when reading Indian government announcements."
+  ],
+  "policyAreas": [
+    { "href": "/economy", "label": "Economy" },
+    { "href": "/global", "label": "Foreign policy and global trade" },
+    { "href": "/commodities", "label": "Energy and commodities" },
+    { "href": "/market-news", "label": "Markets" }
+  ],
+  "internationalRelations": [
+    { "href": "/world/us", "label": "India and the United States" },
+    { "href": "/world/china", "label": "India and China" },
+    { "href": "/world/europe", "label": "India and Europe" },
+    { "href": "/world/asia", "label": "India in the Asia region" }
+  ],
+  "relatedRegions": [
+    { "href": "/world/asia", "label": "Asia" },
+    { "href": "/world/us", "label": "United States" },
+    { "href": "/world/china", "label": "China" },
+    { "href": "/world/europe", "label": "Europe" }
+  ],
+  "sources": [
+    {
+      "tier": 1,
+      "label": "Prime Minister's Office, Government of India",
+      "url": "https://www.pmindia.gov.in/en/",
+      "retrieved": "2026-09-02"
+    },
+    {
+      "tier": 1,
+      "label": "Narendra Modi — official website",
+      "url": "https://www.narendramodi.in",
+      "retrieved": "2026-09-02"
+    },
+    {
+      "tier": 3,
+      "label": "Wikidata Q1058 — offices held, dates, party affiliation",
+      "url": "https://www.wikidata.org/wiki/Q1058",
+      "retrieved": "2026-09-02"
+    },
+    {
+      "tier": 3,
+      "label": "Wikimedia Commons — portrait file and licence terms",
+      "url": "https://commons.wikimedia.org/wiki/File:Prime_Minister_Of_Bharat_Shri_Narendra_Damodardas_Modi.jpg",
+      "retrieved": "2026-09-02"
+    }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Imperialpedia knowledge desk",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T00:00:00Z",
+  "updated_at": "2026-09-02T00:00:00Z"
+}

@@ -3,6 +3,7 @@ import {
   calculatorsService,
 } from "@/services/data";
 import { loadCountries } from "@/lib/data/loaders";
+import { listPeople } from "@/lib/data/people";
 import { fetchAllTerms } from "@/lib/data/term-live";
 import { reviewSlugs } from "@/lib/data/review-live";
 import { getPublishedNews } from "@/services/data/cms-public";
@@ -101,7 +102,7 @@ export const sitemapService = {
     // point built around /countries and /technologies, both already gone. Route deleted
     // and permanently 410'd (see middleware.ts REMOVED_PATHS); submitting it here would
     // contradict that.
-    const corePages = ["","/about","/financial-intelligence","/banking","/bonds","/budgeting","/commodities","/credit","/contact","/economy","/etfs","/financial-tools","/financial-tools/compound-interest","/financial-tools/inflation","/financial-tools/investment","/financial-tools/loan","/investing","/market-news","/mutual-funds","/options","/personal-finance","/privacy-policy","/reviews","/stocks","/terms-of-service","/transparency","/world","/world/us","/world/europe","/world/asia","/world/china","/world/emerging"];
+    const corePages = ["","/about","/financial-intelligence","/banking","/bonds","/budgeting","/commodities","/credit","/contact","/economy","/etfs","/financial-tools","/financial-tools/compound-interest","/financial-tools/inflation","/financial-tools/investment","/financial-tools/loan","/investing","/market-news","/mutual-funds","/options","/people","/personal-finance","/privacy-policy","/reviews","/stocks","/terms-of-service","/transparency","/world","/world/us","/world/europe","/world/asia","/world/china","/world/emerging"];
     corePages.forEach((path) => {
       entries.push({
         loc: `${base}${path}`,
@@ -252,6 +253,18 @@ export const sitemapService = {
     });
     stockLists.forEach((list) => {
       entries.push({ loc: `${base}/stocks/lists/${list.slug}`, changefreq: "monthly", priority: 0.7 });
+    });
+
+    // People profiles. `lastmod` is the verification date rather than a build
+    // stamp: it's the date the facts were actually re-checked, which is what a
+    // crawler should be recrawling against.
+    listPeople().forEach((person) => {
+      entries.push({
+        loc: `${base}/people/${person.slug}`,
+        lastmod: person.lastVerified,
+        changefreq: "weekly",
+        priority: 0.7,
+      });
     });
 
     // 3. Structured entities + review guides + published news.
