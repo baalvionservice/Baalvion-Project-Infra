@@ -42,3 +42,80 @@ export function careerTimeline(person: PersonEntity) {
 export function isReviewOverdue(person: PersonEntity, now = new Date()): boolean {
   return new Date(person.nextReview) < now;
 }
+
+/**
+ * The People taxonomy. Slugs share the /people/* namespace with person slugs,
+ * so the [slug] route resolves categories first — a category can never be
+ * shadowed by a person, and these slugs are reserved.
+ *
+ * Fixed up front, before profiles are generated at scale: moving indexed URLs
+ * later means redirects and lost equity, so the taxonomy is the one thing we
+ * do not want to improvise per ingestion run.
+ */
+export interface PeopleCategory {
+  slug: string;
+  /** Must match PersonEntity.category exactly. */
+  name: string;
+  /** Rendered as the sub-hub intro — written for the query the page answers. */
+  description: string;
+}
+
+export const PEOPLE_CATEGORIES: PeopleCategory[] = [
+  {
+    slug: 'world-leaders',
+    name: 'World Leaders',
+    description:
+      'Current heads of state and heads of government, with the office held, the date it began, and the sources each profile was verified against.',
+  },
+  {
+    slug: 'government',
+    name: 'Government',
+    description:
+      'Foreign, finance, defence and other senior cabinet ministers shaping national policy.',
+  },
+  {
+    slug: 'central-banks',
+    name: 'Central Banks',
+    description:
+      'Central bank governors and senior monetary policymakers — the officials whose decisions move rates, currencies and markets.',
+  },
+  {
+    slug: 'parliament',
+    name: 'Parliament & Legislature',
+    description:
+      'Speakers, majority and opposition leaders, and the legislators who recur in national coverage.',
+  },
+  {
+    slug: 'international-organizations',
+    name: 'International Organizations',
+    description:
+      'Leadership of the UN, IMF, World Bank, WTO, NATO, the EU and the other institutions that frame global policy.',
+  },
+  {
+    slug: 'business',
+    name: 'Business',
+    description:
+      'Chief executives, founders and chairs of systemically important and globally recognised companies.',
+  },
+  {
+    slug: 'finance',
+    name: 'Finance & Markets',
+    description:
+      'Investors, fund managers and economists whose views and positions move markets.',
+  },
+  {
+    slug: 'other',
+    name: 'Other Public Figures',
+    description: 'Public figures covered by Imperialpedia outside the core categories.',
+  },
+];
+
+export function getCategoryBySlug(slug: string): PeopleCategory | undefined {
+  return PEOPLE_CATEGORIES.find((c) => c.slug === slug);
+}
+
+export function peopleInCategory(name: string): PersonEntity[] {
+  return listPeople()
+    .filter((p) => (p.category || 'Other Public Figures') === name)
+    .sort((a, b) => a.name.localeCompare(b.name));
+}

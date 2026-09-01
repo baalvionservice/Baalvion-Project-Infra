@@ -12,7 +12,12 @@ import {
   getPersonBySlug,
   primaryPosition,
   careerTimeline,
+  getCategoryBySlug,
+  peopleInCategory,
+  PEOPLE_CATEGORIES,
 } from "@/lib/data/people";
+import { PEOPLE_HUB_MIN } from "@/modules/seo/services/sitemap-service";
+import { PersonCard } from "@/components/people/PersonCard";
 import type { PersonEntity, PersonPosition } from "@/types/person";
 
 type Params = Promise<{ slug: string }>;
@@ -21,11 +26,33 @@ export const revalidate = 300;
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return listPeople().map((p) => ({ slug: p.slug }));
+  // Categories are resolved before people, so their slugs are reserved and a
+  // person record can never shadow a hub URL.
+  const categories = PEOPLE_CATEGORIES.filter((c) => peopleInCategory(c.name).length > 0).map(
+    (c) => ({ slug: c.slug }),
+  );
+  return [...categories, ...listPeople().map((p) => ({ slug: p.slug }))];
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
+
+  const category = getCategoryBySlug(slug);
+  if (category) {
+    const count = peopleInCategory(category.name).length;
+    return {
+      title: `${category.name} — Profiles & Latest Coverage`,
+      description: category.description,
+      alternates: { canonical: `/people/${category.slug}` },
+      // Same earned-indexing rule as /people itself: a sub-hub indexes only
+      // once it lists enough real profiles to be worth landing on.
+      robots:
+        count >= PEOPLE_HUB_MIN
+          ? { index: true, follow: true }
+          : { index: false, follow: true },
+    };
+  }
+
   const person = getPersonBySlug(slug);
   if (!person) return {};
   const office = primaryPosition(person);
@@ -181,8 +208,64 @@ function TimelineRow({ position }: { position: PersonPosition }) {
   );
 }
 
+function CategoryHub({ slug }: { slug: string }) {
+  const category = getCategoryBySlug(slug)!;
+  const members = peopleInCategory(category.name);
+
+  const collectionSchema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: category.name,
+    description: category.description,
+    url: `https://imperialpedia.com/people/${category.slug}`,
+    hasPart: members.map((p) => ({
+      "@type": "Person",
+      name: p.fullName,
+      url: `https://imperialpedia.com/people/${p.slug}`,
+    })),
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
+      />
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <p className="mb-4 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+          <Link href="/people" className="hover:text-primary">
+            People
+          </Link>
+          <span className="mx-2 opacity-40">/</span>
+          {category.name}
+        </p>
+        <header className="max-w-3xl">
+          <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-6xl">
+            {category.name}
+          </h1>
+          <p className="mt-5 text-lg text-muted-foreground sm:text-xl">{category.description}</p>
+        </header>
+
+        <div className="mt-12">
+          <SectionRule label={`${members.length} profile${members.length === 1 ? "" : "s"}`} />
+          <ul className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+            {members.map((person) => (
+              <PersonCard key={person.slug} person={person} />
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default async function PersonPage({ params }: { params: Params }) {
   const { slug } = await params;
+
+  if (getCategoryBySlug(slug)) {
+    return <CategoryHub slug={slug} />;
+  }
+
   const person = getPersonBySlug(slug);
   if (!person) notFound();
 

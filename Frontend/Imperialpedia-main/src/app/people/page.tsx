@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
-import { listPeople, primaryPosition } from "@/lib/data/people";
+import { listPeople, PEOPLE_CATEGORIES } from "@/lib/data/people";
+import { PersonCard } from "@/components/people/PersonCard";
 import { PEOPLE_HUB_MIN } from "@/modules/seo/services/sitemap-service";
 import type { PersonEntity } from "@/types/person";
 
@@ -67,42 +67,6 @@ function groupByCategory(people: PersonEntity[]) {
   );
 }
 
-function PersonCard({ person }: { person: PersonEntity }) {
-  const office = primaryPosition(person);
-  return (
-    <li>
-      <Link href={`/people/${person.slug}`} className="group flex gap-4 items-start">
-        {person.photo ? (
-          <div className="relative h-20 w-20 shrink-0 overflow-hidden bg-muted">
-            <Image
-              src={person.photo.src}
-              alt={person.photo.alt}
-              fill
-              sizes="80px"
-              className="object-cover object-top"
-            />
-          </div>
-        ) : (
-          <div className="h-20 w-20 shrink-0 bg-muted" />
-        )}
-        <div className="min-w-0">
-          <h3 className="text-base font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
-            {person.name}
-          </h3>
-          {office && (
-            <p className="mt-1 text-sm leading-snug text-muted-foreground">{office.office}</p>
-          )}
-          {person.country && (
-            <p className="mt-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-              {person.country}
-            </p>
-          )}
-        </div>
-      </Link>
-    </li>
-  );
-}
-
 export default function PeopleDirectoryPage() {
   const people = listPeople();
   const groups = groupByCategory(people);
@@ -151,9 +115,21 @@ export default function PeopleDirectoryPage() {
                 <div className="relative border-t border-border">
                   <span className="absolute -top-[3px] left-0 block h-[5px] w-[150px] bg-amber-400" />
                 </div>
-                <h2 className="mb-8 mt-4 text-2xl font-extrabold uppercase tracking-wide text-primary sm:text-3xl">
-                  {category}
-                </h2>
+                {(() => {
+                  const hub = PEOPLE_CATEGORIES.find((c) => c.name === category);
+                  const heading = (
+                    <h2 className="mb-8 mt-4 text-2xl font-extrabold uppercase tracking-wide text-primary sm:text-3xl">
+                      {category}
+                    </h2>
+                  );
+                  return hub ? (
+                    <Link href={`/people/${hub.slug}`} className="group inline-block">
+                      {heading}
+                    </Link>
+                  ) : (
+                    heading
+                  );
+                })()}
                 <ul className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
                   {list.map((person) => (
                     <PersonCard key={person.slug} person={person} />

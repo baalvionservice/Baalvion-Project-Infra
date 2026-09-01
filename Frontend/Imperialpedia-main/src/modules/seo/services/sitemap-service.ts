@@ -3,7 +3,7 @@ import {
   calculatorsService,
 } from "@/services/data";
 import { loadCountries } from "@/lib/data/loaders";
-import { listPeople } from "@/lib/data/people";
+import { listPeople, PEOPLE_CATEGORIES, peopleInCategory } from "@/lib/data/people";
 import { fetchAllTerms } from "@/lib/data/term-live";
 import { reviewSlugs } from "@/lib/data/review-live";
 import { getPublishedNews } from "@/services/data/cms-public";
@@ -271,6 +271,12 @@ export const sitemapService = {
     if (people.length >= PEOPLE_HUB_MIN) {
       entries.push({ loc: `${base}/people`, lastmod: today, changefreq: "weekly", priority: 0.7 });
     }
+    // Category sub-hubs earn their entry the same way, one by one.
+    PEOPLE_CATEGORIES.forEach((cat) => {
+      if (peopleInCategory(cat.name).length >= PEOPLE_HUB_MIN) {
+        entries.push({ loc: `${base}/people/${cat.slug}`, lastmod: today, changefreq: "weekly", priority: 0.6 });
+      }
+    });
 
     // `lastmod` is the verification date rather than a build stamp: it's the
     // date the facts were actually re-checked, which is what a crawler should
