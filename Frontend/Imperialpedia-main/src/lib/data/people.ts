@@ -1,12 +1,21 @@
 import type { PersonEntity } from '@/types/person';
 import narendraModi from '@/data/people/narendra-modi.json';
+import generated from '@/data/people/generated.json';
 
 /**
- * Bundled person records. These are the static fallback layer, mirroring how
- * `loaders.ts` treats the other entity types: the CMS is authoritative once it
- * holds a record, and this set keeps the routes working before it does.
+ * Bundled person records: hand-curated profiles merged over the output of
+ * scripts/ingest-people.mjs. Curated always wins by slug — the sync must never
+ * overwrite an editorially written profile with a Level B structured record.
+ * Mirrors how `loaders.ts` treats the other entity types: the CMS becomes
+ * authoritative once it holds a record; this set keeps the routes working
+ * before it does.
  */
-const PEOPLE = [narendraModi] as unknown as PersonEntity[];
+const CURATED = [narendraModi] as unknown as PersonEntity[];
+const curatedSlugs = new Set(CURATED.map((p) => p.slug));
+const PEOPLE: PersonEntity[] = [
+  ...CURATED,
+  ...(generated as unknown as PersonEntity[]).filter((p) => !curatedSlugs.has(p.slug)),
+];
 
 export function listPeople(): PersonEntity[] {
   return PEOPLE;
