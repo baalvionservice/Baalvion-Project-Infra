@@ -3,16 +3,28 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { listPeople, primaryPosition } from "@/lib/data/people";
+import { PEOPLE_HUB_MIN } from "@/modules/seo/services/sitemap-service";
 import type { PersonEntity } from "@/types/person";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "People — World Leaders, Officials and Business Figures",
-  description:
-    "Profiles of the people shaping politics, markets, business and the global economy — with sourced positions, dates and verification records.",
-  alternates: { canonical: "/people" },
-};
+/**
+ * Indexable only once the directory actually lists enough profiles to be worth
+ * landing on. A near-empty hub is the thin-content pattern that this site has
+ * been penalised for before, so it stays noindex (but still crawlable, so the
+ * profiles it links to are still discovered) until it earns inclusion. The same
+ * threshold gates its sitemap entry.
+ */
+export function generateMetadata(): Metadata {
+  const rich = listPeople().length >= PEOPLE_HUB_MIN;
+  return {
+    title: "People — World Leaders, Officials and Business Figures",
+    description:
+      "Profiles of the people shaping politics, markets, business and the global economy — with sourced positions, dates and verification records.",
+    alternates: { canonical: "/people" },
+    robots: rich ? { index: true, follow: true } : { index: false, follow: true },
+  };
+}
 
 /**
  * Category order for the directory. Only categories that actually contain

@@ -46,6 +46,13 @@ export interface SitemapEntry {
 /** Max URLs per shard. Google's hard limit is 50,000 / 50MB — stay safely under. */
 export const SHARD_SIZE = 45000;
 
+/**
+ * Profiles required before the /people hub is worth submitting or indexing.
+ * Below this it is a thin directory — the same reason the CategoryFeed hubs are
+ * gated on `categoryHasLiveContent` rather than listed in `corePages`.
+ */
+export const PEOPLE_HUB_MIN = 20;
+
 /** Brief in-memory cache so index + shards are computed from one consistent snapshot. */
 const CACHE_TTL_MS = 10 * 60 * 1000;
 let entriesCache: { at: number; entries: SitemapEntry[] } | null = null;
@@ -102,7 +109,7 @@ export const sitemapService = {
     // point built around /countries and /technologies, both already gone. Route deleted
     // and permanently 410'd (see middleware.ts REMOVED_PATHS); submitting it here would
     // contradict that.
-    const corePages = ["","/about","/financial-intelligence","/banking","/bonds","/budgeting","/commodities","/credit","/contact","/economy","/etfs","/financial-tools","/financial-tools/compound-interest","/financial-tools/inflation","/financial-tools/investment","/financial-tools/loan","/investing","/market-news","/mutual-funds","/options","/people","/personal-finance","/privacy-policy","/reviews","/stocks","/terms-of-service","/transparency","/world","/world/us","/world/europe","/world/asia","/world/china","/world/emerging"];
+    const corePages = ["","/about","/financial-intelligence","/banking","/bonds","/budgeting","/commodities","/credit","/contact","/economy","/etfs","/financial-tools","/financial-tools/compound-interest","/financial-tools/inflation","/financial-tools/investment","/financial-tools/loan","/investing","/market-news","/mutual-funds","/options","/personal-finance","/privacy-policy","/reviews","/stocks","/terms-of-service","/transparency","/world","/world/us","/world/europe","/world/asia","/world/china","/world/emerging"];
     corePages.forEach((path) => {
       entries.push({
         loc: `${base}${path}`,
@@ -255,10 +262,20 @@ export const sitemapService = {
       entries.push({ loc: `${base}/stocks/lists/${list.slug}`, changefreq: "monthly", priority: 0.7 });
     });
 
-    // People profiles. `lastmod` is the verification date rather than a build
-    // stamp: it's the date the facts were actually re-checked, which is what a
-    // crawler should be recrawling against.
-    listPeople().forEach((person) => {
+    // People. Individual profiles carry real sourced content and are submitted
+    // immediately; the /people hub is not, until it actually lists enough of
+    // them. A one-entry directory is the same thin-hub pattern deliberately
+    // excluded from corePages above, and submitting it would contradict the
+    // noindex the page sets on itself below that threshold.
+    const people = listPeople();
+    if (people.length >= PEOPLE_HUB_MIN) {
+      entries.push({ loc: `${base}/people`, lastmod: today, changefreq: "weekly", priority: 0.7 });
+    }
+
+    // `lastmod` is the verification date rather than a build stamp: it's the
+    // date the facts were actually re-checked, which is what a crawler should
+    // be recrawling against.
+    people.forEach((person) => {
       entries.push({
         loc: `${base}/people/${person.slug}`,
         lastmod: person.lastVerified,
