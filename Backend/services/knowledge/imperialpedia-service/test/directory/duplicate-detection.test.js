@@ -71,3 +71,53 @@ test('banding thresholds are ordered and total', () => {
     assert.equal(dd.bandFor(0.10), dd.BAND_SEPARATE);
     assert.ok(dd.AUTO_MERGE_THRESHOLD > dd.REVIEW_THRESHOLD);
 });
+
+// --- regression: co-located businesses must not auto-merge ---------------------------------
+//
+// Found by a real Overture import of Chicago, not by any synthetic fixture — every generated
+// record had a unique website, so the case could not arise. In real data, 647 distinct
+// businesses shared nm.org, 171 shared uic.edu and 194 shared transitchicago.com, and being
+// in the same building supplied every other signal.
+
+test('different businesses in the same building do not auto-merge', () => {
+    // Two clinicians at one hospital: same address, coordinates, postcode, city and
+    // institutional domain. Everything agrees except the thing that identifies them.
+    const shared = {
+        city_id: 'city-1', postal_code: '60612',
+        latitude: 41.8700, longitude: -87.6700,
+        address_line_1: '1801 W Taylor St',
+        website: 'https://uic.edu',
+    };
+    const one = { ...shared, name: 'Dobogai Lisa C' };
+    const two = { ...shared, name: 'Jesse Herron' };
+
+    const scored = dd.scorePair(one, two);
+    // Location corroborates an identity; it cannot establish one.
+    assert.notEqual(scored.band, dd.BAND_AUTO,
+        'co-located businesses with different names must never auto-merge');
+    assert.equal(scored.band, dd.BAND_REVIEW, 'a human decides instead');
+    assert.ok(!scored.signals.name_exact && !scored.signals.name_fuzzy);
+});
+
+test('a genuine duplicate at the same address still auto-merges', () => {
+    // The rule must not overcorrect: when the NAME agrees too, this is the same listing.
+    const shared = {
+        city_id: 'city-1', postal_code: '60612',
+        latitude: 41.8700, longitude: -87.6700,
+        address_line_1: '1801 W Taylor St',
+        website: 'https://uic.edu',
+    };
+    const scored = dd.scorePair(
+        { ...shared, name: 'Dobogai Lisa C' },
+        { ...shared, name: 'Dobogai Lisa C' },
+    );
+    assert.equal(scored.band, dd.BAND_AUTO);
+});
+
+test('a shared phone plus an agreeing name still auto-merges', () => {
+    const scored = dd.scorePair(
+        { name: 'Cocula Restaurant', phone: '+1 773 847 2780', city_id: 'c' },
+        { name: 'Cocula Restaurant', phone: '+17738472780', city_id: 'c' },
+    );
+    assert.equal(scored.band, dd.BAND_AUTO);
+});

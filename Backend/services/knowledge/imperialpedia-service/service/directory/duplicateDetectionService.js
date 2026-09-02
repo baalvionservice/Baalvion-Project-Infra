@@ -140,6 +140,27 @@ function scorePair(a, b) {
     const identifying = signals.phone || signals.website_domain || signals.coordinates || signals.address;
     if (!identifying && !signals.same_city) score = Math.min(score, 0.25);
 
+    // ...and the inverse, which real data exposed and synthetic data could not.
+    //
+    // Location signals corroborate an identity; they cannot establish one. Two DIFFERENT
+    // businesses in the same building routinely share an address, coordinates, postcode and
+    // an institutional website domain — every doctor in a hospital, every firm in an office
+    // tower, every unit in a mall. That combination scores
+    //   domain .35 + coordinates .20 + address .20 + city .10 + postcode .10 = 0.95
+    // and auto-merged them into one listing, with no name agreement whatsoever.
+    //
+    // Observed in a real Overture import of Chicago: 647 distinct businesses collapsed onto
+    // nm.org, 171 onto uic.edu, 194 onto transitchicago.com.
+    //
+    // So an AUTO-MERGE now requires some agreement on the NAME. Without it the pair is capped
+    // just below the auto bar and goes to review, where a human decides. That is the standing
+    // rule of this module applied consistently: missing a duplicate is recoverable, a false
+    // merge destroys a real listing.
+    const nameAgrees = Boolean(signals.name_exact || signals.name_fuzzy);
+    if (!nameAgrees && score >= AUTO_MERGE_THRESHOLD) {
+        score = AUTO_MERGE_THRESHOLD - 0.01;
+    }
+
     const confidence = Number(Math.max(0, Math.min(1, score)).toFixed(3));
     return { confidence, signals, band: bandFor(confidence) };
 }
