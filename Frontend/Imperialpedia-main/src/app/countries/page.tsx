@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { loadCountries } from "@/lib/data/loaders";
+import { COUNTRIES_HUB_MIN } from "@/modules/seo/services/sitemap-service";
 
 export const revalidate = 300;
-
-/** Below this the hub is a thin directory and stays out of the index. */
-export const COUNTRIES_HUB_MIN = 20;
 
 interface Indicator {
   value: number;

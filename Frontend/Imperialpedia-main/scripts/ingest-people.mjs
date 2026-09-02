@@ -105,6 +105,79 @@ SELECT ?person ?personLabel ?dob ?birthPlaceLabel ?partyLabel ?image ?website
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" }
 }`;
 
+/**
+ * Cabinet and parliamentary offices, Phase 3-4.
+ *
+ * The office entity's own P1308 "officeholder" statement is NOT sufficient on
+ * its own: it is frequently never closed when a holder leaves, so the raw set
+ * contained ministers who left office years ago and 136 people who have since
+ * died. Requiring the person's own P39 statement to agree — the same
+ * both-sides check used for heads of state — cuts 2,384 claimed officeholders
+ * to 1,369 with corroboration on both records.
+ */
+const MINISTER_QUERY = `
+SELECT ?person ?personLabel ?dob ?birthPlaceLabel ?partyLabel ?image ?website
+       ?start ?countryLabel ?iso ?office ?officeLabel WHERE {
+  ?office wdt:P1001 ?country .
+  ?country wdt:P31 wd:Q3624078 .
+  FILTER NOT EXISTS { ?country wdt:P31 wd:Q3024240 }
+  ?country wdt:P297 ?iso .
+  ?office p:P1308 ?ost .
+  ?ost ps:P1308 ?person .
+  FILTER NOT EXISTS { ?ost pq:P582 ?oend }
+  ?person wdt:P31 wd:Q5 .
+  FILTER NOT EXISTS { ?person wdt:P570 ?dod }
+  # Corroboration: the person's own record must also show the office as current.
+  ?person p:P39 ?pst .
+  ?pst ps:P39 ?office .
+  FILTER NOT EXISTS { ?pst pq:P582 ?pend }
+  OPTIONAL { ?pst pq:P580 ?start }
+  OPTIONAL { ?person wdt:P569 ?dob }
+  OPTIONAL { ?person wdt:P19 ?birthPlace }
+  OPTIONAL { ?person wdt:P102 ?party }
+  OPTIONAL { ?person wdt:P18 ?image }
+  OPTIONAL { ?person wdt:P856 ?website }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" }
+}`;
+
+/**
+ * Offices worth a profile. An allowlist rather than a blocklist: the source
+ * holds thousands of offices, most of which are not news-relevant, and
+ * ambassadorial rows in particular joined to the wrong country in testing.
+ */
+const MINISTER_OFFICES = [
+  [/\bforeign|external affairs/i, 'Government'],
+  [/\bfinanc|treasur|budget|exchequer/i, 'Government'],
+  [/\becono(my|mic)/i, 'Government'],
+  [/defen[cs]e|armed forces/i, 'Government'],
+  [/\binterior\b|home affairs/i, 'Government'],
+  [/\bjustice\b|attorney general/i, 'Government'],
+  [/\bhealth\b/i, 'Government'],
+  [/\benergy\b|petroleum/i, 'Government'],
+  [/\btrade\b|commerce/i, 'Government'],
+  [/\beducation\b/i, 'Government'],
+  [/agricultur/i, 'Government'],
+  [/transport|infrastructure/i, 'Government'],
+  [/environment|climate/i, 'Government'],
+  [/technolog|digital/i, 'Government'],
+  [/\bindustry\b/i, 'Government'],
+  [/\bspeaker\b/i, 'Parliament & Legislature'],
+  [/leader of the opposition|opposition leader/i, 'Parliament & Legislature'],
+];
+
+/**
+ * Offices that read like ministries but are not: opposition shadow portfolios,
+ * committee chairs, deputies and acting appointments. Listing a shadow
+ * minister as the minister is a factual error, not a presentation one.
+ */
+const NOT_AN_OFFICE = /\bshadow\b|committee|deputy|vice[- ]minister|acting\b|state secretary|parliamentary secretary|spokesperson/i;
+
+function ministerCategory(officeLabel) {
+  if (NOT_AN_OFFICE.test(officeLabel)) return undefined;
+  for (const [re, cat] of MINISTER_OFFICES) if (re.test(officeLabel)) return cat;
+  return undefined;
+}
+
 const CENTRAL_BANK_QUERY = `
 SELECT ?person ?personLabel ?dob ?birthPlaceLabel ?image ?website ?start
        ?countryLabel ?iso ?bankLabel ?office ?officeLabel WHERE {
@@ -145,9 +218,16 @@ function collect(rows, kind) {
     } else if (kind === 'hog') {
       office = officeLabel && !/^Q\d+$/.test(officeLabel) ? officeLabel : `Head of Government of ${country}`;
       officeType = 'head-of-government';
-    } else {
+    } else if (kind === 'cb') {
       office = officeLabel && !/^Q\d+$/.test(officeLabel) ? officeLabel : `Head of ${bank ?? 'the central bank'}`;
       officeType = 'central-bank';
+    } else {
+      // Ministers keep the office label verbatim; an office we cannot name is
+      // not worth a page.
+      if (!officeLabel || /^Q\d+$/.test(officeLabel)) continue;
+      if (!ministerCategory(officeLabel)) continue;
+      office = officeLabel;
+      officeType = /speaker|opposition/i.test(officeLabel) ? 'legislature' : 'cabinet-minister';
     }
     out.push({
       qid,
@@ -509,18 +589,32 @@ function primaryJurisdiction(p) {
   return p.positions[0].jurisdiction.split(', ').pop();
 }
 
-const PRIORITY = { 'head-of-state': 0, 'head-of-government': 1, 'central-bank': 2 };
+// Someone holding several offices leads with the most senior; an unranked
+// office sorts last rather than accidentally outranking a head of state.
+const PRIORITY = {
+  'head-of-state': 0,
+  'head-of-government': 1,
+  'central-bank': 2,
+  'cabinet-minister': 3,
+  legislature: 4,
+  other: 5,
+};
+const rankOf = (t) => PRIORITY[t] ?? 9;
 
 async function main() {
   console.log('querying Wikidata…');
-  const [hos, hog, cb] = [
+  const [hos, hog, cb, min] = [
     collect(await sparql(LEADER_QUERY('P35', 'P1906')), 'hos'),
     collect(await sparql(LEADER_QUERY('P6', 'P1313')), 'hog'),
     collect(await sparql(CENTRAL_BANK_QUERY), 'cb'),
+    collect(await sparql(MINISTER_QUERY), 'min'),
   ];
-  console.log(`  rows: heads of state ${hos.length}, heads of government ${hog.length}, central banks ${cb.length}`);
+  console.log(
+    `  rows: heads of state ${hos.length}, heads of government ${hog.length}, ` +
+      `central banks ${cb.length}, ministers/legislature ${min.length}`,
+  );
 
-  const merged = mergeByPerson([...hos, ...hog, ...cb]);
+  const merged = mergeByPerson([...hos, ...hog, ...cb, ...min]);
   console.log(`  distinct people: ${merged.length}`);
 
   // Slugs, with country suffix on collision.
@@ -575,16 +669,64 @@ async function main() {
         end: c.end,
       });
     }
+    // Rows arrive for the same office from more than one query, and an office
+    // left open on the institution's record can coexist with the same office
+    // properly closed on the person's. Collapse all three cases so a profile
+    // never shows one office twice, or shows a post the holder has left.
+    const seenSpan = new Set();
+    p.positions = p.positions.filter((pos) => {
+      const key = `${pos.office}|${pos.start ?? ''}|${pos.end ?? ''}`;
+      if (seenSpan.has(key)) return false;
+      seenSpan.add(key);
+      return true;
+    });
+    // An office that also appears with an end date only contradicts the current
+    // claim if that term ended *after* the current one began. A term that closed
+    // before it started is a genuine earlier stint — Putin and Trump both hold
+    // their office now and held it before, and the naive version of this filter
+    // deleted every such leader.
+    p.positions = p.positions.filter((pos) => {
+      if (pos.end) return true;
+      const contradicting = p.positions.some(
+        (other) =>
+          other !== pos &&
+          other.office === pos.office &&
+          other.end &&
+          (!pos.start || other.end > pos.start),
+      );
+      return !contradicting;
+    });
+    const seenCurrent = new Set();
+    p.positions = p.positions.filter((pos) => {
+      if (pos.end) return true;
+      if (seenCurrent.has(pos.office)) return false;
+      seenCurrent.add(pos.office);
+      return true;
+    });
+    // A profile only entered this set because some source claimed the person
+    // currently holds an office. If verification closed every one of them, the
+    // claim was stale — publishing the record anyway would present a former
+    // officeholder as serving. Drop it; a former-officeholder page is a
+    // deliberate editorial decision, not a byproduct of a failed check.
+    if (!p.positions.some((pos) => !pos.end)) continue;
+
     // Same-rank offices tie-break toward the person's own country: Macron is
     // genuinely a Co-Prince of Andorra, but his page should lead with the
     // French presidency.
     const home = extra?.citizenship?.[0];
     const away = (pos) => (home && pos.jurisdiction.split(', ').pop() !== home ? 1 : 0);
     p.positions.sort(
-      (a, b) => PRIORITY[a.officeType] - PRIORITY[b.officeType] || away(a) - away(b),
+      (a, b) => rankOf(a.officeType) - rankOf(b.officeType) || away(a) - away(b),
     );
     const primary = p.positions[0];
-    const category = primary.officeType === 'central-bank' ? 'Central Banks' : 'World Leaders';
+    const category =
+      primary.officeType === 'central-bank'
+        ? 'Central Banks'
+        : primary.officeType === 'cabinet-minister'
+          ? 'Government'
+          : primary.officeType === 'legislature'
+            ? 'Parliament & Legislature'
+            : 'World Leaders';
 
     let photo;
     const file = p.image
@@ -631,9 +773,13 @@ async function main() {
       type: 'person',
       category,
       description: composeSummary(p, primary),
-      tags: [primary.iso2?.toLowerCase(), category === 'Central Banks' ? 'central-banks' : 'world-leaders'].filter(Boolean),
+      tags: [primary.iso2?.toLowerCase(), category.toLowerCase().replace(/[^a-z]+/g, '-')].filter(Boolean),
       wikidataId: p.qid,
-      ...(p.dob ? { birthDate: p.dob } : {}),
+      // A serving officeholder implying an age over 100 is a wrong entity match
+      // or a bad source date, not a remarkable fact — omit rather than publish.
+      ...(p.dob && (Date.now() - new Date(p.dob).getTime()) / (365.25 * 86400000) < 100
+        ? { birthDate: p.dob }
+        : {}),
       ...(p.birthPlace && !/^Q\d+$/.test(p.birthPlace) ? { birthPlace: p.birthPlace } : {}),
       ...(p.party && !/^Q\d+$/.test(p.party) ? { party: p.party } : {}),
       ...(p.website ? { officialWebsite: p.website } : {}),
@@ -676,6 +822,20 @@ async function main() {
       updated_at: NOW,
     });
   }
+
+  // Succession links are built while merging, before verification drops any
+  // record — so a predecessor who turns out to be a former holder leaves a link
+  // to a page that will never exist. Resolve them against the final set.
+  const published = new Set(records.map((r) => r.slug));
+  let pruned = 0;
+  for (const r of records) {
+    if (!r.relatedPeople?.length) continue;
+    const kept = r.relatedPeople.filter((l) => published.has(l.href.replace('/people/', '')));
+    pruned += r.relatedPeople.length - kept.length;
+    if (kept.length) r.relatedPeople = kept;
+    else delete r.relatedPeople;
+  }
+  if (pruned) console.log(`  pruned ${pruned} succession links to unpublished profiles`);
 
   records.sort((a, b) => a.slug.localeCompare(b.slug));
   if (!DRY) fs.writeFileSync(OUT_JSON, JSON.stringify(records, null, 1));
