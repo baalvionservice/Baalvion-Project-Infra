@@ -85,13 +85,14 @@ function slugify(name) {
 // and the position statement not ended.
 const LEADER_QUERY = (prop, officeProp, officeFallbackKind) => `
 SELECT ?person ?personLabel ?dob ?birthPlaceLabel ?partyLabel ?image ?website
-       ?start ?countryLabel ?iso ?officeLabel WHERE {
+       ?start ?countryLabel ?iso ?office ?officeLabel WHERE {
   ?country wdt:P31 wd:Q3624078 .
   FILTER NOT EXISTS { ?country wdt:P31 wd:Q3024240 }
   ?country wdt:P297 ?iso .
   ?country wdt:${prop} ?person .
   ?country p:${prop} ?st .
   ?st ps:${prop} ?person .
+  ?person wdt:P31 wd:Q5 .
   FILTER NOT EXISTS { ?st pq:P582 ?end }
   FILTER NOT EXISTS { ?person wdt:P570 ?dod }
   OPTIONAL { ?st pq:P580 ?start }
@@ -106,7 +107,7 @@ SELECT ?person ?personLabel ?dob ?birthPlaceLabel ?partyLabel ?image ?website
 
 const CENTRAL_BANK_QUERY = `
 SELECT ?person ?personLabel ?dob ?birthPlaceLabel ?image ?website ?start
-       ?countryLabel ?iso ?bankLabel ?officeLabel WHERE {
+       ?countryLabel ?iso ?bankLabel ?office ?officeLabel WHERE {
   ?country wdt:P31 wd:Q3624078 .
   FILTER NOT EXISTS { ?country wdt:P31 wd:Q3024240 }
   ?country wdt:P297 ?iso .
@@ -114,6 +115,7 @@ SELECT ?person ?personLabel ?dob ?birthPlaceLabel ?image ?website ?start
   ?bank wdt:P488 ?person .
   ?bank p:P488 ?st .
   ?st ps:P488 ?person .
+  ?person wdt:P31 wd:Q5 .
   FILTER NOT EXISTS { ?st pq:P582 ?end }
   FILTER NOT EXISTS { ?person wdt:P570 ?dod }
   OPTIONAL { ?st pq:P580 ?start }
@@ -158,6 +160,7 @@ function collect(rows, kind) {
       position: {
         office,
         officeType,
+        ...(v(row, 'office') ? { officeQid: v(row, 'office').split('/').pop() } : {}),
         jurisdiction: kind === 'cb' && bank ? `${bank}, ${country}` : country,
         iso2: v(row, 'iso'),
         start: dateOf(row, 'start'),
@@ -302,7 +305,12 @@ async function enrich(qids) {
         const d = data.get(q);
         if (!d) continue;
         const push = (arr, val) => { if (val && !/^Q\d+$/.test(val) && !arr.includes(val)) arr.push(val); };
-        push(d.education, v(r, 'eduLabel'));
+        // Secondary schooling is recorded but reads oddly beside a university
+        // list ("Harvard Law School and Shaker High School"), so keep tertiary.
+        const edu = v(r, 'eduLabel');
+        if (edu && !/\b(high school|secondary school|grammar school|primary school|gymnasium|lyc[ée]e|college preparatory)\b/i.test(edu)) {
+          push(d.education, edu);
+        }
         push(d.occupations, v(r, 'occLabel'));
         push(d.citizenship, v(r, 'citLabel'));
         if (!d.birthName && v(r, 'birthName')) d.birthName = v(r, 'birthName');
@@ -314,6 +322,51 @@ async function enrich(qids) {
   }
   process.stdout.write('\n');
   return data;
+}
+
+/**
+ * Past holders of each office — the succession table that makes a profile a
+ * reference page rather than a stub. Latest six ended terms per office.
+ */
+async function officeHistories(officeQids) {
+  const out = new Map();
+  const BATCH = 40;
+  for (let i = 0; i < officeQids.length; i += BATCH) {
+    const values = officeQids.slice(i, i + BATCH).map((q) => `wd:${q}`).join(' ');
+    process.stdout.write(`\r  office histories ${Math.min(i + BATCH, officeQids.length)}/${officeQids.length}…`);
+    try {
+      const rows = await sparql(`
+        SELECT ?office ?holder ?holderLabel ?start ?end WHERE {
+          VALUES ?office { ${values} }
+          ?holder p:P39 ?st . ?st ps:P39 ?office .
+          ?holder wdt:P31 wd:Q5 .
+          ?st pq:P582 ?end .
+          OPTIONAL { ?st pq:P580 ?start }
+          SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" }
+        }`);
+      for (const r of rows) {
+        const office = v(r, 'office').split('/').pop();
+        const name = v(r, 'holderLabel');
+        if (!name || /^Q\d+$/.test(name)) continue;
+        if (!out.has(office)) out.set(office, []);
+        out.get(office).push({
+          qid: v(r, 'holder').split('/').pop(),
+          name,
+          start: dateOf(r, 'start'),
+          end: dateOf(r, 'end'),
+        });
+      }
+    } catch (e) { console.warn(`\n  office-history batch failed: ${e.message}`); }
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  process.stdout.write('\n');
+  for (const [k, list] of out) {
+    // Dedupe repeat terms of the same person, keep latest six distinct holders.
+    list.sort((a, b) => (b.end ?? '').localeCompare(a.end ?? ''));
+    const seen = new Set();
+    out.set(k, list.filter((h) => !seen.has(h.qid) && seen.add(h.qid)).slice(0, 6));
+  }
+  return out;
 }
 
 /** ISO 3166-1 alpha-2 → world region routes that actually exist on the site. */
@@ -335,55 +388,116 @@ function composeSummary(p, primary) {
   return `${primary.office}${since}.`;
 }
 
+/** Party names take an article in running prose: "the Labour Party". */
+function theParty(name) {
+  if (!name) return '';
+  return /^the /i.test(name) ? name : `the ${name}`;
+}
+
+/** List join that never produces "a, and b, and c". */
+function joinList(items) {
+  if (items.length <= 1) return items[0] ?? '';
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
 function composeBiography(p, primary, extra) {
   const out = [];
   const fmt = (d) =>
     new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const monthYear = (d) =>
+    new Date(d).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
   const first = p.name.split(' ')[0];
+  // Deterministic per-person variety: the same page always reads the same,
+  // but neighbouring pages open and flow differently.
+  const seed = [...p.qid].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const pick = (n, arr) => arr[(seed + n) % arr.length];
 
-  // Opening: office and tenure.
-  out.push(
-    primary.start
-      ? `${p.name} has held the office of ${primary.office} since ${fmt(primary.start)}.`
-      : `${p.name} currently holds the office of ${primary.office}.`,
-  );
-
-  // Concurrent offices.
-  const extras = p.positions.filter((pos) => pos !== primary && !pos.end);
-  if (extras.length) {
-    out.push(`${first} also serves as ${extras.map((e) => e.office).join(' and as ')}.`);
+  // Opening — office and tenure.
+  if (primary.start) {
+    out.push(
+      pick(0, [
+        `${p.name} has served as ${primary.office} since ${monthYear(primary.start)}.`,
+        `${p.name} took office as ${primary.office} on ${fmt(primary.start)}.`,
+        `Since ${monthYear(primary.start)}, ${p.name} has held the office of ${primary.office}.`,
+        `${p.name} is the ${primary.office}, an office held since ${monthYear(primary.start)}.`,
+      ]),
+    );
+  } else {
+    out.push(`${p.name} currently holds the office of ${primary.office}.`);
   }
 
-  // Prior public offices, most recent first — real career, not a template.
-  const prior = (extra?.careers ?? [])
-    .filter((c) => c.end && c.office !== primary.office)
+  // Concurrent offices.
+  const concurrent = p.positions.filter((pos) => pos !== primary && !pos.end);
+  if (concurrent.length) {
+    out.push(
+      pick(1, [
+        `${first} also serves as ${concurrent.map((e) => e.office).join(' and as ')}.`,
+        `Alongside that office, ${first} is ${concurrent.map((e) => e.office).join(' and ')}.`,
+      ]),
+    );
+  }
+
+  // Prior offices — the recorded career, most recent first.
+  const prior = p.positions
+    .filter((pos) => pos.end)
     .sort((a, b) => (b.end ?? '').localeCompare(a.end ?? ''))
     .slice(0, 4);
   if (prior.length === 1) {
     const c = prior[0];
-    out.push(`${first} previously served as ${c.office}${c.end ? `, a post held until ${fmt(c.end)}` : ''}.`);
-  } else if (prior.length > 1) {
-    const list = prior.map((c) => (c.start && c.end ? `${c.office} (${c.start.slice(0, 4)}–${c.end.slice(0, 4)})` : c.office));
-    out.push(`Earlier offices include ${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}.`);
-  }
-
-  // Personal and background facts, only where recorded.
-  const bio = [];
-  if (p.dob) bio.push(p.birthPlace ? `born on ${fmt(p.dob)} in ${p.birthPlace}` : `born on ${fmt(p.dob)}`);
-  if (p.party) bio.push(`a member of ${p.party}`);
-  if (bio.length) out.push(`${first} was ${bio.join(', and is ')}.`);
-
-  const edu = extra?.education ?? [];
-  const occ = (extra?.occupations ?? []).filter((o) => !/politician/i.test(o)).slice(0, 3);
-  if (edu.length) {
     out.push(
-      edu.length === 1
-        ? `${first} was educated at ${edu[0]}.`
-        : `${first} studied at ${edu.slice(0, 3).slice(0, -1).join(', ')} and ${edu.slice(0, 3).slice(-1)[0]}.`,
+      pick(2, [
+        `${first} previously served as ${c.office}${c.end ? `, an office held until ${monthYear(c.end)}` : ''}.`,
+        `Before this, ${first} was ${c.office}${c.start && c.end ? ` between ${c.start.slice(0, 4)} and ${c.end.slice(0, 4)}` : ''}.`,
+      ]),
+    );
+  } else if (prior.length > 1) {
+    const span = (c) => (c.start && c.end ? `${c.office} (${c.start.slice(0, 4)}–${c.end.slice(0, 4)})` : c.office);
+    const list = prior.map(span);
+    out.push(
+      pick(2, [
+        `Earlier offices include ${joinList(list)}.`,
+        `The recorded career before this runs through ${joinList(list)}.`,
+        `${first}'s previous public roles include ${joinList(list)}.`,
+      ]),
     );
   }
+
+  // Personal facts, only where recorded.
+  if (p.dob) {
+    const born = p.birthPlace ? `born on ${fmt(p.dob)} in ${p.birthPlace}` : `born on ${fmt(p.dob)}`;
+    out.push(
+      p.party
+        ? pick(3, [
+            `${first} was ${born}, and is a member of ${theParty(p.party)}.`,
+            `A member of ${theParty(p.party)}, ${first} was ${born}.`,
+          ])
+        : `${first} was ${born}.`,
+    );
+  } else if (p.party) {
+    out.push(`${first} is a member of ${theParty(p.party)}.`);
+  }
+
+  const edu = extra?.education ?? [];
+  if (edu.length) {
+    const three = edu.slice(0, 3);
+    out.push(
+      three.length === 1
+        ? pick(4, [`${first} was educated at ${three[0]}.`, `${first} studied at ${three[0]}.`])
+        : pick(4, [
+            `${first} studied at ${joinList(three)}.`,
+            `${first}'s education runs through ${joinList(three)}.`,
+          ]),
+    );
+  }
+
+  const occ = (extra?.occupations ?? []).filter((o) => !/politician/i.test(o)).slice(0, 3);
   if (occ.length) {
-    out.push(`Before and alongside public office, ${first} is recorded as working as ${occ.join(', ')}.`);
+    out.push(
+      pick(5, [
+        `Before and alongside public office, ${first} has worked as ${joinList(occ)}.`,
+        `${first}'s background outside politics is recorded as ${joinList(occ)}.`,
+      ]),
+    );
   }
   return out;
 }
@@ -428,6 +542,9 @@ async function main() {
 
   console.log('enriching from Wikidata (careers, education, succession)…');
   const extras = await enrich(merged.filter((p) => !CURATED_SLUGS.has(p.slug)).map((p) => p.qid));
+  const officeQids = [...new Set(merged.flatMap((p) => p.positions.map((x) => x.officeQid)).filter(Boolean))];
+  console.log(`fetching office histories for ${officeQids.length} offices…`);
+  const histories = await officeHistories(officeQids);
   const slugByQid = new Map(merged.map((p) => [p.qid, p.slug]));
   const nameByQid = new Map(merged.map((p) => [p.qid, p.name]));
 
@@ -522,6 +639,19 @@ async function main() {
       ...(extra?.education?.length ? { education: extra.education.slice(0, 4) } : {}),
       ...(extra?.occupations?.length ? { occupations: extra.occupations.slice(0, 4) } : {}),
       relatedRegions: regionLinks(primary.iso2),
+      ...(primary.officeQid && histories.get(primary.officeQid)?.length
+        ? {
+            officeHistory: histories
+              .get(primary.officeQid)
+              .filter((h) => h.qid !== p.qid)
+              .map((h) => ({
+                name: h.name,
+                ...(slugByQid.has(h.qid) ? { slug: slugByQid.get(h.qid) } : {}),
+                ...(h.start ? { start: h.start } : {}),
+                ...(h.end ? { end: h.end } : {}),
+              })),
+          }
+        : {}),
       relatedPeople: [
         ...(extra?.prev ?? []).map((q) => ({ q, rel: 'Predecessor' })),
         ...(extra?.next ?? []).map((q) => ({ q, rel: 'Successor' })),

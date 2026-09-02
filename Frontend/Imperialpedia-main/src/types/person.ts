@@ -89,6 +89,9 @@ export interface PersonEntity extends BaseEntity {
   /** Recorded occupations beyond the office itself. */
   occupations?: string[];
 
+  /** Previous holders of the primary office, latest first — real succession. */
+  officeHistory?: { name: string; slug?: string; start?: string; end?: string }[];
+
   policyAreas?: PersonLink[];
   internationalRelations?: PersonLink[];
   relatedPeople?: PersonLink[];

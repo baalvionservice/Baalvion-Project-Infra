@@ -19,6 +19,14 @@ import {
 import { PEOPLE_HUB_MIN } from "@/modules/seo/services/sitemap-service";
 import { PersonCard } from "@/components/people/PersonCard";
 import type { PersonEntity, PersonPosition } from "@/types/person";
+import countryIndicators from "@/data/countries/indicators.json";
+import {
+  composeOfficeContext,
+  composeCountryContext,
+  composeSuccessionContext,
+  composeMethodology,
+  composeTenureAnalysis,
+} from "@/lib/data/person-prose";
 
 type Params = Promise<{ slug: string }>;
 
@@ -167,6 +175,65 @@ async function coverage(person: PersonEntity): Promise<{ primary: RiverItem[]; r
   return { primary, related };
 }
 
+type Indicator = { value: number; year: string };
+type CountrySnapshot = { name: string; gdp?: Indicator; gdpGrowth?: Indicator; gdpPerCapita?: Indicator; population?: Indicator; inflation?: Indicator };
+
+function snapshotFor(iso2?: string): CountrySnapshot | undefined {
+  if (!iso2) return undefined;
+  return (countryIndicators as Record<string, CountrySnapshot>)[iso2];
+}
+
+const compactUsd = (n: number) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 }).format(n);
+const compactNum = (n: number) =>
+  new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 }).format(n);
+
+function tenure(start?: string): string | undefined {
+  if (!start) return undefined;
+  const days = Math.floor((Date.now() - new Date(start).getTime()) / 86400_000);
+  if (days < 0) return undefined;
+  const years = Math.floor(days / 365.25);
+  const months = Math.floor((days - years * 365.25) / 30.44);
+  if (years === 0 && months === 0) return `${days} days`;
+  if (years === 0) return `${months} month${months === 1 ? "" : "s"}`;
+  return `${years} year${years === 1 ? "" : "s"}${months ? `, ${months} month${months === 1 ? "" : "s"}` : ""}`;
+}
+
+/**
+ * Direct answers to the questions people actually type. Composed from record
+ * fields — an FAQ that cannot answer honestly is omitted, never padded.
+ */
+function buildFaqs(person: PersonEntity, office?: PersonPosition) {
+  const faqs: { q: string; a: string }[] = [];
+  if (office) {
+    faqs.push({
+      q: `Who is the ${office.office}?`,
+      a: `${person.fullName} is the ${office.office}${office.start ? `, in office since ${fmt(office.start)}` : ""}.${person.party ? ` ${person.name.split(" ")[0]} is a member of ${person.party}.` : ""}`,
+    });
+    if (office.start) {
+      faqs.push({
+        q: `When did ${person.name} take office?`,
+        a: `${person.name} took office as ${office.office} on ${fmt(office.start)} — ${tenure(office.start)} ago as of the last review of this profile.`,
+      });
+    }
+  }
+  const pred = person.officeHistory?.[0];
+  if (pred && office) {
+    faqs.push({
+      q: `Who was the previous ${office.office}?`,
+      a: `${pred.name} held the office immediately before ${person.name}${pred.end ? `, until ${fmt(pred.end)}` : ""}.`,
+    });
+  }
+  if (person.birthDate) {
+    const age = Math.floor((Date.now() - new Date(person.birthDate).getTime()) / (365.25 * 86400_000));
+    faqs.push({
+      q: `How old is ${person.name}?`,
+      a: `${person.name} was born on ${fmt(person.birthDate)}${person.birthPlace ? ` in ${person.birthPlace}` : ""}, and is ${age} years old.`,
+    });
+  }
+  return faqs;
+}
+
 /** Section rule: a short gold bar sitting on a full-width hairline. */
 function SectionRule({ label }: { label: string }) {
   return (
@@ -272,6 +339,23 @@ export default async function PersonPage({ params }: { params: Params }) {
   const office = primaryPosition(person);
   const timeline = careerTimeline(person);
   const { primary: river, related } = await coverage(person);
+  const snapshot = snapshotFor(office?.iso2);
+  const faqs = buildFaqs(person, office);
+  const inOffice = tenure(office?.start);
+
+  // Other officials from the same country already in the knowledge layer —
+  // used both to explain the head-of-state / head-of-government split and to
+  // link the country's officials to each other.
+  const coOfficials = listPeople()
+    .filter((p) => p.slug !== person.slug && primaryPosition(p)?.iso2 === office?.iso2)
+    .map((p) => ({ name: p.name, slug: p.slug, office: primaryPosition(p)?.office ?? "" }))
+    .slice(0, 6);
+
+  const officeContext = composeOfficeContext(person, office, coOfficials);
+  const countryContext = composeCountryContext(person, snapshot);
+  const successionContext = composeSuccessionContext(person, office);
+  const methodology = composeMethodology(person);
+  const tenureAnalysis = composeTenureAnalysis(person, office);
 
   const glance: Array<[string, React.ReactNode]> = [
     ["Full name", person.fullName],
@@ -280,6 +364,7 @@ export default async function PersonPage({ params }: { params: Params }) {
     ["Born", `${fmt(person.birthDate)}${person.birthPlace ? ` · ${person.birthPlace}` : ""}`],
     ["Political party", person.party ?? "—"],
     ["In office since", fmt(office?.start)],
+    ...(inOffice ? ([["Time in office", inOffice]] as Array<[string, React.ReactNode]>) : []),
     ...(person.education?.length
       ? ([["Education", person.education.join(" · ")]] as Array<[string, React.ReactNode]>)
       : []),
@@ -310,6 +395,22 @@ export default async function PersonPage({ params }: { params: Params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
       />
+      {faqs.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: faqs.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a },
+              })),
+            }),
+          }}
+        />
+      )}
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         {/* ── Identity block: portrait left, name and lede right ───────────── */}
@@ -509,6 +610,99 @@ export default async function PersonPage({ params }: { params: Params }) {
                 </ul>
               </div>
             )}
+
+            {(officeContext.length > 0 || (person.officeHistory?.length ?? 0) > 0) && office && (
+              <div className="mt-14">
+                <SectionRule label="The office" />
+                {officeContext.map((para, i) => (
+                  <p key={i} className="mb-4 text-[15px] leading-relaxed text-foreground/90">
+                    {para}
+                  </p>
+                ))}
+                {successionContext.map((para, i) => (
+                  <p key={`s-${i}`} className="mb-4 text-[15px] leading-relaxed text-foreground/90">
+                    {para}
+                  </p>
+                ))}
+                {tenureAnalysis.map((para, i) => (
+                  <p key={`t-${i}`} className="mb-4 text-[15px] leading-relaxed text-foreground/90">
+                    {para}
+                  </p>
+                ))}
+                {(person.officeHistory?.length ?? 0) > 0 && (
+                <p className="mb-5 mt-6 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                  Recent previous holders
+                </p>
+                )}
+                <ul className="divide-y divide-border rounded-2xl border border-border">
+                  {(person.officeHistory ?? []).map((h) => (
+                    <li key={`${h.name}-${h.end ?? ""}`} className="flex items-baseline justify-between gap-4 px-5 py-3">
+                      {h.slug ? (
+                        <Link href={`/people/${h.slug}`} className="font-medium text-primary hover:underline">
+                          {h.name}
+                        </Link>
+                      ) : (
+                        <span className="font-medium text-foreground">{h.name}</span>
+                      )}
+                      <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
+                        {h.start ? h.start.slice(0, 4) : "…"}–{h.end ? h.end.slice(0, 4) : "…"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {countryContext.length > 0 && (
+              <div className="mt-14">
+                <SectionRule label={`${person.country} in context`} />
+                {countryContext.map((para, i) => (
+                  <p key={i} className="mb-4 text-[15px] leading-relaxed text-foreground/90">
+                    {para}
+                  </p>
+                ))}
+                {coOfficials.length > 0 && (
+                  <p className="mt-5 text-[15px] leading-relaxed text-foreground/90">
+                    Also covered in {person.country}:{" "}
+                    {coOfficials.map((o, i) => (
+                      <span key={o.slug}>
+                        {i > 0 && ", "}
+                        <Link href={`/people/${o.slug}`} className="text-primary hover:underline">
+                          {o.name}
+                        </Link>
+                        {o.office ? ` (${o.office})` : ""}
+                      </span>
+                    ))}
+                    .
+                  </p>
+                )}
+              </div>
+            )}
+
+            {faqs.length > 0 && (
+              <div className="mt-14">
+                <SectionRule label="Frequently asked" />
+                <dl className="space-y-6">
+                  {faqs.map((f) => (
+                    <div key={f.q}>
+                      <dt className="font-bold text-foreground">{f.q}</dt>
+                      <dd className="mt-1.5 text-[15px] leading-relaxed text-foreground/90">{f.a}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+
+            {methodology.length > 0 && (
+              <div className="mt-14">
+                <SectionRule label="How this profile is maintained" />
+                {methodology.map((para, i) => (
+                  <p key={i} className="mb-4 text-[15px] leading-relaxed text-foreground/90">
+                    {para}
+                  </p>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* ── Knowledge rail: the layer a plain wire-feed page doesn't have ── */}
@@ -581,6 +775,45 @@ export default async function PersonPage({ params }: { params: Params }) {
                     </Link>
                   ))}
                 </div>
+              </section>
+            )}
+
+            {snapshot && (snapshot.gdp || snapshot.population) && (
+              <section>
+                <RailHeading>{person.country} at a glance</RailHeading>
+                <dl className="space-y-2.5 text-sm">
+                  {snapshot.gdp && (
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-muted-foreground">GDP ({snapshot.gdp.year})</dt>
+                      <dd className="font-medium tabular-nums">{compactUsd(snapshot.gdp.value)}</dd>
+                    </div>
+                  )}
+                  {snapshot.gdpGrowth && (
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-muted-foreground">GDP growth ({snapshot.gdpGrowth.year})</dt>
+                      <dd className="font-medium tabular-nums">{snapshot.gdpGrowth.value.toFixed(1)}%</dd>
+                    </div>
+                  )}
+                  {snapshot.gdpPerCapita && (
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-muted-foreground">GDP per capita ({snapshot.gdpPerCapita.year})</dt>
+                      <dd className="font-medium tabular-nums">{compactUsd(snapshot.gdpPerCapita.value)}</dd>
+                    </div>
+                  )}
+                  {snapshot.population && (
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-muted-foreground">Population ({snapshot.population.year})</dt>
+                      <dd className="font-medium tabular-nums">{compactNum(snapshot.population.value)}</dd>
+                    </div>
+                  )}
+                  {snapshot.inflation && (
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-muted-foreground">Inflation ({snapshot.inflation.year})</dt>
+                      <dd className="font-medium tabular-nums">{snapshot.inflation.value.toFixed(1)}%</dd>
+                    </div>
+                  )}
+                </dl>
+                <p className="mt-3 text-xs text-muted-foreground">Source: World Bank, latest available year shown per figure.</p>
               </section>
             )}
 
