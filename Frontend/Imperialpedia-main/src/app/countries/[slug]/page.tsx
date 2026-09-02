@@ -15,7 +15,11 @@ import {
   composeCountryMethodology,
   composeTrend,
   composeStructure,
+  composeBusinessLandscape,
+  composeExchanges,
+  type CountryBusiness,
 } from "@/lib/data/person-prose";
+import businessByIso from "@/data/countries/business.json";
 
 type Params = Promise<{ slug: string }>;
 
@@ -176,6 +180,10 @@ export default async function CountryPage({ params }: { params: Params }) {
       : peers.slice(Math.max(0, peerIndex - 2), Math.max(0, peerIndex - 2) + 6);
 
   const peopleCount = listPeople().filter((p) => p.positions?.[0]?.iso2 === country.iso2).length;
+
+  const business = (businessByIso as unknown as Record<string, CountryBusiness>)[country.iso2 ?? ""];
+  const landscape = composeBusinessLandscape(country.name, business);
+  const exchangeProse = composeExchanges(country.name, business?.exchanges);
 
   const facts: Array<[string, React.ReactNode]> = [
     ["Capital", country.capital],
@@ -396,6 +404,88 @@ export default async function CountryPage({ params }: { params: Params }) {
                     <p key={i}>{para}</p>
                   ))}
                 </div>
+              </section>
+            )}
+
+            {landscape.length > 0 && (
+              <section className="mt-14">
+                <SectionRule label="Business and industry" />
+                <div className="space-y-4 text-[15px] leading-relaxed text-foreground/90">
+                  {landscape.map((para, i) => (
+                    <p key={i}>{para}</p>
+                  ))}
+                </div>
+
+                <div className="mt-6 overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-sm">
+                    <thead>
+                      <tr className="border-b-2 border-primary text-xs uppercase tracking-wider text-muted-foreground">
+                        <th className="py-2 pr-4 font-bold">Company</th>
+                        <th className="py-2 pr-4 font-bold">Industry</th>
+                        <th className="py-2 pr-4 text-right font-bold">Employees</th>
+                        <th className="py-2 text-right font-bold">Revenue</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {business!.companies.map((c) => (
+                        <tr key={c.wikidataId} className="border-b border-border/60">
+                          <td className="py-2.5 pr-4 font-semibold text-foreground">
+                            {c.name}
+                            {c.founded && (
+                              <span className="ml-2 font-normal text-xs text-muted-foreground">
+                                est. {c.founded}
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-2.5 pr-4 text-muted-foreground">
+                            {c.industries?.slice(0, 2).join(" / ") ?? "\u2014"}
+                          </td>
+                          <td className="py-2.5 pr-4 text-right tabular-nums text-foreground/90">
+                            {c.employees.toLocaleString("en-US")}
+                            {c.employeesAsOf && (
+                              <span className="ml-1.5 text-xs text-muted-foreground">
+                                ({c.employeesAsOf})
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-2.5 text-right tabular-nums text-foreground/90">
+                            {c.revenue && c.revenueCurrency ? (
+                              <>
+                                {num(c.revenue)} {c.revenueCurrency}
+                                {c.revenueAsOf && (
+                                  <span className="ml-1.5 text-xs text-muted-foreground">
+                                    ({c.revenueAsOf})
+                                  </span>
+                                )}
+                              </>
+                            ) : (
+                              "\u2014"
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    Ordered by workforce, the only one of these figures that compares across
+                    currencies. Employee counts are published with the year they refer to; an
+                    undated figure is not used. Source: Wikidata, verified{" "}
+                    {fmt(business!.lastVerified)}.
+                  </p>
+                </div>
+
+                {exchangeProse.length > 0 && (
+                  <div className="mt-8">
+                    <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-foreground">
+                      Markets and exchanges
+                    </h3>
+                    <div className="space-y-3 text-[15px] leading-relaxed text-foreground/90">
+                      {exchangeProse.map((para, i) => (
+                        <p key={i}>{para}</p>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </section>
             )}
 

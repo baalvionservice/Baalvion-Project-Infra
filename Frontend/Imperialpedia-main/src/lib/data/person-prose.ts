@@ -716,3 +716,124 @@ export function composeOrgMethodology(
     `Leadership shown here is drawn from the same person records as the rest of the knowledge layer, so an office cannot say one thing on this page and another on the profile it links to.`,
   ];
 }
+
+export interface CountryCompany {
+  name: string;
+  wikidataId: string;
+  employees: number;
+  employeesAsOf?: string;
+  revenue?: number;
+  revenueCurrency?: string;
+  revenueAsOf?: string;
+  industries?: string[];
+  founded?: string;
+  website?: string;
+}
+
+export interface CountryExchange {
+  name: string;
+  founded?: string;
+  city?: string;
+}
+
+export interface CountryBusiness {
+  companies: CountryCompany[];
+  industries: string[];
+  exchanges: CountryExchange[];
+  totalCompaniesFound: number;
+  /** The headcount floor the ingestion used, so the prose can state it. */
+  minEmployees?: number;
+  lastVerified: string;
+}
+
+/**
+ * The corporate side of a country page.
+ *
+ * Ordering is by workforce because that is the one figure that compares across
+ * borders — revenue arrives in each company's own currency, and converting it
+ * would invent a precision the source does not have. The prose says so rather
+ * than leaving a reader to assume the list is by revenue or by market value.
+ */
+export function composeBusinessLandscape(
+  countryName: string,
+  business: CountryBusiness | undefined,
+): string[] {
+  if (!business?.companies.length) return [];
+  const name = theCountry(countryName);
+  const out: string[] = [];
+  const { companies, industries, totalCompaniesFound } = business;
+  const floor = business.minEmployees?.toLocaleString('en-US');
+
+  const largest = companies[0];
+  const shown = companies.length;
+  out.push(
+    `${totalCompaniesFound} ${totalCompaniesFound === 1 ? 'company registered in' : 'companies registered in'} ${name} ${
+      totalCompaniesFound === 1 ? 'reports' : 'report'
+    } a dated workforce${floor ? ` of ${floor} or more` : ' on record'}, and the ${shown === 1 ? 'largest' : `${shown} largest`} ${
+      shown === 1 ? 'is' : 'are'
+    } listed below. ${largest.name} is the biggest employer among them, with ${largest.employees.toLocaleString(
+      'en-US',
+    )} staff${largest.employeesAsOf ? ` as of ${largest.employeesAsOf}` : ''}.`,
+  );
+
+  if (industries.length >= 2) {
+    out.push(
+      `Across those companies the industries that recur most are ${joinList(
+        industries.slice(0, 5),
+      )}. That is a description of where ${name}’s largest employers operate, not a measure of what each sector contributes to output — a refinery can turn over more than a retailer while employing a fraction of the people.`,
+    );
+  }
+
+  const dated = companies.filter((c) => c.revenue && c.revenueCurrency);
+  if (dated.length >= 2) {
+    const currencies = [...new Set(dated.map((c) => c.revenueCurrency!))];
+    out.push(
+      `Revenue is shown where a figure and its currency are both on record, ${
+        currencies.length > 1
+          ? `in ${joinList(currencies)} as each company reports it`
+          : `in ${currencies[0]}`
+      }. ${
+        currencies.length > 1
+          ? 'Those figures are not converted to a common currency, so they rank against each other only within the same one.'
+          : 'The ordering of the table still follows headcount rather than revenue.'
+      }`,
+    );
+  }
+
+  const oldest = companies
+    .filter((c) => c.founded && /^\d{4}$/.test(c.founded))
+    .sort((a, b) => a.founded!.localeCompare(b.founded!))[0];
+  if (oldest && Number(oldest.founded) < 1950) {
+    out.push(
+      `The oldest of them, ${oldest.name}, dates to ${oldest.founded}, which is worth noting mainly because corporate longevity of that order usually means a company has outlived at least one currency, one political settlement, or both.`,
+    );
+  }
+
+  return out;
+}
+
+/** Exchanges, kept separate: a market is not a company. */
+export function composeExchanges(
+  countryName: string,
+  exchanges: CountryExchange[] | undefined,
+): string[] {
+  if (!exchanges?.length) return [];
+  const name = theCountry(countryName);
+  const primary = exchanges[0];
+  const rest = exchanges.slice(1);
+  const founded = primary.founded && /^\d{4}$/.test(primary.founded) ? primary.founded : undefined;
+
+  const first = `${primary.name}${primary.city ? `, based in ${primary.city}` : ''}${
+    founded ? `, has operated since ${founded}` : ' is the exchange recorded for ' + name
+  }${founded ? `, and is the most widely documented of ${name}’s securities markets` : ''}.`;
+
+  const out = [first];
+  if (rest.length) {
+    out.push(
+      `${joinList(rest.map((e) => e.name))} ${rest.length === 1 ? 'is' : 'are'} also recorded as ${
+        rest.length === 1 ? 'an active exchange' : 'active exchanges'
+      } here. Smaller regional exchanges are easy to overstate: several around the world remain listed long after trading has effectively stopped, so this page ranks them by how widely they are documented rather than by age.`,
+    );
+  }
+  return out;
+}

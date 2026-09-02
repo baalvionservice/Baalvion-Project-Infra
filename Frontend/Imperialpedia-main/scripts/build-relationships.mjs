@@ -31,7 +31,7 @@ const DRY = process.argv.includes('--dry-run');
 const MAX_LINKS = 8;
 
 const SYNC_FILES = [
-  'generated.json', 'institutions.json', 'business.json',
+  'generated.json', 'institutions.json', 'business.json', 'central-banks.json',
   'ministers.json', 'parliament.json', 'factbook.json',
 ];
 

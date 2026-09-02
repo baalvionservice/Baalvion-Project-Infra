@@ -21,7 +21,15 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Path matters: loaders.ts imports '@/data/countries/countries.json'.
 const OUT = path.join(ROOT, 'src/data/countries/countries.json');
 const INDICATORS = path.join(ROOT, 'src/data/countries/indicators.json');
-const PEOPLE = path.join(ROOT, 'src/data/people/generated.json');
+/**
+ * Every sync, not just the national-leader one. Reading generated.json alone
+ * left a country's central bank governor, ministers and legislative leadership
+ * off its own page whenever they came from one of the other syncs.
+ */
+const SYNC_FILES = [
+  'generated.json', 'institutions.json', 'business.json', 'central-banks.json',
+  'ministers.json', 'parliament.json', 'factbook.json',
+];
 const CURATED_DIR = path.join(ROOT, 'src/data/people');
 const DRY = process.argv.includes('--dry-run');
 
@@ -164,9 +172,14 @@ async function main() {
   // from its own page precisely because someone wrote it up by hand.
   const curated = fs
     .readdirSync(CURATED_DIR)
-    .filter((f) => f.endsWith('.json') && !['generated.json', 'institutions.json', 'business.json', 'factbook.json', 'ministers.json', 'parliament.json'].includes(f))
-    .map((f) => JSON.parse(fs.readFileSync(path.join(CURATED_DIR, f), 'utf8')));
-  const people = [...curated, ...JSON.parse(fs.readFileSync(PEOPLE, 'utf8'))];
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => JSON.parse(fs.readFileSync(path.join(CURATED_DIR, f), 'utf8')))
+    .filter((parsed) => !Array.isArray(parsed));
+  const synced = SYNC_FILES.flatMap((f) => {
+    const full = path.join(CURATED_DIR, f);
+    return fs.existsSync(full) ? JSON.parse(fs.readFileSync(full, 'utf8')) : [];
+  });
+  const people = [...curated, ...synced];
 
   // Leadership joined from the people set, so the two can never disagree.
   const leadersByIso = new Map();

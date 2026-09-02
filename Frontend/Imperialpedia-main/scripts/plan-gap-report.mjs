@@ -17,6 +17,7 @@ const people = [
   ...read('src/data/people/generated.json'),
   ...read('src/data/people/institutions.json'),
   ...read('src/data/people/business.json'),
+  ...read('src/data/people/central-banks.json'),
   ...read('src/data/people/factbook.json'),
   ...read('src/data/people/ministers.json'),
   ...read('src/data/people/parliament.json'),
@@ -24,6 +25,7 @@ const people = [
 ];
 const countries = read('src/data/countries/countries.json');
 const orgs = read('src/data/organizations.json');
+const business = exists('src/data/countries/business.json') ? read('src/data/countries/business.json') : {};
 
 const line = (label, done, detail) =>
   console.log(`  ${done ? '[x]' : '[ ]'} ${label.padEnd(40)} ${detail ?? ''}`);
@@ -87,10 +89,10 @@ cField('Economy', (c) => c.indicators?.gdp);
 cField('Currency', (c) => c.currency !== '—');
 cField('Population', (c) => c.indicators?.population);
 cField('Central bank', (c) => people.some((p) => p.positions?.some((x) => x.iso2 === c.iso2 && x.officeType === 'central-bank' && !x.end)));
-cField('Major industries', (c) => c.industries?.length);
+cField('Major industries', (c) => business[c.iso2]?.industries?.length);
 cField('Trade (exports/imports)', (c) => c.indicators?.exports);
-cField('Key companies', (c) => c.majorCompanies?.length);
-cField('Markets / exchanges', (c) => c.exchanges?.length);
+cField('Key companies', (c) => business[c.iso2]?.companies?.length);
+cField('Markets / exchanges', (c) => business[c.iso2]?.exchanges?.length);
 cField('Latest country news', () => true);
 
 console.log('\nPHASES (plan section 20)\n');

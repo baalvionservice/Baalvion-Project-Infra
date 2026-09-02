@@ -21,6 +21,7 @@ const generated = [
   ...read('src/data/people/generated.json'),
   ...read('src/data/people/institutions.json'),
   ...read('src/data/people/business.json'),
+  ...read('src/data/people/central-banks.json'),
   ...read('src/data/people/factbook.json'),
   ...read('src/data/people/ministers.json'),
   ...read('src/data/people/parliament.json'),
@@ -29,10 +30,13 @@ const countries = read('src/data/countries/countries.json');
 const curatedDir = path.join(ROOT, 'src/data/people');
 const curated = fs
   .readdirSync(curatedDir)
+  .filter((f) => f.endsWith('.json'))
+  .map((f) => JSON.parse(fs.readFileSync(path.join(curatedDir, f), 'utf8')))
   // Sync outputs are arrays of records, not single curated profiles — reading
-  // one as a profile produces a phantom entry with no name or sources.
-  .filter((f) => f.endsWith('.json') && !['generated.json', 'institutions.json', 'business.json', 'factbook.json', 'ministers.json', 'parliament.json'].includes(f))
-  .map((f) => JSON.parse(fs.readFileSync(path.join(curatedDir, f), 'utf8')));
+  // one as a profile produces a phantom entry with no name or sources. Checked
+  // by shape rather than by filename: the list of sync files was repeated in
+  // four scripts and adding a fifth sync broke this one silently.
+  .filter((parsed) => !Array.isArray(parsed));
 const people = [...curated, ...generated];
 
 const blockers = [];
@@ -135,6 +139,30 @@ for (const p of people) {
   }
 }
 
+// ── Country business data ─────────────────────────────────────────────────
+// Every published figure has to carry the year it refers to and, for money,
+// the currency it is in. An undated headcount is what put a decades-old
+// 400,000 against R. J. Reynolds, and an uncurrencied revenue is unreadable.
+const businessPath = 'src/data/countries/business.json';
+let businessByIso = {};
+if (fs.existsSync(path.join(ROOT, businessPath))) {
+  businessByIso = read(businessPath);
+  for (const [iso, entry] of Object.entries(businessByIso)) {
+    if (!countryByIso.has(iso)) B(`business data for ISO ${iso} has no country record`);
+    for (const c of entry.companies ?? []) {
+      if (!c.name || /^Q\d+$/.test(c.name)) B(`company in ${iso} has no usable name (${c.wikidataId})`);
+      if (!(c.employees > 0)) B(`company ${c.name} in ${iso} has no headcount`);
+      if (!c.employeesAsOf) B(`company ${c.name} in ${iso} has an undated headcount`);
+      if (c.revenue !== undefined && !c.revenueCurrency) B(`company ${c.name} in ${iso} has revenue with no currency`);
+    }
+    const ordered = (entry.companies ?? []).every((c, i, a) => i === 0 || a[i - 1].employees >= c.employees);
+    if (!ordered) B(`companies for ${iso} are not ordered by headcount`);
+    for (const x of entry.exchanges ?? []) {
+      if (!x.name || /^Q\d+$/.test(x.name)) B(`exchange in ${iso} has no usable name`);
+    }
+  }
+}
+
 // ── Report ────────────────────────────────────────────────────────────────
 const byCategory = {};
 for (const p of people) byCategory[p.category] = (byCategory[p.category] ?? 0) + 1;
@@ -145,6 +173,11 @@ for (const [k, v] of Object.entries(byCategory).sort((a, b) => b[1] - a[1])) {
   console.log(`      ${k.padEnd(26)} ${v}`);
 }
 console.log(`  countries : ${countries.length}`);
+const bizEntries = Object.values(businessByIso);
+if (bizEntries.length) {
+  console.log(`  companies : ${bizEntries.reduce((n, e) => n + (e.companies?.length ?? 0), 0)} across ${bizEntries.filter((e) => e.companies?.length).length} countries`);
+  console.log(`  exchanges : ${bizEntries.reduce((n, e) => n + (e.exchanges?.length ?? 0), 0)}`);
+}
 console.log(`  photos    : ${people.filter((p) => p.photo).length}`);
 
 console.log(`\n  BLOCKERS : ${blockers.length}`);

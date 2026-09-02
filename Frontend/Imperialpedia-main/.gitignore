@@ -45,3 +45,6 @@ firebase-debug.log
 firestore-debug.log
 .vercel
 .env*.local
+
+# Ingestion candidate cache, rebuilt on demand
+.cache-country-candidates.json

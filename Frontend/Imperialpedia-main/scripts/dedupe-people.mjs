@@ -28,6 +28,7 @@ const PRECEDENCE = [
   'institutions.json',
   'generated.json',
   'business.json',
+  'central-banks.json',
   'ministers.json',
   'parliament.json',
   'factbook.json',
@@ -50,8 +51,9 @@ const normName = (n) =>
 
 const curated = fs
   .readdirSync(DIR)
-  .filter((f) => f.endsWith('.json') && !PRECEDENCE.includes(f))
-  .map((f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')));
+  .filter((f) => f.endsWith('.json'))
+  .map((f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')))
+  .filter((parsed) => !Array.isArray(parsed));
 const seen = new Set(curated.map((c) => c.slug));
 const seenNames = new Set(curated.map((c) => normName(c.name)));
 

@@ -1,0 +1,1476 @@
+[
+ {
+  "id": "person-anca-dragu",
+  "name": "Anca Dragu",
+  "fullName": "Anca Dragu",
+  "slug": "anca-dragu",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Governor of the National Bank of Moldova since 2023.",
+  "tags": [
+   "md",
+   "central-banks"
+  ],
+  "wikidataId": "Q21510540",
+  "birthDate": "1972-05-03",
+  "birthPlace": "Bucharest",
+  "country": "Moldova",
+  "nationality": "Moldova",
+  "photo": {
+   "src": "/people/anca-dragu.jpg",
+   "width": 640,
+   "height": 427,
+   "alt": "Portrait of Anca Dragu, Governor of the National Bank of Moldova",
+   "licence": "CC BY-SA 4.0",
+   "author": "Maryus70",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Anca-paliu-dragu.jpg"
+  },
+  "positions": [
+   {
+    "office": "Governor of the National Bank of Moldova",
+    "officeType": "central-bank",
+    "jurisdiction": "National Bank of Moldova, Moldova",
+    "iso2": "MD",
+    "start": "2023-12-22"
+   }
+  ],
+  "biography": [
+   "Anca Dragu is the Governor of the National Bank of Moldova since 2023.",
+   "National Bank of Moldova sets monetary policy for Moldova, which makes its head one of the few officials whose decisions reach every borrower and saver in the country without passing through a legislature."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q21510540",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata central bank leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-01",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-02T23:18:07.554Z",
+  "updated_at": "2026-09-02T23:18:07.554Z",
+  "relatedPeople": [
+   {
+    "href": "/people/vasile-tofan",
+    "label": "Head of government: Vasile Tofan"
+   },
+   {
+    "href": "/people/maia-sandu",
+    "label": "Head of state: Maia Sandu"
+   },
+   {
+    "href": "/people/anatolie-nosatii",
+    "label": "Minister of Defense of Moldova: Anatolie Nosatîi"
+   },
+   {
+    "href": "/people/claudiu-nasui",
+    "label": "Minister of the Economy of Moldova: Claudiu Năsui"
+   },
+   {
+    "href": "/people/dan-perciun",
+    "label": "Minister of Education and Research: Dan Perciun"
+   },
+   {
+    "href": "/people/dorin-junghietu",
+    "label": "Minister of Energy: Dorin Junghietu"
+   },
+   {
+    "href": "/people/emil-ceban",
+    "label": "Minister of Health: Emil Ceban"
+   },
+   {
+    "href": "/people/gheorghe-hajder",
+    "label": "Minister of the Environment: Gheorghe Hajder"
+   }
+  ]
+ },
+ {
+  "id": "person-eddie-yue-wai-man",
+  "name": "Eddie Yue Wai-man",
+  "fullName": "Eddie Yue Wai-man",
+  "slug": "eddie-yue-wai-man",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Head of Hong Kong Monetary Authority since 2019.",
+  "tags": [
+   "cn",
+   "central-banks"
+  ],
+  "wikidataId": "Q67932795",
+  "birthDate": "1965-01-01",
+  "country": "People's Republic of China",
+  "nationality": "People's Republic of China",
+  "photo": {
+   "src": "/people/eddie-yue-wai-man.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of Eddie Yue Wai-man, Head of Hong Kong Monetary Authority",
+   "licence": "CC BY 3.0",
+   "author": "中国新闻网",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Eddie_Yue_Wai_Man.jpg"
+  },
+  "positions": [
+   {
+    "office": "Head of Hong Kong Monetary Authority",
+    "officeType": "central-bank",
+    "jurisdiction": "Hong Kong Monetary Authority, People's Republic of China",
+    "iso2": "CN",
+    "start": "2019-10-01"
+   }
+  ],
+  "biography": [
+   "Eddie Yue Wai-man is the Head of Hong Kong Monetary Authority since 2019.",
+   "Hong Kong Monetary Authority sets monetary policy for People's Republic of China, which makes its head one of the few officials whose decisions reach every borrower and saver in the country without passing through a legislature."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q67932795",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata central bank leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-01",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-02T23:18:07.361Z",
+  "updated_at": "2026-09-02T23:18:07.361Z",
+  "relatedPeople": [
+   {
+    "href": "/people/li-qiang",
+    "label": "Head of government: Li Qiang"
+   },
+   {
+    "href": "/people/xi-jinping",
+    "label": "Head of state: Xi Jinping"
+   },
+   {
+    "href": "/people/dong-jun",
+    "label": "Minister of National Defense of the People's…: Dong Jun"
+   },
+   {
+    "href": "/people/han-jun",
+    "label": "Minister of Agriculture and Rural Affairs: Han Jun"
+   },
+   {
+    "href": "/people/he-rong",
+    "label": "Minister of Justice of the People's Republic…: He Rong"
+   },
+   {
+    "href": "/people/huai-jinpeng",
+    "label": "Minister of Education of the People's Republ…: Huai Jinpeng"
+   },
+   {
+    "href": "/people/huang-runqiu",
+    "label": "Minister of Ecology and Environment: Huang Runqiu"
+   },
+   {
+    "href": "/people/lan-foan",
+    "label": "Minister of Finance of the People's Republic…: Lan Fo'an"
+   }
+  ]
+ },
+ {
+  "id": "person-fatih-karahan",
+  "name": "Fatih Karahan",
+  "fullName": "Fatih Karahan",
+  "slug": "fatih-karahan",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Governor of the Central Bank of Turkey since 2024.",
+  "tags": [
+   "tr",
+   "central-banks"
+  ],
+  "wikidataId": "Q102691647",
+  "birthDate": "1982-01-01",
+  "birthPlace": "Eskişehir Province",
+  "country": "Turkey",
+  "nationality": "Turkey",
+  "positions": [
+   {
+    "office": "Governor of the Central Bank of Turkey",
+    "officeType": "central-bank",
+    "jurisdiction": "Central Bank of the Republic of Turkey, Turkey",
+    "iso2": "TR",
+    "start": "2024-02-03"
+   }
+  ],
+  "biography": [
+   "Fatih Karahan is the Governor of the Central Bank of Turkey since 2024.",
+   "Central Bank of the Republic of Turkey sets monetary policy for Turkey, which makes its head one of the few officials whose decisions reach every borrower and saver in the country without passing through a legislature."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q102691647",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata central bank leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-01",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-02T23:18:06.662Z",
+  "updated_at": "2026-09-02T23:18:06.662Z",
+  "relatedPeople": [
+   {
+    "href": "/people/recep-tayyip-erdogan",
+    "label": "Head of state: Recep Tayyip Erdoğan"
+   },
+   {
+    "href": "/people/hakan-fidan",
+    "label": "Minister of Foreign Affairs: Hakan Fidan"
+   },
+   {
+    "href": "/people/abdulkadir-uraloglu",
+    "label": "minister of Transport and Infrastructure: Abdulkadir Uraloğlu"
+   },
+   {
+    "href": "/people/kemal-memisoglu",
+    "label": "Minister of Health: Kemal Memişoğlu"
+   },
+   {
+    "href": "/people/mustafa-ciftci",
+    "label": "Interior Minister of Turkey: Mustafa Çiftçi"
+   },
+   {
+    "href": "/people/yasar-guler",
+    "label": "Minister of National Defence: Yaşar Güler"
+   }
+  ]
+ },
+ {
+  "id": "person-gaston-reinesch",
+  "name": "Gaston Reinesch",
+  "fullName": "Gaston Reinesch",
+  "slug": "gaston-reinesch",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Chairman of the Central Bank of Luxembourg since 2013.",
+  "tags": [
+   "lu",
+   "central-banks"
+  ],
+  "wikidataId": "Q118496",
+  "birthDate": "1958-05-17",
+  "birthPlace": "Luxembourg",
+  "country": "Luxembourg",
+  "nationality": "Luxembourg",
+  "photo": {
+   "src": "/people/gaston-reinesch.jpg",
+   "width": 640,
+   "height": 960,
+   "alt": "Portrait of Gaston Reinesch, Chairman of the Central Bank of Luxembourg",
+   "licence": "CC BY 4.0",
+   "author": "Jennifer Jacquemart - European Commission",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gaston_Reinesch_2025_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "Chairman of the Central Bank of Luxembourg",
+    "officeType": "central-bank",
+    "jurisdiction": "Central Bank of Luxembourg, Luxembourg",
+    "iso2": "LU",
+    "start": "2013-01-01"
+   }
+  ],
+  "biography": [
+   "Gaston Reinesch is the Chairman of the Central Bank of Luxembourg since 2013.",
+   "Central Bank of Luxembourg sets monetary policy for Luxembourg, which makes its head one of the few officials whose decisions reach every borrower and saver in the country without passing through a legislature."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q118496",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata central bank leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-01",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-02T23:18:06.662Z",
+  "updated_at": "2026-09-02T23:18:06.662Z",
+  "relatedPeople": [
+   {
+    "href": "/people/luc-frieden",
+    "label": "Head of government: Luc Frieden"
+   },
+   {
+    "href": "/people/guillaume-v-grand-duke-of-luxembourg",
+    "label": "Head of state: Guillaume V, Grand Duke of Luxembourg"
+   },
+   {
+    "href": "/people/claude-meisch",
+    "label": "minister for Education, Children and Youth: Claude Meisch"
+   },
+   {
+    "href": "/people/yuriko-backes",
+    "label": "Minister of Defence: Yuriko Backes"
+   },
+   {
+    "href": "/people/elisabeth-margue",
+    "label": "minister for Justice: Elisabeth Margue"
+   },
+   {
+    "href": "/people/gilles-roth",
+    "label": "minister for Finance: Gilles Roth"
+   },
+   {
+    "href": "/people/martine-deprez",
+    "label": "minister of Health: Martine Deprez"
+   },
+   {
+    "href": "/people/stephanie-obertin",
+    "label": "minister for Higher Education and Research: Stéphanie Obertin"
+   }
+  ]
+ },
+ {
+  "id": "person-gediminas-simkus",
+  "name": "Gediminas Šimkus",
+  "fullName": "Gediminas Šimkus",
+  "slug": "gediminas-simkus",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Governor of the Bank of Lithuania since 2021.",
+  "tags": [
+   "lt",
+   "central-banks"
+  ],
+  "wikidataId": "Q109496885",
+  "birthDate": "1979-06-24",
+  "country": "Lithuania",
+  "nationality": "Lithuania",
+  "photo": {
+   "src": "/people/gediminas-simkus.jpg",
+   "width": 640,
+   "height": 495,
+   "alt": "Portrait of Gediminas Šimkus, Governor of the Bank of Lithuania",
+   "licence": "CC0",
+   "author": "Lietuvos Bankas",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gediminas%C5%A0imkus.jpg"
+  },
+  "positions": [
+   {
+    "office": "Governor of the Bank of Lithuania",
+    "officeType": "central-bank",
+    "jurisdiction": "Bank of Lithuania, Lithuania",
+    "iso2": "LT",
+    "start": "2021-01-01"
+   }
+  ],
+  "biography": [
+   "Gediminas Šimkus is the Governor of the Bank of Lithuania since 2021.",
+   "Bank of Lithuania sets monetary policy for Lithuania, which makes its head one of the few officials whose decisions reach every borrower and saver in the country without passing through a legislature."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q109496885",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata central bank leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-01",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-02T23:18:05.538Z",
+  "updated_at": "2026-09-02T23:18:05.538Z",
+  "relatedPeople": [
+   {
+    "href": "/people/mindaugas-sinkevicius",
+    "label": "Head of government: Mindaugas Sinkevičius"
+   },
+   {
+    "href": "/people/gitanas-nauseda",
+    "label": "Head of state: Gitanas Nausėda"
+   },
+   {
+    "href": "/people/edvinas-griksas",
+    "label": "Minister of Economy and Innovation of Lithua…: Edvinas Grikšas"
+   },
+   {
+    "href": "/people/ieva-andriulaityte",
+    "label": "Minister of Environment: Ieva Andriulaitytė"
+   },
+   {
+    "href": "/people/juras-taminskas",
+    "label": "Minister of Transport and Communications of …: Juras Taminskas"
+   },
+   {
+    "href": "/people/kestutis-budrys",
+    "label": "Minister of Foreign Affairs: Kęstutis Budrys"
+   },
+   {
+    "href": "/people/kestutis-mazeika",
+    "label": "Minister of Agriculture: Kęstutis Mažeika"
+   },
+   {
+    "href": "/people/linas-kukuraitis",
+    "label": "Minister of Health of Lithuania: Linas Kukuraitis"
+   }
+  ]
+ },
+ {
+  "id": "person-jasmina-selimovic",
+  "name": "Jasmina Selimović",
+  "fullName": "Jasmina Selimović",
+  "slug": "jasmina-selimovic",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Governor of the Central Bank of Bosnia and Herzegovina since 2024.",
+  "tags": [
+   "ba",
+   "central-banks"
+  ],
+  "wikidataId": "Q137599400",
+  "birthDate": "1979-07-29",
+  "birthPlace": "Sarajevo",
+  "country": "Bosnia and Herzegovina",
+  "nationality": "Bosnia and Herzegovina",
+  "positions": [
+   {
+    "office": "Governor of the Central Bank of Bosnia and Herzegovina",
+    "officeType": "central-bank",
+    "jurisdiction": "Central Bank of Bosnia and Herzegovina, Bosnia and Herzegovina",
+    "iso2": "BA",
+    "start": "2024-01-03"
+   }
+  ],
+  "biography": [
+   "Jasmina Selimović is the Governor of the Central Bank of Bosnia and Herzegovina since 2024.",
+   "Central Bank of Bosnia and Herzegovina sets monetary policy for Bosnia and Herzegovina, which makes its head one of the few officials whose decisions reach every borrower and saver in the country without passing through a legislature."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q137599400",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata central bank leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-01",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-02T23:18:06.123Z",
+  "updated_at": "2026-09-02T23:18:06.123Z",
+  "relatedPeople": [
+   {
+    "href": "/people/borjana-kristo",
+    "label": "Head of government: Borjana Krišto"
+   },
+   {
+    "href": "/people/denis-becirovic",
+    "label": "Head of state: Denis Bećirović"
+   },
+   {
+    "href": "/people/elmedin-konakovic",
+    "label": "Minister of Foreign Affairs: Elmedin Konaković"
+   }
+  ]
+ },
+ {
+  "id": "person-jorgovanka-tabakovic",
+  "name": "Jorgovanka Tabaković",
+  "fullName": "Jorgovanka Tabaković",
+  "slug": "jorgovanka-tabakovic",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Governor of the National Bank of Serbia since 2012.",
+  "tags": [
+   "rs",
+   "central-banks"
+  ],
+  "wikidataId": "Q1263807",
+  "birthDate": "1960-03-20",
+  "birthPlace": "Vushtrri",
+  "country": "Serbia",
+  "nationality": "Serbia",
+  "photo": {
+   "src": "/people/jorgovanka-tabakovic.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of Jorgovanka Tabaković, Governor of the National Bank of Serbia",
+   "licence": "CC BY-SA 3.0",
+   "author": "Medija centar Beograd",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jorgovanka_Tabakovi%C4%87_Crop.jpg"
+  },
+  "positions": [
+   {
+    "office": "Governor of the National Bank of Serbia",
+    "officeType": "central-bank",
+    "jurisdiction": "National Bank of Serbia, Serbia",
+    "iso2": "RS",
+    "start": "2012-08-06"
+   }
+  ],
+  "biography": [
+   "Jorgovanka Tabaković is the Governor of the National Bank of Serbia since 2012.",
+   "National Bank of Serbia sets monetary policy for Serbia, which makes its head one of the few officials whose decisions reach every borrower and saver in the country without passing through a legislature."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q1263807",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata central bank leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-01",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-02T23:18:07.160Z",
+  "updated_at": "2026-09-02T23:18:07.160Z",
+  "relatedPeople": [
+   {
+    "href": "/people/uro-macut",
+    "label": "Head of government: Đuro Macut"
+   },
+   {
+    "href": "/people/aleksandar-vucic",
+    "label": "Head of state: Aleksandar Vučić"
+   },
+   {
+    "href": "/people/bela-balint",
+    "label": "Minister of Science, Technological Developme…: Béla Bálint"
+   },
+   {
+    "href": "/people/danica-grujicic",
+    "label": "Health Minister of Serbia: Danica Grujičić"
+   },
+   {
+    "href": "/people/dubravka-edovic",
+    "label": "Minister of Energy and Mining: Dubravka Đedović"
+   },
+   {
+    "href": "/people/jelena-tanaskovic",
+    "label": "Minister of Agriculture: Jelena Tanasković"
+   },
+   {
+    "href": "/people/tomislav-momirovic",
+    "label": "Minister of Internal and Foreign Trade: Tomislav Momirović"
+   }
+  ]
+ },
+ {
+  "id": "person-kareem-michael",
+  "name": "Kareem Michael",
+  "fullName": "Kareem Michael",
+  "slug": "kareem-michael",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Governor of the Central Bank of Belize since 2021.",
+  "tags": [
+   "bz",
+   "central-banks"
+  ],
+  "wikidataId": "Q110553515",
+  "country": "Belize",
+  "nationality": "Belize",
+  "positions": [
+   {
+    "office": "Governor of the Central Bank of Belize",
+    "officeType": "central-bank",
+    "jurisdiction": "Central Bank of Belize, Belize",
+    "iso2": "BZ",
+    "start": "2021-12-06"
+   }
+  ],
+  "biography": [
+   "Kareem Michael is the Governor of the Central Bank of Belize since 2021.",
+   "Central Bank of Belize sets monetary policy for Belize, which makes its head one of the few officials whose decisions reach every borrower and saver in the country without passing through a legislature."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q110553515",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata central bank leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-01",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-02T23:18:05.538Z",
+  "updated_at": "2026-09-02T23:18:05.538Z",
+  "relatedPeople": [
+   {
+    "href": "/people/johnny-briceno",
+    "label": "Head of government: Johnny Briceño"
+   },
+   {
+    "href": "/people/louise-blenman",
+    "label": "Chief Justice of Belize: Louise Blenman"
+   },
+   {
+    "href": "/people/anthony-mahler",
+    "label": "Minister of Youth, Sports and Transport: Anthony Mahler"
+   },
+   {
+    "href": "/people/francis-fonseca",
+    "label": "Minister of Foreign Affairs: Francis Fonseca"
+   },
+   {
+    "href": "/people/kevin-bernard",
+    "label": "Minister of Health: Kevin Bernard"
+   },
+   {
+    "href": "/people/oscar-requena",
+    "label": "Minister of Education, Culture, Science & Te…: Oscar Requena"
+   }
+  ]
+ },
+ {
+  "id": "person-leonardo-villar-gomez",
+  "name": "Leonardo Villar Gómez",
+  "fullName": "Leonardo Villar Gómez",
+  "slug": "leonardo-villar-gomez",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Manager of the Banco de la República since 2021.",
+  "tags": [
+   "co",
+   "central-banks"
+  ],
+  "wikidataId": "Q104783211",
+  "birthDate": "1959-06-26",
+  "birthPlace": "Bogotá",
+  "country": "Colombia",
+  "nationality": "Colombia",
+  "photo": {
+   "src": "/people/leonardo-villar-gomez.jpg",
+   "width": 640,
+   "height": 524,
+   "alt": "Portrait of Leonardo Villar Gómez, Manager of the Banco de la República",
+   "licence": "CC BY 4.0",
+   "author": "Mahbhiro",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Leonardo_Villar_G%C3%B3mez_en_2023.jpg"
+  },
+  "positions": [
+   {
+    "office": "Manager of the Banco de la República",
+    "officeType": "central-bank",
+    "jurisdiction": "Banco de la República, Colombia",
+    "iso2": "CO",
+    "start": "2021-01-04"
+   }
+  ],
+  "biography": [
+   "Leonardo Villar Gómez is the Manager of the Banco de la República since 2021.",
+   "Banco de la República sets monetary policy for Colombia, which makes its head one of the few officials whose decisions reach every borrower and saver in the country without passing through a legislature."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q104783211",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata central bank leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-01",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-02T23:18:05.734Z",
+  "updated_at": "2026-09-02T23:18:05.734Z",
+  "relatedPeople": [
+   {
+    "href": "/people/gustavo-francisco-petro-urrego",
+    "label": "Head of government: Gustavo Francisco Petro Urrego"
+   },
+   {
+    "href": "/people/abelardo-de-la-espriella",
+    "label": "Head of state: Abelardo de la Espriella"
+   },
+   {
+    "href": "/people/augusto-alfonso-ocampo-camacho",
+    "label": "Minister of Justice and Law of Colombia: Augusto Alfonso Ocampo Camacho"
+   },
+   {
+    "href": "/people/susana-muhamad",
+    "label": "Minister of Environment, Housing and Territo…: Susana Muhamad"
+   }
+  ]
+ },
+ {
+  "id": "person-marie-anne-poussin-delmas",
+  "name": "Marie-Anne Poussin-Delmas",
+  "fullName": "Marie-Anne Poussin-Delmas",
+  "slug": "marie-anne-poussin-delmas",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Head of Institut d'émission d'outre-mer since 2017.",
+  "tags": [
+   "fr",
+   "central-banks"
+  ],
+  "wikidataId": "Q63117368",
+  "birthDate": "1958-04-16",
+  "birthPlace": "La Garenne-Colombes",
+  "country": "France",
+  "nationality": "France",
+  "photo": {
+   "src": "/people/marie-anne-poussin-delmas.jpg",
+   "width": 640,
+   "height": 962,
+   "alt": "Portrait of Marie-Anne Poussin-Delmas, Head of Institut d'émission d'outre-mer",
+   "licence": "CC BY-SA 4.0",
+   "author": "Communication.IEDOM-IEOM",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mari-Anne.jpg"
+  },
+  "positions": [
+   {
+    "office": "Head of Institut d'émission d'outre-mer",
+    "officeType": "central-bank",
+    "jurisdiction": "Institut d'émission d'outre-mer, France",
+    "iso2": "FR",
+    "start": "2017-04-03"
+   }
+  ],
+  "biography": [
+   "Marie-Anne Poussin-Delmas is the Head of Institut d'émission d'outre-mer since 2017.",
+   "Institut d'émission d'outre-mer sets monetary policy for France, which makes its head one of the few officials whose decisions reach every borrower and saver in the country without passing through a legislature."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q63117368",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata central bank leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-01",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-02T23:18:05.928Z",
+  "updated_at": "2026-09-02T23:18:05.928Z",
+  "relatedPeople": [
+   {
+    "href": "/people/sebastien-lecornu",
+    "label": "Head of government: Sébastien Lecornu"
+   },
+   {
+    "href": "/people/emmanuel-macron",
+    "label": "Head of state: Emmanuel Macron"
+   },
+   {
+    "href": "/people/edouard-geffray",
+    "label": "French Education Minister: Édouard Geffray"
+   },
+   {
+    "href": "/people/jean-marie-albouy",
+    "label": "président du tribunal de commerce de Nîmes: Jean-Marie Albouy"
+   },
+   {
+    "href": "/people/jean-noel-barrot",
+    "label": "Minister of Foreign Affairs: Jean-Noël Barrot"
+   },
+   {
+    "href": "/people/carole-grandjean",
+    "label": "Minister Delegate for Vocational Education a…: Carole Grandjean"
+   },
+   {
+    "href": "/people/clara-chappaz",
+    "label": "Secretary of State for Digital Affairs: Clara Chappaz"
+   },
+   {
+    "href": "/people/clement-beaune",
+    "label": "Minister Delegate for Transport: Clément Beaune"
+   }
+  ]
+ },
+ {
+  "id": "person-martin-schlegel",
+  "name": "Martin Schlegel",
+  "fullName": "Martin Schlegel",
+  "slug": "martin-schlegel",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Chairman of the Governing Board of the Swiss National Bank since 2024.",
+  "tags": [
+   "li",
+   "central-banks"
+  ],
+  "wikidataId": "Q117352902",
+  "birthDate": "1976-08-20",
+  "country": "Liechtenstein",
+  "nationality": "Liechtenstein",
+  "photo": {
+   "src": "/people/martin-schlegel.jpg",
+   "width": 640,
+   "height": 896,
+   "alt": "Portrait of Martin Schlegel, Chairman of the Governing Board of the Swiss National Bank",
+   "licence": "CC BY 4.0",
+   "author": "Dominic Büttner",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Schlegel_Martin.jpg"
+  },
+  "positions": [
+   {
+    "office": "Chairman of the Governing Board of the Swiss National Bank",
+    "officeType": "central-bank",
+    "jurisdiction": "Swiss National Bank, Liechtenstein",
+    "iso2": "LI",
+    "start": "2024-10-01"
+   }
+  ],
+  "biography": [
+   "Martin Schlegel is the Chairman of the Governing Board of the Swiss National Bank since 2024.",
+   "Swiss National Bank sets monetary policy for Liechtenstein, which makes its head one of the few officials whose decisions reach every borrower and saver in the country without passing through a legislature."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q117352902",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata central bank leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-01",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-02T23:18:05.336Z",
+  "updated_at": "2026-09-02T23:18:05.336Z",
+  "relatedPeople": [
+   {
+    "href": "/people/brigitte-haas",
+    "label": "Head of government: Brigitte Haas"
+   },
+   {
+    "href": "/people/hans-adam-ii-prince-of-liechtenstein",
+    "label": "Head of state: Hans-Adam II, Prince of Liechtenstein"
+   }
+  ]
+ },
+ {
+  "id": "person-mugur-isarescu",
+  "name": "Mugur Isărescu",
+  "fullName": "Mugur Isărescu",
+  "slug": "mugur-isarescu",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Governor of the National Bank of Romania since 2000.",
+  "tags": [
+   "ro",
+   "central-banks"
+  ],
+  "wikidataId": "Q255022",
+  "birthDate": "1949-08-01",
+  "birthPlace": "Drăgășani",
+  "country": "Romania",
+  "nationality": "Romania",
+  "photo": {
+   "src": "/people/mugur-isarescu.jpg",
+   "width": 640,
+   "height": 852,
+   "alt": "Portrait of Mugur Isărescu, Governor of the National Bank of Romania",
+   "licence": "Public domain",
+   "author": "Presidential Administration of Romania",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mugur_Is%C4%83rescu_17_February_2025_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "Governor of the National Bank of Romania",
+    "officeType": "central-bank",
+    "jurisdiction": "National Bank of Romania, Romania",
+    "iso2": "RO",
+    "start": "2000-12-28"
+   }
+  ],
+  "biography": [
+   "Mugur Isărescu is the Governor of the National Bank of Romania since 2000.",
+   "National Bank of Romania sets monetary policy for Romania, which makes its head one of the few officials whose decisions reach every borrower and saver in the country without passing through a legislature."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q255022",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata central bank leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-01",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-02T23:18:06.927Z",
+  "updated_at": "2026-09-02T23:18:06.927Z",
+  "relatedPeople": [
+   {
+    "href": "/people/ilie-bolojan",
+    "label": "Head of government: Ilie Bolojan"
+   },
+   {
+    "href": "/people/nicusor-dan",
+    "label": "Head of state: Nicușor Dan"
+   },
+   {
+    "href": "/people/alexandru-nazare",
+    "label": "Minister of Finance: Alexandru Nazare"
+   },
+   {
+    "href": "/people/diana-anda-buzoianu",
+    "label": "Minister of Environment, Water and Forests: Diana-Anda Buzoianu"
+   },
+   {
+    "href": "/people/florin-ionut-barbu",
+    "label": "Minister of Agriculture of Romania: Florin-Ionuț Barbu"
+   },
+   {
+    "href": "/people/lia-savonea",
+    "label": "President of the High Court of Cassation and…: Lia Savonea"
+   },
+   {
+    "href": "/people/oana-silvia-toiu",
+    "label": "Minister of Foreign Affairs of Romania: Oana-Silvia Țoiu"
+   },
+   {
+    "href": "/people/radu-dinel-miruta",
+    "label": "Minister of National Defence: Radu-Dinel Miruță"
+   }
+  ]
+ },
+ {
+  "id": "person-nandalal-weerasinghe",
+  "name": "Nandalal Weerasinghe",
+  "fullName": "Nandalal Weerasinghe",
+  "slug": "nandalal-weerasinghe",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Governor of the Central Bank of Sri Lanka since 2022.",
+  "tags": [
+   "lk",
+   "central-banks"
+  ],
+  "wikidataId": "Q111493511",
+  "country": "Sri Lanka",
+  "nationality": "Sri Lanka",
+  "positions": [
+   {
+    "office": "Governor of the Central Bank of Sri Lanka",
+    "officeType": "central-bank",
+    "jurisdiction": "Central Bank of Sri Lanka, Sri Lanka",
+    "iso2": "LK",
+    "start": "2022-04-08"
+   }
+  ],
+  "biography": [
+   "Nandalal Weerasinghe is the Governor of the Central Bank of Sri Lanka since 2022.",
+   "Central Bank of Sri Lanka sets monetary policy for Sri Lanka, which makes its head one of the few officials whose decisions reach every borrower and saver in the country without passing through a legislature."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q111493511",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata central bank leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-01",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-02T23:18:07.554Z",
+  "updated_at": "2026-09-02T23:18:07.554Z",
+  "relatedPeople": [
+   {
+    "href": "/people/harini-amarasuriya",
+    "label": "Head of government: Harini Amarasuriya"
+   },
+   {
+    "href": "/people/anura-kurankan-dissanayake",
+    "label": "Head of state: Anura Kurankan Dissanayake"
+   },
+   {
+    "href": "/people/ali-sabry",
+    "label": "Minister of Foreign Affairs of Sri Lanka: Ali Sabry"
+   },
+   {
+    "href": "/people/bandula-gunawardane",
+    "label": "Minister of Transport: Bandula Gunawardane"
+   },
+   {
+    "href": "/people/dinesh-gunawardena",
+    "label": "Minister of Home Affairs: Dinesh Gunawardena"
+   },
+   {
+    "href": "/people/kanchana-wijesekera",
+    "label": "Minister of Energy: Kanchana Wijesekera"
+   },
+   {
+    "href": "/people/mahinda-amaraweera",
+    "label": "Minister of Agriculture: Mahinda Amaraweera"
+   },
+   {
+    "href": "/people/nalin-fernando",
+    "label": "Minister of Trade: Nalin Fernando"
+   }
+  ]
+ },
+ {
+  "id": "person-olaf-sleijpen",
+  "name": "Olaf Sleijpen",
+  "fullName": "Olaf Sleijpen",
+  "slug": "olaf-sleijpen",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "President of De Nederlandsche Bank since 2025.",
+  "tags": [
+   "nl",
+   "central-banks"
+  ],
+  "wikidataId": "Q134962979",
+  "birthDate": "1970-08-10",
+  "birthPlace": "Wijlre",
+  "country": "Kingdom of the Netherlands",
+  "nationality": "Kingdom of the Netherlands",
+  "photo": {
+   "src": "/people/olaf-sleijpen.jpg",
+   "width": 640,
+   "height": 565,
+   "alt": "Portrait of Olaf Sleijpen, President of De Nederlandsche Bank",
+   "licence": "CC BY-SA 4.0",
+   "author": "Masshite",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Olaf_Sleijpen_2022.jpg"
+  },
+  "positions": [
+   {
+    "office": "President of De Nederlandsche Bank",
+    "officeType": "central-bank",
+    "jurisdiction": "De Nederlandsche Bank, Kingdom of the Netherlands",
+    "iso2": "NL",
+    "start": "2025-07-01"
+   }
+  ],
+  "biography": [
+   "Olaf Sleijpen is the President of De Nederlandsche Bank since 2025.",
+   "De Nederlandsche Bank sets monetary policy for Kingdom of the Netherlands, which makes its head one of the few officials whose decisions reach every borrower and saver in the country without passing through a legislature."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q134962979",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata central bank leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-01",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-02T23:18:06.123Z",
+  "updated_at": "2026-09-02T23:18:06.123Z",
+  "relatedPeople": [
+   {
+    "href": "/people/rob-jetten",
+    "label": "Head of government: Rob Jetten"
+   },
+   {
+    "href": "/people/william-alexander-of-the-netherlands",
+    "label": "Head of state: William Alexander of the Netherlands"
+   },
+   {
+    "href": "/people/jaimi-van-essen",
+    "label": "Minister of Agriculture: Jaimi van Essen"
+   }
+  ]
+ },
+ {
+  "id": "person-primoz-dolenc",
+  "name": "Primož Dolenc",
+  "fullName": "Primož Dolenc",
+  "slug": "primoz-dolenc",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Governor of the Bank of Slovenia since 2025.",
+  "tags": [
+   "si",
+   "central-banks"
+  ],
+  "wikidataId": "Q114322273",
+  "birthDate": "1976-01-01",
+  "country": "Slovenia",
+  "nationality": "Slovenia",
+  "positions": [
+   {
+    "office": "Governor of the Bank of Slovenia",
+    "officeType": "central-bank",
+    "jurisdiction": "Bank of Slovenia, Slovenia",
+    "iso2": "SI",
+    "start": "2025-01-09"
+   }
+  ],
+  "biography": [
+   "Primož Dolenc is the Governor of the Bank of Slovenia since 2025.",
+   "Bank of Slovenia sets monetary policy for Slovenia, which makes its head one of the few officials whose decisions reach every borrower and saver in the country without passing through a legislature."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q114322273",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata central bank leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-01",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-02T23:18:06.353Z",
+  "updated_at": "2026-09-02T23:18:06.353Z",
+  "relatedPeople": [
+   {
+    "href": "/people/janez-jansa",
+    "label": "Head of government: Janez Janša"
+   },
+   {
+    "href": "/people/natasa-pirc-musar",
+    "label": "Head of state: Nataša Pirc Musar"
+   },
+   {
+    "href": "/people/alenka-bratusek",
+    "label": "Minister of Infrastructure: Alenka Bratušek"
+   },
+   {
+    "href": "/people/andreja-katic",
+    "label": "Justice Minister of Slovenia: Andreja Katič"
+   },
+   {
+    "href": "/people/bostjan-poklukar",
+    "label": "Minister of the Interior: Boštjan Poklukar"
+   },
+   {
+    "href": "/people/emilija-stojmenova-duh",
+    "label": "Minister without Portfolio for Digital Trans…: Emilija Stojmenova Duh"
+   },
+   {
+    "href": "/people/klemen-bostjancic",
+    "label": "Slovenian finance minister: Klemen Boštjančič"
+   },
+   {
+    "href": "/people/marjan-sarec",
+    "label": "Minister of Defence: Marjan Šarec"
+   }
+  ]
+ },
+ {
+  "id": "person-raman-halowchanka",
+  "name": "Raman Halowchanka",
+  "fullName": "Raman Halowchanka",
+  "slug": "raman-halowchanka",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Chairman of the Board of the National Bank of the Republic of Belarus since 2025.",
+  "tags": [
+   "by",
+   "central-banks"
+  ],
+  "wikidataId": "Q27043179",
+  "birthDate": "1973-08-10",
+  "birthPlace": "Zhodzina",
+  "country": "Belarus",
+  "nationality": "Belarus",
+  "photo": {
+   "src": "/people/raman-halowchanka.jpg",
+   "width": 640,
+   "height": 909,
+   "alt": "Portrait of Raman Halowchanka, Chairman of the Board of the National Bank of the Republic of Belarus",
+   "licence": "CC BY 4.0",
+   "author": "Government of the Russian Federation",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Roman_Golovchenko_(2020-09-03)(portrait).jpg"
+  },
+  "positions": [
+   {
+    "office": "Chairman of the Board of the National Bank of the Republic of Belarus",
+    "officeType": "central-bank",
+    "jurisdiction": "National Bank of the Republic of Belarus, Belarus",
+    "iso2": "BY",
+    "start": "2025-03-10"
+   }
+  ],
+  "biography": [
+   "Raman Halowchanka is the Chairman of the Board of the National Bank of the Republic of Belarus since 2025.",
+   "National Bank of the Republic of Belarus sets monetary policy for Belarus, which makes its head one of the few officials whose decisions reach every borrower and saver in the country without passing through a legislature."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q27043179",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata central bank leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-01",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-02T23:18:04.796Z",
+  "updated_at": "2026-09-02T23:18:04.796Z",
+  "relatedPeople": [
+   {
+    "href": "/people/alexander-turchyn",
+    "label": "Head of government: Alexander Turchyn"
+   },
+   {
+    "href": "/people/alexander-lukashenka",
+    "label": "Head of state: Alexander Lukashenka"
+   },
+   {
+    "href": "/people/jury-sieliviorstaw",
+    "label": "Minister of Finance of the Republic of Belarus: Jury Sieliviorstaw"
+   },
+   {
+    "href": "/people/sergei-maslyak",
+    "label": "Minister of Natural Resources and Environmen…: Sergei Maslyak"
+   },
+   {
+    "href": "/people/viktar-khrenin",
+    "label": "Defence Minister of Belarus: Viktar Khrenin"
+   },
+   {
+    "href": "/people/alexander-khadzhayew",
+    "label": "Minister of Health of the Republic of Belarus: Alexander Khadzhayew"
+   },
+   {
+    "href": "/people/alexei-lyakhnovich",
+    "label": "Minister of Transport and Communications of …: Alexei Lyakhnovich"
+   },
+   {
+    "href": "/people/andrei-kuznyatsow",
+    "label": "Minister of Industry of the Republic of Bela…: Andrei Kuznyatsow"
+   }
+  ]
+ },
+ {
+  "id": "person-rebeca-santos",
+  "name": "Rebeca Santos",
+  "fullName": "Rebeca Santos",
+  "slug": "rebeca-santos",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Governor of the Central Bank of Honduras since 2022.",
+  "tags": [
+   "hn",
+   "central-banks"
+  ],
+  "wikidataId": "Q111076732",
+  "birthDate": "1963-01-01",
+  "country": "Honduras",
+  "nationality": "Honduras",
+  "photo": {
+   "src": "/people/rebeca-santos.jpg",
+   "width": 640,
+   "height": 425,
+   "alt": "Portrait of Rebeca Santos, Governor of the Central Bank of Honduras",
+   "licence": "CC BY-SA 4.0",
+   "author": "Gobierno de Honduras",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rebeca_Santos.jpg"
+  },
+  "positions": [
+   {
+    "office": "Governor of the Central Bank of Honduras",
+    "officeType": "central-bank",
+    "jurisdiction": "Central Bank of Honduras, Honduras",
+    "iso2": "HN",
+    "start": "2022-01-27"
+   }
+  ],
+  "biography": [
+   "Rebeca Santos is the Governor of the Central Bank of Honduras since 2022.",
+   "Central Bank of Honduras sets monetary policy for Honduras, which makes its head one of the few officials whose decisions reach every borrower and saver in the country without passing through a legislature."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q111076732",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata central bank leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-01",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-02T23:18:06.353Z",
+  "updated_at": "2026-09-02T23:18:06.353Z",
+  "relatedPeople": [
+   {
+    "href": "/people/iris-xiomara-castro-de-zelaya",
+    "label": "Head of government: Iris Xiomara Castro de Zelaya"
+   },
+   {
+    "href": "/people/nasry-asfura",
+    "label": "Head of state: Nasry Asfura"
+   }
+  ]
+ },
+ {
+  "id": "person-rhee-changyong",
+  "name": "Rhee Changyong",
+  "fullName": "Rhee Changyong",
+  "slug": "rhee-changyong",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Governor of the Bank of Korea since 2022.",
+  "tags": [
+   "kr",
+   "central-banks"
+  ],
+  "wikidataId": "Q12612865",
+  "birthDate": "1960-05-16",
+  "country": "South Korea",
+  "nationality": "South Korea",
+  "positions": [
+   {
+    "office": "Governor of the Bank of Korea",
+    "officeType": "central-bank",
+    "jurisdiction": "Bank of Korea, South Korea",
+    "iso2": "KR",
+    "start": "2022-04-21"
+   }
+  ],
+  "biography": [
+   "Rhee Changyong is the Governor of the Bank of Korea since 2022.",
+   "Bank of Korea sets monetary policy for South Korea, which makes its head one of the few officials whose decisions reach every borrower and saver in the country without passing through a legislature."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q12612865",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata central bank leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-01",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-02T23:18:06.662Z",
+  "updated_at": "2026-09-02T23:18:06.662Z",
+  "relatedPeople": [
+   {
+    "href": "/people/han-seong-sook",
+    "label": "Head of government: Han Seong-sook"
+   },
+   {
+    "href": "/people/lee-jae-myung",
+    "label": "Head of state: Lee Jae Myung"
+   },
+   {
+    "href": "/people/jo-hee-de",
+    "label": "Chief Justice of the Supreme Court of Korea: Jo Hee-de"
+   },
+   {
+    "href": "/people/cho-kyoo-hong",
+    "label": "Minister of Health and Welfare: Cho Kyoo-hong"
+   },
+   {
+    "href": "/people/han-hwa-jin",
+    "label": "Minister of the Environment: Han Hwa-jin"
+   },
+   {
+    "href": "/people/jung-hwang-keun",
+    "label": "Minister of Agriculture, Food and Rural Affa…: Jung Hwang-keun"
+   },
+   {
+    "href": "/people/lee-ju-ho",
+    "label": "Minister of Education: Lee Ju-ho"
+   },
+   {
+    "href": "/people/park-jin",
+    "label": "Foreign minister of South Korea: Park Jin"
+   }
+  ]
+ },
+ {
+  "id": "person-vitai-ratanakorn",
+  "name": "Vitai Ratanakorn",
+  "fullName": "Vitai Ratanakorn",
+  "slug": "vitai-ratanakorn",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Governor of the Bank of Thailand since 2025.",
+  "tags": [
+   "th",
+   "central-banks"
+  ],
+  "wikidataId": "Q135439502",
+  "birthDate": "1970-09-15",
+  "country": "Thailand",
+  "nationality": "Thailand",
+  "positions": [
+   {
+    "office": "Governor of the Bank of Thailand",
+    "officeType": "central-bank",
+    "jurisdiction": "Bank of Thailand, Thailand",
+    "iso2": "TH",
+    "start": "2025-10-01"
+   }
+  ],
+  "biography": [
+   "Vitai Ratanakorn is the Governor of the Bank of Thailand since 2025.",
+   "Bank of Thailand sets monetary policy for Thailand, which makes its head one of the few officials whose decisions reach every borrower and saver in the country without passing through a legislature."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q135439502",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata central bank leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-01",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-02T23:18:06.662Z",
+  "updated_at": "2026-09-02T23:18:06.662Z",
+  "relatedPeople": [
+   {
+    "href": "/people/vajiralongkorn",
+    "label": "Head of state: Vajiralongkorn"
+   },
+   {
+    "href": "/people/anutin-charnvirakul",
+    "label": "Minister of Interior of Thailand: Anutin Charnvirakul"
+   },
+   {
+    "href": "/people/adul-boonthumjaroen",
+    "label": "Minister of Defence of Thailand: Adul Boonthumjaroen"
+   },
+   {
+    "href": "/people/akanat-promphan",
+    "label": "Minister of Energy: Akanat Promphan"
+   },
+   {
+    "href": "/people/chaichanok-chidchob",
+    "label": "Minister of Digital Economy and Society: Chaichanok Chidchob"
+   },
+   {
+    "href": "/people/ekniti-nitithanprapas",
+    "label": "Minister of Finance of Thailand: Ekniti Nitithanprapas"
+   },
+   {
+    "href": "/people/pattana-promphat",
+    "label": "Minister of Public Health: Pattana Promphat"
+   },
+   {
+    "href": "/people/phipat-ratchakitprakarn",
+    "label": "Minister of Transport of Thailand: Phipat Ratchakitprakarn"
+   }
+  ]
+ }
+]
