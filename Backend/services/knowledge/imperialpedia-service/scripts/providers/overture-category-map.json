@@ -1,0 +1,81 @@
+{
+  "restaurant": "restaurants", "casual_eatery": "restaurants", "fine_dining_restaurant": "restaurants",
+  "fast_food_restaurant": "fast-food", "cafe": "cafes-coffee-shops", "coffee_shop": "cafes-coffee-shops",
+  "bakery": "bakeries", "bar": "nightclubs", "pub": "nightclubs", "night_club": "nightclubs",
+  "chinese_restaurant": "chinese-restaurants", "italian_restaurant": "italian-restaurants",
+  "japanese_restaurant": "japanese-restaurants", "mexican_restaurant": "mexican-restaurants",
+  "indian_restaurant": "indian-restaurants",
+
+  "personal_or_beauty_service": "beauty-wellness", "personal_care_and_beauty_store": "beauty-wellness",
+  "hair_salon": "hair-salons", "barber": "barbershops", "nail_salon": "nail-salons",
+  "spa": "spas", "massage": "massage-therapy", "wellness_service": "beauty-wellness",
+  "gym": "gyms-fitness-centres", "fitness_studio": "gyms-fitness-centres",
+  "sport_or_fitness_facility": "gyms-fitness-centres", "yoga_studio": "yoga-studios",
+
+  "financial_service": "financial-services", "bank_or_credit_union": "banks-credit-unions",
+  "atm": "banks-credit-unions", "accounting_service": "accountants", "tax_service": "tax-consultants",
+  "insurance_agency": "insurance-brokers", "mortgage_broker": "mortgage-brokers",
+  "financial_advisor": "financial-advisors",
+
+  "real_estate_service": "real-estate", "real_estate_agent": "estate-agents",
+  "property_management": "property-management",
+
+  "attorney_or_law_firm": "legal-services", "legal_service": "legal-services", "notary": "notaries",
+
+  "professional_service": "professional-services", "b2b_office_and_professional_service": "professional-services",
+  "corporate_or_business_office": "professional-services", "technical_service": "it-services",
+  "design_service": "interior-designers", "media_service": "marketing-agencies",
+  "advertising_agency": "marketing-agencies", "printing_service": "professional-services",
+  "architect": "architects", "employment_agency": "recruitment-agencies",
+  "translation_service": "translation-services", "web_design": "web-design",
+
+  "health_care": "health-medical", "specialized_health_care": "health-medical",
+  "medical_service": "health-medical", "hospital": "health-medical",
+  "primary_care_or_general_clinic": "general-practitioners",
+  "diagnostics_imaging_or_lab_service": "health-medical",
+  "behavioral_or_mental_health_clinic": "health-medical",
+  "physical_medicine_and_rehabilitation": "physiotherapists",
+  "outpatient_care_facility": "health-medical", "surgery": "health-medical",
+  "reproductive_perinatal_and_womens_care": "health-medical",
+  "complementary_and_alternative_medicine": "health-medical",
+  "dental_clinic": "dentists", "dentist": "dentists",
+  "vision_or_eye_care_clinic": "opticians", "optometrist": "opticians",
+  "pharmacy_and_drug_store": "pharmacies", "veterinarian": "veterinarians",
+  "animal_or_pet_service": "veterinarians", "dermatologist": "dermatologists",
+
+  "home_service": "home-services", "building_or_construction_service": "home-services",
+  "hardware_home_and_garden_store": "home-services", "plumber": "plumbers",
+  "electrician": "electricians", "landscaping_service": "landscaping",
+  "cleaning_service": "cleaning-services", "laundry_service": "cleaning-services",
+  "pest_control_service": "pest-control", "locksmith": "locksmiths",
+  "roofing_service": "roofing-contractors", "painter": "painters-decorators",
+
+  "automotive_service": "automotive", "auto_repair": "auto-repair", "auto_dealer": "car-dealerships",
+  "car_wash": "car-wash-detailing", "rental_service": "car-rental", "driving_school": "driving-schools",
+  "parking": "automotive",
+
+  "hotel": "hotels-accommodation", "lodging": "hotels-accommodation",
+  "hostel": "hostels", "resort": "resorts", "bed_and_breakfast": "bed-breakfast",
+
+  "fashion_and_apparel_store": "clothing-stores", "food_and_beverage_store": "supermarkets",
+  "convenience_store": "supermarkets", "grocery_store": "supermarkets",
+  "electronics_store": "electronics-stores", "furniture_store": "furniture-stores",
+  "books_music_and_video_store": "bookshops", "flowers_and_gifts_store": "florists",
+  "jewelry_store": "jewellery-stores", "sporting_goods_store": "retail-shopping",
+  "second_hand_store": "retail-shopping", "specialty_store": "retail-shopping",
+  "shopping": "retail-shopping", "department_store": "retail-shopping",
+
+  "college_university": "universities-colleges", "place_of_learning": "schools",
+  "school": "schools", "specialty_school": "vocational-training",
+  "language_school": "language-schools", "music_school": "music-schools",
+  "tutoring_service": "tutoring-services", "library": "education-training",
+
+  "arts_and_entertainment": "events-entertainment", "art_gallery": "events-entertainment",
+  "music_venue": "event-venues", "movie_theater": "cinemas",
+  "event_or_party_service": "event-venues", "photographer": "photographers",
+  "caterer": "caterers", "wedding_service": "wedding-planners",
+
+  "shipping_or_delivery_service": "courier-services", "storage_facility": "removals-storage",
+  "taxi_service": "taxi-services", "public_transit_facility_or_service": "transport-logistics",
+  "travel_service": "transport-logistics"
+}
