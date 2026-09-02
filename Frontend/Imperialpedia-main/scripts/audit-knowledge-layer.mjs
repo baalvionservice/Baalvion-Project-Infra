@@ -17,12 +17,17 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 
-const generated = read('src/data/people/generated.json');
+const generated = [
+  ...read('src/data/people/generated.json'),
+  ...read('src/data/people/institutions.json'),
+];
 const countries = read('src/data/countries/countries.json');
 const curatedDir = path.join(ROOT, 'src/data/people');
 const curated = fs
   .readdirSync(curatedDir)
-  .filter((f) => f.endsWith('.json') && f !== 'generated.json')
+  // Sync outputs are arrays of records, not single curated profiles — reading
+  // one as a profile produces a phantom entry with no name or sources.
+  .filter((f) => f.endsWith('.json') && !['generated.json', 'institutions.json'].includes(f))
   .map((f) => JSON.parse(fs.readFileSync(path.join(curatedDir, f), 'utf8')));
 const people = [...curated, ...generated];
 
@@ -118,7 +123,12 @@ for (const p of people) {
     if (target && !slugs.has(target)) B(`profile ${p.slug} links missing profile: ${target}`);
   }
   const iso = p.positions?.[0]?.iso2;
+  // International organisation offices have no ISO by design — they answer to
+  // an institution, not a state.
   if (iso && !countryByIso.has(iso)) W(`profile ${p.slug} has ISO ${iso} with no country record`);
+  if (!iso && p.positions?.[0]?.officeType !== 'international-organization') {
+    W(`profile ${p.slug} has no jurisdiction recorded`);
+  }
 }
 
 // ── Report ────────────────────────────────────────────────────────────────

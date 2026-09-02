@@ -1,6 +1,7 @@
 import type { PersonEntity } from '@/types/person';
 import narendraModi from '@/data/people/narendra-modi.json';
 import generated from '@/data/people/generated.json';
+import institutions from '@/data/people/institutions.json';
 
 /**
  * Bundled person records: hand-curated profiles merged over the output of
@@ -12,9 +13,20 @@ import generated from '@/data/people/generated.json';
  */
 const CURATED = [narendraModi] as unknown as PersonEntity[];
 const curatedSlugs = new Set(CURATED.map((p) => p.slug));
+const SYNCED = [
+  ...(generated as unknown as PersonEntity[]),
+  ...(institutions as unknown as PersonEntity[]),
+];
+// One person can appear in more than one sync (an EU commissioner who is also a
+// national minister); first wins, and curated always outranks both.
+const seenSynced = new Set<string>();
 const PEOPLE: PersonEntity[] = [
   ...CURATED,
-  ...(generated as unknown as PersonEntity[]).filter((p) => !curatedSlugs.has(p.slug)),
+  ...SYNCED.filter((p) => {
+    if (curatedSlugs.has(p.slug) || seenSynced.has(p.slug)) return false;
+    seenSynced.add(p.slug);
+    return true;
+  }),
 ];
 
 export function listPeople(): PersonEntity[] {

@@ -164,7 +164,7 @@ async function main() {
   // from its own page precisely because someone wrote it up by hand.
   const curated = fs
     .readdirSync(CURATED_DIR)
-    .filter((f) => f.endsWith('.json') && f !== 'generated.json')
+    .filter((f) => f.endsWith('.json') && !['generated.json', 'institutions.json'].includes(f))
     .map((f) => JSON.parse(fs.readFileSync(path.join(CURATED_DIR, f), 'utf8')));
   const people = [...curated, ...JSON.parse(fs.readFileSync(PEOPLE, 'utf8'))];
 
