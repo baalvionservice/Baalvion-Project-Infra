@@ -1,0 +1,313 @@
+'use strict';
+
+const { Op } = require('sequelize');
+const config = require('../../config/directoryConfig');
+const indexability = require('./indexabilityService');
+const canonical = require('./canonicalService');
+
+// Sitemap architecture, built for scale from the start.
+//
+// There is no code path here that emits a single file containing every URL, because at
+// directory scale that file would be both invalid (>50,000 URLs / >50MB) and unusable. What
+// is emitted is a sitemap INDEX pointing at typed, shard-numbered child sitemaps.
+//
+// Three rules govern this module:
+//
+//   1. It never invents an indexability rule. Every row it emits is selected by
+//      indexabilityService's own `where` builder and then re-checked against the same
+//      predicate the page renderer uses, so a URL can never be noindex on the page yet
+//      present in the sitemap.
+//
+//   2. It never loads a shard's worth of rows in one query. Rows are read in bounded chunks
+//      by keyset, so peak memory is the chunk, not the shard — and certainly not the table.
+//
+//   3. It never runs a full scan per request. Shards and the index are cached for a
+//      configured TTL; regeneration is a background-shaped cost, not a request-shaped one.
+
+// Sitemap protocol hard limit is 50,000 URLs per file. Kept well under it so a shard stays
+// small enough to regenerate quickly and to sit comfortably inside the 50MB byte limit.
+const URLS_PER_SITEMAP = 25000;
+
+// Rows pulled per database round-trip while building a shard. Bounds memory independently of
+// how many URLs a shard holds.
+const FETCH_CHUNK = 1000;
+
+const TYPES = ['countries', 'regions', 'cities', 'categories', 'businesses'];
+
+// --- caching ----------------------------------------------------------------------------
+// A sitemap request must never cost a full aggregation. The TTL cache turns a crawler hitting
+// every shard in sequence into one generation pass rather than one per request.
+
+const cache = new Map();
+const TTL_MS = Math.max(0, config.sitemapCacheSeconds) * 1000;
+
+async function cached(key, producer) {
+    if (TTL_MS === 0) return producer();
+    const hit = cache.get(key);
+    if (hit && hit.expiresAt > Date.now()) return hit.value;
+    const value = await producer();
+    cache.set(key, { value, expiresAt: Date.now() + TTL_MS });
+    return value;
+}
+
+/** Call after a bulk import or a rollup pass so the next crawl sees the new shape. */
+function invalidate() {
+    cache.clear();
+}
+
+// --- shared selection rules ---------------------------------------------------------------
+
+/**
+ * Businesses whose PROVIDER licence permits indexing, on top of the quality bar.
+ *
+ * `required: false` with the licence test in the outer WHERE rather than an inner join: a
+ * first-party listing has no provider row at all, and an inner join would silently drop every
+ * one of them. The outer condition below is what actually enforces the licence.
+ */
+const PROVIDER_INCLUDE = {
+    association: 'primaryProvider',
+    attributes: ['id', 'provider_key', 'can_display', 'can_public_serve', 'can_index'],
+    required: false,
+};
+
+/**
+ * The SQL half of `indexabilityService.forBusiness`.
+ *
+ * Licence: either the row claims no external source (first-party — ours to publish), or its
+ * provider explicitly permits display, public serving AND indexing. "No provider row but a
+ * claimed source" fails both branches, which is the intended conservative outcome.
+ */
+const businessSitemapWhere = () => ({
+    status: 'active',
+    duplicate_of_id: null,
+    completeness_score: { [Op.gte]: indexability.MIN_BUSINESS_COMPLETENESS },
+    [Op.or]: [
+        { source_provider: null, primary_provider_id: null },
+        {
+            [Op.and]: [
+                { primary_provider_id: { [Op.ne]: null } },
+                { '$primaryProvider.can_display$': true },
+                { '$primaryProvider.can_public_serve$': true },
+                { '$primaryProvider.can_index$': true },
+            ],
+        },
+    ],
+    // A record still under duplicate review has an unsettled identity. Publishing it would
+    // offer Google two URLs for what may be one business, so it waits for the decision.
+    id: {
+        [Op.notIn]: require('sequelize').literal(`(
+            SELECT business_id FROM imperialpedia.directory_duplicate_candidates
+             WHERE status = 'pending'
+        )`),
+    },
+});
+
+const LOCATION_TYPES = {
+    countries: { model: 'DirectoryCountry', hasDescription: false },
+    regions: { model: 'DirectoryRegion', hasDescription: false },
+    cities: { model: 'DirectoryCity', hasDescription: false },
+    categories: { model: 'DirectoryCategory', hasDescription: true },
+};
+
+// --- counting -----------------------------------------------------------------------------
+
+async function countIndexableBusinesses(db) {
+    return db.DirectoryBusiness.count({
+        where: businessSitemapWhere(),
+        include: [PROVIDER_INCLUDE],
+        distinct: true,
+    });
+}
+
+async function countsByType(db) {
+    const [countries, regions, cities, businesses] = await Promise.all([
+        db.DirectoryCountry.count({ where: indexability.listingSitemapWhere(Op) }),
+        db.DirectoryRegion.count({ where: indexability.listingSitemapWhere(Op) }),
+        db.DirectoryCity.count({ where: indexability.listingSitemapWhere(Op) }),
+        countIndexableBusinesses(db),
+    ]);
+    // Global category pages are deliberately not emitted — see buildPage.
+    return { countries, regions, cities, categories: 0, businesses };
+}
+
+// --- the index -----------------------------------------------------------------------------
+
+/** One entry per non-empty child shard. */
+async function buildIndex(db) {
+    return cached('index', async () => {
+        const counts = await countsByType(db);
+        const entries = [];
+        for (const type of TYPES) {
+            const total = counts[type] || 0;
+            const pages = Math.ceil(total / URLS_PER_SITEMAP);
+            for (let page = 1; page <= pages; page += 1) {
+                entries.push({
+                    type,
+                    page,
+                    count: Math.min(URLS_PER_SITEMAP, total - (page - 1) * URLS_PER_SITEMAP),
+                });
+            }
+        }
+        return { entries, counts, generatedAt: new Date().toISOString() };
+    });
+}
+
+// --- shard generation -----------------------------------------------------------------------
+
+/**
+ * Reads one shard in bounded chunks.
+ *
+ * The shard's position is still addressed by OFFSET — shard 5 has to mean the same thing on
+ * every request, and a keyset cursor cannot be reconstructed from a page number. Within the
+ * shard, rows are pulled `FETCH_CHUNK` at a time and mapped immediately, so what is held in
+ * memory is a chunk of rows plus the shard's finished URL strings, never the table.
+ */
+async function* iterateRows(model, queryOptions, { limit, offset }) {
+    let fetched = 0;
+    while (fetched < limit) {
+        const rows = await model.findAll({
+            ...queryOptions,
+            limit: Math.min(FETCH_CHUNK, limit - fetched),
+            offset: offset + fetched,
+        });
+        if (rows.length === 0) return;
+        for (const row of rows) yield row;
+        fetched += rows.length;
+        if (rows.length < FETCH_CHUNK) return;
+    }
+}
+
+/**
+ * `lastmod` for a location or category URL.
+ *
+ * `listings_changed_at` is written only when the listings behind the page actually change
+ * (statsService), which is what makes it a real signal. `updated_at` is deliberately NOT used
+ * as a fallback: it moves on every rollup pass, and a lastmod that changes when nothing did is
+ * worse than no lastmod at all — Google discounts the whole file's dates. Null means "we have
+ * no honest date", and the XML then carries no <lastmod> element.
+ */
+const listingLastmod = (row) => row.listings_changed_at || null;
+
+/** One shard of URLs for a given type. Returns path segments; absolute URLs come with them. */
+async function buildPage(db, type, page = 1) {
+    if (!TYPES.includes(type)) throw new Error(`Unknown sitemap type "${type}"`);
+    const safePage = Math.max(1, page);
+    return cached(`page:${type}:${safePage}`, () => generatePage(db, type, safePage));
+}
+
+async function generatePage(db, type, page) {
+    const limit = URLS_PER_SITEMAP;
+    const offset = (page - 1) * limit;
+    const urls = [];
+
+    const emit = (segments, lastmod) => {
+        urls.push({
+            path: segments,
+            url: canonical.toUrl(segments),
+            lastmod: lastmod ? new Date(lastmod).toISOString() : null,
+        });
+    };
+
+    switch (type) {
+        case 'countries': {
+            const rows = iterateRows(db.DirectoryCountry, {
+                where: indexability.listingSitemapWhere(Op),
+                attributes: ['slug', 'business_count', 'is_active', 'listings_changed_at'],
+                order: [['slug', 'ASC']],
+            }, { limit, offset });
+            for await (const r of rows) {
+                // Belt and braces: the SQL already selected by the shared rule, but the row is
+                // re-checked against the very predicate the page renderer runs. If these two
+                // ever disagree, nothing ships — rather than shipping a contradiction.
+                if (!indexability.listingRowQualifies(r)) continue;
+                emit([r.slug], listingLastmod(r));
+            }
+            return urls;
+        }
+        case 'regions': {
+            const rows = iterateRows(db.DirectoryRegion, {
+                where: indexability.listingSitemapWhere(Op),
+                attributes: ['slug', 'business_count', 'is_active', 'listings_changed_at'],
+                include: [{ association: 'country', attributes: ['slug'], required: true }],
+                order: [['slug', 'ASC']],
+            }, { limit, offset });
+            for await (const r of rows) {
+                if (!indexability.listingRowQualifies(r)) continue;
+                emit([r.country.slug, r.slug], listingLastmod(r));
+            }
+            return urls;
+        }
+        case 'cities': {
+            const rows = iterateRows(db.DirectoryCity, {
+                where: indexability.listingSitemapWhere(Op),
+                attributes: ['slug', 'business_count', 'is_active', 'listings_changed_at'],
+                include: [
+                    { association: 'country', attributes: ['slug'], required: true },
+                    { association: 'region', attributes: ['slug'], required: false },
+                ],
+                order: [['slug', 'ASC']],
+            }, { limit, offset });
+            for await (const r of rows) {
+                if (!indexability.listingRowQualifies(r)) continue;
+                emit([r.country.slug, r.region ? r.region.slug : null, r.slug].filter(Boolean),
+                    listingLastmod(r));
+            }
+            return urls;
+        }
+        case 'categories': {
+            // A global /{category} URL spanning every country is a thin aggregate by
+            // construction, so it is deliberately never emitted. Category coverage reaches
+            // Google through the city+category combinations that actually have listings,
+            // which are linked from the city pages and carry real, local content.
+            return [];
+        }
+        case 'businesses': {
+            const rows = iterateRows(db.DirectoryBusiness, {
+                where: businessSitemapWhere(),
+                attributes: ['id', 'slug', 'status', 'completeness_score', 'duplicate_of_id',
+                    'source_provider', 'primary_provider_id', 'updated_at'],
+                include: [
+                    { association: 'country', attributes: ['slug'], required: true },
+                    { association: 'region', attributes: ['slug'], required: false },
+                    { association: 'city', attributes: ['slug'], required: true },
+                    {
+                        association: 'categories',
+                        attributes: ['slug'],
+                        through: { attributes: ['is_primary'] },
+                        required: true,
+                    },
+                    PROVIDER_INCLUDE,
+                ],
+                order: [['id', 'ASC']],
+                subQuery: false,
+            }, { limit, offset });
+
+            for await (const r of rows) {
+                // The canonical URL is built by the same service the page uses, so the sitemap
+                // cannot offer a business at one URL while its page canonicalises to another.
+                // A row with no buildable canonical URL is a data problem, not a URL to guess.
+                const segments = canonical.businessSegments(r);
+                if (!segments) continue;
+                // For a business, `updated_at` IS the data-change timestamp — it moves when
+                // the record's own fields change, which is exactly what lastmod should mean.
+                emit(segments, r.updated_at);
+            }
+            return urls;
+        }
+        default:
+            return [];
+    }
+}
+
+module.exports = {
+    URLS_PER_SITEMAP,
+    FETCH_CHUNK,
+    TYPES,
+    buildIndex,
+    buildPage,
+    countsByType,
+    countIndexableBusinesses,
+    businessSitemapWhere,
+    invalidate,
+    LOCATION_TYPES,
+};

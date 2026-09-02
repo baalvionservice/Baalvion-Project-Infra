@@ -27,6 +27,29 @@ module.exports = {
         allowedWebsiteSlugs: parseList(process.env.GLOSSARY_SYNC_WEBSITE_SLUGS, ['imperialpedia']),
     },
     glossarySync: { maxWords: Number(process.env.GLOSSARY_SYNC_MAX_WORDS || 2) },
+    redis: {
+        url: process.env.REDIS_URL || null,
+        host: process.env.REDIS_HOST || 'localhost',
+        port: Number(process.env.REDIS_PORT || 6379),
+        password: process.env.REDIS_PASSWORD || '',
+    },
+    directoryImport: {
+        queueName: process.env.DIRECTORY_IMPORT_QUEUE || 'directory-import',
+        // Records held in memory at once. The importer streams, so this bounds RAM
+        // independently of source file size.
+        chunkSize: Number(process.env.DIRECTORY_IMPORT_CHUNK_SIZE || 500),
+        // One batch job = one dataset. Concurrency here is how many DATASETS run at once,
+        // not how many rows — rows are chunked inside a single job.
+        concurrency: Number(process.env.DIRECTORY_IMPORT_CONCURRENCY || 2),
+        maxAttempts: Number(process.env.DIRECTORY_IMPORT_MAX_ATTEMPTS || 3),
+        backoffMs: Number(process.env.DIRECTORY_IMPORT_BACKOFF_MS || 5000),
+        // Directory that uploaded/licensed source files must live under. Anything resolving
+        // outside it is rejected — see importSourceService.resolveSourcePath.
+        sourceDir: process.env.DIRECTORY_IMPORT_SOURCE_DIR || '/var/lib/imperialpedia/imports',
+    },
+    // Directory canonical/indexability settings. Defined in their own module so the pure
+    // SEO rules stay loadable without this file's JWT/internal-secret guard.
+    directory: require('./directoryConfig'),
     entityLinking: {
         // First-occurrence-only / one link per entity is a hard anti-spam rule
         // (see service/entityMentionDetectionService.js), not a tunable — only

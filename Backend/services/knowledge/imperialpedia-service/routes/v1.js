@@ -44,4 +44,11 @@ router.use('/world-config', require('./worldConfigRoutes'));
 router.use('/payments', require('./paymentRoutes'));
 router.use('/affiliate-products', require('./affiliateRoutes'));
 router.use('/newsletter', require('./newsletterRoutes'));
+// Global business directory. Mounted last: its handlers use greedy positional slug
+// segments, so it must not be given a chance to match another module's fixed path.
+// Admin surface for the directory import pipeline. Mounted BEFORE the public directory
+// router: /directory's positional slug patterns are greedy, and an admin path must never be
+// reachable through them.
+router.use('/admin/directory', require('./directoryAdminRoutes'));
+router.use('/directory', require('./directoryRoutes'));
 module.exports = router;

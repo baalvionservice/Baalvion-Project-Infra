@@ -1,0 +1,209 @@
+'use strict';
+
+const { Op } = require('sequelize');
+const { normalizeName, normalizePhone, extractDomain } = require('./normalizationService');
+
+// Phase 12 — duplicate detection foundation.
+//
+// Scope note: this is deliberately NOT an AI/ML deduplication system. It is a transparent,
+// weighted-signal scorer with clean boundaries, so the expensive version can replace
+// `scorePair` later without any caller changing.
+//
+// The governing rule is that uncertain records are never merged automatically. Candidates are
+// banded and anything below the auto threshold lands in a human review queue
+// (directory_duplicate_candidates), because a wrong auto-merge silently destroys a real
+// business's listing and is far more damaging than a duplicate sitting in the index.
+
+// Weighted signals. Phone and website are near-identifying; name alone never is.
+// Calibrated against the cases in test/directory/duplicate-detection.test.js. The weights
+// are set so that the combinations a human would call "obviously worth a look" clear
+// REVIEW_THRESHOLD, while no single weak signal can reach AUTO_MERGE_THRESHOLD alone:
+//   phone alone .................... 0.50  -> review
+//   name + address + same city ..... 0.65  -> review
+//   phone + website + name ......... 1.00  -> auto
+//   same name, different city ...... 0.25  -> separate (capped; chain branches)
+const SIGNAL_WEIGHTS = {
+    phone: 0.50,
+    website_domain: 0.35,
+    name_exact: 0.35,
+    name_fuzzy: 0.20,
+    same_city: 0.10,
+    postal_code: 0.10,
+    coordinates: 0.20,
+    address: 0.20,
+};
+
+// Banding. Tuned conservatively: below 0.90 a human decides. Missing a duplicate is
+// recoverable; a wrong auto-merge destroys a real listing, so the auto bar stays high.
+const AUTO_MERGE_THRESHOLD = 0.90;
+const REVIEW_THRESHOLD = 0.50;
+
+const BAND_AUTO = 'auto_merge';
+const BAND_REVIEW = 'review';
+const BAND_SEPARATE = 'separate';
+
+// Normalised Levenshtein similarity, 0..1. Short-circuits on large length gaps so a bulk
+// sweep never pays for an O(n*m) matrix it cannot possibly need.
+function nameSimilarity(a, b) {
+    if (!a || !b) return 0;
+    if (a === b) return 1;
+    const maxLen = Math.max(a.length, b.length);
+    if (maxLen === 0) return 0;
+    if (Math.abs(a.length - b.length) / maxLen > 0.5) return 0;
+
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i += 1) {
+        const curr = [i];
+        for (let j = 1; j <= b.length; j += 1) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            curr[j] = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+        }
+        prev = curr;
+    }
+    return 1 - prev[b.length] / maxLen;
+}
+
+// Great-circle distance in metres. Used to tell "same building" from "same city".
+function haversineMetres(lat1, lon1, lat2, lon2) {
+    if ([lat1, lon1, lat2, lon2].some((v) => v === null || v === undefined || v === '')) return null;
+    const R = 6371000;
+    const toRad = (d) => (Number(d) * Math.PI) / 180;
+    const dLat = toRad(lat2) - toRad(lat1);
+    const dLon = toRad(lon2) - toRad(lon1);
+    const h = Math.sin(dLat / 2) ** 2
+        + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+// Score one pair. Pure — no DB access — so it is trivially unit-testable and can be swapped
+// for a smarter implementation behind the same signature.
+function scorePair(a, b) {
+    const signals = {};
+    let score = 0;
+
+    const aPhone = a.phone_normalized || normalizePhone(a.phone);
+    const bPhone = b.phone_normalized || normalizePhone(b.phone);
+    if (aPhone && bPhone && aPhone === bPhone) {
+        signals.phone = true;
+        score += SIGNAL_WEIGHTS.phone;
+    }
+
+    const aDomain = a.website_domain || extractDomain(a.website);
+    const bDomain = b.website_domain || extractDomain(b.website);
+    if (aDomain && bDomain && aDomain === bDomain) {
+        signals.website_domain = true;
+        score += SIGNAL_WEIGHTS.website_domain;
+    }
+
+    const aName = a.name_normalized || normalizeName(a.name);
+    const bName = b.name_normalized || normalizeName(b.name);
+    if (aName && bName) {
+        if (aName === bName) {
+            signals.name_exact = true;
+            score += SIGNAL_WEIGHTS.name_exact;
+        } else {
+            const sim = nameSimilarity(aName, bName);
+            if (sim >= 0.85) {
+                signals.name_fuzzy = Number(sim.toFixed(3));
+                score += SIGNAL_WEIGHTS.name_fuzzy * sim;
+            }
+        }
+    }
+
+    if (a.city_id && b.city_id && a.city_id === b.city_id) {
+        signals.same_city = true;
+        score += SIGNAL_WEIGHTS.same_city;
+    }
+
+    if (a.postal_code && b.postal_code
+        && String(a.postal_code).replace(/\s+/g, '').toLowerCase()
+        === String(b.postal_code).replace(/\s+/g, '').toLowerCase()) {
+        signals.postal_code = true;
+        score += SIGNAL_WEIGHTS.postal_code;
+    }
+
+    const distance = haversineMetres(a.latitude, a.longitude, b.latitude, b.longitude);
+    if (distance !== null && distance <= 75) {
+        signals.coordinates = Math.round(distance);
+        score += SIGNAL_WEIGHTS.coordinates;
+    }
+
+    const aAddr = a.address_line_1 ? normalizeName(a.address_line_1) : null;
+    const bAddr = b.address_line_1 ? normalizeName(b.address_line_1) : null;
+    if (aAddr && bAddr && nameSimilarity(aAddr, bAddr) >= 0.9) {
+        signals.address = true;
+        score += SIGNAL_WEIGHTS.address;
+    }
+
+    // A name match with nothing else is a chain, not a duplicate — "Starbucks" in two cities
+    // must not merge. Require at least one identifying or location signal alongside it.
+    const identifying = signals.phone || signals.website_domain || signals.coordinates || signals.address;
+    if (!identifying && !signals.same_city) score = Math.min(score, 0.25);
+
+    const confidence = Number(Math.max(0, Math.min(1, score)).toFixed(3));
+    return { confidence, signals, band: bandFor(confidence) };
+}
+
+function bandFor(confidence) {
+    if (confidence >= AUTO_MERGE_THRESHOLD) return BAND_AUTO;
+    if (confidence >= REVIEW_THRESHOLD) return BAND_REVIEW;
+    return BAND_SEPARATE;
+}
+
+// Cheap candidate retrieval: only rows that already share an indexed identifying key are
+// ever scored. A full cross-join over 100M rows is not a thing we will ever do.
+async function findCandidates(db, business, { limit = 25, transaction = null } = {}) {
+    const or = [];
+    if (business.phone_normalized) or.push({ phone_normalized: business.phone_normalized });
+    if (business.website_domain) or.push({ website_domain: business.website_domain });
+    if (business.name_normalized && business.city_id) {
+        or.push({ name_normalized: business.name_normalized, city_id: business.city_id });
+    }
+    if (or.length === 0) return [];
+
+    const where = { [Op.or]: or, status: { [Op.ne]: 'duplicate' } };
+    if (business.id) where.id = { [Op.ne]: business.id };
+
+    return db.DirectoryBusiness.findAll({ where, limit, transaction });
+}
+
+// Score a business against its candidates and persist anything worth a human decision.
+// Returns the scored pairs; it never merges on its own — merging is an explicit admin action.
+async function detectForBusiness(db, business, { transaction = null } = {}) {
+    const candidates = await findCandidates(db, business, { transaction });
+    const results = [];
+
+    for (const candidate of candidates) {
+        const scored = scorePair(business, candidate);
+        if (scored.band === BAND_SEPARATE) continue;
+
+        results.push({ candidate, ...scored });
+        await db.DirectoryDuplicateCandidate.findOrCreate({
+            where: { business_id: business.id, candidate_id: candidate.id },
+            defaults: {
+                business_id: business.id,
+                candidate_id: candidate.id,
+                confidence: scored.confidence,
+                signals: scored.signals,
+                status: 'pending',
+            },
+            transaction,
+        });
+    }
+    return results;
+}
+
+module.exports = {
+    SIGNAL_WEIGHTS,
+    AUTO_MERGE_THRESHOLD,
+    REVIEW_THRESHOLD,
+    BAND_AUTO,
+    BAND_REVIEW,
+    BAND_SEPARATE,
+    nameSimilarity,
+    haversineMetres,
+    scorePair,
+    bandFor,
+    findCandidates,
+    detectForBusiness,
+};
