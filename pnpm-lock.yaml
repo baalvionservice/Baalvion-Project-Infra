@@ -2858,6 +2858,9 @@ importers:
       '@baalvion/auth-node':
         specifier: workspace:*
         version: link:../../../packages/auth-node
+      '@baalvion/email':
+        specifier: workspace:*
+        version: link:../../../packages/email
       '@baalvion/entitlements':
         specifier: workspace:*
         version: link:../../../packages/entitlements
@@ -2870,6 +2873,12 @@ importers:
       '@baalvion/telemetry':
         specifier: workspace:*
         version: link:../../../packages/telemetry
+      '@baalvion/upload':
+        specifier: workspace:*
+        version: link:../../../packages/upload
+      bullmq:
+        specifier: ^5.77.3
+        version: 5.80.1
       cookie-parser:
         specifier: ^1.4.7
         version: 1.4.7
@@ -2888,6 +2897,9 @@ importers:
       helmet:
         specifier: ^8.1.0
         version: 8.2.0
+      ioredis:
+        specifier: ^5.4.1
+        version: 5.11.1
       jsonwebtoken:
         specifier: ^9.0.3
         version: 9.0.3
@@ -2919,6 +2931,9 @@ importers:
       sequelize-cli:
         specifier: ^6.6.2
         version: 6.6.5
+      sharp:
+        specifier: 0.35.3
+        version: 0.35.3(@types/node@22.20.1)
 
   Backend/services/knowledge/law-service:
     dependencies:
