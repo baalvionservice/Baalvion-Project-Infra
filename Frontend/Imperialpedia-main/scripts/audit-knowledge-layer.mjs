@@ -21,6 +21,7 @@ const generated = [
   ...read('src/data/people/generated.json'),
   ...read('src/data/people/institutions.json'),
   ...read('src/data/people/business.json'),
+  ...read('src/data/people/factbook.json'),
 ];
 const countries = read('src/data/countries/countries.json');
 const curatedDir = path.join(ROOT, 'src/data/people');
@@ -28,7 +29,7 @@ const curated = fs
   .readdirSync(curatedDir)
   // Sync outputs are arrays of records, not single curated profiles — reading
   // one as a profile produces a phantom entry with no name or sources.
-  .filter((f) => f.endsWith('.json') && !['generated.json', 'institutions.json', 'business.json'].includes(f))
+  .filter((f) => f.endsWith('.json') && !['generated.json', 'institutions.json', 'business.json', 'factbook.json'].includes(f))
   .map((f) => JSON.parse(fs.readFileSync(path.join(curatedDir, f), 'utf8')));
 const people = [...curated, ...generated];
 
