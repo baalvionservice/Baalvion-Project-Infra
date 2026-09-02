@@ -561,3 +561,90 @@ export function composeStructure(countryName: string, ind: WideIndicators | unde
   }
   return out;
 }
+
+/* ── Organisation prose ─────────────────────────────────────────────────── */
+
+/**
+ * What a body of this kind actually does. Written per category rather than per
+ * organisation: the distinction between a bloc that sets binding rules and a
+ * forum that issues communiqués is the thing most often lost in coverage, and
+ * it is a fact about the institution's design rather than an opinion about it.
+ */
+export function composeOrgRole(name: string, kind: string, membersOnFile: number): string[] {
+  const out: string[] = [];
+  const k = kind.toLowerCase();
+
+  if (/military alliance/.test(k)) {
+    out.push(
+      `${name} is a military alliance: its members undertake obligations to one another's defence, which makes membership a security commitment rather than a trade preference. Decisions are taken by consensus, so a single member can block, and that veto is a structural feature rather than a malfunction.`,
+    );
+  } else if (/central bank/.test(k)) {
+    out.push(
+      `${name} sets monetary policy for the currency area it serves. Its decisions on interest rates reach every borrower and saver inside that area regardless of nationality, and it is deliberately insulated from electoral timetables because monetary policy works with lags longer than a political cycle.`,
+    );
+  } else if (/development bank|monetary institution/.test(k)) {
+    out.push(
+      `${name} lends to member states and attaches conditions to that lending. Its influence therefore runs through the terms of finance rather than through binding law: a country is not obliged to follow its advice, but the cost of borrowing elsewhere is usually higher.`,
+    );
+  } else if (/trade body/.test(k)) {
+    out.push(
+      `${name} administers the rules its members have agreed for trading with one another and provides the forum in which disputes between them are argued. It does not set tariffs; it constrains how members may set their own, and adjudicates when one says another has broken the terms.`,
+    );
+  } else if (/cartel/.test(k)) {
+    out.push(
+      `${name} coordinates production among its members. Because output decisions taken collectively move a globally traded price, its meetings are watched by economies with no membership at all — the mechanism reaches far past the members themselves.`,
+    );
+  } else if (/regional bloc|political and economic union/.test(k)) {
+    out.push(
+      `${name} is a regional grouping whose members coordinate policy among themselves. How binding that coordination is varies enormously between such bodies: some issue rules their members must implement domestically, others produce agreements that carry weight only through the willingness of governments to honour them.`,
+    );
+  } else if (/forum|grouping|association/.test(k)) {
+    out.push(
+      `${name} is a forum rather than a rule-making body. It has no power to bind its members, and its output is agreement between governments that each then implements at home or does not — a distinction that matters when reading what a summit has "decided".`,
+    );
+  } else if (/agency/.test(k)) {
+    out.push(
+      `${name} is a specialised agency: its mandate is technical and its authority rests on expertise and member consent rather than enforcement. Its guidance shapes national policy widely without being law anywhere.`,
+    );
+  } else {
+    out.push(
+      `${name} is an international body whose members coordinate through it on matters none can settle alone.`,
+    );
+  }
+
+  if (membersOnFile > 0) {
+    out.push(
+      `Membership is the edge that makes this page useful in a knowledge graph: it connects ${membersOnFile} country profiles to the decisions taken here, and connects those decisions back to the economies that carry them.`,
+    );
+  }
+  return out;
+}
+
+/** Economic weight of the members we hold figures for, stated with its limits. */
+export function composeOrgWeight(
+  name: string,
+  memberGdp: number[],
+  worldGdp: number[],
+): string[] {
+  if (!memberGdp.length) return [];
+  const total = memberGdp.reduce((a, b) => a + b, 0);
+  const world = worldGdp.reduce((a, b) => a + b, 0);
+  const share = world > 0 ? (total / world) * 100 : undefined;
+  const out: string[] = [
+    `The ${memberGdp.length} members with World Bank GDP figures on file produce ${usd(total)} of output between them${
+      share !== undefined
+        ? `, roughly ${share.toFixed(0)}% of the combined output of every economy Imperialpedia holds a figure for`
+        : ''
+    }.`,
+  ];
+  const largest = Math.max(...memberGdp);
+  if (memberGdp.length > 2) {
+    out.push(
+      `That total is not evenly distributed: the largest single member accounts for ${((largest / total) * 100).toFixed(0)}% of it. Blocs are routinely described by their combined size when the distribution inside them is what determines who sets the agenda.`,
+    );
+  }
+  out.push(
+    `Figures are the latest available year in each country's World Bank series rather than a common year, so this is an approximation of scale rather than a precise aggregate — and it covers only members with a figure on file.`,
+  );
+  return out;
+}

@@ -4,6 +4,7 @@ import {
 } from "@/services/data";
 import { loadCountries } from "@/lib/data/loaders";
 import { listPeople, PEOPLE_CATEGORIES, peopleInCategory } from "@/lib/data/people";
+import organizations from "@/data/organizations.json";
 import { fetchAllTerms } from "@/lib/data/term-live";
 import { reviewSlugs } from "@/lib/data/review-live";
 import { getPublishedNews } from "@/services/data/cms-public";
@@ -55,6 +56,9 @@ export const PEOPLE_HUB_MIN = 20;
 
 /** Same rule for the /countries hub: indexed only once it lists real entries. */
 export const COUNTRIES_HUB_MIN = 20;
+
+/** Same rule again for the /organizations hub. */
+export const ORGS_HUB_MIN = 10;
 
 /** Brief in-memory cache so index + shards are computed from one consistent snapshot. */
 const CACHE_TTL_MS = 10 * 60 * 1000;
@@ -284,6 +288,15 @@ export const sitemapService = {
     countryEntities.forEach((c) => {
       if (!c?.slug) return;
       entries.push({ loc: `${base}/countries/${c.slug}`, lastmod: today, changefreq: "weekly", priority: 0.7 });
+    });
+
+    // Organisations, same earned-indexing rule.
+    const orgs = organizations as Array<{ slug: string }>;
+    if (orgs.length >= ORGS_HUB_MIN) {
+      entries.push({ loc: `${base}/organizations`, lastmod: today, changefreq: "weekly", priority: 0.7 });
+    }
+    orgs.forEach((o) => {
+      if (o?.slug) entries.push({ loc: `${base}/organizations/${o.slug}`, lastmod: today, changefreq: "monthly", priority: 0.6 });
     });
 
     // Category sub-hubs earn their entry the same way, one by one.

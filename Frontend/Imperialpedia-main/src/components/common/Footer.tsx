@@ -30,6 +30,7 @@ const EXPLORE_COLUMN = {
     { label: 'Economy', href: '/economy' },
     { label: 'People', href: '/people' },
     { label: 'Countries', href: '/countries' },
+    { label: 'Organizations', href: '/organizations' },
     { label: 'Reviews', href: '/reviews' },
   ],
 };
