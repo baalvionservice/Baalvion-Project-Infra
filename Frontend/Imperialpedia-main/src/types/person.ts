@@ -69,6 +69,8 @@ export interface PersonEntity extends BaseEntity {
   type: 'person';
   fullName: string;
   photo?: PersonPhoto;
+  /** As recorded; rendered only where present. */
+  gender?: string;
   birthDate?: string;
   birthPlace?: string;
   nationality?: string;

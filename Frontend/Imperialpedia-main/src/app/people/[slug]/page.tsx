@@ -375,6 +375,9 @@ export default async function PersonPage({ params }: { params: Params }) {
     ["Country", person.country ?? "—"],
     ["Born", `${fmt(person.birthDate)}${person.birthPlace ? ` · ${person.birthPlace}` : ""}`],
     ["Political party", person.party ?? "—"],
+    ...(person.gender
+      ? ([["Gender", person.gender]] as Array<[string, React.ReactNode]>)
+      : []),
     ["In office since", fmt(office?.start)],
     ...(inOffice ? ([["Time in office", inOffice]] as Array<[string, React.ReactNode]>) : []),
     ...(person.education?.length

@@ -40,38 +40,6 @@
    "Ellis Island Medal of Honor",
    "Padma Shri in trade and industry"
   ],
-  "officeHistory": [
-   {
-    "name": "David Malpass",
-    "start": "2019-04-09",
-    "end": "2023-06-01"
-   },
-   {
-    "name": "Jim Yong Kim",
-    "start": "2012-07-01",
-    "end": "2019-04-04"
-   },
-   {
-    "name": "Robert Zoellick",
-    "start": "2007-07-01",
-    "end": "2012-06-30"
-   },
-   {
-    "name": "Paul Wolfowitz",
-    "start": "2005-06-01",
-    "end": "2007-06-30"
-   },
-   {
-    "name": "James Wolfensohn",
-    "start": "1995-06-01",
-    "end": "2005-06-01"
-   },
-   {
-    "name": "Lewis Thompson Preston",
-    "start": "1991-09-01",
-    "end": "1995-02-01"
-   }
-  ],
   "positions": [
    {
     "office": "President of the World Bank Group",
@@ -105,8 +73,99 @@
   "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
   "nextReview": "2026-09-09",
   "reviewIntervalDays": 7,
-  "created_at": "2026-09-02T09:25:11.755Z",
-  "updated_at": "2026-09-02T09:25:11.755Z"
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.155Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-amina-j-mohammed",
+  "name": "Amina J. Mohammed",
+  "fullName": "Amina J. Mohammed",
+  "slug": "amina-j-mohammed",
+  "type": "person",
+  "category": "International Organizations",
+  "description": "Deputy Secretary-General of the United Nations since 2017.",
+  "tags": [
+   "international-organizations",
+   "un"
+  ],
+  "wikidataId": "Q4746340",
+  "birthDate": "1961-06-27",
+  "birthPlace": "Liverpool",
+  "nationality": "United Kingdom",
+  "country": "United Nations",
+  "photo": {
+   "src": "/people/amina-j-mohammed.jpg",
+   "width": 640,
+   "height": 854,
+   "alt": "Portrait of Amina J. Mohammed, Deputy Secretary-General of the United Nations",
+   "licence": "Public domain",
+   "author": "U.S. Department of State",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:United_Nations_Deputy_Secretary_General_Amina_Mohammed_in_2023_-_(cropped).jpg"
+  },
+  "education": [
+   "Henley Business School",
+   "University of Reading",
+   "The Buchan School"
+  ],
+  "occupations": [
+   "politician",
+   "minister"
+  ],
+  "languages": [
+   "English",
+   "Nigerian Pidgin",
+   "Hausa"
+  ],
+  "awards": [
+   "Sarraounia",
+   "BBC 100 Women",
+   "Grand Commander of the Order of the Niger, Civil Division"
+  ],
+  "positions": [
+   {
+    "office": "Deputy Secretary-General of the United Nations",
+    "officeType": "international-organization",
+    "jurisdiction": "United Nations",
+    "start": "2017-02-28"
+   },
+   {
+    "office": "Minister of Environment",
+    "officeType": "other",
+    "jurisdiction": "United Nations",
+    "start": "2015-11-11",
+    "end": "2016-12-15"
+   }
+  ],
+  "biography": [
+   "Amina J. Mohammed has served as Deputy Secretary-General of the United Nations since 28 February 2017.",
+   "The office leads United Nations, an international institution whose decisions reach beyond the borders of any single member state. Its holder is appointed through the organisation's own procedures rather than a national election, which is why the office appears in coverage of countries that had no vote in filling it.",
+   "Amina is born on 27 June 1961 in Liverpool and a national of United Kingdom.",
+   "Earlier offices include Minister of Environment (2015–2016).",
+   "Amina studied at Henley Business School, University of Reading and The Buchan School.",
+   "Outside this office, Amina's recorded background is minister."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q4746340 — office and dates",
+    "url": "https://www.wikidata.org/wiki/Q4746340",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:United_Nations_Deputy_Secretary_General_Amina_Mohammed_in_2023_-_(cropped).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "female"
  },
  {
   "id": "person-antonio-costa",
@@ -139,39 +198,22 @@
    "University of Lisbon"
   ],
   "occupations": [
-   "mayor",
    "lawyer",
    "politician",
+   "mayor",
    "jurist"
   ],
   "languages": [
+   "Portuguese",
    "French",
-   "English",
-   "Portuguese"
+   "English"
   ],
   "awards": [
-   "Order of Merit",
-   "Order pro Merito Melitensi",
-   "Order of Rio Branco",
-   "Knight Grand Cross of the Order of St. Gregory the Great",
-   "Commander with Star of the Order of Polonia Restituta"
-  ],
-  "officeHistory": [
-   {
-    "name": "Charles Michel",
-    "start": "2019-12-01",
-    "end": "2024-12-01"
-   },
-   {
-    "name": "Donald Tusk",
-    "start": "2014-12-01",
-    "end": "2019-12-01"
-   },
-   {
-    "name": "Herman Van Rompuy",
-    "start": "2009-12-01",
-    "end": "2014-11-30"
-   }
+   "Grand Cross of the Order of Honour",
+   "Order of the Cross of Terra Mariana, 3rd Class",
+   "Knight Grand Cross of the Order for Merits to Lithuania",
+   "Grand Cross of the Order of Rio Branco",
+   "Order of Europe"
   ],
   "positions": [
    {
@@ -229,7 +271,7 @@
    "António is born on 17 July 1961 in Lisbon and a national of Portugal.",
    "Earlier offices include Prime Minister of Portugal (2015–2024), General Secretary of the Socialist Party (Portugal) (2014–2024), Minister of Foreign Affairs (2022–2022) and Mayor of Lisbon (2007–2015).",
    "António studied at Catholic University of Portugal and University of Lisbon.",
-   "Outside this office, António's recorded background is mayor, lawyer and jurist."
+   "Outside this office, António's recorded background is lawyer, mayor and jurist."
   ],
   "sources": [
    {
@@ -249,8 +291,10 @@
   "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
   "nextReview": "2026-09-09",
   "reviewIntervalDays": 7,
-  "created_at": "2026-09-02T09:25:11.755Z",
-  "updated_at": "2026-09-02T09:25:11.755Z"
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "male",
+  "party": "Socialist Party"
  },
  {
   "id": "person-antonio-guterres",
@@ -286,49 +330,17 @@
    "politician"
   ],
   "languages": [
-   "French",
-   "Spanish",
    "English",
-   "Portuguese"
+   "Portuguese",
+   "French",
+   "Spanish"
   ],
   "awards": [
-   "Order of Leopold",
-   "Order of the Aztec Eagle",
-   "Order of Merit",
-   "Charlemagne Prize",
-   "National Order of Merit"
-  ],
-  "officeHistory": [
-   {
-    "name": "Ban Ki-moon",
-    "start": "2007-01-01",
-    "end": "2017-01-01"
-   },
-   {
-    "name": "Kofi Annan",
-    "start": "1997-01-01",
-    "end": "2006-12-31"
-   },
-   {
-    "name": "Boutros Boutros-Ghali",
-    "start": "1992-01-01",
-    "end": "1996-12-31"
-   },
-   {
-    "name": "Javier Pérez de Cuéllar",
-    "start": "1982-01-01",
-    "end": "1991-12-31"
-   },
-   {
-    "name": "Kurt Waldheim",
-    "start": "1972-01-01",
-    "end": "1981-12-31"
-   },
-   {
-    "name": "U Thant",
-    "start": "1961-11-30",
-    "end": "1971-12-31"
-   }
+   "Order of the Republic",
+   "Order of Merit of Niger",
+   "Order of Friendship",
+   "Atatürk International Peace Prize",
+   "Order of the Rising Sun, 1st class"
   ],
   "positions": [
    {
@@ -404,8 +416,10 @@
   "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
   "nextReview": "2026-09-09",
   "reviewIntervalDays": 7,
-  "created_at": "2026-09-02T09:25:11.755Z",
-  "updated_at": "2026-09-02T09:25:11.755Z"
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "male",
+  "party": "Socialist Party"
  },
  {
   "id": "person-barham-salih",
@@ -444,38 +458,6 @@
    "English",
    "Arabic",
    "Kurdish"
-  ],
-  "officeHistory": [
-   {
-    "name": "Filippo Grandi",
-    "start": "2016-01-01",
-    "end": "2025-12-31"
-   },
-   {
-    "name": "António Guterres",
-    "start": "2005-06-15",
-    "end": "2015-12-31"
-   },
-   {
-    "name": "Wendy Chamberlin",
-    "start": "2005-02-24",
-    "end": "2005-06-02"
-   },
-   {
-    "name": "Ruud Lubbers",
-    "start": "2001-01-01",
-    "end": "2005-02-20"
-   },
-   {
-    "name": "Sadako Ogata",
-    "start": "1990-11-03",
-    "end": "2000-12-31"
-   },
-   {
-    "name": "Thorvald Stoltenberg",
-    "start": "1990-01-01",
-    "end": "1990-11-01"
-   }
   ],
   "positions": [
    {
@@ -531,8 +513,10 @@
   "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
   "nextReview": "2026-09-09",
   "reviewIntervalDays": 7,
-  "created_at": "2026-09-02T09:25:11.755Z",
-  "updated_at": "2026-09-02T09:25:11.755Z"
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "male",
+  "party": "Patriotic Union of Kurdistan"
  },
  {
   "id": "person-christine-lagarde",
@@ -561,10 +545,10 @@
    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Christine_Lagarde,_2023.jpg"
   },
   "education": [
-   "Paris Nanterre University",
-   "Holton-Arms School",
-   "Lycée François-Ier",
-   "École des beaux-arts d'Avignon"
+   "École des beaux-arts d'Avignon",
+   "Lycée Claude Monet",
+   "Sciences Po Aix-en-Provence",
+   "Paris Nanterre University"
   ],
   "occupations": [
    "athlete",
@@ -573,32 +557,15 @@
    "economist"
   ],
   "languages": [
-   "English",
-   "French"
+   "French",
+   "English"
   ],
   "awards": [
+   "National Order of the Ivory Coast",
+   "Time 100",
    "National Order of Merit",
    "Order of Maritime Merit",
-   "Order of Agricultural Merit (France)",
-   "Order of Friendship",
-   "National Order of the Ivory Coast"
-  ],
-  "officeHistory": [
-   {
-    "name": "Mario Draghi",
-    "start": "2011-11-01",
-    "end": "2019-10-31"
-   },
-   {
-    "name": "Jean-Claude Trichet",
-    "start": "2003-11-01",
-    "end": "2011-10-31"
-   },
-   {
-    "name": "Wim Duisenberg",
-    "start": "1998-06-01",
-    "end": "2003-10-31"
-   }
+   "Order of Agricultural Merit (France)"
   ],
   "positions": [
    {
@@ -641,7 +608,7 @@
    "The office leads European Central Bank, an international institution whose decisions reach beyond the borders of any single member state. Its holder is appointed through the organisation's own procedures rather than a national election, which is why the office appears in coverage of countries that had no vote in filling it.",
    "Christine is born on 1 January 1956 in 9th arrondissement of Paris and a national of France.",
    "Earlier offices include Managing Director of the International Monetary Fund (2011–2019), Minister of the Economy, Finances and Industry (2010–2011), Minister of the Economy, Finances and Industry (2007–2010) and Minister of Agriculture and Fisheries (2007–2007).",
-   "Christine studied at Paris Nanterre University, Holton-Arms School and Lycée François-Ier.",
+   "Christine studied at École des beaux-arts d'Avignon, Lycée Claude Monet and Sciences Po Aix-en-Provence.",
    "Outside this office, Christine's recorded background is athlete, lawyer and economist."
   ],
   "sources": [
@@ -662,8 +629,10 @@
   "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
   "nextReview": "2026-09-09",
   "reviewIntervalDays": 7,
-  "created_at": "2026-09-02T09:25:11.755Z",
-  "updated_at": "2026-09-02T09:25:11.755Z"
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "female",
+  "party": "Union for a Popular Movement"
  },
  {
   "id": "person-gilbert-houngbo",
@@ -692,13 +661,6 @@
    "French",
    "English",
    "Ewe"
-  ],
-  "officeHistory": [
-   {
-    "name": "Guy Ryder",
-    "start": "2012-10-01",
-    "end": "2022-10-01"
-   }
   ],
   "positions": [
    {
@@ -735,8 +697,9 @@
   "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
   "nextReview": "2026-09-09",
   "reviewIntervalDays": 7,
-  "created_at": "2026-09-02T09:25:11.755Z",
-  "updated_at": "2026-09-02T09:25:11.755Z"
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "male"
  },
  {
   "id": "person-kaja-kallas",
@@ -766,47 +729,30 @@
    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kaja_Kallas,_High_Representative_of_the_Union,_and_Vice-President_of_the_European_Commission_-_P064583-775481_(cropped).jpg"
   },
   "education": [
-   "University of Tartu",
-   "Lawrence University",
    "Tallinn English College",
-   "Estonian Business School"
+   "Estonian Business School",
+   "University of Tartu",
+   "Lawrence University"
   ],
   "occupations": [
-   "jurist",
-   "diplomat",
    "business undergraduate",
-   "lawyer"
+   "lawyer",
+   "politician",
+   "jurist"
   ],
   "languages": [
    "Russian",
    "Estonian",
-   "French",
+   "English",
    "Finnish",
-   "English"
+   "French"
   ],
   "awards": [
-   "Grand Cross of the Order of the Star of Romania",
    "Commanders Grand Cross of the Order of the Polar Star",
    "Order of the National Coat of Arms, 2nd Class",
    "Grand Cross of the Order of the White Rose of Finland",
-   "Order of Princess Olga, 1st class"
-  ],
-  "officeHistory": [
-   {
-    "name": "Josep Borrell",
-    "start": "2019-12-01",
-    "end": "2024-12-01"
-   },
-   {
-    "name": "Federica Mogherini",
-    "start": "2014-12-01",
-    "end": "2019-01-01"
-   },
-   {
-    "name": "Catherine Ashton",
-    "start": "2009-12-01",
-    "end": "2014-11-01"
-   }
+   "Order of Princess Olga, 1st class",
+   "Order of Prince Yaroslav the Wise, 2nd class"
   ],
   "positions": [
    {
@@ -835,8 +781,8 @@
    "The office leads European Union, an international institution whose decisions reach beyond the borders of any single member state. Its holder is appointed through the organisation's own procedures rather than a national election, which is why the office appears in coverage of countries that had no vote in filling it.",
    "Kaja is born on 18 June 1977 in Tallinn and a national of Estonia.",
    "Earlier offices include Prime Minister of Estonia (2021–2024) and Member of the European Parliament (2014–2018).",
-   "Kaja studied at University of Tartu, Lawrence University and Tallinn English College.",
-   "Outside this office, Kaja's recorded background is jurist, diplomat and business undergraduate."
+   "Kaja studied at Tallinn English College, Estonian Business School and University of Tartu.",
+   "Outside this office, Kaja's recorded background is business undergraduate, lawyer and jurist."
   ],
   "sources": [
    {
@@ -862,8 +808,10 @@
   "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
   "nextReview": "2026-09-09",
   "reviewIntervalDays": 7,
-  "created_at": "2026-09-02T09:25:11.755Z",
-  "updated_at": "2026-09-02T09:25:11.755Z"
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "female",
+  "party": "Estonian Reform Party"
  },
  {
   "id": "person-kao-kim-hourn",
@@ -899,38 +847,6 @@
   "occupations": [
    "politician"
   ],
-  "officeHistory": [
-   {
-    "name": "Lim Jock Hoi",
-    "start": "2018-01-01",
-    "end": "2022-12-31"
-   },
-   {
-    "name": "Le Luong Minh",
-    "start": "2013-01-01",
-    "end": "2017-12-31"
-   },
-   {
-    "name": "Surin Pitsuwan",
-    "start": "2008-01-01",
-    "end": "2012-12-31"
-   },
-   {
-    "name": "Ong Keng Yong",
-    "start": "2003-01-01",
-    "end": "2007-12-31"
-   },
-   {
-    "name": "Rodolfo Severino, Jr.",
-    "start": "1998-01-01",
-    "end": "2002-12-31"
-   },
-   {
-    "name": "Ajit Singh",
-    "start": "1993-01-01",
-    "end": "1997-12-31"
-   }
-  ],
   "positions": [
    {
     "office": "Secretary-General of ASEAN",
@@ -963,8 +879,9 @@
   "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
   "nextReview": "2026-09-09",
   "reviewIntervalDays": 7,
-  "created_at": "2026-09-02T09:25:11.755Z",
-  "updated_at": "2026-09-02T09:25:11.755Z"
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "male"
  },
  {
   "id": "person-khaled-al-anani",
@@ -1014,38 +931,6 @@
    "Order of the Rising Sun, Gold and Silver Star",
    "honorary doctorate from the University of Montpellier-III"
   ],
-  "officeHistory": [
-   {
-    "name": "Audrey Azoulay",
-    "start": "2017-11-15",
-    "end": "2025-11-13"
-   },
-   {
-    "name": "Irina Bokova",
-    "start": "2009-10-15",
-    "end": "2017-11-10"
-   },
-   {
-    "name": "Kōichirō Matsuura",
-    "start": "1999-01-01",
-    "end": "2009-01-01"
-   },
-   {
-    "name": "Federico Mayor Zaragoza",
-    "start": "1987-11-16",
-    "end": "1999-11-12"
-   },
-   {
-    "name": "Amadou Mahtar M'Bow",
-    "start": "1974-01-01",
-    "end": "1987-01-01"
-   },
-   {
-    "name": "John Wilkinson Taylor",
-    "start": "1952-01-01",
-    "end": "1953-01-01"
-   }
-  ],
   "positions": [
    {
     "office": "Director-General of UNESCO",
@@ -1087,8 +972,9 @@
   "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
   "nextReview": "2026-09-09",
   "reviewIntervalDays": 7,
-  "created_at": "2026-09-02T09:25:11.755Z",
-  "updated_at": "2026-09-02T09:25:11.755Z"
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "male"
  },
  {
   "id": "person-kristalina-georgieva",
@@ -1129,38 +1015,6 @@
    "English",
    "Russian",
    "Bulgarian"
-  ],
-  "officeHistory": [
-   {
-    "name": "Christine Lagarde",
-    "start": "2011-07-05",
-    "end": "2019-09-12"
-   },
-   {
-    "name": "Horst Köhler",
-    "start": "2000-05-01",
-    "end": "2004-03-04"
-   },
-   {
-    "name": "Michel Camdessus",
-    "start": "1987-01-01",
-    "end": "2000-01-01"
-   },
-   {
-    "name": "Jacques de Larosière",
-    "start": "1978-06-17",
-    "end": "1987-01-15"
-   },
-   {
-    "name": "Johan Witteveen",
-    "start": "1973-09-01",
-    "end": "1978-06-16"
-   },
-   {
-    "name": "Pierre-Paul Schweitzer",
-    "start": "1963-01-01",
-    "end": "1973-01-01"
-   }
   ],
   "positions": [
    {
@@ -1210,8 +1064,113 @@
   "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
   "nextReview": "2026-09-09",
   "reviewIntervalDays": 7,
-  "created_at": "2026-09-02T09:25:11.755Z",
-  "updated_at": "2026-09-02T09:25:11.755Z"
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "female"
+ },
+ {
+  "id": "person-kyriakos-pierrakakis",
+  "name": "Kyriakos Pierrakakis",
+  "fullName": "Kyriakos Pierrakakis",
+  "slug": "kyriakos-pierrakakis",
+  "type": "person",
+  "category": "International Organizations",
+  "description": "President of the Eurogroup since 2025.",
+  "tags": [
+   "international-organizations",
+   "eurogroup"
+  ],
+  "wikidataId": "Q65273184",
+  "birthDate": "1983-08-08",
+  "birthPlace": "Athens",
+  "nationality": "Greece",
+  "officialWebsite": "https://kyriakospierrakakis.gr",
+  "country": "Eurogroup",
+  "photo": {
+   "src": "/people/kyriakos-pierrakakis.jpg",
+   "width": 640,
+   "height": 427,
+   "alt": "Portrait of Kyriakos Pierrakakis, President of the Eurogroup",
+   "licence": "Attribution",
+   "author": "European Union",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kyriakos_PIERRAKAKIS.jpg"
+  },
+  "education": [
+   "Lycée Léonin",
+   "Massachusetts Institute of Technology",
+   "John F. Kennedy School of Government",
+   "Athens University of Economics and Business"
+  ],
+  "occupations": [
+   "politician"
+  ],
+  "languages": [
+   "Modern Greek"
+  ],
+  "positions": [
+   {
+    "office": "President of the Eurogroup",
+    "officeType": "international-organization",
+    "jurisdiction": "Eurogroup",
+    "start": "2025-12-12"
+   },
+   {
+    "office": "Minister of Education",
+    "officeType": "other",
+    "jurisdiction": "Eurogroup",
+    "start": "2023-07-01",
+    "end": "2025-03-01"
+   },
+   {
+    "office": "Minister of Digital Governance",
+    "officeType": "other",
+    "jurisdiction": "Eurogroup",
+    "start": "2019-07-09",
+    "end": "2023-05-26"
+   },
+   {
+    "office": "Minister of State (Greece)",
+    "officeType": "other",
+    "jurisdiction": "Eurogroup",
+    "start": "2019-07-09",
+    "end": "2023-05-26"
+   }
+  ],
+  "biography": [
+   "Kyriakos Pierrakakis has served as President of the Eurogroup since 12 December 2025.",
+   "The office leads Eurogroup, an international institution whose decisions reach beyond the borders of any single member state. Its holder is appointed through the organisation's own procedures rather than a national election, which is why the office appears in coverage of countries that had no vote in filling it.",
+   "Kyriakos is born on 8 August 1983 in Athens and a national of Greece.",
+   "Earlier offices include Minister of Education (2023–2025), Minister of Digital Governance (2019–2023) and Minister of State (Greece) (2019–2023).",
+   "Kyriakos studied at Lycée Léonin, Massachusetts Institute of Technology and John F. Kennedy School of Government."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Kyriakos Pierrakakis — official page",
+    "url": "https://kyriakospierrakakis.gr",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q65273184 — office and dates",
+    "url": "https://www.wikidata.org/wiki/Q65273184",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Kyriakos_PIERRAKAKIS.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "male",
+  "party": "Panhellenic Socialist Movement"
  },
  {
   "id": "person-mark-rutte",
@@ -1258,38 +1217,6 @@
    "Honorary Companion of the Order of Australia",
    "Grand Cross of the Order of the Crown",
    "Dutchman of the Year"
-  ],
-  "officeHistory": [
-   {
-    "name": "Jens Stoltenberg",
-    "start": "2014-10-01",
-    "end": "2024-10-01"
-   },
-   {
-    "name": "Anders Fogh Rasmussen",
-    "start": "2009-08-01",
-    "end": "2014-10-01"
-   },
-   {
-    "name": "Jaap de Hoop Scheffer",
-    "start": "2004-01-01",
-    "end": "2009-08-01"
-   },
-   {
-    "name": "Alessandro Minuto-Rizzo",
-    "start": "2003-12-17",
-    "end": "2004-01-01"
-   },
-   {
-    "name": "George Robertson, Baron Robertson of Port Ellen",
-    "start": "1999-10-14",
-    "end": "2003-12-17"
-   },
-   {
-    "name": "Javier Solana",
-    "start": "1995-12-05",
-    "end": "1999-10-06"
-   }
   ],
   "positions": [
    {
@@ -1353,8 +1280,10 @@
   "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
   "nextReview": "2026-09-09",
   "reviewIntervalDays": 7,
-  "created_at": "2026-09-02T09:25:11.755Z",
-  "updated_at": "2026-09-02T09:25:11.755Z"
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "male",
+  "party": "People's Party for Freedom and Democracy"
  },
  {
   "id": "person-ngozi-okonjo-iweala",
@@ -1384,16 +1313,16 @@
    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Okonjo-Iweala,_Ngozi_(2008_portrait).jpg"
   },
   "education": [
-   "Massachusetts Institute of Technology",
    "International School Ibadan",
    "MIT School of Architecture and Planning",
-   "Harvard University"
+   "Harvard University",
+   "Massachusetts Institute of Technology"
   ],
   "occupations": [
+   "finance minister",
    "bank manager",
    "politician",
-   "minister",
-   "economist"
+   "minister"
   ],
   "languages": [
    "English",
@@ -1405,39 +1334,7 @@
    "Order of Timor-Leste",
    "Global Economy Prize",
    "honorary doctorate",
-   "honorary doctorate from Brown University"
-  ],
-  "officeHistory": [
-   {
-    "name": "Roberto Azevêdo",
-    "start": "2013-09-01",
-    "end": "2020-08-31"
-   },
-   {
-    "name": "Pascal Lamy",
-    "start": "2005-09-01",
-    "end": "2013-08-31"
-   },
-   {
-    "name": "Supachai Panitchpakdi",
-    "start": "2002-09-01",
-    "end": "2005-09-01"
-   },
-   {
-    "name": "Mike Moore",
-    "start": "1999-09-01",
-    "end": "2002-09-01"
-   },
-   {
-    "name": "Peter Sutherland",
-    "start": "1993-07-01",
-    "end": "1995-05-01"
-   },
-   {
-    "name": "Arthur Dunkel",
-    "start": "1980-10-01",
-    "end": "1993-07-01"
-   }
+   "BBC 100 Women"
   ],
   "positions": [
    {
@@ -1473,8 +1370,8 @@
    "The office leads World Trade Organization, an international institution whose decisions reach beyond the borders of any single member state. Its holder is appointed through the organisation's own procedures rather than a national election, which is why the office appears in coverage of countries that had no vote in filling it.",
    "Ngozi is born on 13 June 1954 in Ogwashi-Uku and a national of Nigeria.",
    "Earlier offices include Minister of Finance of Nigeria (2011–2015), Minister of Foreign Affairs of Nigeria (2006–2006) and Minister of Finance of Nigeria (2003–2006).",
-   "Ngozi studied at Massachusetts Institute of Technology, International School Ibadan and MIT School of Architecture and Planning.",
-   "Outside this office, Ngozi's recorded background is bank manager, minister and economist."
+   "Ngozi studied at International School Ibadan, MIT School of Architecture and Planning and Harvard University.",
+   "Outside this office, Ngozi's recorded background is finance minister, bank manager and minister."
   ],
   "sources": [
    {
@@ -1500,8 +1397,10 @@
   "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
   "nextReview": "2026-09-09",
   "reviewIntervalDays": 7,
-  "created_at": "2026-09-02T09:25:11.755Z",
-  "updated_at": "2026-09-02T09:25:11.755Z"
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "female",
+  "party": "Peoples Democratic Party"
  },
  {
   "id": "person-qu-dongyu",
@@ -1544,38 +1443,6 @@
   "awards": [
    "Honorary doctor of the University of Liège"
   ],
-  "officeHistory": [
-   {
-    "name": "José Graziano da Silva",
-    "start": "2012-01-01",
-    "end": "2019-07-01"
-   },
-   {
-    "name": "Jacques Diouf",
-    "start": "1994-01-01",
-    "end": "2011-12-31"
-   },
-   {
-    "name": "Edouard Saouma",
-    "start": "1976-01-01",
-    "end": "1993-12-01"
-   },
-   {
-    "name": "Addeke Hendrik Boerma",
-    "start": "1968-01-01",
-    "end": "1975-12-01"
-   },
-   {
-    "name": "Binay Ranjan Sen",
-    "start": "1956-11-01",
-    "end": "1967-12-01"
-   },
-   {
-    "name": "Herbert Broadley",
-    "start": "1956-04-01",
-    "end": "1956-11-01"
-   }
-  ],
   "positions": [
    {
     "office": "Director-General of the Food and Agriculture Organization",
@@ -1609,8 +1476,103 @@
   "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
   "nextReview": "2026-09-09",
   "reviewIntervalDays": 7,
-  "created_at": "2026-09-02T09:25:11.755Z",
-  "updated_at": "2026-09-02T09:25:11.755Z"
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "male",
+  "party": "Chinese Communist Party"
+ },
+ {
+  "id": "person-radmila-sekerinska",
+  "name": "Radmila Šekerinska",
+  "fullName": "Radmila Šekerinska",
+  "slug": "radmila-sekerinska",
+  "type": "person",
+  "category": "International Organizations",
+  "description": "Deputy Secretary-General of NATO since 2024.",
+  "tags": [
+   "international-organizations",
+   "nato"
+  ],
+  "wikidataId": "Q162983",
+  "birthDate": "1972-06-10",
+  "birthPlace": "Skopje",
+  "nationality": "North Macedonia",
+  "country": "NATO",
+  "photo": {
+   "src": "/people/radmila-sekerinska.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of Radmila Šekerinska, Deputy Secretary-General of NATO",
+   "licence": "CC BY-SA 4.0",
+   "author": "Government of North Macedonia",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Radmila_Shekerinska_official_portrait_2020_(cropped).jpg"
+  },
+  "education": [
+   "Tufts University",
+   "Ss. Cyril and Methodius University of Skopje",
+   "The Fletcher School of Law and Diplomacy"
+  ],
+  "occupations": [
+   "politician"
+  ],
+  "positions": [
+   {
+    "office": "Deputy Secretary-General of NATO",
+    "officeType": "international-organization",
+    "jurisdiction": "NATO",
+    "start": "2024-12-02"
+   },
+   {
+    "office": "Minister of Defence",
+    "officeType": "other",
+    "jurisdiction": "NATO",
+    "start": "2017-06-01",
+    "end": "2022-01-16"
+   },
+   {
+    "office": "Prime Minister of North Macedonia",
+    "officeType": "other",
+    "jurisdiction": "NATO",
+    "start": "2004-11-18",
+    "end": "2004-12-17"
+   },
+   {
+    "office": "Prime Minister of North Macedonia",
+    "officeType": "other",
+    "jurisdiction": "NATO",
+    "start": "2004-05-12",
+    "end": "2004-06-02"
+   }
+  ],
+  "biography": [
+   "Radmila Šekerinska has served as Deputy Secretary-General of NATO since 2 December 2024.",
+   "The office leads NATO, an international institution whose decisions reach beyond the borders of any single member state. Its holder is appointed through the organisation's own procedures rather than a national election, which is why the office appears in coverage of countries that had no vote in filling it.",
+   "Radmila is born on 10 June 1972 in Skopje and a national of North Macedonia.",
+   "Earlier offices include Minister of Defence (2017–2022), Prime Minister of North Macedonia (2004–2004) and Prime Minister of North Macedonia (2004–2004).",
+   "Radmila studied at Tufts University, Ss. Cyril and Methodius University of Skopje and The Fletcher School of Law and Diplomacy."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q162983 — office and dates",
+    "url": "https://www.wikidata.org/wiki/Q162983",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Radmila_Shekerinska_official_portrait_2020_(cropped).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "female",
+  "party": "Social Democratic Union of Macedonia"
  },
  {
   "id": "person-rafael-grossi",
@@ -1659,28 +1621,6 @@
    "Order of Naval Merit",
    "Order of Merit (Ukraine), 2nd class"
   ],
-  "officeHistory": [
-   {
-    "name": "Cornel Feruță",
-    "start": "2019-07-29",
-    "end": "2019-12-02"
-   },
-   {
-    "name": "Yukiya Amano",
-    "start": "2009-12-01",
-    "end": "2019-07-22"
-   },
-   {
-    "name": "Mohamed ElBaradei",
-    "start": "1997-12-01",
-    "end": "2009-11-30"
-   },
-   {
-    "name": "Hans Blix",
-    "start": "1981-12-01",
-    "end": "1997-11-30"
-   }
-  ],
   "positions": [
    {
     "office": "Director General of the International Atomic Energy Agency",
@@ -1714,8 +1654,289 @@
   "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
   "nextReview": "2026-09-09",
   "reviewIntervalDays": 7,
-  "created_at": "2026-09-02T09:25:11.755Z",
-  "updated_at": "2026-09-02T09:25:11.755Z"
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-raffaele-fitto",
+  "name": "Raffaele Fitto",
+  "fullName": "Raffaele Fitto",
+  "slug": "raffaele-fitto",
+  "type": "person",
+  "category": "International Organizations",
+  "description": "vice-president of the European Commission since 2024.",
+  "tags": [
+   "international-organizations",
+   "eu"
+  ],
+  "wikidataId": "Q1060314",
+  "birthDate": "1969-08-28",
+  "birthPlace": "Maglie",
+  "nationality": "Italy",
+  "officialWebsite": "http://www.raffaelefitto.it/",
+  "country": "European Commission",
+  "photo": {
+   "src": "/people/raffaele-fitto.jpg",
+   "width": 640,
+   "height": 854,
+   "alt": "Portrait of Raffaele Fitto, vice-president of the European Commission",
+   "licence": "CC BY 4.0",
+   "author": "European Commission Audiovisual Service",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Raffaele_Fitto_2024_(cropped).jpg"
+  },
+  "education": [
+   "University of Bari"
+  ],
+  "occupations": [
+   "politician"
+  ],
+  "languages": [
+   "Italian"
+  ],
+  "positions": [
+   {
+    "office": "vice-president of the European Commission",
+    "officeType": "international-organization",
+    "jurisdiction": "European Commission",
+    "start": "2024-12-01"
+   },
+   {
+    "office": "Member of the European Parliament",
+    "officeType": "other",
+    "jurisdiction": "European Commission",
+    "start": "2019-07-02",
+    "end": "2022-10-12"
+   },
+   {
+    "office": "Member of the European Parliament",
+    "officeType": "other",
+    "jurisdiction": "European Commission",
+    "start": "2014-07-01",
+    "end": "2019-07-01"
+   },
+   {
+    "office": "Italian Minister of Regional Affairs and Autonomies",
+    "officeType": "other",
+    "jurisdiction": "European Commission",
+    "start": "2008-05-08",
+    "end": "2011-11-16"
+   },
+   {
+    "office": "Italian Minister for the South and Territorial Cohesion",
+    "officeType": "other",
+    "jurisdiction": "European Commission",
+    "start": "2010-06-10",
+    "end": "2011-11-16"
+   },
+   {
+    "office": "Member of the European Parliament",
+    "officeType": "other",
+    "jurisdiction": "European Commission",
+    "start": "1999-07-20",
+    "end": "2000-06-20"
+   }
+  ],
+  "biography": [
+   "Raffaele Fitto has served as vice-president of the European Commission since 1 December 2024.",
+   "The office leads European Commission, an international institution whose decisions reach beyond the borders of any single member state. Its holder is appointed through the organisation's own procedures rather than a national election, which is why the office appears in coverage of countries that had no vote in filling it.",
+   "Raffaele is born on 28 August 1969 in Maglie and a national of Italy.",
+   "Earlier offices include Member of the European Parliament (2019–2022), Member of the European Parliament (2014–2019), Italian Minister of Regional Affairs and Autonomies (2008–2011) and Italian Minister for the South and Territorial Cohesion (2010–2011).",
+   "Raffaele studied at University of Bari."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Raffaele Fitto — official page",
+    "url": "http://www.raffaelefitto.it/",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q1060314 — office and dates",
+    "url": "https://www.wikidata.org/wiki/Q1060314",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Raffaele_Fitto_2024_(cropped).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "male",
+  "party": "The People of Freedom"
+ },
+ {
+  "id": "person-roxana-minzatu",
+  "name": "Roxana Mînzatu",
+  "fullName": "Roxana Mînzatu",
+  "slug": "roxana-minzatu",
+  "type": "person",
+  "category": "International Organizations",
+  "description": "vice-president of the European Commission since 2024.",
+  "tags": [
+   "international-organizations",
+   "eu"
+  ],
+  "wikidataId": "Q28039595",
+  "birthDate": "1980-04-01",
+  "birthPlace": "Brașov",
+  "nationality": "Romania",
+  "officialWebsite": "https://www.roxanaminzatu.ro",
+  "country": "European Commission",
+  "photo": {
+   "src": "/people/roxana-minzatu.jpg",
+   "width": 640,
+   "height": 960,
+   "alt": "Portrait of Roxana Mînzatu, vice-president of the European Commission",
+   "licence": "CC BY 4.0",
+   "author": "European Commission Audiovisual Service",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:M%C3%AEnzatu_EC_Portrait_2024.jpg"
+  },
+  "education": [
+   "University of Bucharest",
+   "Dimitrie Cantemir Christian University"
+  ],
+  "occupations": [
+   "politician",
+   "trainer"
+  ],
+  "languages": [
+   "French",
+   "English",
+   "Romanian"
+  ],
+  "positions": [
+   {
+    "office": "vice-president of the European Commission",
+    "officeType": "international-organization",
+    "jurisdiction": "European Commission",
+    "start": "2024-12-01"
+   },
+   {
+    "office": "Minister of European Investments and Projects",
+    "officeType": "other",
+    "jurisdiction": "European Commission",
+    "start": "2019-06-07",
+    "end": "2019-11-04"
+   }
+  ],
+  "biography": [
+   "Roxana Mînzatu has served as vice-president of the European Commission since 1 December 2024.",
+   "The office leads European Commission, an international institution whose decisions reach beyond the borders of any single member state. Its holder is appointed through the organisation's own procedures rather than a national election, which is why the office appears in coverage of countries that had no vote in filling it.",
+   "Roxana is born on 1 April 1980 in Brașov and a national of Romania.",
+   "Earlier offices include Minister of European Investments and Projects (2019–2019).",
+   "Roxana studied at University of Bucharest and Dimitrie Cantemir Christian University.",
+   "Outside this office, Roxana's recorded background is trainer."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Roxana Mînzatu — official page",
+    "url": "https://www.roxanaminzatu.ro",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q28039595 — office and dates",
+    "url": "https://www.wikidata.org/wiki/Q28039595",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:M%C3%AEnzatu_EC_Portrait_2024.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "female",
+  "party": "Social Democratic Party"
+ },
+ {
+  "id": "person-silvana-tenreyro",
+  "name": "Silvana Tenreyro",
+  "fullName": "Silvana Tenreyro",
+  "slug": "silvana-tenreyro",
+  "type": "person",
+  "category": "International Organizations",
+  "description": "Chief Economist of the International Monetary Fund since 2026.",
+  "tags": [
+   "international-organizations",
+   "imf"
+  ],
+  "wikidataId": "Q29349918",
+  "birthDate": "1973-09-06",
+  "birthPlace": "San Miguel de Tucumán",
+  "nationality": "Italy",
+  "officialWebsite": "https://personal.lse.ac.uk/tenreyro/",
+  "country": "International Monetary Fund",
+  "education": [
+   "Harvard University",
+   "National University of Tucumán"
+  ],
+  "occupations": [
+   "economist",
+   "university teacher"
+  ],
+  "languages": [
+   "Spanish"
+  ],
+  "awards": [
+   "Yrjö Jahnsson Award",
+   "Bernhard Harms Prize",
+   "Fellow of the British Academy",
+   "Carl Menger Prize",
+   "Birgit Grodal Award"
+  ],
+  "positions": [
+   {
+    "office": "Chief Economist of the International Monetary Fund",
+    "officeType": "international-organization",
+    "jurisdiction": "International Monetary Fund",
+    "start": "2026-08-01"
+   }
+  ],
+  "biography": [
+   "Silvana Tenreyro has served as Chief Economist of the International Monetary Fund since 1 August 2026.",
+   "The office leads International Monetary Fund, an international institution whose decisions reach beyond the borders of any single member state. Its holder is appointed through the organisation's own procedures rather than a national election, which is why the office appears in coverage of countries that had no vote in filling it.",
+   "Silvana is born on 6 September 1973 in San Miguel de Tucumán and a national of Italy.",
+   "Silvana studied at Harvard University and National University of Tucumán.",
+   "Outside this office, Silvana's recorded background is economist and university teacher."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Silvana Tenreyro — official page",
+    "url": "https://personal.lse.ac.uk/tenreyro/",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q29349918 — office and dates",
+    "url": "https://www.wikidata.org/wiki/Q29349918",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "female"
  },
  {
   "id": "person-tedros-adhanom-ghebreyesus",
@@ -1751,10 +1972,10 @@
    "University of Asmara"
   ],
   "occupations": [
+   "immunologist",
+   "malariologist",
    "politician",
-   "minister",
-   "biologist",
-   "microbiologist"
+   "minister"
   ],
   "languages": [
    "English",
@@ -1767,38 +1988,6 @@
    "Order of the Serbian Flag",
    "Silver Olympic Order",
    "Commander of the National Order of the Lion"
-  ],
-  "officeHistory": [
-   {
-    "name": "Margaret Chan",
-    "start": "2007-01-04",
-    "end": "2017-07-01"
-   },
-   {
-    "name": "Anders Nordström",
-    "start": "2006-05-22",
-    "end": "2006-11-08"
-   },
-   {
-    "name": "Lee Jong-wook",
-    "start": "2003-07-21",
-    "end": "2006-05-22"
-   },
-   {
-    "name": "Gro Harlem Brundtland",
-    "start": "1998-05-13",
-    "end": "2003-07-21"
-   },
-   {
-    "name": "Hiroshi Nakajima",
-    "start": "1988-01-01",
-    "end": "1998-01-01"
-   },
-   {
-    "name": "Halfdan T. Mahler",
-    "start": "1973-01-01",
-    "end": "1988-01-01"
-   }
   ],
   "positions": [
    {
@@ -1821,7 +2010,7 @@
    "Tedros is born on 3 March 1965 in Asmara and a national of Ethiopia.",
    "Earlier offices include Minister of Foreign Affairs of Ethiopia (2012–2016).",
    "Tedros studied at University of London, University of Nottingham and London School of Hygiene and Tropical Medicine.",
-   "Outside this office, Tedros's recorded background is minister, biologist and microbiologist."
+   "Outside this office, Tedros's recorded background is immunologist, malariologist and minister."
   ],
   "sources": [
    {
@@ -1847,8 +2036,10 @@
   "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
   "nextReview": "2026-09-09",
   "reviewIntervalDays": 7,
-  "created_at": "2026-09-02T09:25:11.755Z",
-  "updated_at": "2026-09-02T09:25:11.755Z"
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "male",
+  "party": "Tigray People's Liberation Front"
  },
  {
   "id": "person-ursula-von-der-leyen",
@@ -1894,42 +2085,10 @@
   ],
   "awards": [
    "Charlemagne Prize",
+   "Time 100",
    "language adulterator award",
-   "National Order of Mali",
-   "BBC 100 Women",
-   "Time 100"
-  ],
-  "officeHistory": [
-   {
-    "name": "Jean-Claude Juncker",
-    "start": "2014-11-01",
-    "end": "2019-11-30"
-   },
-   {
-    "name": "José Manuel Durão Barroso",
-    "start": "2004-11-22",
-    "end": "2014-10-31"
-   },
-   {
-    "name": "Romano Prodi",
-    "start": "1999-09-16",
-    "end": "2004-10-30"
-   },
-   {
-    "name": "Manuel Marín",
-    "start": "1999-03-15",
-    "end": "1999-09-12"
-   },
-   {
-    "name": "Jacques Santer",
-    "start": "1995-01-25",
-    "end": "1999-03-15"
-   },
-   {
-    "name": "Jacques Delors",
-    "start": "1985-01-07",
-    "end": "1995-01-24"
-   }
+   "honorary doctor of the University of Toulouse",
+   "Order of Europe"
   ],
   "positions": [
    {
@@ -1986,7 +2145,9 @@
   "verifiedBy": "Automated sync — Wikidata, corroborated on both records (unreviewed)",
   "nextReview": "2026-09-09",
   "reviewIntervalDays": 7,
-  "created_at": "2026-09-02T09:25:11.755Z",
-  "updated_at": "2026-09-02T09:25:11.755Z"
+  "created_at": "2026-09-02T12:52:11.848Z",
+  "updated_at": "2026-09-02T12:55:05.156Z",
+  "gender": "female",
+  "party": "Christian Democratic Union"
  }
 ]

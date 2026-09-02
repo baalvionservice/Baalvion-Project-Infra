@@ -1,0 +1,4922 @@
+[
+ {
+  "id": "person-abdul-hamid-al-awak",
+  "name": "Abdul Hamid al-Awak",
+  "fullName": "Abdul Hamid al-Awak",
+  "slug": "abdul-hamid-al-awak",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the Parliament of Syria since 2026.",
+  "tags": [
+   "sy",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q140521203",
+  "birthDate": "1966-01-01",
+  "birthPlace": "Hasakah Governorate",
+  "nationality": "Syria",
+  "country": "Syria",
+  "positions": [
+   {
+    "office": "Speaker of the Parliament of Syria",
+    "officeType": "legislature",
+    "jurisdiction": "Syria",
+    "iso2": "SY",
+    "start": "2026-07-12"
+   }
+  ],
+  "biography": [
+   "Abdul Hamid al-Awak has served as Speaker of the Parliament of Syria since 12 July 2026.",
+   "The office sits in the legislature of Syria rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Abdul is born on 1 January 1966 in Hasakah Governorate."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q140521203 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q140521203",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.747Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-abdul-raheem-abdulla",
+  "name": "Abdul Raheem Abdulla",
+  "fullName": "Abdul Raheem Abdulla",
+  "slug": "abdul-raheem-abdulla",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the People's Majlis since 2024.",
+  "tags": [
+   "mv",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q123527527",
+  "birthDate": "1967-04-19",
+  "birthPlace": "Fonadhoo",
+  "country": "Maldives",
+  "photo": {
+   "src": "/people/abdul-raheem-abdulla.jpg",
+   "width": 640,
+   "height": 960,
+   "alt": "Portrait of Abdul Raheem Abdulla, Speaker of the People's Majlis",
+   "licence": "CC BY 4.0",
+   "author": "The President's Office, Maldives",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Abdul_Raheem_Abdulla_portrait.jpg"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the People's Majlis",
+    "officeType": "legislature",
+    "jurisdiction": "Maldives",
+    "iso2": "MV",
+    "start": "2024-05-28"
+   }
+  ],
+  "biography": [
+   "Abdul Raheem Abdulla has served as Speaker of the People's Majlis since 28 May 2024.",
+   "The office sits in the legislature of Maldives rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Abdul is born on 19 April 1967 in Fonadhoo."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q123527527 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q123527527",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Abdul_Raheem_Abdulla_portrait.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-adama-bictogo",
+  "name": "Adama Bictogo",
+  "fullName": "Adama Bictogo",
+  "slug": "adama-bictogo",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the National Assembly of the Ivory Coast since 2022.",
+  "tags": [
+   "ci",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q96678215",
+  "birthDate": "1962-12-01",
+  "nationality": "Ivory Coast",
+  "country": "Ivory Coast",
+  "photo": {
+   "src": "/people/adama-bictogo.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of Adama Bictogo, President of the National Assembly of the Ivory Coast",
+   "licence": "CC BY 2.0",
+   "author": "U.S. Institute of Peace",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Adama_Bictogo_at_United_States_Institute_of_Peace_on_May_9,_2023_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the National Assembly of the Ivory Coast",
+    "officeType": "legislature",
+    "jurisdiction": "Ivory Coast",
+    "iso2": "CI",
+    "start": "2022-06-07"
+   },
+   {
+    "office": "Minister of African Integration",
+    "officeType": "other",
+    "jurisdiction": "Ivory Coast",
+    "iso2": "CI",
+    "start": "2011-06-01",
+    "end": "2012-03-13"
+   }
+  ],
+  "biography": [
+   "Adama Bictogo has served as President of the National Assembly of the Ivory Coast since 7 June 2022.",
+   "The office sits in the legislature of Ivory Coast rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Adama is born on 1 December 1962."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q96678215 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q96678215",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Adama_Bictogo_at_United_States_Institute_of_Peace_on_May_9,_2023_(cropped).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-agegnehu-teshager",
+  "name": "Agegnehu Teshager",
+  "fullName": "Agegnehu Teshager",
+  "slug": "agegnehu-teshager",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the House of Federation since 2021.",
+  "tags": [
+   "et",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q109995129",
+  "country": "Ethiopia",
+  "photo": {
+   "src": "/people/agegnehu-teshager.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of Agegnehu Teshager, Speaker of the House of Federation",
+   "licence": "CC BY 4.0",
+   "author": "State Duma of the Russian Federation",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Agegnehu_Teshager.jpg"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the House of Federation",
+    "officeType": "legislature",
+    "jurisdiction": "Ethiopia",
+    "iso2": "ET",
+    "start": "2021-10-04"
+   }
+  ],
+  "biography": [
+   "Agegnehu Teshager has served as Speaker of the House of Federation since 4 October 2021.",
+   "The office sits in the legislature of Ethiopia rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q109995129 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q109995129",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Agegnehu_Teshager.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-alen-simonyan",
+  "name": "Alen Simonyan",
+  "fullName": "Alen Simonyan",
+  "slug": "alen-simonyan",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the National Assembly of Armenia since 2021.",
+  "tags": [
+   "am",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q20513503",
+  "birthDate": "1980-01-05",
+  "birthPlace": "Yerevan",
+  "party": "Civil Contract",
+  "nationality": "Armenia",
+  "country": "Armenia",
+  "photo": {
+   "src": "/people/alen-simonyan.jpg",
+   "width": 640,
+   "height": 960,
+   "alt": "Portrait of Alen Simonyan, President of the National Assembly of Armenia",
+   "licence": "CC0",
+   "author": "Մովսես1993",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D4%B1.%D5%8D%D5%AB%D5%B4%D5%B8%D5%B6%D5%B5%D5%A1%D5%B6.jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the National Assembly of Armenia",
+    "officeType": "legislature",
+    "jurisdiction": "Armenia",
+    "iso2": "AM",
+    "start": "2021-08-02"
+   },
+   {
+    "office": "President of Armenia",
+    "officeType": "other",
+    "jurisdiction": "Armenia",
+    "iso2": "AM",
+    "start": "2022-02-01",
+    "end": "2022-03-13"
+   }
+  ],
+  "biography": [
+   "Alen Simonyan has served as President of the National Assembly of Armenia since 2 August 2021.",
+   "The office sits in the legislature of Armenia rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Alen is born on 5 January 1980 in Yerevan and a member of the Civil Contract."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q20513503 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q20513503",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:%D4%B1.%D5%8D%D5%AB%D5%B4%D5%B8%D5%B6%D5%B5%D5%A1%D5%B6.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-alipate-tu-ivanuavou-vaea",
+  "name": "ʻAlipate Tuʻivanuavou Vaea",
+  "fullName": "ʻAlipate Tuʻivanuavou Vaea",
+  "slug": "alipate-tu-ivanuavou-vaea",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the Legislative Assembly of Tonga since 2025.",
+  "tags": [
+   "to",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q3594635",
+  "birthDate": "1957-09-19",
+  "birthPlace": "Nukuʻalofa",
+  "nationality": "Tonga",
+  "country": "Tonga",
+  "photo": {
+   "src": "/people/alipate-tu-ivanuavou-vaea.jpg",
+   "width": 640,
+   "height": 602,
+   "alt": "Portrait of ʻAlipate Tuʻivanuavou Vaea, Speaker of the Legislative Assembly of Tonga",
+   "licence": "CC BY 4.0",
+   "author": "NZ Ministry of Foreign Affairs / New Zealand High Commission, Nuku'alofa, Tonga. MFAT images licenced CC-BY according to terms here https://www.mfat.govt.nz/en/copyright/ and expansion here https://twitter.com/MFATNZ/status/1273066079514812417",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lord_Vaea_2020.jpg"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the Legislative Assembly of Tonga",
+    "officeType": "legislature",
+    "jurisdiction": "Tonga",
+    "iso2": "TO",
+    "start": "2025-12-18"
+   },
+   {
+    "office": "Minister for Internal Affairs",
+    "officeType": "other",
+    "jurisdiction": "Tonga",
+    "iso2": "TO",
+    "start": "2022-09-01",
+    "end": "2024-12-10"
+   },
+   {
+    "office": "Member of the Legislative Assembly of Tonga",
+    "officeType": "other",
+    "jurisdiction": "Tonga",
+    "iso2": "TO",
+    "start": "2010-11-25",
+    "end": "2017-11-16"
+   },
+   {
+    "office": "Minister for Education and Training",
+    "officeType": "other",
+    "jurisdiction": "Tonga",
+    "iso2": "TO",
+    "start": "2012-05-01",
+    "end": "2014-12-30"
+   },
+   {
+    "office": "Minister for Agriculture, Food, and Forests",
+    "officeType": "other",
+    "jurisdiction": "Tonga",
+    "iso2": "TO",
+    "start": "2011-01-04",
+    "end": "2012-07-13"
+   }
+  ],
+  "biography": [
+   "ʻAlipate Tuʻivanuavou Vaea has served as Speaker of the Legislative Assembly of Tonga since 18 December 2025.",
+   "The office sits in the legislature of Tonga rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "ʻAlipate is born on 19 September 1957 in Nukuʻalofa."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q3594635 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q3594635",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Lord_Vaea_2020.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-amadou-damaro-camara",
+  "name": "Amadou Damaro Camara",
+  "fullName": "Amadou Damaro Camara",
+  "slug": "amadou-damaro-camara",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the National Assembly of Guinea since 2020.",
+  "tags": [
+   "gn",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q96059533",
+  "birthDate": "1952-01-01",
+  "nationality": "Guinea",
+  "country": "Guinea",
+  "photo": {
+   "src": "/people/amadou-damaro-camara.jpg",
+   "width": 640,
+   "height": 427,
+   "alt": "Portrait of Amadou Damaro Camara, President of the National Assembly of Guinea",
+   "licence": "CC BY-SA 4.0",
+   "author": "Daniel Saa TOLNO",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Amadou_Damaro_Camara.jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the National Assembly of Guinea",
+    "officeType": "legislature",
+    "jurisdiction": "Guinea",
+    "iso2": "GN",
+    "start": "2020-04-22"
+   }
+  ],
+  "biography": [
+   "Amadou Damaro Camara has served as President of the National Assembly of Guinea since 22 April 2020.",
+   "The office sits in the legislature of Guinea rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Amadou is born on 1 January 1952."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q96059533 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q96059533",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Amadou_Damaro_Camara.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-ana-brnabic",
+  "name": "Ana Brnabić",
+  "fullName": "Ana Brnabić",
+  "slug": "ana-brnabic",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the National Assembly of Serbia since 2024.",
+  "tags": [
+   "rs",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q26258815",
+  "birthDate": "1975-09-28",
+  "birthPlace": "Belgrade",
+  "party": "Serbian Progressive Party",
+  "nationality": "Serbia",
+  "country": "Serbia",
+  "photo": {
+   "src": "/people/ana-brnabic.jpg",
+   "width": 640,
+   "height": 851,
+   "alt": "Portrait of Ana Brnabić, President of the National Assembly of Serbia",
+   "licence": "CC BY 4.0",
+   "author": "Jennifer Jacquemart/Service audiovisuel",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ana_Brnabi%C4%87_in_2026_3x4_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the National Assembly of Serbia",
+    "officeType": "legislature",
+    "jurisdiction": "Serbia",
+    "iso2": "RS",
+    "start": "2024-03-20"
+   },
+   {
+    "office": "Prime Minister of Serbia",
+    "officeType": "other",
+    "jurisdiction": "Serbia",
+    "iso2": "RS",
+    "start": "2017-06-29",
+    "end": "2024-03-20"
+   },
+   {
+    "office": "Minister of Foreign Affairs",
+    "officeType": "other",
+    "jurisdiction": "Serbia",
+    "iso2": "RS",
+    "start": "2020-10-22",
+    "end": "2020-10-28"
+   },
+   {
+    "office": "Minister of Finance",
+    "officeType": "other",
+    "jurisdiction": "Serbia",
+    "iso2": "RS",
+    "start": "2018-05-16",
+    "end": "2018-05-29"
+   },
+   {
+    "office": "Minister of Public Administration and Local Self-Government",
+    "officeType": "other",
+    "jurisdiction": "Serbia",
+    "iso2": "RS",
+    "start": "2016-08-11",
+    "end": "2017-06-14"
+   }
+  ],
+  "biography": [
+   "Ana Brnabić has served as President of the National Assembly of Serbia since 20 March 2024.",
+   "The office sits in the legislature of Serbia rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Ana is born on 28 September 1975 in Belgrade and a member of the Serbian Progressive Party."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q26258815 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q26258815",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Ana_Brnabi%C4%87_in_2026_3x4_(cropped).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "female"
+ },
+ {
+  "id": "person-andronico-rodriguez",
+  "name": "Andrónico Rodríguez",
+  "fullName": "Andrónico Rodríguez",
+  "slug": "andronico-rodriguez",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the Senate of Bolivia since 2020.",
+  "tags": [
+   "bo",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q75827853",
+  "birthDate": "1988-11-11",
+  "birthPlace": "Sacaba",
+  "nationality": "Bolivia",
+  "country": "Bolivia",
+  "photo": {
+   "src": "/people/andronico-rodriguez.jpg",
+   "width": 640,
+   "height": 976,
+   "alt": "Portrait of Andrónico Rodríguez, President of the Senate of Bolivia",
+   "licence": "CC BY 2.0",
+   "author": "Chamber of Senators",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Andr%C3%B3nico_Rodr%C3%ADguez_Ledezma._Official_portrait,_2020._Chamber_of_Senators_of_Bolivia.jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the Senate of Bolivia",
+    "officeType": "legislature",
+    "jurisdiction": "Bolivia",
+    "iso2": "BO",
+    "start": "2020-11-03"
+   }
+  ],
+  "biography": [
+   "Andrónico Rodríguez has served as President of the Senate of Bolivia since 3 November 2020.",
+   "The office sits in the legislature of Bolivia rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Andrónico is born on 11 November 1988 in Sacaba."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q75827853 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q75827853",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Andr%C3%B3nico_Rodr%C3%ADguez_Ledezma._Official_portrait,_2020._Chamber_of_Senators_of_Bolivia.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-angus-taylor",
+  "name": "Angus Taylor",
+  "fullName": "Angus Taylor",
+  "slug": "angus-taylor",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Leader of the Opposition of Australia since 2026.",
+  "tags": [
+   "au",
+   "parliament",
+   "opposition-leader"
+  ],
+  "wikidataId": "Q16196728",
+  "birthDate": "1966-09-30",
+  "birthPlace": "Nimmitabel",
+  "party": "Liberal Party of Australia",
+  "nationality": "Australia",
+  "officialWebsite": "https://www.angustaylor.com.au/",
+  "country": "Australia",
+  "photo": {
+   "src": "/people/angus-taylor.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of Angus Taylor, Leader of the Opposition of Australia",
+   "licence": "CC BY 4.0",
+   "author": "Department of Climate Change, Energy, the Environment and Water. 2022. https://www.dcceew.gov.au © Department of Climate Change, Energy, the Environment and Water 2022",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Angus_Taylor_2018_portrait_black.jpg"
+  },
+  "positions": [
+   {
+    "office": "Leader of the Opposition of Australia",
+    "officeType": "legislature",
+    "jurisdiction": "Australia",
+    "iso2": "AU",
+    "start": "2026-02-13"
+   },
+   {
+    "office": "Minister for Industry and Innovation",
+    "officeType": "other",
+    "jurisdiction": "Australia",
+    "iso2": "AU",
+    "start": "2021-10-08",
+    "end": "2022-05-23"
+   },
+   {
+    "office": "Minister for Climate Change and Energy Efficiency",
+    "officeType": "other",
+    "jurisdiction": "Australia",
+    "iso2": "AU",
+    "start": "2018-08-28",
+    "end": "2022-05-23"
+   },
+   {
+    "office": "Minister for Law Enforcement and Cybersecurity",
+    "officeType": "other",
+    "jurisdiction": "Australia",
+    "iso2": "AU",
+    "start": "2017-12-20",
+    "end": "2018-08-23"
+   },
+   {
+    "office": "Minister for Social Services",
+    "officeType": "other",
+    "jurisdiction": "Australia",
+    "iso2": "AU",
+    "start": "2016-02-18",
+    "end": "2017-12-20"
+   }
+  ],
+  "biography": [
+   "Angus Taylor has served as Leader of the Opposition of Australia since 13 February 2026.",
+   "The office sits in the legislature of Australia rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Angus is born on 30 September 1966 in Nimmitabel and a member of the Liberal Party of Australia."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Angus Taylor — official page",
+    "url": "https://www.angustaylor.com.au/",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q16196728 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q16196728",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Angus_Taylor_2018_portrait_black.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-azarel-ernesta",
+  "name": "Azarel Ernesta",
+  "fullName": "Azarel Ernesta",
+  "slug": "azarel-ernesta",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the National Assembly of Seychelles since 2025.",
+  "tags": [
+   "sc",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q136661942",
+  "birthDate": "1984-03-26",
+  "nationality": "Seychelles",
+  "country": "Seychelles",
+  "positions": [
+   {
+    "office": "Speaker of the National Assembly of Seychelles",
+    "officeType": "legislature",
+    "jurisdiction": "Seychelles",
+    "iso2": "SC",
+    "start": "2025-10-28"
+   }
+  ],
+  "biography": [
+   "Azarel Ernesta has served as Speaker of the National Assembly of Seychelles since 28 October 2025.",
+   "The office sits in the legislature of Seychelles rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Azarel is born on 26 March 1984."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q136661942 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q136661942",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "female"
+ },
+ {
+  "id": "person-carolyn-trench-sandiford",
+  "name": "Carolyn Trench-Sandiford",
+  "fullName": "Carolyn Trench-Sandiford",
+  "slug": "carolyn-trench-sandiford",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the Senate of Belize since 2020.",
+  "tags": [
+   "bz",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q104770990",
+  "birthDate": "1962-11-24",
+  "nationality": "Belize",
+  "country": "Belize",
+  "photo": {
+   "src": "/people/carolyn-trench-sandiford.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of Carolyn Trench-Sandiford, President of the Senate of Belize",
+   "licence": "CC BY 2.0",
+   "author": "總統府",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Carolyn_Trench-Sandiford_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the Senate of Belize",
+    "officeType": "legislature",
+    "jurisdiction": "Belize",
+    "iso2": "BZ",
+    "start": "2020-12-11"
+   }
+  ],
+  "biography": [
+   "Carolyn Trench-Sandiford has served as President of the Senate of Belize since 11 December 2020.",
+   "The office sits in the legislature of Belize rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Carolyn is born on 24 November 1962."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q104770990 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q104770990",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Carolyn_Trench-Sandiford_(cropped).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "female"
+ },
+ {
+  "id": "person-chuck-schumer",
+  "name": "Chuck Schumer",
+  "fullName": "Chuck Schumer",
+  "slug": "chuck-schumer",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Minority Leader of the United States Senate since 2025.",
+  "tags": [
+   "us",
+   "parliament",
+   "floor-leader"
+  ],
+  "wikidataId": "Q380900",
+  "birthDate": "1950-11-23",
+  "birthPlace": "New York City",
+  "party": "Democratic Party",
+  "nationality": "United States",
+  "officialWebsite": "https://www.schumer.senate.gov",
+  "country": "United States",
+  "photo": {
+   "src": "/people/chuck-schumer.jpg",
+   "width": 640,
+   "height": 800,
+   "alt": "Portrait of Chuck Schumer, Minority Leader of the United States Senate",
+   "licence": "Public domain",
+   "author": "U.S. Senate Photographic Studio/Jeff McEvoy",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chuck_Schumer_official_photo.jpg"
+  },
+  "positions": [
+   {
+    "office": "Minority Leader of the United States Senate",
+    "officeType": "legislature",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2025-01-03"
+   },
+   {
+    "office": "Majority Leader of the United States Senate",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2021-01-20",
+    "end": "2025-01-03"
+   },
+   {
+    "office": "United States senator",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2021-01-03",
+    "end": "2023-01-03"
+   },
+   {
+    "office": "United States senator",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2019-01-03",
+    "end": "2021-01-03"
+   },
+   {
+    "office": "United States senator",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2017-01-03",
+    "end": "2019-01-03"
+   },
+   {
+    "office": "United States senator",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2015-01-03",
+    "end": "2017-01-03"
+   },
+   {
+    "office": "United States senator",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2013-01-03",
+    "end": "2015-01-03"
+   }
+  ],
+  "biography": [
+   "Chuck Schumer has served as Minority Leader of the United States Senate since 3 January 2025.",
+   "The office sits in the legislature of United States rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Chuck is born on 23 November 1950 in New York City and a member of the Democratic Party."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Chuck Schumer — official page",
+    "url": "https://www.schumer.senate.gov",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q380900 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q380900",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Chuck_Schumer_official_photo.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-claudius-francis",
+  "name": "Claudius Francis",
+  "fullName": "Claudius Francis",
+  "slug": "claudius-francis",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the House of Assembly of Saint Lucia since 2021.",
+  "tags": [
+   "lc",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q108121644",
+  "birthDate": "1959-01-01",
+  "party": "Saint Lucia Labour Party",
+  "nationality": "Saint Lucia",
+  "country": "Saint Lucia",
+  "photo": {
+   "src": "/people/claudius-francis.jpg",
+   "width": 640,
+   "height": 733,
+   "alt": "Portrait of Claudius Francis, Speaker of the House of Assembly of Saint Lucia",
+   "licence": "CC BY 3.0",
+   "author": "Saint Lucia Government",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Speaker_Claudius_Francis_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the House of Assembly of Saint Lucia",
+    "officeType": "legislature",
+    "jurisdiction": "Saint Lucia",
+    "iso2": "LC",
+    "start": "2021-08-17"
+   },
+   {
+    "office": "President of the Senate of Saint Lucia",
+    "officeType": "other",
+    "jurisdiction": "Saint Lucia",
+    "iso2": "LC",
+    "start": "2012-01-05",
+    "end": "2016-05-19"
+   }
+  ],
+  "biography": [
+   "Claudius Francis has served as Speaker of the House of Assembly of Saint Lucia since 17 August 2021.",
+   "The office sits in the legislature of Saint Lucia rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Claudius is born on 1 January 1959 and a member of the Saint Lucia Labour Party."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q108121644 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q108121644",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Speaker_Claudius_Francis_(cropped).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-fabakary-jatta",
+  "name": "Fabakary Jatta",
+  "fullName": "Fabakary Jatta",
+  "slug": "fabakary-jatta",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the National Assembly of the Gambia since 2022.",
+  "tags": [
+   "gm",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q1390067",
+  "birthDate": "1952-11-16",
+  "birthPlace": "Albreda",
+  "party": "Alliance for Patriotic Reorientation and Construction",
+  "nationality": "The Gambia",
+  "country": "The Gambia",
+  "positions": [
+   {
+    "office": "Speaker of the National Assembly of the Gambia",
+    "officeType": "legislature",
+    "jurisdiction": "The Gambia",
+    "iso2": "GM",
+    "start": "2022-04-17"
+   }
+  ],
+  "biography": [
+   "Fabakary Jatta has served as Speaker of the National Assembly of the Gambia since 17 April 2022.",
+   "The office sits in the legislature of The Gambia rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Fabakary is born on 16 November 1952 in Albreda and a member of the Alliance for Patriotic Reorientation and Construction."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q1390067 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q1390067",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-fukushiro-nukaga",
+  "name": "Fukushiro Nukaga",
+  "fullName": "Fukushiro Nukaga",
+  "slug": "fukushiro-nukaga",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "speaker of the House of Representatives of Japan since 2023.",
+  "tags": [
+   "jp",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q1207174",
+  "birthDate": "1944-01-11",
+  "birthPlace": "Namegata",
+  "party": "Liberal Democratic Party",
+  "nationality": "Japan",
+  "officialWebsite": "http://www.nukaga-fukushiro.jp/",
+  "country": "Japan",
+  "photo": {
+   "src": "/people/fukushiro-nukaga.jpg",
+   "width": 640,
+   "height": 874,
+   "alt": "Portrait of Fukushiro Nukaga, speaker of the House of Representatives of Japan",
+   "licence": "CC BY 4.0",
+   "author": "Cabinet Public Affairs Office",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fukushir%C5%8D_Nukaga_on_January_30,_2024.jpg"
+  },
+  "positions": [
+   {
+    "office": "speaker of the House of Representatives of Japan",
+    "officeType": "legislature",
+    "jurisdiction": "Japan",
+    "iso2": "JP",
+    "start": "2023-10-20"
+   },
+   {
+    "office": "Minister of Finance",
+    "officeType": "other",
+    "jurisdiction": "Japan",
+    "iso2": "JP",
+    "start": "2007-08-27",
+    "end": "2008-08-02"
+   }
+  ],
+  "biography": [
+   "Fukushiro Nukaga has served as speaker of the House of Representatives of Japan since 20 October 2023.",
+   "The office sits in the legislature of Japan rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Fukushiro is born on 11 January 1944 in Namegata and a member of the Liberal Democratic Party."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Fukushiro Nukaga — official page",
+    "url": "http://www.nukaga-fukushiro.jp/",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q1207174 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q1207174",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Fukushir%C5%8D_Nukaga_on_January_30,_2024.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-gertrude-kazarwa",
+  "name": "Gertrude Kazarwa",
+  "fullName": "Gertrude Kazarwa",
+  "slug": "gertrude-kazarwa",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the Chamber of Deputies of Rwanda since 2024.",
+  "tags": [
+   "rw",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q93118093",
+  "birthDate": "1964-01-01",
+  "nationality": "Rwanda",
+  "country": "Rwanda",
+  "photo": {
+   "src": "/people/gertrude-kazarwa.jpg",
+   "width": 640,
+   "height": 904,
+   "alt": "Portrait of Gertrude Kazarwa, Speaker of the Chamber of Deputies of Rwanda",
+   "licence": "GODL-India",
+   "author": "Vice President's Secretariat",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gertrude_Kawarza_(cropped).JPG"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the Chamber of Deputies of Rwanda",
+    "officeType": "legislature",
+    "jurisdiction": "Rwanda",
+    "iso2": "RW",
+    "start": "2024-08-14"
+   }
+  ],
+  "biography": [
+   "Gertrude Kazarwa has served as Speaker of the Chamber of Deputies of Rwanda since 14 August 2024.",
+   "The office sits in the legislature of Rwanda rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Gertrude is born on 1 January 1964."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q93118093 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q93118093",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Gertrude_Kawarza_(cropped).JPG",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "female"
+ },
+ {
+  "id": "person-godswill-obot-akpabio",
+  "name": "Godswill Obot Akpabio",
+  "fullName": "Godswill Obot Akpabio",
+  "slug": "godswill-obot-akpabio",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the Senate of Nigeria since 2023.",
+  "tags": [
+   "ng",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q5576947",
+  "birthDate": "1962-12-19",
+  "party": "All Progressives Congress",
+  "nationality": "Nigeria",
+  "country": "Nigeria",
+  "photo": {
+   "src": "/people/godswill-obot-akpabio.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of Godswill Obot Akpabio, President of the Senate of Nigeria",
+   "licence": "CC BY-SA 4.0",
+   "author": "Wikibride",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Godswill_Obot_Akpabio_(2012).jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the Senate of Nigeria",
+    "officeType": "legislature",
+    "jurisdiction": "Nigeria",
+    "iso2": "NG",
+    "start": "2023-06-13"
+   },
+   {
+    "office": "Minister of Niger Delta",
+    "officeType": "other",
+    "jurisdiction": "Nigeria",
+    "iso2": "NG",
+    "start": "2019-08-21",
+    "end": "2022-05-11"
+   },
+   {
+    "office": "Governor of Akwa Ibom State",
+    "officeType": "other",
+    "jurisdiction": "Nigeria",
+    "iso2": "NG",
+    "start": "2007-05-29",
+    "end": "2015-05-29"
+   }
+  ],
+  "biography": [
+   "Godswill Obot Akpabio has served as President of the Senate of Nigeria since 13 June 2023.",
+   "The office sits in the legislature of Nigeria rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Godswill is born on 19 December 1962 and a member of the All Progressives Congress."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q5576947 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q5576947",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Godswill_Obot_Akpabio_(2012).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-gombojavyn-zandanshatar",
+  "name": "Gombojavyn Zandanshatar",
+  "fullName": "Gombojavyn Zandanshatar",
+  "slug": "gombojavyn-zandanshatar",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the State Great Khural since 2019.",
+  "tags": [
+   "mn",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q4142905",
+  "birthDate": "1970-03-08",
+  "birthPlace": "Baatsagaan",
+  "party": "Mongolian People's Party",
+  "nationality": "Mongolia",
+  "country": "Mongolia",
+  "photo": {
+   "src": "/people/gombojavyn-zandanshatar.jpg",
+   "width": 640,
+   "height": 901,
+   "alt": "Portrait of Gombojavyn Zandanshatar, Speaker of the State Great Khural",
+   "licence": "CC BY 4.0",
+   "author": "Пресс-служба Президента России",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gombojavyn_Zandanshatar_(2019).jpg"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the State Great Khural",
+    "officeType": "legislature",
+    "jurisdiction": "Mongolia",
+    "iso2": "MN",
+    "start": "2019-02-01"
+   },
+   {
+    "office": "Prime Minister of Mongolia",
+    "officeType": "other",
+    "jurisdiction": "Mongolia",
+    "iso2": "MN",
+    "start": "2025-06-13",
+    "end": "2026-03-30"
+   },
+   {
+    "office": "Chief Cabinet Secretary",
+    "officeType": "other",
+    "jurisdiction": "Mongolia",
+    "iso2": "MN",
+    "start": "2017-01-01",
+    "end": "2019-02-02"
+   },
+   {
+    "office": "Minister of Foreign Affairs",
+    "officeType": "other",
+    "jurisdiction": "Mongolia",
+    "iso2": "MN",
+    "start": "2009-09-01",
+    "end": "2012-08-01"
+   }
+  ],
+  "biography": [
+   "Gombojavyn Zandanshatar has served as Speaker of the State Great Khural since 1 February 2019.",
+   "The office sits in the legislature of Mongolia rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Gombojavyn is born on 8 March 1970 in Baatsagaan and a member of the Mongolian People's Party."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q4142905 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q4142905",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Gombojavyn_Zandanshatar_(2019).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-haibet-alhalbousi",
+  "name": "Haibet Alhalbousi",
+  "fullName": "Haibet Alhalbousi",
+  "slug": "haibet-alhalbousi",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of Council of Representatives of Iraq since 2025.",
+  "tags": [
+   "iq",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q107612855",
+  "birthDate": "1980-01-13",
+  "birthPlace": "Anbar",
+  "party": "Takadum Movement",
+  "country": "Iraq",
+  "positions": [
+   {
+    "office": "Speaker of Council of Representatives of Iraq",
+    "officeType": "legislature",
+    "jurisdiction": "Iraq",
+    "iso2": "IQ",
+    "start": "2025-12-29"
+   }
+  ],
+  "biography": [
+   "Haibet Alhalbousi has served as Speaker of Council of Representatives of Iraq since 29 December 2025.",
+   "The office sits in the legislature of Iraq rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Haibet is born on 13 January 1980 in Anbar and a member of the Takadum Movement."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q107612855 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q107612855",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-hakeem-jeffries",
+  "name": "Hakeem Jeffries",
+  "fullName": "Hakeem Jeffries",
+  "slug": "hakeem-jeffries",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Minority Leader of the United States House of Representatives since 2025.",
+  "tags": [
+   "us",
+   "parliament",
+   "floor-leader"
+  ],
+  "wikidataId": "Q5640425",
+  "birthDate": "1970-08-04",
+  "birthPlace": "Brooklyn",
+  "party": "Democratic Party",
+  "nationality": "United States",
+  "officialWebsite": "http://jeffries.house.gov",
+  "country": "United States",
+  "photo": {
+   "src": "/people/hakeem-jeffries.jpg",
+   "width": 640,
+   "height": 962,
+   "alt": "Portrait of Hakeem Jeffries, Minority Leader of the United States House of Representatives",
+   "licence": "Public domain",
+   "author": "United States Congress",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hakeem_Jeffries_official_portrait.jpg"
+  },
+  "positions": [
+   {
+    "office": "Minority Leader of the United States House of Representatives",
+    "officeType": "legislature",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2025-01-03"
+   },
+   {
+    "office": "United States representative",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2023-01-03",
+    "end": "2025-01-03"
+   },
+   {
+    "office": "Minority Leader of the United States House of Representatives",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2023-01-03",
+    "end": "2025-01-03"
+   },
+   {
+    "office": "United States representative",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2021-01-03",
+    "end": "2023-01-03"
+   },
+   {
+    "office": "United States representative",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2019-01-03",
+    "end": "2021-01-03"
+   },
+   {
+    "office": "United States representative",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2017-01-03",
+    "end": "2019-01-03"
+   },
+   {
+    "office": "United States representative",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2015-01-03",
+    "end": "2017-01-03"
+   }
+  ],
+  "biography": [
+   "Hakeem Jeffries has served as Minority Leader of the United States House of Representatives since 3 January 2025.",
+   "The office sits in the legislature of United States rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Hakeem is born on 4 August 1970 in Brooklyn and a member of the Democratic Party."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Hakeem Jeffries — official page",
+    "url": "http://jeffries.house.gov",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q5640425 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q5640425",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Hakeem_Jeffries_official_portrait.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-hanafy-el-gebaly",
+  "name": "Hanafy El Gebaly",
+  "fullName": "Hanafy El Gebaly",
+  "slug": "hanafy-el-gebaly",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the House of Representatives of Egypt since 2021.",
+  "tags": [
+   "eg",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q104787854",
+  "birthDate": "1949-07-14",
+  "birthPlace": "Cairo",
+  "nationality": "Egypt",
+  "country": "Egypt",
+  "photo": {
+   "src": "/people/hanafy-el-gebaly.jpg",
+   "width": 640,
+   "height": 1012,
+   "alt": "Portrait of Hanafy El Gebaly, Speaker of the House of Representatives of Egypt",
+   "licence": "CC BY 2.0",
+   "author": "IAEA Imagebank",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hanafy_El_Gebaly_(2021)_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the House of Representatives of Egypt",
+    "officeType": "legislature",
+    "jurisdiction": "Egypt",
+    "iso2": "EG",
+    "start": "2021-01-12"
+   }
+  ],
+  "biography": [
+   "Hanafy El Gebaly has served as Speaker of the House of Representatives of Egypt since 12 January 2021.",
+   "The office sits in the legislature of Egypt rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Hanafy is born on 14 July 1949 in Cairo."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q104787854 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q104787854",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Hanafy_El_Gebaly_(2021)_(cropped).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-hassan-abdulla-al-ghanim",
+  "name": "Hassan Abdulla Al-Ghanim",
+  "fullName": "Hassan Abdulla Al-Ghanim",
+  "slug": "hassan-abdulla-al-ghanim",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the Consultative Assembly of Qatar since 2021.",
+  "tags": [
+   "qa",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q110183288",
+  "birthDate": "1955-01-01",
+  "country": "Qatar",
+  "positions": [
+   {
+    "office": "Speaker of the Consultative Assembly of Qatar",
+    "officeType": "legislature",
+    "jurisdiction": "Qatar",
+    "iso2": "QA",
+    "start": "2021-10-26"
+   }
+  ],
+  "biography": [
+   "Hassan Abdulla Al-Ghanim has served as Speaker of the Consultative Assembly of Qatar since 26 October 2021.",
+   "The office sits in the legislature of Qatar rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Hassan is born on 1 January 1955."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q110183288 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q110183288",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-hugo-motta",
+  "name": "Hugo Motta",
+  "fullName": "Hugo Motta",
+  "slug": "hugo-motta",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "president of the Chamber of Deputies since 2025.",
+  "tags": [
+   "br",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q10298778",
+  "birthDate": "1989-09-11",
+  "birthPlace": "João Pessoa",
+  "party": "Republicans",
+  "nationality": "Brazil",
+  "country": "Brazil",
+  "photo": {
+   "src": "/people/hugo-motta.jpg",
+   "width": 640,
+   "height": 960,
+   "alt": "Portrait of Hugo Motta, president of the Chamber of Deputies",
+   "licence": "CC BY 2.0",
+   "author": "Carlos Moura/Agência Senado",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:11%C2%BA_F%C3%B3rum_Parlamentar_do_Brics_-_Brasil_2025_-_Entrevista_Coletiva_(54569126271).jpg"
+  },
+  "positions": [
+   {
+    "office": "president of the Chamber of Deputies",
+    "officeType": "legislature",
+    "jurisdiction": "Brazil",
+    "iso2": "BR",
+    "start": "2025-02-01"
+   }
+  ],
+  "biography": [
+   "Hugo Motta has served as president of the Chamber of Deputies since 1 February 2025.",
+   "The office sits in the legislature of Brazil rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Hugo is born on 11 September 1989 in João Pessoa and a member of the Republicans."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q10298778 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q10298778",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:11%C2%BA_F%C3%B3rum_Parlamentar_do_Brics_-_Brasil_2025_-_Entrevista_Coletiva_(54569126271).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-jemma-nunu-kumba",
+  "name": "Jemma Nunu Kumba",
+  "fullName": "Jemma Nunu Kumba",
+  "slug": "jemma-nunu-kumba",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the National Legislature of South Sudan since 2021.",
+  "tags": [
+   "ss",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q6177210",
+  "birthDate": "1966-01-01",
+  "birthPlace": "Tambura County",
+  "nationality": "South Sudan",
+  "country": "South Sudan",
+  "positions": [
+   {
+    "office": "Speaker of the National Legislature of South Sudan",
+    "officeType": "legislature",
+    "jurisdiction": "South Sudan",
+    "iso2": "SS",
+    "start": "2021-08-02"
+   },
+   {
+    "office": "Minister of Parliamentary Affairs",
+    "officeType": "other",
+    "jurisdiction": "South Sudan",
+    "iso2": "SS",
+    "end": "2021-07-29"
+   },
+   {
+    "office": "Minister of Wildlife Conservation and Tourism",
+    "officeType": "other",
+    "jurisdiction": "South Sudan",
+    "iso2": "SS",
+    "start": "2015-01-01",
+    "end": "2017-01-01"
+   },
+   {
+    "office": "Minister of Animal Resources and Fisheries",
+    "officeType": "other",
+    "jurisdiction": "South Sudan",
+    "iso2": "SS",
+    "start": "2014-01-01",
+    "end": "2015-01-01"
+   },
+   {
+    "office": "Minister of Cabinet Affairs",
+    "officeType": "other",
+    "jurisdiction": "South Sudan",
+    "iso2": "SS",
+    "start": "2014-01-01",
+    "end": "2015-01-01"
+   },
+   {
+    "office": "Minister of Housing, Physical Planning and Environment",
+    "officeType": "other",
+    "jurisdiction": "South Sudan",
+    "iso2": "SS",
+    "start": "2011-07-01",
+    "end": "2013-07-23"
+   },
+   {
+    "office": "Minister of Transport and Roads",
+    "officeType": "other",
+    "jurisdiction": "South Sudan",
+    "iso2": "SS",
+    "start": "2013-01-01",
+    "end": "2013-01-01"
+   }
+  ],
+  "biography": [
+   "Jemma Nunu Kumba has served as Speaker of the National Legislature of South Sudan since 2 August 2021.",
+   "The office sits in the legislature of South Sudan rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Jemma is born on 1 January 1966 in Tambura County."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q6177210 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q6177210",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "female"
+ },
+ {
+  "id": "person-john-thune",
+  "name": "John Thune",
+  "fullName": "John Thune",
+  "slug": "john-thune",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Majority Leader of the United States Senate since 2025.",
+  "tags": [
+   "us",
+   "parliament",
+   "floor-leader"
+  ],
+  "wikidataId": "Q462981",
+  "birthDate": "1961-01-07",
+  "birthPlace": "Pierre",
+  "party": "Republican Party",
+  "nationality": "United States",
+  "officialWebsite": "https://thune.senate.gov",
+  "country": "United States",
+  "photo": {
+   "src": "/people/john-thune.jpg",
+   "width": 640,
+   "height": 800,
+   "alt": "Portrait of John Thune, Majority Leader of the United States Senate",
+   "licence": "Public domain",
+   "author": "U.S. Senate Photographic Studio",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:John_Thune_117th_Congress_portrait.jpg"
+  },
+  "positions": [
+   {
+    "office": "Majority Leader of the United States Senate",
+    "officeType": "legislature",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2025-01-03"
+   },
+   {
+    "office": "United States senator",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2023-01-03",
+    "end": "2025-01-03"
+   },
+   {
+    "office": "United States senator",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2021-01-03",
+    "end": "2023-01-03"
+   },
+   {
+    "office": "United States senator",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2019-01-03",
+    "end": "2021-01-03"
+   },
+   {
+    "office": "United States senator",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2017-01-03",
+    "end": "2019-01-03"
+   },
+   {
+    "office": "United States senator",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2015-01-03",
+    "end": "2017-01-03"
+   },
+   {
+    "office": "United States senator",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2013-01-03",
+    "end": "2015-01-03"
+   }
+  ],
+  "biography": [
+   "John Thune has served as Majority Leader of the United States Senate since 3 January 2025.",
+   "The office sits in the legislature of United States rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "John is born on 7 January 1961 in Pierre and a member of the Republican Party."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "John Thune — official page",
+    "url": "https://thune.senate.gov",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q462981 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q462981",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:John_Thune_117th_Congress_portrait.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-jorge-rodriguez",
+  "name": "Jorge Rodríguez",
+  "fullName": "Jorge Rodríguez",
+  "slug": "jorge-rodriguez",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the National Assembly of Venezuela since 2021.",
+  "tags": [
+   "ve",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q3295308",
+  "birthDate": "1965-11-09",
+  "birthPlace": "Barquisimeto",
+  "party": "United Socialist Party of Venezuela",
+  "nationality": "Venezuela",
+  "country": "Venezuela",
+  "photo": {
+   "src": "/people/jorge-rodriguez.jpg",
+   "width": 640,
+   "height": 800,
+   "alt": "Portrait of Jorge Rodríguez, President of the National Assembly of Venezuela",
+   "licence": "CC BY 4.0",
+   "author": "duma.gov.ru",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023_Jorge_Rodr%C3%ADguez_G%C3%B3mez.jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the National Assembly of Venezuela",
+    "officeType": "legislature",
+    "jurisdiction": "Venezuela",
+    "iso2": "VE",
+    "start": "2021-01-05"
+   },
+   {
+    "office": "Vice President of Venezuela",
+    "officeType": "other",
+    "jurisdiction": "Venezuela",
+    "iso2": "VE",
+    "start": "2007-01-03",
+    "end": "2008-01-04"
+   }
+  ],
+  "biography": [
+   "Jorge Rodríguez has served as President of the National Assembly of Venezuela since 5 January 2021.",
+   "The office sits in the legislature of Venezuela rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Jorge is born on 9 November 1965 in Barquisimeto and a member of the United Socialist Party of Venezuela."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q3295308 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q3295308",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:2023_Jorge_Rodr%C3%ADguez_G%C3%B3mez.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-joseph-djogbenou",
+  "name": "Joseph Djogbenou",
+  "fullName": "Joseph Djogbenou",
+  "slug": "joseph-djogbenou",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the National Assembly of Benin since 2026.",
+  "tags": [
+   "bj",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q3184857",
+  "birthDate": "1969-03-20",
+  "birthPlace": "Abomey",
+  "party": "Progressive Union for Renewal",
+  "nationality": "Benin",
+  "country": "Benin",
+  "photo": {
+   "src": "/people/joseph-djogbenou.jpg",
+   "width": 640,
+   "height": 965,
+   "alt": "Portrait of Joseph Djogbenou, President of the National Assembly of Benin",
+   "licence": "CC BY-SA 4.0",
+   "author": "TchibozoAvocat",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Djogb%C3%A9nou.jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the National Assembly of Benin",
+    "officeType": "legislature",
+    "jurisdiction": "Benin",
+    "iso2": "BJ",
+    "start": "2026-02-08"
+   },
+   {
+    "office": "Deputy",
+    "officeType": "other",
+    "jurisdiction": "Benin",
+    "iso2": "BJ",
+    "start": "2023-01-08",
+    "end": "2026-01-01"
+   },
+   {
+    "office": "President of the Constitutional Court of Benin",
+    "officeType": "other",
+    "jurisdiction": "Benin",
+    "iso2": "BJ",
+    "start": "2018-06-07",
+    "end": "2022-07-12"
+   }
+  ],
+  "biography": [
+   "Joseph Djogbenou has served as President of the National Assembly of Benin since 8 February 2026.",
+   "The office sits in the legislature of Benin rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Joseph is born on 20 March 1969 in Abomey and a member of the Progressive Union for Renewal."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q3184857 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q3184857",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Djogb%C3%A9nou.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-juliet-holness",
+  "name": "Juliet Holness",
+  "fullName": "Juliet Holness",
+  "slug": "juliet-holness",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the House of Representatives of Jamaica since 2023.",
+  "tags": [
+   "jm",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q47308275",
+  "birthDate": "1971-07-16",
+  "birthPlace": "Spanish Town 11.",
+  "party": "Jamaica Labour Party",
+  "nationality": "Jamaica",
+  "country": "Jamaica",
+  "photo": {
+   "src": "/people/juliet-holness.jpg",
+   "width": 640,
+   "height": 630,
+   "alt": "Portrait of Juliet Holness, Speaker of the House of Representatives of Jamaica",
+   "licence": "CC BY-SA 4.0",
+   "author": "Antonalomar",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Juliet_Holness.jpg"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the House of Representatives of Jamaica",
+    "officeType": "legislature",
+    "jurisdiction": "Jamaica",
+    "iso2": "JM",
+    "start": "2023-09-26"
+   }
+  ],
+  "biography": [
+   "Juliet Holness has served as Speaker of the House of Representatives of Jamaica since 26 September 2023.",
+   "The office sits in the legislature of Jamaica rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Juliet is born on 16 July 1971 in Spanish Town 11. and a member of the Jamaica Labour Party."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q47308275 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q47308275",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Juliet_Holness.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "female"
+ },
+ {
+  "id": "person-jussi-halla-aho",
+  "name": "Jussi Halla-aho",
+  "fullName": "Jussi Halla-aho",
+  "slug": "jussi-halla-aho",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the Parliament of Finland since 2023.",
+  "tags": [
+   "fi",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q3040284",
+  "birthDate": "1971-04-27",
+  "birthPlace": "Tampere",
+  "party": "Finns Party",
+  "nationality": "Finland",
+  "officialWebsite": "https://www.halla-aho.com/",
+  "country": "Finland",
+  "photo": {
+   "src": "/people/jussi-halla-aho.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of Jussi Halla-aho, Speaker of the Parliament of Finland",
+   "licence": "CC BY 2.0",
+   "author": "FinnishGovernment",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jussi_Halla-aho_9.5.2023.jpg"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the Parliament of Finland",
+    "officeType": "legislature",
+    "jurisdiction": "Finland",
+    "iso2": "FI",
+    "start": "2023-06-21"
+   },
+   {
+    "office": "Member of the European Parliament",
+    "officeType": "other",
+    "jurisdiction": "Finland",
+    "iso2": "FI",
+    "start": "2014-07-01",
+    "end": "2019-07-01"
+   }
+  ],
+  "biography": [
+   "Jussi Halla-aho has served as Speaker of the Parliament of Finland since 21 June 2023.",
+   "The office sits in the legislature of Finland rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Jussi is born on 27 April 1971 in Tampere and a member of the Finns Party."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Jussi Halla-aho — official page",
+    "url": "https://www.halla-aho.com/",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q3040284 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q3040284",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Jussi_Halla-aho_9.5.2023.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-justin-tokely",
+  "name": "Justin Tokely",
+  "fullName": "Justin Tokely",
+  "slug": "justin-tokely",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the National Assembly of Madagascar since 2024.",
+  "tags": [
+   "mg",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q114804939",
+  "birthDate": "1974-02-18",
+  "nationality": "Madagascar",
+  "country": "Madagascar",
+  "photo": {
+   "src": "/people/justin-tokely.jpg",
+   "width": 640,
+   "height": 465,
+   "alt": "Portrait of Justin Tokely, President of the National Assembly of Madagascar",
+   "licence": "CC0",
+   "author": "Fernand Eddie",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tokely_justin_photo_2.jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the National Assembly of Madagascar",
+    "officeType": "legislature",
+    "jurisdiction": "Madagascar",
+    "iso2": "MG",
+    "start": "2024-07-11"
+   },
+   {
+    "office": "Minister of the Interior",
+    "officeType": "other",
+    "jurisdiction": "Madagascar",
+    "iso2": "MG",
+    "start": "2022-03-16",
+    "end": "2024-04-11"
+   }
+  ],
+  "biography": [
+   "Justin Tokely has served as President of the National Assembly of Madagascar since 11 July 2024.",
+   "The office sits in the legislature of Madagascar rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Justin is born on 18 February 1974."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q114804939 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q114804939",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Tokely_justin_photo_2.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-komi-klassou",
+  "name": "Komi Klassou",
+  "fullName": "Komi Klassou",
+  "slug": "komi-klassou",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the National Assembly of Togo since 2025.",
+  "tags": [
+   "tg",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q6428317",
+  "birthDate": "1960-02-10",
+  "birthPlace": "Notsé",
+  "party": "Rally of the Togolese People",
+  "nationality": "Togo",
+  "country": "Togo",
+  "photo": {
+   "src": "/people/komi-klassou.jpg",
+   "width": 640,
+   "height": 833,
+   "alt": "Portrait of Komi Klassou, President of the National Assembly of Togo",
+   "licence": "Public domain",
+   "author": "VOA/Kayi Lawson",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Komi_S%C3%A9lom_Klassou_24_mars_2017_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the National Assembly of Togo",
+    "officeType": "legislature",
+    "jurisdiction": "Togo",
+    "iso2": "TG",
+    "start": "2025-10-28"
+   },
+   {
+    "office": "President of the Council of Ministers of Togo",
+    "officeType": "other",
+    "jurisdiction": "Togo",
+    "iso2": "TG",
+    "start": "2015-06-10",
+    "end": "2020-09-28"
+   }
+  ],
+  "biography": [
+   "Komi Klassou has served as President of the National Assembly of Togo since 28 October 2025.",
+   "The office sits in the legislature of Togo rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Komi is born on 10 February 1960 in Notsé and a member of the Rally of the Togolese People."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q6428317 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q6428317",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Komi_S%C3%A9lom_Klassou_24_mars_2017_(cropped).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-lashell-adderley",
+  "name": "Lashell Adderley",
+  "fullName": "Lashell Adderley",
+  "slug": "lashell-adderley",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the Senate of the Bahamas since 2021.",
+  "tags": [
+   "bs",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q109421249",
+  "nationality": "The Bahamas",
+  "country": "The Bahamas",
+  "positions": [
+   {
+    "office": "President of the Senate of the Bahamas",
+    "officeType": "legislature",
+    "jurisdiction": "The Bahamas",
+    "iso2": "BS",
+    "start": "2021-10-06"
+   }
+  ],
+  "biography": [
+   "Lashell Adderley has served as President of the Senate of the Bahamas since 6 October 2021.",
+   "The office sits in the legislature of The Bahamas rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q109421249 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q109421249",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "female"
+ },
+ {
+  "id": "person-lorenzo-fontana",
+  "name": "Lorenzo Fontana",
+  "fullName": "Lorenzo Fontana",
+  "slug": "lorenzo-fontana",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the Chamber of Deputies of Italy since 2022.",
+  "tags": [
+   "it",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q6680716",
+  "birthDate": "1980-04-10",
+  "birthPlace": "Verona",
+  "party": "Lega Nord",
+  "nationality": "Italy",
+  "officialWebsite": "https://www.lorenzofontana.org",
+  "country": "Italy",
+  "photo": {
+   "src": "/people/lorenzo-fontana.jpg",
+   "width": 640,
+   "height": 850,
+   "alt": "Portrait of Lorenzo Fontana, President of the Chamber of Deputies of Italy",
+   "licence": "CC BY-SA 2.0",
+   "author": "Saeima",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lorenzo_Fontana_in_2024_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the Chamber of Deputies of Italy",
+    "officeType": "legislature",
+    "jurisdiction": "Italy",
+    "iso2": "IT",
+    "start": "2022-10-14"
+   },
+   {
+    "office": "Italian minister for EU Affairs",
+    "officeType": "other",
+    "jurisdiction": "Italy",
+    "iso2": "IT",
+    "start": "2019-07-11",
+    "end": "2019-09-04"
+   },
+   {
+    "office": "Italian Minister of Family",
+    "officeType": "other",
+    "jurisdiction": "Italy",
+    "iso2": "IT",
+    "start": "2018-06-01",
+    "end": "2019-07-11"
+   },
+   {
+    "office": "Member of the European Parliament",
+    "officeType": "other",
+    "jurisdiction": "Italy",
+    "iso2": "IT",
+    "start": "2014-07-11",
+    "end": "2018-03-22"
+   },
+   {
+    "office": "Member of the European Parliament",
+    "officeType": "other",
+    "jurisdiction": "Italy",
+    "iso2": "IT",
+    "start": "2009-07-14",
+    "end": "2014-06-30"
+   }
+  ],
+  "biography": [
+   "Lorenzo Fontana has served as President of the Chamber of Deputies of Italy since 14 October 2022.",
+   "The office sits in the legislature of Italy rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Lorenzo is born on 10 April 1980 in Verona and a member of the Lega Nord."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Lorenzo Fontana — official page",
+    "url": "https://www.lorenzofontana.org",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q6680716 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q6680716",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Lorenzo_Fontana_in_2024_(cropped).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-mahinda-yapa-abeywardena",
+  "name": "Mahinda Yapa Abeywardena",
+  "fullName": "Mahinda Yapa Abeywardena",
+  "slug": "mahinda-yapa-abeywardena",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the Parliament of Sri Lanka since 2020.",
+  "tags": [
+   "lk",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q6734031",
+  "birthDate": "1945-10-10",
+  "party": "Sri Lanka Freedom Party",
+  "nationality": "Sri Lanka",
+  "country": "Sri Lanka",
+  "photo": {
+   "src": "/people/mahinda-yapa-abeywardena.jpg",
+   "width": 640,
+   "height": 480,
+   "alt": "Portrait of Mahinda Yapa Abeywardena, Speaker of the Parliament of Sri Lanka",
+   "licence": "CC BY-SA 3.0",
+   "author": "Chamal N",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mahinda_Yapa_Abeywardena.JPG"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the Parliament of Sri Lanka",
+    "officeType": "legislature",
+    "jurisdiction": "Sri Lanka",
+    "iso2": "LK",
+    "start": "2020-08-20"
+   },
+   {
+    "office": "Minister of Agriculture",
+    "officeType": "other",
+    "jurisdiction": "Sri Lanka",
+    "iso2": "LK",
+    "start": "2010-04-23",
+    "end": "2015-01-12"
+   }
+  ],
+  "biography": [
+   "Mahinda Yapa Abeywardena has served as Speaker of the Parliament of Sri Lanka since 20 August 2020.",
+   "The office sits in the legislature of Sri Lanka rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Mahinda is born on 10 October 1945 and a member of the Sri Lanka Freedom Party."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q6734031 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q6734031",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Mahinda_Yapa_Abeywardena.JPG",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-marcus-stephen",
+  "name": "Marcus Stephen",
+  "fullName": "Marcus Stephen",
+  "slug": "marcus-stephen",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the Parliament of Nauru since 2019.",
+  "tags": [
+   "nr",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q274174",
+  "birthDate": "1969-10-01",
+  "birthPlace": "Nauru",
+  "nationality": "Nauru",
+  "country": "Nauru",
+  "photo": {
+   "src": "/people/marcus-stephen.jpg",
+   "width": 640,
+   "height": 849,
+   "alt": "Portrait of Marcus Stephen, Speaker of the Parliament of Nauru",
+   "licence": "Public domain",
+   "author": "Official White House Photo by Lawrence Jackson",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:President_Marcus_Stephen_of_Nauru.jpg"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the Parliament of Nauru",
+    "officeType": "legislature",
+    "jurisdiction": "Nauru",
+    "iso2": "NR",
+    "start": "2019-08-27"
+   },
+   {
+    "office": "President of Nauru",
+    "officeType": "other",
+    "jurisdiction": "Nauru",
+    "iso2": "NR",
+    "start": "2007-12-19",
+    "end": "2011-11-10"
+   },
+   {
+    "office": "Minister for Finance",
+    "officeType": "other",
+    "jurisdiction": "Nauru",
+    "iso2": "NR",
+    "start": "2004-08-01",
+    "end": "2005-11-01"
+   },
+   {
+    "office": "Minister for Finance",
+    "officeType": "other",
+    "jurisdiction": "Nauru",
+    "iso2": "NR",
+    "start": "2003-08-01",
+    "end": "2004-03-01"
+   }
+  ],
+  "biography": [
+   "Marcus Stephen has served as Speaker of the Parliament of Nauru since 27 August 2019.",
+   "The office sits in the legislature of Nauru rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Marcus is born on 1 October 1969 in Nauru."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q274174 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q274174",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:President_Marcus_Stephen_of_Nauru.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-masakazu-sekiguchi",
+  "name": "Masakazu Sekiguchi",
+  "fullName": "Masakazu Sekiguchi",
+  "slug": "masakazu-sekiguchi",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the House of Councillors since 2024.",
+  "tags": [
+   "jp",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q6782441",
+  "birthDate": "1953-06-04",
+  "birthPlace": "Minano",
+  "party": "Liberal Democratic Party",
+  "nationality": "Japan",
+  "officialWebsite": "http://www.sekiguchi-masakazu.com/",
+  "country": "Japan",
+  "photo": {
+   "src": "/people/masakazu-sekiguchi.jpg",
+   "width": 640,
+   "height": 911,
+   "alt": "Portrait of Masakazu Sekiguchi, President of the House of Councillors",
+   "licence": "CC BY 4.0",
+   "author": "内閣官房内閣広報室",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Masakazu_Sekiguchi_2013.jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the House of Councillors",
+    "officeType": "legislature",
+    "jurisdiction": "Japan",
+    "iso2": "JP",
+    "start": "2024-11-11"
+   }
+  ],
+  "biography": [
+   "Masakazu Sekiguchi has served as President of the House of Councillors since 11 November 2024.",
+   "The office sits in the legislature of Japan rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Masakazu is born on 4 June 1953 in Minano and a member of the Liberal Democratic Party."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Masakazu Sekiguchi — official page",
+    "url": "http://www.sekiguchi-masakazu.com/",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q6782441 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q6782441",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Masakazu_Sekiguchi_2013.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-masud-gharahkhani",
+  "name": "Masud Gharahkhani",
+  "fullName": "Masud Gharahkhani",
+  "slug": "masud-gharahkhani",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the Parliament of Norway since 2021.",
+  "tags": [
+   "no",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q5273847",
+  "birthDate": "1982-09-22",
+  "birthPlace": "Tehran",
+  "party": "Norwegian Labour Party",
+  "nationality": "Norway",
+  "country": "Norway",
+  "photo": {
+   "src": "/people/masud-gharahkhani.jpg",
+   "width": 640,
+   "height": 787,
+   "alt": "Portrait of Masud Gharahkhani, President of the Parliament of Norway",
+   "licence": "CC BY-SA 2.0",
+   "author": "Saeima",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:NB8_parlamentu_priek%C5%A1s%C4%93d%C4%93t%C4%81ju_san%C4%81ksme_Latvij%C4%81_2024.gada_22.augusts_-_57_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the Parliament of Norway",
+    "officeType": "legislature",
+    "jurisdiction": "Norway",
+    "iso2": "NO",
+    "start": "2021-11-25"
+   }
+  ],
+  "biography": [
+   "Masud Gharahkhani has served as President of the Parliament of Norway since 25 November 2021.",
+   "The office sits in the legislature of Norway rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Masud is born on 22 September 1982 in Tehran and a member of the Norwegian Labour Party."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q5273847 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q5273847",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:NB8_parlamentu_priek%C5%A1s%C4%93d%C4%93t%C4%81ju_san%C4%81ksme_Latvij%C4%81_2024.gada_22.augusts_-_57_(cropped).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-miguel-angel-torres",
+  "name": "Miguel Ángel Torres",
+  "fullName": "Miguel Ángel Torres",
+  "slug": "miguel-angel-torres",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "president of the Senate of Peru since 2026.",
+  "tags": [
+   "pe",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q29110081",
+  "birthDate": "1980-02-18",
+  "birthPlace": "Lima",
+  "party": "People's Force",
+  "nationality": "Peru",
+  "country": "Peru",
+  "photo": {
+   "src": "/people/miguel-angel-torres.jpg",
+   "width": 640,
+   "height": 884,
+   "alt": "Portrait of Miguel Ángel Torres, president of the Senate of Peru",
+   "licence": "CC BY-SA 4.0",
+   "author": "Ministerio de Relaciones Exteriores",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Miki_Torres,_Presidente_del_Congreso_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "president of the Senate of Peru",
+    "officeType": "legislature",
+    "jurisdiction": "Peru",
+    "iso2": "PE",
+    "start": "2026-07-26"
+   }
+  ],
+  "biography": [
+   "Miguel Ángel Torres has served as president of the Senate of Peru since 26 July 2026.",
+   "The office sits in the legislature of Peru rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Miguel is born on 18 February 1980 in Lima and a member of the People's Force."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q29110081 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q29110081",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Miki_Torres,_Presidente_del_Congreso_(cropped).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.749Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-milos-vystrcil",
+  "name": "Miloš Vystrčil",
+  "fullName": "Miloš Vystrčil",
+  "slug": "milos-vystrcil",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the Senate of the Czech Republic since 2020.",
+  "tags": [
+   "cz",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q12037619",
+  "birthDate": "1960-08-10",
+  "birthPlace": "Dačice",
+  "party": "Civic Democratic Party",
+  "nationality": "Czech Republic",
+  "officialWebsite": "https://www.vystrcil.cz",
+  "country": "Czech Republic",
+  "photo": {
+   "src": "/people/milos-vystrcil.jpg",
+   "width": 640,
+   "height": 800,
+   "alt": "Portrait of Miloš Vystrčil, President of the Senate of the Czech Republic",
+   "licence": "CC BY-SA 4.0",
+   "author": "Jindřich Nosek (NoJin)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Milo%C5%A1_Vystr%C4%8Dil_(2021)_II.jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the Senate of the Czech Republic",
+    "officeType": "legislature",
+    "jurisdiction": "Czech Republic",
+    "iso2": "CZ",
+    "start": "2020-02-19"
+   },
+   {
+    "office": "Member of the Senate of the Parliament of the Czech Republic",
+    "officeType": "other",
+    "jurisdiction": "Czech Republic",
+    "iso2": "CZ",
+    "start": "2010-10-23",
+    "end": "2016-10-23"
+   },
+   {
+    "office": "Governor of Vysočina Region",
+    "officeType": "other",
+    "jurisdiction": "Czech Republic",
+    "iso2": "CZ",
+    "start": "2004-12-07",
+    "end": "2008-11-14"
+   }
+  ],
+  "biography": [
+   "Miloš Vystrčil has served as President of the Senate of the Czech Republic since 19 February 2020.",
+   "The office sits in the legislature of Czech Republic rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Miloš is born on 10 August 1960 in Dačice and a member of the Civic Democratic Party."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Miloš Vystrčil — official page",
+    "url": "https://www.vystrcil.cz",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q12037619 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q12037619",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Milo%C5%A1_Vystr%C4%8Dil_(2021)_II.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-milton-dick",
+  "name": "Milton Dick",
+  "fullName": "Milton Dick",
+  "slug": "milton-dick",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the House of Representatives since 2022.",
+  "tags": [
+   "au",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q20983429",
+  "birthDate": "1972-07-21",
+  "birthPlace": "Brisbane",
+  "party": "Australian Labor Party",
+  "nationality": "Australia",
+  "country": "Australia",
+  "photo": {
+   "src": "/people/milton-dick.jpg",
+   "width": 640,
+   "height": 896,
+   "alt": "Portrait of Milton Dick, Speaker of the House of Representatives",
+   "licence": "Public domain",
+   "author": "M Chan",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Speaker_Milton_Dick_addressing_the_ANPB_2023_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the House of Representatives",
+    "officeType": "legislature",
+    "jurisdiction": "Australia",
+    "iso2": "AU",
+    "start": "2022-07-26"
+   }
+  ],
+  "biography": [
+   "Milton Dick has served as Speaker of the House of Representatives since 26 July 2022.",
+   "The office sits in the legislature of Australia rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Milton is born on 21 July 1972 in Brisbane and a member of the Australian Labor Party."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q20983429 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q20983429",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Speaker_Milton_Dick_addressing_the_ANPB_2023_(cropped).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-mircea-abrudean",
+  "name": "Mircea Abrudean",
+  "fullName": "Mircea Abrudean",
+  "slug": "mircea-abrudean",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the Senate of Romania since 2025.",
+  "tags": [
+   "ro",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q113874052",
+  "birthDate": "1984-07-23",
+  "birthPlace": "Cluj-Napoca",
+  "party": "National Liberal Party",
+  "nationality": "Romania",
+  "country": "Romania",
+  "photo": {
+   "src": "/people/mircea-abrudean.jpg",
+   "width": 640,
+   "height": 795,
+   "alt": "Portrait of Mircea Abrudean, President of the Senate of Romania",
+   "licence": "CC0",
+   "author": "Parlamentul Republicii Moldova | Pagina oficială",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mircea_Abrudean_-_25_Martie_2025.jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the Senate of Romania",
+    "officeType": "legislature",
+    "jurisdiction": "Romania",
+    "iso2": "RO",
+    "start": "2025-06-24"
+   },
+   {
+    "office": "President of the Senate of Romania",
+    "officeType": "other",
+    "jurisdiction": "Romania",
+    "iso2": "RO",
+    "start": "2025-02-12",
+    "end": "2025-05-26"
+   }
+  ],
+  "biography": [
+   "Mircea Abrudean has served as President of the Senate of Romania since 24 June 2025.",
+   "The office sits in the legislature of Romania rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Mircea is born on 23 July 1984 in Cluj-Napoca and a member of the National Liberal Party."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q113874052 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q113874052",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Mircea_Abrudean_-_25_Martie_2025.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-modeste-bahati-lukwebo",
+  "name": "Modeste Bahati Lukwebo",
+  "fullName": "Modeste Bahati Lukwebo",
+  "slug": "modeste-bahati-lukwebo",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the Senate of the Democratic Republic of the Congo since 2021.",
+  "tags": [
+   "cd",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q19543886",
+  "birthDate": "1956-01-13",
+  "nationality": "Democratic Republic of the Congo",
+  "country": "Democratic Republic of the Congo",
+  "photo": {
+   "src": "/people/modeste-bahati-lukwebo.jpg",
+   "width": 640,
+   "height": 437,
+   "alt": "Portrait of Modeste Bahati Lukwebo, President of the Senate of the Democratic Republic of the Congo",
+   "licence": "CC BY-SA 4.0",
+   "author": "Rdc1",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bahati1.jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the Senate of the Democratic Republic of the Congo",
+    "officeType": "legislature",
+    "jurisdiction": "Democratic Republic of the Congo",
+    "iso2": "CD",
+    "start": "2021-03-02"
+   },
+   {
+    "office": "Minister of Planning",
+    "officeType": "other",
+    "jurisdiction": "Democratic Republic of the Congo",
+    "iso2": "CD",
+    "start": "2017-05-09",
+    "end": "2019-01-23"
+   },
+   {
+    "office": "Minister of Economy",
+    "officeType": "other",
+    "jurisdiction": "Democratic Republic of the Congo",
+    "iso2": "CD",
+    "start": "2014-12-09",
+    "end": "2017-05-09"
+   },
+   {
+    "office": "Minister of Employment",
+    "officeType": "other",
+    "jurisdiction": "Democratic Republic of the Congo",
+    "iso2": "CD",
+    "start": "2012-04-28",
+    "end": "2014-12-09"
+   }
+  ],
+  "biography": [
+   "Modeste Bahati Lukwebo has served as President of the Senate of the Democratic Republic of the Congo since 2 March 2021.",
+   "The office sits in the legislature of Democratic Republic of the Congo rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Modeste is born on 13 January 1956."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q19543886 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q19543886",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Bahati1.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-mohamed-ould-errachid",
+  "name": "Mohamed Ould Errachid",
+  "fullName": "Mohamed Ould Errachid",
+  "slug": "mohamed-ould-errachid",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the House of Councillors of Morocco since 2024.",
+  "tags": [
+   "ma",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q137859006",
+  "birthDate": "1978-01-01",
+  "party": "Istiqlal Party",
+  "nationality": "Morocco",
+  "country": "Morocco",
+  "positions": [
+   {
+    "office": "President of the House of Councillors of Morocco",
+    "officeType": "legislature",
+    "jurisdiction": "Morocco",
+    "iso2": "MA",
+    "start": "2024-10-12"
+   }
+  ],
+  "biography": [
+   "Mohamed Ould Errachid has served as President of the House of Councillors of Morocco since 12 October 2024.",
+   "The office sits in the legislature of Morocco rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Mohamed is born on 1 January 1978 and a member of the Istiqlal Party."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q137859006 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q137859006",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-mohammad-bagher-ghalibaf",
+  "name": "Mohammad-Bagher Ghalibaf",
+  "fullName": "Mohammad-Bagher Ghalibaf",
+  "slug": "mohammad-bagher-ghalibaf",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the Islamic Consultative Assembly since 2020.",
+  "tags": [
+   "ir",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q542074",
+  "birthDate": "1961-09-23",
+  "birthPlace": "Torqabeh",
+  "party": "Progress and Justice Population of Islamic Iran",
+  "nationality": "Iran",
+  "officialWebsite": "http://ghalibaf.ir",
+  "country": "Iran",
+  "photo": {
+   "src": "/people/mohammad-bagher-ghalibaf.jpg",
+   "width": 640,
+   "height": 848,
+   "alt": "Portrait of Mohammad-Bagher Ghalibaf, Speaker of the Islamic Consultative Assembly",
+   "licence": "CC BY 4.0",
+   "author": "Mohsen Ranginkaman",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mohammmad_Bagher_Ghalibaf_2025.jpg"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the Islamic Consultative Assembly",
+    "officeType": "legislature",
+    "jurisdiction": "Iran",
+    "iso2": "IR",
+    "start": "2020-05-28"
+   },
+   {
+    "office": "Member of the Islamic Consultative Assembly",
+    "officeType": "other",
+    "jurisdiction": "Iran",
+    "iso2": "IR",
+    "start": "2020-05-27",
+    "end": "2024-05-26"
+   },
+   {
+    "office": "Member of the Expediency Discernment Council",
+    "officeType": "other",
+    "jurisdiction": "Iran",
+    "iso2": "IR",
+    "start": "2017-08-14",
+    "end": "2020-05-28"
+   },
+   {
+    "office": "Mayor of Tehran",
+    "officeType": "other",
+    "jurisdiction": "Iran",
+    "iso2": "IR",
+    "start": "2005-09-14",
+    "end": "2017-08-22"
+   },
+   {
+    "office": "Commander of the Islamic Revolutionary Guard Corps Aerospace Force",
+    "officeType": "other",
+    "jurisdiction": "Iran",
+    "iso2": "IR",
+    "start": "1997-10-30",
+    "end": "2000-04-04"
+   }
+  ],
+  "biography": [
+   "Mohammad-Bagher Ghalibaf has served as Speaker of the Islamic Consultative Assembly since 28 May 2020.",
+   "The office sits in the legislature of Iran rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Mohammad-Bagher is born on 23 September 1961 in Torqabeh and a member of the Progress and Justice Population of Islamic Iran."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Mohammad-Bagher Ghalibaf — official page",
+    "url": "http://ghalibaf.ir",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q542074 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q542074",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Mohammmad_Bagher_Ghalibaf_2025.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-moses-wetangula",
+  "name": "Moses Wetangula",
+  "fullName": "Moses Wetangula",
+  "slug": "moses-wetangula",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the National Assembly of Kenya since 2022.",
+  "tags": [
+   "ke",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q58188",
+  "birthDate": "1956-09-13",
+  "party": "Forum for the Restoration of Democracy – Kenya",
+  "nationality": "Kenya",
+  "country": "Kenya",
+  "photo": {
+   "src": "/people/moses-wetangula.jpg",
+   "width": 640,
+   "height": 858,
+   "alt": "Portrait of Moses Wetangula, Speaker of the National Assembly of Kenya",
+   "licence": "CC BY 2.0",
+   "author": "Houses of the Oireachtas",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Moses_Wetangula_(Moses_Francis_Masika_Wetang%27ula)_of_the_Republic_of_Kenya_in_2024_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the National Assembly of Kenya",
+    "officeType": "legislature",
+    "jurisdiction": "Kenya",
+    "iso2": "KE",
+    "start": "2022-09-08"
+   },
+   {
+    "office": "Minister of Foreign Affairs of Kenya",
+    "officeType": "other",
+    "jurisdiction": "Kenya",
+    "iso2": "KE",
+    "start": "2008-01-01",
+    "end": "2012-01-01"
+   }
+  ],
+  "biography": [
+   "Moses Wetangula has served as Speaker of the National Assembly of Kenya since 8 September 2022.",
+   "The office sits in the legislature of Kenya rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Moses is born on 13 September 1956 and a member of the Forum for the Restoration of Democracy – Kenya."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q58188 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q58188",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Moses_Wetangula_(Moses_Francis_Masika_Wetang%27ula)_of_the_Republic_of_Kenya_in_2024_(cropped).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-nosiviwe-mapisa-nqakula",
+  "name": "Nosiviwe Mapisa-Nqakula",
+  "fullName": "Nosiviwe Mapisa-Nqakula",
+  "slug": "nosiviwe-mapisa-nqakula",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the National Assembly of South Africa since 2021.",
+  "tags": [
+   "za",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q510746",
+  "birthDate": "1956-11-13",
+  "birthPlace": "Cape Town",
+  "party": "African National Congress",
+  "nationality": "South Africa",
+  "country": "South Africa",
+  "photo": {
+   "src": "/people/nosiviwe-mapisa-nqakula.jpg",
+   "width": 640,
+   "height": 640,
+   "alt": "Portrait of Nosiviwe Mapisa-Nqakula, Speaker of the National Assembly of South Africa",
+   "licence": "Public domain",
+   "author": "DoD Photo by Glenn Fawcett (Released)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nosiviwe_Mapisa-Nqakula_at_the_Pentagon_Sept._12,_2012.jpg"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the National Assembly of South Africa",
+    "officeType": "legislature",
+    "jurisdiction": "South Africa",
+    "iso2": "ZA",
+    "start": "2021-08-09"
+   },
+   {
+    "office": "Minister of Defence of South Africa",
+    "officeType": "other",
+    "jurisdiction": "South Africa",
+    "iso2": "ZA",
+    "end": "2021-08-05"
+   }
+  ],
+  "biography": [
+   "Nosiviwe Mapisa-Nqakula has served as Speaker of the National Assembly of South Africa since 9 August 2021.",
+   "The office sits in the legislature of South Africa rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Nosiviwe is born on 13 November 1956 in Cape Town and a member of the African National Congress."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q510746 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q510746",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Nosiviwe_Mapisa-Nqakula_at_the_Pentagon_Sept._12,_2012.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "female"
+ },
+ {
+  "id": "person-nurlanbek-shakiev",
+  "name": "Nurlanbek Shakiev",
+  "fullName": "Nurlanbek Shakiev",
+  "slug": "nurlanbek-shakiev",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the Supreme Council of Kyrgyzstan since 2022.",
+  "tags": [
+   "kg",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q114554418",
+  "birthDate": "1977-05-13",
+  "birthPlace": "Kara-Jıgaç",
+  "party": "Butun Kyrgyzstan",
+  "nationality": "Kyrgyzstan",
+  "country": "Kyrgyzstan",
+  "photo": {
+   "src": "/people/nurlanbek-shakiev.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of Nurlanbek Shakiev, Speaker of the Supreme Council of Kyrgyzstan",
+   "licence": "CC BY 4.0",
+   "author": "Mäjilis of the Parliament of the Republic of Kazakhstan",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nurlanbek_%C5%9Eakiyev_(2023-06-27).jpg"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the Supreme Council of Kyrgyzstan",
+    "officeType": "legislature",
+    "jurisdiction": "Kyrgyzstan",
+    "iso2": "KG",
+    "start": "2022-10-05"
+   }
+  ],
+  "biography": [
+   "Nurlanbek Shakiev has served as Speaker of the Supreme Council of Kyrgyzstan since 5 October 2022.",
+   "The office sits in the legislature of Kyrgyzstan rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Nurlanbek is born on 13 May 1977 in Kara-Jıgaç and a member of the Butun Kyrgyzstan."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q114554418 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q114554418",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Nurlanbek_%C5%9Eakiyev_(2023-06-27).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-oscar-ruben-salomon-fernandez",
+  "name": "Oscar Rubén Salomón Fernández",
+  "fullName": "Oscar Rubén Salomón Fernández",
+  "slug": "oscar-ruben-salomon-fernandez",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the Senate of Paraguay since 2020.",
+  "tags": [
+   "py",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q110194186",
+  "birthDate": "1957-06-03",
+  "nationality": "Paraguay",
+  "country": "Paraguay",
+  "photo": {
+   "src": "/people/oscar-ruben-salomon-fernandez.jpg",
+   "width": 640,
+   "height": 724,
+   "alt": "Portrait of Oscar Rubén Salomón Fernández, President of the Senate of Paraguay",
+   "licence": "CC BY-SA 4.0",
+   "author": "Giuliano Montebruno",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Retrato_oficial_de_%C3%93scar_Salom%C3%B3n_2023_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the Senate of Paraguay",
+    "officeType": "legislature",
+    "jurisdiction": "Paraguay",
+    "iso2": "PY",
+    "start": "2020-07-01"
+   }
+  ],
+  "biography": [
+   "Oscar Rubén Salomón Fernández has served as President of the Senate of Paraguay since 1 July 2020.",
+   "The office sits in the legislature of Paraguay rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Oscar is born on 3 June 1957."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q110194186 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q110194186",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Retrato_oficial_de_%C3%93scar_Salom%C3%B3n_2023_(cropped).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-ousmane-bougouma",
+  "name": "Ousmane Bougouma",
+  "fullName": "Ousmane Bougouma",
+  "slug": "ousmane-bougouma",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "president of the National Assembly of Burkina Faso since 2022.",
+  "tags": [
+   "bf",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q116810406",
+  "birthDate": "1981-12-31",
+  "nationality": "Burkina Faso",
+  "country": "Burkina Faso",
+  "photo": {
+   "src": "/people/ousmane-bougouma.jpg",
+   "width": 640,
+   "height": 879,
+   "alt": "Portrait of Ousmane Bougouma, president of the National Assembly of Burkina Faso",
+   "licence": "CC BY 4.0",
+   "author": "State Duma of the Russian Federation",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ousmane_Bougouma_-_2023_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "president of the National Assembly of Burkina Faso",
+    "officeType": "legislature",
+    "jurisdiction": "Burkina Faso",
+    "iso2": "BF",
+    "start": "2022-11-01"
+   }
+  ],
+  "biography": [
+   "Ousmane Bougouma has served as president of the National Assembly of Burkina Faso since 1 November 2022.",
+   "The office sits in the legislature of Burkina Faso rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Ousmane is born on 31 December 1981."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q116810406 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q116810406",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Ousmane_Bougouma_-_2023_(cropped).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-patricia-deveaux",
+  "name": "Patricia Deveaux",
+  "fullName": "Patricia Deveaux",
+  "slug": "patricia-deveaux",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the House of Assembly of the Bahamas since 2021.",
+  "tags": [
+   "bs",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q108990353",
+  "birthDate": "1968-01-01",
+  "birthPlace": "The Bahamas",
+  "nationality": "The Bahamas",
+  "country": "The Bahamas",
+  "photo": {
+   "src": "/people/patricia-deveaux.jpg",
+   "width": 640,
+   "height": 978,
+   "alt": "Portrait of Patricia Deveaux, Speaker of the House of Assembly of the Bahamas",
+   "licence": "CC BY-SA 4.0",
+   "author": "Lanierm24",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Patricia_Deveaux.png"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the House of Assembly of the Bahamas",
+    "officeType": "legislature",
+    "jurisdiction": "The Bahamas",
+    "iso2": "BS",
+    "start": "2021-09-01"
+   }
+  ],
+  "biography": [
+   "Patricia Deveaux has served as Speaker of the House of Assembly of the Bahamas since 1 September 2021.",
+   "The office sits in the legislature of The Bahamas rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Patricia is born on 1 January 1968 in The Bahamas."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q108990353 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q108990353",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Patricia_Deveaux.png",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "female"
+ },
+ {
+  "id": "person-paulina-nunez-urrutia",
+  "name": "Paulina Núñez Urrutia",
+  "fullName": "Paulina Núñez Urrutia",
+  "slug": "paulina-nunez-urrutia",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "president of the Senate of Chile since 2026.",
+  "tags": [
+   "cl",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q16301870",
+  "birthDate": "1982-12-30",
+  "birthPlace": "Antofagasta",
+  "party": "Renovación Nacional",
+  "nationality": "Chile",
+  "country": "Chile",
+  "photo": {
+   "src": "/people/paulina-nunez-urrutia.jpg",
+   "width": 640,
+   "height": 824,
+   "alt": "Portrait of Paulina Núñez Urrutia, president of the Senate of Chile",
+   "licence": "CC BY 3.0 cl",
+   "author": "Biblioteca del Congreso Nacional de Chile",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paulina_Andrea_N%C3%BA%C3%B1ez_Urrutia.jpg"
+  },
+  "positions": [
+   {
+    "office": "president of the Senate of Chile",
+    "officeType": "legislature",
+    "jurisdiction": "Chile",
+    "iso2": "CL",
+    "start": "2026-03-11"
+   }
+  ],
+  "biography": [
+   "Paulina Núñez Urrutia has served as president of the Senate of Chile since 11 March 2026.",
+   "The office sits in the legislature of Chile rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Paulina is born on 30 December 1982 in Antofagasta and a member of the Renovación Nacional."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q16301870 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q16301870",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Paulina_Andrea_N%C3%BA%C3%B1ez_Urrutia.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "female"
+ },
+ {
+  "id": "person-peter-de-roover",
+  "name": "Peter De Roover",
+  "fullName": "Peter De Roover",
+  "slug": "peter-de-roover",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the Chamber of representatives since 2024.",
+  "tags": [
+   "be",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q14084072",
+  "birthDate": "1962-05-20",
+  "birthPlace": "Turnhout",
+  "party": "New Flemish Alliance",
+  "nationality": "Belgium",
+  "country": "Belgium",
+  "photo": {
+   "src": "/people/peter-de-roover.jpg",
+   "width": 640,
+   "height": 960,
+   "alt": "Portrait of Peter De Roover, President of the Chamber of representatives",
+   "licence": "CC BY-SA 4.0",
+   "author": "Emy Elleboog",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Peter_De_Roover.jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the Chamber of representatives",
+    "officeType": "legislature",
+    "jurisdiction": "Belgium",
+    "iso2": "BE",
+    "start": "2024-07-04"
+   }
+  ],
+  "biography": [
+   "Peter De Roover has served as President of the Chamber of representatives since 4 July 2024.",
+   "The office sits in the legislature of Belgium rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Peter is born on 20 May 1962 in Turnhout and a member of the New Flemish Alliance."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q14084072 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q14084072",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Peter_De_Roover.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-peterson-jibas",
+  "name": "Peterson Jibas",
+  "fullName": "Peterson Jibas",
+  "slug": "peterson-jibas",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Vice-Speaker of the Legislature of the Marshall Islands since 2020.",
+  "tags": [
+   "mh",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q113954344",
+  "country": "Marshall Islands",
+  "positions": [
+   {
+    "office": "Vice-Speaker of the Legislature of the Marshall Islands",
+    "officeType": "legislature",
+    "jurisdiction": "Marshall Islands",
+    "iso2": "MH",
+    "start": "2020-01-20"
+   }
+  ],
+  "biography": [
+   "Peterson Jibas has served as Vice-Speaker of the Legislature of the Marshall Islands since 20 January 2020.",
+   "The office sits in the legislature of Marshall Islands rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q113954344 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q113954344",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-phandu-skelemani",
+  "name": "Phandu Skelemani",
+  "fullName": "Phandu Skelemani",
+  "slug": "phandu-skelemani",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the National Assembly of Botswana since 2019.",
+  "tags": [
+   "bw",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q58186",
+  "birthDate": "1945-01-05",
+  "birthPlace": "Mapoka",
+  "party": "Botswana Democratic Party",
+  "nationality": "Botswana",
+  "country": "Botswana",
+  "photo": {
+   "src": "/people/phandu-skelemani.jpg",
+   "width": 640,
+   "height": 815,
+   "alt": "Portrait of Phandu Skelemani, Speaker of the National Assembly of Botswana",
+   "licence": "Public domain",
+   "author": "Amanda Lucidon / White House",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Phandu_Skelemani_2014.png"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the National Assembly of Botswana",
+    "officeType": "legislature",
+    "jurisdiction": "Botswana",
+    "iso2": "BW",
+    "start": "2019-11-05"
+   },
+   {
+    "office": "Foreign Minister of Botswana",
+    "officeType": "other",
+    "jurisdiction": "Botswana",
+    "iso2": "BW",
+    "start": "2008-01-01",
+    "end": "2014-01-01"
+   }
+  ],
+  "biography": [
+   "Phandu Skelemani has served as Speaker of the National Assembly of Botswana since 5 November 2019.",
+   "The office sits in the legislature of Botswana rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Phandu is born on 5 January 1945 in Mapoka and a member of the Botswana Democratic Party."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q58186 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q58186",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Phandu_Skelemani_2014.png",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-raja-riaz-ahmad",
+  "name": "Raja Riaz Ahmad",
+  "fullName": "Raja Riaz Ahmad",
+  "slug": "raja-riaz-ahmad",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Leader of the Opposition since 2022.",
+  "tags": [
+   "pk",
+   "parliament",
+   "opposition-leader"
+  ],
+  "wikidataId": "Q7285536",
+  "birthDate": "1961-01-01",
+  "birthPlace": "Faisalabad",
+  "party": "Pakistan Peoples Party",
+  "nationality": "Pakistan",
+  "country": "Pakistan",
+  "photo": {
+   "src": "/people/raja-riaz-ahmad.jpg",
+   "width": 640,
+   "height": 704,
+   "alt": "Portrait of Raja Riaz Ahmad, Leader of the Opposition",
+   "licence": "Public domain",
+   "author": "Government of Pakistan",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Emblem_of_National_Assembly_of_Pakistan.png"
+  },
+  "positions": [
+   {
+    "office": "Leader of the Opposition",
+    "officeType": "legislature",
+    "jurisdiction": "Pakistan",
+    "iso2": "PK",
+    "start": "2022-05-20"
+   }
+  ],
+  "biography": [
+   "Raja Riaz Ahmad has served as Leader of the Opposition since 20 May 2022.",
+   "The office sits in the legislature of Pakistan rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Raja is born on 1 January 1961 in Faisalabad and a member of the Pakistan Peoples Party."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q7285536 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q7285536",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Emblem_of_National_Assembly_of_Pakistan.png",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-richard-rasi",
+  "name": "Richard Raši",
+  "fullName": "Richard Raši",
+  "slug": "richard-rasi",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the National Council of the Slovak Republic since 2025.",
+  "tags": [
+   "sk",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q3431152",
+  "birthDate": "1971-04-02",
+  "birthPlace": "Košice",
+  "party": "Voice – Social Democracy",
+  "nationality": "Slovakia",
+  "country": "Slovakia",
+  "photo": {
+   "src": "/people/richard-rasi.jpg",
+   "width": 640,
+   "height": 427,
+   "alt": "Portrait of Richard Raši, Speaker of the National Council of the Slovak Republic",
+   "licence": "CC BY 4.0",
+   "author": "Press Service of the President of the Republic of Azerbaijan",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Richard_Ra%C5%A1i_in_May_2026.jpg"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the National Council of the Slovak Republic",
+    "officeType": "legislature",
+    "jurisdiction": "Slovakia",
+    "iso2": "SK",
+    "start": "2025-03-26"
+   },
+   {
+    "office": "Minister of Investments, Regional Development and Informatization",
+    "officeType": "other",
+    "jurisdiction": "Slovakia",
+    "iso2": "SK",
+    "start": "2023-10-25",
+    "end": "2025-03-19"
+   },
+   {
+    "office": "Deputy Prime Minister for the Recovery and Resilience Plan",
+    "officeType": "other",
+    "jurisdiction": "Slovakia",
+    "iso2": "SK",
+    "start": "2018-03-23",
+    "end": "2020-03-20"
+   },
+   {
+    "office": "Minister of Health of the Slovak Republic",
+    "officeType": "other",
+    "jurisdiction": "Slovakia",
+    "iso2": "SK",
+    "start": "2008-06-03",
+    "end": "2010-07-08"
+   }
+  ],
+  "biography": [
+   "Richard Raši has served as Speaker of the National Council of the Slovak Republic since 26 March 2025.",
+   "The office sits in the legislature of Slovakia rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Richard is born on 2 April 1971 in Košice and a member of the Voice – Social Democracy."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q3431152 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q3431152",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Richard_Ra%C5%A1i_in_May_2026.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-seoule-simeon",
+  "name": "Seoule Simeon",
+  "fullName": "Seoule Simeon",
+  "slug": "seoule-simeon",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the Parliament of Vanuatu since 2021.",
+  "tags": [
+   "vu",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q55863225",
+  "birthDate": "1970-10-10",
+  "nationality": "Vanuatu",
+  "country": "Vanuatu",
+  "photo": {
+   "src": "/people/seoule-simeon.jpg",
+   "width": 640,
+   "height": 845,
+   "alt": "Portrait of Seoule Simeon, Speaker of the Parliament of Vanuatu",
+   "licence": "CC BY 4.0",
+   "author": "Embassy of Japan in Vanuatu",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hon._Seoule_SIMEON_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the Parliament of Vanuatu",
+    "officeType": "legislature",
+    "jurisdiction": "Vanuatu",
+    "iso2": "VU",
+    "start": "2021-06-15"
+   },
+   {
+    "office": "President of Vanuatu",
+    "officeType": "other",
+    "jurisdiction": "Vanuatu",
+    "iso2": "VU",
+    "start": "2022-07-06",
+    "end": "2022-07-23"
+   },
+   {
+    "office": "Minister of Education and Training",
+    "officeType": "other",
+    "jurisdiction": "Vanuatu",
+    "iso2": "VU",
+    "start": "2020-04-20",
+    "end": "2021-06-15"
+   },
+   {
+    "office": "Speaker of the Parliament of Vanuatu",
+    "officeType": "other",
+    "jurisdiction": "Vanuatu",
+    "iso2": "VU",
+    "start": "2019-09-06",
+    "end": "2020-04-20"
+   }
+  ],
+  "biography": [
+   "Seoule Simeon has served as Speaker of the Parliament of Vanuatu since 15 June 2021.",
+   "The office sits in the legislature of Vanuatu rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Seoule is born on 10 October 1970."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q55863225 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q55863225",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Hon._Seoule_SIMEON_(cropped).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-shafiqur-rahman",
+  "name": "Shafiqur Rahman",
+  "fullName": "Shafiqur Rahman",
+  "slug": "shafiqur-rahman",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Leader of the Opposition since 2026.",
+  "tags": [
+   "bd",
+   "parliament",
+   "opposition-leader"
+  ],
+  "wikidataId": "Q16406038",
+  "birthDate": "1958-10-31",
+  "birthPlace": "Kulaura Upazila",
+  "party": "Bangladesh Jamaat-e-Islami",
+  "nationality": "Bangladesh",
+  "country": "Bangladesh",
+  "photo": {
+   "src": "/people/shafiqur-rahman.jpg",
+   "width": 640,
+   "height": 837,
+   "alt": "Portrait of Shafiqur Rahman, Leader of the Opposition",
+   "licence": "Public domain",
+   "author": "Press Information Department",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shafiqur_Rahman_of_Bangladesh_Jamaat-e-Islami_in_Dhaka,_2025-11-23_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "Leader of the Opposition",
+    "officeType": "legislature",
+    "jurisdiction": "Bangladesh",
+    "iso2": "BD",
+    "start": "2026-02-16"
+   }
+  ],
+  "biography": [
+   "Shafiqur Rahman has served as Leader of the Opposition since 16 February 2026.",
+   "The office sits in the legislature of Bangladesh rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Shafiqur is born on 31 October 1958 in Kulaura Upazila and a member of the Bangladesh Jamaat-e-Islami."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q16406038 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q16406038",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Shafiqur_Rahman_of_Bangladesh_Jamaat-e-Islami_in_Dhaka,_2025-11-23_(cropped).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-simplice-sarandji",
+  "name": "Simplice Sarandji",
+  "fullName": "Simplice Sarandji",
+  "slug": "simplice-sarandji",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the National Assembly of the Central African Republic since 2021.",
+  "tags": [
+   "cf",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q23729455",
+  "birthDate": "1955-04-04",
+  "birthPlace": "Baoro",
+  "party": "independent politician",
+  "nationality": "Central African Republic",
+  "country": "Central African Republic",
+  "photo": {
+   "src": "/people/simplice-sarandji.jpg",
+   "width": 640,
+   "height": 427,
+   "alt": "Portrait of Simplice Sarandji, President of the National Assembly of the Central African Republic",
+   "licence": "Public domain",
+   "author": "Freeman Sipila (VOA)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:CAR_Prime_Minister_Simplice_Mathieu_Sarandji_in_Bangui_2016.jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the National Assembly of the Central African Republic",
+    "officeType": "legislature",
+    "jurisdiction": "Central African Republic",
+    "iso2": "CF",
+    "start": "2021-05-05"
+   },
+   {
+    "office": "Prime Minister of the Central African Republic",
+    "officeType": "other",
+    "jurisdiction": "Central African Republic",
+    "iso2": "CF",
+    "start": "2016-04-02",
+    "end": "2019-02-22"
+   }
+  ],
+  "biography": [
+   "Simplice Sarandji has served as President of the National Assembly of the Central African Republic since 5 May 2021.",
+   "The office sits in the legislature of Central African Republic rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Simplice is born on 4 April 1955 in Baoro and a member of the independent politician."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q23729455 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q23729455",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:CAR_Prime_Minister_Simplice_Mathieu_Sarandji_in_Bangui_2016.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-sorin-grindeanu",
+  "name": "Sorin Grindeanu",
+  "fullName": "Sorin Grindeanu",
+  "slug": "sorin-grindeanu",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the Chamber of Deputies of Romania since 2025.",
+  "tags": [
+   "ro",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q19003460",
+  "birthDate": "1973-12-05",
+  "birthPlace": "Caransebeș",
+  "party": "independent politician",
+  "nationality": "Romania",
+  "officialWebsite": "http://www.soringrindeanu.ro/",
+  "country": "Romania",
+  "photo": {
+   "src": "/people/sorin-grindeanu.jpg",
+   "width": 640,
+   "height": 854,
+   "alt": "Portrait of Sorin Grindeanu, President of the Chamber of Deputies of Romania",
+   "licence": "Attribution",
+   "author": "gov.ro (Romanian Government)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sorin_Grindeanu_(23_November_2023)_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the Chamber of Deputies of Romania",
+    "officeType": "legislature",
+    "jurisdiction": "Romania",
+    "iso2": "RO",
+    "start": "2025-06-24"
+   },
+   {
+    "office": "Minister of Transport and Infrastructure",
+    "officeType": "other",
+    "jurisdiction": "Romania",
+    "iso2": "RO",
+    "start": "2024-12-23",
+    "end": "2025-06-23"
+   },
+   {
+    "office": "Minister of Transport and Infrastructure",
+    "officeType": "other",
+    "jurisdiction": "Romania",
+    "iso2": "RO",
+    "start": "2021-11-25",
+    "end": "2024-12-23"
+   },
+   {
+    "office": "Deputy Prime-Minister of Romania",
+    "officeType": "other",
+    "jurisdiction": "Romania",
+    "iso2": "RO",
+    "start": "2021-11-25",
+    "end": "2023-06-15"
+   },
+   {
+    "office": "President of the Chamber of Deputies of Romania",
+    "officeType": "other",
+    "jurisdiction": "Romania",
+    "iso2": "RO",
+    "start": "2021-11-02",
+    "end": "2021-11-23"
+   },
+   {
+    "office": "Prime Minister of Romania",
+    "officeType": "other",
+    "jurisdiction": "Romania",
+    "iso2": "RO",
+    "start": "2017-01-04",
+    "end": "2017-06-29"
+   },
+   {
+    "office": "Chairperson of Timiș County Council",
+    "officeType": "other",
+    "jurisdiction": "Romania",
+    "iso2": "RO",
+    "start": "2016-07-01",
+    "end": "2017-01-03"
+   }
+  ],
+  "biography": [
+   "Sorin Grindeanu has served as President of the Chamber of Deputies of Romania since 24 June 2025.",
+   "The office sits in the legislature of Romania rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Sorin is born on 5 December 1973 in Caransebeș and a member of the independent politician."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Sorin Grindeanu — official page",
+    "url": "http://www.soringrindeanu.ro/",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q19003460 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q19003460",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Sorin_Grindeanu_(23_November_2023)_(cropped).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-steve-scalise",
+  "name": "Steve Scalise",
+  "fullName": "Steve Scalise",
+  "slug": "steve-scalise",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Majority Leader of the United States House of Representatives since 2023.",
+  "tags": [
+   "us",
+   "parliament",
+   "floor-leader"
+  ],
+  "wikidataId": "Q1857141",
+  "birthDate": "1965-10-06",
+  "birthPlace": "New Orleans",
+  "party": "Republican Party",
+  "nationality": "United States",
+  "officialWebsite": "http://scalise.house.gov",
+  "country": "United States",
+  "photo": {
+   "src": "/people/steve-scalise.jpg",
+   "width": 640,
+   "height": 881,
+   "alt": "Portrait of Steve Scalise, Majority Leader of the United States House of Representatives",
+   "licence": "Public domain",
+   "author": "U.S. Congress",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Steve_Scalise.jpg"
+  },
+  "positions": [
+   {
+    "office": "Majority Leader of the United States House of Representatives",
+    "officeType": "legislature",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2023-01-03"
+   },
+   {
+    "office": "United States representative",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2019-01-03",
+    "end": "2021-01-03"
+   },
+   {
+    "office": "United States representative",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2017-01-03",
+    "end": "2019-01-03"
+   },
+   {
+    "office": "United States representative",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2015-01-06",
+    "end": "2017-01-03"
+   },
+   {
+    "office": "United States representative",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2013-01-03",
+    "end": "2015-01-03"
+   },
+   {
+    "office": "United States representative",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2011-01-05",
+    "end": "2013-01-03"
+   },
+   {
+    "office": "United States representative",
+    "officeType": "other",
+    "jurisdiction": "United States",
+    "iso2": "US",
+    "start": "2009-01-06",
+    "end": "2011-01-03"
+   }
+  ],
+  "biography": [
+   "Steve Scalise has served as Majority Leader of the United States House of Representatives since 3 January 2023.",
+   "The office sits in the legislature of United States rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Steve is born on 6 October 1965 in New Orleans and a member of the Republican Party."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Steve Scalise — official page",
+    "url": "http://scalise.house.gov",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q1857141 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q1857141",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Steve_Scalise.jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-theodore-datouo",
+  "name": "Théodore Datouo",
+  "fullName": "Théodore Datouo",
+  "slug": "theodore-datouo",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the National Assembly of Cameroon since 2026.",
+  "tags": [
+   "cm",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q110511220",
+  "birthDate": "1960-01-01",
+  "birthPlace": "Bangou",
+  "party": "Cameroon People's Democratic Movement",
+  "nationality": "Cameroon",
+  "country": "Cameroon",
+  "positions": [
+   {
+    "office": "President of the National Assembly of Cameroon",
+    "officeType": "legislature",
+    "jurisdiction": "Cameroon",
+    "iso2": "CM",
+    "start": "2026-03-17"
+   }
+  ],
+  "biography": [
+   "Théodore Datouo has served as President of the National Assembly of Cameroon since 17 March 2026.",
+   "The office sits in the legislature of Cameroon rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Théodore is born on 1 January 1960 in Bangou and a member of the Cameroon People's Democratic Movement."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q110511220 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q110511220",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ },
+ {
+  "id": "person-tulia-ackson",
+  "name": "Tulia Ackson",
+  "fullName": "Tulia Ackson",
+  "slug": "tulia-ackson",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the National Assembly of Tanzania since 2022.",
+  "tags": [
+   "tz",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q21170429",
+  "birthDate": "1976-11-23",
+  "birthPlace": "Bulyaga",
+  "party": "Party of the Revolution",
+  "nationality": "Tanzania",
+  "country": "Tanzania",
+  "photo": {
+   "src": "/people/tulia-ackson.jpg",
+   "width": 640,
+   "height": 427,
+   "alt": "Portrait of Tulia Ackson, Speaker of the National Assembly of Tanzania",
+   "licence": "CC BY 2.0",
+   "author": "IAEA Imagebank",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:IAEA_(International_Atomic_Energy_Agency)_in_2024_-_Tulia_Ackson_(icons2024ns1498)_(53734596836).jpg"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the National Assembly of Tanzania",
+    "officeType": "legislature",
+    "jurisdiction": "Tanzania",
+    "iso2": "TZ",
+    "start": "2022-02-01"
+   }
+  ],
+  "biography": [
+   "Tulia Ackson has served as Speaker of the National Assembly of Tanzania since 1 February 2022.",
+   "The office sits in the legislature of Tanzania rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Tulia is born on 23 November 1976 in Bulyaga and a member of the Party of the Revolution."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q21170429 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q21170429",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:IAEA_(International_Atomic_Energy_Agency)_in_2024_-_Tulia_Ackson_(icons2024ns1498)_(53734596836).jpg",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "female"
+ },
+ {
+  "id": "person-valerie-woods",
+  "name": "Valerie Woods",
+  "fullName": "Valerie Woods",
+  "slug": "valerie-woods",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the House of Representatives of Belize since 2020.",
+  "tags": [
+   "bz",
+   "parliament",
+   "speaker"
+  ],
+  "wikidataId": "Q97258252",
+  "birthDate": "1973-01-01",
+  "birthPlace": "Belize City",
+  "nationality": "Belize",
+  "country": "Belize",
+  "photo": {
+   "src": "/people/valerie-woods.jpg",
+   "width": 640,
+   "height": 776,
+   "alt": "Portrait of Valerie Woods, Speaker of the House of Representatives of Belize",
+   "licence": "CC BY 3.0",
+   "author": "Saint Lucia Government",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Valerie_Woods_CWP_(cropped).png"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the House of Representatives of Belize",
+    "officeType": "legislature",
+    "jurisdiction": "Belize",
+    "iso2": "BZ",
+    "start": "2020-12-11"
+   }
+  ],
+  "biography": [
+   "Valerie Woods has served as Speaker of the House of Representatives of Belize since 11 December 2020.",
+   "The office sits in the legislature of Belize rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Valerie is born on 1 January 1973 in Belize City."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q97258252 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q97258252",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Valerie_Woods_CWP_(cropped).png",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "female"
+ },
+ {
+  "id": "person-vital-kamerhe",
+  "name": "Vital Kamerhe",
+  "fullName": "Vital Kamerhe",
+  "slug": "vital-kamerhe",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the National Assembly of the Democratic Republic of the Congo since 2024.",
+  "tags": [
+   "cd",
+   "parliament",
+   "presiding-officer"
+  ],
+  "wikidataId": "Q981106",
+  "birthDate": "1959-03-01",
+  "birthPlace": "Bukavu",
+  "party": "Union for the Congolese Nation",
+  "nationality": "Democratic Republic of the Congo",
+  "officialWebsite": "http://vital-kamerhe.com/",
+  "country": "Democratic Republic of the Congo",
+  "photo": {
+   "src": "/people/vital-kamerhe.jpg",
+   "width": 640,
+   "height": 631,
+   "alt": "Portrait of Vital Kamerhe, President of the National Assembly of the Democratic Republic of the Congo",
+   "licence": "Public domain",
+   "author": "Alakumbe",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kamerhe.png"
+  },
+  "positions": [
+   {
+    "office": "President of the National Assembly of the Democratic Republic of the Congo",
+    "officeType": "legislature",
+    "jurisdiction": "Democratic Republic of the Congo",
+    "iso2": "CD",
+    "start": "2024-05-24"
+   },
+   {
+    "office": "President of the National Assembly of the Democratic Republic of the Congo",
+    "officeType": "other",
+    "jurisdiction": "Democratic Republic of the Congo",
+    "iso2": "CD",
+    "start": "2006-12-01",
+    "end": "2009-03-25"
+   },
+   {
+    "office": "Minister of Information",
+    "officeType": "other",
+    "jurisdiction": "Democratic Republic of the Congo",
+    "iso2": "CD",
+    "start": "2003-07-30",
+    "end": "2004-07-11"
+   }
+  ],
+  "biography": [
+   "Vital Kamerhe has served as President of the National Assembly of the Democratic Republic of the Congo since 24 May 2024.",
+   "The office sits in the legislature of Democratic Republic of the Congo rather than its executive — a distinction that matters when reading what a parliament has \"decided\" as against what a government has done.",
+   "This record is published because the office statement carries a start date inside the last few years and no later holder is recorded — the two together are the evidence that it is current. Legislative office data is among the least reliably maintained parts of the source, so the office is re-checked every 7 days and the date above is what it was last confirmed against.",
+   "Vital is born on 1 March 1959 in Bukavu and a member of the Union for the Congolese Nation."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Vital Kamerhe — official page",
+    "url": "http://vital-kamerhe.com/",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q981106 — office and start date",
+    "url": "https://www.wikidata.org/wiki/Q981106",
+    "retrieved": "2026-09-02"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons — portrait file and licence terms",
+    "url": "https://commons.wikimedia.org/wiki/File:Kamerhe.png",
+    "retrieved": "2026-09-02"
+   }
+  ],
+  "lastVerified": "2026-09-02",
+  "verifiedBy": "Automated sync — Wikidata, recency-verified (unreviewed)",
+  "nextReview": "2026-09-09",
+  "reviewIntervalDays": 7,
+  "created_at": "2026-09-02T12:39:19.003Z",
+  "updated_at": "2026-09-02T12:48:59.750Z",
+  "gender": "male"
+ }
+]

@@ -70,6 +70,36 @@ const MAX_TENURE_YEARS = {
   Q27832358: 10.5, // UN High Commissioner for Refugees — 5 years, renewable
 };
 
+/**
+ * Deputy and second-tier offices. The plan asks for roughly 60-80 officials
+ * across these bodies, not one per institution: deputy secretaries-general,
+ * deputy managing directors and chief economists are quoted in market coverage
+ * as often as the principals, and an institution page with a single name on it
+ * understates how these bodies actually work.
+ */
+const DEPUTY_OFFICES = {
+  Q3099742: ['United Nations', 'UN'],
+  Q65648482: ['NATO', 'NATO'],
+  Q651703: ['European Commission', 'EU'],
+  Q2628663: ['World Bank Group', 'World Bank'],
+  Q6573783: ['International Monetary Fund', 'IMF'],
+  Q20007743: ['Eurogroup', 'Eurogroup'],
+};
+
+/**
+ * Several of these offices are held by more than one person at once — the
+ * European Commission genuinely has multiple vice-presidents — so a single
+ * latest-holder rule would be wrong. But the source also carries whole expired
+ * cohorts alongside current ones: the 2019 Commission's vice-presidents sit
+ * beside the 2024 intake, the Eurogroup lists a 2013 president next to a 2025
+ * one, and the World Bank shows six simultaneous chief economists, none dated.
+ *
+ * The rule that fits both facts: within an office, drop undated holders when
+ * any dated one exists, then keep only the cohort that began within eighteen
+ * months of the most recent start.
+ */
+const COHORT_WINDOW_MS = 18 * 30 * 86400000;
+
 /** office QID → the institution it leads, and that institution's short name. */
 const OFFICES = {
   Q81066: ['United Nations', 'UN'],
@@ -126,6 +156,11 @@ const slugify = (n) =>
   n.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/['’.]/g, '')
     .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
 const joinList = (a) => (a.length <= 1 ? a[0] ?? '' : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+
+// Deputies join the same pipeline. They declare no term ceiling: several are
+// held by more than one person at once, so the cohort rule below governs them
+// instead.
+for (const [qid, meta] of Object.entries(DEPUTY_OFFICES)) if (!OFFICES[qid]) OFFICES[qid] = meta;
 
 const VALUES = Object.keys(OFFICES).map((q) => `wd:${q}`).join(' ');
 
@@ -291,16 +326,20 @@ async function main() {
 
   // Person side wins; office side only fills offices it left empty.
   const byOffice = new Map();
+  const deputies = new Map();
   const take = (rows, corroborated) => {
     for (const r of rows) {
       const posQid = v(r, 'pos').split('/').pop();
       if (!OFFICES[posQid]) continue;
       const name = v(r, 'personLabel');
       if (!name || /^Q\d+$/.test(name)) continue;
-      if (!corroborated && byOffice.has(posQid)) continue;
-      const existing = byOffice.get(posQid);
-      if (existing && existing.qid !== v(r, 'person').split('/').pop()) continue; // keep first verified holder
-      byOffice.set(posQid, {
+      const isDeputy = Boolean(DEPUTY_OFFICES[posQid]);
+      if (!isDeputy) {
+        if (!corroborated && byOffice.has(posQid)) continue;
+        const existing = byOffice.get(posQid);
+        if (existing && existing.qid !== v(r, 'person').split('/').pop()) continue;
+      }
+      const record = {
         posQid,
         qid: v(r, 'person').split('/').pop(),
         name,
@@ -311,9 +350,17 @@ async function main() {
         website: v(r, 'website'),
         start: dateOf(r, 'start'),
         corroborated,
-      });
+      };
+      if (isDeputy) {
+        if (!deputies.has(posQid)) deputies.set(posQid, []);
+        const list = deputies.get(posQid);
+        if (!list.some((x) => x.qid === record.qid)) list.push(record);
+      } else {
+        byOffice.set(posQid, record);
+      }
     }
   };
+
   take(personSide, true);
   take(officeSide, false);
 
@@ -335,6 +382,19 @@ async function main() {
     }
   }
   console.log(`  offices with a verified holder: ${byOffice.size} of ${Object.keys(OFFICES).length}`);
+
+  // Resolve each multi-holder office to its current cohort.
+  let cohortDropped = 0;
+  for (const [posQid, list] of deputies) {
+    const dated = list.filter((x) => x.start);
+    if (!dated.length) { cohortDropped += list.length; continue; }
+    const latest = dated.reduce((a, b) => (b.start > a.start ? b : a)).start;
+    const cutoff = new Date(latest).getTime() - COHORT_WINDOW_MS;
+    const keep = dated.filter((x) => new Date(x.start).getTime() >= cutoff);
+    cohortDropped += list.length - keep.length;
+    for (const k of keep) byOffice.set(`${posQid}|${k.qid}`, k);
+  }
+  if (cohortDropped) console.log(`  dropped ${cohortDropped} deputy claims outside the current cohort or undated`);
 
   const holders = [...byOffice.values()];
   console.log('enriching (careers, education, succession)…');

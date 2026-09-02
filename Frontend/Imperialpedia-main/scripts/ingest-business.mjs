@@ -208,7 +208,7 @@ function alreadyPublished() {
   }
   // Curated profiles live as individual files.
   for (const f of fs.readdirSync(path.join(ROOT, 'src/data/people'))) {
-    if (!f.endsWith('.json') || ['generated.json', 'institutions.json', 'business.json', 'factbook.json', 'ministers.json'].includes(f)) continue;
+    if (!f.endsWith('.json') || ['generated.json', 'institutions.json', 'business.json', 'factbook.json', 'ministers.json', 'parliament.json'].includes(f)) continue;
     const r = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/people', f), 'utf8'));
     if (r.wikidataId) out.add(r.wikidataId);
     if (r.slug) out.add(r.slug);

@@ -5,6 +5,7 @@ import institutions from '@/data/people/institutions.json';
 import business from '@/data/people/business.json';
 import factbook from '@/data/people/factbook.json';
 import ministers from '@/data/people/ministers.json';
+import parliament from '@/data/people/parliament.json';
 
 /**
  * Bundled person records: hand-curated profiles merged over the output of
@@ -23,6 +24,7 @@ const SYNCED = [
   // Single-source gap-fill, deliberately last: a corroborated record for the
   // same person always wins the first-match dedupe below.
   ...(ministers as unknown as PersonEntity[]),
+  ...(parliament as unknown as PersonEntity[]),
   ...(factbook as unknown as PersonEntity[]),
 ];
 // One person can appear in more than one sync (an EU commissioner who is also a

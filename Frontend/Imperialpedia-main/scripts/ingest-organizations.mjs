@@ -135,7 +135,7 @@ const named = (s) => s && !/^Q\d+$/.test(s);
 const joinList = (a) => (a.length <= 1 ? a[0] ?? '' : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 
 const countries = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/countries/countries.json'), 'utf8'));
-const people = ['generated.json', 'institutions.json', 'business.json', 'factbook.json', 'ministers.json']
+const people = ['generated.json', 'institutions.json', 'business.json', 'factbook.json', 'ministers.json', 'parliament.json']
   .filter((f) => fs.existsSync(path.join(ROOT, 'src/data/people', f)))
   .flatMap((f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/people', f), 'utf8')));
 

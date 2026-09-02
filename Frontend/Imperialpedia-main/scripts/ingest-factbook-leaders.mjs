@@ -94,7 +94,7 @@ const existing = ['generated.json', 'institutions.json', 'business.json']
   .flatMap((f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/people', f), 'utf8')));
 const curated = fs
   .readdirSync(path.join(ROOT, 'src/data/people'))
-  .filter((f) => f.endsWith('.json') && !['generated.json', 'institutions.json', 'business.json', 'factbook.json', 'ministers.json'].includes(f))
+  .filter((f) => f.endsWith('.json') && !['generated.json', 'institutions.json', 'business.json', 'factbook.json', 'ministers.json', 'parliament.json'].includes(f))
   .map((f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/people', f), 'utf8')));
 const known = [...existing, ...curated];
 const knownSlugs = new Set(known.map((p) => p.slug));
