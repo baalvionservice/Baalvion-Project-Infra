@@ -39,12 +39,6 @@ function possessive(name?: string): string {
   return withArticle.endsWith('s') ? `${withArticle}'` : `${withArticle}'s`;
 }
 
-/** Party names read as proper nouns but still take an article in a sentence. */
-function theParty(name?: string): string {
-  if (!name) return '';
-  return /^(the )/i.test(name) ? name : `the ${name}`;
-}
-
 /** Oxford-free list join that never produces "a, and b, and c". */
 function joinList(items: string[]): string {
   if (items.length <= 1) return items[0] ?? '';
@@ -471,12 +465,11 @@ function ordinal(n: number): string {
 
 /** How a country record is sourced and refreshed. */
 export function composeCountryMethodology(countryName: string, hasLeaders: boolean): string[] {
-  const name = theCountry(countryName);
   return [
     `Economic figures on this page come from the World Bank's open data series, taken at the latest year available for each indicator rather than a single common year — which is why the dates beside them differ. None is a live reading, and each is labelled with the year it describes.`,
     hasLeaders
       ? `Leadership is joined from Imperialpedia's people records rather than restated here, so a country page and the profiles it links to cannot drift apart. Each office is stored as a dated record: when a holder changes, a new record is added and the previous one closed rather than the history being rewritten.`
-      : `No current officeholders are recorded for ${name} yet. Leadership will appear here automatically once those profiles exist, rather than being written in by hand and left to go stale.`,
+      : `No current officeholders are recorded for ${theCountry(countryName)} yet. Leadership will appear here automatically once those profiles exist, rather than being written in by hand and left to go stale.`,
     `Identity data — capital, currency, official language and ISO codes — comes from Wikidata. Where a field is missing from the source it is left out rather than filled with a plausible guess.`,
   ];
 }
@@ -503,7 +496,6 @@ export interface WideIndicators {
 export function composeTrend(countryName: string, ind: WideIndicators | undefined): string[] {
   const series = ind?.gdpSeries;
   if (!series || series.length < 3) return [];
-  const name = theCountry(countryName);
   const first = series[0];
   const last = series[series.length - 1];
   const change = ((last.value - first.value) / first.value) * 100;
