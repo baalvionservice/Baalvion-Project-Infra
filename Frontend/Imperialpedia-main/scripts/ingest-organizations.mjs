@@ -121,7 +121,7 @@ async function sparql(query, attempts = 4) {
       });
       if (!res.ok) throw new Error(`SPARQL ${res.status}`);
       // eslint-disable-next-line no-control-regex
-      return JSON.parse((await res.text()).replace(/[ -]/g, ' ')).results.bindings;
+      return JSON.parse((await res.text()).replace(/[\u0000-\u001f]/g, ' ')).results.bindings;
     } catch (e) {
       if (i >= attempts) throw e;
       console.warn(`  ${e.message} — retry ${i} in ${3 * i}s`);
@@ -135,7 +135,7 @@ const named = (s) => s && !/^Q\d+$/.test(s);
 const joinList = (a) => (a.length <= 1 ? a[0] ?? '' : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 
 const countries = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/countries/countries.json'), 'utf8'));
-const people = ['generated.json', 'institutions.json', 'business.json', 'factbook.json']
+const people = ['generated.json', 'institutions.json', 'business.json', 'factbook.json', 'ministers.json']
   .filter((f) => fs.existsSync(path.join(ROOT, 'src/data/people', f)))
   .flatMap((f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/people', f), 'utf8')));
 

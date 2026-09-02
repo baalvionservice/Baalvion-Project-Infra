@@ -648,3 +648,71 @@ export function composeOrgWeight(
   );
   return out;
 }
+
+/**
+ * Founding context and what membership actually obliges. Written from the
+ * body's own recorded attributes — age, headquarters, membership breadth — so
+ * every sentence rests on a field rather than on a characterisation.
+ */
+export function composeOrgContext(
+  name: string,
+  kind: string,
+  inception: string | undefined,
+  headquarters: string | undefined,
+  memberCount: number,
+  regionCount: number,
+): string[] {
+  const out: string[] = [];
+  const age = inception ? new Date().getFullYear() - Number(inception) : undefined;
+
+  if (inception && age !== undefined) {
+    const era =
+      Number(inception) < 1946
+        ? 'predating the post-war settlement that produced most of today’s multilateral bodies'
+        : Number(inception) < 1960
+          ? 'part of the wave of institutions built in the decade after the Second World War'
+          : Number(inception) < 1995
+            ? 'created during the Cold War, when the membership a body could attract was itself a political question'
+            : 'created in the post-Cold-War period, when membership was less constrained by bloc alignment';
+    out.push(
+      `${name} was founded in ${inception}, ${age} years ago — ${era}. Founding date matters for reading an institution: the problem a body was built to solve is rarely the problem it is asked to solve now, and the gap between the two explains much of the criticism such bodies attract.`,
+    );
+  }
+
+  if (headquarters) {
+    out.push(
+      `It is headquartered in ${headquarters}. Location is not incidental for an international body: the host state provides the legal privileges under which it operates, and proximity shapes which governments and press corps follow its work most closely.`,
+    );
+  }
+
+  if (memberCount > 0) {
+    const breadth =
+      regionCount >= 4
+        ? `Its membership spans ${regionCount} world regions, so agreement inside it requires reconciling economies at very different stages of development`
+        : regionCount > 1
+          ? `Its membership spans ${regionCount} regions, giving it a geographic focus rather than a global one`
+          : `Its membership sits within a single region, which usually makes agreement easier to reach and its decisions narrower in reach`;
+    out.push(`${breadth}. ${memberCount} of its members have a country profile here, each linking back to this page.`);
+  }
+
+  out.push(
+    `What an institution of this kind can compel, as opposed to merely recommend, is the question worth asking of any decision it announces — and the answer differs sharply between bodies that look similar from outside.`,
+  );
+  return out;
+}
+
+/** How an organisation record is maintained, stated per record. */
+export function composeOrgMethodology(
+  name: string,
+  sourceCount: number,
+  hasMembers: boolean,
+  lastVerified: string,
+): string[] {
+  return [
+    `This page is assembled from ${sourceCount} recorded source${sourceCount === 1 ? '' : 's'} and was last checked on ${fmt(lastVerified)}. Founding date, headquarters and membership come from structured data rather than prose, so each can be re-verified independently.`,
+    hasMembers
+      ? `The member list is published because its size matches what is known of this body. Where a recorded count did not — several bodies returned membership figures wrong by an order of magnitude, because the underlying graph walks observer and regional-grouping relationships that are not membership — the list is withheld entirely rather than shown with a caveat.`
+      : `No member list is shown. The recorded membership for ${name} did not match its known size, which usually means the source has counted observers or related groupings as members. An incorrect list would be worse than none, so it is withheld.`,
+    `Leadership shown here is drawn from the same person records as the rest of the knowledge layer, so an office cannot say one thing on this page and another on the profile it links to.`,
+  ];
+}

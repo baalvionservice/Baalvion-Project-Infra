@@ -21,6 +21,7 @@ const people = [
   ...read('src/data/people/institutions.json'),
   ...read('src/data/people/business.json'),
   ...read('src/data/people/factbook.json'),
+  ...read('src/data/people/ministers.json'),
 ];
 const countries = read('src/data/countries/countries.json');
 

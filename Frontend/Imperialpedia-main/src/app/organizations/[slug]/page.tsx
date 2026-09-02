@@ -4,7 +4,12 @@ import Link from "next/link";
 
 import organizations from "@/data/organizations.json";
 import countryRecords from "@/data/countries/countries.json";
-import { composeOrgRole, composeOrgWeight } from "@/lib/data/person-prose";
+import {
+  composeOrgRole,
+  composeOrgWeight,
+  composeOrgContext,
+  composeOrgMethodology,
+} from "@/lib/data/person-prose";
 
 type Params = Promise<{ slug: string }>;
 
@@ -104,6 +109,36 @@ export default async function OrganizationPage({ params }: { params: Params }) {
     byRegion.get(k)!.push(m);
   }
 
+  const context = composeOrgContext(
+    org.name,
+    org.kind,
+    org.inception,
+    org.headquarters,
+    members.length,
+    byRegion.size,
+  );
+  // Bodies of the same kind, and bodies this one's members also belong to —
+  // real edges rather than a generic "see also".
+  const sameKind = ORGS.filter((o) => o.slug !== org.slug && o.kind === org.kind).slice(0, 6);
+  const overlapping = ORGS.filter((o) => {
+    if (o.slug === org.slug || !o.memberCountries.length || !org.memberCountries.length) return false;
+    const shared = o.memberCountries.filter((m) => org.memberCountries.includes(m)).length;
+    return shared >= Math.min(3, org.memberCountries.length);
+  })
+    .map((o) => ({
+      ...o,
+      shared: o.memberCountries.filter((m) => org.memberCountries.includes(m)).length,
+    }))
+    .sort((a, b) => b.shared - a.shared)
+    .slice(0, 6);
+
+  const methodology = composeOrgMethodology(
+    org.name,
+    org.sources.length,
+    members.length > 0,
+    org.lastVerified,
+  );
+
   const schema = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -148,6 +183,17 @@ export default async function OrganizationPage({ params }: { params: Params }) {
                 <SectionRule label="What this body does" />
                 <div className="space-y-4 text-[15px] leading-relaxed text-foreground/90">
                   {role.map((p, i) => (
+                    <p key={i}>{p}</p>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {context.length > 0 && (
+              <section className="mt-14">
+                <SectionRule label="Founding and reach" />
+                <div className="space-y-4 text-[15px] leading-relaxed text-foreground/90">
+                  {context.map((p, i) => (
                     <p key={i}>{p}</p>
                   ))}
                 </div>
@@ -247,6 +293,67 @@ export default async function OrganizationPage({ params }: { params: Params }) {
                       </div>
                     </div>
                   ))}
+              </section>
+            )}
+
+            {(sameKind.length > 0 || overlapping.length > 0) && (
+              <section className="mt-14">
+                <SectionRule label="Related bodies" />
+                {overlapping.length > 0 && (
+                  <>
+                    <p className="mb-4 text-[15px] leading-relaxed text-foreground/90">
+                      Countries in {org.name} also belong to these bodies. Overlapping membership is
+                      where multilateral commitments start to conflict — a state can owe different
+                      things to different institutions on the same question.
+                    </p>
+                    <ul className="mb-8 divide-y divide-border rounded-2xl border border-border">
+                      {overlapping.map((o) => (
+                        <li key={o.slug}>
+                          <Link
+                            href={`/organizations/${o.slug}`}
+                            className="flex items-baseline justify-between gap-4 px-5 py-3 transition-colors hover:bg-muted/30"
+                          >
+                            <span className="font-medium text-primary">{o.name}</span>
+                            <span className="shrink-0 text-sm text-muted-foreground">
+                              {o.shared} shared members
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {sameKind.length > 0 && (
+                  <>
+                    <p className="mb-4 text-[15px] leading-relaxed text-foreground/90">
+                      Other bodies of the same type covered here, which is the fairest comparison
+                      to draw — a forum should be read against other forums, not against an
+                      institution that can bind its members:
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {sameKind.map((o) => (
+                        <Link
+                          key={o.slug}
+                          href={`/organizations/${o.slug}`}
+                          className="rounded-full bg-muted/50 px-4 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
+                        >
+                          {o.name}
+                        </Link>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </section>
+            )}
+
+            {methodology.length > 0 && (
+              <section className="mt-14">
+                <SectionRule label="How this page is maintained" />
+                <div className="space-y-4 text-[15px] leading-relaxed text-foreground/90">
+                  {methodology.map((p, i) => (
+                    <p key={i}>{p}</p>
+                  ))}
+                </div>
               </section>
             )}
           </div>
