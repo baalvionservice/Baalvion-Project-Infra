@@ -77,6 +77,111 @@ function haversineMetres(lat1, lon1, lat2, lon2) {
 
 // Score one pair. Pure — no DB access — so it is trivially unit-testable and can be swapped
 // for a smarter implementation behind the same signature.
+const ADDRESS_SAME = 'same';
+const ADDRESS_DIFFERENT = 'different';
+const ADDRESS_UNKNOWN = 'unknown';
+
+/**
+ * Street-type abbreviations, expanded to a canonical form before comparison.
+ *
+ * Deterministic beats fuzzy here. "123 main st" and "123 main street" are the same address,
+ * and no similarity threshold recognises that without also accepting "100 n state st" and
+ * "200 n state st" — so the variance is removed rather than tolerated. Directional prefixes
+ * are left alone: "N Main St" and "S Main St" are genuinely different streets.
+ */
+const STREET_TYPES = {
+    st: 'street', str: 'street', ave: 'avenue', av: 'avenue', rd: 'road',
+    blvd: 'boulevard', blv: 'boulevard', dr: 'drive', drv: 'drive', ln: 'lane',
+    ct: 'court', crt: 'court', pl: 'place', plz: 'plaza', pkwy: 'parkway',
+    pky: 'parkway', hwy: 'highway', sq: 'square', ter: 'terrace', terr: 'terrace',
+    cir: 'circle', trl: 'trail', way: 'way', expy: 'expressway',
+};
+
+/**
+ * Canonical street form: street types AND compass directions expanded to one spelling, so
+ * "w wacker dr" and "west wacker drive" become the same string.
+ *
+ * Directions are rewritten here as well as compared separately — comparing alone leaves
+ * "w" and "west" in the strings, which then fail an equality test they should pass.
+ */
+function canonicalStreet(street) {
+    return String(street || '')
+        .split(/\s+/)
+        .map((word) => DIRECTIONS[word] || STREET_TYPES[word] || word)
+        .join(' ')
+        .trim();
+}
+
+/**
+ * Compass prefixes. Like the house number, a short token carrying large discriminating power:
+ * "10 N Main St" and "10 S Main St" are different addresses that a similarity score reads as
+ * near-identical, because one character out of thirteen has changed.
+ */
+const DIRECTIONS = {
+    n: 'n', north: 'n', s: 's', south: 's', e: 'e', east: 'e', w: 'w', west: 'w',
+    ne: 'ne', northeast: 'ne', nw: 'nw', northwest: 'nw',
+    se: 'se', southeast: 'se', sw: 'sw', southwest: 'sw',
+};
+
+/** The leading compass direction of a street, or null. */
+function directionOf(street) {
+    const first = String(street || '').trim().split(/\s+/)[0];
+    return DIRECTIONS[first] || null;
+}
+
+/** Leading house number, when the address starts with one. "221b" counts as 221b. */
+function houseNumber(address) {
+    const match = /^(\d+[a-z]?)\b/.exec(address || '');
+    return match ? match[1] : null;
+}
+
+/**
+ * Compares two street addresses STRUCTURALLY.
+ *
+ * String similarity is the wrong tool here, and measurably so:
+ *
+ *   "123 main st"    vs "123 main street"  -> 0.733   (the SAME address)
+ *   "100 n state st" vs "200 n state st"   -> 0.929   (DIFFERENT addresses)
+ *
+ * The different pair scores HIGHER than the identical one, because the house number — the
+ * most discriminating part of an address — is the smallest fraction of the string. No
+ * threshold separates those two cases, so the previous `similarity >= 0.9` test awarded a
+ * full address match to two different buildings on the same street.
+ *
+ * So the number is compared EXACTLY and the street fuzzily:
+ *
+ *   different house numbers        -> definitively different, whatever the street reads like
+ *   same number + similar street   -> same
+ *   anything else                  -> unknown, which contributes nothing either way
+ *
+ * `unknown` matters as much as the other two: a missing address must not be read as evidence
+ * of difference, or a sparse record would be pushed away from a match it genuinely belongs to.
+ */
+function compareAddresses(aAddr, bAddr) {
+    if (!aAddr || !bAddr) return ADDRESS_UNKNOWN;
+
+    const aNum = houseNumber(aAddr);
+    const bNum = houseNumber(bAddr);
+    if (aNum && bNum && aNum !== bNum) return ADDRESS_DIFFERENT;
+
+    const aStreet = canonicalStreet(aAddr.replace(/^\d+[a-z]?\b/, '').trim());
+    const bStreet = canonicalStreet(bAddr.replace(/^\d+[a-z]?\b/, '').trim());
+    if (!aStreet || !bStreet) return ADDRESS_UNKNOWN;
+
+    // A differing compass prefix is definitive, for the same reason the house number is:
+    // one character of difference, an entirely different street.
+    const aDir = directionOf(aStreet);
+    const bDir = directionOf(bStreet);
+    if (aDir && bDir && aDir !== bDir) return ADDRESS_DIFFERENT;
+
+    // With abbreviations already expanded, an exact match covers the ordinary case and the
+    // threshold only has to absorb residual noise (punctuation, a unit suffix). The exact
+    // house-number test above is what actually prevents a false match.
+    if (aStreet === bStreet) return ADDRESS_SAME;
+    if (nameSimilarity(aStreet, bStreet) >= 0.85) return ADDRESS_SAME;
+    return ADDRESS_DIFFERENT;
+}
+
 function scorePair(a, b) {
     const signals = {};
     let score = 0;
@@ -130,7 +235,8 @@ function scorePair(a, b) {
 
     const aAddr = a.address_line_1 ? normalizeName(a.address_line_1) : null;
     const bAddr = b.address_line_1 ? normalizeName(b.address_line_1) : null;
-    if (aAddr && bAddr && nameSimilarity(aAddr, bAddr) >= 0.9) {
+    const addressVerdict = compareAddresses(aAddr, bAddr);
+    if (addressVerdict === ADDRESS_SAME) {
         signals.address = true;
         score += SIGNAL_WEIGHTS.address;
     }
@@ -156,12 +262,34 @@ function scorePair(a, b) {
     // just below the auto bar and goes to review, where a human decides. That is the standing
     // rule of this module applied consistently: missing a duplicate is recoverable, a false
     // merge destroys a real listing.
+    // Rounded BEFORE the guards below are applied.
+    //
+    // Floating point makes this necessary rather than tidy: 0.35 + 0.35 + 0.10 + 0.10 is
+    // 0.8999999999999999, so a guard testing `score >= 0.90` does not fire — and then
+    // toFixed(3) rounds the same value UP to 0.900 and the band says auto-merge. The guard
+    // and the band must judge the same number, or a rule silently fails exactly at the
+    // threshold it exists to defend.
+    score = Number(Math.max(0, Math.min(1, score)).toFixed(3));
+
     const nameAgrees = Boolean(signals.name_exact || signals.name_fuzzy);
     if (!nameAgrees && score >= AUTO_MERGE_THRESHOLD) {
         score = AUTO_MERGE_THRESHOLD - 0.01;
     }
 
-    const confidence = Number(Math.max(0, Math.min(1, score)).toFixed(3));
+    // A DIFFERENT address is positive evidence of a different place, not merely a missing
+    // signal — and the chain case is where that matters. Fourteen Farmer's Fridge kiosks
+    // share a name and a domain; in one postcode that reached
+    //   name .35 + domain .35 + city .10 + postcode .10 = 0.90
+    // and collapsed fourteen locations into one listing. A directory needs one listing per
+    // location, so two records that state different street addresses are held below the auto
+    // bar however much else they share.
+    //
+    // Only applied when BOTH carry an address: one missing address is unknown, not different.
+    if (addressVerdict === ADDRESS_DIFFERENT && score >= AUTO_MERGE_THRESHOLD) {
+        score = AUTO_MERGE_THRESHOLD - 0.01;
+    }
+
+    const confidence = Number(score.toFixed(3));
     return { confidence, signals, band: bandFor(confidence) };
 }
 
@@ -216,6 +344,13 @@ async function detectForBusiness(db, business, { transaction = null } = {}) {
 
 module.exports = {
     SIGNAL_WEIGHTS,
+    ADDRESS_SAME,
+    ADDRESS_DIFFERENT,
+    ADDRESS_UNKNOWN,
+    houseNumber,
+    directionOf,
+    canonicalStreet,
+    compareAddresses,
     AUTO_MERGE_THRESHOLD,
     REVIEW_THRESHOLD,
     BAND_AUTO,

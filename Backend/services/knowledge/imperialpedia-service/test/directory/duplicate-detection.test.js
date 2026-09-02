@@ -121,3 +121,33 @@ test('a shared phone plus an agreeing name still auto-merges', () => {
     );
     assert.equal(scored.band, dd.BAND_AUTO);
 });
+
+test('chain locations at different addresses stay separate listings', () => {
+    // Same brand, same website, same city and postcode — but two different kiosks. A
+    // directory needs one listing per LOCATION, and merging them loses the address a
+    // customer actually needs. Found in the same real Overture import: 14 Farmer's Fridge
+    // locations had collapsed into one.
+    const scored = dd.scorePair(
+        { name: "Farmer's Fridge", website: 'https://farmersfridge.com', city_id: 'c', postal_code: '60607', address_line_1: '1 S Wacker Dr' },
+        { name: "Farmer's Fridge", website: 'https://farmersfridge.com', city_id: 'c', postal_code: '60607', address_line_1: '233 S Halsted St' },
+    );
+    assert.notEqual(scored.band, dd.BAND_AUTO, 'different addresses must not auto-merge');
+});
+
+test('the same listing at the same address still auto-merges', () => {
+    // The rule must not overcorrect into never merging anything.
+    const scored = dd.scorePair(
+        { name: "Farmer's Fridge", website: 'https://farmersfridge.com', city_id: 'c', postal_code: '60607', address_line_1: '1 S Wacker Dr' },
+        { name: "Farmer's Fridge", website: 'https://farmersfridge.com', city_id: 'c', postal_code: '60607', address_line_1: '1 S Wacker Drive' },
+    );
+    assert.equal(scored.band, dd.BAND_AUTO);
+});
+
+test('a missing address is unknown, not different', () => {
+    // One record without an address must not be pushed out of an otherwise strong match.
+    const scored = dd.scorePair(
+        { name: 'Cocula Restaurant', phone: '+17738472780', city_id: 'c', address_line_1: '2100 W Division St' },
+        { name: 'Cocula Restaurant', phone: '+17738472780', city_id: 'c' },
+    );
+    assert.equal(scored.band, dd.BAND_AUTO);
+});

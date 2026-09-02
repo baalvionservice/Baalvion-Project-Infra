@@ -99,6 +99,16 @@ const businessSitemapWhere = () => ({
             SELECT business_id FROM imperialpedia.directory_duplicate_candidates
              WHERE status = 'pending'
         )`),
+        // A business URL is /{country}/{region}/{city}/{category}/{business}, so a business
+        // with no category has no canonical URL and cannot be emitted at all.
+        //
+        // This belongs in the SHARED filter rather than only in the shard builder: the index
+        // advertises a URL count taken from this same predicate, and without the requirement
+        // it promised 8,263 URLs while the shards could only produce 6,570. An index that
+        // over-states its shards is exactly the inconsistency that gets a sitemap distrusted.
+        [Op.in]: require('sequelize').literal(`(
+            SELECT DISTINCT business_id FROM imperialpedia.directory_business_categories
+        )`),
     },
 });
 
@@ -164,16 +174,22 @@ async function buildIndex(db) {
  */
 async function* iterateRows(model, queryOptions, { limit, offset }) {
     let fetched = 0;
+    let cursor = offset;
     while (fetched < limit) {
-        const rows = await model.findAll({
-            ...queryOptions,
-            limit: Math.min(FETCH_CHUNK, limit - fetched),
-            offset: offset + fetched,
-        });
+        const take = Math.min(FETCH_CHUNK, limit - fetched);
+        const rows = await model.findAll({ ...queryOptions, limit: take, offset: cursor });
         if (rows.length === 0) return;
         for (const row of rows) yield row;
         fetched += rows.length;
-        if (rows.length < FETCH_CHUNK) return;
+        // Advance by what was REQUESTED, not by what came back.
+        //
+        // A `hasMany` include collapses joined rows into fewer model instances, so a query
+        // asking for 1,000 can legitimately return 993 while more data remains. Advancing by
+        // the returned count would then re-read the same window forever, and treating a short
+        // result as end-of-data — which this loop previously did — silently truncated the
+        // sitemap at the first chunk. Measured on real data: 8,263 eligible businesses, 993
+        // emitted. Termination is now the empty result, which is the only reliable signal.
+        cursor += take;
     }
 }
 
@@ -262,8 +278,24 @@ async function generatePage(db, type, page) {
             return [];
         }
         case 'businesses': {
-            const rows = iterateRows(db.DirectoryBusiness, {
+            // IDs first, then hydrate.
+            //
+            // The full query joins `categories` (hasMany), so LIMIT/OFFSET applies to JOINED
+            // rows rather than to businesses — a business in two categories consumes two
+            // slots, and shard boundaries stop lining up with the counts the index advertises.
+            // Selecting ids with only belongsTo joins (which cannot multiply rows) makes the
+            // window exact, and hydrating those ids restores everything the URL needs.
+            const idRows = await db.DirectoryBusiness.findAll({
                 where: businessSitemapWhere(),
+                include: [PROVIDER_INCLUDE],
+                attributes: ['id'],
+                order: [['id', 'ASC']],
+                limit, offset,
+                raw: true,
+            });
+            if (idRows.length === 0) return urls;
+            const rows = iterateRows(db.DirectoryBusiness, {
+                where: { id: idRows.map((r) => r.id) },
                 attributes: ['id', 'slug', 'status', 'completeness_score', 'duplicate_of_id',
                     'source_provider', 'primary_provider_id', 'updated_at'],
                 include: [
@@ -280,7 +312,9 @@ async function generatePage(db, type, page) {
                 ],
                 order: [['id', 'ASC']],
                 subQuery: false,
-            }, { limit, offset });
+                // The window was already applied when selecting ids, so hydration walks the
+                // whole (bounded) id set.
+            }, { limit: idRows.length, offset: 0 });
 
             for await (const r of rows) {
                 // The canonical URL is built by the same service the page uses, so the sitemap

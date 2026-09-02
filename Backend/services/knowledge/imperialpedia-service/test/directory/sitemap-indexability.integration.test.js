@@ -168,6 +168,35 @@ test('the sitemap index paginates rather than emitting one giant file', async (t
     assert.deepEqual(await sitemapService.buildPage(db, 'categories', 1), []);
 });
 
+test('the index advertises exactly what the shards can emit', async (t) => {
+    if (!available) return t.skip('no database');
+    // Regression for a bug that only appeared at real scale, on 40,000 imported records.
+    //
+    // Two faults compounded. The chunked reader treated "fewer rows than requested" as
+    // end-of-data, but a hasMany include collapses joined rows into fewer model instances —
+    // so a request for 1,000 legitimately returned 993 and the sitemap stopped there. And the
+    // index counted businesses the shards could not actually emit (no category, therefore no
+    // canonical URL). Measured before the fix: 8,263 advertised, 993 emitted.
+    //
+    // A few dozen synthetic fixtures never crossed either boundary, which is precisely why
+    // this is asserted against whatever volume the database happens to hold.
+    sitemapService.invalidate();
+    const advertised = await sitemapService.countIndexableBusinesses(db);
+    const emitted = await sitemapService.buildPage(db, 'businesses', 1);
+
+    if (advertised > sitemapService.URLS_PER_SITEMAP) {
+        assert.equal(emitted.length, sitemapService.URLS_PER_SITEMAP, 'a full shard must be full');
+    } else {
+        assert.equal(emitted.length, advertised,
+            'the count the index publishes must equal what the shard actually contains');
+    }
+    // And every emitted URL must be complete — a truncated path would 404.
+    for (const entry of emitted.slice(0, 50)) {
+        assert.ok(entry.path.length >= 4, `incomplete URL: ${entry.path.join('/')}`);
+        assert.ok(entry.url.startsWith('http'));
+    }
+});
+
 test('teardown', async (t) => {
     if (!available) return t.skip('no database');
     await cleanupProvider(PROVIDER);
