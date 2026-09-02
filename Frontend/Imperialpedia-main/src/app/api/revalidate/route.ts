@@ -26,11 +26,19 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as {
     paths?: string[];
     urls?: string[];
+    scope?: string;
   };
 
-  // 1) Always refresh the sitemap (new/removed URLs) + the high-churn hubs.
-  sitemapService.invalidate();
-  const defaults = ["/", "/news", "/financial-intelligence", "/sitemap.xml"];
+  // 1) Refresh caches — SCOPED to the system that actually changed.
+  //
+  // The directory calls this endpoint too, and it holds millions of pages. Purging the
+  // article homepage and the article sitemap because one business edited its description
+  // would be a sitewide cache flush on every listing edit, which is precisely the failure the
+  // directory's targeted invalidation exists to avoid. So a `scope: "directory"` caller gets
+  // only the paths it named; article publishes keep the previous behaviour unchanged.
+  const isDirectory = body.scope === "directory";
+  if (!isDirectory) sitemapService.invalidate();
+  const defaults = isDirectory ? [] : ["/", "/news", "/financial-intelligence", "/sitemap.xml"];
   const paths = Array.from(new Set([...(body.paths ?? []), ...defaults]));
   const revalidated: string[] = [];
   for (const p of paths) {

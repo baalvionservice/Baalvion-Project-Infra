@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 import { env } from '@/config/env';
+import { directoryConfig } from '@/config/directory';
 
 /**
  * robots.txt configuration for search engine crawlers.
@@ -20,6 +21,11 @@ const ALLOW = [
   '/authors',
   '/authors/',
   '/financial-tools/',
+  // The business directory. Explicitly allowed rather than left to the '/' rule so a future
+  // edit to DISALLOW cannot accidentally take the whole directory out of the crawl — and so
+  // it is obvious to a reader that these pages are meant to be crawled.
+  '/directory',
+  '/directory/',
 ];
 
 const DISALLOW = [
@@ -37,6 +43,23 @@ const DISALLOW = [
   // and index until real pricing tiers / dataset listings ship.
   '/pricing',
   '/datasets',
+  // Directory SEARCH results only. The result space is unbounded (any query x any filter x
+  // any page), every page of it duplicates listing pages that already exist, and none of it
+  // has ever been indexed — so blocking the crawl outright costs nothing and saves real crawl
+  // budget. This is safe here precisely BECAUSE the path is new: the trap documented below
+  // (blocking a URL Google already has indexed freezes it in the index) does not apply.
+  //
+  // Note the deliberate asymmetry with the rest of the directory: browsable listing and
+  // profile pages are NOT blocked here. Their indexing is controlled by meta robots from the
+  // server's indexability decision, which is the right tool — robots.txt would stop Google
+  // seeing the noindex at all.
+  '/directory/search',
+  // Authenticated ownership surfaces. Per-user pages with nothing to index, and a crawler
+  // spending budget on claim forms is spending it on nothing. Safe to block outright: these
+  // paths are new and have never been indexed, so the freeze-in-the-index trap noted below
+  // does not apply. The pages also carry their own noindex.
+  '/directory/claim',
+  '/directory/manage',
   // NOTE: /calculators/, /terms (+/terms-beginning-with-), /topics, and
   // /learning-paths are deliberately NOT disallowed here even though they're
   // dead (404/410) — every one of them was previously indexed, and blocking a
@@ -84,6 +107,13 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: '*', allow: ALLOW, disallow: DISALLOW },
       ...AI_USER_AGENTS.map((userAgent) => ({ userAgent, allow: ALLOW, disallow: DISALLOW })),
     ],
-    sitemap: [`${baseUrl}/sitemap.xml`, `${baseUrl}/news-sitemap.xml`],
+    // The directory keeps its own sitemap index (a sharded set built from the backend's
+    // indexability decision) and is declared alongside the article sitemaps rather than
+    // merged into them — the two systems have separate scales, lifecycles and origins.
+    sitemap: [
+      `${baseUrl}/sitemap.xml`,
+      `${baseUrl}/news-sitemap.xml`,
+      `${directoryConfig.siteUrl}${directoryConfig.basePath}/sitemap.xml`,
+    ],
   };
 }
