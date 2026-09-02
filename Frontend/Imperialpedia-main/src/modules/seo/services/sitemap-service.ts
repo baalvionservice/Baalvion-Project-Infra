@@ -53,6 +53,9 @@ export const SHARD_SIZE = 45000;
  */
 export const PEOPLE_HUB_MIN = 20;
 
+/** Same rule for the /countries hub: indexed only once it lists real entries. */
+export const COUNTRIES_HUB_MIN = 20;
+
 /** Brief in-memory cache so index + shards are computed from one consistent snapshot. */
 const CACHE_TTL_MS = 10 * 60 * 1000;
 let entriesCache: { at: number; entries: SitemapEntry[] } | null = null;
@@ -94,10 +97,11 @@ export const sitemapService = {
     // approval), and submitting a noindexed URL in the sitemap is a contradiction
     // Search Console flags. All of them are submitted conditionally below instead,
     // by that same categoryHasLiveContent check, once real content exists.
-    // "/countries" hub is also removed — the hub page (and every ?query= variant of
-    // it) was permanently killed in the 2026-08 SEO cleanup pass, see REMOVED_PATHS in
-    // middleware.ts. Individual country pages (e.g. /countries/japan) are unaffected
-    // and still submitted below via pushEntities.
+    // "/countries" was killed in the 2026-08 cleanup when the hub was empty and
+    // the entity pages were thin. Both are now real — 195 sovereign states with
+    // sourced leadership and World Bank series — so the hub and its pages are
+    // submitted again, from the country block further down rather than from this
+    // static list, so the hub still has to clear COUNTRIES_HUB_MIN first.
     // "/companies" and "/technologies" (hub + every individual [slug] detail page)
     // were removed site-wide and are not submitted at all.
     // "/knowledge-map" removed — the Knowledge Graph page only ever produced real
@@ -271,6 +275,17 @@ export const sitemapService = {
     if (people.length >= PEOPLE_HUB_MIN) {
       entries.push({ loc: `${base}/people`, lastmod: today, changefreq: "weekly", priority: 0.7 });
     }
+    // Countries. The hub earns its entry the same way the people hub does; the
+    // individual pages carry sourced content and are submitted from the first.
+    const countryEntities = await safe(loadCountries(), [] as Awaited<ReturnType<typeof loadCountries>>);
+    if (countryEntities.length >= COUNTRIES_HUB_MIN) {
+      entries.push({ loc: `${base}/countries`, lastmod: today, changefreq: "weekly", priority: 0.8 });
+    }
+    countryEntities.forEach((c) => {
+      if (!c?.slug) return;
+      entries.push({ loc: `${base}/countries/${c.slug}`, lastmod: today, changefreq: "weekly", priority: 0.7 });
+    });
+
     // Category sub-hubs earn their entry the same way, one by one.
     PEOPLE_CATEGORIES.forEach((cat) => {
       if (peopleInCategory(cat.name).length >= PEOPLE_HUB_MIN) {

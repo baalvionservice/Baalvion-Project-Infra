@@ -21,9 +21,6 @@ type Params = Promise<{ slug: string }>;
 
 export const revalidate = 300;
 
-/** Countries the 2026-08 cleanup removed sitewide; middleware still 410s them. */
-const RETIRED = new Set(["united-states", "taiwan", "south-korea"]);
-
 interface CountryLeader {
   name: string;
   slug: string;
@@ -69,7 +66,7 @@ interface CountryRecord {
 
 export async function generateStaticParams() {
   const countries = (await loadCountries()) as unknown as CountryRecord[];
-  return countries.filter((c) => !RETIRED.has(c.slug)).map((c) => ({ slug: c.slug }));
+  return countries.map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -132,7 +129,7 @@ async function coverage(country: CountryRecord) {
 export default async function CountryPage({ params }: { params: Params }) {
   const { slug } = await params;
   const country = (await getCountryBySlug(slug)) as unknown as CountryRecord | undefined;
-  if (!country || RETIRED.has(slug)) notFound();
+  if (!country) notFound();
 
   const ind = country.indicators;
   const leaders = country.leaders ?? [];
@@ -144,7 +141,7 @@ export default async function CountryPage({ params }: { params: Params }) {
   const allCountries = (await loadCountries()) as unknown as CountryRecord[];
   // Other countries in the same region already covered, for lateral navigation.
   const siblings = allCountries
-    .filter((c) => c.region === country.region && c.slug !== country.slug && !RETIRED.has(c.slug))
+    .filter((c) => c.region === country.region && c.slug !== country.slug)
     .slice(0, 8);
 
   const gdpOf = (c: CountryRecord) => c.indicators?.gdp?.value;
@@ -170,7 +167,7 @@ export default async function CountryPage({ params }: { params: Params }) {
   // Regional peers by economy size, with this country always included so the
   // reader can see where it sits rather than being told.
   const peers = allCountries
-    .filter((c) => c.region === country.region && c.indicators?.gdp && !RETIRED.has(c.slug))
+    .filter((c) => c.region === country.region && c.indicators?.gdp)
     .sort((a, b) => (b.indicators!.gdp!.value ?? 0) - (a.indicators!.gdp!.value ?? 0));
   const peerIndex = peers.findIndex((c) => c.slug === country.slug);
   const peerWindow =

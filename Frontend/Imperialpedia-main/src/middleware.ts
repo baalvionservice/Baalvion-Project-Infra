@@ -113,10 +113,13 @@ const REMOVED_PATHS = new Set<string>([
   '/technologies/generative-ai',
   '/technologies/blockchain',
   '/companies',
-  '/countries',
-  '/countries/united-states',
-  '/countries/taiwan',
-  '/countries/south-korea',
+  // '/countries' and the three country slugs below were removed in the 2026-08
+  // cleanup because the hub was empty and the entity pages held a handful of
+  // fields each — genuinely thin. That is no longer true: /countries now lists
+  // 195 sovereign states and each page carries sourced leadership, a decade of
+  // World Bank GDP and regional comparison. Keeping the US, Taiwan and South
+  // Korea 410'd while 192 peers resolve would be the inconsistency, so the
+  // removal is lifted rather than worked around.
   '/stocks/dollarcost-averaging-explained',
   '/investing/what-is-dollarcost-averaging',
   '/personal-finance/dollar-cost-averaging',

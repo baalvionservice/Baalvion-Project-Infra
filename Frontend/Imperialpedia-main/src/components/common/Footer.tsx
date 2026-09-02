@@ -29,6 +29,7 @@ const EXPLORE_COLUMN = {
     { label: 'Personal Finance', href: '/personal-finance' },
     { label: 'Economy', href: '/economy' },
     { label: 'People', href: '/people' },
+    { label: 'Countries', href: '/countries' },
     { label: 'Reviews', href: '/reviews' },
   ],
 };
