@@ -2,6 +2,7 @@ import type { PersonEntity } from '@/types/person';
 import narendraModi from '@/data/people/narendra-modi.json';
 import generated from '@/data/people/generated.json';
 import institutions from '@/data/people/institutions.json';
+import business from '@/data/people/business.json';
 
 /**
  * Bundled person records: hand-curated profiles merged over the output of
@@ -16,6 +17,7 @@ const curatedSlugs = new Set(CURATED.map((p) => p.slug));
 const SYNCED = [
   ...(generated as unknown as PersonEntity[]),
   ...(institutions as unknown as PersonEntity[]),
+  ...(business as unknown as PersonEntity[]),
 ];
 // One person can appear in more than one sync (an EU commissioner who is also a
 // national minister); first wins, and curated always outranks both.
