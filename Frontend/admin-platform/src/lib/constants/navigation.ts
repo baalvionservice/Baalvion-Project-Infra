@@ -279,6 +279,12 @@ export const NAVIGATION: NavGroup[] = [
           { title: 'Glossary',  href: '/imperialpedia/glossary', iconName: 'FileText'        },
           { title: 'Entities',  href: '/imperialpedia/entities', iconName: 'Building2'        },
           { title: 'Site Content', href: '/imperialpedia/site-content', iconName: 'FileEdit'  },
+          // Business directory review queues. Both are decision surfaces with public
+          // consequences: a claim grants edit rights over a listing, and an image approval
+          // publishes owner-uploaded media that is otherwise held in quarantine.
+          { title: 'Directory Imports', href: '/imperialpedia/directory/imports', iconName: 'Database' },
+          { title: 'Directory Claims', href: '/imperialpedia/directory/claims', iconName: 'ShieldCheck' },
+          { title: 'Directory Images', href: '/imperialpedia/directory/images', iconName: 'Image' },
           { title: 'Analytics', href: '/cms/websites/imperialpedia/analytics', iconName: 'BarChart3' },
         ],
       },
