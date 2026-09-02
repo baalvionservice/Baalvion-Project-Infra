@@ -77,6 +77,9 @@ module.exports = function (sequelize, DataTypes) {
         // exact | alias | provider_mapping | coordinate | fuzzy | unresolved
         geography_confidence: { type: DataTypes.STRING(24), allowNull: true },
         last_import_batch_id: { type: DataTypes.UUID, allowNull: true },
+        // Presentation chosen by a VERIFIED OWNER, never by a provider. Contrast-checked at
+        // render time — an unreadable value is ignored rather than displayed.
+        owner_accent_color: { type: DataTypes.STRING(7), allowNull: true },
         // Denormalised pointer to the approved ownership claim, so a listing page can show
         // "claimed" without joining the claims table on every render.
         claimed_by_claim_id: { type: DataTypes.UUID, allowNull: true },

@@ -20,7 +20,7 @@ export function BusinessHoursTable({ hours }: { hours: BusinessHours }) {
 
   return (
     <section className="mb-8" aria-labelledby="hours-heading">
-      <h2 id="hours-heading" className="mb-3 flex items-center gap-2 text-lg font-semibold">
+      <h2 id="hours-heading" className="flex items-center gap-2 mb-4 border-t-2 border-foreground pt-3 font-ui text-xs font-bold uppercase tracking-[0.14em]">
         <Clock className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
         Opening hours
       </h2>

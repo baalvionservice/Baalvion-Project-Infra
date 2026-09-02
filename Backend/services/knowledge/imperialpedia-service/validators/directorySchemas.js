@@ -294,6 +294,10 @@ const ownerEditSchema = z.object({
     address_line_1: z.string().max(255).optional().nullable(),
     address_line_2: z.string().max(255).optional().nullable(),
     postal_code: z.string().max(24).optional().nullable(),
+    // Presentation, not a canonical field. Shape checked here; READABILITY is checked by
+    // accentService, which rejects a colour that would fail contrast on the page.
+    owner_accent_color: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a 6-digit hex colour')
+        .optional().nullable(),
 }).strict();
 
 module.exports = {

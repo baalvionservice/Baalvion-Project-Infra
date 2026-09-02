@@ -44,7 +44,10 @@ function profileInclude() {
         { association: 'country', attributes: ['id', 'name', 'slug'] },
         {
             association: 'categories',
-            attributes: ['id', 'name', 'slug', 'parent_id'],
+            // `path` carries the ancestor chain ("restaurants/bakeries"), which is what lets
+            // the frontend resolve a category's ROOT without knowing the taxonomy — an
+            // accent is keyed on the root so "Italian Restaurants" inherits from Restaurants.
+            attributes: ['id', 'name', 'slug', 'parent_id', 'path'],
             through: { attributes: ['is_primary'] },
         },
         // Licence flags only — never adapter options, credentials or field mappings.
@@ -154,7 +157,11 @@ function serializeProfile(business, { permissions, seo, viewerClaim = null } = {
         city: business.city && { id: business.city.id, name: business.city.name, slug: business.city.slug },
         region: business.region && { id: business.region.id, name: business.region.name, slug: business.region.slug },
         country: business.country && { id: business.country.id, name: business.country.name, slug: business.country.slug },
-        categories: (business.categories || []).map((c) => ({ id: c.id, name: c.name, slug: c.slug })),
+        categories: (business.categories || []).map((c) => ({
+            id: c.id, name: c.name, slug: c.slug,
+            // Top of the ancestor chain. A root category is its own root.
+            root: c.path ? String(c.path).split('/')[0] : c.slug,
+        })),
 
         hours,
         images: images.map((i) => ({
@@ -179,6 +186,9 @@ function serializeProfile(business, { permissions, seo, viewerClaim = null } = {
         })),
 
         ownership: ownershipFor(business, { viewerClaim }),
+        // Only ever present for a CLAIMED listing whose stored colour still passes contrast.
+        // Revoking a claim retires the branding without any separate cleanup step.
+        accentColor: require('./accentService').renderableAccent(business),
         canonicalUrl: canonical.businessUrl(business),
         // Rendered on every page carrying this provider's data when the licence demands it —
         // a licence obligation, never a design choice. Absent otherwise: attribution is not

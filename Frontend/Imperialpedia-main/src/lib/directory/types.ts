@@ -17,6 +17,11 @@ export interface DirectoryCategoryRef {
   id: string;
   name: string;
   slug: string;
+  /**
+   * Top of the category's ancestor chain, sent by the API. Lets the frontend resolve an
+   * accent without knowing the taxonomy — "Italian Restaurants" inherits from Restaurants.
+   */
+  root?: string | null;
   icon?: string | null;
   description?: string | null;
   business_count?: number;
@@ -159,6 +164,11 @@ export interface DirectoryBusinessDetail extends DirectoryBusinessSummary {
   contacts: BusinessContact[];
 
   ownership: BusinessOwnership;
+  /**
+   * Owner-chosen brand accent (#rrggbb), present ONLY for a claimed listing whose colour
+   * passes contrast. Never supplied by a provider — see accentService.
+   */
+  accentColor?: string | null;
   /** Server-authoritative. The frontend never derives this. */
   canonicalUrl: string | null;
   /** Present only when the provider licence requires attribution. */

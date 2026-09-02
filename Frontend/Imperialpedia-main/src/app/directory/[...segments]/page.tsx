@@ -120,7 +120,7 @@ export default async function DirectorySegmentPage({ params, searchParams }: Pag
   if (isBusinessPayload(payload)) {
     const business = localBusinessSchema(payload.business, canonical);
     return (
-      <main className="mx-auto max-w-5xl px-4 py-10">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
         <DirectoryBreadcrumbs crumbs={payload.breadcrumbs} />
         <BusinessProfile
           business={payload.business}
@@ -131,20 +131,25 @@ export default async function DirectorySegmentPage({ params, searchParams }: Pag
         {/* Upward links into the tree. Only levels the server judged indexable are sent, so a
             profile never points at a city page we decided was too thin to index. */}
         {payload.links && (
-          <nav aria-label="Browse related listings" className="mt-10 flex flex-wrap gap-2 border-t pt-6">
-            {(['categoryInCity', 'city', 'region', 'country'] as const).map((key) => {
-              const link = payload.links?.[key];
-              if (!link) return null;
-              return (
-                <Link
-                  key={key}
-                  href={link.href}
-                  className="rounded-md border px-3 py-1.5 text-sm hover:bg-muted"
-                >
-                  {link.name}
-                </Link>
-              );
-            })}
+          <nav aria-label="Browse related listings" className="mt-12 border-t border-border pt-5">
+            <p className="mb-3 font-ui text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+              Browse
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {(['categoryInCity', 'city', 'region', 'country'] as const).map((key) => {
+                const link = payload.links?.[key];
+                if (!link) return null;
+                return (
+                  <Link
+                    key={key}
+                    href={link.href}
+                    className="border border-border px-3 py-1.5 font-ui text-sm transition-colors hover:border-foreground hover:bg-secondary"
+                  >
+                    {link.name}
+                  </Link>
+                );
+              })}
+            </div>
           </nav>
         )}
 
@@ -180,16 +185,18 @@ function ListingView({
   const total = payload.meta.total;
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10">
+    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
       <DirectoryBreadcrumbs crumbs={payload.breadcrumbs} />
 
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{heading}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+      <header className="mb-8 border-b border-border pb-6">
+        <h1 className="font-headline text-[2rem] font-bold leading-[1.12] tracking-[-0.01em] sm:text-[2.6rem]">
+          {heading}
+        </h1>
+        <p className="mt-2 font-ui text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
           {total.toLocaleString()} {total === 1 ? 'listing' : 'listings'}
         </p>
         {payload.category?.description && (
-          <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">
+          <p className="mt-4 max-w-prose text-[1.05rem] leading-relaxed text-muted-foreground">
             {payload.category.description}
           </p>
         )}
@@ -197,7 +204,7 @@ function ListingView({
 
       {payload.businesses.length > 0 ? (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
             {payload.businesses.map((business) => (
               <BusinessCard key={business.id} business={business} />
             ))}
@@ -205,7 +212,7 @@ function ListingView({
           <DirectoryPagination meta={payload.meta} basePath={directoryHref(...segments)} />
         </>
       ) : (
-        <p className="rounded-md border bg-muted/40 p-6 text-sm text-muted-foreground">
+        <p className="border-l-2 border-border bg-secondary/40 p-6 text-sm text-muted-foreground">
           No listings have been published here yet.
         </p>
       )}
@@ -254,13 +261,13 @@ function LinkSections({ links }: { links?: DirectoryListingPayload['links'] }) {
     <>
       {sections.map(([key, items]) => (
         <section key={key} className="mt-10 border-t pt-6">
-          <h2 className="mb-3 text-lg font-semibold">{SECTION_TITLES[key] ?? key}</h2>
+          <h2 className="mb-3 border-t-2 border-foreground pt-3 font-ui text-xs font-bold uppercase tracking-[0.14em]">{SECTION_TITLES[key] ?? key}</h2>
           <ul className="flex flex-wrap gap-2">
             {items.map((item) => (
               <li key={`${key}-${item.id}`}>
                 <Link
                   href={item.href}
-                  className="flex items-baseline gap-2 rounded-md border px-3 py-1.5 text-sm hover:bg-muted"
+                  className="flex items-baseline gap-2 border border-border px-3 py-1.5 font-ui text-sm transition-colors hover:border-foreground hover:bg-secondary"
                 >
                   <span>{item.name}</span>
                   <span className="text-xs text-muted-foreground">
@@ -287,7 +294,7 @@ function RelatedArticles({ articles }: { articles?: RelatedArticle[] }) {
   if (!articles || articles.length === 0) return null;
   return (
     <section className="mt-10 border-t pt-6">
-      <h2 className="mb-3 text-lg font-semibold">Related guides</h2>
+      <h2 className="mb-3 border-t-2 border-foreground pt-3 font-ui text-xs font-bold uppercase tracking-[0.14em]">Related guides</h2>
       <ul className="space-y-3">
         {articles.map((article) => (
           <li key={article.id}>

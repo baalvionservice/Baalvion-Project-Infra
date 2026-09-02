@@ -4,6 +4,7 @@ const audit = require('./auditService');
 const claimService = require('./claimService');
 const conflictResolution = require('./conflictResolutionService');
 const { deriveBusinessFields } = require('./normalizationService');
+const accentService = require('./accentService');
 
 // Edits made by a verified business owner.
 //
@@ -89,7 +90,13 @@ function assertEditable(fields) {
  */
 async function applyOwnerEdits(db, { businessId, userId, fields, actorRole = 'user' }, { transaction = null } = {}) {
     const claim = await requireOwnership(db, { businessId, userId }, { transaction });
-    assertEditable(fields);
+
+    // The brand accent is PRESENTATION, not a canonical business field, so it is written
+    // directly rather than through the provider-precedence override layer — no provider ever
+    // supplies it and none can be outranked by it. Split out before the allow-list check.
+    const { owner_accent_color: accentInput, ...canonicalFields } = fields;
+    const hasAccent = Object.prototype.hasOwnProperty.call(fields, 'owner_accent_color');
+    assertEditable(canonicalFields);
 
     const business = await db.DirectoryBusiness.findByPk(businessId, { transaction });
     if (!business) throw new OwnerEditError('Business not found', 404, 'NOT_FOUND');
@@ -97,7 +104,16 @@ async function applyOwnerEdits(db, { businessId, userId, fields, actorRole = 'us
     const before = {};
     const after = {};
 
-    for (const [field, rawValue] of Object.entries(fields)) {
+    if (hasAccent) {
+        // Rejects an unreadable colour at write time with an actionable message, rather than
+        // accepting it and silently dropping it at render — which would look like a bug.
+        const accent = accentService.validateAccent(accentInput);
+        await business.update({ owner_accent_color: accent }, { transaction });
+        before.owner_accent_color = business.owner_accent_color ?? null;
+        after.owner_accent_color = accent;
+    }
+
+    for (const [field, rawValue] of Object.entries(canonicalFields)) {
         const value = rawValue === null || rawValue === undefined || String(rawValue).trim() === ''
             ? null
             : String(rawValue).trim();
@@ -135,8 +151,11 @@ async function applyOwnerEdits(db, { businessId, userId, fields, actorRole = 'us
         }
     }
 
-    // Re-projects with the owner layer on top of the providers.
-    const projected = await conflictResolution.reprojectBusiness(db, businessId, { transaction });
+    // Re-projects with the owner layer on top of the providers. Skipped when the edit was
+    // presentation only — there is nothing in the canonical projection to recompute.
+    const projected = Object.keys(canonicalFields).length
+        ? await conflictResolution.reprojectBusiness(db, businessId, { transaction })
+        : true;
 
     // A business with no provider sources at all has nothing to project from, so the override
     // is applied to the canonical row directly. Derived columns are recomputed the same way

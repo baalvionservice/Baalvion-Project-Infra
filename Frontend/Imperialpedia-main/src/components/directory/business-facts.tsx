@@ -13,14 +13,14 @@ export function BusinessServices({ services }: { services: BusinessService[] }) 
 
   return (
     <section className="mb-8" aria-labelledby="services-heading">
-      <h2 id="services-heading" className="mb-3 text-lg font-semibold">
+      <h2 id="services-heading" className="mb-4 border-t-2 border-foreground pt-3 font-ui text-xs font-bold uppercase tracking-[0.14em]">
         Services
       </h2>
       <ul className="flex flex-wrap gap-2">
         {services.map((service) => (
           <li
             key={service.id}
-            className="rounded-full border px-3 py-1.5 text-sm"
+            className="border border-border bg-secondary/60 px-3 py-1.5 text-sm"
             // The description is supplementary, not a second visible line — it would turn a
             // compact chip list into a wall of text.
             title={service.description || undefined}
@@ -45,13 +45,13 @@ export function BusinessAttributes({ groups }: { groups: BusinessAttributeGroup[
 
   return (
     <section className="mb-8" aria-labelledby="attributes-heading">
-      <h2 id="attributes-heading" className="mb-3 text-lg font-semibold">
+      <h2 id="attributes-heading" className="mb-4 border-t-2 border-foreground pt-3 font-ui text-xs font-bold uppercase tracking-[0.14em]">
         Good to know
       </h2>
       <div className="space-y-4">
         {groups.map((group) => (
           <div key={group.name}>
-            <h3 className="mb-2 text-sm font-medium text-muted-foreground">{group.name}</h3>
+            <h3 className="mb-2 font-ui text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{group.name}</h3>
             <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
               {group.items.map((attribute) => (
                 <li key={attribute.key} className="flex items-center gap-2 text-sm">

@@ -58,7 +58,10 @@ const serializeBusiness = (b, { detailed = false } = {}) => {
         city: serializeLocation(b.city),
         region: serializeLocation(b.region),
         country: serializeLocation(b.country),
-        categories: (b.categories || []).map((c) => ({ id: c.id, name: c.name, slug: c.slug })),
+        categories: (b.categories || []).map((c) => ({
+            id: c.id, name: c.name, slug: c.slug,
+            root: c.path ? String(c.path).split('/')[0] : c.slug,
+        })),
     };
     if (!detailed) return base;
     return {

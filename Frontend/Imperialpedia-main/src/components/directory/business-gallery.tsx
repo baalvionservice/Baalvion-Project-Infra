@@ -32,7 +32,7 @@ export function BusinessGallery({
 
   return (
     <section className="mb-8" aria-labelledby="photos-heading">
-      <h2 id="photos-heading" className="mb-3 text-lg font-semibold">
+      <h2 id="photos-heading" className="mb-4 border-t-2 border-foreground pt-3 font-ui text-xs font-bold uppercase tracking-[0.14em]">
         Photos
       </h2>
 
@@ -49,7 +49,7 @@ export function BusinessGallery({
           loading="eager"
           fetchPriority="high"
           decoding="async"
-          className="w-full rounded-lg border bg-muted object-cover"
+          className="w-full border border-border bg-muted object-cover"
           // Reserves space when the source did not state intrinsic dimensions, so the page
           // does not jump when the image arrives.
           style={primary.width && primary.height ? undefined : { aspectRatio: '3 / 2' }}
@@ -73,7 +73,7 @@ export function BusinessGallery({
                   // Below the fold: fetched only if the visitor scrolls to it.
                   loading="lazy"
                   decoding="async"
-                  className="w-full rounded-md border bg-muted object-cover"
+                  className="w-full border border-border bg-muted object-cover"
                   style={image.width && image.height ? undefined : { aspectRatio: '3 / 2' }}
                 />
                 {image.caption && (

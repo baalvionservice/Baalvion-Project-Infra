@@ -89,7 +89,7 @@ async function listBusinesses(db, { countryId = null, regionId = null, cityId = 
         { association: 'city', attributes: ['id', 'name', 'slug'], required: false },
         { association: 'region', attributes: ['id', 'name', 'slug'], required: false },
         { association: 'country', attributes: ['id', 'name', 'slug'], required: false },
-        { association: 'categories', attributes: ['id', 'name', 'slug'], through: { attributes: ['is_primary'] }, required: false },
+        { association: 'categories', attributes: ['id', 'name', 'slug', 'path'], through: { attributes: ['is_primary'] }, required: false },
     ];
 
     if (category) {

@@ -54,6 +54,19 @@ const SECTIONS: Array<{ title: string; blurb?: string; fields: string[] }> = [
 
 const LONG_FIELDS = new Set(['description', 'short_description']);
 
+/**
+ * Suggested accents.
+ *
+ * A free colour picker mostly produces colours too light to read, and rejecting them after
+ * the fact is a poor experience. These are the same contrast-checked shades the directory
+ * uses for its own category accents, so anything picked here is guaranteed legible — while
+ * the free input stays available for a brand that needs an exact value.
+ */
+const SUGGESTED_ACCENTS = [
+  '#b91c1c', '#9a3412', '#92400e', '#065f46', '#0f766e',
+  '#155e75', '#1d4ed8', '#3730a3', '#6d28d9', '#86198f', '#be185d', '#334155',
+];
+
 /** Client-side hints only. The server re-validates everything and is the authority. */
 function validate(field: string, value: string): string | null {
   const trimmed = value.trim();
@@ -68,6 +81,20 @@ function validate(field: string, value: string): string | null {
     return 'Enter a full phone number, including the area code';
   }
   if (field === 'name' && trimmed.length < 2) return 'Enter your business name';
+
+  if (field === 'owner_accent_color') {
+    if (!/^#[0-9a-fA-F]{6}$/.test(trimmed)) return 'Use a 6-digit hex colour, e.g. #b91c1c';
+    // The same WCAG relative-luminance test the server applies, run here so the common
+    // mistake — picking something too pale — is caught before a round trip. The SERVER
+    // remains the authority; this only saves the owner a failed save.
+    const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(trimmed.slice(i, i + 2), 16) / 255);
+    const lum = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+    const ratio = 1.05 / (lum + 0.05);
+    if (ratio < 4.5) {
+      return `Too light to read on the page (${ratio.toFixed(1)}:1, needs 4.5:1). Choose a darker shade.`;
+    }
+  }
   return null;
 }
 
@@ -109,7 +136,10 @@ export default function ManageBusinessPage({ params }: { params: Promise<{ busin
     setBusiness(loaded);
     setEditable(fields);
     setOrigins(payload.data.fieldOrigins ?? {});
-    setValues(Object.fromEntries(fields.map((f) => [f, (loaded[f] as string) ?? ''])));
+    setValues({
+      ...Object.fromEntries(fields.map((f) => [f, (loaded[f] as string) ?? ''])),
+      owner_accent_color: (loaded.accentColor as string) ?? '',
+    });
     setState({ status: 'ready' });
   }, [businessId]);
 
@@ -277,6 +307,79 @@ export default function ManageBusinessPage({ params }: { params: Promise<{ busin
             </div>
           </fieldset>
         ))}
+
+        {/* Brand accent — the one piece of PRESENTATION an owner controls. Offered only
+            here, on the claimed-listing screen, because it is earned: an unclaimed listing
+            has nobody with the standing to choose it. */}
+        <fieldset>
+          <legend className="text-base font-semibold">Brand accent</legend>
+          <p className="mt-1 text-sm text-muted-foreground">
+            A single colour used on your listing&apos;s heading rule. Optional — leave it unset
+            and your listing uses the standard colour for its category.
+          </p>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {SUGGESTED_ACCENTS.map((hex) => (
+              <button
+                key={hex}
+                type="button"
+                onClick={() => setField('owner_accent_color', hex)}
+                aria-label={`Use ${hex}`}
+                aria-pressed={(values.owner_accent_color ?? '').toLowerCase() === hex}
+                className={`h-8 w-8 border-2 transition-transform hover:scale-110 ${
+                  (values.owner_accent_color ?? '').toLowerCase() === hex
+                    ? 'border-foreground'
+                    : 'border-transparent'
+                }`}
+                style={{ backgroundColor: hex }}
+              />
+            ))}
+            <button
+              type="button"
+              onClick={() => setField('owner_accent_color', '')}
+              className="border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-foreground hover:text-foreground"
+            >
+              Use category colour
+            </button>
+          </div>
+
+          <div className="mt-4 flex items-center gap-3">
+            <input
+              type="color"
+              aria-label="Choose a custom accent colour"
+              value={values.owner_accent_color || '#b91c1c'}
+              onChange={(e) => setField('owner_accent_color', e.target.value)}
+              className="h-9 w-14 cursor-pointer border border-border bg-background p-1"
+            />
+            <input
+              type="text"
+              value={values.owner_accent_color ?? ''}
+              onChange={(e) => setField('owner_accent_color', e.target.value)}
+              placeholder="#b91c1c"
+              aria-label="Accent colour hex value"
+              className="w-32 border border-border bg-background p-2 font-mono text-sm"
+            />
+            {values.owner_accent_color && (
+              <span className="flex items-center gap-2 text-sm text-muted-foreground">
+                Preview
+                <span
+                  aria-hidden
+                  className="inline-block h-1 w-12"
+                  style={{ backgroundColor: values.owner_accent_color }}
+                />
+              </span>
+            )}
+          </div>
+
+          {errors.owner_accent_color && (
+            <p role="alert" className="mt-2 text-xs text-red-600">{errors.owner_accent_color}</p>
+          )}
+          <p className="mt-2 text-xs text-muted-foreground">
+            {/* Said up front, because the server WILL reject a colour that fails contrast and
+                an unexplained rejection is the worst version of this interaction. */}
+            Colours that are too light to read on the page are not accepted.
+          </p>
+        </fieldset>
 
         {saved && (
           <p role="status" className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
