@@ -165,7 +165,13 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:52:11.848Z",
   "updated_at": "2026-09-02T12:55:05.156Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/antonio-guterres",
+    "label": "United Nations Secretary-General: António Guterres"
+   }
+  ]
  },
  {
   "id": "person-antonio-costa",
@@ -419,7 +425,13 @@
   "created_at": "2026-09-02T12:52:11.848Z",
   "updated_at": "2026-09-02T12:55:05.156Z",
   "gender": "male",
-  "party": "Socialist Party"
+  "party": "Socialist Party",
+  "relatedPeople": [
+   {
+    "href": "/people/amina-j-mohammed",
+    "label": "Deputy Secretary-General of the United Nations: Amina J. Mohammed"
+   }
+  ]
  },
  {
   "id": "person-barham-salih",
@@ -1066,7 +1078,13 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:52:11.848Z",
   "updated_at": "2026-09-02T12:55:05.156Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/silvana-tenreyro",
+    "label": "Chief Economist of the International Monetar…: Silvana Tenreyro"
+   }
+  ]
  },
  {
   "id": "person-kyriakos-pierrakakis",
@@ -1283,7 +1301,13 @@
   "created_at": "2026-09-02T12:52:11.848Z",
   "updated_at": "2026-09-02T12:55:05.156Z",
   "gender": "male",
-  "party": "People's Party for Freedom and Democracy"
+  "party": "People's Party for Freedom and Democracy",
+  "relatedPeople": [
+   {
+    "href": "/people/radmila-sekerinska",
+    "label": "Deputy Secretary-General of NATO: Radmila Šekerinska"
+   }
+  ]
  },
  {
   "id": "person-ngozi-okonjo-iweala",
@@ -1572,7 +1596,13 @@
   "created_at": "2026-09-02T12:52:11.848Z",
   "updated_at": "2026-09-02T12:55:05.156Z",
   "gender": "female",
-  "party": "Social Democratic Union of Macedonia"
+  "party": "Social Democratic Union of Macedonia",
+  "relatedPeople": [
+   {
+    "href": "/people/mark-rutte",
+    "label": "Secretary General of NATO: Mark Rutte"
+   }
+  ]
  },
  {
   "id": "person-rafael-grossi",
@@ -1771,7 +1801,17 @@
   "created_at": "2026-09-02T12:52:11.848Z",
   "updated_at": "2026-09-02T12:55:05.156Z",
   "gender": "male",
-  "party": "The People of Freedom"
+  "party": "The People of Freedom",
+  "relatedPeople": [
+   {
+    "href": "/people/roxana-minzatu",
+    "label": "vice-president of the European Commission: Roxana Mînzatu"
+   },
+   {
+    "href": "/people/ursula-von-der-leyen",
+    "label": "President of the European Commission: Ursula von der Leyen"
+   }
+  ]
  },
  {
   "id": "person-roxana-minzatu",
@@ -1863,7 +1903,17 @@
   "created_at": "2026-09-02T12:52:11.848Z",
   "updated_at": "2026-09-02T12:55:05.156Z",
   "gender": "female",
-  "party": "Social Democratic Party"
+  "party": "Social Democratic Party",
+  "relatedPeople": [
+   {
+    "href": "/people/raffaele-fitto",
+    "label": "vice-president of the European Commission: Raffaele Fitto"
+   },
+   {
+    "href": "/people/ursula-von-der-leyen",
+    "label": "President of the European Commission: Ursula von der Leyen"
+   }
+  ]
  },
  {
   "id": "person-silvana-tenreyro",
@@ -1936,7 +1986,13 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:52:11.848Z",
   "updated_at": "2026-09-02T12:55:05.156Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/kristalina-georgieva",
+    "label": "Managing Director of the International Monet…: Kristalina Georgieva"
+   }
+  ]
  },
  {
   "id": "person-tedros-adhanom-ghebreyesus",
@@ -2148,6 +2204,16 @@
   "created_at": "2026-09-02T12:52:11.848Z",
   "updated_at": "2026-09-02T12:55:05.156Z",
   "gender": "female",
-  "party": "Christian Democratic Union"
+  "party": "Christian Democratic Union",
+  "relatedPeople": [
+   {
+    "href": "/people/raffaele-fitto",
+    "label": "vice-president of the European Commission: Raffaele Fitto"
+   },
+   {
+    "href": "/people/roxana-minzatu",
+    "label": "vice-president of the European Commission: Roxana Mînzatu"
+   }
+  ]
  }
 ]

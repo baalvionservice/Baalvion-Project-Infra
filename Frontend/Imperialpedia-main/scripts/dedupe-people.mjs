@@ -33,11 +33,27 @@ const PRECEDENCE = [
   'factbook.json',
 ];
 
+/**
+ * A middle-initial slug ("donald-j-trump" beside "donald-trump") is the same
+ * person under a different spelling — the Factbook and the Wikidata syncs do
+ * not agree on how to write a name. Matched on normalised name rather than
+ * exact slug so this class of duplicate is caught too.
+ */
+const normName = (n) =>
+  n
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^a-z ]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 1)
+    .join(' ');
+
 const curated = fs
   .readdirSync(DIR)
   .filter((f) => f.endsWith('.json') && !PRECEDENCE.includes(f))
   .map((f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')));
 const seen = new Set(curated.map((c) => c.slug));
+const seenNames = new Set(curated.map((c) => normName(c.name)));
 
 let removed = 0;
 const report = [];
@@ -47,12 +63,14 @@ for (const file of PRECEDENCE) {
   if (!fs.existsSync(p)) continue;
   const records = JSON.parse(fs.readFileSync(p, 'utf8'));
   const kept = records.filter((r) => {
-    if (seen.has(r.slug)) {
-      report.push(`${r.slug} removed from ${file}`);
+    const nn = normName(r.name);
+    if (seen.has(r.slug) || seenNames.has(nn)) {
+      report.push(`${r.slug} removed from ${file} (duplicate of an earlier record)`);
       removed++;
       return false;
     }
     seen.add(r.slug);
+    seenNames.add(nn);
     return true;
   });
   if (kept.length !== records.length && !DRY) {

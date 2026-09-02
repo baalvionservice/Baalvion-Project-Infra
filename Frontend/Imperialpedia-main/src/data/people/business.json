@@ -76,7 +76,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.474Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/alberto-sangiovanni-vincentelli",
+    "label": "Founder: Alberto Sangiovanni-Vincentelli"
+   }
+  ]
  },
  {
   "id": "person-abhijit-banerjee",
@@ -386,7 +392,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.474Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/lakshmi-mittal",
+    "label": "Chairperson: Lakshmi Mittal"
+   }
+  ]
  },
  {
   "id": "person-ahmed-bin-saeed-al-maktoum",
@@ -461,7 +473,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.474Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/tim-clark",
+    "label": "Chief Executive Officer: Tim Clark"
+   }
+  ]
  },
  {
   "id": "person-akio-toyoda",
@@ -541,7 +559,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.474Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/koji-sato",
+    "label": "Chief Executive Officer: Kōji Satō"
+   }
+  ]
  },
  {
   "id": "person-alan-knott-craig",
@@ -588,7 +612,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.474Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/shameel-joosub",
+    "label": "Chief Executive Officer: Shameel Joosub"
+   }
+  ]
  },
  {
   "id": "person-albert-bourla",
@@ -733,7 +763,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.474Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/aart-de-geus",
+    "label": "Chief Executive Officer: Aart de Geus"
+   }
+  ]
  },
  {
   "id": "person-aleksey-repik",
@@ -919,7 +955,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.474Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/bernardo-hees",
+    "label": "Chief Executive Officer: Bernardo Hees"
+   },
+   {
+    "href": "/people/john-t-cahill",
+    "label": "Chairperson: John T. Cahill"
+   }
+  ]
  },
  {
   "id": "person-alexander-malis",
@@ -971,7 +1017,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.474Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/evgeny-davidovich-livshits",
+    "label": "Founder: Evgeny Davidovich Livshits"
+   },
+   {
+    "href": "/people/timur-vladimirovich-artemiev",
+    "label": "Founder: Timur Vladimirovich Artemiev"
+   }
+  ]
  },
  {
   "id": "person-alexander-novak",
@@ -1230,7 +1286,21 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.474Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/viktor-zubkov",
+    "label": "Chairperson: Viktor Zubkov"
+   },
+   {
+    "href": "/people/vitaliy-anatolyevich-maarkelov",
+    "label": "Chairperson: Vitaliy Anatolyevich Maarkelov"
+   },
+   {
+    "href": "/people/roman-abramovich",
+    "label": "Founder: Roman Abramovich"
+   }
+  ]
  },
  {
   "id": "person-alisher-usmanov",
@@ -1665,7 +1735,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.474Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/yasir-al-rumayyan",
+    "label": "Chairperson: Yasir Al-Rumayyan"
+   }
+  ]
  },
  {
   "id": "person-anders-opedal",
@@ -1855,7 +1931,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.474Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/roger-w-sant",
+    "label": "Founder: Roger W. Sant"
+   }
+  ]
  },
  {
   "id": "person-andrew-beal",
@@ -1993,7 +2075,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.474Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/wael-sawan",
+    "label": "Chief Executive Officer: Wael Sawan"
+   }
+  ]
  },
  {
   "id": "person-andrew-mccollum",
@@ -2047,7 +2135,25 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.474Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/chris-hughes",
+    "label": "Founder: Chris Hughes"
+   },
+   {
+    "href": "/people/dustin-moskovitz",
+    "label": "Founder: Dustin Moskovitz"
+   },
+   {
+    "href": "/people/eduardo-saverin",
+    "label": "Founder: Eduardo Saverin"
+   },
+   {
+    "href": "/people/mark-zuckerberg",
+    "label": "Chief Executive Officer: Mark Zuckerberg"
+   }
+  ]
  },
  {
   "id": "person-andrew-p-power",
@@ -2089,7 +2195,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.474Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/mary-hogan-preusse",
+    "label": "Chairperson: Mary Hogan Preusse"
+   }
+  ]
  },
  {
   "id": "person-andrew-viterbi",
@@ -2172,7 +2284,21 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.474Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/cristiano-amon",
+    "label": "Chief Executive Officer: Cristiano Amon"
+   },
+   {
+    "href": "/people/irwin-m-jacobs",
+    "label": "Founder: Irwin M. Jacobs"
+   },
+   {
+    "href": "/people/paul-e-jacobs",
+    "label": "Chairperson: Paul E. Jacobs"
+   }
+  ]
  },
  {
   "id": "person-andrew-wilson",
@@ -2229,7 +2355,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.474Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/trip-hawkins",
+    "label": "Founder: Trip Hawkins"
+   }
+  ]
  },
  {
   "id": "person-andrew-witty",
@@ -2313,7 +2445,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/richard-t-burke",
+    "label": "Founder: Richard T. Burke"
+   }
+  ]
  },
  {
   "id": "person-andrzej-modrzejewski",
@@ -2514,7 +2652,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/jeff-bezos",
+    "label": "Founder: Jeff Bezos"
+   }
+  ]
  },
  {
   "id": "person-angus-deaton",
@@ -2671,7 +2815,29 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/jack-harding",
+    "label": "Chief Executive Officer: Jack Harding"
+   },
+   {
+    "href": "/people/joseph-costello",
+    "label": "Chief Executive Officer: Joseph Costello"
+   },
+   {
+    "href": "/people/lip-bu-tan",
+    "label": "Chief Executive Officer: Lip-Bu Tan"
+   },
+   {
+    "href": "/people/mike-fister",
+    "label": "Chief Executive Officer: Mike Fister"
+   },
+   {
+    "href": "/people/ray-bingham",
+    "label": "Chief Executive Officer: Ray Bingham"
+   }
+  ]
  },
  {
   "id": "person-antonio-brufau-niubo",
@@ -2754,7 +2920,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/josu-jon-imaz",
+    "label": "Chief Executive Officer: Josu Jon Imaz"
+   }
+  ]
  },
  {
   "id": "person-antonio-filosa",
@@ -2818,7 +2990,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/john-elkann",
+    "label": "Chairperson: John Elkann"
+   }
+  ]
  },
  {
   "id": "person-antonio-neri",
@@ -2993,7 +3171,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/barry-diller",
+    "label": "Chairperson: Barry Diller"
+   },
+   {
+    "href": "/people/rich-barton",
+    "label": "Founder: Rich Barton"
+   }
+  ]
  },
  {
   "id": "person-arkady-rotenberg",
@@ -3352,7 +3540,25 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/kenneth-langone",
+    "label": "Founder: Kenneth Langone"
+   },
+   {
+    "href": "/people/pat-farrah",
+    "label": "Founder: Pat Farrah"
+   },
+   {
+    "href": "/people/ron-brill",
+    "label": "Founder: Ron Brill"
+   },
+   {
+    "href": "/people/ted-decker",
+    "label": "Chief Executive Officer: Ted Decker"
+   }
+  ]
  },
  {
   "id": "person-arthur-d-levinson",
@@ -3417,7 +3623,21 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/john-ternus",
+    "label": "Chief Executive Officer: John Ternus"
+   },
+   {
+    "href": "/people/ronald-wayne",
+    "label": "Founder: Ronald Wayne"
+   },
+   {
+    "href": "/people/steve-wozniak",
+    "label": "Founder: Steve Wozniak"
+   }
+  ]
  },
  {
   "id": "person-arthur-kaindl",
@@ -3532,7 +3752,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/ginni-rometty",
+    "label": "Chairperson: Ginni Rometty"
+   }
+  ]
  },
  {
   "id": "person-barry-diller",
@@ -3605,7 +3831,17 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
   "gender": "male",
-  "party": "Democratic Party"
+  "party": "Democratic Party",
+  "relatedPeople": [
+   {
+    "href": "/people/ariane-gorin",
+    "label": "Chief Executive Officer: Ariane Gorin"
+   },
+   {
+    "href": "/people/rich-barton",
+    "label": "Founder: Rich Barton"
+   }
+  ]
  },
  {
   "id": "person-ben-bernanke",
@@ -3756,7 +3992,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/gunn-w-rsted",
+    "label": "Chairperson: Gunn Wærsted"
+   }
+  ]
  },
  {
   "id": "person-bengt-holmstrom",
@@ -4047,7 +4289,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/alex-behring",
+    "label": "Chairperson: Alex Behring"
+   },
+   {
+    "href": "/people/john-t-cahill",
+    "label": "Chairperson: John T. Cahill"
+   }
+  ]
  },
  {
   "id": "person-bernd-pischetsrieder",
@@ -4111,7 +4363,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/ola-kallenius",
+    "label": "Chief Executive Officer: Ola Källenius"
+   }
+  ]
  },
  {
   "id": "person-beth-e-mooney",
@@ -4338,7 +4596,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/satya-nadella",
+    "label": "Chief Executive Officer: Satya Nadella"
+   }
+  ]
  },
  {
   "id": "person-blake-moret",
@@ -4523,7 +4787,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/marc-ewing",
+    "label": "Founder: Marc Ewing"
+   },
+   {
+    "href": "/people/matt-hicks",
+    "label": "Chief Executive Officer: Matt Hicks"
+   }
+  ]
  },
  {
   "id": "person-bobby-kotick",
@@ -4709,7 +4983,13 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
   "gender": "male",
-  "party": "Communist Party of the Soviet Union"
+  "party": "Communist Party of the Soviet Union",
+  "relatedPeople": [
+   {
+    "href": "/people/boris-obnosov",
+    "label": "Chief Executive Officer: Boris Obnosov"
+   }
+  ]
  },
  {
   "id": "person-boris-obnosov",
@@ -4790,7 +5070,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/boris-gryzlov",
+    "label": "Chairperson: Boris Gryzlov"
+   }
+  ]
  },
  {
   "id": "person-bracken-darrell",
@@ -5062,7 +5348,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/julian-a-brodsky",
+    "label": "Founder: Julian A. Brodsky"
+   }
+  ]
  },
  {
   "id": "person-brian-moynihan",
@@ -5200,7 +5492,21 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/steve-ells",
+    "label": "Chief Executive Officer: Steve Ells"
+   },
+   {
+    "href": "/people/jerry-baldwin",
+    "label": "Founder: Jerry Baldwin"
+   },
+   {
+    "href": "/people/zev-siegl",
+    "label": "Founder: Zev Siegl"
+   }
+  ]
  },
  {
   "id": "person-brian-s-tyler",
@@ -5503,7 +5809,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/morris-chang",
+    "label": "Founder: Morris Chang"
+   }
+  ]
  },
  {
   "id": "person-caio-paes-de-andrade",
@@ -5572,7 +5884,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/jose-mauro-ferreira-coelho",
+    "label": "Chairperson: José Mauro Ferreira Coelho"
+   }
+  ]
  },
  {
   "id": "person-cantey-ergen",
@@ -5613,7 +5931,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/charlie-ergen",
+    "label": "Founder: Charlie Ergen"
+   }
+  ]
  },
  {
   "id": "person-carl-icahn",
@@ -5778,7 +6102,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/daniel-hajj-aboumrad",
+    "label": "Chief Executive Officer: Daniel Hajj Aboumrad"
+   }
+  ]
  },
  {
   "id": "person-carol-meyrowitz",
@@ -5880,7 +6210,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/david-abney",
+    "label": "Chairperson: David Abney"
+   }
+  ]
  },
  {
   "id": "person-chad-richison",
@@ -6019,7 +6355,13 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
   "gender": "male",
-  "party": "Labour Party"
+  "party": "Labour Party",
+  "relatedPeople": [
+   {
+    "href": "/people/kasper-fangel",
+    "label": "Chief Executive Officer: Kasper Fangel"
+   }
+  ]
  },
  {
   "id": "person-charles-r-schwab",
@@ -6148,7 +6490,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/cantey-ergen",
+    "label": "Founder: Cantey Ergen"
+   }
+  ]
  },
  {
   "id": "person-charlie-scharf",
@@ -6329,7 +6677,21 @@
   "nextReview": "2026-10-02",
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
-  "updated_at": "2026-09-02T10:18:23.145Z"
+  "updated_at": "2026-09-02T10:18:23.145Z",
+  "relatedPeople": [
+   {
+    "href": "/people/guo-guangchang",
+    "label": "Founder: Guo Guangchang"
+   },
+   {
+    "href": "/people/wang-qunbin",
+    "label": "Founder: Wang Qunbin"
+   },
+   {
+    "href": "/people/xu-xiaoliang",
+    "label": "Chief Executive Officer: Xu Xiaoliang"
+   }
+  ]
  },
  {
   "id": "person-chen-yidan",
@@ -6384,7 +6746,25 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/daniel-xu",
+    "label": "Founder: Daniel Xu"
+   },
+   {
+    "href": "/people/ma-huateng",
+    "label": "Chief Executive Officer: Ma Huateng"
+   },
+   {
+    "href": "/people/zeng-liqing",
+    "label": "Founder: Zeng Liqing"
+   },
+   {
+    "href": "/people/zhang-zhidong",
+    "label": "Founder: Zhang Zhidong"
+   }
+  ]
  },
  {
   "id": "person-cheng-wei",
@@ -6530,7 +6910,25 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/andrew-mccollum",
+    "label": "Founder: Andrew McCollum"
+   },
+   {
+    "href": "/people/dustin-moskovitz",
+    "label": "Founder: Dustin Moskovitz"
+   },
+   {
+    "href": "/people/eduardo-saverin",
+    "label": "Founder: Eduardo Saverin"
+   },
+   {
+    "href": "/people/mark-zuckerberg",
+    "label": "Chief Executive Officer: Mark Zuckerberg"
+   }
+  ]
  },
  {
   "id": "person-chris-kempczinski",
@@ -6668,7 +7066,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/curtis-priem",
+    "label": "Founder: Curtis Priem"
+   },
+   {
+    "href": "/people/jensen-huang",
+    "label": "Chief Executive Officer: Jensen Huang"
+   }
+  ]
  },
  {
   "id": "person-christopher-a-pissarides",
@@ -6812,7 +7220,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/jonathan-d-gray",
+    "label": "Chairperson: Jonathan D. Gray"
+   }
+  ]
  },
  {
   "id": "person-christopher-swift",
@@ -6976,7 +7390,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/leonard-bosack",
+    "label": "Founder: Leonard Bosack"
+   },
+   {
+    "href": "/people/sandra-lerner",
+    "label": "Founder: Sandra Lerner"
+   }
+  ]
  },
  {
   "id": "person-claudia-goldin",
@@ -7113,7 +7537,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/jeffrey-skilling",
+    "label": "Chief Executive Officer: Jeffrey Skilling"
+   }
+  ]
  },
  {
   "id": "person-cristiano-amon",
@@ -7181,7 +7611,21 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/andrew-viterbi",
+    "label": "Founder: Andrew Viterbi"
+   },
+   {
+    "href": "/people/irwin-m-jacobs",
+    "label": "Founder: Irwin M. Jacobs"
+   },
+   {
+    "href": "/people/paul-e-jacobs",
+    "label": "Chairperson: Paul E. Jacobs"
+   }
+  ]
  },
  {
   "id": "person-curtis-priem",
@@ -7237,7 +7681,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/chris-malachowsky",
+    "label": "Founder: Chris Malachowsky"
+   },
+   {
+    "href": "/people/jensen-huang",
+    "label": "Chief Executive Officer: Jensen Huang"
+   }
+  ]
  },
  {
   "id": "person-dai-hegen",
@@ -7346,7 +7800,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/john-donahoe",
+    "label": "Chairperson: John Donahoe"
+   }
+  ]
  },
  {
   "id": "person-daniel-a-daniello",
@@ -7522,7 +7982,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/carlos-slim",
+    "label": "Founder: Carlos Slim"
+   }
+  ]
  },
  {
   "id": "person-daniel-mcfadden",
@@ -7839,7 +8305,25 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/chen-yidan",
+    "label": "Founder: Chen Yidan"
+   },
+   {
+    "href": "/people/ma-huateng",
+    "label": "Chief Executive Officer: Ma Huateng"
+   },
+   {
+    "href": "/people/zeng-liqing",
+    "label": "Founder: Zeng Liqing"
+   },
+   {
+    "href": "/people/zhang-zhidong",
+    "label": "Founder: Zhang Zhidong"
+   }
+  ]
  },
  {
   "id": "person-dara-khosrowshahi",
@@ -7910,7 +8394,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/garrett-camp",
+    "label": "Founder: Garrett Camp"
+   },
+   {
+    "href": "/people/travis-kalanick",
+    "label": "Founder: Travis Kalanick"
+   }
+  ]
  },
  {
   "id": "person-darcy-stacom",
@@ -8266,7 +8760,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/carol-tome",
+    "label": "Chief Executive Officer: Carol Tomé"
+   }
+  ]
  },
  {
   "id": "person-david-card",
@@ -8412,7 +8912,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/shari-redstone",
+    "label": "Founder: Shari Redstone"
+   }
+  ]
  },
  {
   "id": "person-david-hitz",
@@ -8464,7 +8970,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/george-kurian",
+    "label": "Chief Executive Officer: George Kurian"
+   }
+  ]
  },
  {
   "id": "person-david-j-bronczek",
@@ -8511,7 +9023,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/raj-subramaniam",
+    "label": "Chief Executive Officer: Raj Subramaniam"
+   }
+  ]
  },
  {
   "id": "person-david-j-henshall",
@@ -8610,7 +9128,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/jeff-miller",
+    "label": "Chief Executive Officer: Jeff Miller"
+   }
+  ]
  },
  {
   "id": "person-david-joyner",
@@ -8661,7 +9185,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/larry-merlo",
+    "label": "Chief Executive Officer: Larry Merlo"
+   }
+  ]
  },
  {
   "id": "person-david-k-lam",
@@ -9376,7 +9906,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/vladimir-kiriyenko",
+    "label": "Chief Executive Officer: Vladimir Kiriyenko"
+   },
+   {
+    "href": "/people/yuri-milner",
+    "label": "Founder: Yuri Milner"
+   }
+  ]
  },
  {
   "id": "person-don-slager",
@@ -9627,7 +10167,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/greg-penner",
+    "label": "Chairperson: Greg Penner"
+   },
+   {
+    "href": "/people/s-robson-walton",
+    "label": "Chairperson: S. Robson Walton"
+   }
+  ]
  },
  {
   "id": "person-doug-parker",
@@ -9847,7 +10397,25 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/andrew-mccollum",
+    "label": "Founder: Andrew McCollum"
+   },
+   {
+    "href": "/people/chris-hughes",
+    "label": "Founder: Chris Hughes"
+   },
+   {
+    "href": "/people/eduardo-saverin",
+    "label": "Founder: Eduardo Saverin"
+   },
+   {
+    "href": "/people/mark-zuckerberg",
+    "label": "Chief Executive Officer: Mark Zuckerberg"
+   }
+  ]
  },
  {
   "id": "person-dwight-schar",
@@ -9979,7 +10547,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/frank-blake",
+    "label": "Chairperson: Frank Blake"
+   }
+  ]
  },
  {
   "id": "person-ed-oates",
@@ -10046,7 +10620,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/larry-ellison",
+    "label": "Chairperson: Larry Ellison"
+   }
+  ]
  },
  {
   "id": "person-eduard-davydov",
@@ -10252,7 +10832,25 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/andrew-mccollum",
+    "label": "Founder: Andrew McCollum"
+   },
+   {
+    "href": "/people/chris-hughes",
+    "label": "Founder: Chris Hughes"
+   },
+   {
+    "href": "/people/dustin-moskovitz",
+    "label": "Founder: Dustin Moskovitz"
+   },
+   {
+    "href": "/people/mark-zuckerberg",
+    "label": "Chief Executive Officer: Mark Zuckerberg"
+   }
+  ]
  },
  {
   "id": "person-edward-d-breen",
@@ -10474,7 +11072,13 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
   "gender": "male",
-  "party": "Centre Party"
+  "party": "Centre Party",
+  "relatedPeople": [
+   {
+    "href": "/people/geir-ha-y",
+    "label": "Chief Executive Officer: Geir Håøy"
+   }
+  ]
  },
  {
   "id": "person-elliott-hill",
@@ -10516,7 +11120,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/phil-knight",
+    "label": "Founder: Phil Knight"
+   }
+  ]
  },
  {
   "id": "person-elon-musk",
@@ -10611,7 +11221,21 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
   "gender": "male",
-  "party": "America Party"
+  "party": "America Party",
+  "relatedPeople": [
+   {
+    "href": "/people/marc-tarpenning",
+    "label": "Founder: Marc Tarpenning"
+   },
+   {
+    "href": "/people/martin-eberhard",
+    "label": "Founder: Martin Eberhard"
+   },
+   {
+    "href": "/people/robyn-denholm",
+    "label": "Chairperson: Robyn Denholm"
+   }
+  ]
  },
  {
   "id": "person-enrique-lores",
@@ -11065,7 +11689,17 @@
   "nextReview": "2026-10-02",
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
-  "updated_at": "2026-09-02T10:18:23.145Z"
+  "updated_at": "2026-09-02T10:18:23.145Z",
+  "relatedPeople": [
+   {
+    "href": "/people/alexander-malis",
+    "label": "Chief Executive Officer: Alexander Malis"
+   },
+   {
+    "href": "/people/timur-vladimirovich-artemiev",
+    "label": "Founder: Timur Vladimirovich Artemiev"
+   }
+  ]
  },
  {
   "id": "person-f-thomson-leighton",
@@ -11152,7 +11786,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/randall-kaplan",
+    "label": "Founder: Randall Kaplan"
+   }
+  ]
  },
  {
   "id": "person-fang-ying-lu",
@@ -11202,7 +11842,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/li-zhang-li",
+    "label": "Chairperson: Li Zhang Li"
+   }
+  ]
  },
  {
   "id": "person-fernando-de-leon",
@@ -11408,7 +12054,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/kumar-mahadeva",
+    "label": "Founder: Kumar Mahadeva"
+   },
+   {
+    "href": "/people/lakshmi-narayanan",
+    "label": "Founder: Lakshmi Narayanan"
+   }
+  ]
  },
  {
   "id": "person-francois-provost",
@@ -11474,7 +12130,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/jean-dominique-senard",
+    "label": "Chairperson: Jean-Dominique Senard"
+   }
+  ]
  },
  {
   "id": "person-frank-appel",
@@ -11549,7 +12211,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/tobias-meyer",
+    "label": "Chief Executive Officer: Tobias Meyer"
+   }
+  ]
  },
  {
   "id": "person-frank-blake",
@@ -11616,7 +12284,13 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
   "gender": "male",
-  "party": "Republican Party"
+  "party": "Republican Party",
+  "relatedPeople": [
+   {
+    "href": "/people/ed-bastian",
+    "label": "Chief Executive Officer: Ed Bastian"
+   }
+  ]
  },
  {
   "id": "person-frans-muller",
@@ -11932,7 +12606,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/dara-khosrowshahi",
+    "label": "Chief Executive Officer: Dara Khosrowshahi"
+   },
+   {
+    "href": "/people/travis-kalanick",
+    "label": "Founder: Travis Kalanick"
+   }
+  ]
  },
  {
   "id": "person-gary-hendrix",
@@ -11985,7 +12669,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/vincent-pilette",
+    "label": "Chief Executive Officer: Vincent Pilette"
+   }
+  ]
  },
  {
   "id": "person-gary-nagle",
@@ -12029,7 +12719,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/kalidas-madhavpeddi",
+    "label": "Chairperson: Kalidas Madhavpeddi"
+   },
+   {
+    "href": "/people/pincus-green",
+    "label": "Founder: Pincus Green"
+   }
+  ]
  },
  {
   "id": "person-geir-ha-y",
@@ -12081,7 +12781,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/eivind-reiten",
+    "label": "Chairperson: Eivind Reiten"
+   }
+  ]
  },
  {
   "id": "person-geoffrey-s-martha",
@@ -12282,7 +12988,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/david-hitz",
+    "label": "Founder: David Hitz"
+   }
+  ]
  },
  {
   "id": "person-george-m-marcus",
@@ -12540,7 +13252,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/mike-haverty",
+    "label": "Chief Executive Officer: Mike Haverty"
+   },
+   {
+    "href": "/people/william-n-deramus-iv",
+    "label": "Chief Executive Officer: William N. Deramus IV"
+   }
+  ]
  },
  {
   "id": "person-gerard-mulliez",
@@ -12672,7 +13394,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/arvind-krishna",
+    "label": "Chief Executive Officer: Arvind Krishna"
+   }
+  ]
  },
  {
   "id": "person-giovanni-caforio",
@@ -12881,7 +13609,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/warren-buffett",
+    "label": "Chairperson: Warren Buffett"
+   }
+  ]
  },
  {
   "id": "person-greg-brown",
@@ -13140,7 +13874,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/doug-mcmillon",
+    "label": "Chief Executive Officer: Doug McMillon"
+   },
+   {
+    "href": "/people/s-robson-walton",
+    "label": "Chairperson: S. Robson Walton"
+   }
+  ]
  },
  {
   "id": "person-grigory-beryozkin",
@@ -13215,7 +13959,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/vladimir-gruzdev",
+    "label": "Founder: Vladimir Gruzdev"
+   }
+  ]
  },
  {
   "id": "person-guido-imbens",
@@ -13384,7 +14134,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/rene-obermann",
+    "label": "Chairperson: René Obermann"
+   }
+  ]
  },
  {
   "id": "person-gunjan-kedia",
@@ -13507,7 +14263,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/benedicte-schilbred-fasmer",
+    "label": "Chief Executive Officer: Benedicte Schilbred Fasmer"
+   }
+  ]
  },
  {
   "id": "person-guo-guangchang",
@@ -13586,7 +14348,21 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/chen-qiyu",
+    "label": "Chief Executive Officer: Chen Qiyu"
+   },
+   {
+    "href": "/people/wang-qunbin",
+    "label": "Founder: Wang Qunbin"
+   },
+   {
+    "href": "/people/xu-xiaoliang",
+    "label": "Chief Executive Officer: Xu Xiaoliang"
+   }
+  ]
  },
  {
   "id": "person-h-lawrence-culp-jr",
@@ -13725,7 +14501,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/li-shufu",
+    "label": "Chairperson: Li Shufu"
+   }
+  ]
  },
  {
   "id": "person-hamid-r-moghadam",
@@ -13853,7 +14635,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/oliver-blume",
+    "label": "Chief Executive Officer: Oliver Blume"
+   }
+  ]
  },
  {
   "id": "person-hans-vestberg",
@@ -13970,7 +14758,13 @@
   "nextReview": "2026-10-02",
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
-  "updated_at": "2026-09-02T10:18:23.145Z"
+  "updated_at": "2026-09-02T10:18:23.145Z",
+  "relatedPeople": [
+   {
+    "href": "/people/john-f-baugh",
+    "label": "Founder: John F. Baugh"
+   }
+  ]
  },
  {
   "id": "person-helge-lund",
@@ -14044,7 +14838,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/meg-oneill",
+    "label": "Chief Executive Officer: Meg O'Neill"
+   }
+  ]
  },
  {
   "id": "person-henry-samueli",
@@ -14123,7 +14923,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/tan-hock-eng",
+    "label": "Chief Executive Officer: Tan Hock Eng"
+   }
+  ]
  },
  {
   "id": "person-herb-simon",
@@ -14603,7 +15409,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/richard-m-schulze",
+    "label": "Founder: Richard M. Schulze"
+   }
+  ]
  },
  {
   "id": "person-hui-ka-yan",
@@ -14918,7 +15730,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/mohammed-saleh-al-sada",
+    "label": "Chairperson: Mohammed Saleh Al Sada"
+   }
+  ]
  },
  {
   "id": "person-inna-popereshniuk",
@@ -14990,7 +15808,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/viacheslav-klimov",
+    "label": "Founder: Viacheslav Klimov"
+   },
+   {
+    "href": "/people/volodymyr-popereshniuk",
+    "label": "Founder: Volodymyr Popereshniuk"
+   }
+  ]
  },
  {
   "id": "person-ira-rennert",
@@ -15193,7 +16021,21 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/andrew-viterbi",
+    "label": "Founder: Andrew Viterbi"
+   },
+   {
+    "href": "/people/cristiano-amon",
+    "label": "Chief Executive Officer: Cristiano Amon"
+   },
+   {
+    "href": "/people/paul-e-jacobs",
+    "label": "Chairperson: Paul E. Jacobs"
+   }
+  ]
  },
  {
   "id": "person-isaac-perlmutter",
@@ -15315,7 +16157,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/samil-gafarof",
+    "label": "Chairperson: Şamil Ğafarof"
+   }
+  ]
  },
  {
   "id": "person-ivan-kuzovlev",
@@ -15366,7 +16214,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/maxim-panyak",
+    "label": "Founder: Maxim Panyak"
+   }
+  ]
  },
  {
   "id": "person-j-larry-nichols",
@@ -15477,7 +16331,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/russell-j-weiner",
+    "label": "Chief Executive Officer: Russell J. Weiner"
+   },
+   {
+    "href": "/people/tom-monaghan",
+    "label": "Founder: Tom Monaghan"
+   }
+  ]
  },
  {
   "id": "person-jacek-olczak",
@@ -15593,7 +16457,29 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/anirudh-devgan",
+    "label": "Chief Executive Officer: Anirudh Devgan"
+   },
+   {
+    "href": "/people/joseph-costello",
+    "label": "Chief Executive Officer: Joseph Costello"
+   },
+   {
+    "href": "/people/lip-bu-tan",
+    "label": "Chief Executive Officer: Lip-Bu Tan"
+   },
+   {
+    "href": "/people/mike-fister",
+    "label": "Chief Executive Officer: Mike Fister"
+   },
+   {
+    "href": "/people/ray-bingham",
+    "label": "Chief Executive Officer: Ray Bingham"
+   }
+  ]
  },
  {
   "id": "person-jack-ma",
@@ -15680,7 +16566,13 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
   "gender": "male",
-  "party": "Chinese Communist Party"
+  "party": "Chinese Communist Party",
+  "relatedPeople": [
+   {
+    "href": "/people/joseph-tsai",
+    "label": "Chief Executive Officer: Joseph Tsai"
+   }
+  ]
  },
  {
   "id": "person-james-a-robinson",
@@ -16220,7 +17112,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/ron-vachris",
+    "label": "Chief Executive Officer: Ron Vachris"
+   }
+  ]
  },
  {
   "id": "person-jamie-dimon",
@@ -16342,7 +17240,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/pierre-omidyar",
+    "label": "Founder: Pierre Omidyar"
+   }
+  ]
  },
  {
   "id": "person-jan-barta",
@@ -16539,7 +17443,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/john-dugan",
+    "label": "Chairperson: John Dugan"
+   },
+   {
+    "href": "/people/sanford-i-weill",
+    "label": "Founder: Sanford I. Weill"
+   }
+  ]
  },
  {
   "id": "person-jay-adelson",
@@ -16752,7 +17666,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/francois-provost",
+    "label": "Chief Executive Officer: François Provost"
+   }
+  ]
  },
  {
   "id": "person-jean-laurent-bonnafe",
@@ -17047,7 +17967,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/andy-jassy",
+    "label": "Chief Executive Officer: Andy Jassy"
+   }
+  ]
  },
  {
   "id": "person-jeff-miller",
@@ -17111,7 +18037,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/david-j-lesar",
+    "label": "Chief Executive Officer: David J. Lesar"
+   }
+  ]
  },
  {
   "id": "person-jeff-skoll",
@@ -17260,7 +18192,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/connor-gaydos",
+    "label": "Chief Executive Officer: Connor Gaydos"
+   }
+  ]
  },
  {
   "id": "person-jeffrey-sprecher",
@@ -17496,7 +18434,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/chris-malachowsky",
+    "label": "Founder: Chris Malachowsky"
+   },
+   {
+    "href": "/people/curtis-priem",
+    "label": "Founder: Curtis Priem"
+   }
+  ]
  },
  {
   "id": "person-jeremy-weir",
@@ -17565,7 +18513,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/richard-holtum",
+    "label": "Chief Executive Officer: Richard Holtum"
+   }
+  ]
  },
  {
   "id": "person-jerry-baldwin",
@@ -17633,7 +18587,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/brian-niccol",
+    "label": "Chief Executive Officer: Brian Niccol"
+   },
+   {
+    "href": "/people/zev-siegl",
+    "label": "Founder: Zev Siegl"
+   }
+  ]
  },
  {
   "id": "person-jerry-sanders",
@@ -17688,7 +18652,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/lisa-su",
+    "label": "Chief Executive Officer: Lisa Su"
+   }
+  ]
  },
  {
   "id": "person-jiang-chaoliang",
@@ -17843,7 +18813,13 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
   "gender": "male",
-  "party": "Chinese Communist Party"
+  "party": "Chinese Communist Party",
+  "relatedPeople": [
+   {
+    "href": "/people/zhou-jiping",
+    "label": "Chief Executive Officer: Zhou Jiping"
+   }
+  ]
  },
  {
   "id": "person-jim-breyer",
@@ -17979,7 +18955,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/william-clay-ford",
+    "label": "Chairperson: William Clay Ford"
+   }
+  ]
  },
  {
   "id": "person-jim-fitterling",
@@ -18105,7 +19087,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/joseph-e-creed",
+    "label": "Chief Executive Officer: Joseph E. Creed"
+   }
+  ]
  },
  {
   "id": "person-joaquin-duato",
@@ -18251,7 +19239,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/martin-daum",
+    "label": "Chief Executive Officer: Martin Daum"
+   }
+  ]
  },
  {
   "id": "person-joel-mokyr",
@@ -18379,7 +19373,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/peter-m-moglia",
+    "label": "Chief Executive Officer: Peter M. Moglia"
+   }
+  ]
  },
  {
   "id": "person-johan-johannson",
@@ -18570,7 +19570,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/ken-murphy",
+    "label": "Chief Executive Officer: Ken Murphy"
+   }
+  ]
  },
  {
   "id": "person-john-b-young",
@@ -18611,7 +19617,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/michael-j-kowalski",
+    "label": "Chief Executive Officer: Michael J. Kowalski"
+   }
+  ]
  },
  {
   "id": "person-john-d-wren",
@@ -18726,7 +19738,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/dan-schulman",
+    "label": "Chief Executive Officer: Dan Schulman"
+   }
+  ]
  },
  {
   "id": "person-john-dugan",
@@ -18795,7 +19813,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/jane-fraser",
+    "label": "Chief Executive Officer: Jane Fraser"
+   },
+   {
+    "href": "/people/sanford-i-weill",
+    "label": "Founder: Sanford I. Weill"
+   }
+  ]
  },
  {
   "id": "person-john-elkann",
@@ -18874,7 +19902,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/antonio-filosa",
+    "label": "Chief Executive Officer: Antonio Filosa"
+   }
+  ]
  },
  {
   "id": "person-john-f-baugh",
@@ -18914,7 +19948,13 @@
   "nextReview": "2026-10-02",
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
-  "updated_at": "2026-09-02T10:18:23.145Z"
+  "updated_at": "2026-09-02T10:18:23.145Z",
+  "relatedPeople": [
+   {
+    "href": "/people/harry-rosenthal",
+    "label": "Founder: Harry Rosenthal"
+   }
+  ]
  },
  {
   "id": "person-john-f-lundgren",
@@ -18956,7 +19996,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/ryan-mcinerney",
+    "label": "Chief Executive Officer: Ryan McInerney"
+   }
+  ]
  },
  {
   "id": "person-john-h-stone",
@@ -19383,7 +20429,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/alex-behring",
+    "label": "Chairperson: Alex Behring"
+   },
+   {
+    "href": "/people/bernardo-hees",
+    "label": "Chief Executive Officer: Bernardo Hees"
+   }
+  ]
  },
  {
   "id": "person-john-ternus",
@@ -19464,7 +20520,21 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/arthur-d-levinson",
+    "label": "Chairperson: Arthur D. Levinson"
+   },
+   {
+    "href": "/people/ronald-wayne",
+    "label": "Founder: Ronald Wayne"
+   },
+   {
+    "href": "/people/steve-wozniak",
+    "label": "Founder: Steve Wozniak"
+   }
+  ]
  },
  {
   "id": "person-john-w-stanton",
@@ -19530,7 +20600,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/mike-sievert",
+    "label": "Chief Executive Officer: Mike Sievert"
+   }
+  ]
  },
  {
   "id": "person-jon-moeller",
@@ -19636,7 +20712,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/christopher-j-nassetta",
+    "label": "Chief Executive Officer: Christopher J. Nassetta"
+   }
+  ]
  },
  {
   "id": "person-jose-ignacio-sanchez-galan",
@@ -19715,7 +20797,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/pedro-azagra-blazquez",
+    "label": "Chief Executive Officer: Pedro Azagra Blázquez"
+   }
+  ]
  },
  {
   "id": "person-jose-mauro-ferreira-coelho",
@@ -19765,7 +20853,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/caio-paes-de-andrade",
+    "label": "Chairperson: Caio Paes de Andrade"
+   }
+  ]
  },
  {
   "id": "person-joseph-costello",
@@ -19820,7 +20914,29 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/anirudh-devgan",
+    "label": "Chief Executive Officer: Anirudh Devgan"
+   },
+   {
+    "href": "/people/jack-harding",
+    "label": "Chief Executive Officer: Jack Harding"
+   },
+   {
+    "href": "/people/lip-bu-tan",
+    "label": "Chief Executive Officer: Lip-Bu Tan"
+   },
+   {
+    "href": "/people/mike-fister",
+    "label": "Chief Executive Officer: Mike Fister"
+   },
+   {
+    "href": "/people/ray-bingham",
+    "label": "Chief Executive Officer: Ray Bingham"
+   }
+  ]
  },
  {
   "id": "person-joseph-e-creed",
@@ -19866,7 +20982,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/jim-umpleby",
+    "label": "Chief Executive Officer: Jim Umpleby"
+   }
+  ]
  },
  {
   "id": "person-joseph-eaton",
@@ -20149,7 +21271,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/jack-ma",
+    "label": "Founder: Jack Ma"
+   }
+  ]
  },
  {
   "id": "person-josh-damaro",
@@ -20219,7 +21347,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/susan-arnold",
+    "label": "Chairperson: Susan Arnold"
+   }
+  ]
  },
  {
   "id": "person-josh-harris",
@@ -20372,7 +21506,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/kruti-patel-goyal",
+    "label": "Chief Executive Officer: Kruti Patel Goyal"
+   }
+  ]
  },
  {
   "id": "person-joshua-angrist",
@@ -20627,7 +21767,13 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
   "gender": "male",
-  "party": "Basque Nationalist Party"
+  "party": "Basque Nationalist Party",
+  "relatedPeople": [
+   {
+    "href": "/people/antonio-brufau-niubo",
+    "label": "Chairperson: Antonio Brufau Niubó"
+   }
+  ]
  },
  {
   "id": "person-julian-a-brodsky",
@@ -20678,7 +21824,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/brian-l-roberts",
+    "label": "Chief Executive Officer: Brian L. Roberts"
+   }
+  ]
  },
  {
   "id": "person-julie-sweet",
@@ -20788,7 +21940,17 @@
   "nextReview": "2026-10-02",
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
-  "updated_at": "2026-09-02T10:18:23.145Z"
+  "updated_at": "2026-09-02T10:18:23.145Z",
+  "relatedPeople": [
+   {
+    "href": "/people/gary-nagle",
+    "label": "Chief Executive Officer: Gary Nagle"
+   },
+   {
+    "href": "/people/pincus-green",
+    "label": "Founder: Pincus Green"
+   }
+  ]
  },
  {
   "id": "person-karel-komarek",
@@ -21030,7 +22192,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/charles-allen",
+    "label": "Chairperson: Charles Allen"
+   }
+  ]
  },
  {
   "id": "person-kathy-j-warden",
@@ -21373,7 +22541,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.475Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/ryan-ashley-brant",
+    "label": "Founder: Ryan Ashley Brant"
+   }
+  ]
  },
  {
   "id": "person-ken-murphy",
@@ -21426,7 +22600,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/john-allan",
+    "label": "Chairperson: John Allan"
+   }
+  ]
  },
  {
   "id": "person-ken-xie",
@@ -21622,7 +22802,25 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
   "gender": "male",
-  "party": "Republican Party"
+  "party": "Republican Party",
+  "relatedPeople": [
+   {
+    "href": "/people/arthur-blank",
+    "label": "Founder: Arthur Blank"
+   },
+   {
+    "href": "/people/pat-farrah",
+    "label": "Founder: Pat Farrah"
+   },
+   {
+    "href": "/people/ron-brill",
+    "label": "Founder: Ron Brill"
+   },
+   {
+    "href": "/people/ted-decker",
+    "label": "Chief Executive Officer: Ted Decker"
+   }
+  ]
  },
  {
   "id": "person-kent-masters",
@@ -21906,7 +23104,21 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/kim-ki-nam",
+    "label": "Chief Executive Officer: Kim Ki Nam"
+   },
+   {
+    "href": "/people/koh-dong-jin",
+    "label": "Chief Executive Officer: Koh Dong-jin"
+   },
+   {
+    "href": "/people/lee-jae-yong",
+    "label": "Chief Executive Officer: Lee Jae-yong"
+   }
+  ]
  },
  {
   "id": "person-kim-ki-nam",
@@ -21950,7 +23162,21 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/kim-hyun-suk",
+    "label": "Chief Executive Officer: Kim Hyun Suk"
+   },
+   {
+    "href": "/people/koh-dong-jin",
+    "label": "Chief Executive Officer: Koh Dong-jin"
+   },
+   {
+    "href": "/people/lee-jae-yong",
+    "label": "Chief Executive Officer: Lee Jae-yong"
+   }
+  ]
  },
  {
   "id": "person-kirill-kravchenko",
@@ -22076,7 +23302,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/olaug-svarva",
+    "label": "Chairperson: Olaug Svarva"
+   }
+  ]
  },
  {
   "id": "person-klemens-hallmann",
@@ -22188,7 +23420,21 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/kim-hyun-suk",
+    "label": "Chief Executive Officer: Kim Hyun Suk"
+   },
+   {
+    "href": "/people/kim-ki-nam",
+    "label": "Chief Executive Officer: Kim Ki Nam"
+   },
+   {
+    "href": "/people/lee-jae-yong",
+    "label": "Chief Executive Officer: Lee Jae-yong"
+   }
+  ]
  },
  {
   "id": "person-koji-hoshino",
@@ -22288,7 +23534,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/akio-toyoda",
+    "label": "Chairperson: Akio Toyoda"
+   }
+  ]
  },
  {
   "id": "person-kruti-patel-goyal",
@@ -22338,7 +23590,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/josh-silverman",
+    "label": "Chairperson: Josh Silverman"
+   }
+  ]
  },
  {
   "id": "person-kumar-mahadeva",
@@ -22389,7 +23647,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/francisco-dsouza",
+    "label": "Chief Executive Officer: Francisco D'Souza"
+   },
+   {
+    "href": "/people/lakshmi-narayanan",
+    "label": "Founder: Lakshmi Narayanan"
+   }
+  ]
  },
  {
   "id": "person-lachlan-murdoch",
@@ -22473,7 +23741,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/rupert-murdoch",
+    "label": "Chairperson: Rupert Murdoch"
+   },
+   {
+    "href": "/people/robert-james-thomson",
+    "label": "Chief Executive Officer: Robert James Thomson"
+   }
+  ]
  },
  {
   "id": "person-lakshmi-mittal",
@@ -22557,7 +23835,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/aditya-mittal",
+    "label": "Chief Executive Officer: Aditya Mittal"
+   }
+  ]
  },
  {
   "id": "person-lakshmi-narayanan",
@@ -22608,7 +23892,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/francisco-dsouza",
+    "label": "Chief Executive Officer: Francisco D'Souza"
+   },
+   {
+    "href": "/people/kumar-mahadeva",
+    "label": "Founder: Kumar Mahadeva"
+   }
+  ]
  },
  {
   "id": "person-lane-riggs",
@@ -22664,7 +23958,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/william-greehey",
+    "label": "Founder: William Greehey"
+   }
+  ]
  },
  {
   "id": "person-langley-steinert",
@@ -22732,7 +24032,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/stephen-kaufer",
+    "label": "Founder: Stephen Kaufer"
+   }
+  ]
  },
  {
   "id": "person-larry-ellison",
@@ -22821,7 +24127,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/ed-oates",
+    "label": "Founder: Ed Oates"
+   }
+  ]
  },
  {
   "id": "person-larry-fink",
@@ -22914,7 +24226,17 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
   "gender": "male",
-  "party": "Democratic Party"
+  "party": "Democratic Party",
+  "relatedPeople": [
+   {
+    "href": "/people/rob-kapito",
+    "label": "Founder: Rob Kapito"
+   },
+   {
+    "href": "/people/susan-wagner",
+    "label": "Founder: Susan Wagner"
+   }
+  ]
  },
  {
   "id": "person-larry-merlo",
@@ -22984,7 +24306,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/david-joyner",
+    "label": "Chief Executive Officer: David Joyner"
+   }
+  ]
  },
  {
   "id": "person-larry-page",
@@ -23067,7 +24395,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/sergey-brin",
+    "label": "Founder: Sergey Brin"
+   },
+   {
+    "href": "/people/sundar-pichai",
+    "label": "Chief Executive Officer: Sundar Pichai"
+   }
+  ]
  },
  {
   "id": "person-lars-fruergaard-j-rgensen",
@@ -23145,7 +24483,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/mike-doustdar",
+    "label": "Chief Executive Officer: Mike Doustdar"
+   }
+  ]
  },
  {
   "id": "person-lars-peter-hansen",
@@ -23496,7 +24840,21 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/kim-hyun-suk",
+    "label": "Chief Executive Officer: Kim Hyun Suk"
+   },
+   {
+    "href": "/people/kim-ki-nam",
+    "label": "Chief Executive Officer: Kim Ki Nam"
+   },
+   {
+    "href": "/people/koh-dong-jin",
+    "label": "Chief Executive Officer: Koh Dong-jin"
+   }
+  ]
  },
  {
   "id": "person-len-blavatnik",
@@ -23745,7 +25103,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/chuck-robbins",
+    "label": "Chief Executive Officer: Chuck Robbins"
+   },
+   {
+    "href": "/people/sandra-lerner",
+    "label": "Founder: Sandra Lerner"
+   }
+  ]
  },
  {
   "id": "person-leonard-n-stern",
@@ -24196,7 +25564,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/hakan-samuelsson",
+    "label": "Chief Executive Officer: Håkan Samuelsson"
+   }
+  ]
  },
  {
   "id": "person-li-xiang",
@@ -24293,7 +25667,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/fang-ying-lu",
+    "label": "Chief Executive Officer: Fang Ying Lu"
+   }
+  ]
  },
  {
   "id": "person-linda-j-rendle",
@@ -24406,7 +25786,29 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/anirudh-devgan",
+    "label": "Chief Executive Officer: Anirudh Devgan"
+   },
+   {
+    "href": "/people/jack-harding",
+    "label": "Chief Executive Officer: Jack Harding"
+   },
+   {
+    "href": "/people/joseph-costello",
+    "label": "Chief Executive Officer: Joseph Costello"
+   },
+   {
+    "href": "/people/mike-fister",
+    "label": "Chief Executive Officer: Mike Fister"
+   },
+   {
+    "href": "/people/ray-bingham",
+    "label": "Chief Executive Officer: Ray Bingham"
+   }
+  ]
  },
  {
   "id": "person-lisa-m-barton",
@@ -24529,7 +25931,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/jerry-sanders",
+    "label": "Founder: Jerry Sanders"
+   }
+  ]
  },
  {
   "id": "person-liu-chuanzhi",
@@ -24605,7 +26013,13 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
   "gender": "male",
-  "party": "Chinese Communist Party"
+  "party": "Chinese Communist Party",
+  "relatedPeople": [
+   {
+    "href": "/people/yang-yuanqing",
+    "label": "Chief Executive Officer: Yang Yuanqing"
+   }
+  ]
  },
  {
   "id": "person-liu-qiangdong",
@@ -24871,7 +26285,25 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/chen-yidan",
+    "label": "Founder: Chen Yidan"
+   },
+   {
+    "href": "/people/daniel-xu",
+    "label": "Founder: Daniel Xu"
+   },
+   {
+    "href": "/people/zeng-liqing",
+    "label": "Founder: Zeng Liqing"
+   },
+   {
+    "href": "/people/zhang-zhidong",
+    "label": "Founder: Zhang Zhidong"
+   }
+  ]
  },
  {
   "id": "person-ma-mingzhe",
@@ -25125,7 +26557,13 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
   "gender": "male",
-  "party": "Institutional Revolutionary Party"
+  "party": "Institutional Revolutionary Party",
+  "relatedPeople": [
+   {
+    "href": "/people/rocio-nahle-garcia",
+    "label": "Chairperson: Rocío Nahle García"
+   }
+  ]
  },
  {
   "id": "person-marc-benioff",
@@ -25316,7 +26754,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/bob-young",
+    "label": "Founder: Bob Young"
+   },
+   {
+    "href": "/people/matt-hicks",
+    "label": "Chief Executive Officer: Matt Hicks"
+   }
+  ]
  },
  {
   "id": "person-marc-lore",
@@ -25425,7 +26873,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/steve-case",
+    "label": "Founder: Steve Case"
+   },
+   {
+    "href": "/people/tim-armstrong",
+    "label": "Chief Executive Officer: Tim Armstrong"
+   }
+  ]
  },
  {
   "id": "person-marc-tarpenning",
@@ -25479,7 +26937,21 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/elon-musk",
+    "label": "Chief Executive Officer: Elon Musk"
+   },
+   {
+    "href": "/people/martin-eberhard",
+    "label": "Founder: Martin Eberhard"
+   },
+   {
+    "href": "/people/robyn-denholm",
+    "label": "Chairperson: Robyn Denholm"
+   }
+  ]
  },
  {
   "id": "person-maria-black",
@@ -25900,7 +27372,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/noel-quinn",
+    "label": "Chief Executive Officer: Noel Quinn"
+   }
+  ]
  },
  {
   "id": "person-mark-zuckerberg",
@@ -25999,7 +27477,25 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/andrew-mccollum",
+    "label": "Founder: Andrew McCollum"
+   },
+   {
+    "href": "/people/chris-hughes",
+    "label": "Founder: Chris Hughes"
+   },
+   {
+    "href": "/people/dustin-moskovitz",
+    "label": "Founder: Dustin Moskovitz"
+   },
+   {
+    "href": "/people/eduardo-saverin",
+    "label": "Founder: Eduardo Saverin"
+   }
+  ]
  },
  {
   "id": "person-markus-mosa",
@@ -26195,7 +27691,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/joe-kaeser",
+    "label": "Chairperson: Joe Kaeser"
+   }
+  ]
  },
  {
   "id": "person-martin-eberhard",
@@ -26264,7 +27766,21 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/elon-musk",
+    "label": "Chief Executive Officer: Elon Musk"
+   },
+   {
+    "href": "/people/marc-tarpenning",
+    "label": "Founder: Marc Tarpenning"
+   },
+   {
+    "href": "/people/robyn-denholm",
+    "label": "Chairperson: Robyn Denholm"
+   }
+  ]
  },
  {
   "id": "person-martin-hajek",
@@ -26560,7 +28076,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/andrew-p-power",
+    "label": "Chief Executive Officer: Andrew P. Power"
+   }
+  ]
  },
  {
   "id": "person-masamichi-kogai",
@@ -26760,7 +28282,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/bob-young",
+    "label": "Founder: Bob Young"
+   },
+   {
+    "href": "/people/marc-ewing",
+    "label": "Founder: Marc Ewing"
+   }
+  ]
  },
  {
   "id": "person-matthew-pine",
@@ -26869,7 +28401,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/ivan-kuzovlev",
+    "label": "Founder: Ivan Kuzovlev"
+   }
+  ]
  },
  {
   "id": "person-meg-oneill",
@@ -26918,7 +28456,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/helge-lund",
+    "label": "Chairperson: Helge Lund"
+   }
+  ]
  },
  {
   "id": "person-merit-janow",
@@ -26976,7 +28520,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/michael-miebach",
+    "label": "Chief Executive Officer: Michael Miebach"
+   }
+  ]
  },
  {
   "id": "person-michael-dell",
@@ -27212,7 +28762,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/john-b-young",
+    "label": "Founder: John B. Young"
+   }
+  ]
  },
  {
   "id": "person-michael-krasny",
@@ -27409,7 +28965,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/merit-janow",
+    "label": "Chairperson: Merit Janow"
+   }
+  ]
  },
  {
   "id": "person-michael-milken",
@@ -27963,7 +29525,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/phillip-sharp",
+    "label": "Founder: Phillip Sharp"
+   },
+   {
+    "href": "/people/walter-gilbert",
+    "label": "Founder: Walter Gilbert"
+   }
+  ]
  },
  {
   "id": "person-michelle-johnston-holthaus",
@@ -28080,7 +29652,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/lars-fruergaard-j-rgensen",
+    "label": "Chief Executive Officer: Lars Fruergaard Jørgensen"
+   }
+  ]
  },
  {
   "id": "person-mike-fister",
@@ -28121,7 +29699,29 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/anirudh-devgan",
+    "label": "Chief Executive Officer: Anirudh Devgan"
+   },
+   {
+    "href": "/people/jack-harding",
+    "label": "Chief Executive Officer: Jack Harding"
+   },
+   {
+    "href": "/people/joseph-costello",
+    "label": "Chief Executive Officer: Joseph Costello"
+   },
+   {
+    "href": "/people/lip-bu-tan",
+    "label": "Chief Executive Officer: Lip-Bu Tan"
+   },
+   {
+    "href": "/people/ray-bingham",
+    "label": "Chief Executive Officer: Ray Bingham"
+   }
+  ]
  },
  {
   "id": "person-mike-haverty",
@@ -28169,7 +29769,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/george-w-edwards",
+    "label": "Chief Executive Officer: George W. Edwards"
+   },
+   {
+    "href": "/people/william-n-deramus-iv",
+    "label": "Chief Executive Officer: William N. Deramus IV"
+   }
+  ]
  },
  {
   "id": "person-mike-sievert",
@@ -28238,7 +29848,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/john-w-stanton",
+    "label": "Founder: John W. Stanton"
+   }
+  ]
  },
  {
   "id": "person-mike-wirth",
@@ -28631,7 +30247,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/steven-rales",
+    "label": "Founder: Steven Rales"
+   }
+  ]
  },
  {
   "id": "person-mohammed-bin-khalid-al-saud",
@@ -28760,7 +30382,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/igor-sechin",
+    "label": "Chief Executive Officer: Igor Sechin"
+   }
+  ]
  },
  {
   "id": "person-morris-chang",
@@ -28841,7 +30469,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/c-c-wei",
+    "label": "Chief Executive Officer: C. C. Wei"
+   }
+  ]
  },
  {
   "id": "person-mortimer-zuckerman",
@@ -29317,7 +30951,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/mark-tucker",
+    "label": "Chairperson: Mark Tucker"
+   }
+  ]
  },
  {
   "id": "person-noel-wallace",
@@ -29440,7 +31080,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/oliver-zipse",
+    "label": "Chief Executive Officer: Oliver Zipse"
+   }
+  ]
  },
  {
   "id": "person-odd-reitan",
@@ -29672,7 +31318,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/bernd-pischetsrieder",
+    "label": "Chairperson: Bernd Pischetsrieder"
+   }
+  ]
  },
  {
   "id": "person-olaug-svarva",
@@ -29740,7 +31392,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/kjerstin-braathen",
+    "label": "Chief Executive Officer: Kjerstin Braathen"
+   }
+  ]
  },
  {
   "id": "person-oleg-belozyorov",
@@ -30114,7 +31772,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/hans-dieter-potsch",
+    "label": "Chairperson: Hans Dieter Pötsch"
+   }
+  ]
  },
  {
   "id": "person-oliver-hart",
@@ -30269,7 +31933,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/norbert-reithofer",
+    "label": "Chairperson: Norbert Reithofer"
+   }
+  ]
  },
  {
   "id": "person-ondrej-tomek",
@@ -30415,7 +32085,25 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/arthur-blank",
+    "label": "Founder: Arthur Blank"
+   },
+   {
+    "href": "/people/kenneth-langone",
+    "label": "Founder: Kenneth Langone"
+   },
+   {
+    "href": "/people/ron-brill",
+    "label": "Founder: Ron Brill"
+   },
+   {
+    "href": "/people/ted-decker",
+    "label": "Chief Executive Officer: Ted Decker"
+   }
+  ]
  },
  {
   "id": "person-patrice-louvet",
@@ -30488,7 +32176,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/ralph-lauren",
+    "label": "Chairperson: Ralph Lauren"
+   }
+  ]
  },
  {
   "id": "person-patrick-george-ryan",
@@ -30715,7 +32409,21 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/andrew-viterbi",
+    "label": "Founder: Andrew Viterbi"
+   },
+   {
+    "href": "/people/cristiano-amon",
+    "label": "Chief Executive Officer: Cristiano Amon"
+   },
+   {
+    "href": "/people/irwin-m-jacobs",
+    "label": "Founder: Irwin M. Jacobs"
+   }
+  ]
  },
  {
   "id": "person-paul-krugman",
@@ -31147,7 +32855,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/jose-ignacio-sanchez-galan",
+    "label": "Chairperson: Jose Ignacio Sanchez Galan"
+   }
+  ]
  },
  {
   "id": "person-peter-a-appel",
@@ -31460,7 +33174,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/joel-s-marcus",
+    "label": "Founder: Joel S. Marcus"
+   }
+  ]
  },
  {
   "id": "person-peter-thiel",
@@ -31757,7 +33477,13 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
   "gender": "male",
-  "party": "Republican Party"
+  "party": "Republican Party",
+  "relatedPeople": [
+   {
+    "href": "/people/elliott-hill",
+    "label": "Chief Executive Officer: Elliott Hill"
+   }
+  ]
  },
  {
   "id": "person-philip-h-dybvig",
@@ -32141,7 +33867,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/michel-vounatsos",
+    "label": "Chief Executive Officer: Michel Vounatsos"
+   },
+   {
+    "href": "/people/walter-gilbert",
+    "label": "Founder: Walter Gilbert"
+   }
+  ]
  },
  {
   "id": "person-pierre-omidyar",
@@ -32224,7 +33960,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/jamie-iannone",
+    "label": "Chief Executive Officer: Jamie Iannone"
+   }
+  ]
  },
  {
   "id": "person-pincus-green",
@@ -32288,7 +34030,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/gary-nagle",
+    "label": "Chief Executive Officer: Gary Nagle"
+   },
+   {
+    "href": "/people/kalidas-madhavpeddi",
+    "label": "Chairperson: Kalidas Madhavpeddi"
+   }
+  ]
  },
  {
   "id": "person-pitt-hyde",
@@ -32411,7 +34163,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/rami-rahim",
+    "label": "Chief Executive Officer: Rami Rahim"
+   }
+  ]
  },
  {
   "id": "person-punit-renjen",
@@ -32482,7 +34240,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/sharon-thorne",
+    "label": "Chairperson: Sharon Thorne"
+   }
+  ]
  },
  {
   "id": "person-raden-bei-aria-wirjaatmadja",
@@ -32585,7 +34349,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/david-j-bronczek",
+    "label": "Chairperson: David J. Bronczek"
+   }
+  ]
  },
  {
   "id": "person-ralph-izzo",
@@ -32740,7 +34510,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/patrice-louvet",
+    "label": "Chief Executive Officer: Patrice Louvet"
+   }
+  ]
  },
  {
   "id": "person-rami-rahim",
@@ -32788,7 +34564,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/pradeep-sindhu",
+    "label": "Founder: Pradeep Sindhu"
+   }
+  ]
  },
  {
   "id": "person-ramon-laguarta",
@@ -32930,7 +34712,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/f-thomson-leighton",
+    "label": "Chief Executive Officer: F. Thomson Leighton"
+   }
+  ]
  },
  {
   "id": "person-ray-bingham",
@@ -32978,7 +34766,29 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/anirudh-devgan",
+    "label": "Chief Executive Officer: Anirudh Devgan"
+   },
+   {
+    "href": "/people/jack-harding",
+    "label": "Chief Executive Officer: Jack Harding"
+   },
+   {
+    "href": "/people/joseph-costello",
+    "label": "Chief Executive Officer: Joseph Costello"
+   },
+   {
+    "href": "/people/lip-bu-tan",
+    "label": "Chief Executive Officer: Lip-Bu Tan"
+   },
+   {
+    "href": "/people/mike-fister",
+    "label": "Chief Executive Officer: Mike Fister"
+   }
+  ]
  },
  {
   "id": "person-ray-dalio",
@@ -33320,7 +35130,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/guillaume-faury",
+    "label": "Chief Executive Officer: Guillaume Faury"
+   }
+  ]
  },
  {
   "id": "person-reshma-kewalramani",
@@ -33435,7 +35251,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/ariane-gorin",
+    "label": "Chief Executive Officer: Ariane Gorin"
+   },
+   {
+    "href": "/people/barry-diller",
+    "label": "Chairperson: Barry Diller"
+   }
+  ]
  },
  {
   "id": "person-rich-templeton",
@@ -33664,7 +35490,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/jeremy-weir",
+    "label": "Chairperson: Jeremy Weir"
+   }
+  ]
  },
  {
   "id": "person-richard-kinder",
@@ -33770,7 +35602,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/hubert-joly",
+    "label": "Chief Executive Officer: Hubert Joly"
+   }
+  ]
  },
  {
   "id": "person-richard-mcvey",
@@ -33860,7 +35698,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/andrew-witty",
+    "label": "Chief Executive Officer: Andrew Witty"
+   }
+  ]
  },
  {
   "id": "person-richard-thaler",
@@ -34058,7 +35902,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/larry-fink",
+    "label": "Chief Executive Officer: Larry Fink"
+   },
+   {
+    "href": "/people/susan-wagner",
+    "label": "Founder: Susan Wagner"
+   }
+  ]
  },
  {
   "id": "person-robert-a-michael",
@@ -34837,7 +36691,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/lachlan-murdoch",
+    "label": "Chief Executive Officer: Lachlan Murdoch"
+   },
+   {
+    "href": "/people/rupert-murdoch",
+    "label": "Chairperson: Rupert Murdoch"
+   }
+  ]
  },
  {
   "id": "person-robert-kraft",
@@ -35118,7 +36982,21 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/elon-musk",
+    "label": "Chief Executive Officer: Elon Musk"
+   },
+   {
+    "href": "/people/marc-tarpenning",
+    "label": "Founder: Marc Tarpenning"
+   },
+   {
+    "href": "/people/martin-eberhard",
+    "label": "Founder: Martin Eberhard"
+   }
+  ]
  },
  {
   "id": "person-rocio-nahle-garcia",
@@ -35196,7 +37074,13 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
   "gender": "female",
-  "party": "Morena"
+  "party": "Morena",
+  "relatedPeople": [
+   {
+    "href": "/people/manuel-bartlett-diaz",
+    "label": "Chief Executive Officer: Manuel Bartlett Díaz"
+   }
+  ]
  },
  {
   "id": "person-rodney-mcmullen",
@@ -35393,7 +37277,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/andres-r-gluski",
+    "label": "Chief Executive Officer: Andrés R. Gluski"
+   }
+  ]
  },
  {
   "id": "person-roland-busch",
@@ -35546,7 +37436,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/alexey-miller",
+    "label": "Chief Executive Officer: Alexey Miller"
+   }
+  ]
  },
  {
   "id": "person-ron-brill",
@@ -35597,7 +37493,25 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/arthur-blank",
+    "label": "Founder: Arthur Blank"
+   },
+   {
+    "href": "/people/kenneth-langone",
+    "label": "Founder: Kenneth Langone"
+   },
+   {
+    "href": "/people/pat-farrah",
+    "label": "Founder: Pat Farrah"
+   },
+   {
+    "href": "/people/ted-decker",
+    "label": "Chief Executive Officer: Ted Decker"
+   }
+  ]
  },
  {
   "id": "person-ron-vachris",
@@ -35639,7 +37553,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/james-sinegal",
+    "label": "Founder: James Sinegal"
+   }
+  ]
  },
  {
   "id": "person-ronald-perelman",
@@ -35790,7 +37710,21 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/arthur-d-levinson",
+    "label": "Chairperson: Arthur D. Levinson"
+   },
+   {
+    "href": "/people/john-ternus",
+    "label": "Chief Executive Officer: John Ternus"
+   },
+   {
+    "href": "/people/steve-wozniak",
+    "label": "Founder: Steve Wozniak"
+   }
+  ]
  },
  {
   "id": "person-rupert-murdoch",
@@ -35887,7 +37821,17 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
   "gender": "male",
-  "party": "Republican Party"
+  "party": "Republican Party",
+  "relatedPeople": [
+   {
+    "href": "/people/lachlan-murdoch",
+    "label": "Chief Executive Officer: Lachlan Murdoch"
+   },
+   {
+    "href": "/people/robert-james-thomson",
+    "label": "Chief Executive Officer: Robert James Thomson"
+   }
+  ]
  },
  {
   "id": "person-russell-j-weiner",
@@ -35929,7 +37873,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/j-patrick-doyle",
+    "label": "Chief Executive Officer: J. Patrick Doyle"
+   },
+   {
+    "href": "/people/tom-monaghan",
+    "label": "Founder: Tom Monaghan"
+   }
+  ]
  },
  {
   "id": "person-ryan-ashley-brant",
@@ -35970,7 +37924,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/kelly-sumner",
+    "label": "Chief Executive Officer: Kelly Sumner"
+   }
+  ]
  },
  {
   "id": "person-ryan-lance",
@@ -36083,7 +38043,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/john-f-lundgren",
+    "label": "Chairperson: John F. Lundgren"
+   }
+  ]
  },
  {
   "id": "person-s-ren-skou",
@@ -36153,7 +38119,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/vincent-clerc",
+    "label": "Chief Executive Officer: Vincent Clerc"
+   }
+  ]
  },
  {
   "id": "person-s-robson-walton",
@@ -36225,7 +38197,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/doug-mcmillon",
+    "label": "Chief Executive Officer: Doug McMillon"
+   },
+   {
+    "href": "/people/greg-penner",
+    "label": "Chairperson: Greg Penner"
+   }
+  ]
  },
  {
   "id": "person-samil-gafarof",
@@ -36295,7 +38277,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/ivan-egorov",
+    "label": "Chief Executive Officer: Ivan Egorov"
+   }
+  ]
  },
  {
   "id": "person-sandra-lerner",
@@ -36353,7 +38341,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/chuck-robbins",
+    "label": "Chief Executive Officer: Chuck Robbins"
+   },
+   {
+    "href": "/people/leonard-bosack",
+    "label": "Founder: Leonard Bosack"
+   }
+  ]
  },
  {
   "id": "person-sanford-i-weill",
@@ -36426,7 +38424,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/jane-fraser",
+    "label": "Chief Executive Officer: Jane Fraser"
+   },
+   {
+    "href": "/people/john-dugan",
+    "label": "Chairperson: John Dugan"
+   }
+  ]
  },
  {
   "id": "person-sarah-london",
@@ -36566,7 +38574,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/bill-gates",
+    "label": "Founder: Bill Gates"
+   }
+  ]
  },
  {
   "id": "person-scott-a-smith",
@@ -36700,7 +38714,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/thomas-proulx",
+    "label": "Founder: Thomas Proulx"
+   }
+  ]
  },
  {
   "id": "person-sean-connolly",
@@ -36997,7 +39017,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/larry-page",
+    "label": "Founder: Larry Page"
+   },
+   {
+    "href": "/people/sundar-pichai",
+    "label": "Chief Executive Officer: Sundar Pichai"
+   }
+  ]
  },
  {
   "id": "person-sergey-galitsky",
@@ -37276,7 +39306,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/alan-knott-craig",
+    "label": "Founder: Alan Knott-Craig"
+   }
+  ]
  },
  {
   "id": "person-shantanu-narayen",
@@ -37423,7 +39459,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/david-ellison",
+    "label": "Chief Executive Officer: David Ellison"
+   }
+  ]
  },
  {
   "id": "person-sharon-thorne",
@@ -37473,7 +39515,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/punit-renjen",
+    "label": "Chief Executive Officer: Punit Renjen"
+   }
+  ]
  },
  {
   "id": "person-shira-goodman",
@@ -37583,7 +39631,13 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
   "gender": "male",
-  "party": "Chinese Communist Party"
+  "party": "Chinese Communist Party",
+  "relatedPeople": [
+   {
+    "href": "/people/xin-baoan",
+    "label": "Chairperson: Xin Baoan"
+   }
+  ]
  },
  {
   "id": "person-shunsuke-niwa",
@@ -38340,7 +40394,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/langley-steinert",
+    "label": "Founder: Langley Steinert"
+   }
+  ]
  },
  {
   "id": "person-stephen-l-green",
@@ -38594,7 +40654,17 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
   "gender": "male",
-  "party": "Democratic Party"
+  "party": "Democratic Party",
+  "relatedPeople": [
+   {
+    "href": "/people/marc-seriff",
+    "label": "Founder: Marc Seriff"
+   },
+   {
+    "href": "/people/tim-armstrong",
+    "label": "Chief Executive Officer: Tim Armstrong"
+   }
+  ]
  },
  {
   "id": "person-steve-ells",
@@ -38656,7 +40726,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/brian-niccol",
+    "label": "Chief Executive Officer: Brian Niccol"
+   }
+  ]
  },
  {
   "id": "person-steve-feinberg",
@@ -38858,7 +40934,21 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/arthur-d-levinson",
+    "label": "Chairperson: Arthur D. Levinson"
+   },
+   {
+    "href": "/people/john-ternus",
+    "label": "Chief Executive Officer: John Ternus"
+   },
+   {
+    "href": "/people/ronald-wayne",
+    "label": "Founder: Ronald Wayne"
+   }
+  ]
  },
  {
   "id": "person-steve-wynn",
@@ -39175,7 +41265,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/mitchell-rales",
+    "label": "Founder: Mitchell Rales"
+   }
+  ]
  },
  {
   "id": "person-sundar-pichai",
@@ -39252,7 +41348,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/larry-page",
+    "label": "Founder: Larry Page"
+   },
+   {
+    "href": "/people/sergey-brin",
+    "label": "Founder: Sergey Brin"
+   }
+  ]
  },
  {
   "id": "person-susan-arnold",
@@ -39309,7 +41415,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/josh-damaro",
+    "label": "Chief Executive Officer: Josh D'Amaro"
+   }
+  ]
  },
  {
   "id": "person-susan-wagner",
@@ -39365,7 +41477,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/larry-fink",
+    "label": "Chief Executive Officer: Larry Fink"
+   },
+   {
+    "href": "/people/rob-kapito",
+    "label": "Founder: Rob Kapito"
+   }
+  ]
  },
  {
   "id": "person-svein-gjedrem",
@@ -39439,7 +41561,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/terje-rootwelt",
+    "label": "Chief Executive Officer: Terje Rootwelt"
+   }
+  ]
  },
  {
   "id": "person-svein-richard-brandtz-g",
@@ -39703,7 +41831,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/henry-samueli",
+    "label": "Chairperson: Henry Samueli"
+   }
+  ]
  },
  {
   "id": "person-tatjana-kim",
@@ -39774,7 +41908,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/vladislav-bakalchuk",
+    "label": "Founder: Vladislav Bakalchuk"
+   }
+  ]
  },
  {
   "id": "person-ted-decker",
@@ -39821,7 +41961,25 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/arthur-blank",
+    "label": "Founder: Arthur Blank"
+   },
+   {
+    "href": "/people/kenneth-langone",
+    "label": "Founder: Kenneth Langone"
+   },
+   {
+    "href": "/people/pat-farrah",
+    "label": "Founder: Pat Farrah"
+   },
+   {
+    "href": "/people/ron-brill",
+    "label": "Founder: Ron Brill"
+   }
+  ]
  },
  {
   "id": "person-ted-pick",
@@ -39920,7 +42078,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/svein-gjedrem",
+    "label": "Chairperson: Svein Gjedrem"
+   }
+  ]
  },
  {
   "id": "person-terry-gou",
@@ -40262,7 +42426,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/scott-cook",
+    "label": "Founder: Scott Cook"
+   }
+  ]
  },
  {
   "id": "person-thomas-schafer",
@@ -40406,7 +42576,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/marc-seriff",
+    "label": "Founder: Marc Seriff"
+   },
+   {
+    "href": "/people/steve-case",
+    "label": "Founder: Steve Case"
+   }
+  ]
  },
  {
   "id": "person-tim-clark",
@@ -40469,7 +42649,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/ahmed-bin-saeed-al-maktoum",
+    "label": "Chairperson: Ahmed bin Saeed Al Maktoum"
+   }
+  ]
  },
  {
   "id": "person-timotheus-hottges",
@@ -40664,7 +42850,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/alexander-malis",
+    "label": "Chief Executive Officer: Alexander Malis"
+   },
+   {
+    "href": "/people/evgeny-davidovich-livshits",
+    "label": "Founder: Evgeny Davidovich Livshits"
+   }
+  ]
  },
  {
   "id": "person-tobias-meyer",
@@ -40734,7 +42930,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/frank-appel",
+    "label": "Chief Executive Officer: Frank Appel"
+   }
+  ]
  },
  {
   "id": "person-todd-boehly",
@@ -40999,7 +43201,17 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
   "gender": "male",
-  "party": "Republican Party"
+  "party": "Republican Party",
+  "relatedPeople": [
+   {
+    "href": "/people/j-patrick-doyle",
+    "label": "Chief Executive Officer: J. Patrick Doyle"
+   },
+   {
+    "href": "/people/russell-j-weiner",
+    "label": "Chief Executive Officer: Russell J. Weiner"
+   }
+  ]
  },
  {
   "id": "person-tom-wilson",
@@ -41274,7 +43486,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/dara-khosrowshahi",
+    "label": "Chief Executive Officer: Dara Khosrowshahi"
+   },
+   {
+    "href": "/people/garrett-camp",
+    "label": "Founder: Garrett Camp"
+   }
+  ]
  },
  {
   "id": "person-trip-hawkins",
@@ -41349,7 +43571,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/andrew-wilson",
+    "label": "Chief Executive Officer: Andrew Wilson"
+   }
+  ]
  },
  {
   "id": "person-vadim-moshkovich",
@@ -41655,7 +43883,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/inna-popereshniuk",
+    "label": "Founder: Inna Popereshniuk"
+   },
+   {
+    "href": "/people/volodymyr-popereshniuk",
+    "label": "Founder: Volodymyr Popereshniuk"
+   }
+  ]
  },
  {
   "id": "person-viktor-zubkov",
@@ -41759,7 +43997,17 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
   "gender": "male",
-  "party": "Communist Party of the Soviet Union"
+  "party": "Communist Party of the Soviet Union",
+  "relatedPeople": [
+   {
+    "href": "/people/alexey-miller",
+    "label": "Chief Executive Officer: Alexey Miller"
+   },
+   {
+    "href": "/people/vitaliy-anatolyevich-maarkelov",
+    "label": "Chairperson: Vitaliy Anatolyevich Maarkelov"
+   }
+  ]
  },
  {
   "id": "person-vimal-kapur",
@@ -41880,7 +44128,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/s-ren-skou",
+    "label": "Chief Executive Officer: Søren Skou"
+   }
+  ]
  },
  {
   "id": "person-vincent-pilette",
@@ -41943,7 +44197,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/gary-hendrix",
+    "label": "Founder: Gary Hendrix"
+   }
+  ]
  },
  {
   "id": "person-vitaliy-anatolyevich-maarkelov",
@@ -41993,7 +44253,17 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
   "gender": "male",
-  "party": "United Russia"
+  "party": "United Russia",
+  "relatedPeople": [
+   {
+    "href": "/people/alexey-miller",
+    "label": "Chief Executive Officer: Alexey Miller"
+   },
+   {
+    "href": "/people/viktor-zubkov",
+    "label": "Chairperson: Viktor Zubkov"
+   }
+  ]
  },
  {
   "id": "person-vladimir-gruzdev",
@@ -42084,7 +44354,13 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
   "gender": "male",
-  "party": "United Russia"
+  "party": "United Russia",
+  "relatedPeople": [
+   {
+    "href": "/people/grigory-beryozkin",
+    "label": "Founder: Grigory Beryozkin"
+   }
+  ]
  },
  {
   "id": "person-vladimir-kiriyenko",
@@ -42158,7 +44434,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.476Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/dmitry-grishin",
+    "label": "Founder: Dmitry Grishin"
+   },
+   {
+    "href": "/people/yuri-milner",
+    "label": "Founder: Yuri Milner"
+   }
+  ]
  },
  {
   "id": "person-vladimir-lisin",
@@ -42395,7 +44681,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/tatjana-kim",
+    "label": "Founder: Tatjana Kim"
+   }
+  ]
  },
  {
   "id": "person-volodymyr-kudrytskyi",
@@ -42457,7 +44749,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/vsevolod-kovalchuk",
+    "label": "Chief Executive Officer: Vsevolod Kovalchuk"
+   }
+  ]
  },
  {
   "id": "person-volodymyr-popereshniuk",
@@ -42510,7 +44808,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/inna-popereshniuk",
+    "label": "Founder: Inna Popereshniuk"
+   },
+   {
+    "href": "/people/viacheslav-klimov",
+    "label": "Founder: Viacheslav Klimov"
+   }
+  ]
  },
  {
   "id": "person-vsevolod-kovalchuk",
@@ -42557,7 +44865,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/volodymyr-kudrytskyi",
+    "label": "Chief Executive Officer: Volodymyr Kudrytskyi"
+   }
+  ]
  },
  {
   "id": "person-w-nicholas-howley",
@@ -42691,7 +45005,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/andrew-mackenzie",
+    "label": "Chairperson: Andrew Mackenzie"
+   }
+  ]
  },
  {
   "id": "person-walter-gilbert",
@@ -42775,7 +45095,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/michel-vounatsos",
+    "label": "Chief Executive Officer: Michel Vounatsos"
+   },
+   {
+    "href": "/people/phillip-sharp",
+    "label": "Founder: Phillip Sharp"
+   }
+  ]
  },
  {
   "id": "person-wang-chuanfu",
@@ -43056,7 +45386,21 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/chen-qiyu",
+    "label": "Chief Executive Officer: Chen Qiyu"
+   },
+   {
+    "href": "/people/guo-guangchang",
+    "label": "Founder: Guo Guangchang"
+   },
+   {
+    "href": "/people/xu-xiaoliang",
+    "label": "Chief Executive Officer: Xu Xiaoliang"
+   }
+  ]
  },
  {
   "id": "person-wang-shi",
@@ -43262,7 +45606,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/greg-abel",
+    "label": "Chief Executive Officer: Greg Abel"
+   }
+  ]
  },
  {
   "id": "person-wilbur-l-ross-jr",
@@ -43431,7 +45781,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/jim-farley",
+    "label": "Chief Executive Officer: Jim Farley"
+   }
+  ]
  },
  {
   "id": "person-william-e-conway-jr",
@@ -43677,7 +46033,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/lane-riggs",
+    "label": "Chief Executive Officer: Lane Riggs"
+   }
+  ]
  },
  {
   "id": "person-william-hornbuckle",
@@ -43819,7 +46181,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/george-w-edwards",
+    "label": "Chief Executive Officer: George W. Edwards"
+   },
+   {
+    "href": "/people/mike-haverty",
+    "label": "Chief Executive Officer: Mike Haverty"
+   }
+  ]
  },
  {
   "id": "person-william-nordhaus",
@@ -44157,7 +46529,13 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
   "gender": "male",
-  "party": "Chinese Communist Party"
+  "party": "Chinese Communist Party",
+  "relatedPeople": [
+   {
+    "href": "/people/shu-yinbiao",
+    "label": "Chief Executive Officer: Shu Yinbiao"
+   }
+  ]
  },
  {
   "id": "person-xu-xiaoliang",
@@ -44216,7 +46594,21 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/chen-qiyu",
+    "label": "Chief Executive Officer: Chen Qiyu"
+   },
+   {
+    "href": "/people/guo-guangchang",
+    "label": "Founder: Guo Guangchang"
+   },
+   {
+    "href": "/people/wang-qunbin",
+    "label": "Founder: Wang Qunbin"
+   }
+  ]
  },
  {
   "id": "person-yang-guoqiang",
@@ -44265,7 +46657,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/yang-huiyan",
+    "label": "Chairperson: Yang Huiyan"
+   }
+  ]
  },
  {
   "id": "person-yang-huiyan",
@@ -44323,7 +46721,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/yang-guoqiang",
+    "label": "Founder: Yang Guoqiang"
+   }
+  ]
  },
  {
   "id": "person-yang-yuanqing",
@@ -44403,7 +46807,13 @@
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
   "gender": "male",
-  "party": "Chinese Communist Party"
+  "party": "Chinese Communist Party",
+  "relatedPeople": [
+   {
+    "href": "/people/liu-chuanzhi",
+    "label": "Founder: Liu Chuanzhi"
+   }
+  ]
  },
  {
   "id": "person-yasir-al-rumayyan",
@@ -44477,7 +46887,13 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/amin-h-al-nasser",
+    "label": "Chief Executive Officer: Amin H. Al-Nasser"
+   }
+  ]
  },
  {
   "id": "person-yoichi-kise",
@@ -44594,7 +47010,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/dmitry-grishin",
+    "label": "Founder: Dmitry Grishin"
+   },
+   {
+    "href": "/people/vladimir-kiriyenko",
+    "label": "Chief Executive Officer: Vladimir Kiriyenko"
+   }
+  ]
  },
  {
   "id": "person-yury-kovalchuk",
@@ -44759,7 +47185,25 @@
   "nextReview": "2026-10-02",
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
-  "updated_at": "2026-09-02T10:18:23.145Z"
+  "updated_at": "2026-09-02T10:18:23.145Z",
+  "relatedPeople": [
+   {
+    "href": "/people/chen-yidan",
+    "label": "Founder: Chen Yidan"
+   },
+   {
+    "href": "/people/daniel-xu",
+    "label": "Founder: Daniel Xu"
+   },
+   {
+    "href": "/people/ma-huateng",
+    "label": "Chief Executive Officer: Ma Huateng"
+   },
+   {
+    "href": "/people/zhang-zhidong",
+    "label": "Founder: Zhang Zhidong"
+   }
+  ]
  },
  {
   "id": "person-zev-siegl",
@@ -44811,7 +47255,17 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/brian-niccol",
+    "label": "Chief Executive Officer: Brian Niccol"
+   },
+   {
+    "href": "/people/jerry-baldwin",
+    "label": "Founder: Jerry Baldwin"
+   }
+  ]
  },
  {
   "id": "person-zhang-jindong",
@@ -44927,7 +47381,25 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/chen-yidan",
+    "label": "Founder: Chen Yidan"
+   },
+   {
+    "href": "/people/daniel-xu",
+    "label": "Founder: Daniel Xu"
+   },
+   {
+    "href": "/people/ma-huateng",
+    "label": "Chief Executive Officer: Ma Huateng"
+   },
+   {
+    "href": "/people/zeng-liqing",
+    "label": "Founder: Zeng Liqing"
+   }
+  ]
  },
  {
   "id": "person-zhou-jiping",
@@ -45006,6 +47478,12 @@
   "reviewIntervalDays": 30,
   "created_at": "2026-09-02T10:18:23.145Z",
   "updated_at": "2026-09-02T12:33:29.477Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/jiang-jiemin",
+    "label": "Chairperson: Jiang Jiemin"
+   }
+  ]
  }
 ]

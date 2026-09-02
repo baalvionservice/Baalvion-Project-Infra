@@ -46,7 +46,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.747Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/ahmed-al-sharaa",
+    "label": "Head of state: Ahmed al-Sharaa"
+   },
+   {
+    "href": "/people/abd-al-moneim-abd-al-hafez",
+    "label": "Minister of Higher Education: Abd al-Moneim Abd al-Hafez"
+   },
+   {
+    "href": "/people/asaad-al-shaibani",
+    "label": "Minister of Foreign Affairs and Expatriates: Asaad al-Shaibani"
+   },
+   {
+    "href": "/people/basel-abd-al-hannan",
+    "label": "Minister of Economy and Trade: Basel Abd al-Hannan"
+   },
+   {
+    "href": "/people/hussein-al-masri",
+    "label": "Minister of Communications and Information T…: Hussein al-Masri"
+   },
+   {
+    "href": "/people/maher-al-sharaa",
+    "label": "Minister of Health of the Syrian Arab Republic: Maher al-Sharaa"
+   },
+   {
+    "href": "/people/maher-khalil-al-hasan",
+    "label": "Minister of Internal Trade and Consumer Prot…: Maher Khalil al-Hasan"
+   },
+   {
+    "href": "/people/mohamed-muslim",
+    "label": "Minister of Local Administration and Environ…: Mohamed Muslim"
+   }
+  ]
  },
  {
   "id": "person-abdul-raheem-abdulla",
@@ -109,7 +143,13 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/mohamed-muizzu",
+    "label": "Head of state: Mohamed Muizzu"
+   }
+  ]
  },
  {
   "id": "person-adama-bictogo",
@@ -180,7 +220,37 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/robert-beugre-mambe",
+    "label": "Head of government: Robert Beugré Mambé"
+   },
+   {
+    "href": "/people/alassane-ouattara",
+    "label": "Head of state: Alassane Ouattara"
+   },
+   {
+    "href": "/people/amadou-coulibaly",
+    "label": "Minister of Communication and Digital Economy: Amadou Coulibaly"
+   },
+   {
+    "href": "/people/ibrahim-khalil-konate",
+    "label": "Minister of Commerce, Industry and the Promo…: Ibrahim Khalil Konaté"
+   },
+   {
+    "href": "/people/koffi-nguessan",
+    "label": "Minister of Education: Koffi N'Guessan"
+   },
+   {
+    "href": "/people/pierre-dimba",
+    "label": "Minister of Health of Côte d'Ivoire: Pierre Dimba"
+   },
+   {
+    "href": "/people/sangafowa-coulibaly",
+    "label": "Minister of Mines, Oil and Energy: Sangafowa Coulibaly"
+   }
+  ]
  },
  {
   "id": "person-agegnehu-teshager",
@@ -240,7 +310,21 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/abiy-ahmed",
+    "label": "Head of government: Abiy Ahmed"
+   },
+   {
+    "href": "/people/taye-atske-selassie",
+    "label": "Head of state: Taye Atske Selassie"
+   },
+   {
+    "href": "/people/eyob-tekalign-tolina",
+    "label": "Central bank: Eyob Tekalign Tolina"
+   }
+  ]
  },
  {
   "id": "person-alen-simonyan",
@@ -313,7 +397,29 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/nikol-pashinyan",
+    "label": "Head of government: Nikol Pashinyan"
+   },
+   {
+    "href": "/people/vahagn-khachatryan",
+    "label": "Head of state: Vahagn Khachatryan"
+   },
+   {
+    "href": "/people/grigor-minasyan",
+    "label": "Justice Minister: Grigor Minasyan"
+   },
+   {
+    "href": "/people/vahe-hovhannisyan",
+    "label": "Minister of Finance of Armenia: Vahe Hovhannisyan"
+   },
+   {
+    "href": "/people/zhanna-andreasyan",
+    "label": "Minister of Education and Science: Zhanna Andreasyan"
+   }
+  ]
  },
  {
   "id": "person-alipate-tu-ivanuavou-vaea",
@@ -409,7 +515,25 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/fatafehi-fakafanua-8th-lord-fakafanua",
+    "label": "Head of government: Fatafehi Fakafānua, 8th Lord Fakafānua"
+   },
+   {
+    "href": "/people/tupou-vi-of-tonga",
+    "label": "Head of state: Tupou VI of Tonga"
+   },
+   {
+    "href": "/people/fekitamoeloa-utoikamanu",
+    "label": "Minister of Justice of Tonga: Fekitamoeloa 'Utoikamanu"
+   },
+   {
+    "href": "/people/sione-siale-fohe",
+    "label": "Minister for Agriculture, Food, and Forests: Sione Siale Fohe"
+   }
+  ]
  },
  {
   "id": "person-amadou-damaro-camara",
@@ -472,7 +596,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/bah-oury",
+    "label": "Head of government: Bah Oury"
+   },
+   {
+    "href": "/people/mamady-doumbouya",
+    "label": "Head of state: Mamady Doumbouya"
+   },
+   {
+    "href": "/people/diaka-sidibe",
+    "label": "Minister of Higher Education, Scientific Res…: Diaka Sidibe"
+   },
+   {
+    "href": "/people/fatima-camara",
+    "label": "Minister of Fisheries, Aquaculture and the M…: Fatima Camara"
+   },
+   {
+    "href": "/people/mory-sandan-kouyate",
+    "label": "Minister of Foreign Affairs of Guinea: Mory Sandan Kouyaté"
+   },
+   {
+    "href": "/people/yaya-kairaba-kaba",
+    "label": "Minister of Justice of Guinea: Yaya Kairaba Kaba"
+   },
+   {
+    "href": "/people/bintou-keita",
+    "label": "Minister of Pre-University Education and Lit…: Bintou Keita"
+   },
+   {
+    "href": "/people/charlotte-daffe",
+    "label": "Minister of Technical Education and Vocation…: Charlotte Daffé"
+   }
+  ]
  },
  {
   "id": "person-ana-brnabic",
@@ -569,7 +727,37 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/uro-macut",
+    "label": "Head of government: Đuro Macut"
+   },
+   {
+    "href": "/people/aleksandar-vucic",
+    "label": "Head of state: Aleksandar Vučić"
+   },
+   {
+    "href": "/people/bela-balint",
+    "label": "Minister of Science, Technological Developme…: Béla Bálint"
+   },
+   {
+    "href": "/people/danica-grujicic",
+    "label": "Health Minister of Serbia: Danica Grujičić"
+   },
+   {
+    "href": "/people/dubravka-edovic",
+    "label": "Minister of Energy and Mining: Dubravka Đedović"
+   },
+   {
+    "href": "/people/jelena-tanaskovic",
+    "label": "Minister of Agriculture: Jelena Tanasković"
+   },
+   {
+    "href": "/people/tomislav-momirovic",
+    "label": "Minister of Internal and Foreign Trade: Tomislav Momirović"
+   }
+  ]
  },
  {
   "id": "person-andronico-rodriguez",
@@ -633,7 +821,21 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/rodrigo-paz-pereira",
+    "label": "Head of government: Rodrigo Paz Pereira"
+   },
+   {
+    "href": "/people/rodrigo-paz",
+    "label": "Head of state: Rodrigo Paz"
+   },
+   {
+    "href": "/people/celinda-sosa",
+    "label": "Foreign Minister of Bolivia: Celinda Sosa"
+   }
+  ]
  },
  {
   "id": "person-angus-taylor",
@@ -737,7 +939,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/anthony-albanese",
+    "label": "Head of government: Anthony Albanese"
+   },
+   {
+    "href": "/people/michele-bullock",
+    "label": "Central bank: Michele Bullock"
+   },
+   {
+    "href": "/people/angus-campbell",
+    "label": "Chief of the Defence Force: Angus Campbell"
+   },
+   {
+    "href": "/people/stephen-gageler",
+    "label": "Chief Justice of Australia: Stephen Gageler"
+   },
+   {
+    "href": "/people/andrew-leigh",
+    "label": "Assistant Minister for Competition, Charitie…: Andrew Leigh"
+   },
+   {
+    "href": "/people/anne-aly",
+    "label": "Minister for Early Childhood Education: Anne Aly"
+   },
+   {
+    "href": "/people/anthony-chisholm",
+    "label": "Assistant Minister for Education: Anthony Chisholm"
+   },
+   {
+    "href": "/people/carol-brown",
+    "label": "Assistant Minister for Infrastructure and Tr…: Carol Brown"
+   }
+  ]
  },
  {
   "id": "person-azarel-ernesta",
@@ -785,7 +1021,17 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/patrick-herminie",
+    "label": "Head of state: Patrick Herminie"
+   },
+   {
+    "href": "/people/caroline-abel",
+    "label": "Central bank: Caroline Abel"
+   }
+  ]
  },
  {
   "id": "person-carolyn-trench-sandiford",
@@ -848,7 +1094,33 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/johnny-briceno",
+    "label": "Head of government: Johnny Briceño"
+   },
+   {
+    "href": "/people/louise-blenman",
+    "label": "Chief Justice of Belize: Louise Blenman"
+   },
+   {
+    "href": "/people/anthony-mahler",
+    "label": "Minister of Youth, Sports and Transport: Anthony Mahler"
+   },
+   {
+    "href": "/people/francis-fonseca",
+    "label": "Minister of Foreign Affairs: Francis Fonseca"
+   },
+   {
+    "href": "/people/kevin-bernard",
+    "label": "Minister of Health: Kevin Bernard"
+   },
+   {
+    "href": "/people/oscar-requena",
+    "label": "Minister of Education, Culture, Science & Te…: Oscar Requena"
+   }
+  ]
  },
  {
   "id": "person-chuck-schumer",
@@ -968,7 +1240,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/donald-trump",
+    "label": "Head of state: Donald Trump"
+   },
+   {
+    "href": "/people/kevin-warsh",
+    "label": "Central bank: Kevin Warsh"
+   },
+   {
+    "href": "/people/alexia-latortue",
+    "label": "Assistant Secretary of the Treasury for Inte…: Alexia Latortue"
+   },
+   {
+    "href": "/people/ben-harris",
+    "label": "Assistant Secretary of the Treasury for Econ…: Ben Harris"
+   },
+   {
+    "href": "/people/brandon-beach",
+    "label": "Treasurer of the United States: Brandon Beach"
+   },
+   {
+    "href": "/people/brooke-rollins",
+    "label": "United States Secretary of Agriculture: Brooke Rollins"
+   },
+   {
+    "href": "/people/chris-wright",
+    "label": "United States Secretary of Energy: Chris Wright"
+   },
+   {
+    "href": "/people/doug-burgum",
+    "label": "United States Secretary of the Interior: Doug Burgum"
+   }
+  ]
  },
  {
   "id": "person-claudius-francis",
@@ -1040,7 +1346,13 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/philip-j-pierre",
+    "label": "Head of government: Philip J. Pierre"
+   }
+  ]
  },
  {
   "id": "person-fabakary-jatta",
@@ -1090,7 +1402,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/mohammed-jallow",
+    "label": "Head of government: Mohammed Jallow"
+   },
+   {
+    "href": "/people/adama-barrow",
+    "label": "Head of state: Adama Barrow"
+   },
+   {
+    "href": "/people/mamadou-tangara",
+    "label": "Minister of Foreign Affairs: Mamadou Tangara"
+   },
+   {
+    "href": "/people/abdoulie-jobe",
+    "label": "Minister of Energy and Petroleum: Abdoulie Jobe"
+   },
+   {
+    "href": "/people/baboucarr-ousman-joof",
+    "label": "Minister of Trade, Industry, Regional Integr…: Baboucarr Ousman Joof"
+   },
+   {
+    "href": "/people/demba-sabally",
+    "label": "Minister of Agriculture: Demba Sabally"
+   },
+   {
+    "href": "/people/ebrima-sillah",
+    "label": "Minister of Transport, Works and Infrastruct…: Ebrima Sillah"
+   },
+   {
+    "href": "/people/lamin-jabbi",
+    "label": "Minister of Communications and Digital Economy: Lamin Jabbi"
+   }
+  ]
  },
  {
   "id": "person-fukushiro-nukaga",
@@ -1170,7 +1516,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/sanae-takaichi",
+    "label": "Head of government: Sanae Takaichi"
+   },
+   {
+    "href": "/people/naruhito",
+    "label": "Head of state: Naruhito"
+   },
+   {
+    "href": "/people/kazuo-ueda",
+    "label": "Central bank: Kazuo Ueda"
+   },
+   {
+    "href": "/people/katsunobu-kato",
+    "label": "Minister of Finance: Katsunobu Kato"
+   },
+   {
+    "href": "/people/shinjiro-koizumi",
+    "label": "Minister of Defense of Japan: Shinjirō Koizumi"
+   },
+   {
+    "href": "/people/shunichi-suzuki",
+    "label": "Minister of State for Financial Services: Shun'ichi Suzuki"
+   },
+   {
+    "href": "/people/taro-kono",
+    "label": "Minister for Digital Transformation: Taro Kono"
+   },
+   {
+    "href": "/people/yoko-kamikawa",
+    "label": "Minister for Foreign Affairs: Yōko Kamikawa"
+   }
+  ]
  },
  {
   "id": "person-gertrude-kazarwa",
@@ -1233,7 +1613,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/justin-nsengiyumva",
+    "label": "Head of government: Justin Nsengiyumva"
+   },
+   {
+    "href": "/people/paul-kagame",
+    "label": "Head of state: Paul Kagame"
+   },
+   {
+    "href": "/people/john-rwangombwa",
+    "label": "Central bank: John Rwangombwa"
+   },
+   {
+    "href": "/people/joseph-nsengimana",
+    "label": "Minister of Education of Rwanda: Joseph Nsengimana"
+   },
+   {
+    "href": "/people/bernadette-arakwiye",
+    "label": "Minister of the Environment: Bernadette Arakwiye"
+   },
+   {
+    "href": "/people/jimmy-gasore",
+    "label": "Minister of Infrastructure: Jimmy Gasore"
+   },
+   {
+    "href": "/people/patricie-uwase",
+    "label": "Minister of State in charge of Infrastructure: Patricie Uwase"
+   },
+   {
+    "href": "/people/prudence-sebahizi",
+    "label": "Minister of Trade and Industry: Prudence Sebahizi"
+   }
+  ]
  },
  {
   "id": "person-godswill-obot-akpabio",
@@ -1313,7 +1727,37 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/bola-ahmed-adekunle-tinubu",
+    "label": "Head of government: Bola Ahmed Adekunle Tinubu"
+   },
+   {
+    "href": "/people/bola-tinubu",
+    "label": "Head of state: Bola Tinubu"
+   },
+   {
+    "href": "/people/olayemi-cardoso",
+    "label": "Central bank: Olayemi Cardoso"
+   },
+   {
+    "href": "/people/christopher-gwabin-musa",
+    "label": "Minister of Defence of Nigeria: Christopher Gwabin Musa"
+   },
+   {
+    "href": "/people/lateef-fagbemi",
+    "label": "Minister of Justice of Nigeria: Lateef Fagbemi"
+   },
+   {
+    "href": "/people/morufu-olatunji-alausa",
+    "label": "Minister of Education of Nigeria: Morufu Olatunji Alausa"
+   },
+   {
+    "href": "/people/yusuf-tuggar",
+    "label": "Minister of Foreign Affairs of Nigeria: Yusuf Tuggar"
+   }
+  ]
  },
  {
   "id": "person-gombojavyn-zandanshatar",
@@ -1402,7 +1846,17 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/uchral-nyam-osor",
+    "label": "Head of government: Uchral Nyam-Osor"
+   },
+   {
+    "href": "/people/khurelsukh-ukhnaa",
+    "label": "Head of state: Khurelsukh Ukhnaa"
+   }
+  ]
  },
  {
   "id": "person-haibet-alhalbousi",
@@ -1451,7 +1905,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/muhammad-shia-al-sudani",
+    "label": "Head of government: Muhammad Shia' al-Sudani"
+   },
+   {
+    "href": "/people/nizar-amidi",
+    "label": "Head of state: Nizar Amidi"
+   },
+   {
+    "href": "/people/abbas-jabr-al-elyawi",
+    "label": "Minister of Agriculture: Abbas Jabr al-Elyawi"
+   },
+   {
+    "href": "/people/abd-al-ameer-al-shammari",
+    "label": "Minister of Interior of Iraq: Abd al-Ameer al-Shammari"
+   },
+   {
+    "href": "/people/atheer-dawood-salman-al-ghurairi",
+    "label": "Minister of Trade: Atheer Dawood Salman Al Ghurairi"
+   },
+   {
+    "href": "/people/ibrahim-namis-al-jubouri",
+    "label": "Minister of Education: Ibrahim Namis al-Jubouri"
+   },
+   {
+    "href": "/people/khaled-shwani",
+    "label": "Minister of Justice: Khaled Shwani"
+   },
+   {
+    "href": "/people/khalid-najim",
+    "label": "Minister of Industry: Khalid Najim"
+   }
+  ]
  },
  {
   "id": "person-hakeem-jeffries",
@@ -1571,7 +2059,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/donald-trump",
+    "label": "Head of state: Donald Trump"
+   },
+   {
+    "href": "/people/kevin-warsh",
+    "label": "Central bank: Kevin Warsh"
+   },
+   {
+    "href": "/people/alexia-latortue",
+    "label": "Assistant Secretary of the Treasury for Inte…: Alexia Latortue"
+   },
+   {
+    "href": "/people/ben-harris",
+    "label": "Assistant Secretary of the Treasury for Econ…: Ben Harris"
+   },
+   {
+    "href": "/people/brandon-beach",
+    "label": "Treasurer of the United States: Brandon Beach"
+   },
+   {
+    "href": "/people/brooke-rollins",
+    "label": "United States Secretary of Agriculture: Brooke Rollins"
+   },
+   {
+    "href": "/people/chris-wright",
+    "label": "United States Secretary of Energy: Chris Wright"
+   },
+   {
+    "href": "/people/doug-burgum",
+    "label": "United States Secretary of the Interior: Doug Burgum"
+   }
+  ]
  },
  {
   "id": "person-hanafy-el-gebaly",
@@ -1635,7 +2157,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/mostafa-madbouly",
+    "label": "Head of government: Mostafa Madbouly"
+   },
+   {
+    "href": "/people/abdel-fattah-el-sisi",
+    "label": "Head of state: Abdel Fattah el-Sisi"
+   },
+   {
+    "href": "/people/hassan-abdullah",
+    "label": "Central bank: Hassan Abdullah"
+   },
+   {
+    "href": "/people/abdul-aziz-qansouh",
+    "label": "Minister of Higher Education and Scientific …: Abdul Aziz Qansouh"
+   },
+   {
+    "href": "/people/ahmed-kouchouk",
+    "label": "Finance Minister: Ahmed Kouchouk"
+   },
+   {
+    "href": "/people/ahmed-samir",
+    "label": "Minister of Industry and Foreign Trade: Ahmed Samir"
+   },
+   {
+    "href": "/people/badr-abdelatty",
+    "label": "Egyptian Minister of Foreign Affairs: Badr Abdelatty"
+   },
+   {
+    "href": "/people/khaled-abd-el-ghaffar",
+    "label": "Minister of Health of Egypt: Khaled Abd el-Ghaffar"
+   }
+  ]
  },
  {
   "id": "person-hassan-abdulla-al-ghanim",
@@ -1682,7 +2238,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/mohammed-bin-abdulrahman-al-thani",
+    "label": "Head of government: Mohammed bin Abdulrahman Al Thani"
+   },
+   {
+    "href": "/people/tamim-bin-hamad-al-thani",
+    "label": "Head of state: Tamim bin Hamad Al Thani"
+   },
+   {
+    "href": "/people/abdullah-bin-abdulaziz-bin-turki-al-subaie",
+    "label": "Minister of the Environment of Qatar: Abdullah bin Abdulaziz bin Turki Al Subaie"
+   },
+   {
+    "href": "/people/faisal-bin-thani-al-thani",
+    "label": "Minister of Commerce and Industry: Faisal Bin Thani Al-Thani"
+   },
+   {
+    "href": "/people/ibrahim-bin-ali-bin-issa-al-hassan-al-mohannadi",
+    "label": "Minister of Justice of Qatar: Ibrahim bin Ali bin Issa Al Hassan Al Mohannadi"
+   },
+   {
+    "href": "/people/lolwah-al-khater",
+    "label": "Minister of Education and Higher Education: Lolwah Al-Khater"
+   },
+   {
+    "href": "/people/mansoor-bin-ebrahim-bin-saad-al-mahmoud",
+    "label": "Minister of Public Health: Mansoor bin Ebrahim bin Saad Al Mahmoud"
+   },
+   {
+    "href": "/people/mohammed-bin-abdullah-bin-mohammed-al-thani",
+    "label": "Minister of Transport: Mohammed bin Abdullah bin Mohammed Al Thani"
+   }
+  ]
  },
  {
   "id": "person-hugo-motta",
@@ -1747,7 +2337,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/luiz-inacio-lula-da-silva",
+    "label": "Head of state: Luiz Inácio Lula da Silva"
+   },
+   {
+    "href": "/people/roberto-campos-neto",
+    "label": "Central bank: Roberto Campos Neto"
+   },
+   {
+    "href": "/people/jose-mucio",
+    "label": "Minister of Defense of Brazil: José Múcio"
+   },
+   {
+    "href": "/people/ricardo-lewandowski",
+    "label": "Minister of Justice of Brazil: Ricardo Lewandowski"
+   },
+   {
+    "href": "/people/alexandre-silveira-de-oliveira",
+    "label": "Minister of Mines and Energy: Alexandre Silveira de Oliveira"
+   },
+   {
+    "href": "/people/carlos-favaro",
+    "label": "minister of Agriculture: Carlos Fávaro"
+   },
+   {
+    "href": "/people/geraldo-alckmin",
+    "label": "Minister of Industry, Foreign Trade and Serv…: Geraldo Alckmin"
+   },
+   {
+    "href": "/people/leonardo-barchini",
+    "label": "minister of Education of Brazil: Leonardo Barchini"
+   }
+  ]
  },
  {
   "id": "person-jemma-nunu-kumba",
@@ -1843,7 +2467,17 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/salva-kiir-mayardit",
+    "label": "Head of state: Salva Kiir Mayardit"
+   },
+   {
+    "href": "/people/chol-thon-balok",
+    "label": "Minister of Defence and Veterans Affairs (So…: Chol Thon Balok"
+   }
+  ]
  },
  {
   "id": "person-john-thune",
@@ -1963,7 +2597,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/donald-trump",
+    "label": "Head of state: Donald Trump"
+   },
+   {
+    "href": "/people/kevin-warsh",
+    "label": "Central bank: Kevin Warsh"
+   },
+   {
+    "href": "/people/alexia-latortue",
+    "label": "Assistant Secretary of the Treasury for Inte…: Alexia Latortue"
+   },
+   {
+    "href": "/people/ben-harris",
+    "label": "Assistant Secretary of the Treasury for Econ…: Ben Harris"
+   },
+   {
+    "href": "/people/brandon-beach",
+    "label": "Treasurer of the United States: Brandon Beach"
+   },
+   {
+    "href": "/people/brooke-rollins",
+    "label": "United States Secretary of Agriculture: Brooke Rollins"
+   },
+   {
+    "href": "/people/chris-wright",
+    "label": "United States Secretary of Energy: Chris Wright"
+   },
+   {
+    "href": "/people/doug-burgum",
+    "label": "United States Secretary of the Interior: Doug Burgum"
+   }
+  ]
  },
  {
   "id": "person-jorge-rodriguez",
@@ -2036,7 +2704,17 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/delcy-eloina-rodriguez-gomez",
+    "label": "Head of government: Delcy Eloína Rodríguez Gómez"
+   },
+   {
+    "href": "/people/delcy-rodriguez",
+    "label": "Head of state: Delcy Rodriguez"
+   }
+  ]
  },
  {
   "id": "person-joseph-djogbenou",
@@ -2117,7 +2795,25 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/patrice-talon",
+    "label": "Head of government: Patrice Talon"
+   },
+   {
+    "href": "/people/romuald-wadagni",
+    "label": "Head of state: Romuald Wadagni"
+   },
+   {
+    "href": "/people/edouard-dahome",
+    "label": "Minister of Energy of Benin: Édouard Dahome"
+   },
+   {
+    "href": "/people/yvon-detchenou",
+    "label": "Minister of Justice: Yvon Detchenou"
+   }
+  ]
  },
  {
   "id": "person-juliet-holness",
@@ -2182,7 +2878,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/brian-wynter",
+    "label": "Central bank: Brian Wynter"
+   },
+   {
+    "href": "/people/andrew-holness",
+    "label": "Minister of Economic Growth and Job Creation: Andrew Holness"
+   },
+   {
+    "href": "/people/aubyn-hill",
+    "label": "Minister of Industry, Investment and Commerce: Aubyn Hill"
+   },
+   {
+    "href": "/people/christopher-tufton",
+    "label": "Minister of Health and Wellness: Christopher Tufton"
+   },
+   {
+    "href": "/people/daryl-vaz",
+    "label": "Minister of Science, Energy, Telecommunicati…: Daryl Vaz"
+   },
+   {
+    "href": "/people/delroy-chuck",
+    "label": "Minister of Justice: Delroy Chuck"
+   },
+   {
+    "href": "/people/fayval-williams",
+    "label": "Minister of Education and Youth: Fayval Williams"
+   },
+   {
+    "href": "/people/floyd-green",
+    "label": "Minister of Agriculture, Fisheries and Mining: Floyd Green"
+   }
+  ]
  },
  {
   "id": "person-jussi-halla-aho",
@@ -2262,7 +2992,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/petteri-orpo",
+    "label": "Head of government: Petteri Orpo"
+   },
+   {
+    "href": "/people/alexander-stubb",
+    "label": "Head of state: Alexander Stubb"
+   },
+   {
+    "href": "/people/olli-rehn",
+    "label": "Central bank: Olli Rehn"
+   },
+   {
+    "href": "/people/anna-maja-henriksson",
+    "label": "Minister of Education: Anna-Maja Henriksson"
+   },
+   {
+    "href": "/people/antti-hakkanen",
+    "label": "Minister of Defence of Finland: Antti Häkkänen"
+   },
+   {
+    "href": "/people/elina-valtonen",
+    "label": "Minister for Foreign Affairs of Finland: Elina Valtonen"
+   },
+   {
+    "href": "/people/kaisa-juuso",
+    "label": "Minister of Social Affairs and Health: Kaisa Juuso"
+   },
+   {
+    "href": "/people/leena-meri",
+    "label": "Minister of Justice of Finland: Leena Meri"
+   }
+  ]
  },
  {
   "id": "person-justin-tokely",
@@ -2333,7 +3097,37 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/herintsalama-rajaonarivelo",
+    "label": "Head of government: Herintsalama Rajaonarivelo"
+   },
+   {
+    "href": "/people/michael-randrianirina",
+    "label": "Head of state: Michael Randrianirina"
+   },
+   {
+    "href": "/people/lalatiana-andriatongarivo-rakotondrazafy",
+    "label": "Minister of Technical Education and Vocation…: Lalatiana Andriatongarivo Rakotondrazafy"
+   },
+   {
+    "href": "/people/managna-monira",
+    "label": "Minister of Health of Madagascar: Managna Monira"
+   },
+   {
+    "href": "/people/olivier-rakotomalala",
+    "label": "Minister of Mines and Petroleum: Olivier Rakotomalala"
+   },
+   {
+    "href": "/people/orlea-vina",
+    "label": "Minister of the Environment, Ecology and For…: Orléa Vina"
+   },
+   {
+    "href": "/people/serge-gelle",
+    "label": "Secretary of State of Defence, responsible f…: Serge Gellé"
+   }
+  ]
  },
  {
   "id": "person-komi-klassou",
@@ -2406,7 +3200,21 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/faure-essozimna-gnassingbe",
+    "label": "Head of government: Faure Essozimna Gnassingbé"
+   },
+   {
+    "href": "/people/jean-lucien-savi-de-tove",
+    "label": "Head of state: Jean-Lucien Savi de Tové"
+   },
+   {
+    "href": "/people/cina-lawson",
+    "label": "Minister for the Digital Economy and Digital…: Cina Lawson"
+   }
+  ]
  },
  {
   "id": "person-lashell-adderley",
@@ -2452,7 +3260,17 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/philip-brave-davis",
+    "label": "Head of government: Philip \"Brave\" Davis"
+   },
+   {
+    "href": "/people/john-a-rolle",
+    "label": "Central bank: John A. Rolle"
+   }
+  ]
  },
  {
   "id": "person-lorenzo-fontana",
@@ -2556,7 +3374,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/giorgia-meloni",
+    "label": "Head of government: Giorgia Meloni"
+   },
+   {
+    "href": "/people/sergio-mattarella",
+    "label": "Head of state: Sergio Mattarella"
+   },
+   {
+    "href": "/people/fabio-panetta",
+    "label": "Central bank: Fabio Panetta"
+   },
+   {
+    "href": "/people/adolfo-urso",
+    "label": "Italian Minister of Economic Development: Adolfo Urso"
+   },
+   {
+    "href": "/people/anna-maria-bernini",
+    "label": "Minister of Universities, Science and Techno…: Anna Maria Bernini"
+   },
+   {
+    "href": "/people/antonio-tajani",
+    "label": "Italian Minister of Foreign Affairs: Antonio Tajani"
+   },
+   {
+    "href": "/people/carlo-nordio",
+    "label": "Italian Minister of Justice: Carlo Nordio"
+   },
+   {
+    "href": "/people/francesco-lollobrigida",
+    "label": "Italian Minister of Agriculture: Francesco Lollobrigida"
+   }
+  ]
  },
  {
   "id": "person-mahinda-yapa-abeywardena",
@@ -2628,7 +3480,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/harini-amarasuriya",
+    "label": "Head of government: Harini Amarasuriya"
+   },
+   {
+    "href": "/people/anura-kurankan-dissanayake",
+    "label": "Head of state: Anura Kurankan Dissanayake"
+   },
+   {
+    "href": "/people/ali-sabry",
+    "label": "Minister of Foreign Affairs of Sri Lanka: Ali Sabry"
+   },
+   {
+    "href": "/people/bandula-gunawardane",
+    "label": "Minister of Transport: Bandula Gunawardane"
+   },
+   {
+    "href": "/people/dinesh-gunawardena",
+    "label": "Minister of Home Affairs: Dinesh Gunawardena"
+   },
+   {
+    "href": "/people/kanchana-wijesekera",
+    "label": "Minister of Energy: Kanchana Wijesekera"
+   },
+   {
+    "href": "/people/mahinda-amaraweera",
+    "label": "Minister of Agriculture: Mahinda Amaraweera"
+   },
+   {
+    "href": "/people/nalin-fernando",
+    "label": "Minister of Trade: Nalin Fernando"
+   }
+  ]
  },
  {
   "id": "person-marcus-stephen",
@@ -2716,7 +3602,13 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/david-adeang",
+    "label": "Head of state: David Adeang"
+   }
+  ]
  },
  {
   "id": "person-masakazu-sekiguchi",
@@ -2788,7 +3680,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/sanae-takaichi",
+    "label": "Head of government: Sanae Takaichi"
+   },
+   {
+    "href": "/people/naruhito",
+    "label": "Head of state: Naruhito"
+   },
+   {
+    "href": "/people/kazuo-ueda",
+    "label": "Central bank: Kazuo Ueda"
+   },
+   {
+    "href": "/people/katsunobu-kato",
+    "label": "Minister of Finance: Katsunobu Kato"
+   },
+   {
+    "href": "/people/shinjiro-koizumi",
+    "label": "Minister of Defense of Japan: Shinjirō Koizumi"
+   },
+   {
+    "href": "/people/shunichi-suzuki",
+    "label": "Minister of State for Financial Services: Shun'ichi Suzuki"
+   },
+   {
+    "href": "/people/taro-kono",
+    "label": "Minister for Digital Transformation: Taro Kono"
+   },
+   {
+    "href": "/people/yoko-kamikawa",
+    "label": "Minister for Foreign Affairs: Yōko Kamikawa"
+   }
+  ]
  },
  {
   "id": "person-masud-gharahkhani",
@@ -2853,7 +3779,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/jonas-gahr-st-re",
+    "label": "Head of government: Jonas Gahr Støre"
+   },
+   {
+    "href": "/people/haakon-viii",
+    "label": "Head of state: Haakon VIII"
+   },
+   {
+    "href": "/people/ida-wolden-bache",
+    "label": "Central bank: Ida Wolden Bache"
+   },
+   {
+    "href": "/people/andreas-bjelland-eriksen",
+    "label": "Minister of Climate and the Environment: Andreas Bjelland Eriksen"
+   },
+   {
+    "href": "/people/eirik-kristoffersen",
+    "label": "Chief of Defence of Norway: Eirik Kristoffersen"
+   },
+   {
+    "href": "/people/espen-barth-eide",
+    "label": "Foreign Minister of Norway: Espen Barth Eide"
+   },
+   {
+    "href": "/people/jon-ivar-nygard",
+    "label": "Minister of Transport and Communications: Jon-Ivar Nygård"
+   },
+   {
+    "href": "/people/nils-kristen-sandtr-en",
+    "label": "Minister of Agriculture and Food: Nils Kristen Sandtrøen"
+   }
+  ]
  },
  {
   "id": "person-miguel-angel-torres",
@@ -2918,7 +3878,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.749Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/jose-enrique-jeri-ore",
+    "label": "Head of government: José Enrique Jerí Oré"
+   },
+   {
+    "href": "/people/keiko-fujimori",
+    "label": "Head of state: Keiko Fujimori"
+   },
+   {
+    "href": "/people/julio-velarde",
+    "label": "Central bank: Julio Velarde"
+   },
+   {
+    "href": "/people/carlos-espa",
+    "label": "Minister of Foreign Affairs of Peru: Carlos Espá"
+   },
+   {
+    "href": "/people/cesar-astudillo-salcedo",
+    "label": "Minister of the Interior of Peru: Cesar Astudillo Salcedo"
+   },
+   {
+    "href": "/people/elmer-cuba",
+    "label": "Minister of Economy and Finance of Peru: Elmer Cuba"
+   },
+   {
+    "href": "/people/ernesto-alvarez-miranda",
+    "label": "Minister of Justice and Human Rights: Ernesto Álvarez Miranda"
+   },
+   {
+    "href": "/people/guillermo-shinno",
+    "label": "Minister of Energy and Mines: Guillermo Shinno"
+   }
+  ]
  },
  {
   "id": "person-milos-vystrcil",
@@ -3006,7 +4000,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/andrej-babis",
+    "label": "Head of government: Andrej Babiš"
+   },
+   {
+    "href": "/people/petr-pavel",
+    "label": "Head of state: Petr Pavel"
+   },
+   {
+    "href": "/people/ales-michl",
+    "label": "Central bank: Aleš Michl"
+   },
+   {
+    "href": "/people/alena-schillerova",
+    "label": "Finance Minister of the Czech Republic: Alena Schillerová"
+   },
+   {
+    "href": "/people/jeronym-tejc",
+    "label": "Minister of Justice of the Czech Republic: Jeroným Tejc"
+   },
+   {
+    "href": "/people/petr-macinka",
+    "label": "Minister of Foreign Affairs: Petr Macinka"
+   },
+   {
+    "href": "/people/robert-plaga",
+    "label": "Minister of Education, Youth and Sports: Robert Plaga"
+   },
+   {
+    "href": "/people/adam-vojtech",
+    "label": "Minister of Health of the Czech Republic: Adam Vojtěch"
+   }
+  ]
  },
  {
   "id": "person-milton-dick",
@@ -3071,7 +4099,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/anthony-albanese",
+    "label": "Head of government: Anthony Albanese"
+   },
+   {
+    "href": "/people/michele-bullock",
+    "label": "Central bank: Michele Bullock"
+   },
+   {
+    "href": "/people/angus-campbell",
+    "label": "Chief of the Defence Force: Angus Campbell"
+   },
+   {
+    "href": "/people/stephen-gageler",
+    "label": "Chief Justice of Australia: Stephen Gageler"
+   },
+   {
+    "href": "/people/andrew-leigh",
+    "label": "Assistant Minister for Competition, Charitie…: Andrew Leigh"
+   },
+   {
+    "href": "/people/anne-aly",
+    "label": "Minister for Early Childhood Education: Anne Aly"
+   },
+   {
+    "href": "/people/anthony-chisholm",
+    "label": "Assistant Minister for Education: Anthony Chisholm"
+   },
+   {
+    "href": "/people/carol-brown",
+    "label": "Assistant Minister for Infrastructure and Tr…: Carol Brown"
+   }
+  ]
  },
  {
   "id": "person-mircea-abrudean",
@@ -3144,7 +4206,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/ilie-bolojan",
+    "label": "Head of government: Ilie Bolojan"
+   },
+   {
+    "href": "/people/nicusor-dan",
+    "label": "Head of state: Nicușor Dan"
+   },
+   {
+    "href": "/people/alexandru-nazare",
+    "label": "Minister of Finance: Alexandru Nazare"
+   },
+   {
+    "href": "/people/diana-anda-buzoianu",
+    "label": "Minister of Environment, Water and Forests: Diana-Anda Buzoianu"
+   },
+   {
+    "href": "/people/florin-ionut-barbu",
+    "label": "Minister of Agriculture of Romania: Florin-Ionuț Barbu"
+   },
+   {
+    "href": "/people/lia-savonea",
+    "label": "President of the High Court of Cassation and…: Lia Savonea"
+   },
+   {
+    "href": "/people/oana-silvia-toiu",
+    "label": "Minister of Foreign Affairs of Romania: Oana-Silvia Țoiu"
+   },
+   {
+    "href": "/people/radu-dinel-miruta",
+    "label": "Minister of National Defence: Radu-Dinel Miruță"
+   }
+  ]
  },
  {
   "id": "person-modeste-bahati-lukwebo",
@@ -3231,7 +4327,29 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/judith-suminwa-tuluka",
+    "label": "Head of government: Judith Suminwa Tuluka"
+   },
+   {
+    "href": "/people/felix-tshisekedi",
+    "label": "Head of state: Félix Tshisekedi"
+   },
+   {
+    "href": "/people/guy-kabombo-muadiamvita",
+    "label": "Minister of Defence: Guy Kabombo Muadiamvita"
+   },
+   {
+    "href": "/people/peter-kazadi",
+    "label": "Minister of Interior: Peter Kazadi"
+   },
+   {
+    "href": "/people/samuel-roger-kamba-mulamba",
+    "label": "Minister of Health of the Democratic Republi…: Samuel Roger Kamba Mulamba"
+   }
+  ]
  },
  {
   "id": "person-mohamed-ould-errachid",
@@ -3280,7 +4398,29 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/aziz-akhannouch",
+    "label": "Head of government: Aziz Akhannouch"
+   },
+   {
+    "href": "/people/mohammed-vi-of-morocco",
+    "label": "Head of state: Mohammed VI of Morocco"
+   },
+   {
+    "href": "/people/abdellatif-jouahri",
+    "label": "Central bank: Abdellatif Jouahri"
+   },
+   {
+    "href": "/people/amine-tehraoui",
+    "label": "Minister of Health and Social Protection: Amine Tehraoui"
+   },
+   {
+    "href": "/people/mohamed-saad-berrada",
+    "label": "Minister of Education: Mohamed Saad Berrada"
+   }
+  ]
  },
  {
   "id": "person-mohammad-bagher-ghalibaf",
@@ -3384,7 +4524,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/masoud-pezeshkian",
+    "label": "Head of government: Masoud Pezeshkian"
+   },
+   {
+    "href": "/people/mojtaba-khamenei",
+    "label": "Head of state: Mojtaba Khamenei"
+   },
+   {
+    "href": "/people/abbas-araghchi",
+    "label": "Foreign Affairs Minister of Iran: Abbas Araghchi"
+   },
+   {
+    "href": "/people/mohammad-eslami",
+    "label": "Vice President as Head of Atomic Energy Orga…: Mohammad Eslami"
+   },
+   {
+    "href": "/people/abbas-aliabadi",
+    "label": "Minister of Energy: Abbas Aliabadi"
+   },
+   {
+    "href": "/people/alireza-kazemi",
+    "label": "Minister of Education: Alireza Kazemi"
+   },
+   {
+    "href": "/people/eskandar-momeni",
+    "label": "Interior Minister of Iran: Eskandar Momeni"
+   },
+   {
+    "href": "/people/gholamreza-nouri-ghezeljeh",
+    "label": "Minister of Agriculture Jihad: Gholamreza Nouri Ghezeljeh"
+   }
+  ]
  },
  {
   "id": "person-moses-wetangula",
@@ -3456,7 +4630,29 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/william-ruto",
+    "label": "Head of state: William Ruto"
+   },
+   {
+    "href": "/people/aden-bare-duale",
+    "label": "Minister of Defence of Kenya: Aden Bare Duale"
+   },
+   {
+    "href": "/people/ezekiel-machogu",
+    "label": "Minister of Education of Kenya: Ezekiel Machogu"
+   },
+   {
+    "href": "/people/franklin-linturi",
+    "label": "Minister of Agriculture of Kenya: Franklin Linturi"
+   },
+   {
+    "href": "/people/susan-wafula",
+    "label": "Minister of Health of Kenya: Susan Wafula"
+   }
+  ]
  },
  {
   "id": "person-nosiviwe-mapisa-nqakula",
@@ -3528,7 +4724,29 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/matamela-cyril-ramaphosa",
+    "label": "Head of government: Matamela Cyril Ramaphosa"
+   },
+   {
+    "href": "/people/cyril-ramaphosa",
+    "label": "Head of state: Cyril Ramaphosa"
+   },
+   {
+    "href": "/people/lesetja-kganyago",
+    "label": "Central bank: Lesetja Kganyago"
+   },
+   {
+    "href": "/people/barbara-creecy",
+    "label": "Minister of Environment, Forestry and Fisher…: Barbara Creecy"
+   },
+   {
+    "href": "/people/mandisa-maya",
+    "label": "Chief Justice of South Africa: Mandisa Maya"
+   }
+  ]
  },
  {
   "id": "person-nurlanbek-shakiev",
@@ -3593,7 +4811,33 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/adylbek-kasymaliev",
+    "label": "Head of government: Adylbek Kasymaliev"
+   },
+   {
+    "href": "/people/sadyr-japarov",
+    "label": "Head of state: Sadyr Japarov"
+   },
+   {
+    "href": "/people/jeenbek-kulubaev",
+    "label": "Minister for Foreign Affairs of Kyrgyzstan: Jeenbek Kulubaev"
+   },
+   {
+    "href": "/people/askarbek-zhanybekov",
+    "label": "Minister of Agriculture, Food Industry and M…: Askarbek Zhanybekov"
+   },
+   {
+    "href": "/people/ibraev-taalaibek-omukeevich",
+    "label": "Minister of Energy: Ibraev Taalaibek Omukeevich"
+   },
+   {
+    "href": "/people/tekebaev-tilek-kydyrmaevich",
+    "label": "Minister of Transport and Communications: Tekebaev Tilek Kydyrmaevich"
+   }
+  ]
  },
  {
   "id": "person-oscar-ruben-salomon-fernandez",
@@ -3656,7 +4900,17 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/santiago-pena-palacios",
+    "label": "Head of state: Santiago Peña Palacios"
+   },
+   {
+    "href": "/people/federico-gonzalez",
+    "label": "Minister of the Interior: Federico González"
+   }
+  ]
  },
  {
   "id": "person-ousmane-bougouma",
@@ -3719,7 +4973,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/rimtalba-jean-emmanuel-ouedraogo",
+    "label": "Head of government: Rimtalba Jean Emmanuel Ouedraogo"
+   },
+   {
+    "href": "/people/ibrahim-traore",
+    "label": "Head of state: Ibrahim Traoré"
+   },
+   {
+    "href": "/people/jean-claude-kassi-brou",
+    "label": "Central bank: Jean-Claude Kassi Brou"
+   },
+   {
+    "href": "/people/aminata-zerbo-sabane",
+    "label": "Minister of Digital Transition, Posts and El…: Aminata Zerbo-Sabané"
+   },
+   {
+    "href": "/people/aboubacar-nacanabo",
+    "label": "Minister of Finance of Burkina Faso: Aboubacar Nacanabo"
+   },
+   {
+    "href": "/people/adjima-thiombiano",
+    "label": "Minister of Higher Education of Burkina Faso: Adjima Thiombiano"
+   },
+   {
+    "href": "/people/celestin-simpore",
+    "label": "Minister of National Defence of Bukina Faso: Célestin Simporé"
+   },
+   {
+    "href": "/people/ismael-sombie",
+    "label": "Minister of Agriculture: Ismaël Sombié"
+   }
+  ]
  },
  {
   "id": "person-patricia-deveaux",
@@ -3783,7 +5071,17 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/philip-brave-davis",
+    "label": "Head of government: Philip \"Brave\" Davis"
+   },
+   {
+    "href": "/people/john-a-rolle",
+    "label": "Central bank: John A. Rolle"
+   }
+  ]
  },
  {
   "id": "person-paulina-nunez-urrutia",
@@ -3848,7 +5146,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/gabriel-boric",
+    "label": "Head of government: Gabriel Boric"
+   },
+   {
+    "href": "/people/jose-antonio-kast",
+    "label": "Head of state: José Antonio Kast"
+   },
+   {
+    "href": "/people/rosanna-costa",
+    "label": "Central bank: Rosanna Costa"
+   },
+   {
+    "href": "/people/francisco-perez-mackenna",
+    "label": "minister of Foreign Affairs of Chile: Francisco Pérez Mackenna"
+   },
+   {
+    "href": "/people/jorge-poblete-aedo",
+    "label": "undersecretary of education of Chile: Jorge Poblete Aedo"
+   },
+   {
+    "href": "/people/jorge-quiroz",
+    "label": "Chilean Minister of Finance: Jorge Quiroz"
+   },
+   {
+    "href": "/people/aldo-valle",
+    "label": "Minister of Science, Technology, Knowledge a…: Aldo Valle"
+   },
+   {
+    "href": "/people/carolina-toha",
+    "label": "Interior and Public Security Minister of Chile: Carolina Tohá"
+   }
+  ]
  },
  {
   "id": "person-peter-de-roover",
@@ -3913,7 +5245,37 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/bart-de-wever",
+    "label": "Head of government: Bart De Wever"
+   },
+   {
+    "href": "/people/philippe-of-belgium",
+    "label": "Head of state: Philippe of Belgium"
+   },
+   {
+    "href": "/people/pierre-wunsch",
+    "label": "Central bank: Pierre Wunsch"
+   },
+   {
+    "href": "/people/jan-jambon",
+    "label": "Minister of Finance of Belgium: Jan Jambon"
+   },
+   {
+    "href": "/people/theo-francken",
+    "label": "Minister of Defence of Belgium: Theo Francken"
+   },
+   {
+    "href": "/people/annelies-verlinden",
+    "label": "Minister of Justice of Belgium: Annelies Verlinden"
+   },
+   {
+    "href": "/people/maxime-prevot",
+    "label": "Minister of Foreign Affairs in Belgium: Maxime Prévot"
+   }
+  ]
  },
  {
   "id": "person-peterson-jibas",
@@ -3958,7 +5320,33 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/hilda-heine",
+    "label": "Head of state: Hilda Heine"
+   },
+   {
+    "href": "/people/jack-j-ading",
+    "label": "Minister of Justice, Immigration, and Labour: Jack J. Ading"
+   },
+   {
+    "href": "/people/joe-bejang",
+    "label": "Minister of Health: Joe Bejang"
+   },
+   {
+    "href": "/people/kessai-note",
+    "label": "Minister of Transportation and Communication: Kessai Note"
+   },
+   {
+    "href": "/people/kitlang-kabua",
+    "label": "Minister of Foreign Affairs: Kitlang Kabua"
+   },
+   {
+    "href": "/people/wilbur-heine",
+    "label": "Minister of Education: Wilbur Heine"
+   }
+  ]
  },
  {
   "id": "person-phandu-skelemani",
@@ -4031,7 +5419,37 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/duma-boko",
+    "label": "Head of state: Duma Boko"
+   },
+   {
+    "href": "/people/anna-mokgethi",
+    "label": "Minister of Labour and Home Affairs: Anna Mokgethi"
+   },
+   {
+    "href": "/people/douglas-letsholathebe",
+    "label": "Minister of Education and Skills Development: Douglas Letsholathebe"
+   },
+   {
+    "href": "/people/eric-molale",
+    "label": "Minister of Transport and Public Works: Eric Molale"
+   },
+   {
+    "href": "/people/fedelis-molao",
+    "label": "Minister of Agricultural Development and Foo…: Fedelis Molao"
+   },
+   {
+    "href": "/people/kagiso-mmusi",
+    "label": "Minister of Defence and Security: Kagiso Mmusi"
+   },
+   {
+    "href": "/people/thulaganyo-segokgo",
+    "label": "Minister of Communications, Knowledge and Te…: Thulaganyo Segokgo"
+   }
+  ]
  },
  {
   "id": "person-raja-riaz-ahmad",
@@ -4096,7 +5514,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/muhammad-shehbaz-sharif",
+    "label": "Head of government: Muhammad Shehbaz Sharif"
+   },
+   {
+    "href": "/people/asif-ali-zardari",
+    "label": "Head of state: Asif Ali Zardari"
+   },
+   {
+    "href": "/people/ahad-cheema",
+    "label": "Federal Minister for Economic Affairs (Pakis…: Ahad Cheema"
+   },
+   {
+    "href": "/people/ishaq-dar",
+    "label": "Federal Minister for Foreign Affairs: Ishaq Dar"
+   },
+   {
+    "href": "/people/jam-kamal-khan",
+    "label": "Federal Minister for Commerce: Jam Kamal Khan"
+   },
+   {
+    "href": "/people/khalid-maqbool-sidique",
+    "label": "Federal Minister for Science and Technology: Khalid Maqbool Sidique"
+   },
+   {
+    "href": "/people/khawaja-muhammad-asif",
+    "label": "Federal Minister for Defence: Khawaja Muhammad Asif"
+   },
+   {
+    "href": "/people/mohsin-raza-naqvi",
+    "label": "Federal Minister for Interior: Mohsin Raza Naqvi"
+   }
+  ]
  },
  {
   "id": "person-richard-rasi",
@@ -4185,7 +5637,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/robert-fico",
+    "label": "Head of government: Robert Fico"
+   },
+   {
+    "href": "/people/peter-pellegrini",
+    "label": "Head of state: Peter Pellegrini"
+   },
+   {
+    "href": "/people/peter-kazimir",
+    "label": "Central bank: Peter Kažimír"
+   },
+   {
+    "href": "/people/boris-susko",
+    "label": "Minister of Justice: Boris Susko"
+   },
+   {
+    "href": "/people/denisa-sakova",
+    "label": "Minister of Economy: Denisa Saková"
+   },
+   {
+    "href": "/people/jozef-raz-jr",
+    "label": "Minister of Transport and Construction of th…: Jozef Ráž Jr."
+   },
+   {
+    "href": "/people/juraj-blanar",
+    "label": "Minister of Foreign and European Affairs of …: Juraj Blanár"
+   },
+   {
+    "href": "/people/kamil-sasko",
+    "label": "Minister of Health of the Slovak Republic: Kamil Šaško"
+   }
+  ]
  },
  {
   "id": "person-seoule-simeon",
@@ -4272,7 +5758,17 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/jotham-napat",
+    "label": "Head of government: Jotham Napat"
+   },
+   {
+    "href": "/people/nikenike-vurobaravu",
+    "label": "Head of state: Nikenike Vurobaravu"
+   }
+  ]
  },
  {
   "id": "person-shafiqur-rahman",
@@ -4337,7 +5833,37 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/tarique-rahman",
+    "label": "Head of government: Tarique Rahman"
+   },
+   {
+    "href": "/people/mohammad-shahabuddin-chuppi",
+    "label": "Head of state: Mohammad Shahabuddin Chuppi"
+   },
+   {
+    "href": "/people/asad-alam-siam",
+    "label": "Foreign Secretary of Bangladesh: Asad Alam Siam"
+   },
+   {
+    "href": "/people/mustafa-kamal",
+    "label": "Minister of Finance: Mustafa Kamal"
+   },
+   {
+    "href": "/people/obaidul-quader",
+    "label": "Minister of Road Transport and Bridges: Obaidul Quader"
+   },
+   {
+    "href": "/people/syed-refaat-ahmed",
+    "label": "Chief Justice of Bangladesh: Syed Refaat Ahmed"
+   },
+   {
+    "href": "/people/samanta-lal-sen",
+    "label": "Minister of Health and Family Welfare: Samanta Lal Sen"
+   }
+  ]
  },
  {
   "id": "person-simplice-sarandji",
@@ -4410,7 +5936,29 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/felix-moloua",
+    "label": "Head of government: Félix Moloua"
+   },
+   {
+    "href": "/people/faustin-archange-touadera",
+    "label": "Head of state: Faustin-Archange Touadéra"
+   },
+   {
+    "href": "/people/bienvenu-zokoue",
+    "label": "Minister of Interior and Public Security: Bienvenu Zokoué"
+   },
+   {
+    "href": "/people/fatima-haram-acyl",
+    "label": "Minister Delegate for Finance: Fatima Haram Acyl"
+   },
+   {
+    "href": "/people/marc-mandaba",
+    "label": "Minister of Economy, Planning and Internatio…: Marc Mandaba"
+   }
+  ]
  },
  {
   "id": "person-sorin-grindeanu",
@@ -4530,7 +6078,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/ilie-bolojan",
+    "label": "Head of government: Ilie Bolojan"
+   },
+   {
+    "href": "/people/nicusor-dan",
+    "label": "Head of state: Nicușor Dan"
+   },
+   {
+    "href": "/people/alexandru-nazare",
+    "label": "Minister of Finance: Alexandru Nazare"
+   },
+   {
+    "href": "/people/diana-anda-buzoianu",
+    "label": "Minister of Environment, Water and Forests: Diana-Anda Buzoianu"
+   },
+   {
+    "href": "/people/florin-ionut-barbu",
+    "label": "Minister of Agriculture of Romania: Florin-Ionuț Barbu"
+   },
+   {
+    "href": "/people/lia-savonea",
+    "label": "President of the High Court of Cassation and…: Lia Savonea"
+   },
+   {
+    "href": "/people/oana-silvia-toiu",
+    "label": "Minister of Foreign Affairs of Romania: Oana-Silvia Țoiu"
+   },
+   {
+    "href": "/people/radu-dinel-miruta",
+    "label": "Minister of National Defence: Radu-Dinel Miruță"
+   }
+  ]
  },
  {
   "id": "person-steve-scalise",
@@ -4650,7 +6232,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/donald-trump",
+    "label": "Head of state: Donald Trump"
+   },
+   {
+    "href": "/people/kevin-warsh",
+    "label": "Central bank: Kevin Warsh"
+   },
+   {
+    "href": "/people/alexia-latortue",
+    "label": "Assistant Secretary of the Treasury for Inte…: Alexia Latortue"
+   },
+   {
+    "href": "/people/ben-harris",
+    "label": "Assistant Secretary of the Treasury for Econ…: Ben Harris"
+   },
+   {
+    "href": "/people/brandon-beach",
+    "label": "Treasurer of the United States: Brandon Beach"
+   },
+   {
+    "href": "/people/brooke-rollins",
+    "label": "United States Secretary of Agriculture: Brooke Rollins"
+   },
+   {
+    "href": "/people/chris-wright",
+    "label": "United States Secretary of Energy: Chris Wright"
+   },
+   {
+    "href": "/people/doug-burgum",
+    "label": "United States Secretary of the Interior: Doug Burgum"
+   }
+  ]
  },
  {
   "id": "person-theodore-datouo",
@@ -4700,7 +6316,17 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/joseph-ngute",
+    "label": "Head of government: Joseph Ngute"
+   },
+   {
+    "href": "/people/paul-biya",
+    "label": "Head of state: Paul Biya"
+   }
+  ]
  },
  {
   "id": "person-tulia-ackson",
@@ -4765,7 +6391,41 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/samia-suluhu-hassan",
+    "label": "Head of state: Samia Suluhu Hassan"
+   },
+   {
+    "href": "/people/emmanuel-tutuba",
+    "label": "Central bank: Emmanuel Tutuba"
+   },
+   {
+    "href": "/people/adolf-mkenda",
+    "label": "Minister of Education, Science, Technology a…: Adolf Mkenda"
+   },
+   {
+    "href": "/people/ashatu-kijaji",
+    "label": "Minister of Industry, Trade and Investment: Ashatu Kijaji"
+   },
+   {
+    "href": "/people/doto-biteko",
+    "label": "Minister of Energy: Doto Biteko"
+   },
+   {
+    "href": "/people/hamad-masauni",
+    "label": "Minister of Home Affairs: Hamad Masauni"
+   },
+   {
+    "href": "/people/hussein-bashe",
+    "label": "Minister of Agriculture: Hussein Bashe"
+   },
+   {
+    "href": "/people/nape-nnauye",
+    "label": "Minister of Communication, Science and Techn…: Nape Nnauye"
+   }
+  ]
  },
  {
   "id": "person-valerie-woods",
@@ -4829,7 +6489,33 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "female"
+  "gender": "female",
+  "relatedPeople": [
+   {
+    "href": "/people/johnny-briceno",
+    "label": "Head of government: Johnny Briceño"
+   },
+   {
+    "href": "/people/louise-blenman",
+    "label": "Chief Justice of Belize: Louise Blenman"
+   },
+   {
+    "href": "/people/anthony-mahler",
+    "label": "Minister of Youth, Sports and Transport: Anthony Mahler"
+   },
+   {
+    "href": "/people/francis-fonseca",
+    "label": "Minister of Foreign Affairs: Francis Fonseca"
+   },
+   {
+    "href": "/people/kevin-bernard",
+    "label": "Minister of Health: Kevin Bernard"
+   },
+   {
+    "href": "/people/oscar-requena",
+    "label": "Minister of Education, Culture, Science & Te…: Oscar Requena"
+   }
+  ]
  },
  {
   "id": "person-vital-kamerhe",
@@ -4917,6 +6603,28 @@
   "reviewIntervalDays": 7,
   "created_at": "2026-09-02T12:39:19.003Z",
   "updated_at": "2026-09-02T12:48:59.750Z",
-  "gender": "male"
+  "gender": "male",
+  "relatedPeople": [
+   {
+    "href": "/people/judith-suminwa-tuluka",
+    "label": "Head of government: Judith Suminwa Tuluka"
+   },
+   {
+    "href": "/people/felix-tshisekedi",
+    "label": "Head of state: Félix Tshisekedi"
+   },
+   {
+    "href": "/people/guy-kabombo-muadiamvita",
+    "label": "Minister of Defence: Guy Kabombo Muadiamvita"
+   },
+   {
+    "href": "/people/peter-kazadi",
+    "label": "Minister of Interior: Peter Kazadi"
+   },
+   {
+    "href": "/people/samuel-roger-kamba-mulamba",
+    "label": "Minister of Health of the Democratic Republi…: Samuel Roger Kamba Mulamba"
+   }
+  ]
  }
 ]
