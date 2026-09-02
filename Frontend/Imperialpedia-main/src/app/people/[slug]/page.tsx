@@ -20,12 +20,16 @@ import { PEOPLE_HUB_MIN } from "@/modules/seo/services/sitemap-service";
 import { PersonCard } from "@/components/people/PersonCard";
 import type { PersonEntity, PersonPosition } from "@/types/person";
 import countryIndicators from "@/data/countries/indicators.json";
+import countryRecords from "@/data/countries/countries.json";
 import {
   composeOfficeContext,
   composeCountryContext,
   composeSuccessionContext,
   composeMethodology,
   composeTenureAnalysis,
+  composeBackground,
+  composeTrend,
+  composeStructure,
 } from "@/lib/data/person-prose";
 
 type Params = Promise<{ slug: string }>;
@@ -356,6 +360,14 @@ export default async function PersonPage({ params }: { params: Params }) {
   const successionContext = composeSuccessionContext(person, office);
   const methodology = composeMethodology(person);
   const tenureAnalysis = composeTenureAnalysis(person, office);
+  const background = composeBackground(person);
+  // The economy a leader is judged against — same World Bank series the
+  // country page uses, so the two never disagree.
+  const econTrend = composeTrend(person.country ?? "", snapshot);
+  const econStructure = composeStructure(person.country ?? "", snapshot);
+  const countrySlug = (countryRecords as Array<{ slug: string; iso2?: string }>).find(
+    (c) => c.iso2 === office?.iso2,
+  )?.slug;
 
   const glance: Array<[string, React.ReactNode]> = [
     ["Full name", person.fullName],
@@ -653,6 +665,17 @@ export default async function PersonPage({ params }: { params: Params }) {
               </div>
             )}
 
+            {background.length > 0 && (
+              <div className="mt-14">
+                <SectionRule label="Background" />
+                {background.map((para, i) => (
+                  <p key={i} className="mb-4 text-[15px] leading-relaxed text-foreground/90">
+                    {para}
+                  </p>
+                ))}
+              </div>
+            )}
+
             {countryContext.length > 0 && (
               <div className="mt-14">
                 <SectionRule label={`${person.country} in context`} />
@@ -661,6 +684,26 @@ export default async function PersonPage({ params }: { params: Params }) {
                     {para}
                   </p>
                 ))}
+                {econTrend.map((para, i) => (
+                  <p key={`tr-${i}`} className="mb-4 text-[15px] leading-relaxed text-foreground/90">
+                    {para}
+                  </p>
+                ))}
+                {econStructure.map((para, i) => (
+                  <p key={`st-${i}`} className="mb-4 text-[15px] leading-relaxed text-foreground/90">
+                    {para}
+                  </p>
+                ))}
+                {person.country && countrySlug && (
+                  <p className="mb-4 text-[15px] leading-relaxed text-foreground/90">
+                    Fuller detail — capital, currency, official language, the decade of GDP data and a
+                    comparison with regional peers — is on the{" "}
+                    <Link href={`/countries/${countrySlug}`} className="text-primary hover:underline">
+                      {person.country} country page
+                    </Link>
+                    .
+                  </p>
+                )}
                 {coOfficials.length > 0 && (
                   <p className="mt-5 text-[15px] leading-relaxed text-foreground/90">
                     Also covered in {person.country}:{" "}
@@ -711,8 +754,8 @@ export default async function PersonPage({ params }: { params: Params }) {
               <section>
                 <RailHeading>Key policy areas</RailHeading>
                 <ul className="space-y-2">
-                  {person.policyAreas.map((l) => (
-                    <li key={l.href}>
+                  {person.policyAreas.map((l, i) => (
+                    <li key={`${l.href}-${i}`}>
                       <Link
                         href={l.href}
                         className="block py-1.5 text-sm font-medium text-foreground transition-colors hover:text-primary"
@@ -729,8 +772,8 @@ export default async function PersonPage({ params }: { params: Params }) {
               <section>
                 <RailHeading>International relations</RailHeading>
                 <ul className="space-y-2">
-                  {person.internationalRelations.map((l) => (
-                    <li key={l.href}>
+                  {person.internationalRelations.map((l, i) => (
+                    <li key={`${l.href}-${i}`}>
                       <Link
                         href={l.href}
                         className="block py-1.5 text-sm font-medium text-foreground transition-colors hover:text-primary"
@@ -747,8 +790,8 @@ export default async function PersonPage({ params }: { params: Params }) {
               <section>
                 <RailHeading>Succession</RailHeading>
                 <ul className="space-y-2">
-                  {person.relatedPeople.map((l) => (
-                    <li key={l.href}>
+                  {person.relatedPeople.map((l, i) => (
+                    <li key={`${l.href}-${i}`}>
                       <Link
                         href={l.href}
                         className="block py-1.5 text-sm font-medium text-foreground transition-colors hover:text-primary"
@@ -765,9 +808,9 @@ export default async function PersonPage({ params }: { params: Params }) {
               <section>
                 <RailHeading>Related regions</RailHeading>
                 <div className="flex flex-wrap gap-2">
-                  {person.relatedRegions.map((l) => (
+                  {person.relatedRegions.map((l, i) => (
                     <Link
-                      key={l.href}
+                      key={`${l.href}-${i}`}
                       href={l.href}
                       className="rounded-full bg-muted/50 px-4 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
                     >
@@ -822,8 +865,8 @@ export default async function PersonPage({ params }: { params: Params }) {
             <section>
               <RailHeading>Sources &amp; verification</RailHeading>
               <ul className="space-y-3">
-                {person.sources.map((s) => (
-                  <li key={s.url} className="text-sm leading-snug">
+                {person.sources.map((s, i) => (
+                  <li key={`${s.url}-${i}`} className="text-sm leading-snug">
                     <span className="mr-2 rounded bg-muted px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
                       Tier {s.tier}
                     </span>

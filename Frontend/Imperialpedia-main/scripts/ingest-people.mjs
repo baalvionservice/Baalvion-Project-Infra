@@ -252,7 +252,7 @@ async function downloadPhoto(thumbUrl, dest) {
  * predecessor/successor edges that turn isolated pages into a graph.
  */
 async function enrich(qids) {
-  const data = new Map(qids.map((q) => [q, { careers: [], education: [], occupations: [], citizenship: [], prev: [], next: [], birthName: undefined, social: undefined }]));
+  const data = new Map(qids.map((q) => [q, { careers: [], education: [], occupations: [], citizenship: [], prev: [], next: [], birthName: undefined, social: undefined, languages: [], awards: [] }]));
   const BATCH = 60;
 
   for (let i = 0; i < qids.length; i += BATCH) {
@@ -293,11 +293,12 @@ async function enrich(qids) {
     // Biographical attributes.
     try {
       const rows = await sparql(`
-        SELECT ?p ?eduLabel ?occLabel ?citLabel ?birthName ?social WHERE {
+        SELECT ?p ?eduLabel ?occLabel ?citLabel ?birthName ?social ?langLabel ?awardLabel WHERE {
           VALUES ?p { ${values} }
           OPTIONAL { ?p wdt:P69 ?edu } OPTIONAL { ?p wdt:P106 ?occ }
           OPTIONAL { ?p wdt:P27 ?cit } OPTIONAL { ?p wdt:P1477 ?birthName }
           OPTIONAL { ?p wdt:P2002 ?social }
+          OPTIONAL { ?p wdt:P1412 ?lang } OPTIONAL { ?p wdt:P166 ?award }
           SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" }
         }`);
       for (const r of rows) {
@@ -313,6 +314,8 @@ async function enrich(qids) {
         }
         push(d.occupations, v(r, 'occLabel'));
         push(d.citizenship, v(r, 'citLabel'));
+        push(d.languages, v(r, 'langLabel'));
+        push(d.awards, v(r, 'awardLabel'));
         if (!d.birthName && v(r, 'birthName')) d.birthName = v(r, 'birthName');
         if (!d.social && v(r, 'social')) d.social = v(r, 'social');
       }
@@ -638,6 +641,8 @@ async function main() {
       ...(extra?.citizenship?.length ? { nationality: extra.citizenship[0] } : {}),
       ...(extra?.education?.length ? { education: extra.education.slice(0, 4) } : {}),
       ...(extra?.occupations?.length ? { occupations: extra.occupations.slice(0, 4) } : {}),
+      ...(extra?.languages?.length ? { languages: extra.languages.slice(0, 5) } : {}),
+      ...(extra?.awards?.length ? { awards: extra.awards.slice(0, 5) } : {}),
       relatedRegions: regionLinks(primary.iso2),
       ...(primary.officeQid && histories.get(primary.officeQid)?.length
         ? {

@@ -88,6 +88,10 @@ export interface PersonEntity extends BaseEntity {
   education?: string[];
   /** Recorded occupations beyond the office itself. */
   occupations?: string[];
+  /** Languages spoken, written or signed, as recorded. */
+  languages?: string[];
+  /** Honours and awards received. */
+  awards?: string[];
 
   /** Previous holders of the primary office, latest first — real succession. */
   officeHistory?: { name: string; slug?: string; start?: string; end?: string }[];

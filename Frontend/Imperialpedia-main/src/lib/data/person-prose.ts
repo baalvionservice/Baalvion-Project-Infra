@@ -294,6 +294,53 @@ export function composeTenureAnalysis(
 }
 
 /**
+ * Background beyond the office: languages, honours, prior professions. Only
+ * what is on the record, and phrased so a sparse entry simply produces a
+ * shorter passage rather than a padded one.
+ */
+export function composeBackground(person: PersonEntity): string[] {
+  const seed = seedOf(person.slug);
+  const first = person.name.split(' ')[0];
+  const out: string[] = [];
+
+  const langs = person.languages ?? [];
+  if (langs.length) {
+    out.push(
+      langs.length === 1
+        ? `${first} is recorded as speaking, writing or signing ${langs[0]}.`
+        : variant(seed, 6, [
+            `Languages on record for ${first} are ${joinListLocal(langs.slice(0, 4))}.`,
+            `${first} is recorded as using ${joinListLocal(langs.slice(0, 4))}.`,
+          ]),
+    );
+  }
+
+  const awards = person.awards ?? [];
+  if (awards.length) {
+    out.push(
+      awards.length === 1
+        ? `${first} has received ${awards[0]}.`
+        : `Honours and awards on record include ${joinListLocal(awards.slice(0, 4))}.`,
+    );
+  }
+
+  const occ = (person.occupations ?? []).filter((o) => !/politician/i.test(o));
+  const edu = person.education ?? [];
+  if (occ.length && edu.length) {
+    out.push(
+      `That background — ${joinListLocal(occ.slice(0, 3))}, after study at ${joinListLocal(edu.slice(0, 2))} — is the route into public office recorded here; it is not a complete career history, only what the sources below establish.`,
+    );
+  }
+
+  return out;
+}
+
+function joinListLocal(items: string[]): string {
+  if (items.length <= 1) return items[0] ?? '';
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+/**
  * How this particular profile is sourced and kept current. Specific to the
  * record — source count, tier mix, review cadence, what is deliberately
  * missing — rather than a boilerplate trust badge. If a page cannot be
@@ -334,3 +381,191 @@ export function composeMethodology(person: PersonEntity): string[] {
 }
 
 export { fmt, monthYear, usd, num };
+
+/* ── Country prose ──────────────────────────────────────────────────────── */
+
+export interface CountryLeaderLite {
+  name: string;
+  office: string;
+  officeType?: string;
+  start?: string;
+}
+
+/**
+ * How the country's executive is arranged, described from the offices actually
+ * on file rather than assumed. Whether a state separates head of state from
+ * head of government is the fact most often got wrong in coverage.
+ */
+export function composeGovernmentStructure(
+  countryName: string,
+  leaders: CountryLeaderLite[],
+): string[] {
+  const hog = leaders.find((l) => l.officeType === 'head-of-government');
+  const hos = leaders.find((l) => l.officeType === 'head-of-state');
+  const bank = leaders.find((l) => l.officeType === 'central-bank');
+  const name = theCountry(countryName);
+  const out: string[] = [];
+
+  if (hog && hos) {
+    out.push(
+      `${name} separates its two senior offices. ${hos.name} serves as ${hos.office}, the head of state, while ${hog.name} is ${hog.office} and directs the government day to day. Statements carry different weight depending on which office they come from, and conflating the two is the most common error in reporting on ${name}.`,
+    );
+  } else if (hos && !hog) {
+    out.push(
+      `In ${name} the head of state also leads the government: ${hos.name} holds the office of ${hos.office}, combining representation of the state with executive authority rather than splitting them between a president and a prime minister.`,
+    );
+  } else if (hog) {
+    out.push(
+      `${hog.name} holds the office of ${hog.office}, directing the executive and carrying political responsibility for government policy.`,
+    );
+  }
+
+  if (bank) {
+    out.push(
+      `Monetary policy sits outside that structure by design. ${bank.name} holds the office of ${bank.office}, setting official interest rates independently of the electoral cycle — an arrangement intended to stop short-term political pressure translating into inflation.`,
+    );
+  }
+
+  return out;
+}
+
+/**
+ * Where the country sits among its peers. Ranks are computed across the
+ * countries we actually hold figures for, and the sentence says so — an
+ * unqualified "12th largest economy" would be a claim the data cannot support.
+ */
+export function composeStanding(
+  countryName: string,
+  gdp: number | undefined,
+  gdpPerCapita: number | undefined,
+  allGdp: number[],
+  regionGdp: number[],
+  regionName: string,
+): string[] {
+  if (!gdp || allGdp.length < 20) return [];
+  const name = theCountry(countryName);
+  const out: string[] = [];
+
+  const globalRank = allGdp.filter((v) => v > gdp).length + 1;
+  const regionRank = regionGdp.filter((v) => v > gdp).length + 1;
+  const share = (gdp / allGdp.reduce((a, b) => a + b, 0)) * 100;
+
+  out.push(
+    `Measured by nominal GDP, ${name} ranks ${ordinal(globalRank)} of the ${allGdp.length} economies Imperialpedia holds World Bank figures for, and ${ordinal(regionRank)} of ${regionGdp.length} in ${regionName}. That is roughly ${share < 0.1 ? 'under 0.1' : share.toFixed(1)}% of the combined output of those economies.`,
+  );
+
+  if (gdpPerCapita) {
+    out.push(
+      `Nominal GDP measures the size of an economy, not the prosperity of the people in it: on a per-capita basis ${name} records ${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(gdpPerCapita)}. Large populations produce large totals, so the two figures answer different questions and are routinely quoted interchangeably when they should not be.`,
+    );
+  }
+
+  return out;
+}
+
+function ordinal(n: number): string {
+  const s = ['th', 'st', 'nd', 'rd'];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] ?? s[v] ?? s[0]);
+}
+
+/** How a country record is sourced and refreshed. */
+export function composeCountryMethodology(countryName: string, hasLeaders: boolean): string[] {
+  const name = theCountry(countryName);
+  return [
+    `Economic figures on this page come from the World Bank's open data series, taken at the latest year available for each indicator rather than a single common year — which is why the dates beside them differ. None is a live reading, and each is labelled with the year it describes.`,
+    hasLeaders
+      ? `Leadership is joined from Imperialpedia's people records rather than restated here, so a country page and the profiles it links to cannot drift apart. Each office is stored as a dated record: when a holder changes, a new record is added and the previous one closed rather than the history being rewritten.`
+      : `No current officeholders are recorded for ${name} yet. Leadership will appear here automatically once those profiles exist, rather than being written in by hand and left to go stale.`,
+    `Identity data — capital, currency, official language and ISO codes — comes from Wikidata. Where a field is missing from the source it is left out rather than filled with a plausible guess.`,
+  ];
+}
+
+export interface WideIndicators {
+  gdp?: Indicator;
+  gdpGrowth?: Indicator;
+  gdpPerCapita?: Indicator;
+  population?: Indicator;
+  inflation?: Indicator;
+  unemployment?: Indicator;
+  exports?: Indicator;
+  imports?: Indicator;
+  fdi?: Indicator;
+  lifeExpectancy?: Indicator;
+  urbanPopulation?: Indicator;
+  gdpSeries?: { year: string; value: number }[];
+}
+
+/**
+ * The decade in one paragraph, computed from the World Bank series rather than
+ * asserted. A country whose series is short gets a shorter passage.
+ */
+export function composeTrend(countryName: string, ind: WideIndicators | undefined): string[] {
+  const series = ind?.gdpSeries;
+  if (!series || series.length < 3) return [];
+  const name = theCountry(countryName);
+  const first = series[0];
+  const last = series[series.length - 1];
+  const change = ((last.value - first.value) / first.value) * 100;
+  const peak = series.reduce((a, b) => (b.value > a.value ? b : a));
+  const out: string[] = [];
+
+  out.push(
+    `Across the ${series.length} years the World Bank reports between ${first.year} and ${last.year}, nominal GDP moved from ${usd(first.value)} to ${usd(last.value)} — a change of ${change >= 0 ? '+' : ''}${change.toFixed(0)}% in current US dollars. These are nominal figures, so part of any increase reflects prices rather than additional output, and dollar conversion means exchange-rate moves show up here too.`,
+  );
+
+  if (peak.year !== last.year) {
+    out.push(
+      `The highest figure in that window was ${usd(peak.value)} in ${peak.year}, above the most recent reading — a pattern that in current-dollar terms usually reflects currency movement or a commodity cycle as much as domestic activity.`,
+    );
+  }
+
+  const falls = series.filter((p, i) => i > 0 && p.value < series[i - 1].value).length;
+  if (falls > 0) {
+    out.push(
+      `Measured year on year, the series fell in ${falls} of those ${series.length - 1} intervals.`,
+    );
+  }
+  return out;
+}
+
+/**
+ * Structure of the economy and the population living in it — the indicators
+ * that describe how a country works rather than only how large it is.
+ */
+export function composeStructure(countryName: string, ind: WideIndicators | undefined): string[] {
+  if (!ind) return [];
+  const name = theCountry(countryName);
+  const out: string[] = [];
+  const pct = (n: number) => `${n.toFixed(1)}%`;
+
+  const trade: string[] = [];
+  if (ind.exports) trade.push(`exports were worth ${pct(ind.exports.value)} of GDP in ${ind.exports.year}`);
+  if (ind.imports) trade.push(`imports ${pct(ind.imports.value)} in ${ind.imports.year}`);
+  if (trade.length) {
+    const openness =
+      ind.exports && ind.imports ? ind.exports.value + ind.imports.value : undefined;
+    out.push(
+      `${joinList(trade).replace(/^./, (c) => c.toUpperCase())}.${
+        openness
+          ? ` Together that puts trade at about ${pct(openness)} of output, a common rough measure of how exposed ${name} is to conditions beyond its own borders.`
+          : ''
+      }`,
+    );
+  }
+
+  const labour: string[] = [];
+  if (ind.unemployment) labour.push(`unemployment stood at ${pct(ind.unemployment.value)} in ${ind.unemployment.year}`);
+  if (ind.urbanPopulation) labour.push(`${pct(ind.urbanPopulation.value)} of the population lived in urban areas (${ind.urbanPopulation.year})`);
+  if (ind.lifeExpectancy) labour.push(`life expectancy at birth was ${ind.lifeExpectancy.value.toFixed(1)} years (${ind.lifeExpectancy.year})`);
+  if (labour.length) {
+    out.push(`${joinList(labour).replace(/^./, (c) => c.toUpperCase())}.`);
+  }
+
+  if (ind.fdi) {
+    out.push(
+      `Net foreign direct investment inflows were recorded at ${usd(ind.fdi.value)} in ${ind.fdi.year}. FDI is volatile year to year and a single reading says little on its own; it is included here because it is one of the few direct measures of external capital committing to an economy rather than passing through it.`,
+    );
+  }
+  return out;
+}
