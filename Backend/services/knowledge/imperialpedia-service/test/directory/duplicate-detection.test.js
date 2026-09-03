@@ -151,3 +151,78 @@ test('a missing address is unknown, not different', () => {
     );
     assert.equal(scored.band, dd.BAND_AUTO);
 });
+
+/**
+ * The review queue is a scarce resource.
+ *
+ * A pending candidate makes BOTH businesses noindex until someone rules on it, so a pair only
+ * belongs there if a human could genuinely decide it either way. These assert the cases that
+ * must NOT reach it — every one of them was found in real data, where 16,363 pairs had
+ * accumulated from two cities and a quarter of Boston was silently unindexable.
+ */
+test('doctors sharing a clinic switchboard are not duplicates of the clinic', () => {
+    // Verbatim shape of the dominant false flag in the Chicago data: individual physicians
+    // carrying the health centre's phone and domain, at their own address.
+    const doctor = {
+        id: 'a', name: 'Dr. Maria S. James-Silva, MD',
+        name_normalized: 'dr maria s james silva md',
+        phone_normalized: '+13125551000', website_domain: 'esperanzachicago.org',
+        address_line_1: '2001 S California Ave', city_id: 'c1', postal_code: '60608',
+    };
+    const centre = {
+        id: 'b', name: 'Esperanza Community Resource Center On Cermak',
+        name_normalized: 'esperanza community resource center on cermak',
+        phone_normalized: '+13125551000', website_domain: 'esperanzachicago.org',
+        address_line_1: '2851 W Cermak Rd', city_id: 'c1', postal_code: '60608',
+    };
+    const scored = dd.scorePair(doctor, centre);
+    assert.equal(scored.band, 'separate',
+        `expected separate, got ${scored.band} at ${scored.confidence}`);
+});
+
+test('chain branches at different addresses are separated, not queued', () => {
+    const mk = (id, addr) => ({
+        id, name: "Farmer's Fridge", name_normalized: 'farmers fridge',
+        phone_normalized: '+13125552000', website_domain: 'farmersfridge.com',
+        address_line_1: addr, city_id: 'c1', postal_code: '60601',
+    });
+    const scored = dd.scorePair(mk('a', '200 W Madison St'), mk('b', '540 W Madison St'));
+    assert.equal(scored.band, 'separate',
+        `two branches must not occupy the review queue (got ${scored.band})`);
+});
+
+test('same address, different name still goes to a human', () => {
+    // Genuinely ambiguous: a rename, or two tenants of one building. This is what the queue
+    // is FOR, so narrowing it must not empty it.
+    const a = {
+        id: 'a', name: 'Blue Door Cafe', name_normalized: 'blue door cafe',
+        phone_normalized: '+13125553000', website_domain: 'bluedoor.example',
+        address_line_1: '100 N State St', city_id: 'c1', postal_code: '60602',
+    };
+    const b = {
+        id: 'b', name: 'The Blue Door Coffee House', name_normalized: 'the blue door coffee house',
+        phone_normalized: '+13125553000', website_domain: 'bluedoor.example',
+        address_line_1: '100 N State St', city_id: 'c1', postal_code: '60602',
+    };
+    const scored = dd.scorePair(a, b);
+    assert.notEqual(scored.band, 'separate',
+        'an ambiguous same-address pair must still reach review');
+});
+
+test('a missing address is unknown, not different', () => {
+    // One record lacking an address must not be treated as evidence of a different place —
+    // that would separate genuine duplicates whose data is merely sparse.
+    const a = {
+        id: 'a', name: 'Acme Dental', name_normalized: 'acme dental',
+        phone_normalized: '+13125554000', website_domain: 'acmedental.example',
+        address_line_1: '55 E Monroe St', city_id: 'c1', postal_code: '60603',
+    };
+    const b = {
+        id: 'b', name: 'Acme Dental', name_normalized: 'acme dental',
+        phone_normalized: '+13125554000', website_domain: 'acmedental.example',
+        address_line_1: null, city_id: 'c1', postal_code: '60603',
+    };
+    const scored = dd.scorePair(a, b);
+    assert.notEqual(scored.band, 'separate',
+        'a sparse duplicate must not be separated for want of an address');
+});

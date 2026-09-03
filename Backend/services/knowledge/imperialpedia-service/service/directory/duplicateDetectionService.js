@@ -272,6 +272,43 @@ function scorePair(a, b) {
     score = Number(Math.max(0, Math.min(1, score)).toFixed(3));
 
     const nameAgrees = Boolean(signals.name_exact || signals.name_fuzzy);
+
+    // A GUARD FIRING IS EVIDENCE OF DIFFERENCE, NOT UNCERTAINTY.
+    //
+    // These guards originally demoted a pair to just below the auto bar, which lands it in the
+    // REVIEW band — and a business with a pending candidate is noindex until someone rules on
+    // it. So a rule that had correctly established "these are two different businesses" was
+    // filed as "a human must decide", and both parties disappeared from the index waiting for
+    // a decision nobody was ever going to make: 16,363 pairs accumulated from two cities, a
+    // quarter of Boston, and the queue grows with every import.
+    //
+    // Held out of review deliberately, because the review queue is a scarce resource. Every
+    // pair in it costs two pages their indexability, so it must contain only pairs a human
+    // could genuinely rule either way.
+
+    // Different street addresses are two different PLACES, and this is a directory of places.
+    // Shared phone and domain do not make them one listing: a clinic's doctors, a chain's
+    // branches and a landlord's units all share contact details by design. Measured on real
+    // data, this was the dominant false flag — individual physicians matched against the
+    // health centre whose switchboard they answer.
+    //
+    // The cost of being wrong here is a missed duplicate, which shows as two listings for one
+    // business and is recoverable. The cost of the previous behaviour was 25% of a city
+    // silently unindexable, which is not.
+    if (addressVerdict === ADDRESS_DIFFERENT) {
+        return { confidence: Number(score.toFixed(3)), signals, band: BAND_SEPARATE };
+    }
+
+    // No agreement on the name AND no address confirming they sit in the same place: nothing
+    // actually ties these two records together except contact details that organisations
+    // legitimately share.
+    if (!nameAgrees && addressVerdict !== ADDRESS_SAME) {
+        return { confidence: Number(score.toFixed(3)), signals, band: BAND_SEPARATE };
+    }
+
+    // Names disagree but the address is the SAME. This one is genuinely ambiguous — a business
+    // that renamed, or two tenants of one building — so it stays below the auto bar and goes
+    // to a human, which is what the review queue is for.
     if (!nameAgrees && score >= AUTO_MERGE_THRESHOLD) {
         score = AUTO_MERGE_THRESHOLD - 0.01;
     }
@@ -285,8 +322,11 @@ function scorePair(a, b) {
     // bar however much else they share.
     //
     // Only applied when BOTH carry an address: one missing address is unknown, not different.
-    if (addressVerdict === ADDRESS_DIFFERENT && score >= AUTO_MERGE_THRESHOLD) {
-        score = AUTO_MERGE_THRESHOLD - 0.01;
+    // Retained for clarity: ADDRESS_DIFFERENT already returned SEPARATE above, so the chain
+    // case this was written for — fourteen Farmer's Fridge kiosks sharing a name and a domain
+    // — is now separated outright rather than queued. Kept as an assertion of that invariant.
+    if (addressVerdict === ADDRESS_DIFFERENT) {
+        return { confidence: Number(score.toFixed(3)), signals, band: BAND_SEPARATE };
     }
 
     const confidence = Number(score.toFixed(3));
