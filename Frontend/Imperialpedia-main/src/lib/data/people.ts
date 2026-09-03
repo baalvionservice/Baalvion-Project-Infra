@@ -7,6 +7,7 @@ import factbook from '@/data/people/factbook.json';
 import ministers from '@/data/people/ministers.json';
 import parliament from '@/data/people/parliament.json';
 import centralBanks from '@/data/people/central-banks.json';
+import institutionHeads from '@/data/people/institution-heads.json';
 
 /**
  * Bundled person records: hand-curated profiles merged over the output of
@@ -21,6 +22,7 @@ const curatedSlugs = new Set(CURATED.map((p) => p.slug));
 const SYNCED = [
   ...(generated as unknown as PersonEntity[]),
   ...(institutions as unknown as PersonEntity[]),
+  ...(institutionHeads as unknown as PersonEntity[]),
   ...(business as unknown as PersonEntity[]),
   // Central bank governors the national-leader sync could not reach, whose
   // records are thinner than the ones it produced, so they sit behind it.

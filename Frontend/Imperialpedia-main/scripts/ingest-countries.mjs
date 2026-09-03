@@ -16,6 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SYNC_FILES } from './lib/sync-files.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Path matters: loaders.ts imports '@/data/countries/countries.json'.
@@ -26,10 +27,7 @@ const INDICATORS = path.join(ROOT, 'src/data/countries/indicators.json');
  * left a country's central bank governor, ministers and legislative leadership
  * off its own page whenever they came from one of the other syncs.
  */
-const SYNC_FILES = [
-  'generated.json', 'institutions.json', 'business.json', 'central-banks.json',
-  'ministers.json', 'parliament.json', 'factbook.json',
-];
+
 const CURATED_DIR = path.join(ROOT, 'src/data/people');
 const DRY = process.argv.includes('--dry-run');
 

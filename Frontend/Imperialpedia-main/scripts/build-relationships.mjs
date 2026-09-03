@@ -24,16 +24,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SYNC_FILES } from './lib/sync-files.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = path.join(ROOT, 'src/data/people');
 const DRY = process.argv.includes('--dry-run');
 const MAX_LINKS = 8;
 
-const SYNC_FILES = [
-  'generated.json', 'institutions.json', 'business.json', 'central-banks.json',
-  'ministers.json', 'parliament.json', 'factbook.json',
-];
+
 
 const files = SYNC_FILES.filter((f) => fs.existsSync(path.join(DIR, f)));
 const data = new Map(files.map((f) => [f, JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'))]));

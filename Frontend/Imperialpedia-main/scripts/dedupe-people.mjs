@@ -18,21 +18,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SYNC_FILES } from './lib/sync-files.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = path.join(ROOT, 'src/data/people');
 const DRY = process.argv.includes('--dry-run');
 
 /** Most distinctive first; a later file loses the duplicate. */
-const PRECEDENCE = [
-  'institutions.json',
-  'generated.json',
-  'business.json',
-  'central-banks.json',
-  'ministers.json',
-  'parliament.json',
-  'factbook.json',
-];
+const PRECEDENCE = SYNC_FILES;
 
 /**
  * A middle-initial slug ("donald-j-trump" beside "donald-trump") is the same

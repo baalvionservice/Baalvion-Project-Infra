@@ -27,6 +27,7 @@ import { KeyTakeawaysBox } from "@/components/pages/KeyTakeawaysBox";
 import { TableOfContents } from "@/components/article/TableOfContents";
 import { SavingsGoalWidget } from "@/components/article/SavingsGoalWidget";
 import { KeyTermsCallout } from "@/components/article/KeyTermsCallout";
+import { ArticleFaq } from "@/components/article/ArticleFaq";
 import { getEditorialGuide } from "@/lib/articles/editorial-guides";
 
 interface ArticlePageProps {
@@ -301,6 +302,9 @@ export const ArticlePage = ({
             ) : !leadHtml ? (
               <ArticleBody sections={[]} />
             ) : null}
+
+            {/* FAQ — must be on-page, since it also feeds FAQPage JSON-LD */}
+            {effectiveArticle.faq?.length ? <ArticleFaq items={effectiveArticle.faq} /> : null}
 
             {/* KEY FINANCIAL TERMS DEFINED */}
             <KeyTermsCallout categorySlug={effectiveArticle.categorySlug || "savings"} />

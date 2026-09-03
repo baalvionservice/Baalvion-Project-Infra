@@ -1,0 +1,667 @@
+[
+ {
+  "id": "person-abdulla-al-mandous",
+  "name": "Abdulla Al Mandous",
+  "fullName": "Abdulla Al Mandous",
+  "slug": "abdulla-al-mandous",
+  "type": "person",
+  "category": "International Organizations",
+  "description": "President of the World Meteorological Organization since 2023.",
+  "tags": [
+   "international-organizations",
+   "un-agency"
+  ],
+  "wikidataId": "Q108858791",
+  "birthDate": "1966-11-16",
+  "country": "Global",
+  "positions": [
+   {
+    "office": "President of the World Meteorological Organization",
+    "officeType": "international-organization",
+    "jurisdiction": "World Meteorological Organization",
+    "start": "2023-05-01"
+   }
+  ],
+  "biography": [
+   "Abdulla Al Mandous is the President of the World Meteorological Organization since 2023.",
+   "World Meteorological Organization is an UN agency whose decisions bind or guide its member states rather than any single electorate, which is what makes who leads it worth recording."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q108858791",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata institutional leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T06:27:28.395Z",
+  "updated_at": "2026-09-03T06:27:28.395Z"
+ },
+ {
+  "id": "person-alain-berset",
+  "name": "Alain Berset",
+  "fullName": "Alain Berset",
+  "slug": "alain-berset",
+  "type": "person",
+  "category": "International Organizations",
+  "description": "Secretary General of the Council of Europe since 2024.",
+  "tags": [
+   "international-organizations",
+   "regional-body"
+  ],
+  "wikidataId": "Q123939",
+  "birthDate": "1972-04-09",
+  "birthPlace": "Fribourg",
+  "country": "Global",
+  "officialWebsite": "http://www.berset.ch",
+  "photo": {
+   "src": "/people/alain-berset.jpg",
+   "width": 640,
+   "height": 800,
+   "alt": "Portrait of Alain Berset, Secretary General of the Council of Europe",
+   "licence": "Attribution",
+   "author": "Schweizerische Bundeskanzlei / Matthieu Gafsou",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Alain_Berset_(2023).jpg"
+  },
+  "positions": [
+   {
+    "office": "Secretary General of the Council of Europe",
+    "officeType": "international-organization",
+    "jurisdiction": "Council of Europe",
+    "start": "2024-09-18"
+   }
+  ],
+  "biography": [
+   "Alain Berset is the Secretary General of the Council of Europe since 2024.",
+   "Council of Europe is a regional body whose decisions bind or guide its member states rather than any single electorate, which is what makes who leads it worth recording."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q123939",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata institutional leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T06:27:30.971Z",
+  "updated_at": "2026-09-03T06:27:30.971Z"
+ },
+ {
+  "id": "person-albert-ramdin",
+  "name": "Albert Ramdin",
+  "fullName": "Albert Ramdin",
+  "slug": "albert-ramdin",
+  "type": "person",
+  "category": "International Organizations",
+  "description": "General Secretariat of the Organization of American States since 2025.",
+  "tags": [
+   "international-organizations",
+   "regional-bloc"
+  ],
+  "wikidataId": "Q1871549",
+  "birthDate": "1958-02-27",
+  "birthPlace": "Suriname",
+  "country": "Global",
+  "photo": {
+   "src": "/people/albert-ramdin.jpg",
+   "width": 640,
+   "height": 703,
+   "alt": "Portrait of Albert Ramdin, General Secretariat of the Organization of American States",
+   "licence": "CC BY 2.0",
+   "author": "Ministerio de Defensa del Perú",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Albert_Ramdin_en_octubre_2024.jpg"
+  },
+  "positions": [
+   {
+    "office": "General Secretariat of the Organization of American States",
+    "officeType": "international-organization",
+    "jurisdiction": "Organization of American States",
+    "start": "2025-05-30"
+   }
+  ],
+  "biography": [
+   "Albert Ramdin is the General Secretariat of the Organization of American States since 2025.",
+   "Organization of American States is a regional bloc whose decisions bind or guide its member states rather than any single electorate, which is what makes who leads it worth recording."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q1871549",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata institutional leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T06:27:31.180Z",
+  "updated_at": "2026-09-03T06:27:31.180Z"
+ },
+ {
+  "id": "person-alexander-de-croo",
+  "name": "Alexander De Croo",
+  "fullName": "Alexander De Croo",
+  "slug": "alexander-de-croo",
+  "type": "person",
+  "category": "International Organizations",
+  "description": "Administrator of the United Nations Development Programme since 2025.",
+  "tags": [
+   "international-organizations",
+   "un-agency"
+  ],
+  "wikidataId": "Q476596",
+  "birthDate": "1975-11-03",
+  "birthPlace": "Vilvoorde",
+  "country": "Global",
+  "photo": {
+   "src": "/people/alexander-de-croo.jpg",
+   "width": 640,
+   "height": 852,
+   "alt": "Portrait of Alexander De Croo, Administrator of the United Nations Development Programme",
+   "licence": "CC BY 2.0",
+   "author": "belgium24.eu",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Alexander_De_Croo_on_5_January_2024_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "Administrator of the United Nations Development Programme",
+    "officeType": "international-organization",
+    "jurisdiction": "United Nations Development Programme",
+    "start": "2025-12-02"
+   }
+  ],
+  "biography": [
+   "Alexander De Croo is an Administrator of the United Nations Development Programme since 2025.",
+   "United Nations Development Programme is an UN agency whose decisions bind or guide its member states rather than any single electorate, which is what makes who leads it worth recording."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q476596",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata institutional leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T06:27:28.395Z",
+  "updated_at": "2026-09-03T06:27:28.395Z"
+ },
+ {
+  "id": "person-arsenio-antonio-dominguez-velasco",
+  "name": "Arsenio Antonio Dominguez Velasco",
+  "fullName": "Arsenio Antonio Dominguez Velasco",
+  "slug": "arsenio-antonio-dominguez-velasco",
+  "type": "person",
+  "category": "International Organizations",
+  "description": "Secretary-General of the International Maritime Organization since 2024.",
+  "tags": [
+   "international-organizations",
+   "un-agency"
+  ],
+  "wikidataId": "Q120884908",
+  "birthDate": "1970-11-18",
+  "country": "Global",
+  "photo": {
+   "src": "/people/arsenio-antonio-dominguez-velasco.jpg",
+   "width": 640,
+   "height": 849,
+   "alt": "Portrait of Arsenio Antonio Dominguez Velasco, Secretary-General of the International Maritime Organization",
+   "licence": "CC BY 2.0",
+   "author": "imo.un",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Arsenio_Dominguez_-_IMO_Secretary-General_of_International_Maritime_Organization_on_20_November_2023_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "Secretary-General of the International Maritime Organization",
+    "officeType": "international-organization",
+    "jurisdiction": "International Maritime Organization",
+    "start": "2024-01-01"
+   }
+  ],
+  "biography": [
+   "Arsenio Antonio Dominguez Velasco is the Secretary-General of the International Maritime Organization since 2024.",
+   "International Maritime Organization is an UN agency whose decisions bind or guide its member states rather than any single electorate, which is what makes who leads it worth recording."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q120884908",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata institutional leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T06:27:28.787Z",
+  "updated_at": "2026-09-03T06:27:28.787Z"
+ },
+ {
+  "id": "person-catherine-m-russell",
+  "name": "Catherine M. Russell",
+  "fullName": "Catherine M. Russell",
+  "slug": "catherine-m-russell",
+  "type": "person",
+  "category": "International Organizations",
+  "description": "Executive Director of UNICEF since 2022.",
+  "tags": [
+   "international-organizations",
+   "un-agency"
+  ],
+  "wikidataId": "Q5052796",
+  "birthDate": "1961-03-04",
+  "birthPlace": "Jersey City",
+  "country": "Global",
+  "photo": {
+   "src": "/people/catherine-m-russell.jpg",
+   "width": 640,
+   "height": 960,
+   "alt": "Portrait of Catherine M. Russell, Executive Director of UNICEF",
+   "licence": "CC BY 4.0",
+   "author": "UNICEF",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Catherine-M-Russel.jpg"
+  },
+  "positions": [
+   {
+    "office": "Executive Director of UNICEF",
+    "officeType": "international-organization",
+    "jurisdiction": "UNICEF",
+    "start": "2022-02-01"
+   }
+  ],
+  "biography": [
+   "Catherine M. Russell is an Executive Director of UNICEF since 2022.",
+   "UNICEF is an UN agency whose decisions bind or guide its member states rather than any single electorate, which is what makes who leads it worth recording."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q5052796",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata institutional leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T06:27:28.050Z",
+  "updated_at": "2026-09-03T06:27:28.050Z"
+ },
+ {
+  "id": "person-hissein-brahim-sem-taha",
+  "name": "Hissein Brahim Sem Taha",
+  "fullName": "Hissein Brahim Sem Taha",
+  "slug": "hissein-brahim-sem-taha",
+  "type": "person",
+  "category": "International Organizations",
+  "description": "Secretary-General of Organization of Islamic Cooperation since 2021.",
+  "tags": [
+   "international-organizations",
+   "regional-bloc"
+  ],
+  "wikidataId": "Q27662545",
+  "birthDate": "1951-11-01",
+  "birthPlace": "Abéché",
+  "country": "Global",
+  "photo": {
+   "src": "/people/hissein-brahim-sem-taha.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of Hissein Brahim Sem Taha, Secretary-General of Organization of Islamic Cooperation",
+   "licence": "Public domain",
+   "author": "U.S. Department of State from United States",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:OIC_Secretary_General_Hissein_Brahim_Taha_(52097838057)_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "Secretary-General of Organization of Islamic Cooperation",
+    "officeType": "international-organization",
+    "jurisdiction": "Organisation of Islamic Cooperation",
+    "start": "2021-11-17"
+   }
+  ],
+  "biography": [
+   "Hissein Brahim Sem Taha is the Secretary-General of Organization of Islamic Cooperation since 2021.",
+   "Organisation of Islamic Cooperation is a regional bloc whose decisions bind or guide its member states rather than any single electorate, which is what makes who leads it worth recording."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q27662545",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata institutional leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T06:27:31.589Z",
+  "updated_at": "2026-09-03T06:27:31.589Z"
+ },
+ {
+  "id": "person-nadia-calvino",
+  "name": "Nadia Calviño",
+  "fullName": "Nadia Calviño",
+  "slug": "nadia-calvino",
+  "type": "person",
+  "category": "International Organizations",
+  "description": "President of the European Investment Bank since 2024.",
+  "tags": [
+   "international-organizations",
+   "development-bank"
+  ],
+  "wikidataId": "Q20535388",
+  "birthDate": "1968-10-03",
+  "birthPlace": "A Coruña",
+  "country": "Global",
+  "photo": {
+   "src": "/people/nadia-calvino.jpg",
+   "width": 640,
+   "height": 960,
+   "alt": "Portrait of Nadia Calviño, President of the European Investment Bank",
+   "licence": "CC BY 4.0",
+   "author": "Photographer: Christophe Licoppe",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:P060532-212723.jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the European Investment Bank",
+    "officeType": "international-organization",
+    "jurisdiction": "European Investment Bank",
+    "start": "2024-01-01"
+   }
+  ],
+  "biography": [
+   "Nadia Calviño is the President of the European Investment Bank since 2024.",
+   "European Investment Bank is a development bank whose decisions bind or guide its member states rather than any single electorate, which is what makes who leads it worth recording."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q20535388",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata institutional leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T06:27:30.355Z",
+  "updated_at": "2026-09-03T06:27:30.355Z"
+ },
+ {
+  "id": "person-odile-renaud-basso",
+  "name": "Odile Renaud-Basso",
+  "fullName": "Odile Renaud-Basso",
+  "slug": "odile-renaud-basso",
+  "type": "person",
+  "category": "International Organizations",
+  "description": "President of the European Bank for Reconstruction and Development since 2020.",
+  "tags": [
+   "international-organizations",
+   "development-bank"
+  ],
+  "wikidataId": "Q24937938",
+  "birthDate": "1965-06-02",
+  "birthPlace": "Saint-Étienne",
+  "country": "Global",
+  "photo": {
+   "src": "/people/odile-renaud-basso.jpg",
+   "width": 640,
+   "height": 841,
+   "alt": "Portrait of Odile Renaud-Basso, President of the European Bank for Reconstruction and Development",
+   "licence": "CC BY 4.0",
+   "author": "Claudio Centonze / European Union, 2025 / EC - Audiovisual Service",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Visit_of_Odile_Renaud-Basso,_President_of_the_EBRD,_to_the_European_Commission_-_2025_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the European Bank for Reconstruction and Development",
+    "officeType": "international-organization",
+    "jurisdiction": "European Bank for Reconstruction and Development",
+    "start": "2020-10-01"
+   }
+  ],
+  "biography": [
+   "Odile Renaud-Basso is the President of the European Bank for Reconstruction and Development since 2020.",
+   "European Bank for Reconstruction and Development is a development bank whose decisions bind or guide its member states rather than any single electorate, which is what makes who leads it worth recording."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q24937938",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata institutional leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T06:27:30.064Z",
+  "updated_at": "2026-09-03T06:27:30.064Z"
+ },
+ {
+  "id": "person-tomoko-akane",
+  "name": "Tomoko Akane",
+  "fullName": "Tomoko Akane",
+  "slug": "tomoko-akane",
+  "type": "person",
+  "category": "International Organizations",
+  "description": "President of the International Criminal Court since 2024.",
+  "tags": [
+   "international-organizations",
+   "international-court"
+  ],
+  "wikidataId": "Q60082255",
+  "birthDate": "1956-06-28",
+  "birthPlace": "Nagoya",
+  "country": "Global",
+  "photo": {
+   "src": "/people/tomoko-akane.jpg",
+   "width": 640,
+   "height": 960,
+   "alt": "Portrait of Tomoko Akane, President of the International Criminal Court",
+   "licence": "Attribution",
+   "author": "Laurie Dieffembacq / European Union",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Judge_Tomoko_Akane,_President_of_the_International_Criminal_Court_-_20250319_EP-182157A_LD1_0179.jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the International Criminal Court",
+    "officeType": "international-organization",
+    "jurisdiction": "International Criminal Court",
+    "start": "2024-03-11"
+   }
+  ],
+  "biography": [
+   "Tomoko Akane is the President of the International Criminal Court since 2024.",
+   "International Criminal Court is an international court whose decisions bind or guide its member states rather than any single electorate, which is what makes who leads it worth recording."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q60082255",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata institutional leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T06:27:30.569Z",
+  "updated_at": "2026-09-03T06:27:30.569Z"
+ },
+ {
+  "id": "person-veronica-mueni-nduva",
+  "name": "Veronica Mueni Nduva",
+  "fullName": "Veronica Mueni Nduva",
+  "slug": "veronica-mueni-nduva",
+  "type": "person",
+  "category": "International Organizations",
+  "description": "Secretary General of the East African Community since 2024.",
+  "tags": [
+   "international-organizations",
+   "regional-bloc"
+  ],
+  "wikidataId": "Q115109309",
+  "birthDate": "1976-01-01",
+  "country": "Global",
+  "photo": {
+   "src": "/people/veronica-mueni-nduva.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of Veronica Mueni Nduva, Secretary General of the East African Community",
+   "licence": "Public domain",
+   "author": "U.S. Ambassador to Tanzania",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Secretary-General_Veronica_Nduva_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "Secretary General of the East African Community",
+    "officeType": "international-organization",
+    "jurisdiction": "East African Community",
+    "start": "2024-06-07"
+   }
+  ],
+  "biography": [
+   "Veronica Mueni Nduva is the Secretary General of the East African Community since 2024.",
+   "East African Community is a regional bloc whose decisions bind or guide its member states rather than any single electorate, which is what makes who leads it worth recording."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q115109309",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata institutional leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T06:27:31.372Z",
+  "updated_at": "2026-09-03T06:27:31.372Z"
+ },
+ {
+  "id": "person-volker-turk",
+  "name": "Volker Türk",
+  "fullName": "Volker Türk",
+  "slug": "volker-turk",
+  "type": "person",
+  "category": "International Organizations",
+  "description": "United Nations High Commissioner for Human Rights since 2022.",
+  "tags": [
+   "international-organizations",
+   "un-agency"
+  ],
+  "wikidataId": "Q24064807",
+  "birthDate": "1965-08-27",
+  "birthPlace": "Linz",
+  "country": "Global",
+  "photo": {
+   "src": "/people/volker-turk.jpg",
+   "width": 640,
+   "height": 854,
+   "alt": "Portrait of Volker Türk, United Nations High Commissioner for Human Rights",
+   "licence": "CC BY 2.0",
+   "author": "© Lauri Heikkinen, valtioneuvoston kanslia - FinnishGovernment",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Volker_T%C3%BCrk_in_Helsinki_-_2022_(52573271488)_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "United Nations High Commissioner for Human Rights",
+    "officeType": "international-organization",
+    "jurisdiction": "Office of the High Commissioner for Human Rights",
+    "start": "2022-10-17"
+   }
+  ],
+  "biography": [
+   "Volker Türk is an United Nations High Commissioner for Human Rights since 2022.",
+   "Office of the High Commissioner for Human Rights is an UN agency whose decisions bind or guide its member states rather than any single electorate, which is what makes who leads it worth recording."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q24064807",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata institutional leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T06:27:29.850Z",
+  "updated_at": "2026-09-03T06:27:29.850Z"
+ },
+ {
+  "id": "person-yuji-iwasawa",
+  "name": "Yūji Iwasawa",
+  "fullName": "Yūji Iwasawa",
+  "slug": "yuji-iwasawa",
+  "type": "person",
+  "category": "International Organizations",
+  "description": "President of the International Court of Justice since 2025.",
+  "tags": [
+   "international-organizations",
+   "international-court"
+  ],
+  "wikidataId": "Q11475282",
+  "birthDate": "1954-06-04",
+  "birthPlace": "Tokyo",
+  "country": "Global",
+  "photo": {
+   "src": "/people/yuji-iwasawa.jpg",
+   "width": 640,
+   "height": 898,
+   "alt": "Portrait of Yūji Iwasawa, President of the International Court of Justice",
+   "licence": "CC BY 4.0",
+   "author": "法務省",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yuji_Iwasawa_cropped_3_Yuji_Iwasawa_and_Yoko_Kamikawa_20180627.png"
+  },
+  "positions": [
+   {
+    "office": "President of the International Court of Justice",
+    "officeType": "international-organization",
+    "jurisdiction": "International Court of Justice",
+    "start": "2025-03-03"
+   }
+  ],
+  "biography": [
+   "Yūji Iwasawa is the President of the International Court of Justice since 2025.",
+   "International Court of Justice is an international court whose decisions bind or guide its member states rather than any single electorate, which is what makes who leads it worth recording."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q11475282",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata institutional leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T06:27:30.762Z",
+  "updated_at": "2026-09-03T06:27:30.762Z"
+ }
+]

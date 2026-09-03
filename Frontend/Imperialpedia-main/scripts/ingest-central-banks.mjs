@@ -22,6 +22,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SYNC_FILES } from './lib/sync-files.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PEOPLE_DIR = path.join(ROOT, 'src/data/people');
@@ -120,7 +121,7 @@ async function main() {
   const byIso = new Map(countries.map((c) => [c.iso2, c]));
 
   // Who is already published, so this only fills gaps.
-  const existingFiles = ['generated.json', 'institutions.json', 'business.json', 'ministers.json', 'parliament.json', 'factbook.json'];
+  const existingFiles = SYNC_FILES.filter((f) => f !== path.basename(OUT));
   const published = [];
   for (const f of existingFiles) {
     const p = path.join(PEOPLE_DIR, f);
