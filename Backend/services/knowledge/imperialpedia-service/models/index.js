@@ -55,6 +55,7 @@ db.DirectoryImportRecord = require('./directory_import_records')(sequelize, Data
 db.DirectoryDuplicateCandidate = require('./directory_duplicate_candidates')(sequelize, DataTypes);
 db.DirectoryLocationReview = require('./directory_location_reviews')(sequelize, DataTypes);
 db.DirectoryCategoryMapping = require('./directory_category_mappings')(sequelize, DataTypes);
+db.DirectoryListingGuide = require('./directory_listing_guides')(sequelize, DataTypes);
 db.DirectoryProvider = require('./directory_providers')(sequelize, DataTypes);
 db.DirectoryBusinessSource = require('./directory_business_sources')(sequelize, DataTypes);
 
@@ -211,6 +212,9 @@ db.DirectoryAttributeDefinition.hasMany(db.DirectoryBusinessAttribute, { foreign
 db.DirectoryBusinessService.belongsTo(db.DirectoryCategory, { foreignKey: 'category_id', as: 'category', constraints: false });
 
 // --- Ownership ---------------------------------------------------------------------------
+// Editorial copy for one city x category listing page.
+db.DirectoryListingGuide.belongsTo(db.DirectoryCity, { foreignKey: 'city_id', as: 'city' });
+db.DirectoryListingGuide.belongsTo(db.DirectoryCategory, { foreignKey: 'category_id', as: 'category' });
 db.DirectoryBusiness.hasMany(db.DirectoryBusinessClaim, { foreignKey: 'business_id', as: 'claims', onDelete: 'CASCADE' });
 db.DirectoryBusinessClaim.belongsTo(db.DirectoryBusiness, { foreignKey: 'business_id', as: 'business' });
 

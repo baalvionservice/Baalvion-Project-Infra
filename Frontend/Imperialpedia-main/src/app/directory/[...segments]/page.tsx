@@ -195,11 +195,20 @@ function ListingView({
         <p className="mt-2 font-ui text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
           {total.toLocaleString()} {total === 1 ? 'listing' : 'listings'}
         </p>
-        {payload.category?.description && (
+        {/*
+          * The city+category guide, preferred over the category's global description: it is
+          * the only copy on this page that is actually about THIS city. Every figure in it was
+          * counted from the listings below, so it never asserts anything the page contradicts.
+          */}
+        {payload.guide?.intro ? (
+          <p className="mt-4 max-w-prose text-[1.05rem] leading-relaxed text-muted-foreground">
+            {payload.guide.intro}
+          </p>
+        ) : payload.category?.description ? (
           <p className="mt-4 max-w-prose text-[1.05rem] leading-relaxed text-muted-foreground">
             {payload.category.description}
           </p>
-        )}
+        ) : null}
       </header>
 
       {payload.businesses.length > 0 ? (

@@ -78,7 +78,26 @@ function orderSources(sources) {
  * the public row, without the record itself being deleted.
  */
 function resolveCanonical(sources, { fields = CANONICAL_FIELDS, ownerOverrides = [] } = {}) {
-    const usable = orderSources((sources || []).filter((s) => s.status !== 'withdrawn'));
+    const usable = orderSources(
+        (sources || [])
+            .filter((s) => s.status !== 'withdrawn')
+            // A share-alike source is excluded from the CANONICAL row even when its licence
+            // permits display. ODbL's obligation attaches to a Derivative Database, and this
+            // function IS the derivation — it takes a field from one provider and a field from
+            // another and produces a new merged record. Letting such a source contribute one
+            // value here would pull the share-alike obligation onto the merged row and, through
+            // it, onto everything merged alongside it. The data remains stored, attributable
+            // and displayable in its own right; it simply does not enter the merge.
+            //
+            // Defaults to permitted, so a provider predating this rule behaves exactly as
+            // before; only a provider explicitly marked otherwise is held out.
+            .filter((s) => {
+                const provider = s.provider;
+                if (!provider) return true;
+                if (provider.can_merge_into_canonical === false) return false;
+                return provider.requires_share_alike !== true;
+            }),
+    );
     const values = {};
     const provenance = {};
 

@@ -264,6 +264,18 @@ export interface DirectoryLandingPayload {
   seo: SeoDecision;
 }
 
+/**
+ * Editorial copy for one city AND one category.
+ *
+ * Distinct from `category.description`, which is global — the same sentence on every city's
+ * page, and therefore never evidence that a particular page carries unique content.
+ */
+export interface DirectoryListingGuide {
+  intro: string;
+  stats?: Record<string, unknown>;
+  source?: string;
+}
+
 export interface DirectoryListingPayload {
   type: 'location_listing' | 'category_listing';
   country: DirectoryLocationRef | null;
@@ -276,6 +288,7 @@ export interface DirectoryListingPayload {
   links?: DirectoryLinks;
   related_articles?: RelatedArticle[];
   seo: SeoDecision;
+  guide?: DirectoryListingGuide | null;
 }
 
 export interface DirectoryBusinessPayload {

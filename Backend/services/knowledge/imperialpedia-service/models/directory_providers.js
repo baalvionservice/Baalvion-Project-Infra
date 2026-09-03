@@ -35,6 +35,15 @@ module.exports = function (sequelize, DataTypes) {
         can_display: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
         can_public_serve: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
         can_index: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+
+        // OBLIGATIONS, as opposed to the permissions above. The flags above answer "may we
+        // show this?"; these answer "what does showing it commit us to?". A share-alike source
+        // (ODbL, notably OpenStreetMap) can be perfectly displayable and still be unsafe to
+        // MERGE, because merging field-by-field into one canonical row is what produces a
+        // Derivative Database and pulls the obligation onto everything it touched.
+        requires_share_alike: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+        can_merge_into_canonical: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+        licence_obligations: { type: DataTypes.TEXT, allowNull: true },
         attribution_required: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
         attribution_text: { type: DataTypes.STRING(500), allowNull: true },
         license_name: { type: DataTypes.STRING(160), allowNull: true },

@@ -32,7 +32,7 @@ const URLS_PER_SITEMAP = 25000;
 // how many URLs a shard holds.
 const FETCH_CHUNK = 1000;
 
-const TYPES = ['countries', 'regions', 'cities', 'categories', 'businesses'];
+const TYPES = ['countries', 'regions', 'cities', 'categories', 'city_categories', 'businesses'];
 
 // --- caching ----------------------------------------------------------------------------
 // A sitemap request must never cost a full aggregation. The TTL cache turns a crawler hitting
@@ -129,15 +129,54 @@ async function countIndexableBusinesses(db) {
     });
 }
 
+/**
+ * How many city+category URLs the shard can emit.
+ *
+ * This MUST be the same predicate the shard applies, not an approximation of it. The index
+ * advertising a number the shards cannot produce is exactly how 8,263 businesses were promised
+ * and 993 delivered; the counting query and the emitting query are therefore kept identical
+ * apart from the projection.
+ */
+async function countIndexableCityCategories(db) {
+    const [row] = await db.sequelize.query(`
+        SELECT COUNT(*)::int AS count FROM (
+            SELECT ci.id, anc.id AS cat_id
+              FROM imperialpedia.directory_businesses b
+              JOIN imperialpedia.directory_business_categories bc ON bc.business_id = b.id
+              JOIN imperialpedia.directory_categories leaf ON leaf.id = bc.category_id
+              JOIN imperialpedia.directory_categories anc
+                ON leaf.path = anc.path OR leaf.path LIKE anc.path || '/%'
+              JOIN imperialpedia.directory_cities ci ON ci.id = b.city_id
+         LEFT JOIN imperialpedia.directory_listing_guides g
+                ON g.city_id = ci.id AND g.category_id = anc.id AND g.status = 'published'
+             WHERE b.status = 'active' AND anc.is_active = true AND ci.is_active = true
+          GROUP BY ci.id, anc.id, g.id
+            HAVING COUNT(DISTINCT b.id) >= :floor
+                OR (COUNT(DISTINCT b.id) >= :hardFloor AND g.id IS NOT NULL)
+        ) q
+    `, {
+        replacements: {
+            floor: indexability.MIN_BUSINESSES_WITHOUT_COPY,
+            hardFloor: indexability.MIN_BUSINESSES_FOR_INDEX,
+        },
+        type: db.Sequelize.QueryTypes.SELECT,
+    });
+    return row ? row.count : 0;
+}
+
 async function countsByType(db) {
-    const [countries, regions, cities, businesses] = await Promise.all([
+    const [countries, regions, cities, cityCategories, businesses] = await Promise.all([
         db.DirectoryCountry.count({ where: indexability.listingSitemapWhere(Op) }),
         db.DirectoryRegion.count({ where: indexability.listingSitemapWhere(Op) }),
         db.DirectoryCity.count({ where: indexability.listingSitemapWhere(Op) }),
+        countIndexableCityCategories(db),
         countIndexableBusinesses(db),
     ]);
     // Global category pages are deliberately not emitted — see buildPage.
-    return { countries, regions, cities, categories: 0, businesses };
+    return {
+        countries, regions, cities, categories: 0,
+        city_categories: cityCategories, businesses,
+    };
 }
 
 // --- the index -----------------------------------------------------------------------------
@@ -273,9 +312,74 @@ async function generatePage(db, type, page) {
         case 'categories': {
             // A global /{category} URL spanning every country is a thin aggregate by
             // construction, so it is deliberately never emitted. Category coverage reaches
-            // Google through the city+category combinations that actually have listings,
-            // which are linked from the city pages and carry real, local content.
+            // Google through the city+category shard below, which carries real local content.
             return [];
+        }
+        case 'city_categories': {
+            // "Restaurants in Chicago" and its 100-odd siblings per city.
+            //
+            // These were previously left to internal linking alone. That is a defensible
+            // choice for a handful of pages and a poor one here: they are the highest-intent
+            // URLs the directory owns — a category+location query is someone looking to buy —
+            // and there are ~100 per city, too many to rely on discovery by crawl alone.
+            //
+            // The count MUST span the category subtree, because a business filed under
+            // Italian Restaurants appears on the Restaurants page. Counting only direct
+            // assignments would under-report every parent and drop qualifying pages.
+            const rows = await db.sequelize.query(`
+                SELECT co.slug AS country_slug,
+                       re.slug AS region_slug,
+                       ci.slug AS city_slug,
+                       anc.slug AS category_slug,
+                       COUNT(DISTINCT b.id)::int AS n,
+                       (g.id IS NOT NULL) AS has_copy,
+                       GREATEST(MAX(b.updated_at), MAX(g.updated_at)) AS lastmod
+                  FROM imperialpedia.directory_businesses b
+                  JOIN imperialpedia.directory_business_categories bc ON bc.business_id = b.id
+                  JOIN imperialpedia.directory_categories leaf ON leaf.id = bc.category_id
+                  -- Every ancestor of the leaf, itself included, so a listing rolls up.
+                  JOIN imperialpedia.directory_categories anc
+                    ON leaf.path = anc.path OR leaf.path LIKE anc.path || '/%'
+                  JOIN imperialpedia.directory_cities ci ON ci.id = b.city_id
+                  JOIN imperialpedia.directory_countries co ON co.id = b.country_id
+             LEFT JOIN imperialpedia.directory_regions re ON re.id = b.region_id
+             LEFT JOIN imperialpedia.directory_listing_guides g
+                    ON g.city_id = ci.id AND g.category_id = anc.id AND g.status = 'published'
+                 WHERE b.status = 'active'
+                   AND anc.is_active = true
+                   AND ci.is_active = true
+              GROUP BY co.slug, re.slug, ci.slug, anc.slug, g.id
+                HAVING COUNT(DISTINCT b.id) >= :floor
+                    OR (COUNT(DISTINCT b.id) >= :hardFloor AND g.id IS NOT NULL)
+              ORDER BY ci.slug, anc.slug
+                 LIMIT :limit OFFSET :offset
+            `, {
+                replacements: {
+                    floor: indexability.MIN_BUSINESSES_WITHOUT_COPY,
+                    hardFloor: indexability.MIN_BUSINESSES_FOR_INDEX,
+                    limit, offset,
+                },
+                type: db.Sequelize.QueryTypes.SELECT,
+            });
+
+            for (const r of rows) {
+                // Re-checked against the same predicate the page renderer runs, so the two can
+                // never disagree about whether a URL is indexable.
+                const decision = indexability.forListing({
+                    businessCount: r.n,
+                    isActive: true,
+                    hasDescription: Boolean(r.has_copy),
+                    page: 1,
+                    isCategory: true,
+                    canonicalUrl: null,
+                });
+                if (!decision.indexable) continue;
+                emit(
+                    [r.country_slug, r.region_slug, r.city_slug, r.category_slug].filter(Boolean),
+                    r.lastmod,
+                );
+            }
+            return urls;
         }
         case 'businesses': {
             // IDs first, then hydrate.
@@ -341,6 +445,7 @@ module.exports = {
     buildPage,
     countsByType,
     countIndexableBusinesses,
+    countIndexableCityCategories,
     businessSitemapWhere,
     invalidate,
     LOCATION_TYPES,

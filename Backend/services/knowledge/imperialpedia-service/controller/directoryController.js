@@ -1,6 +1,7 @@
 'use strict';
 
 const db = require('../models');
+const listingGuides = require('../service/directory/listingGuideService');
 const { sendSuccess } = require('../utils/response');
 const { AppError } = require('../utils/errors');
 const query = require('../service/directory/directoryQueryService');
@@ -236,11 +237,15 @@ exports.resolve = async (req, res, next) => {
         const node = resolved.category || resolved.city || resolved.region || resolved.country;
         const canonicalSegments = canonical.listingSegments(resolved);
 
-        const [links, articles] = await Promise.all([
+        const [links, articles, guide] = await Promise.all([
             internalLinks.forListing(db, resolved),
             // Real matches only. An empty array is the normal, correct outcome — there is no
             // fallback to "recent articles" and no invented relationship.
             resolved.category ? relatedContent.articlesForCategory(db, resolved.category) : [],
+            listingGuides.forListing(db, {
+                cityId: resolved.city ? resolved.city.id : null,
+                categoryId: resolved.category ? resolved.category.id : null,
+            }),
         ]);
 
         sendSuccess(req, res, {
@@ -251,6 +256,9 @@ exports.resolve = async (req, res, next) => {
             category: resolved.category
                 ? { id: resolved.category.id, name: resolved.category.name, slug: resolved.category.slug, description: resolved.category.description }
                 : null,
+            // Editorial copy for THIS city and THIS category. The category's own description
+            // is global — the same sentence on every city — so it can never make a page unique.
+            guide: guide ? { intro: guide.intro, stats: guide.stats, source: guide.source } : null,
             businesses: listing.businesses.map((b) => serializeBusiness(b)),
             meta: listing.meta,
             breadcrumbs: query.buildBreadcrumbs(canonical.basePath, resolved),
@@ -259,7 +267,10 @@ exports.resolve = async (req, res, next) => {
             seo: indexability.forListing({
                 businessCount: total,
                 isActive: node ? node.is_active !== false : true,
-                hasDescription: Boolean(resolved.category && resolved.category.description),
+                // A city+category guide is genuine per-page copy. The category's global
+                // description is not, and treating it as such let one shared sentence vouch
+                // for every city's page at once.
+                hasDescription: Boolean(guide && guide.intro),
                 page,
                 isCategory: Boolean(resolved.category),
                 query: queryPolicy,
