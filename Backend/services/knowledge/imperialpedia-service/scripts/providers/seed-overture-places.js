@@ -100,6 +100,12 @@ async function seed({ releaseVersion = null, verifiedBy = null } = {}) {
             phone: 'phone',
             website: 'website',
             email: 'email',
+            // Coordinates. Absent from the first mapping, which is why 40,480 listings had no
+            // position and needed a separate re-pull: no geo in schema.org, no distance sort,
+            // no local-pack eligibility. The importer always supported these fields; only the
+            // mapping omitted them.
+            latitude: 'latitude',
+            longitude: 'longitude',
             sourceReference: 'external_id',
         },
         notes: 'Places theme only. Verify sources.license per release before importing.',
