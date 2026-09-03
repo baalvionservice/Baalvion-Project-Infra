@@ -8,6 +8,7 @@ import ministers from '@/data/people/ministers.json';
 import parliament from '@/data/people/parliament.json';
 import centralBanks from '@/data/people/central-banks.json';
 import institutionHeads from '@/data/people/institution-heads.json';
+import legislatureHeads from '@/data/people/legislature-heads.json';
 
 /**
  * Bundled person records: hand-curated profiles merged over the output of
@@ -31,6 +32,7 @@ const SYNCED = [
   // same person always wins the first-match dedupe below.
   ...(ministers as unknown as PersonEntity[]),
   ...(parliament as unknown as PersonEntity[]),
+  ...(legislatureHeads as unknown as PersonEntity[]),
   ...(factbook as unknown as PersonEntity[]),
 ];
 // One person can appear in more than one sync (an EU commissioner who is also a

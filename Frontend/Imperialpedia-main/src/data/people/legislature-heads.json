@@ -1,0 +1,1245 @@
+[
+ {
+  "id": "person-aboubakary-abdoulaye",
+  "name": "Aboubakary Abdoulaye",
+  "fullName": "Aboubakary Abdoulaye",
+  "slug": "aboubakary-abdoulaye",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the Senate of Cameroon since 2026.",
+  "tags": [
+   "cm",
+   "parliament"
+  ],
+  "wikidataId": "Q95725544",
+  "birthDate": "1961-12-21",
+  "country": "Cameroon",
+  "nationality": "Cameroon",
+  "photo": {
+   "src": "/people/aboubakary-abdoulaye.jpg",
+   "width": 640,
+   "height": 896,
+   "alt": "Portrait of Aboubakary Abdoulaye, President of the Senate of Cameroon",
+   "licence": "CC BY 4.0",
+   "author": "Unknown author Unknown author",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aboubakary_Abdoulaye_-_Senate_President.webp"
+  },
+  "positions": [
+   {
+    "office": "President of the Senate of Cameroon",
+    "officeType": "legislature",
+    "jurisdiction": "Cameroon",
+    "iso2": "CM",
+    "start": "2026-03-17"
+   }
+  ],
+  "biography": [
+   "Aboubakary Abdoulaye is the President of the Senate of Cameroon since 2026.",
+   "The office presides over Senate of Cameroon, which places its holder in charge of what reaches a vote and when — procedural power that decides the fate of legislation as often as the arithmetic of the chamber does."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q95725544",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata legislative leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T07:01:49.642Z",
+  "updated_at": "2026-09-03T07:01:49.642Z",
+  "relatedPeople": [
+   {
+    "href": "/people/joseph-ngute",
+    "label": "Head of government: Joseph Ngute"
+   },
+   {
+    "href": "/people/paul-biya",
+    "label": "Head of state: Paul Biya"
+   }
+  ]
+ },
+ {
+  "id": "person-daniel-han",
+  "name": "Daniel Han",
+  "fullName": "Daniel Han",
+  "slug": "daniel-han",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the Legislative Yuan since 2024.",
+  "tags": [
+   "tw",
+   "parliament"
+  ],
+  "wikidataId": "Q8274095",
+  "birthDate": "1957-06-17",
+  "birthPlace": "Banqiao District",
+  "country": "Taiwan",
+  "nationality": "Taiwan",
+  "party": "Kuomintang",
+  "photo": {
+   "src": "/people/daniel-han.jpg",
+   "width": 640,
+   "height": 856,
+   "alt": "Portrait of Daniel Han, President of the Legislative Yuan",
+   "licence": "Attribution",
+   "author": "中華民國立法院",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E7%AB%8B%E6%B3%95%E9%99%A2%E9%95%B7%E9%9F%93%E5%9C%8B%E7%91%9C.jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the Legislative Yuan",
+    "officeType": "legislature",
+    "jurisdiction": "Taiwan",
+    "iso2": "TW",
+    "start": "2024-02-01",
+    "party": "Kuomintang"
+   }
+  ],
+  "biography": [
+   "Daniel Han is the President of the Legislative Yuan since 2024.",
+   "The office presides over Legislative Yuan, which places its holder in charge of what reaches a vote and when — procedural power that decides the fate of legislation as often as the arithmetic of the chamber does."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q8274095",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata legislative leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T07:01:53.201Z",
+  "updated_at": "2026-09-03T07:01:53.201Z",
+  "relatedPeople": [
+   {
+    "href": "/people/cho-jung-tai",
+    "label": "Head of government: Cho Jung-tai"
+   },
+   {
+    "href": "/people/lai-ching-te",
+    "label": "Head of state: Lai Ching-te"
+   },
+   {
+    "href": "/people/yang-chin-long",
+    "label": "Central bank: Yang Chin-long"
+   },
+   {
+    "href": "/people/chen-junne-jih",
+    "label": "Minister of Agriculture: Chen Junne-jih"
+   },
+   {
+    "href": "/people/lin-chia-lung",
+    "label": "Minister of Foreign Affairs of the Republic …: Lin Chia-lung"
+   },
+   {
+    "href": "/people/peng-chi-ming",
+    "label": "Minister of Environment: Peng Chi-ming"
+   }
+  ]
+ },
+ {
+  "id": "person-francina-armengol",
+  "name": "Francina Armengol",
+  "fullName": "Francina Armengol",
+  "slug": "francina-armengol",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the Congress of Deputies since 2023.",
+  "tags": [
+   "es",
+   "parliament"
+  ],
+  "wikidataId": "Q5412268",
+  "birthDate": "1971-08-11",
+  "birthPlace": "Inca",
+  "country": "Spain",
+  "nationality": "Spain",
+  "party": "Spanish Socialist Workers' Party",
+  "photo": {
+   "src": "/people/francina-armengol.jpg",
+   "width": 640,
+   "height": 640,
+   "alt": "Portrait of Francina Armengol, President of the Congress of Deputies",
+   "licence": "CC BY-SA 4.0",
+   "author": "Govern de les Illes Balears",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Francina_Armengol_2021.jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the Congress of Deputies",
+    "officeType": "legislature",
+    "jurisdiction": "Spain",
+    "iso2": "ES",
+    "start": "2023-08-17",
+    "party": "Spanish Socialist Workers' Party"
+   }
+  ],
+  "biography": [
+   "Francina Armengol is the President of the Congress of Deputies since 2023.",
+   "The office presides over Congress of Deputies, which places its holder in charge of what reaches a vote and when — procedural power that decides the fate of legislation as often as the arithmetic of the chamber does."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q5412268",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata legislative leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T07:01:54.538Z",
+  "updated_at": "2026-09-03T07:01:54.538Z",
+  "relatedPeople": [
+   {
+    "href": "/people/government-of-spain-pedro-sanchez-perez-castejon",
+    "label": "Head of government: Government of Spain  Pedro Sanchez Perez-Castejon"
+   },
+   {
+    "href": "/people/felipe-vi-of-spain",
+    "label": "Head of state: Felipe VI of Spain"
+   },
+   {
+    "href": "/people/margarita-robles",
+    "label": "Defence Minister of Spain: Margarita Robles"
+   },
+   {
+    "href": "/people/teodoro-esteban-lopez-calderon",
+    "label": "Chief of the Defence Staff: Teodoro Esteban López Calderón"
+   },
+   {
+    "href": "/people/arcadi-espana-garcia",
+    "label": "Minister of the Treasury of Spain: Arcadi España Garcia"
+   },
+   {
+    "href": "/people/diego-martinez-belio",
+    "label": "Secretary of State for Foreign Affairs: Diego Martínez Belio"
+   },
+   {
+    "href": "/people/felix-bolanos",
+    "label": "Minister of the Presidency, Justice and Rela…: Félix Bolaños"
+   },
+   {
+    "href": "/people/jordi-hereu",
+    "label": "Minister of Industry: Jordi Hereu"
+   }
+  ]
+ },
+ {
+  "id": "person-francois-xavier-kalinda",
+  "name": "François-Xavier Kalinda",
+  "fullName": "François-Xavier Kalinda",
+  "slug": "francois-xavier-kalinda",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the Senate of Rwanda since 2023.",
+  "tags": [
+   "rw",
+   "parliament"
+  ],
+  "wikidataId": "Q116446951",
+  "birthDate": "1962-05-30",
+  "birthPlace": "Kitabi",
+  "country": "Rwanda",
+  "nationality": "Rwanda",
+  "party": "Social Democratic Party",
+  "positions": [
+   {
+    "office": "President of the Senate of Rwanda",
+    "officeType": "legislature",
+    "jurisdiction": "Rwanda",
+    "iso2": "RW",
+    "start": "2023-01-09",
+    "party": "Social Democratic Party"
+   }
+  ],
+  "biography": [
+   "François-Xavier Kalinda is the President of the Senate of Rwanda since 2023.",
+   "The office presides over Senate of Rwanda, which places its holder in charge of what reaches a vote and when — procedural power that decides the fate of legislation as often as the arithmetic of the chamber does."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q116446951",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata legislative leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T07:01:52.740Z",
+  "updated_at": "2026-09-03T07:01:52.740Z",
+  "relatedPeople": [
+   {
+    "href": "/people/justin-nsengiyumva",
+    "label": "Head of government: Justin Nsengiyumva"
+   },
+   {
+    "href": "/people/paul-kagame",
+    "label": "Head of state: Paul Kagame"
+   },
+   {
+    "href": "/people/john-rwangombwa",
+    "label": "Central bank: John Rwangombwa"
+   },
+   {
+    "href": "/people/joseph-nsengimana",
+    "label": "Minister of Education of Rwanda: Joseph Nsengimana"
+   },
+   {
+    "href": "/people/bernadette-arakwiye",
+    "label": "Minister of the Environment: Bernadette Arakwiye"
+   },
+   {
+    "href": "/people/jimmy-gasore",
+    "label": "Minister of Infrastructure: Jimmy Gasore"
+   },
+   {
+    "href": "/people/patricie-uwase",
+    "label": "Minister of State in charge of Infrastructure: Patricie Uwase"
+   },
+   {
+    "href": "/people/prudence-sebahizi",
+    "label": "Minister of Trade and Industry: Prudence Sebahizi"
+   }
+  ]
+ },
+ {
+  "id": "person-khalida-boufedeche",
+  "name": "Khalida Boufedeche",
+  "fullName": "Khalida Boufedeche",
+  "slug": "khalida-boufedeche",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the People's National Assembly since 2026.",
+  "tags": [
+   "dz",
+   "parliament"
+  ],
+  "wikidataId": "Q140751437",
+  "birthDate": "1982-05-27",
+  "country": "Algeria",
+  "nationality": "Algeria",
+  "party": "National Liberation Front",
+  "positions": [
+   {
+    "office": "President of the People's National Assembly",
+    "officeType": "legislature",
+    "jurisdiction": "Algeria",
+    "iso2": "DZ",
+    "start": "2026-07-28",
+    "party": "National Liberation Front"
+   }
+  ],
+  "biography": [
+   "Khalida Boufedeche is the President of the People's National Assembly since 2026.",
+   "The office presides over People's National Assembly, which places its holder in charge of what reaches a vote and when — procedural power that decides the fate of legislation as often as the arithmetic of the chamber does."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q140751437",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata legislative leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T07:01:47.152Z",
+  "updated_at": "2026-09-03T07:01:47.152Z",
+  "relatedPeople": [
+   {
+    "href": "/people/sifi-ghrieb",
+    "label": "Head of government: Sifi Ghrieb"
+   },
+   {
+    "href": "/people/abdelmadjid-tebboune",
+    "label": "Head of state: Abdelmadjid Tebboune"
+   },
+   {
+    "href": "/people/abdelhak-saihi",
+    "label": "Minister of Health of Algeria: Abdelhak Saihi"
+   },
+   {
+    "href": "/people/ali-aoun",
+    "label": "Minister of the Pharmaceutical Industry: Ali Aoun"
+   },
+   {
+    "href": "/people/brahim-merad",
+    "label": "Minister of the Interior of Algeria: Brahim Merad"
+   },
+   {
+    "href": "/people/kamel-baddari",
+    "label": "Minister of Higher Education and Scientific …: Kamel Baddari"
+   },
+   {
+    "href": "/people/lotfi-boudjemaa",
+    "label": "Minister of Justice of Algeria: Lotfi Boudjemaa"
+   },
+   {
+    "href": "/people/said-sayoud",
+    "label": "Minister of Transport: Said Sayoud"
+   }
+  ]
+ },
+ {
+  "id": "person-mei-li-vos",
+  "name": "Mei Li Vos",
+  "fullName": "Mei Li Vos",
+  "slug": "mei-li-vos",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "president of the Senate of the Netherlands since 2025.",
+  "tags": [
+   "nl",
+   "parliament"
+  ],
+  "wikidataId": "Q2343224",
+  "birthDate": "1970-03-31",
+  "birthPlace": "Eindhoven",
+  "country": "Kingdom of the Netherlands",
+  "nationality": "Kingdom of the Netherlands",
+  "party": "Labour Party",
+  "photo": {
+   "src": "/people/mei-li-vos.jpg",
+   "width": 640,
+   "height": 960,
+   "alt": "Portrait of Mei Li Vos, president of the Senate of the Netherlands",
+   "licence": "CC BY 2.0",
+   "author": "Partij van de Arbeid",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:20._Mei_Li_Vos.jpg"
+  },
+  "positions": [
+   {
+    "office": "president of the Senate of the Netherlands",
+    "officeType": "legislature",
+    "jurisdiction": "Kingdom of the Netherlands",
+    "iso2": "NL",
+    "start": "2025-10-07",
+    "party": "Labour Party"
+   }
+  ],
+  "biography": [
+   "Mei Li Vos is the president of the Senate of the Netherlands since 2025.",
+   "The office presides over Senate, which places its holder in charge of what reaches a vote and when — procedural power that decides the fate of legislation as often as the arithmetic of the chamber does."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q2343224",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata legislative leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T07:01:51.218Z",
+  "updated_at": "2026-09-03T07:01:51.218Z",
+  "relatedPeople": [
+   {
+    "href": "/people/rob-jetten",
+    "label": "Head of government: Rob Jetten"
+   },
+   {
+    "href": "/people/william-alexander-of-the-netherlands",
+    "label": "Head of state: William Alexander of the Netherlands"
+   },
+   {
+    "href": "/people/olaf-sleijpen",
+    "label": "Central bank: Olaf Sleijpen"
+   },
+   {
+    "href": "/people/jaimi-van-essen",
+    "label": "Minister of Agriculture: Jaimi van Essen"
+   }
+  ]
+ },
+ {
+  "id": "person-michael-forsyth-baron-forsyth-of-drumlean",
+  "name": "Michael Forsyth, Baron Forsyth of Drumlean",
+  "fullName": "Michael Forsyth, Baron Forsyth of Drumlean",
+  "slug": "michael-forsyth-baron-forsyth-of-drumlean",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Lord Speaker since 2026.",
+  "tags": [
+   "gb",
+   "parliament"
+  ],
+  "wikidataId": "Q334357",
+  "birthDate": "1954-10-16",
+  "birthPlace": "Montrose",
+  "country": "United Kingdom",
+  "nationality": "United Kingdom",
+  "party": "Conservative Party",
+  "photo": {
+   "src": "/people/michael-forsyth-baron-forsyth-of-drumlean.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of Michael Forsyth, Baron Forsyth of Drumlean, Lord Speaker",
+   "licence": "CC BY 3.0",
+   "author": "©House of Lords / photography by Roger Harris",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Official_portrait_of_Lord_Forsyth_of_Drumlean_crop_2.jpg"
+  },
+  "positions": [
+   {
+    "office": "Lord Speaker",
+    "officeType": "legislature",
+    "jurisdiction": "United Kingdom",
+    "iso2": "GB",
+    "start": "2026-02-02",
+    "party": "Conservative Party"
+   }
+  ],
+  "biography": [
+   "Michael Forsyth, Baron Forsyth of Drumlean is the Lord Speaker since 2026.",
+   "The office presides over House of Lords, which places its holder in charge of what reaches a vote and when — procedural power that decides the fate of legislation as often as the arithmetic of the chamber does."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q334357",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata legislative leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T07:01:55.673Z",
+  "updated_at": "2026-09-03T07:01:55.673Z",
+  "relatedPeople": [
+   {
+    "href": "/people/andy-burnham",
+    "label": "Head of government: Andy Burnham"
+   },
+   {
+    "href": "/people/charles-iii",
+    "label": "Head of state: Charles III"
+   },
+   {
+    "href": "/people/andrew-bailey",
+    "label": "Central bank: Andrew Bailey"
+   },
+   {
+    "href": "/people/christian-wakeford",
+    "label": "Lord Commissioner of the Treasury: Christian Wakeford"
+   },
+   {
+    "href": "/people/dan-tomlinson",
+    "label": "Exchequer Secretary to the Treasury: Dan Tomlinson"
+   },
+   {
+    "href": "/people/ed-miliband",
+    "label": "Secretary of State for Foreign and Commonwea…: Ed Miliband"
+   },
+   {
+    "href": "/people/gen-kitchen",
+    "label": "Lord Commissioner of the Treasury: Gen Kitchen"
+   },
+   {
+    "href": "/people/gillian-merron",
+    "label": "Parliamentary Under-Secretary of State for M…: Gillian Merron"
+   }
+  ]
+ },
+ {
+  "id": "person-pedro-rollan-ojeda",
+  "name": "Pedro Rollán Ojeda",
+  "fullName": "Pedro Rollán Ojeda",
+  "slug": "pedro-rollan-ojeda",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the Spanish Senate since 2023.",
+  "tags": [
+   "es",
+   "parliament"
+  ],
+  "wikidataId": "Q5401435",
+  "birthDate": "1969-03-21",
+  "birthPlace": "Madrid",
+  "country": "Spain",
+  "nationality": "Spain",
+  "party": "People's Party",
+  "photo": {
+   "src": "/people/pedro-rollan-ojeda.jpg",
+   "width": 640,
+   "height": 834,
+   "alt": "Portrait of Pedro Rollán Ojeda, President of the Spanish Senate",
+   "licence": "CC BY 2.0",
+   "author": "Cristina Cifuentes",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:(Pedro_Roll%C3%A1n_Ojeda)_Premio_%E2%80%9CMujer_del_A%C3%B1o%E2%80%9D_concedido_por_Madrid_Diario_(34678124742)_2017_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the Spanish Senate",
+    "officeType": "legislature",
+    "jurisdiction": "Spain",
+    "iso2": "ES",
+    "start": "2023-08-17",
+    "party": "People's Party"
+   }
+  ],
+  "biography": [
+   "Pedro Rollán Ojeda is the President of the Spanish Senate since 2023.",
+   "The office presides over Senate of Spain, which places its holder in charge of what reaches a vote and when — procedural power that decides the fate of legislation as often as the arithmetic of the chamber does."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q5401435",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata legislative leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T07:01:53.622Z",
+  "updated_at": "2026-09-03T07:01:53.622Z",
+  "relatedPeople": [
+   {
+    "href": "/people/government-of-spain-pedro-sanchez-perez-castejon",
+    "label": "Head of government: Government of Spain  Pedro Sanchez Perez-Castejon"
+   },
+   {
+    "href": "/people/felipe-vi-of-spain",
+    "label": "Head of state: Felipe VI of Spain"
+   },
+   {
+    "href": "/people/margarita-robles",
+    "label": "Defence Minister of Spain: Margarita Robles"
+   },
+   {
+    "href": "/people/teodoro-esteban-lopez-calderon",
+    "label": "Chief of the Defence Staff: Teodoro Esteban López Calderón"
+   },
+   {
+    "href": "/people/arcadi-espana-garcia",
+    "label": "Minister of the Treasury of Spain: Arcadi España Garcia"
+   },
+   {
+    "href": "/people/diego-martinez-belio",
+    "label": "Secretary of State for Foreign Affairs: Diego Martínez Belio"
+   },
+   {
+    "href": "/people/felix-bolanos",
+    "label": "Minister of the Presidency, Justice and Rela…: Félix Bolaños"
+   },
+   {
+    "href": "/people/jordi-hereu",
+    "label": "Minister of Industry: Jordi Hereu"
+   }
+  ]
+ },
+ {
+  "id": "person-ricardo-de-los-santos-polanco",
+  "name": "Ricardo De los Santos Polanco",
+  "fullName": "Ricardo De los Santos Polanco",
+  "slug": "ricardo-de-los-santos-polanco",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the Senate of the Dominican Republic since 2023.",
+  "tags": [
+   "do",
+   "parliament"
+  ],
+  "wikidataId": "Q121444316",
+  "birthDate": "1965-10-04",
+  "birthPlace": "Platanal Cotui",
+  "country": "Dominican Republic",
+  "nationality": "Dominican Republic",
+  "party": "Modern Revolutionary Party",
+  "positions": [
+   {
+    "office": "President of the Senate of the Dominican Republic",
+    "officeType": "legislature",
+    "jurisdiction": "Dominican Republic",
+    "iso2": "DO",
+    "start": "2023-08-16",
+    "party": "Modern Revolutionary Party"
+   }
+  ],
+  "biography": [
+   "Ricardo De los Santos Polanco is the President of the Senate of the Dominican Republic since 2023.",
+   "The office presides over Senate of the Dominican Republic, which places its holder in charge of what reaches a vote and when — procedural power that decides the fate of legislation as often as the arithmetic of the chamber does."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q121444316",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata legislative leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T07:01:50.406Z",
+  "updated_at": "2026-09-03T07:01:50.406Z",
+  "relatedPeople": [
+   {
+    "href": "/people/luis-rodolfo-abinader-corona",
+    "label": "Head of government: Luis Rodolfo Abinader Corona"
+   },
+   {
+    "href": "/people/luis-abinader",
+    "label": "Head of state: Luis Abinader"
+   },
+   {
+    "href": "/people/hector-valdez-albizu",
+    "label": "Central bank: Héctor Valdez Albizu"
+   },
+   {
+    "href": "/people/angel-enrique-hernandez",
+    "label": "Minister of Education of the Dominican Repub…: Ángel Enrique Hernández"
+   },
+   {
+    "href": "/people/miguel-ceara-hatton",
+    "label": "Minister of Environment and Natural Resource…: Miguel Ceara Hatton"
+   },
+   {
+    "href": "/people/pavel-isa-contreras",
+    "label": "Minister of Economy of the Dominican Republic: Pavel Isa Contreras"
+   }
+  ]
+ },
+ {
+  "id": "person-thom-van-campen",
+  "name": "Thom van Campen",
+  "fullName": "Thom van Campen",
+  "slug": "thom-van-campen",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Speaker of the House of Representatives since 2025.",
+  "tags": [
+   "nl",
+   "parliament"
+  ],
+  "wikidataId": "Q106119764",
+  "birthDate": "1990-01-18",
+  "birthPlace": "Doetinchem",
+  "country": "Kingdom of the Netherlands",
+  "nationality": "Kingdom of the Netherlands",
+  "party": "People's Party for Freedom and Democracy",
+  "photo": {
+   "src": "/people/thom-van-campen.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of Thom van Campen, Speaker of the House of Representatives",
+   "licence": "CC BY-SA 4.0",
+   "author": "Ministerie van Buitenlandse Zaken",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Thom_van_Campen,_February_2026.jpg"
+  },
+  "positions": [
+   {
+    "office": "Speaker of the House of Representatives",
+    "officeType": "legislature",
+    "jurisdiction": "Kingdom of the Netherlands",
+    "iso2": "NL",
+    "start": "2025-11-18",
+    "party": "People's Party for Freedom and Democracy"
+   }
+  ],
+  "biography": [
+   "Thom van Campen is the Speaker of the House of Representatives since 2025.",
+   "The office presides over House of Representatives, which places its holder in charge of what reaches a vote and when — procedural power that decides the fate of legislation as often as the arithmetic of the chamber does."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q106119764",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata legislative leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T07:01:50.776Z",
+  "updated_at": "2026-09-03T07:01:50.776Z",
+  "relatedPeople": [
+   {
+    "href": "/people/rob-jetten",
+    "label": "Head of government: Rob Jetten"
+   },
+   {
+    "href": "/people/william-alexander-of-the-netherlands",
+    "label": "Head of state: William Alexander of the Netherlands"
+   },
+   {
+    "href": "/people/olaf-sleijpen",
+    "label": "Central bank: Olaf Sleijpen"
+   },
+   {
+    "href": "/people/jaimi-van-essen",
+    "label": "Minister of Agriculture: Jaimi van Essen"
+   }
+  ]
+ },
+ {
+  "id": "person-tomio-okamura",
+  "name": "Tomio Okamura",
+  "fullName": "Tomio Okamura",
+  "slug": "tomio-okamura",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Chair of the Chamber of Deputies of the Parliament of the Czech Republic since 2025.",
+  "tags": [
+   "cz",
+   "parliament"
+  ],
+  "wikidataId": "Q2223090",
+  "birthDate": "1972-07-04",
+  "birthPlace": "Itabashi",
+  "country": "Czech Republic",
+  "nationality": "Czech Republic",
+  "party": "Freedom and Direct Democracy",
+  "photo": {
+   "src": "/people/tomio-okamura.jpg",
+   "width": 640,
+   "height": 851,
+   "alt": "Portrait of Tomio Okamura, Chair of the Chamber of Deputies of the Parliament of the Czech Republic",
+   "licence": "CC BY-SA 4.0",
+   "author": "Tomio Okamura",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tomio_Okamura_portr%C3%A9t_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "Chair of the Chamber of Deputies of the Parliament of the Czech Republic",
+    "officeType": "legislature",
+    "jurisdiction": "Czech Republic",
+    "iso2": "CZ",
+    "start": "2025-11-05",
+    "party": "Freedom and Direct Democracy"
+   }
+  ],
+  "biography": [
+   "Tomio Okamura is the Chair of the Chamber of Deputies of the Parliament of the Czech Republic since 2025.",
+   "The office presides over Chamber of Deputies of the Parliament of the Czech Republic, which places its holder in charge of what reaches a vote and when — procedural power that decides the fate of legislation as often as the arithmetic of the chamber does."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q2223090",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata legislative leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T07:01:50.406Z",
+  "updated_at": "2026-09-03T07:01:50.406Z",
+  "relatedPeople": [
+   {
+    "href": "/people/andrej-babis",
+    "label": "Head of government: Andrej Babiš"
+   },
+   {
+    "href": "/people/petr-pavel",
+    "label": "Head of state: Petr Pavel"
+   },
+   {
+    "href": "/people/ales-michl",
+    "label": "Central bank: Aleš Michl"
+   },
+   {
+    "href": "/people/alena-schillerova",
+    "label": "Finance Minister of the Czech Republic: Alena Schillerová"
+   },
+   {
+    "href": "/people/jeronym-tejc",
+    "label": "Minister of Justice of the Czech Republic: Jeroným Tejc"
+   },
+   {
+    "href": "/people/petr-macinka",
+    "label": "Minister of Foreign Affairs: Petr Macinka"
+   },
+   {
+    "href": "/people/robert-plaga",
+    "label": "Minister of Education, Youth and Sports: Robert Plaga"
+   },
+   {
+    "href": "/people/adam-vojtech",
+    "label": "Minister of Health of the Czech Republic: Adam Vojtěch"
+   }
+  ]
+ },
+ {
+  "id": "person-valerie-de-bue",
+  "name": "Valérie De Bue",
+  "fullName": "Valérie De Bue",
+  "slug": "valerie-de-bue",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the Belgian Senate since 2024.",
+  "tags": [
+   "be",
+   "parliament"
+  ],
+  "wikidataId": "Q3554245",
+  "birthDate": "1966-10-07",
+  "birthPlace": "Vilvoorde",
+  "country": "Belgium",
+  "nationality": "Belgium",
+  "party": "Reformist Movement",
+  "photo": {
+   "src": "/people/valerie-de-bue.jpg",
+   "width": 640,
+   "height": 707,
+   "alt": "Portrait of Valérie De Bue, President of the Belgian Senate",
+   "licence": "CC BY 2.0",
+   "author": "Belgian Presidency of the Council of the EU 2024 from Belgium",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:EU2024BE_240220_Informal_meeting_of_Tourism_Ministers_Aula_Magna_LLN_EMNR_(53542871433)_(cropped).jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the Belgian Senate",
+    "officeType": "legislature",
+    "jurisdiction": "Belgium",
+    "iso2": "BE",
+    "start": "2024-07-25",
+    "party": "Reformist Movement"
+   }
+  ],
+  "biography": [
+   "Valérie De Bue is the President of the Belgian Senate since 2024.",
+   "The office presides over Senate of Belgium, which places its holder in charge of what reaches a vote and when — procedural power that decides the fate of legislation as often as the arithmetic of the chamber does."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q3554245",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata legislative leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T07:01:48.525Z",
+  "updated_at": "2026-09-03T07:01:48.525Z",
+  "relatedPeople": [
+   {
+    "href": "/people/bart-de-wever",
+    "label": "Head of government: Bart De Wever"
+   },
+   {
+    "href": "/people/philippe-of-belgium",
+    "label": "Head of state: Philippe of Belgium"
+   },
+   {
+    "href": "/people/pierre-wunsch",
+    "label": "Central bank: Pierre Wunsch"
+   },
+   {
+    "href": "/people/jan-jambon",
+    "label": "Minister of Finance of Belgium: Jan Jambon"
+   },
+   {
+    "href": "/people/theo-francken",
+    "label": "Minister of Defence of Belgium: Theo Francken"
+   },
+   {
+    "href": "/people/annelies-verlinden",
+    "label": "Minister of Justice of Belgium: Annelies Verlinden"
+   },
+   {
+    "href": "/people/maxime-prevot",
+    "label": "Minister of Foreign Affairs in Belgium: Maxime Prévot"
+   }
+  ]
+ },
+ {
+  "id": "person-wan-muhammad-noor-matha",
+  "name": "Wan Muhammad Noor Matha",
+  "fullName": "Wan Muhammad Noor Matha",
+  "slug": "wan-muhammad-noor-matha",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "President of the National Assembly of Thailand since 2023.",
+  "tags": [
+   "th",
+   "parliament"
+  ],
+  "wikidataId": "Q2547790",
+  "birthDate": "1944-05-11",
+  "birthPlace": "Yala",
+  "country": "Thailand",
+  "nationality": "Thailand",
+  "party": "Democrat Party",
+  "photo": {
+   "src": "/people/wan-muhammad-noor-matha.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of Wan Muhammad Noor Matha, President of the National Assembly of Thailand",
+   "licence": "CC BY-SA 4.0",
+   "author": "KrebsLovesFiesh",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wan_Muhamad_Noor_Matha-2023-12-10.jpg"
+  },
+  "positions": [
+   {
+    "office": "President of the National Assembly of Thailand",
+    "officeType": "legislature",
+    "jurisdiction": "Thailand",
+    "iso2": "TH",
+    "start": "2023-07-05",
+    "party": "Democrat Party"
+   }
+  ],
+  "biography": [
+   "Wan Muhammad Noor Matha is the President of the National Assembly of Thailand since 2023.",
+   "The office presides over House of Representatives of Thailand, which places its holder in charge of what reaches a vote and when — procedural power that decides the fate of legislation as often as the arithmetic of the chamber does."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q2547790",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata legislative leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T07:01:54.873Z",
+  "updated_at": "2026-09-03T07:01:54.873Z",
+  "relatedPeople": [
+   {
+    "href": "/people/vajiralongkorn",
+    "label": "Head of state: Vajiralongkorn"
+   },
+   {
+    "href": "/people/vitai-ratanakorn",
+    "label": "Central bank: Vitai Ratanakorn"
+   },
+   {
+    "href": "/people/anutin-charnvirakul",
+    "label": "Minister of Interior of Thailand: Anutin Charnvirakul"
+   },
+   {
+    "href": "/people/adul-boonthumjaroen",
+    "label": "Minister of Defence of Thailand: Adul Boonthumjaroen"
+   },
+   {
+    "href": "/people/akanat-promphan",
+    "label": "Minister of Energy: Akanat Promphan"
+   },
+   {
+    "href": "/people/chaichanok-chidchob",
+    "label": "Minister of Digital Economy and Society: Chaichanok Chidchob"
+   },
+   {
+    "href": "/people/ekniti-nitithanprapas",
+    "label": "Minister of Finance of Thailand: Ekniti Nitithanprapas"
+   },
+   {
+    "href": "/people/pattana-promphat",
+    "label": "Minister of Public Health: Pattana Promphat"
+   }
+  ]
+ },
+ {
+  "id": "person-w-odzimierz-czarzasty",
+  "name": "Włodzimierz Czarzasty",
+  "fullName": "Włodzimierz Czarzasty",
+  "slug": "w-odzimierz-czarzasty",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Marshal of the Sejm since 2025.",
+  "tags": [
+   "pl",
+   "parliament"
+  ],
+  "wikidataId": "Q9382607",
+  "birthDate": "1960-05-03",
+  "birthPlace": "Warsaw",
+  "country": "Poland",
+  "nationality": "Poland",
+  "party": "Polish United Workers' Party",
+  "photo": {
+   "src": "/people/w-odzimierz-czarzasty.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of Włodzimierz Czarzasty, Marshal of the Sejm",
+   "licence": "Public domain",
+   "author": "Klub Lewicy",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Czarzasty_2024_(cropped1).jpg"
+  },
+  "positions": [
+   {
+    "office": "Marshal of the Sejm",
+    "officeType": "legislature",
+    "jurisdiction": "Poland",
+    "iso2": "PL",
+    "start": "2025-11-18",
+    "party": "Polish United Workers' Party"
+   }
+  ],
+  "biography": [
+   "Włodzimierz Czarzasty is the Marshal of the Sejm since 2025.",
+   "The office presides over Sejm of the Republic of Poland, which places its holder in charge of what reaches a vote and when — procedural power that decides the fate of legislation as often as the arithmetic of the chamber does."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q9382607",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata legislative leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T07:01:51.999Z",
+  "updated_at": "2026-09-03T07:01:51.999Z",
+  "relatedPeople": [
+   {
+    "href": "/people/donald-tusk",
+    "label": "Head of government: Donald Tusk"
+   },
+   {
+    "href": "/people/karol-nawrocki",
+    "label": "Head of state: Karol Nawrocki"
+   },
+   {
+    "href": "/people/adam-glapinski",
+    "label": "Central bank: Adam Glapiński"
+   },
+   {
+    "href": "/people/andrzej-g-owacki",
+    "label": "President of the National Atomic Energy Agency: Andrzej Głowacki"
+   },
+   {
+    "href": "/people/ignacy-gora",
+    "label": "President of the Railway Transport Office: Ignacy Góra"
+   },
+   {
+    "href": "/people/jerzy-kulinski",
+    "label": "Chief Inspector of Environmental Protection: Jerzy Kuliński"
+   },
+   {
+    "href": "/people/krzysztof-zareba",
+    "label": "Chief Inspector of Environmental Protection: Krzysztof Zaręba"
+   },
+   {
+    "href": "/people/mi-osz-motyka",
+    "label": "Minister of Energy: Miłosz Motyka"
+   }
+  ]
+ },
+ {
+  "id": "person-zhao-leji",
+  "name": "Zhao Leji",
+  "fullName": "Zhao Leji",
+  "slug": "zhao-leji",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Chairman of the Standing Committee of the National People's Congress since 2023.",
+  "tags": [
+   "cn",
+   "parliament"
+  ],
+  "wikidataId": "Q127295",
+  "birthDate": "1957-03-08",
+  "birthPlace": "Xining",
+  "country": "People's Republic of China",
+  "nationality": "People's Republic of China",
+  "party": "Chinese Communist Party",
+  "photo": {
+   "src": "/people/zhao-leji.jpg",
+   "width": 640,
+   "height": 869,
+   "alt": "Portrait of Zhao Leji, Chairman of the Standing Committee of the National People's Congress",
+   "licence": "CC BY 2.0",
+   "author": "Palácio do Planalto from Brasilia, Brasil",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Zhao_in_2023.jpg"
+  },
+  "positions": [
+   {
+    "office": "Chairman of the Standing Committee of the National People's Congress",
+    "officeType": "legislature",
+    "jurisdiction": "People's Republic of China",
+    "iso2": "CN",
+    "start": "2023-03-10",
+    "party": "Chinese Communist Party"
+   }
+  ],
+  "biography": [
+   "Zhao Leji is the Chairman of the Standing Committee of the National People's Congress since 2023.",
+   "The office presides over Standing Committee of the National People's Congress, which places its holder in charge of what reaches a vote and when — procedural power that decides the fate of legislation as often as the arithmetic of the chamber does."
+  ],
+  "sources": [
+   {
+    "tier": "B",
+    "label": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q127295",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata legislative leadership, supersession-checked (unreviewed)",
+  "nextReview": "2026-12-02",
+  "reviewIntervalDays": 90,
+  "created_at": "2026-09-03T07:01:52.740Z",
+  "updated_at": "2026-09-03T07:01:52.740Z",
+  "relatedPeople": [
+   {
+    "href": "/people/li-qiang",
+    "label": "Head of government: Li Qiang"
+   },
+   {
+    "href": "/people/xi-jinping",
+    "label": "Head of state: Xi Jinping"
+   },
+   {
+    "href": "/people/eddie-yue-wai-man",
+    "label": "Central bank: Eddie Yue Wai-man"
+   },
+   {
+    "href": "/people/dong-jun",
+    "label": "Minister of National Defense of the People's…: Dong Jun"
+   },
+   {
+    "href": "/people/han-jun",
+    "label": "Minister of Agriculture and Rural Affairs: Han Jun"
+   },
+   {
+    "href": "/people/he-rong",
+    "label": "Minister of Justice of the People's Republic…: He Rong"
+   },
+   {
+    "href": "/people/huai-jinpeng",
+    "label": "Minister of Education of the People's Republ…: Huai Jinpeng"
+   },
+   {
+    "href": "/people/huang-runqiu",
+    "label": "Minister of Ecology and Environment: Huang Runqiu"
+   }
+  ]
+ }
+]

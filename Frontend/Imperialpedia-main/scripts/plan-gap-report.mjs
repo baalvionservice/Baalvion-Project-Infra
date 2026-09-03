@@ -19,6 +19,7 @@ const people = [
   ...read('src/data/people/business.json'),
   ...read('src/data/people/central-banks.json'),
   ...read('src/data/people/institution-heads.json'),
+  ...read('src/data/people/legislature-heads.json'),
   ...read('src/data/people/factbook.json'),
   ...read('src/data/people/ministers.json'),
   ...read('src/data/people/parliament.json'),

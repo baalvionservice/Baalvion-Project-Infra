@@ -19,5 +19,6 @@ export const SYNC_FILES = [
   'central-banks.json',
   'ministers.json',
   'parliament.json',
+  'legislature-heads.json',
   'factbook.json',
 ];
