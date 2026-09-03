@@ -48,3 +48,4 @@ firestore-debug.log
 
 # Ingestion candidate cache, rebuilt on demand
 .cache-country-candidates.json
+.cache-institution-bodies.json
