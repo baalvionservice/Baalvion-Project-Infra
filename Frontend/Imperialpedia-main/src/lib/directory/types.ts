@@ -11,6 +11,8 @@ export interface DirectoryLocationRef {
   id: string;
   name: string;
   slug: string;
+  /** ISO 3166-1 alpha-2, on countries only. schema.org's addressCountry expects the code. */
+  iso2?: string | null;
 }
 
 export interface DirectoryCategoryRef {

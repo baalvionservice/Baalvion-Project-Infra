@@ -66,6 +66,16 @@ const ACCENTS: Record<string, CategoryAccent> = {
   'education-training': { text: 'text-blue-700', border: 'border-blue-700', bar: 'bg-blue-700', wash: 'bg-blue-700/[0.06]' },
   'events-entertainment': { text: 'text-violet-700', border: 'border-violet-700', bar: 'bg-violet-700', wash: 'bg-violet-700/[0.06]' },
   'transport-logistics': { text: 'text-cyan-800', border: 'border-cyan-800', bar: 'bg-cyan-800', wash: 'bg-cyan-800/[0.06]' },
+
+  // Added with the second Overture mapping pass, which introduced four roots covering 7,007
+  // listings that previously had no category at all. Hues were chosen by measuring RGB
+  // distance from the fourteen already in use, not by eye — green-800 and yellow-800 were the
+  // obvious picks for parks and worship and were both rejected for sitting too close to
+  // emerald-800 and amber-800 respectively.
+  'parks-recreation': { text: 'text-lime-800', border: 'border-lime-800', bar: 'bg-lime-800', wash: 'bg-lime-800/[0.06]' },
+  'community-government': { text: 'text-stone-600', border: 'border-stone-600', bar: 'bg-stone-600', wash: 'bg-stone-600/[0.06]' },
+  'arts-culture': { text: 'text-rose-800', border: 'border-rose-800', bar: 'bg-rose-800', wash: 'bg-rose-800/[0.06]' },
+  'places-of-worship': { text: 'text-purple-900', border: 'border-purple-900', bar: 'bg-purple-900', wash: 'bg-purple-900/[0.06]' },
 };
 
 /**

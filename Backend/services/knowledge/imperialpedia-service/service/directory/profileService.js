@@ -41,7 +41,7 @@ function profileInclude() {
     return [
         { association: 'city', attributes: ['id', 'name', 'slug', 'timezone'] },
         { association: 'region', attributes: ['id', 'name', 'slug'] },
-        { association: 'country', attributes: ['id', 'name', 'slug'] },
+        { association: 'country', attributes: ['id', 'name', 'slug', 'iso2'] },
         {
             association: 'categories',
             // `path` carries the ancestor chain ("restaurants/bakeries"), which is what lets
@@ -156,7 +156,12 @@ function serializeProfile(business, { permissions, seo, viewerClaim = null } = {
 
         city: business.city && { id: business.city.id, name: business.city.name, slug: business.city.slug },
         region: business.region && { id: business.region.id, name: business.region.name, slug: business.region.slug },
-        country: business.country && { id: business.country.id, name: business.country.name, slug: business.country.slug },
+        // iso2 travels with the country because schema.org's addressCountry wants the ISO
+        // code, not the display name — see lib/directory/seo.ts.
+        country: business.country && {
+            id: business.country.id, name: business.country.name,
+            slug: business.country.slug, iso2: business.country.iso2 || null,
+        },
         categories: (business.categories || []).map((c) => ({
             id: c.id, name: c.name, slug: c.slug,
             // Top of the ancestor chain. A root category is its own root.

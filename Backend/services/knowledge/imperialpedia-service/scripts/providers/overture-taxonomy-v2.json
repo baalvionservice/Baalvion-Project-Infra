@@ -1,0 +1,28 @@
+{
+  "_comment": "Taxonomy needed by overture-category-map-v2.json. Slugs are derived from the name by the category service's own slug generator, so each name here must slugify to the slug the mapping targets. Roots carry an accent in the frontend (see category-accent.ts) — adding a root without adding its accent leaves those listings on the house colour, which is a visible regression, so the accent map and this file change together.",
+
+  "roots": [
+    { "name": "Community & Government", "slug": "community-government",
+      "children": ["Civic Organisations", "Community Services", "Government Offices", "Public Safety", "Utilities"] },
+    { "name": "Arts & Culture", "slug": "arts-culture",
+      "children": ["Museums & Galleries", "Historic Sites", "Landmarks & Monuments", "Performing Arts"] },
+    { "name": "Places of Worship", "slug": "places-of-worship",
+      "children": ["Churches", "Synagogues", "Mosques", "Temples", "Cemeteries"] },
+    { "name": "Parks & Recreation", "slug": "parks-recreation",
+      "children": ["Parks & Gardens", "Playgrounds & Beaches", "Sports Facilities", "Sports Clubs"] }
+  ],
+
+  "children_of_existing": {
+    "education-training":    ["Primary Schools", "Secondary Schools", "Preschools & Nurseries", "Research Institutes"],
+    "health-medical":        ["Urgent Care", "Paediatric Clinics", "Specialist Clinics"],
+    "restaurants":           ["Bars & Pubs", "Breweries & Wineries", "Juice & Smoothie Bars", "Food Trucks", "Markets"],
+    "retail-shopping":       ["Hobby & Craft Stores", "Pet Stores", "Toy Stores", "Music Stores", "Office Supplies", "Shopping Centres", "Discount Stores"],
+    "transport-logistics":   ["Parking", "Fuel & EV Charging", "Rail Stations", "Airports", "Ride Hailing"],
+    "professional-services": ["Manufacturers", "Wholesalers & Distributors", "B2B Services", "Broadcasting", "Agriculture"],
+    "real-estate":           ["Apartments"],
+    "events-entertainment":  ["Gaming & Arcades", "Amusement Parks", "Equipment Rental"],
+    "automotive":            ["Vehicle Services"],
+    "hotels-accommodation":  ["Campsites", "Holiday Rentals"],
+    "beauty-wellness":       ["Wellness Advising"]
+  }
+}

@@ -20,6 +20,7 @@
  */
 
 import type { Metadata } from 'next';
+import { schemaTypeFor } from './schema-types';
 import { buildMetadata } from '@/lib/seo/metadata-builder';
 import { directoryConfig, directoryUrl } from '@/config/directory';
 import type {
@@ -123,9 +124,13 @@ export function localBusinessSchema(
   const hasContact = Boolean(business.phone || business.website);
   if (!hasAddress && !hasContact) return null;
 
+  // The SPECIFIC subtype, not a blanket LocalBusiness. Google matches rich-result features
+  // to the type — Restaurant, Dentist and Hotel are each eligible for treatment the generic
+  // type is not — and the taxonomy already knows which one this is. Falls back to
+  // LocalBusiness, the parent of every type in that map, so a miss narrows nothing.
   const schema: Record<string, unknown> = {
     '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
+    '@type': schemaTypeFor(business.categories?.[0]),
     name: business.name,
     url: canonicalUrl,
   };
@@ -142,7 +147,11 @@ export function localBusinessSchema(
     if (business.city?.name) address.addressLocality = business.city.name;
     if (business.region?.name) address.addressRegion = business.region.name;
     if (business.postal_code) address.postalCode = business.postal_code;
-    if (business.country?.name) address.addressCountry = business.country.name;
+    // ISO 3166-1 alpha-2, which is what schema.org specifies. The display name reads fine to
+    // a person but is ambiguous to a parser — several countries share prefixes and localised
+    // names vary — so the code is the value that actually resolves.
+    if (business.country?.iso2) address.addressCountry = business.country.iso2;
+    else if (business.country?.name) address.addressCountry = business.country.name;
     schema.address = address;
   }
 
