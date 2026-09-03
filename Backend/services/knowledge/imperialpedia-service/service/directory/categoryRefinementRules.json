@@ -1,0 +1,300 @@
+{
+  "_comment": "Name-based refinement into leaf categories Overture's taxonomy cannot reach. Each rule is {leaf, root, pattern}: the pattern must match the business NAME, and the business must ALREADY sit in `root`. That second condition is what makes this safe rather than a guess — measured on Chicago, 226 of 243 businesses matching /dental/ were already in health-medical, and the 17 that were not are dental SCHOOLS, dental SUPPLY shops and a dental charity. The root constraint excludes exactly the false positives, without anyone having to enumerate them. Patterns are wrapped in word boundaries by the service, so a pattern meant as a PREFIX must say so with \\\\w* — a bare 'dermatolog' wrapped in \\\\b matches nothing at all, silently.",
+  "rules": [
+    {
+      "leaf": "bakeries",
+      "root": "restaurants",
+      "pattern": "(bakery|bakeries|patisserie|panaderia)"
+    },
+    {
+      "leaf": "italian-restaurants",
+      "root": "restaurants",
+      "pattern": "(italian|trattoria|osteria|ristorante)"
+    },
+    {
+      "leaf": "chinese-restaurants",
+      "root": "restaurants",
+      "pattern": "(chinese|szechuan|sichuan|dim sum)"
+    },
+    {
+      "leaf": "indian-restaurants",
+      "root": "restaurants",
+      "pattern": "(indian cuisine|tandoor|masala|curry house)"
+    },
+    {
+      "leaf": "japanese-restaurants",
+      "root": "restaurants",
+      "pattern": "(japanese|sushi|ramen|izakaya|teriyaki)"
+    },
+    {
+      "leaf": "mexican-restaurants",
+      "root": "restaurants",
+      "pattern": "(mexican|taqueria|taquería|cantina|birria)"
+    },
+    {
+      "leaf": "caterers",
+      "root": "events-entertainment",
+      "pattern": "(catering|caterer|caterers)"
+    },
+    {
+      "leaf": "barbershops",
+      "root": "beauty-wellness",
+      "pattern": "(barber|barbershop|barbers)"
+    },
+    {
+      "leaf": "hair-salons",
+      "root": "beauty-wellness",
+      "pattern": "(hair salon|hairdress\\w*|hair studio|hair design|hair lounge)"
+    },
+    {
+      "leaf": "nail-salons",
+      "root": "beauty-wellness",
+      "pattern": "(nail salon|nail bar|nails|manicure|pedicure)"
+    },
+    {
+      "leaf": "spas",
+      "root": "beauty-wellness",
+      "pattern": "(day spa|med spa|medspa|spa)"
+    },
+    {
+      "leaf": "massage-therapy",
+      "root": "beauty-wellness",
+      "pattern": "(massage|bodywork)"
+    },
+    {
+      "leaf": "yoga-studios",
+      "root": "beauty-wellness",
+      "pattern": "(yoga|pilates)"
+    },
+    {
+      "leaf": "plumbers",
+      "root": "home-services",
+      "pattern": "(plumbing|plumber|plumbers)"
+    },
+    {
+      "leaf": "electricians",
+      "root": "home-services",
+      "pattern": "(electric|electrical|electrician)"
+    },
+    {
+      "leaf": "roofing-contractors",
+      "root": "home-services",
+      "pattern": "(roofing|roofer|roofers)"
+    },
+    {
+      "leaf": "landscaping",
+      "root": "home-services",
+      "pattern": "(landscap\\w*|lawn care|lawn service|tree service)"
+    },
+    {
+      "leaf": "painters-decorators",
+      "root": "home-services",
+      "pattern": "(painting|painters|decorating)"
+    },
+    {
+      "leaf": "pest-control",
+      "root": "home-services",
+      "pattern": "(pest control|exterminat\\w*|pest management)"
+    },
+    {
+      "leaf": "locksmiths",
+      "root": "home-services",
+      "pattern": "(locksmith|lock and key)"
+    },
+    {
+      "leaf": "cleaning-services",
+      "root": "home-services",
+      "pattern": "(cleaning|janitorial|maid service)"
+    },
+    {
+      "leaf": "accountants",
+      "root": "financial-services",
+      "pattern": "(accounting|accountant|accountants|cpa|bookkeep\\w*)"
+    },
+    {
+      "leaf": "tax-consultants",
+      "root": "financial-services",
+      "pattern": "(tax service|tax preparation|tax prep|income tax)"
+    },
+    {
+      "leaf": "financial-advisors",
+      "root": "financial-services",
+      "pattern": "(financial advisor|wealth management|financial planning|investment advis)"
+    },
+    {
+      "leaf": "insurance-brokers",
+      "root": "financial-services",
+      "pattern": "(insurance)"
+    },
+    {
+      "leaf": "mortgage-brokers",
+      "root": "financial-services",
+      "pattern": "(mortgage|home loans)"
+    },
+    {
+      "leaf": "notaries",
+      "root": "legal-services",
+      "pattern": "(notary|notaries|notario)"
+    },
+    {
+      "leaf": "immigration-lawyers",
+      "root": "legal-services",
+      "pattern": "(immigration)"
+    },
+    {
+      "leaf": "personal-injury-lawyers",
+      "root": "legal-services",
+      "pattern": "(personal injury|injury lawyer|injury attorney)"
+    },
+    {
+      "leaf": "criminal-lawyers",
+      "root": "legal-services",
+      "pattern": "(criminal defense|criminal law)"
+    },
+    {
+      "leaf": "family-lawyers",
+      "root": "legal-services",
+      "pattern": "(family law|divorce)"
+    },
+    {
+      "leaf": "auto-repair",
+      "root": "automotive",
+      "pattern": "(auto repair|automotive repair|car repair|auto service|mechanic)"
+    },
+    {
+      "leaf": "car-wash-detailing",
+      "root": "automotive",
+      "pattern": "(car wash|auto detail|detailing)"
+    },
+    {
+      "leaf": "tyre-services",
+      "root": "automotive",
+      "pattern": "(tire|tires|tyre)"
+    },
+    {
+      "leaf": "architects",
+      "root": "professional-services",
+      "pattern": "(architect|architects|architecture)"
+    },
+    {
+      "leaf": "web-design",
+      "root": "professional-services",
+      "pattern": "(web design|web development|digital agency)"
+    },
+    {
+      "leaf": "recruitment-agencies",
+      "root": "professional-services",
+      "pattern": "(staffing|recruit\\w*|recruiting|talent solutions)"
+    },
+    {
+      "leaf": "translation-services",
+      "root": "professional-services",
+      "pattern": "(translation|interpreting|interpreters)"
+    },
+    {
+      "leaf": "it-services",
+      "root": "professional-services",
+      "pattern": "(it services|managed it|computer repair|tech support)"
+    },
+    {
+      "leaf": "estate-agents",
+      "root": "real-estate",
+      "pattern": "(realty|realtor|real estate group|real estate agency)"
+    },
+    {
+      "leaf": "commercial-real-estate",
+      "root": "real-estate",
+      "pattern": "(commercial real estate|commercial properties)"
+    },
+    {
+      "leaf": "property-management",
+      "root": "real-estate",
+      "pattern": "(property management|property manager)"
+    },
+    {
+      "leaf": "furniture-stores",
+      "root": "retail-shopping",
+      "pattern": "(furniture|furnishings)"
+    },
+    {
+      "leaf": "jewellery-stores",
+      "root": "retail-shopping",
+      "pattern": "(jewelry|jewellery|jeweler|jewelers)"
+    },
+    {
+      "leaf": "florists",
+      "root": "retail-shopping",
+      "pattern": "(florist|flowers|flower shop)"
+    },
+    {
+      "leaf": "driving-schools",
+      "root": "automotive",
+      "pattern": "(driving school|driving academy|driver training)"
+    },
+    {
+      "leaf": "language-schools",
+      "root": "education-training",
+      "pattern": "(language school|language academy|language center)"
+    },
+    {
+      "leaf": "music-schools",
+      "root": "education-training",
+      "pattern": "(music school|music academy|school of music|music lessons)"
+    },
+    {
+      "leaf": "tutoring-services",
+      "root": "education-training",
+      "pattern": "(tutoring|tutors|learning center)"
+    },
+    {
+      "leaf": "photographers",
+      "root": "events-entertainment",
+      "pattern": "(photography|photographer|photo studio)"
+    },
+    {
+      "leaf": "wedding-planners",
+      "root": "events-entertainment",
+      "pattern": "(wedding|bridal)"
+    },
+    {
+      "leaf": "taxi-services",
+      "root": "transport-logistics",
+      "pattern": "(taxi|cab company|car service)"
+    },
+    {
+      "leaf": "removals-storage",
+      "root": "transport-logistics",
+      "pattern": "(moving|movers|self storage|storage)"
+    },
+    {
+      "leaf": "dentists",
+      "root": "health-medical",
+      "pattern": "(dental|dentist|dentistry|orthodont\\w*)"
+    },
+    {
+      "leaf": "opticians",
+      "root": "health-medical",
+      "pattern": "(optical|optician|eye care|vision center)"
+    },
+    {
+      "leaf": "veterinarians",
+      "root": "health-medical",
+      "pattern": "(veterinar\\w*|animal hospital|pet clinic)"
+    },
+    {
+      "leaf": "physiotherapists",
+      "root": "health-medical",
+      "pattern": "(physical therapy|physiotherapy|rehab)"
+    },
+    {
+      "leaf": "pharmacies",
+      "root": "health-medical",
+      "pattern": "(pharmacy|drugstore|apothecary)"
+    },
+    {
+      "leaf": "dermatologists",
+      "root": "health-medical",
+      "pattern": "(dermatolog\\w*|skin clinic)"
+    }
+  ]
+}
