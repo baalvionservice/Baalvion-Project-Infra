@@ -78,19 +78,19 @@
     "tier": 1,
     "label": "African Union — official website",
     "url": "https://au.int",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    },
    {
     "tier": 3,
     "label": "Wikidata Q7159 — founding, headquarters, membership",
     "url": "https://www.wikidata.org/wiki/Q7159",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    }
   ],
-  "lastVerified": "2026-09-02",
+  "lastVerified": "2026-09-03",
   "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
  },
  {
   "id": "organization-arab-league",
@@ -139,66 +139,28 @@
     "tier": 1,
     "label": "Arab League — official website",
     "url": "http://www.leagueofarabstates.net/",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    },
    {
     "tier": 3,
     "label": "Wikidata Q7172 — founding, headquarters, membership",
     "url": "https://www.wikidata.org/wiki/Q7172",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    }
   ],
-  "lastVerified": "2026-09-02",
+  "lastVerified": "2026-09-03",
   "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
- },
- {
-  "id": "organization-brics",
-  "name": "Asia Pacific Economic Cooperation",
-  "slug": "brics",
-  "type": "organization",
-  "kind": "intergovernmental grouping",
-  "shortName": "BRICS",
-  "description": "Asia Pacific Economic Cooperation — intergovernmental grouping, founded 1989.",
-  "inception": "1989",
-  "headquarters": "Singapore",
-  "website": "https://www.apec.org",
-  "wikidataId": "Q170481",
-  "memberCountries": [],
-  "officials": [],
-  "overview": [
-   "Asia Pacific Economic Cooperation is an intergovernmental grouping established in 1989, headquartered in Singapore.",
-   "Member states are not listed here. The membership data available for this body did not survive a plausibility check against its known size, and an incorrect member list would be worse than none.",
-   "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
-  ],
-  "sources": [
-   {
-    "tier": 1,
-    "label": "Asia Pacific Economic Cooperation — official website",
-    "url": "https://www.apec.org",
-    "retrieved": "2026-09-02"
-   },
-   {
-    "tier": 3,
-    "label": "Wikidata Q170481 — founding, headquarters, membership",
-    "url": "https://www.wikidata.org/wiki/Q170481",
-    "retrieved": "2026-09-02"
-   }
-  ],
-  "lastVerified": "2026-09-02",
-  "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
  },
  {
   "id": "organization-asean",
-  "name": "Association of Southeast Asian Nations",
+  "name": "ASEAN",
   "slug": "asean",
   "type": "organization",
   "kind": "regional bloc",
   "shortName": "ASEAN",
-  "description": "Association of Southeast Asian Nations — regional bloc, founded 1967.",
+  "description": "ASEAN — regional bloc, founded 1967.",
   "inception": "1967",
   "headquarters": "South Jakarta",
   "website": "https://asean.org",
@@ -212,7 +174,7 @@
    }
   ],
   "overview": [
-   "Association of Southeast Asian Nations is a regional bloc established in 1967, headquartered in South Jakarta.",
+   "ASEAN is a regional bloc established in 1967, headquartered in South Jakarta.",
    "Member states are not listed here. The membership data available for this body did not survive a plausibility check against its known size, and an incorrect member list would be worse than none.",
    "Leadership currently on file: Kao Kim Hourn (Secretary-General of ASEAN).",
    "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
@@ -220,213 +182,287 @@
   "sources": [
    {
     "tier": 1,
-    "label": "Association of Southeast Asian Nations — official website",
+    "label": "ASEAN — official website",
     "url": "https://asean.org",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    },
    {
     "tier": 3,
     "label": "Wikidata Q7768 — founding, headquarters, membership",
     "url": "https://www.wikidata.org/wiki/Q7768",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    }
   ],
-  "lastVerified": "2026-09-02",
+  "lastVerified": "2026-09-03",
   "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
- },
- {
-  "id": "organization-shanghai-cooperation-organisation",
-  "name": "bicameral legislature",
-  "slug": "shanghai-cooperation-organisation",
-  "type": "organization",
-  "kind": "regional bloc",
-  "shortName": "SCO",
-  "description": "bicameral legislature — regional bloc.",
-  "wikidataId": "Q189445",
-  "memberCountries": [],
-  "officials": [],
-  "overview": [
-   "bicameral legislature is a regional bloc.",
-   "Member states are not listed here. The membership data available for this body did not survive a plausibility check against its known size, and an incorrect member list would be worse than none.",
-   "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
-  ],
-  "sources": [
-   {
-    "tier": 3,
-    "label": "Wikidata Q189445 — founding, headquarters, membership",
-    "url": "https://www.wikidata.org/wiki/Q189445",
-    "retrieved": "2026-09-02"
-   }
-  ],
-  "lastVerified": "2026-09-02",
-  "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
- },
- {
-  "id": "organization-gulf-cooperation-council",
-  "name": "British",
-  "slug": "gulf-cooperation-council",
-  "type": "organization",
-  "kind": "regional bloc",
-  "shortName": "GCC",
-  "description": "British — regional bloc.",
-  "wikidataId": "Q842438",
-  "memberCountries": [],
-  "officials": [],
-  "overview": [
-   "British is a regional bloc.",
-   "Member states are not listed here. The membership data available for this body did not survive a plausibility check against its known size, and an incorrect member list would be worse than none.",
-   "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
-  ],
-  "sources": [
-   {
-    "tier": 3,
-    "label": "Wikidata Q842438 — founding, headquarters, membership",
-    "url": "https://www.wikidata.org/wiki/Q842438",
-    "retrieved": "2026-09-02"
-   }
-  ],
-  "lastVerified": "2026-09-02",
-  "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
- },
- {
-  "id": "organization-international-labour-organization",
-  "name": "Charles University",
-  "slug": "international-labour-organization",
-  "type": "organization",
-  "kind": "UN agency",
-  "shortName": "ILO",
-  "description": "Charles University — UN agency, founded 1348.",
-  "inception": "1348",
-  "headquarters": "Prague",
-  "website": "https://cuni.cz",
-  "wikidataId": "Q31519",
-  "memberCountries": [],
-  "officials": [],
-  "overview": [
-   "Charles University is an UN agency established in 1348, headquartered in Prague.",
-   "Member states are not listed here. The membership data available for this body did not survive a plausibility check against its known size, and an incorrect member list would be worse than none.",
-   "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
-  ],
-  "sources": [
-   {
-    "tier": 1,
-    "label": "Charles University — official website",
-    "url": "https://cuni.cz",
-    "retrieved": "2026-09-02"
-   },
-   {
-    "tier": 3,
-    "label": "Wikidata Q31519 — founding, headquarters, membership",
-    "url": "https://www.wikidata.org/wiki/Q31519",
-    "retrieved": "2026-09-02"
-   }
-  ],
-  "lastVerified": "2026-09-02",
-  "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
- },
- {
-  "id": "organization-iaea",
-  "name": "contract",
-  "slug": "iaea",
-  "type": "organization",
-  "kind": "UN agency",
-  "shortName": "IAEA",
-  "description": "contract — UN agency.",
-  "wikidataId": "Q93288",
-  "memberCountries": [],
-  "officials": [],
-  "overview": [
-   "contract is an UN agency.",
-   "Member states are not listed here. The membership data available for this body did not survive a plausibility check against its known size, and an incorrect member list would be worse than none.",
-   "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
-  ],
-  "sources": [
-   {
-    "tier": 3,
-    "label": "Wikidata Q93288 — founding, headquarters, membership",
-    "url": "https://www.wikidata.org/wiki/Q93288",
-    "retrieved": "2026-09-02"
-   }
-  ],
-  "lastVerified": "2026-09-02",
-  "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
- },
- {
-  "id": "organization-bank-for-international-settlements",
-  "name": "Council of Europe",
-  "slug": "bank-for-international-settlements",
-  "type": "organization",
-  "kind": "central bank forum",
-  "shortName": "BIS",
-  "description": "Council of Europe — central bank forum, founded 1949.",
-  "inception": "1949",
-  "headquarters": "Palace of Europe",
-  "website": "https://www.coe.int",
-  "wikidataId": "Q8908",
-  "memberCountries": [],
-  "officials": [],
-  "overview": [
-   "Council of Europe is a central bank forum established in 1949, headquartered in Palace of Europe.",
-   "Member states are not listed here. The membership data available for this body did not survive a plausibility check against its known size, and an incorrect member list would be worse than none.",
-   "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
-  ],
-  "sources": [
-   {
-    "tier": 1,
-    "label": "Council of Europe — official website",
-    "url": "https://www.coe.int",
-    "retrieved": "2026-09-02"
-   },
-   {
-    "tier": 3,
-    "label": "Wikidata Q8908 — founding, headquarters, membership",
-    "url": "https://www.wikidata.org/wiki/Q8908",
-    "retrieved": "2026-09-02"
-   }
-  ],
-  "lastVerified": "2026-09-02",
-  "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
  },
  {
   "id": "organization-apec",
-  "name": "Elisabeth Jappe",
+  "name": "Asia-Pacific Economic Cooperation",
   "slug": "apec",
   "type": "organization",
   "kind": "economic forum",
   "shortName": "APEC",
-  "description": "Elisabeth Jappe — economic forum.",
-  "wikidataId": "Q1330017",
+  "description": "Asia-Pacific Economic Cooperation — economic forum, founded 1989.",
+  "inception": "1989",
+  "headquarters": "Singapore",
+  "website": "https://www.apec.org",
+  "wikidataId": "Q170481",
+  "memberCountries": [
+   "australia",
+   "brunei",
+   "canada",
+   "chile",
+   "indonesia",
+   "japan",
+   "malaysia",
+   "mexico",
+   "new-zealand",
+   "papua-new-guinea",
+   "peoples-republic-of-china",
+   "peru",
+   "philippines",
+   "russia",
+   "singapore",
+   "south-korea",
+   "taiwan",
+   "thailand",
+   "united-states",
+   "vietnam"
+  ],
+  "officials": [],
+  "overview": [
+   "Asia-Pacific Economic Cooperation is an economic forum established in 1989, headquartered in Singapore.",
+   "Imperialpedia holds country profiles for 20 of its member states. Membership is what makes this page useful: it is the link between a bloc's decisions and the economies that carry them.",
+   "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Asia-Pacific Economic Cooperation — official website",
+    "url": "https://www.apec.org",
+    "retrieved": "2026-09-03"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q170481 — founding, headquarters, membership",
+    "url": "https://www.wikidata.org/wiki/Q170481",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata (unreviewed)",
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
+ },
+ {
+  "id": "organization-bank-for-international-settlements",
+  "name": "Bank for International Settlements",
+  "slug": "bank-for-international-settlements",
+  "type": "organization",
+  "kind": "central bank forum",
+  "shortName": "BIS",
+  "description": "Bank for International Settlements — central bank forum, founded 1930.",
+  "inception": "1930",
+  "headquarters": "Basel",
+  "website": "https://www.bis.org/",
+  "wikidataId": "Q309195",
   "memberCountries": [],
   "officials": [],
   "overview": [
-   "Elisabeth Jappe is an economic forum.",
+   "Bank for International Settlements is a central bank forum established in 1930, headquartered in Basel.",
+   "Member states are not listed here. The membership data available for this body did not survive a plausibility check against its known size, and an incorrect member list would be worse than none.",
+   "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Bank for International Settlements — official website",
+    "url": "https://www.bis.org/",
+    "retrieved": "2026-09-03"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q309195 — founding, headquarters, membership",
+    "url": "https://www.wikidata.org/wiki/Q309195",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata (unreviewed)",
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
+ },
+ {
+  "id": "organization-brics",
+  "name": "BRICS",
+  "slug": "brics",
+  "type": "organization",
+  "kind": "intergovernmental grouping",
+  "shortName": "BRICS",
+  "description": "BRICS — intergovernmental grouping, founded 2009.",
+  "inception": "2009",
+  "wikidataId": "Q243630",
+  "memberCountries": [],
+  "officials": [],
+  "overview": [
+   "BRICS is an intergovernmental grouping established in 2009.",
    "Member states are not listed here. The membership data available for this body did not survive a plausibility check against its known size, and an incorrect member list would be worse than none.",
    "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
   ],
   "sources": [
    {
     "tier": 3,
-    "label": "Wikidata Q1330017 — founding, headquarters, membership",
-    "url": "https://www.wikidata.org/wiki/Q1330017",
-    "retrieved": "2026-09-02"
+    "label": "Wikidata Q243630 — founding, headquarters, membership",
+    "url": "https://www.wikidata.org/wiki/Q243630",
+    "retrieved": "2026-09-03"
    }
   ],
-  "lastVerified": "2026-09-02",
+  "lastVerified": "2026-09-03",
   "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
+ },
+ {
+  "id": "organization-commonwealth-of-nations",
+  "name": "Commonwealth of Nations",
+  "slug": "commonwealth-of-nations",
+  "type": "organization",
+  "kind": "intergovernmental association",
+  "shortName": "Commonwealth",
+  "description": "Commonwealth of Nations — intergovernmental association, founded 1931.",
+  "inception": "1931",
+  "headquarters": "Marlborough House",
+  "website": "https://thecommonwealth.org",
+  "wikidataId": "Q7785",
+  "memberCountries": [
+   "antigua-and-barbuda",
+   "australia",
+   "bangladesh",
+   "barbados",
+   "belize",
+   "botswana",
+   "brunei",
+   "cameroon",
+   "canada",
+   "cyprus",
+   "dominica",
+   "eswatini",
+   "fiji",
+   "gabon",
+   "ghana",
+   "grenada",
+   "guyana",
+   "india",
+   "jamaica",
+   "kenya",
+   "kiribati",
+   "lesotho",
+   "malawi",
+   "malaysia",
+   "maldives",
+   "malta",
+   "mauritius",
+   "mozambique",
+   "namibia",
+   "nauru",
+   "new-zealand",
+   "nigeria",
+   "pakistan",
+   "papua-new-guinea",
+   "rwanda",
+   "saint-kitts-and-nevis",
+   "saint-lucia",
+   "saint-vincent-and-the-grenadines",
+   "samoa",
+   "seychelles",
+   "sierra-leone",
+   "singapore",
+   "solomon-islands",
+   "south-africa",
+   "sri-lanka",
+   "tanzania",
+   "the-bahamas",
+   "the-gambia",
+   "togo",
+   "tonga",
+   "trinidad-and-tobago",
+   "tuvalu",
+   "uganda",
+   "vanuatu",
+   "zambia"
+  ],
+  "officials": [],
+  "overview": [
+   "Commonwealth of Nations is an intergovernmental association established in 1931, headquartered in Marlborough House.",
+   "Imperialpedia holds country profiles for 55 of its member states. Membership is what makes this page useful: it is the link between a bloc's decisions and the economies that carry them.",
+   "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Commonwealth of Nations — official website",
+    "url": "https://thecommonwealth.org",
+    "retrieved": "2026-09-03"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q7785 — founding, headquarters, membership",
+    "url": "https://www.wikidata.org/wiki/Q7785",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata (unreviewed)",
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
+ },
+ {
+  "id": "organization-gulf-cooperation-council",
+  "name": "Cooperation Council for the Arab States of the Persian Gulf",
+  "slug": "gulf-cooperation-council",
+  "type": "organization",
+  "kind": "regional bloc",
+  "shortName": "GCC",
+  "description": "Cooperation Council for the Arab States of the Persian Gulf — regional bloc, founded 1981.",
+  "inception": "1981",
+  "headquarters": "Riyadh",
+  "website": "https://gcc-sg.ae",
+  "wikidataId": "Q217172",
+  "memberCountries": [
+   "bahrain",
+   "kuwait",
+   "oman",
+   "qatar",
+   "saudi-arabia",
+   "united-arab-emirates"
+  ],
+  "officials": [],
+  "overview": [
+   "Cooperation Council for the Arab States of the Persian Gulf is a regional bloc established in 1981, headquartered in Riyadh.",
+   "Imperialpedia holds country profiles for 6 of its member states. Membership is what makes this page useful: it is the link between a bloc's decisions and the economies that carry them.",
+   "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Cooperation Council for the Arab States of the Persian Gulf — official website",
+    "url": "https://gcc-sg.ae",
+    "retrieved": "2026-09-03"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q217172 — founding, headquarters, membership",
+    "url": "https://www.wikidata.org/wiki/Q217172",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata (unreviewed)",
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
  },
  {
   "id": "organization-european-central-bank",
@@ -459,19 +495,19 @@
     "tier": 1,
     "label": "European Central Bank — official website",
     "url": "https://www.ecb.europa.eu",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    },
    {
     "tier": 3,
     "label": "Wikidata Q8901 — founding, headquarters, membership",
     "url": "https://www.wikidata.org/wiki/Q8901",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    }
   ],
-  "lastVerified": "2026-09-02",
+  "lastVerified": "2026-09-03",
   "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
  },
  {
   "id": "organization-european-union",
@@ -483,7 +519,7 @@
   "description": "European Union — political and economic union, founded 1993.",
   "inception": "1993",
   "headquarters": "Brussels",
-  "website": "https://european union.europa.eu/",
+  "website": "https://european-union.europa.eu/",
   "wikidataId": "Q458",
   "memberCountries": [
    "austria",
@@ -530,20 +566,20 @@
    {
     "tier": 1,
     "label": "European Union — official website",
-    "url": "https://european union.europa.eu/",
-    "retrieved": "2026-09-02"
+    "url": "https://european-union.europa.eu/",
+    "retrieved": "2026-09-03"
    },
    {
     "tier": 3,
     "label": "Wikidata Q458 — founding, headquarters, membership",
     "url": "https://www.wikidata.org/wiki/Q458",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    }
   ],
-  "lastVerified": "2026-09-02",
+  "lastVerified": "2026-09-03",
   "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
  },
  {
   "id": "organization-fao",
@@ -569,36 +605,56 @@
     "tier": 1,
     "label": "Food and Agriculture Organization of the United Nations — official website",
     "url": "https://www.fao.org",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    },
    {
     "tier": 3,
     "label": "Wikidata Q82151 — founding, headquarters, membership",
     "url": "https://www.wikidata.org/wiki/Q82151",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    }
   ],
-  "lastVerified": "2026-09-02",
+  "lastVerified": "2026-09-03",
   "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
  },
  {
-  "id": "organization-g7",
+  "id": "organization-g20",
   "name": "G20",
-  "slug": "g7",
+  "slug": "g20",
   "type": "organization",
   "kind": "intergovernmental forum",
-  "shortName": "G7",
+  "shortName": "G20",
   "description": "G20 — intergovernmental forum, founded 1999.",
   "inception": "1999",
   "website": "https://g20.org",
   "wikidataId": "Q19771",
-  "memberCountries": [],
+  "memberCountries": [
+   "argentina",
+   "australia",
+   "brazil",
+   "canada",
+   "france",
+   "germany",
+   "india",
+   "indonesia",
+   "italy",
+   "japan",
+   "mexico",
+   "peoples-republic-of-china",
+   "russia",
+   "saudi-arabia",
+   "south-africa",
+   "south-korea",
+   "turkey",
+   "united-kingdom",
+   "united-states"
+  ],
   "officials": [],
   "overview": [
    "G20 is an intergovernmental forum established in 1999.",
-   "Member states are not listed here. The membership data available for this body did not survive a plausibility check against its known size, and an incorrect member list would be worse than none.",
+   "Imperialpedia holds country profiles for 19 of its member states. Membership is what makes this page useful: it is the link between a bloc's decisions and the economies that carry them.",
    "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
   ],
   "sources": [
@@ -606,19 +662,154 @@
     "tier": 1,
     "label": "G20 — official website",
     "url": "https://g20.org",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    },
    {
     "tier": 3,
     "label": "Wikidata Q19771 — founding, headquarters, membership",
     "url": "https://www.wikidata.org/wiki/Q19771",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    }
   ],
-  "lastVerified": "2026-09-02",
+  "lastVerified": "2026-09-03",
   "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
+ },
+ {
+  "id": "organization-g7",
+  "name": "G7",
+  "slug": "g7",
+  "type": "organization",
+  "kind": "intergovernmental forum",
+  "shortName": "G7",
+  "description": "G7 — intergovernmental forum, founded 1975.",
+  "inception": "1975",
+  "website": "http://www.g7italy.it/",
+  "wikidataId": "Q1764511",
+  "memberCountries": [
+   "canada",
+   "france",
+   "germany",
+   "italy",
+   "japan",
+   "united-kingdom",
+   "united-states"
+  ],
+  "officials": [],
+  "overview": [
+   "G7 is an intergovernmental forum established in 1975.",
+   "Imperialpedia holds country profiles for 7 of its member states. Membership is what makes this page useful: it is the link between a bloc's decisions and the economies that carry them.",
+   "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "G7 — official website",
+    "url": "http://www.g7italy.it/",
+    "retrieved": "2026-09-03"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q1764511 — founding, headquarters, membership",
+    "url": "https://www.wikidata.org/wiki/Q1764511",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata (unreviewed)",
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
+ },
+ {
+  "id": "organization-iaea",
+  "name": "International Atomic Energy Agency",
+  "slug": "iaea",
+  "type": "organization",
+  "kind": "UN agency",
+  "shortName": "IAEA",
+  "description": "International Atomic Energy Agency — UN agency, founded 1957.",
+  "inception": "1957",
+  "headquarters": "Vienna",
+  "website": "https://www.iaea.org/",
+  "wikidataId": "Q41984",
+  "memberCountries": [],
+  "officials": [
+   {
+    "name": "Rafael Grossi",
+    "slug": "rafael-grossi",
+    "office": "Director General of the International Atomic Energy Agency"
+   }
+  ],
+  "overview": [
+   "International Atomic Energy Agency is an UN agency established in 1957, headquartered in Vienna.",
+   "Member states are not listed here. The membership data available for this body did not survive a plausibility check against its known size, and an incorrect member list would be worse than none.",
+   "Leadership currently on file: Rafael Grossi (Director General of the International Atomic Energy Agency).",
+   "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "International Atomic Energy Agency — official website",
+    "url": "https://www.iaea.org/",
+    "retrieved": "2026-09-03"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q41984 — founding, headquarters, membership",
+    "url": "https://www.wikidata.org/wiki/Q41984",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata (unreviewed)",
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
+ },
+ {
+  "id": "organization-international-labour-organization",
+  "name": "International Labour Organization",
+  "slug": "international-labour-organization",
+  "type": "organization",
+  "kind": "UN agency",
+  "shortName": "ILO",
+  "description": "International Labour Organization — UN agency, founded 1919.",
+  "inception": "1919",
+  "headquarters": "Geneva",
+  "website": "https://ilo.org",
+  "wikidataId": "Q54129",
+  "memberCountries": [],
+  "officials": [
+   {
+    "name": "Gilbert Houngbo",
+    "slug": "gilbert-houngbo",
+    "office": "Director-General of the International Labour Organization"
+   }
+  ],
+  "overview": [
+   "International Labour Organization is an UN agency established in 1919, headquartered in Geneva.",
+   "Member states are not listed here. The membership data available for this body did not survive a plausibility check against its known size, and an incorrect member list would be worse than none.",
+   "Leadership currently on file: Gilbert Houngbo (Director-General of the International Labour Organization).",
+   "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "International Labour Organization — official website",
+    "url": "https://ilo.org",
+    "retrieved": "2026-09-03"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q54129 — founding, headquarters, membership",
+    "url": "https://www.wikidata.org/wiki/Q54129",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata (unreviewed)",
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
  },
  {
   "id": "organization-international-monetary-fund",
@@ -638,12 +829,17 @@
     "name": "Kristalina Georgieva",
     "slug": "kristalina-georgieva",
     "office": "Managing Director of the International Monetary Fund"
+   },
+   {
+    "name": "Silvana Tenreyro",
+    "slug": "silvana-tenreyro",
+    "office": "Chief Economist of the International Monetary Fund"
    }
   ],
   "overview": [
    "International Monetary Fund is a monetary institution established in 1944, headquartered in Washington, D.C..",
    "Member states are not listed here. The membership data available for this body did not survive a plausibility check against its known size, and an incorrect member list would be worse than none.",
-   "Leadership currently on file: Kristalina Georgieva (Managing Director of the International Monetary Fund).",
+   "Leadership currently on file: Kristalina Georgieva (Managing Director of the International Monetary Fund) and Silvana Tenreyro (Chief Economist of the International Monetary Fund).",
    "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
   ],
   "sources": [
@@ -651,19 +847,65 @@
     "tier": 1,
     "label": "International Monetary Fund — official website",
     "url": "https://www.imf.org/",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    },
    {
     "tier": 3,
     "label": "Wikidata Q7804 — founding, headquarters, membership",
     "url": "https://www.wikidata.org/wiki/Q7804",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    }
   ],
-  "lastVerified": "2026-09-02",
+  "lastVerified": "2026-09-03",
   "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
+ },
+ {
+  "id": "organization-mercosur",
+  "name": "Mercosur",
+  "slug": "mercosur",
+  "type": "organization",
+  "kind": "trade bloc",
+  "shortName": "Mercosur",
+  "description": "Mercosur — trade bloc, founded 1991.",
+  "inception": "1991",
+  "headquarters": "Montevideo",
+  "website": "http://www.mercosur.int/",
+  "wikidataId": "Q4264",
+  "memberCountries": [
+   "argentina",
+   "bolivia",
+   "brazil",
+   "mexico",
+   "paraguay",
+   "uruguay",
+   "venezuela"
+  ],
+  "officials": [],
+  "overview": [
+   "Mercosur is a trade bloc established in 1991, headquartered in Montevideo.",
+   "Imperialpedia holds country profiles for 7 of its member states. Membership is what makes this page useful: it is the link between a bloc's decisions and the economies that carry them.",
+   "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Mercosur — official website",
+    "url": "http://www.mercosur.int/",
+    "retrieved": "2026-09-03"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q4264 — founding, headquarters, membership",
+    "url": "https://www.wikidata.org/wiki/Q4264",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata (unreviewed)",
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
  },
  {
   "id": "organization-nato",
@@ -714,12 +956,17 @@
     "name": "Mark Rutte",
     "slug": "mark-rutte",
     "office": "Secretary General of NATO"
+   },
+   {
+    "name": "Radmila Šekerinska",
+    "slug": "radmila-sekerinska",
+    "office": "Deputy Secretary-General of NATO"
    }
   ],
   "overview": [
    "NATO is a military alliance established in 1949, headquartered in Brussels.",
    "Imperialpedia holds country profiles for 30 of its member states. Membership is what makes this page useful: it is the link between a bloc's decisions and the economies that carry them.",
-   "Leadership currently on file: Mark Rutte (Secretary General of NATO).",
+   "Leadership currently on file: Mark Rutte (Secretary General of NATO) and Radmila Šekerinska (Deputy Secretary-General of NATO).",
    "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
   ],
   "sources": [
@@ -727,57 +974,19 @@
     "tier": 1,
     "label": "NATO — official website",
     "url": "https://nato.int",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    },
    {
     "tier": 3,
     "label": "Wikidata Q7184 — founding, headquarters, membership",
     "url": "https://www.wikidata.org/wiki/Q7184",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    }
   ],
-  "lastVerified": "2026-09-02",
+  "lastVerified": "2026-09-03",
   "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
- },
- {
-  "id": "organization-saarc",
-  "name": "Organisation of Islamic Cooperation",
-  "slug": "saarc",
-  "type": "organization",
-  "kind": "regional bloc",
-  "shortName": "SAARC",
-  "description": "Organisation of Islamic Cooperation — regional bloc, founded 1969.",
-  "inception": "1969",
-  "headquarters": "Jeddah",
-  "website": "https://new.oic oci.org/",
-  "wikidataId": "Q47543",
-  "memberCountries": [],
-  "officials": [],
-  "overview": [
-   "Organisation of Islamic Cooperation is a regional bloc established in 1969, headquartered in Jeddah.",
-   "Member states are not listed here. The membership data available for this body did not survive a plausibility check against its known size, and an incorrect member list would be worse than none.",
-   "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
-  ],
-  "sources": [
-   {
-    "tier": 1,
-    "label": "Organisation of Islamic Cooperation — official website",
-    "url": "https://new.oic oci.org/",
-    "retrieved": "2026-09-02"
-   },
-   {
-    "tier": 3,
-    "label": "Wikidata Q47543 — founding, headquarters, membership",
-    "url": "https://www.wikidata.org/wiki/Q47543",
-    "retrieved": "2026-09-02"
-   }
-  ],
-  "lastVerified": "2026-09-02",
-  "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
  },
  {
   "id": "organization-oecd",
@@ -839,19 +1048,72 @@
     "tier": 1,
     "label": "Organization for Economic Cooperation and Development — official website",
     "url": "https://www.oecd.org/",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    },
    {
     "tier": 3,
     "label": "Wikidata Q41550 — founding, headquarters, membership",
     "url": "https://www.wikidata.org/wiki/Q41550",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    }
   ],
-  "lastVerified": "2026-09-02",
+  "lastVerified": "2026-09-03",
   "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
+ },
+ {
+  "id": "organization-opec",
+  "name": "Organization of the Petroleum Exporting Countries",
+  "slug": "opec",
+  "type": "organization",
+  "kind": "commodity cartel",
+  "shortName": "OPEC",
+  "description": "Organization of the Petroleum Exporting Countries — commodity cartel, founded 1960.",
+  "inception": "1960",
+  "headquarters": "Innere Stadt",
+  "website": "https://www.opec.org",
+  "wikidataId": "Q7795",
+  "memberCountries": [
+   "algeria",
+   "angola",
+   "equatorial-guinea",
+   "gabon",
+   "indonesia",
+   "iran",
+   "iraq",
+   "kuwait",
+   "libya",
+   "nigeria",
+   "republic-of-the-congo",
+   "saudi-arabia",
+   "united-arab-emirates",
+   "venezuela"
+  ],
+  "officials": [],
+  "overview": [
+   "Organization of the Petroleum Exporting Countries is a commodity cartel established in 1960, headquartered in Innere Stadt.",
+   "Imperialpedia holds country profiles for 14 of its member states. Membership is what makes this page useful: it is the link between a bloc's decisions and the economies that carry them.",
+   "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Organization of the Petroleum Exporting Countries — official website",
+    "url": "https://www.opec.org",
+    "retrieved": "2026-09-03"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q7795 — founding, headquarters, membership",
+    "url": "https://www.wikidata.org/wiki/Q7795",
+    "retrieved": "2026-09-03"
+   }
+  ],
+  "lastVerified": "2026-09-03",
+  "verifiedBy": "Automated sync — Wikidata (unreviewed)",
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
  },
  {
   "id": "organization-pacific-islands-forum",
@@ -860,114 +1122,125 @@
   "type": "organization",
   "kind": "regional bloc",
   "shortName": "Pacific Islands Forum",
-  "description": "Pacific Islands Forum — regional bloc.",
-  "wikidataId": "Q189843",
+  "description": "Pacific Islands Forum — regional bloc, founded 1971.",
+  "inception": "1971",
+  "headquarters": "Suva",
+  "website": "https://www.forumsec.org/",
+  "wikidataId": "Q757276",
   "memberCountries": [],
   "officials": [],
   "overview": [
-   "Pacific Islands Forum is a regional bloc.",
+   "Pacific Islands Forum is a regional bloc established in 1971, headquartered in Suva.",
    "Member states are not listed here. The membership data available for this body did not survive a plausibility check against its known size, and an incorrect member list would be worse than none.",
    "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
   ],
   "sources": [
    {
+    "tier": 1,
+    "label": "Pacific Islands Forum — official website",
+    "url": "https://www.forumsec.org/",
+    "retrieved": "2026-09-03"
+   },
+   {
     "tier": 3,
-    "label": "Wikidata Q189843 — founding, headquarters, membership",
-    "url": "https://www.wikidata.org/wiki/Q189843",
-    "retrieved": "2026-09-02"
+    "label": "Wikidata Q757276 — founding, headquarters, membership",
+    "url": "https://www.wikidata.org/wiki/Q757276",
+    "retrieved": "2026-09-03"
    }
   ],
-  "lastVerified": "2026-09-02",
+  "lastVerified": "2026-09-03",
   "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
  },
  {
-  "id": "organization-world-trade-organization",
-  "name": "Paraguay at the 2008 Summer Olympics",
-  "slug": "world-trade-organization",
+  "id": "organization-shanghai-cooperation-organisation",
+  "name": "Shanghai Cooperation Organisation",
+  "slug": "shanghai-cooperation-organisation",
   "type": "organization",
-  "kind": "trade body",
-  "shortName": "WTO",
-  "description": "Paraguay at the 2008 Summer Olympics — trade body.",
-  "wikidataId": "Q140908",
-  "memberCountries": [],
+  "kind": "regional bloc",
+  "shortName": "SCO",
+  "description": "Shanghai Cooperation Organisation — regional bloc, founded 2001.",
+  "inception": "2001",
+  "headquarters": "Beijing",
+  "website": "https://sectsco.org",
+  "wikidataId": "Q485207",
+  "memberCountries": [
+   "afghanistan",
+   "belarus",
+   "india",
+   "iran",
+   "kazakhstan",
+   "kyrgyzstan",
+   "mongolia",
+   "pakistan",
+   "peoples-republic-of-china",
+   "russia",
+   "tajikistan",
+   "uzbekistan"
+  ],
   "officials": [],
   "overview": [
-   "Paraguay at the 2008 Summer Olympics is a trade body.",
-   "Member states are not listed here. The membership data available for this body did not survive a plausibility check against its known size, and an incorrect member list would be worse than none.",
+   "Shanghai Cooperation Organisation is a regional bloc established in 2001, headquartered in Beijing.",
+   "Imperialpedia holds country profiles for 12 of its member states. Membership is what makes this page useful: it is the link between a bloc's decisions and the economies that carry them.",
    "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
   ],
   "sources": [
    {
+    "tier": 1,
+    "label": "Shanghai Cooperation Organisation — official website",
+    "url": "https://sectsco.org",
+    "retrieved": "2026-09-03"
+   },
+   {
     "tier": 3,
-    "label": "Wikidata Q140908 — founding, headquarters, membership",
-    "url": "https://www.wikidata.org/wiki/Q140908",
-    "retrieved": "2026-09-02"
+    "label": "Wikidata Q485207 — founding, headquarters, membership",
+    "url": "https://www.wikidata.org/wiki/Q485207",
+    "retrieved": "2026-09-03"
    }
   ],
-  "lastVerified": "2026-09-02",
+  "lastVerified": "2026-09-03",
   "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
  },
  {
-  "id": "organization-commonwealth-of-nations",
-  "name": "project",
-  "slug": "commonwealth-of-nations",
+  "id": "organization-saarc",
+  "name": "South Asian Association for Regional Cooperation",
+  "slug": "saarc",
   "type": "organization",
-  "kind": "intergovernmental association",
-  "shortName": "Commonwealth",
-  "description": "project — intergovernmental association.",
-  "wikidataId": "Q170584",
+  "kind": "regional bloc",
+  "shortName": "SAARC",
+  "description": "South Asian Association for Regional Cooperation — regional bloc, founded 1985.",
+  "inception": "1985",
+  "headquarters": "Kathmandu",
+  "website": "https://saarc-sec.org",
+  "wikidataId": "Q145700",
   "memberCountries": [],
   "officials": [],
   "overview": [
-   "project is an intergovernmental association.",
+   "South Asian Association for Regional Cooperation is a regional bloc established in 1985, headquartered in Kathmandu.",
    "Member states are not listed here. The membership data available for this body did not survive a plausibility check against its known size, and an incorrect member list would be worse than none.",
    "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
   ],
   "sources": [
    {
-    "tier": 3,
-    "label": "Wikidata Q170584 — founding, headquarters, membership",
-    "url": "https://www.wikidata.org/wiki/Q170584",
-    "retrieved": "2026-09-02"
-   }
-  ],
-  "lastVerified": "2026-09-02",
-  "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
- },
- {
-  "id": "organization-g20",
-  "name": "treaty",
-  "slug": "g20",
-  "type": "organization",
-  "kind": "intergovernmental forum",
-  "shortName": "G20",
-  "description": "treaty — intergovernmental forum.",
-  "wikidataId": "Q131569",
-  "memberCountries": [],
-  "officials": [],
-  "overview": [
-   "treaty is an intergovernmental forum.",
-   "Member states are not listed here. The membership data available for this body did not survive a plausibility check against its known size, and an incorrect member list would be worse than none.",
-   "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
-  ],
-  "sources": [
+    "tier": 1,
+    "label": "South Asian Association for Regional Cooperation — official website",
+    "url": "https://saarc-sec.org",
+    "retrieved": "2026-09-03"
+   },
    {
     "tier": 3,
-    "label": "Wikidata Q131569 — founding, headquarters, membership",
-    "url": "https://www.wikidata.org/wiki/Q131569",
-    "retrieved": "2026-09-02"
+    "label": "Wikidata Q145700 — founding, headquarters, membership",
+    "url": "https://www.wikidata.org/wiki/Q145700",
+    "retrieved": "2026-09-03"
    }
   ],
-  "lastVerified": "2026-09-02",
+  "lastVerified": "2026-09-03",
   "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
  },
  {
   "id": "organization-unesco",
@@ -1184,19 +1457,19 @@
     "tier": 1,
     "label": "UNESCO — official website",
     "url": "https://ar.unesco.org",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    },
    {
     "tier": 3,
     "label": "Wikidata Q7809 — founding, headquarters, membership",
     "url": "https://www.wikidata.org/wiki/Q7809",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    }
   ],
-  "lastVerified": "2026-09-02",
+  "lastVerified": "2026-09-03",
   "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
  },
  {
   "id": "organization-unicef",
@@ -1222,19 +1495,19 @@
     "tier": 1,
     "label": "UNICEF — official website",
     "url": "https://www.unicef.org/",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    },
    {
     "tier": 3,
     "label": "Wikidata Q740308 — founding, headquarters, membership",
     "url": "https://www.wikidata.org/wiki/Q740308",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    }
   ],
-  "lastVerified": "2026-09-02",
+  "lastVerified": "2026-09-03",
   "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
  },
  {
   "id": "organization-united-nations",
@@ -1445,6 +1718,11 @@
   ],
   "officials": [
    {
+    "name": "Amina J. Mohammed",
+    "slug": "amina-j-mohammed",
+    "office": "Deputy Secretary-General of the United Nations"
+   },
+   {
     "name": "António Guterres",
     "slug": "antonio-guterres",
     "office": "United Nations Secretary-General"
@@ -1453,7 +1731,7 @@
   "overview": [
    "United Nations is an international organisation established in 1945, headquartered in New York City.",
    "Imperialpedia holds country profiles for 193 of its member states. Membership is what makes this page useful: it is the link between a bloc's decisions and the economies that carry them.",
-   "Leadership currently on file: António Guterres (United Nations Secretary-General).",
+   "Leadership currently on file: Amina J. Mohammed (Deputy Secretary-General of the United Nations) and António Guterres (United Nations Secretary-General).",
    "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
   ],
   "sources": [
@@ -1461,19 +1739,19 @@
     "tier": 1,
     "label": "United Nations — official website",
     "url": "https://www.un.org/",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    },
    {
     "tier": 3,
     "label": "Wikidata Q1065 — founding, headquarters, membership",
     "url": "https://www.wikidata.org/wiki/Q1065",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    }
   ],
-  "lastVerified": "2026-09-02",
+  "lastVerified": "2026-09-03",
   "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
  },
  {
   "id": "organization-world-bank",
@@ -1506,19 +1784,19 @@
     "tier": 1,
     "label": "World Bank — official website",
     "url": "https://www.worldbank.org/",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    },
    {
     "tier": 3,
     "label": "Wikidata Q7164 — founding, headquarters, membership",
     "url": "https://www.wikidata.org/wiki/Q7164",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    }
   ],
-  "lastVerified": "2026-09-02",
+  "lastVerified": "2026-09-03",
   "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
  },
  {
   "id": "organization-world-health-organization",
@@ -1734,33 +2012,186 @@
     "tier": 1,
     "label": "World Health Organization — official website",
     "url": "https://www.who.int",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    },
    {
     "tier": 3,
     "label": "Wikidata Q7817 — founding, headquarters, membership",
     "url": "https://www.wikidata.org/wiki/Q7817",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    }
   ],
-  "lastVerified": "2026-09-02",
+  "lastVerified": "2026-09-03",
   "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
  },
  {
-  "id": "organization-opec",
+  "id": "organization-world-trade-organization",
   "name": "World Trade Organization",
-  "slug": "opec",
+  "slug": "world-trade-organization",
   "type": "organization",
-  "kind": "commodity cartel",
-  "shortName": "OPEC",
-  "description": "World Trade Organization — commodity cartel, founded 1995.",
+  "kind": "trade body",
+  "shortName": "WTO",
+  "description": "World Trade Organization — trade body, founded 1995.",
   "inception": "1995",
   "headquarters": "Centre William Rappard",
   "website": "https://wto.org",
   "wikidataId": "Q7825",
-  "memberCountries": [],
+  "memberCountries": [
+   "algeria",
+   "angola",
+   "antigua-and-barbuda",
+   "argentina",
+   "australia",
+   "austria",
+   "bahrain",
+   "bangladesh",
+   "barbados",
+   "belgium",
+   "belize",
+   "benin",
+   "bolivia",
+   "botswana",
+   "brazil",
+   "brunei",
+   "bulgaria",
+   "burkina-faso",
+   "burundi",
+   "cambodia",
+   "cameroon",
+   "canada",
+   "cape-verde",
+   "central-african-republic",
+   "chad",
+   "chile",
+   "colombia",
+   "costa-rica",
+   "croatia",
+   "cuba",
+   "cyprus",
+   "czech-republic",
+   "democratic-republic-of-the-congo",
+   "djibouti",
+   "dominica",
+   "dominican-republic",
+   "ecuador",
+   "egypt",
+   "el-salvador",
+   "estonia",
+   "eswatini",
+   "fiji",
+   "finland",
+   "france",
+   "gabon",
+   "georgia",
+   "germany",
+   "ghana",
+   "greece",
+   "grenada",
+   "guatemala",
+   "guinea",
+   "guinea-bissau",
+   "guyana",
+   "haiti",
+   "honduras",
+   "hungary",
+   "iceland",
+   "india",
+   "indonesia",
+   "ireland",
+   "italy",
+   "ivory-coast",
+   "jamaica",
+   "japan",
+   "jordan",
+   "kenya",
+   "kingdom-of-the-netherlands",
+   "kuwait",
+   "kyrgyzstan",
+   "latvia",
+   "lesotho",
+   "liberia",
+   "liechtenstein",
+   "lithuania",
+   "luxembourg",
+   "madagascar",
+   "malawi",
+   "malaysia",
+   "maldives",
+   "mali",
+   "malta",
+   "mauritania",
+   "mauritius",
+   "mexico",
+   "moldova",
+   "mongolia",
+   "montenegro",
+   "morocco",
+   "mozambique",
+   "myanmar",
+   "namibia",
+   "nepal",
+   "new-zealand",
+   "nicaragua",
+   "niger",
+   "nigeria",
+   "north-macedonia",
+   "norway",
+   "oman",
+   "pakistan",
+   "panama",
+   "papua-new-guinea",
+   "paraguay",
+   "peoples-republic-of-china",
+   "peru",
+   "philippines",
+   "poland",
+   "portugal",
+   "qatar",
+   "republic-of-the-congo",
+   "romania",
+   "russia",
+   "rwanda",
+   "saint-kitts-and-nevis",
+   "saint-lucia",
+   "saint-vincent-and-the-grenadines",
+   "samoa",
+   "saudi-arabia",
+   "senegal",
+   "sierra-leone",
+   "singapore",
+   "slovakia",
+   "slovenia",
+   "solomon-islands",
+   "south-africa",
+   "south-korea",
+   "spain",
+   "sri-lanka",
+   "suriname",
+   "sweden",
+   "switzerland",
+   "taiwan",
+   "tanzania",
+   "thailand",
+   "the-gambia",
+   "timor-leste",
+   "togo",
+   "tonga",
+   "trinidad-and-tobago",
+   "tunisia",
+   "turkey",
+   "uganda",
+   "united-arab-emirates",
+   "united-kingdom",
+   "united-states",
+   "uruguay",
+   "vanuatu",
+   "venezuela",
+   "vietnam",
+   "zambia",
+   "zimbabwe"
+  ],
   "officials": [
    {
     "name": "Ngozi Okonjo-Iweala",
@@ -1769,8 +2200,8 @@
    }
   ],
   "overview": [
-   "World Trade Organization is a commodity cartel established in 1995, headquartered in Centre William Rappard.",
-   "Member states are not listed here. The membership data available for this body did not survive a plausibility check against its known size, and an incorrect member list would be worse than none.",
+   "World Trade Organization is a trade body established in 1995, headquartered in Centre William Rappard.",
+   "Imperialpedia holds country profiles for 152 of its member states. Membership is what makes this page useful: it is the link between a bloc's decisions and the economies that carry them.",
    "Leadership currently on file: Ngozi Okonjo-Iweala (Director-General of the World Trade Organization).",
    "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
   ],
@@ -1779,54 +2210,18 @@
     "tier": 1,
     "label": "World Trade Organization — official website",
     "url": "https://wto.org",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    },
    {
     "tier": 3,
     "label": "Wikidata Q7825 — founding, headquarters, membership",
     "url": "https://www.wikidata.org/wiki/Q7825",
-    "retrieved": "2026-09-02"
+    "retrieved": "2026-09-03"
    }
   ],
-  "lastVerified": "2026-09-02",
+  "lastVerified": "2026-09-03",
   "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
- },
- {
-  "id": "organization-mercosur",
-  "name": "Zemun",
-  "slug": "mercosur",
-  "type": "organization",
-  "kind": "trade bloc",
-  "shortName": "Mercosur",
-  "description": "Zemun — trade bloc.",
-  "website": "http://www.zemun.rs/",
-  "wikidataId": "Q189419",
-  "memberCountries": [],
-  "officials": [],
-  "overview": [
-   "Zemun is a trade bloc.",
-   "Member states are not listed here. The membership data available for this body did not survive a plausibility check against its known size, and an incorrect member list would be worse than none.",
-   "Figures and offices referenced here come from the same sourced records as the rest of the knowledge layer, each carrying the date it was verified. Where a fact is not on file it is left out rather than estimated."
-  ],
-  "sources": [
-   {
-    "tier": 1,
-    "label": "Zemun — official website",
-    "url": "http://www.zemun.rs/",
-    "retrieved": "2026-09-02"
-   },
-   {
-    "tier": 3,
-    "label": "Wikidata Q189419 — founding, headquarters, membership",
-    "url": "https://www.wikidata.org/wiki/Q189419",
-    "retrieved": "2026-09-02"
-   }
-  ],
-  "lastVerified": "2026-09-02",
-  "verifiedBy": "Automated sync — Wikidata (unreviewed)",
-  "created_at": "2026-09-02T11:15:33.620Z",
-  "updated_at": "2026-09-02T11:15:33.620Z"
+  "created_at": "2026-09-03T03:42:14.274Z",
+  "updated_at": "2026-09-03T03:42:14.274Z"
  }
 ]

@@ -27,46 +27,54 @@ const UA = { 'User-Agent': 'Imperialpedia-KnowledgeGraph/1.0 (mumbai.neverendser
 const TODAY = new Date().toISOString().slice(0, 10);
 const NOW = new Date().toISOString();
 
-/** QID → [slug, short name, what kind of body it is]. */
+/**
+ * QID → [slug, short name, what kind of body it is].
+ *
+ * Every id here was re-resolved from the body's own name and checked against
+ * the label Wikidata returns, because the previous list was scrambled and the
+ * pages were published under whatever those ids happened to point at: the OPEC
+ * page carried the World Trade Organization's id, the WTO page carried
+ * "Paraguay at the 2008 Summer Olympics", and the Shanghai Cooperation
+ * Organisation, Gulf Cooperation Council, Commonwealth, G20, Mercosur, IAEA and
+ * ILO pages were titled "bicameral legislature", "British", "project",
+ * "treaty", "Zemun", "contract" and "Charles University".
+ *
+ * Searching by name alone is not enough either — the first hit for "OPEC" is a
+ * painting by Nicholas Gaetano, and the first for "Gulf Cooperation Council" is
+ * a television production company. Each was confirmed to be an organisation
+ * with a plausible membership before being written down.
+ */
 const ORGS = {
   Q1065: ['united-nations', 'UN', 'international organisation'],
   Q7164: ['world-bank', 'World Bank', 'development bank'],
   Q7804: ['international-monetary-fund', 'IMF', 'monetary institution'],
-  Q140908: ['world-trade-organization', 'WTO', 'trade body'],
+  Q7825: ['world-trade-organization', 'WTO', 'trade body'],
   Q7817: ['world-health-organization', 'WHO', 'UN agency'],
   Q7184: ['nato', 'NATO', 'military alliance'],
   Q458: ['european-union', 'EU', 'political and economic union'],
   Q8901: ['european-central-bank', 'ECB', 'central bank'],
   Q41550: ['oecd', 'OECD', 'economic organisation'],
-  Q7825: ['opec', 'OPEC', 'commodity cartel'],
+  Q7795: ['opec', 'OPEC', 'commodity cartel'],
   Q7159: ['african-union', 'African Union', 'regional bloc'],
   Q7768: ['asean', 'ASEAN', 'regional bloc'],
-  Q170481: ['brics', 'BRICS', 'intergovernmental grouping'],
-  Q189445: ['shanghai-cooperation-organisation', 'SCO', 'regional bloc'],
-  Q41550_APEC: null, // placeholder removed below
-  Q1330017: ['apec', 'APEC', 'economic forum'],
-  Q170481_X: null,
-  Q7825_X: null,
-  Q842438: ['gulf-cooperation-council', 'GCC', 'regional bloc'],
+  Q243630: ['brics', 'BRICS', 'intergovernmental grouping'],
+  Q485207: ['shanghai-cooperation-organisation', 'SCO', 'regional bloc'],
+  Q170481: ['apec', 'APEC', 'economic forum'],
+  Q217172: ['gulf-cooperation-council', 'GCC', 'regional bloc'],
   Q7172: ['arab-league', 'Arab League', 'regional bloc'],
-  Q189419: ['mercosur', 'Mercosur', 'trade bloc'],
-  Q131569_X: null,
-  Q1065_X: null,
-  Q47543: ['saarc', 'SAARC', 'regional bloc'],
-  Q170584: ['commonwealth-of-nations', 'Commonwealth', 'intergovernmental association'],
-  Q189843: ['pacific-islands-forum', 'Pacific Islands Forum', 'regional bloc'],
-  Q41550_Y: null,
-  Q7825_Y: null,
-  Q131569: ['g20', 'G20', 'intergovernmental forum'],
-  Q19771: ['g7', 'G7', 'intergovernmental forum'],
-  Q8908: ['bank-for-international-settlements', 'BIS', 'central bank forum'],
+  Q4264: ['mercosur', 'Mercosur', 'trade bloc'],
+  Q145700: ['saarc', 'SAARC', 'regional bloc'],
+  Q7785: ['commonwealth-of-nations', 'Commonwealth', 'intergovernmental association'],
+  Q757276: ['pacific-islands-forum', 'Pacific Islands Forum', 'regional bloc'],
+  Q19771: ['g20', 'G20', 'intergovernmental forum'],
+  Q1764511: ['g7', 'G7', 'intergovernmental forum'],
+  Q309195: ['bank-for-international-settlements', 'BIS', 'central bank forum'],
   Q7809: ['unesco', 'UNESCO', 'UN agency'],
   Q82151: ['fao', 'FAO', 'UN agency'],
   Q740308: ['unicef', 'UNICEF', 'UN agency'],
-  Q93288: ['iaea', 'IAEA', 'UN agency'],
-  Q31519: ['international-labour-organization', 'ILO', 'UN agency'],
+  Q41984: ['iaea', 'IAEA', 'UN agency'],
+  Q54129: ['international-labour-organization', 'ILO', 'UN agency'],
 };
-for (const k of Object.keys(ORGS)) if (!ORGS[k]) delete ORGS[k];
 
 /**
  * Expected membership size per body, as a range.
