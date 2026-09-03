@@ -24,11 +24,48 @@
    }
   ],
   "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "AL": {
-  "companies": [],
-  "industries": [],
+  "companies": [
+   {
+    "name": "Banka Kombëtare Tregtare",
+    "wikidataId": "Q806702",
+    "employees": 1287,
+    "employeesAsOf": "2014",
+    "industries": [
+     "financial services"
+    ],
+    "founded": "1993",
+    "website": "http://www.bkt.com.al/"
+   },
+   {
+    "name": "Hekurudha Shqiptare",
+    "wikidataId": "Q115984",
+    "employees": 1100,
+    "employeesAsOf": "2016",
+    "founded": "1945",
+    "website": "https://hekurudha.al/"
+   },
+   {
+    "name": "Plus Communication",
+    "wikidataId": "Q7205602",
+    "employees": 400,
+    "employeesAsOf": "2012",
+    "industries": [
+     "telecommunications industry",
+     "mobile phone industry"
+    ],
+    "founded": "2010",
+    "website": "http://www.plus.al/"
+   }
+  ],
+  "industries": [
+   "financial services",
+   "mobile phone industry",
+   "telecommunications industry"
+  ],
   "exchanges": [
    {
     "name": "Tirana Stock Exchange",
@@ -36,8 +73,9 @@
     "city": "Tirana"
    }
   ],
-  "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 3,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "DZ": {
   "companies": [
@@ -95,7 +133,40 @@
    }
   ],
   "totalCompaniesFound": 4,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
+ },
+ "AD": {
+  "companies": [
+   {
+    "name": "Andbank",
+    "wikidataId": "Q11905472",
+    "employees": 1167,
+    "employeesAsOf": "2016",
+    "founded": "2001",
+    "website": "http://www.andbank.com"
+   },
+   {
+    "name": "Creand",
+    "wikidataId": "Q8352077",
+    "employees": 796,
+    "employeesAsOf": "2023",
+    "industries": [
+     "financial services",
+     "asset management"
+    ],
+    "founded": "1950",
+    "website": "https://creandgroup.com/en/"
+   }
+  ],
+  "industries": [
+   "asset management",
+   "financial services"
+  ],
+  "exchanges": [],
+  "totalCompaniesFound": 2,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "AO": {
   "companies": [
@@ -117,7 +188,8 @@
    }
   ],
   "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "AR": {
   "companies": [
@@ -231,7 +303,8 @@
    }
   ],
   "totalCompaniesFound": 7,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "AM": {
   "companies": [
@@ -251,12 +324,23 @@
     ],
     "founded": "2020",
     "website": "https://telecomarmenia.am"
+   },
+   {
+    "name": "Lydian Armenia",
+    "wikidataId": "Q55410967",
+    "employees": 1460,
+    "employeesAsOf": "2018",
+    "industries": [
+     "mining"
+    ],
+    "website": "https://www.lydianarmenia.am/"
    }
   ],
   "industries": [
    "cellular network",
    "internet service provider",
    "IPTV",
+   "mining",
    "telephone network"
   ],
   "exchanges": [
@@ -266,8 +350,9 @@
     "city": "Yerevan"
    }
   ],
-  "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 2,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "AU": {
   "companies": [
@@ -385,17 +470,6 @@
     "website": "http://www.arrium.com/"
    },
    {
-    "name": "Monash University",
-    "wikidataId": "Q598841",
-    "employees": 9157,
-    "employeesAsOf": "2024",
-    "revenue": 3473100000,
-    "revenueCurrency": "AUD",
-    "revenueAsOf": "2024",
-    "founded": "1958",
-    "website": "https://www.monash.edu/"
-   },
-   {
     "name": "Optus",
     "wikidataId": "Q865038",
     "employees": 8700,
@@ -421,13 +495,13 @@
   ],
   "industries": [
    "retail",
-   "telecommunications industry",
    "iron and steel industry",
    "mobile phone industry",
+   "telecommunications industry",
    "financial services",
-   "insurance",
    "insurance company",
-   "mining"
+   "mining",
+   "postal services"
   ],
   "exchanges": [
    {
@@ -436,8 +510,9 @@
     "city": "Sydney"
    }
   ],
-  "totalCompaniesFound": 22,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 36,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "AT": {
   "companies": [
@@ -597,12 +672,12 @@
   "industries": [
    "financial services",
    "automotive industry",
+   "rail transport",
    "retail",
    "asset management",
    "beverage industry",
-   "computer simulation",
-   "construction",
-   "construction materials industry"
+   "biotechnology",
+   "computer simulation"
   ],
   "exchanges": [
    {
@@ -610,8 +685,9 @@
     "founded": "1877"
    }
   ],
-  "totalCompaniesFound": 26,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 45,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "AZ": {
   "companies": [
@@ -639,14 +715,44 @@
     ],
     "founded": "2011",
     "website": "https://www.arazmarket.az/"
+   },
+   {
+    "name": "Baku Electronics",
+    "wikidataId": "Q113830288",
+    "employees": 1400,
+    "employeesAsOf": "2021",
+    "industries": [
+     "transport",
+     "electronics",
+     "retail",
+     "consumer electronics industry"
+    ],
+    "founded": "1994",
+    "website": "https://www.bakuelectronics.az/"
+   },
+   {
+    "name": "Irshad",
+    "wikidataId": "Q108324658",
+    "employees": 800,
+    "employeesAsOf": "2021",
+    "industries": [
+     "electronics",
+     "retail",
+     "consumer electronics industry"
+    ],
+    "founded": "2000",
+    "website": "https://irshad.az/"
    }
   ],
   "industries": [
+   "retail",
+   "consumer electronics industry",
+   "electronics",
    "construction",
    "financial services",
    "insurance",
-   "retail",
-   "technology"
+   "technology",
+   "transport"
   ],
   "exchanges": [
    {
@@ -655,8 +761,9 @@
     "city": "Baku"
    }
   ],
-  "totalCompaniesFound": 2,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 4,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "BH": {
   "companies": [
@@ -682,10 +789,22 @@
     ],
     "founded": "1980",
     "website": "http://www.bank-abc.com"
+   },
+   {
+    "name": "GymNation",
+    "wikidataId": "Q138787051",
+    "employees": 811,
+    "employeesAsOf": "2026",
+    "industries": [
+     "fitness industry"
+    ],
+    "founded": "2018",
+    "website": "https://gymnation.com"
    }
   ],
   "industries": [
    "financial services",
+   "fitness industry",
    "mobile phone industry",
    "telecommunications industry"
   ],
@@ -696,8 +815,9 @@
     "city": "Manama"
    }
   ],
-  "totalCompaniesFound": 2,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 3,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "BD": {
   "companies": [
@@ -743,7 +863,8 @@
    }
   ],
   "totalCompaniesFound": 2,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "BB": {
   "companies": [],
@@ -756,7 +877,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "BY": {
   "companies": [
@@ -915,11 +1037,11 @@
   "industries": [
    "financial services",
    "food industry",
-   "chemical industry",
    "mechanical engineering",
-   "automotive industry",
    "light industry",
-   "mining",
+   "automotive industry",
+   "chemical industry",
+   "meatpacking industry",
    "retail"
   ],
   "exchanges": [
@@ -929,8 +1051,9 @@
     "city": "Minsk"
    }
   ],
-  "totalCompaniesFound": 42,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 74,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "BE": {
   "companies": [
@@ -1024,14 +1147,6 @@
     "website": "https://www.belgiantrain.be/"
    },
    {
-    "name": "Ghent University",
-    "wikidataId": "Q1137665",
-    "employees": 15500,
-    "employeesAsOf": "2025",
-    "founded": "1817",
-    "website": "https://www.ugent.be/"
-   },
-   {
     "name": "Proximus Group",
     "wikidataId": "Q566857",
     "employees": 14187,
@@ -1056,14 +1171,6 @@
     "website": "https://www.syensqo.com/"
    },
    {
-    "name": "UCLouvain",
-    "wikidataId": "Q378134",
-    "employees": 10700,
-    "employeesAsOf": "2023",
-    "founded": "1970",
-    "website": "https://uclouvain.be/"
-   },
-   {
     "name": "Infrabel",
     "wikidataId": "Q536120",
     "employees": 9924,
@@ -1076,14 +1183,14 @@
    }
   ],
   "industries": [
-   "aerospace industry",
-   "chemical industry",
-   "financial services",
-   "mobile phone industry",
-   "rail transport",
-   "telecommunications industry",
    "aerospace engineering",
-   "automotive industry"
+   "beverage industry",
+   "brewing industry",
+   "chemical industry",
+   "fast-moving consumer goods",
+   "financial services",
+   "food industry",
+   "insurance"
   ],
   "exchanges": [
    {
@@ -1092,8 +1199,9 @@
     "city": "Brussels"
    }
   ],
-  "totalCompaniesFound": 25,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 35,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "BO": {
   "companies": [
@@ -1114,11 +1222,29 @@
    }
   ],
   "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "BA": {
-  "companies": [],
-  "industries": [],
+  "companies": [
+   {
+    "name": "Elektroprivreda Republike Srpske",
+    "wikidataId": "Q3050658",
+    "employees": 456,
+    "employeesAsOf": "2021",
+    "revenue": 845400000,
+    "revenueCurrency": "BAM",
+    "revenueAsOf": "2021",
+    "industries": [
+     "electric power industry"
+    ],
+    "founded": "1992",
+    "website": "https://ers.ba/"
+   }
+  ],
+  "industries": [
+   "electric power industry"
+  ],
   "exchanges": [
    {
     "name": "Sarajevo Stock Exchange",
@@ -1130,8 +1256,9 @@
     "city": "Banja Luka"
    }
   ],
-  "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 1,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "BW": {
   "companies": [
@@ -1148,10 +1275,24 @@
     ],
     "founded": "1970",
     "website": "https://www.bpc.bw"
+   },
+   {
+    "name": "Botswana Telecommunications Corporation",
+    "wikidataId": "Q4948925",
+    "employees": 947,
+    "employeesAsOf": "2015",
+    "industries": [
+     "telecommunications industry",
+     "mobile phone industry"
+    ],
+    "founded": "1980",
+    "website": "http://www.btc.bw/"
    }
   ],
   "industries": [
-   "electric power industry"
+   "electric power industry",
+   "mobile phone industry",
+   "telecommunications industry"
   ],
   "exchanges": [
    {
@@ -1160,8 +1301,9 @@
     "city": "Gaborone"
    }
   ],
-  "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 2,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "BR": {
   "companies": [
@@ -1306,12 +1448,12 @@
   "industries": [
    "financial services",
    "aerospace industry",
+   "telecommunications industry",
    "automotive industry",
    "chemical industry",
    "construction",
    "electronics",
-   "gas industry",
-   "mining"
+   "gas industry"
   ],
   "exchanges": [
    {
@@ -1320,8 +1462,9 @@
     "city": "São Paulo"
    }
   ],
-  "totalCompaniesFound": 20,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 25,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "BG": {
   "companies": [
@@ -1460,12 +1603,13 @@
   ],
   "industries": [
    "manufacture of fluid power equipment",
-   "Mining of other non-ferrous metal ores",
-   "mobile phone industry",
-   "other postal and courier activities",
-   "telecommunications industry",
-   "trade of electricity",
-   "weaving of textiles"
+   "Aluminium production",
+   "Cargo handling",
+   "fintech",
+   "Lead, zinc and tin production",
+   "manufacture of games and toys",
+   "Manufacture of underwear",
+   "Mining of other non-ferrous metal ores"
   ],
   "exchanges": [
    {
@@ -1474,8 +1618,9 @@
     "city": "Sofia"
    }
   ],
-  "totalCompaniesFound": 22,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 59,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "KH": {
   "companies": [],
@@ -1488,7 +1633,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "CA": {
   "companies": [
@@ -1572,17 +1718,6 @@
     "website": "http://www.desjardins.com/"
    },
    {
-    "name": "University of British Columbia",
-    "wikidataId": "Q391028",
-    "employees": 32593,
-    "employeesAsOf": "2024",
-    "revenue": 3731139680,
-    "revenueCurrency": "CAD",
-    "revenueAsOf": "2024",
-    "founded": "1908",
-    "website": "https://www.ubc.ca/"
-   },
-   {
     "name": "Telus Communications",
     "wikidataId": "Q165858",
     "employees": 28000,
@@ -1644,14 +1779,14 @@
    }
   ],
   "industries": [
-   "telecommunications industry",
    "financial services",
    "logistics",
-   "mobile phone industry",
-   "retail",
-   "e-commerce",
    "engineering",
-   "food trade"
+   "food trade",
+   "freight transport",
+   "media industry",
+   "mobile phone industry",
+   "retail"
   ],
   "exchanges": [
    {
@@ -1660,8 +1795,9 @@
     "city": "Toronto"
    }
   ],
-  "totalCompaniesFound": 41,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 59,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "CV": {
   "companies": [],
@@ -1674,7 +1810,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "CL": {
   "companies": [
@@ -1722,6 +1859,14 @@
     ],
     "founded": "2020",
     "website": "https://yaneken.cl"
+   },
+   {
+    "name": "COCHA",
+    "wikidataId": "Q140925123",
+    "employees": 800,
+    "employeesAsOf": "2026",
+    "founded": "1946",
+    "website": "https://www.cocha.com/"
    }
   ],
   "industries": [
@@ -1748,8 +1893,9 @@
     "city": "Valparaíso"
    }
   ],
-  "totalCompaniesFound": 4,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 5,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "CO": {
   "companies": [
@@ -1787,7 +1933,8 @@
    }
   ],
   "totalCompaniesFound": 2,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "CR": {
   "companies": [
@@ -1813,7 +1960,8 @@
    }
   ],
   "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "HR": {
   "companies": [
@@ -1964,11 +2112,11 @@
    "food industry",
    "retail",
    "automotive industry",
+   "electric power industry",
    "fast-moving consumer goods",
    "news media",
    "oil and gas",
-   "pharmaceutical industry",
-   "telecommunications industry"
+   "pharmaceutical industry"
   ],
   "exchanges": [
    {
@@ -1977,8 +2125,9 @@
     "city": "Zagreb"
    }
   ],
-  "totalCompaniesFound": 15,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 20,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "CY": {
   "companies": [
@@ -2059,16 +2208,38 @@
     ],
     "founded": "2007",
     "website": "https://www.etoro.com/"
+   },
+   {
+    "name": "Nexters",
+    "wikidataId": "Q85607259",
+    "employees": 700,
+    "employeesAsOf": "2022",
+    "industries": [
+     "video game industry"
+    ],
+    "founded": "2010",
+    "website": "https://www.nexters.com"
+   },
+   {
+    "name": "Owlcat Games",
+    "wikidataId": "Q106805418",
+    "employees": 500,
+    "employeesAsOf": "2024",
+    "industries": [
+     "video game industry"
+    ],
+    "founded": "2016",
+    "website": "https://owlcat.games/"
    }
   ],
   "industries": [
+   "video game industry",
    "financial services",
    "information technology",
    "insurance",
    "investment",
    "retail",
-   "technology company",
-   "video game industry"
+   "technology company"
   ],
   "exchanges": [
    {
@@ -2077,8 +2248,9 @@
     "city": "Nicosia"
    }
   ],
-  "totalCompaniesFound": 6,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 8,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "CZ": {
   "companies": [
@@ -2113,7 +2285,7 @@
     "employees": 33617,
     "employeesAsOf": "2024",
     "revenue": 344709000000,
-    "revenueCurrency": "203",
+    "revenueCurrency": "CZK",
     "revenueAsOf": "2024",
     "industries": [
      "energy industry"
@@ -2143,7 +2315,7 @@
     "employees": 21550,
     "employeesAsOf": "2024",
     "revenue": 51644000000,
-    "revenueCurrency": "203",
+    "revenueCurrency": "CZK",
     "revenueAsOf": "2024",
     "industries": [
      "passenger transport",
@@ -2158,7 +2330,7 @@
     "employees": 21113,
     "employeesAsOf": "2023",
     "revenue": 16634000000,
-    "revenueCurrency": "203",
+    "revenueCurrency": "CZK",
     "revenueAsOf": "2023",
     "industries": [
      "IT service",
@@ -2184,7 +2356,7 @@
     "employees": 16734,
     "employeesAsOf": "2024",
     "revenue": 36179275000,
-    "revenueCurrency": "203",
+    "revenueCurrency": "CZK",
     "revenueAsOf": "2024",
     "industries": [
      "rail transport"
@@ -2225,7 +2397,7 @@
     "employees": 11659,
     "employeesAsOf": "2025",
     "revenue": 79278968000,
-    "revenueCurrency": "CZK",
+    "revenueCurrency": "203",
     "revenueAsOf": "2025",
     "industries": [
      "retail"
@@ -2239,7 +2411,7 @@
     "employees": 11029,
     "employeesAsOf": "2023",
     "revenue": 24253658000,
-    "revenueCurrency": "203",
+    "revenueCurrency": "CZK",
     "revenueAsOf": "2023",
     "founded": "1991",
     "website": "https://www.dpp.cz/"
@@ -2248,12 +2420,12 @@
   "industries": [
    "automotive industry",
    "retail",
-   "financial services",
    "construction industry",
+   "financial services",
+   "chemical industry",
    "health care industry",
-   "mining",
-   "energy industry",
-   "logistics"
+   "logistics",
+   "wholesale"
   ],
   "exchanges": [
    {
@@ -2262,8 +2434,31 @@
     "city": "Prague"
    }
   ],
-  "totalCompaniesFound": 186,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 541,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
+ },
+ "CD": {
+  "companies": [
+   {
+    "name": "Rawbank",
+    "wikidataId": "Q3370248",
+    "employees": 1373,
+    "employeesAsOf": "2015",
+    "industries": [
+     "financial services"
+    ],
+    "founded": "2002",
+    "website": "http://www.rawbank.cd"
+   }
+  ],
+  "industries": [
+   "financial services"
+  ],
+  "exchanges": [],
+  "totalCompaniesFound": 1,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "DO": {
   "companies": [],
@@ -2276,7 +2471,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "EC": {
   "companies": [],
@@ -2292,7 +2488,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "EG": {
   "companies": [
@@ -2402,6 +2599,18 @@
     ],
     "founded": "1856",
     "website": "https://omareffendi.com.eg/"
+   },
+   {
+    "name": "Noor ADSL",
+    "wikidataId": "Q12249156",
+    "employees": 300,
+    "employeesAsOf": "2012",
+    "industries": [
+     "web hosting service",
+     "Internet industry"
+    ],
+    "founded": "1999",
+    "website": "http://www.noor.net"
    }
   ],
   "industries": [
@@ -2409,7 +2618,9 @@
    "retail",
    "electronics industry",
    "glass production",
-   "home appliance industry"
+   "home appliance industry",
+   "Internet industry",
+   "web hosting service"
   ],
   "exchanges": [
    {
@@ -2418,8 +2629,9 @@
     "city": "Cairo"
    }
   ],
-  "totalCompaniesFound": 10,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 11,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "SV": {
   "companies": [],
@@ -2432,7 +2644,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "EE": {
   "companies": [
@@ -2499,6 +2712,16 @@
     ],
     "founded": "1944",
     "website": "https://www.silvanofashion.com/"
+   },
+   {
+    "name": "Enefit Power AS",
+    "wikidataId": "Q108169051",
+    "employees": 921,
+    "employeesAsOf": "2018",
+    "revenue": 529000000,
+    "revenueCurrency": "EUR",
+    "revenueAsOf": "2018",
+    "website": "https://www.energia.ee/en/ettevottest/kontaktid?communication-contacts=meediakontaktid&companies-contact=suurenergeetika"
    }
   ],
   "industries": [
@@ -2517,8 +2740,9 @@
     "city": "Tallinn"
    }
   ],
-  "totalCompaniesFound": 5,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 6,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "SZ": {
   "companies": [],
@@ -2531,7 +2755,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "FJ": {
   "companies": [],
@@ -2544,7 +2769,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "FI": {
   "companies": [
@@ -2703,29 +2929,26 @@
     "website": "https://www.nimlasgroup.com/"
    },
    {
-    "name": "Nokian Tyres",
-    "wikidataId": "Q1481634",
-    "employees": 4790,
-    "employeesAsOf": "2018",
-    "revenue": 1595600000,
-    "revenueCurrency": "EUR",
-    "revenueAsOf": "2018",
+    "name": "Valio",
+    "wikidataId": "Q2625965",
+    "employees": 4100,
+    "employeesAsOf": "2017",
     "industries": [
-     "automotive industry"
+     "dairy"
     ],
-    "founded": "1987",
-    "website": "http://www.nokiantyres.com/"
+    "founded": "1905",
+    "website": "https://www.valio.fi/"
    }
   ],
   "industries": [
-   "building services engineering",
-   "industrial manufacturing",
    "software engineering",
-   "air traffic service",
-   "automotive industry",
-   "aviation",
-   "civil engineering",
-   "commercial aviation"
+   "software development",
+   "building services engineering",
+   "construction management",
+   "food industry",
+   "industrial manufacturing",
+   "mechanical engineering",
+   "real estate management"
   ],
   "exchanges": [
    {
@@ -2734,8 +2957,9 @@
     "city": "Helsinki"
    }
   ],
-  "totalCompaniesFound": 23,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 57,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "FR": {
   "companies": [
@@ -2744,9 +2968,6 @@
     "wikidataId": "Q3117359",
     "employees": 500001,
     "employeesAsOf": "2021",
-    "revenue": 94132000000,
-    "revenueCurrency": "EUR",
-    "revenueAsOf": "2023",
     "industries": [
      "retail",
      "product distribution"
@@ -2759,9 +2980,6 @@
     "wikidataId": "Q1475554",
     "employees": 420000,
     "employeesAsOf": "2020",
-    "revenue": 21125000000,
-    "revenueCurrency": "EUR",
-    "revenueAsOf": "2022",
     "founded": "1966",
     "website": "https://www.sodexo.com"
    },
@@ -2770,9 +2988,6 @@
     "wikidataId": "Q1034621",
     "employees": 336900,
     "employeesAsOf": "2024",
-    "revenue": 22096000000,
-    "revenueCurrency": "EUR",
-    "revenueAsOf": "2024",
     "industries": [
      "IT service management"
     ],
@@ -2784,9 +2999,6 @@
     "wikidataId": "Q1475312",
     "employees": 272000,
     "employeesAsOf": "2022",
-    "revenue": 68838000000,
-    "revenueCurrency": "EUR",
-    "revenueAsOf": "2023",
     "industries": [
      "construction industry"
     ],
@@ -2798,9 +3010,6 @@
     "wikidataId": "Q1632461",
     "employees": 220000,
     "employeesAsOf": "2022",
-    "revenue": 45351000000,
-    "revenueCurrency": "EUR",
-    "revenueAsOf": "2023",
     "industries": [
      "waste management",
      "water supply"
@@ -2813,9 +3022,6 @@
     "wikidataId": "Q504998",
     "employees": 215000,
     "employeesAsOf": "2024",
-    "revenue": 80807000000,
-    "revenueCurrency": "EUR",
-    "revenueAsOf": "2025",
     "industries": [
      "retail"
     ],
@@ -2827,9 +3033,6 @@
     "wikidataId": "Q499707",
     "employees": 180000,
     "employeesAsOf": "2025",
-    "revenue": 51223000000,
-    "revenueCurrency": "EUR",
-    "revenueAsOf": "2025",
     "industries": [
      "other monetary intermediations"
     ],
@@ -2886,9 +3089,6 @@
     "wikidataId": "Q889624",
     "employees": 164764,
     "employeesAsOf": "2021",
-    "revenue": 8500000000,
-    "revenueCurrency": "EUR",
-    "revenueAsOf": "2024",
     "industries": [
      "e-commerce"
     ],
@@ -2900,9 +3100,6 @@
     "wikidataId": "Q678565",
     "employees": 161668,
     "employeesAsOf": "2023",
-    "revenue": 47944000000,
-    "revenueCurrency": "EUR",
-    "revenueAsOf": "2023",
     "industries": [
      "chemical industry",
      "glass production"
@@ -2913,13 +3110,13 @@
   ],
   "industries": [
    "software industry",
+   "aerospace industry",
    "aircraft and space construction",
    "automotive industry",
    "retail",
-   "aerospace industry",
+   "e-commerce",
    "financial services",
-   "weapons industry",
-   "wholesale"
+   "higher education"
   ],
   "exchanges": [
    {
@@ -2928,8 +3125,9 @@
     "city": "Paris"
    }
   ],
-  "totalCompaniesFound": 74,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 105,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "GE": {
   "companies": [
@@ -2982,12 +3180,24 @@
     ],
     "founded": "2003",
     "website": "https://badagoni.com/"
+   },
+   {
+    "name": "York Towers Development",
+    "wikidataId": "Q101467217",
+    "employees": 550,
+    "employeesAsOf": "2020",
+    "industries": [
+     "real estate development"
+    ],
+    "founded": "2016",
+    "website": "https://yorktowers.com/"
    }
   ],
   "industries": [
    "electricity generation",
    "energy industry",
    "iron and steel industry",
+   "real estate development",
    "wastewater treatment",
    "water supply",
    "wine industry"
@@ -2999,8 +3209,9 @@
     "city": "Tbilisi"
    }
   ],
-  "totalCompaniesFound": 4,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 5,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "DE": {
   "companies": [
@@ -3009,9 +3220,6 @@
     "wikidataId": "Q156578",
     "employees": 672800,
     "employeesAsOf": "2021",
-    "revenue": 321913000000,
-    "revenueCurrency": "EUR",
-    "revenueAsOf": "2025",
     "industries": [
      "automotive industry"
     ],
@@ -3023,9 +3231,6 @@
     "wikidataId": "Q157645",
     "employees": 547692,
     "employeesAsOf": "2023",
-    "revenue": 81758000000,
-    "revenueCurrency": "EUR",
-    "revenueAsOf": "2023",
     "industries": [
      "postal services",
      "logistics",
@@ -3055,9 +3260,6 @@
     "wikidataId": "Q234021",
     "employees": 413000,
     "employeesAsOf": "2025",
-    "revenue": 91000000000,
-    "revenueCurrency": "EUR",
-    "revenueAsOf": "2025",
     "industries": [
      "semiconductor industry",
      "automotive supplier",
@@ -3100,9 +3302,6 @@
     "wikidataId": "Q81230",
     "employees": 320000,
     "employeesAsOf": "2023",
-    "revenue": 77769000000,
-    "revenueCurrency": "EUR",
-    "revenueAsOf": "2023",
     "industries": [
      "electrical engineering",
      "mechanical engineering",
@@ -3145,9 +3344,6 @@
     "wikidataId": "Q163241",
     "employees": 202763,
     "employeesAsOf": "2023",
-    "revenue": 41420500000,
-    "revenueCurrency": "EUR",
-    "revenueAsOf": "2023",
     "industries": [
      "automotive industry",
      "bicycle industry",
@@ -3189,10 +3385,10 @@
    "retail",
    "automotive industry",
    "chemical industry",
-   "logistics",
    "insurance",
-   "mechanical engineering",
-   "energy supply"
+   "e-commerce",
+   "food industry",
+   "logistics"
   ],
   "exchanges": [
    {
@@ -3211,11 +3407,21 @@
     "city": "Hamburg"
    }
   ],
-  "totalCompaniesFound": 310,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 609,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "GH": {
-  "companies": [],
+  "companies": [
+   {
+    "name": "Africa World Airlines",
+    "wikidataId": "Q4689607",
+    "employees": 381,
+    "employeesAsOf": "2020",
+    "founded": "2010",
+    "website": "http://www.flyAfricaWorld.com/"
+   }
+  ],
   "industries": [],
   "exchanges": [
    {
@@ -3224,8 +3430,9 @@
     "city": "Accra"
    }
   ],
-  "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 1,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "GR": {
   "companies": [
@@ -3261,9 +3468,9 @@
     "employees": 10000,
     "employeesAsOf": "2026",
     "industries": [
+     "insurance broker",
      "telecommunications industry",
-     "mobile phone industry",
-     "insurance broker"
+     "mobile phone industry"
     ],
     "founded": "1998",
     "website": "https://www.cosmote.gr"
@@ -3311,6 +3518,34 @@
     "employeesAsOf": "2020",
     "founded": "1969",
     "website": "http://www.plaisio.gr"
+   },
+   {
+    "name": "Allwyn Greece",
+    "wikidataId": "Q2007823",
+    "employees": 1498,
+    "employeesAsOf": "2020",
+    "revenue": 1129783000,
+    "revenueCurrency": "EUR",
+    "revenueAsOf": "2020",
+    "industries": [
+     "gambling"
+    ],
+    "founded": "1958",
+    "website": "https://www.opap.gr"
+   },
+   {
+    "name": "Hellenic Seaways",
+    "wikidataId": "Q3129859",
+    "employees": 489,
+    "employeesAsOf": "2016",
+    "revenue": 134143000,
+    "revenueCurrency": "EUR",
+    "revenueAsOf": "2018",
+    "industries": [
+     "water transport"
+    ],
+    "founded": "2005",
+    "website": "https://www.hellenicseaways.gr/"
    }
   ],
   "industries": [
@@ -3318,10 +3553,10 @@
    "telecommunications industry",
    "extraction of petroleum",
    "food industry",
+   "gambling",
    "gambling industry",
    "insurance broker",
-   "lottery",
-   "oil refining"
+   "lottery"
   ],
   "exchanges": [
    {
@@ -3330,8 +3565,9 @@
     "city": "Athens"
    }
   ],
-  "totalCompaniesFound": 7,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 9,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "GT": {
   "companies": [],
@@ -3343,7 +3579,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "GY": {
   "companies": [],
@@ -3355,7 +3592,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "HT": {
   "companies": [],
@@ -3366,7 +3604,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "HN": {
   "companies": [],
@@ -3378,7 +3617,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "HU": {
   "companies": [
@@ -3535,14 +3775,14 @@
    }
   ],
   "industries": [
+   "automotive industry",
    "logistics",
    "pharmaceutical industry",
    "retail",
    "asset management",
    "automobile manufacturer",
-   "automotive industry",
-   "chemical industry",
-   "energy industry"
+   "beverage industry",
+   "chemical industry"
   ],
   "exchanges": [
    {
@@ -3551,12 +3791,38 @@
     "city": "Budapest"
    }
   ],
-  "totalCompaniesFound": 48,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 65,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "IS": {
-  "companies": [],
-  "industries": [],
+  "companies": [
+   {
+    "name": "Íslandsbanki",
+    "wikidataId": "Q15614925",
+    "employees": 1265,
+    "employeesAsOf": "2013",
+    "industries": [
+     "financial services"
+    ],
+    "founded": "1990",
+    "website": "http://www.islandsbanki.is/"
+   },
+   {
+    "name": "Kerecis",
+    "wikidataId": "Q30266588",
+    "employees": 630,
+    "employeesAsOf": "2025",
+    "revenue": 25492874,
+    "revenueCurrency": "EUR",
+    "revenueAsOf": "2021",
+    "founded": "2009",
+    "website": "https://www.kerecis.com/"
+   }
+  ],
+  "industries": [
+   "financial services"
+  ],
   "exchanges": [
    {
     "name": "Nasdaq Iceland Hf.",
@@ -3567,8 +3833,9 @@
     "name": "First North"
    }
   ],
-  "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 2,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "IN": {
   "companies": [
@@ -3712,8 +3979,8 @@
    "chemical industry",
    "consumer electronics industry",
    "electronics manufacturing services",
-   "home appliance industry",
-   "IT service management"
+   "fast food",
+   "geographic information system"
   ],
   "exchanges": [
    {
@@ -3732,8 +3999,9 @@
     "city": "Kolkata"
    }
   ],
-  "totalCompaniesFound": 18,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 22,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "ID": {
   "companies": [
@@ -3884,12 +4152,12 @@
   "industries": [
    "basic industry and chemicals sector",
    "financial services",
+   "real estate industry",
    "retail",
+   "construction",
    "aerial survey",
    "aerospace industry",
-   "aviation",
-   "beverage industry",
-   "broadcasting"
+   "automotive and components industries"
   ],
   "exchanges": [
    {
@@ -3898,8 +4166,9 @@
     "city": "Jakarta"
    }
   ],
-  "totalCompaniesFound": 21,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 31,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "IR": {
   "companies": [
@@ -3915,20 +4184,6 @@
     "website": "http://www.solico-group.com/index.php"
    },
    {
-    "name": "Razavi Foundation",
-    "wikidataId": "Q134621969",
-    "employees": 10000,
-    "employeesAsOf": "2025",
-    "industries": [
-     "agriculture",
-     "industrial manufacturing",
-     "financial services",
-     "economic activity"
-    ],
-    "founded": "2022",
-    "website": "https://bonyadrazavi.ir/"
-   },
-   {
     "name": "Digikala",
     "wikidataId": "Q5678438",
     "employees": 8200,
@@ -3939,15 +4194,66 @@
     ],
     "founded": "2006",
     "website": "https://www.digikala.com"
+   },
+   {
+    "name": "Solomon Carpet",
+    "wikidataId": "Q98079442",
+    "employees": 1150,
+    "employeesAsOf": "2020",
+    "industries": [
+     "carpet",
+     "textile industry"
+    ],
+    "founded": "1982",
+    "website": "https://www.solomon-carpet.com/"
+   },
+   {
+    "name": "Wagon Pars",
+    "wikidataId": "Q1333381",
+    "employees": 900,
+    "employeesAsOf": "2020",
+    "industries": [
+     "rail vehicle manufacturer",
+     "rail industry"
+    ],
+    "founded": "1974",
+    "website": "https://mapnawagonpars.com/"
+   },
+   {
+    "name": "Dayanshop",
+    "wikidataId": "Q114737494",
+    "employees": 450,
+    "employeesAsOf": "2021",
+    "industries": [
+     "retail",
+     "e-commerce"
+    ],
+    "founded": "2005",
+    "website": "https://dayanshop.com"
+   },
+   {
+    "name": "Setaak",
+    "wikidataId": "Q106103305",
+    "employees": 400,
+    "employeesAsOf": "2022",
+    "industries": [
+     "home appliance",
+     "molding",
+     "hydraulic machine"
+    ],
+    "founded": "1997",
+    "website": "https://www.setaak.ir"
    }
   ],
   "industries": [
-   "agriculture",
    "e-commerce",
-   "economic activity",
-   "financial services",
-   "industrial manufacturing",
-   "retail"
+   "retail",
+   "carpet",
+   "home appliance",
+   "hydraulic machine",
+   "molding",
+   "rail industry",
+   "rail vehicle manufacturer"
   ],
   "exchanges": [
    {
@@ -3960,8 +4266,9 @@
     "founded": "2008"
    }
   ],
-  "totalCompaniesFound": 3,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 6,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "IQ": {
   "companies": [
@@ -4012,7 +4319,8 @@
    }
   ],
   "totalCompaniesFound": 3,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "IE": {
   "companies": [
@@ -4176,14 +4484,14 @@
    }
   ],
   "industries": [
+   "financial services",
    "professional services industry",
+   "aerospace industry",
    "agribusiness",
    "chemical industry",
    "e-commerce",
    "fast-moving consumer goods",
-   "financial services",
-   "food industry",
-   "industrial manufacturing"
+   "food industry"
   ],
   "exchanges": [
    {
@@ -4192,8 +4500,9 @@
     "city": "Dublin"
    }
   ],
-  "totalCompaniesFound": 17,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 21,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "IL": {
   "companies": [
@@ -4290,26 +4599,45 @@
     "website": "https://www.mobileye.com"
    },
    {
-    "name": "Achva Academic College",
-    "wikidataId": "Q2909288",
-    "employees": 1725,
-    "employeesAsOf": "2024",
-    "revenue": 139759451,
-    "revenueCurrency": "ILS",
-    "revenueAsOf": "2024",
-    "founded": "1971",
-    "website": "https://www.achva.ac.il/"
+    "name": "JFrog Ltd",
+    "wikidataId": "Q98608948",
+    "employees": 1300,
+    "employeesAsOf": "2022",
+    "industries": [
+     "development and operations"
+    ],
+    "founded": "2008",
+    "website": "https://jfrog.com/"
+   },
+   {
+    "name": "Liveperson Inc.",
+    "wikidataId": "Q6654568",
+    "employees": 1231,
+    "employeesAsOf": "2020",
+    "founded": "1995",
+    "website": "http://www.liveperson.com/"
+   },
+   {
+    "name": "Similarweb",
+    "wikidataId": "Q17538813",
+    "employees": 1017,
+    "employeesAsOf": "2022",
+    "industries": [
+     "information technology"
+    ],
+    "founded": "2007",
+    "website": "https://www.similarweb.com/"
    }
   ],
   "industries": [
    "weapons industry",
    "automotive industry",
+   "development and operations",
    "e-commerce",
    "financial services",
+   "information technology",
    "Internet",
-   "pharmaceutical industry",
-   "telecommunications industry",
-   "web hosting service"
+   "pharmaceutical industry"
   ],
   "exchanges": [
    {
@@ -4318,8 +4646,9 @@
     "city": "Tel Aviv"
    }
   ],
-  "totalCompaniesFound": 8,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 20,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "IT": {
   "companies": [
@@ -4493,13 +4822,13 @@
   ],
   "industries": [
    "financial services",
-   "energy industry",
    "automotive industry",
+   "energy industry",
+   "telecommunications industry",
    "aerospace industry",
+   "electrical engineering",
    "fashion",
-   "insurance",
-   "oil and gas",
-   "telecommunications industry"
+   "food industry"
   ],
   "exchanges": [
    {
@@ -4508,8 +4837,9 @@
     "city": "Milan"
    }
   ],
-  "totalCompaniesFound": 45,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 64,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "CI": {
   "companies": [
@@ -4530,7 +4860,8 @@
    }
   ],
   "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "JM": {
   "companies": [],
@@ -4543,7 +4874,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "JP": {
   "companies": [
@@ -4714,13 +5046,13 @@
   ],
   "industries": [
    "automotive industry",
+   "video game industry",
+   "chemical industry",
    "electronics",
    "retail",
-   "chemical industry",
    "electronics industry",
-   "video game industry",
-   "manufacture of machinery and equipment",
-   "Fixed facilities for road transport"
+   "industrial manufacturing",
+   "manufacture of machinery and equipment"
   ],
   "exchanges": [
    {
@@ -4729,8 +5061,9 @@
     "city": "Tokyo"
    }
   ],
-  "totalCompaniesFound": 91,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 140,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "JO": {
   "companies": [],
@@ -4743,7 +5076,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "KZ": {
   "companies": [
@@ -4802,8 +5136,8 @@
     "employees": 18601,
     "employeesAsOf": "2016",
     "industries": [
-     "mining",
-     "metallurgy"
+     "metallurgy",
+     "mining"
     ],
     "founded": "1954"
    },
@@ -4848,6 +5182,17 @@
     ],
     "founded": "1998",
     "website": "http://www.kcell.kz"
+   },
+   {
+    "name": "INTERTOP",
+    "wikidataId": "Q71027149",
+    "employees": 1400,
+    "employeesAsOf": "2023",
+    "industries": [
+     "retail"
+    ],
+    "founded": "1994",
+    "website": "https://intertop.kz/"
    }
   ],
   "industries": [
@@ -4857,8 +5202,8 @@
    "mobile phone industry",
    "oil and gas",
    "Promyshlennaya",
-   "telecommunications industry",
-   "transportation"
+   "retail",
+   "telecommunications industry"
   ],
   "exchanges": [
    {
@@ -4872,8 +5217,9 @@
     "city": "Astana"
    }
   ],
-  "totalCompaniesFound": 9,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 10,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "KE": {
   "companies": [
@@ -4906,7 +5252,8 @@
    }
   ],
   "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "NL": {
   "companies": [
@@ -5080,13 +5427,13 @@
   ],
   "industries": [
    "retail",
-   "semiconductor industry",
-   "automotive industry",
-   "consumer electronics industry",
    "financial services",
    "oil and gas",
-   "air transport",
-   "bicycle industry"
+   "semiconductor industry",
+   "automotive industry",
+   "chemical industry",
+   "consumer electronics industry",
+   "investment"
   ],
   "exchanges": [
    {
@@ -5095,8 +5442,26 @@
     "city": "Beursplein 5, Amsterdam"
    }
   ],
-  "totalCompaniesFound": 45,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 57,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
+ },
+ "XK": {
+  "companies": [
+   {
+    "name": "Raiffeisen Bank Kosovo",
+    "wikidataId": "Q61997061",
+    "employees": 684,
+    "employeesAsOf": "2011",
+    "founded": "2003",
+    "website": "https://www.raiffeisen-kosovo.com"
+   }
+  ],
+  "industries": [],
+  "exchanges": [],
+  "totalCompaniesFound": 1,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "KW": {
   "companies": [],
@@ -5109,10 +5474,20 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "KG": {
-  "companies": [],
+  "companies": [
+   {
+    "name": "Optima Bank OJSC",
+    "wikidataId": "Q21658128",
+    "employees": 900,
+    "employeesAsOf": "2015",
+    "founded": "1992",
+    "website": "http://www.optimabank.kg/"
+   }
+  ],
   "industries": [],
   "exchanges": [
    {
@@ -5120,8 +5495,9 @@
     "city": "Bishkek"
    }
   ],
-  "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 1,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "LA": {
   "companies": [],
@@ -5133,7 +5509,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "LV": {
   "companies": [
@@ -5188,23 +5565,6 @@
     "revenueAsOf": "2023",
     "founded": "1991",
     "website": "https://ldz.lv"
-   },
-   {
-    "name": "Latvenergo",
-    "wikidataId": "Q3736450",
-    "employees": 3617,
-    "employeesAsOf": "2018",
-    "revenue": 1397179000,
-    "revenueCurrency": "EUR",
-    "revenueAsOf": "2023",
-    "industries": [
-     "trade of electricity",
-     "telecommunications industry",
-     "Renting and leasing of motor vehicles",
-     "other manufacturing n.e.c."
-    ],
-    "founded": "1958",
-    "website": "https://latvenergo.lv/"
    },
    {
     "name": "Pauls Stradins Clinical University Hospital",
@@ -5303,17 +5663,28 @@
     "revenueCurrency": "EUR",
     "revenueAsOf": "2023",
     "founded": "2003"
+   },
+   {
+    "name": "Depo DIY",
+    "wikidataId": "Q65588459",
+    "employees": 2105,
+    "employeesAsOf": "2023",
+    "revenue": 358063670,
+    "revenueCurrency": "EUR",
+    "revenueAsOf": "2023",
+    "founded": "2004",
+    "website": "https://depo-diy.by/"
    }
   ],
   "industries": [
    "activity of hospitals",
-   "electric power distribution",
    "hospitals and rehabilitation",
-   "other monetary intermediation",
-   "central banking",
    "computer programming activities",
-   "electric power production",
-   "electrical installation"
+   "general medical practice activities",
+   "other monetary intermediation",
+   "warehousing and storage",
+   "Construction of roads and motorways",
+   "financial leasing"
   ],
   "exchanges": [
    {
@@ -5322,8 +5693,9 @@
     "city": "Riga"
    }
   ],
-  "totalCompaniesFound": 21,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 176,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "LB": {
   "companies": [
@@ -5350,7 +5722,8 @@
    }
   ],
   "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "LY": {
   "companies": [],
@@ -5363,7 +5736,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "LI": {
   "companies": [
@@ -5380,9 +5754,21 @@
     ],
     "founded": "1941",
     "website": "https://www.hilti.ch/"
+   },
+   {
+    "name": "National bank of Liechtenstein",
+    "wikidataId": "Q615886",
+    "employees": 867,
+    "employeesAsOf": "2017",
+    "industries": [
+     "financial services"
+    ],
+    "founded": "1861",
+    "website": "https://www.llb.li/en"
    }
   ],
   "industries": [
+   "financial services",
    "industrial manufacturing"
   ],
   "exchanges": [
@@ -5394,8 +5780,9 @@
     "name": "Artex Europe"
    }
   ],
-  "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 2,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "LT": {
   "companies": [
@@ -5453,22 +5840,6 @@
     "revenue": 531000000,
     "revenueCurrency": "EUR",
     "revenueAsOf": "2018"
-   },
-   {
-    "name": "Vilnius University Hospital Santaros Klinikos",
-    "wikidataId": "Q1774578",
-    "employees": 6352,
-    "employeesAsOf": "2024",
-    "founded": "1980",
-    "website": "http://www.santa.lt/"
-   },
-   {
-    "name": "Vilnius University",
-    "wikidataId": "Q658192",
-    "employees": 5358,
-    "employeesAsOf": "2024",
-    "founded": "1579",
-    "website": "https://www.vu.lt/"
    },
    {
     "name": "IKI",
@@ -5533,13 +5904,7 @@
   ],
   "industries": [
    "retail",
-   "staffing industry",
-   "agriculture",
-   "biotechnology industry",
-   "energy industry",
-   "medical technology industry",
-   "mobile phone industry",
-   "rail transport"
+   "energy industry"
   ],
   "exchanges": [
    {
@@ -5548,8 +5913,9 @@
     "city": "Vilnius"
    }
   ],
-  "totalCompaniesFound": 47,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 90,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "LU": {
   "companies": [
@@ -5718,10 +6084,10 @@
    "iron and steel industry",
    "retail",
    "aviation",
+   "blast furnace",
    "construction industry",
-   "industrial manufacturing",
-   "mass media",
-   "mining"
+   "engineering",
+   "industrial manufacturing"
   ],
   "exchanges": [
    {
@@ -5730,20 +6096,36 @@
     "city": "Luxembourg"
    }
   ],
-  "totalCompaniesFound": 13,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 20,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "MG": {
-  "companies": [],
-  "industries": [],
+  "companies": [
+   {
+    "name": "Madagascar Automobile",
+    "wikidataId": "Q139307482",
+    "employees": 300,
+    "employeesAsOf": "2025",
+    "industries": [
+     "automotive industry"
+    ],
+    "founded": "1928",
+    "website": "https://www.madauto.mg"
+   }
+  ],
+  "industries": [
+   "automotive industry"
+  ],
   "exchanges": [
    {
     "name": "Marche Interbancaire Des Devises M.I.D.",
     "city": "Antananarivo"
    }
   ],
-  "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 1,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "MW": {
   "companies": [],
@@ -5756,7 +6138,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "MY": {
   "companies": [
@@ -5770,10 +6153,22 @@
     ],
     "founded": "1990",
     "website": "https://www.tnb.com.my/"
+   },
+   {
+    "name": "Lemon Sky Studios",
+    "wikidataId": "Q99304171",
+    "employees": 300,
+    "employeesAsOf": "2020",
+    "industries": [
+     "video game industry"
+    ],
+    "founded": "2006",
+    "website": "https://www.lemonskystudios.com/"
    }
   ],
   "industries": [
-   "electric power industry"
+   "electric power industry",
+   "video game industry"
   ],
   "exchanges": [
    {
@@ -5782,8 +6177,9 @@
     "city": "Exchange Square"
    }
   ],
-  "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 2,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "MV": {
   "companies": [],
@@ -5795,7 +6191,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "MT": {
   "companies": [],
@@ -5808,7 +6205,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "MU": {
   "companies": [],
@@ -5821,7 +6219,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "MX": {
   "companies": [
@@ -5852,32 +6251,18 @@
     "website": "https://www.cfe.mx"
    },
    {
-    "name": "Monterrey Institute of Technology and Higher Education",
-    "wikidataId": "Q1343885",
-    "employees": 27797,
+    "name": "Centros de Integración Juvenil A.C.",
+    "wikidataId": "Q30899350",
+    "employees": 1291,
     "employeesAsOf": "2025",
-    "revenue": 33933687846.76,
+    "revenue": 1933330592.73,
     "revenueCurrency": "MXN",
     "revenueAsOf": "2025",
-    "industries": [
-     "higher education"
-    ],
-    "founded": "1943",
-    "website": "https://tec.mx/en"
-   },
-   {
-    "name": "University of La Salle Bajío",
-    "wikidataId": "Q29162657",
-    "employees": 2158,
-    "employeesAsOf": "2025",
-    "revenue": 1374388729,
-    "revenueCurrency": "MXN",
-    "revenueAsOf": "2025",
-    "website": "http://bajio.delasalle.edu.mx/"
+    "founded": "1969",
+    "website": "http://www.cij.gob.mx/QuienesSomos/quienessomos.html"
    }
   ],
   "industries": [
-   "higher education",
    "mobile phone industry",
    "telecommunications industry"
   ],
@@ -5888,8 +6273,9 @@
     "city": "Mexico City"
    }
   ],
-  "totalCompaniesFound": 4,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 3,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "MD": {
   "companies": [
@@ -5948,11 +6334,36 @@
    }
   ],
   "totalCompaniesFound": 3,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "MN": {
-  "companies": [],
-  "industries": [],
+  "companies": [
+   {
+    "name": "National Power Transmission Grid",
+    "wikidataId": "Q136477122",
+    "employees": 1292,
+    "employeesAsOf": "2021",
+    "founded": "1967",
+    "website": "https://transco.mn/"
+   },
+   {
+    "name": "Unitel Mongolia",
+    "wikidataId": "Q7893681",
+    "employees": 1000,
+    "employeesAsOf": "2014",
+    "industries": [
+     "telecommunications industry",
+     "mobile phone industry"
+    ],
+    "founded": "2005",
+    "website": "http://www.unitel.mn/"
+   }
+  ],
+  "industries": [
+   "mobile phone industry",
+   "telecommunications industry"
+  ],
   "exchanges": [
    {
     "name": "Mongolian Stock Exchange",
@@ -5960,8 +6371,9 @@
     "city": "Ulaanbaatar"
    }
   ],
-  "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 2,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "ME": {
   "companies": [],
@@ -5974,7 +6386,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "MA": {
   "companies": [],
@@ -5987,7 +6400,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "MZ": {
   "companies": [
@@ -6016,7 +6430,8 @@
    }
   ],
   "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "MM": {
   "companies": [],
@@ -6028,7 +6443,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "NA": {
   "companies": [
@@ -6039,9 +6455,22 @@
     "employeesAsOf": "2013",
     "founded": "1895",
     "website": "https://www.transnamib.com.na"
+   },
+   {
+    "name": "MEATCO Namibia",
+    "wikidataId": "Q1709050",
+    "employees": 1328,
+    "employeesAsOf": "2014",
+    "industries": [
+     "meat industry"
+    ],
+    "founded": "1986",
+    "website": "http://www.meatco.com.na"
    }
   ],
-  "industries": [],
+  "industries": [
+   "meat industry"
+  ],
   "exchanges": [
    {
     "name": "Namibia Securities Exchange",
@@ -6049,11 +6478,58 @@
     "city": "Windhoek"
    }
   ],
-  "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 2,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "NP": {
-  "companies": [],
+  "companies": [
+   {
+    "name": "The Soaltee Kathmandu",
+    "wikidataId": "Q111402764",
+    "employees": 550,
+    "employeesAsOf": "2022",
+    "founded": "1966"
+   },
+   {
+    "name": "Hyatt Regency Kathmandu",
+    "wikidataId": "Q18350485",
+    "employees": 410,
+    "employeesAsOf": "2022",
+    "founded": "2000",
+    "website": "http://www.kathmandu.regency.hyatt.com/"
+   },
+   {
+    "name": "Radisson Hotel Kathmandu",
+    "wikidataId": "Q111402791",
+    "employees": 400,
+    "employeesAsOf": "2022",
+    "founded": "1998",
+    "website": "https://www.radissonhotels.com/en-us/hotels/radisson-kathmandu"
+   },
+   {
+    "name": "Hotel Annapurna",
+    "wikidataId": "Q115967516",
+    "employees": 344,
+    "employeesAsOf": "2022",
+    "founded": "1965"
+   },
+   {
+    "name": "Hotel Yak & Yeti",
+    "wikidataId": "Q111402792",
+    "employees": 305,
+    "employeesAsOf": "2022",
+    "founded": "1977",
+    "website": "https://www.yakandyeti.com/"
+   },
+   {
+    "name": "Kathmandu Marriott Hotel",
+    "wikidataId": "Q111862194",
+    "employees": 300,
+    "employeesAsOf": "2022",
+    "founded": "2019"
+   }
+  ],
   "industries": [],
   "exchanges": [
    {
@@ -6062,8 +6538,9 @@
     "city": "Kathmandu"
    }
   ],
-  "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 6,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "NZ": {
   "companies": [
@@ -6077,17 +6554,6 @@
     ],
     "founded": "1940",
     "website": "https://www.airnewzealand.com"
-   },
-   {
-    "name": "University of Otago",
-    "wikidataId": "Q1201513",
-    "employees": 6422,
-    "employeesAsOf": "2024",
-    "revenue": 853927000,
-    "revenueCurrency": "NZD",
-    "revenueAsOf": "2024",
-    "founded": "1869",
-    "website": "https://www.otago.ac.nz/"
    },
    {
     "name": "Spark New Zealand",
@@ -6111,39 +6577,6 @@
     ],
     "founded": "2006",
     "website": "https://www.westpac.co.nz"
-   },
-   {
-    "name": "Massey University",
-    "wikidataId": "Q1134606",
-    "employees": 2852,
-    "employeesAsOf": "2024",
-    "revenue": 554192000,
-    "revenueCurrency": "NZD",
-    "revenueAsOf": "2024",
-    "founded": "1927",
-    "website": "https://www.massey.ac.nz"
-   },
-   {
-    "name": "University of Canterbury",
-    "wikidataId": "Q432475",
-    "employees": 2076,
-    "employeesAsOf": "2018",
-    "revenue": 379972000,
-    "revenueCurrency": "NZD",
-    "revenueAsOf": "2018",
-    "founded": "1873",
-    "website": "https://www.canterbury.ac.nz/"
-   },
-   {
-    "name": "University of Waikato",
-    "wikidataId": "Q606140",
-    "employees": 1713,
-    "employeesAsOf": "2023",
-    "revenue": 317426000,
-    "revenueCurrency": "NZD",
-    "revenueAsOf": "2023",
-    "founded": "1964",
-    "website": "https://www.waikato.ac.nz"
    }
   ],
   "industries": [
@@ -6159,8 +6592,9 @@
     "city": "Wellington"
    }
   ],
-  "totalCompaniesFound": 7,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 3,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "NI": {
   "companies": [],
@@ -6172,7 +6606,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "NG": {
   "companies": [
@@ -6199,7 +6634,8 @@
    }
   ],
   "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "KP": {
   "companies": [
@@ -6220,7 +6656,8 @@
   ],
   "exchanges": [],
   "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "MK": {
   "companies": [
@@ -6237,10 +6674,25 @@
     ],
     "founded": "1945",
     "website": "https://www.esm.com.mk/"
+   },
+   {
+    "name": "Železnici na Republika Severna Makedonija Transport",
+    "wikidataId": "Q921442",
+    "employees": 691,
+    "employeesAsOf": "2023",
+    "revenue": 1157108000,
+    "revenueCurrency": "MKD",
+    "revenueAsOf": "2023",
+    "industries": [
+     "transport industry"
+    ],
+    "founded": "1944",
+    "website": "https://mzt.mk/"
    }
   ],
   "industries": [
-   "electricity generation"
+   "electricity generation",
+   "transport industry"
   ],
   "exchanges": [
    {
@@ -6248,8 +6700,9 @@
     "city": "Skopje"
    }
   ],
-  "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 2,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "NO": {
   "companies": [
@@ -6311,20 +6764,6 @@
     "website": "https://norgesgruppen.no"
    },
    {
-    "name": "Telenor",
-    "wikidataId": "Q845632",
-    "employees": 20000,
-    "employeesAsOf": "2020",
-    "revenue": 113700000000,
-    "revenueCurrency": "NOK",
-    "revenueAsOf": "2019",
-    "industries": [
-     "telecommunications industry"
-    ],
-    "founded": "1995",
-    "website": "https://telenor.com"
-   },
-   {
     "name": "Equinor ASA",
     "wikidataId": "Q1776022",
     "employees": 20000,
@@ -6337,6 +6776,20 @@
     ],
     "founded": "1972",
     "website": "https://equinor.ar"
+   },
+   {
+    "name": "Telenor",
+    "wikidataId": "Q845632",
+    "employees": 20000,
+    "employeesAsOf": "2020",
+    "revenue": 113700000000,
+    "revenueCurrency": "NOK",
+    "revenueAsOf": "2019",
+    "industries": [
+     "telecommunications industry"
+    ],
+    "founded": "1995",
+    "website": "https://telenor.com"
    },
    {
     "name": "Orkla Group",
@@ -6430,13 +6883,13 @@
   ],
   "industries": [
    "retail",
-   "oil and gas",
-   "tertiary education",
    "financial services",
-   "construction",
-   "energy industry",
+   "oil and gas",
+   "network operator",
+   "electric power industry",
    "food retail sector",
-   "industrial manufacturing"
+   "industrial manufacturing",
+   "telecommunications industry"
   ],
   "exchanges": [
    {
@@ -6450,8 +6903,9 @@
     "city": "Oslo"
    }
   ],
-  "totalCompaniesFound": 71,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 213,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "OM": {
   "companies": [],
@@ -6464,7 +6918,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "PK": {
   "companies": [],
@@ -6476,7 +6931,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "PS": {
   "companies": [],
@@ -6488,19 +6944,35 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "PA": {
-  "companies": [],
-  "industries": [],
+  "companies": [
+   {
+    "name": "Banesco Panama",
+    "wikidataId": "Q5489161",
+    "employees": 1309,
+    "employeesAsOf": "2019",
+    "industries": [
+     "financial services"
+    ],
+    "founded": "2007",
+    "website": "http://www.banesco.com.pa/"
+   }
+  ],
+  "industries": [
+   "financial services"
+  ],
   "exchanges": [
    {
     "name": "Bolsa De Valores De Panama,  S.A.",
     "city": "Panama City"
    }
   ],
-  "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 1,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "PG": {
   "companies": [],
@@ -6513,7 +6985,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "PY": {
   "companies": [],
@@ -6526,7 +6999,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "CN": {
   "companies": [
@@ -6702,11 +7176,11 @@
    "automotive industry",
    "financial services",
    "iron and steel industry",
-   "telecommunications industry",
-   "coal industry",
    "electronics industry",
-   "electric power industry",
-   "electronics"
+   "telecommunications industry",
+   "video game industry",
+   "coal industry",
+   "electric power industry"
   ],
   "exchanges": [
    {
@@ -6725,8 +7199,9 @@
     "city": "Shenzhen"
    }
   ],
-  "totalCompaniesFound": 89,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 99,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "PE": {
   "companies": [
@@ -6740,6 +7215,14 @@
     ],
     "founded": "1988",
     "website": "https://www.ajegroup.com/"
+   },
+   {
+    "name": "La Ibérica",
+    "wikidataId": "Q6463165",
+    "employees": 450,
+    "employeesAsOf": "2013",
+    "founded": "1909",
+    "website": "http://www.laiberica.com.pe/"
    }
   ],
   "industries": [
@@ -6751,8 +7234,9 @@
     "city": "Lima"
    }
   ],
-  "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 2,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "PH": {
   "companies": [
@@ -6791,7 +7275,8 @@
    }
   ],
   "totalCompaniesFound": 2,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "PL": {
   "companies": [
@@ -6824,7 +7309,7 @@
     "employees": 64494,
     "employeesAsOf": "2022",
     "revenue": 277564000000,
-    "revenueCurrency": "PLN",
+    "revenueCurrency": "PLZ",
     "revenueAsOf": "2022",
     "industries": [
      "oil and gas"
@@ -6955,13 +7440,13 @@
   ],
   "industries": [
    "automotive industry",
-   "chemical industry",
-   "rail transport",
-   "oil and gas",
    "retail",
    "wholesale",
-   "energy industry",
-   "mining"
+   "chemical industry",
+   "rail transport",
+   "e-commerce",
+   "food industry",
+   "oil and gas"
   ],
   "exchanges": [
    {
@@ -6970,8 +7455,9 @@
     "city": "Warsaw"
    }
   ],
-  "totalCompaniesFound": 131,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 177,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "PT": {
   "companies": [
@@ -7023,11 +7509,40 @@
     ],
     "founded": "2014",
     "website": "https://www.nos.pt/"
+   },
+   {
+    "name": "Solverde",
+    "wikidataId": "Q18485169",
+    "employees": 1124,
+    "employeesAsOf": "2025",
+    "revenue": 189800000,
+    "revenueCurrency": "EUR",
+    "revenueAsOf": "2025",
+    "industries": [
+     "hospitality industry",
+     "gambling industry"
+    ],
+    "founded": "1972",
+    "website": "https://www.gruposolverde.pt/"
+   },
+   {
+    "name": "Empresa de Eletricidade da Madeira",
+    "wikidataId": "Q138337537",
+    "employees": 620,
+    "employeesAsOf": "2024",
+    "industries": [
+     "energy supply"
+    ],
+    "founded": "1974",
+    "website": "https://www.eem.pt/"
    }
   ],
   "industries": [
    "retail",
+   "energy supply",
    "food distribution",
+   "gambling industry",
+   "hospitality industry",
    "industrial manufacturing",
    "mass media",
    "telecommunications industry"
@@ -7039,8 +7554,9 @@
     "city": "Lisbon"
    }
   ],
-  "totalCompaniesFound": 4,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 6,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "QA": {
   "companies": [
@@ -7062,7 +7578,8 @@
    }
   ],
   "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "RO": {
   "companies": [
@@ -7209,12 +7726,12 @@
   "industries": [
    "financial services",
    "retail",
+   "energy industry",
    "telecommunications industry",
    "automotive industry",
-   "energy industry",
    "mobile phone industry",
    "oil and gas",
-   "broadband Internet access"
+   "passenger transport"
   ],
   "exchanges": [
    {
@@ -7223,8 +7740,9 @@
     "city": "Bucharest"
    }
   ],
-  "totalCompaniesFound": 48,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 71,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "RU": {
   "companies": [
@@ -7412,8 +7930,8 @@
    "mechanical engineering",
    "oil and gas",
    "telecommunications industry",
-   "iron and steel industry",
-   "non-ferrous metallurgy"
+   "financial services",
+   "iron and steel industry"
   ],
   "exchanges": [
    {
@@ -7432,8 +7950,9 @@
     "city": "Moscow"
    }
   ],
-  "totalCompaniesFound": 145,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 176,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "RW": {
   "companies": [],
@@ -7449,7 +7968,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "KN": {
   "companies": [],
@@ -7461,7 +7981,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "VC": {
   "companies": [],
@@ -7472,7 +7993,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "SA": {
   "companies": [
@@ -7520,9 +8042,24 @@
     ],
     "founded": "1998",
     "website": "https://www.stc.com.sa/"
+   },
+   {
+    "name": "Qassim Cement Company",
+    "wikidataId": "Q12218559",
+    "employees": 650,
+    "employeesAsOf": "2019",
+    "revenue": 431788000,
+    "revenueCurrency": "SAR",
+    "revenueAsOf": "2019",
+    "industries": [
+     "building materials trade"
+    ],
+    "founded": "1976",
+    "website": "http://www.qcc.com.sa"
    }
   ],
   "industries": [
+   "building materials trade",
    "chemical industry",
    "extraction of petroleum",
    "mobile phone industry",
@@ -7537,8 +8074,9 @@
     "city": "Riyadh"
    }
   ],
-  "totalCompaniesFound": 3,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 4,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "RS": {
   "companies": [
@@ -7688,13 +8226,13 @@
   ],
   "industries": [
    "retail",
-   "insurance",
-   "automotive industry",
-   "electric power industry",
-   "energy industry",
-   "financial services",
    "food industry",
-   "industrial manufacturing"
+   "industrial manufacturing",
+   "insurance",
+   "non-ferrous metal",
+   "roadworks",
+   "weapons industry",
+   "automotive industry"
   ],
   "exchanges": [
    {
@@ -7703,11 +8241,21 @@
     "city": "Belgrade"
    }
   ],
-  "totalCompaniesFound": 26,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 39,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "SC": {
-  "companies": [],
+  "companies": [
+   {
+    "name": "Air Seychelles",
+    "wikidataId": "Q407783",
+    "employees": 650,
+    "employeesAsOf": "2014",
+    "founded": "1978",
+    "website": "http://www.airseychelles.com"
+   }
+  ],
   "industries": [],
   "exchanges": [
    {
@@ -7716,8 +8264,9 @@
     "city": "Eden Island"
    }
   ],
-  "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 1,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "SL": {
   "companies": [],
@@ -7730,7 +8279,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "SG": {
   "companies": [
@@ -7779,28 +8329,6 @@
     "website": "https://www.broadcom.com/"
    },
    {
-    "name": "National University of Singapore",
-    "wikidataId": "Q738236",
-    "employees": 18768,
-    "employeesAsOf": "2025",
-    "revenue": 3928959000,
-    "revenueCurrency": "SGD",
-    "revenueAsOf": "2025",
-    "founded": "1905",
-    "website": "https://nus.edu.sg"
-   },
-   {
-    "name": "Nanyang Technological University",
-    "wikidataId": "Q721064",
-    "employees": 8038,
-    "employeesAsOf": "2025",
-    "revenue": 2482781000,
-    "revenueCurrency": "SGD",
-    "revenueAsOf": "2025",
-    "founded": "1991",
-    "website": "https://ntu.edu.sg"
-   },
-   {
     "name": "Dyson",
     "wikidataId": "Q621429",
     "employees": 7000,
@@ -7846,8 +8374,9 @@
     "name": "Singapore International Stock Exchange"
    }
   ],
-  "totalCompaniesFound": 8,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 6,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "SK": {
   "companies": [
@@ -7993,12 +8522,12 @@
   "industries": [
    "financial services",
    "automotive industry",
-   "chemical industry",
-   "electronics industry",
    "energy industry",
-   "iron and steel industry",
-   "oil and gas",
-   "passenger transport"
+   "pharmacy",
+   "retail",
+   "telecommunications industry",
+   "chemical industry",
+   "electricity supply company"
   ],
   "exchanges": [
    {
@@ -8012,8 +8541,9 @@
     "city": "Bratislava"
    }
   ],
-  "totalCompaniesFound": 28,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 43,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "SI": {
   "companies": [
@@ -8099,28 +8629,6 @@
     "revenueAsOf": "2018"
    },
    {
-    "name": "Revoz",
-    "wikidataId": "Q15090956",
-    "employees": 2408,
-    "employeesAsOf": "2020",
-    "revenue": 1783000000,
-    "revenueCurrency": "EUR",
-    "revenueAsOf": "2018",
-    "industries": [
-     "automotive industry"
-    ],
-    "founded": "1988",
-    "website": "http://www.revoz.si"
-   },
-   {
-    "name": "University of Maribor",
-    "wikidataId": "Q1378",
-    "employees": 1900,
-    "employeesAsOf": "2020",
-    "founded": "1961",
-    "website": "http://www.um.si"
-   },
-   {
     "name": "Petrol Group",
     "wikidataId": "Q174824",
     "employees": 1525,
@@ -8133,6 +8641,34 @@
     ],
     "founded": "1947",
     "website": "http://www.petrol.eu"
+   },
+   {
+    "name": "Revoz",
+    "wikidataId": "Q15090956",
+    "employees": 1302,
+    "employeesAsOf": "2024",
+    "revenue": 1783000000,
+    "revenueCurrency": "EUR",
+    "revenueAsOf": "2018",
+    "industries": [
+     "automotive industry"
+    ],
+    "founded": "1988",
+    "website": "http://www.revoz.si"
+   },
+   {
+    "name": "Krško Nuclear Power Plant",
+    "wikidataId": "Q474478",
+    "employees": 659,
+    "employeesAsOf": "2023",
+    "revenue": 239991197,
+    "revenueCurrency": "EUR",
+    "revenueAsOf": "2023",
+    "industries": [
+     "power engineering"
+    ],
+    "founded": "1983",
+    "website": "https://nek.si/"
    }
   ],
   "industries": [
@@ -8140,6 +8676,7 @@
    "consumer electronics industry",
    "mechanical engineering",
    "oil and gas",
+   "power engineering",
    "retail",
    "telecommunications industry"
   ],
@@ -8151,7 +8688,8 @@
    }
   ],
   "totalCompaniesFound": 10,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "SO": {
   "companies": [],
@@ -8166,7 +8704,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "ZA": {
   "companies": [
@@ -8239,21 +8778,27 @@
     "website": "https://www.vodacom.com/"
    },
    {
-    "name": "Stellenbosch University",
-    "wikidataId": "Q1066492",
-    "employees": 3467,
-    "employeesAsOf": "2019",
-    "founded": "1866",
-    "website": "https://www.su.ac.za"
+    "name": "Scrums.com",
+    "wikidataId": "Q139916223",
+    "employees": 384,
+    "employeesAsOf": "2026",
+    "industries": [
+     "software development",
+     "information technology industry"
+    ],
+    "founded": "2012",
+    "website": "https://www.scrums.com"
    }
   ],
   "industries": [
    "telecommunications industry",
    "financial services",
    "gold mining",
+   "information technology industry",
    "insurance",
    "mining",
-   "other credit granting"
+   "other credit granting",
+   "software development"
   ],
   "exchanges": [
    {
@@ -8263,7 +8808,8 @@
    }
   ],
   "totalCompaniesFound": 7,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "KR": {
   "companies": [
@@ -8386,15 +8932,40 @@
     ],
     "founded": "1994",
     "website": "https://www.renaultkoream.com/"
+   },
+   {
+    "name": "Sempio Foods Company",
+    "wikidataId": "Q139764007",
+    "employees": 815,
+    "employeesAsOf": "2026",
+    "industries": [
+     "food industry"
+    ],
+    "founded": "1946",
+    "website": "https://globalsempio.com"
+   },
+   {
+    "name": "SM Entertainment",
+    "wikidataId": "Q483938",
+    "employees": 718,
+    "employeesAsOf": "2024",
+    "industries": [
+     "music",
+     "phonographic industry"
+    ],
+    "founded": "1995",
+    "website": "https://www.smentertainment.com/"
    }
   ],
   "industries": [
    "automotive industry",
    "battery industry",
    "electronics industry",
-   "retail industry",
-   "shipbuilding",
-   "weapons industry"
+   "entertainment industry",
+   "food industry",
+   "music",
+   "phonographic industry",
+   "retail industry"
   ],
   "exchanges": [
    {
@@ -8403,8 +8974,9 @@
     "city": "Busan"
    }
   ],
-  "totalCompaniesFound": 10,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 14,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "ES": {
   "companies": [
@@ -8586,12 +9158,12 @@
   "industries": [
    "retail",
    "financial services",
-   "construction",
-   "automotive industry",
    "pharmaceutical industry",
-   "clothing industry",
+   "automotive industry",
+   "construction",
+   "food industry",
    "energy industry",
-   "fast fashion"
+   "telecommunications industry"
   ],
   "exchanges": [
    {
@@ -8610,8 +9182,9 @@
     "city": "Barcelona"
    }
   ],
-  "totalCompaniesFound": 64,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 96,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "LK": {
   "companies": [],
@@ -8624,7 +9197,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "SD": {
   "companies": [],
@@ -8636,7 +9210,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "SR": {
   "companies": [],
@@ -8649,7 +9224,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "SE": {
   "companies": [
@@ -8824,12 +9400,12 @@
   "industries": [
    "retail",
    "automotive industry",
+   "video game industry",
    "telecommunications industry",
    "mobile phone industry",
    "pharmaceutical industry",
-   "aerospace industry",
-   "air transport",
-   "armory"
+   "shipping line",
+   "aerospace industry"
   ],
   "exchanges": [
    {
@@ -8843,8 +9419,9 @@
     "city": "Stockholm"
    }
   ],
-  "totalCompaniesFound": 38,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 61,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "CH": {
   "companies": [
@@ -8975,18 +9552,6 @@
     "website": "https://www.zurich.com/"
    },
    {
-    "name": "EF",
-    "wikidataId": "Q661869",
-    "employees": 52000,
-    "employeesAsOf": "2019",
-    "industries": [
-     "education industry",
-     "educational travel"
-    ],
-    "founded": "1965",
-    "website": "https://www.ef.com"
-   },
-   {
     "name": "Expert",
     "wikidataId": "Q680990",
     "employees": 42264,
@@ -9013,14 +9578,14 @@
    }
   ],
   "industries": [
-   "financial services",
    "retail",
+   "electrical engineering",
+   "fast-moving consumer goods",
+   "food industry",
+   "freight transport",
    "insurance",
-   "rail transport",
-   "software industry",
-   "accident insurance",
-   "accounting services",
-   "Anthroposophical medicine"
+   "logistics",
+   "mechanical engineering"
   ],
   "exchanges": [
    {
@@ -9029,8 +9594,9 @@
     "city": "Zürich West"
    }
   ],
-  "totalCompaniesFound": 45,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 62,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "SY": {
   "companies": [
@@ -9048,11 +9614,26 @@
     ],
     "founded": "2001",
     "website": "http://syriatel.sy"
+   },
+   {
+    "name": "MTN Syria",
+    "wikidataId": "Q6718487",
+    "employees": 1023,
+    "employeesAsOf": "2018",
+    "revenue": 804231555387,
+    "revenueCurrency": "SYP",
+    "revenueAsOf": "2023",
+    "industries": [
+     "telecommunications industry"
+    ],
+    "founded": "2007",
+    "website": "http://mtn.com.sy"
    }
   ],
   "industries": [
    "cellular network",
-   "mobile phone industry"
+   "mobile phone industry",
+   "telecommunications industry"
   ],
   "exchanges": [
    {
@@ -9061,8 +9642,9 @@
     "city": "Yaafour"
    }
   ],
-  "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 2,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "TW": {
   "companies": [
@@ -9235,11 +9817,11 @@
    "electronics industry",
    "electronics",
    "semiconductor industry",
+   "artificial intelligence",
    "aviation",
    "computer hardware industry",
    "computer industry",
-   "consumer electronics industry",
-   "electrical industry"
+   "consumer electronics industry"
   ],
   "exchanges": [
    {
@@ -9248,8 +9830,9 @@
     "city": "Taipei"
    }
   ],
-  "totalCompaniesFound": 15,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 22,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "TJ": {
   "companies": [
@@ -9275,7 +9858,8 @@
    }
   ],
   "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "TZ": {
   "companies": [
@@ -9304,7 +9888,8 @@
    }
   ],
   "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "TH": {
   "companies": [
@@ -9340,6 +9925,14 @@
     ],
     "founded": "1985",
     "website": "https://www.svi-hq.com"
+   },
+   {
+    "name": "Bitkub.com",
+    "wikidataId": "Q57661897",
+    "employees": 500,
+    "employeesAsOf": "2020",
+    "founded": "2018",
+    "website": "https://www.bitkub.com"
    }
   ],
   "industries": [
@@ -9353,8 +9946,9 @@
     "founded": "1975"
    }
   ],
-  "totalCompaniesFound": 3,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 4,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "BS": {
   "companies": [],
@@ -9366,7 +9960,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "TG": {
   "companies": [
@@ -9387,7 +9982,8 @@
   ],
   "exchanges": [],
   "totalCompaniesFound": 1,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "TT": {
   "companies": [],
@@ -9400,11 +9996,26 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "TN": {
-  "companies": [],
-  "industries": [],
+  "companies": [
+   {
+    "name": "Agil",
+    "wikidataId": "Q96017301",
+    "employees": 1125,
+    "employeesAsOf": "2018",
+    "industries": [
+     "oil and gas"
+    ],
+    "founded": "1960",
+    "website": "http://www.agil.com.tn/"
+   }
+  ],
+  "industries": [
+   "oil and gas"
+  ],
   "exchanges": [
    {
     "name": "Bourse De Tunis",
@@ -9412,8 +10023,9 @@
     "city": "Tunis"
    }
   ],
-  "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 1,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "TR": {
   "companies": [
@@ -9579,8 +10191,9 @@
     "city": "Istanbul"
    }
   ],
-  "totalCompaniesFound": 12,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 13,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "TM": {
   "companies": [],
@@ -9592,7 +10205,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "UG": {
   "companies": [],
@@ -9605,7 +10219,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "UA": {
   "companies": [
@@ -9787,8 +10402,9 @@
     "city": "Dnipro"
    }
   ],
-  "totalCompaniesFound": 56,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 67,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "AE": {
   "companies": [
@@ -9862,7 +10478,8 @@
    }
   ],
   "totalCompaniesFound": 5,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "GB": {
   "companies": [
@@ -10018,10 +10635,10 @@
     "employees": 87000,
     "employeesAsOf": "2024",
     "industries": [
+     "dental care",
      "health care",
      "residential care",
-     "Clinics and practice",
-     "dental care"
+     "Clinics and practice"
     ],
     "founded": "1947",
     "website": "https://www.bupa.co.uk/"
@@ -10040,13 +10657,13 @@
   ],
   "industries": [
    "financial services",
+   "automotive industry",
+   "beverage industry",
    "insurance",
    "aerospace industry",
-   "beverage industry",
    "oil and gas",
-   "automotive industry",
-   "food industry",
-   "pharmaceutical industry"
+   "retail",
+   "video game industry"
   ],
   "exchanges": [
    {
@@ -10060,8 +10677,9 @@
     "city": "London"
    }
   ],
-  "totalCompaniesFound": 73,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 130,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "US": {
   "companies": [
@@ -10087,6 +10705,9 @@
     "wikidataId": "Q3884",
     "employees": 1500000,
     "employeesAsOf": "2023",
+    "revenue": 716924000000,
+    "revenueCurrency": "USD",
+    "revenueAsOf": "2025",
     "industries": [
      "retail",
      "web service",
@@ -10248,12 +10869,12 @@
   "industries": [
    "financial services",
    "software industry",
-   "retail",
    "higher education",
+   "retail",
    "aerospace industry",
-   "pharmaceutical industry",
    "telecommunications industry",
-   "semiconductor industry"
+   "pharmaceutical industry",
+   "video game industry"
   ],
   "exchanges": [
    {
@@ -10272,8 +10893,9 @@
     "city": "New York City"
    }
   ],
-  "totalCompaniesFound": 401,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 515,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "UY": {
   "companies": [
@@ -10320,7 +10942,8 @@
    }
   ],
   "totalCompaniesFound": 3,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "UZ": {
   "companies": [
@@ -10349,6 +10972,14 @@
     ],
     "founded": "1975",
     "website": "https://kvarts.uz/"
+   },
+   {
+    "name": "Aloqabank",
+    "wikidataId": "Q4062812",
+    "employees": 1157,
+    "employeesAsOf": "2016",
+    "founded": "1994",
+    "website": "http://www.aloqabank.uz"
    }
   ],
   "industries": [
@@ -10363,8 +10994,9 @@
     "city": "Tashkent"
    }
   ],
-  "totalCompaniesFound": 2,
-  "lastVerified": "2026-09-02"
+  "totalCompaniesFound": 3,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "VU": {
   "companies": [],
@@ -10380,7 +11012,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "VE": {
   "companies": [],
@@ -10393,7 +11026,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "VN": {
   "companies": [
@@ -10435,7 +11069,8 @@
    }
   ],
   "totalCompaniesFound": 2,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "ZM": {
   "companies": [],
@@ -10448,7 +11083,8 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  },
  "ZW": {
   "companies": [],
@@ -10461,6 +11097,7 @@
    }
   ],
   "totalCompaniesFound": 0,
-  "lastVerified": "2026-09-02"
+  "minEmployees": 300,
+  "lastVerified": "2026-09-03"
  }
 }
