@@ -183,7 +183,9 @@ export const websitesApi = {
    */
   grantAccess: async (payload: GrantSiteAccessPayload) => {
     const res = await cmsApiClient.post<ApiResponse<GrantSiteAccessResult>>(
-      '/websites/access-grants',
+      // cms-service mounts at /api/v1/cms — every sibling call here carries the /cms prefix.
+      // Without it this POST 404s, which is the one request that actually grants the access.
+      '/cms/websites/access-grants',
       payload,
     );
     return res.data.data;
