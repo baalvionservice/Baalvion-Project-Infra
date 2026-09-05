@@ -78,12 +78,8 @@ export default function NetworkDetailPageServer({ entry, detail }: NetworkDetail
 
         {/* Architecture */}
         <section className="mb-24">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Request architecture</h2>
-          <p className="text-gray-500 mb-10 max-w-2xl">
-            The browser talks to a single origin. Every trade and finance call is proxied through the
-            central auth-gateway with signed identity and tenant headers — this app never holds a bearer
-            token in JavaScript.
-          </p>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">{detail.architecture.heading}</h2>
+          <p className="text-gray-500 mb-10 max-w-2xl">{detail.architecture.intro}</p>
           <NetworkArchitectureDiagram diagram={detail.architecture} />
         </section>
 
@@ -101,21 +97,23 @@ export default function NetworkDetailPageServer({ entry, detail }: NetworkDetail
         </section>
 
         {/* Gallery */}
-        <section className="mb-24">
-          <h2 className="text-2xl font-bold text-gray-900 mb-10">In the product</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {detail.gallery.map((g) => (
-              <figure key={g.src} className="space-y-3">
-                <div className="rounded-xl overflow-hidden border border-gray-100 shadow-sm">
-                  <Image src={g.src} alt={g.alt} width={g.width} height={g.height} className="w-full h-auto" />
-                </div>
-                <figcaption className="text-[11px] text-gray-400 font-mono uppercase tracking-widest">
-                  {g.caption}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
+        {detail.gallery.length > 0 && (
+          <section className="mb-24">
+            <h2 className="text-2xl font-bold text-gray-900 mb-10">In the product</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {detail.gallery.map((g) => (
+                <figure key={g.src} className="space-y-3">
+                  <div className="rounded-xl overflow-hidden border border-gray-100 shadow-sm">
+                    <Image src={g.src} alt={g.alt} width={g.width} height={g.height} className="w-full h-auto" />
+                  </div>
+                  <figcaption className="text-[11px] text-gray-400 font-mono uppercase tracking-widest">
+                    {g.caption}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Stack */}
         <section className="mb-24">
