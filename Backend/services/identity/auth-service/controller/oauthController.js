@@ -25,7 +25,13 @@ const REFRESH_COOKIE = config.refreshCookieName;
 const safePath = (p) => (typeof p === 'string' && p.startsWith('/') && !p.startsWith('//') ? p : '/');
 
 function setRefresh(res, token) {
-  res.cookie(REFRESH_COOKIE, token, { httpOnly: true, secure: config.env === 'production', sameSite: 'lax', maxAge: 7 * 24 * 60 * 60 * 1000 });
+  // sameSite stays 'lax' here (the provider redirects back cross-site), but the domain must
+  // match the rest of auth: without it an OAuth sign-in wrote a host-only cookie that neither
+  // shared the session with the other *.baalvion.com sites nor replaced the shared one — it
+  // just sat alongside it under the same name.
+  const domain = config.refreshCookieDomain ? { domain: config.refreshCookieDomain } : {};
+  if (config.refreshCookieDomain) res.clearCookie(REFRESH_COOKIE);
+  res.cookie(REFRESH_COOKIE, token, { httpOnly: true, secure: config.env === 'production', sameSite: 'lax', maxAge: 7 * 24 * 60 * 60 * 1000, ...domain });
 }
 
 const CLIENT_ERROR_CODES = new Set([

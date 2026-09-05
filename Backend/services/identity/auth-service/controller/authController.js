@@ -27,12 +27,26 @@ const refreshCookieOpts = () => ({
     ...(config.refreshCookieDomain ? { domain: config.refreshCookieDomain } : {}),
 });
 
+// Turning on refreshCookieDomain does not remove the host-only cookie a browser already holds
+// from before the switch. Both carry the SAME name, both get sent, and Express reads whichever
+// the browser lists first — so a stale host-only cookie can shadow the fresh shared one and
+// log the user out at random. Drop the host-only copy whenever we issue a domain-scoped one.
+const clearLegacyHostOnlyRefresh = (res) => {
+    if (config.refreshCookieDomain) res.clearCookie(config.refreshCookieName);
+};
+
+/** Single place that issues the refresh cookie, so the migration above can never be skipped. */
+const setRefreshCookie = (res, token) => {
+    clearLegacyHostOnlyRefresh(res);
+    res.cookie(config.refreshCookieName, token, refreshCookieOpts());
+};
+
 exports.register = async (req, res, next) => {
     try {
         const parsed = schemas.register.safeParse(req.body);
         if (!parsed.success) throw new AppError('VALIDATION_ERROR', 'Invalid input', 400, parsed.error.flatten());
         const result = await authService.register({ ...parsed.data, ...parseClientInfo(req) });
-        res.cookie(config.refreshCookieName, result.refreshToken, refreshCookieOpts());
+        setRefreshCookie(res, result.refreshToken);
         sendSuccess(req, res, { accessToken: result.accessToken, user: result.user, org: result.org }, 201);
     } catch (err) { next(err); }
 };
@@ -49,7 +63,7 @@ exports.login = async (req, res, next) => {
         if (result.mfa_enrollment_required) {
             return sendSuccess(req, res, { mfa_enrollment_required: true, challengeToken: result.challengeToken });
         }
-        res.cookie(config.refreshCookieName, result.refreshToken, refreshCookieOpts());
+        setRefreshCookie(res, result.refreshToken);
         req.audit?.log('login_success', { userId: result.user?.id, orgId: result.user?.orgId, metadata: { email: parsed.data.email } });
         sendSuccess(req, res, { accessToken: result.accessToken, user: result.user, expiresAt: result.expiresAt });
     } catch (err) {
@@ -101,7 +115,7 @@ exports.mfaChallenge = async (req, res, next) => {
         const parsed = schemas.mfaChallenge.safeParse(req.body);
         if (!parsed.success) throw new AppError('VALIDATION_ERROR', 'Invalid input', 400, parsed.error.flatten());
         const result = await authService.completeMfaLogin({ ...parsed.data, ...parseClientInfo(req) });
-        res.cookie(config.refreshCookieName, result.refreshToken, refreshCookieOpts());
+        setRefreshCookie(res, result.refreshToken);
         sendSuccess(req, res, { accessToken: result.accessToken, user: result.user, expiresAt: result.expiresAt });
     } catch (err) { next(err); }
 };
@@ -125,7 +139,7 @@ exports.enrollMfa = async (req, res, next) => {
         const parsed = schemas.mfaEnroll.safeParse(req.body);
         if (!parsed.success) throw new AppError('VALIDATION_ERROR', 'Invalid input', 400, parsed.error.flatten());
         const result = await authService.enrollMfaComplete({ ...parsed.data, ...parseClientInfo(req) });
-        res.cookie(config.refreshCookieName, result.refreshToken, refreshCookieOpts());
+        setRefreshCookie(res, result.refreshToken);
         req.audit?.log('mfa_enrolled', { userId: result.user?.id, orgId: result.user?.orgId });
         sendSuccess(req, res, { accessToken: result.accessToken, user: result.user, expiresAt: result.expiresAt }, 201);
     } catch (err) { next(err); }
@@ -137,7 +151,7 @@ exports.refresh = async (req, res, next) => {
         // never from the request body (which is reachable via XSS / logs).
         const rawToken = req.cookies?.[config.refreshCookieName];
         const result = await authService.refresh(rawToken, req.ip);
-        res.cookie(config.refreshCookieName, result.refreshToken, refreshCookieOpts());
+        setRefreshCookie(res, result.refreshToken);
         req.audit?.log('refresh', { userId: result.userId ?? result.user?.id ?? null });
         sendSuccess(req, res, { accessToken: result.accessToken, expiresAt: result.expiresAt });
     } catch (err) { next(err); }
@@ -149,6 +163,8 @@ exports.logout = async (req, res, next) => {
         await authService.logout(req.auth?.sessionId, rawToken, req.auth?.jti);
         // Clear with the SAME domain it was set with, or the browser keeps the shared cookie.
         res.clearCookie(config.refreshCookieName, config.refreshCookieDomain ? { domain: config.refreshCookieDomain } : {});
+        // …and the pre-SSO host-only copy, or logout leaves a usable cookie behind.
+        clearLegacyHostOnlyRefresh(res);
         if (req.auth?.jti) req.audit?.log('token_revoked', { userId: req.auth.userId, orgId: req.auth.orgId, sessionId: req.auth.sessionId, jti: req.auth.jti, issuer: 'baalvion-auth' });
         req.audit?.log('logout', { userId: req.auth?.userId, orgId: req.auth?.orgId, sessionId: req.auth?.sessionId });
         sendSuccess(req, res, { message: 'Logged out successfully' });
@@ -228,7 +244,7 @@ exports.verifyEmailOtp = async (req, res, next) => {
         if (!parsed.success) throw new AppError('VALIDATION_ERROR', 'Invalid input', 400, parsed.error.flatten());
         const result = await emailLogin.verifyOtp({ ...parsed.data, ...parseClientInfo(req) });
         // Same session shape as password login — set the refresh cookie, return the access token.
-        res.cookie(config.refreshCookieName, result.refreshToken, refreshCookieOpts());
+        setRefreshCookie(res, result.refreshToken);
         req.audit?.log('login_success', { userId: result.user?.id, orgId: result.user?.orgId, metadata: { email: parsed.data.email, method: 'email_otp', newUser: result.isNewUser } });
         sendSuccess(req, res, { accessToken: result.accessToken, user: result.user, expiresAt: result.expiresAt, isNewUser: result.isNewUser });
     } catch (err) {
@@ -340,7 +356,7 @@ exports.acceptInvite = async (req, res, next) => {
         if (result.mfa_enrollment_required) {
             return sendSuccess(req, res, { mfa_enrollment_required: true, challengeToken: result.challengeToken });
         }
-        res.cookie(config.refreshCookieName, result.refreshToken, refreshCookieOpts());
+        setRefreshCookie(res, result.refreshToken);
         sendSuccess(req, res, { accessToken: result.accessToken, user: result.user, expiresAt: result.expiresAt }, 201);
     } catch (err) { next(err); }
 };
