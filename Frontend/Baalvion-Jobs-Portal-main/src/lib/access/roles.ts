@@ -6,7 +6,12 @@
 import { type UserRole, ALL_ADMIN_ROLES } from './access.types';
 
 const ROLE_MAP: Record<string, UserRole> = {
-  OWNER: 'SUPER_ADMIN',
+  // Registration creates an organization and makes the registrant its owner, so EVERY
+  // signed-up user holds `owner`. Mapping it to SUPER_ADMIN made every account an admin —
+  // and isAdminRole() below gates the SERVER-side onboarding guard, not just the UI.
+  // Portal authority comes from the granted `businesses.jobs` claim or the portal profile;
+  // an org role alone grants nothing here. Mirrors normRole() in app/providers/AuthProvider.
+  OWNER: 'CANDIDATE',
   SUPER_ADMIN: 'SUPER_ADMIN',
   ADMIN: 'ADMIN',
   MANAGER: 'ADMIN',
