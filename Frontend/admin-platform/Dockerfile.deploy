@@ -45,6 +45,10 @@ ARG NEXT_PUBLIC_CRM_API_URL
 ARG NEXT_PUBLIC_SERVICE_URLS
 ARG NEXT_PUBLIC_GTI_ADMIN_URL
 ARG NEXT_PUBLIC_APP_ENV=production
+# Bounds the build's V8 heap. Empty by default, so CI and any existing build are unchanged;
+# set it when building on a box that is also serving traffic, where an unbounded `next build`
+# can exhaust RAM and have the OOM killer take a running container with it.
+ARG NODE_OPTIONS=""
 # CRITICAL: ARG alone is NOT visible to `next build`. Re-export each as a NEXT_PUBLIC_* ENV
 # so Next inlines it into the client bundle + middleware. Without these the build bakes the
 # localhost GATEWAY_URL default regardless of --build-arg.
@@ -60,7 +64,8 @@ ENV NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production \
     NEXT_PUBLIC_CRM_API_URL=${NEXT_PUBLIC_CRM_API_URL} \
     NEXT_PUBLIC_SERVICE_URLS=${NEXT_PUBLIC_SERVICE_URLS} \
     NEXT_PUBLIC_GTI_ADMIN_URL=${NEXT_PUBLIC_GTI_ADMIN_URL} \
-    NEXT_PUBLIC_APP_ENV=${NEXT_PUBLIC_APP_ENV}
+    NEXT_PUBLIC_APP_ENV=${NEXT_PUBLIC_APP_ENV} \
+    NODE_OPTIONS=${NODE_OPTIONS}
 COPY --from=pruner /app/out/full/ ./
 # Shared tsconfig chain is not part of the pruned output → copy it for the TS build.
 COPY tsconfig.base.json ./tsconfig.base.json
