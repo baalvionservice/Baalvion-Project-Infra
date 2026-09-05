@@ -18,7 +18,7 @@ import { CookiePopup } from "@/components/layout/CookiePopup";
 import { Footer } from "@/components/layout/Footer";
 import { PresenceBeacon } from "@/components/layout/PresenceBeacon";
 
-export default function CountryLayout({
+export function CountryChrome({
   children,
 }: {
   children: React.ReactNode;
@@ -54,8 +54,8 @@ export default function CountryLayout({
     <div dir={i18n.getDirection()}>
       {/* Invisible: announces this storefront tab as a live visitor (admin sees the count). */}
       <PresenceBeacon />
-      {/* MaisonPopup now renders from the root layout (src/app/layout.tsx) — it needs
-          server-side CMS access, which this client layout can't provide. */}
+      {/* MaisonPopup renders from the root layout (./layout.tsx) — it needs
+          server-side CMS access, which this client component can't provide. */}
       {/* <MadAveLiveWidget /> */}
 
       {/*......... We will enable it when we integrate backend for AI Chat .........*/}
