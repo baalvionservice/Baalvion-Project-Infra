@@ -34,7 +34,14 @@ RUN pnpm install --no-frozen-lockfile --ignore-scripts
 ARG NEXT_PUBLIC_API_BASE_URL
 ARG NEXT_PUBLIC_APP_URL
 ARG NEXT_PUBLIC_TELEMETRY_INGEST
-ENV NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production
+# CRITICAL: ARG alone is NOT visible to `next build`, so the three ARGs above were inert and
+# the bundle was built from each source file's own default — which is how http://localhost:3025
+# ends up baked in as the API base. Re-export them as ENV so a --build-arg actually applies.
+# (Unset ones become empty strings; every consumer here uses `||`, so the defaults still win.)
+ENV NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production \
+    NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL} \
+    NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL} \
+    NEXT_PUBLIC_TELEMETRY_INGEST=${NEXT_PUBLIC_TELEMETRY_INGEST}
 COPY --from=pruner /app/out/full/ ./
 # Shared tsconfig chain is not part of the pruned output → copy it for the TS build.
 COPY tsconfig.base.json ./tsconfig.base.json
