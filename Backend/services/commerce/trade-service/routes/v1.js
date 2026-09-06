@@ -263,6 +263,11 @@ router.use('/duty',              require('./dutyRoutes'));
 router.use('/trusted_trader',    require('./trustedTraderRoutes'));
 router.use('/authority',         require('./authorityRoutes'));
 
+// Maritime jurisdiction (packages/maritime-jurisdiction). Registered above the
+// catch-all: /:collection would otherwise swallow it and answer a legal query
+// with a generic row lookup.
+router.use('/maritime_jurisdiction', require('./maritimeJurisdictionRoutes'));
+
 // Generic persistence store — MUST be last so it only catches collections that
 // have no bespoke typed route above (alerts, risk_signals, contracts, ...).
 router.use('/:collection',   require('./collectionRoutes'));

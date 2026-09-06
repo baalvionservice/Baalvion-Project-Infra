@@ -349,6 +349,21 @@ importers:
         specifier: ^5.7.2
         version: 5.9.3
 
+  Backend/packages/maritime-jurisdiction:
+    devDependencies:
+      '@types/node':
+        specifier: ^20.19.0
+        version: 20.19.43
+      rimraf:
+        specifier: ^6.0.1
+        version: 6.1.3
+      tsup:
+        specifier: ^8.3.0
+        version: 8.5.1(@swc/core@1.15.43)(jiti@2.7.0)(postcss@8.5.23)(tsx@4.23.0)(typescript@5.9.3)(yaml@2.8.3)
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
   Backend/packages/middleware:
     dependencies:
       '@baalvion/errors':
@@ -1238,6 +1253,9 @@ importers:
       '@baalvion/graceful-shutdown':
         specifier: workspace:*
         version: link:../../../packages/graceful-shutdown
+      '@baalvion/maritime-jurisdiction':
+        specifier: workspace:*
+        version: link:../../../packages/maritime-jurisdiction
       '@baalvion/search':
         specifier: workspace:*
         version: link:../../../packages/search
