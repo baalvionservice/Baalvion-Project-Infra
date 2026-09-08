@@ -400,6 +400,14 @@ export const NAVIGATION: NavGroup[] = [
   {
     label: 'System',
     items: [
+      // Site-first view: what is broken, on which property. The Infrastructure page below is
+      // the service-first view of the same estate — useful once you know where to look.
+      {
+        title: 'Mission Control',
+        href: '/status',
+        iconName: 'Activity',
+        roles: ['super_admin', 'admin'],
+      },
       {
         title: 'Infrastructure',
         href: '/infrastructure',

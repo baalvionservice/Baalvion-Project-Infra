@@ -39,4 +39,7 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://insiders.baalvion.com/sitemap.xml
+# This app is served on marketunderworld.com (see @baalvion/sites: site `insiders`).
+# insiders.baalvion.com has no DNS record, so the sitemap was advertised at a host that
+# does not resolve — no crawler could ever fetch it.
+Sitemap: https://marketunderworld.com/sitemap.xml
