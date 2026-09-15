@@ -13,7 +13,9 @@
 #     --build-arg VITE_GATEWAY_URL=https://api.baalvion.com \
 #     .
 FROM node:26-alpine AS base
-RUN apk add --no-cache libc6-compat && corepack enable
+# node:26-alpine dropped corepack from the base image; install it explicitly first
+# (see Frontend/Imperialpedia-main/Dockerfile, fixed 2026-09-15 the same way).
+RUN apk add --no-cache libc6-compat && npm install -g corepack && corepack enable
 WORKDIR /app
 
 # 1) Prune the monorepo to just this app + its workspace deps.
@@ -40,6 +42,10 @@ ARG VITE_PAYU_ACTION_URL
 ENV NODE_ENV=production
 COPY --from=pruner /app/out/full/ ./
 COPY tsconfig.base.json ./tsconfig.base.json
+# Backend/tsconfig.base.json is a SEPARATE file that @baalvion/design extends from —
+# without it the build fails with "Cannot read file '/app/Backend/tsconfig.base.json'"
+# (see Imperialpedia's Dockerfile, fixed 2026-09-15 the same way).
+COPY Backend/tsconfig.base.json ./Backend/tsconfig.base.json
 RUN pnpm dlx turbo@2.9.14 run build --filter=proxy-baalvionstack-web
 
 # 4) Static runner — non-root nginx (uid 101), listens on 8080.

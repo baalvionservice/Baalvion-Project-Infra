@@ -1,6 +1,13 @@
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
+  // Standalone server output for the monorepo Docker image (mirrors about-baalvion-main).
+  // Gated on BUILD_STANDALONE (set in the Dockerfile build stage) — locally the app runs via
+  // `next dev`/`next start`, which never uses the standalone bundle, and on Windows the
+  // standalone trace-copy step fails with EPERM while symlinking pnpm packages.
+  ...(process.env.BUILD_STANDALONE === '1'
+    ? { output: 'standalone' as const }
+    : {}),
   // Keep the server-only Genkit + OpenTelemetry runtime external so Next leaves it as a runtime
   // require() instead of bundling and statically analysing its dynamic `require(expr)` calls
   // (@opentelemetry/instrumentation, require-in-the-middle, protobufjs, express). Removes the
