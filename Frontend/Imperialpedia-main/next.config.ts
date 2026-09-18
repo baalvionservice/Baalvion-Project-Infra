@@ -551,13 +551,7 @@ const nextConfig: NextConfig = {
     formats: ["image/webp", "image/avif"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    // Was 60s — article artwork is generated once at publish time and rarely
-    // changes after, so a 1-minute TTL bought nothing for freshness while
-    // actively working against search-engine image indexing: a crawler that
-    // re-fetches a "stale" /_next/image URL every visit gets deprioritized
-    // relative to one with stable, cacheable image URLs. Matches the
-    // /images/* Cache-Control policy above.
-    minimumCacheTTL: 86400,
+    minimumCacheTTL: 60,
     // Every SVG served through next/image here is our own deterministically generated
     // artwork (@baalvion/illustrations) — never user-uploaded — so it's safe to allow;
     // `contentSecurityPolicy` below still sandboxes the optimized-image response.
@@ -604,6 +598,45 @@ const nextConfig: NextConfig = {
   // usage-aware chunk splitting (framework chunk, size-based lib chunks, and real
   // per-route async chunks for code-split/dynamic imports) — removing the override lets
   // that do its job instead of forcing everything into one eager bundle.
+  //
+  // That default splitting has one real gap though, confirmed live on production
+  // (2026-09-18): Next's built-in "lib" cache group hoists any node_modules package
+  // over ~160KB into its own shared chunk once it's referenced from 2+ chunks — and
+  // because that cache group inherits `chunks: "all"` (not `"async"`), the resulting
+  // chunk gets attached to every page's initial script list (a literal <script async
+  // src=".../recharts-chunk.js"> on the homepage), not just the routes that actually
+  // render a chart, even though every recharts usage in this app is already behind
+  // next/dynamic(). Verified: recharts is imported by 3 separate dynamically-imported
+  // components (QuoteChart, ArticleInlineChartClient, InvestmentGrowthChart) and none
+  // of them are reachable from the homepage's render tree, yet the ~100KB gzipped
+  // chunk still shipped there. framer-motion (FAQItem.tsx) has the same shape.
+  //
+  // Fix, scoped to exactly these two packages rather than repeating the old blanket
+  // "vendors" mistake: an explicit cache group per package with `chunks: "async"`,
+  // which overrides the default group's "all" for just these two and keeps them
+  // genuinely confined to the dynamic-import boundary that already exists for them.
+  // Everything else keeps using Next's default splitting untouched.
+  webpack(config, { isServer }) {
+    if (!isServer) {
+      config.optimization.splitChunks.cacheGroups.rechartsAsync = {
+        test: /[\\/]node_modules[\\/]recharts[\\/]/,
+        name: "recharts-async",
+        chunks: "async",
+        priority: 40,
+        enforce: true,
+        reuseExistingChunk: true,
+      };
+      config.optimization.splitChunks.cacheGroups.framerMotionAsync = {
+        test: /[\\/]node_modules[\\/]framer-motion[\\/]/,
+        name: "framer-motion-async",
+        chunks: "async",
+        priority: 40,
+        enforce: true,
+        reuseExistingChunk: true,
+      };
+    }
+    return config;
+  },
 };
 
 export default nextConfig;
