@@ -11099,5 +11099,49 @@
   "totalCompaniesFound": 0,
   "minEmployees": 300,
   "lastVerified": "2026-09-03"
+ },
+ "CM": {
+  "companies": [
+   {
+    "name": "Jumià",
+    "wikidataId": "Q17061030",
+    "employees": 4000,
+    "employeesAsOf": "2020",
+    "industries": [
+     "e-commerce"
+    ],
+    "founded": "2012",
+    "website": "https://group.jumia.com"
+   }
+  ],
+  "industries": [
+   "e-commerce"
+  ],
+  "exchanges": [],
+  "totalCompaniesFound": 1,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-26"
+ },
+ "TO": {
+  "companies": [
+   {
+    "name": "ATFX",
+    "wikidataId": "Q56395801",
+    "employees": 600,
+    "employeesAsOf": "2025",
+    "industries": [
+     "financial services"
+    ],
+    "founded": "2017",
+    "website": "https://www.atfx.com"
+   }
+  ],
+  "industries": [
+   "financial services"
+  ],
+  "exchanges": [],
+  "totalCompaniesFound": 1,
+  "minEmployees": 300,
+  "lastVerified": "2026-09-26"
  }
 }
