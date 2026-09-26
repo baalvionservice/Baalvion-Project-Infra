@@ -7,8 +7,11 @@ import type { LegalKeyTerm } from '@/components/knowledge/KeyLegalTerms';
  * /personal-injury-lawyer/maritime-offshore-accident-law-glossary, the
  * site's real, already-live glossary article — rather than written fresh,
  * so nothing here introduces a claim the site doesn't already stand behind.
- * Only covers the 3 practice areas currently live (see category-slugs.ts's
+ * Covers the categories currently live (see category-slugs.ts's
  * CURRENT_CATEGORY_SLUGS); add an entry here when a new category launches.
+ * law-school-success's entry links into its own real articles instead --
+ * verified each term's href actually discusses it before adding it, rather
+ * than assuming a topical fit.
  */
 export const CATEGORY_KEY_TERMS: Record<string, LegalKeyTerm[]> = {
   'maritime-offshore-injury-law': [
@@ -197,6 +200,32 @@ export const CATEGORY_KEY_TERMS: Record<string, LegalKeyTerm[]> = {
       definition:
         'A legal claim, often held by a health insurer or medical provider, against the proceeds of a settlement or verdict, entitling the lienholder to be reimbursed for treatment before the injured person receives their net recovery.',
       href: '/maritime-offshore-accident-law-glossary',
+    },
+  ],
+  'law-school-success': [
+    {
+      term: 'Holding',
+      definition:
+        "A court opinion's actual ruling on the legal issue before it -- the part of the case that has binding precedential effect, as distinct from dicta.",
+      href: '/law-school-success/how-to-brief-a-case-annotated-examples',
+    },
+    {
+      term: 'Dicta',
+      definition:
+        "Commentary or reasoning in a court opinion that goes beyond what was necessary to decide the case -- not binding precedent, unlike the holding, but often still useful to understanding the court's reasoning.",
+      href: '/law-school-success/how-to-brief-a-case-annotated-examples',
+    },
+    {
+      term: 'Procedural Posture',
+      definition:
+        'How a case arrived at the court issuing the opinion -- e.g., an appeal from summary judgment, or review of a motion to dismiss -- which shapes what legal question the court is actually answering.',
+      href: '/law-school-success/how-to-read-a-law-school-casebook',
+    },
+    {
+      term: 'Restatement',
+      definition:
+        'A set of treatises, published by the American Law Institute, that summarize and often clarify or propose reforms to broad areas of American common law -- influential but not binding authority on their own.',
+      href: '/law-school-success/how-to-think-like-a-lawyer-worked-example',
     },
   ],
 };

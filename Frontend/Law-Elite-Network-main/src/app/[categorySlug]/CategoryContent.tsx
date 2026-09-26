@@ -3,7 +3,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { articlesPublicApi } from '@/lib/api/client';
 import { ArticleCard } from '@/components/knowledge/ArticleCard';
+import { AdSlot } from '@/components/ads/AdSlot';
 import { FileText } from 'lucide-react';
+
+// Same literal-vs-import note as ArticleSidebar.tsx's SIDEBAR_AD_SLOT_ID.
+const CATEGORY_SIDEBAR_AD_SLOT_ID = '4123514154';
 
 interface CategoryContentProps {
   categorySlug: string;
@@ -70,33 +74,48 @@ export function CategoryContent({ categorySlug, categoryId, cmsArticles = [], bu
         </span>
       </div>
 
-      {articlesLoading && articles.length === 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-10">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="space-y-3">
-              <div className="aspect-[16/10] rounded-lg bg-slate-100 animate-pulse" />
-              <div className="h-4 w-2/3 bg-slate-100 rounded animate-pulse" />
-              <div className="h-4 w-full bg-slate-50 rounded animate-pulse" />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-10">
+        <div className="lg:col-span-8">
+          {articlesLoading && articles.length === 0 ? (
+            <div className="grid gap-x-5 gap-y-10" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 240px))' }}>
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <div key={i} className="space-y-3">
+                  <div className="aspect-[4/3] rounded-lg bg-slate-100 animate-pulse" />
+                  <div className="h-4 w-2/3 bg-slate-100 rounded animate-pulse" />
+                  <div className="h-4 w-full bg-slate-50 rounded animate-pulse" />
+                </div>
+              ))}
             </div>
-          ))}
+          ) : articles.length > 0 ? (
+            <div className="grid gap-x-5 gap-y-10" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 240px))' }}>
+              {articles.map((article) => (
+                <ArticleCard key={article.id || article.slug} article={article} />
+              ))}
+            </div>
+          ) : (
+            <div className="py-24 text-center space-y-5 border border-dashed border-slate-200 rounded-xl bg-slate-50/40">
+              <FileText className="w-12 h-12 text-slate-300 mx-auto" />
+              <div className="space-y-1.5">
+                <h4 className="font-headline text-xl font-bold text-slate-900">No articles yet</h4>
+                <p className="text-sm text-slate-500 max-w-xs mx-auto leading-relaxed">
+                  Guides for this practice area are being added.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
-      ) : articles.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-10">
-          {articles.map((article) => (
-            <ArticleCard key={article.id || article.slug} article={article} />
-          ))}
-        </div>
-      ) : (
-        <div className="py-24 text-center space-y-5 border border-dashed border-slate-200 rounded-xl bg-slate-50/40">
-          <FileText className="w-12 h-12 text-slate-300 mx-auto" />
-          <div className="space-y-1.5">
-            <h4 className="font-headline text-xl font-bold text-slate-900">No articles yet</h4>
-            <p className="text-sm text-slate-500 max-w-xs mx-auto leading-relaxed">
-              Guides for this practice area are being added.
-            </p>
+
+        <aside className="lg:col-span-4">
+          <div className="lg:sticky lg:top-24">
+            <AdSlot
+              slotId={CATEGORY_SIDEBAR_AD_SLOT_ID}
+              format="rectangle"
+              placement="category-sidebar"
+              minHeight="250px"
+            />
           </div>
-        </div>
-      )}
+        </aside>
+      </div>
     </div>
   );
 }

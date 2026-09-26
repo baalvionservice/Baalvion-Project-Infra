@@ -31,6 +31,14 @@ export interface CmsOnlyCategory {
    * Music hub.
    */
   pillar?: 'legal' | 'entertainment';
+  /**
+   * External reference links, rendered as their own "Authoritative Sources"
+   * section after the article grid -- kept out of descriptionHtml so the
+   * page can place it near the bottom of the page (with the author bio)
+   * without it interrupting the flow from the main educational text into
+   * "Explore the Guides"' article grid, which sits between them.
+   */
+  authoritativeSources?: { label: string; href: string; note: string }[];
 }
 
 export const CMS_ONLY_CATEGORIES: Record<string, CmsOnlyCategory> = {
@@ -45,26 +53,75 @@ export const CMS_ONLY_CATEGORIES: Record<string, CmsOnlyCategory> = {
     descriptionHtml: `
 <p>Workers and others injured on navigable waters or in connection with maritime and offshore activity are often governed by a distinct body of federal law rather than the ordinary state workers' compensation or negligence rules that apply to most land-based jobs. This hub is a starting point for understanding that body of law -- who it covers, which statutes and doctrines typically apply, and how a maritime or offshore injury claim generally differs from a standard personal injury case. It is general legal information, not legal advice about any specific injury.</p>
 
-<h2>The Main Sources of Maritime & Offshore Injury Law</h2>
-<p>Several distinct federal frameworks can apply to a maritime or offshore injury, often depending on the injured person's job, the location of the accident, and the type of vessel or structure involved:</p>
+<h2>Which Framework Applies, at a Glance</h2>
+<table style="width:100%; border-collapse:collapse; margin:1.5rem 0;">
+<thead>
+<tr>
+<th style="text-align:left; padding:0.85rem 1rem; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a;">Framework</th>
+<th style="text-align:left; padding:0.85rem 1rem; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a;">Who It Typically Covers</th>
+<th style="text-align:left; padding:0.85rem 1rem; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a;">Fault Requirement</th>
+<th style="text-align:left; padding:0.85rem 1rem; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a;">Typical Remedies</th>
+</tr>
+</thead>
+<tbody>
+<tr><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;"><strong>Jones Act</strong></td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Seamen with a substantial connection to a vessel</td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Employer negligence must be shown</td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Lawsuit for lost wages, medical costs, and pain &amp; suffering</td></tr>
+<tr><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;"><strong>General Maritime Law</strong></td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Seamen (unseaworthiness &amp; maintenance and cure)</td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">No-fault for maintenance and cure; unseaworthiness doesn't require negligence</td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Daily living/medical expenses (maintenance and cure), plus unseaworthiness damages</td></tr>
+<tr><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;"><strong>LHWCA</strong></td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Non-seaman maritime workers (longshore, harbor)</td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">No-fault workers' comp</td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Fixed statutory wage-replacement schedule plus medical benefits</td></tr>
+<tr><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;"><strong>OCSLA</strong></td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Workers on fixed offshore platforms</td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Generally extends LHWCA's no-fault framework</td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Same as LHWCA in most cases</td></tr>
+</tbody>
+</table>
+
+<h2>Which Framework Applies to You?</h2>
 <ul>
-<li><strong>The Jones Act</strong> (46 U.S.C. &sect; 30104) &mdash; gives an injured "seaman" the right to sue their employer for negligence, unlike most land-based employees who are limited to workers' compensation. See our guide to <a href="/jones-act-seamans-injury-rights">Jones Act &amp; seaman's injury rights</a>.</li>
-<li><strong>General maritime law</strong> &mdash; a body of federal common law covering doctrines such as unseaworthiness and maintenance and cure, which can apply alongside or instead of the Jones Act. See <a href="/jones-act-vs-general-maritime-law">Jones Act vs. general maritime law</a> and <a href="/maintenance-and-cure-explained">maintenance and cure explained</a>.</li>
-<li><strong>The Longshore and Harbor Workers' Compensation Act (LHWCA)</strong> (33 U.S.C. &sect; 901 et seq.) &mdash; a federal workers' compensation system for maritime workers who are not seamen, such as many longshore and harbor workers injured on or near navigable waters.</li>
-<li><strong>The Outer Continental Shelf Lands Act (OCSLA)</strong> (43 U.S.C. &sect; 1331 et seq.) &mdash; extends certain federal law, including in many cases the LHWCA, to workers injured on fixed offshore platforms on the Outer Continental Shelf, such as many oil and gas installations.</li>
+<li>Injured while working aboard a vessel, with a substantial connection to it? <strong>The Jones Act</strong> (and general maritime law) likely applies.</li>
+<li>Injured on a fixed offshore platform on the Outer Continental Shelf? <strong>OCSLA</strong>, generally extending LHWCA, likely applies.</li>
+<li>A longshore or harbor worker injured on or near navigable waters, not a vessel crew member? <strong>LHWCA</strong> likely applies.</li>
 </ul>
-<p>Which of these frameworks applies -- and sometimes more than one can be relevant to the same injury -- depends heavily on facts like the injured person's job duties and connection to a vessel, where the accident happened, and what kind of structure or vessel was involved. That threshold question is often one of the first things an offshore injury lawyer evaluates.</p>
+<p>More than one framework can be relevant to the same injury, and the threshold question -- job duties, connection to a vessel, where the accident happened -- is often the first thing an offshore injury lawyer evaluates. See our guide to <a href="/jones-act-seamans-injury-rights">Jones Act &amp; seaman's injury rights</a> and <a href="/jones-act-vs-general-maritime-law">Jones Act vs. general maritime law</a>.</p>
+
+<h2>Maintenance and Cure</h2>
+<p>A seaman injured while in the service of a vessel is generally entitled to <strong>maintenance and cure</strong> -- daily living expenses and medical care -- regardless of who was at fault for the injury, including the seaman's own negligence in most circumstances. It's a separate, automatic entitlement from a Jones Act negligence claim, not a substitute for one. Our <a href="/maintenance-and-cure-explained">maintenance and cure explained</a> guide covers what it pays for and when it can be terminated.</p>
+
+<h2>Immediate Steps After an Offshore Accident</h2>
+<ol>
+<li>Report the injury to a supervisor and get it documented in an official incident or accident report.</li>
+<li>Seek medical care, and request an independent evaluation if the only option offered is a company-selected doctor.</li>
+<li>Write down what happened while it's fresh -- date, time, location, witnesses, conditions.</li>
+<li>Be cautious about giving a recorded statement to an insurer or employer representative before speaking with a lawyer.</li>
+</ol>
+
+<h2>Statutory Deadlines</h2>
+<div class="key-takeaways">
+<h2>Key Takeaways</h2>
+<ul>
+<li>Jones Act negligence claims generally must be filed within <strong>3 years</strong> of the injury (46 U.S.C. &sect; 30106).</li>
+<li>LHWCA claims generally require written notice of the injury within <strong>30 days</strong> and a formal claim within <strong>1 year</strong> (33 U.S.C. &sect;&sect; 912, 913).</li>
+<li>Missing either deadline can bar the claim entirely -- see our guide on <a href="/offshore-accident-statute-of-limitations">offshore accident filing deadlines</a> for exceptions and state-specific wrinkles.</li>
+</ul>
+</div>
 
 <h2>Who This Area of Law Covers</h2>
 <p>Maritime and offshore injury law can potentially apply to commercial vessel crew members, offshore oil and gas workers, dockworkers and longshore workers, harbor workers, and others whose work has a substantial connection to navigable waters or traditional maritime activity. Guides throughout this hub address specific roles and accident types in more depth, including <a href="/oil-rig-injury-lawyer">offshore drilling and oil rig injuries</a> and <a href="/houston-offshore-accident-attorney">region-specific guidance for the Gulf Coast</a>.</p>
 
+<h2>Two Illustrative Scenarios</h2>
+<p>These are hypothetical examples to illustrate how the framework question plays out in practice -- not real cases or client outcomes.</p>
+<ul>
+<li><strong>Deckhand injured on a moving tugboat:</strong> as a crew member with a connection to the vessel, this generally points toward a Jones Act negligence claim and, separately, automatic maintenance and cure regardless of fault.</li>
+<li><strong>Technician injured on a fixed oil platform on the Outer Continental Shelf:</strong> because the platform is fixed rather than a vessel, this generally points toward OCSLA/LHWCA's no-fault workers' comp framework instead.</li>
+</ul>
+
 <h2>How These Claims Differ From a Typical Injury Case</h2>
-<p>Maritime and offshore injury claims often follow different rules than a standard car accident or slip-and-fall case: different deadlines, different available benefits (such as <a href="/maintenance-and-cure-explained">maintenance and cure</a>), different standards of liability, and, in some cases, different courts. Our guides on <a href="/offshore-injury-settlement-value">how offshore settlements are calculated</a>, <a href="/causes-of-offshore-oil-rig-accidents">common causes of offshore accidents</a>, and <a href="/offshore-accident-statute-of-limitations">applicable filing deadlines</a> go into these differences in more detail.</p>
+<p>Maritime and offshore injury claims often follow different rules than a standard car accident or slip-and-fall case: different deadlines, different available benefits, different standards of liability, and, in some cases, different courts. Our guides on <a href="/offshore-injury-settlement-value">how offshore settlements are calculated</a> and <a href="/causes-of-offshore-oil-rig-accidents">common causes of offshore accidents</a> go into these differences in more detail.</p>
 
 <h2>Explore This Hub</h2>
 <p>The guides below cover offshore and maritime injury lawyers, oil rig accidents, Jones Act claims, and the process and deadlines involved in these cases. For related passenger-vessel and cruise ship injury topics, see the <a href="/cruise-ship-passenger-vessel-accidents">Cruise Ship &amp; Passenger Vessel Accidents</a> hub. For general personal injury topics that apply across practice areas -- contingency fees, choosing a lawyer, and the statute of limitations generally -- see <a href="/what-is-a-personal-injury-lawyer">What Is a Personal Injury Lawyer?</a> and the related guides linked from it.</p>
 
-<p><em>This page provides general legal information about maritime and offshore injury law and does not constitute legal advice for any specific situation. Laws and their application vary by jurisdiction and by the specific facts involved.</em></p>
+<h2>Frequently Asked Questions</h2>
+<p><strong>Can I collect workers' comp and sue under the Jones Act?</strong> Generally, no -- Jones Act seamen are covered by federal maritime law instead of state workers' compensation, so the two systems don't typically apply to the same injury and employer at once.</p>
+<p><strong>How long do I have to report an offshore injury?</strong> It depends which framework applies: LHWCA generally requires written notice within 30 days, while a Jones Act negligence claim generally must be filed within 3 years.</p>
+<p><strong>Do I have to prove my employer was at fault?</strong> Not under maintenance and cure or LHWCA/OCSLA, which are no-fault. A Jones Act claim, by contrast, requires showing employer negligence.</p>
+<p><strong>What's the difference between a seaman and other maritime workers?</strong> A "seaman" generally has a substantial connection to a vessel in navigation; other maritime workers, like longshore and harbor workers, are typically covered by LHWCA instead of the Jones Act.</p>
+<p><strong>Can maintenance and cure be cut off?</strong> Yes, generally once the seaman reaches "maximum medical improvement" -- the point past which further treatment isn't expected to improve the condition. Our <a href="/maintenance-and-cure-explained">maintenance and cure explained</a> guide covers this in more depth.</p>
 `.trim(),
   },
   'cruise-ship-passenger-vessel-accidents': {
@@ -75,20 +132,72 @@ export const CMS_ONLY_CATEGORIES: Record<string, CmsOnlyCategory> = {
     descriptionHtml: `
 <p>A cruise ship injury claim generally works differently from an ordinary personal injury case, because a cruise ticket is itself a contract that can dictate where a passenger is allowed to sue, how quickly they have to act, and what a cruise line's legal duties actually are. This hub explains those differences and links to our guides on specific cruise lines, ports, and accident types. It is general legal information, not legal advice about any specific incident.</p>
 
+<h2>Passenger Claims vs. Crew/Seaman Claims</h2>
+<p>A cruise passenger and a crew member injured on the same ship are governed by different rules entirely:</p>
+<table style="width:100%; border-collapse:collapse; margin:1.5rem 0;">
+<thead>
+<tr>
+<th style="text-align:left; padding:0.85rem 1rem; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a;"></th>
+<th style="text-align:left; padding:0.85rem 1rem; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a;">Passenger Claims</th>
+<th style="text-align:left; padding:0.85rem 1rem; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a;">Crew/Seaman Claims</th>
+</tr>
+</thead>
+<tbody>
+<tr><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;"><strong>Governing law</strong></td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">The passenger's ticket contract, plus general maritime law</td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">The Jones Act</td></tr>
+<tr><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;"><strong>Venue</strong></td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Whatever single court the ticket's forum-selection clause names -- commonly Miami, but not always (see the table below)</td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Generally a choice of state or federal court</td></tr>
+<tr><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;"><strong>Burden of proof</strong></td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Reasonable care under the circumstances (<em>Kermarec v. Compagnie Generale Transatlantique</em>, 358 U.S. 625 (1959))</td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">A lower negligence threshold than an ordinary case -- often described as a "featherweight" or slight-negligence standard</td></tr>
+</tbody>
+</table>
+<p>This hub covers passenger claims. For crew and other maritime worker claims, see our <a href="/maritime-offshore-injury-law">Maritime &amp; Offshore Injury Law</a> hub.</p>
+
 <h2>Why the Ticket Contract Matters</h2>
 <p>Nearly every major cruise line's passenger ticket contract includes a forum-selection clause naming the single court where a lawsuit must be filed — for most large lines operating out of U.S. ports, that's the U.S. District Court for the Southern District of Florida, in Miami, regardless of where the passenger boarded or lives. The U.S. Supreme Court upheld the enforceability of these clauses in <em>Carnival Cruise Lines, Inc. v. Shute</em>, 499 U.S. 585 (1991), so a passenger who wants to sue almost always has to do so where the contract requires. See our guide on <a href="/cruise-ship-accident-lawyer-miami">pursuing a claim in Miami federal court</a> for what that involves in practice.</p>
 
-<h2>Shorter Deadlines and Notice Requirements</h2>
-<p>Cruise ticket contracts typically shorten the deadline to file a lawsuit and separately require written notice of an injury to the cruise line within a much narrower window — often just weeks to a few months — well under the one-to-several-year statute of limitations that applies to an ordinary personal injury claim on land. Missing either deadline can bar a claim entirely, which is why identifying the specific terms early matters more here than in a typical injury case. Our guide comparing <a href="/cruise-line-accident-claims-by-brand">claims requirements across cruise lines</a> looks at how individual brands' contracts handle this.</p>
+<h2>Where Each Major Line Requires You to Sue</h2>
+<p>Not every line uses the same court -- two, in particular, break from the Miami pattern. Confirm the exact language against your own ticket contract, since terms can change:</p>
+<table style="width:100%; border-collapse:collapse; margin:1.5rem 0;">
+<thead>
+<tr>
+<th style="text-align:left; padding:0.85rem 1rem; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a;">Cruise Line</th>
+<th style="text-align:left; padding:0.85rem 1rem; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a;">Required Court</th>
+</tr>
+</thead>
+<tbody>
+<tr><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Carnival Cruise Line</td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">U.S. District Court, Southern District of Florida (Miami)</td></tr>
+<tr><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Royal Caribbean</td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">U.S. District Court, Southern District of Florida (Miami)</td></tr>
+<tr><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Norwegian Cruise Line</td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">U.S. District Court, Southern District of Florida (Miami)</td></tr>
+<tr><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Celebrity Cruises</td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">U.S. District Court, Southern District of Florida (Miami)</td></tr>
+<tr><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">MSC Cruises</td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">U.S. District Court, Southern District of Florida (Fort Lauderdale/Broward County)</td></tr>
+<tr><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Disney Cruise Line</td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Brevard County, Florida state court, or U.S. District Court, Middle District of Florida (Orlando)</td></tr>
+<tr><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;"><strong>Princess Cruises</strong></td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">U.S. District Court, <strong>Central District of California (Los Angeles)</strong> -- not Florida (<em>Wallis v. Princess Cruises, Inc.</em>, 306 F.3d 827 (9th Cir. 2002))</td></tr>
+<tr><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;"><strong>Holland America Line</strong></td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">U.S. District Court, <strong>Western District of Washington (Seattle)</strong> -- not Florida (<em>Oltman v. Holland America Line USA, Inc.</em>)</td></tr>
+</tbody>
+</table>
+
+<h2>Notice and Filing Deadlines</h2>
+<div class="key-takeaways">
+<h2>Key Takeaways</h2>
+<ul>
+<li>Federal law (46 U.S.C. &sect; 30508) lets a cruise line set a written notice-of-claim deadline as short as <strong>6 months (180 days)</strong> from the injury.</li>
+<li>The same law lets a cruise line set a lawsuit-filing deadline as short as <strong>1 year</strong> from the injury -- well under the multi-year deadlines that apply to an ordinary land-based injury claim.</li>
+<li>Most major lines' ticket contracts use exactly that legal minimum. Missing either deadline can bar a claim entirely.</li>
+</ul>
+</div>
+<p>Our guide comparing <a href="/cruise-line-accident-claims-by-brand">claims requirements across cruise lines</a> looks at how individual brands' contracts handle this.</p>
 
 <h2>Federal Safety and Reporting Requirements</h2>
 <p>The Cruise Vessel Security and Safety Act of 2010 (CVSSA) imposes specific federal safety and reporting requirements on large passenger vessels calling at U.S. ports, including minimum railing heights, peepholes on cabin doors, dedicated security staff, and a duty for the cruise line to report certain serious crimes — including homicide, suspicious death, and sexual assault — to the FBI. Separately, the Federal Maritime Commission requires cruise lines departing from U.S. ports to demonstrate financial responsibility for passenger injury and for a cancelled voyage. These federal rules apply alongside, not instead of, the general maritime negligence principles that govern injuries at sea.</p>
 
-<h2>Liability for Shore Excursions</h2>
-<p>Whether a cruise line can be held responsible for an injury during a shore excursion often turns on whether the excursion operator was the cruise line's own employee or an independent contractor the line merely arranged and marketed — cruise lines frequently argue the latter to limit their own liability, and the ticket contract's fine print on this point matters. See our guide on <a href="/tender-boat-excursion-dinner-cruise-accidents">tender boat, excursion, and dinner cruise accidents</a> for how that distinction plays out.</p>
+<h2>Liability for Shore Excursions and Tender Boats</h2>
+<p>Whether a cruise line can be held responsible for an injury during a shore excursion often turns on whether the excursion operator was the cruise line's own employee or an independent contractor the line merely arranged and marketed — cruise lines frequently argue the latter to limit their own liability under an independent-contractor defense, and the ticket contract's fine print on this point matters. A related but distinct question comes up on tender vessels -- the smaller boats used to ferry passengers to shore at ports without a docking berth -- where an injury during the transfer itself can raise the same employee-vs-contractor question about who operates the tender. See our guide on <a href="/tender-boat-excursion-dinner-cruise-accidents">tender boat, excursion, and dinner cruise accidents</a> for how that distinction plays out.</p>
 
-<h2>Key Terms</h2>
-<p><strong>Forum selection clause</strong> — a ticket-contract term fixing the one court where a claim must be filed. <strong>Notice of claim</strong> — a written notice, often required within weeks of an incident, separate from and earlier than the deadline to file suit itself. <strong>Maritime law</strong> — the body of federal law governing vessel operations and injuries on navigable waters, which applies alongside a passenger's ticket contract.</p>
+<h2>If You're Injured Onboard: Immediate Steps</h2>
+<ol>
+<li>Report the injury to the onboard medical center and get a copy of the official medical/incident report.</li>
+<li>Photograph the hazard itself before ship staff cleans or alters the scene.</li>
+<li>Get the names of any onboard security staff who take your statement, and request a copy of it.</li>
+<li>Be cautious about signing liability release forms or giving a recorded statement to the cruise line's risk-management staff before speaking with a lawyer.</li>
+</ol>
 
 <h2>Related Legal Areas</h2>
 <p>For claims by maritime workers rather than passengers — a different legal framework entirely — see our <a href="/maritime-offshore-injury-law">Maritime &amp; Offshore Injury Law</a> hub. For contingency fees, choosing a lawyer, and deadlines that apply across accident types generally, see <a href="/what-is-a-personal-injury-lawyer">What Is a Personal Injury Lawyer?</a></p>
@@ -96,15 +205,17 @@ export const CMS_ONLY_CATEGORIES: Record<string, CmsOnlyCategory> = {
 <h2>Explore the Guides</h2>
 <p>The guides below cover pursuing a claim in specific cities and against specific cruise lines, and what happens during tender boat and shore excursion incidents.</p>
 
-<h2>Authoritative Sources &amp; Further Reading</h2>
-<ul>
-<li><a href="https://www.fmc.gov/" target="_blank" rel="noopener noreferrer">Federal Maritime Commission (FMC)</a> — passenger vessel financial responsibility requirements for cruise lines operating from U.S. ports.</li>
-<li><a href="https://www.uscg.mil/" target="_blank" rel="noopener noreferrer">United States Coast Guard</a> — large passenger vessel safety oversight and incident reporting.</li>
-<li><a href="https://www.fbi.gov/how-we-can-help-you/victim-services/additional-resources/crime-victims-on-cruise-ships" target="_blank" rel="noopener noreferrer">FBI — Crime Victims on Cruise Ships</a> — how CVSSA crime-reporting requirements work for passengers.</li>
-</ul>
-
-<p><em>This page provides general legal information about cruise ship and passenger vessel accident claims and does not constitute legal advice for any specific situation. Ticket contract terms vary by cruise line and change over time — read our full <a href="/terms-of-service#disclaimers">legal disclaimer</a>.</em></p>
+<h2>Frequently Asked Questions</h2>
+<p><strong>How long do I have to report a cruise ship injury?</strong> Federal law lets a cruise line require written notice as soon as 6 months (180 days) after the injury -- check your own ticket contract for the exact window, since it can be shorter than an ordinary injury claim's deadline.</p>
+<p><strong>Can I sue in my home state instead of where the ticket contract says?</strong> Generally no -- U.S. courts have upheld cruise ticket forum-selection clauses, so a passenger who wants to sue almost always has to do so in the single court the contract names.</p>
+<p><strong>Is the cruise line responsible for a shore excursion injury?</strong> It depends on whether the excursion operator was the cruise line's own employee or an independent contractor the line merely arranged and marketed -- lines frequently argue the latter to limit liability.</p>
+<p><strong>What if I signed something onboard after my injury?</strong> Whether a release or statement signed onboard is enforceable can depend heavily on the circumstances -- this is exactly the kind of document to have a lawyer review before treating it as final.</p>
 `.trim(),
+    authoritativeSources: [
+      { label: 'Federal Maritime Commission (FMC)', href: 'https://www.fmc.gov/', note: 'passenger vessel financial responsibility requirements for cruise lines operating from U.S. ports.' },
+      { label: 'United States Coast Guard', href: 'https://www.uscg.mil/', note: 'large passenger vessel safety oversight and incident reporting.' },
+      { label: 'FBI — Crime Victims on Cruise Ships', href: 'https://www.fbi.gov/how-we-can-help-you/victim-services/additional-resources/crime-victims-on-cruise-ships', note: 'how CVSSA crime-reporting requirements work for passengers.' },
+    ],
   },
   'personal-injury-lawyer': {
     id: 'cms-cat-personal-injury-lawyer',
@@ -115,22 +226,51 @@ export const CMS_ONLY_CATEGORIES: Record<string, CmsOnlyCategory> = {
 <p>Personal injury law covers claims for harm caused by another party's negligence or wrongful conduct — everything from a slip-and-fall to a car crash to a maritime injury — and the concepts that apply across nearly all of them: negligence, damages, contingency fees, and filing deadlines. This hub explains those cross-cutting concepts; for accident-type-specific rules, see the related hubs linked below. It is general legal information, not legal advice about any specific injury.</p>
 
 <h2>How a Personal Injury Claim Typically Works</h2>
-<p>Most personal injury claims move through a similar sequence: the injury and its cause are documented, medical treatment continues, and a claim is negotiated with an insurance company — sometimes settling before any lawsuit is filed, sometimes escalating to litigation if the parties can't agree on liability or value. Our guide on <a href="/what-is-a-personal-injury-lawyer">what a personal injury lawyer does</a> walks through that process and when hiring one actually helps.</p>
+<p>A claim generally moves through the same handful of stages, whether or not it ever reaches a courtroom:</p>
+<ol>
+<li><strong>Documentation and medical treatment</strong> — the injury and its cause are documented (photos, accident reports, witness information) while treatment continues.</li>
+<li><strong>Investigation and filing</strong> — evidence is compiled and a demand is submitted to the at-fault party's insurer.</li>
+<li><strong>Negotiation</strong> — most claims settle here, based on liability and the calculated damages, before any lawsuit is filed.</li>
+<li><strong>Litigation</strong>, only if the parties can't agree on liability or value.</li>
+</ol>
+<p>Our guide on <a href="/what-is-a-personal-injury-lawyer">what a personal injury lawyer does</a> walks through that process in more depth and when hiring one actually helps.</p>
 
 <h2>Comparative and Contributory Negligence</h2>
-<p>Most U.S. states use some form of comparative negligence, reducing an injured person's compensation by their own percentage of fault rather than barring recovery outright. A small minority of jurisdictions — Alabama, Maryland, North Carolina, Virginia, and the District of Columbia — instead apply contributory negligence, under which a plaintiff found even slightly at fault can be barred from recovering anything. Which rule applies can be the difference between a full recovery and none, and it's determined entirely by the state where the injury occurred.</p>
+<p>Most U.S. states use some form of comparative negligence, reducing an injured person's compensation by their own percentage of fault rather than barring recovery outright. A handful of jurisdictions go further and apply contributory negligence instead, under which a plaintiff found even slightly at fault can be barred from recovering anything:</p>
+<ul>
+<li>Alabama</li>
+<li>Maryland</li>
+<li>North Carolina</li>
+<li>Virginia</li>
+<li>District of Columbia</li>
+</ul>
+<p>Which rule applies is determined entirely by the state where the injury occurred, and being even 1% at fault in one of those five can be the difference between a full recovery and none.</p>
 
-<h2>Contingency Fees and the Cost of Hiring a Lawyer</h2>
-<p>Most personal injury lawyers work on a contingency-fee basis, taking a percentage of any settlement or verdict rather than charging by the hour, with no fee generally owed if there's no recovery. That arrangement is what makes representation accessible regardless of a client's ability to pay upfront, but it also means the fee percentage and how case costs (filing fees, expert witnesses, records) are handled are worth understanding before signing. Our guides on <a href="/contingency-fee-agreements-explained">how contingency fees work</a> and <a href="/how-much-does-a-lawyer-cost">how much a lawyer actually costs</a> go into the specifics, and <a href="/how-to-choose-a-personal-injury-lawyer">how to choose a personal injury lawyer</a> covers what to evaluate beyond the fee itself.</p>
-
-<h2>Statutes of Limitations Vary by State</h2>
-<p>There is no single nationwide deadline to file a personal injury lawsuit — each state sets its own statute of limitations, commonly (but not universally) somewhere between one and six years depending on the state and the type of claim, and missing it typically bars the claim permanently regardless of its merits. Some circumstances, such as the injured person being a minor, can pause or extend the deadline. Our guide on the <a href="/statute-of-limitations-in-the-us">statute of limitations in the U.S. by state</a> breaks down how to find the deadline that actually applies.</p>
+<h2>Contingency Fees, Costs, and Filing Deadlines at a Glance</h2>
+<table style="width:100%; border-collapse:collapse; margin:1.5rem 0;">
+<thead>
+<tr>
+<th style="text-align:left; padding:0.85rem 1rem; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a;">Question</th>
+<th style="text-align:left; padding:0.85rem 1rem; border:1px solid #e2e8f0; background:#f8fafc; color:#0f172a;">Typical Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;"><strong>What does a lawyer charge?</strong></td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Most work on contingency — roughly one-third to 40% of any settlement or verdict — with no fee generally owed if there's no recovery.</td></tr>
+<tr><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;"><strong>Who pays case costs?</strong></td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">Filing fees, expert witnesses, and records requests are separate from the fee itself — how they're handled (often advanced by the attorney) is worth confirming before signing.</td></tr>
+<tr><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;"><strong>How long do you have to file?</strong></td><td style="padding:0.85rem 1rem; border:1px solid #e2e8f0;">No single nationwide deadline — each state sets its own statute of limitations, commonly (not universally) one to six years depending on the state and claim type.</td></tr>
+</tbody>
+</table>
+<div class="key-takeaways">
+<h2>Key Takeaways</h2>
+<ul>
+<li>Missing your state's statute of limitations typically bars the claim permanently, regardless of its merits — some circumstances, such as the injured person being a minor, can pause or extend it.</li>
+<li>A contingency fee means you generally owe nothing upfront and nothing at all if there's no recovery, but confirm how case costs are handled separately from the fee percentage.</li>
+</ul>
+</div>
+<p>Our guides on <a href="/contingency-fee-agreements-explained">how contingency fees work</a>, <a href="/how-much-does-a-lawyer-cost">how much a lawyer actually costs</a>, <a href="/how-to-choose-a-personal-injury-lawyer">how to choose a personal injury lawyer</a>, and the <a href="/statute-of-limitations-in-the-us">statute of limitations in the U.S. by state</a> go into each of these in more depth.</p>
 
 <h2>When Legal Aid Is an Option</h2>
 <p>Not every injured person can afford — or needs — a private attorney. Free and low-cost legal help exists through legal aid organizations, law school clinics, and bar association referral services, particularly for people who meet income eligibility requirements. Our guide to <a href="/legal-aid-and-free-legal-help-in-the-us">legal aid and free legal help in the U.S.</a> covers where to start looking.</p>
-
-<h2>Key Terms</h2>
-<p><strong>Negligence</strong> — a failure to exercise the care a reasonably prudent person would have exercised, resulting in harm to someone else. <strong>Damages</strong> — the compensation sought or awarded, including economic damages (medical bills, lost wages) and non-economic damages (pain and suffering). <strong>Statute of limitations</strong> — the deadline by which a lawsuit must be filed. A fuller glossary of maritime- and accident-law-specific terminology is in our <a href="/maritime-offshore-accident-law-glossary">Maritime &amp; Accident Law Glossary</a>.</p>
 
 <h2>Related Legal Areas</h2>
 <p>For injuries to maritime workers under federal frameworks like the Jones Act, see <a href="/maritime-offshore-injury-law">Maritime &amp; Offshore Injury Law</a>. For injuries aboard a cruise ship, where a passenger's ticket contract adds its own rules, see <a href="/cruise-ship-passenger-vessel-accidents">Cruise Ship &amp; Passenger Vessel Accidents</a>.</p>
@@ -143,8 +283,6 @@ export const CMS_ONLY_CATEGORIES: Record<string, CmsOnlyCategory> = {
 <li><a href="https://www.americanbar.org/groups/public_education/resources/law_issues_for_consumers/" target="_blank" rel="noopener noreferrer">American Bar Association — Legal Issues for Consumers</a> — consumer-facing guidance on working with a lawyer and understanding legal costs.</li>
 <li><a href="https://www.lsc.gov/" target="_blank" rel="noopener noreferrer">Legal Services Corporation (LSC)</a> — the largest funder of civil legal aid for low-income Americans, with a directory of local grantee organizations.</li>
 </ul>
-
-<p><em>This page provides general legal information about personal injury law and does not constitute legal advice for any specific situation. Laws vary significantly by state and change over time — read our full <a href="/terms-of-service#disclaimers">legal disclaimer</a>.</em></p>
 `.trim(),
   },
   'boating-accidents': {
@@ -313,6 +451,32 @@ export const CMS_ONLY_CATEGORIES: Record<string, CmsOnlyCategory> = {
     pillarTitle: 'Law School Success',
     metaTitle: 'Law School Success: Study Guides for Law Students',
     metaDescription: 'Sourced, practical guides for law students -- study hours, casebook reading, and the skills that actually matter, backed by real data instead of generic advice.',
+    descriptionHtml: `
+<p>Law school runs on a small set of structural facts that nobody explains clearly before it starts, and most of the stress of the first year comes from learning them the hard way instead of up front. This hub covers three things: how the first year is actually structured, the writing framework every exam answer is graded against, and the practical guides on studying, briefing, and outlining that follow from both. It is general educational information, not legal or academic advice for any specific program.</p>
+
+<h2>Law School 101: How the First Year Actually Works</h2>
+<p><strong>The case method and cold calling.</strong> Most 1L classes teach through the case method -- reading appellate court opinions rather than a textbook summary of the law -- and many professors call on students at random (the "Socratic method") to walk through a case's facts, holding, and reasoning aloud, whether or not that student volunteered. It's a teaching tool, not a test of whether you already know the answer.</p>
+<p><strong>The single final exam.</strong> Most doctrinal 1L courses assign a single grade for the entire semester based on one final exam -- there's usually no midterm, and class participation rarely counts for much of the grade directly. That concentrates the entire semester's stakes into one sitting, which is why exam-writing technique (see CREAC below) matters as much as knowing the substantive law.</p>
+<p><strong>The curve.</strong> Most law schools grade 1L courses on a mandatory curve, meaning a fixed distribution of grades is set in advance regardless of how the whole class performs -- your grade depends on your performance relative to your classmates, not against an absolute standard.</p>
+
+<h2>The CREAC / IRAC Framework</h2>
+<div class="key-takeaways">
+<h2>Key Takeaways</h2>
+<ul>
+<li><strong>Issue</strong> -- the legal question being analyzed.</li>
+<li><strong>Rule</strong> -- the legal rule that governs it.</li>
+<li><strong>Explanation/Application</strong> -- how the rule applies to the specific facts.</li>
+<li><strong>Conclusion</strong> -- the answer the analysis leads to.</li>
+</ul>
+</div>
+<p>CREAC (Conclusion, Rule, Explanation, Application, Conclusion) and IRAC (Issue, Rule, Application, Conclusion) are the two standard structures for organizing legal analysis, on exams and in practice alike. Our <a href="/law-school-success/legal-writing-basics-before-and-after-creac-examples">legal writing basics: before-and-after CREAC examples</a> guide walks through what applying this actually looks like on the page.</p>
+
+<h2>Frequently Asked Questions</h2>
+<p><strong>What is cold calling and how do I prepare for it?</strong> It's when a professor calls on a student at random to discuss a case, regardless of whether they volunteered. Our <a href="/law-school-success/cold-calling-in-law-school-what-to-say-when-not-ready">cold calling guide</a> covers what to do when you're called on unprepared.</p>
+<p><strong>How many hours should I actually be studying?</strong> It depends on the standard you're measuring against -- see our <a href="/law-school-success/how-many-hours-should-you-study-in-law-school">study hours guide</a>, which compares the ABA's formal credit-hour standard against real survey data on what students actually report studying.</p>
+<p><strong>What's the difference between CREAC and IRAC?</strong> Both organize legal analysis the same way; CREAC leads with the conclusion up front and restates it at the end, while IRAC states the issue first. Which one to use often comes down to your professor's or firm's preference.</p>
+<p><strong>When should I start outlining?</strong> Our <a href="/law-school-success/how-to-outline-for-law-school-exams">outlining guide</a> covers timing and working templates in more depth.</p>
+`.trim(),
   },
 
   // Entertainment pillar (LEN master IA) -- new hubs, launched with the

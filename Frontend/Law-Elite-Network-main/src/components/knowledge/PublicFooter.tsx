@@ -150,8 +150,10 @@ export function PublicFooter() {
         </div>
       </div>
 
-      {/* Bottom Network Strip */}
-      <div className="bg-white py-6">
+      {/* Bottom Network Strip -- extra bottom padding so the fixed
+          CookieConsentBanner (dismissible, but visible on first load) doesn't
+          sit on top of this text before it's dismissed. */}
+      <div className="bg-white pt-6 pb-20">
         <div className="container mx-auto px-6 max-w-7xl flex flex-col md:flex-row items-center gap-4">
           <span className="font-serif text-xl font-bold text-slate-900 flex items-center gap-1">
             Law Elite <span className="text-slate-500">Network.</span>

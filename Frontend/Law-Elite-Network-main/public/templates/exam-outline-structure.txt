@@ -1,0 +1,30 @@
+EXAM OUTLINE STRUCTURE
+Law Elite Network -- Law School Success
+
+For each major topic in the course, repeat this structure:
+
+TOPIC: [e.g., Negligence]
+
+  Rule Statement:
+  (The black-letter rule, stated the way you'd write it in a CREAC/IRAC "Rule" section.)
+
+  Elements:
+  1.
+  2.
+  3.
+  (Break the rule into its component parts -- most exam questions test one element at a time.)
+
+  Case Anchor(s):
+  (The one or two cases that best illustrate this rule -- not every case you read, just the ones you'd actually cite.)
+
+  Common Exam Traps:
+  (Fact patterns that look like they satisfy the rule but don't, or vice versa -- the distinctions professors like to test.)
+
+  Counterarguments / Exceptions:
+  (What the other side would argue, and any recognized exceptions to the general rule.)
+
+
+---
+Repeat this block once per topic, then arrange topics in the order your course covered them (or the order your professor's exam tends to test them, if past exams are available).
+
+See our guide: /law-school-success/how-to-outline-for-law-school-exams

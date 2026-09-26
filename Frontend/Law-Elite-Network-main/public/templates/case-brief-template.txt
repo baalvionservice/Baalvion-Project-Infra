@@ -1,0 +1,40 @@
+CASE BRIEF TEMPLATE
+Law Elite Network -- Law School Success
+
+Case Name & Citation:
+
+
+Facts:
+(Who did what to whom, and what happened as a result -- only the facts that matter to the legal issue.)
+
+
+Procedural Posture:
+(How did this case get to the court that decided it -- e.g., appeal from summary judgment, review of a motion to dismiss?)
+
+
+Issue:
+(The precise legal question the court had to answer, framed as a yes/no question if possible.)
+
+
+Rule:
+(The legal rule the court applied or announced.)
+
+
+Holding:
+(The court's actual answer to the Issue -- this is what has binding precedential effect.)
+
+
+Reasoning:
+(Why the court reached that holding -- the analysis connecting the Rule to these Facts.)
+
+
+Dicta (if any):
+(Commentary or reasoning that went beyond what was necessary to decide the case -- not binding, but sometimes useful.)
+
+
+Disposition:
+(What happened procedurally as a result -- affirmed, reversed, remanded, etc.)
+
+
+---
+See our guide: /law-school-success/how-to-brief-a-case-annotated-examples

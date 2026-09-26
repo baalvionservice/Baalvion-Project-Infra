@@ -17,6 +17,10 @@ import { CategoryContent } from './CategoryContent';
 import { CURRENT_CATEGORY_SLUGS } from '@/lib/category-slugs';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { KeyLegalTerms } from '@/components/knowledge/KeyLegalTerms';
+import { CategoryExpertiseByline } from './CategoryExpertiseByline';
+import { extractFaqSection } from '@/lib/seo/faq-section-extractor';
+import { FrequentlyAskedQuestions } from '@/components/knowledge/FrequentlyAskedQuestions';
+import { LawSchoolStartHere, LawSchoolTopicClusters, StudyHourPlanner } from './LawSchoolSuccessExtras';
 import { getKeyLegalTermsForCategory } from '@/lib/category-key-terms';
 import { StoryCard } from '@/components/knowledge/news/StoryCard';
 import { LatestRail } from '@/components/knowledge/news/LatestRail';
@@ -201,10 +205,40 @@ export default async function CategoryPage(
     ],
   };
 
+  // Only ever reads an editor-authored "Frequently Asked Questions" section
+  // out of descriptionHtml -- same extractor an article's body uses, see
+  // key-takeaways-extractor.ts's doc comment for why this never generates
+  // pairs from the surrounding prose.
+  const { pairs: faqPairs, html: descriptionHtmlWithoutFaq } = category.descriptionHtml
+    ? extractFaqSection(category.descriptionHtml)
+    : { pairs: [], html: '' };
+  const faqLd = faqPairs.length
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqPairs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        })),
+      }
+    : null;
+
+  // Splits off the hub's opening `<p>` so Key Terms can sit right under the
+  // intro, ahead of the rest of the prose, instead of ending up wherever the
+  // prose happens to end (which is right before the article grid on a
+  // longer hub -- exactly the "reading flow interrupted by reference
+  // content" problem the bottom-of-page appendix section is fixing for the
+  // author bio and external sources).
+  const firstParagraphEnd = descriptionHtmlWithoutFaq.indexOf('</p>');
+  const introHtml = firstParagraphEnd === -1 ? descriptionHtmlWithoutFaq : descriptionHtmlWithoutFaq.slice(0, firstParagraphEnd + 4);
+  const restOfDescriptionHtml = firstParagraphEnd === -1 ? '' : descriptionHtmlWithoutFaq.slice(firstParagraphEnd + 4);
+
   return (
     <div className="min-h-screen bg-white pt-[60px] lg:pt-[96px]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
+      {faqLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />}
       <main className="pb-24">
         {/* Category masthead */}
         <section className="border-b-4 border-[#E13131] bg-slate-900 text-white shadow-md">
@@ -238,8 +272,27 @@ export default async function CategoryPage(
           <div className="container mx-auto px-4 sm:px-6 max-w-7xl py-10">
             <div
               className="prose-legal max-w-3xl"
-              dangerouslySetInnerHTML={{ __html: unwrapRetiredLinks(category.descriptionHtml) }}
+              dangerouslySetInnerHTML={{ __html: unwrapRetiredLinks(introHtml) }}
             />
+          </div>
+        )}
+
+        <KeyLegalTerms
+          title={`Key Terms in ${category.name}`}
+          terms={getKeyLegalTermsForCategory(categorySlug)}
+        />
+
+        {category.descriptionHtml && (
+          <div className="container mx-auto px-4 sm:px-6 max-w-7xl pb-10">
+            <div
+              className="prose-legal max-w-3xl"
+              dangerouslySetInnerHTML={{ __html: unwrapRetiredLinks(restOfDescriptionHtml) }}
+            />
+            {faqPairs.length > 0 && (
+              <div className="prose-legal max-w-3xl mt-2">
+                <FrequentlyAskedQuestions pairs={faqPairs} />
+              </div>
+            )}
           </div>
         )}
 
@@ -254,10 +307,6 @@ export default async function CategoryPage(
             <EntertainmentTypeHub entities={entities} />
           </div>
         )}
-
-        <div className="container mx-auto px-4 sm:px-6 max-w-7xl py-6">
-          <AdSlot slotId={CATEGORY_AD_SLOT_ID} format="horizontal" placement="category-hero" fullWidthResponsive minHeight="100px" />
-        </div>
 
         {spotlightLead && (
           <div className="container mx-auto px-4 sm:px-6 max-w-7xl pb-10">
@@ -278,10 +327,25 @@ export default async function CategoryPage(
           </div>
         )}
 
-        <KeyLegalTerms
-          title={`Key Terms in ${category.name}`}
-          terms={getKeyLegalTermsForCategory(categorySlug)}
-        />
+        {/* Moved below the featured spotlight -- an empty ad slot above the
+            fold, before any real content, pushed the featured article out of
+            the initial viewport. */}
+        <div className="container mx-auto px-4 sm:px-6 max-w-7xl py-6">
+          <AdSlot slotId={CATEGORY_AD_SLOT_ID} format="horizontal" placement="category-hero" fullWidthResponsive minHeight="100px" />
+        </div>
+
+        {categorySlug === 'law-school-success' && (
+          <div className="container mx-auto px-4 sm:px-6 max-w-7xl pb-10 space-y-10">
+            <LawSchoolStartHere />
+            <StudyHourPlanner />
+          </div>
+        )}
+
+        {categorySlug === 'law-school-success' ? (
+          <div className="container mx-auto px-4 sm:px-6 max-w-7xl pb-10">
+            <LawSchoolTopicClusters />
+          </div>
+        ) : null}
 
         <CategoryContent
           categorySlug={categorySlug}
@@ -290,6 +354,32 @@ export default async function CategoryPage(
           bundledArticles={bundledForSpotlight.map(({ content, ...card }: any) => card)}
           excludeSlugs={spotlightExcludeSlugs}
         />
+
+        {/* Reference/appendix content -- external sources, author bio --
+            moved below the article grid so the main educational text flows
+            directly into the guides it's introducing, instead of an
+            interruption right before them. Key Terms stays above (moved up
+            for personal-injury-lawyer per an earlier, still-standing ask). */}
+        {category.authoritativeSources && category.authoritativeSources.length > 0 && (
+          <div className="container mx-auto px-4 sm:px-6 max-w-7xl py-10">
+            <div className="prose-legal max-w-3xl">
+              <h2>Authoritative Sources &amp; Further Reading</h2>
+              <ul>
+                {category.authoritativeSources.map((s) => (
+                  <li key={s.href}>
+                    <a href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a> — {s.note}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+
+        {category.descriptionHtml && (
+          <div className="container mx-auto px-4 sm:px-6 max-w-7xl pb-10">
+            <CategoryExpertiseByline categoryName={category.name} />
+          </div>
+        )}
       </main>
 
       <PublicFooter />
