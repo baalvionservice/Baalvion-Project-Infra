@@ -8,7 +8,7 @@
  * enforced; this guard keeps those from ever reaching next/image.
  */
 
-const ALLOWED_IMAGE_HOSTS = new Set(["imperialpedia.com", "api.baalvion.com"]);
+const ALLOWED_IMAGE_HOSTS = new Set(["legacy.imperialpedia.com", "api.baalvion.com"]);
 
 /** True if `url` is on an allowlisted host next/image is configured to optimize. */
 export function isAllowedImageHost(url: string | null | undefined): boolean {

@@ -7,20 +7,20 @@
 
 ## Key sections
 
-- Personal Finance: https://imperialpedia.com/personal-finance
-- Budgeting: https://imperialpedia.com/budgeting
-- Investing & Markets: https://imperialpedia.com/investing
-- Retirement: https://imperialpedia.com/retirement
-- Taxes: https://imperialpedia.com/taxes
-- Crypto: https://imperialpedia.com/crypto
-- World markets & business news: https://imperialpedia.com/world
-- Latest news: https://imperialpedia.com/news
+- Personal Finance: https://legacy.imperialpedia.com/personal-finance
+- Budgeting: https://legacy.imperialpedia.com/budgeting
+- Investing & Markets: https://legacy.imperialpedia.com/investing
+- Retirement: https://legacy.imperialpedia.com/retirement
+- Taxes: https://legacy.imperialpedia.com/taxes
+- Crypto: https://legacy.imperialpedia.com/crypto
+- World markets & business news: https://legacy.imperialpedia.com/world
+- Latest news: https://legacy.imperialpedia.com/news
 
 ## Sitemaps
 
-- https://imperialpedia.com/sitemap.xml
-- https://imperialpedia.com/news-sitemap.xml
-- https://imperialpedia.com/feed.xml
+- https://legacy.imperialpedia.com/sitemap.xml
+- https://legacy.imperialpedia.com/news-sitemap.xml
+- https://legacy.imperialpedia.com/feed.xml
 
 ## Usage
 

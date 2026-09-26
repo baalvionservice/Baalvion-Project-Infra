@@ -451,7 +451,7 @@ const nextConfig: NextConfig = {
               // Sources widget script (see layout.tsx / PreferredSourceButton) injects as an
               // <img> -- unlisted here it CSP-blocked on every page the widget renders on,
               // confirmed via a live headless-browser console-error sweep.
-              "img-src 'self' data: https://imperialpedia.com https://api.baalvion.com https://www.google-analytics.com https://*.googlesyndication.com https://*.g.doubleclick.net https://*.adtrafficquality.google https://www.gstatic.com",
+              "img-src 'self' data: https://legacy.imperialpedia.com https://api.baalvion.com https://www.google-analytics.com https://*.googlesyndication.com https://*.g.doubleclick.net https://*.adtrafficquality.google https://www.gstatic.com",
               "font-src 'self'",
               // Dev: allow the local imperialpedia-service (:3004) and cms-service (:3018)
               // that client components (Market Movers, community, search) fetch directly.
@@ -521,7 +521,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "imperialpedia.com",
+        hostname: "legacy.imperialpedia.com",
         port: "",
         pathname: "/**",
       },

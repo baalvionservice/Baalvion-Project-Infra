@@ -9,8 +9,8 @@ export const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'Imperialpedia',
-    url: 'https://imperialpedia.com',
-    logo: 'https://imperialpedia.com/logo.png',
+    url: 'https://legacy.imperialpedia.com',
+    logo: 'https://legacy.imperialpedia.com/logo.png',
     sameAs: [
       'https://twitter.com/imperialpedia',
       'https://github.com/imperialpedia',
@@ -90,7 +90,7 @@ export const structuredData = {
     publisher: {
       '@type': 'Organization',
       name: 'Imperialpedia',
-      logo: { '@type': 'ImageObject', url: 'https://imperialpedia.com/logo.png' },
+      logo: { '@type': 'ImageObject', url: 'https://legacy.imperialpedia.com/logo.png' },
     },
     datePublished: data.datePublished,
     dateModified: data.dateModified || data.datePublished,
@@ -159,7 +159,7 @@ export const structuredData = {
       worksFor: {
         '@type': 'Organization',
         name: 'Imperialpedia',
-        url: 'https://imperialpedia.com',
+        url: 'https://legacy.imperialpedia.com',
       },
     },
   }),
