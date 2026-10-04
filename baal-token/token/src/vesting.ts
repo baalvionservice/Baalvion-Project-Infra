@@ -7,16 +7,24 @@
 //     month, always counted from the TGE (no drift).
 //   - tgeUnlockPercent of the allocation is released at TGE.
 //   - Nothing else is released until the cliff ends (TGE + cliffMonths).
-//   - The remainder then vests linearly, per second, until
-//     cliff end + linearMonths. Amounts are floored, so a schedule can lag the
-//     ideal line by less than one base unit but can never exceed it, and the
-//     final timestamp releases exactly the whole allocation.
+//   - The remainder then vests at a constant whole-number rate per second,
+//     r = floor(linear total / D) with D = end - cliff end, until
+//     cliff end + linearMonths. Any remainder R = total - r * D is released at
+//     the end timestamp together with the last second's amount, so nothing is
+//     ever released early, the schedule never exceeds the allocation, and the
+//     end timestamp releases exactly the whole allocation (ADR-013, Option A).
+//   - adr006ContinuousVested is the superseded floor(A * s / D) formula, kept
+//     only to measure the discrepancy.
 
 import { parsePercentToBps, bpsOf } from './units.ts';
 
 export const MAX_CLIFF_MONTHS = 120;
-/** Nothing before the cliff, no lump sum at it, continuous linear release after it (ADR-006). */
-export const RELEASE_SHAPE = 'zero-before-cliff-then-continuous-linear';
+/**
+ * Nothing before the cliff, no lump sum at it, a constant per-second rate after it, and the
+ * mathematical remainder released at the end timestamp (ADR-013, Option A). This is NOT the
+ * superseded continuous ADR-006 formula.
+ */
+export const RELEASE_SHAPE = 'zero-before-cliff-then-constant-rate-with-final-remainder';
 export const MONTH_COUNTING = 'calendar-months-utc-from-tge';
 export const MAX_LINEAR_MONTHS = 240;
 
@@ -104,9 +112,30 @@ export function vestedAmount(
   if (at >= vestingEnd) return allocation;
 
   const linearTotal = allocation - atTge;
-  const elapsed = BigInt(at - cliffEnd);
   const duration = BigInt(vestingEnd - cliffEnd);
-  return atTge + (linearTotal * elapsed) / duration;
+  const perSecond = linearTotal / duration;
+  return atTge + perSecond * BigInt(at - cliffEnd);
+}
+
+/**
+ * The superseded ADR-006 formula floor(A * (t - c) / (e - c)). Not authoritative: it exists so
+ * the discrepancy with the approved constant-rate schedule can be measured and tested.
+ */
+export function adr006ContinuousVested(
+  allocation: bigint,
+  params: VestingParams,
+  tge: number,
+  at: number,
+): bigint {
+  if (allocation < 0n) throw new RangeError('allocation must not be negative');
+  assertTimestamp(tge, 'tge');
+  assertTimestamp(at, 'at');
+  if (at < tge) return 0n;
+  const atTge = bpsOf(allocation, params.tgeUnlockBps);
+  const { cliffEnd, vestingEnd } = vestingBoundaries(tge, params);
+  if (at <= cliffEnd) return atTge;
+  if (at >= vestingEnd) return allocation;
+  return atTge + ((allocation - atTge) * BigInt(at - cliffEnd)) / BigInt(vestingEnd - cliffEnd);
 }
 
 /** Vested minus already claimed. Rejects impossible claim histories. */

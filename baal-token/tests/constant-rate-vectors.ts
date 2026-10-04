@@ -1,6 +1,7 @@
 // Golden vectors for Option A (ADR-013), generated once by an independent Python
 // implementation (datetime/calendar for months, int for the arithmetic) and frozen here.
-// w = constant-rate vested amount, v = ADR-006 floor(A*(t-c)/(e-c)). Do not edit by hand.
+// w = approved Option A amount W(t) (authoritative), v = superseded ADR-006 floor(A*(t-c)/(e-c)),
+// kept only to measure the discrepancy. Do not edit by hand.
 
 export interface RateVector {
   readonly tge: string;

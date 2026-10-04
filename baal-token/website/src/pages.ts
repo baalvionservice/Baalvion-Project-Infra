@@ -17,7 +17,7 @@ function vestingBlock(doc: AllocationDocument): string {
     const v = a.vesting;
     const text =
       v.type === 'cliff-linear'
-        ? `${v.tgeUnlockPercent}% at the TGE, nothing for ${v.cliffMonths} months (the cliff), then released linearly over ${v.linearMonths} months.`
+        ? `${v.tgeUnlockPercent}% at the TGE, nothing for ${v.cliffMonths} months (the cliff), then released at a constant rate per second over ${v.linearMonths} months, with any remainder released at the end.`
         : v.type === 'none'
           ? 'Fully released at the TGE.'
           : 'Release schedule TBD (not yet approved or published).';
@@ -108,7 +108,7 @@ ${allocationRows(doc)}
       title: 'Vesting',
       description: 'Vesting schedule for BAAL allocations.',
       body: `<h1>Vesting</h1>
-<p>Only the founder and team schedule has been approved. Nothing is claimable for the first 12 months and there is no lump sum at the cliff. After month 12, tokens vest continuously, per second, reaching 100% at month 48. Months are calendar months in UTC counted from the TGE. Every other allocation's schedule is TBD.</p>
+<p>Only the founder and team schedule has been approved. Nothing is claimable for the first 12 months and there is no lump sum at the cliff. After month 12, tokens are released at a constant whole-number rate per second, and any rounding remainder is released at month 48, so 100% is reached exactly at month 48. This is the approved constant-rate-with-final-remainder schedule. It is <strong>not identical</strong> to the previous continuous formula: it never releases earlier, and trails it by less than 0.06 BAAL at most. Months are calendar months in UTC counted from the TGE. Every other allocation's schedule is TBD.</p>
 ${vestingBlock(doc)}
 <p>The schedule is currently a specification with automated tests. <strong>No on-chain vesting enforcement exists yet and the choice of one is still open.</strong> Until a verified solution is chosen, this schedule is a specification only.</p>`,
     },

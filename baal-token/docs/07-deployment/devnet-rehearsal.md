@@ -44,7 +44,7 @@ Distribute to the allocation role accounts in the amounts from `allocation.json`
 
 ## 9. Vesting setup
 
-Configure the chosen enforcement for the founder allocation per ADR-006 with absolute `c` and `e`. Blocked until ADR-008 is decided. Verify the on-chain schedule independently against `V(t)` at several times, including the second before and after the cliff.
+Configure the chosen enforcement for the founder allocation per ADR-013 (Option A) with absolute `c` and `e`. Blocked until ADR-008 is decided. Verify the on-chain schedule independently against `W(t)` at several times, including `c - 1`, `c`, `c + 1`, `e - 1`, `e` and `e + 1`.
 
 ## 10. Authority verification
 

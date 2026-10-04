@@ -1,11 +1,13 @@
 // Schedule-compatibility oracle (specification and test use only).
 //
-// Compares a candidate vesting model against the BAAL founder formula
-// V(t) = floor(A * (t - c) / (e - c)), zero for t <= c, at fixed checkpoints.
+// Compares a candidate vesting model against the approved BAAL founder schedule
+// (ADR-013 Option A): W(t) = r * (t - c) with r = floor(A / (e - c)), zero for t <= c, and the
+// remainder released at e. The superseded ADR-006 formula V(t) = floor(A * (t - c) / (e - c))
+// is kept only as legacyReferenceVested to measure the discrepancy.
 // The candidate models below are generic mathematical shapes, NOT claims about
 // any real provider: what a provider actually does is UNKNOWN until verified.
 
-import { addMonthsUtc, vestedAmount } from './vesting.ts';
+import { addMonthsUtc, adr006ContinuousVested, vestedAmount } from './vesting.ts';
 import type { VestingParams } from './vesting.ts';
 
 export const FOUNDER_PARAMS: VestingParams = {
@@ -75,8 +77,14 @@ export interface CheckpointResult {
   readonly match: boolean;
 }
 
+/** The authoritative schedule: ADR-013 Option A. */
 export function referenceVested(allocation: bigint, tge: number, at: number): bigint {
   return vestedAmount(allocation, FOUNDER_PARAMS, tge, at);
+}
+
+/** The superseded ADR-006 continuous formula; never used as a gate reference. */
+export function legacyReferenceVested(allocation: bigint, tge: number, at: number): bigint {
+  return adr006ContinuousVested(allocation, FOUNDER_PARAMS, tge, at);
 }
 
 export function compareModel(model: ScheduleModel, allocation: bigint): CheckpointResult[] {
@@ -93,18 +101,23 @@ export const isFullMatch = (results: readonly CheckpointResult[]): boolean =>
 
 /**
  * Absolute-timestamp model: start c and end e are computed offline from the
- * calendar and supplied to a per-second linear release with floor rounding.
- * This is the only shape that can be exactly equivalent.
+ * calendar and supplied to a 1-second constant-rate release with the remainder
+ * at e. This is the only shape that equals the approved schedule (Option A).
  */
-export const absoluteLinearModel: ScheduleModel = (tge, allocation) => {
+export const absoluteConstantRateModel: ScheduleModel = (tge, allocation) => {
   const c = cliff(tge);
   const e = end(tge);
+  const rate = allocation / BigInt(e - c);
   return (at) => {
     if (at <= c) return 0n;
     if (at >= e) return allocation;
-    return (allocation * BigInt(at - c)) / BigInt(e - c);
+    return rate * BigInt(at - c);
   };
 };
+
+/** The superseded ADR-006 continuous floor formula, as a model (it is NOT the reference). */
+export const legacyContinuousModel: ScheduleModel = (tge, allocation) => (at) =>
+  legacyReferenceVested(allocation, tge, at);
 
 /** Fixed-duration months (e.g. 30.4 days) instead of calendar months. */
 export const fixedDurationMonthModel =
@@ -112,10 +125,11 @@ export const fixedDurationMonthModel =
   (tge, allocation) => {
     const c = tge + 12 * monthSeconds;
     const e = tge + 48 * monthSeconds;
+    const rate = allocation / BigInt(e - c);
     return (at) => {
       if (at <= c) return 0n;
       if (at >= e) return allocation;
-      return (allocation * BigInt(at - c)) / BigInt(e - c);
+      return rate * BigInt(at - c);
     };
   };
 
@@ -125,11 +139,12 @@ export const periodicUnlockModel =
   (tge, allocation) => {
     const c = cliff(tge);
     const e = end(tge);
+    const rate = allocation / BigInt(e - c);
     return (at) => {
       if (at <= c) return 0n;
       if (at >= e) return allocation;
       const stepped = Math.floor((at - c) / periodSeconds) * periodSeconds;
-      return (allocation * BigInt(stepped)) / BigInt(e - c);
+      return rate * BigInt(stepped);
     };
   };
 
@@ -196,8 +211,8 @@ export function maxDeviation(
 }
 
 /**
- * True when a constant per-period staircase can equal the reference at every
- * second: it needs (e - c) to divide the allocation exactly.
+ * True when a constant per-second rate would equal the superseded ADR-006 continuous formula at
+ * every second: it needs (e - c) to divide the allocation exactly (it never does for BAAL).
  */
 export const constantRateIsExact = (allocation: bigint, tge: number): boolean =>
   allocation % BigInt(end(tge) - cliff(tge)) === 0n;

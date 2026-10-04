@@ -39,7 +39,7 @@ describe('allocation.json (single source of truth)', () => {
     assert.deepEqual(founder?.vesting, {
       type: 'cliff-linear',
       status: 'approved',
-      releaseShape: 'zero-before-cliff-then-continuous-linear',
+      releaseShape: 'zero-before-cliff-then-constant-rate-with-final-remainder',
       monthCounting: 'calendar-months-utc-from-tge',
       cliffMonths: 12,
       linearMonths: 36,

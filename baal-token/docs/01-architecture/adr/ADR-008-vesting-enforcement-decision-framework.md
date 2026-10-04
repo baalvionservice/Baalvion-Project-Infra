@@ -31,7 +31,16 @@ The decision remains **OPEN**. Resolving it needs a founder decision on schedule
 
 ## Phase 5 update (2026-10-04, local design only)
 
-[ADR-013](ADR-013-vesting-decision-options.md) compares the three options the founder named: (A) a 1-second constant-rate schedule with the remainder released at `e`, (B) a purpose-built, independently audited vesting program, (C) waiting for another provider that passes every gate. It specifies Option A's exact formula and golden vectors, Option B's minimum security specification and Option C's eight gates, and proposes A for the schedule semantics, enforced by a provider chosen under C's gates, with B as the contingency. **That is a proposal.** The decision remains **OPEN**, no provider is selected, nothing is deployed, `allocation.json` still records `enforcement.status: "open"`, no gate is weakened (G7 still compares against ADR-006's `V(t)`), and production remains blocked.
+[ADR-013](ADR-013-vesting-decision-options.md) compared three options: (A) a 1-second constant-rate schedule with the remainder released at `e`, (B) a purpose-built, independently audited vesting program, (C) waiting for another provider that passes every gate. It specified Option A's formula and vectors, Option B's minimum security specification and Option C's gates.
+
+## Phase 6 update (2026-10-04): schedule decided, enforcement still OPEN
+
+The founder accepted **Option A** as the founder vesting schedule and kept provider selection open. This changes the target the gates measure (G7 now means exact Option A compatibility, `W(t)`), and nothing else:
+
+- **This ADR remains OPEN until an actual enforcement mechanism passes every gate.** No provider is selected; `selectedProvider` stays null and `enforcement.status` stays `"open"`.
+- All eight gates stay mandatory: deployed program identified; deployed binary/source relationship verified; audit covering the exact deployed version; upgrade/admin authority classified; cancellation/seizure behaviour verified from authoritative evidence; public verification; exact Option A schedule compatibility demonstrated; no unresolved critical blocker. **UNKNOWN is not PASS**, and an audit's scope is never inferred from the existence of a report.
+- Re-evaluation against Option A (2026-10-04, evidence recorded in `token/vesting-providers.json`): **no candidate passes.** Bonfida fails G7. Jupiter Lock and Streamflow are UNKNOWN on G7 (a 1-second schedule is expressible on paper but not demonstrated on the deployed programs) and fail or cannot pass G2, G3, G4, G5, G6 and G8 on current evidence.
+- **No gate is weakened.** If no existing provider satisfies every gate, **Option B is required before production.** On current evidence that is the situation. Option B is not started: no custom program is created, no key or wallet exists, nothing is signed or deployed.
 
 ## Rationale
 

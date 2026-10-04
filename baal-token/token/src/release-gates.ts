@@ -13,7 +13,10 @@ export function tgeBlockers(
   const recommended = providers.candidates.filter(
     (c: Candidate) => c.recommendation === 'RECOMMENDED',
   );
-  if (recommended.length === 0) blockers.push('no vesting provider is RECOMMENDED');
+  if (recommended.length === 0)
+    blockers.push(
+      'no vesting provider is RECOMMENDED: Option B (purpose-built, independently audited vesting) is required before production unless a provider passes every gate',
+    );
   const selected = (providers.decision as { selectedProvider: string | null }).selectedProvider;
   if (selected === null) blockers.push('no vesting provider selected');
   if (enforcementStatus !== 'closed')

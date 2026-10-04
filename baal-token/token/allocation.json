@@ -28,7 +28,7 @@
       "vesting": {
         "type": "cliff-linear",
         "status": "approved",
-        "releaseShape": "zero-before-cliff-then-continuous-linear",
+        "releaseShape": "zero-before-cliff-then-constant-rate-with-final-remainder",
         "monthCounting": "calendar-months-utc-from-tge",
         "cliffMonths": 12,
         "linearMonths": 36,
@@ -138,7 +138,7 @@
   },
   "enforcement": {
     "status": "open",
-    "note": "No audited on-chain vesting provider has been verified. Multisig custody is not on-chain vesting and is not recorded as equivalent (ADR-008)."
+    "note": "No on-chain enforcement mechanism has passed every gate. Multisig custody is not on-chain vesting and is not recorded as equivalent (ADR-008). Option B (purpose-built audited vesting) is required before production if no provider passes (ADR-013)."
   },
   "operationalRoles": [
     {

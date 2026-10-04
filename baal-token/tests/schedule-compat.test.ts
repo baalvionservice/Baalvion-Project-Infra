@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  absoluteLinearModel,
+  absoluteConstantRateModel,
   CHECKPOINT_IDS,
   compareModel,
   fixedDurationMonthModel,
@@ -28,7 +28,7 @@ describe('schedule compatibility oracle', () => {
   });
 
   it('reference values at the cliff boundary: zero before and at, positive after', () => {
-    const r = Object.fromEntries(compareModel(absoluteLinearModel, A).map((x) => [x.id, x]));
+    const r = Object.fromEntries(compareModel(absoluteConstantRateModel, A).map((x) => [x.id, x]));
     assert.equal(r['tge']!.reference, 0n);
     assert.equal(r['one-second-before-cliff']!.reference, 0n);
     assert.equal(r['exact-cliff']!.reference, 0n);
@@ -37,7 +37,7 @@ describe('schedule compatibility oracle', () => {
   });
 
   it('absolute calendar-derived timestamps with per-second floor release match at every checkpoint', () => {
-    assert.equal(isFullMatch(compareModel(absoluteLinearModel, A)), true);
+    assert.equal(isFullMatch(compareModel(absoluteConstantRateModel, A)), true);
   });
 
   it('a fixed 30.4-day month is a mismatch and is detected', () => {

@@ -1,6 +1,8 @@
-# Vesting provider evaluation (Phase 4: verified online, no provider qualifies)
+# Vesting provider evaluation (Phase 4 research, re-evaluated against Option A in Phase 6: no provider qualifies)
 
-**Status: the decision is OPEN ([ADR-008](../01-architecture/adr/ADR-008-vesting-enforcement-decision-framework.md)). No candidate passes every mandatory gate, so none is RECOMMENDED. Production deployment remains blocked until all release gates are satisfied.**
+**Status (Phase 6, 2026-10-04): the founder approved Option A as the founder schedule ([ADR-013](../01-architecture/adr/ADR-013-vesting-decision-options.md)); provider selection stays OPEN, no provider is selected, and every gate stays mandatory (UNKNOWN is not PASS). On current evidence no candidate passes, so Option B (a purpose-built, independently audited program) is required before production. Nothing is created or deployed.**
+
+**Phase 4 status (superseded where it mentions the old formula): the decision is OPEN ([ADR-008](../01-architecture/adr/ADR-008-vesting-enforcement-decision-framework.md)). No candidate passes every mandatory gate, so none is RECOMMENDED. Production deployment remains blocked until all release gates are satisfied.**
 
 Verification date for every fact below: **2026-10-04**. Machine-readable record: [token/vesting-providers.json](../../token/vesting-providers.json), checked by `token/src/providers.ts` (every PASS/FAIL fact carries dated https evidence; a gate cannot be PASS unless its facts, audit scope and schedule comparison support it; RECOMMENDED needs all eight gates PASS).
 
@@ -18,7 +20,7 @@ Read-only only: public documentation, public source repositories, the audit PDFs
 | G4 Upgrade / admin authority      | UNKNOWN                    | UNKNOWN                    | UNKNOWN                    |
 | G5 Cancellation / seizure         | UNKNOWN                    | UNKNOWN                    | UNKNOWN                    |
 | G6 Public verification            | **FAIL**                   | **FAIL**                   | UNKNOWN                    |
-| G7 Exact BAAL schedule            | **FAIL**                   | **FAIL**                   | **FAIL**                   |
+| G7 Exact Option A schedule        | UNKNOWN (was FAIL)         | UNKNOWN (was FAIL)         | **FAIL**                   |
 | G8 No unresolved critical blocker | UNKNOWN                    | UNKNOWN                    | UNKNOWN                    |
 | **Status**                        | NOT RECOMMENDED (has FAIL) | NOT RECOMMENDED (has FAIL) | NOT RECOMMENDED (has FAIL) |
 
@@ -93,50 +95,56 @@ Only serious additional candidate found (public source, a published audit, live 
 
 Not evaluated further: unaudited or hobby repositories surfaced by search (no published security evidence).
 
-## 4. Exact schedule compatibility
+## 4. Exact schedule compatibility (Option A)
 
-Target: `V(t) = floor(A x (t - c)/(e - c))`, `c` = TGE + 12 calendar months, `e` = TGE + 48 calendar months, `A` = 150,000,000 BAAL = 1.5 x 10^17 base units.
+Target (approved, ADR-013): `W(t) = r x (t - c)` for `c < t < e`, `r = floor(A / D)`, `D = e - c`, 0 at and before `c`, `A` at and after `e` (the remainder `R` is released at `e`). `c` = TGE + 12 calendar months, `e` = TGE + 48 calendar months, `A` = 150,000,000 BAAL = 1.5 x 10^17 base units. The previous continuous formula `V(t) = floor(A x (t - c)/(e - c))` is superseded and is not identical to `W(t)`.
 
-**Proof that no constant-step staircase is exact.** Jupiter Lock and Streamflow both release `q` base units per period of `p` seconds. Matching the reference at every second requires `q x s = floor(A x s/D)` for all `s` up to `D = e - c`, hence `p = 1`, `q x D = A`, so `D` must divide `A`. `D = N x 86,400` with `N` in {1095, 1096} (36 calendar months contain at most one leap day). `86,400 = 2^7 x 3^3 x 5^2`, while `A = 2^16 x 3 x 5^17` has a single factor of 3 (and 73 or 137 also divide `N`). So `D` never divides `A`. `token/tests/release-gates.test.ts` also checks this over six years of daily TGE dates.
+**What changed.** Phase 4 recorded G7 = FAIL because no constant-step staircase equals `V(t)` (`D` never divides `A`). Against `W(t)` that argument no longer applies: a 1-second staircase with the remainder released at `e` is, mathematically, `W(t)` itself. So G7 is no longer a mathematical impossibility for Jupiter Lock or Streamflow. It is **UNKNOWN, not PASS**, because the evidence is documentation and audited-era or SDK-mirror source, not demonstrated behaviour of the deployed programs:
 
-**Best alternative configuration** (not equivalent): 1-second period, `q = floor(A/D)`, the remainder released once at `e` (a second escrow on Jupiter; the "after end_time everything is claimable" rule on Streamflow). Probe results for TGE 2026-10-04T00:00:00Z (`c` = 2027-10-04, `e` = 2030-10-04), `D` = 94,694,400 s (1096 days: the window contains 29 Feb 2028), in base units (1 BAAL = 10^9):
+- **Jupiter Lock:** frequency 1, `amount_per_period = r`, `number_of_period = D`, plus a second escrow with `cliff_time = e` and `cliff_unlock_amount = R`. On the audited-era formula this equals `W(t)` at all 12 oracle checkpoints. The deployed program (redeployed 2025-09-23) differs from the audited commit and was not shown to behave identically.
+- **Streamflow:** one stream with period 1 s, `amount_per_period = r`, start `c`. The documented rule "after end_time everything remaining is claimable" gives the remainder, but whether it is claimable at exactly `e` or only strictly after is not established (checkpoint `final-vesting-timestamp` is recorded `unknown`). The documented 30.4-day month constrains only the UI. The program is closed source.
+- **Bonfida Token Vesting:** still **FAIL**. It releases explicit `(time, amount)` lumps; a 1-second schedule needs about 94.7 million entries against a limit of about 655,360. A daily table releases 0 at `c + 1 s` where `W(c + 1) = r`.
 
-| Probe                                                                | Reference V(t)          | Jupiter best staircase  | Result                     |
-| -------------------------------------------------------------------- | ----------------------- | ----------------------- | -------------------------- |
-| c - 1 s                                                              | 0                       | 0                       | match                      |
-| c                                                                    | 0                       | 0                       | match                      |
-| c + 1 s                                                              | 1,584,042,984           | 1,584,042,984           | match                      |
-| c + 30 d                                                             | 4,105,839,416,058,394   | 4,105,839,414,528,000   | **mismatch** (-1,530,394)  |
-| c + 31 d                                                             | 4,242,700,729,927,007   | 4,242,700,728,345,600   | **mismatch** (-1,581,407)  |
-| c + 90 d                                                             | 12,317,518,248,175,182  | 12,317,518,243,584,000  | **mismatch** (-4,591,182)  |
-| c + 12 mo                                                            | 50,091,240,875,912,408  | 50,091,240,857,241,600  | **mismatch** (-18,670,808) |
-| c + 24 mo                                                            | 100,045,620,437,956,204 | 100,045,620,400,665,600 | **mismatch** (-37,290,604) |
-| c + 36 mo (= e)                                                      | 150,000,000,000,000,000 | 150,000,000,000,000,000 | match                      |
-| TGE + 47 mo (47 months after TGE; "47 months after c" lies past `e`) | 145,894,160,583,941,605 | 145,894,160,529,561,600 | **mismatch** (-54,380,005) |
-| e - 1 s                                                              | 149,999,998,415,957,015 | 149,999,998,360,046,616 | **mismatch** (-55,910,399) |
-| e                                                                    | 150,000,000,000,000,000 | 150,000,000,000,000,000 | match                      |
+Probe results for TGE 2026-10-04T00:00:00Z (`c` = 2027-10-04, `e` = 2030-10-04, `D` = 94,694,400 s = 1096 days because the window contains 29 Feb 2028), in base units (1 BAAL = 10^9). The "Jupiter documented config" column is the two-escrow configuration evaluated by the oracle, not an observed on-chain result. The last column is the amount by which the superseded `V(t)` exceeds `W(t)`:
 
-Largest deviation about 5.59 x 10^7 base units = **0.056 BAAL** (3.7 x 10^-10 of `A`). It is tiny and one-sided, but it is not zero, so it is **not** mathematically equivalent: G7 = FAIL. Making this acceptable would be a **specification change** (define the founder schedule as the per-second constant rate with the remainder at `e`), which needs the founder's explicit approval and an ADR; this phase does not assume it.
+| Probe       | W(t) (Option A)         | Jupiter documented config | Superseded V(t)         | V - W      |
+| ----------- | ----------------------- | ------------------------- | ----------------------- | ---------- |
+| c - 1 s     | 0                       | 0                         | 0                       | 0          |
+| c           | 0                       | 0                         | 0                       | 0          |
+| c + 1 s     | 1,584,042,984           | 1,584,042,984             | 1,584,042,984           | 0          |
+| c + 30 d    | 4,105,839,414,528,000   | 4,105,839,414,528,000     | 4,105,839,416,058,394   | 1,530,394  |
+| c + 31 d    | 4,242,700,728,345,600   | 4,242,700,728,345,600     | 4,242,700,729,927,007   | 1,581,407  |
+| c + 90 d    | 12,317,518,243,584,000  | 12,317,518,243,584,000    | 12,317,518,248,175,182  | 4,591,182  |
+| c + 12 mo   | 50,091,240,857,241,600  | 50,091,240,857,241,600    | 50,091,240,875,912,408  | 18,670,808 |
+| c + 24 mo   | 100,045,620,400,665,600 | 100,045,620,400,665,600   | 100,045,620,437,956,204 | 37,290,604 |
+| c + 36 mo   | 150,000,000,000,000,000 | 150,000,000,000,000,000   | 150,000,000,000,000,000 | 0          |
+| TGE + 47 mo | 145,894,160,529,561,600 | 145,894,160,529,561,600   | 145,894,160,583,941,605 | 54,380,005 |
+| e - 1 s     | 149,999,998,360,046,616 | 149,999,998,360,046,616   | 149,999,998,415,957,015 | 55,910,399 |
+| e           | 150,000,000,000,000,000 | 150,000,000,000,000,000   | 150,000,000,000,000,000 | 0          |
 
-Two other shapes, same probe set:
-
-- **Streamflow documented 30.4-day months:** mismatches at 11 of 12 probes. 12 x 30.4 days is 364.8 days (calendar: 365) and 48 x 30.4 is 1459.2 days (calendar: 1461), so the model's cliff falls 0.2 day early and its end 1.8 days early: it has already released about 27,412 BAAL at the true cliff `c`, and shows the whole allocation released at `e - 1 s`.
-- **Bonfida daily table:** matches on whole-day boundaries (30/31/90 days, 12/24/36 months, `e`) but releases 0 at `c + 1 s` (reference 1,584,042,984) and is about 136,860 BAAL (1.369 x 10^14 base units) short at `e - 1 s`.
+Maximum `V - W` is `R - 1`: 55,910,399 base units (0.0559 BAAL) for a 1096-day window and 17,807,999 (0.0178 BAAL) for 1095 days.
 
 ## 5. Recommended vesting solution
 
-Phase 5 (2026-10-04, local only) compares the three ways out in [ADR-013](../01-architecture/adr/ADR-013-vesting-decision-options.md). It adds no provider facts and changes no gate.
+**None. No candidate passes every gate, and none is selected.** Phase 6 re-evaluated all three against Option A:
 
-**None.** No candidate qualifies. Every candidate fails G7; Jupiter Lock additionally fails G3 and G6; Streamflow fails G6.
+| Gate | Jupiter Lock | Streamflow | Bonfida |
+| ---- | ------------ | ---------- | ------- |
+| G7   | UNKNOWN      | UNKNOWN    | FAIL    |
+
+Jupiter Lock additionally fails G3 (its two audits cover a four-instruction 2024 commit, not the live program) and G6 (the official source repository returns 404). Streamflow fails G6 (closed-source program). G2 is UNKNOWN for all three (OtterSec verified-build reports "On chain program not verified"), and G4, G5 and G8 are UNKNOWN for all three. The existence of an audit report was never treated as evidence of scope.
+
+**Option B is required before production** unless a provider is later verified against every gate. No gate is weakened to avoid that.
 
 ## 6. Remaining blockers
 
-1. **Schedule:** no existing on-chain provider can represent the approved formula exactly. The founder must choose between: (a) approving the staircase-with-remainder-at-`e` as the specification (error under 0.1 BAAL), (b) a purpose-built audited vesting program (reverses [ADR-004](../01-architecture/adr/ADR-004-no-custom-program-v1.md); needs an audit budget and timeline), or (c) another provider found later that supports a per-second continuous release.
+1. **Enforcement:** no mechanism passes every gate; Option B (purpose-built, independently audited vesting, ADR-013) is required and not started.
 2. **Audit coverage:** Jupiter Lock's audits cover a four-instruction 2024 commit, not the live 2025 program. Streamflow's published audits are from 2022 and its program is closed-source.
 3. **Verification:** no candidate has a verified build tying source to the on-chain bytes.
-4. **Authority:** the upgrade authority behind every candidate is an unclassified system-owned account; whether it is a multisig is unknown. Every candidate program can be changed by whoever holds it.
+4. **Authority:** the upgrade authority behind every candidate is an unclassified system-owned account; whether it is a multisig is unknown.
 5. **Cancellation / seizure** enforcement in deployed code is unverified for Jupiter Lock and Streamflow (configuration options are documented; the code is not readable).
-6. Still open from earlier phases: independent-signer count, vesting for the other six allocations, wallet/explorer rendering and name conflicts for metadata.
+6. **Schedule demonstration:** Option A on a deployed provider is documented but not demonstrated (G7 UNKNOWN).
+7. Still open from earlier phases: independent-signer count, vesting for the other six allocations, wallet/explorer rendering and name conflicts for metadata, TGE event timestamp.
 
 ## Sources (all retrieved 2026-10-04)
 
@@ -147,4 +155,4 @@ Phase 5 (2026-10-04, local only) compares the three ways out in [ADR-013](../01-
 
 ## Reproducing the numbers
 
-The staircase and probe tables come from `token/src/schedule-compat.ts` (`constantStepModel`, `fixedDurationMonthModel`, `periodicUnlockModel`, `probeTable`); `tests/providers.test.ts` asserts that the recorded checkpoint statuses equal what the oracle computes.
+The probe table comes from `token/src/schedule-compat.ts` (`constantStepModel`, `legacyReferenceVested`, `probeTable`); `tests/providers.test.ts` asserts that the recorded checkpoint statuses equal what the oracle computes.

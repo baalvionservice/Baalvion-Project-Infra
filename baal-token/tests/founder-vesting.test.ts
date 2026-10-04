@@ -19,7 +19,7 @@ const utc = (y: number, m: number, d: number, h = 0, mi = 0, s = 0): number =>
   Date.UTC(y, m - 1, d, h, mi, s) / 1000;
 const v = (tge: number, at: number): bigint => vestedAmount(A, params, tge, at);
 
-describe('ADR-006: exact founder interpretation V(t)', () => {
+describe('ADR-013 Option A: founder schedule W(t) = r x (t - c), remainder at e', () => {
   const tge = utc(2027, 3, 15, 9, 30, 0);
   const c = addMonthsUtc(tge, 12);
   const e = addMonthsUtc(tge, 48);
@@ -29,9 +29,10 @@ describe('ADR-006: exact founder interpretation V(t)', () => {
       assert.equal(v(tge, t), 0n, String(t));
   });
 
-  it('V(t) = floor(A * (t - c) / (e - c)) for c < t < e', () => {
+  it('W(t) = r x (t - c) with r = floor(A / (e - c)) for c < t < e', () => {
+    const r = A / BigInt(e - c);
     for (const t of [c + 1, c + 3600, utc(2029, 6, 1), utc(2030, 1, 1), e - 1]) {
-      assert.equal(v(tge, t), (A * BigInt(t - c)) / BigInt(e - c), String(t));
+      assert.equal(v(tge, t), r * BigInt(t - c), String(t));
     }
   });
 
@@ -39,19 +40,18 @@ describe('ADR-006: exact founder interpretation V(t)', () => {
     for (const t of [e, e + 1, e + 86400 * 5000]) assert.equal(v(tge, t), A);
   });
 
-  it('has no lump sum at the cliff: the first second releases about one second of linear vesting', () => {
-    const perSecond = A / BigInt(e - c) + 1n;
-    assert.ok(v(tge, c + 1) > 0n);
-    assert.ok(v(tge, c + 1) <= perSecond);
+  it('has no lump sum at the cliff: the first second releases exactly one second at the constant rate', () => {
+    const r = A / BigInt(e - c);
+    assert.equal(v(tge, c + 1), r);
     assert.ok(v(tge, c + 1) < A / 1000n);
   });
 
-  it('is continuous: adjacent seconds never differ by more than one second of vesting (+1 for rounding)', () => {
-    const step = A / BigInt(e - c) + 1n;
-    for (const t of [c, c + 1, utc(2029, 1, 1), utc(2030, 12, 31, 23, 59, 59), e - 2, e - 1]) {
-      const d = v(tge, t + 1) - v(tge, t);
-      assert.ok(d >= 0n && d <= step, `${t}: ${d}`);
-    }
+  it('every second inside the window releases exactly r; only the last second adds the remainder', () => {
+    const r = A / BigInt(e - c);
+    const remainder = A - r * BigInt(e - c);
+    for (const t of [c, c + 1, utc(2029, 1, 1), utc(2030, 12, 31, 23, 59, 59), e - 3, e - 2])
+      assert.equal(v(tge, t + 1) - v(tge, t), r, String(t));
+    assert.equal(v(tge, e) - v(tge, e - 1), r + remainder);
   });
 
   it('24 months after TGE, about one third is vested because vesting began at month 12', () => {

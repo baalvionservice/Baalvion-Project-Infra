@@ -29,7 +29,7 @@ export const FACT_IDS = [
   'time-calculation',
   'rounding-calculation',
   'calendar-month-support',
-  'exact-founder-formula',
+  'exact-option-a-schedule',
   'public-verification',
   'historical-incidents',
   'operational-status',
@@ -65,7 +65,7 @@ export const GATES: Readonly<Record<GateId, { name: string; facts: readonly Fact
   },
   G6: { name: 'Public verification available', facts: ['public-verification'] },
   G7: {
-    name: 'Schedule exactly compatible with the BAAL formula',
+    name: 'Schedule exactly compatible with the approved Option A schedule (ADR-013)',
     facts: [
       'schedule-precision',
       'cliff-behavior',
@@ -73,7 +73,7 @@ export const GATES: Readonly<Record<GateId, { name: string; facts: readonly Fact
       'time-calculation',
       'rounding-calculation',
       'calendar-month-support',
-      'exact-founder-formula',
+      'exact-option-a-schedule',
     ],
   },
   G8: {
@@ -88,9 +88,17 @@ const RESEARCH_STATUSES: readonly string[] = ['not-verified-no-network', 'verifi
 export type CheckpointStatus = 'match' | 'mismatch' | 'unknown';
 
 export interface Evidence {
+  /** Authoritative public https URL. */
   readonly source: string;
+  /** Page or document title as served; "[descriptive]" when the source serves none. */
+  readonly title: string;
+  /** Publication or last-update date (YYYY-MM-DD) when the source states one, else null. */
+  readonly published: string | null;
   readonly retrievedOn: string;
+  /** The exact claim this source supports. */
   readonly fact: string;
+  /** Whether this evidence alone is enough to support a PASS. UNKNOWN facts may never claim it. */
+  readonly sufficientForPass: boolean;
 }
 
 export interface FactRecord {
@@ -103,6 +111,8 @@ export interface AuditReport {
   readonly reportUrl: string;
   readonly auditDate: string;
   readonly auditedVersion: string;
+  /** What in the report fixes its scope (commit or binary hash). Existence of a report proves none. */
+  readonly scopeBasis: string;
   readonly scopeCoversDeployedProgram: 'verified' | 'unknown' | 'no';
   readonly unresolvedFindings: string;
 }
@@ -139,7 +149,24 @@ function evidenceErrors(ev: unknown, path: string): string[] {
   const errors: string[] = [];
   if (!Array.isArray(ev)) return [`${path}.evidence must be an array`];
   ev.forEach((e: unknown, i) => {
-    if (!checkKeys(e, ['source', 'retrievedOn', 'fact'], `${path}.evidence[${i}]`, errors)) return;
+    if (
+      !checkKeys(
+        e,
+        ['source', 'title', 'published', 'retrievedOn', 'fact', 'sufficientForPass'],
+        `${path}.evidence[${i}]`,
+        errors,
+      )
+    )
+      return;
+    if (typeof e['title'] !== 'string' || e['title'].trim().length < 3)
+      errors.push(`${path}.evidence[${i}].title must record the source title`);
+    if (
+      e['published'] !== null &&
+      (typeof e['published'] !== 'string' || !DATE_RE.test(e['published']))
+    )
+      errors.push(`${path}.evidence[${i}].published must be YYYY-MM-DD or null`);
+    if (typeof e['sufficientForPass'] !== 'boolean')
+      errors.push(`${path}.evidence[${i}].sufficientForPass must be true or false`);
     if (typeof e['source'] !== 'string' || !/^https:\/\//.test(e['source']))
       errors.push(`${path}.evidence[${i}].source must be an https URL`);
     if (typeof e['retrievedOn'] !== 'string' || !DATE_RE.test(e['retrievedOn']))
@@ -162,6 +189,12 @@ export function deriveGate(c: Candidate, gate: GateId): Status {
       return 'UNKNOWN';
   }
   if (gate === 'G3') {
+    // An audit can only be matched to a deployed version once that version is identified (G2).
+    if (
+      c.facts['deployed-program'].status !== 'PASS' &&
+      !c.auditReports.some((r) => r.scopeCoversDeployedProgram === 'no')
+    )
+      return 'UNKNOWN';
     const covered = c.auditReports.some((r) => r.scopeCoversDeployedProgram === 'verified');
     if (c.auditReports.some((r) => r.scopeCoversDeployedProgram === 'no') && !covered)
       return 'FAIL';
@@ -218,6 +251,21 @@ function validateCandidate(raw: unknown, path: string, errors: string[]): void {
       errors.push(...evidenceErrors(f['evidence'], p));
       if (f['status'] === 'PASS' && (!Array.isArray(f['evidence']) || f['evidence'].length === 0))
         errors.push(`${p} cannot be PASS without dated evidence from a primary source`);
+      if (
+        f['status'] === 'PASS' &&
+        Array.isArray(f['evidence']) &&
+        f['evidence'].length > 0 &&
+        !f['evidence'].some((e: unknown) => isRecord(e) && e['sufficientForPass'] === true)
+      )
+        errors.push(`${p} is PASS but no evidence is marked sufficient for PASS`);
+      if (
+        f['status'] !== 'PASS' &&
+        Array.isArray(f['evidence']) &&
+        f['evidence'].some((e: unknown) => isRecord(e) && e['sufficientForPass'] === true)
+      )
+        errors.push(
+          `${p} is ${String(f['status'])}: UNKNOWN or FAIL evidence cannot be marked sufficient for PASS`,
+        );
     }
   }
 
@@ -232,12 +280,20 @@ function validateCandidate(raw: unknown, path: string, errors: string[]): void {
         'reportUrl',
         'auditDate',
         'auditedVersion',
+        'scopeBasis',
         'scopeCoversDeployedProgram',
         'unresolvedFindings',
       ];
       if (!checkKeys(r, rk, rp, errors)) return;
       if (!['verified', 'unknown', 'no'].includes(String(r['scopeCoversDeployedProgram'])))
         errors.push(`${rp}.scopeCoversDeployedProgram must be verified, unknown or no`);
+      if (
+        r['scopeCoversDeployedProgram'] === 'verified' &&
+        !/\b([0-9a-f]{40}|[0-9a-f]{64})\b/i.test(String(r['scopeBasis']))
+      )
+        errors.push(
+          `${rp}.scopeBasis must quote the audited commit or binary hash before scope can be "verified"`,
+        );
       if (typeof r['reportUrl'] !== 'string' || !/^https:\/\//.test(r['reportUrl']))
         errors.push(`${rp}.reportUrl must be an https URL`);
       if (typeof r['auditDate'] !== 'string' || !DATE_RE.test(r['auditDate']))

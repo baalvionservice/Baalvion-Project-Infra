@@ -25,9 +25,9 @@ const CLIFF_END = utc(2028, 1, 1);
 const END = utc(2031, 1, 1);
 const vested = (at: number): bigint => vestedAmount(ALLOCATION, params, TGE, at);
 
-// Independent re-statement of the ideal line, used to cross-check the library.
-const ideal = (at: number): bigint =>
-  (ALLOCATION * BigInt(at - CLIFF_END)) / BigInt(END - CLIFF_END);
+// Independent re-statement of the approved schedule (ADR-013 Option A), used to cross-check the library.
+const RATE = ALLOCATION / BigInt(END - CLIFF_END);
+const ideal = (at: number): bigint => RATE * BigInt(at - CLIFF_END);
 
 describe('founder vesting: 12-month cliff, then 36-month linear', () => {
   it('has the approved boundaries', () => {
@@ -56,8 +56,8 @@ describe('founder vesting: 12-month cliff, then 36-month linear', () => {
 
   it('hand-checked values at 24 and 36 months', () => {
     // 2028-01-01 -> 2029-01-01 is 366 days (2028 leap); whole vesting window is 1096 days.
-    assert.equal(vested(utc(2029, 1, 1)), (ALLOCATION * 366n) / 1096n);
-    assert.equal(vested(utc(2030, 1, 1)), (ALLOCATION * 731n) / 1096n);
+    assert.equal(vested(utc(2029, 1, 1)), RATE * 366n * 86_400n);
+    assert.equal(vested(utc(2030, 1, 1)), RATE * 731n * 86_400n);
     assert.ok(vested(utc(2029, 1, 1)) > 0n && vested(utc(2029, 1, 1)) < ALLOCATION / 2n);
   });
 
@@ -75,13 +75,16 @@ describe('founder vesting: 12-month cliff, then 36-month linear', () => {
     assert.equal(claimableAmount(ALLOCATION, params, TGE, CLIFF_END + 1, after), 0n);
   });
 
-  it('is linear: equal time slices release equal amounts (within one unit of rounding)', () => {
+  it('is linear: equal time slices release exactly equal amounts before the final remainder', () => {
     const slice = (END - CLIFF_END) / 4;
     assert.ok(Number.isInteger(slice));
-    const releases = [1, 2, 3, 4].map(
+    const releases = [1, 2, 3].map(
       (i) => vested(CLIFF_END + i * slice) - vested(CLIFF_END + (i - 1) * slice),
     );
-    for (const r of releases) assert.ok(r - releases[0]! <= 1n && releases[0]! - r <= 1n);
+    for (const r of releases) assert.equal(r, releases[0]);
+    // The last slice also carries the remainder released at the end timestamp.
+    const last = vested(END) - vested(CLIFF_END + 3 * slice);
+    assert.equal(last, releases[0]! + (ALLOCATION - RATE * BigInt(END - CLIFF_END)));
   });
 
   it('never exceeds the allocation, never decreases, hits the cap exactly', () => {
@@ -118,16 +121,19 @@ describe('founder vesting: 12-month cliff, then 36-month linear', () => {
 describe('rounding', () => {
   const tiny: VestingParams = { cliffMonths: 0, linearMonths: 3, tgeUnlockBps: 0n };
 
-  it('floors, so a schedule can lag but never lead', () => {
+  it('floors the rate, so a schedule can lag but never lead', () => {
     const allocation = 7n;
     const total = utc(2027, 4, 1) - TGE;
-    for (let t = 0; t <= total; t += 3600) {
-      assert.equal(
-        vestedAmount(allocation, tiny, TGE, TGE + t),
-        (allocation * BigInt(t)) / BigInt(total),
-      );
-    }
+    // The allocation is smaller than the duration, so the rate is 0 and everything is the remainder.
+    for (let t = 0; t < total; t += 3600)
+      assert.equal(vestedAmount(allocation, tiny, TGE, TGE + t), 0n);
     assert.equal(vestedAmount(allocation, tiny, TGE, TGE + total), allocation);
+
+    const big = 10n ** 12n + 5n;
+    const rate = big / BigInt(total);
+    for (let t = 0; t < total; t += 3600)
+      assert.equal(vestedAmount(big, tiny, TGE, TGE + t), rate * BigInt(t));
+    assert.equal(vestedAmount(big, tiny, TGE, TGE + total), big);
   });
 
   it('handles amounts that are not divisible by the duration', () => {
@@ -201,7 +207,7 @@ describe('claims and spec handling', () => {
     const p = vestingParamsFromSpec({
       type: 'cliff-linear',
       status: 'approved',
-      releaseShape: 'zero-before-cliff-then-continuous-linear',
+      releaseShape: 'zero-before-cliff-then-constant-rate-with-final-remainder',
       monthCounting: 'calendar-months-utc-from-tge',
       cliffMonths: 1,
       linearMonths: 1,

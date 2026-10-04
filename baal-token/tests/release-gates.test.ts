@@ -10,6 +10,8 @@ import {
   compareModel,
   constantRateIsExact,
   constantStepModel,
+  isFullMatch,
+  legacyReferenceVested,
   maxDeviation,
   probeTable,
   PHASE4_PROBES,
@@ -26,7 +28,11 @@ describe('release gates: nothing is launch-ready', () => {
   it('the TGE is blocked while no provider qualifies and enforcement is open', () => {
     const b = tgeBlockers(providers, allocation.enforcement.status, false);
     assert.ok(b.length >= 3, b.join('; '));
-    assert.ok(b.includes('no vesting provider is RECOMMENDED'));
+    assert.ok(b.some((x) => /^no vesting provider is RECOMMENDED/.test(x)));
+    assert.ok(
+      b.some((x) => /Option B .*required before production/.test(x)),
+      'Option B is named as required while no provider passes every gate',
+    );
   });
 
   it('declaring a TGE event as occurred is rejected while prerequisites are unresolved', () => {
@@ -59,8 +65,8 @@ describe('release gates: nothing is launch-ready', () => {
   });
 });
 
-describe('constant-step vesting can never equal the BAAL formula', () => {
-  it('(e - c) never divides the founder allocation, for any TGE over six years of daily dates', () => {
+describe('Option A: what a 1-second constant-rate staircase does and does not equal', () => {
+  it('(e - c) never divides the founder allocation, so Option A is never identical to ADR-006', () => {
     const start = Date.parse('2026-01-01T00:00:00Z') / 1000;
     for (let day = 0; day < 6 * 366; day++) {
       assert.equal(constantRateIsExact(A, start + day * 86_400), false, String(day));
@@ -68,25 +74,42 @@ describe('constant-step vesting can never equal the BAAL formula', () => {
     for (const s of SCENARIOS) assert.equal(constantRateIsExact(A, s.tge), false, s.id);
   });
 
-  it('the best 1-second staircase (remainder released at e) still misses 7 of 12 oracle checkpoints', () => {
-    const results = compareModel(constantStepModel(1, 'second-escrow'), A);
-    assert.equal(results.filter((r) => !r.match).length, 7);
+  it('a 1-second staircase with the remainder released at e equals the approved schedule at all 12 checkpoints', () => {
+    for (const rem of ['second-escrow', 'end'] as const) {
+      const results = compareModel(constantStepModel(1, rem), A);
+      assert.equal(isFullMatch(results), true, rem);
+    }
   });
 
-  it('its error is small but non-zero: under 1e8 base units (0.1 BAAL), never exactly zero', () => {
-    const dev = maxDeviation(constantStepModel(1, 'second-escrow'), A, SCENARIOS[0]!.tge);
-    assert.ok(dev > 0n);
-    assert.ok(dev < 100_000_000n, String(dev));
+  it('it differs from the superseded ADR-006 formula by under 0.1 BAAL, one-sided', () => {
+    const tge = SCENARIOS[0]!.tge;
+    let worst = 0n;
+    const m = constantStepModel(1, 'second-escrow')(tge, A);
+    for (const p of PHASE4_PROBES) {
+      const d = legacyReferenceVested(A, tge, p.at(tge)) - m(p.at(tge));
+      assert.ok(d >= 0n, p.id);
+      if (d > worst) worst = d;
+    }
+    assert.ok(worst > 0n && worst < 100_000_000n, String(worst));
   });
 
-  it('leaving the remainder unreleased fails the final timestamp as well', () => {
+  it('leaving the remainder unreleased fails the final timestamp', () => {
     const failing = compareModel(constantStepModel(1, 'stranded'), A)
       .filter((r) => !r.match)
       .map((r) => r.id);
-    assert.ok(failing.includes('final-vesting-timestamp'));
+    assert.deepEqual(failing, ['final-vesting-timestamp']);
   });
 
-  it('the Phase 4 probe set has the twelve requested instants and the exact boundary cases', () => {
+  it('coarser steps fail: a daily staircase misses one second after the cliff', () => {
+    const tge = SCENARIOS[0]!.tge;
+    const table = Object.fromEntries(
+      probeTable(constantStepModel(86_400, 'end'), A, tge).map((r) => [r.id, r]),
+    );
+    assert.equal(table['c+1s']!.match, false);
+    assert.equal(table['c+1s']!.candidate, 0n);
+  });
+
+  it('the probe set has the twelve instants and the exact boundary cases, never over-releasing', () => {
     assert.equal(PHASE4_PROBES.length, 12);
     const tge = SCENARIOS[0]!.tge;
     const table = Object.fromEntries(
@@ -96,10 +119,14 @@ describe('constant-step vesting can never equal the BAAL formula', () => {
     assert.equal(table['c']!.reference, 0n);
     assert.ok(table['c+1s']!.reference > 0n);
     assert.equal(table['e']!.reference, A);
-    assert.equal(table['c+30d']!.match, false);
-    assert.equal(table['c+31d']!.match, false);
-    assert.equal(table['c+90d']!.match, false);
+    for (const r of Object.values(table)) {
+      assert.equal(r.match, true, r.id);
+      assert.ok(r.candidate <= A, r.id);
+    }
     assert.equal(table['c+36mo (=e)']!.candidate, A);
-    for (const r of Object.values(table)) assert.ok(r.candidate <= A, r.id);
+  });
+
+  it('maxDeviation of the Option A staircase against the authoritative reference is zero', () => {
+    assert.equal(maxDeviation(constantStepModel(1, 'second-escrow'), A, SCENARIOS[0]!.tge), 0n);
   });
 });

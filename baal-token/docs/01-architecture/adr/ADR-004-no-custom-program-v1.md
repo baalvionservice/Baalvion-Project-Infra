@@ -18,4 +18,4 @@ Version 1 uses only the standard SPL Token program. `contracts/` stays empty. Th
 
 ## Phase 5 update (2026-10-04)
 
-Unchanged and still in force. [ADR-013](ADR-013-vesting-decision-options.md) compares three ways to resolve vesting enforcement. Only its Option B (a purpose-built vesting program) would supersede this ADR, and only if the founder chooses it, with an independent audit and an immutable-program policy. Option A or C would amend only this ADR's consequence (a third-party on-chain program is used). No custom program is written or authorised by this update.
+Unchanged and still in force. [ADR-013](ADR-013-vesting-decision-options.md) compares three ways to resolve vesting enforcement. The founder accepted Option A for the schedule in Phase 6, which does not change this ADR. Option B (a purpose-built vesting program) would supersede it, and per the Phase 6 decision it is **required before production if no existing provider passes every gate**; on current evidence none does. Building it needs its own go-ahead, an independent audit and an immutable-program policy. No custom program is written or authorised by this update.

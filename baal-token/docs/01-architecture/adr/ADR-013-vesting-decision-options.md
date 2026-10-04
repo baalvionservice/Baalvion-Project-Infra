@@ -1,6 +1,19 @@
 # ADR-013: Vesting decision options (A constant-rate, B custom program, C wait)
 
-**Status:** Proposed. **No option is selected and the vesting decision in [ADR-008](ADR-008-vesting-enforcement-decision-framework.md) remains OPEN** until the founder records a choice. **Date:** 2026-10-04. **Scope:** local design and documentation only. No key, wallet, transaction, deployment or network connection was created or used, and no custom program is written.
+**Status:** **Accepted for Option A** (the founder vesting schedule), founder-approved in Phase 6, 2026-10-04. **Provider selection remains OPEN** and [ADR-008](ADR-008-vesting-enforcement-decision-framework.md) remains OPEN: no enforcement mechanism has passed the gates. **Date:** 2026-10-04 (proposed in Phase 5, accepted in Phase 6). **Scope:** local design and documentation only. No key, wallet, transaction, deployment or network write was created or used, and no custom program is written.
+
+## Decision (Phase 6)
+
+The founder selected **Option A**. The approved founder schedule is **a constant rate with the remainder released at the end**, and it is **not identical** to the previous continuous formula of [ADR-006](ADR-006-founder-vesting-interpretation.md):
+
+- Allocation `A` = 150,000,000 BAAL (150,000,000,000,000,000 base units).
+- Start (cliff) `c` = TGE + 12 calendar months, end `e` = TGE + 48 calendar months, `D = e - c`, `r = floor(A / D)` base units per second.
+- Before `c`: 0. At exactly `c`: 0 (`r x 0`). For `c < t < e`: `r x (t - c)`. At `e` and after: `A` (the whole remainder `R = A - r x D` is released at `e`). No lump sum at the cliff. The schedule can never release more than `A`.
+- The formula is defined exactly in "Option A: exact formula" below and implemented in `token/src/constant-rate.ts` and `vestedAmount` in `token/src/vesting.ts`. `tests/constant-rate.test.ts` is the acceptance suite.
+- **Provider selection stays OPEN.** Supporting the revised schedule is not a reason to select any provider. Every gate stays mandatory; UNKNOWN is not PASS.
+- **If no existing provider passes every gate, no gate is weakened and Option B (a purpose-built, independently audited vesting program) is required before production.** As of 2026-10-04 no provider passes (see [vesting-provider-evaluation](../../05-treasury/vesting-provider-evaluation.md)), so Option B is required unless a provider is later verified against every gate. Option B is not started: no custom program is created.
+
+The public documentation and website must state that this is the approved constant-rate-with-final-remainder schedule and that it is not identical to the previous continuous formula.
 
 ## Context
 
@@ -10,7 +23,7 @@
 - **B.** Build a purpose-built vesting program, subject to independent security audit before production.
 - **C.** Wait for another existing provider that satisfies every required gate.
 
-This ADR compares them. It does not choose between them on the founder's behalf and it does not relax any gate.
+This ADR compares them. The founder selected Option A for the schedule in Phase 6; the comparison below is kept as the record of why, and no gate is relaxed.
 
 Notation: `A` allocation in base units (founder: 150,000,000 BAAL = 1.5 x 10^17, 9 decimals); `c` = TGE + 12 calendar months, `e` = TGE + 48 calendar months (UTC unix seconds, computed offline); `D = e - c`. `V(t)` is the ADR-006 reference. `W(t)` is Option A's release function (below).
 
@@ -133,26 +146,27 @@ No provider is selected automatically. A provider meeting these gates is recomme
 
 **C.** (1) A candidate reaches `RECOMMENDED` in `vesting-providers.json` with all eight gates PASS and evidence dated within the verification window recorded by the framework. (2) The founder reviews the evidence and approves it in ADR-008. (3) ADR-004 consequence amended. (4) The schedule matches the founder formula in force (G7). (5) The provider's current version is re-verified immediately before use, because upgrades invalidate earlier audits.
 
-## Recommendation
+## Recommendation and outcome
 
-Not a decision. The recommendation to the founder is **Option A for the schedule semantics, enforced by a provider chosen under Option C's gates, with Option B as the contingency if no provider clears them.**
+Phase 5 recommended Option A for the schedule semantics, enforced by a provider chosen under Option C's gates, with Option B as the contingency. The founder accepted Option A in Phase 6 and instructed:
 
-- A costs no code and no audit of ours, is one-sided (never releases early) and bounded (under 0.095 BAAL out of 150,000,000, about 6 x 10^-10 of the allocation). It removes the one gate that is mathematically impossible for any staircase provider.
-- A alone is not enough: Jupiter Lock, Streamflow and Bonfida still fail or cannot pass G2, G3 and G6 on current evidence, and their upgrade authorities and cancel/seizure behaviour are unverified. So A cannot launch anything without C.
-- B is the only route to exact ADR-006 equivalence and to full control of the authority model, but reverses ADR-004, adds a bespoke attack surface, and needs an audit whose cost and schedule are UNKNOWN. It is the right fallback, not the first choice.
-- Waiting (C alone) leaves a mathematically impossible gate unresolved: waiting for another staircase provider cannot fix G7 without A or B.
+- A fixes the mathematics, not the enforcement: no provider is selected and no gate is weakened.
+- If no existing provider passes every gate, Option B is required before production.
+- No custom vesting program is created yet.
 
-If the founder prefers exact ADR-006 equivalence at any cost, that choice is B (or a future C provider with a continuous floor formula), not A.
+The reasoning behind the original recommendation: A costs no code and no audit of ours, is one-sided (never releases early) and is bounded (under 0.095 BAAL out of 150,000,000, about 6 x 10^-10 of the allocation). It removes the one gate no staircase provider could ever meet. B is the only route to an authority model fully under our control and is the contingency, not the first choice.
 
 ## Consequences
 
-- No ADR other than this one changes the decision status: ADR-008 stays OPEN, `allocation.json` keeps `enforcement.status: "open"`, `vesting-providers.json` keeps `selectedProvider: null`, and production remains blocked.
-- No gate is weakened. G7 still compares against ADR-006's `V(t)`; the oracle is redefined only if the founder approves Option A.
-- ADR-004 stays in force until a founder decision supersedes it.
+- ADR-006's formula `V(t)` is superseded as the specification. It survives only as `adr006ContinuousVested`, used to measure the discrepancy (at most `R - 1` base units: 55,910,399 for a 1096-day window, 17,807,999 for 1095 days).
+- G7 now compares against Option A's `W(t)`: the schedule oracle (`token/src/schedule-compat.ts`), `allocation.json` (`releaseShape: zero-before-cliff-then-constant-rate-with-final-remainder`) and `vestedAmount` all use it.
+- ADR-008 stays OPEN, `enforcement.status` stays `"open"`, `selectedProvider` stays null, and production remains blocked.
+- ADR-004 stays in force. It is superseded only if Option B is built, which needs its own approval and audit.
+- No TGE is declared, no trading or liquidity is opened.
 
 ## Unresolved questions
 
-1. Founder decision: A, B, C, or a combination.
+1. Founder decision: decided in Phase 6 (Option A for the schedule; provider open; Option B required if no provider passes).
 2. For A, whether any candidate provider can place `r` per 1-second period, with `R` released at `e` and no cancel or recipient-change power, on a version that passes G2-G6, G8.
 3. For B, who the independent auditor is, the budget, and the timeline: all UNKNOWN.
 4. Beneficiary key custody and loss handling (ADR-008 open questions 3 and 4).

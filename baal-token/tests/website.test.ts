@@ -128,8 +128,11 @@ describe('website skeleton', () => {
     const html = byFile.get('vesting/index.html') ?? '';
     assert.match(
       html,
-      /0% at the TGE, nothing for 12 months \(the cliff\), then released linearly over 36 months/,
+      /0% at the TGE, nothing for 12 months \(the cliff\), then released at a constant rate per second over 36 months, with any remainder released at the end/,
     );
+    assert.match(html, /constant-rate-with-final-remainder schedule/);
+    assert.match(html, /not identical<\/strong> to the previous continuous formula/);
+    assert.doesNotMatch(html, /vest continuously|released linearly/);
     assert.match(html, /Release schedule TBD \(not yet approved or published\)/);
   });
 
