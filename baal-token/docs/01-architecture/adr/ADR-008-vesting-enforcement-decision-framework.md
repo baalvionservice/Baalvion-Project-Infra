@@ -29,6 +29,10 @@ Jupiter Lock, Streamflow and Bonfida Token Vesting were verified from primary so
 
 The decision remains **OPEN**. Resolving it needs a founder decision on schedule semantics (accept a per-second constant rate with the remainder released at `e`) or a purpose-built audited program, both of which amend ADR-004/ADR-006 and are not assumed here. Production deployment remains blocked until all release gates are satisfied.
 
+## Phase 5 update (2026-10-04, local design only)
+
+[ADR-013](ADR-013-vesting-decision-options.md) compares the three options the founder named: (A) a 1-second constant-rate schedule with the remainder released at `e`, (B) a purpose-built, independently audited vesting program, (C) waiting for another provider that passes every gate. It specifies Option A's exact formula and golden vectors, Option B's minimum security specification and Option C's eight gates, and proposes A for the schedule semantics, enforced by a provider chosen under C's gates, with B as the contingency. **That is a proposal.** The decision remains **OPEN**, no provider is selected, nothing is deployed, `allocation.json` still records `enforcement.status: "open"`, no gate is weakened (G7 still compares against ADR-006's `V(t)`), and production remains blocked.
+
 ## Rationale
 
 Vesting is only a promise if something other than people enforces it. The honest options are verified on-chain enforcement, openly trust-based custody, or not launching; the framework prevents drifting into the second while calling it the first.

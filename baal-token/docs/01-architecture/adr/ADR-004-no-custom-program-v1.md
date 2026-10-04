@@ -15,3 +15,7 @@ Version 1 uses only the standard SPL Token program. `contracts/` stays empty. Th
 - Nothing bespoke to audit or exploit.
 - **Vesting cannot be enforced on-chain by this project's own code.** Locked allocations would need a third-party on-chain mechanism or a custody arrangement. This is addressed by [ADR-008](ADR-008-vesting-enforcement-decision-framework.md): the decision is open, and custody-based release is not equivalent to on-chain vesting.
 - Any later requirement for a program needs a new ADR, an independent audit, and a decision on upgrade authority.
+
+## Phase 5 update (2026-10-04)
+
+Unchanged and still in force. [ADR-013](ADR-013-vesting-decision-options.md) compares three ways to resolve vesting enforcement. Only its Option B (a purpose-built vesting program) would supersede this ADR, and only if the founder chooses it, with an independent audit and an immutable-program policy. Option A or C would amend only this ADR's consequence (a third-party on-chain program is used). No custom program is written or authorised by this update.

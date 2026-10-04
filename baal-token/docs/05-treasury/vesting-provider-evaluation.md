@@ -99,7 +99,7 @@ Target: `V(t) = floor(A x (t - c)/(e - c))`, `c` = TGE + 12 calendar months, `e`
 
 **Proof that no constant-step staircase is exact.** Jupiter Lock and Streamflow both release `q` base units per period of `p` seconds. Matching the reference at every second requires `q x s = floor(A x s/D)` for all `s` up to `D = e - c`, hence `p = 1`, `q x D = A`, so `D` must divide `A`. `D = N x 86,400` with `N` in {1095, 1096} (36 calendar months contain at most one leap day). `86,400 = 2^7 x 3^3 x 5^2`, while `A = 2^16 x 3 x 5^17` has a single factor of 3 (and 73 or 137 also divide `N`). So `D` never divides `A`. `token/tests/release-gates.test.ts` also checks this over six years of daily TGE dates.
 
-**Best alternative configuration** (not equivalent): 1-second period, `q = floor(A/D)`, the remainder released once at `e` (a second escrow on Jupiter; the "after end_time everything is claimable" rule on Streamflow). Probe results for TGE 2026-10-04T00:00:00Z (`c` = 2027-10-04, `e` = 2030-10-04), `D` = 94,608,000 s, in base units (1 BAAL = 10^9):
+**Best alternative configuration** (not equivalent): 1-second period, `q = floor(A/D)`, the remainder released once at `e` (a second escrow on Jupiter; the "after end_time everything is claimable" rule on Streamflow). Probe results for TGE 2026-10-04T00:00:00Z (`c` = 2027-10-04, `e` = 2030-10-04), `D` = 94,694,400 s (1096 days: the window contains 29 Feb 2028), in base units (1 BAAL = 10^9):
 
 | Probe                                                                | Reference V(t)          | Jupiter best staircase  | Result                     |
 | -------------------------------------------------------------------- | ----------------------- | ----------------------- | -------------------------- |
@@ -124,6 +124,8 @@ Two other shapes, same probe set:
 - **Bonfida daily table:** matches on whole-day boundaries (30/31/90 days, 12/24/36 months, `e`) but releases 0 at `c + 1 s` (reference 1,584,042,984) and is about 136,860 BAAL (1.369 x 10^14 base units) short at `e - 1 s`.
 
 ## 5. Recommended vesting solution
+
+Phase 5 (2026-10-04, local only) compares the three ways out in [ADR-013](../01-architecture/adr/ADR-013-vesting-decision-options.md). It adds no provider facts and changes no gate.
 
 **None.** No candidate qualifies. Every candidate fails G7; Jupiter Lock additionally fails G3 and G6; Streamflow fails G6.
 

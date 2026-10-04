@@ -21,8 +21,10 @@ Other allocations (treasury, community/ecosystem, future development, liquidity,
 | Specification calculator (`token/src/vesting.ts`) | implemented, tested                                                                                                          |
 | On-chain enforcement                              | **not yet implemented; decision OPEN** ([ADR-008](../01-architecture/adr/ADR-008-vesting-enforcement-decision-framework.md)) |
 
+Option A (a 1-second constant rate with the remainder at `e`) is a **proposal, not approved**: [ADR-013](../01-architecture/adr/ADR-013-vesting-decision-options.md) defines it, with its maximum discrepancy from the formula above (at most 0.0559 BAAL for a 1096-day window, 0.0178 BAAL for 1095 days) and golden vectors in `tests/constant-rate-vectors.ts`. Its reference model is `token/src/constant-rate.ts`; nothing consumes it for any decision.
+
 The calculator is a specification and test oracle. Multisig custody would be a different, trust-based mechanism and is not equivalent to on-chain vesting.
 
 ## Tested behaviour
 
-Cliff boundary (before, at, one second after), continuous growth with no lump sum, final date and exact cap, floor rounding, monotonicity, calendar edge cases (31st, leap day, shorter months, no drift), impossible claim histories. Files: `tests/vesting.test.ts`, `tests/founder-vesting.test.ts`.
+Cliff boundary (before, at, one second after), continuous growth with no lump sum, final date and exact cap, floor rounding, monotonicity, calendar edge cases (31st, leap day, shorter months, no drift), impossible claim histories. Files: `tests/vesting.test.ts`, `tests/founder-vesting.test.ts`, `tests/constant-rate.test.ts` (Option A proposal).
