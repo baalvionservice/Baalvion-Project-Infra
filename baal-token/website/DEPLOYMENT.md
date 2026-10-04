@@ -65,7 +65,7 @@ The Caddy container must mount `/opt/baalvion/sites/baal` read-only. Validate th
 
 ```bash
 curl -sI https://<domain>/ | head                      # 200, security headers
-curl -s  https://<domain>/launch-status/ | grep -c "Not met"   # 14
+curl -s  https://<domain>/launch-status/ | grep -c "Not met"   # equals the number of unmet gates in token/vesting-program-gate.json
 curl -sI https://<domain>/nope/ | head -1              # 404
 curl -s  https://<domain>/robots.txt
 ```

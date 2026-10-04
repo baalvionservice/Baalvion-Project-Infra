@@ -234,13 +234,18 @@ describe('website skeleton', () => {
       readFileSync(join(process.cwd(), 'token', 'vesting-program-gate.json'), 'utf8'),
     ) as {
       auditStatus: string;
-      conditions: { title: string }[];
+      conditions: { title: string; status: string }[];
     };
+    const metCount = gate.conditions.filter((c) => c.status === 'met').length;
     for (const c of gate.conditions) assert.ok(html.includes(c.title), c.title);
     assert.ok(html.includes(gate.auditStatus));
-    assert.equal((html.match(/<td>Not met<\/td>/g) ?? []).length, gate.conditions.length);
+    assert.equal(
+      (html.match(/<td>Not met<\/td>/g) ?? []).length,
+      gate.conditions.length - metCount,
+    );
+    assert.equal((html.match(/<td>Met<\/td>/g) ?? []).length, metCount);
     assert.equal((html.match(/<td>Not occurred<\/td>/g) ?? []).length, 7);
-    assert.doesNotMatch(html, /<td>Met<\/td>|<td>Occurred<\/td>/);
+    assert.doesNotMatch(html, /<td>Occurred<\/td>/);
     for (const term of [
       'Liquidity creation',
       'Trading opening',

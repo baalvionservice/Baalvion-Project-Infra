@@ -13,23 +13,32 @@ import { load, mutate } from './helpers.ts';
 const gateDoc = load('token', 'vesting-program-gate.json');
 
 describe('vesting program release gate', () => {
-  it('blocks production today: all 14 conditions unmet, NOT AUDITED', () => {
+  it('blocks production today: NOT AUDITED, and no gate that needs an outside party or a chain is met', () => {
     const gate = parseVestingProgramGate(gateDoc);
     assert.equal(gate.conditions.length, 14);
     assert.equal(gate.auditStatus, 'NOT AUDITED');
     assert.equal(gate.deploymentStatus, 'BLOCKED');
+    // Gates 1-3 are engineering work the authors can evidence themselves. Gates 4-14 need an
+    // independent auditor, independent operators, a real chain, signers or counsel; they may
+    // only change by a deliberate edit of this test together with the evidence.
+    const outside = GATE_CONDITION_IDS.slice(3);
     const blockers = vestingProgramBlockers(gate);
-    assert.equal(blockers.length, 15);
-    for (const id of GATE_CONDITION_IDS)
+    for (const id of outside) {
+      assert.equal(gate.conditions.find((c) => c.id === id)?.status, 'not-met', id);
       assert.ok(
         blockers.some((b) => b.startsWith(`${id}:`)),
         id,
       );
+    }
+    assert.ok(blockers.some((b) => b.startsWith('audit status is "NOT AUDITED"')));
+    assert.ok(blockers.length >= outside.length + 1);
   });
 
   it('cannot be satisfied by flipping a status: evidence is mandatory', () => {
     const forged = mutate(gateDoc, (d) => {
-      d.conditions[0].status = 'met';
+      const open = d.conditions.find((c: { status: string }) => c.status === 'not-met');
+      open.status = 'met';
+      open.evidence = null;
     });
     assert.throws(() => parseVestingProgramGate(forged), /without evidence/);
   });

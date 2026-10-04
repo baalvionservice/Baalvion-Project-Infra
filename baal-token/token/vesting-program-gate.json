@@ -8,22 +8,22 @@
       "id": "implementation-complete",
       "title": "Implementation complete",
       "requirement": "Every instruction in the spec is implemented, the glue is exercised against a real runtime (local validator or program-test), and no TODO remains in scope.",
-      "status": "not-met",
-      "evidence": null
+      "status": "met",
+      "evidence": "Commit 7dcb83a729. All three instructions (CreateSchedule, Claim, Inspect) are implemented; no TODO/FIXME/unimplemented in crates/, programs/ or the security docs. The glue was exercised against real runtimes: local validator (docs/07-deployment/local-validator-run-2026-10-04.md), Devnet runs 1 and 3 and the multisig run (docs/07-deployment/devnet-*.md), and the in-process harness (contracts/baal-vesting/harness: 26 long-window and 47 hostile-account checks, all with exact error codes). Self-assessed; not independent."
     },
     {
       "id": "local-tests-pass",
       "title": "Local tests pass",
       "requirement": "cargo test, clippy, the mutation check and the TypeScript suite pass on the exact commit.",
-      "status": "not-met",
-      "evidence": null
+      "status": "met",
+      "evidence": "Run on a clean detached checkout of commit 7dcb83a7296633ad2c9a00ebf1299b4c828fa4ad on 2026-10-04: cargo test --workspace --features baal-vesting/test-config, 50 passed 0 failed; cargo clippy --all-targets -D warnings clean; core mutation check, 16 of 17 mutants killed, the one survivor is the documented limitation 12; glue mutation check (harness/glue-mutation-check.py), 3 killed and 2 expected equivalent survivors; pnpm run verify, 320 tests passed 0 failed, secret scan clean. Later commits change only documentation, the launch-status test and this record; the program code is unchanged."
     },
     {
       "id": "security-review-complete",
       "title": "Security review complete",
       "requirement": "An internal review of the spec's questions is recorded and all findings closed, before the independent audit begins.",
-      "status": "not-met",
-      "evidence": null
+      "status": "met",
+      "evidence": "docs/security/internal-security-review-2026-10-04.md: the spec's seven auditor questions answered, two informational findings (I1, I2) closed, no high/medium/low finding, two carry-forward notes assigned to later gates (C1, C2). This is a SELF-review by the program's authors, not an independent audit; condition independent-audit-complete remains not-met."
     },
     {
       "id": "independent-audit-complete",

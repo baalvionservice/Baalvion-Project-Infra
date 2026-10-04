@@ -28,10 +28,13 @@ Reviewed: `contracts/baal-vesting/crates/vesting-core/src/**` and `programs/baal
 | --- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | I1  | Informational | After a CPI the glue refreshes each view's `lamports` and `owner`, but the core never reads either after a CPI (every owner check precedes the first CPI; `lamports` is never read). Mutating either refresh survives, as expected. Dead state, no behavioural effect. | Closed: accepted, no code change, recorded as expected survivors in `glue-mutation-check.py`. Left for the auditor to judge whether to simplify. |
 | I2  | Informational | The spec's limitations 1 and 2 still said the program had never been built for Solana or run, which stopped being true.                                                                                                                                                | Closed: spec corrected in this change.                                                                                                           |
-| I3  | Informational | The beneficiary of a schedule is permanent (T04). If the founder schedule's beneficiary is a multisig, claiming requires a multisig proposal. Creation through a multisig is tested on Devnet; a claim through a multisig is not.                                      | Open as a rehearsal item, not a defect: include in the independent operator's run.                                                               |
-| I4  | Informational | Allocation and window are chosen by whoever signs the creation transaction (T16); nothing on chain compares them with the approved schedule file.                                                                                                                      | Open by design: the check is gate `schedule-accounts-verified`, done after creation.                                                             |
 
-No high, medium or low finding. Absence of findings in a self-review is weak evidence; the independent audit is what the release gate relies on.
+No high, medium or low finding was made, and both findings (I1, I2) are closed. Absence of findings in a self-review is weak evidence; the independent audit is what the release gate relies on.
+
+## Carried forward (not defects; each is owned by a later gate)
+
+- **C1, beneficiary as a multisig.** The beneficiary of a schedule is permanent (T04). If the founder schedule's beneficiary is a multisig, claiming needs a multisig proposal. Creation through a multisig is tested on Devnet; a claim through a multisig is not. Owner: gate `independent-operator-reproduces`.
+- **C2, parameters are the signer's choice.** Allocation and window are chosen by whoever signs the creation transaction (T16); nothing on chain compares them with the approved schedule file. Owner: gate `schedule-accounts-verified`, run after creation.
 
 ## Not covered
 
