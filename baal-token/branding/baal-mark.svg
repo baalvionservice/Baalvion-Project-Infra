@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="BAAL mark">
+  <title>BAAL</title>
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="54%" r="55%">
+      <stop offset="0" stop-color="#3a0a0a"/>
+      <stop offset="1" stop-color="#0a0505"/>
+    </radialGradient>
+  </defs>
+  <circle cx="100" cy="100" r="98" fill="url(#glow)"/>
+  <circle cx="100" cy="108" r="64" fill="none" stroke="#b3121a" stroke-width="3"/>
+  <circle cx="100" cy="108" r="70" fill="none" stroke="#6b0d12" stroke-width="1"/>
+  <path d="M100.00 166.00 L65.91 61.08 L155.16 125.92 L44.84 125.92 L134.09 61.08Z" fill="none" stroke="#e8e2d6" stroke-width="3.5" stroke-linejoin="miter"/>
+  <path d="M52 52 C34 50 22 34 24 14 C34 30 46 36 62 38 Z" fill="#b3121a"/>
+  <path d="M148 52 C166 50 178 34 176 14 C166 30 154 36 138 38 Z" fill="#b3121a"/>
+  <path d="M100 82 L112 96 L100 112 L88 96 Z" fill="#b3121a"/>
+</svg>
