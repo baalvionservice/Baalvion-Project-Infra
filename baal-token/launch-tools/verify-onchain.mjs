@@ -7,6 +7,8 @@
 //        --rpc https://provider-one.example --rpc https://provider-two.example
 //
 // Exit code 0 only when every check passes. Nothing here proves an audit or legal approval.
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
 const GENESIS = {
@@ -25,6 +27,8 @@ const { values } = parseArgs({
     'allow-upgradeable': { type: 'boolean', default: false },
     'expect-supply': { type: 'string', default: EXPECTED.supply },
     json: { type: 'boolean', default: false },
+    'expect-program-sha256': { type: 'string' },
+    'evidence-out': { type: 'string' },
   },
 });
 const need = (k) => {
@@ -60,6 +64,19 @@ async function rpc(url, method, params) {
   const body = await res.json();
   if (body.error) throw new Error(`${new URL(url).host}: ${body.error.message}`);
   return body.result;
+}
+// The program-data account is a 45-byte loader header followed by the program bytes.
+// A program deployed with default settings is allocated exactly, so the bytes after the header
+// are the binary. A deploy with --max-len would pad it; then pass the raw hash another way.
+const PROGRAM_DATA_HEADER = 45;
+async function programBinarySha256(url, programData) {
+  const r = await rpc(url, 'getAccountInfo', [
+    programData,
+    { encoding: 'base64', commitment: 'finalized' },
+  ]);
+  if (!r.value) return null;
+  const bytes = Buffer.from(r.value.data[0], 'base64').subarray(PROGRAM_DATA_HEADER);
+  return createHash('sha256').update(bytes).digest('hex');
 }
 const account = async (url, address) =>
   (await rpc(url, 'getAccountInfo', [address, { encoding: 'jsonParsed', commitment: 'finalized' }]))
@@ -107,6 +124,7 @@ for (const url of rpcs) {
         upgradeAuthority: d?.data?.parsed?.info?.authority ?? null,
         programData: pdata,
         slot: d?.data?.parsed?.info?.slot,
+        binarySha256: pdata ? await programBinarySha256(url, pdata) : null,
       };
     }
     views.push(view);
@@ -142,6 +160,12 @@ for (const url of rpcs) {
     if (values.program) {
       const pr = view.program;
       check(`${host}: program exists and is executable`, pr.exists && pr.executable === true);
+      if (values['expect-program-sha256'])
+        check(
+          `${host}: deployed program bytes hash to the audited build`,
+          pr.binarySha256 === values['expect-program-sha256'].toLowerCase(),
+          `onchain=${pr.binarySha256 ?? 'none'}`,
+        );
       check(
         `${host}: program has no upgrade authority${values['allow-upgradeable'] ? ' (not required: --allow-upgradeable)' : ''}`,
         values['allow-upgradeable'] || (pr.programData !== null && pr.upgradeAuthority === null),
@@ -168,20 +192,34 @@ if (views.length >= 2) {
 }
 
 const failed = results.filter((r) => !r.ok);
-if (values.json)
-  console.log(
-    JSON.stringify(
-      {
-        cluster,
-        mint,
-        program: values.program ?? null,
-        checkedAt: new Date().toISOString(),
-        results,
-      },
-      null,
-      2,
-    ),
-  );
+const evidence = {
+  schema: 'baal-onchain-verification/1',
+  tool: {
+    file: 'launch-tools/verify-onchain.mjs',
+    sha256: createHash('sha256')
+      .update(readFileSync(new URL(import.meta.url)))
+      .digest('hex'),
+    node: process.version,
+  },
+  checkedAt: new Date().toISOString(),
+  cluster,
+  mint,
+  program: values.program ?? null,
+  expected: {
+    decimals: EXPECTED.decimals,
+    supplyBaseUnits: values['expect-supply'],
+    programSha256: values['expect-program-sha256'] ?? null,
+    upgradeAuthority: values['allow-upgradeable'] ? 'any (rehearsal)' : 'none',
+  },
+  providers: [...hosts],
+  observed: views,
+  results,
+  passed: failed.length === 0,
+};
+// 'wx' refuses to overwrite: an evidence file is a record, never edited in place.
+if (values['evidence-out'])
+  writeFileSync(values['evidence-out'], `${JSON.stringify(evidence, null, 2)}\n`, { flag: 'wx' });
+if (values.json) console.log(JSON.stringify(evidence, null, 2));
 else {
   for (const r of results)
     console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.detail ? `  [${r.detail}]` : ''}`);

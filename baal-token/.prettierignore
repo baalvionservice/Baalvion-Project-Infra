@@ -3,3 +3,5 @@ dist
 pnpm-lock.yaml
 target
 contracts/baal-vesting/harness
+token/final-token-config.json
+docs/launch/human-approval-checkpoint.md
