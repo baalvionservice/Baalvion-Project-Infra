@@ -231,8 +231,8 @@ Every threat lists prevention (what the design does), detection (how a defect or
 
 ### Known limitations (all deliberate or not yet resolved)
 
-1. **Not audited, and not compiled for Solana.** The Solana SBF toolchain is not installed in the development environment. The core is tested natively; the glue crate type-checks on the host with `--features test-config` but no `.so` has been built or run. Building and running it on a local validator is part of the Devnet rehearsal plan, not something already done.
-2. **The glue is not covered by local tests.** `programs/baal-vesting/src/lib.rs` (account mapping, CPI construction, lamport top-up, copy-back of data) is verified only by review and compilation. A defect there would not be caught by the 50 core tests.
+1. **Not audited.** The program builds to a Solana binary with `cargo-build-sbf` and has run on a local validator, in an in-process runtime (`contracts/baal-vesting/harness`) and on Devnet ([records](../07-deployment/)). None of that is an independent review.
+2. **The glue is covered by runtime tests, not by unit tests.** `programs/baal-vesting/src/lib.rs` (account mapping, CPI construction, lamport top-up, copy-back of data) is exercised against the built binary by the harness (26 long-window and 47 hostile-account checks) and by a glue mutation check; the 50 core tests do not cover it. Two glue mutations survive because the state they touch is never read ([internal review](internal-security-review-2026-10-04.md), I1).
 3. **No beneficiary recovery.** A lost or compromised beneficiary key is permanent. There is no rotation instruction, by design (T04).
 4. **No cancellation, no reclaim.** Over-funding cannot occur (exact funding), but a mistaken schedule cannot be reversed (T02, T16).
 5. **Tokens sent to a vault by anyone are stuck forever** (T19).
