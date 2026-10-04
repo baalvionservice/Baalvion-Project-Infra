@@ -30,4 +30,4 @@ Verified, each against an independently computed expected value:
 
 ## What is still not shown
 
-Hostile account substitution beyond the cases above, the exact clock source on Mainnet (the harness sets the clock directly), a different operator, a different build machine, and any audit. All 14 release-gate conditions remain `not-met`; the program is NOT AUDITED.
+Hostile account substitution beyond the cases above (covered later the same day by the 47-check hostile suite; see the release-gate evidence), the exact clock source on Mainnet (the harness sets the clock directly), a different operator, a different build machine, and any audit. All 14 release-gate conditions remain `not-met`; the program is NOT AUDITED.

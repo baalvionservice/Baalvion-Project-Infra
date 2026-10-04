@@ -25,7 +25,7 @@ Checked 2026-10-04. **BAAL is pre-launch. No mint, liquidity, trading or listing
 
 1. A founder/counsel-approved TGE date (ADR-010 separates website launch, TGE, liquidity and trading).
 2. A real production mint and a pool (platforms 2, 4, 5, 6, 7, 8 all key off these).
-3. An independently audited vesting program or an approved alternative (see `token/vesting-program-gate.json`: 14 of 14 gates not met).
+3. An independently audited vesting program or an approved alternative (see `token/vesting-program-gate.json`: 3 of 14 gates met on the authors' own evidence, 11 not met including the independent audit).
 
 ## Submission fields BAAL can already supply truthfully
 
