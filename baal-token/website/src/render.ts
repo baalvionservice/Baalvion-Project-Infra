@@ -1,9 +1,26 @@
+import {
+  CIN,
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  CONTACT_PHONE_DISPLAY,
+  LEGAL_ENTITY_NAME,
+  OPERATING_ADDRESS,
+} from './company.ts';
+
 export function esc(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+/**
+ * Cloudflare's email obfuscation rewrites addresses into a script-decoded stub, which the site's
+ * strict CSP blocks. The email_off comments tell Cloudflare to leave this link alone.
+ */
+export function emailLink(address: string): string {
+  return `<!--email_off--><a href="mailto:${esc(address)}">${esc(address)}</a><!--/email_off-->`;
 }
 
 /** Marks a value that will only exist after a (future, human-run) token generation on Mainnet. */
@@ -20,9 +37,17 @@ export interface Page {
   readonly title: string;
   readonly description: string;
   readonly body: string;
+  /** Wide pages lay out their own sections; the rest are wrapped in a readable column. */
+  readonly wide?: boolean;
+}
+
+export interface RenderOptions {
+  /** Absolute https origin of the deployed site, e.g. https://example.org. Enables canonical URLs. */
+  readonly siteUrl?: string | undefined;
 }
 
 export const NAV: readonly (readonly [string, string])[] = [
+  ['/launch-status', 'Launch status'],
   ['/what-is-baal', 'What is BAAL'],
   ['/baalvion', 'Baalvion'],
   ['/global-trade', 'Global trade'],
@@ -34,15 +59,102 @@ export const NAV: readonly (readonly [string, string])[] = [
   ['/risks', 'Risks'],
   ['/faq', 'FAQ'],
   ['/verify', 'Verify'],
+  ['/waitlist', 'Waitlist'],
   ['/contact', 'Contact'],
+  ['/legal', 'Legal'],
 ];
 
-export function renderPage(page: Page): string {
-  const nav = NAV.map(
-    ([href, label]) =>
-      `<a href="${href}"${href === page.path ? ' aria-current="page"' : ''}>${esc(label)}</a>`,
-  ).join('\n        ');
-  const title = page.path === '/' ? 'BAAL' : `${page.title} · BAAL`;
+const PRIMARY = ['/launch-status', '/tokenomics', '/vesting', '/security', '/risks'];
+
+export const STATUS_BANNER =
+  '<strong>PRE-LAUNCH.</strong> Token generation has not occurred: no BAAL token exists, the TGE has not occurred, BAAL is not available for purchase or transfer, and liquidity and trading have not started.';
+
+const FAVICON =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1020'/%3E%3Ctext x='16' y='23' font-family='sans-serif' font-size='20' font-weight='700' text-anchor='middle' fill='white'%3EB%3C/text%3E%3C/svg%3E";
+
+function link(path: string, label: string, current: string): string {
+  return `<a href="${path}"${path === current ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
+}
+
+function header(current: string): string {
+  const label = new Map(NAV);
+  const primary = PRIMARY.map((p) => link(p, label.get(p) ?? p, current)).join('\n        ');
+  const more = NAV.filter(([p]) => !PRIMARY.includes(p) && p !== '/waitlist')
+    .map(([p, l]) => link(p, l, current))
+    .join('\n          ');
+  const all = NAV.map(([p, l]) => link(p, l, current)).join('\n        ');
+  return `<header class="site-header">
+    <div class="container bar">
+      <a class="brand" href="/" aria-label="BAAL home"><span class="mark" aria-hidden="true">B</span><span>BAAL</span></a>
+      <nav class="nav-desktop" aria-label="Primary">
+        ${primary}
+        <details class="more"><summary>More</summary>
+          <div class="more-panel">
+          ${more}
+          </div>
+        </details>
+      </nav>
+      <a class="btn btn-small nav-cta" href="/waitlist">Waitlist</a>
+      <details class="nav-mobile">
+        <summary aria-label="Menu"><span class="burger" aria-hidden="true"></span>Menu</summary>
+        <nav aria-label="Mobile">
+        ${all}
+        </nav>
+      </details>
+    </div>
+  </header>`;
+}
+
+function footer(): string {
+  const col = (title: string, items: readonly (readonly [string, string])[]): string =>
+    `<div><h2>${esc(title)}</h2><ul>${items.map(([h, l]) => `<li><a href="${h}">${esc(l)}</a></li>`).join('')}</ul></div>`;
+  return `<footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-about">
+        <a class="brand" href="/" aria-label="BAAL home"><span class="mark" aria-hidden="true">B</span><span>BAAL</span></a>
+        <p>A planned global token associated with the broader Baalvion vision. Pre-launch and informational.</p>
+        <address>
+          <strong>${esc(LEGAL_ENTITY_NAME)}</strong><br>
+          CIN ${esc(CIN)}<br>
+          ${esc(OPERATING_ADDRESS)}<br>
+          ${emailLink(CONTACT_EMAIL)} · <a href="tel:${esc(CONTACT_PHONE)}">${esc(CONTACT_PHONE_DISPLAY)}</a>
+        </address>
+      </div>
+      ${col('Project', [
+        ['/launch-status', 'Launch status'],
+        ['/what-is-baal', 'What is BAAL'],
+        ['/roadmap', 'Roadmap'],
+        ['/baalvion', 'Baalvion'],
+        ['/global-trade', 'Global trade'],
+      ])}
+      ${col('Token', [
+        ['/tokenomics', 'Tokenomics'],
+        ['/vesting', 'Vesting'],
+        ['/security', 'Security'],
+        ['/verify', 'Verify'],
+        ['/documentation', 'Documentation'],
+      ])}
+      ${col('Community', [
+        ['/waitlist', 'Waitlist'],
+        ['/faq', 'FAQ'],
+        ['/contact', 'Contact'],
+        ['/risks', 'Risks'],
+        ['/legal', 'Legal notices'],
+      ])}
+    </div>
+    <div class="container legal">
+      <p>BAAL is a global token associated with the broader Baalvion vision. BAAL does not represent equity, ownership, revenue rights, or assets of Baalvion. Nothing on this site is an offer, a solicitation, or financial, legal or tax advice, and nothing here promises a price, a return, a listing or an allocation. Creating a token does not by itself create demand, value, liquidity or an exchange listing.</p>
+      <p class="copy">© 2026 ${esc(LEGAL_ENTITY_NAME)}. All rights reserved.</p>
+    </div>
+  </footer>`;
+}
+
+export function renderPage(page: Page, options: RenderOptions = {}): string {
+  const title = page.path === '/' ? 'BAAL (pre-launch)' : `${page.title} · BAAL`;
+  const canonical = options.siteUrl
+    ? `\n  <link rel="canonical" href="${esc(options.siteUrl + (page.path === '/' ? '/' : `${page.path}/`))}">`
+    : '';
+  const main = page.wide ? page.body : `<div class="container prose">\n${page.body}\n</div>`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -50,23 +162,23 @@ export function renderPage(page: Page): string {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(page.description)}">
+  <meta name="theme-color" content="#0b1020">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BAAL">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(page.description)}">
+  <meta name="twitter:card" content="summary">${canonical}
+  <link rel="icon" href="${FAVICON}">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <div class="status" role="note"><strong>Status:</strong> Token generation has not occurred. No BAAL token exists yet. This site is informational only.</div>
-  <header>
-    <a class="brand" href="/">BAAL</a>
-    <nav aria-label="Primary">
-        ${nav}
-    </nav>
-  </header>
+  <div class="status" role="note"><div class="container">${STATUS_BANNER} <a href="/launch-status">Launch status</a></div></div>
+  ${header(page.path)}
   <main id="main">
-${page.body}
+${main}
   </main>
-  <footer>
-    <p>BAAL is a global token associated with the broader Baalvion vision. BAAL does not represent equity, ownership, revenue rights, or assets of Baalvion. Nothing on this site is an offer, a solicitation, or financial, legal or tax advice, and nothing here promises a price, a return, or any future value. Creating a token does not by itself create demand, value, liquidity or an exchange listing.</p>
-  </footer>
+  ${footer()}
 </body>
 </html>
 `;
