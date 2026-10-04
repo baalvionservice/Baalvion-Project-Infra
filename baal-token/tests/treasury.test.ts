@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   analyseQuorum,
+  satisfiesIndependenceRequirement,
   loadTreasuryPolicy,
   validateTreasuryPolicy,
 } from '../token/src/treasury.ts';
+import type { TreasuryPolicy } from '../token/src/treasury.ts';
 import { join } from 'node:path';
 import { REPO_ROOT } from '../token/src/guards.ts';
 import { load, mutate } from './helpers.ts';
@@ -23,7 +25,7 @@ describe('treasury multisig design (3-of-5)', () => {
     assert.equal(good['implementation'].status, 'not-yet-implemented');
   });
 
-  it('is 3-of-5 with at least one independent signer and no names or addresses', () => {
+  it('is 3-of-5 with at least three independent signers and no names or addresses', () => {
     const policy = loadTreasuryPolicy(join(REPO_ROOT, 'token', 'treasury-policy.json'));
     const m = policy.treasuryMultisig;
     assert.equal(m.threshold, 3);
@@ -34,16 +36,60 @@ describe('treasury multisig design (3-of-5)', () => {
         (s) => (s.identity as unknown) === null && (s.address as unknown) === null,
       ),
     );
-    assert.ok(analyseQuorum(policy).independentSlots >= 1);
+    assert.ok(analyseQuorum(policy).independentSlots >= 3);
+    assert.equal(m.independenceIntent, 'genuine-independent-approval');
   });
 
-  it('records the known limitation: with one independent slot, the other four can reach 3 alone', () => {
+  it('with three independent slots, the other two cannot reach 3 alone, but the independents can', () => {
     const policy = loadTreasuryPolicy(join(REPO_ROOT, 'token', 'treasury-policy.json'));
     assert.deepEqual(analyseQuorum(policy), {
-      independentSlots: 1,
-      nonIndependentSlots: 4,
-      nonIndependentCanReachThreshold: true,
+      independentSlots: 3,
+      nonIndependentSlots: 2,
+      nonIndependentCanReachThreshold: false,
+      independentsCanReachThresholdAlone: true,
+      minIndependentApprovalsPerTransaction: 1,
     });
+  });
+
+  it('one independent signer cannot satisfy a 3-independent-signer requirement', () => {
+    const one = mutate(good, (d) => {
+      d['treasuryMultisig'].signerSlots[1].affiliation = 'team';
+      d['treasuryMultisig'].signerSlots[2].affiliation = 'team';
+    }) as unknown as TreasuryPolicy;
+    assert.equal(analyseQuorum(one).independentSlots, 1);
+    assert.equal(satisfiesIndependenceRequirement(one, 3), false);
+    // The old 1-independent design is also rejected by the validator.
+    assert.match(errorsOf(one), /only 1 independent signer slot\(s\); at least 3 required/);
+    assert.match(errorsOf(one), /non-independent signers can reach the threshold alone/);
+  });
+
+  it('two independent signers also fail a 3-independent requirement', () => {
+    const two = mutate(good, (d) => {
+      d['treasuryMultisig'].signerSlots[2].affiliation = 'team';
+    }) as unknown as TreasuryPolicy;
+    assert.equal(satisfiesIndependenceRequirement(two, 3), false);
+  });
+
+  it('the committed design satisfies the 3-independent requirement', () => {
+    const policy = loadTreasuryPolicy(join(REPO_ROOT, 'token', 'treasury-policy.json'));
+    assert.equal(satisfiesIndependenceRequirement(policy, 3), true);
+  });
+
+  it('documents selection, separation, replacement, compromise, lost hardware and review', () => {
+    const ids = good['treasuryMultisig'].procedures.map((r: { id: string }) => r.id);
+    assert.deepEqual(ids, [
+      'signer-selection',
+      'geographic-device-separation',
+      'signer-replacement',
+      'compromised-signer',
+      'lost-hardware',
+      'transaction-review',
+    ]);
+    assert.equal(good['treasuryMultisig'].independenceCriteria.length, 5);
+    assert.match(
+      errorsOf(mutate(good, (d) => d['treasuryMultisig'].procedures.pop())),
+      /procedures requirement "transaction-review" is missing/,
+    );
   });
 
   it('recovery requirements cover loss, compromise, unavailability, rotation and quorum loss', () => {
@@ -68,14 +114,18 @@ describe('treasury multisig design (3-of-5)', () => {
     );
   });
 
-  it('rejects zero independent signers', () => {
+  it('rejects too few independent signers', () => {
     const bad = mutate(good, (d) => {
       d['treasuryMultisig'].signerSlots[0].affiliation = 'team';
     });
-    assert.match(errorsOf(bad), /only 0 independent signer slot/);
+    assert.match(errorsOf(bad), /only 2 independent signer slot/);
     assert.match(
       errorsOf(mutate(good, (d) => (d['treasuryMultisig'].minIndependentSigners = 0))),
       /at least 1/,
+    );
+    assert.match(
+      errorsOf(mutate(good, (d) => (d['treasuryMultisig'].minIndependentSigners = 1))),
+      /at least 3 when the intent is genuine independent approval/,
     );
   });
 

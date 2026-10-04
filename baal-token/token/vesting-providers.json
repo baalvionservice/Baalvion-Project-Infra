@@ -1,0 +1,299 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-10-04",
+  "decision": {
+    "status": "open",
+    "selectedProvider": null,
+    "note": "Phase 3 research ran with no network access. No provider fact could be verified from a primary source, so every fact and gate is UNKNOWN and no provider is selected. Founder vesting cannot proceed to production until a candidate passes every mandatory gate."
+  },
+  "candidates": [
+    {
+      "id": "jupiter-lock",
+      "name": "Jupiter Lock",
+      "howFound": "Named in the Phase 3 founder instruction. Not independently discovered.",
+      "researchStatus": "not-verified-no-network",
+      "facts": {
+        "solana-compatibility": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "classic-spl-compatibility": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "deployed-program": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "audit-report": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "audit-date": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "auditor-identity": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "audit-covers-deployed": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "upgrade-authority": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "admin-authority": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "emergency-authority": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "cancellation-rights": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "seizure-force-transfer": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "recipient-change-rights": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "schedule-precision": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "cliff-behavior": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "linear-vesting-behavior": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "time-calculation": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "rounding-calculation": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "calendar-month-support": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "exact-founder-formula": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "public-verification": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "historical-incidents": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "operational-status": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "fees": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "custody-model": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "upgradeability": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "failure-recovery-behavior": {
+          "status": "UNKNOWN",
+          "evidence": []
+        }
+      },
+      "auditReports": [],
+      "scheduleComparison": {
+        "monthModel": "unknown",
+        "checkpoints": {
+          "tge": "unknown",
+          "one-second-before-cliff": "unknown",
+          "exact-cliff": "unknown",
+          "one-second-after-cliff": "unknown",
+          "leap-day-29-feb": "unknown",
+          "thirty-day-month": "unknown",
+          "thirty-one-day-month": "unknown",
+          "thirtieth-august": "unknown",
+          "month-24": "unknown",
+          "month-36": "unknown",
+          "month-47": "unknown",
+          "final-vesting-timestamp": "unknown"
+        }
+      },
+      "gates": {
+        "G1": "UNKNOWN",
+        "G2": "UNKNOWN",
+        "G3": "UNKNOWN",
+        "G4": "UNKNOWN",
+        "G5": "UNKNOWN",
+        "G6": "UNKNOWN",
+        "G7": "UNKNOWN"
+      },
+      "recommendation": "NOT_RECOMMENDED"
+    },
+    {
+      "id": "streamflow",
+      "name": "Streamflow",
+      "howFound": "Named in the Phase 3 founder instruction. Not independently discovered.",
+      "researchStatus": "not-verified-no-network",
+      "facts": {
+        "solana-compatibility": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "classic-spl-compatibility": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "deployed-program": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "audit-report": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "audit-date": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "auditor-identity": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "audit-covers-deployed": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "upgrade-authority": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "admin-authority": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "emergency-authority": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "cancellation-rights": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "seizure-force-transfer": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "recipient-change-rights": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "schedule-precision": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "cliff-behavior": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "linear-vesting-behavior": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "time-calculation": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "rounding-calculation": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "calendar-month-support": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "exact-founder-formula": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "public-verification": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "historical-incidents": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "operational-status": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "fees": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "custody-model": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "upgradeability": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "failure-recovery-behavior": {
+          "status": "UNKNOWN",
+          "evidence": []
+        }
+      },
+      "auditReports": [],
+      "scheduleComparison": {
+        "monthModel": "unknown",
+        "checkpoints": {
+          "tge": "unknown",
+          "one-second-before-cliff": "unknown",
+          "exact-cliff": "unknown",
+          "one-second-after-cliff": "unknown",
+          "leap-day-29-feb": "unknown",
+          "thirty-day-month": "unknown",
+          "thirty-one-day-month": "unknown",
+          "thirtieth-august": "unknown",
+          "month-24": "unknown",
+          "month-36": "unknown",
+          "month-47": "unknown",
+          "final-vesting-timestamp": "unknown"
+        }
+      },
+      "gates": {
+        "G1": "UNKNOWN",
+        "G2": "UNKNOWN",
+        "G3": "UNKNOWN",
+        "G4": "UNKNOWN",
+        "G5": "UNKNOWN",
+        "G6": "UNKNOWN",
+        "G7": "UNKNOWN"
+      },
+      "recommendation": "NOT_RECOMMENDED"
+    }
+  ]
+}

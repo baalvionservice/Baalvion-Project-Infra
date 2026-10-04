@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "status": "design",
+  "asOf": "2026-10-04",
+  "researchStatus": "not-verified-no-network",
+  "recommendedV1": {
+    "tokenStandard": "classic-spl-token",
+    "metadataMechanism": "metaplex-token-metadata",
+    "uriPolicy": "stable-https-uri-controlled-by-baalvion-ir-permanent-storage",
+    "note": "Recommendation from design reasoning only. Every Metaplex fact below is UNKNOWN until read from current primary documentation; nothing has been implemented or created."
+  },
+  "authorityStates": [
+    {
+      "id": "pre-creation",
+      "updateAuthority": "none-exists",
+      "isMutable": null,
+      "description": "No mint and no metadata account exist."
+    },
+    {
+      "id": "devnet-rehearsal",
+      "updateAuthority": "rehearsal-key-devnet-only",
+      "isMutable": true,
+      "description": "Devnet only, throwaway key, never reused on Mainnet."
+    },
+    {
+      "id": "mainnet-initial",
+      "updateAuthority": "treasury-multisig-or-dedicated-metadata-multisig",
+      "isMutable": true,
+      "description": "Mutable only long enough to fix errors found after publication; authority is a multisig, never a single key or the transient mint key."
+    },
+    {
+      "id": "mainnet-final",
+      "updateAuthority": "none-after-finalization",
+      "isMutable": false,
+      "description": "Metadata marked immutable. The change is irreversible, so it happens only after the URI content, name, symbol and image are verified by wallets and explorers."
+    }
+  ],
+  "fields": [
+    {
+      "name": "name",
+      "decision": "set",
+      "note": "Official name, only after conflict verification."
+    },
+    {
+      "name": "symbol",
+      "decision": "set",
+      "note": "Official symbol, only after conflict verification."
+    },
+    {
+      "name": "uri",
+      "decision": "set",
+      "note": "Stable https URI to a JSON document; no query strings or credentials."
+    },
+    {
+      "name": "image",
+      "decision": "set-in-uri-json",
+      "note": "Official image referenced from the URI document."
+    },
+    {
+      "name": "externalUrl",
+      "decision": "set-in-uri-json",
+      "note": "Official website referenced from the URI document."
+    },
+    { "name": "sellerFeeBasisPoints", "decision": "zero", "note": "Not an NFT; no royalties." },
+    { "name": "creators", "decision": "omit", "note": "No unnecessary mutable fields." },
+    { "name": "collection", "decision": "omit", "note": "Not applicable to a fungible token." }
+  ],
+  "unknowns": [
+    {
+      "id": "metadata-account-model",
+      "description": "Metadata account address derivation and size limits as currently documented."
+    },
+    {
+      "id": "update-authority-behavior",
+      "description": "Exactly who may change which fields, and whether authority can be transferred or renounced."
+    },
+    {
+      "id": "immutability-behavior",
+      "description": "Whether and how a metadata account is made immutable, and that this cannot be reversed."
+    },
+    {
+      "id": "supported-fields",
+      "description": "Current maximum lengths for name, symbol and uri, and fields that apply to fungible tokens."
+    },
+    {
+      "id": "uri-expectations",
+      "description": "Required JSON schema, content type and hosting expectations of wallets and explorers."
+    },
+    {
+      "id": "wallet-explorer-compatibility",
+      "description": "Which wallets and explorers read the Metaplex account for a classic SPL mint today."
+    },
+    {
+      "id": "creation-cost-and-program-status",
+      "description": "Current program address, deployment status, audit status and fees."
+    }
+  ]
+}

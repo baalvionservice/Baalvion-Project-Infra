@@ -17,9 +17,9 @@ function vestingBlock(doc: AllocationDocument): string {
     const v = a.vesting;
     const text =
       v.type === 'cliff-linear'
-        ? `${v.tgeUnlockPercent}% at launch, nothing for ${v.cliffMonths} months (the cliff), then released linearly over ${v.linearMonths} months.`
+        ? `${v.tgeUnlockPercent}% at the TGE, nothing for ${v.cliffMonths} months (the cliff), then released linearly over ${v.linearMonths} months.`
         : v.type === 'none'
-          ? 'Fully liquid at launch.'
+          ? 'Fully released at the TGE.'
           : 'Release schedule TBD (not yet approved or published).';
     return `<li><strong>${esc(a.label)}</strong> (${esc(a.percent)}%): ${text}</li>`;
   });
@@ -34,14 +34,14 @@ export function buildPages(doc: AllocationDocument): Page[] {
       path: '/',
       title: 'BAAL',
       description:
-        'BAAL is a planned global token associated with the Baalvion vision. It has not launched.',
+        'BAAL is a planned global token associated with the Baalvion vision. Token generation has not occurred.',
       body: `<h1>BAAL</h1>
 <p class="lead">A planned global token associated with the broader Baalvion vision.</p>
-<p><strong>BAAL has not launched.</strong> There is no token address, no sale, no listing and no way to obtain BAAL today. This website explains the approved design so it can be reviewed before anything is created.</p>
+<p><strong>Token generation has not occurred.</strong> There is no token address, no sale, no listing and no way to obtain BAAL today. This website explains the approved design so it can be reviewed before anything is created.</p>
 <ul>
   <li>Fixed supply of ${esc(supply)} ${esc(token.symbol)}, ${token.decimals} decimals.</li>
   <li>Classic Solana SPL Token. No custom smart contract in version 1.</li>
-  <li>Mint authority to be permanently revoked at launch; freeze authority never enabled.</li>
+  <li>Mint authority to be permanently revoked at token generation; freeze authority never enabled.</li>
 </ul>
 <p>Start with <a href="/what-is-baal">what BAAL is</a>, the <a href="/tokenomics">tokenomics</a> and the <a href="/risks">risks</a>.</p>`,
     },
@@ -88,10 +88,10 @@ export function buildPages(doc: AllocationDocument): Page[] {
   <dt>Total supply</dt><dd>${esc(supply)} ${esc(token.symbol)} (fixed)</dd>
   <dt>Decimals</dt><dd>${token.decimals}</dd>
   <dt>Token standard</dt><dd>Classic Solana SPL Token</dd>
-  <dt>Mint authority</dt><dd>To be permanently revoked at launch</dd>
+  <dt>Mint authority</dt><dd>To be permanently revoked at token generation</dd>
   <dt>Freeze authority</dt><dd>None</dd>
   <dt>Public sale</dt><dd>None in the initial version</dd>
-  <dt>Circulating supply at launch</dt><dd>${placeholder('Circulating supply', 'Not yet determined. Release schedules for six of seven allocations are TBD.')}</dd>
+  <dt>Circulating supply</dt><dd>${placeholder('Circulating supply', 'Not yet determined. Release schedules for six of seven allocations are TBD.')}</dd>
 </dl>
 <table>
   <caption>Allocation of the fixed supply</caption>
@@ -101,14 +101,14 @@ ${allocationRows(doc)}
   </tbody>
 </table>
 <p><strong>Allocated is not vested, and vested is not circulating.</strong> The table shows allocation only. Tokens become circulating only after a schedule releases them and they are actually distributed.</p>
-<p>Allocation wallets do not exist yet. Their addresses will appear on the <a href="/verify">verify page</a> only after launch.</p>`,
+<p>Allocation wallets do not exist yet. Their addresses will appear on the <a href="/verify">verify page</a> only after token generation.</p>`,
     },
     {
       path: '/vesting',
       title: 'Vesting',
       description: 'Vesting schedule for BAAL allocations.',
       body: `<h1>Vesting</h1>
-<p>Only the founder and team schedule has been approved. Nothing is claimable for the first 12 months and there is no lump sum at the cliff. After month 12, tokens vest continuously, per second, reaching 100% at month 48. Months are calendar months in UTC counted from launch. Every other allocation's schedule is TBD.</p>
+<p>Only the founder and team schedule has been approved. Nothing is claimable for the first 12 months and there is no lump sum at the cliff. After month 12, tokens vest continuously, per second, reaching 100% at month 48. Months are calendar months in UTC counted from the TGE. Every other allocation's schedule is TBD.</p>
 ${vestingBlock(doc)}
 <p>The schedule is currently a specification with automated tests. <strong>No on-chain vesting enforcement exists yet and the choice of one is still open.</strong> Until a verified solution is chosen, this schedule is a specification only.</p>`,
     },
@@ -117,7 +117,7 @@ ${vestingBlock(doc)}
       title: 'Security',
       description: 'Security design for BAAL and the status of verification.',
       body: `<h1>Security</h1>
-<p>BAAL has not launched and has <strong>not been audited</strong>. The design minimises what can go wrong:</p>
+<p>Token generation has not occurred and the design has <strong>not been audited</strong>. The design minimises what can go wrong:</p>
 <ul>
   <li><strong>No custom program.</strong> Version 1 uses only the standard Solana SPL Token program, so there is no bespoke contract code to exploit.</li>
   <li><strong>Fixed supply.</strong> The mint authority is to be revoked permanently, so no one can create more.</li>
@@ -126,7 +126,7 @@ ${vestingBlock(doc)}
   <li><strong>No automated deployment.</strong> The repository's CI has no deployment path, and tests enforce that.</li>
   <li><strong>No secrets in the repository.</strong> Secret scanning runs on every change.</li>
 </ul>
-<p>Security reports: ${placeholder('Security contact', 'To be published before launch.')}</p>`,
+<p>Security reports: ${placeholder('Security contact', 'To be published before token generation.')}</p>`,
     },
     {
       path: '/documentation',
@@ -148,7 +148,7 @@ ${vestingBlock(doc)}
 <ol>
   <li><strong>Phase 0: design decisions.</strong> Approved.</li>
   <li><strong>Phase 1: repository and test infrastructure.</strong> Local only: allocation validator, vesting specification, network-safety guards, this site. Nothing deployed.</li>
-  <li><strong>Later phases.</strong> Devnet rehearsal, independent review, legal review, and a human-signed launch. Each requires explicit approval before it starts and none is scheduled.</li>
+  <li><strong>Later phases.</strong> Devnet rehearsal, independent review, legal review, and a human-signed token generation. Liquidity creation, trading, market-data submission and any product launch are separate events that are not part of the TGE and are not scheduled. Each stage requires explicit approval before it starts and none is scheduled.</li>
 </ol>`,
     },
     {
@@ -159,8 +159,8 @@ ${vestingBlock(doc)}
 <ul>
   <li><strong>No guarantees.</strong> BAAL may have little or no value, and there is no promise of price, liquidity, listing or return.</li>
   <li><strong>No rights in Baalvion.</strong> BAAL does not represent equity, ownership, revenue rights, or assets of Baalvion.</li>
-  <li><strong>Unlaunched and unaudited.</strong> The design has had no independent security review yet.</li>
-  <li><strong>Irreversibility.</strong> Revoking the mint authority cannot be undone, and an error at launch could not be fixed by changing the supply.</li>
+  <li><strong>Not yet generated and unaudited.</strong> The design has had no independent security review yet.</li>
+  <li><strong>Irreversibility.</strong> Revoking the mint authority cannot be undone, and an error at token generation could not be fixed by changing the supply.</li>
   <li><strong>Key loss or compromise.</strong> Lost or stolen keys cannot be recovered. No freeze authority means stolen tokens cannot be frozen.</li>
   <li><strong>Concentration.</strong> Large allocations are held by few parties; see the <a href="/tokenomics">allocation</a>.</li>
   <li><strong>Regulatory.</strong> Laws on tokens vary by country and may change. Legal review is not complete.</li>
@@ -173,30 +173,32 @@ ${vestingBlock(doc)}
       title: 'FAQ',
       description: 'Frequently asked questions about BAAL.',
       body: `<h1>FAQ</h1>
-<h2>Has BAAL launched?</h2>
+<h2>Does BAAL exist yet?</h2>
 <p>No. There is no BAAL token and no token address. Treat any token claiming to be BAAL as fake.</p>
 <h2>Is there a sale or an airdrop?</h2>
 <p>No. There is no public sale in the initial version, and no sale or airdrop has been announced.</p>
 <h2>Does BAAL give me a share of Baalvion?</h2>
 <p>No. It does not represent equity, ownership, revenue rights, or assets of Baalvion.</p>
 <h2>Can more BAAL be created later?</h2>
-<p>The design revokes the mint authority permanently at launch, so supply stays at ${esc(supply)}.</p>
+<p>The design revokes the mint authority permanently at token generation, so supply stays at ${esc(supply)}.</p>
 <h2>Does this site connect to wallets?</h2>
 <p>No. This site is informational. It does not connect wallets or create transactions. Be wary of any site claiming otherwise.</p>
 <h2>Where will I be able to verify the real token?</h2>
-<p>On the <a href="/verify">verify page</a>, after launch.</p>`,
+<p>On the <a href="/verify">verify page</a>, after token generation.</p>
+<h2>Does creating the token create demand, liquidity or a listing?</h2>
+<p>No. Token generation, liquidity creation, trading, market-data submission and any product launch are separate events. Creating the token does not by itself create demand, value, liquidity or an exchange listing, and none of those is promised.</p>`,
     },
     {
       path: '/verify',
       title: 'Verify',
-      description: 'How the real BAAL token will be verified after launch.',
+      description: 'How the real BAAL token will be verified after token generation.',
       body: `<h1>Verify</h1>
-<p>BAAL has not launched, so there is nothing to verify yet. These fields will be filled in only after a real launch, and only by a person approving the exact values.</p>
+<p>Token generation has not occurred, so there is nothing to verify yet. These fields will be filled in only after a real token generation, and only by a person approving the exact values.</p>
 <dl class="facts">
   <dt>Mint address</dt><dd>${placeholder('Mint address')}</dd>
-  <dt>Mint authority</dt><dd>${placeholder('Mint authority status', 'Verified after launch. Expected: none (revoked).')}</dd>
-  <dt>Freeze authority</dt><dd>${placeholder('Freeze authority status', 'Verified after launch. Expected: none.')}</dd>
-  <dt>Launch transaction</dt><dd>${placeholder('Launch transaction')}</dd>
+  <dt>Mint authority</dt><dd>${placeholder('Mint authority status', 'Verified after token generation. Expected: none (revoked).')}</dd>
+  <dt>Freeze authority</dt><dd>${placeholder('Freeze authority status', 'Verified after token generation. Expected: none.')}</dd>
+  <dt>Token generation transaction</dt><dd>${placeholder('Token generation transaction')}</dd>
   <dt>Token program</dt><dd>Classic SPL Token: <code>${esc(token.tokenProgram)}</code></dd>
 </dl>
 <h2>What to check once an address is published</h2>
@@ -211,7 +213,7 @@ ${vestingBlock(doc)}
       title: 'Contact',
       description: 'Contact information for the BAAL project.',
       body: `<h1>Contact</h1>
-<p>${placeholder('Official contact channels', 'To be published before launch.')}</p>
+<p>${placeholder('Official contact channels', 'To be published before token generation.')}</p>
 <p>Until official channels are listed here, any account or message claiming to represent BAAL is not verified. The project will never ask for your seed phrase or private keys.</p>`,
     },
   ];

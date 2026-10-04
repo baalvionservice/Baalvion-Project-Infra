@@ -15,6 +15,10 @@ ADR-004 rules out a custom on-chain program. That leaves vesting for locked allo
 5. If no solution is verified, the decision stays open and blocks launch of any allocation that depends on enforcement.
 6. Research and design only in this phase. No integration code, no provider SDKs, no network access.
 
+## Phase 3 update (2026-10-04)
+
+Research ran offline: Jupiter Lock and Streamflow were recorded with all 27 facts and 7 gates UNKNOWN, and nothing is recommended. The decision remains OPEN and the affected vesting allocation (founder/team) is blocked from production. See [vesting-provider-evaluation](../../05-treasury/vesting-provider-evaluation.md).
+
 ## Rationale
 
 Vesting is only a promise if something other than people enforces it. The honest options are verified on-chain enforcement, openly trust-based custody, or not launching; the framework prevents drifting into the second while calling it the first.

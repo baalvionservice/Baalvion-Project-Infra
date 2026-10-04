@@ -24,4 +24,6 @@ config/{devnet,mainnet}.json ─┘                └─> deployment/ safety ga
 | [ADR-006](adr/ADR-006-founder-vesting-interpretation.md)         | Founder/team vesting interpretation                    |
 | [ADR-007](adr/ADR-007-unspecified-allocation-schedules.md)       | Unspecified allocation release schedules (TBD)         |
 | [ADR-008](adr/ADR-008-vesting-enforcement-decision-framework.md) | Vesting enforcement decision framework (decision OPEN) |
-| [ADR-009](adr/ADR-009-treasury-multisig.md)                      | Treasury multisig: 3-of-5, one independent signer      |
+| [ADR-009](adr/ADR-009-treasury-multisig.md)                      | Treasury multisig: 3-of-5, three independent signers   |
+| [ADR-010](adr/ADR-010-tge-definition-and-event-separation.md)    | TGE definition and event separation                    |
+| [ADR-011](adr/ADR-011-metadata-architecture.md)                  | Metadata architecture (unverified recommendation)      |

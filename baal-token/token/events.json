@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "tgeDefinition": {
+    "text": "The TGE occurs when the fixed 1,000,000,000 BAAL supply has been minted, the approved initial allocation structure has been established, all required initial allocation/vesting arrangements have been completed, and the project is technically ready for the public launch event. Public trading/liquidity is a separate event and must not be treated as evidence that the token supply was created.",
+    "prerequisites": ["token-generation", "allocation-vesting-initialization"],
+    "excludes": ["liquidity-creation", "trading-opening", "market-data-submission"]
+  },
+  "events": [
+    {
+      "id": "token-generation",
+      "order": 1,
+      "label": "Token generation (supply minted)",
+      "status": "not-occurred",
+      "means": "The fixed supply of 1,000,000,000 BAAL exists in a mint account and the mint authority is permanently revoked.",
+      "doesNotImply": [
+        "allocations distributed",
+        "vesting active",
+        "liquidity",
+        "trading",
+        "price or demand"
+      ]
+    },
+    {
+      "id": "allocation-vesting-initialization",
+      "order": 2,
+      "label": "Allocation and vesting initialization",
+      "status": "not-occurred",
+      "means": "Each allocation is held by its approved wallet role and every required vesting arrangement exists and is publicly verifiable. Blocked while vesting enforcement is OPEN.",
+      "doesNotImply": ["liquidity", "trading", "circulating supply for TBD allocations"]
+    },
+    {
+      "id": "public-announcement",
+      "order": 3,
+      "label": "Public announcement",
+      "status": "not-occurred",
+      "means": "The project publishes the verified mint address and facts through its official channels.",
+      "doesNotImply": ["liquidity", "trading", "exchange listing", "price or demand"]
+    },
+    {
+      "id": "liquidity-creation",
+      "order": 4,
+      "label": "Liquidity creation",
+      "status": "not-occurred",
+      "means": "A market pool or order book is funded by a person, with its own disclosures. Not part of the TGE.",
+      "doesNotImply": ["token generation", "that anyone can sell at any price", "exchange listing"]
+    },
+    {
+      "id": "trading-opening",
+      "order": 5,
+      "label": "Trading opening",
+      "status": "not-occurred",
+      "means": "Holders can swap BAAL on at least one venue.",
+      "doesNotImply": ["demand", "value", "continued liquidity", "exchange listing"]
+    },
+    {
+      "id": "market-data-submission",
+      "order": 6,
+      "label": "Market-data submission",
+      "status": "not-occurred",
+      "means": "Token information is submitted to third-party data aggregators, which decide independently whether to list it.",
+      "doesNotImply": ["acceptance by any aggregator", "exchange listing", "value"]
+    },
+    {
+      "id": "public-product-launch",
+      "order": 7,
+      "label": "Public product launch",
+      "status": "not-occurred",
+      "means": "A Baalvion product or service that uses BAAL is made available. None is promised.",
+      "doesNotImply": ["token generation", "trading", "that BAAL has any utility today"]
+    }
+  ],
+  "ambiguities": [
+    {
+      "id": "tge-timestamp",
+      "description": "The vesting formula needs one fixed TGE timestamp, but TGE is a composite of two prerequisites. If the vesting mechanism needs absolute start and end timestamps at creation, and creating it is itself a prerequisite of TGE, the timestamp must be fixed and published before the arrangement is created. Which instant counts as TGE for c and e (mint transaction time, a pre-committed time, or completion of the last prerequisite) is undecided."
+    },
+    {
+      "id": "technically-ready",
+      "description": "'Technically ready for the public launch event' has no checklist, and 'the public launch event' is not mapped to one of the seven events."
+    },
+    {
+      "id": "required-arrangements",
+      "description": "'All required initial allocation/vesting arrangements' is undefined while six allocation schedules are TBD: it is unclear whether TBD allocations must have arrangements in place for the TGE to occur."
+    },
+    {
+      "id": "who-declares",
+      "description": "Who declares that the TGE has occurred, and on what evidence, is not defined."
+    },
+    {
+      "id": "block-time-tolerance",
+      "description": "On-chain clocks are validator-reported estimates and can differ slightly from wall-clock time; the tolerated difference is undecided."
+    }
+  ]
+}

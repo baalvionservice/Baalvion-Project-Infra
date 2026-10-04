@@ -14,3 +14,5 @@
 Machine-readable definition: [token/allocation.json](../../token/allocation.json). The metadata schema is enforced by `token/src/metadata.ts` (name <= 32 chars, symbol 2-10 uppercase, no promissory language, https-only URLs without credentials, placeholders forbidden once `published`).
 
 BAAL does not represent equity, ownership, revenue rights, or assets of Baalvion.
+
+See also: [ADR-010 TGE definition and event separation](../01-architecture/adr/ADR-010-tge-definition-and-event-separation.md) and [ADR-011 metadata architecture](../01-architecture/adr/ADR-011-metadata-architecture.md). Token generation, liquidity, trading and market-data submission are separate events; creating the token does not create demand, value, liquidity or a listing.

@@ -36,7 +36,7 @@ It is the reading that matches "0% claimable before the cliff" and "no lump-sum 
 
 ## Unresolved questions
 
-1. **What event is TGE?** The mint transaction, the funding of the vesting mechanism, or a separately announced time. This must be one fixed, publicly recorded timestamp.
+1. **What event is TGE?** Defined in [ADR-010](ADR-010-tge-definition-and-event-separation.md); which instant supplies the timestamp is still ambiguous there. It must be one fixed, publicly recorded timestamp.
 2. On-chain clocks are validator-reported estimates and can differ slightly from wall-clock time. What tolerance is acceptable?
 3. How will rounding differences between this formula and a provider's be reconciled and disclosed?
 4. If the mechanism is funded after TGE, does the schedule start still use `s`?

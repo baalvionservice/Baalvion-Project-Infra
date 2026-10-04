@@ -2,7 +2,10 @@ import { join } from 'node:path';
 import { loadAllocation } from '../../token/src/allocation.ts';
 import type { AllocationDocument } from '../../token/src/allocation.ts';
 import { ValidationError } from '../../token/src/guards.ts';
+import { loadEvents } from '../../token/src/events.ts';
 import { loadMetadata } from '../../token/src/metadata.ts';
+import { loadMetadataArchitecture } from '../../token/src/metadata-architecture.ts';
+import { loadProviders } from '../../token/src/providers.ts';
 import { computeSupply } from '../../token/src/supply.ts';
 import type { TreasuryPolicy } from '../../token/src/treasury.ts';
 import { loadTreasuryPolicy } from '../../token/src/treasury.ts';
@@ -23,6 +26,9 @@ export function runPreflight(root: string): PreflightResult {
   const devnet = loadNetworkConfig(join(root, 'config', 'devnet.json'));
   const mainnet = loadNetworkConfig(join(root, 'config', 'mainnet.json'));
   const treasury = loadTreasuryPolicy(join(root, 'token', 'treasury-policy.json'));
+  loadEvents(join(root, 'token', 'events.json'));
+  loadMetadataArchitecture(join(root, 'token', 'metadata-architecture.json'));
+  const providers = loadProviders(join(root, 'token', 'vesting-providers.json'));
 
   const errors: string[] = [];
   if (devnet.network !== 'devnet') errors.push('config/devnet.json must describe devnet');
@@ -37,6 +43,8 @@ export function runPreflight(root: string): PreflightResult {
       errors.push(`${config.network} tokenProgram differs from allocation tokenProgram`);
     }
   }
+  if (providers.candidates.some((c) => c.recommendation === 'RECOMMENDED'))
+    errors.push('a provider is RECOMMENDED but the vesting decision is still open (ADR-008)');
   if (errors.length > 0) throw new ValidationError('cross-file consistency', errors);
   return { allocation, devnet, mainnet, treasury };
 }
@@ -54,6 +62,7 @@ export function describePlan(result: PreflightResult): string[] {
         ? `undetermined (schedules TBD: ${supply.tbdAllocationIds.join(', ')})`
         : supply.circulating.toString()
     }`,
-    `Treasury: ${result.treasury.treasuryMultisig.threshold}-of-${result.treasury.treasuryMultisig.signerCount} multisig (design only)`,
+    `Treasury: ${result.treasury.treasuryMultisig.threshold}-of-${result.treasury.treasuryMultisig.signerCount} multisig (design only; ${result.treasury.treasuryMultisig.minIndependentSigners} independent signers required)`,
+    'Vesting provider: none selected (decision OPEN)',
   ];
 }

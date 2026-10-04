@@ -39,9 +39,14 @@ describe('website skeleton', () => {
     assert.equal(NAV.length, REQUIRED.length - 1);
   });
 
-  it('every page says BAAL has not launched, with a title, description and language', () => {
+  it('every page says token generation has not occurred, with a title, description and language', () => {
     for (const [file, html] of byFile) {
-      assert.match(html, /BAAL has not launched/, file);
+      assert.match(html, /Token generation has not occurred/, file);
+      assert.match(
+        html,
+        /does not by itself create demand, value, liquidity or an exchange listing/,
+        file,
+      );
       assert.match(html, /<html lang="en">/, file);
       assert.match(html, /<title>[^<]+<\/title>/, file);
       assert.match(html, /<meta name="description" content="[^"]+">/, file);
@@ -101,7 +106,7 @@ describe('website skeleton', () => {
       'mint-address',
       'mint-authority-status',
       'freeze-authority-status',
-      'launch-transaction',
+      'token-generation-transaction',
     ]) {
       assert.match(verify, new RegExp(`data-placeholder="${id}"`));
     }
@@ -123,7 +128,7 @@ describe('website skeleton', () => {
     const html = byFile.get('vesting/index.html') ?? '';
     assert.match(
       html,
-      /0% at launch, nothing for 12 months \(the cliff\), then released linearly over 36 months/,
+      /0% at the TGE, nothing for 12 months \(the cliff\), then released linearly over 36 months/,
     );
     assert.match(html, /Release schedule TBD \(not yet approved or published\)/);
   });
