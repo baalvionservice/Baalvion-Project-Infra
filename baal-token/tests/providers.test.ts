@@ -9,6 +9,14 @@ import {
 } from '../token/src/providers.ts';
 import type { Candidate } from '../token/src/providers.ts';
 import { load, mutate } from './helpers.ts';
+import {
+  compareModel,
+  constantStepModel,
+  fixedDurationMonthModel,
+  periodicUnlockModel,
+  THIRTY_POINT_FOUR_DAYS_SECONDS,
+} from '../token/src/schedule-compat.ts';
+import type { ScheduleModel } from '../token/src/schedule-compat.ts';
 import { loadAllocation } from '../token/src/allocation.ts';
 import { join } from 'node:path';
 import { REPO_ROOT } from '../token/src/guards.ts';
@@ -50,27 +58,95 @@ function allPass(d: any): any {
 }
 
 describe('vesting provider evaluation rules', () => {
-  it('committed research is valid: nothing verified, nothing recommended, decision OPEN', () => {
+  it('committed research is valid, verified online, decision OPEN, nothing recommended', () => {
     assert.equal(validateProviders(good).ok, true);
     assert.equal(good['decision'].status, 'open');
     assert.equal(good['decision'].selectedProvider, null);
     const ids = good['candidates'].map((c: { id: string }) => c.id);
-    assert.ok(ids.includes('jupiter-lock') && ids.includes('streamflow'));
+    for (const required of ['jupiter-lock', 'streamflow', 'bonfida-token-vesting'])
+      assert.ok(ids.includes(required), required);
     for (const c of good['candidates'] as Candidate[]) {
+      assert.equal(c.researchStatus, 'verified-online');
       assert.equal(c.recommendation, 'NOT_RECOMMENDED');
-      assert.ok(GATE_IDS.every((g) => c.gates[g] === 'UNKNOWN'));
-      assert.ok(
-        FACT_IDS.every((f) => c.facts[f].status === 'UNKNOWN' && c.facts[f].evidence.length === 0),
-      );
+      assert.ok(GATE_IDS.some((g) => c.gates[g] !== 'PASS'));
     }
   });
 
-  it('records all 27 facts and 7 gates for every candidate', () => {
+  it('every committed PASS or FAIL fact cites dated https evidence', () => {
+    for (const c of good['candidates'] as Candidate[]) {
+      for (const f of FACT_IDS) {
+        const rec = c.facts[f];
+        if (rec.status === 'UNKNOWN') continue;
+        assert.ok(rec.evidence.length > 0, `${c.id}.${f}`);
+        for (const ev of rec.evidence) {
+          assert.match(ev.source, /^https:\/\//);
+          assert.match(ev.retrievedOn, /^2026-10-04$/);
+        }
+      }
+    }
+  });
+
+  it('records all 27 facts and 8 gates for every candidate', () => {
     assert.equal(FACT_IDS.length, 27);
     assert.equal(new Set(FACT_IDS).size, 27);
     assert.deepEqual(Object.keys(GATES), [...GATE_IDS]);
+    assert.equal(GATE_IDS.length, 8);
     const covered = new Set(Object.values(GATES).flatMap((g) => g.facts));
     for (const f of FACT_IDS) if (f !== 'fees') assert.ok(covered.has(f), f);
+  });
+
+  describe('verified Phase 4 findings', () => {
+    const by = (id: string): Candidate =>
+      (good['candidates'] as Candidate[]).find((c) => c.id === id)!;
+
+    it('Jupiter Lock: audited commit is not the deployed program, so G3 FAILs', () => {
+      const c = by('jupiter-lock');
+      assert.equal(c.gates['G3'], 'FAIL');
+      assert.ok(c.auditReports.every((r) => r.scopeCoversDeployedProgram === 'no'));
+      assert.deepEqual(c.auditReports.map((r) => r.auditDate).sort(), ['2024-08-05', '2024-08-15']);
+      assert.ok(c.auditReports.every((r) => r.auditedVersion.includes('4560ddc')));
+    });
+
+    it('no candidate has a resolved upgrade authority, so G4 is never PASS', () => {
+      for (const c of good['candidates'] as Candidate[]) {
+        assert.equal(c.facts['upgrade-authority'].status, 'UNKNOWN', c.id);
+        assert.notEqual(c.gates['G4'], 'PASS', c.id);
+      }
+    });
+
+    it('every candidate FAILs the exact BAAL schedule (G7) and that is not softened', () => {
+      for (const c of good['candidates'] as Candidate[]) {
+        assert.equal(c.gates['G7'], 'FAIL', c.id);
+        assert.equal(c.facts['exact-founder-formula'].status, 'FAIL', c.id);
+        assert.ok(Object.values(c.scheduleComparison.checkpoints).includes('mismatch'), c.id);
+      }
+    });
+
+    it('Streamflow: the documented 30.4-day month is recorded as a calendar mismatch', () => {
+      const c = by('streamflow');
+      assert.equal(c.facts['calendar-month-support'].status, 'FAIL');
+      assert.equal(c.scheduleComparison.monthModel, 'fixed-duration');
+      assert.match(JSON.stringify(c.facts['calendar-month-support']), /30\.4 days/);
+    });
+
+    it('Jupiter Lock and Streamflow fail public verification (no source, no verified build)', () => {
+      assert.equal(by('jupiter-lock').gates['G6'], 'FAIL');
+      assert.equal(by('streamflow').gates['G6'], 'FAIL');
+    });
+
+    it('checkpoint statuses equal what the schedule oracle computes', () => {
+      const A = 150_000_000_000_000_000n;
+      const expected: Record<string, ScheduleModel> = {
+        'jupiter-lock': constantStepModel(1, 'second-escrow'),
+        streamflow: fixedDurationMonthModel(THIRTY_POINT_FOUR_DAYS_SECONDS),
+        'bonfida-token-vesting': periodicUnlockModel(86_400),
+      };
+      for (const [id, model] of Object.entries(expected)) {
+        const recorded = by(id).scheduleComparison.checkpoints;
+        for (const r of compareModel(model, A))
+          assert.equal(recorded[r.id], r.match ? 'match' : 'mismatch', `${id}.${r.id}`);
+      }
+    });
   });
 
   it('the rule-test fixture with every gate PASS is the only RECOMMENDED shape', () => {
@@ -95,8 +171,8 @@ describe('vesting provider evaluation rules', () => {
 
   it('a gate cannot be PASS while its facts are UNKNOWN', () => {
     assert.match(
-      errorsOf(mutate(good, (d) => (d['candidates'][0].gates['G1'] = 'PASS'))),
-      /gates\.G1 cannot be PASS/,
+      errorsOf(mutate(good, (d) => (d['candidates'][0].gates['G4'] = 'PASS'))),
+      /gates\.G4 cannot be PASS/,
     );
   });
 
@@ -125,17 +201,17 @@ describe('vesting provider evaluation rules', () => {
         allPass(structuredClone(good)),
         (d) => (d['candidates'][0].scheduleComparison.checkpoints[cp] = 'mismatch'),
       );
-    assert.match(errorsOf(m('exact-cliff')), /gates\.G4 cannot be PASS/);
+    assert.match(errorsOf(m('exact-cliff')), /gates\.G7 cannot be PASS/);
     const asFail = mutate(m('exact-cliff'), (d) => {
-      d['candidates'][0].gates['G4'] = 'FAIL';
+      d['candidates'][0].gates['G7'] = 'FAIL';
       d['candidates'][0].recommendation = 'NOT_RECOMMENDED';
     });
     assert.equal(validateProviders(asFail).ok, true);
     const unmarked = mutate(m('exact-cliff'), (d) => {
-      d['candidates'][0].gates['G4'] = 'UNKNOWN';
+      d['candidates'][0].gates['G7'] = 'UNKNOWN';
       d['candidates'][0].recommendation = 'NOT_RECOMMENDED';
     });
-    assert.match(errorsOf(unmarked), /gates\.G4 must be FAIL/);
+    assert.match(errorsOf(unmarked), /gates\.G7 must be FAIL/);
   });
 
   it('a fixed-duration month model passes only if every checkpoint is demonstrated equal', () => {
@@ -149,33 +225,33 @@ describe('vesting provider evaluation rules', () => {
       doc,
       (d) => (d['candidates'][0].scheduleComparison.checkpoints['leap-day-29-feb'] = 'mismatch'),
     );
-    assert.match(errorsOf(cps), /gates\.G4 cannot be PASS/);
+    assert.match(errorsOf(cps), /gates\.G7 cannot be PASS/);
   });
 
-  it('an unknown schedule checkpoint keeps G4 from PASS', () => {
+  it('an unknown schedule checkpoint keeps G7 from PASS', () => {
     const doc = mutate(
       allPass(structuredClone(good)),
       (d) => (d['candidates'][0].scheduleComparison.checkpoints['month-47'] = 'unknown'),
     );
-    assert.match(errorsOf(doc), /gates\.G4 cannot be PASS/);
+    assert.match(errorsOf(doc), /gates\.G7 cannot be PASS/);
   });
 
-  it('an audit with unknown scope cannot make G2 PASS', () => {
+  it('an audit with unknown scope cannot make G3 PASS', () => {
     const doc = mutate(
       allPass(structuredClone(good)),
       (d) => (d['candidates'][0].auditReports[0].scopeCoversDeployedProgram = 'unknown'),
     );
-    assert.match(errorsOf(doc), /gates\.G2 cannot be PASS/);
+    assert.match(errorsOf(doc), /gates\.G3 cannot be PASS/);
     const none = mutate(
       allPass(structuredClone(good)),
       (d) => (d['candidates'][0].auditReports = []),
     );
-    assert.match(errorsOf(none), /gates\.G2 cannot be PASS/);
+    assert.match(errorsOf(none), /gates\.G3 cannot be PASS/);
     const unverifiedFact = mutate(
       allPass(structuredClone(good)),
       (d) => (d['candidates'][0].facts['audit-covers-deployed'].status = 'UNKNOWN'),
     );
-    assert.match(errorsOf(unverifiedFact), /gates\.G2 cannot be PASS/);
+    assert.match(errorsOf(unverifiedFact), /gates\.G3 cannot be PASS/);
   });
 
   it('a candidate with a failing fact must be marked FAIL', () => {
@@ -204,7 +280,15 @@ describe('vesting provider evaluation rules', () => {
 
   it('requires Jupiter Lock and Streamflow to be investigated', () => {
     assert.match(
-      errorsOf(mutate(good, (d) => d['candidates'].pop())),
+      errorsOf(
+        mutate(
+          good,
+          (d) =>
+            (d['candidates'] = d['candidates'].filter(
+              (c: { id: string }) => c.id !== 'streamflow',
+            )),
+        ),
+      ),
       /"streamflow" must be investigated/,
     );
   });

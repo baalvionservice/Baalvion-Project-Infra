@@ -19,7 +19,15 @@ export interface MetadataArchitecture {
   readonly schemaVersion: 1;
   readonly status: 'design';
   readonly asOf: string;
-  readonly researchStatus: 'not-verified-no-network';
+  readonly researchStatus: 'not-verified-no-network' | 'verified-online';
+  readonly currentState: (typeof AUTHORITY_STATE_IDS)[number];
+  readonly finalization: { readonly status: 'not-occurred' | 'occurred'; readonly note: string };
+  readonly verifiedFacts: readonly {
+    readonly id: string;
+    readonly source: string;
+    readonly retrievedOn: string;
+    readonly fact: string;
+  }[];
   readonly recommendedV1: Record<string, string>;
   readonly authorityStates: readonly AuthorityState[];
   readonly fields: readonly { name: string; decision: string; note: string }[];
@@ -35,6 +43,9 @@ export function validateMetadataArchitecture(doc: unknown): ValidationReport {
     'status',
     'asOf',
     'researchStatus',
+    'currentState',
+    'finalization',
+    'verifiedFacts',
     'recommendedV1',
     'authorityStates',
     'fields',
@@ -42,8 +53,37 @@ export function validateMetadataArchitecture(doc: unknown): ValidationReport {
   ];
   if (!checkKeys(doc, keys, 'metadataArchitecture', errors)) return report(errors);
   if (doc['status'] !== 'design') errors.push('status must be "design": nothing is implemented');
-  if (doc['researchStatus'] !== 'not-verified-no-network')
-    errors.push('researchStatus must stay "not-verified-no-network" until verified online');
+  if (
+    doc['researchStatus'] !== 'not-verified-no-network' &&
+    doc['researchStatus'] !== 'verified-online'
+  )
+    errors.push('researchStatus must be not-verified-no-network or verified-online');
+  if (doc['researchStatus'] === 'verified-online') {
+    const vf = doc['verifiedFacts'];
+    if (!Array.isArray(vf) || vf.length === 0) {
+      errors.push('verified-online research must list its verifiedFacts');
+    } else {
+      vf.forEach((x: unknown, i) => {
+        const p = `verifiedFacts[${i}]`;
+        if (!checkKeys(x, ['id', 'source', 'retrievedOn', 'fact'], p, errors)) return;
+        if (typeof x['source'] !== 'string' || !/^https:\/\//.test(x['source']))
+          errors.push(`${p}.source must be an https URL`);
+        if (typeof x['retrievedOn'] !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x['retrievedOn']))
+          errors.push(`${p}.retrievedOn must be YYYY-MM-DD`);
+      });
+    }
+  }
+
+  const fin = doc['finalization'];
+  const finalized = isRecord(fin) && fin['status'] === 'occurred';
+  if (!isRecord(fin) || (fin['status'] !== 'occurred' && fin['status'] !== 'not-occurred'))
+    errors.push('finalization.status must be occurred or not-occurred');
+  if (doc['currentState'] === 'mainnet-final' && !finalized)
+    errors.push('metadata cannot be mainnet-final before the finalization event has occurred');
+  if (finalized && doc['currentState'] !== 'mainnet-final')
+    errors.push('a finalization event can only be recorded in the mainnet-final state');
+  if (doc['currentState'] !== 'pre-creation')
+    errors.push('currentState must be pre-creation: nothing exists on-chain in this phase');
 
   const states = doc['authorityStates'];
   if (!Array.isArray(states)) {

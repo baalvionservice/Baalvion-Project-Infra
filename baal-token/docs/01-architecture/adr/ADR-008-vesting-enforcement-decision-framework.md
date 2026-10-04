@@ -19,6 +19,16 @@ ADR-004 rules out a custom on-chain program. That leaves vesting for locked allo
 
 Research ran offline: Jupiter Lock and Streamflow were recorded with all 27 facts and 7 gates UNKNOWN, and nothing is recommended. The decision remains OPEN and the affected vesting allocation (founder/team) is blocked from production. See [vesting-provider-evaluation](../../05-treasury/vesting-provider-evaluation.md).
 
+## Phase 4 update (2026-10-04, verified online)
+
+Jupiter Lock, Streamflow and Bonfida Token Vesting were verified from primary sources (documentation, source, audit PDFs, read-only on-chain account data). **None qualifies**:
+
+- All three fail G7: a constant-step schedule can never equal `floor(A x (t - c)/(e - c))` because `(e - c)` (36 calendar months in seconds) never divides the founder allocation. The best configuration deviates by under 0.1 BAAL, which is not equivalence.
+- Jupiter Lock's two audits (Aug 2024) covered a four-instruction commit; the live program (redeployed 2025-09-23) adds cancel, close, V2, root escrows and Token-2022. Its source repository link now returns 404. Streamflow's source is private and its published audits date from 2022.
+- No upgrade authority could be classified; no deployed build is verified against source.
+
+The decision remains **OPEN**. Resolving it needs a founder decision on schedule semantics (accept a per-second constant rate with the remainder released at `e`) or a purpose-built audited program, both of which amend ADR-004/ADR-006 and are not assumed here. Production deployment remains blocked until all release gates are satisfied.
+
 ## Rationale
 
 Vesting is only a promise if something other than people enforces it. The honest options are verified on-chain enforcement, openly trust-based custody, or not launching; the framework prevents drifting into the second while calling it the first.

@@ -1,14 +1,14 @@
 # ADR-011: Token metadata architecture (v1 recommendation, unverified)
 
-**Status:** Proposed; design only. **Date:** 2026-10-04.
+**Status:** Proposed; design only (facts verified in Phase 4). **Date:** 2026-10-04.
 
-## Honest status of the research
+## Status of the research
 
-This phase had **no network access**. None of the Metaplex or Solana documentation could be read, so no fact below is verified from a primary source. `token/metadata-architecture.json` keeps `researchStatus: "not-verified-no-network"` and the validator rejects any other value. The unknowns list is the work still to do.
+Phase 4 (2026-10-04) verified the Metaplex facts from the current Metaplex documentation and the `mpl-token-metadata` source (commit `353d01b`, 2026-09-15). They are recorded as dated `verifiedFacts` in `token/metadata-architecture.json` (`researchStatus: "verified-online"`). Items still **not** verified are listed under `unknowns` there: wallet/explorer rendering, name/symbol conflicts, the metadata program's audit status and fees, and per-wallet URI hosting expectations. The lifecycle decision that builds on these facts is [ADR-012](ADR-012-metadata-metaplex-lifecycle.md).
 
 ## Recommendation (design reasoning, not documentation)
 
-- Classic SPL Token mint ([ADR-001](ADR-001-classic-spl-token.md)) plus a separate metadata account from the Metaplex Token Metadata program, which is the arrangement wallets and explorers have historically read for classic SPL mints. **VERIFY** it is still current before relying on it.
+- Classic SPL Token mint ([ADR-001](ADR-001-classic-spl-token.md)) plus a separate metadata account from the Metaplex Token Metadata program. Verified: the Metadata account is a PDA derived from the mint and is attached to it; wallet and explorer rendering is **not** yet verified.
 - Stable `https` URI under a Baalvion-controlled domain pointing to a small JSON document (name, symbol, description, image, official website). No query strings or credentials.
 - Explicit authority lifecycle, enforced as data:
 
@@ -23,9 +23,14 @@ This phase had **no network access**. None of the Metaplex or Solana documentati
 - Finalization (immutability) is irreversible, so it happens only after wallets and explorers have been seen to render the metadata correctly.
 - Name and symbol are used only after a conflict check against existing tokens (not yet done).
 
-## To verify from primary documentation before implementing
+## Verified in Phase 4 (see the JSON for sources and dates)
 
-Metadata account model and derivation; update-authority behaviour and whether it can be transferred or renounced; how immutability is set and that it is irreversible; supported fields and length limits; URI JSON expectations; wallet and explorer compatibility; current program address, audit status and fees.
+- Metadata PDA seeds (`"metadata"`, program id, mint); program `metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s`.
+- Limits: name 32, symbol 10, URI 200.
+- A token with no Edition account and at least one decimal is the Fungible standard (BAAL: 9 decimals); the standard is set automatically.
+- Only the update authority can update, only while mutable; `isMutable` can only be flipped to false, so finalization is irreversible.
+- Off-chain JSON: name, symbol, description, image; Metaplex recommends Arweave-class storage.
+- `creators` and `collection` are optional; `seller_fee_basis_points` is a required field and is set to 0.
 
 ## Consequences
 

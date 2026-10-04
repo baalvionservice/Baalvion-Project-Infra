@@ -148,3 +148,86 @@ export const lumpSumAtCliffModel =
   };
 
 export const THIRTY_POINT_FOUR_DAYS_SECONDS = 2_626_560;
+
+/**
+ * Staircase shape common to Jupiter Lock and Streamflow: a constant integer
+ * `amountPerPeriod` released every `periodSeconds`, optionally with a one-off
+ * `remainder` at the end. `remainder: 'end'` models Streamflow's documented
+ * "after end_time everything is claimable"; `remainder: 'second-escrow'`
+ * models a second Jupiter Lock escrow that releases the leftover at e;
+ * `remainder: 'stranded'` leaves it unreleased.
+ */
+export const constantStepModel =
+  (periodSeconds: number, remainder: 'end' | 'second-escrow' | 'stranded'): ScheduleModel =>
+  (tge, allocation) => {
+    const c = cliff(tge);
+    const e = end(tge);
+    const duration = BigInt(e - c);
+    const periods = duration / BigInt(periodSeconds);
+    const perPeriod = allocation / periods;
+    const base = perPeriod * periods;
+    return (at) => {
+      if (at < c) return 0n;
+      const n = BigInt(Math.floor((Math.min(at, e) - c) / periodSeconds));
+      const stepped = perPeriod * n;
+      if (at >= e) return remainder === 'stranded' ? base : allocation;
+      return stepped;
+    };
+  };
+
+/** Largest absolute error of a model against the reference over a sampled sweep. */
+export function maxDeviation(
+  model: ScheduleModel,
+  allocation: bigint,
+  tge: number,
+  samples = 20_000,
+): bigint {
+  const c = cliff(tge);
+  const e = end(tge);
+  const m = model(tge, allocation);
+  let worst = 0n;
+  for (let i = 0; i <= samples; i++) {
+    const at = c + Math.floor(((e - c) * i) / samples);
+    const d = referenceVested(allocation, tge, at) - m(at);
+    const abs = d < 0n ? -d : d;
+    if (abs > worst) worst = abs;
+  }
+  return worst;
+}
+
+/**
+ * True when a constant per-period staircase can equal the reference at every
+ * second: it needs (e - c) to divide the allocation exactly.
+ */
+export const constantRateIsExact = (allocation: bigint, tge: number): boolean =>
+  allocation % BigInt(end(tge) - cliff(tge)) === 0n;
+
+/** The Phase 4 probe instants, all relative to the cliff c (or TGE for the last). */
+export const PHASE4_PROBES: readonly { id: string; at: (tge: number) => number }[] = [
+  { id: 'c-1s', at: (t) => cliff(t) - 1 },
+  { id: 'c', at: cliff },
+  { id: 'c+1s', at: (t) => cliff(t) + 1 },
+  { id: 'c+30d', at: (t) => cliff(t) + 30 * 86_400 },
+  { id: 'c+31d', at: (t) => cliff(t) + 31 * 86_400 },
+  { id: 'c+90d', at: (t) => cliff(t) + 90 * 86_400 },
+  { id: 'c+12mo', at: (t) => addMonthsUtc(cliff(t), 12) },
+  { id: 'c+24mo', at: (t) => addMonthsUtc(cliff(t), 24) },
+  { id: 'c+36mo (=e)', at: (t) => addMonthsUtc(cliff(t), 36) },
+  { id: 'TGE+47mo', at: (t) => addMonthsUtc(t, 47) },
+  { id: 'e-1s', at: (t) => end(t) - 1 },
+  { id: 'e', at: end },
+];
+
+export function probeTable(
+  model: ScheduleModel,
+  allocation: bigint,
+  tge: number,
+): { id: string; at: number; reference: bigint; candidate: bigint; match: boolean }[] {
+  const m = model(tge, allocation);
+  return PHASE4_PROBES.map((p) => {
+    const at = p.at(tge);
+    const reference = referenceVested(allocation, tge, at);
+    const candidate = m(at);
+    return { id: p.id, at, reference, candidate, match: reference === candidate };
+  });
+}

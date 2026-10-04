@@ -16,3 +16,5 @@ Machine-readable definition: [token/allocation.json](../../token/allocation.json
 BAAL does not represent equity, ownership, revenue rights, or assets of Baalvion.
 
 See also: [ADR-010 TGE definition and event separation](../01-architecture/adr/ADR-010-tge-definition-and-event-separation.md) and [ADR-011 metadata architecture](../01-architecture/adr/ADR-011-metadata-architecture.md). Token generation, liquidity, trading and market-data submission are separate events; creating the token does not create demand, value, liquidity or a listing.
+
+See also: [ADR-012 metadata lifecycle](../01-architecture/adr/ADR-012-metadata-metaplex-lifecycle.md) and [Solana authority verification](solana-authority-verification.md) (Phase 4, verified 2026-10-04).

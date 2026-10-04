@@ -5,7 +5,7 @@ import type { ValidationReport } from './guards.ts';
 export type Status = 'PASS' | 'FAIL' | 'UNKNOWN';
 const STATUSES: readonly string[] = ['PASS', 'FAIL', 'UNKNOWN'];
 
-export const GATE_IDS = ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7'] as const;
+export const GATE_IDS = ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8'] as const;
 export type GateId = (typeof GATE_IDS)[number];
 
 /** The 27 facts that must be established for every candidate. */
@@ -43,33 +43,16 @@ export type FactId = (typeof FACT_IDS)[number];
 export const GATES: Readonly<Record<GateId, { name: string; facts: readonly FactId[] }>> = {
   G1: {
     name: 'Correct Solana / classic SPL compatibility',
-    facts: ['solana-compatibility', 'classic-spl-compatibility', 'operational-status'],
+    facts: ['solana-compatibility', 'classic-spl-compatibility'],
   },
-  G2: {
-    name: 'Audit covering the deployed program',
-    facts: [
-      'deployed-program',
-      'audit-report',
-      'audit-date',
-      'auditor-identity',
-      'audit-covers-deployed',
-    ],
-  },
+  G2: { name: 'Current deployed program identified', facts: ['deployed-program'] },
   G3: {
-    name: 'Upgrade and admin authority understood and acceptable',
-    facts: ['upgrade-authority', 'admin-authority', 'emergency-authority', 'upgradeability'],
+    name: 'Audit covering the relevant deployed version',
+    facts: ['audit-report', 'audit-date', 'auditor-identity', 'audit-covers-deployed'],
   },
   G4: {
-    name: 'Schedule exactly compatible with BAAL requirements',
-    facts: [
-      'schedule-precision',
-      'cliff-behavior',
-      'linear-vesting-behavior',
-      'time-calculation',
-      'rounding-calculation',
-      'calendar-month-support',
-      'exact-founder-formula',
-    ],
+    name: 'Upgrade and admin authority understood and acceptable',
+    facts: ['upgrade-authority', 'admin-authority', 'emergency-authority', 'upgradeability'],
   },
   G5: {
     name: 'Cancellation and seizure behaviour acceptable',
@@ -82,10 +65,25 @@ export const GATES: Readonly<Record<GateId, { name: string; facts: readonly Fact
   },
   G6: { name: 'Public verification available', facts: ['public-verification'] },
   G7: {
+    name: 'Schedule exactly compatible with the BAAL formula',
+    facts: [
+      'schedule-precision',
+      'cliff-behavior',
+      'linear-vesting-behavior',
+      'time-calculation',
+      'rounding-calculation',
+      'calendar-month-support',
+      'exact-founder-formula',
+    ],
+  },
+  G8: {
     name: 'No unresolved critical security blocker',
-    facts: ['historical-incidents', 'failure-recovery-behavior'],
+    facts: ['operational-status', 'historical-incidents', 'failure-recovery-behavior'],
   },
 };
+
+export type ResearchStatus = 'not-verified-no-network' | 'verified-online';
+const RESEARCH_STATUSES: readonly string[] = ['not-verified-no-network', 'verified-online'];
 
 export type CheckpointStatus = 'match' | 'mismatch' | 'unknown';
 
@@ -113,7 +111,7 @@ export interface Candidate {
   readonly id: string;
   readonly name: string;
   readonly howFound: string;
-  readonly researchStatus: 'not-verified-no-network';
+  readonly researchStatus: ResearchStatus;
   readonly facts: Readonly<Record<FactId, FactRecord>>;
   readonly auditReports: readonly AuditReport[];
   readonly scheduleComparison: {
@@ -152,10 +150,10 @@ function evidenceErrors(ev: unknown, path: string): string[] {
   return errors;
 }
 
-/** Highest status a gate may have, given its facts and (for G2/G4) its special evidence. */
+/** Highest status a gate may have, given its facts and (for G3/G7) its special evidence. */
 export function deriveGate(c: Candidate, gate: GateId): Status {
   const facts = GATES[gate].facts.map((f) => c.facts[f]);
-  if (gate === 'G4') {
+  if (gate === 'G7') {
     const cps = Object.values(c.scheduleComparison.checkpoints);
     if (cps.includes('mismatch')) return 'FAIL';
     if (c.scheduleComparison.monthModel === 'fixed-duration' && !cps.every((s) => s === 'match'))
@@ -163,7 +161,7 @@ export function deriveGate(c: Candidate, gate: GateId): Status {
     if (c.scheduleComparison.monthModel === 'unknown' || !cps.every((s) => s === 'match'))
       return 'UNKNOWN';
   }
-  if (gate === 'G2') {
+  if (gate === 'G3') {
     const covered = c.auditReports.some((r) => r.scopeCoversDeployedProgram === 'verified');
     if (c.auditReports.some((r) => r.scopeCoversDeployedProgram === 'no') && !covered)
       return 'FAIL';
@@ -194,8 +192,20 @@ function validateCandidate(raw: unknown, path: string, errors: string[]): void {
     'recommendation',
   ];
   if (!checkKeys(raw, keys, path, errors)) return;
-  if (raw['researchStatus'] !== 'not-verified-no-network')
-    errors.push(`${path}.researchStatus must be "not-verified-no-network" until verified online`);
+  if (!RESEARCH_STATUSES.includes(String(raw['researchStatus'])))
+    errors.push(`${path}.researchStatus must be not-verified-no-network or verified-online`);
+  if (raw['researchStatus'] === 'verified-online' && isRecord(raw['facts'])) {
+    for (const f of FACT_IDS) {
+      const rec = raw['facts'][f];
+      if (
+        isRecord(rec) &&
+        rec['status'] !== 'UNKNOWN' &&
+        Array.isArray(rec['evidence']) &&
+        rec['evidence'].length === 0
+      )
+        errors.push(`${path}.facts.${f} is ${String(rec['status'])} but cites no evidence`);
+    }
+  }
 
   const facts = raw['facts'];
   if (checkKeys(facts, FACT_IDS, `${path}.facts`, errors)) {

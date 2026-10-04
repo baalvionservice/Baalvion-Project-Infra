@@ -1,107 +1,148 @@
-# Vesting provider evaluation (Phase 3 result: nothing verified, no provider selected)
+# Vesting provider evaluation (Phase 4: verified online, no provider qualifies)
 
-**Status: the decision is OPEN ([ADR-008](../01-architecture/adr/ADR-008-vesting-enforcement-decision-framework.md)). Founder vesting cannot proceed to production until a candidate passes every mandatory gate.**
+**Status: the decision is OPEN ([ADR-008](../01-architecture/adr/ADR-008-vesting-enforcement-decision-framework.md)). No candidate passes every mandatory gate, so none is RECOMMENDED. Production deployment remains blocked until all release gates are satisfied.**
 
-## What Phase 3 could and could not do
+Verification date for every fact below: **2026-10-04**. Machine-readable record: [token/vesting-providers.json](../../token/vesting-providers.json), checked by `token/src/providers.ts` (every PASS/FAIL fact carries dated https evidence; a gate cannot be PASS unless its facts, audit scope and schedule comparison support it; RECOMMENDED needs all eight gates PASS).
 
-Phase 3 ran **with no network access**. No documentation, audit report, explorer or program account could be read. Therefore:
+## How this was verified, and what was not done
 
-- Every one of the 27 facts for **Jupiter Lock** and **Streamflow** is **UNKNOWN**, with no evidence recorded. Nothing was taken from memory, marketing or reputation, because the rule is that unknown never becomes PASS.
-- Both candidates were named by the founder. No other candidate was identified, because discovery needs search.
-- The comparison below is a **mathematical specification of what a compatible schedule must do**, run against generic schedule shapes. It says nothing about what any real provider does.
+Read-only only: public documentation, public source repositories, the audit PDFs themselves (downloaded and read in full), and **read-only public Solana RPC queries** (`getAccountInfo`, `getSignaturesForAddress`, `getBlockTime` against `https://api.mainnet-beta.solana.com`) to identify each deployed program. No key, wallet, signing library, transaction, token, vesting contract or deployment was created or used. The on-chain ELF bytes were downloaded for inspection (instruction names and hash); they were **not** rebuilt from source.
 
-Machine-readable record: [token/vesting-providers.json](../../token/vesting-providers.json), checked by `token/src/providers.ts`. The validator makes it impossible to record PASS without dated https evidence, to record a gate PASS when its facts, audit scope or schedule comparison do not support it, to record a mismatch as anything but FAIL, or to mark a candidate RECOMMENDED unless all seven gates are PASS.
+## Result matrix
 
-### Candidate results
+| Gate                              | Jupiter Lock               | Streamflow                 | Bonfida Token Vesting      |
+| --------------------------------- | -------------------------- | -------------------------- | -------------------------- |
+| G1 Solana / classic SPL           | PASS                       | PASS                       | PASS                       |
+| G2 Deployed program identified    | UNKNOWN                    | UNKNOWN                    | UNKNOWN                    |
+| G3 Audit covers deployed version  | **FAIL**                   | UNKNOWN                    | UNKNOWN                    |
+| G4 Upgrade / admin authority      | UNKNOWN                    | UNKNOWN                    | UNKNOWN                    |
+| G5 Cancellation / seizure         | UNKNOWN                    | UNKNOWN                    | UNKNOWN                    |
+| G6 Public verification            | **FAIL**                   | **FAIL**                   | UNKNOWN                    |
+| G7 Exact BAAL schedule            | **FAIL**                   | **FAIL**                   | **FAIL**                   |
+| G8 No unresolved critical blocker | UNKNOWN                    | UNKNOWN                    | UNKNOWN                    |
+| **Status**                        | NOT RECOMMENDED (has FAIL) | NOT RECOMMENDED (has FAIL) | NOT RECOMMENDED (has FAIL) |
 
-| Candidate    | G1 compat | G2 audit | G3 authority | G4 schedule | G5 cancel/seize | G6 verify | G7 no blocker | Recommendation  |
-| ------------ | --------- | -------- | ------------ | ----------- | --------------- | --------- | ------------- | --------------- |
-| Jupiter Lock | UNKNOWN   | UNKNOWN  | UNKNOWN      | UNKNOWN     | UNKNOWN         | UNKNOWN   | UNKNOWN       | NOT RECOMMENDED |
-| Streamflow   | UNKNOWN   | UNKNOWN  | UNKNOWN      | UNKNOWN     | UNKNOWN         | UNKNOWN   | UNKNOWN       | NOT RECOMMENDED |
+G2 is UNKNOWN for all three because no deployed program could be tied to a source revision: the OtterSec verified-build service reports "On chain program not verified" for each, and no reproducible build was performed.
 
-No FAIL results exist. No audit evidence exists: auditor, report, date, audited version and whether the deployed program is covered are all UNKNOWN for both.
+## 1. Jupiter Lock
 
-### Questions the verifier must answer for each candidate (all 27 facts)
+Program ID `LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn` (official docs, <https://developers.jup.ag/docs/lock>).
 
-Solana compatibility; classic SPL compatibility; deployed program id; audit report; audit date; auditor; whether the audit covers the **deployed** version (match the audited commit to the on-chain program via a verifiable build); upgrade authority (who, threshold, timelock); admin authority; emergency authority; cancellation rights; seizure or force-transfer; recipient-change rights; schedule precision; cliff behaviour; linear behaviour; time calculation (does it take absolute timestamps, or month counts?); rounding; calendar-month support; ability to reproduce `V(t)`; public verification; historical incidents; operational status; fees; custody model; upgradeability; failure and recovery behaviour.
+| Item                        | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                            | Source                    |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Source repository           | The repo linked by the official docs, `github.com/jup-ag/jup-lock`, returns **HTTP 404** on 2026-10-04. The history up to commit `692ddfa` (2024-08-23) survives in an unofficial copy (`LordGenry/jup-lock`) which was used to read the audited-era source. The official `jup-ag/lock-sdk` (last commit `e8a407a`, 2025-04-04) is public.                                                                                                         | gh api, curl              |
+| Deployed program            | ProgramData `7yXf8ZG1…sJ6Yy`; last deployed slot 368684289 = **2025-09-23T07:15:15Z**; ELF sha256 `c0c7851d…15b160`; 13 ProgramData transactions 2024-08-05 to 2025-09-23 (six after the audits: 2024-10-17, 10-30, 11-15, 2025-01-29, 06-17, 09-23).                                                                                                                                                                                              | RPC                       |
+| Deployed instructions       | `Claim`, `ClaimV2`, `CreateVestingEscrow`, `CreateVestingEscrowV2`, `CreateVestingEscrowMetadata`, `UpdateVestingEscrowRecipient`, **`CancelVestingEscrow`**, **`CloseVestingEscrow`**, **`CreateRootEscrow`**, **`FundRootEscrow`**, **`CreateVestingEscrowFromRoot`**, plus Token-2022 / transfer-fee / transfer-hook code paths. Official SDK IDL says version 0.4.0.                                                                           | ELF strings; lock-sdk IDL |
+| Audited code                | Both audits reviewed commit `4560ddc` (2024-07-26), which has **four** instructions (create, claim, create metadata, update recipient) and **no cancel, close, V2, root escrow or Token-2022**.                                                                                                                                                                                                                                                    | audits; mirror source     |
+| Upgrade authority           | `CvQZZ23q…jtipQ`, a system-program-owned account (0.335 SOL). Program **not frozen**. A keypair and a multisig vault look identical from account data, so who controls it is **UNKNOWN**.                                                                                                                                                                                                                                                          | RPC; verify.osec.io       |
+| Admin / emergency authority | No admin, pause or force-transfer instruction by name in the binary; cannot be proven without deployed source. UNKNOWN.                                                                                                                                                                                                                                                                                                                            | ELF strings               |
+| Cancellation                | Creator chooses `cancel_mode` at creation: none(0), creator(1), recipient(2), either(3). On cancel, vested-unclaimed goes to the recipient and the rest to the creator. Mode 0 removes cancellation (documented in the official SDK/IDL; enforcement in deployed code not read).                                                                                                                                                                   | lock-sdk                  |
+| Recipient changes           | `update_recipient_mode` 0-3 fixed at creation; 0 makes the recipient immutable.                                                                                                                                                                                                                                                                                                                                                                    | audited source; lock-sdk  |
+| Custody                     | Tokens sit in an escrow ATA owned by the escrow PDA (seeds `escrow`, base signer); claim signs as the PDA. The **recipient must sign claim**; it is not permissionless.                                                                                                                                                                                                                                                                            | audited source            |
+| Token compatibility         | Classic SPL (audited source) and Token-2022 (deployed).                                                                                                                                                                                                                                                                                                                                                                                            | source; IDL               |
+| Schedule representation     | `vesting_start_time`, `cliff_time`, `frequency`, `cliff_unlock_amount`, `amount_per_period`, `number_of_period` (all u64). Unlocked = 0 before `cliff_time`; from `cliff_time`: `cliff_unlock_amount + min(floor((now - cliff_time)/frequency), N) x amount_per_period`. Staircase of whole periods; time from `Clock::unix_timestamp`; arbitrary UNIX timestamps allowed; no calendar months. `vesting_start_time` only has to be ≤ `cliff_time`. | audited source            |
+| Security incidents          | None found in the sources read; no dedicated incident search was completed, so UNKNOWN, not "none".                                                                                                                                                                                                                                                                                                                                                | -                         |
 
-## Schedule compatibility test (BAAL side, computed locally)
+### Sec3 audit
 
-`token/src/schedule-compat.ts` computes the BAAL reference `V(t) = floor(A x (t - c) / (e - c))` (zero up to and including `c`) at twelve checkpoints, and compares a candidate model against it. `A` = 150,000,000 BAAL. Values in whole BAAL. The last three columns are **generic shapes, not providers**.
+- Auditor: Sec3 (Coderrect Inc., formerly Soteria) for Raccoon Labs Pte. Ltd. Report dated **2024-08-05**. Report: <https://github.com/jup-ag/docs/blob/main/static/files/audits/lock-sec3.pdf>.
+- Reviewed: `jup-lock`, commit `4560ddc52077673f80ee9af0542a3747fcf899c9`, tests excluded, **private repository** at the time; economic-design soundness explicitly out of scope.
+- Findings: 4, all **Info**. I-01 unchecked `recipient_token` in claim (resolved, `e1f9e33`); I-02 `emit` vs `emit_cpi!` (resolved); I-03 no instruction to update escrow metadata (resolved); I-04 escrow ATA must be created by the caller (acknowledged). Unresolved above Info: none.
+- Covers the deployed program: **No** (deployed code has seven instruction families beyond the audited commit and was redeployed over a year later). The report states it "does not apply to any other version and/or build".
 
-| Checkpoint              | Instant (UTC)        | BAAL V(t)     | Absolute `c`/`e`, per-second linear, floor | Fixed 30.4-day months | Calendar boundaries, daily steps |
-| ----------------------- | -------------------- | ------------- | ------------------------------------------ | --------------------- | -------------------------------- |
-| tge                     | 2026-10-04T00:00:00Z | 0.000         | match                                      | match                 | match                            |
-| one-second-before-cliff | 2027-10-03T23:59:59Z | 0.000         | match                                      | MISMATCH (27410.694)  | match                            |
-| exact-cliff             | 2027-10-04T00:00:00Z | 0.000         | match                                      | MISMATCH (27412.281)  | match                            |
-| one-second-after-cliff  | 2027-10-04T00:00:01Z | 1.584         | match                                      | MISMATCH (27412.283)  | MISMATCH (-1.584)                |
-| leap-day-29-feb         | 2030-02-28T00:00:00Z | 49954379.562  | match                                      | MISMATCH (100444.999) | match                            |
-| thirty-day-month        | 2027-05-01T00:00:00Z | 4105839.416   | match                                      | MISMATCH (33414.970)  | match                            |
-| thirty-one-day-month    | 2027-04-01T00:00:00Z | 4242700.730   | match                                      | MISMATCH (33615.060)  | match                            |
-| thirtieth-august        | 2028-02-29T00:00:00Z | 25045620.438  | match                                      | MISMATCH (64028.685)  | match                            |
-| month-24                | 2028-01-31T12:00:00Z | 49954379.562  | match                                      | MISMATCH (100444.999) | match                            |
-| month-36                | 2029-01-31T12:00:00Z | 100045620.438 | match                                      | MISMATCH (173677.808) | match                            |
-| month-47                | 2029-12-31T12:00:00Z | 145757299.270 | match                                      | MISMATCH (240507.747) | match                            |
-| final-vesting-timestamp | 2030-10-04T00:00:00Z | 150000000.000 | match                                      | match                 | match                            |
+### OtterSec audit
 
-Reading the table:
+- Auditor: OtterSec (Otter Audits LLC), Nicola Vella and Robert Chen. Report dated **2024-08-15**; engagement 2024-08-02 to 2024-08-09. Report: <https://github.com/jup-ag/docs/blob/main/static/files/audits/lock-ottersec.pdf>.
+- Reviewed: `https://github.com/jup-ag/jup-lock`, commit `4560ddc`.
+- Findings: 2, both **Info** (OS-JPL-SUG-00 `emit_cpi`/ATA-check refactor; OS-JPL-SUG-01 redundant `zero_init`), patched in `af9f413`. Critical, high, medium, low: 0. Unresolved: none.
+- Covers the deployed program: **No**, same reason.
+- Observation: the two reports describe the same commit with different instruction names (`create_vesting_plan` vs `create_vesting_escrow`); both are consistent with later renames in the repo history. Not material to the conclusion.
+- No Lock V2 / cancel / Token-2022 / root-escrow audit is published in Jupiter's audit index (<https://developers.jup.ag/docs/resources/audits>). An unpublished later audit cannot be excluded, and would not help BAAL unless published.
 
-- Only the shape that takes **calendar-derived absolute start and end timestamps** and releases **per second** with floor rounding matches everywhere. That is the shape a provider must offer, or be configurable into, to pass G4.
-- **Fixed-duration months (30.4 days) are a mismatch** at every interior checkpoint (off by up to roughly 240,000 BAAL at month 47). This must be flagged FAIL for any provider that counts months this way, unless an equivalent configuration with calendar-derived absolute timestamps is demonstrated.
-- **Stepped release** matches only when the probe happens to fall on a step boundary; one second after the cliff it mismatches. A daily-step provider is not exactly compatible. (The matches in the daily column are an artefact of midnight-aligned test instants, not equivalence.)
-- A lump sum at the cliff fails at the exact cliff (tested).
-- Calendar edges are covered: 29 Feb (TGE on 29 Feb 2028, month 24 = 28 Feb 2030), a 30-day step (1 Apr), a 31-day step (1 Mar), 30 Aug + 18 months = 29 Feb 2028 (clamped, no drift), months 24, 36 and 47, and the final timestamp.
+## 2. Streamflow
 
-Even a provider with per-second absolute-timestamp linear vesting still needs its **rounding, cliff-boundary inequality (`t <= c` is zero) and on-chain clock behaviour** verified, and the `t = c` instant must yield zero. All remain UNKNOWN.
+Program ID `strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m` (official `rust-sdk` README, commit `63df7d7`, 2026-08-31).
 
-## Required schedule (from ADR-006)
+| Item                       | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Source                |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| Source repository          | Only the **SDK** (`rust-sdk`, `js-sdk`) is public. The audited `streamflow-finance/protocol` repository returns **HTTP 404**.                                                                                                                                                                                                                                                                                                                                                                                                                                                       | gh api                |
+| Deployed program           | ProgramData `796tZf2Q…Prs`; last deployed slot 449063805 = **2026-09-21T13:05:38Z**; ELF sha256 `fa7644fa…7531c6`; 30 ProgramData transactions 2022-01-30 to 2026-09-21 (about 22 after the last published audit). Instructions: Create/CreateV2/CreateUnchecked(V2)/CreateUncheckedWithPayer(V2), Withdraw, Cancel, TransferRecipient, Topup, Pause, Unpause, Update, ClaimFee, ClaimRoutedFee, TransferSender.                                                                                                                                                                    | RPC                   |
+| Upgrade authority          | `5u7o2WGg…g2n7`, system-owned (1,654 SOL); keypair vs multisig undeterminable. UNKNOWN.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | RPC                   |
+| Cancellation               | `cancelable_by_sender` / `cancelable_by_recipient` booleans at creation; on cancel, unlocked goes to the recipient and the remainder returns to the sender.                                                                                                                                                                                                                                                                                                                                                                                                                         | rust-sdk README; docs |
+| Recipient / sender changes | Chosen at creation: only recipient, only sender, both, neither; `transferable_by_*` flags; contract-level Pause/Unpause and `can_update_rate`/`can_topup` exist and must be disabled for BAAL.                                                                                                                                                                                                                                                                                                                                                                                      | docs; SDK             |
+| Custody                    | Escrow token accounts; Withdraw releases.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | SDK                   |
+| Month model                | **Docs: "Monthly duration on Streamflow is fixed to 30.4 days."** (<https://docs.streamflow.finance/en/articles/9670413-create-a-vesting-contract>). The program-level SDK takes `period` in seconds and a `cliff` timestamp, but this was read only from the SDK mirror of the closed-source program.                                                                                                                                                                                                                                                                              | docs; SDK `state.rs`  |
+| Unlock frequency / cliff   | `vested_available = floor(elapsed/period) x amount_per_period`, no partial unlocks; cliff releases `cliff_amount` at the cliff timestamp; accrual starts at the cliff when one is set; after `end_time` the entire remainder is claimable.                                                                                                                                                                                                                                                                                                                                          | SDK `state.rs`        |
+| Rounding                   | Integer floor; fee math uses `f32` and the 2022 audit recorded "usage and storage of float" as an **accepted risk**. Fee percentage not established.                                                                                                                                                                                                                                                                                                                                                                                                                                | SDK; audit            |
+| Audits                     | **OPCODES** (Paris): (a) 2022-02-08..02-23, public 2022-03-02, protocol `7fc6d89`, patches reviewed to `cf12851`: 9 findings, 1 major (missing sender validation on cancel, fixed), 3 minor, 5 informational; (b) 2022-06-20..06-29, revision 2.1 2022-07-13, `release/v2` `51e6312`: 10 findings, 1 medium (anyone could override closed/cancelled streams; fixed), 3 minor, 6 informational; several accepted risks (ATA owner checks, fee precision, float, dependencies); (c) partner-oracle program, 2022-03-02. Docs also name **FYEO** but link no report; **not obtained**. | rust-sdk PDFs; docs   |
+| Covers deployed            | UNKNOWN: source private, about 22 upgrades since the last report, newer instructions (e.g. TransferSender, ClaimRoutedFee) not shown to be covered.                                                                                                                                                                                                                                                                                                                                                                                                                                 | -                     |
+| Verification               | OtterSec verified-build: "On chain program not verified".                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | verify.osec.io        |
+| Maintenance                | Active: SDK pushed 2026-08-31, program upgraded 2026-09-21.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | gh api; RPC           |
 
-Start at absolute timestamp `c`, end at absolute timestamp `e`, nothing releasable before `c`, no lump sum, continuous linear release between, full allocation exactly at `e`. The schedule must be representable without calendar logic on-chain. Granularity and rounding must reconcile with `V(t)`.
+**Schedule verdict: FAIL.** The documented 30.4-day month cannot reproduce BAAL calendar months (36 calendar months = 1095 or 1096 days, not 1094.4), and even with second-level parameters the program releases constant per-period amounts.
 
-## Gates (all must pass; failing any one disqualifies)
+## 3. Additional candidate: Bonfida Token Vesting
 
-| #   | Gate                                                                                                                     | What counts as verification                                                                                                                     |
-| --- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| G1  | Works with the classic SPL Token program on Solana today                                                                 | Mainnet usage with classic SPL mints; current docs; tested on devnet (VERIFY)                                                                   |
-| G2  | Independent security audit exists and covers the **deployed** program version                                            | Audit report obtained from the auditor (not the vendor), commit/hash matched to the on-chain program via a reproducible/verified build (VERIFY) |
-| G3  | Upgrade authority is revoked, or held by a multisig with a timelock and a published signer policy                        | Read the program's upgrade authority on-chain (VERIFY)                                                                                          |
-| G4  | Our exact schedule is expressible, and the program's maths reconciles with `V(t)` to the base unit or a documented bound | Test with the program's own tooling on devnet and compare                                                                                       |
-| G5  | No party can seize, redirect or cancel founder vesting unless that behaviour is explicitly chosen and disclosed          | Read the code and accounts model (VERIFY)                                                                                                       |
-| G6  | Anyone can verify the schedule and balances publicly from on-chain accounts without trusting the vendor's website        | Demonstrate with a block explorer or RPC                                                                                                        |
-| G7  | No unresolved critical incident or exploit in its history, and incident handling is documented                           | Search incident databases and audit follow-ups (VERIFY)                                                                                         |
+Only serious additional candidate found (public source, a published audit, live mainnet program). Program `CChTq6PthWU82YZkbveA3WDf7s97BWhBK4Vx9bmsT743`; repo <https://github.com/Bonfida/token-vesting>.
 
-## Scored criteria (after gates)
+- Four instructions: Init, Create, Unlock, ChangeDestination. **No cancel, no admin, no fees.** Unlock is callable by anyone and pays only the stored destination; ChangeDestination needs the destination owner's signature.
+- Schedule = explicit list of `(release_time, amount)` lump unlocks at arbitrary UNIX timestamps. Classic SPL only.
+- Audit: Kudelski Security, **2021-05-05**, commit `7195b1f4…` (present in the repo), 0 high/medium/low, 4 informational. Deployed **2021-05-13**, after two further program commits; deployed bytes not matched to either: UNKNOWN.
+- Upgrade authority `5vmML6p6…NxGt`, system-owned, not frozen: UNKNOWN. Repo last touched 2024-04-03; program unchanged since 2021.
+- **Schedule FAIL:** continuous per-second release would need 94.6 million 16-byte entries (the 10 MiB account limit allows about 655,360). A daily table releases nothing one second after `c`.
 
-Record the evidence, source and date for each. Do not score from memory.
+Not evaluated further: unaudited or hobby repositories surfaced by search (no published security evidence).
 
-| Criterion                       | Questions                                                                                         |
-| ------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Current Solana compatibility    | Maintained against current Solana versions? Deprecation notices? Last deployment/update date?     |
-| Audited security                | Number and independence of auditors; scope; findings and whether all critical/high were fixed     |
-| Audit recency                   | Date of last audit versus date of last program change; are post-audit changes covered?            |
-| Program upgrade authority       | Who, what threshold, timelock, history of upgrades                                                |
-| Custody model                   | Are tokens escrowed in a program-owned account? Who can move them? Can the vendor?                |
-| Beneficiary control             | Who can change the recipient? What happens if the beneficiary key is lost or compromised?         |
-| Revocation behaviour            | Can the creator cancel? Partially? What happens to unvested tokens?                               |
-| Emergency behaviour             | Pause, freeze or admin override functions? Who holds them? Failure modes if the vendor disappears |
-| Token compatibility             | Classic SPL; decimals 9; mint with no freeze authority; behaviour with wallets and explorers      |
-| Transparency                    | Open-source code, verifiable build, public docs of the account layout                             |
-| Historical incidents            | Exploits, outages, disputed claims, response quality                                              |
-| Operational reliability         | Uptime of any off-chain components needed to claim; works if the vendor's site is down?           |
-| Documentation                   | Complete, current, consistent with the code                                                       |
-| Fees                            | Creation, claim and any percentage fees; who pays; changeable by the vendor?                      |
-| Public verifiability of vesting | Third parties can recompute vested amounts from chain data alone                                  |
+## 4. Exact schedule compatibility
 
-## Candidates
+Target: `V(t) = floor(A x (t - c)/(e - c))`, `c` = TGE + 12 calendar months, `e` = TGE + 48 calendar months, `A` = 150,000,000 BAAL = 1.5 x 10^17 base units.
 
-Jupiter Lock and Streamflow were named by the founder and are recorded with every gate UNKNOWN (see above). Additional candidates should be found by fresh online research. If a candidate fails a gate it is dropped; if none pass, the decision stays OPEN and the options in ADR-008 apply (openly trust-based custody, which is **not equivalent**, or delaying launch).
+**Proof that no constant-step staircase is exact.** Jupiter Lock and Streamflow both release `q` base units per period of `p` seconds. Matching the reference at every second requires `q x s = floor(A x s/D)` for all `s` up to `D = e - c`, hence `p = 1`, `q x D = A`, so `D` must divide `A`. `D = N x 86,400` with `N` in {1095, 1096} (36 calendar months contain at most one leap day). `86,400 = 2^7 x 3^3 x 5^2`, while `A = 2^16 x 3 x 5^17` has a single factor of 3 (and 73 or 137 also divide `N`). So `D` never divides `A`. `token/tests/release-gates.test.ts` also checks this over six years of daily TGE dates.
 
-See the results table at the top of this document.
+**Best alternative configuration** (not equivalent): 1-second period, `q = floor(A/D)`, the remainder released once at `e` (a second escrow on Jupiter; the "after end_time everything is claimable" rule on Streamflow). Probe results for TGE 2026-10-04T00:00:00Z (`c` = 2027-10-04, `e` = 2030-10-04), `D` = 94,608,000 s, in base units (1 BAAL = 10^9):
 
-## Process
+| Probe                                                                | Reference V(t)          | Jupiter best staircase  | Result                     |
+| -------------------------------------------------------------------- | ----------------------- | ----------------------- | -------------------------- |
+| c - 1 s                                                              | 0                       | 0                       | match                      |
+| c                                                                    | 0                       | 0                       | match                      |
+| c + 1 s                                                              | 1,584,042,984           | 1,584,042,984           | match                      |
+| c + 30 d                                                             | 4,105,839,416,058,394   | 4,105,839,414,528,000   | **mismatch** (-1,530,394)  |
+| c + 31 d                                                             | 4,242,700,729,927,007   | 4,242,700,728,345,600   | **mismatch** (-1,581,407)  |
+| c + 90 d                                                             | 12,317,518,248,175,182  | 12,317,518,243,584,000  | **mismatch** (-4,591,182)  |
+| c + 12 mo                                                            | 50,091,240,875,912,408  | 50,091,240,857,241,600  | **mismatch** (-18,670,808) |
+| c + 24 mo                                                            | 100,045,620,437,956,204 | 100,045,620,400,665,600 | **mismatch** (-37,290,604) |
+| c + 36 mo (= e)                                                      | 150,000,000,000,000,000 | 150,000,000,000,000,000 | match                      |
+| TGE + 47 mo (47 months after TGE; "47 months after c" lies past `e`) | 145,894,160,583,941,605 | 145,894,160,529,561,600 | **mismatch** (-54,380,005) |
+| e - 1 s                                                              | 149,999,998,415,957,015 | 149,999,998,360,046,616 | **mismatch** (-55,910,399) |
+| e                                                                    | 150,000,000,000,000,000 | 150,000,000,000,000,000 | match                      |
 
-1. Build a candidate list from independent sources; record how each was found.
-2. For each, fill the gate table with evidence and dates. Another person re-verifies the audit link, program address and upgrade authority independently.
-3. Rehearse the winning option on devnet (see [devnet-rehearsal](../07-deployment/devnet-rehearsal.md)) and reconcile against `V(t)`.
-4. Record the decision as an amendment to ADR-008 before any data-model change.
-5. Re-verify immediately before Mainnet; the facts above change over time.
+Largest deviation about 5.59 x 10^7 base units = **0.056 BAAL** (3.7 x 10^-10 of `A`). It is tiny and one-sided, but it is not zero, so it is **not** mathematically equivalent: G7 = FAIL. Making this acceptable would be a **specification change** (define the founder schedule as the per-second constant rate with the remainder at `e`), which needs the founder's explicit approval and an ADR; this phase does not assume it.
+
+Two other shapes, same probe set:
+
+- **Streamflow documented 30.4-day months:** mismatches at 11 of 12 probes. 12 x 30.4 days is 364.8 days (calendar: 365) and 48 x 30.4 is 1459.2 days (calendar: 1461), so the model's cliff falls 0.2 day early and its end 1.8 days early: it has already released about 27,412 BAAL at the true cliff `c`, and shows the whole allocation released at `e - 1 s`.
+- **Bonfida daily table:** matches on whole-day boundaries (30/31/90 days, 12/24/36 months, `e`) but releases 0 at `c + 1 s` (reference 1,584,042,984) and is about 136,860 BAAL (1.369 x 10^14 base units) short at `e - 1 s`.
+
+## 5. Recommended vesting solution
+
+**None.** No candidate qualifies. Every candidate fails G7; Jupiter Lock additionally fails G3 and G6; Streamflow fails G6.
+
+## 6. Remaining blockers
+
+1. **Schedule:** no existing on-chain provider can represent the approved formula exactly. The founder must choose between: (a) approving the staircase-with-remainder-at-`e` as the specification (error under 0.1 BAAL), (b) a purpose-built audited vesting program (reverses [ADR-004](../01-architecture/adr/ADR-004-no-custom-program-v1.md); needs an audit budget and timeline), or (c) another provider found later that supports a per-second continuous release.
+2. **Audit coverage:** Jupiter Lock's audits cover a four-instruction 2024 commit, not the live 2025 program. Streamflow's published audits are from 2022 and its program is closed-source.
+3. **Verification:** no candidate has a verified build tying source to the on-chain bytes.
+4. **Authority:** the upgrade authority behind every candidate is an unclassified system-owned account; whether it is a multisig is unknown. Every candidate program can be changed by whoever holds it.
+5. **Cancellation / seizure** enforcement in deployed code is unverified for Jupiter Lock and Streamflow (configuration options are documented; the code is not readable).
+6. Still open from earlier phases: independent-signer count, vesting for the other six allocations, wallet/explorer rendering and name conflicts for metadata.
+
+## Sources (all retrieved 2026-10-04)
+
+- Jupiter: <https://developers.jup.ag/docs/lock>, <https://developers.jup.ag/docs/resources/audits>, audit PDFs in `jup-ag/docs` (`static/files/audits/lock-sec3.pdf`, `lock-ottersec.pdf`), <https://github.com/jup-ag/lock-sdk>, unofficial mirror <https://github.com/LordGenry/jup-lock>, <https://verify.osec.io/status/LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn>.
+- Streamflow: <https://github.com/streamflow-finance/rust-sdk> (README, `state.rs`, `protocol_audit.pdf`, `audit_reports/protocol_audit_001.pdf`, `partner_oracle_audit.pdf`), <https://docs.streamflow.finance/en/articles/9670413-create-a-vesting-contract>, <https://docs.streamflow.finance/en/articles/9338573-has-streamflow-been-audited>, <https://verify.osec.io/status/strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m>.
+- Bonfida: <https://github.com/Bonfida/token-vesting> (README, `audit/Bonfida_SecurityAssessment_Vesting_Final050521.pdf`), <https://verify.osec.io/status/CChTq6PthWU82YZkbveA3WDf7s97BWhBK4Vx9bmsT743>.
+- On-chain: <https://api.mainnet-beta.solana.com> (read-only `getAccountInfo`, `getSignaturesForAddress`, `getBlockTime`).
+
+## Reproducing the numbers
+
+The staircase and probe tables come from `token/src/schedule-compat.ts` (`constantStepModel`, `fixedDurationMonthModel`, `periodicUnlockModel`, `probeTable`); `tests/providers.test.ts` asserts that the recorded checkpoint statuses equal what the oracle computes.

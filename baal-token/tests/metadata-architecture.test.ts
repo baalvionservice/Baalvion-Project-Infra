@@ -10,12 +10,16 @@ const errorsOf = (doc: unknown): string => {
   return r.errors.join('\n');
 };
 
-describe('metadata architecture (design, unverified)', () => {
-  it('committed architecture is valid and unverified', () => {
+describe('metadata architecture (design, Metaplex facts verified 2026-10-04)', () => {
+  it('committed architecture is valid, verified online and still pre-creation', () => {
     assert.equal(validateMetadataArchitecture(good).ok, true);
     assert.equal(good['status'], 'design');
-    assert.equal(good['researchStatus'], 'not-verified-no-network');
-    assert.ok(good['unknowns'].length >= 6);
+    assert.equal(good['researchStatus'], 'verified-online');
+    assert.equal(good['currentState'], 'pre-creation');
+    assert.equal(good['finalization'].status, 'not-occurred');
+    assert.ok(good['unknowns'].length >= 4);
+    const limits = good['verifiedFacts'].find((f: { id: string }) => f.id === 'field-limits');
+    assert.match(limits.fact, /32.*10.*200/);
   });
 
   it('every authority state is explicit and ends immutable', () => {
@@ -74,10 +78,35 @@ describe('metadata architecture (design, unverified)', () => {
     );
   });
 
-  it('cannot claim research is verified without a network', () => {
+  it('verified-online research must cite dated https sources', () => {
+    assert.match(
+      errorsOf(mutate(good, (d) => (d['verifiedFacts'] = []))),
+      /must list its verifiedFacts/,
+    );
+    assert.match(
+      errorsOf(mutate(good, (d) => (d['verifiedFacts'][0].source = 'http://x'))),
+      /source must be an https URL/,
+    );
     assert.match(
       errorsOf(mutate(good, (d) => (d['researchStatus'] = 'verified'))),
-      /not-verified-no-network/,
+      /researchStatus must be/,
     );
+  });
+
+  it('metadata cannot be immutable or final before the finalization event', () => {
+    assert.match(
+      errorsOf(mutate(good, (d) => (d['currentState'] = 'mainnet-final'))),
+      /cannot be mainnet-final before the finalization event/,
+    );
+    assert.match(
+      errorsOf(mutate(good, (d) => (d['finalization'].status = 'occurred'))),
+      /finalization event can only be recorded in the mainnet-final state/,
+    );
+    const both = mutate(good, (d) => {
+      d['currentState'] = 'mainnet-final';
+      d['finalization'].status = 'occurred';
+    });
+    // Even a consistent claim is rejected: nothing exists on-chain in this phase.
+    assert.match(errorsOf(both), /currentState must be pre-creation/);
   });
 });

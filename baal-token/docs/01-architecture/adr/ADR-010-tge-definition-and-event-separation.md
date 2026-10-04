@@ -20,6 +20,10 @@ The TGE is the composite of events 1 and 2 plus technical readiness. Events 4 to
 
 The website must never imply that creating the token creates demand, value, liquidity or an exchange listing. Every page now says so, and a test enforces it.
 
+## Phase 4 note (2026-10-04)
+
+Event 2 (allocation and vesting initialization) cannot occur while vesting enforcement is open, and Phase 4 verified that no evaluated provider qualifies ([ADR-008](ADR-008-vesting-enforcement-decision-framework.md)). `token/src/release-gates.ts` lists the TGE blockers and a test asserts the TGE stays blocked; the events validator still rejects any event marked occurred. Metadata finalization is not a TGE event and must not precede the rehearsal ([ADR-012](ADR-012-metadata-metaplex-lifecycle.md)).
+
 ## Remaining ambiguity (recorded in `events.json`)
 
 1. **Which instant is the TGE timestamp for `c` and `e`?** The TGE needs the vesting arrangement completed, but a vesting arrangement that takes absolute start and end times needs the TGE timestamp first. The timestamp must be fixed and published before the arrangement is created (a pre-committed time), or the arrangement must accept a later start. Undecided.
