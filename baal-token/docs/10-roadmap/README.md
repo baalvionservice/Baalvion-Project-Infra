@@ -11,3 +11,5 @@ No dates are promised.
 | 5     | Vesting decision options compared (ADR-013), Option A reference model and vectors. Local only                                                                                                                                                  |
 | 6     | Founder accepted Option A as the founder schedule; Option A is the authoritative specification and all tests; providers re-evaluated: none passes, Option B required before production. Local only                                             |
 | 7+    | Not scheduled. Candidates: verify online and settle open decisions, verify a vesting solution, devnet rehearsal, independent review, legal review, human-signed launch                                                                         | Each requires explicit approval               |
+
+Discovery eligibility and submission pack: [discovery-eligibility.md](discovery-eligibility.md).
