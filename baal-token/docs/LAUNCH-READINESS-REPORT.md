@@ -2,26 +2,26 @@
 
 Generated 2026-10-04 for the BAAL repository on branch `feat/baal-token-phase7-vesting-program` (local, unpushed). **BAAL is not launched. No Mainnet mint, pool, trade or listing exists, the vesting program is NOT AUDITED, and no legal approval exists.** This report says how far the preparation has come and exactly what remains. It does not say the project is ready to launch, because it is not.
 
-## 1. Overall readiness: 46%
+## 1. Overall readiness: 48%
 
 How the number is made: seven tracks, each a checklist of concrete items written down in section 13; a track's readiness is the share of its items done; the overall figure is the plain mean. **It counts checklist items, not risk and not time. It is not a probability of launch, and the remaining items are weighted equally though some (the audit, counsel, the signers) take far longer than others.** Most of what is left is outside engineering's control.
 
 | Track                                  | Done | Total | Readiness |
 | -------------------------------------- | ---- | ----- | --------- |
-| Engineering                            | 15   | 22    | 68%       |
+| Engineering                            | 18   | 23    | 78%       |
 | Security                               | 4    | 10    | 40%       |
-| Legal                                  | 4    | 11    | 36%       |
+| Legal                                  | 5    | 12    | 42%       |
 | Operational                            | 3    | 11    | 27%       |
 | Mainnet                                | 3    | 9     | 33%       |
 | Liquidity                              | 9    | 13    | 69%       |
 | Listing                                | 6    | 12    | 50%       |
-| **Overall (mean of the seven tracks)** |      |       | **46%**   |
+| **Overall (mean of the seven tracks)** |      |       | **48%**   |
 
 Release gates: **3 of 14 met** (gates 1 to 3, on the authors' own evidence). Final-configuration blockers: **21** (`token/final-token-config.json`). Approved for Mainnet: **no**.
 
 ## 2. Engineering readiness
 
-The vesting program, its tests, the runtime harness, the mint guard, the verifier, the final-config generator and the CLI mint, upgrade-authority, multisig and pool rehearsals are built and passing. The verifier was also run against real Mainnet accounts through two independent providers (not BAAL: no BAAL mint exists), and a decision-support model quantifies the vesting options. Remaining: CI does not run the harness, Actions are pinned by tag, the reproducible-build procedure is not chosen, metadata creation and the site's mint-publishing mechanism are not built, six allocations have no vesting rules (the founder decides; see [options](03-tokenomics/schedule-options.md)), and the verifier does not yet read pools. See section 13.
+The vesting program, its tests, the runtime harness, the mint guard, the verifier, the final-config generator and the CLI mint, upgrade-authority, multisig and pool rehearsals are built and passing. The verifier was also run against real Mainnet accounts through two independent providers (not BAAL: no BAAL mint exists), and a decision-support model quantifies the vesting options. GitHub Actions are now pinned by commit hash and a pinned-container build procedure exists ([verified-build](audit/verified-build.md)): two container builds matched, but the macOS build differs, so only the container build is canonical. Remaining: CI does not run the harness, no independent builder has reproduced anything, metadata creation and the site's mint-publishing mechanism are not built, six allocations have no vesting rules (the founder decides; see [options](03-tokenomics/schedule-options.md)), and the verifier does not yet read pools. See section 13.
 
 ## 3. Security readiness
 
@@ -124,8 +124,9 @@ Run by humans, in order, only after every blocker above is cleared (each is rehe
 - [x] Liquidity pool rehearsed on Devnet (Orca)
 - [x] Docs consistency and quality-gate script
 - [ ] CI runs the runtime harness
-- [ ] GitHub Actions pinned by commit hash
-- [ ] Reproducible-build procedure chosen
+- [x] GitHub Actions pinned by commit hash
+- [x] Reproducible-build procedure chosen and tested in a pinned container (same operator)
+- [x] Launch-day website change checklist tool
 - [ ] Token metadata account creation rehearsed
 - [ ] Vesting rules defined for the six undefined allocations
 - [ ] Verifier extended to read the pool and LP holder
@@ -152,6 +153,7 @@ Run by humans, in order, only after every blocker above is cleared (each is rehe
 - [x] Website and marketing claims reviewed internally and flagged
 - [x] Concentration quantified for counsel (schedule options model)
 - [x] Website claims corrected to match facts and redeployed
+- [x] Position on sales, booking and payment recorded with counsel questions
 - [ ] Counsel engaged
 - [ ] Classification memo per jurisdiction
 - [ ] Disclosures and website approved

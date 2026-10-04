@@ -12,7 +12,7 @@ Updated 2026-10-04. A box is ticked only with evidence. **Ready to start an audi
 - [x] Compute budget measured: CreateSchedule 47,131 CU, Claim 13,953 CU
 - [x] A build without the compiled-in constants fails (CI step)
 - [ ] OPEN: CI runs the harness (G1)
-- [ ] OPEN: Actions pinned by commit hash (G2)
+- [x] GitHub Actions pinned by commit hash (G2)
 
 ## B. Documentation
 
@@ -36,7 +36,7 @@ Updated 2026-10-04. A box is ticked only with evidence. **Ready to start an audi
 ## D. Needs the audit engagement itself
 
 - [ ] Engage an independent firm; agree scope, price, timeline, publication
-- [ ] Choose the verified-build procedure with the auditor (G6)
+- [x] Verified-build procedure chosen: pinned container ([verified-build.md](verified-build.md)); [ ] auditor to confirm or replace (G6)
 - [ ] Production constants (mint, vault) exist, so the deployed-bytes checks can be run
 - [ ] Final report naming the commit and binary hash; no open high or critical finding
 - [ ] Re-review of fixes

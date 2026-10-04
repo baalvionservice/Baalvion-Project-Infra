@@ -7,7 +7,7 @@ Updated 2026-10-04. **A plan for review, not an instruction to run.** Nothing he
 1. All 14 release-gate conditions are met with evidence, and the independent audit report names the commit and binary hash.
 2. Counsel's written approval; five signers attested; hardware wallets provisioned and Devnet-rehearsed.
 3. `pnpm run build:final-config` reports no blockers; `token/mainnet-approval.json` is complete and names the commit in use.
-4. Two builders have produced a byte-identical program binary from the audited commit with the production constants.
+4. Two independent builders have produced a byte-identical program binary from the audited commit with the production constants, **using the pinned container build** ([verified-build.md](verified-build.md)); a macOS or other local build is not canonical.
 5. The one-session launch signer (a fresh hardware wallet) and a single-use mint keypair exist; neither is in the repository.
 
 ## Procedure

@@ -22,7 +22,8 @@
     "verify": "pnpm run format && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run scan:secrets && pnpm run check:workflows && pnpm run build",
     "export:vectors": "node scripts/export-vesting-vectors.ts",
     "build:final-config": "node scripts/build-final-config.ts",
-    "build:options": "node scripts/build-options.ts"
+    "build:options": "node scripts/build-options.ts",
+    "list:prelaunch-claims": "node scripts/list-prelaunch-claims.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

@@ -14,3 +14,5 @@ Updated 2026-10-04. **Not legal advice. No legal review has been done and nothin
 | [legal-counsel-checklist.md](legal-counsel-checklist.md)               | Engagement scope, deliverables and the sign-off record                             |
 
 Standing position from the founder: BAAL gives no equity, ownership, revenue right or claim on any Baalvion asset; there is no public sale, pre-sale, booking or airdrop; no price, return or listing is promised. Release gate `legal-approval-obtained` stays unmet until counsel's written approval exists and is referenced in `token/mainnet-approval.json`.
+
+| [sale-and-booking-position.md](sale-and-booking-position.md) | Why no booking, pre-sale or payment is built, what is possible instead |

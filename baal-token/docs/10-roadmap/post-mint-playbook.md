@@ -6,7 +6,7 @@ Prepared 2026-10-04. **Draft. None of these steps may start before the release g
 
 1. Run `launch-tools/verify-onchain.mjs --cluster mainnet-beta ...` from two independent providers; save the `--json` output as gate evidence. Any FAIL stops everything.
 2. Ask a second person to run it too, from their own machine.
-3. Update the website verify page with the mint and program ids, rebuild, deploy. The address appears on the site **before** it appears anywhere else, so people can cross-check.
+3. Update the website following [website-launch-day.md](../launch/website-launch-day.md) (verify page first; every other pre-launch statement reviewed), rebuild, deploy. The address appears on the site **before** it appears anywhere else, so people can cross-check.
 4. Announce from the official X and LinkedIn: the mint address, how to verify it, and the sentence "BAAL is not yet trading" until the pool exists.
 5. Pin a scam warning: no airdrops, no pre-sale, no DMs, only the site's address counts.
 
