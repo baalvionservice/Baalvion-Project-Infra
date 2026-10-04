@@ -76,6 +76,8 @@ jobs:
       - run: cargo test --workspace --features baal-vesting/test-config --locked
       - name: A build without the compiled-in constants must fail
         run: "! cargo build -p baal-vesting --locked"
+      - name: Rust advisory scan (fails on any vulnerability; unmaintained/unsound warnings are reported)
+        run: cargo install cargo-audit --locked && cargo audit
 
   dependency-audit:
     name: Dependency audit

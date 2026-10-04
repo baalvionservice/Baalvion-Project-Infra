@@ -1,88 +1,97 @@
-# BAAL status
+# BAAL launch status
 
-Updated 2026-10-04. **BAAL is pre-launch: no production mint exists, nothing is trading, nothing is listed, nothing is for sale, and the vesting program is NOT AUDITED.** Nothing here may be quoted publicly as anything else.
+Updated 2026-10-04. **This is the single authoritative status document.** The full assessment is in [docs/LAUNCH-READINESS-REPORT.md](docs/LAUNCH-READINESS-REPORT.md).
 
-## One-line summary
+**BAAL is pre-launch: no production mint exists, nothing is trading, nothing is listed, nothing is for sale, and the vesting program is NOT AUDITED.** Nothing here may be quoted publicly as anything else.
 
-Engineering on the vesting program is finished to the point where only outside parties can move it forward. The website is built and ready to publish. Everything left is audit, legal, people, hardware, and the human-signed Mainnet steps.
+Release gate for the vesting program: (3 of 14 met), all on the authors' own evidence; no independent audit exists. Final-configuration blockers appear in [token/final-token-config.json](token/final-token-config.json) and the [human approval checkpoint](docs/launch/human-approval-checkpoint.md). Approved for Mainnet: **no**.
 
-## Done
+## DONE
 
-| Area                | What exists                                                                                                                                                                    | Where                                                                                                                                     |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Token design        | Classic SPL, 1,000,000,000 fixed supply, 9 decimals, mint authority to be revoked, no freeze authority, allocations 15/20/30/12/10/8/5                                         | `token/allocation.json`, ADR-001 to 014                                                                                                   |
-| Founder schedule    | 0% before a 12-month cliff, then constant per-second release to month 48, exact remainder at the end (Option A)                                                                | ADR-013                                                                                                                                   |
-| Vesting program     | Three instructions, no admin, no upgrade authority in production design; builds to a 58 KB Solana binary                                                                       | `contracts/baal-vesting/`                                                                                                                 |
-| Tests               | 50 Rust tests, clippy clean, core mutation check (16 of 17 killed; the survivor is documented), 320 TypeScript tests                                                           | `pnpm run verify`                                                                                                                         |
-| Runtime harness     | 26 long-window checks (real founder schedule, leap day, cliff edges) and 47 hostile-account checks with exact error codes; glue mutation check                                 | `contracts/baal-vesting/harness/`                                                                                                         |
-| Devnet rehearsals   | Run 1, run 3 (fresh keys, clean-tree build, byte-identical rebuild), and a Squads 3-of-5 multisig acting as creation authority                                                 | `docs/07-deployment/devnet-*.md`                                                                                                          |
-| Release gates       | Gates 1 to 3 recorded as met on the authors' own evidence                                                                                                                      | `token/vesting-program-gate.json`                                                                                                         |
-| Internal review     | Self-review, no defects found, two informational findings closed                                                                                                               | `docs/security/internal-security-review-2026-10-04.md`                                                                                    |
-| Website             | Static site for `baal.baalvion.com`, PRE-LAUNCH on every page, no price or listing claims, approved logo, company X and LinkedIn, `founder@baalvion.com` and the Virar address | `website/`, `website/DEPLOYMENT.md`                                                                                                       |
-| Logo                | Approved by the founder; no trademark search done                                                                                                                              | `branding/`                                                                                                                               |
-| Listing research    | Eligibility matrix for eight platforms and a submission pack                                                                                                                   | `docs/10-roadmap/discovery-eligibility.md`                                                                                                |
-| Launch-day tools    | Read-only on-chain verifier (`launch-tools/`), post-mint playbook (site, pool, discovery)                                                                                      | `launch-tools/`, `docs/10-roadmap/post-mint-playbook.md`                                                                                  |
-| Packs for outsiders | Counsel briefing, auditor scope, signer decisions worksheet, Mainnet launch sequence (draft)                                                                                   | `docs/11-legal/`, `docs/security/audit-scope.md`, `docs/05-treasury/signer-decisions.md`, `docs/07-deployment/mainnet-launch-sequence.md` |
+| Area                                | What exists                                                                                                                                                                                                                            | Where                                                            |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Token design                        | Classic SPL, 1,000,000,000 fixed, 9 decimals, mint authority to be removed, no freeze authority; allocations 15/20/30/12/10/8/5 (sum checked: exactly 100% and exactly the supply)                                                     | `token/allocation.json`, ADRs                                    |
+| Final configuration                 | Generated from the sources; lists every unresolved item as a blocker; never approves itself                                                                                                                                            | `token/final-token-config.json`, `scripts/build-final-config.ts` |
+| Human approval checkpoint           | Every permanent decision, with state, rendered from the config                                                                                                                                                                         | `docs/launch/human-approval-checkpoint.md`                       |
+| Vesting program                     | Three instructions, no admin; builds to a 58 KB Solana binary; 50 Rust tests, clippy clean                                                                                                                                             | `contracts/baal-vesting/`                                        |
+| Runtime harness                     | 26 long-window checks (real founder schedule), 47 hostile-account checks with exact error codes, glue mutation check                                                                                                                   | `contracts/baal-vesting/harness/`                                |
+| Mint guard                          | Read-only; prints the mint plan only when every approval exists, refuses once a mint is recorded or exists on chain; tested with a fake RPC                                                                                            | `launch-tools/mint-guard.mjs`                                    |
+| On-chain verifier                   | Two-provider agreement, genesis check, binary-hash check, upgrade-authority check, immutable evidence files; tested against tampering                                                                                                  | `launch-tools/verify-onchain.mjs`                                |
+| Rehearsals (Devnet, throwaway keys) | Local validator; runs 1 and 3 (clean-tree build, byte-identical rebuild); Squads 3-of-5 as creation authority; time lock and signer rotation; CLI mint with failure scenarios; upgrade-authority removal; Orca pool, swap, fee harvest | `docs/07-deployment/`, `docs/liquidity/devnet-rehearsal.md`      |
+| Audit package                       | Scope, architecture, threat model, authority matrix, deployment procedure, known risks (with static-analysis results), readiness checklist                                                                                             | `docs/audit/`                                                    |
+| Legal package                       | Eight documents for counsel; no sign-off claimed                                                                                                                                                                                       | `docs/legal/`, `docs/11-legal/`                                  |
+| Signer security                     | Policy, hardware-wallet, multisig, approval, emergency, onboarding                                                                                                                                                                     | `docs/security/`                                                 |
+| Liquidity package                   | DEX comparison, procedure, sizing framework, lock and transparency policies                                                                                                                                                            | `docs/liquidity/`                                                |
+| Listing package                     | Requirements by platform category, checklist, metadata proposal, evidence process, information sheet                                                                                                                                   | `docs/listings/`                                                 |
+| Website                             | Informational site, PRE-LAUNCH on every page, approved logo, company X and LinkedIn, `founder@baalvion.com`                                                                                                                            | `website/`, online at baal.baalvion.com                          |
+| Quality gate                        | One script runs format, lint, types, tests, scans, dependency audits, Rust and runtime suites, mutation checks                                                                                                                         | `scripts/quality-gate.sh`                                        |
+
+## IN PROGRESS
+
+Nothing is running. The readiness work is complete as far as it can go without outside parties.
+
+## BLOCKED (by something outside the repository)
+
+| Item                                                    | Blocked by                                                |
+| ------------------------------------------------------- | --------------------------------------------------------- |
+| Independent audit (gate 4)                              | No firm engaged                                           |
+| Independent build and second operator (gates 5, 8, 9)   | A person other than the author                            |
+| Legal approval (gate 13)                                | No counsel engaged                                        |
+| Treasury signers (gate 12)                              | Five real people, hardware wallets                        |
+| Six undefined vesting schedules                         | Founder decision                                          |
+| Production mint, program id, vault (gates 6, 7, 10, 11) | Everything above; must not be created yet                 |
+| Pool, trading, platform submissions                     | A verified mint, then counsel approval, then real trading |
+
+## NEEDS HUMAN APPROVAL
+
+1. Engage an auditor; accept an unpatchable vesting program (ADR-014) or change course after the audit.
+2. Appoint counsel; decide the issuing and holding entity.
+3. Name the five signers; decide recovery process, time lock and multisig admin policy ([worksheet](docs/05-treasury/signer-decisions.md)).
+4. Define or deliberately hold the six undefined allocation schedules.
+5. Founder-schedule beneficiary and custody.
+6. Metadata update-authority handling and hosting.
+7. Liquidity venue, pair, amount and lock policy.
+8. **Redeploy the website with corrected wording** (the source now says "not deployed to Mainnet; rehearsed on Devnet"; the site online today still shows the older wording, which is conservative but no longer exact).
+9. Push the local branch and open a pull request (nothing has been pushed).
+10. The final written approval to mint (`token/mainnet-approval.json`).
+
+## NOT STARTED
+
+Mainnet mint, vesting-program deployment, schedule creation, pool, trading, any platform submission, hardware-wallet rehearsal, second-operator rehearsal, Raydium and Meteora rehearsals, metadata account, security mailbox, BAAL-specific social account, trademark search.
 
 ## Release gate (3 of 14 met)
 
-| #   | Gate                                                 | Status                        | Who can close it                                        |
-| --- | ---------------------------------------------------- | ----------------------------- | ------------------------------------------------------- |
-| 1   | Implementation complete                              | **Met** (self-evidence)       | done                                                    |
-| 2   | Local tests pass                                     | **Met** (commit `7dcb83a729`) | done                                                    |
-| 3   | Internal security review                             | **Met** (self-review)         | done                                                    |
-| 4   | Independent audit complete                           | Not met                       | outside auditor                                         |
-| 5   | Build reproduced by two independent builders         | Not met                       | a second person on another machine                      |
-| 6   | Deployed program identity verified                   | Not met                       | after a Mainnet deploy                                  |
-| 7   | Upgrade authority verified empty                     | Not met                       | after a Mainnet deploy                                  |
-| 8   | Rehearsal plan run in full twice                     | Not met                       | full plan including every section, plus second operator |
-| 9   | Independent operator reproduces                      | Not met                       | a second person                                         |
-| 10  | Production mint verified                             | Not met                       | after the human-signed mint                             |
-| 11  | Schedule accounts verified                           | Not met                       | after creation                                          |
-| 12  | Treasury signers approved (3 independent)            | Not met                       | founder and five real signers                           |
-| 13  | Legal approval                                       | Not met                       | counsel                                                 |
-| 14  | Public statements match the implementation and chain | Not met                       | final check before announcing                           |
+| #   | Gate                                             | Status                  |
+| --- | ------------------------------------------------ | ----------------------- |
+| 1   | Implementation complete                          | **Met** (self-evidence) |
+| 2   | Local tests pass                                 | **Met**                 |
+| 3   | Internal security review                         | **Met** (self-review)   |
+| 4   | Independent audit complete                       | Not met                 |
+| 5   | Build reproduced by two independent builders     | Not met                 |
+| 6   | Deployed program identity verified               | Not met                 |
+| 7   | Upgrade authority verified empty                 | Not met                 |
+| 8   | Rehearsal plan run in full twice                 | Not met                 |
+| 9   | Independent operator reproduces                  | Not met                 |
+| 10  | Production mint verified                         | Not met                 |
+| 11  | Schedule accounts verified                       | Not met                 |
+| 12  | Treasury signers approved (3 independent)        | Not met                 |
+| 13  | Legal approval                                   | Not met                 |
+| 14  | Public statements match chain and implementation | Not met                 |
 
-## In progress
+## Commands
 
-- Nothing is running. The Devnet keys and multisig remain as rehearsal-only infrastructure.
-
-## Pending and blocked
-
-| Item                                                                                                                                       | Blocked by                                                                |
-| ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| Independent audit                                                                                                                          | Founder must send `docs/security/audit-scope.md` to firms and engage one  |
-| Legal review                                                                                                                               | Founder must appoint counsel and send `docs/11-legal/counsel-briefing.md` |
-| Five Mainnet signers, recovery process, time lock                                                                                          | Founder decisions: `docs/05-treasury/signer-decisions.md`                 |
-| Hardware wallets                                                                                                                           | After the signers are chosen; each signer buys their own                  |
-| Second independent rehearsal and independent build                                                                                         | A person other than the author                                            |
-| Claim through a multisig (carry-forward C1)                                                                                                | Include in the independent operator's run                                 |
-| Production mint, program deploy, schedules                                                                                                 | All gates, signers and counsel; human-signed, outside CI                  |
-| Pool, trading, tracker listings (CoinGecko, CoinMarketCap, CryptoRank, CoinCodex, CoinPaprika; then GeckoTerminal, DEX Screener, DEXTools) | Trading must exist first; none will accept BAAL before then               |
-| BAAL-specific X account, security contact, waitlist provider                                                                               | Founder                                                                   |
-| Trademark search for "BAAL" and the logo                                                                                                   | Counsel                                                                   |
-
-## Human actions required (in order)
-
-1. Check the live website from a phone, and decide the waitlist, the `security@` mailbox and a BAAL-specific X account.
-2. Send the auditor scope to shortlisted firms; send the counsel briefing to a lawyer.
-3. Decide the five signers, the replacement and recovery process, and the time lock.
-4. Create a BAAL-specific X account and a `security@` mailbox.
-5. Find a second person to build and rehearse independently.
-6. After the above, with every gate met: sign the Mainnet steps on hardware wallets.
+```bash
+pnpm run verify                    # format, lint, types, tests, scans, build
+sh scripts/quality-gate.sh         # everything, including Rust, harness, mutation, advisories
+pnpm run build:final-config        # regenerate the final config and the approval checkpoint
+node launch-tools/mint-guard.mjs --mint <ADDR> --vault <VAULT> --rpc <A> --rpc <B>
+node launch-tools/verify-onchain.mjs --cluster mainnet-beta --mint <ADDR> --rpc <A> --rpc <B>
+```
 
 ## Rules that stay in force
 
-No keys or seed phrases in the repository, chat, CI or email. Devnet keys are never reused on Mainnet. No public sale, pre-sale or "booking". No claim of price, listing, trading, audit, immutability or trustlessness before it is true and evidenced. Mainnet signing is by humans on hardware wallets.
+No keys or seed phrases in the repository, chat, CI or email. Devnet keys and multisigs are never reused on Mainnet. No public sale, pre-sale, booking or airdrop. No claim of price, listing, trading, audit, immutability or trustlessness before it is true and evidenced. Mainnet signing is by humans on hardware wallets. Dependencies are strict: audit, legal, security gates, then final approval, then the Mainnet mint, then verification, then liquidity, then real trading, then platform submissions.
 
-## Rehearsal-only Devnet records (public addresses only)
+## Website
 
-Run 1 program `CM3yKXPabBPmJgshPBrS1ms9A53WddfvTbeFBL91p4g8`; run 3 program `HJ9JRuoWJGPjrVafGAkeuCLpCszTGFpM1NXLhDB61tBz`; multisig run program `5dmXvsAZfJyEnEix7YDGaj5o4PhdMCeWm3bUCcECcL9i` with multisig `HVM5PZPjcDEA3aJ6LswW1f7HfoZnA21siAt3np7uLMBU`. All are throwaway and worthless.
-
-## Website: live
-
-`https://baal.baalvion.com` is live on the Baalvion VPS (`app-baal-site` container, Caddy route, Cloudflare in front). The site was first published earlier on 2026-10-04; it was refreshed from this repository's build (commit `80eefec16e`, built with `BAAL_SITE_URL=https://baal.baalvion.com`) with the approved logo, company X and LinkedIn links, `founder@baalvion.com`, the Virar address, and the gate table showing 3 met and 11 not met. Checked on the live URL: all pages return 200, an unknown path returns 404, the logo is served as `image/svg+xml`, the strict content-security and HSTS headers are present, the PRE-LAUNCH banner shows, and the old investor-relations address is gone.
-
-Only the static folder `/opt/baalvion/sites/baal` was changed; the compose file and Caddyfile were not touched. Rollback: the previous files are in `/opt/baalvion/sites/baal.bak-20261004T143831Z` on the server (copy them back over `/opt/baalvion/sites/baal/`).
-
-Not pushed to GitHub: the work is on the local branch `feat/baal-token-phase7-vesting-program` only. Nothing in this repository has been pushed or opened as a pull request.
+`https://baal.baalvion.com` (the informational website, not the token) is online on the Baalvion VPS. Rollback copy of the previous files: `/opt/baalvion/sites/baal.bak-20261004T143831Z` on the server. Only the static folder was changed at the last deploy.

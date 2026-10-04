@@ -165,7 +165,7 @@ export function buildPages(doc: AllocationDocument, options: PageOptions = {}): 
   <div class="container">
     <h2 class="section-title">Readiness, stated plainly</h2>
     <div class="cards">
-      <article class="card"><h3>Launch gates</h3><p>${gate.unmet} of ${gate.total} release-gate conditions for the vesting program are not met. That program is <strong>not audited</strong> and not deployed. No gate is waived to meet a date.</p><a class="more-link" href="/launch-status">See every gate</a></article>
+      <article class="card"><h3>Launch gates</h3><p>${gate.unmet} of ${gate.total} release-gate conditions for the vesting program are not met. That program is <strong>not audited</strong> and not deployed to Mainnet. No gate is waived to meet a date.</p><a class="more-link" href="/launch-status">See every gate</a></article>
       <article class="card"><h3>What BAAL is not</h3><p>BAAL does not represent equity, ownership, revenue rights, or assets of Baalvion, and no price, return or value is promised.</p><a class="more-link" href="/what-is-baal">What BAAL is</a></article>
       <article class="card"><h3>Risks and verification</h3><p>Fake tokens and fake sites are common. No official token address exists yet, and it will be published on one page only.</p><a class="more-link" href="/risks">Read the risks</a></article>
     </div>
@@ -357,7 +357,7 @@ ${allocationRows(doc)}
 <p>Only the founder and team schedule has been approved. Nothing is claimable for the first 12 months and there is no lump sum at the cliff. After month 12, tokens are released at a constant whole-number rate per second, and any rounding remainder is released at month 48, so 100% is reached exactly at month 48. This is the approved constant-rate-with-final-remainder schedule. It is <strong>not identical</strong> to the previous continuous formula: it never releases earlier, and trails it by less than 0.06 BAAL at most. Months are calendar months in UTC counted from the TGE. Every other allocation's schedule is TBD.</p>
 ${vestingBlock(doc)}
 <h2>Enforcement status</h2>
-<p>The founder schedule is to be enforced by a purpose-built vesting program. That program is designed and tested on a developer machine only. It is <strong>not audited</strong>, it has <strong>not been deployed</strong> anywhere, and its production release is <strong>blocked</strong> until every condition on the <a href="/launch-status">launch status</a> page is met. Until then this schedule is a specification, and nothing on-chain enforces it. The intended policy is that the production program has no upgrade authority, but that can be stated as fact only after it is checked on the network.</p>`,
+<p>The founder schedule is to be enforced by a purpose-built vesting program. That program has been tested on developer machines and rehearsed on Solana Devnet with worthless test tokens only. It is <strong>not audited</strong>, it has <strong>not been deployed to Mainnet</strong>, and its production release is <strong>blocked</strong> until every condition on the <a href="/launch-status">launch status</a> page is met. Until then this schedule is a specification, and nothing on-chain enforces it. The intended policy is that the production program has no upgrade authority, but that can be stated as fact only after it is checked on the network.</p>`,
     },
     {
       path: '/security',
@@ -367,7 +367,7 @@ ${vestingBlock(doc)}
 <p>Token generation has not occurred and the design has <strong>not been audited</strong>, including the vesting program planned for the founder allocation. The design aims to limit what can go wrong, but no claim of safety is made:</p>
 <ul>
   <li><strong>Standard token program.</strong> The token itself uses only the standard Solana SPL Token program, with no custom token code.</li>
-  <li><strong>Vesting program: unaudited.</strong> A purpose-built vesting program is designed and tested locally. It is not audited, not deployed and blocked by a release gate. Custom code can contain bugs that testing misses.</li>
+  <li><strong>Vesting program: unaudited.</strong> A purpose-built vesting program has been tested locally and rehearsed on Devnet with worthless test tokens. It is not audited, not deployed to Mainnet and blocked by a release gate. Custom code can contain bugs that testing misses.</li>
   <li><strong>Fixed supply.</strong> The mint authority is to be revoked permanently, so no one can create more.</li>
   <li><strong>No freeze authority.</strong> No one will be able to freeze holders' tokens.</li>
   <li><strong>Hardware-wallet signing.</strong> Any real deployment will be signed by humans on hardware wallets, outside automation.</li>
@@ -397,7 +397,7 @@ ${vestingBlock(doc)}
   <li><strong>Phase 0: design decisions.</strong> Approved.</li>
   <li><strong>Phases 1 to 2: repository, validators, safety guards, founder decisions and treasury design.</strong> Done locally.</li>
   <li><strong>Phases 3 to 6: TGE definition, vesting research and the founder schedule.</strong> The founder schedule is approved. Done locally; no provider selected.</li>
-  <li><strong>Phase 7: vesting program design and local tests.</strong> Done locally. Not audited, not deployed, release blocked.</li>
+  <li><strong>Phase 7: vesting program design, local tests and Devnet rehearsals.</strong> Done with test tokens only. Not audited, not deployed to Mainnet, release blocked.</li>
   <li><strong>Public website and community pre-launch.</strong> This site and the waitlist. They create no token.</li>
   <li><strong>Remaining gates.</strong> Completing and reviewing the program, independent audit, reproducible build, two devnet rehearsals, an independent operator, treasury signers, and legal review. Each requires explicit approval and none is scheduled.</li>
   <li><strong>TGE.</strong> Only after every gate is satisfied and the founder approves in writing. TGE date: ${TGE_DATE}. Liquidity creation, trading, market-data submission and any product launch are separate later events that are not part of the TGE and are not promised.</li>

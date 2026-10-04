@@ -2,14 +2,13 @@
 
 Engineering repository for **BAAL**, a planned global token associated with the broader Baalvion vision.
 
-> **Status: Phase 1. Nothing is deployed and BAAL does not exist.**
-> This package contains specifications, validators, tests, safety guards and an informational website skeleton. It has no RPC client, no signer, no key-reading code and no deployment capability, and tests enforce that.
+> **Status: pre-launch. Nothing is deployed to Mainnet and BAAL does not exist as a token.** Current status, blockers and approvals: [STATUS.md](STATUS.md) and [docs/LAUNCH-READINESS-REPORT.md](docs/LAUNCH-READINESS-REPORT.md). The repository has no signer, no key-reading code and no Mainnet deployment capability, and tests enforce that. It contains specifications, validators, a custom vesting program (**not audited**), read-only launch tools, Devnet rehearsal records, and an informational website.
 
 BAAL does not represent equity, ownership, revenue rights, or assets of Baalvion unless a future legally valid structure explicitly establishes such rights.
 
 ## Approved design (Phase 0)
 
-Classic Solana SPL Token, 1,000,000,000 fixed supply, 9 decimals, mint authority to be permanently revoked, no freeze authority, no custom program in v1, no public sale. Allocation and vesting are in [token/allocation.json](token/allocation.json), the single source of truth. Reasoning is in [docs/01-architecture/adr](docs/01-architecture/adr/).
+Classic Solana SPL Token, 1,000,000,000 fixed supply, 9 decimals, mint authority to be permanently revoked, no freeze authority, no public sale. The token itself uses no custom program; a purpose-built vesting program locks only the founder allocation (ADR-013, ADR-014). Allocation and vesting are in [token/allocation.json](token/allocation.json), the single source of truth. Reasoning is in [docs/01-architecture/adr](docs/01-architecture/adr/).
 
 ## Layout
 
@@ -17,7 +16,7 @@ Classic Solana SPL Token, 1,000,000,000 fixed supply, 9 decimals, mint authority
 | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
 | `token/`                                                     | `allocation.json`, `metadata.json`, `treasury-policy.json`; validators, vesting calculator and supply model in `token/src/` |
 | `deployment/`                                                | Network config validation, the deployment safety gate, and a CLI that always refuses in Phase 1                             |
-| `contracts/`                                                 | Intentionally empty (ADR-004)                                                                                               |
+| `contracts/`                                                 | The vesting program (`baal-vesting`, not audited) and its runtime harness; no token code                                    |
 | `config/`                                                    | `devnet.json`, and `mainnet.json` (inert)                                                                                   |
 | `tests/`                                                     | Unit and integration tests, including negative tests                                                                        |
 | `scripts/`                                                   | `validate`, `scan-secrets`, `check-workflows`, `build-website`                                                              |
