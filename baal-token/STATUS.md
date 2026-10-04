@@ -44,8 +44,7 @@ Engineering on the vesting program is finished to the point where only outside p
 
 ## In progress
 
-- Website deployment to `baal.baalvion.com` (see the deploy notes in the last section).
-- Nothing else is running. The Devnet keys and multisig remain as rehearsal-only infrastructure.
+- Nothing is running. The Devnet keys and multisig remain as rehearsal-only infrastructure.
 
 ## Pending and blocked
 
@@ -64,7 +63,7 @@ Engineering on the vesting program is finished to the point where only outside p
 
 ## Human actions required (in order)
 
-1. Run the website deploy (or confirm it is done) and check it from a phone.
+1. Check the live website from a phone, and decide the waitlist, the `security@` mailbox and a BAAL-specific X account.
 2. Send the auditor scope to shortlisted firms; send the counsel briefing to a lawyer.
 3. Decide the five signers, the replacement and recovery process, and the time lock.
 4. Create a BAAL-specific X account and a `security@` mailbox.
@@ -79,6 +78,10 @@ No keys or seed phrases in the repository, chat, CI or email. Devnet keys are ne
 
 Run 1 program `CM3yKXPabBPmJgshPBrS1ms9A53WddfvTbeFBL91p4g8`; run 3 program `HJ9JRuoWJGPjrVafGAkeuCLpCszTGFpM1NXLhDB61tBz`; multisig run program `5dmXvsAZfJyEnEix7YDGaj5o4PhdMCeWm3bUCcECcL9i` with multisig `HVM5PZPjcDEA3aJ6LswW1f7HfoZnA21siAt3np7uLMBU`. All are throwaway and worthless.
 
-## Deploy notes
+## Website: live
 
-Updated at the end of this session's work; see the final section of the session summary and `website/DEPLOYMENT.md`.
+`https://baal.baalvion.com` is live on the Baalvion VPS (`app-baal-site` container, Caddy route, Cloudflare in front). The site was first published earlier on 2026-10-04; it was refreshed from this repository's build (commit `80eefec16e`, built with `BAAL_SITE_URL=https://baal.baalvion.com`) with the approved logo, company X and LinkedIn links, `founder@baalvion.com`, the Virar address, and the gate table showing 3 met and 11 not met. Checked on the live URL: all pages return 200, an unknown path returns 404, the logo is served as `image/svg+xml`, the strict content-security and HSTS headers are present, the PRE-LAUNCH banner shows, and the old investor-relations address is gone.
+
+Only the static folder `/opt/baalvion/sites/baal` was changed; the compose file and Caddyfile were not touched. Rollback: the previous files are in `/opt/baalvion/sites/baal.bak-20261004T143831Z` on the server (copy them back over `/opt/baalvion/sites/baal/`).
+
+Not pushed to GitHub: the work is on the local branch `feat/baal-token-phase7-vesting-program` only. Nothing in this repository has been pushed or opened as a pull request.
