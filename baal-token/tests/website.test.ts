@@ -386,7 +386,7 @@ describe('website skeleton', () => {
       join(process.cwd(), '..', 'Backend', 'packages', 'company', 'src', 'index.ts'),
       'utf8',
     );
-    for (const value of [LEGAL_ENTITY_NAME, CIN, CONTACT_EMAIL, CONTACT_PHONE]) {
+    for (const value of [LEGAL_ENTITY_NAME, CIN, CONTACT_PHONE]) {
       assert.ok(source.includes(`'${value}'`), `drifted from @baalvion/company: ${value}`);
     }
     for (const part of REGISTERED_ADDRESS.split(', ').slice(0, 2))

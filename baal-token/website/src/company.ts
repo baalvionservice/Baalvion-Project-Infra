@@ -10,8 +10,9 @@ export const INCORPORATED = '11 March 2025';
 export const REGISTERED_ADDRESS =
   'C/o Dilip Kumar Kuldeep, Upper Mania, PO Pakjhola, Semiliguda, Koraput, Odisha 764036, India';
 export const OPERATING_ADDRESS =
-  'Yeshwant Avenue Building, NX Road, Y K Nagar, Virar West, Virar, Maharashtra 401303, India';
-export const CONTACT_EMAIL = 'invrel@baalvion.com';
+  'Yeshwant Avenue Building, NX Road, Y K Nagar, Virar West, Vasai-Virar, Maharashtra 401303, India';
+export const CONTACT_EMAIL = 'founder@baalvion.com';
+// Founder-designated contact for this site; deliberately differs from the registry's investor-relations address.
 export const CONTACT_PHONE = '+918951284770';
 export const CONTACT_PHONE_DISPLAY = '+91 89512 84770';
 export const BASE_SITE = 'https://baalvion.com';
