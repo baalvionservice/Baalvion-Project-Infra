@@ -4,16 +4,16 @@
 
 ## Phase A: before any mainnet transaction (all must be true)
 
-| #   | Condition                                                                                                                                 | Evidence                                    | Owner             |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------- |
-| A1  | All 14 conditions in `token/vesting-program-gate.json` are `met` with evidence                                                            | gate file + audit report                    | founder / auditor |
-| A2  | Independent audit of the exact commit, no open high or critical finding                                                                   | signed report naming commit and binary hash | auditor           |
-| A3  | Second Devnet rehearsal by another operator, plus a rehearsal using the real treasury product as the creation authority (see open item 1) | records in `docs/07-deployment/`            | second operator   |
-| A4  | Counsel approval, entity to mint and hold decided, trademark search done                                                                  | written sign-off                            | counsel           |
-| A5  | 3-of-5 treasury formed, at least three independent signers, hardware wallets, recovery tested on Devnet                                   | signer policy checklist                     | founder           |
-| A6  | Beneficiary custody decided for the founder schedule (who can claim, how keys are recovered)                                              | recorded decision                           | founder           |
-| A7  | Metadata decision (ADR-011/012) and the final logo and image published at a stable URL                                                    | recorded decision                           | founder           |
-| A8  | Remaining six allocation schedules defined, or a recorded decision that those allocations stay in the treasury unscheduled                | `token/allocation.json`                     | founder           |
+| #   | Condition                                                                                                                  | Evidence                                    | Owner             |
+| --- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------- |
+| A1  | All 14 conditions in `token/vesting-program-gate.json` are `met` with evidence                                             | gate file + audit report                    | founder / auditor |
+| A2  | Independent audit of the exact commit, no open high or critical finding                                                    | signed report naming commit and binary hash | auditor           |
+| A3  | Second Devnet rehearsal by another operator, plus a rehearsal with the real hardware-wallet signers (open item 1)          | records in `docs/07-deployment/`            | second operator   |
+| A4  | Counsel approval, entity to mint and hold decided, trademark search done                                                   | written sign-off                            | counsel           |
+| A5  | 3-of-5 treasury formed, at least three independent signers, hardware wallets, recovery tested on Devnet                    | signer policy checklist                     | founder           |
+| A6  | Beneficiary custody decided for the founder schedule (who can claim, how keys are recovered)                               | recorded decision                           | founder           |
+| A7  | Metadata decision (ADR-011/012) and the final logo and image published at a stable URL                                     | recorded decision                           | founder           |
+| A8  | Remaining six allocation schedules defined, or a recorded decision that those allocations stay in the treasury unscheduled | `token/allocation.json`                     | founder           |
 
 ## Phase B: preparation (no mainnet transaction yet)
 
@@ -56,7 +56,7 @@ Submit to CoinGecko, CoinMarketCap, CoinCodex, CoinPaprika and CryptoRank using 
 
 ## Open items before this can be approved
 
-1. **Multisig as creation authority is untested.** The program requires the creation authority to sign. A Squads-style multisig signs through a program-derived address, which should work, but nothing has proved it. Rehearse on Devnet with the real product before Phase B.
+1. **Multisig as creation authority:** tested on Devnet with Squads v4 and throwaway keys ([record](devnet-multisig-run-2026-10-04.md)). Still to do: repeat with the real hardware-wallet signers, and decide the multisig's own config-authority, time-lock and member-change policy before mainnet.
 2. **Beneficiary custody** (A6): the founder's schedule pays the beneficiary named at creation, and that choice is permanent.
 3. **Cliff-scale tests**: validator tests with a warped clock for the 12-month cliff and the full 36-month window, and leap-day vectors.
 4. **Fees and funds**: SOL for deployment (about 0.5 SOL for rent at this program size, to be confirmed on the day) and for pool seeding.
