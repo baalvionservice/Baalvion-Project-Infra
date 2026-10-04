@@ -19,3 +19,7 @@ Version 1 uses only the standard SPL Token program. `contracts/` stays empty. Th
 ## Phase 5 update (2026-10-04)
 
 Unchanged and still in force. [ADR-013](ADR-013-vesting-decision-options.md) compares three ways to resolve vesting enforcement. The founder accepted Option A for the schedule in Phase 6, which does not change this ADR. Option B (a purpose-built vesting program) would supersede it, and per the Phase 6 decision it is **required before production if no existing provider passes every gate**; on current evidence none does. Building it needs its own go-ahead, an independent audit and an immutable-program policy. No custom program is written or authorised by this update.
+
+## Phase 7 update (2026-10-04)
+
+Still in force for production. A **local, undeployed, unaudited** design and test suite for the Option B vesting program now exists in `contracts/baal-vesting/` (see the [security spec](../../security/vesting-program-security-spec.md)). It does not authorise a deployment: that stays blocked by the [release gate](../../07-deployment/vesting-program-release-gate.md). The upgrade policy is proposed in [ADR-014](ADR-014-vesting-program-upgrade-authority.md). This ADR is superseded only when the founder accepts ADR-014 and the gate is met.

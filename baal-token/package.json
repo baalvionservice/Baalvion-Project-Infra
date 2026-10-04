@@ -19,7 +19,8 @@
     "check:workflows": "node scripts/check-workflows.ts",
     "build": "node scripts/validate.ts && node scripts/build-website.ts",
     "audit": "pnpm audit --audit-level=high",
-    "verify": "pnpm run format && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run scan:secrets && pnpm run check:workflows && pnpm run build"
+    "verify": "pnpm run format && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run scan:secrets && pnpm run check:workflows && pnpm run build",
+    "export:vectors": "node scripts/export-vesting-vectors.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

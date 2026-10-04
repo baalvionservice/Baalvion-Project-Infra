@@ -1,0 +1,106 @@
+{
+  "_comment": "Release gate for the BAAL vesting program (Phase 7). Production deployment is BLOCKED unless every condition is met with recorded evidence. Statuses may only be changed to 'met' together with an evidence reference; nothing here is met today.",
+  "program": "baal-vesting",
+  "auditStatus": "NOT AUDITED",
+  "deploymentStatus": "BLOCKED",
+  "conditions": [
+    {
+      "id": "implementation-complete",
+      "title": "Implementation complete",
+      "requirement": "Every instruction in the spec is implemented, the glue is exercised against a real runtime (local validator or program-test), and no TODO remains in scope.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "local-tests-pass",
+      "title": "Local tests pass",
+      "requirement": "cargo test, clippy, the mutation check and the TypeScript suite pass on the exact commit.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "security-review-complete",
+      "title": "Security review complete",
+      "requirement": "An internal review of the spec's questions is recorded and all findings closed, before the independent audit begins.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "independent-audit-complete",
+      "title": "Independent audit complete",
+      "requirement": "A written report from an independent auditor naming the exact commit and binary hash, with no open high or critical finding.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "build-reproduced",
+      "title": "Exact source-to-binary build reproduced",
+      "requirement": "Two independent builds of the audited commit produce byte-identical binaries that equal the deployed bytes.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "program-identity-verified",
+      "title": "Deployed program identity verified",
+      "requirement": "Program id, deployed bytes and embedded constants match the deployment record, checked from chain data.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "upgrade-authority-verified",
+      "title": "Upgrade authority verified",
+      "requirement": "The program-data upgrade-authority field was read from the network and is empty (ADR-014), by two independent readers.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "devnet-rehearsal-twice",
+      "title": "Devnet rehearsal completed twice",
+      "requirement": "The rehearsal plan was run in full two times with every pass criterion met and recorded.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "independent-operator-reproduces",
+      "title": "Independent operator reproduces the result",
+      "requirement": "An operator who did not run the rehearsal reproduced it from the written plan alone with identical results.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "baal-mint-verified",
+      "title": "BAAL mint verified",
+      "requirement": "The production mint exists, is a classic 9-decimal mint with mint and freeze authority removed, supply 1,000,000,000 BAAL, address equal to the compiled constant.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "schedule-accounts-verified",
+      "title": "Schedule accounts verified",
+      "requirement": "Every schedule account and vault matches the approved schedule file, recomputed independently.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "treasury-signers-approved",
+      "title": "Treasury and signers approved",
+      "requirement": "The creation-authority multisig exists with the approved threshold and at least three independent, verified signers.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "legal-approval-obtained",
+      "title": "Legal approval obtained",
+      "requirement": "Written legal approval for the structure, the disclosures and the beneficiary terms.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "public-docs-match",
+      "title": "Public documentation matches implementation",
+      "requirement": "Every public statement about the program (schedule, limits, upgrade status, audit status) is checked against the implementation and on-chain state.",
+      "status": "not-met",
+      "evidence": null
+    }
+  ]
+}
