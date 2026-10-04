@@ -1,6 +1,8 @@
 import {
   CIN,
   CONTACT_EMAIL,
+  COMPANY_X_URL,
+  COMPANY_LINKEDIN_URL,
   CONTACT_PHONE,
   CONTACT_PHONE_DISPLAY,
   LEGAL_ENTITY_NAME,
@@ -119,6 +121,7 @@ function footer(): string {
           ${esc(OPERATING_ADDRESS)}<br>
           ${emailLink(CONTACT_EMAIL)} · <a href="tel:${esc(CONTACT_PHONE)}">${esc(CONTACT_PHONE_DISPLAY)}</a>
         </address>
+        <p>Company accounts: <a href="${COMPANY_X_URL}" rel="noopener noreferrer">X</a> · <a href="${COMPANY_LINKEDIN_URL}" rel="noopener noreferrer">LinkedIn</a></p>
       </div>
       ${col('Project', [
         ['/launch-status', 'Launch status'],

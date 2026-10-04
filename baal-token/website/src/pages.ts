@@ -7,6 +7,8 @@ import { parseVestingProgramGate } from '../../token/src/vesting-program-gate.ts
 import {
   CIN,
   CONTACT_EMAIL,
+  COMPANY_X_URL,
+  COMPANY_LINKEDIN_URL,
   CONTACT_PHONE,
   CONTACT_PHONE_DISPLAY,
   INCORPORATED,
@@ -479,10 +481,12 @@ ${vestingBlock(doc)}
   <dt>Operating address</dt><dd>${esc(OPERATING_ADDRESS)}</dd>
   <dt>Registered office</dt><dd>${esc(REGISTERED_ADDRESS)}</dd>
   <dt>Security reports</dt><dd>${placeholder('Security contact', 'To be published before launch.')}</dd>
+  <dt>Baalvion on X (company account)</dt><dd><a href="${COMPANY_X_URL}" rel="noopener noreferrer">x.com/baalvion</a></dd>
+  <dt>Baalvion on LinkedIn (company page)</dt><dd><a href="${COMPANY_LINKEDIN_URL}" rel="noopener noreferrer">linkedin.com/company/baalvion</a></dd>
   <dt>Official BAAL community channels</dt><dd>${placeholder('Official BAAL channels', 'None published yet.')}</dd>
 </dl>
 <div class="notice" role="note">
-  <p>Nobody from this project will ask for your seed phrase or private keys, ask you to send funds, or offer BAAL for sale. No official BAAL social or community accounts exist yet, so any account or message claiming to be BAAL is not verified.</p>
+  <p>Nobody from this project will ask for your seed phrase or private keys, ask you to send funds, or offer BAAL for sale. The accounts above belong to the company, not to a BAAL token. No BAAL-specific social or community accounts exist yet, so any account or message claiming to be BAAL is not verified.</p>
 </div>`,
     },
   ];

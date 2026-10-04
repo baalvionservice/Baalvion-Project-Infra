@@ -254,7 +254,11 @@ describe('website skeleton', () => {
   it('waitlist is closed without a URL, an external link with one, and never a form', () => {
     const closed = byFile.get('waitlist/index.html') ?? '';
     assert.match(closed, /data-waitlist="closed"/);
-    assert.ok(!/href="https?:\/\/(?!baalvion\.com")/.test(closed));
+    assert.ok(
+      !/href="https?:\/\/(?!baalvion\.com"|x\.com\/baalvion"|in\.linkedin\.com\/company\/baalvion")/.test(
+        closed,
+      ),
+    );
     const open = withWaitlist.get('waitlist/index.html') ?? '';
     assert.match(
       open,
@@ -270,7 +274,10 @@ describe('website skeleton', () => {
     }
     for (const [file, html] of byFile) {
       const external = (html.match(/href="https?:[^"]*"/g) ?? []).filter(
-        (h) => h !== `href="${BASE_SITE}"`,
+        (h) =>
+          ![BASE_SITE, 'https://x.com/baalvion', 'https://in.linkedin.com/company/baalvion'].some(
+            (ok) => h === `href="${ok}"`,
+          ),
       );
       assert.deepEqual(external, [], `${file}: external link by default`);
     }

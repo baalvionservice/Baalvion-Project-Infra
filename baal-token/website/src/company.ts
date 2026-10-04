@@ -15,3 +15,5 @@ export const CONTACT_EMAIL = 'invrel@baalvion.com';
 export const CONTACT_PHONE = '+918951284770';
 export const CONTACT_PHONE_DISPLAY = '+91 89512 84770';
 export const BASE_SITE = 'https://baalvion.com';
+export const COMPANY_X_URL = 'https://x.com/baalvion';
+export const COMPANY_LINKEDIN_URL = 'https://in.linkedin.com/company/baalvion';
