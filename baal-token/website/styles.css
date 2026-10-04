@@ -132,16 +132,10 @@ summary:focus-visible {
   text-decoration: none;
 }
 .mark {
-  display: inline-grid;
-  place-items: center;
+  display: inline-block;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
-  background: var(--ink);
-  color: #fff;
-  font-size: 18px;
-  letter-spacing: 0;
-  border: 1px solid var(--line);
+  border-radius: 50%;
 }
 .nav-desktop {
   display: flex;

@@ -71,8 +71,7 @@ const PRIMARY = ['/launch-status', '/tokenomics', '/vesting', '/security', '/ris
 export const STATUS_BANNER =
   '<strong>PRE-LAUNCH.</strong> Token generation has not occurred: no BAAL token exists, the TGE has not occurred, BAAL is not available for purchase or transfer, and liquidity and trading have not started.';
 
-const FAVICON =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1020'/%3E%3Ctext x='16' y='23' font-family='sans-serif' font-size='20' font-weight='700' text-anchor='middle' fill='white'%3EB%3C/text%3E%3C/svg%3E";
+const FAVICON = '/logo.svg';
 
 function link(path: string, label: string, current: string): string {
   return `<a href="${path}"${path === current ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
@@ -87,7 +86,7 @@ function header(current: string): string {
   const all = NAV.map(([p, l]) => link(p, l, current)).join('\n        ');
   return `<header class="site-header">
     <div class="container bar">
-      <a class="brand" href="/" aria-label="BAAL home"><span class="mark" aria-hidden="true">B</span><span>BAAL</span></a>
+      <a class="brand" href="/" aria-label="BAAL home"><img class="mark" src="/logo.svg" alt="" width="32" height="32"><span>BAAL</span></a>
       <nav class="nav-desktop" aria-label="Primary">
         ${primary}
         <details class="more"><summary>More</summary>
@@ -113,7 +112,7 @@ function footer(): string {
   return `<footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-about">
-        <a class="brand" href="/" aria-label="BAAL home"><span class="mark" aria-hidden="true">B</span><span>BAAL</span></a>
+        <a class="brand" href="/" aria-label="BAAL home"><img class="mark" src="/logo.svg" alt="" width="32" height="32"><span>BAAL</span></a>
         <p>A planned global token associated with the broader Baalvion vision. Pre-launch and informational.</p>
         <address>
           <strong>${esc(LEGAL_ENTITY_NAME)}</strong><br>

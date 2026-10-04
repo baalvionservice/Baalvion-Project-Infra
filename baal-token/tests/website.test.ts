@@ -307,6 +307,7 @@ describe('website skeleton', () => {
   it('every internal link resolves to a built page or file', () => {
     const targets = new Set([
       '/styles.css',
+      '/logo.svg',
       ...[...byFile.keys()].map((f) => '/' + f.replace(/index\.html$/, '')),
     ]);
     for (const [file, html] of withWaitlist) {
@@ -321,7 +322,12 @@ describe('website skeleton', () => {
           href.startsWith('https://')
         )
           continue;
-        const want = href === '/' ? '/' : href.endsWith('.css') ? href : href.replace(/\/?$/, '/');
+        const want =
+          href === '/'
+            ? '/'
+            : href.endsWith('.css') || href.endsWith('.svg')
+              ? href
+              : href.replace(/\/?$/, '/');
         assert.ok(
           targets.has(want) || targets.has('/' + want.slice(1)),
           `${file}: broken link ${href}`,
