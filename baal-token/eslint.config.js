@@ -2,7 +2,15 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['node_modules/', 'dist/', 'website/dist/', 'contracts/baal-vesting/harness/'] },
+  {
+    ignores: [
+      'node_modules/',
+      'dist/',
+      'website/dist/',
+      'contracts/baal-vesting/harness/',
+      'launch-tools/',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   {
