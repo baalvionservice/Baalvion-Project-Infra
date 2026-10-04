@@ -51,13 +51,13 @@ Nothing is running. The readiness work is complete as far as it can go without o
 5. Founder-schedule beneficiary and custody.
 6. Metadata update-authority handling and hosting.
 7. Liquidity venue, pair, amount and lock policy.
-8. **Redeploy the website with corrected wording** (the source now says "not deployed to Mainnet; rehearsed on Devnet"; the site online today still shows the older wording, which is conservative but no longer exact).
-9. Push the local branch and open a pull request (nothing has been pushed).
+8. Push the local branch and open a pull request (nothing has been pushed).
+9. How the "Baal Launch" Phantom wallet is to be used: it is unfunded on Mainnet and Devnet and its type (software or hardware-backed) is unknown; see [hardware-wallet procedure](docs/security/hardware-wallet-procedure.md). Not recorded in the repository.
 10. The final written approval to mint (`token/mainnet-approval.json`).
 
 ## NOT STARTED
 
-Mainnet mint, vesting-program deployment, schedule creation, pool, trading, any platform submission, hardware-wallet rehearsal, second-operator rehearsal, Raydium and Meteora rehearsals, metadata account, security mailbox, BAAL-specific social account, trademark search.
+Mainnet mint, vesting-program deployment, schedule creation, pool, trading, any platform submission, hardware-wallet rehearsal (a kit is written), second-operator rehearsal, metadata account, security mailbox, BAAL-specific social account, trademark search.
 
 ## Release gate (3 of 14 met)
 
@@ -94,4 +94,4 @@ No keys or seed phrases in the repository, chat, CI or email. Devnet keys and mu
 
 ## Website
 
-`https://baal.baalvion.com` (the informational website, not the token) is online on the Baalvion VPS. Rollback copy of the previous files: `/opt/baalvion/sites/baal.bak-20261004T143831Z` on the server. Only the static folder was changed at the last deploy.
+`https://baal.baalvion.com` (the informational website, not the token) is online on the Baalvion VPS. Rollback copies of the previous files: `/opt/baalvion/sites/baal.bak-20261004T173042Z` (latest) and `...bak-20261004T143831Z` on the server. Only the static folder was changed at each deploy.

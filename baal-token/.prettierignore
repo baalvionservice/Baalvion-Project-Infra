@@ -5,3 +5,4 @@ target
 contracts/baal-vesting/harness
 token/final-token-config.json
 docs/launch/human-approval-checkpoint.md
+docs/03-tokenomics/schedule-options.md

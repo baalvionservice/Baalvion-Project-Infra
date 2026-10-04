@@ -33,3 +33,13 @@ A **fresh** device used only for the mint session, never reused afterwards. It i
 ## What the repository will never contain
 
 Seed phrases, recovery phrases, PINs, passphrases, keypair files or screenshots of any of them. The secret scanner and the key-management policy forbid it; a request to send one is fraud.
+
+## Using a Phantom wallet as the "launch wallet"
+
+A Phantom account can be backed by a hardware wallet or be a software (browser or phone) wallet; the address looks identical. **Which it is decides what it may do.**
+
+- **Safe in either case:** receiving SOL, being the recipient of test tokens, and paying ordinary fees. Fund only what is needed.
+- **Mint authority and fee payer in the launch session:** only if the key lives on a hardware device. A software wallet holds a key on an internet-connected machine; if it is compromised during the window in which it can mint, an attacker can mint unlimited BAAL before the authority is removed. If the launch account is a software wallet, **do not use it for that role**; create the launch account on a hardware wallet (Phantom can import a Ledger account) and verify the address on the device screen.
+- **Never** a signer in the treasury multisig unless it is a hardware-backed account and its owner meets the signer policy, and never the beneficiary of the founder schedule without the custody and recovery decisions in the [signer worksheet](../05-treasury/signer-decisions.md).
+- The same key and address exist on Devnet and Mainnet. Do not use a real wallet for rehearsals that involve other people's tools or unaudited scripts; use a separate Devnet-only account.
+- The address of any such wallet is **not** recorded in this repository (allocation roles and signers are kept out by design). Share it only through the approval record, by reference.

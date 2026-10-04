@@ -19,7 +19,7 @@ Updated 2026-10-04. A box is ticked only with evidence. **Ready to start an audi
 - [x] [Scope](audit-scope.md), [architecture](architecture.md), [threat model](threat-model.md), [authority matrix](authority-matrix.md), [deployment procedure](deployment-procedure.md), [known risks](known-risks.md)
 - [x] [Security spec](../security/vesting-program-security-spec.md) and [auditor checklist](../security/vesting-program-audit-checklist.md)
 - [x] Internal self-review recorded (not independent) and its two findings closed
-- [x] Public site wording corrected in source to match Devnet rehearsals (redeploy pending approval)
+- [x] Public site wording corrected to match Devnet rehearsals and redeployed
 
 ## C. Rehearsals and evidence
 
@@ -27,6 +27,8 @@ Updated 2026-10-04. A box is ticked only with evidence. **Ready to start an audi
 - [x] Multisig as creation authority on Devnet (Squads 3-of-5, throwaway keys)
 - [x] CLI mint rehearsal with failure scenarios and a tampering provider ([record](../07-deployment/mint-rehearsal-2026-10-04.md))
 - [x] Upgrade-authority removal rehearsed and verified from two providers
+- [x] Verifier run on real Mainnet accounts through two independent providers (not BAAL; [record](../07-deployment/mainnet-verifier-tool-test-2026-10-04.md))
+- [x] Liquidity venues rehearsed on Devnet: Orca, Raydium (Burn & Earn), Meteora (permanent lock, chain refuses withdrawal)
 - [ ] OPEN: a second person reproduces the build and the rehearsal (G3)
 - [ ] OPEN: hardware-wallet signing rehearsed (G5)
 - [ ] OPEN: claim through a multisig as the founder beneficiary (carry-forward C1)

@@ -20,7 +20,7 @@ Researched 2026-10-04. **No venue is chosen; the founder decides after counsel.*
 
 - **If a verifiable permanent lock is a requirement** (see [lp-lock-policy.md](lp-lock-policy.md)), the two venues with a documented permanent lock are **Raydium (Burn & Earn)** and **Meteora (DAMM v2)**. Orca has no documented equivalent, so choosing Orca means accepting a multisig-held position instead of a lock, with a public policy.
 - All three can be driven by an SDK or the venue's web app. Whatever is chosen, the same safety rule applies: **rehearse on Devnet first with test tokens**, then sign with the multisig.
-- Only Orca has been rehearsed in this project ([devnet-rehearsal.md](devnet-rehearsal.md)). Raydium and Meteora procedures are researched, not rehearsed.
+- All three venues were rehearsed on Devnet with test tokens ([devnet-rehearsal.md](devnet-rehearsal.md)): Meteora's permanent lock was shown to be enforced by the chain, Raydium's Burn & Earn moved the LP into the lock program with a Fee Key NFT, and Orca created, seeded and traded a pool but has no lock.
 
 ## Not decided
 

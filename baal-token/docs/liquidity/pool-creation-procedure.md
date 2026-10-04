@@ -1,6 +1,6 @@
 # Pool creation procedure (draft)
 
-**Draft. No Mainnet pool may be created without the founder's explicit approval, counsel's written approval of the launch model, a verified mint, and a completed Devnet rehearsal of the exact amounts.** This file is a procedure to review, not an instruction to run. Only the Orca path was rehearsed ([record](devnet-rehearsal.md)); Raydium and Meteora steps are from their documentation and must be rehearsed before use.
+**Draft. No Mainnet pool may be created without the founder's explicit approval, counsel's written approval of the launch model, a verified mint, and a completed Devnet rehearsal of the exact amounts.** This file is a procedure to review, not an instruction to run. All three venue paths were rehearsed on Devnet with test tokens ([record](devnet-rehearsal.md)); none has been run from a multisig or a hardware wallet, and the exact amounts must be rehearsed again before use.
 
 ## Preconditions
 
@@ -23,9 +23,9 @@
 
 ## Venue specifics
 
-- **Orca (rehearsed):** Splash Pool via the SDK or orca.so/create-pool: initialise the pool, then deposit; two transactions. Position is an NFT; hold it in the multisig. Orca has no documented lock.
-- **Raydium (not rehearsed):** create a CPMM pool, then lock the LP with Burn & Earn if a permanent lock is chosen; keep the Fee Key NFT in the multisig.
-- **Meteora (not rehearsed):** create a DAMM v2 pool and choose the permanent lock option at creation (irreversible), or a DLMM launch pool with a lock duration.
+- **Orca (rehearsed on Devnet):** Splash Pool via the SDK or orca.so/create-pool: initialise the pool, then deposit; two transactions. Position is an NFT; hold it in the multisig. Orca has no documented lock.
+- **Raydium (rehearsed on Devnet):** create a CPMM pool, then lock the LP with Burn & Earn if a permanent lock is chosen; keep the Fee Key NFT in the multisig.
+- **Meteora (rehearsed on Devnet):** create a DAMM v2 pool and choose the permanent lock option at creation (irreversible), or a DLMM launch pool with a lock duration.
 
 ## Stop conditions
 

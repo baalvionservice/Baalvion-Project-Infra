@@ -1,0 +1,128 @@
+{
+  "schema": "baal-onchain-verification/1",
+  "tool": {
+    "file": "launch-tools/verify-onchain.mjs",
+    "sha256": "9b19531bbfdc15cb7319e92b38de79dc41b0c82627985e83607739384704a9f4",
+    "node": "v26.5.0"
+  },
+  "checkedAt": "2026-10-04T17:31:36.830Z",
+  "cluster": "mainnet-beta",
+  "mint": "So11111111111111111111111111111111111111112",
+  "program": null,
+  "expected": {
+    "decimals": 9,
+    "supplyBaseUnits": "0",
+    "programSha256": null,
+    "upgradeAuthority": "none"
+  },
+  "providers": ["api.mainnet-beta.solana.com", "solana-rpc.publicnode.com"],
+  "observed": [
+    {
+      "host": "api.mainnet-beta.solana.com",
+      "mint": {
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "type": "mint",
+        "decimals": 9,
+        "supply": "0",
+        "mintAuthority": null,
+        "freezeAuthority": null,
+        "initialized": true
+      }
+    },
+    {
+      "host": "solana-rpc.publicnode.com",
+      "mint": {
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "type": "mint",
+        "decimals": 9,
+        "supply": "0",
+        "mintAuthority": null,
+        "freezeAuthority": null,
+        "initialized": true
+      }
+    }
+  ],
+  "results": [
+    {
+      "name": "two or more distinct RPC providers",
+      "ok": true,
+      "detail": "2 provider(s): api.mainnet-beta.solana.com, solana-rpc.publicnode.com"
+    },
+    {
+      "name": "api.mainnet-beta.solana.com: genesis hash is mainnet-beta",
+      "ok": true,
+      "detail": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d"
+    },
+    {
+      "name": "api.mainnet-beta.solana.com: mint owned by the classic Token program",
+      "ok": true,
+      "detail": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    },
+    {
+      "name": "api.mainnet-beta.solana.com: account is an initialized mint",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "api.mainnet-beta.solana.com: decimals 9",
+      "ok": true,
+      "detail": "9"
+    },
+    {
+      "name": "api.mainnet-beta.solana.com: supply 0 base units",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "api.mainnet-beta.solana.com: mint authority removed",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "api.mainnet-beta.solana.com: freeze authority removed",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "solana-rpc.publicnode.com: genesis hash is mainnet-beta",
+      "ok": true,
+      "detail": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d"
+    },
+    {
+      "name": "solana-rpc.publicnode.com: mint owned by the classic Token program",
+      "ok": true,
+      "detail": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    },
+    {
+      "name": "solana-rpc.publicnode.com: account is an initialized mint",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "solana-rpc.publicnode.com: decimals 9",
+      "ok": true,
+      "detail": "9"
+    },
+    {
+      "name": "solana-rpc.publicnode.com: supply 0 base units",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "solana-rpc.publicnode.com: mint authority removed",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "solana-rpc.publicnode.com: freeze authority removed",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "api.mainnet-beta.solana.com and solana-rpc.publicnode.com agree on the mint",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "passed": true
+}

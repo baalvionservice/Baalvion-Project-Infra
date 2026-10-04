@@ -11,12 +11,12 @@
 
 ## Options by venue (see the [comparison](dex-comparison.md))
 
-| Option                  | How                                                                                                                      | Reversible            | Evidence                                                  |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------- | --------------------------------------------------------- |
-| Permanent lock, Raydium | Burn & Earn: LP token or full-range position moved into a program-owned escrow; fees claimable by the Fee Key NFT holder | No                    | The escrow account and Fee Key (official docs)            |
-| Permanent lock, Meteora | DAMM v2 "Permanently lock my liquidity" at pool creation                                                                 | No                    | Pool lock state on chain (official docs)                  |
-| Timed lock, Meteora     | DLMM launch pool lock release duration (none, 1 week, 1 month, 3, 6 months, 1 year, custom) or DAMM v2 vesting lock      | Releases at the end   | Lock parameters on chain (official docs)                  |
-| Multisig custody, Orca  | The position NFT is held by the treasury multisig; no native lock is documented                                          | Yes, by three signers | Position NFT holder is the multisig (disclose the policy) |
+| Option                  | How                                                                                                                      | Reversible            | Evidence                                                                                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Permanent lock, Raydium | Burn & Earn: LP token or full-range position moved into a program-owned escrow; fees claimable by the Fee Key NFT holder | No                    | The escrow account and Fee Key (official docs) **Rehearsed on Devnet:** the lock authority held the full LP afterwards.                                 |
+| Permanent lock, Meteora | DAMM v2 "Permanently lock my liquidity" at pool creation                                                                 | No                    | Pool lock state on chain (official docs) **Rehearsed on Devnet:** the program refused a withdrawal (`InsufficientLiquidity`) and fees stayed claimable. |
+| Timed lock, Meteora     | DLMM launch pool lock release duration (none, 1 week, 1 month, 3, 6 months, 1 year, custom) or DAMM v2 vesting lock      | Releases at the end   | Lock parameters on chain (official docs)                                                                                                                |
+| Multisig custody, Orca  | The position NFT is held by the treasury multisig; no native lock is documented                                          | Yes, by three signers | Position NFT holder is the multisig (disclose the policy)                                                                                               |
 
 ## Recommended default (to be confirmed by the founder with counsel)
 

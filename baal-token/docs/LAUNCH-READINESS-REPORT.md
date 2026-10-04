@@ -2,26 +2,26 @@
 
 Generated 2026-10-04 for the BAAL repository on branch `feat/baal-token-phase7-vesting-program` (local, unpushed). **BAAL is not launched. No Mainnet mint, pool, trade or listing exists, the vesting program is NOT AUDITED, and no legal approval exists.** This report says how far the preparation has come and exactly what remains. It does not say the project is ready to launch, because it is not.
 
-## 1. Overall readiness: 39%
+## 1. Overall readiness: 46%
 
 How the number is made: seven tracks, each a checklist of concrete items written down in section 13; a track's readiness is the share of its items done; the overall figure is the plain mean. **It counts checklist items, not risk and not time. It is not a probability of launch, and the remaining items are weighted equally though some (the audit, counsel, the signers) take far longer than others.** Most of what is left is outside engineering's control.
 
 | Track                                  | Done | Total | Readiness |
 | -------------------------------------- | ---- | ----- | --------- |
-| Engineering                            | 13   | 20    | 65%       |
+| Engineering                            | 15   | 22    | 68%       |
 | Security                               | 4    | 10    | 40%       |
-| Legal                                  | 2    | 9     | 22%       |
-| Operational                            | 2    | 10    | 20%       |
+| Legal                                  | 4    | 11    | 36%       |
+| Operational                            | 3    | 11    | 27%       |
 | Mainnet                                | 3    | 9     | 33%       |
-| Liquidity                              | 6    | 13    | 46%       |
+| Liquidity                              | 9    | 13    | 69%       |
 | Listing                                | 6    | 12    | 50%       |
-| **Overall (mean of the seven tracks)** |      |       | **39%**   |
+| **Overall (mean of the seven tracks)** |      |       | **46%**   |
 
 Release gates: **3 of 14 met** (gates 1 to 3, on the authors' own evidence). Final-configuration blockers: **21** (`token/final-token-config.json`). Approved for Mainnet: **no**.
 
 ## 2. Engineering readiness
 
-The vesting program, its tests, the runtime harness, the mint guard, the verifier, the final-config generator and the CLI mint, upgrade-authority, multisig and pool rehearsals are built and passing. Remaining: CI does not run the harness, Actions are pinned by tag, the reproducible-build procedure is not chosen, metadata creation and the site's mint-publishing mechanism are not built, six allocations have no vesting rules, and the verifier does not yet read pools. See section 13.
+The vesting program, its tests, the runtime harness, the mint guard, the verifier, the final-config generator and the CLI mint, upgrade-authority, multisig and pool rehearsals are built and passing. The verifier was also run against real Mainnet accounts through two independent providers (not BAAL: no BAAL mint exists), and a decision-support model quantifies the vesting options. Remaining: CI does not run the harness, Actions are pinned by tag, the reproducible-build procedure is not chosen, metadata creation and the site's mint-publishing mechanism are not built, six allocations have no vesting rules (the founder decides; see [options](03-tokenomics/schedule-options.md)), and the verifier does not yet read pools. See section 13.
 
 ## 3. Security readiness
 
@@ -29,11 +29,11 @@ The audit package is complete ([docs/audit](audit/audit-scope.md)). Static analy
 
 ## 4. Legal readiness
 
-The package is prepared ([docs/legal](legal/README.md)): purpose, tokenomics disclosure, risk disclosure, claims reviews, jurisdiction and liquidity questions, and a counsel checklist. **No lawyer has been engaged and nothing is approved.** The website carries claims counsel must review (list in [website-claims-review](legal/website-claims-review.md)). Concentration is the headline disclosure issue: 70% of supply is project-controlled and six of seven allocations have no schedule.
+The package is prepared ([docs/legal](legal/README.md)): purpose, tokenomics disclosure, risk disclosure, claims reviews, jurisdiction and liquidity questions, and a counsel checklist. **No lawyer has been engaged and nothing is approved.** The website carries claims counsel must review (list in [website-claims-review](legal/website-claims-review.md)); its stale vesting wording was corrected and redeployed. Concentration is the headline disclosure issue and is now quantified: 85% of supply has no on-chain lock at launch and 45% is unlocked and held by the project, because six of seven allocations have no schedule. The options model shows what each choice would change; the choice is the founder's.
 
 ## 5. Operational readiness
 
-Signer, hardware-wallet, multisig, approval and emergency procedures are written ([docs/security](security/signer-policy.md)); multisig creation, time lock and signer rotation were rehearsed on Devnet with throwaway keys. **No signer is chosen, no hardware wallet exists, no drill has been run with real devices, and there is no security mailbox or BAAL-specific account.**
+Signer, hardware-wallet, multisig, approval and emergency procedures are written ([docs/security](security/signer-policy.md)); multisig creation, time lock and signer rotation were rehearsed on Devnet with throwaway keys. A hardware-wallet rehearsal kit and guidance on using a Phantom "launch wallet" are written. **No signer is chosen, no drill has been run with real devices, and there is no security mailbox or BAAL-specific account.**
 
 ## 6. Mainnet readiness
 
@@ -43,7 +43,7 @@ Guard output today: it prints "REFUSED" and lists the unmet conditions; this is 
 
 ## 7. Liquidity readiness
 
-Comparison, procedures, sizing framework, LP lock and transparency policies are written ([docs/liquidity](liquidity/dex-comparison.md)). An Orca pool, position, swap and fee harvest were rehearsed on Devnet. Raydium and Meteora (the two venues with a documented permanent lock) were researched but not rehearsed. **No venue, pair, amount or lock is decided; no pool exists.**
+Comparison, procedures, sizing framework, LP lock and transparency policies are written ([docs/liquidity](liquidity/dex-comparison.md)). Orca, Raydium and Meteora were all rehearsed on Devnet with test tokens: on Meteora the chain itself refused to withdraw permanently locked liquidity, and on Raydium the LP moved into the lock program with a Fee Key NFT. **No venue, pair, amount or lock is decided; no pool exists, and no pool was ever created from a multisig or hardware wallet.**
 
 ## 8. Listing readiness
 
@@ -72,7 +72,6 @@ Requirements for explorers, wallets, aggregators, analytics, DEX interfaces and 
 | Metadata update-authority handling and hosting                                                                                | Founder                            | [token metadata](listings/token-metadata.md)                                                  |
 | Liquidity venue, pair, amount, lock                                                                                           | Founder with counsel               | [sizing](liquidity/liquidity-sizing-framework.md), [lock policy](liquidity/lp-lock-policy.md) |
 | Security contact, BAAL-specific socials, waitlist provider                                                                    | Founder                            | Website                                                                                       |
-| Approve redeploying the corrected website wording                                                                             | Founder                            | Deploy notes                                                                                  |
 | Final written approval to mint                                                                                                | Founder, counsel, auditor, signers | `token/mainnet-approval.json`                                                                 |
 
 ## 11. Exact commands and procedures remaining
@@ -130,6 +129,8 @@ Run by humans, in order, only after every blocker above is cleared (each is rehe
 - [ ] Token metadata account creation rehearsed
 - [ ] Vesting rules defined for the six undefined allocations
 - [ ] Verifier extended to read the pool and LP holder
+- [x] Verifier tested on real Mainnet with two independent providers (non-BAAL mint and program)
+- [x] Vesting-schedule options modelled with a tested decision-support tool
 - [ ] Site mechanism to publish the mint from a verified record
 
 **Security**
@@ -149,6 +150,8 @@ Run by humans, in order, only after every blocker above is cleared (each is rehe
 
 - [x] Legal package prepared (8 documents, no sign-off claimed)
 - [x] Website and marketing claims reviewed internally and flagged
+- [x] Concentration quantified for counsel (schedule options model)
+- [x] Website claims corrected to match facts and redeployed
 - [ ] Counsel engaged
 - [ ] Classification memo per jurisdiction
 - [ ] Disclosures and website approved
@@ -161,6 +164,7 @@ Run by humans, in order, only after every blocker above is cleared (each is rehe
 
 - [x] Signer, hardware-wallet, multisig, approval and emergency procedures written
 - [x] Multisig creation, time lock and rotation rehearsed on Devnet
+- [x] Hardware-wallet rehearsal kit and launch-wallet guidance written
 - [ ] Signer decisions made (who, recovery, time lock)
 - [ ] Five signers selected and attested
 - [ ] Hardware wallets bought and set up by each signer
@@ -190,10 +194,10 @@ Run by humans, in order, only after every blocker above is cleared (each is rehe
 - [x] LP lock policy
 - [x] LP transparency policy
 - [x] Orca pool rehearsed on Devnet
-- [ ] Raydium procedure rehearsed
-- [ ] Meteora procedure rehearsed
+- [x] Raydium CPMM and Burn & Earn rehearsed on Devnet
+- [x] Meteora DAMM v2 permanent lock rehearsed on Devnet (chain refuses withdrawal)
 - [ ] Venue, pair, amount and lock decided
-- [ ] LP lock executed on Devnet
+- [x] LP lock executed on Devnet
 - [ ] Verifier reads LP and lock
 - [ ] Counsel approval of the liquidity model
 - [ ] Mainnet pool exists
@@ -222,7 +226,7 @@ Run on 2026-10-04 with `sh scripts/quality-gate.sh` (the script is in the reposi
 | Formatting (Prettier)                                                                             | Pass                                                                               |
 | Lint (ESLint, strict type-checked rules)                                                          | Pass                                                                               |
 | Type check (tsc)                                                                                  | Pass                                                                               |
-| TypeScript tests (mint guard, docs consistency, final config, release gate, website and the rest) | Pass: 339 tests, 0 failed                                                          |
+| TypeScript tests (mint guard, docs consistency, final config, release gate, website and the rest) | Pass: 339 tests, 0 failed (346 after the later change set below)                   |
 | Secret scan (built-in Solana-aware scanner)                                                       | Pass                                                                               |
 | Workflow policy (no deploy, mint, signing or Mainnet path in CI)                                  | Pass                                                                               |
 | Configuration validation and website build                                                        | Pass                                                                               |
@@ -238,6 +242,8 @@ Run on 2026-10-04 with `sh scripts/quality-gate.sh` (the script is in the reposi
 | Runtime harness: hostile accounts                                                                 | Pass: 47 checks                                                                    |
 | Core mutation check                                                                               | Pass (16 of 17 killed; the survivor is the documented one)                         |
 | Glue mutation check                                                                               | Pass (3 killed; 2 proven-equivalent survivors)                                     |
+
+**Re-run after the later change set (2026-10-04, evening):** that round added the schedule-options model and tests, the Raydium and Meteora rehearsal records, the Mainnet verifier tool test, and documentation; it changed no Rust, program, harness or verifier code. `pnpm run verify` (format, lint, type check, secret scan, workflow policy, configuration validation, website build and all tests) was re-run and passed with **346 tests, 0 failed**. The Rust, runtime-harness, mutation and advisory stages were not re-run because their inputs did not change; they were last run in the full 19-stage pass above.
 
 **What the gate caught (fixed):** on its first run it failed twice. A documentation-consistency check flagged a sentence that read like a claim of being listed (it was about a list of blockers); I reworded the sentence rather than loosen the check. And `cargo audit` was not on the PATH the script used; the script now fails with an explicit install instruction instead of an obscure error. Both were rerun to a clean pass. Earlier in the session the same discipline caught a `git archive` run that silently dropped the tests (the repository marks tests `export-ignore`), so gate evidence is taken from real checkouts.
 
