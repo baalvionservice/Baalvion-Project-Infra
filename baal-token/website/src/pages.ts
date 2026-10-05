@@ -1,3 +1,5 @@
+import { approvedPageBody } from './approved-legal.ts';
+import type { ApprovedDoc } from './approved-legal.ts';
 import { join } from 'node:path';
 import type { AllocationDocument } from '../../token/src/allocation.ts';
 import { loadEvents } from '../../token/src/events.ts';
@@ -20,6 +22,8 @@ import { emailLink, esc, placeholder } from './render.ts';
 import type { Page } from './render.ts';
 
 export interface PageOptions {
+  /** Lawyer-approved legal pages, from website/legal/approved. Empty until counsel approves text. */
+  readonly approved?: readonly ApprovedDoc[] | undefined;
   /** https URL of an externally hosted waitlist form. Unset means the waitlist is not open yet. */
   readonly waitlistUrl?: string | undefined;
 }
@@ -109,12 +113,24 @@ function vestingBlock(doc: AllocationDocument): string {
   return `<ul>\n${items.join('\n')}\n</ul>`;
 }
 
+function legalItem(
+  approved: readonly ApprovedDoc[] | undefined,
+  key: string,
+  label: string,
+  note: string,
+): string {
+  const hit = approved?.find((d) => d.key === key);
+  return hit
+    ? `<a href="${hit.path}">${esc(hit.label)}</a> (approved ${esc(hit.approvedOn)})`
+    : placeholder(label, note);
+}
+
 export function buildPages(doc: AllocationDocument, options: PageOptions = {}): Page[] {
   const { token } = doc;
   const supply = formatBaseUnits(BigInt(token.totalSupplyBaseUnits), token.decimals);
   const gate = gateRows();
   const waitlistOpen = options.waitlistUrl !== undefined;
-  return [
+  const pages: Page[] = [
     {
       path: '/',
       title: 'BAAL',
@@ -269,10 +285,10 @@ ${
 </ul>
 <h2>Documents not yet published</h2>
 <ul>
-  <li>${placeholder('Terms of use', 'Not published. Pending review by qualified counsel.')}</li>
-  <li>${placeholder('Privacy policy', 'Not published. Pending review by qualified counsel.')}</li>
-  <li>${placeholder('Restricted jurisdictions', 'Not determined. Pending legal advice.')}</li>
-  <li>${placeholder('BAAL issuer and legal structure', 'Not decided. Pending legal advice.')}</li>
+  <li>${legalItem(options.approved, 'terms', 'Terms of use', 'Not published. Pending review by qualified counsel.')}</li>
+  <li>${legalItem(options.approved, 'privacy', 'Privacy policy', 'Not published. Pending review by qualified counsel.')}</li>
+  <li>${legalItem(options.approved, 'restricted-jurisdictions', 'Restricted jurisdictions', 'Not determined. Pending legal advice.')}</li>
+  <li>${legalItem(options.approved, 'issuer', 'BAAL issuer and legal structure', 'Not decided. Pending legal advice.')}</li>
 </ul>
 <h2>This site's own data practices</h2>
 <p>This site runs no scripts, sets no cookies and has no forms or analytics. Whoever hosts it may keep ordinary server logs. The waitlist, when open, is an external form operated by a third party.</p>`,
@@ -490,4 +506,13 @@ ${vestingBlock(doc)}
 </div>`,
     },
   ];
+  for (const a of options.approved ?? []) {
+    pages.push({
+      path: a.path,
+      title: a.title,
+      description: `${a.label} for the BAAL website, approved by counsel.`,
+      body: approvedPageBody(a),
+    });
+  }
+  return pages;
 }

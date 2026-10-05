@@ -46,6 +46,8 @@ export interface Page {
 export interface RenderOptions {
   /** Absolute https origin of the deployed site, e.g. https://example.org. Enables canonical URLs. */
   readonly siteUrl?: string | undefined;
+  /** Extra footer links for lawyer-approved legal pages ([path, label]). */
+  readonly legalLinks?: readonly (readonly [string, string])[] | undefined;
 }
 
 export const NAV: readonly (readonly [string, string])[] = [
@@ -106,7 +108,7 @@ function header(current: string): string {
   </header>`;
 }
 
-function footer(): string {
+function footer(options: RenderOptions): string {
   const col = (title: string, items: readonly (readonly [string, string])[]): string =>
     `<div><h2>${esc(title)}</h2><ul>${items.map(([h, l]) => `<li><a href="${h}">${esc(l)}</a></li>`).join('')}</ul></div>`;
   return `<footer class="site-footer">
@@ -142,6 +144,7 @@ function footer(): string {
         ['/contact', 'Contact'],
         ['/risks', 'Risks'],
         ['/legal', 'Legal notices'],
+        ...(options.legalLinks ?? []),
       ])}
     </div>
     <div class="container legal">
@@ -180,7 +183,7 @@ export function renderPage(page: Page, options: RenderOptions = {}): string {
   <main id="main">
 ${main}
   </main>
-  ${footer()}
+  ${footer(options)}
 </body>
 </html>
 `;

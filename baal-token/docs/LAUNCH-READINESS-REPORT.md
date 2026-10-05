@@ -2,20 +2,20 @@
 
 Generated 2026-10-04 for the BAAL repository on branch `feat/baal-token-phase7-vesting-program` (local, unpushed). **BAAL is not launched. No Mainnet mint, pool, trade or listing exists, the vesting program is NOT AUDITED, and no legal approval exists.** This report says how far the preparation has come and exactly what remains. It does not say the project is ready to launch, because it is not.
 
-## 1. Overall readiness: 48%
+## 1. Overall readiness: 50%
 
 How the number is made: seven tracks, each a checklist of concrete items written down in section 13; a track's readiness is the share of its items done; the overall figure is the plain mean. **It counts checklist items, not risk and not time. It is not a probability of launch, and the remaining items are weighted equally though some (the audit, counsel, the signers) take far longer than others.** Most of what is left is outside engineering's control.
 
 | Track                                  | Done | Total | Readiness |
 | -------------------------------------- | ---- | ----- | --------- |
-| Engineering                            | 18   | 23    | 78%       |
+| Engineering                            | 20   | 25    | 80%       |
 | Security                               | 4    | 10    | 40%       |
-| Legal                                  | 5    | 12    | 42%       |
+| Legal                                  | 7    | 14    | 50%       |
 | Operational                            | 3    | 11    | 27%       |
 | Mainnet                                | 3    | 9     | 33%       |
 | Liquidity                              | 9    | 13    | 69%       |
 | Listing                                | 6    | 12    | 50%       |
-| **Overall (mean of the seven tracks)** |      |       | **48%**   |
+| **Overall (mean of the seven tracks)** |      |       | **50%**   |
 
 Release gates: **3 of 14 met** (gates 1 to 3, on the authors' own evidence). Final-configuration blockers: **21** (`token/final-token-config.json`). Approved for Mainnet: **no**.
 
@@ -29,7 +29,7 @@ The audit package is complete ([docs/audit](audit/audit-scope.md)). Static analy
 
 ## 4. Legal readiness
 
-The package is prepared ([docs/legal](legal/README.md)): purpose, tokenomics disclosure, risk disclosure, claims reviews, jurisdiction and liquidity questions, and a counsel checklist. **No lawyer has been engaged and nothing is approved.** The website carries claims counsel must review (list in [website-claims-review](legal/website-claims-review.md)); its stale vesting wording was corrected and redeployed. Concentration is the headline disclosure issue and is now quantified: 85% of supply has no on-chain lock at launch and 45% is unlocked and held by the project, because six of seven allocations have no schedule. The options model shows what each choice would change; the choice is the founder's.
+The package is prepared ([docs/legal](legal/README.md)): purpose, tokenomics disclosure, risk disclosure, claims reviews, jurisdiction and liquidity questions, and a counsel checklist. Drafts of the privacy policy, terms of use, waitlist consent, restricted-jurisdictions options and issuer statement are written for markup, with every legal decision flagged, and a counsel pack with a 24-hour versus longer-term brief exists ([LAWYER-BRIEF](legal/LAWYER-BRIEF.md)). **No lawyer has been engaged and nothing is approved.** The website carries claims counsel must review (list in [website-claims-review](legal/website-claims-review.md)); its stale vesting wording was corrected and redeployed. Concentration is the headline disclosure issue and is now quantified: 85% of supply has no on-chain lock at launch and 45% is unlocked and held by the project, because six of seven allocations have no schedule. The options model shows what each choice would change; the choice is the founder's.
 
 ## 5. Operational readiness
 
@@ -127,6 +127,8 @@ Run by humans, in order, only after every blocker above is cleared (each is rehe
 - [x] GitHub Actions pinned by commit hash
 - [x] Reproducible-build procedure chosen and tested in a pinned container (same operator)
 - [x] Launch-day website change checklist tool
+- [x] Approved-legal-page publishing mechanism (the build refuses drafts)
+- [x] Website accessibility defects fixed and redeployed (home page 100)
 - [ ] Token metadata account creation rehearsed
 - [ ] Vesting rules defined for the six undefined allocations
 - [ ] Verifier extended to read the pool and LP holder
@@ -154,6 +156,8 @@ Run by humans, in order, only after every blocker above is cleared (each is rehe
 - [x] Concentration quantified for counsel (schedule options model)
 - [x] Website claims corrected to match facts and redeployed
 - [x] Position on sales, booking and payment recorded with counsel questions
+- [x] Privacy policy, terms of use, waitlist consent, restricted-jurisdictions and issuer drafts prepared for lawyer markup
+- [x] Counsel pack (printable HTML and PDF) with a 24-hour versus longer-term brief, plus an unlisted noindex page
 - [ ] Counsel engaged
 - [ ] Classification memo per jurisdiction
 - [ ] Disclosures and website approved
