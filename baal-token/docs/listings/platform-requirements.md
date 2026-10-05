@@ -51,7 +51,7 @@ Researched 2026-10-04. **BAAL is eligible for none of these today: there is no m
 - **Binance Alpha** (in Binance Wallet) is a discovery stage with similar legal, audit and traction expectations. Reported conversion from Alpha to spot is under 10%, and Alpha is not an endorsement or a promise of a spot listing.
 - **Binance.US** and other regional exchanges have their own applications and legal tests.
 
-BAAL meets none of these today: no mint, no audit, no counsel, no liquidity, no volume, no community track record. The honest sequence is the one already planned: audit, legal, mint, a verified pool and real trading history first. Treat every unsolicited "listing service" offer, and anyone promising a Binance listing for a fee, as a scam: Binance does not sell listings through agents, and CoinMarketCap states it sanctions no listing service.
+BAAL meets none of these today: no mint, no audit, no counsel, no liquidity, no volume, no community track record. The prepared dossier, with Binance's own stated process, the gap analysis and the prepared form answers, is in [binance-listing-readiness.md](binance-listing-readiness.md). The honest sequence is the one already planned: audit, legal, mint, a verified pool and real trading history first. Treat every unsolicited "listing service" offer, and anyone promising a Binance listing for a fee, as a scam: Binance does not sell listings through agents, and CoinMarketCap states it sanctions no listing service.
 
 ## Preconditions common to everything
 

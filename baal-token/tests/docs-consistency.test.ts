@@ -38,6 +38,12 @@ describe('documentation consistency', () => {
       'STATUS.md',
       'docs/LAUNCH-READINESS-REPORT.md',
       'docs/launch/human-approval-checkpoint.md',
+      'docs/legal/LAWYER-WORKFLOW.md',
+      'docs/legal/LAWYER-BRIEF.md',
+      'docs/legal/glossary-for-counsel.md',
+      'docs/legal/facts-sheet.md',
+      'docs/listings/binance-listing-readiness.md',
+      'scripts/lawyer-pack.sh',
       ...[
         'audit-scope',
         'architecture',
