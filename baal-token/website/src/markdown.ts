@@ -14,7 +14,10 @@ const SAFE_URL = /^(https?:\/\/|mailto:|#|\/)/i;
 function inline(text: string, options: MarkdownOptions): string {
   let out = esc(text);
   out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
-  out = out.replace(/\[\[LAWYER:\s*([^\]]*?)\s*\]\]/g, '<mark class="lawyer">LAWYER: $1</mark>');
+  out = out.replace(
+    /\[\[([A-Z][A-Z/ ]*):\s*([^\]]*?)\s*\]\]/g,
+    '<mark class="lawyer">$1: $2</mark>',
+  );
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   out = out.replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:]|$)/g, '$1<em>$2</em>');
   out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, label: string, rawTarget: string) => {

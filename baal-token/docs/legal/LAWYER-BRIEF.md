@@ -12,28 +12,28 @@ The design, in brief: 1,000,000,000 fixed supply; 15% founder (12-month cliff, t
 
 We understand a full legal opinion needs more time. Within about a day, we ask you to **mark up the drafts** below, so the website can carry approved legal pages and the founder can see the real issues. Please change anything you like; every legal decision is marked [[LAWYER: …]].
 
-| #   | Document                 | What we need from you                                                                                                            | Where                    |
-| --- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| 1   | Privacy Policy draft     | Mark up; supply the DPDP-compliant wording, grievance-officer and consent requirements, retention periods, cross-border position | Pack item 2              |
-| 2   | Terms of Use draft       | Mark up; choose governing law and courts, liability wording, who may use the site                                                | Pack item 3              |
-| 3   | Waitlist consent text    | Confirm it is a valid consent or give wording; confirm mandatory email content                                                   | Pack item 4              |
-| 4   | Restricted jurisdictions | Choose an option and give the list and wording                                                                                   | Pack item 5              |
-| 5   | Website claims review    | Approve, change or strike each of the 15 flagged claims                                                                          | Pack item 7              |
-| 6   | Risk disclosure draft    | Mark up; say what must appear verbatim                                                                                           | Pack item 11             |
-| 7   | Marketing claims review  | Approve the permitted statements and prohibited list                                                                             | Pack item 8              |
-| 8   | Issuer statement         | Confirm or replace the one sentence the site may say about the issuer                                                            | Pack item 6 (question 4) |
+| #   | Document                 | What we need from you                                                                                                            | Where                                   |
+| --- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| 1   | Privacy Policy draft     | Mark up; supply the DPDP-compliant wording, grievance-officer and consent requirements, retention periods, cross-border position | Privacy Policy (draft)                  |
+| 2   | Terms of Use draft       | Mark up; choose governing law and courts, liability wording, who may use the site                                                | Terms of Use (draft)                    |
+| 3   | Waitlist consent text    | Confirm it is a valid consent or give wording; confirm mandatory email content                                                   | Waitlist consent text (draft)           |
+| 4   | Restricted jurisdictions | Choose an option and give the list and wording                                                                                   | Restricted jurisdictions: options       |
+| 5   | Website claims review    | Approve, change or strike each of the 15 flagged claims                                                                          | Website claims review                   |
+| 6   | Risk disclosure draft    | Mark up; say what must appear verbatim                                                                                           | Risk disclosure (draft)                 |
+| 7   | Marketing claims review  | Approve the permitted statements and prohibited list                                                                             | Marketing claims review                 |
+| 8   | Issuer statement         | Confirm or replace the one sentence the site may say about the issuer                                                            | Issuer and legal structure (question 4) |
 
 ## 3. What needs longer (please quote time and fee)
 
-| Item                                                                                            | Why it needs time                                        | Where                  |
-| ----------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ---------------------- |
-| Classification of BAAL and activity permitted, India first                                      | Core legal question; drives everything                   | Pack item 13           |
-| Issuing and holding entity; tax of the founder allocation and liquidity                         | Structural decision                                      | Pack item 6            |
-| Launch and liquidity model: funding a pool, market-making, trading, trading policy for insiders | Needs the model reviewed                                 | Pack items 14 and 12   |
-| Concentration and the six undefined schedules                                                   | Disclosure and conduct risk; the founder has not decided | Pack items 10 and 16   |
-| Trademark search and filing for the name and logo (India, US, EU)                               | Searches take time                                       | Repository, on request |
-| Signer agreements, beneficiary and recovery terms                                               | Drafting                                                 | Repository, on request |
-| Written approval or refusal of the launch                                                       | Last step, after everything above and the audit          | Pack item 15           |
+| Item                                                                                            | Why it needs time                                        | Where                                             |
+| ----------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------- |
+| Classification of BAAL and activity permitted, India first                                      | Core legal question; drives everything                   | Jurisdiction questions                            |
+| Issuing and holding entity; tax of the founder allocation and liquidity                         | Structural decision                                      | Issuer and legal structure                        |
+| Launch and liquidity model: funding a pool, market-making, trading, trading policy for insiders | Needs the model reviewed                                 | Liquidity and launch questions; Position on sales |
+| Concentration and the six undefined schedules                                                   | Disclosure and conduct risk; the founder has not decided | Tokenomics disclosure; Vesting schedule options   |
+| Trademark search and filing for the name and logo (India, US, EU)                               | Searches take time                                       | Repository, on request                            |
+| Signer agreements, beneficiary and recovery terms                                               | Drafting                                                 | Repository, on request                            |
+| Written approval or refusal of the launch                                                       | Last step, after everything above and the audit          | Legal counsel checklist                           |
 
 ## 4. What we are not asking
 
@@ -47,14 +47,13 @@ Return **marked-up documents** (Word, PDF or tracked changes) and a short email 
 
 Founder: founder@baalvion.com. Company: Baalvion Industries Private Limited, Yeshwant Avenue Building, NX Road, Y K Nagar, Virar West, Vasai-Virar, Maharashtra 401303, India.
 
-## 7. Contents of this pack
+## 7. How this pack is organised
 
-1. This brief
-2. Drafts: privacy policy, terms of use, waitlist consent, restricted jurisdictions, issuer and legal structure
-3. Website claims review and marketing claims review
-4. Token purpose, tokenomics disclosure, risk disclosure
-5. Position on sales, booking and payment
-6. Jurisdiction questions, liquidity and launch questions, counsel checklist
-7. Appendix: vesting schedule options, authority matrix
+1. **Start here:** this brief, a glossary of technical terms, and a facts sheet (every fact with its status).
+2. **Documents to mark up (the 24-hour ask):** privacy policy, terms of use, waitlist consent, restricted jurisdictions, issuer statement, risk disclosure, website claims review, marketing claims review.
+3. **Position papers and disclosures:** token purpose, tokenomics disclosure, position on sales, booking and payment.
+4. **Questions for the longer engagement:** jurisdiction questions, liquidity and launch questions, counsel checklist.
+5. **Appendices:** supply model, vesting specification and options, who-can-do-what (authority matrix), signer policy and procedures, liquidity venues and lock policy, listing platform requirements, known technical risks.
+6. **Appendix: the website as published:** the full text of every page, so claims can be checked in context.
 
 Everything is a draft or a question; nothing is approved. The technical material (audit scope, deployment procedure, rehearsal records) is in the repository on request.

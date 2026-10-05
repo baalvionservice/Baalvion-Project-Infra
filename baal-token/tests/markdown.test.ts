@@ -39,6 +39,10 @@ describe('markdown renderer for legal text', () => {
     assert.match(html, /<td>1<\/td><td>2<\/td>/);
     assert.match(html, /<code>code<\/code>/);
     assert.match(html, /<mark class="lawyer">LAWYER: confirm governing law<\/mark>/);
+    assert.match(
+      renderMarkdown('[[LAWYER/ENGINEERING: confirm region]] [[ENGINEERING: retention]]'),
+      /<mark class="lawyer">LAWYER\/ENGINEERING: confirm region<\/mark> <mark class="lawyer">ENGINEERING: retention<\/mark>/,
+    );
     assert.match(html, /☐ open/);
     assert.match(html, /☑ done/);
   });

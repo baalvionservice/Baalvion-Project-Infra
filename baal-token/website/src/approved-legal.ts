@@ -52,9 +52,9 @@ export function parseApprovedDoc(fileName: string, text: string): ApprovedDoc {
     fail('missing "approved-by:" (the lawyer or firm that approved this text)');
   if (!meta['approved-on'] || !/^\d{4}-\d{2}-\d{2}$/.test(meta['approved-on']))
     fail('"approved-on:" must be a date like 2026-10-12');
-  if (/\[\[LAWYER|\bDRAFT\b/i.test(body))
+  if (/\[\[[A-Z][A-Z/ ]*:|\bDRAFT\b/i.test(body))
     fail(
-      'still contains a draft marker ([[LAWYER ...]] or DRAFT); publish only final approved text',
+      'still contains a draft marker ([[LAWYER: ...]], any [[LABEL: ...]] or DRAFT); publish only final approved text',
     );
   return {
     key,

@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { loadAllocation } from '../token/src/allocation.ts';
 import { REPO_ROOT } from '../token/src/guards.ts';
 import { parseApprovedDoc, loadApprovedLegal } from '../website/src/approved-legal.ts';
-import { buildCounselPack, PACK_DOCS } from '../website/src/counsel-pack.ts';
+import { buildCounselPack, PACK_DOCS, PACK_PARTS } from '../website/src/counsel-pack.ts';
 import { buildSite } from '../website/src/site.ts';
 
 const doc = loadAllocation(join(REPO_ROOT, 'token', 'allocation.json'));
@@ -102,5 +102,54 @@ describe('counsel pack', () => {
       pack.html,
       /\bBAAL (is|has been|was) (now )?(live|trading|listed|audited)\b/i,
     );
+  });
+
+  it('is grouped into parts, has a cover, page numbering for print, and every part has documents', () => {
+    assert.equal(PACK_PARTS.length, 5);
+    for (const part of PACK_PARTS) assert.ok(part.docs.length > 0, part.title);
+    assert.match(pack.html, /class="cover"/);
+    assert.match(pack.html, /counter\(page\)/);
+    assert.match(pack.html, /Part 2\. Documents to mark up/);
+    assert.match(pack.html, /Part 6\. Appendix: the website as published/);
+  });
+
+  it('includes every live website page as published, with links made absolute and placeholders visible', () => {
+    const start = pack.html.indexOf('id="doc-website-as-published"');
+    assert.ok(start > 0);
+    const appendix = pack.html.slice(start);
+    for (const title of [
+      'Home page',
+      'Tokenomics',
+      'Vesting',
+      'Security',
+      'Verify',
+      'Risks',
+      'Legal notices',
+      'Contact',
+      'FAQ',
+    ]) {
+      assert.ok(appendix.includes(title), title);
+    }
+    assert.match(appendix, /data-placeholder="mint-address"/);
+    assert.doesNotMatch(appendix, /href="\/[a-z]/);
+    assert.match(appendix, /href="https:\/\/baal\.baalvion\.com\/risks"/);
+  });
+
+  it('every document the brief refers to by title is in the pack', () => {
+    for (const title of [
+      'Privacy Policy',
+      'Terms of Use',
+      'Waitlist consent text',
+      'Restricted jurisdictions',
+      'Issuer and legal structure',
+      'Website claims review',
+      'Marketing claims review',
+      'Risk disclosure',
+      'Jurisdiction questions',
+      'Liquidity and launch questions',
+      'Legal counsel checklist',
+    ]) {
+      assert.ok(pack.html.includes(title), title);
+    }
   });
 });

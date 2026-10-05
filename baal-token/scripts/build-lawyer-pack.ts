@@ -11,7 +11,7 @@ import { buildCounselPack } from '../website/src/counsel-pack.ts';
 const { values } = parseArgs({
   options: { out: { type: 'string' }, 'site-dir': { type: 'string' }, slug: { type: 'string' } },
 });
-const stamp = new Date().toISOString().slice(0, 10);
+const stamp = new Date().toLocaleDateString('en-CA'); // local date, YYYY-MM-DD
 
 if (values.out) {
   const dir = resolve(values.out);
