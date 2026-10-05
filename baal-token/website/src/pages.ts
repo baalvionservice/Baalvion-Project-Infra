@@ -152,10 +152,10 @@ export function buildPages(doc: AllocationDocument, options: PageOptions = {}): 
   <div class="container">
     <h2 class="section-title">The design at a glance</h2>
     <dl class="stats">
-      <div><dt>Planned supply</dt><dd>${esc(supply)}</dd><span>${esc(token.symbol)}, fixed</span></div>
-      <div><dt>Decimals</dt><dd>${token.decimals}</dd><span>Solana SPL Token</span></div>
-      <div><dt>Allocations</dt><dd>${doc.allocations.length}</dd><span>planned categories</span></div>
-      <div><dt>Release gates met</dt><dd>${gate.total - gate.unmet} of ${gate.total}</dd><span>for the vesting program</span></div>
+      <div><dt>Planned supply</dt><dd>${esc(supply)}</dd><dd class="note">${esc(token.symbol)}, fixed</dd></div>
+      <div><dt>Decimals</dt><dd>${token.decimals}</dd><dd class="note">Solana SPL Token</dd></div>
+      <div><dt>Allocations</dt><dd>${doc.allocations.length}</dd><dd class="note">planned categories</dd></div>
+      <div><dt>Release gates met</dt><dd>${gate.total - gate.unmet} of ${gate.total}</dd><dd class="note">for the vesting program</dd></div>
     </dl>
     ${allocationBar(doc)}
     <p><a class="more-link" href="/tokenomics">Read the full tokenomics</a></p>

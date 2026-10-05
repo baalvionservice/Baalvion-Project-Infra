@@ -463,8 +463,11 @@ nav a[aria-current='page'] {
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
-.stats span {
+.stats .note {
+  margin: 0;
   font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
   color: var(--muted);
 }
 .cards {

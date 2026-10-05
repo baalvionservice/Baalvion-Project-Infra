@@ -43,9 +43,15 @@ Researched 2026-10-04. **BAAL is eligible for none of these today: there is no m
 | Raydium, Orca, Meteora web apps | Pool creation is permissionless; each app shows pools it indexes (verify per app) | Blocked until a pool exists |
 | Jupiter swap interface          | A pool                                                                            | Blocked                     |
 
-## 6. Centralized exchanges
+## 6. Centralized exchanges (Binance and others)
 
-**Not planned and not pursued.** A CEX listing is a commercial and legal process with its own diligence, fees and obligations; none is requested here. Treat every unsolicited "listing service" offer, and anyone promising guaranteed listings for a fee, as a scam: CoinMarketCap itself states it sanctions no listing service.
+**Not planned and not pursued, and there is no quick route.** Findings from search-result summaries on 2026-10-05, several from listing-service marketing sites, so treat them as indicative and re-read Binance's own current rules before any application:
+
+- **Binance spot** is a due-diligence process that takes weeks to months. Reported expectations include a registered legal entity with verifiable, public founders, KYB, audited smart contracts, clear tokenomics, a legal review (including that the token is not a security in major jurisdictions), a market maker, real liquidity and trading volume, an active community, and usually a listing elsewhere first. No official fee schedule was found.
+- **Binance Alpha** (in Binance Wallet) is a discovery stage with similar legal, audit and traction expectations. Reported conversion from Alpha to spot is under 10%, and Alpha is not an endorsement or a promise of a spot listing.
+- **Binance.US** and other regional exchanges have their own applications and legal tests.
+
+BAAL meets none of these today: no mint, no audit, no counsel, no liquidity, no volume, no community track record. The honest sequence is the one already planned: audit, legal, mint, a verified pool and real trading history first. Treat every unsolicited "listing service" offer, and anyone promising a Binance listing for a fee, as a scam: Binance does not sell listings through agents, and CoinMarketCap states it sanctions no listing service.
 
 ## Preconditions common to everything
 
