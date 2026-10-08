@@ -76,6 +76,7 @@ class PostsCtrl extends CI_Controller{
         $data['get_subcat_info'] = $this->SubCategory_model->get_subcat_details($title); 
         $data['post'] = $this->Post_model->post_cat_subcat($title); 
 		$data['comments'] = $this->Post_model->comm_list(uri_string());//for cookies and editor page 
+		$this->apply_daily_date($data);
 		if(!empty($this->uri->segment(1))){ 
 			$seg1 = $this->uri->segment(1);
 			$seg2 = $this->uri->segment(2);
@@ -186,23 +187,35 @@ class PostsCtrl extends CI_Controller{
 	}
 
 
-	// Posts listed in the site_setting "daily_date_posts" (comma-separated uris) show today's date
-	// in place of any "October 5 2026" / "October 2026" text in the title, description and body.
-	private function apply_daily_date($rows){
-		if(empty($rows) || !is_array($rows)){ return $rows; }
+	// Pages listed in the site_setting "daily_date_posts" (comma-separated last uri segments) show today's
+	// date in place of any "October 5 2026" / "October 2026" text in their title, description and body.
+	private function is_daily_page($slug){
 		$this->load->model('Setting_model');
-		$uris = array_filter(array_map('trim', explode(',', $this->Setting_model->get('daily_date_posts'))));
-		if(!in_array($rows[0]['uri'], $uris, true)){ return $rows; }
+		$slugs = array_filter(array_map('trim', explode(',', $this->Setting_model->get('daily_date_posts'))));
+		return in_array(strtolower($slug), array_map('strtolower', $slugs), true);
+	}
+
+	private function today_text($text){
 		$months = 'January|February|March|April|May|June|July|August|September|October|November|December';
-		$full = date('F j Y');
-		$month_year = date('F Y');
-		foreach(array('post_title', 'meta_desc', 'post_desc') as $f){
-			if(empty($rows[0][$f])){ continue; }
-			$v = preg_replace('/\b(?:' . $months . ')\s+\d{1,2},?\s+20\d{2}\b/', $full, $rows[0][$f]);
-			$rows[0][$f] = preg_replace('/\b(?:' . $months . ')\s+20\d{2}\b/', $month_year, $v);
+		$v = preg_replace('/\b(?:' . $months . ')\s+\d{1,2},?\s+20\d{2}\b/', date('F j Y'), $text);
+		return preg_replace('/\b(?:' . $months . ')\s+20\d{2}\b/', date('F Y'), $v);
+	}
+
+	private function apply_daily_date(&$data){
+		$slug = basename(uri_string());
+		if(!$this->is_daily_page($slug)){ return; }
+		$sets = array(
+			'meta' => array('meta_title', 'meta_desc'),
+			'post_details' => array('post_title', 'meta_desc', 'post_desc'),
+			'get_subcat_info' => array('sub_cat_name', 'sub_cat_desc'),
+		);
+		foreach($sets as $key => $fields){
+			if(empty($data[$key][0])){ continue; }
+			foreach($fields as $f){
+				if(!empty($data[$key][0][$f])){ $data[$key][0][$f] = $this->today_text($data[$key][0][$f]); }
+			}
 		}
-		$rows[0]['post_updated'] = date('Y-m-d H:i:s');
-		return $rows;
+		if(!empty($data['post_details'][0])){ $data['post_details'][0]['post_updated'] = date('Y-m-d H:i:s'); }
 	}
 
 	public function post(){
@@ -218,8 +231,8 @@ class PostsCtrl extends CI_Controller{
         $data['get_subcat_info'] = $this->SubCategory_model->get_subcat_details($title); //get given sub-category details
         $data['post'] = $this->Post_model->post_cat_subcat($title);
         $data['post_details'] = $this->Post_model->get_post_by_url($url);
-        $data['post_details'] = $this->apply_daily_date($data['post_details']);
         $data['comments'] = $this->Post_model->comm_list(uri_string());
+        $this->apply_daily_date($data);
 		if(!empty($this->uri->segment(1))){
 			if(empty($data['post_details'])){
 				$this->gone();
