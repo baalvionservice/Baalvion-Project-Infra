@@ -186,7 +186,26 @@ class PostsCtrl extends CI_Controller{
 	}
 
 
-	public function post(){  
+	// Posts listed in the site_setting "daily_date_posts" (comma-separated uris) show today's date
+	// in place of any "October 5 2026" / "October 2026" text in the title, description and body.
+	private function apply_daily_date($rows){
+		if(empty($rows) || !is_array($rows)){ return $rows; }
+		$this->load->model('Setting_model');
+		$uris = array_filter(array_map('trim', explode(',', $this->Setting_model->get('daily_date_posts'))));
+		if(!in_array($rows[0]['uri'], $uris, true)){ return $rows; }
+		$months = 'January|February|March|April|May|June|July|August|September|October|November|December';
+		$full = date('F j Y');
+		$month_year = date('F Y');
+		foreach(array('post_title', 'meta_desc', 'post_desc') as $f){
+			if(empty($rows[0][$f])){ continue; }
+			$v = preg_replace('/\b(?:' . $months . ')\s+\d{1,2},?\s+20\d{2}\b/', $full, $rows[0][$f]);
+			$rows[0][$f] = preg_replace('/\b(?:' . $months . ')\s+20\d{2}\b/', $month_year, $v);
+		}
+		$rows[0]['post_updated'] = date('Y-m-d H:i:s');
+		return $rows;
+	}
+
+	public function post(){
 	    $pg_url = str_replace('-',' ',$this->uri->segment(1)); 
         $title = str_replace('-',' ',$this->uri->segment(2));
         $url = str_replace('-',' ',$this->uri->segment(3));
@@ -199,8 +218,9 @@ class PostsCtrl extends CI_Controller{
         $data['get_subcat_info'] = $this->SubCategory_model->get_subcat_details($title); //get given sub-category details
         $data['post'] = $this->Post_model->post_cat_subcat($title);
         $data['post_details'] = $this->Post_model->get_post_by_url($url);
-        $data['comments'] = $this->Post_model->comm_list(uri_string());  
-		if(!empty($this->uri->segment(1))){ 
+        $data['post_details'] = $this->apply_daily_date($data['post_details']);
+        $data['comments'] = $this->Post_model->comm_list(uri_string());
+		if(!empty($this->uri->segment(1))){
 			if(empty($data['post_details'])){
 				$this->gone();
 				return;
