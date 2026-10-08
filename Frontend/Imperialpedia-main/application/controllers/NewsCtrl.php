@@ -12,9 +12,10 @@ class NewsCtrl extends CI_Controller {
 	}
 
 	public function index() {
+		$today = date('F j, Y');
 		$data['meta'] = array(array(
-			'meta_title' => 'Latest News - Imperialpedia',
-			'meta_desc'  => 'The latest news and trending stories from Imperialpedia, updated daily.',
+			'meta_title' => 'Business News Today, ' . $today . ' | Imperialpedia',
+			'meta_desc'  => 'Business, finance, technology and trending news for ' . $today . '. Fresh stories and analysis from Imperialpedia, updated every day.',
 		));
 		$data['quots'] = $this->Quots_model->page_wise_quots(uri_string());
 		$data['cat_list'] = $this->Category_model->cat_list();
