@@ -83,6 +83,7 @@ const ADMIN_NAV = [
     group: "MARKETPLACE ESCROW",
     items: [
       { name: "Escrow Manager", path: "/admin/marketplace/escrow", icon: Wallet },
+      { name: "Intermediary Oversight", path: "/escrow/admin-dashboard", icon: ShieldCheck },
       { name: "Crypto Payouts", path: "/admin/marketplace/payouts", icon: Bitcoin },
       { name: "Commission Tiers", path: "/admin/marketplace/commissions", icon: Percent },
     ]
