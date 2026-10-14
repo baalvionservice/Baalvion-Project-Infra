@@ -28,7 +28,7 @@ docker inspect baalvion-app-imperialpedia-php-web-1 --format '{{range .Config.En
 docker rm -f imp-php-smoketest >/dev/null 2>&1 || true
 docker run -d --rm --name imp-php-smoketest --network \$NET --env-file /tmp/imp-smoke.env -v baalvion_legacy_imperialpedia_uploads:/var/www/html/uploads $IMAGE:new >/dev/null; sleep 6
 T=\$(docker inspect imp-php-smoketest --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}')
-bad=0; for u in '' about author sitemap.xml news-sitemap.xml editor/adobe insurance/india; do c=\$(curl -s -o /dev/null -m 20 -w '%{http_code}' -H 'Host: www.imperialpedia.com' http://\$T/\$u); echo \"  /\$u \$c\"; [ \$c = 200 ] || bad=1; done
+bad=0; for u in '' about author sitemap.xml news-sitemap.xml editor/adobe insurance/india insurance/india/insurance editor/adobe/adobe-premiere seo/web-seo/types-of-seo marketing/content-marketing/types-of-content-marketing internet/surface-web/best-cloud-web-hosting-high-traffic-under-10 news/building-an-online-store/find-a-profitable-niche; do c=\$(curl -s -o /dev/null -m 20 -w '%{http_code}' -H 'Host: www.imperialpedia.com' http://\$T/\$u); echo \"  /\$u \$c\"; [ \$c = 200 ] || bad=1; done
 docker stop imp-php-smoketest >/dev/null; rm -f /tmp/imp-smoke.env; exit \$bad" || { echo "Smoke test failed. Live NOT changed."; exit 1; }
 
 read -r -p "5/5 swap the new image into LIVE now? [y/N] " ans
