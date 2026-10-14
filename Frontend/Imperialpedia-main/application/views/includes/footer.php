@@ -156,6 +156,20 @@
       font-size: 0.8rem;
       color: #64748b;
    }
+   .p6-legal-links a {
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      margin-left: 20px;
+   }
+   .p6-legal-links a:hover {
+      color: #00cdac;
+      text-decoration: underline;
+   }
+   @media (max-width: 767px) {
+      .p6-legal-links a { margin: 0 10px; display: inline-block; padding: 6px 0; }
+   }
 </style>
 
 <footer class="p6-footer-wrap">
@@ -225,6 +239,9 @@
                <li><a href="<?php echo base_url(); ?>editorial-policy">Editorial Policy</a></li>
                <li><a href="<?php echo base_url(); ?>author">Authors</a></li>
                <li><a href="<?php echo base_url(); ?>contact">Contact</a></li>
+               <li><a href="<?php echo base_url(); ?>terms-use">Terms of Use</a></li>
+               <li><a href="<?php echo base_url(); ?>privacy-policy">Privacy Policy</a></li>
+               <li><a href="<?php echo base_url(); ?>disclaimer">Disclaimer</a></li>
             </ul>
          </div>
 
@@ -269,10 +286,10 @@
                   Content on Imperialpedia is for educational and informational purposes only. Terms and conditions apply.
                </div>
             </div>
-            <div class="col-md-5 text-center text-md-end">
-               <a href="<?php echo base_url(); ?>terms-use" class="text-muted me-3">Terms</a>
-               <a href="<?php echo base_url(); ?>privacy-policy" class="text-muted me-3">Privacy</a>
-               <a href="<?php echo base_url(); ?>disclaimer" class="text-muted">Disclaimer</a>
+            <div class="col-md-5 text-center text-md-end p6-legal-links">
+               <a href="<?php echo base_url(); ?>terms-use">Terms of Use</a>
+               <a href="<?php echo base_url(); ?>privacy-policy">Privacy Policy</a>
+               <a href="<?php echo base_url(); ?>disclaimer">Disclaimer</a>
             </div>
          </div>
       </div>
