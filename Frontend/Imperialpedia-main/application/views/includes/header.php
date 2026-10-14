@@ -616,9 +616,9 @@
                      <a href="<?php echo base_url(); ?>seo/web-seo/high-traffic-low-competition-website-niches" class="btn btn-outline-danger btn-sm fw-bold d-none d-lg-inline-block" style="font-family:'Oswald',sans-serif; letter-spacing:0.5px;">
                         <i class="fa-solid fa-fire me-1"></i> HOT MASTERCLASS
                      </a>
-                     <a href="<?php if(isset($this->session->userid)){ echo base_url().'logout'; }else{echo base_url().'login';} ?>" class="btn log-btn">
-                        <?php if(isset($this->session->userid)){ echo '<i class="fa-solid fa-right-from-bracket me-1"></i> Logout'; }else{echo '<i class="fa-solid fa-user me-1"></i> Login';} ?>
-                     </a>
+                     <?php if(isset($this->session->userid)){ ?>
+                     <a href="<?php echo base_url(); ?>logout" class="btn log-btn"><i class="fa-solid fa-right-from-bracket me-1"></i> Logout</a>
+                     <?php } ?>
                   </div>
                </div>
             </div>
