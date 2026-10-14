@@ -34,7 +34,7 @@ class PostsCtrl extends CI_Controller{
 
 	// Every article category shares one reading layout; only these keep a template of their own.
 	private function article_view($seg1){
-		$own = array('cookies', 'attorney', 'online-education');
+		$own = array('attorney', 'online-education');
 		if(in_array($seg1, $own, true) && file_exists(APPPATH.'views/'.$seg1.'_details_view.php')){
 			return $seg1.'_details_view';
 		}
