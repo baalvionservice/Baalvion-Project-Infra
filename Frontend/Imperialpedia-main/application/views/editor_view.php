@@ -1,6 +1,6 @@
-<!-- Page Six & NY Post Design System for Editor View -->
+<!-- Imperialpedia Design System for Editor View -->
 <style>
-/* Page Six & NY Post Editorial Styles with Original Google Sans / Roboto Fonts */
+/* Editorial Styles with Original Google Sans / Roboto Fonts */
 :root {
    --p6-red: #d00000;
    --p6-red-hover: #b00000;
@@ -94,7 +94,7 @@ body {
    top: 80px;
 }
 
-/* Section Header Bar (NY Post Style) */
+/* Section Header Bar (Editorial Style) */
 .p6-widget-header {
    border-bottom: 2px solid var(--p6-dark);
    padding-bottom: 8px;
@@ -391,7 +391,7 @@ body {
    <div class="container-fluid px-lg-5">
       <div class="row">
 
-         <!-- Left Sidebar: Community & Social (Page Six Style) -->
+         <!-- Left Sidebar: Community & Social  -->
          <div class="col-lg-3 col-md-4 mb-4">
             <div class="p6-sticky-col">
 
@@ -450,7 +450,7 @@ body {
             </div>
          </div>
 
-         <!-- Right Sidebar: Subcategory Posts List (NY Post Style) -->
+         <!-- Right Sidebar: Subcategory Posts List (Editorial Style) -->
          <div class="col-lg-3 col-md-12 mb-4">
             <div class="p6-sticky-col">
                <div class="p6-widget-box">
@@ -473,7 +473,7 @@ body {
    </div>
 </section>
 
-<!-- Bottom Grid Section (NY Post Editorial Cards) -->
+<!-- Bottom Grid Section (Editorial Cards) -->
 <section class="p6-grid-section">
    <div class="container-fluid px-lg-5">
       <div class="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom border-2 border-dark">

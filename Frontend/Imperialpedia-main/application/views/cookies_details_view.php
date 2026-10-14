@@ -1,4 +1,4 @@
-<!-- Page Six & NY Post Design System for Cookies / Productivity Tools Details View -->
+<!-- Imperialpedia Design System for Cookies / Productivity Tools Details View -->
 <style>
 :root {
    --p6-cyan: #0891b2;

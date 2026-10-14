@@ -22,7 +22,7 @@ if(!function_exists('tag_contents')){
 }
 ?>
 
-<!-- Page Six & NY Post Design System for Online Education Master Category View -->
+<!-- Imperialpedia Design System for Online Education Master Category View -->
 <style>
 :root {
    --p6-amber: #d97706;

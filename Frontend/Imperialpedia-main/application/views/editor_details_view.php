@@ -35,7 +35,7 @@ if (!function_exists('insert_ahref_tag')) {
 }
 ?>
 
-<!-- Page Six & NY Post Design System for Editor Details View -->
+<!-- Imperialpedia Design System for Editor Details View -->
 <style>
 :root {
    --p6-red: #d00000;

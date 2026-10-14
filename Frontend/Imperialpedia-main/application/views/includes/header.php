@@ -317,7 +317,7 @@
             .p6-hsearch-panel{position:static;width:100%;margin-top:8px;max-height:50vh}
          }
 
-         /* Ultra-Clean Lightweight Editorial Layout (Page Six / NY Post Style) */
+         /* Ultra-Clean Lightweight Editorial Layout (Editorial Style) */
          html, body { max-width: 100%; overflow-x: hidden; background-color: #ffffff !important; }
          img, video, iframe, svg { max-width: 100%; height: auto; }
          .table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -355,7 +355,7 @@
          .p6-mob-whatsapp { background: #25d366; }
          .p6-mob-copy { background: #e11d48; }
 
-         /* Master Editorial Typography & Article Design System (Page Six / NY Post) */
+         /* Master Editorial Typography & Article Design System */
          .p6-detail-header {
             background: #ffffff !important;
             border-bottom: 1px solid #e2e8f0 !important;
@@ -524,7 +524,7 @@
             display: block !important;
          }
 
-         /* Signature Page Six & NY Post Inline Recommendation ("SEE ALSO") */
+         /* Inline Recommendation ("SEE ALSO") */
          .p6-see-also-box {
             border-top: 2px solid #0f172a !important;
             border-bottom: 1px solid #e2e8f0 !important;
@@ -719,7 +719,7 @@
 })();
 </script>
 
-<!-- Sticky Mobile Social Action Bar (Page Six & NY Post Engagement System) -->
+<!-- Sticky Mobile Social Action Bar (Engagement System) -->
 <div class="p6-mobile-share-bar d-md-none">
    <div class="d-flex justify-content-around align-items-center h-100 px-3">
       <a href="https://twitter.com/intent/tweet?text=<?php echo urlencode($meta_title); ?>&url=<?php echo urlencode(base_url().uri_string()); ?>" target="_blank" class="p6-mob-share-btn p6-mob-twitter" title="Share on Twitter/X" aria-label="Share on Twitter/X">

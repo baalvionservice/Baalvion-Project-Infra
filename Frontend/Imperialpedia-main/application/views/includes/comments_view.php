@@ -1,4 +1,4 @@
-<!-- Page Six & NY Post Design System — Reader Discussion & Comment Engine -->
+<!-- Imperialpedia Design System — Reader Discussion & Comment Engine -->
 <style>
 .p6-comments-container {
    background: transparent;

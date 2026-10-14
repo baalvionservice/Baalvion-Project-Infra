@@ -32,7 +32,7 @@ if (!function_exists('insert_ahref_tag')) {
 }
 ?>
 
-<!-- Page Six & NY Post Design System for Cookies View -->
+<!-- Imperialpedia Design System for Cookies View -->
 <style>
 :root {
    --p6-red: #d00000;
