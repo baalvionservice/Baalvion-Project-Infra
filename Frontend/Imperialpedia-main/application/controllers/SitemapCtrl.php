@@ -47,6 +47,17 @@ class SitemapCtrl extends CI_Controller{
                              'date' => $r['added_date'], 'title' => !empty($r['meta_title']) ? $r['meta_title'] : ucwords($r['sub_cat_name']));
         }
 
+        // Search Console rejects an empty sitemap, so with nothing from the last 2 days list the newest news posts.
+        if(empty($items)){
+            $this->db->select('p.post_title, p.uri, p.posted_date, c.cat_name, s.sub_cat_name');
+            $this->db->from('post p')->join('category c', 'c.cat_id = p.cat_id')->join('sub_category s', 's.sub_cat_id = p.sub_cat_id');
+            $this->db->where('p.status', 'published')->where('c.cat_name', 'news')->order_by('p.posted_date', 'DESC')->limit(10);
+            foreach($this->db->get()->result_array() as $r){
+                $items[] = array('loc' => $base . '/' . $slug($r['cat_name']) . '/' . $slug($r['sub_cat_name']) . '/' . $slug($r['uri']),
+                                 'date' => $r['posted_date'], 'title' => ucfirst($r['post_title']));
+            }
+        }
+
         header('Content-Type: application/xml; charset=utf-8');
         echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
         echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">' . "\n";

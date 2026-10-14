@@ -28,7 +28,7 @@ docker inspect baalvion-app-imperialpedia-php-web-1 --format '{{range .Config.En
 docker rm -f imp-php-smoketest >/dev/null 2>&1 || true
 docker run -d --rm --name imp-php-smoketest --network \$NET --env-file /tmp/imp-smoke.env -v baalvion_legacy_imperialpedia_uploads:/var/www/html/uploads $IMAGE:new >/dev/null; sleep 6
 T=\$(docker inspect imp-php-smoketest --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}')
-bad=0; for u in '' about author sitemap.xml editor/adobe insurance/india; do c=\$(curl -s -o /dev/null -m 20 -w '%{http_code}' -H 'Host: imperialpedia.com' http://\$T/\$u); echo \"  /\$u \$c\"; [ \$c = 200 ] || bad=1; done
+bad=0; for u in '' about author sitemap.xml news-sitemap.xml editor/adobe insurance/india; do c=\$(curl -s -o /dev/null -m 20 -w '%{http_code}' -H 'Host: www.imperialpedia.com' http://\$T/\$u); echo \"  /\$u \$c\"; [ \$c = 200 ] || bad=1; done
 docker stop imp-php-smoketest >/dev/null; rm -f /tmp/imp-smoke.env; exit \$bad" || { echo "Smoke test failed. Live NOT changed."; exit 1; }
 
 read -r -p "5/5 swap the new image into LIVE now? [y/N] " ans
@@ -37,5 +37,5 @@ ssh -o BatchMode=yes $HOST "docker tag $IMAGE:new $IMAGE:local && cd /opt/baalvi
 sleep 12
 # image thumbnails are written by the web server; make sure it may create the folder
 ssh -o BatchMode=yes $HOST "docker exec -u root baalvion-app-imperialpedia-php-web-1 sh -c 'mkdir -p /var/www/html/uploads/post/thumbs && chown -R www-data:www-data /var/www/html/uploads/post/thumbs'" || true
-for u in '' editor/adobe/adobe-after-effects sitemap.xml; do echo "  live /$u $(curl -s -o /dev/null -m 25 -w '%{http_code}' https://imperialpedia.com/$u)"; done
+for u in '' editor/adobe/adobe-after-effects sitemap.xml; do echo "  live /$u $(curl -s -o /dev/null -m 25 -w '%{http_code}' https://www.imperialpedia.com/$u)"; done
 echo "Rollback if needed: ssh $HOST, retag $IMAGE:previous as :local, repeat the compose up."
