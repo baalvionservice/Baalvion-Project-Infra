@@ -206,40 +206,36 @@
                Imperialpedia covers SEO updates, digital marketing, health insurance, web hosting, and immigration topics &mdash; written by researchers and industry professionals, not automated tools.
             </p>
          </div>
-         <!-- Column 2: Vertical Channels -->
+         <!-- Column 2: Topics -->
          <div class="col-lg-2 col-md-6 col-6">
-            <h4 class="p6-foot-col-title">Channels</h4>
+            <h4 class="p6-foot-col-title">Topics</h4>
             <ul class="p6-foot-links">
-               <li><a href="<?php echo base_url(); ?>seo/web-seo"><i class="fa-solid fa-angle-right text-danger"></i> SEO & Algorithms</a></li>
-               <li><a href="<?php echo base_url(); ?>insurance/india"><i class="fa-solid fa-angle-right text-danger"></i> Insurance Guides</a></li>
-               <li><a href="<?php echo base_url(); ?>marketing/content-marketing"><i class="fa-solid fa-angle-right text-danger"></i> Marketing Guides</a></li>
-               <li><a href="<?php echo base_url(); ?>internet/surface-web"><i class="fa-solid fa-angle-right text-danger"></i> Web & Hosting</a></li>
+               <li><a href="<?php echo base_url(); ?>seo/web-seo"><i class="fa-solid fa-angle-right text-danger"></i> SEO</a></li>
+               <li><a href="<?php echo base_url(); ?>insurance/india"><i class="fa-solid fa-angle-right text-danger"></i> Insurance</a></li>
+               <li><a href="<?php echo base_url(); ?>marketing/content-marketing"><i class="fa-solid fa-angle-right text-danger"></i> Marketing</a></li>
+               <li><a href="<?php echo base_url(); ?>internet/surface-web"><i class="fa-solid fa-angle-right text-danger"></i> Internet</a></li>
             </ul>
          </div>
 
-         <!-- Column 3: Corporate Trust -->
+         <!-- Column 3: About -->
          <div class="col-lg-2 col-md-6 col-6">
-            <h4 class="p6-foot-col-title">Corporate</h4>
+            <h4 class="p6-foot-col-title">About</h4>
             <ul class="p6-foot-links">
                <li><a href="<?php echo base_url(); ?>about">About Us</a></li>
                <li><a href="<?php echo base_url(); ?>editorial-policy">Editorial Policy</a></li>
                <li><a href="<?php echo base_url(); ?>author">Authors</a></li>
-               <li><a href="<?php echo base_url(); ?>terms-use">Terms of Use</a></li>
-               <li><a href="<?php echo base_url(); ?>privacy-policy">Privacy Policy</a></li>
-               <li><a href="<?php echo base_url(); ?>disclaimer">Disclaimer</a></li>
-               <li><a href="<?php echo base_url(); ?>careers">Careers & Hiring</a></li>
+               <li><a href="<?php echo base_url(); ?>contact">Contact</a></li>
             </ul>
          </div>
 
-         <!-- Column 5: Social Media & Channels -->
+         <!-- Column 4: Social -->
          <div class="col-lg-2 col-md-6">
-            <h4 class="p6-foot-col-title">Community</h4>
+            <h4 class="p6-foot-col-title">Follow</h4>
             <ul class="p6-foot-links">
-               <li><a href="https://twitter.com/ImperialPedia" target="_blank" rel="noopener noreferrer" aria-label="Imperialpedia Twitter/X Desk"><span class="text-info"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true" style="vertical-align:-.125em"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span> Twitter / X</a></li>
-               <li><a href="https://discord.gg/Qf2spryUbJ" target="_blank" rel="noopener noreferrer" aria-label="Imperialpedia Discord Hub"><i class="fa-brands fa-discord" style="color:#5865F2;"></i> Discord Hub</a></li>
-               <li><a href="https://www.youtube.com/channel/UCSh8QP5s7VFiExTK9sYZdEQ" target="_blank" rel="noopener noreferrer" aria-label="Imperialpedia YouTube Channel"><i class="fa-brands fa-youtube text-danger"></i> YouTube Press</a></li>
-               <li><a href="https://www.reddit.com/user/imperialpedia" target="_blank" rel="noopener noreferrer" aria-label="Imperialpedia Reddit Desk"><i class="fa-brands fa-reddit" style="color:#FF4500;"></i> Reddit Desk</a></li>
-               <li><a href="<?php echo base_url(); ?>contact"><i class="fa-solid fa-envelope text-warning"></i> Contact Editors</a></li>
+               <li><a href="https://twitter.com/ImperialPedia" target="_blank" rel="noopener noreferrer" aria-label="Imperialpedia on X"><span class="text-info"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true" style="vertical-align:-.125em"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span> Twitter / X</a></li>
+               <li><a href="https://discord.gg/Qf2spryUbJ" target="_blank" rel="noopener noreferrer" aria-label="Imperialpedia on Discord"><i class="fa-brands fa-discord" style="color:#5865F2;"></i> Discord</a></li>
+               <li><a href="https://www.youtube.com/channel/UCSh8QP5s7VFiExTK9sYZdEQ" target="_blank" rel="noopener noreferrer" aria-label="Imperialpedia on YouTube"><i class="fa-brands fa-youtube text-danger"></i> YouTube</a></li>
+               <li><a href="https://www.reddit.com/user/imperialpedia" target="_blank" rel="noopener noreferrer" aria-label="Imperialpedia on Reddit"><i class="fa-brands fa-reddit" style="color:#FF4500;"></i> Reddit</a></li>
             </ul>
          </div>
 
@@ -247,16 +243,16 @@
 
       <!-- A-Z Topic Directory Mesh -->
       <div class="p6-az-container">
-         <div class="p6-az-title"><i class="fa-solid fa-font me-1"></i> Imperialpedia Glossary &mdash; Browse Every Topic A-Z</div>
+         <div class="p6-az-title"><i class="fa-solid fa-font me-1"></i> Glossary A-Z</div>
          <ul class="p6-az-list">
             <?php
                $CI =& get_instance();
                $CI->load->model('Term_model');
                $live_letters = $CI->Term_model->letters_with_terms();
                for($i = 'a'; $i != 'aa'; $i++){
-                  $has_terms = in_array($i, $live_letters);
+                  if(!in_array($i, $live_letters)){ continue; }
             ?>
-               <li><a href="<?php echo $has_terms ? base_url().'terms/'.$i : '#'; ?>"<?php echo $has_terms ? '' : ' aria-disabled="true" tabindex="-1" style="pointer-events:none;opacity:.4;cursor:default"'; ?>><?php echo strtoupper($i);?></a></li>
+               <li><a href="<?php echo base_url().'terms/'.$i; ?>"><?php echo strtoupper($i);?></a></li>
             <?php } ?>
          </ul>
       </div>
@@ -274,7 +270,9 @@
                </div>
             </div>
             <div class="col-md-5 text-center text-md-end">
-               
+               <a href="<?php echo base_url(); ?>terms-use" class="text-muted me-3">Terms</a>
+               <a href="<?php echo base_url(); ?>privacy-policy" class="text-muted me-3">Privacy</a>
+               <a href="<?php echo base_url(); ?>disclaimer" class="text-muted">Disclaimer</a>
             </div>
          </div>
       </div>
