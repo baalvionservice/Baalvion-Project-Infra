@@ -32,9 +32,9 @@ class PostsCtrl extends CI_Controller{
 		$this->output->set_output('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Page removed - Imperialpedia</title></head><body style="font-family:sans-serif;max-width:560px;margin:15vh auto;padding:0 20px"><h1>This page has been removed</h1><p>The page you are looking for no longer exists. <a href="' . htmlspecialchars(base_url()) . '">Go to the Imperialpedia homepage</a>.</p></body></html>');
 	}
 
-	// Every article category shares one reading layout; only these keep a template of their own.
+	// Most article categories share one reading layout; only these keep a template of their own.
 	private function article_view($seg1){
-		$own = array('attorney', 'online-education');
+		$own = array('news', 'cookies', 'attorney', 'online-education');
 		if(in_array($seg1, $own, true) && file_exists(APPPATH.'views/'.$seg1.'_details_view.php')){
 			return $seg1.'_details_view';
 		}
