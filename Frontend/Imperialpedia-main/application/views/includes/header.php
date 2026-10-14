@@ -213,7 +213,7 @@
             text-transform: uppercase;
             line-height: 1;
          }
-         .p6-brand-logo img { display:block; height:34px; width:auto; max-width:100%; }
+         .p6-brand-logo img { display:block; height:auto; max-height:34px; width:auto; max-width:100%; }
          .p6-brand-logo span {
             color: var(--p6-red);
          }
@@ -606,12 +606,12 @@
       <div class="p6-masthead">
          <div class="container-fluid px-lg-5">
             <div class="row align-items-center">
-               <div class="col-md-4 col-6">
+               <div class="col-md-4 col-9">
                   <a href="<?php echo base_url(); ?>" class="p6-brand-logo" aria-label="Imperialpedia home">
                      <img src="<?php echo base_url(); ?>assets/img/imperialpedia-logo.svg" alt="Imperialpedia" width="302" height="34" decoding="async" fetchpriority="high">
                   </a>
                </div>
-               <div class="col-md-8 col-6 text-end">
+               <div class="col-md-8 col-3 text-end">
                   <div class="d-inline-flex align-items-center gap-3">
                      <a href="<?php echo base_url(); ?>seo/web-seo/high-traffic-low-competition-website-niches" class="btn btn-outline-danger btn-sm fw-bold d-none d-lg-inline-block" style="font-family:'Oswald',sans-serif; letter-spacing:0.5px;">
                         <i class="fa-solid fa-fire me-1"></i> HOT MASTERCLASS

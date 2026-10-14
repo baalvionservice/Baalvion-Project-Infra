@@ -470,7 +470,7 @@ body {
          <!-- Left Sidebar: Community & Social Links -->
          <div class="col-lg-3 col-md-4 mb-4">
             <div class="p6-sticky-col">
-               <div class="p6-widget-box">
+               <div class="p6-widget-box p6-community-box">
                   <div class="p6-widget-header">
                      <h3><i class="fa-solid fa-users text-danger me-1"></i> Community</h3>
                   </div>
