@@ -25,6 +25,7 @@ const PROVIDER_RAIL = {
     razorpay: 'razorpay',
     payu: 'payu',
     cashfree: 'cashfree',
+    paypal: 'paypal',
     crypto: 'crypto',
     bank: 'bank_transfer',
     bank_transfer: 'bank_transfer',

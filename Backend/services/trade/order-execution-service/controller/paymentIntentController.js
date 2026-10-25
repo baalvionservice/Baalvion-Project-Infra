@@ -13,10 +13,12 @@ const { AppError } = require('../utils/errors');
 const { auditPayment } = require('../utils/audit');
 const { getProvider, payuVerifyReturn, payuParseReturn, listConfiguredGateways } = require('../integrations/payment/consumerProvider');
 const { runWithTenant } = require('@baalvion/tenancy');
+const { Money } = require('@baalvion/money');
+const paypal = require('../integrations/payment/paypal');
 
 const tenantOf = (req) => (req.auth && (req.auth.tenantId || req.auth.orgId)) || null;
 const STOREFRONT = (process.env.STOREFRONT_URL || 'http://localhost:9003').replace(/\/+$/, '');
-const GATEWAYS = ['razorpay', 'stripe', 'payu', 'cashfree', 'bank'];
+const GATEWAYS = ['razorpay', 'stripe', 'payu', 'cashfree', 'paypal', 'bank'];
 
 const intentSchema = z.object({ gateway: z.enum(GATEWAYS) });
 const captureSchema = z.object({
@@ -159,6 +161,79 @@ async function payuReturn(req, res) {
     }
 }
 
+// GET /v1/webhooks/paypal/return?token=<paypal order id> — the buyer is back from PayPal. The token is
+// only a lookup key: we capture server-side, require PayPal's captured amount + currency to equal the
+// order total, settle CROSS-TENANT under bypass (trusted writer, as for PayU), then 303 to the order.
+async function paypalReturn(req, res) {
+    const bounce = (flag, orderId) => res.redirect(303, orderId ? `${STOREFRONT}/orders/${orderId}?paypal=${flag}` : `${STOREFRONT}/orders?paypal=${flag}`);
+    const token = String((req.query && req.query.token) || '');
+    if (!token) return bounce('failed');
+    try {
+        const found = await runWithTenant({ tenantId: null, bypass: true }, async () => {
+            const payment = await db.OrderPayment.findOne({ where: { intent_id: token, provider: 'paypal' } });
+            return payment ? { orderId: payment.order_id } : null;
+        });
+        if (!found) return bounce('failed');
+        let cap;
+        try { cap = await paypal.captureOrder(token); } catch { return bounce('pending', found.orderId); }
+        if (cap.status === 'not_approved' || cap.status === 'pending') return bounce('pending', found.orderId);
+        const out = await runWithTenant({ tenantId: null, bypass: true }, () =>
+            db.sequelize.transaction(async (t) => {
+                const payment = await db.OrderPayment.findOne({ where: { order_id: found.orderId, intent_id: token }, transaction: t });
+                const order = await db.Order.findByPk(found.orderId, { transaction: t, lock: t.LOCK.UPDATE });
+                if (!payment || !order) return { settled: 'failed' };
+                if (order.payment_status === 'confirmed') return { settled: 'paid', orderId: order.id };
+                if (cap.status === 'failed') {
+                    await payment.update({ status: 'failed', metadata: { ...(payment.metadata || {}), reason: 'paypal_capture_failed' } }, { transaction: t });
+                    order.payment_status = 'failed';
+                    await order.save({ transaction: t });
+                    return { settled: 'failed', orderId: order.id };
+                }
+                let match = false;
+                try { match = Money.fromDecimal(cap.value, cap.currency).equals(Money.fromDatabaseValue(order.total_value, order.currency)); } catch { match = false; }
+                if (!match) {
+                    console.error(JSON.stringify({ evt: 'paypal_return_amount_mismatch', orderId: order.id, seen: `${cap.value} ${cap.currency}`, expected: `${order.total_value} ${order.currency}` }));
+                    return { settled: 'failed', orderId: order.id };
+                }
+                await payment.update({ status: 'captured', paid_at: new Date(), metadata: { ...(payment.metadata || {}), transactionId: cap.captureId, capturedVia: 'paypal_return' } }, { transaction: t });
+                order.payment_status = 'confirmed';
+                if (order.status === 'placed' || order.status === 'draft') order.status = 'payment_confirmed';
+                await order.save({ transaction: t });
+                return { settled: 'paid', orderId: order.id };
+            }));
+        return bounce(out.settled === 'paid' ? 'success' : 'failed', out.orderId || found.orderId);
+    } catch (e) {
+        return bounce('failed');
+    }
+}
+
+// POST /v1/webhooks/paypal — async backstop (buyer never returned). Verified through PayPal's own
+// verify-webhook-signature endpoint; only PAYMENT.CAPTURE.COMPLETED with a matching amount settles.
+async function paypalWebhook(req, res, next) {
+    try {
+        const event = req.body || {};
+        if (!(await paypal.verifyWebhook({ headers: req.headers, event }))) return res.status(400).json({ error: 'invalid webhook signature' });
+        const resource = event.resource || {};
+        const orderRef = resource.supplementary_data && resource.supplementary_data.related_ids && resource.supplementary_data.related_ids.order_id;
+        if (event.event_type !== 'PAYMENT.CAPTURE.COMPLETED' || !orderRef || !resource.amount) return res.status(200).json({ received: true });
+        await runWithTenant({ tenantId: null, bypass: true }, () =>
+            db.sequelize.transaction(async (t) => {
+                const payment = await db.OrderPayment.findOne({ where: { intent_id: orderRef, provider: 'paypal' }, transaction: t });
+                if (!payment) return;
+                const order = await db.Order.findByPk(payment.order_id, { transaction: t, lock: t.LOCK.UPDATE });
+                if (!order || order.payment_status === 'confirmed') return;
+                let match = false;
+                try { match = Money.fromDecimal(resource.amount.value, resource.amount.currency_code).equals(Money.fromDatabaseValue(order.total_value, order.currency)); } catch { match = false; }
+                if (!match) { console.error(JSON.stringify({ evt: 'paypal_webhook_amount_mismatch', orderId: order.id })); return; }
+                await payment.update({ status: 'captured', paid_at: new Date(), metadata: { ...(payment.metadata || {}), transactionId: resource.id, capturedVia: 'paypal_webhook' } }, { transaction: t });
+                order.payment_status = 'confirmed';
+                if (order.status === 'placed' || order.status === 'draft') order.status = 'payment_confirmed';
+                await order.save({ transaction: t });
+            }));
+        return res.status(200).json({ received: true });
+    } catch (err) { return next(err); }
+}
+
 // GET /orders/payment-gateways — which consumer gateways are configured (chargeable) right now, plus
 // the card-capable default. Drives the storefront so it only offers gateways that can actually charge.
 async function listGateways(req, res, next) {
@@ -170,4 +245,4 @@ async function listGateways(req, res, next) {
     } catch (err) { return next(err); }
 }
 
-module.exports = { createPaymentIntent, capturePayment, payuReturn, listGateways };
+module.exports = { createPaymentIntent, capturePayment, payuReturn, paypalReturn, paypalWebhook, listGateways };

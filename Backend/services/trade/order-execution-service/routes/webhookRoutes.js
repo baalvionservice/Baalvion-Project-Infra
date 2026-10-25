@@ -10,6 +10,9 @@ router.post('/razorpay', pw.razorpayWebhook);
 const pic = require('../controller/paymentIntentController');
 router.post('/payu', pic.payuReturn);
 router.get('/payu', (req, res) => res.redirect(303, `${(process.env.STOREFRONT_URL || 'http://localhost:9003').replace(/\/+$/, '')}/orders?payu=cancelled`));
+router.get('/paypal/return', pic.paypalReturn);
+router.get('/paypal/cancel', (req, res) => res.redirect(303, `${(process.env.STOREFRONT_URL || 'http://localhost:9003').replace(/\/+$/, '')}/orders?paypal=cancelled`));
+router.post('/paypal', pic.paypalWebhook);
 router.post('/onfido', require('../controller/kycWebhookController').onfidoWebhook);
 
 module.exports = router;

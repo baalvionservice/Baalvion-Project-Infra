@@ -372,75 +372,34 @@ export default function ProductInfoPanel({
         </div>
       </header>
 
-      {/* ── FAQ Chips (interactive) ── */}
-      <div className="space-y-2">
-        <div className="flex flex-wrap gap-2">
-          {FAQ_CHIPS.map((chip) => {
-            const isOpen = openFaq === chip.question;
-            return (
-              <button
-                key={chip.question}
-                type="button"
-                aria-expanded={isOpen}
-                onClick={() => setOpenFaq((cur) => (cur === chip.question ? null : chip.question))}
-                className={cn(
-                  "flex items-center gap-1.5 border px-2 sm:px-3 py-1 sm:py-1.5 text-[10px] sm:text-[11px] tracking-wide transition-colors",
-                  isOpen
-                    ? "bg-gray-900 border-gray-900 text-white"
-                    : "bg-cream border-cream text-gray-700 hover:border-gray-600"
-                )}
-              >
-                {isOpen ? (
-                  <Minus className="w-3 h-3 flex-shrink-0" />
-                ) : (
-                  <Plus className="w-3 h-3 flex-shrink-0" />
-                )}
-                <span className="truncate">{chip.question}</span>
-              </button>
-            );
-          })}
-        </div>
-        {openFaq && (
-          <p
-            role="status"
-            className="bg-cream/60 border-l-2 border-gray-900 px-3 py-2 text-[12px] sm:text-[13px] leading-relaxed text-gray-700"
-          >
-            {FAQ_CHIPS.find((c) => c.question === openFaq)?.answer}
-          </p>
-        )}
-      </div>
+
 
       {/* ── CTA Buttons ── */}
       <div className="space-y-3 sm:space-y-4">
-        <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+        <div className="flex flex-col gap-3">
           <button
             onClick={handleAddToCart}
             disabled={!inStock}
             aria-disabled={!inStock}
             className={cn(
-              "flex-1 h-12 sm:h-14 py-3 text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase transition-colors",
+              "w-full h-12 sm:h-14 py-3 text-[12px] font-bold tracking-[0.2em] uppercase transition-colors",
               inStock
                 ? "bg-black text-white hover:bg-gray-800"
                 : "bg-gray-200 text-gray-400 cursor-not-allowed"
             )}
           >
-            {inStock ? "ADD TO BAG" : "SOLD OUT"}
+            {inStock ? "ADD TO CART" : "SOLD OUT"}
           </button>
+          
           <button
             onClick={handleToggleWishlist}
-            className={cn(
-              "flex-1 inline-flex py-3 items-center h-12 sm:h-14 border-2 gap-2 border-gray-900 justify-center text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase transition-all",
-              isWishlisted
-                ? "bg-black text-white"
-                : "bg-transparent hover:bg-gray-50"
-            )}
+            className="flex items-center justify-center gap-2 text-[11px] font-bold tracking-[0.1em] uppercase text-gray-600 hover:text-black transition-colors"
             aria-label="Add to Wishlist"
           >
             <Heart
-              className={cn("w-4 h-4", isWishlisted && "fill-white text-white")}
+              className={cn("w-4 h-4", isWishlisted && "fill-black text-black")}
             />
-            <span className="hidden sm:inline">ADD TO WISHLIST</span>
-            <span className="sm:hidden">WISHLIST</span>
+            <span>ADD TO WISHLIST</span>
           </button>
         </div>
 

@@ -6,7 +6,7 @@ import { ListingCard, Badge } from '@/components/ui/ListingCard';
 import { AppButton } from '@/components/ui/AppButton';
 import { ShieldCheck, Check, X, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { listPendingProducts, moderateProduct, type AdminProductQueueItem } from '@/lib/api/commerce-admin';
+import { assignProductToStore, listPendingProducts, moderateProduct, type AdminProductQueueItem } from '@/lib/api/commerce-admin';
 
 export default function ModerationQueuePage() {
   const { toast } = useToast();
@@ -16,6 +16,7 @@ export default function ModerationQueuePage() {
   const [actingOn, setActingOn] = useState<string | null>(null);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState('');
+  const [storeNumbers, setStoreNumbers] = useState<Record<string, string>>({});
 
   const load = useCallback(() => {
     setLoading(true);
@@ -37,6 +38,20 @@ export default function ModerationQueuePage() {
       load();
     } catch (err) {
       toast({ variant: 'destructive', title: "Couldn't approve", description: err instanceof Error ? err.message : 'Please try again.' });
+    } finally {
+      setActingOn(null);
+    }
+  };
+
+  const handleAssign = async (item: AdminProductQueueItem) => {
+    const number = (storeNumbers[item.id] || '').trim();
+    if (!number) return;
+    setActingOn(item.id);
+    try {
+      const res = await assignProductToStore(item.storeId, item.id, number);
+      toast({ title: 'Listing assigned', description: `${item.name} now shows on store ${res.memberNumber}.` });
+    } catch (err) {
+      toast({ variant: 'destructive', title: "Couldn't assign", description: err instanceof Error ? err.message : 'Please try again.' });
     } finally {
       setActingOn(null);
     }
@@ -91,6 +106,16 @@ export default function ModerationQueuePage() {
                 </div>
 
                 <div className="flex flex-col gap-3 shrink-0">
+                  <div className="flex gap-2">
+                    <input
+                      value={storeNumbers[item.id] || ''}
+                      onChange={(e) => setStoreNumbers((n) => ({ ...n, [item.id]: e.target.value }))}
+                      placeholder="Store no. e.g. HR-00000666"
+                      aria-label="Show under store number"
+                      className="bg-brand-void border border-brand-border rounded-lg h-10 px-3 text-xs text-white font-mono outline-none focus:border-brand-green w-52"
+                    />
+                    <AppButton size="sm" variant="ghost" onClick={() => handleAssign(item)} disabled={!(storeNumbers[item.id] || '').trim() || actingOn === item.id}>Assign</AppButton>
+                  </div>
                   {rejectingId === item.id ? (
                     <div className="flex flex-col gap-2 w-full md:w-72">
                       <input

@@ -20,6 +20,7 @@ import {
   AlertTriangle,
   Gift,
   BadgeCheck,
+  Wallet,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -65,6 +66,7 @@ function CheckoutPageInner() {
     STRIPE: "stripe",
     RAZORPAY: "razorpay",
     PAYU: "payu",
+    PAYPAL: "paypal",
     BANK_TRANSFER: "bank",
   };
   const router = useRouter();
@@ -541,10 +543,11 @@ function CheckoutPageInner() {
     // PayU return: the order-service already verified the SHA-512 reverse hash and settled the order
     // before redirecting here. We re-fetch to confirm 'paid' (restore the session first) before showing
     // success — never trust the URL flag alone.
-    const payu = params.get("payu");
+    const payu = params.get("payu") || params.get("paypal");
+    const returnGateway = params.get("paypal") ? "PayPal" : "PayU";
     if (payu) {
       cleanUrl();
-      if (payu === "success" && orderId) {
+      if ((payu === "success" || payu === "pending") && orderId) {
         setIsSettling(true);
         authClient
           .bootstrap()
@@ -559,19 +562,19 @@ function CheckoutPageInner() {
                 variant: "destructive",
                 title: "Payment Pending",
                 description:
-                  "We haven't confirmed your PayU payment yet. If you were charged, your order will update shortly — check My Orders.",
+                  `We haven't confirmed your ${returnGateway} payment yet. If you were charged, your order will update shortly — check My Orders.`,
               });
             }
           })
           .catch(() => {
             setIsSettling(false);
-            toast({ variant: "destructive", title: "Payment Error", description: "Could not verify your PayU payment." });
+            toast({ variant: "destructive", title: "Payment Error", description: `Could not verify your ${returnGateway} payment.` });
           });
       } else {
         toast({
           variant: "destructive",
           title: payu === "cancelled" ? "Payment Cancelled" : "Payment Failed",
-          description: "Your PayU payment did not complete. The order is unpaid — you can try again.",
+          description: `Your ${returnGateway} payment did not complete. The order is unpaid — you can try again.`,
         });
       }
       return;
@@ -1268,6 +1271,14 @@ function CheckoutPageInner() {
                         active={selectedGateway === "PAYU"}
                         onClick={() => setSelectedGateway("PAYU")}
                       />}
+                      {gatewayOffered("PAYPAL") && <GatewayCard
+                        id="PAYPAL"
+                        label="PayPal"
+                        desc="PayPal balance, cards & bank"
+                        icon={<Wallet className="w-5 h-5" />}
+                        active={selectedGateway === "PAYPAL"}
+                        onClick={() => setSelectedGateway("PAYPAL")}
+                      />}
                       {gatewayOffered("BANK_TRANSFER") && <GatewayCard
                         id="BANK_TRANSFER"
                         label="Bank Transfer"
@@ -1597,7 +1608,7 @@ function GatewayCard({
  */
 // Offered before the store's configured-gateway list arrives. Excludes Stripe: there is no Stripe
 // merchant account on this estate, so it must never be preselected or offered unprompted.
-const DEFAULT_GATEWAYS: PaymentGateway[] = ["RAZORPAY", "PAYU", "BANK_TRANSFER"];
+const DEFAULT_GATEWAYS: PaymentGateway[] = ["RAZORPAY", "PAYU", "PAYPAL", "BANK_TRANSFER"];
 
 export default function CheckoutPage() {
   return (

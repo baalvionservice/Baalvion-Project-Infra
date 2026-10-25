@@ -220,7 +220,8 @@ async function getProduct(storeId, idOrSlug, query = {}) {
     if (country && !serializer.isAvailableInCountry(json, country)) {
         throw new AppError('NOT_FOUND', 'Product not found', 404);
     }
-    return serializer.serializeProductDetail(json, { country });
+    const seller = await require('./memberService').sellerCard(json.createdBy).catch(() => null);
+    return { ...serializer.serializeProductDetail(json, { country }), seller };
 }
 
 async function listDepartments(storeId) {

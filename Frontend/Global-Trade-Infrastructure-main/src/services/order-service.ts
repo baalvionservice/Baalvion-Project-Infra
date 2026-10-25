@@ -26,7 +26,7 @@ export interface OrderLine {
 }
 
 /** Consumer gateway checkout (alongside the escrow/saga settlement rail). */
-export type GatewaySlug = 'razorpay' | 'stripe' | 'payu' | 'cashfree' | 'bank';
+export type GatewaySlug = 'razorpay' | 'stripe' | 'payu' | 'cashfree' | 'paypal' | 'bank';
 
 export interface RazorpayVerification {
   razorpay_payment_id: string;
@@ -220,7 +220,7 @@ class OrderService {
    * degrades to an empty list (the page then falls back to showing all).
    */
   async getConfiguredGateways(): Promise<{ gateways: GatewaySlug[]; preferred: GatewaySlug | null }> {
-    const all: GatewaySlug[] = ['razorpay', 'cashfree', 'stripe', 'payu', 'bank'];
+    const all: GatewaySlug[] = ['razorpay', 'cashfree', 'stripe', 'payu', 'paypal', 'bank'];
     try {
       const res = await apiClient.get<{ gateways?: string[]; preferred?: string | null }>('/orders/payment-gateways');
       const data = res.data || {};

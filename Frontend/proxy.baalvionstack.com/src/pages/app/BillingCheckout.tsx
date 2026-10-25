@@ -15,14 +15,14 @@ import {
 } from "lucide-react";
 import { usePlans } from "@/hooks/usePlatform";
 import { Plan, billingApi } from "@/lib/platformClient";
-import { startGatewayCheckout, fetchConfiguredGateways, type GatewayProvider } from "@/lib/gatewayCheckout";
+import { startGatewayCheckout, fetchConfiguredGateways, capturePayPal, type GatewayProvider } from "@/lib/gatewayCheckout";
 import { PaymentForms, emptyPayment, type PaymentState } from "@/components/billing/PaymentForms";
 import { validateCard } from "@/lib/payment/cards";
 import { cn } from "@/lib/utils";
 
 // Gateways offered when the configured-provider list cannot be read. Excludes Stripe: there is no
 // Stripe merchant account on this estate, so showing it can only produce a dead end.
-const FALLBACK_GATEWAYS: GatewayProvider[] = ["razorpay", "payu", "cashfree"];
+const FALLBACK_GATEWAYS: GatewayProvider[] = ["razorpay", "payu", "cashfree", "paypal"];
 
 /** Branch validation on the selected payment method. Empty map = valid. */
 function validatePayment(payment: PaymentState): Record<string, string> {
@@ -91,6 +91,19 @@ export default function BillingCheckout() {
   const [remittance, setRemittance] = useState<{ currency: string; rail: string; accountNumber: string; routingCode: string } | null>(null);
 
   const { data: plans, isLoading: loadingPlans } = usePlans();
+
+  // PayPal return: the buyer comes back with ?paypal=return&token=<order id>. Capture happens on the
+  // server; fulfilment (plan / credit) is done by the backend, so this only reports the outcome.
+  const paypalToken = searchParams.get("paypal") === "return" ? searchParams.get("token") : null;
+  const [paypalReturn, setPaypalReturn] = useState<"idle" | "checking" | "paid" | "failed">(paypalToken ? "checking" : "idle");
+  useEffect(() => {
+    if (!paypalToken) return;
+    let active = true;
+    capturePayPal(paypalToken)
+      .then((ok) => { if (active) setPaypalReturn(ok ? "paid" : "failed"); })
+      .catch(() => { if (active) setPaypalReturn("failed"); });
+    return () => { active = false; };
+  }, [paypalToken]);
 
   // Only offer gateways with keys configured in the admin vault; default to the card-capable one.
   //
@@ -294,6 +307,39 @@ Thank you for your business!
     a.href = url; a.download = `invoice-${orderId}.txt`; a.click();
     URL.revokeObjectURL(url);
   };
+
+  if (paypalReturn !== "idle") {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <Card className="w-full max-w-lg text-center">
+          <CardContent className="pt-8 pb-8 space-y-4">
+            {paypalReturn === "checking" && (
+              <>
+                <Loader2 className="w-12 h-12 mx-auto animate-spin text-primary" />
+                <h2 className="text-xl font-semibold">Confirming your PayPal payment…</h2>
+              </>
+            )}
+            {paypalReturn === "paid" && (
+              <>
+                <CheckCircle2 className="w-16 h-16 text-success mx-auto" />
+                <h2 className="text-2xl font-bold">Payment Successful!</h2>
+                <p className="text-muted-foreground">Your PayPal payment was received. Your plan or credit is being applied to your account.</p>
+                <Button onClick={() => { queryClient.invalidateQueries({ queryKey: ["billing"] }); navigate("/app"); }}>Go to Dashboard</Button>
+              </>
+            )}
+            {paypalReturn === "failed" && (
+              <>
+                <Ban className="w-16 h-16 text-destructive mx-auto" />
+                <h2 className="text-2xl font-bold">Payment not confirmed</h2>
+                <p className="text-muted-foreground">We could not confirm this PayPal payment. If PayPal charged you, it will be applied automatically; otherwise you can try again.</p>
+                <Button onClick={() => navigate("/app/billing/checkout")}>Back to checkout</Button>
+              </>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   if (result) {
     return (
@@ -559,6 +605,7 @@ Thank you for your business!
                         { id: "stripe", label: "Stripe", desc: "International cards" },
                         { id: "payu", label: "PayU", desc: "Cards worldwide" },
                         { id: "cashfree", label: "Cashfree", desc: "Cards · UPI · Netbanking" },
+                        { id: "paypal", label: "PayPal", desc: "PayPal, cards & bank" },
                       ] as const)
                         .filter((g) => !availableGateways || availableGateways.includes(g.id))
                         .map((g) => (

@@ -15,11 +15,16 @@ import { useCart } from '@/context/cart-context';
 
 const NAV_ITEMS = [
   { name: 'Marketplace', path: '/marketplace' },
+  { name: 'Dating', path: '/dating' },
   { name: 'Clubs', path: '/clubs' },
   { name: 'Forum', path: '/forum' },
   { name: 'Live Sessions', path: '/live-sessions' },
   { name: 'Calendar', path: '/calendar' },
   { name: 'Locals', path: '/locals' },
+  { name: 'Escrow', path: '/escrow/access-counter' },
+  { name: 'My Trades', path: '/escrow/my-trades' },
+  { name: 'Agent Ops', path: '/escrow/agent-dashboard' },
+  { name: 'Admin Escrow', path: '/escrow/admin-dashboard' },
 ];
 
 export const Navbar = ({ isMarketplace: _isMarketplace }: { isMarketplace?: boolean } = {}) => {

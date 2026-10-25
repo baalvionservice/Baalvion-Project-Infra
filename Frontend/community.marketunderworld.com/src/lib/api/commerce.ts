@@ -46,6 +46,7 @@ export interface StorefrontProductDetail extends StorefrontProduct {
   seoTitle?: string;
   seoDescription?: string;
   pricing: unknown[];
+  seller?: { memberNumber: string; displayName: string; profilePath: string } | null;
   investment?: {
     creatorName?: string;
     platform?: string;

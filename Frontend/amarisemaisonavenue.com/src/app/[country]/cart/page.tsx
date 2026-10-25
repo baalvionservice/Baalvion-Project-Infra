@@ -219,7 +219,7 @@ export default function CartPage() {
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
             <div className="space-y-2">
               <h1 className="text-4xl sm:text-5xl md:text-6xl font-headline tracking-tight leading-none">
-                Shopping Bag
+                Shopping Cart
               </h1>
               <p className="text-xs sm:text-sm text-gray-500 font-light">
                 {itemCount} {itemCount === 1 ? 'piece' : 'pieces'} reserved · review before checkout
@@ -420,7 +420,7 @@ export default function CartPage() {
                     <Loader2 className="w-4 h-4 mr-3 animate-spin" /> Verifying availability…
                   </>
                 ) : (
-                  'Proceed to Checkout'
+                  'CHECK OUT'
                 )}
               </Button>
 

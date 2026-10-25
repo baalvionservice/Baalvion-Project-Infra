@@ -90,6 +90,11 @@ async function createProduct(storeId, userId, body) {
     return product.toJSON();
 }
 
+// Only a store admin can act on another member's listing (requireProductOwner), so when the actor
+// is not the owner an admin is posting on the seller's behalf and the seller's own category payment
+// does not apply.
+const isOwner = (product, userId) => String(product.createdBy) === String(userId);
+
 async function updateProduct(storeId, productId, userId, body) {
     const product = await CommerceProduct.findOne({ where: { id: productId, storeId } });
     if (!product) throw new AppError('NOT_FOUND', 'Product not found', 404);
@@ -97,7 +102,7 @@ async function updateProduct(storeId, productId, userId, body) {
         body = { ...body, slug: await uniqueSlug(storeId, body.slug, productId) };
     }
     if (body.categoryId && body.categoryId !== product.categoryId && product.status !== 'draft') {
-        await sellerBondService.assertCanSellInCategory(product.createdBy, body.categoryId);
+        if (isOwner(product, userId)) await sellerBondService.assertCanSellInCategory(product.createdBy, body.categoryId);
     }
     await product.update({ ...body, lastEditedBy: userId });
     // An operator editing real details curates a mock filler into a real listing — clear its mock
@@ -124,7 +129,7 @@ async function publishProduct(storeId, productId, userId) {
     const product = await CommerceProduct.findOne({ where: { id: productId, storeId } });
     if (!product) throw new AppError('NOT_FOUND', 'Product not found', 404);
     if (!['draft', 'rejected'].includes(product.status)) throw new AppError('CONFLICT', 'Product must be a draft (or rejected listing) to submit for review', 409);
-    await sellerBondService.assertCanSellInCategory(product.createdBy, product.categoryId);
+    if (isOwner(product, userId)) await sellerBondService.assertCanSellInCategory(product.createdBy, product.categoryId);
     await product.update({ status: 'pending_review', lastEditedBy: userId });
     await cache.del(cache.keys.product(productId));
     return product.toJSON();

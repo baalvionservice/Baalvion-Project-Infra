@@ -126,7 +126,9 @@ async function tiersFor(userId) {
  * check the captured amount against — without it a callback could name any amount and we would
  * have nothing to compare it to.
  */
-const SUPPORTED_GATEWAY_PROVIDERS = ['razorpay', 'payu', 'cashfree'];
+const SUPPORTED_GATEWAY_PROVIDERS = ['razorpay', 'payu', 'cashfree', 'paypal'];
+// Where PayPal sends the buyer back after approval; the page then calls POST /billing/paypal/capture.
+const SITE_URL = (process.env.INSIDERS_SITE_URL || 'https://marketunderworld.com').replace(/\/+$/, '');
 
 async function startCheckout({ userId, email, tier, provider }) {
     if (!knownTier(tier)) {
@@ -200,6 +202,11 @@ async function startCheckout({ userId, email, tier, provider }) {
                     // The webhook reports what the membership actually costs in USD, never
                     // re-derived from the INR conversion (which would drift from the quoted price).
                     ...(isCashfree ? { usdMinor: String(money.minor) } : {}),
+                    ...(normalizedProvider === 'paypal' ? {
+                        returnUrl: `${SITE_URL}/membership?paypal=return`,
+                        cancelUrl: `${SITE_URL}/membership?paypal=cancel`,
+                        brandName: 'Baalvion Elite Circle',
+                    } : {}),
                 },
             }),
         });
@@ -352,4 +359,27 @@ async function fulfill({ eventId, provider, metadata, amountMinor, currency, pro
     }
 }
 
-module.exports = { startCheckout, fulfill, tiersFor, quoteTier, secretMatches, TIER_LABEL, SITE_SLUG };
+/**
+ * The buyer is back from PayPal (?token=<order id>). Ask payment-service to capture it: it settles
+ * through the same amount-validated, de-duplicated path as the PayPal webhook and calls /fulfill, so
+ * this never grants anything itself. Resolves the status payment-service reports.
+ */
+async function capturePaypal(token) {
+    if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{5,64}$/.test(token)) {
+        throw new AppError('BAD_REQUEST', 'Invalid PayPal token', 400);
+    }
+    let res;
+    try {
+        res = await fetch(`${PAYMENT_SERVICE_URL}/v1/gateway/payments/by-ref/paypal/${encodeURIComponent(token)}/capture?site=${encodeURIComponent(SITE_SLUG)}`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-internal-secret': internalSecret(), 'x-internal-service': 'insiders-service' },
+        });
+    } catch {
+        throw new AppError('PAYMENT_UPSTREAM', 'payment-service unreachable', 502);
+    }
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new AppError('PAYMENT_GATEWAY_UNAVAILABLE', 'Could not confirm the PayPal payment', res.status === 503 ? 503 : 502);
+    return { status: String(body.status || '').toUpperCase(), captured: String(body.status || '').toUpperCase() === 'CAPTURED' };
+}
+
+module.exports = { startCheckout, capturePaypal, fulfill, tiersFor, quoteTier, secretMatches, TIER_LABEL, SITE_SLUG };

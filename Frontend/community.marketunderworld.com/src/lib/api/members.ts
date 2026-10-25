@@ -54,7 +54,7 @@ export const setMyDisplayName = (displayName: string) =>
 export async function getPublicMember(memberNumber: string): Promise<PublicMember | null> {
   const base = process.env.COMMERCE_UPSTREAM_URL ?? '';
   try {
-    const res = await fetch(`${base}/members/${encodeURIComponent(memberNumber)}`, { next: { revalidate: 30 } });
+    const res = await fetch(`${base}/members/${encodeURIComponent(memberNumber)}`, { cache: 'no-store' });
     if (!res.ok) return null;
     return (await res.json()).data as PublicMember;
   } catch {
@@ -66,13 +66,10 @@ export interface MemberListing { id: string; name: string; slug: string; categor
 
 // Server-side only (the public profile page). Members with marketplace access see a seller's live
 // listings; everyone else gets a reason so the page can show the right prompt.
-export async function getMemberListings(memberNumber: string, accessToken: string | undefined): Promise<{ status: 'ok'; items: MemberListing[] } | { status: 'signin' | 'pass' | 'error' }> {
-  if (!accessToken) return { status: 'signin' };
+export async function getMemberListings(memberNumber: string): Promise<{ status: 'ok'; items: MemberListing[] } | { status: 'error' }> {
   const base = process.env.COMMERCE_UPSTREAM_URL ?? '';
   try {
-    const res = await fetch(`${base}/members/${encodeURIComponent(memberNumber)}/listings`, { headers: { authorization: `Bearer ${accessToken}` }, cache: 'no-store' });
-    if (res.status === 401) return { status: 'signin' };
-    if (res.status === 402) return { status: 'pass' };
+    const res = await fetch(`${base}/members/${encodeURIComponent(memberNumber)}/listings`, { cache: 'no-store' });
     if (!res.ok) return { status: 'error' };
     return { status: 'ok', items: (await res.json()).data as MemberListing[] };
   } catch {

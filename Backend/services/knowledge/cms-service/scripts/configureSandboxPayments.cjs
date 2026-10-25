@@ -74,6 +74,16 @@ function buildCashfree() {
   };
 }
 
+function buildPaypal() {
+  const clientId = process.env.PAYPAL_SANDBOX_CLIENT_ID;
+  const clientSecret = process.env.PAYPAL_SANDBOX_CLIENT_SECRET;
+  if (!clientId || !clientSecret) die('PAYPAL_SANDBOX_CLIENT_ID and PAYPAL_SANDBOX_CLIENT_SECRET are required');
+  const secrets = { clientId, clientSecret };
+  if (process.env.PAYPAL_SANDBOX_WEBHOOK_ID) secrets.webhookId = process.env.PAYPAL_SANDBOX_WEBHOOK_ID;
+  // Pinned to the sandbox host: this script can only ever point a site at PayPal's test environment.
+  return { secrets, config: { mode: 'live', baseUrl: 'https://api-m.sandbox.paypal.com' } };
+}
+
 function die(msg) { console.error(`[sandbox] ERROR: ${msg}`); process.exit(1); }
 
 (async () => {
@@ -81,6 +91,7 @@ function die(msg) { console.error(`[sandbox] ERROR: ${msg}`); process.exit(1); }
     : PROVIDER === 'stripe' ? buildStripe()
     : PROVIDER === 'payu' ? buildPayu()
     : PROVIDER === 'cashfree' ? buildCashfree()
+    : PROVIDER === 'paypal' ? buildPaypal()
     : die(`unknown provider "${PROVIDER}"`);
   await connectDB();
   const w = await CmsWebsite.findOne({ where: { slug: SITE } });

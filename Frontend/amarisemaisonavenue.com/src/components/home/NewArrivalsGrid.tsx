@@ -28,11 +28,11 @@ export function NewArrivalsGrid({
           <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-plum">
             Just In
           </span>
-          <h2 className="font-headline text-4xl font-bold italic text-gray-900 md:text-5xl">
+          <h2 className="font-headline text-4xl font-medium text-gray-900 md:text-5xl">
             {config.title}
           </h2>
           {config.subtitle && (
-            <p className="max-w-xl text-[13px] font-light italic leading-relaxed text-gray-500">
+            <p className="max-w-xl text-[13px] font-light leading-relaxed text-gray-500">
               {config.subtitle}
             </p>
           )}

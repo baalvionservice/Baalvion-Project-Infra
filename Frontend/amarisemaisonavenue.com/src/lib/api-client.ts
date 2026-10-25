@@ -459,7 +459,7 @@ export interface CreateOrderPayload {
 
 /** Settlement gateway slug persisted on the order/payment (C1). The provider stays the existing
  *  mock in non-production; the selected gateway is still recorded. */
-export type PaymentGatewaySlug = 'stripe' | 'razorpay' | 'payu' | 'bank';
+export type PaymentGatewaySlug = 'stripe' | 'razorpay' | 'payu' | 'paypal' | 'bank';
 
 export interface PaymentIntent {
   intentId: string;

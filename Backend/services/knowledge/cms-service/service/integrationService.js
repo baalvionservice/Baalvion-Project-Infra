@@ -21,6 +21,7 @@ const PROVIDER_REQUIRED = {
     stripe: ['secretKey'],
     payu: ['merchantKey', 'merchantSalt'],
     cashfree: ['clientId', 'clientSecret'],
+    paypal: ['clientId', 'clientSecret'],
     twilio: ['accountSid', 'authToken'],
     gemini: ['apiKey'],
     openai: ['apiKey'],

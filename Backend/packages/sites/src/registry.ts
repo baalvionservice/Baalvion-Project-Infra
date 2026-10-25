@@ -27,7 +27,7 @@ export const SITES: readonly Site[] = Object.freeze([
     apexOwnsSubdomains: false,
     // Owner confirmed 2026-10-05: not launched yet. The domain does not answer HTTP.
     status: 'not_live',
-    rails: ['razorpay', 'payu', 'bank_transfer'],
+    rails: ['razorpay', 'payu', 'paypal', 'bank_transfer'],
     railsBasis: 'confirmed',
     services: ['ctm-service', 'market-service'],
     legalEntity: null,
@@ -41,7 +41,7 @@ export const SITES: readonly Site[] = Object.freeze([
     // The high-value property: trade finance, escrow and financed invoices. Card and UPI
     // per-transaction caps will reject these amounts, so bank_transfer (NEFT/RTGS) is the
     // rail that actually carries the large tickets.
-    rails: ['razorpay', 'bank_transfer'],
+    rails: ['razorpay', 'paypal', 'bank_transfer'],
     railsBasis: 'confirmed',
     services: ['trade-service', 'order-execution-service', 'financial-services-java'],
     legalEntity: null,
@@ -65,7 +65,7 @@ export const SITES: readonly Site[] = Object.freeze([
     domains: ['proxy.baalvionstack.com'],
     apexOwnsSubdomains: true,
     status: 'live',
-    rails: ['razorpay', 'payu', 'bank_transfer'],
+    rails: ['razorpay', 'payu', 'paypal', 'bank_transfer'],
     railsBasis: 'confirmed',
     services: ['proxy-service'],
     legalEntity: null,
@@ -81,7 +81,7 @@ export const SITES: readonly Site[] = Object.freeze([
     // Evidenced by order-service/service/paymentProvider.js, which ships working adapters for
     // all five. Deployed and taking orders, so these are marked rather than blanked — but the
     // basis is code, not a human, and needs confirming before it can authorise a charge.
-    rails: ['razorpay', 'stripe', 'payu', 'bank_transfer', 'crypto'],
+    rails: ['razorpay', 'stripe', 'payu', 'paypal', 'bank_transfer', 'crypto'],
     railsBasis: 'code',
     services: ['order-service', 'commerce-service', 'inventory-service', 'fulfillment-service'],
     legalEntity: null,
@@ -113,7 +113,7 @@ export const SITES: readonly Site[] = Object.freeze([
     // signature verification, webhook secret resolution) and the frontend's /checkout/[bookingId]
     // opens Razorpay Checkout against it. Consultation bookings are charged here today, so the
     // site must declare the rail or the spine refuses its own captures.
-    rails: ['razorpay'],
+    rails: ['razorpay', 'paypal'],
     railsBasis: 'code',
     services: ['law-service', 'law-elite'],
     legalEntity: null,
@@ -151,7 +151,7 @@ export const SITES: readonly Site[] = Object.freeze([
     // Elite Circle membership. insiders-service holds no PSP keys — it relays to the JVM
     // payment-service, so the rails here are the providers that service can settle on, minus
     // Stripe (no Stripe account on this estate).
-    rails: ['razorpay', 'payu', 'cashfree', 'crypto'],
+    rails: ['razorpay', 'payu', 'cashfree', 'paypal', 'crypto'],
     railsBasis: 'code',
     services: ['insiders-service'],
     legalEntity: null,
@@ -201,7 +201,7 @@ export const SITES: readonly Site[] = Object.freeze([
     // had the wrong service: baalvion-intelligence's /api/billing/* routes proxy to
     // DEVELOPER_SERVICE_URL, and developer-service ships a live Razorpay billing integration
     // (services/razorpayBillingService.js) that its /pricing page opens a checkout against.
-    rails: ['razorpay'],
+    rails: ['razorpay', 'paypal'],
     railsBasis: 'code',
     services: ['developer-service', 'news-service'],
     legalEntity: null,

@@ -85,10 +85,10 @@ test('an unknown host throws on the money path instead of defaulting', () => {
 });
 
 test('the four owner-confirmed payment sites carry their rails', () => {
-  assert.deepEqual([...railsFor('ctm')], ['razorpay', 'payu', 'bank_transfer']);
-  assert.deepEqual([...railsFor('gti')], ['razorpay', 'bank_transfer']);
+  assert.deepEqual([...railsFor('ctm')], ['razorpay', 'payu', 'paypal', 'bank_transfer']);
+  assert.deepEqual([...railsFor('gti')], ['razorpay', 'paypal', 'bank_transfer']);
   assert.deepEqual([...railsFor('community')], ['crypto']);
-  assert.deepEqual([...railsFor('proxy')], ['razorpay', 'payu', 'bank_transfer']);
+  assert.deepEqual([...railsFor('proxy')], ['razorpay', 'payu', 'paypal', 'bank_transfer']);
 
   for (const id of ['ctm', 'gti', 'community', 'proxy']) {
     assert.equal(siteById(id).railsBasis, 'confirmed', `${id} rails must be owner-confirmed`);
@@ -165,8 +165,8 @@ test('exactly the sites with a working charge path carry rails', () => {
 test('rails granted to a site are ones its code can actually settle on', () => {
   // Guards against granting a rail nobody implemented — the spine would accept a capture filed
   // under a provider the site cannot take money with.
-  assert.deepEqual(railsFor('law'), ['razorpay']);
-  assert.deepEqual(railsFor('signal'), ['razorpay']);
+  assert.deepEqual(railsFor('law'), ['razorpay', 'paypal']);
+  assert.deepEqual(railsFor('signal'), ['razorpay', 'paypal']);
   // No Stripe anywhere on this estate: there is no Stripe merchant account behind it.
   assert.ok(!railsFor('insiders').includes('stripe'));
   assert.ok(!railsFor('law').includes('stripe'));

@@ -4,7 +4,6 @@ const { CommerceMemberProfile, CommerceSellerApplication, sequelize } = require(
 const { AppError } = require('../utils/errors');
 const { randomMemberNumber, formatMemberNumber, parseMemberNumber, profilePath, profileSlug } = require('../utils/memberId');
 const sellerTokenService = require('./sellerTokenService');
-const buyerAccessService = require('./buyerAccessService');
 const config = require('../config/appConfig');
 
 const q = (sql, replacements) => sequelize.query(sql, { type: QueryTypes.SELECT, replacements });
@@ -167,11 +166,9 @@ async function getPublic(memberNumberInput) {
     };
 }
 
-// A seller's live listings, for their public shop page. Members only: the products are the thing the
-// buyer access pass protects, so this needs the same access as /shop.
-async function getListings(memberNumberInput, viewer) {
-    const access = await buyerAccessService.accessFor(viewer.userId, viewer.roles);
-    if (!access.hasAccess) throw new AppError('ACCESS_PASS_REQUIRED', `Browsing the marketplace needs the one-time $${config.buyerAccess.amountUsd} access pass`, 402, { priceUsd: config.buyerAccess.amountUsd });
+// A seller's live listings, for their public store page. Anyone can look (the storefront catalogue API
+// is public too); buying still needs an account and the access pass, enforced by order-service.
+async function getListings(memberNumberInput) {
     const n = parseMemberNumber(memberNumberInput);
     const profile = n ? await CommerceMemberProfile.findOne({ where: { memberNumber: n } }) : null;
     if (!profile) throw new AppError('NOT_FOUND', 'Member not found', 404);
@@ -188,4 +185,30 @@ async function getListings(memberNumberInput, viewer) {
     );
 }
 
-module.exports = { getListings, ensureProfile, getMine, updateMine, getPublic, summariseSales, buildRoadmap, profileSlug };
+// Admin posts a listing on behalf of a seller: the listing then shows on, and is managed from, that
+// seller's store page. Only an approved seller can receive listings.
+async function attributeProduct(storeId, productId, memberNumberInput) {
+    const n = parseMemberNumber(memberNumberInput);
+    const profile = n ? await CommerceMemberProfile.findOne({ where: { memberNumber: n } }) : null;
+    if (!profile) throw new AppError('NOT_FOUND', 'Member not found', 404);
+    const application = await CommerceSellerApplication.findOne({ where: { applicantUserId: profile.userId, status: 'approved' }, attributes: ['id'] });
+    if (!application) throw new AppError('VALIDATION_ERROR', 'That member is not an approved seller', 400);
+    const [, updated] = await sequelize.query(
+        'UPDATE commerce.commerce_products SET created_by = :u, updated_at = NOW() WHERE id = :p AND store_id = :s',
+        { replacements: { u: profile.userId, p: productId, s: storeId } },
+    );
+    if (!updated.rowCount) throw new AppError('NOT_FOUND', 'Product not found', 404);
+    return { productId, memberNumber: formatMemberNumber(profile.memberNumber) };
+}
+
+// The small "sold by" card shown on a listing page. Null unless the owner is an approved seller.
+async function sellerCard(userId) {
+    if (!userId) return null;
+    const application = await CommerceSellerApplication.findOne({ where: { applicantUserId: userId, status: 'approved' }, attributes: ['id'] });
+    if (!application) return null;
+    const profile = await ensureProfile(userId);
+    const p = await present(profile);
+    return { memberNumber: p.memberNumber, displayName: p.displayName, profilePath: p.profilePath };
+}
+
+module.exports = { sellerCard, attributeProduct, getListings, ensureProfile, getMine, updateMine, getPublic, summariseSales, buildRoadmap, profileSlug };

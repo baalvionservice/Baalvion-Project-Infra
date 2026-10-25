@@ -19,7 +19,7 @@
  */
 import { authedFetch } from "@/integrations/supabase/client";
 
-export type GatewayProvider = "razorpay" | "payu" | "cashfree" | "crypto";
+export type GatewayProvider = "razorpay" | "payu" | "cashfree" | "paypal" | "crypto";
 
 export type MembershipTier = "founder" | "investor_partner";
 
@@ -127,8 +127,8 @@ function loadRazorpay(): Promise<void> {
  *
  * Returns how the hosted step ended — never whether money moved.
  */
-export async function startMembershipCheckout(tier: MembershipTier): Promise<CheckoutOutcome> {
-  const init = await post<CheckoutInit>("/billing/checkout", { tier });
+export async function startMembershipCheckout(tier: MembershipTier, provider?: GatewayProvider): Promise<CheckoutOutcome> {
+  const init = await post<CheckoutInit>("/billing/checkout", provider ? { tier, provider } : { tier });
   const cp = init.clientParams || {};
 
   // Test-mode tenants have no real provider order. Say so plainly rather than offering a
@@ -163,6 +163,15 @@ export async function startMembershipCheckout(tier: MembershipTier): Promise<Che
       });
       rzp.open();
     });
+  }
+
+  if (init.provider === "paypal") {
+    // PayPal is a redirect: the buyer approves on PayPal and returns to /membership?paypal=return&token=…,
+    // where capturePaypal() asks the server to capture. Leaving for PayPal proves nothing about payment.
+    const url = cp.approvalUrl;
+    if (!url) return { status: "failed", message: "PayPal did not return an approval link." };
+    window.location.href = url;
+    return { status: "redirecting", provider: "paypal", reference: init.orderId };
   }
 
   if (init.provider === "payu") {
@@ -207,6 +216,15 @@ export async function startMembershipCheckout(tier: MembershipTier): Promise<Che
   }
 
   return { status: "failed", message: `Unsupported payment provider: ${init.provider}` };
+}
+
+/**
+ * Ask the server to capture a PayPal order the buyer just approved. The token from the return URL is
+ * only a lookup key; the server captures and validates the amount before anything is granted.
+ */
+export async function capturePaypal(token: string): Promise<boolean> {
+  const out = await post<{ captured: boolean }>("/billing/paypal/capture", { token });
+  return out.captured === true;
 }
 
 /**

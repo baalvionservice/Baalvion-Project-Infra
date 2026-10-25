@@ -246,6 +246,14 @@ export async function moderateProduct(storeId: string, productId: string, action
   });
 }
 
+// Post a listing on a seller's behalf: it then shows on that seller's store page (e.g. HR-00000666).
+export async function assignProductToStore(storeId: string, productId: string, memberNumber: string): Promise<{ productId: string; memberNumber: string }> {
+  return commerceFetch<{ productId: string; memberNumber: string }>(`/stores/${storeId}/products/${productId}/seller`, {
+    method: 'PUT',
+    body: JSON.stringify({ memberNumber }),
+  });
+}
+
 // ── Store-scoped categories (seller manages their own store's tree) ─────────────────────────────
 
 export async function listStoreCategories(storeId: string): Promise<CommerceCategory[]> {

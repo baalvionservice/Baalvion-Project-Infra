@@ -148,6 +148,21 @@ export const PROVIDER_CATALOG: ProviderDef[] = [
     ],
   },
   {
+    provider: 'paypal',
+    category: 'payment',
+    label: 'PayPal',
+    description: 'PayPal checkout (Orders v2) — buyers pay with PayPal balance, cards or bank. Supports 24 currencies; INR is not one of them.',
+    fields: [
+      { key: 'mode', label: 'Mode', type: 'select', options: ['test', 'live'] },
+      { key: 'baseUrl', label: 'Base URL', placeholder: 'https://api-m.sandbox.paypal.com (test) / https://api-m.paypal.com (live)' },
+    ],
+    secretFields: [
+      { key: 'clientId', label: 'Client ID', placeholder: 'REST app client id' },
+      { key: 'clientSecret', label: 'Client Secret', placeholder: 'REST app secret' },
+      { key: 'webhookId', label: 'Webhook ID', placeholder: 'id of the dashboard webhook (webhooks fail closed without it)' },
+    ],
+  },
+  {
     provider: 'crypto',
     category: 'payment',
     label: 'Crypto (BTC / ETH / BNB / USDT / USDC)',

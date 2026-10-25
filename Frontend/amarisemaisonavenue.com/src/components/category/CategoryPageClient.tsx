@@ -154,7 +154,7 @@ export default function CategoryPageClient({
             {/* ── Page body ── */}
             <div className="max-w-[1200px] mx-auto px-1 lg:px-12 pt-10 lg:pt-14 pb-28">
                 <div className="flex flex-col lg:flex-row ">
-                    <h1 className=" md:hidden text-[24px] font-medium text-[#1a1a1a] tracking-tight leading-none mb-[18px]">
+                    <h1 className=" md:hidden text-[28px] font-serif font-normal text-gray-900 tracking-wide leading-none mb-[18px]">
                         {resolvedTitle}
                     </h1>
 
@@ -171,7 +171,7 @@ export default function CategoryPageClient({
                     <main className="flex-1 min-w-0 space-y-10 md:px-4">
                         {/* Page heading */}
                         <header>
-                            <h1 className="hidden md:flex text-[34px] font-medium text-[#1a1a1a] tracking-tight leading-none mb-[18px]">
+                            <h1 className="hidden md:flex text-[36px] font-serif font-normal text-gray-900 tracking-wide leading-none mb-[24px]">
                                 {resolvedTitle}
                             </h1>
 

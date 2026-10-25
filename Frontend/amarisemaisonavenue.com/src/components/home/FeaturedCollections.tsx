@@ -22,7 +22,7 @@ export function FeaturedCollections({
         <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-plum">
           The Maison Edit
         </span>
-        <h2 className="font-headline text-4xl font-bold italic text-gray-900 md:text-5xl">
+        <h2 className="font-headline text-4xl font-medium text-gray-900 md:text-5xl">
           Shop the Collections
         </h2>
       </div>
@@ -39,7 +39,7 @@ export function FeaturedCollections({
               sizes="(max-width: 768px) 50vw, 25vw"
             />
             <div className="mt-4 space-y-1 text-center">
-              <h3 className="font-headline text-lg font-bold italic text-gray-900">
+              <h3 className="font-headline text-lg font-medium text-gray-900">
                 {tile.title}
               </h3>
               {tile.subtitle && (

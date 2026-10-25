@@ -18,6 +18,7 @@ const SITE_ID = 'gti';
 // bank_transfer (NEFT/RTGS) the rail that actually carries the large tickets.
 const PROVIDER_RAIL = {
     razorpay: 'razorpay',
+    paypal: 'paypal',
     razorpayx: 'bank_transfer',
     bank: 'bank_transfer',
     bank_transfer: 'bank_transfer',

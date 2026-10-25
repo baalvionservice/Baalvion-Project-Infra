@@ -32,6 +32,7 @@ const GATEWAYS: { id: GatewaySlug; label: string; desc: string; Icon: typeof Cre
   { id: 'cashfree', label: 'Card · UPI · Netbanking', desc: 'Cashfree', Icon: Wallet },
   { id: 'stripe', label: 'International Card', desc: 'Stripe', Icon: CreditCard },
   { id: 'payu', label: 'International', desc: 'PayU · cards worldwide', Icon: Globe },
+  { id: 'paypal', label: 'PayPal', desc: 'PayPal · balance, cards & bank', Icon: Wallet },
   { id: 'bank', label: 'Bank Transfer', desc: 'Wire · settles in 1–2 days', Icon: Building2 },
 ];
 

@@ -34,8 +34,8 @@ const JournalComponent = ({countryCode}:{countryCode: string}) => {
                     <Sparkles className="w-5 h-5" />
                     <span className="text-[10px] font-bold tracking-[0.4em] uppercase">Maison Editorial</span>
                 </div>
-                <h1 className="text-7xl md:text-9xl font-headline font-bold italic">The Journal</h1>
-                <p className="text-xl text-muted-foreground font-light leading-relaxed max-w-2xl mx-auto italic">
+                <h1 className="text-5xl md:text-6xl font-serif font-normal text-gray-900 tracking-wide">The Journal</h1>
+                <p className="text-xl text-gray-500 font-light leading-relaxed max-w-2xl mx-auto">
                     "A testament to human excellence, exploring the artifacts, ateliers, and individuals who define contemporary luxury."
                 </p>
             </div>
@@ -49,7 +49,7 @@ const JournalComponent = ({countryCode}:{countryCode: string}) => {
                     >
                         <div className="relative aspect-[16/9] overflow-hidden bg-muted border border-border/40 flex items-center justify-center">
                             {/* Journal Card Box Placeholder */}
-                            <div className="text-[10px] font-bold tracking-[0.5em] text-gray-300 uppercase italic transition-transform duration-[2s] group-hover:scale-110">
+                            <div className="text-[10px] font-bold tracking-[0.5em] text-gray-400 uppercase transition-transform duration-[2s] group-hover:scale-110">
                                 Editorial Asset
                             </div>
                             <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors" />
@@ -65,8 +65,8 @@ const JournalComponent = ({countryCode}:{countryCode: string}) => {
                                 <span className="w-8 h-px bg-border" />
                                 <span className="text-muted-foreground text-[10px] uppercase tracking-widest">{ed.date}</span>
                             </div>
-                            <h2 className="text-4xl font-headline font-bold group-hover:text-primary transition-colors duration-500">{ed.title}</h2>
-                            <p className="text-muted-foreground font-light leading-relaxed italic">{ed.excerpt}</p>
+                            <h2 className="text-3xl font-serif font-normal text-gray-900 group-hover:text-black transition-colors duration-500">{ed.title}</h2>
+                            <p className="text-gray-500 font-light leading-relaxed">{ed.excerpt}</p>
                             <div className="pt-4 flex items-center text-[10px] font-bold tracking-[0.3em] uppercase group-hover:translate-x-4 transition-transform">
                                 Read Narrative <ArrowRight className="ml-2 w-3 h-3" />
                             </div>
@@ -82,11 +82,11 @@ const JournalComponent = ({countryCode}:{countryCode: string}) => {
             )}
 
             <div className="mt-60 pt-20 border-t border-border flex flex-col items-center space-y-12">
-                <h3 className="text-3xl font-headline font-bold italic">Bespoke Storytelling</h3>
-                <p className="text-muted-foreground max-w-xl text-center font-light leading-relaxed">
+                <h3 className="text-3xl font-serif font-normal text-gray-900">Bespoke Storytelling</h3>
+                <p className="text-gray-500 max-w-xl text-center font-light leading-relaxed">
                     Receive our quarterly hard-bound edition, a physical archive of the Maison's most evocative narratives.
                 </p>
-                <Button variant="outline" className="rounded-none border-foreground h-16 px-12 text-[10px] font-bold tracking-[0.4em]">
+                <Button variant="outline" className="rounded-none border-gray-900 text-gray-900 h-14 px-12 text-[10px] font-bold tracking-[0.4em] hover:bg-black hover:text-white transition-colors">
                     SUBSCRIBE TO THE ARCHIVE
                 </Button>
             </div>

@@ -22,6 +22,7 @@ const SITE_ID = 'proxy';
 const PROVIDER_RAIL = {
     razorpay: 'razorpay',
     payu: 'payu',
+    paypal: 'paypal',
     bank: 'bank_transfer',
     bank_transfer: 'bank_transfer',
 };

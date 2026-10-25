@@ -53,7 +53,7 @@ export function ServiceCards({ services, countryCode }: ServiceCardsProps) {
               <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-plum/5 text-gold transition-colors group-hover:bg-plum/10">
                 <Icon className="h-7 w-7" strokeWidth={1.4} />
               </span>
-              <h3 className="font-headline text-xl font-bold italic text-gray-900">
+              <h3 className="font-headline text-xl font-medium text-gray-900">
                 {service.title}
               </h3>
               <p className="max-w-xs text-[13px] font-light leading-relaxed text-gray-500">

@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
+import { CommunityJoinSection } from '@/components/layout/community-join';
 import { AppButton } from '@/components/ui/AppButton';
 import { ListingCard, Badge } from '@/components/ui/ListingCard';
 import { REGIONS } from '@/data/mockData';
@@ -669,6 +670,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <CommunityJoinSection />
 
       {/* ══════════════════════════════════════════════════════
           FINAL CTA — Hell Gate Banner

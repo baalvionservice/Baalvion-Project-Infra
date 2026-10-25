@@ -49,7 +49,7 @@ const SITE_SLUG = process.env.PAYMENT_SITE_SLUG || 'proxy-baalvionstack';
 // (which holds the keys + resolves the per-tenant vault). Contract (payment-service /v1/gateway/payments):
 //   header  Idempotency-Key: <key>   (REQUIRED — dedups a double-click/retry)
 //   body    { provider, method, amount(integer minor units), currency, orderRef?, customer?, metadata? }
-const GATEWAY_PROVIDERS = ['razorpay', 'stripe', 'payu', 'cashfree'];
+const GATEWAY_PROVIDERS = ['razorpay', 'stripe', 'payu', 'cashfree', 'paypal'];
 const GATEWAY_METHODS = ['CARD', 'UPI', 'NETBANKING', 'BANK'];
 // Public app origin — Cashfree orders carry return_url (SPA landing) + notify_url (our webhook).
 const PUBLIC_APP_URL = (process.env.PUBLIC_APP_URL || 'http://localhost:8080').replace(/\/$/, '');
@@ -57,6 +57,8 @@ const PUBLIC_APP_URL = (process.env.PUBLIC_APP_URL || 'http://localhost:8080').r
 // is ignored. This guarantees the amount (computed from the USD plan price) is always charged in the
 // right currency regardless of gateway (e.g. an INR-defaulting account can't turn $199 into ₹199).
 // International cards are accepted; the card network/bank performs any FX. Override via BILLING_CURRENCY.
+// PayPal sends the buyer back to the SPA; PUBLIC_APP_URL is unset in production, so this has its own default.
+const PAYPAL_APP_URL = (process.env.PAYPAL_APP_URL || process.env.PUBLIC_APP_URL || 'https://proxy.baalvionstack.com').replace(/\/$/, '');
 const CHARGE_CURRENCY = (process.env.BILLING_CURRENCY || 'USD').toUpperCase();
 
 router.post('/checkout', authMiddleware, checkoutLimiter, async (req, res) => {
@@ -65,7 +67,7 @@ router.post('/checkout', authMiddleware, checkoutLimiter, async (req, res) => {
     const method = String(body.method || '').toUpperCase();
     const { amount, currency, idempotencyKey, receipt, customer } = body;
     if (!GATEWAY_PROVIDERS.includes(provider)) {
-        return res.status(400).json({ error: { code: 'VALIDATION', message: 'provider must be razorpay, stripe, or payu' } });
+        return res.status(400).json({ error: { code: 'VALIDATION', message: 'provider must be razorpay, stripe, payu, cashfree, or paypal' } });
     }
     if (!GATEWAY_METHODS.includes(method)) {
         return res.status(400).json({ error: { code: 'VALIDATION', message: 'method must be CARD, UPI, NETBANKING, or BANK' } });
@@ -168,6 +170,13 @@ router.post('/checkout', authMiddleware, checkoutLimiter, async (req, res) => {
                         returnUrl: `${PUBLIC_APP_URL}/app/billing/checkout?cf=success`,
                         notifyUrl: `${PUBLIC_APP_URL}/v1/billing/webhook/cashfree`,
                     } : {}),
+                    // PayPal: the buyer approves on PayPal and lands back on the SPA with ?token=<order id>;
+                    // the SPA then asks POST /v1/billing/paypal/capture to capture it server-side.
+                    ...(provider === 'paypal' ? {
+                        returnUrl: `${PAYPAL_APP_URL}/app/billing/checkout?paypal=return`,
+                        cancelUrl: `${PAYPAL_APP_URL}/app/billing/checkout?paypal=cancel`,
+                        brandName: 'Baalvion Stack',
+                    } : {}),
                     // Stripe: a return_url switches the adapter to hosted Checkout (returns checkoutUrl).
                     // The Stripe webhook URL is set in the Stripe dashboard, not per-order.
                     ...(provider === 'stripe' ? {
@@ -194,7 +203,7 @@ router.post('/checkout', authMiddleware, checkoutLimiter, async (req, res) => {
             currency: data.currency,
             method: data.method,
             clientKey: cp.key || cp.publishableKey || null,
-            checkoutUrl: cp.checkoutUrl || null,
+            checkoutUrl: cp.checkoutUrl || cp.approvalUrl || null,
             clientParams: cp,
         });
     } catch (e) {
@@ -206,6 +215,29 @@ router.post('/checkout', authMiddleware, checkoutLimiter, async (req, res) => {
             return res.status(502).json({ error: { code: 'PAYMENT_UPSTREAM', message: 'payment-service unreachable' } });
         }
         return res.status(500).json({ error: { code: 'CHECKOUT_ERROR', message: e && e.message ? e.message : 'checkout failed' } });
+    }
+});
+
+// POST /v1/billing/paypal/capture { token } — the buyer is back from PayPal. The token is only a lookup
+// key: payment-service captures server-side and settles through its amount-validated path (the same
+// one PayPal's webhook uses), then fulfils the plan/credits. Idempotent: a reload re-reads the capture.
+router.post('/paypal/capture', authMiddleware, checkoutLimiter, async (req, res) => {
+    const token = req.body && req.body.token;
+    if (!token || typeof token !== 'string' || token.length > 64 || !/^[A-Za-z0-9_-]+$/.test(token)) {
+        return res.status(400).json({ error: { code: 'VALIDATION', message: 'token is required' } });
+    }
+    try {
+        const r = await fetch(`${PAYMENT_SERVICE_URL}/v1/gateway/payments/by-ref/paypal/${encodeURIComponent(token)}/capture?site=${encodeURIComponent(SITE_SLUG)}`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-internal-secret': INTERNAL_SECRET, 'x-internal-service': 'proxy-service' },
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) return res.status(r.status).json(d);
+        const data = d.data || d;
+        return res.json({ status: data.status, captured: String(data.status).toUpperCase() === 'CAPTURED' });
+    } catch (e) {
+        logger.error('[billing] paypal capture failed:', e && e.message);
+        return res.status(502).json({ error: { code: 'PAYMENT_UPSTREAM', message: 'payment-service unreachable' } });
     }
 });
 

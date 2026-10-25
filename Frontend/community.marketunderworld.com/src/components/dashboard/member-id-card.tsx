@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { Check, Copy, ExternalLink, Pencil } from "lucide-react"
+import { ArrowUpCircle, Check, Copy, ExternalLink, Pencil } from "lucide-react"
 import { NexusCard } from "@/components/ui/nexus-card"
 import { useToast } from "@/hooks/use-toast"
 import { setMyDisplayName, type MyMember } from "@/lib/api/members"
@@ -51,8 +51,11 @@ export function MemberIdCard({ member, onChange }: { member: MyMember; onChange:
           )}
         </div>
         <div className="flex flex-col items-start md:items-end gap-1 shrink-0">
+          <Link href="/access" className="inline-flex items-center gap-2 text-[11px] font-bold text-amber-300 uppercase tracking-widest hover:text-amber-200">
+            Upgrade membership <ArrowUpCircle className="w-3.5 h-3.5" />
+          </Link>
           <Link href={member.profilePath} className="inline-flex items-center gap-2 text-[11px] font-bold text-cyan-400 uppercase tracking-widest hover:text-cyan-300">
-            View public profile <ExternalLink className="w-3.5 h-3.5" />
+            See your profile as others see it <ExternalLink className="w-3.5 h-3.5" />
           </Link>
           <span className="font-mono text-[11px] text-gray-600">{member.profilePath}</span>
         </div>

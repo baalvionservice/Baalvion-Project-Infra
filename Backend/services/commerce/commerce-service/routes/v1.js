@@ -34,7 +34,7 @@ router.get('/commerce/media/:mediaId/raw', mediaServeController.serveMedia);
 // first so 'me' is never read as a member number.
 router.use('/commerce/members/me', authMiddleware, memberRoutes.me);
 // (exact path first: this one needs a signed-in member, the profile itself is public)
-router.use('/commerce/members', (req, res, next) => (/^\/[^/]+\/listings\/?$/.test(req.path) ? authMiddleware(req, res, next) : next()), memberRoutes.listings);
+router.use('/commerce/members', memberRoutes.listings);
 router.use('/commerce/members', memberRoutes.pub);
 
 // Public market registry (currency / tax / FX per supported country). No authMiddleware.

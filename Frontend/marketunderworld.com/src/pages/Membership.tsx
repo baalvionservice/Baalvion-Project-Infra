@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { useMembership } from "@/hooks/useMembership";
 import MainLayout from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { Check, Crown, Wallet, Briefcase, Users, ShieldCheck, Sparkles } from "lucide-react";
-import { fetchTiers, startMembershipCheckout, awaitMembership } from "@/lib/gatewayCheckout";
+import { fetchTiers, startMembershipCheckout, awaitMembership, capturePaypal, type GatewayProvider } from "@/lib/gatewayCheckout";
 
 const BENEFITS = [
   { icon: Wallet, text: "Full access to the investor directory — types, sectors, regions, check sizes" },
@@ -35,10 +35,38 @@ export default function Membership() {
     return () => { cancelled = true; };
   }, []);
 
-  const pay = async () => {
+  // PayPal return: ?paypal=return&token=<order id>. Capture happens on the server; the membership is
+  // granted by its fulfilment callback, so we then wait for the server to report it active.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const paypalToken = searchParams.get("paypal") === "return" ? searchParams.get("token") : null;
+  useEffect(() => {
+    if (!paypalToken) return;
+    let cancelled = false;
+    setSearchParams({}, { replace: true });
+    setPaying(true);
+    (async () => {
+      try {
+        const captured = await capturePaypal(paypalToken);
+        if (cancelled) return;
+        if (!captured) { toast.info("PayPal has not confirmed this payment yet. If you were charged, your membership will activate automatically."); return; }
+        const confirmed = await awaitMembership("founder");
+        await refresh();
+        if (confirmed) { toast.success("Payment confirmed — welcome aboard. Investor & deal access unlocked."); navigate("/investors"); }
+        else toast.info("Payment received. Your membership will activate as soon as it clears — this page updates automatically.");
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Could not confirm the PayPal payment");
+      } finally {
+        if (!cancelled) setPaying(false);
+      }
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paypalToken]);
+
+  const pay = async (provider?: GatewayProvider) => {
     setPaying(true);
     try {
-      const outcome = await startMembershipCheckout("founder");
+      const outcome = await startMembershipCheckout("founder", provider);
       if (outcome.status === "cancelled") return;
       if (outcome.status === "failed") { toast.error(outcome.message); return; }
       if (outcome.status === "redirecting") return; // the browser is leaving for the hosted page
@@ -108,9 +136,12 @@ export default function Membership() {
                   </li>
                 ))}
               </ul>
-              <Button variant="premium" size="lg" className="w-full" onClick={pay} disabled={paying || price === null}>
+              <Button variant="premium" size="lg" className="w-full" onClick={() => pay()} disabled={paying || price === null}>
                 <Sparkles className="w-4 h-4 mr-2" />
                 {paying ? "Processing payment…" : price === null ? "Loading price…" : `Continue to payment — $${price}`}
+              </Button>
+              <Button variant="outline" size="lg" className="w-full mt-3" onClick={() => pay("paypal")} disabled={paying || price === null}>
+                Pay with PayPal
               </Button>
               {priceError && (
                 <p className="text-center text-xs text-destructive mt-3">

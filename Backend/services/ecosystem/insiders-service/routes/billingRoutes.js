@@ -41,6 +41,14 @@ router.post('/checkout', authMiddleware, async (req, res, next) => {
     } catch (err) { return next(err); }
 });
 
+// The buyer returned from PayPal with ?token=<order id>. The token is only a lookup key: payment-service
+// captures and validates the amount, then calls /fulfill — the membership is never granted from here.
+router.post('/paypal/capture', authMiddleware, async (req, res, next) => {
+    try {
+        return res.json({ success: true, data: await billing.capturePaypal(req.body && req.body.token) });
+    } catch (err) { return next(err); }
+});
+
 /**
  * Internal fulfilment callback from payment-service.
  *

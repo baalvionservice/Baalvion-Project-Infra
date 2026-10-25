@@ -14,7 +14,7 @@ import { useRazorpayCheckout } from "@/lib/billing/use-razorpay-checkout";
 export function PricingCards({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
   const { isAuthenticated } = useAuthSDK();
-  const { checkout, isProcessing, error } = useRazorpayCheckout({
+  const { checkout, checkoutWithPaypal, isProcessing, error } = useRazorpayCheckout({
     onSuccess: () => router.push("/dashboard/billing?upgraded=1"),
   });
   const visiblePlans = compact ? plans.filter((plan) => plan.name !== "Enterprise") : plans;
@@ -55,7 +55,7 @@ export function PricingCards({ compact = false }: { compact?: boolean }) {
               </ul>
             </CardContent>
             <CardFooter>
-              <PlanCta plan={plan} isAuthenticated={isAuthenticated} isProcessing={isProcessing} onCheckout={checkout} />
+              <PlanCta plan={plan} isAuthenticated={isAuthenticated} isProcessing={isProcessing} onCheckout={checkout} onPaypal={checkoutWithPaypal} />
             </CardFooter>
           </Card>
         ))}
@@ -69,11 +69,13 @@ function PlanCta({
   isAuthenticated,
   isProcessing,
   onCheckout,
+  onPaypal,
 }: {
   plan: Plan;
   isAuthenticated: boolean;
   isProcessing: boolean;
   onCheckout: (slug: NonNullable<Plan["slug"]>) => void;
+  onPaypal: (slug: NonNullable<Plan["slug"]>) => void;
 }) {
   const variant = plan.highlighted ? "default" : "outline";
 
@@ -99,9 +101,14 @@ function PlanCta({
     );
   }
   return (
-    <Button className="w-full" variant={variant} disabled={isProcessing} onClick={() => onCheckout(plan.slug!)}>
-      {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-      {plan.cta}
-    </Button>
+    <div className="w-full space-y-2">
+      <Button className="w-full" variant={variant} disabled={isProcessing} onClick={() => onCheckout(plan.slug!)}>
+        {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
+        {plan.cta}
+      </Button>
+      <Button className="w-full" variant="ghost" size="sm" disabled={isProcessing} onClick={() => onPaypal(plan.slug!)}>
+        Pay with PayPal
+      </Button>
+    </div>
   );
 }

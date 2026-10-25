@@ -3,12 +3,13 @@ const crypto = require('crypto');
 const { z } = require('zod');
 const razorpayBilling = require('../services/razorpayBillingService');
 const gatewayBilling = require('../services/gatewayBillingService');
+const paypalBilling = require('../services/paypalBillingService');
 const { sendSuccess } = require('../utils/response');
 const { AppError } = require('../utils/errors');
 const logger = require('../utils/logger');
 
 const planParamSchema = z.object({ plan: z.enum(['starter', 'growth', 'pro']) });
-const checkoutQuerySchema = z.object({ provider: z.enum(['razorpay', 'payu', 'cashfree']).default('razorpay') });
+const checkoutQuerySchema = z.object({ provider: z.enum(['razorpay', 'payu', 'cashfree', 'paypal']).default('razorpay') });
 
 // Public — the marketing site polls this to decide whether to show/hide the launch-offer banner
 // and how many spots are left. Real, Redis-backed count (see razorpayBillingService), not decor.
@@ -29,6 +30,7 @@ exports.createCheckoutOrder = async (req, res) => {
     const args = { orgId, planSlug: parsedPlan.data.plan, customerEmail: req.auth?.email };
     const order = parsedQuery.data.provider === 'payu' ? await gatewayBilling.createPayuCheckoutOrder(args)
         : parsedQuery.data.provider === 'cashfree' ? await gatewayBilling.createCashfreeCheckoutOrder(args)
+        : parsedQuery.data.provider === 'paypal' ? await paypalBilling.createPaypalCheckoutOrder(args)
         : await razorpayBilling.createCheckoutOrder(args);
     sendSuccess(req, res, order, 201);
 };
@@ -45,6 +47,32 @@ exports.handlePayuReturn = async (req, res) => {
     // PayU's browser return posts here too (not just the server-to-server one on some setups);
     // redirect the browser back to the pricing page regardless of outcome, same as ctm-service.
     res.redirect(303, process.env.PAYU_REDIRECT_URL || 'https://baalvion-intelligence.com/pricing');
+};
+
+// PayPal return (?token=<order id>): the buyer's browser, no bearer token. Capture + fulfilment are
+// server-side; the redirect carries only a status flag for the pricing page.
+exports.handlePaypalReturn = async (req, res) => {
+    const base = process.env.PAYPAL_REDIRECT_URL || 'https://signal.baalvion.com/dashboard/billing';
+    try {
+        const out = await paypalBilling.handlePaypalReturn(String(req.query.token || ''));
+        return res.redirect(303, `${base}?paypal=${out.ok ? 'success' : out.pending ? 'pending' : 'failed'}`);
+    } catch (err) {
+        logger.error({ err: err.message }, '[paypal-billing] return handler error');
+        return res.redirect(303, `${base}?paypal=failed`);
+    }
+};
+
+// PayPal webhook — JSON body, verified through PayPal's verify-webhook-signature API.
+exports.handlePaypalWebhook = async (req, res) => {
+    try {
+        const raw = Buffer.isBuffer(req.body) ? req.body.toString('utf8') : JSON.stringify(req.body || {});
+        await paypalBilling.handlePaypalWebhook({ headers: req.headers, event: JSON.parse(raw || '{}') });
+        return res.status(200).json({ received: true });
+    } catch (err) {
+        if (err && err.statusCode === 401) return res.status(401).json({ error: 'invalid signature' });
+        logger.error({ err: err.message }, '[paypal-billing] webhook handler error');
+        return res.status(500).json({ error: 'temporary processing error' });
+    }
 };
 
 // Cashfree signs the RAW request body — mounted with express.raw() in index.js.

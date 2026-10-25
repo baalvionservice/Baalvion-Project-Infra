@@ -9,6 +9,8 @@ const { createProductSchema, updateProductSchema, bulkUpdateSchema, importProduc
 const { createVariantSchema, updateVariantSchema, pricingSchema } = require('../validators/variantSchemas');
 const { updateMediaSchema, reorderMediaSchema } = require('../validators/mediaSchemas');
 
+const memberSvc = require('../service/memberService');
+const { sendSuccess } = require('../utils/response');
 const { ownProductOnMarketplace } = require('../middleware/marketplaceGuard');
 
 const router = Router({ mergeParams: true });
@@ -22,6 +24,10 @@ router.get('/:productId', loadStoreRole, ownProductOnMarketplace, productCtrl.ge
 router.patch('/:productId', loadStoreRole, requireStoreRole('content_editor'), requireProductOwner(), validate(updateProductSchema), productCtrl.updateProduct);
 router.delete('/:productId', loadStoreRole, requireStoreRole('commerce_manager'), requireProductOwner(), productCtrl.deleteProduct);
 router.post('/:productId/publish', loadStoreRole, requireStoreRole('commerce_manager'), requireProductOwner(), productCtrl.publishProduct);
+router.put('/:productId/seller', loadStoreRole, requireStoreRole('store_admin'), (req, res, next) => {
+    memberSvc.attributeProduct(req.params.storeId, req.params.productId, req.body && req.body.memberNumber)
+        .then((data) => sendSuccess(req, res, data)).catch(next);
+});
 router.post('/:productId/duplicate', loadStoreRole, requireStoreRole('content_editor'), requireProductOwner(), productCtrl.duplicateProduct);
 
 router.get('/:productId/variants', loadStoreRole, ownProductOnMarketplace, variantCtrl.listVariants);

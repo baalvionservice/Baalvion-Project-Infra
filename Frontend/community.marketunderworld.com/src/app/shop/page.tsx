@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MarketplaceGate } from "@/components/access/marketplace-gate";
 import { getStorefrontDepartments, getStorefrontCategories } from "@/lib/api/commerce";
 
 export const metadata: Metadata = {
@@ -8,7 +9,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/shop" },
 };
 
-export default async function ShopIndexPage() {
+export default function ShopIndexPage() {
+  return <MarketplaceGate returnTo="/shop"><ShopIndexContent /></MarketplaceGate>;
+}
+
+async function ShopIndexContent() {
   const [departments, categories] = await Promise.all([getStorefrontDepartments(), getStorefrontCategories()]);
 
   return (

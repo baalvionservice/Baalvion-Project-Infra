@@ -19,7 +19,7 @@ const SITE_ID = 'law';
 
 // The only rail this site is granted. An unmapped provider returns undefined and the spine
 // refuses the record rather than filing it under a rail the payment did not use.
-const PROVIDER_RAIL = { razorpay: 'razorpay' };
+const PROVIDER_RAIL = { razorpay: 'razorpay', paypal: 'paypal' };
 const railFor = (provider) => PROVIDER_RAIL[String(provider || '').toLowerCase()];
 
 function isEnabled() {

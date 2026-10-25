@@ -185,35 +185,37 @@ const generateSEOContent = () => {
 
   const topics = [
     {
-      title: "The Architecture of Time",
-      category: "Artisanal",
-      keyword: "luxury watch investment",
+      title: "The Hermès Birkin: A Century of Unrivaled Craftsmanship",
+      category: "Heritage Collection",
+      keyword: "hermes birkin history",
+      excerpt: "From a chance encounter on a flight to London to the pinnacle of luxury, explore the meticulous artistry behind the world's most coveted handbag.",
+      content: "The story of the Hermès Birkin is one of legend. Born from a chance conversation between actress Jane Birkin and Hermès chief executive Jean-Louis Dumas on a flight from Paris to London in 1983, it represents the absolute zenith of artisanal leatherwork. Jane complained she couldn't find a leather weekend bag she liked, and Dumas, inspired, sketched a supple and spacious rectangular holdall right there on an airplane sickness bag. The rest is sartorial history.\n\nEach Birkin bag requires up to 48 hours of meticulous hand-stitching, pounding, painting, and polishing by a single master artisan in the Hermès ateliers in Pantin, France. This single-craftsman approach ensures that no two bags are entirely identical—each carries the invisible, unique signature of its maker. \n\nThe Birkin is not merely an accessory; it is a canvas of human dedication, utilizing only the top 1% of leathers globally. The saddle stitch—a technique developed by Hermès for equestrian harnesses in the 1800s—is employed with two needles simultaneously, ensuring that even if one thread breaks, the integrity of the bag holds. It is this absolute refusal to compromise on time or material that elevates the Birkin from a handbag into a generational heirloom.",
+      image: "https://images.unsplash.com/photo-1584916201218-f4242ceb4809?q=80&w=1200&auto=format&fit=crop"
     },
     {
-      title: "Haute Couture: A Human Dialogue",
-      category: "Seasonal",
-      keyword: "bespoke couture trends",
+      title: "Decoding the Chanel Classic Flap: Anatomy of an Icon",
+      category: "Atelier Insights",
+      keyword: "chanel classic flap investment",
+      excerpt: "An intimate look into the interlocking CCs, the diamond quilting, and why the Classic Flap remains the gold standard of timeless elegance.",
+      content: "Introduced by Karl Lagerfeld in 1983 as a modern update to Coco Chanel's original 2.55 (created in February 1955), the Classic Flap is instantly recognizable. Lagerfeld made two brilliant modifications: he added the interlocking CC turn-lock clasp—which has since become the most potent symbol of modern luxury—and wove leather through the chain strap.\n\nIts signature diamond quilting was originally inspired by the quilted jackets worn by stable boys at the racetracks Coco frequented. Beyond its aesthetic appeal, this technique gives the bag exceptional structural integrity, allowing the supple lambskin or robust caviar calfskin to hold its precise shape for decades.\n\nToday, the Classic Flap stands as one of the most robust sartorial investments on the market, appreciating in retail value year over year. But its true value lies in its undisputed chic—a bag that transitions flawlessly from a daytime board meeting to an evening gala. It is a masterclass in proportion, history, and restraint.",
+      image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=1200&auto=format&fit=crop"
     },
     {
-      title: "The Soul of Silk",
-      category: "Artisanal",
-      keyword: "heritage silk craft",
-    },
-    {
-      title: "Opaque Brilliance: Diamonds of the Future",
-      category: "Artisanal",
-      keyword: "rare diamond collecting",
-    },
-    {
-      title: "Atelier Secrets: Bond Street",
-      category: "City Edit",
-      keyword: "London luxury shopping guide",
-    },
-    {
-      title: "The Midnight Collection Narrative",
+      title: "The Allure of Exotic Leathers: Crocodile, Alligator, and Ostrich",
       category: "VIP Exclusive",
-      keyword: "limited edition luxury apparel",
+      keyword: "exotic leather luxury bags",
+      excerpt: "Understanding the rarity, sourcing, and distinct aesthetic characteristics that elevate exotic skin handbags into museum-worthy collectibles.",
+      content: "Exotic leathers are the crown jewels of any serious collection. The process of sourcing, tanning, and crafting an exotic piece is profoundly complex, requiring a level of expertise found only in the most elite European ateliers. \n\nThe symmetrical scales of Porosus Crocodile, sourced primarily from Australia, are prized for their uniform perfection and are often finished in a high-shine 'Lisse' agate polish. The American Alligator, distinguished by its lack of umbilical scar and slightly more irregular scaling, offers a deeply rich texture when finished in matte. Ostrich leather, with its unique quill follicles, requires months of specialized tanning and is uniquely resilient, darkening gracefully over time.\n\nAcquiring an exotic piece is a testament to patience and connoisseurship. Because these materials are strictly regulated by CITES (Convention on International Trade in Endangered Species) and are immensely difficult to color-match and construct, production numbers remain astronomically low. To hold an exotic Hermès or Chanel is to hold a masterwork of rarity—a collision of nature's beauty and human exactitude.",
+      image: "https://images.unsplash.com/photo-1591561954557-26941169b49e?q=80&w=1200&auto=format&fit=crop"
     },
+    {
+      title: "Preserving Provenance: The Art of Luxury Authentication",
+      category: "Curator's Desk",
+      keyword: "luxury bag authentication",
+      excerpt: "Step inside our authentication laboratory to see how our master curators verify date stamps, hardware weight, and stitching tension.",
+      content: "Authentication is both an exact science and an intuitive art. Our master curators utilize microscopic analysis to verify blind stamps, evaluate the exact tension of a saddle stitch, and measure the precise alloy weight of the palladium or gold hardware. \n\nProvenance is everything; without it, prestige is hollow. We trace the lineage of every artifact, verifying original receipts, CITES documentation, and boutique purchase histories. This rigorous standard guarantees that every piece in the Amarisé registry is absolutely beyond question, allowing our clients to acquire with absolute confidence.",
+      image: "https://images.unsplash.com/photo-1550005809-91ad75fb315f?q=80&w=1200&auto=format&fit=crop"
+    }
   ];
 
   const countryCodes: CountryCode[] = ["us", "uk", "ae", "in", "sg"];
@@ -224,18 +226,18 @@ const generateSEOContent = () => {
 
     editorials.push({
       id: `seo-ed-${i}`,
-      title: `${topic.title} in ${COUNTRIES[country].name}`,
-      excerpt: `An exploration of ${topic.keyword} within the global Maison context.`,
-      content: `In the heart of our global ateliers, the pursuit of ${topic.keyword} remains a dialogue between human brilliance and timeless heritage. Whether observing the craftsmanship in ${COUNTRIES[country].office?.city}, the standard of the absolute is never compromised.`,
-      imageUrl: `https://picsum.photos/seed/amarise-seo-${i}/1200/800`,
+      title: topic.title,
+      excerpt: topic.excerpt,
+      content: topic.content,
+      imageUrl: topic.image,
       category: topic.category as any,
       country: country,
       author: "Elena Vance",
       date: "2024-03-01",
-      isVip: i % 10 === 0,
+      isVip: topic.category === "VIP Exclusive",
       featuredProducts: [`prod-${i}`, `prod-${i + 1}`],
       targetKeyword: topic.keyword,
-      metaDescription: `Discover the expert perspective on ${topic.keyword} at Maison Amarisé. Local context for ${COUNTRIES[country].name}.`,
+      metaDescription: `Discover the expert perspective on ${topic.keyword} at Maison Amarisé.`,
       contentOutline: [
         "The Heritage of Craft",
         "Modern Market Dynamics",
@@ -568,15 +570,14 @@ export const FX_RATES: FXRate[] = [
  */
 export const HOMEPAGE_FALLBACK: HomepageContent = {
   hero: {
-    eyebrow: "Maison Amarisé · Est. 2025",
-    title: "The Art of Authenticated Luxury",
-    subtitle:
-      "Rare and pre-owned Hermès, Chanel and fine jewelry — every piece authenticated in-house before it is listed.",
-    ctaLabel: "Discover New Arrivals",
+    eyebrow: "",
+    title: "",
+    subtitle: "",
+    ctaLabel: "SHOP NEW ARRIVALS",
     ctaHref: "/category/new-arrivals-handbags",
-    secondaryCtaLabel: "Sell or Consign",
-    secondaryCtaHref: "/how-to-sell",
-    image: "",
+    secondaryCtaLabel: "",
+    secondaryCtaHref: "",
+    image: "https://images.unsplash.com/photo-1584916201218-f4242ceb4809?q=80&w=2940&auto=format&fit=crop",
   },
   announcements: [
     "Complimentary white-glove delivery worldwide",

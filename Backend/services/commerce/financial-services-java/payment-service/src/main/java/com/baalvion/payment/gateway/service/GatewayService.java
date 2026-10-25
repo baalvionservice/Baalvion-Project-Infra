@@ -158,11 +158,45 @@ public class GatewayService {
   }
 
   public GatewayPaymentResponse capture(String site, UUID id) {
-    GatewayPayment payment = loadScoped(site, id);
+    return captureCharge(loadScoped(site, id));
+  }
 
+  /**
+   * Capture by the provider's own reference (e.g. the PayPal order id the buyer is redirected back
+   * with). Scoped to the caller's site like every other lookup.
+   */
+  public GatewayPaymentResponse captureByRef(String site, String provider, String providerRef) {
+    GatewayPayment payment = repository
+      .findByWebsiteSlugAndProviderAndProviderRef(slugOf(site), provider.toLowerCase(Locale.ROOT), providerRef)
+      .orElseThrow(() -> new IllegalArgumentException("Gateway payment not found: " + providerRef));
+    return captureCharge(payment);
+  }
+
+  private GatewayPaymentResponse captureCharge(GatewayPayment payment) {
+    UUID id = payment.getId();
     PaymentGateway gateway = registry.resolve(payment.getProvider());
     ProviderConfig cfg = resolver.resolve(siteOf(payment), payment.getProvider());
     GatewayChargeResponse charge = gateway.capture(payment.getProviderRef(), cfg);
+
+    // A provider that reports what it captured (PayPal) settles through the SAME amount-validated,
+    // deduplicated path as a webhook, so a server-side capture fulfils the order exactly once and a
+    // short or wrong-currency capture is refused instead of being marked paid.
+    Map<String, String> facts = charge.clientParams();
+    if (charge.status() == GatewayStatus.CAPTURED && facts.get("captureId") != null
+        && facts.get("capturedAmountMinor") != null) {
+      String capturedCurrency = facts.get("capturedCurrency");
+      if (capturedCurrency == null || !capturedCurrency.equalsIgnoreCase(payment.getCurrency())) {
+        throw new WebhookAmountMismatchException(
+          "Captured currency " + capturedCurrency + " != charge currency " + payment.getCurrency() + " for charge " + id);
+      }
+      Map<String, Object> payload = new java.util.LinkedHashMap<>();
+      payload.put("currency", capturedCurrency);
+      payload.put("providerPaymentId", facts.get("captureId"));
+      WebhookResult settled = new WebhookResult(payment.getProvider(), payment.getProviderRef(), facts.get("captureId"),
+        "payment.captured", GatewayStatus.CAPTURED, new BigDecimal(facts.get("capturedAmountMinor")), payload);
+      applyVerifiedResult(siteOf(payment), payment.getProvider(), settled);
+      return GatewayPaymentResponse.from(repository.findById(id).orElse(payment));
+    }
 
     payment.setStatus(charge.status());
     if (charge.rawResponse() != null) {

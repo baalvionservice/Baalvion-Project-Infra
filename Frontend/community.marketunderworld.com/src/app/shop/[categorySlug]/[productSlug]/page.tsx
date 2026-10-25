@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getStorefrontProduct, getRelatedProducts } from "@/lib/api/commerce";
 import { Breadcrumbs } from "@/components/shop/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
+import Link from "next/link";
 import { ProductDetailClient } from "@/components/shop/ProductDetailClient";
 
 interface PageProps {
@@ -77,6 +78,13 @@ export default async function ProductDetailPage({ params }: PageProps) {
           { label: product.name },
         ]}
       />
+      {product.seller && (
+        <p className="text-sm text-gray-400">
+          Sold by <Link href={product.seller.profilePath} className="font-semibold text-white hover:underline">{product.seller.displayName}</Link>
+          {" · "}Store #{Number(product.seller.memberNumber.replace(/\D/g, ""))}
+          {" · "}<Link href={product.seller.profilePath} className="text-cyan-400 hover:underline">Visit store</Link>
+        </p>
+      )}
       <ProductDetailClient product={product} related={related} categorySlug={categorySlug} />
     </div>
   );

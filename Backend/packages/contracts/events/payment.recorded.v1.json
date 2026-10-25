@@ -117,7 +117,7 @@
         "provider": {
           "type": "string",
           "minLength": 1,
-          "description": "The PSP that handled it (razorpay, stripe, payu, cashfree, crypto, bank)."
+          "description": "The PSP that handled it (razorpay, stripe, payu, cashfree, paypal, crypto, bank)."
         },
         "rail": {
           "enum": [
@@ -125,6 +125,7 @@
             "payu",
             "stripe",
             "cashfree",
+            "paypal",
             "bank_transfer",
             "crypto"
           ],

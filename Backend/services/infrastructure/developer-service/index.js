@@ -35,6 +35,9 @@ app.post('/v1/billing/razorpay-webhook', express.raw({ type: 'application/json' 
 app.post('/v1/billing/cashfree-webhook', express.raw({ type: 'application/json' }), billingController.handleCashfreeWebhook);
 // PayU has no signature header — it form-POSTs the result back (verified by reverse SHA-512
 // hash), so this route needs urlencoded body parsing, not JSON.
+app.post('/v1/billing/paypal-webhook', express.raw({ type: '*/*' }), billingController.handlePaypalWebhook);
+app.get('/v1/billing/paypal-return', billingController.handlePaypalReturn);
+app.get('/v1/billing/paypal-return/cancel', (req, res) => res.redirect(303, `${process.env.PAYPAL_REDIRECT_URL || 'https://signal.baalvion.com/dashboard/billing'}?paypal=cancelled`));
 app.post('/v1/billing/payu-webhook', express.urlencoded({ extended: false }), billingController.handlePayuReturn);
 app.use(express.json({ limit: '2mb' }));
 app.use(requestContext);

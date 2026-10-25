@@ -1,8 +1,6 @@
 @import '@baalvion/design/base.css';
-/* NOTE: "Ivy Ora" and "Avenir" are premium foundry fonts, NOT hosted on Google Fonts —
-   those @import URLs always 404'd (ORB-blocked in the browser console) and never loaded.
-   Headlines fall back to the serif stack and body text to Inter (loaded via next/font in
-   the root layout). Removed the dead imports to keep the production console clean. */
+@import url('https://fonts.cdnfonts.com/css/avenir');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -95,7 +93,7 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: var(--font-inter), system-ui, sans-serif;
+    font-family: 'Avenir', sans-serif;
   }
 
   /* Heading tags use the display serif (Newsreader via next/font). */
@@ -105,7 +103,9 @@
   h4,
   h5,
   h6 {
-    font-family: var(--font-serif), Newsreader, "Iowan Old Style", Palatino, Georgia, serif;
+    font-family: 'Playfair Display', serif;
+    font-weight: 500;
+    font-style: normal;
     /* Force lining figures so prices do not sit as old-style, and let the opsz axis follow the
        rendered size so the display cut is used large and the text cut small. */
     font-optical-sizing: auto;
@@ -189,7 +189,7 @@
   li,
   td,
   th {
-    font-family: var(--font-inter), system-ui, sans-serif;
+    font-family: 'Avenir', sans-serif;
   }
 }
 

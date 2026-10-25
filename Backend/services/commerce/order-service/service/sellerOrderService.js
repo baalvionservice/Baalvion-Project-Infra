@@ -52,7 +52,7 @@ async function listSellerOrders(storeId, sellerUserId, { limit = 50 } = {}) {
             name: [r.firstName, r.lastName].filter(Boolean).join(' ') || null,
             email: r.email || null,
             phone: r.phone || null,
-            memberNumber: r.buyerMemberNumber ? `HR-${r.buyerMemberNumber}` : null,
+            memberNumber: r.buyerMemberNumber ? `HR-${String(r.buyerMemberNumber).padStart(8, '0')}` : null,
             paidOrders: r.buyerPaidOrders || 0,
             ratingAverage: r.buyerRatingAverage,
             ratingCount: r.buyerRatingCount || 0,

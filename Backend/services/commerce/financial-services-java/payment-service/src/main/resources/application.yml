@@ -169,6 +169,11 @@ app:
       merchant-key: ${PAYU_MERCHANT_KEY:}
       merchant-salt: ${PAYU_MERCHANT_SALT:}
       base-url: ${PAYU_BASE_URL:https://secure.payu.in}
+    paypal:
+      client-id: ${PAYPAL_CLIENT_ID:}
+      client-secret: ${PAYPAL_CLIENT_SECRET:}
+      webhook-id: ${PAYPAL_WEBHOOK_ID:}
+      base-url: ${PAYPAL_BASE_URL:https://api-m.sandbox.paypal.com}
     # Crypto (USDT-TRC20 / ETH-BEP20 / BTC) — NON-CUSTODIAL. These are the merchant's OWN
     # public receiving addresses (never a private key), injected at deploy time like every
     # other provider credential above. No mock/live split beyond the shared app.psp.mock flag.

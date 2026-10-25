@@ -19,6 +19,10 @@
  *   SITE_SLUG=control-the-market PAYMENT_PROVIDER=payu PAYMENT_MODE=live \
  *   PAYU_MERCHANT_KEY=... PAYU_MERCHANT_SALT=... node scripts/loadPaymentProvider.cjs
  *
+ *   # PayPal (PAYPAL_WEBHOOK_ID optional until the dashboard webhook exists; PAYMENT_MODE=live = production):
+ *   SITE_SLUG=gti PAYMENT_PROVIDER=paypal PAYMENT_MODE=live \
+ *   PAYPAL_CLIENT_ID=... PAYPAL_CLIENT_SECRET=... node scripts/loadPaymentProvider.cjs
+ *
  *   # Cashfree (webhook signature verified with the clientSecret):
  *   SITE_SLUG=control-the-market PAYMENT_PROVIDER=cashfree PAYMENT_MODE=live \
  *   CASHFREE_CLIENT_ID=... CASHFREE_CLIENT_SECRET=... node scripts/loadPaymentProvider.cjs
@@ -52,6 +56,13 @@ function secretsFor(provider) {
     if (provider === 'cashfree') {
         // Cashfree verifies webhooks with the clientSecret (no separate webhook secret).
         return { clientId: env('CASHFREE_CLIENT_ID'), clientSecret: env('CASHFREE_CLIENT_SECRET') };
+    }
+    if (provider === 'paypal') {
+        // clientId/clientSecret from the REST app; webhookId is the id of the webhook registered in the
+        // PayPal dashboard — without it webhooks fail closed (the buyer-return capture still works).
+        const out = { clientId: env('PAYPAL_CLIENT_ID'), clientSecret: env('PAYPAL_CLIENT_SECRET') };
+        if (process.env.PAYPAL_WEBHOOK_ID) out.webhookId = process.env.PAYPAL_WEBHOOK_ID;
+        return out;
     }
     console.error(`Unsupported PAYMENT_PROVIDER: ${provider}`); process.exit(2);
 }

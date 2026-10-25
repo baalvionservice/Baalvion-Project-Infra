@@ -49,7 +49,7 @@ export function BillingView() {
   useEffect(() => {
     if (autoCheckoutFired.current) return;
     const params = new URLSearchParams(window.location.search);
-    if (params.has("upgraded")) setJustUpgraded(true);
+    if (params.has("upgraded") || params.get("paypal") === "success") setJustUpgraded(true);
     const plan = PAID_PLAN_SLUGS.find((slug) => slug === params.get("plan"));
     if (plan) {
       autoCheckoutFired.current = true;

@@ -1,3 +1,5 @@
+import Image from "next/image";
+import Link from "next/link";
 import { getCommunities, getCommunity, type CommunityDetail } from "@/lib/api/community";
 import { CommunityCard } from "@/components/forums/community-card";
 import { XenCategoryTable } from "@/components/forums/xen-category-table";

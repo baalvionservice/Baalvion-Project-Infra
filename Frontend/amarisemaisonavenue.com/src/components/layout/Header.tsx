@@ -399,8 +399,8 @@ export const Header = () => {
   return (
     <>
       {/* ─── LAYER 1: Announcement / Promo Ticker ─── */}
-      <div className="bg-cream text-black hidden sm:block">
-        <div className="flex items-center justify-center h-7 px-4 gap-4">
+      <div className="bg-black text-white hidden sm:block">
+        <div className="flex items-center justify-center h-8 px-4 gap-4">
           <button
             className="opacity-50 hover:opacity-100 transition-opacity p-1"
             onClick={() =>
@@ -725,10 +725,10 @@ export const Header = () => {
                   <Link
                     href={link.href}
                     className={cn(
-                      "relative h-full flex items-center px-4 text-[11px] font-semibold tracking-[0.14em] uppercase transition-colors duration-150",
+                      "relative h-full flex items-center px-4 text-[12px] font-normal tracking-[0.1em] uppercase transition-colors duration-150",
                       hoveredLink === link.id
-                        ? "text-black"
-                        : "text-black hover:text-black"
+                        ? "text-gray-600"
+                        : "text-black hover:text-gray-600"
                     )}
                   >
                     {link.name}

@@ -9,9 +9,11 @@
 //                                                razorpay → { keyId, keySecret, webhookSecret }
 //                                                payu     → { merchantKey, merchantSalt } + config.mode/baseUrl
 //                                                cashfree → { clientId, clientSecret } + config.mode/baseUrl
+//                                                paypal   → { clientId, clientSecret, webhookId } + config.mode/baseUrl
 //   Env fallback (dev only): STRIPE_*, RAZORPAY_*, PAYU_MERCHANT_KEY/SALT, CASHFREE_CLIENT_ID/SECRET
 const crypto = require('crypto');
 const { Money } = require('@baalvion/money');
+const { createClient: createPayPalClient, buildCreds: buildPayPalCreds } = require('./paypalClient');
 
 const SITE_SLUG = process.env.PAYMENT_SITE_SLUG || 'control-the-market';
 const CMS_BASE_URL = process.env.CMS_BASE_URL || '';            // e.g. http://cms-service:3011/api/v1
@@ -20,7 +22,7 @@ const VAULT_TTL_MS = 60_000;
 const CASHFREE_API_VERSION = '2023-08-01';
 
 // Which providers checkout can offer (vault- or env-configured). Order = preference for the default.
-const PROVIDERS = ['stripe', 'razorpay', 'payu', 'cashfree'];
+const PROVIDERS = ['stripe', 'razorpay', 'payu', 'cashfree', 'paypal'];
 
 // PayU is a redirect/form-POST flow with SHA-512 hash auth — faithful port of the platform's proven
 // adapter (Java PayUGateway / proxy payu.js). The 11-pipe block is PayU's empty-udf field sequence.
@@ -102,6 +104,7 @@ async function resolveConfig(provider) {
         if (provider === 'razorpay' && s.keyId && s.keySecret) return { source: 'vault', keyId: s.keyId, keySecret: s.keySecret, webhookSecret, mode };
         if (provider === 'payu' && s.merchantKey && s.merchantSalt) return { source: 'vault', merchantKey: s.merchantKey, merchantSalt: s.merchantSalt, baseUrl, webhookSecret, mode };
         if (provider === 'cashfree' && s.clientId && s.clientSecret) return { source: 'vault', clientId: s.clientId, clientSecret: s.clientSecret, baseUrl, webhookSecret, mode };
+        if (provider === 'paypal' && s.clientId && s.clientSecret) return { source: 'vault', clientId: s.clientId, clientSecret: s.clientSecret, webhookId: s.webhookId || cfg.webhookId || '', baseUrl, mode };
     }
     // CTM_-prefixed names take priority: app-ecosystem's shared .env also backs mining/real-estate/
     // brand-connector/about, and the SAME shared .env is what proxy/order/order-execution read too —
@@ -123,8 +126,20 @@ async function resolveConfig(provider) {
         const clientSecret = process.env.CTM_CASHFREE_CLIENT_SECRET || process.env.CASHFREE_CLIENT_SECRET;
         if (provider === 'cashfree' && clientId && clientSecret) return { source: 'env', clientId, clientSecret, baseUrl: process.env.CTM_CASHFREE_BASE_URL || process.env.CASHFREE_BASE_URL || '', webhookSecret: '', mode: 'env' };
     }
+    {
+        const clientId = process.env.CTM_PAYPAL_CLIENT_ID || process.env.PAYPAL_CLIENT_ID;
+        const clientSecret = process.env.CTM_PAYPAL_CLIENT_SECRET || process.env.PAYPAL_CLIENT_SECRET;
+        if (provider === 'paypal' && clientId && clientSecret) return { source: 'env', clientId, clientSecret, webhookId: process.env.CTM_PAYPAL_WEBHOOK_ID || process.env.PAYPAL_WEBHOOK_ID || '', baseUrl: process.env.CTM_PAYPAL_BASE_URL || process.env.PAYPAL_BASE_URL || '', mode: 'env' };
+    }
     return null;
 }
+
+// PayPal client bound to THIS service's credential resolution (vault first, env fallback).
+const paypal = createPayPalClient(async () => {
+    const cfg = await resolveConfig('paypal');
+    if (!cfg) return buildPayPalCreds({});
+    return buildPayPalCreds({ clientId: cfg.clientId, clientSecret: cfg.clientSecret, webhookId: cfg.webhookId, baseUrl: cfg.baseUrl, mode: cfg.mode, fromVault: cfg.source === 'vault' });
+});
 
 // Resolve the WEBHOOK secret for a provider (vault first, then env) — independent of order keys so
 // signature verification works even when only the webhook secret is present.
@@ -133,6 +148,7 @@ async function resolveWebhookSecret(provider) {
     // neither has a separate "webhook secret", so resolve the auth material the verifier actually uses.
     if (provider === 'payu') { const cfg = await resolveConfig('payu'); return (cfg && cfg.merchantSalt) || ''; }
     if (provider === 'cashfree') { const cfg = await resolveConfig('cashfree'); return (cfg && cfg.clientSecret) || ''; }
+    if (provider === 'paypal') { const cfg = await resolveConfig('paypal'); return (cfg && cfg.webhookId) || ''; }
     const row = await vaultRow(provider);
     if (row && row.secrets) {
         const ws = row.secrets.webhookSecret || (row.config || {}).webhookSecret;
@@ -269,6 +285,22 @@ async function createCheckout({ provider: requested, amount, currency = 'USD', c
         };
     }
 
+    if (provider === 'paypal') {
+        // PayPal Orders v2: create the order, hand back PayPal's approval URL. The buyer returns to
+        // /payments/return/paypal, which captures server-side and checks amount + currency.
+        const ret = process.env.PAYPAL_RETURN_URL || 'https://controlthemarket.com/api/v1/payments/return/paypal';
+        const order = await paypal.createOrder({
+            orderId: invoiceId || companyId || 'ctm', amount: String(amount), currencyCode: currency,
+            returnUrl: ret, cancelUrl: cancelUrl || `${ret.replace(/\/return\/paypal$/, '')}/return/paypal/cancel`,
+            brandName: 'ControlTheMarket',
+        });
+        return {
+            provider, ref: order.paypalOrderId, checkoutUrl: order.approvalUrl, status: 'pending',
+            clientParams: { provider, checkoutUrl: order.approvalUrl, mode: order.mode },
+            raw: { id: order.paypalOrderId },
+        };
+    }
+
     return { provider: 'manual', ref: 'manual_' + crypto.randomBytes(8).toString('hex'), checkoutUrl: null, status: 'pending', clientParams: { provider: 'manual' }, raw: {} };
 }
 
@@ -350,7 +382,23 @@ async function verifyWebhook({ rawBody, headers }) {
         };
     }
 
-    throw new Error('Unrecognized webhook: no Stripe, Razorpay, or Cashfree signature header');
+    if (h['paypal-transmission-sig']) {
+        // PayPal signs with a certificate chain: verification is PayPal's own verify-webhook-signature
+        // call (needs the dashboard webhook id) — an unverifiable delivery is rejected, never trusted.
+        const event = JSON.parse(rawBody.toString('utf8'));
+        if (!(await paypal.verifyWebhook({ headers: h, event }))) throw new Error('Invalid PayPal signature');
+        const resource = event.resource || {};
+        const orderRef = resource.supplementary_data && resource.supplementary_data.related_ids && resource.supplementary_data.related_ids.order_id;
+        const cur = resource.amount && resource.amount.currency_code;
+        const paid = event.event_type === 'PAYMENT.CAPTURE.COMPLETED';
+        return {
+            provider: 'paypal', type: event.event_type, ref: orderRef || null, status: paid ? 'succeeded' : 'pending',
+            amountMinor: paid && resource.amount ? Number(Money.fromDecimal(resource.amount.value, cur).minor) : null,
+            currency: cur || null, metadata: {}, eventId: resource.id || event.id, raw: event,
+        };
+    }
+
+    throw new Error('Unrecognized webhook: no Stripe, Razorpay, Cashfree, or PayPal signature header');
 }
 
 // Verify a PayU form-POST return (no signature header — SHA-512 REVERSE hash over the posted fields,
@@ -395,7 +443,7 @@ async function healthCheck() {
 
 module.exports = {
     configuredProviders, resolveProvider, isConfigured, createCheckout, verifyWebhook,
-    verifyPayuReturn, parsePayuReturn, resolveConfig, resolveWebhookSecret, healthCheck,
+    verifyPayuReturn, parsePayuReturn, resolveConfig, paypal, resolveWebhookSecret, healthCheck,
     // exported for unit tests of the signing/verification primitives
     _internal: { payuRequestHash, payuResponseHash, constantTimeEqual, safeProviderBase },
 };

@@ -33,7 +33,7 @@ const { timingSafeMatch } = require('../service/internalSecret');
 
 // Dedup is namespaced by (provider, eventId). Restrict provider to a known set so a caller
 // can't claim an event ID across provider namespaces by sending an arbitrary string.
-const ALLOWED_PROVIDERS = new Set(['razorpay', 'stripe', 'payu', 'cashfree', 'gateway']);
+const ALLOWED_PROVIDERS = new Set(['razorpay', 'stripe', 'payu', 'cashfree', 'paypal', 'gateway']);
 
 async function fulfill(req, res) {
   if (!timingSafeMatch(req.headers['x-internal-secret'])) {

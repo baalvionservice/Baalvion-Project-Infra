@@ -21,7 +21,7 @@ const SITE_ID = 'signal';
 // PayU and Cashfree were added alongside Razorpay. An unmapped provider returns undefined and
 // the spine refuses the record rather than filing it under a rail the payment did not use —
 // keep this in sync with the registry's `rails` entry for site 'signal'.
-const PROVIDER_RAIL = { razorpay: 'razorpay', payu: 'payu', cashfree: 'cashfree' };
+const PROVIDER_RAIL = { razorpay: 'razorpay', payu: 'payu', cashfree: 'cashfree', paypal: 'paypal' };
 const railFor = (provider) => PROVIDER_RAIL[String(provider || '').toLowerCase()];
 
 function isEnabled() {

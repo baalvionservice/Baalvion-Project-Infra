@@ -3,6 +3,9 @@ const router = require('express').Router();
 const { authMiddleware } = require('../middleware/authMiddleware');
 const ctrl = require('../controller/paymentController');
 
+// PayPal return: the buyer's browser, no bearer token. The handler captures server-side and verifies the amount.
+router.get('/paypal/return',        ctrl.paypalReturnHandler);
+router.get('/paypal/return/cancel', (req, res) => res.redirect(303, `${(process.env.LAW_SITE_URL || 'https://lawelitenetwork.com').replace(/\/+$/, '')}/dashboard?paypal=cancelled`));
 router.get('/',             authMiddleware, ctrl.listPayments);
 router.post('/',            authMiddleware, ctrl.createPayment);
 router.post('/:id/verify',  authMiddleware, ctrl.verifyPayment);

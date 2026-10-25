@@ -21,6 +21,13 @@ test('parseMemberNumber accepts HR- prefix in any case, rejects everything else'
     for (const bad of ['', null, undefined, 'HR-123', '1234567', '123456789', 'HR-4829173a', '../etc', "1; drop table"]) assert.equal(parseMemberNumber(bad), null);
 });
 
+test('reserved low numbers format and parse, but are never generated', () => {
+    assert.equal(formatMemberNumber(666), 'HR-00000666');
+    assert.equal(parseMemberNumber('HR-00000666'), 666);
+    assert.equal(parseMemberNumber('hr-00000000'), null);
+    assert.ok(randomMemberNumber(() => 0) >= MIN);
+});
+
 test('profile URL carries a readable name but identity is the number', () => {
     assert.equal(profilePath(48291736, 'Seller One Mobiles'), '/u/HR-48291736/seller-one-mobiles');
     assert.equal(profilePath(48291736, 'Asha R.'), '/u/HR-48291736/asha-r');

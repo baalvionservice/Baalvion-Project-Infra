@@ -7,6 +7,8 @@ const { ensureClient } = require('../utils/provision');
 const razorpay = require('../service/razorpay');
 const payu = require('../service/payu');
 const cashfree = require('../service/cashfree');
+const paypal = require('../service/paypal');
+const { Money } = require('@baalvion/money');
 const mailer = require('../service/mailer');
 const ledger = require('../service/ledger');
 const paymentSpine = require('../service/paymentSpine');
@@ -36,6 +38,10 @@ const settleBooking = async (payment, context = {}) => {
         }
     } catch (_) { /* receipt is best-effort */ }
 };
+
+const paypalReturnUrl = () => process.env.PAYPAL_RETURN_URL
+    || (process.env.NODE_ENV === 'production' ? 'https://api.baalvion.com/api/v1/knowledge/law/v1/payments/paypal/return' : 'http://localhost:3012/api/v1/payments/paypal/return');
+const lawSiteUrl = () => (process.env.LAW_SITE_URL || 'https://lawelitenetwork.com').replace(/\/+$/, '');
 
 const listPayments = async (req, res, next) => {
     try {
@@ -98,7 +104,32 @@ const createPayment = async (req, res, next) => {
             provider: requestedProvider || 'card',
         });
 
-        const gateway = ['payu', 'cashfree'].includes(requestedProvider) ? requestedProvider : 'razorpay';
+        const gateway = ['payu', 'cashfree', 'paypal'].includes(requestedProvider) ? requestedProvider : 'razorpay';
+
+        if (gateway === 'paypal') {
+            // PayPal Orders v2 redirect flow: hand back PayPal's approval URL; the buyer returns to
+            // /payments/paypal/return, which captures server-side and checks amount + currency.
+            if (!(await paypal.isConfigured())) {
+                await payment.update({ status: 'failed' });
+                return next(new AppError('PAYMENT_GATEWAY_UNAVAILABLE', 'PayPal is not configured', 503));
+            }
+            let order;
+            try {
+                order = await paypal.createOrder({
+                    orderId: `pay_${payment.id}`, amount: String(payment.amount), currencyCode: payment.currency,
+                    returnUrl: paypalReturnUrl(), cancelUrl: `${paypalReturnUrl()}/cancel`, brandName: 'Law Elite Network',
+                });
+            } catch (e) {
+                await payment.update({ status: 'failed' });
+                // An unsupported currency (e.g. INR) is the caller's to fix; anything else is a gateway fault.
+                if (/cannot settle currency/.test(String(e && e.message))) {
+                    return next(new AppError('CURRENCY_NOT_SUPPORTED', `PayPal cannot be used for ${payment.currency} payments`, 400));
+                }
+                return next(new AppError('PAYMENT_GATEWAY_ERROR', 'Could not start the PayPal payment', 502));
+            }
+            await payment.update({ provider: 'paypal', provider_tx_id: order.paypalOrderId });
+            return sendSuccess(req, res, { ...payment.toJSON(), gateway: 'paypal', paypal: { orderId: order.paypalOrderId, approvalUrl: order.approvalUrl, mode: order.mode } }, 201);
+        }
 
         if (gateway === 'payu' && await payu.isConfigured()) {
             const order = await payu.createOrder({
@@ -279,6 +310,63 @@ const cashfreeWebhookHandler = async (req, res) => {
     }
 };
 
+// The buyer is back from PayPal (?token=<order id>). The token is only a lookup key: capture
+// server-side, require PayPal's captured amount + currency to equal the recorded payment, then
+// settle exactly as the other gateways do and bounce the browser back to the booking.
+const paypalReturnHandler = async (req, res) => {
+    const bounce = (flag, payment) => res.redirect(303, payment && payment.booking_id
+        ? `${lawSiteUrl()}/checkout/${payment.booking_id}?paypal=${flag}`
+        : `${lawSiteUrl()}/dashboard?paypal=${flag}`);
+    try {
+        const token = String((req.query && req.query.token) || '');
+        if (!token) return bounce('failed');
+        const payment = await db.Payment.findOne({ where: { provider_tx_id: token, provider: 'paypal' } });
+        if (!payment) return bounce('failed');
+        if (payment.status === 'succeeded') return bounce('success', payment);
+
+        let cap;
+        try { cap = await paypal.captureOrder(token); } catch { return bounce('pending', payment); }
+        if (cap.status === 'not_approved' || cap.status === 'pending') return bounce('pending', payment);
+        if (cap.status !== 'captured') { await payment.update({ status: 'failed' }); return bounce('failed', payment); }
+
+        let match = false;
+        try { match = Money.fromDecimal(cap.value, cap.currency).equals(Money.fromDatabaseValue(payment.amount, payment.currency)); } catch { match = false; }
+        if (!match) {
+            console.error(JSON.stringify({ evt: 'paypal_return_amount_mismatch', paymentId: payment.id, seen: `${cap.value} ${cap.currency}`, expected: `${payment.amount} ${payment.currency}` }));
+            return bounce('failed', payment);
+        }
+        await payment.update({ status: 'succeeded', provider_tx_id: payment.provider_tx_id });
+        await settleBooking(payment, { provider: 'paypal' });
+        return bounce('success', payment);
+    } catch (e) {
+        return bounce('failed');
+    }
+};
+
+// PayPal webhook (raw body registered in index.js before the JSON parser). Verified through PayPal's
+// verify-webhook-signature endpoint; only a PAYMENT.CAPTURE.COMPLETED with a matching amount settles.
+const paypalWebhookHandler = async (req, res) => {
+    try {
+        const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.from(JSON.stringify(req.body || {}));
+        const event = JSON.parse(raw.toString('utf8') || '{}');
+        if (!(await paypal.verifyWebhook({ headers: req.headers, event }))) return res.status(400).json({ error: 'invalid signature' });
+        const resource = event.resource || {};
+        const orderRef = resource.supplementary_data && resource.supplementary_data.related_ids && resource.supplementary_data.related_ids.order_id;
+        if (event.event_type !== 'PAYMENT.CAPTURE.COMPLETED' || !orderRef || !resource.amount) return res.json({ received: true });
+        const payment = await db.Payment.findOne({ where: { provider_tx_id: orderRef, provider: 'paypal' } });
+        if (payment && payment.status !== 'succeeded') {
+            let match = false;
+            try { match = Money.fromDecimal(resource.amount.value, resource.amount.currency_code).equals(Money.fromDatabaseValue(payment.amount, payment.currency)); } catch { match = false; }
+            if (!match) return res.status(400).json({ error: 'amount mismatch' });
+            await payment.update({ status: 'succeeded' });
+            await settleBooking(payment, { provider: 'paypal' });
+        }
+        return res.json({ received: true });
+    } catch (e) {
+        return res.status(400).json({ error: 'webhook processing failed' });
+    }
+};
+
 const getPayment = async (req, res, next) => {
     try {
         const payment = await db.Payment.findByPk(req.params.id, {
@@ -300,4 +388,4 @@ const getPayment = async (req, res, next) => {
     } catch (err) { return next(err); }
 };
 
-module.exports = { listPayments, createPayment, verifyPayment, webhookHandler, payuWebhookHandler, cashfreeWebhookHandler, getPayment };
+module.exports = { listPayments, createPayment, verifyPayment, webhookHandler, payuWebhookHandler, cashfreeWebhookHandler, paypalReturnHandler, paypalWebhookHandler, getPayment };

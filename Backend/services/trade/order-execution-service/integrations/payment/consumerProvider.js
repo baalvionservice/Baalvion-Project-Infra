@@ -16,6 +16,7 @@ const crypto = require('crypto');
 // Central key vault — resolves PSP keys from the CMS "Integrations & Keys" store (managed in the
 // admin panel, encrypted at rest). Returns null → fall back to env, so a vault outage never breaks pay.
 const { getPaymentCreds } = require('./cmsVault');
+const paypal = require('./paypal');
 const { Money, toRazorpayAmount, toStripeAmount } = require('@baalvion/money');
 
 // In-memory intent store for the MOCK provider — NON-PRODUCTION (not durable, single-process).
@@ -507,6 +508,34 @@ const cashfreeProvider = {
 };
 
 // Future real adapters — interface-compatible, intentionally unimplemented until configured.
+// ── PayPal (REAL) ─────────────────────────────────────────────────────────────
+// Orders v2 redirect flow: createPaymentIntent returns PayPal's approval URL; PayPal sends the buyer
+// back to /v1/webhooks/paypal/return, which captures server-side and checks amount + currency before
+// the order is confirmed. A client capture call never settles a PayPal order.
+const paypalReturnUrl = () => process.env.PAYPAL_RETURN_URL
+  || (process.env.NODE_ENV === 'production' ? 'https://trade.baalvion.com/paypal-return' : 'http://localhost:3013/api/v1/webhooks/paypal/return');
+const paypalProvider = {
+  name: 'paypal',
+  PRODUCTION: true,
+  async createPaymentIntent({ orderId, amount, currencyCode }) {
+    const ret = paypalReturnUrl();
+    const order = await paypal.createOrder({
+      orderId, amount, currencyCode, returnUrl: ret,
+      cancelUrl: `${ret.replace(/\/return\/?$/, '')}/cancel`,
+      brandName: process.env.PAYPAL_BRAND_NAME || null,
+    });
+    return { intentId: order.paypalOrderId, status: 'requires_action', redirectUrl: order.approvalUrl, mode: order.mode, amount: order.value, currency: order.currency };
+  },
+  async confirmPayment() { return { status: 'pending', transactionId: null, reason: 'awaiting_paypal_return' }; },
+  async failPayment() { return { status: 'failed' }; },
+  async cancelPayment() { return { status: 'voided' }; },
+  async refundPayment({ transactionId, amount, currencyCode, reason }) {
+    if (!transactionId) throw new Error('paypal: refund requires the captured payment id');
+    const out = await paypal.refundCapture({ captureId: transactionId, amount, currencyCode, reason });
+    return { status: 'refunded', provider: 'paypal', refundId: out.refundId, amount };
+  },
+};
+
 const unconfigured = (name) => ({
   name,
   PRODUCTION: true,
@@ -531,7 +560,7 @@ function getProvider(selectedGateway = null) {
     case 'bank': case 'bank_transfer': return bankTransferProvider;
     case 'payu':                    return payuProvider;
     case 'cashfree':                return cashfreeProvider;
-    case 'paypal':                  return unconfigured('paypal');
+    case 'paypal':                  return paypalProvider;
     case 'mock':
     default:
       // Never silently use mock payments in production unless explicitly opted in.
@@ -552,6 +581,7 @@ async function listConfiguredGateways() {
     ['cashfree', cashfreeCreds],
     ['stripe', stripeCreds],
     ['payu', payuCreds],
+    ['paypal', paypal.paypalCreds],
   ];
   const out = [];
   for (const [name, resolve] of probes) {

@@ -17,6 +17,7 @@ const PROVIDER_RAIL = {
     payu: 'payu',
     stripe: 'stripe',
     cashfree: 'cashfree',
+    paypal: 'paypal',
     bank: 'bank_transfer',
     bank_transfer: 'bank_transfer',
     crypto: 'crypto',

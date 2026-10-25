@@ -61,5 +61,23 @@ export function useRazorpayCheckout({ onSuccess }: UseRazorpayCheckoutOptions = 
     [authedFetch, onSuccess]
   );
 
-  return { checkout, isProcessing, error };
+  // PayPal is a redirect: the server returns PayPal's approval URL and PayPal sends the buyer back to
+  // the billing page, where the plan is granted by the server (never by anything in this tab).
+  const checkoutWithPaypal = useCallback(
+    async (plan: PaidPlanSlug) => {
+      setError(null);
+      setIsProcessing(true);
+      try {
+        const order = await authedFetch<{ approvalUrl: string }>(`/api/billing/checkout/${plan}?provider=paypal`, { method: "POST" });
+        if (!order.approvalUrl) throw new Error("PayPal did not return an approval link");
+        window.location.href = order.approvalUrl;
+      } catch (err) {
+        setIsProcessing(false);
+        setError(err instanceof Error ? err.message : "Couldn't start PayPal checkout.");
+      }
+    },
+    [authedFetch]
+  );
+
+  return { checkout, checkoutWithPaypal, isProcessing, error };
 }

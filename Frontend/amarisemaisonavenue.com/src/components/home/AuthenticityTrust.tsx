@@ -19,7 +19,7 @@ export function AuthenticityTrust({ trust }: AuthenticityTrustProps) {
               {trust.badge}
             </span>
           )}
-          <h2 className="font-headline text-4xl font-bold italic leading-tight text-gray-900 md:text-5xl">
+          <h2 className="font-headline text-4xl font-medium leading-tight text-gray-900 md:text-5xl">
             {trust.title}
           </h2>
           {trust.body && (

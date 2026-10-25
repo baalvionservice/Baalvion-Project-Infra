@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/navbar";
 import { getBookingById } from "@/services/bookingService";
-import { createPayment, openRazorpayCheckout, verifyPayment } from "@/services/payments/paymentService";
+import { createPayment, openRazorpayCheckout, verifyPayment, PAYPAL_CURRENCIES } from "@/services/payments/paymentService";
 import PaymentMethods from "@/components/payment/PaymentMethods";
 import PaymentSummary from "@/components/payment/PaymentSummary";
 import { useAuthStore } from "@/store/authStore";
@@ -40,6 +40,7 @@ function CheckoutContent() {
   const router = useRouter();
   const { user } = useAuthStore();
   const { toast } = useToast();
+  const searchParams = useSearchParams();
 
   const [booking, setBooking] = useState<any>(null);
   const [method, setMethod] = useState<string>("upi");
@@ -53,6 +54,17 @@ function CheckoutContent() {
       try {
         const data = await getBookingById(bookingId as string);
         setBooking(data);
+        // Back from PayPal: the server already captured and settled before redirecting here, so the
+        // flag alone proves nothing — only a booking the server reports as confirmed shows success.
+        const flag = searchParams.get("paypal");
+        if (flag === "success" && String(data?.status || "").toLowerCase() === "confirmed") {
+          setIsSuccess(true);
+          setTimeout(() => router.push("/dashboard"), 2000);
+        } else if (flag === "pending") {
+          toast({ title: "Payment pending", description: "PayPal has not confirmed this payment yet. If you were charged it will be applied automatically." });
+        } else if (flag === "failed" || flag === "cancelled") {
+          toast({ variant: "destructive", title: "Payment not completed", description: "Your PayPal payment did not complete. You have not been charged for this session." });
+        }
       } catch (err) {
         toast({ title: "Protocol Error", description: "Unable to retrieve session ledger.", variant: "destructive" });
       } finally {
@@ -61,6 +73,32 @@ function CheckoutContent() {
     };
     load();
   }, [bookingId, toast]);
+
+  // PayPal is a redirect: create the payment, then send the buyer to PayPal's approval page. The server
+  // captures when they return; nothing here marks anything paid.
+  const handlePaypal = async () => {
+    if (!user || !booking) return;
+    setIsProcessing(true);
+    try {
+      const created = await createPayment({
+        bookingId: bookingId as string,
+        amount: booking.amount || booking.total_amount || 0,
+        method: "paypal",
+        currency: booking.currency || "INR",
+        lawyerId: booking.lawyerId,
+      });
+      const url = created?.paypal?.approvalUrl;
+      if (created?.gateway !== "paypal" || !url) throw new Error("PayPal is not available for this booking.");
+      window.location.href = url;
+    } catch (error: any) {
+      setIsProcessing(false);
+      toast({
+        variant: "destructive",
+        title: "PayPal unavailable",
+        description: error?.response?.data?.error?.message || error?.message || "Unable to start the PayPal payment.",
+      });
+    }
+  };
 
   const handlePayment = async () => {
     if (!user || !booking) return;
@@ -212,6 +250,16 @@ function CheckoutContent() {
                     </>
                   )}
                 </Button>
+                {PAYPAL_CURRENCIES.has(String(booking.currency || "INR").toUpperCase()) && (
+                  <Button
+                    variant="outline"
+                    className="w-full h-12 rounded-2xl font-bold mt-3"
+                    onClick={handlePaypal}
+                    disabled={isProcessing}
+                  >
+                    Pay with PayPal
+                  </Button>
+                )}
                 <p className="text-[9px] text-slate-400 text-center font-bold uppercase tracking-tighter mt-4 flex items-center justify-center gap-1.5">
                   <Lock className="w-3 h-3 text-slate-300" /> Secure 256-bit encryption active. Unauthorized attempts are logged.
                 </p>

@@ -13,7 +13,8 @@ export interface PaymentData {
   currency?: string;
   status?: string;
   provider?: string;
-  gateway?: 'razorpay' | 'simulated';
+  gateway?: 'razorpay' | 'paypal' | 'simulated';
+  paypal?: { orderId: string; approvalUrl: string; mode: string };
   razorpay?: { orderId: string; keyId: string; amount: number; currency: string };
   [key: string]: any;
 }
@@ -36,6 +37,12 @@ export const createPayment = async (data: {
   });
   return res?.data?.data;
 };
+
+/** Currencies PayPal can settle. INR is not one of them, so the PayPal option is hidden for INR bookings. */
+export const PAYPAL_CURRENCIES = new Set([
+  'AUD', 'BRL', 'CAD', 'CNY', 'CZK', 'DKK', 'EUR', 'HKD', 'HUF', 'ILS', 'JPY', 'MYR', 'MXN',
+  'TWD', 'NZD', 'NOK', 'PHP', 'PLN', 'GBP', 'SGD', 'SEK', 'CHF', 'THB', 'USD',
+]);
 
 export const verifyPayment = async (paymentId: string | number, rzp: any) => {
   const res = await apiClient.post(`/payments/${paymentId}/verify`, {

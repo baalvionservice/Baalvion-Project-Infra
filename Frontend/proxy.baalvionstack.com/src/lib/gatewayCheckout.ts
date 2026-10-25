@@ -24,7 +24,7 @@ const PLATFORM_BASE =
   import.meta.env.VITE_API_PLATFORM_BASE_URL?.trim() ||
   (import.meta.env.PROD ? "" : "http://localhost:4000/v1");
 
-export type GatewayProvider = "razorpay" | "stripe" | "payu" | "cashfree";
+export type GatewayProvider = "razorpay" | "stripe" | "payu" | "cashfree" | "paypal";
 export type GatewayMethod = "CARD" | "UPI" | "NETBANKING" | "BANK";
 
 export interface CheckoutRequest {
@@ -89,7 +89,7 @@ async function createIntent(req: CheckoutRequest): Promise<CheckoutInit> {
  * (an empty list lets the caller degrade to showing all gateways).
  */
 export async function fetchConfiguredGateways(): Promise<{ providers: GatewayProvider[]; preferred: GatewayProvider | null }> {
-  const ALL: GatewayProvider[] = ["razorpay", "stripe", "payu", "cashfree"];
+  const ALL: GatewayProvider[] = ["razorpay", "stripe", "payu", "cashfree", "paypal"];
   try {
     const token = tokenStore.getAccess();
     const headers: Record<string, string> = {};
@@ -162,6 +162,16 @@ export async function startGatewayCheckout(req: CheckoutRequest): Promise<Checko
     return { status: "redirecting", provider: "stripe", reference: init.orderId };
   }
 
+  if (init.provider === "paypal") {
+    // PayPal is a redirect: the buyer approves on PayPal's page and lands back on /app/billing/checkout
+    // with ?paypal=return&token=<order id>. The page then asks the BFF to capture (capturePayPal below);
+    // nothing about this redirect is a payment outcome.
+    const url = init.checkoutUrl || init.clientParams?.approvalUrl;
+    if (!url) throw new Error("PayPal did not return an approval link");
+    window.location.href = url;
+    return { status: "redirecting", provider: "paypal", reference: init.orderId };
+  }
+
   if (init.provider === "payu") {
     // PayU is a redirect/form-POST: build a signed form from the provider-public clientParams and
     // submit it to PayU's hosted page. The action URL is env-configurable (test vs secure PayU).
@@ -231,4 +241,24 @@ export async function startGatewayCheckout(req: CheckoutRequest): Promise<Checko
   }
 
   throw new Error(`Unsupported provider: ${init.provider}`);
+}
+
+/**
+ * Capture a PayPal order the buyer has just approved. The token from the return URL is only a lookup
+ * key; the BFF captures it server-side and the backend settles through its amount-validated path, so a
+ * forged or replayed token cannot mark anything paid. Resolves true only when PayPal reports CAPTURED.
+ */
+export async function capturePayPal(token: string): Promise<boolean> {
+  const access = tokenStore.getAccess();
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  if (access) headers["Authorization"] = `Bearer ${access}`;
+  const res = await fetch(`${PLATFORM_BASE}/billing/paypal/capture`, {
+    method: "POST",
+    headers,
+    credentials: "include",
+    body: JSON.stringify({ token }),
+  });
+  if (!res.ok) return false;
+  const data = await res.json().catch(() => ({}));
+  return data?.captured === true;
 }

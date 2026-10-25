@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Terminal } from 'lucide-react';
+import { CommunityJoinLinks } from '@/components/layout/community-join';
 import { getStorefrontCategories, type StorefrontCategory } from '@/lib/api/commerce';
 
 // Client component, not async server component: Footer is imported directly into many "use
@@ -32,6 +33,7 @@ export const Footer = () => {
             <p className="text-[#6B7280] max-w-sm text-sm leading-relaxed font-mono uppercase">
               The world's premier distributed intelligence and commodity exchange network.
             </p>
+            <CommunityJoinLinks />
           </div>
 
           <div>

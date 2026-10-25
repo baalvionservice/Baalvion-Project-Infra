@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MarketplaceGate } from "@/components/access/marketplace-gate";
 import { getStorefrontProducts, getStorefrontCategories } from "@/lib/api/commerce";
 import { Breadcrumbs } from "@/components/shop/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -31,7 +32,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function CategoryIndexPage({ params }: PageProps) {
+export default async function CategoryIndexPage(props: PageProps) {
+  const { categorySlug } = await props.params;
+  return <MarketplaceGate returnTo={`/shop/${categorySlug}`}><CategoryIndexContent {...props} /></MarketplaceGate>;
+}
+
+async function CategoryIndexContent({ params }: PageProps) {
   const { categorySlug } = await params;
   const { category, products } = await loadCategory(categorySlug);
   const name = category?.name ?? categorySlug;

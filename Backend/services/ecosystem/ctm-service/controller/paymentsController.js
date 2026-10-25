@@ -266,6 +266,46 @@ exports.payuReturn = async (req, res) => {
     }
 };
 
+// PayPal return (?token=<order id>). The token is only a lookup key: we capture server-side, require
+// PayPal's captured amount + currency to equal what we recorded at checkout, then settle exactly like
+// the PayU return and 303 back to the billing page. Anything unverifiable bounces to the cancel URL.
+exports.paypalReturn = async (req, res) => {
+    const paidUrl = process.env.PAYMENT_SUCCESS_URL || 'https://controlthemarket.com/company/billing?paid=1';
+    const cancelUrl = process.env.PAYMENT_CANCEL_URL || 'https://controlthemarket.com/company/billing?canceled=1';
+    try {
+        const token = String((req.query && req.query.token) || '');
+        if (!token) return res.redirect(303, cancelUrl);
+        const payment = await db.payments.findOne({ where: { provider_ref: token, provider: 'paypal' } });
+        if (!payment) return res.redirect(303, cancelUrl);
+        if (payment.status === 'succeeded') return res.redirect(303, paidUrl);
+
+        let cap;
+        try { cap = await pay.paypal.captureOrder(token); } catch { return res.redirect(303, cancelUrl); }
+        if (cap.status !== 'captured') return res.redirect(303, cancelUrl);
+
+        let match = false;
+        try { match = Money.fromDecimal(cap.value, cap.currency).equals(Money.fromDatabaseValue(payment.amount, payment.currency)); } catch { match = false; }
+        if (!match) {
+            await db.integration_logs.create({ source: 'Payments', event_type: 'paypal.return', status: 'Failed', description: `PayPal amount mismatch for ${token} (got ${cap.value} ${cap.currency}, expected ${payment.amount} ${payment.currency})`, related_entity: { type: 'Company', id: payment.company_id } }).catch(() => {});
+            return res.redirect(303, cancelUrl);
+        }
+        payment.status = 'succeeded'; payment.raw = { ...(payment.raw || {}), captureId: cap.captureId }; await payment.save();
+        if (payment.invoice_id) await db.invoices.update({ status: 'Paid' }, { where: { id: payment.invoice_id } });
+        if (payment.subscription_id) await db.subscriptions.update({ status: 'active' }, { where: { id: payment.subscription_id } });
+        await db.integration_logs.create({ source: 'Payments', event_type: 'paypal.return', status: 'Success', description: `PayPal payment ${token} succeeded`, related_entity: { type: 'Company', id: payment.company_id } }).catch(() => {});
+        pclShadow.recordCapture({
+            paymentId: payment.id, provider: payment.provider, transactionId: cap.captureId || token,
+            amountMinor: Number(Money.fromDatabaseValue(payment.amount, payment.currency).minor), currency: payment.currency,
+            orgId: payment.company_id != null ? String(payment.company_id) : undefined,
+            siteId: SITE_ID, tenantId: payment.company_id != null ? String(payment.company_id) : undefined,
+            rail: railFor(payment.provider), via: 'paypal_return',
+        }).catch(() => {});
+        return res.redirect(303, paidUrl);
+    } catch (err) {
+        return res.redirect(303, cancelUrl);
+    }
+};
+
 exports.providerStatus = async (req, res, next) => {
     try {
         const providers = await pay.configuredProviders();
