@@ -216,3 +216,12 @@ export const when = (row: { created_at?: string; createdAt?: string }) => {
   const value = row.created_at ?? row.createdAt;
   return value ? new Date(value).toLocaleString() : '';
 };
+
+export type Row = Record<string, any> & { id: number };
+
+export const fetchData = <T = any>(path: string): Promise<T> => authorised(`/brand-bff/media/staff/${path}`);
+export const sendData = <T = any>(method: 'POST' | 'PATCH', path: string, body: object): Promise<T> =>
+  authorised(`/brand-bff/media/staff/${path}`, { method, body: JSON.stringify(body) });
+
+export const money = (minor: number | string, currency: string) =>
+  `${currency} ${(Number(minor) / 100).toLocaleString(undefined, { minimumFractionDigits: 2 })}`;

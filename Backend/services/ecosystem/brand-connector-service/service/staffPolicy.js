@@ -46,6 +46,21 @@ const SUPPORT_ACCESS = {
 };
 for (const [role, extra] of Object.entries(SUPPORT_ACCESS)) ROLES[role].permissions = [...ROLES[role].permissions, ...extra];
 
+const rw = (area) => [`${area}.read`, `${area}.manage`];
+const OPERATIONS_ACCESS = {
+    super_admin: [...rw('contract'), ...rw('rights'), ...rw('network'), 'finance.read', 'finance.prepare', 'finance.approve', 'report.read', 'health.read', 'directory.read'],
+    operations_head: [...rw('contract'), ...rw('rights'), ...rw('network'), 'finance.read', 'report.read', 'directory.read'],
+    creator_manager: [...rw('contract'), ...rw('network'), 'rights.read', 'directory.read'],
+    legal_compliance: [...rw('contract'), ...rw('rights'), 'directory.read'],
+    rights_specialist: [...rw('rights'), 'network.read', 'directory.read'],
+    finance_maker: ['finance.read', 'finance.prepare', 'directory.read'],
+    finance_approver: ['finance.read', 'finance.approve'],
+    technology: ['health.read', 'network.read'],
+    analyst: ['report.read'],
+    auditor: ['contract.read', 'rights.read', 'network.read', 'finance.read', 'report.read'],
+};
+for (const [role, extra] of Object.entries(OPERATIONS_ACCESS)) ROLES[role].permissions = [...ROLES[role].permissions, ...extra];
+
 const ASSIGNABLE_ROLES = Object.keys(ROLES).filter((r) => r !== 'super_admin');
 
 const permissionsFor = (role) => (ROLES[role] ? ROLES[role].permissions : []);

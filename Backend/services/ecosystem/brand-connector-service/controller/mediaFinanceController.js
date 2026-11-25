@@ -1,0 +1,162 @@
+'use strict';
+// Records what is owed and who approved paying it. No money moves through this service.
+const { z } = require('zod');
+const db = require('../models');
+const audit = require('../service/audit');
+const { toMinor, split } = require('../service/money');
+const { AppError } = require('../utils/errors');
+const { sendSuccess } = require('../utils/response');
+const { handler, invalid, notFound, idOf } = require('../utils/handler');
+
+const currency = z.enum(['INR', 'USD', 'EUR', 'GBP']);
+const conflict = (message) => new AppError('CONFLICT', message, 409);
+const bad = (message) => new AppError('VALIDATION_ERROR', message, 400);
+const parse = (schema, value) => {
+    const parsed = schema.safeParse(value);
+    if (!parsed.success) throw invalid(parsed);
+    return parsed.data;
+};
+const names = async (rows) => {
+    const creators = await db.MediaCreator.findAll({ where: { id: rows.map((r) => r.creator_id) } });
+    const byId = new Map(creators.map((c) => [c.id, c.display_name]));
+    return rows.map((r) => ({ ...r.toJSON(), creator_name: byId.get(r.creator_id) }));
+};
+
+const entrySchema = z.object({
+    creator_id: z.coerce.number().int().positive(),
+    source: z.enum(['campaign', 'platform', 'adjustment']),
+    reference: z.string().trim().min(3).max(120),
+    currency,
+    gross: z.string(),
+    commission_percent: z.coerce.number().min(0).max(100),
+});
+
+const buildEntry = (data, userId) => {
+    const gross = toMinor(data.gross);
+    if (!gross) throw bad('Amount must be a non-zero number with at most two decimals');
+    // Only a correction may take money away.
+    if (gross < 0 && data.source !== 'adjustment') throw bad('Use an adjustment for a negative amount');
+    const bps = Math.round(data.commission_percent * 100);
+    return {
+        creator_id: data.creator_id, source: data.source, reference: data.reference, currency: data.currency,
+        gross_minor: gross, commission_bps: bps, ...split(gross, bps), created_by: String(userId),
+    };
+};
+
+const insert = async (req, entry, transaction) => {
+    if (await db.MediaEarning.findOne({ where: { source: entry.source, reference: entry.reference, creator_id: entry.creator_id }, transaction })) {
+        throw conflict(`Reference ${entry.reference} is already recorded for this creator`);
+    }
+    const row = await db.MediaEarning.create(entry, { transaction });
+    await audit.record(req, { action: 'earning.recorded', targetType: 'earning', targetId: row.id, after: { net_minor: entry.net_minor, currency: entry.currency } }, transaction);
+    return row;
+};
+
+exports.earnings = handler(async (req, res) =>
+    sendSuccess(req, res, await names(await db.MediaEarning.findAll({ order: [['id', 'DESC']], limit: 500 }))));
+
+exports.myEarnings = handler(async (req, res) => {
+    const creator = await db.MediaCreator.findOne({ where: { user_id: String(req.auth.userId) } });
+    if (!creator) return sendSuccess(req, res, []);
+    const rows = await db.MediaEarning.findAll({ where: { creator_id: creator.id }, order: [['id', 'DESC']], limit: 500 });
+    const batches = await db.MediaPayoutBatch.findAll({ where: { id: rows.map((r) => r.batch_id).filter(Boolean) } });
+    const state = new Map(batches.map((b) => [b.id, b.status]));
+    return sendSuccess(req, res, rows.map((r) => ({
+        id: r.id, source: r.source, reference: r.reference, currency: r.currency, gross_minor: r.gross_minor,
+        commission_minor: r.commission_minor, net_minor: r.net_minor, paid: state.get(r.batch_id) === 'paid',
+    })));
+});
+
+exports.addEarning = handler(async (req, res) => {
+    const entry = buildEntry(parse(entrySchema, req.body), req.auth.userId);
+    if (!(await db.MediaCreator.findByPk(entry.creator_id))) throw notFound('Creator');
+    return sendSuccess(req, res, await db.sequelize.transaction((t) => insert(req, entry, t)), 201);
+});
+
+// Platform revenue report: lines of "channel id, amount". Commission comes from each channel's agreed share.
+// All lines are recorded, or none.
+exports.importRevenue = handler(async (req, res) => {
+    const data = parse(z.object({ period: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/), currency, csv: z.string().min(3).max(200_000), dry_run: z.boolean() }), req.body);
+    const lines = data.csv.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const channels = await db.MediaChannel.findAll({ where: { network_status: 'linked' } });
+    const byId = new Map(channels.map((c) => [c.external_id, c]));
+    const entries = [];
+    const problems = [];
+    const seen = new Set();
+    lines.forEach((line, index) => {
+        const [externalId, amount, extra] = line.split(',').map((s) => s.trim());
+        const channel = byId.get(externalId);
+        const gross = toMinor(amount);
+        if (extra !== undefined || !gross || gross < 0) problems.push(`Line ${index + 1}: expected "channel id,amount"`);
+        else if (!channel) problems.push(`Line ${index + 1}: ${externalId} is not a linked channel`);
+        else if (seen.has(externalId)) problems.push(`Line ${index + 1}: ${externalId} appears twice`);
+        else {
+            seen.add(externalId);
+            entries.push({
+                creator_id: channel.creator_id, source: 'platform', reference: `${data.period}:${externalId}`, currency: data.currency,
+                gross_minor: gross, commission_bps: channel.revenue_share_bps, ...split(gross, channel.revenue_share_bps), created_by: String(req.auth.userId),
+            });
+        }
+    });
+    const summary = { lines: lines.length, ready: entries.length, net_minor: entries.reduce((sum, e) => sum + e.net_minor, 0), problems };
+    if (data.dry_run || problems.length) return sendSuccess(req, res, { ...summary, imported: 0 });
+    await db.sequelize.transaction(async (t) => {
+        for (const entry of entries) await insert(req, entry, t);
+    });
+    return sendSuccess(req, res, { ...summary, imported: entries.length }, 201);
+});
+
+exports.batches = handler(async (req, res) =>
+    sendSuccess(req, res, await db.MediaPayoutBatch.findAll({ order: [['id', 'DESC']], limit: 200 })));
+
+exports.prepareBatch = handler(async (req, res) => {
+    const data = parse(z.object({ currency }), req.body);
+    const batch = await db.sequelize.transaction(async (t) => {
+        // Rows are locked so two people preparing at once cannot include the same earnings.
+        const rows = await db.MediaEarning.findAll({ where: { currency: data.currency, batch_id: null }, transaction: t, lock: t.LOCK.UPDATE });
+        // A creator whose corrections outweigh their earnings is carried forward, not paid.
+        const totals = new Map();
+        for (const r of rows) totals.set(r.creator_id, (totals.get(r.creator_id) || 0) + Number(r.net_minor));
+        const included = rows.filter((r) => totals.get(r.creator_id) > 0);
+        const total = included.reduce((sum, r) => sum + Number(r.net_minor), 0);
+        if (included.length === 0) throw conflict(`Nothing to pay in ${data.currency}`);
+        const created = await db.MediaPayoutBatch.create({ currency: data.currency, total_minor: total, prepared_by: String(req.auth.userId) }, { transaction: t });
+        await db.MediaEarning.update({ batch_id: created.id }, { where: { id: included.map((r) => r.id) }, transaction: t });
+        await audit.record(req, { action: 'payout.prepared', targetType: 'payout', targetId: created.id, after: { total_minor: total, currency: data.currency } }, t);
+        return created;
+    });
+    return sendSuccess(req, res, batch, 201);
+});
+
+const loadBatch = async (req, transaction) => {
+    const batch = await db.MediaPayoutBatch.findByPk(idOf(req), { transaction, lock: transaction.LOCK.UPDATE });
+    if (!batch) throw notFound('Batch');
+    return batch;
+};
+
+exports.decideBatch = handler(async (req, res) => {
+    const { status } = parse(z.object({ status: z.enum(['approved', 'rejected']) }), req.body);
+    const batch = await db.sequelize.transaction(async (t) => {
+        const row = await loadBatch(req, t);
+        if (row.status !== 'prepared') throw conflict(`This batch is already ${row.status}`);
+        // Applies to everyone, super admins included.
+        if (row.prepared_by === String(req.auth.userId)) throw new AppError('FORBIDDEN', 'You prepared this batch, so someone else must decide it', 403);
+        await row.update({ status, approved_by: String(req.auth.userId) }, { transaction: t });
+        if (status === 'rejected') await db.MediaEarning.update({ batch_id: null }, { where: { batch_id: row.id }, transaction: t });
+        await audit.record(req, { action: `payout.${status}`, targetType: 'payout', targetId: row.id, after: { status } }, t);
+        return row;
+    });
+    return sendSuccess(req, res, batch);
+});
+
+exports.markPaid = handler(async (req, res) => {
+    const { payment_reference } = parse(z.object({ payment_reference: z.string().trim().min(3).max(200) }), req.body);
+    const batch = await db.sequelize.transaction(async (t) => {
+        const row = await loadBatch(req, t);
+        if (row.status !== 'approved') throw conflict('Only an approved batch can be marked paid');
+        await row.update({ status: 'paid', payment_reference }, { transaction: t });
+        await audit.record(req, { action: 'payout.paid', targetType: 'payout', targetId: row.id, after: { status: 'paid', payment_reference } }, t);
+        return row;
+    });
+    return sendSuccess(req, res, batch);
+});

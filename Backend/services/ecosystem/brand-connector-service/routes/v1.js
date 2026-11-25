@@ -73,5 +73,6 @@ router.use('/enquiries', require('./enquiryRoutes'));
 router.use('/staff', require('./staffRoutes'));
 router.use('/media-creators', require('./mediaCreatorRoutes'));
 router.use('/media', require('./mediaBrandRoutes'));
+router.use('/media', require('./mediaOpsRoutes'));
 
 module.exports = router;

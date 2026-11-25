@@ -7,11 +7,12 @@ import { AuditLog } from './AuditLog';
 import { Brands, Briefs } from './Brands';
 import { Creators } from './Creators';
 import { Inbox } from './Inbox';
+import { Contracts, Finance, Network, Reports, Rights } from './Operations';
 import { Overview } from './Overview';
 import { Outbox, Support } from './Support';
 import { Team } from './Team';
 
-type View = 'overview' | 'inbox' | 'creators' | 'brands' | 'briefs' | 'support' | 'outbox' | 'team' | 'audit';
+type View = 'overview' | 'inbox' | 'creators' | 'brands' | 'briefs' | 'support' | 'contracts' | 'rights' | 'network' | 'finance' | 'reports' | 'outbox' | 'team' | 'audit';
 
 export function Console({ onSignOut }: { onSignOut: () => void }) {
   const [me, setMe] = useState<Me | null>(null);
@@ -47,6 +48,11 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
     ['briefs', 'Campaign briefs', can('brief.read')],
     ['support', 'Support desk', can('ticket.read')],
     ['outbox', 'Email notices', can('outbox.read')],
+    ['contracts', 'Contracts', can('contract.read')],
+    ['rights', 'Copyright', can('rights.read')],
+    ['network', 'Channel network', can('network.read')],
+    ['finance', 'Finance and payouts', can('finance.read')],
+    ['reports', 'Reports and system', can('report.read') || can('health.read')],
     ['team', 'Team and roles', can('staff.manage')],
     ['audit', 'Audit log', can('audit.read')],
   ];
@@ -72,6 +78,11 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
         {view === 'briefs' && <Briefs me={me} />}
         {view === 'support' && <Support me={me} />}
         {view === 'outbox' && <Outbox />}
+        {view === 'contracts' && <Contracts me={me} />}
+        {view === 'rights' && <Rights me={me} />}
+        {view === 'network' && <Network me={me} />}
+        {view === 'finance' && <Finance me={me} />}
+        {view === 'reports' && <Reports me={me} />}
         {view === 'team' && <Team />}
         {view === 'audit' && <AuditLog />}
       </main>

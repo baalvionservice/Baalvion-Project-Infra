@@ -1,4 +1,4 @@
-// Work areas from the product blueprint that are not built yet, and which roles will use them.
+// Work that is not built yet, and which roles are waiting for it.
 export interface PlannedModule {
   name: string;
   phase: number;
@@ -9,12 +9,8 @@ export interface PlannedModule {
 const all = ['super_admin', 'operations_head'];
 
 export const PLANNED: PlannedModule[] = [
-  { name: 'Contracts', phase: 5, roles: [...all, 'brand_partnerships', 'campaign_manager', 'finance_maker'], will: 'Written agreements and signatures.' },
-  { name: 'Copyright and rights', phase: 5, roles: [...all, 'rights_specialist', 'legal_compliance'], will: 'Rights records and claim cases, with human review.' },
-  { name: 'Finance and payouts', phase: 6, roles: [...all, 'finance_maker', 'finance_approver'], will: 'Ledger, statements and payouts. Whoever prepares a batch cannot approve it.' },
-  { name: 'YouTube network (CMS / MCN)', phase: 7, roles: [...all, 'rights_specialist', 'technology'], will: 'Stays switched off until YouTube grants access.' },
-  { name: 'Reports', phase: 8, roles: [...all, 'analyst', 'auditor'], will: 'Figures from real records only.' },
-  { name: 'System health', phase: 8, roles: ['super_admin', 'technology'], will: 'Integrations, errors and background jobs.' },
+  { name: 'YouTube connection', phase: 7, roles: [...all, 'technology', 'creator_manager'], will: 'Official sign-in and verified channel figures, after Google approves the app.' },
+  { name: 'Creator academy', phase: 9, roles: [...all, 'creator_manager'], will: 'Courses and policy training.' },
 ];
 
 export const plannedFor = (role: string) => PLANNED.filter((m) => m.roles.includes(role));
