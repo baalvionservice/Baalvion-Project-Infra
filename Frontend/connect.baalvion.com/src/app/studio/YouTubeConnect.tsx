@@ -6,6 +6,7 @@ import { baalvion } from '@/lib/baalvion';
 
 export function YouTubeConnect() {
   const [message, setMessage] = useState('');
+  const [agreed, setAgreed] = useState(false);
   const finished = useRef(false);
 
   // Google sends the creator back here with ?code=…&state=…
@@ -18,14 +19,14 @@ export function YouTubeConnect() {
     window.history.replaceState(null, '', window.location.pathname);
     setMessage('Checking your channel…');
     baalvion.post('/media/creator/youtube/finish', { code, state }).then(
-      (res) => setMessage(`Verified: ${res.data.data.verified.map((c: { title: string }) => c.title).join(', ')}. Reload to see it below.`),
+      (res) => setMessage(`Verified: ${res.data.data.verified.join(', ')}. Reload to see it below.`),
       (err) => setMessage(apiMessage(err)),
     );
   }, []);
 
   async function connect() {
     try {
-      const res = await baalvion.post('/media/creator/youtube/start');
+      const res = await baalvion.post('/media/creator/youtube/start', { consent: true });
       window.location.assign(res.data.data.url);
     } catch (err) {
       setMessage(apiMessage(err));
@@ -36,9 +37,16 @@ export function YouTubeConnect() {
     <section className={card}>
       <h2 className="text-2xl">Prove your YouTube channel</h2>
       <p className="mt-1 text-sm text-slate-600">
-        Sign in with Google so we can see which channel is yours. We read the channel name and ID once, and keep no access to your account.
+        First add your channel ID below. Then sign in with Google so we can confirm it is yours. We check once, give the access back, and store nothing new from your Google account.
       </p>
-      <button type="button" onClick={connect} className={`${action} mt-3`}>Verify with Google</button>
+      <label className="mt-3 flex items-start gap-2 text-sm">
+        <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1" />
+        <span>
+          I accept the <a href="/legal/privacy" className="underline">privacy policy</a>, the <a href="/legal/terms" className="underline">terms</a> and the{' '}
+          <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" className="underline">YouTube Terms of Service</a>.
+        </span>
+      </label>
+      <button type="button" disabled={!agreed} onClick={connect} className={`${action} mt-3 disabled:opacity-50`}>Verify with Google</button>
       <p role="status" className="mt-2 text-sm">{message}</p>
     </section>
   );

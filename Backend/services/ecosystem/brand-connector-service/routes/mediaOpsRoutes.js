@@ -1,5 +1,6 @@
 'use strict';
 const { Router, raw } = require('express');
+const account = require('../controller/mediaAccountController');
 const documents = require('../controller/mediaDocumentController');
 const youtube = require('../controller/mediaYoutubeController');
 const ops = require('../controller/mediaOpsController');
@@ -30,6 +31,14 @@ router.get('/staff/documents', staff('documents.read'), documents.list);
 router.get('/staff/documents/:id', staff('documents.read'), documents.download);
 router.post('/creator/youtube/start', youtube.start);
 router.post('/creator/youtube/finish', youtube.finish);
+
+// Own data
+router.get('/account/export', account.exportMine);
+router.get('/account/deletion', account.myDeletion);
+router.post('/account/deletion', account.requestDeletion);
+router.get('/staff/privacy', staff('privacy.manage'), account.requests);
+router.patch('/staff/privacy/:id', staff('privacy.manage'), account.closeRequest);
+router.post('/staff/earnings/:id/funds', staff('finance.approve'), finance.confirmFunds);
 
 // Staff
 router.get('/staff/creator-options', staff('directory.read'), ops.creatorOptions);

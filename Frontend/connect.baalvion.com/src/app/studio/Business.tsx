@@ -8,6 +8,20 @@ type Row = Record<string, any> & { id: number };
 
 const money = (minor: string | number, currency: string) => `${currency} ${(Number(minor) / 100).toFixed(2)}`;
 
+const downloadStatement = (rows: Row[]) => {
+  // A leading apostrophe stops spreadsheets treating text as a formula.
+  const cell = (v: unknown) => `"${String(v).replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"`;
+  const lines = [
+    ['Reference', 'Source', 'Currency', 'Gross', 'Commission', 'Net', 'Paid'].map(cell).join(','),
+    ...rows.map((e) =>
+      [cell(e.reference), cell(e.source), cell(e.currency), (e.gross_minor / 100).toFixed(2), (e.commission_minor / 100).toFixed(2), (e.net_minor / 100).toFixed(2), cell(e.paid ? 'yes' : 'no')].join(','),
+    ),
+  ];
+  const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+  Object.assign(document.createElement('a'), { href: url, download: 'baalvion-media-statement.csv' }).click();
+  URL.revokeObjectURL(url);
+};
+
 function Section({ title, path, empty, children }: { title: string; path: string; empty: string; children: (rows: Row[], run: (request: () => Promise<unknown>) => Promise<boolean>) => ReactNode }) {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState('');
@@ -111,6 +125,8 @@ export function Business() {
 
       <Section title="Earnings" path="earnings" empty="Nothing recorded yet.">
         {(rows) => (
+          <>
+          <button type="button" className="mt-2 font-semibold text-primary underline" onClick={() => downloadStatement(rows)}>Download statement (CSV)</button>
           <ul className="mt-3 divide-y text-sm">
             {rows.map((e) => (
               <li key={e.id} className="py-2">
@@ -118,6 +134,7 @@ export function Business() {
               </li>
             ))}
           </ul>
+          </>
         )}
       </Section>
 
@@ -128,7 +145,7 @@ export function Business() {
               {rows.map((c) => <li key={c.id} className="py-2">#{c.id} {c.kind.replaceAll('_', ' ')}: {c.status.replaceAll('_', ' ')} <span className="break-all text-slate-500">{c.content_url}</span></li>)}
             </ul>
             <form onSubmit={submitTo(run, 'cases')} className="mt-3 space-y-2">
-              {select('kind', 'What happened', ['claim_received', 'strike_received', 'my_work_copied', 'monetisation'])}
+              {select('kind', 'What happened', ['claim_received', 'strike_received', 'my_work_copied', 'monetisation', 'claim_release', 'allowlist', 'leave_network'])}
               <input name="content_url" type="url" required aria-label="Link to the video or post" placeholder="https:// link to the video" className={field} />
               <textarea name="description" required minLength={10} rows={3} aria-label="Describe it" placeholder="Describe what happened" className={field} />
               <label className="block text-sm">Deadline shown by the platform, if any<input name="deadline" type="date" className={field} /></label>

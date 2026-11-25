@@ -43,13 +43,20 @@ const fetchOwnChannels = async (code, fetcher = fetch) => {
     });
     if (!tokenResponse.ok) throw new Error('Google refused the sign-in code');
     const { access_token: token } = await tokenResponse.json();
-    const response = await fetcher('https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true', {
+    const response = await fetcher('https://www.googleapis.com/youtube/v3/channels?part=id&mine=true', {
         headers: { Authorization: `Bearer ${token}` },
         signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) throw new Error('YouTube did not return your channels');
     const { items = [] } = await response.json();
-    return items.map((item) => ({ id: item.id, title: item.snippet && item.snippet.title }));
+    // Access is given back as soon as the question is answered.
+    await fetcher('https://oauth2.googleapis.com/revoke', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ token }),
+        signal: AbortSignal.timeout(10_000),
+    }).catch((err) => console.error('[BrandConnector] token revoke failed:', err.message));
+    return items.map((item) => item.id);
 };
 
 module.exports = { enabled: () => config() !== null, authUrl, checkState, makeState, fetchOwnChannels };

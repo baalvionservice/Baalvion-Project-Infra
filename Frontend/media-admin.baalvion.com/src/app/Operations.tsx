@@ -93,6 +93,7 @@ export function Network({ me }: { me: Me }) {
         ['Ownership', (r) => (r.verified_at ? 'verified' : `look for ${r.verification_code} on the channel`)],
         ['Network', (r) => r.network_status],
         ['Our share', (r) => `${r.revenue_share_bps / 100}%`],
+        ['YouTube terms, due 31 Jan 2027', (r) => (r.platform !== 'youtube' ? '' : r.terms_accepted_at ? 'accepted' : 'not confirmed')],
       ]}
       actions={manage ? [
         patch('Mark verified', confirmThen('Did you see the code on the channel itself?', { verified: true }), (r) => !r.verified_at),
@@ -102,6 +103,7 @@ export function Network({ me }: { me: Me }) {
         }, () => true),
         patch('Invited', () => ({ network_status: 'invited' }), (r) => Boolean(r.verified_at) && r.network_status === 'none'),
         patch('Linked', confirmThen('Has the platform confirmed the link?', { network_status: 'linked' }), (r) => r.network_status === 'invited'),
+        patch('New terms accepted', confirmThen('Has the channel accepted the updated YouTube terms in YouTube Studio?', { terms_accepted: true }), (r) => r.network_status === 'linked' && !r.terms_accepted_at),
         patch('Release', confirmThen('Release this channel?', { network_status: 'released' }), (r) => r.network_status === 'linked'),
       ] : []}
     />
@@ -222,6 +224,11 @@ export function Finance({ me }: { me: Me }) {
           ['Creator gets', (r) => money(r.net_minor, r.currency)],
           ['Batch', (r) => r.batch_id],
         ]}
+        actions={can('approve') ? [{
+          label: 'Brand money received', method: 'POST', path: (r) => `earnings/${r.id}/funds`,
+          body: () => { const ref = window.prompt('Bank reference of the brand payment'); return ref ? { bank_reference: ref } : null; },
+          show: (r) => r.source === 'campaign' && !r.funds_confirmed_by && r.created_by !== me.user_id,
+        }] : []}
         create={can('prepare') ? {
           path: 'earnings',
           button: 'Record entry',
@@ -236,6 +243,30 @@ export function Finance({ me }: { me: Me }) {
         } : undefined}
       />
     </div>
+  );
+}
+
+export function Privacy() {
+  const close = (label: string, status: string): RowAction => ({
+    label, method: 'PATCH', path: (r) => `privacy/${r.id}`, show: (r) => r.status === 'open',
+    body: () => { const outcome = window.prompt('What was deleted, and what had to be kept? (the person sees this)'); return outcome ? { status, outcome } : null; },
+  });
+  return (
+    <>
+      <p className="muted">Deleting is done by hand, within 7 days. Revoke any access, remove what the law does not require you to keep, then record the outcome.</p>
+      <Records
+        title="Data deletion requests"
+        path="privacy"
+        columns={[
+          ['Account', (r) => r.user_id],
+          ['Email', (r) => r.email],
+          ['Due', (r) => <b className={r.overdue ? 'error' : undefined}>{new Date(r.due_at).toLocaleDateString()}</b>],
+          ['Status', (r) => (r.overdue ? 'overdue' : r.status)],
+          ['Outcome', (r) => r.outcome],
+        ]}
+        actions={[close('Completed', 'done'), close('Refuse', 'refused')]}
+      />
+    </>
   );
 }
 

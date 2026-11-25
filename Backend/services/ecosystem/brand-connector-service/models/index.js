@@ -55,6 +55,7 @@ db.MediaTicketMessage = require('./media_ticket_messages')(sequelize);
 db.MediaOutbox = require('./media_outbox')(sequelize);
 Object.assign(db, require('./media_ops')(sequelize));
 db.MediaDocument = require('./media_documents')(sequelize);
+db.MediaPrivacyRequest = require('./media_privacy_requests')(sequelize);
 
 // ── Existing associations ──────────────────────────────────────────────────────
 db.BrandProfile.hasMany(db.Campaign, { foreignKey: 'brand_id', as: 'campaigns' });

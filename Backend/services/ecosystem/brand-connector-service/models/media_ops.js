@@ -24,6 +24,7 @@ module.exports = (sequelize) => ({
     MediaChannel: sequelize.define('media_channels', {
         id, creator_id: need(T.INTEGER), platform: need(T.STRING(20)), external_id: need(T.STRING(100)), url: need(T.STRING(500)),
         verification_code: need(T.STRING(40)), verified_at: may(T.DATE), network_status: status('none'),
+        invited_at: may(T.DATE), terms_accepted_at: may(T.DATE),
         revenue_share_bps: { type: T.INTEGER, allowNull: false, defaultValue: 0 },
     }, options('media_channels', { indexes: [{ unique: true, fields: ['platform', 'external_id'] }] })),
     // Append-only. A mistake is corrected by a reversing entry, never by editing.
@@ -31,6 +32,7 @@ module.exports = (sequelize) => ({
         id, creator_id: need(T.INTEGER), source: need(T.STRING(20)), reference: need(T.STRING(120)), currency: need(T.STRING(3)),
         gross_minor: need(T.BIGINT), commission_bps: need(T.INTEGER), commission_minor: need(T.BIGINT), net_minor: need(T.BIGINT),
         batch_id: may(T.INTEGER), created_by: need(T.STRING(64)),
+        funds_reference: may(T.STRING(120)), funds_confirmed_by: may(T.STRING(64)),
     }, options('media_earnings', { updatedAt: false, indexes: [{ unique: true, fields: ['source', 'reference', 'creator_id'] }] })),
     // Money seen arriving from a platform. Never edited; a second payment is a second row.
     MediaReceipt: sequelize.define('media_receipts', {

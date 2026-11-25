@@ -1,5 +1,6 @@
 'use strict';
 const crypto = require('crypto');
+const { Op } = require('sequelize');
 const { z } = require('zod');
 const db = require('../models');
 const audit = require('../service/audit');
@@ -8,6 +9,8 @@ const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
 const { handler, invalid, notFound, idOf } = require('../utils/handler');
 
+// Raise only if YouTube raises it for our content manager.
+const INVITE_LIMIT = Number(process.env.MEDIA_YOUTUBE_INVITE_LIMIT || 10);
 const text = (min, max) => z.string().trim().min(min).max(max);
 const url = z.string().trim().url().max(500).regex(/^https?:\/\//i);
 const creatorId = z.coerce.number().int().positive();
@@ -101,7 +104,7 @@ exports.answerContract = handler(async (req, res) => {
 // ── Rights records and cases ─────────────────────────────────────────────────
 const assetSchema = z.object({ title: text(2, 160), kind: z.enum(['video', 'music', 'image', 'brand', 'other']), reference_url: url, ownership_note: text(10, 1000) });
 const caseSchema = z.object({
-    kind: z.enum(['claim_received', 'strike_received', 'my_work_copied', 'monetisation']),
+    kind: z.enum(['claim_received', 'strike_received', 'my_work_copied', 'monetisation', 'claim_release', 'allowlist', 'leave_network']),
     content_url: url,
     description: text(10, 2000),
     deadline: z.union([z.literal(''), z.string().date()]).transform((v) => v || null).nullish(),
@@ -160,13 +163,22 @@ exports.updateChannel = handler(async (req, res) => {
         verified: z.boolean().optional(),
         network_status: z.enum(['none', 'invited', 'linked', 'released']).optional(),
         revenue_share_bps: z.coerce.number().int().min(0).max(10000).optional(),
+        terms_accepted: z.boolean().optional(),
     }), req.body);
     const row = await db.MediaChannel.findByPk(idOf(req));
     if (!row) throw notFound('Channel');
-    const { verified, ...changes } = data;
+    const { verified, terms_accepted: terms, ...changes } = data;
+    if (terms !== undefined) changes.terms_accepted_at = terms ? new Date() : null;
     if (verified !== undefined) changes.verified_at = verified ? new Date() : null;
     const isVerified = changes.verified_at !== undefined ? changes.verified_at : row.verified_at;
     if (['invited', 'linked'].includes(changes.network_status) && !isVerified) throw conflict('Verify channel ownership first');
+    if (changes.network_status === 'invited' && row.network_status !== 'invited') {
+        // YouTube's default for affiliate networks: 10 channel invitations in any 30 days.
+        const since = new Date(Date.now() - 30 * 86_400_000);
+        const recent = await db.MediaChannel.count({ where: { platform: 'youtube', invited_at: { [Op.gte]: since } } });
+        if (row.platform === 'youtube' && recent >= INVITE_LIMIT) throw conflict(`${INVITE_LIMIT} YouTube invitations were already sent in the last 30 days`);
+        changes.invited_at = new Date();
+    }
     await change(req, row, changes, 'channel.changed', 'channel');
     return sendSuccess(req, res, row);
 });

@@ -161,6 +161,20 @@ exports.addReceipt = handler(async (req, res) => {
     return sendSuccess(req, res, row, 201);
 });
 
+// Finance confirms the brand's payment for one campaign entry arrived.
+exports.confirmFunds = handler(async (req, res) => {
+    const { bank_reference: reference } = parse(z.object({ bank_reference: z.string().trim().min(3).max(120) }), req.body);
+    const row = await db.MediaEarning.findByPk(idOf(req));
+    if (!row) throw notFound('Entry');
+    if (row.source !== 'campaign' || row.funds_confirmed_by) throw conflict('This entry does not need confirming');
+    if (row.created_by === String(req.auth.userId)) throw new AppError('FORBIDDEN', 'Someone other than the person who recorded it must confirm the money', 403);
+    await db.sequelize.transaction(async (t) => {
+        await row.update({ funds_reference: reference, funds_confirmed_by: String(req.auth.userId) }, { transaction: t });
+        await audit.record(req, { action: 'earning.funds_confirmed', targetType: 'earning', targetId: row.id, after: { bank_reference: reference } }, t);
+    });
+    return sendSuccess(req, res, row);
+});
+
 exports.prepareBatch = handler(async (req, res) => {
     const data = parse(z.object({ currency }), req.body);
     const batch = await db.sequelize.transaction(async (t) => {
@@ -168,7 +182,11 @@ exports.prepareBatch = handler(async (req, res) => {
         const unpaid = await db.MediaEarning.findAll({ where: { currency: data.currency, batch_id: null }, transaction: t, lock: t.LOCK.UPDATE });
         // Platform earnings wait until the platform's money for that month has arrived in full.
         const covered = new Set((await reconcile(data.currency, t)).filter((p) => p.covered).map((p) => p.period));
-        const rows = unpaid.filter((r) => r.source !== 'platform' || covered.has(String(r.reference).slice(0, 7)));
+        const rows = unpaid.filter((r) => {
+            if (r.source === 'platform') return covered.has(String(r.reference).slice(0, 7));
+            // A brand's money must be confirmed entry by entry. Corrections need no money to arrive.
+            return r.source !== 'campaign' || Boolean(r.funds_confirmed_by);
+        });
         // A creator whose corrections outweigh their earnings is carried forward, not paid.
         const totals = new Map();
         for (const r of rows) totals.set(r.creator_id, (totals.get(r.creator_id) || 0) + Number(r.net_minor));
@@ -176,7 +194,7 @@ exports.prepareBatch = handler(async (req, res) => {
         const total = included.reduce((sum, r) => sum + Number(r.net_minor), 0);
         if (included.length === 0) {
             throw conflict(rows.length < unpaid.length
-                ? `Nothing can be paid yet: the ${data.currency} platform money has not been confirmed as received`
+                ? `Nothing can be paid yet: the ${data.currency} money has not been confirmed as received`
                 : `Nothing to pay in ${data.currency}`);
         }
         const created = await db.MediaPayoutBatch.create({ currency: data.currency, total_minor: total, prepared_by: String(req.auth.userId) }, { transaction: t });

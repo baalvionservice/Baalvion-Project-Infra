@@ -26,14 +26,17 @@ export const LEGAL_PAGES: LegalPage[] = [
       ['Connected platform accounts', [
         'Channel statistics are not connected. Verifying a YouTube channel reads its ID and name once, with read-only permission; the access token is then discarded.',
         'Before it opens, this policy will list each permission requested, what we read, why, and how long we keep it. Connection will use the platform’s official sign-in, and you will be able to disconnect and ask for deletion at any time.',
-        'Our use of information received from Google APIs will follow the Google API Services User Data Policy, including its Limited Use requirements. Google’s own privacy policy is at https://policies.google.com/privacy, and you can remove an app’s access at https://myaccount.google.com/permissions.',
+        'Baalvion Media uses YouTube API Services. By using that feature you also agree to the YouTube Terms of Service at https://www.youtube.com/t/terms. Google’s privacy policy is at http://www.google.com/policies/privacy.',
+        'You can remove our access at any time on Google’s security settings page, https://security.google.com/settings/security/permissions, as well as by asking us to delete your data.',
+        'Deleting data held by us does not affect any data stored by YouTube.',
+        'Our use of information received from Google APIs follows the Google API Services User Data Policy, including its Limited Use requirements.',
       ]],
       ['Who else receives it', [
         'Providers that host the service and send email act on our behalf. Fonts are loaded from Google, so Google receives your IP address when a page loads.',
         'We do not sell your personal data.',
       ]],
       ['How long we keep it', ['[To be decided: retention period for applications, messages and accounts.]']],
-      ['Your choices', ['You can ask to see, correct or delete your data, or withdraw consent. ' + reach, '[To be added: named grievance officer and response time under India’s Digital Personal Data Protection Act, and rights for other countries served.]']],
+      ['Your choices', ['Signed-in users can download their data and ask for deletion on the privacy page of their account. We act on deletion requests within 7 days, and tell you what the law requires us to keep.', 'You can also ask to correct your data or withdraw consent, or send privacy questions and complaints. ' + reach, '[To be added: named grievance officer and response time under India’s Digital Personal Data Protection Act, and rights for other countries served.]']],
       ['Children', ['Our forms are for adults. A parent or guardian must write to us for anyone under 18.']],
     ],
   },
@@ -43,7 +46,7 @@ export const LEGAL_PAGES: LegalPage[] = [
     sections: [
       ['Who you are dealing with', [operator]],
       ['Services', ['A service marked “Coming soon” is not on sale. Registering interest or applying creates no contract and costs nothing.', 'Paid work starts only after scope, fees and rights are agreed in writing.']],
-      ['Platform terms', ['When you use a feature that connects to YouTube, you also agree to the YouTube Terms of Service at https://www.youtube.com/t/terms. Other platforms’ terms apply to their features.']],
+      ['Platform terms', ['Baalvion Media uses YouTube API Services. By using features that connect to YouTube, you agree to be bound by the YouTube Terms of Service at https://www.youtube.com/t/terms. Other platforms’ terms apply to their features.']],
       ['No promised results', ['We do not guarantee views, subscribers, sales, income or the outcome of any platform appeal.']],
       ['Your responsibilities', ['Give accurate information, use only content you have the right to use, and follow the rules of each platform you publish on.']],
       ['Your content', ['You keep ownership of your content. Any licence we or a brand need is set out in the written agreement for that work.']],

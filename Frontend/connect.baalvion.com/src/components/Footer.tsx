@@ -34,6 +34,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
             ['About', '/about'],
             ['Guides', '/guides'],
             ['Support', '/help-desk'],
+            ['Your data', '/my-data'],
             ['Contact', '/contact'],
             ['Status', '/status'],
         ],

@@ -10,7 +10,7 @@ import type { NextRequest } from "next/server";
  * per-role authorization is enforced at the API + client guards.
  */
 const REFRESH_COOKIE = process.env.NEXT_PUBLIC_REFRESH_COOKIE_NAME || 'baalvion_refresh';
-const PROTECTED_PREFIXES = ['/dashboard', '/admin', '/campaigns', '/onboarding', '/settings', '/studio', '/brand-hub', '/help-desk'];
+const PROTECTED_PREFIXES = ['/dashboard', '/admin', '/campaigns', '/onboarding', '/settings', '/studio', '/brand-hub', '/help-desk', '/my-data'];
 
 // `/campaigns/<id>` campaign DETAIL pages are public & crawlable; the `/campaigns`
 // index and any deeper management routes (e.g. `/campaigns/<id>/edit`) stay gated.

@@ -44,12 +44,12 @@ Updated 2026-11-26. Everything is local. Nothing is deployed, no email is sent a
 - Deployment setup for the admin app
 - Security review and load test
 - Brand team members, shortlists, messaging, creator academy
-- Privacy requests: export and deletion workflow
+- Deletion itself is manual: write the retention rule that says what must be kept
 
 ## Database
 
 Run `Backend/services/ecosystem/brand-connector-service/migrations/001_baalvion_media.sql`
-then `002_media_documents.sql` and `003_media_receipts.sql`, before the first production start. It also makes the audit log and earnings ledger
+then `002` to `004` in order, before the first production start. It also makes the audit log and earnings ledger
 unchangeable.
 
 ## Settings that switch tools on (all unset by default)
@@ -59,3 +59,29 @@ unchangeable.
 | Email | `MEDIA_EMAIL_SENDING=on`, `MEDIA_EMAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` |
 | Document uploads | `MEDIA_UPLOAD_DIR` (outside any web folder), `MEDIA_UPLOAD_KEY` (64 hex characters; losing it loses the files) |
 | YouTube ownership check | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` (the site's `/studio` address), `MEDIA_STATE_SECRET` (32+ characters) |
+
+## Platform rules checked on 2026-11-26
+
+Confirm again before relying on any of these.
+
+| Rule | Source | Where we stand |
+|---|---|---|
+| Affiliate channels accept updated YouTube partner terms by 31 January 2027 or stop earning from 1 February 2027 | support.google.com/youtube/answer/12843009 | Tracked per channel |
+| New YouTube Partner Programme applicants face higher thresholds from 1 February 2027 | same page | Tell creators |
+| Affiliate networks invite 10 channels per 30 days by default | support.google.com/youtube/answer/106934 | Enforced |
+| The linking page and other results disagree on whether a Partner Programme channel can be linked directly | same page, answer/6335810 | Ask the YouTube partner manager |
+| API apps: privacy policy and terms wording and links, consent first, easy revocation | developers.google.com/youtube/terms/developer-policies | Built; lawyer to review |
+| User deletion within 7 days | same | Request queue with due date |
+| Stored authorised data limited to 30 days unless refreshed | same | We keep no token or API data; only our own "verified" mark. Confirm this reading in the API audit |
+| Ask only for permissions in use | same | `youtube.readonly` only |
+| No derived metrics from API data; follow branding guidelines | same | Applies when statistics are built |
+
+## Compared with other networks: still missing
+
+- Channel statistics and growth reports (needs Google approval)
+- Content ID tools (YouTube's own, only if granted); we only take release and allowlist requests
+- Licensed music library (needs a supplier)
+- Referral rewards, creator academy, community
+- Faster payouts or advances (lending: do not offer without legal and licence advice)
+- Languages other than English
+- Brand team accounts, shortlists, messaging
