@@ -1,0 +1,70 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { getMe, type Me } from '@/lib/api';
+import { plannedFor } from '@/lib/modules';
+import { AuditLog } from './AuditLog';
+import { Creators } from './Creators';
+import { Inbox } from './Inbox';
+import { Overview } from './Overview';
+import { Team } from './Team';
+
+type View = 'overview' | 'inbox' | 'creators' | 'team' | 'audit';
+
+export function Console({ onSignOut }: { onSignOut: () => void }) {
+  const [me, setMe] = useState<Me | null>(null);
+  const [error, setError] = useState('');
+  const [view, setView] = useState<View>('overview');
+
+  useEffect(() => {
+    getMe().then(setMe, () => setError('Could not check your access.'));
+  }, []);
+
+  if (!me || !me.role) {
+    return (
+      <main className="login">
+        <div className="card">
+          <h1>{me ? 'No access yet' : error || 'Loading…'}</h1>
+          {me && (
+            <p>
+              Ask a super admin to add you. Your account ID is <b>{me.user_id}</b>.
+            </p>
+          )}
+          {(me || error) && <button onClick={onSignOut}>Sign out</button>}
+        </div>
+      </main>
+    );
+  }
+
+  const can = (permission: string) => me.permissions.includes(permission);
+  const items: [View, string, boolean][] = [
+    ['overview', 'Overview', true],
+    ['inbox', 'Applications', me.permissions.some((p) => p.startsWith('enquiry.'))],
+    ['creators', 'Creators', can('creator.read')],
+    ['team', 'Team and roles', can('staff.manage')],
+    ['audit', 'Audit log', can('audit.read')],
+  ];
+
+  return (
+    <div className="shell">
+      <nav aria-label="Admin">
+        <strong>Baalvion Media</strong>
+        <small>{me.label}</small>
+        {items.filter(([, , show]) => show).map(([key, label]) => (
+          <button key={key} aria-current={view === key ? 'page' : undefined} onClick={() => setView(key)}>{label}</button>
+        ))}
+        {plannedFor(me.role).map((m) => (
+          <button key={m.name} disabled title="Not built yet">{m.name} · soon</button>
+        ))}
+        <button onClick={onSignOut}>Sign out</button>
+      </nav>
+      <main>
+        {view === 'overview' && <Overview me={me} openInbox={() => setView('inbox')} />}
+        {view === 'inbox' && <Inbox me={me} />}
+        {view === 'creators' && <Creators me={me} />}
+        {view === 'team' && <Team />}
+        {view === 'audit' && <AuditLog />}
+      </main>
+    </div>
+  );
+}
