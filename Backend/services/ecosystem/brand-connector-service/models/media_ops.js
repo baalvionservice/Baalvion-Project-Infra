@@ -32,6 +32,12 @@ module.exports = (sequelize) => ({
         gross_minor: need(T.BIGINT), commission_bps: need(T.INTEGER), commission_minor: need(T.BIGINT), net_minor: need(T.BIGINT),
         batch_id: may(T.INTEGER), created_by: need(T.STRING(64)),
     }, options('media_earnings', { updatedAt: false, indexes: [{ unique: true, fields: ['source', 'reference', 'creator_id'] }] })),
+    // Money seen arriving from a platform. Never edited; a second payment is a second row.
+    MediaReceipt: sequelize.define('media_receipts', {
+        id, period: need(T.STRING(7)), currency: need(T.STRING(3)), amount_minor: need(T.BIGINT),
+        bank_reference: { type: T.STRING(120), allowNull: false, unique: true },
+        bank_currency: may(T.STRING(3)), bank_amount_minor: may(T.BIGINT), recorded_by: need(T.STRING(64)),
+    }, options('media_receipts', { updatedAt: false })),
     MediaPayoutBatch: sequelize.define('media_payout_batches', {
         id, currency: need(T.STRING(3)), total_minor: need(T.BIGINT), status: status('prepared'),
         prepared_by: need(T.STRING(64)), approved_by: may(T.STRING(64)), payment_reference: may(T.STRING(200)),

@@ -109,17 +109,76 @@ exports.importRevenue = handler(async (req, res) => {
 exports.batches = handler(async (req, res) =>
     sendSuccess(req, res, await db.MediaPayoutBatch.findAll({ order: [['id', 'DESC']], limit: 200 })));
 
+// Platform entries are referenced "YYYY-MM:channel". For each month, compares what the reports say
+// with what actually arrived.
+const reconcile = async (currency, transaction) => {
+    const entries = await db.MediaEarning.findAll({ where: { source: 'platform', currency }, transaction });
+    const receipts = await db.MediaReceipt.findAll({ where: { currency }, transaction });
+    const periods = new Map();
+    const at = (period) => {
+        if (!periods.has(period)) periods.set(period, { period, currency, reported_minor: 0, received_minor: 0 });
+        return periods.get(period);
+    };
+    for (const e of entries) at(String(e.reference).slice(0, 7)).reported_minor += Number(e.gross_minor);
+    for (const r of receipts) at(r.period).received_minor += Number(r.amount_minor);
+    return [...periods.values()].map((p) => ({
+        ...p,
+        difference_minor: p.received_minor - p.reported_minor,
+        covered: p.received_minor > 0 && p.received_minor >= p.reported_minor,
+    }));
+};
+
+const receiptSchema = z.object({
+    period: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+    currency,
+    amount: z.string(),
+    bank_reference: z.string().trim().min(3).max(120),
+    bank_currency: z.union([z.literal(''), currency]).optional(),
+    bank_amount: z.string().optional(),
+});
+
+exports.receipts = handler(async (req, res) => {
+    const all = await Promise.all(currency.options.map((c) => reconcile(c)));
+    const rows = all.flat().sort((a, b) => b.period.localeCompare(a.period));
+    return sendSuccess(req, res, rows.map((r, index) => ({ id: index + 1, ...r })));
+});
+
+exports.addReceipt = handler(async (req, res) => {
+    const data = parse(receiptSchema, req.body);
+    const amount = toMinor(data.amount);
+    if (!amount || amount < 0) throw bad('Enter the amount received, with at most two decimals');
+    const bankAmount = data.bank_amount ? toMinor(data.bank_amount) : null;
+    if (data.bank_amount && (!bankAmount || bankAmount < 0 || !data.bank_currency)) throw bad('Give the bank amount together with its currency');
+    if (await db.MediaReceipt.findOne({ where: { bank_reference: data.bank_reference } })) throw conflict('That bank reference is already recorded');
+    const row = await db.sequelize.transaction(async (t) => {
+        const created = await db.MediaReceipt.create({
+            period: data.period, currency: data.currency, amount_minor: amount, bank_reference: data.bank_reference,
+            bank_currency: bankAmount ? data.bank_currency : null, bank_amount_minor: bankAmount, recorded_by: String(req.auth.userId),
+        }, { transaction: t });
+        await audit.record(req, { action: 'receipt.recorded', targetType: 'receipt', targetId: created.id, after: { period: data.period, currency: data.currency, amount_minor: amount } }, t);
+        return created;
+    });
+    return sendSuccess(req, res, row, 201);
+});
+
 exports.prepareBatch = handler(async (req, res) => {
     const data = parse(z.object({ currency }), req.body);
     const batch = await db.sequelize.transaction(async (t) => {
         // Rows are locked so two people preparing at once cannot include the same earnings.
-        const rows = await db.MediaEarning.findAll({ where: { currency: data.currency, batch_id: null }, transaction: t, lock: t.LOCK.UPDATE });
+        const unpaid = await db.MediaEarning.findAll({ where: { currency: data.currency, batch_id: null }, transaction: t, lock: t.LOCK.UPDATE });
+        // Platform earnings wait until the platform's money for that month has arrived in full.
+        const covered = new Set((await reconcile(data.currency, t)).filter((p) => p.covered).map((p) => p.period));
+        const rows = unpaid.filter((r) => r.source !== 'platform' || covered.has(String(r.reference).slice(0, 7)));
         // A creator whose corrections outweigh their earnings is carried forward, not paid.
         const totals = new Map();
         for (const r of rows) totals.set(r.creator_id, (totals.get(r.creator_id) || 0) + Number(r.net_minor));
         const included = rows.filter((r) => totals.get(r.creator_id) > 0);
         const total = included.reduce((sum, r) => sum + Number(r.net_minor), 0);
-        if (included.length === 0) throw conflict(`Nothing to pay in ${data.currency}`);
+        if (included.length === 0) {
+            throw conflict(rows.length < unpaid.length
+                ? `Nothing can be paid yet: the ${data.currency} platform money has not been confirmed as received`
+                : `Nothing to pay in ${data.currency}`);
+        }
         const created = await db.MediaPayoutBatch.create({ currency: data.currency, total_minor: total, prepared_by: String(req.auth.userId) }, { transaction: t });
         await db.MediaEarning.update({ batch_id: created.id }, { where: { id: included.map((r) => r.id) }, transaction: t });
         await audit.record(req, { action: 'payout.prepared', targetType: 'payout', targetId: created.id, after: { total_minor: total, currency: data.currency } }, t);

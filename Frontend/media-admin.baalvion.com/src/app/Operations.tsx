@@ -170,6 +170,30 @@ export function Finance({ me }: { me: Me }) {
         </>
       )}
       <Records
+        title="Money received from platforms"
+        path="receipts"
+        columns={[
+          ['Month', (r) => r.period],
+          ['Reports say', (r) => money(r.reported_minor, r.currency)],
+          ['Received', (r) => money(r.received_minor, r.currency)],
+          ['Difference', (r) => money(r.difference_minor, r.currency)],
+          ['Payouts', (r) => (r.covered ? 'allowed' : 'blocked')],
+        ]}
+        create={can('approve') ? {
+          path: 'receipts',
+          button: 'Record money received',
+          transform: (v) => ({ ...v, bank_currency: v.bank_amount === '0' ? '' : v.bank_currency, bank_amount: v.bank_amount === '0' ? '' : v.bank_amount }),
+          fields: [
+            { name: 'period', label: 'Month (YYYY-MM)' },
+            { name: 'currency', label: 'Report currency', type: 'select', options: ['USD', 'INR', 'EUR', 'GBP'] },
+            { name: 'amount', label: 'Amount received, in report currency' },
+            { name: 'bank_reference', label: 'Bank reference' },
+            { name: 'bank_currency', label: 'Bank currency', type: 'select', options: ['INR', 'USD', 'EUR', 'GBP'] },
+            { name: 'bank_amount', label: 'Amount credited by bank (0 if the same)' },
+          ],
+        } : undefined}
+      />
+      <Records
         title="Payout batches"
         path="payouts"
         columns={[

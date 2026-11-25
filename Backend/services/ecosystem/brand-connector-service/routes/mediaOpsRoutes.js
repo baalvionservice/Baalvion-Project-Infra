@@ -45,6 +45,8 @@ router.patch('/staff/channels/:id', staff('network.manage'), ops.updateChannel);
 router.get('/staff/earnings', staff('finance.read'), finance.earnings);
 router.post('/staff/earnings', staff('finance.prepare'), finance.addEarning);
 router.post('/staff/earnings/import', staff('finance.prepare'), finance.importRevenue);
+router.get('/staff/receipts', staff('finance.read'), finance.receipts);
+router.post('/staff/receipts', staff('finance.approve'), finance.addReceipt);
 router.get('/staff/payouts', staff('finance.read'), finance.batches);
 router.post('/staff/payouts', staff('finance.prepare'), finance.prepareBatch);
 router.patch('/staff/payouts/:id', staff('finance.approve'), finance.decideBatch);

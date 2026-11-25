@@ -13,7 +13,7 @@ Updated 2026-11-26. Everything is local. Nothing is deployed, no email is sent a
 | Contracts | Read and accept by typed name | Draft, send, terminate |
 | Copyright | Rights records and cases | Case workflow, verification |
 | Channel network | Add channel, prove ownership with a code | Verify, invite, link, release, revenue share |
-| Finance | Earnings statement | Ledger, revenue import, two-person payout approval |
+| Finance | Earnings statement | Ledger, revenue import, money-received check, two-person payout approval |
 | Control | | 12 staff roles, audit log, counts, system status |
 
 ## Needs you or an outside party
@@ -49,7 +49,7 @@ Updated 2026-11-26. Everything is local. Nothing is deployed, no email is sent a
 ## Database
 
 Run `Backend/services/ecosystem/brand-connector-service/migrations/001_baalvion_media.sql`
-and then `002_media_documents.sql` before the first production start. It also makes the audit log and earnings ledger
+then `002_media_documents.sql` and `003_media_receipts.sql`, before the first production start. It also makes the audit log and earnings ledger
 unchangeable.
 
 ## Settings that switch tools on (all unset by default)
