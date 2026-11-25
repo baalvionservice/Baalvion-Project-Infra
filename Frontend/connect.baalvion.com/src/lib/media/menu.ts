@@ -36,7 +36,7 @@ export const MENUS: Menu[] = [
   {
     name: 'Company',
     columns: [
-      { title: 'Baalvion Media', links: [['About', '/about'], ['Contact', '/contact'], ['Membership', '/membership'], ['Creator dashboard', '/studio'], ['Support', '/help-desk'], ['Status', '/status']] },
+      { title: 'Baalvion Media', links: [['About', '/about'], ['Contact', '/contact'], ['Membership', '/membership'], ['Creator dashboard', '/studio'], ['Support', '/help-desk']] },
       { title: 'Partner with us', links: inCategory('Partner programmes') },
       {
         title: 'Legal',

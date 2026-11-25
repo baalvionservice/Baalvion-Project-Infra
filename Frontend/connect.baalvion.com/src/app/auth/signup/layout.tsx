@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { generateMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = generateMetadata({
-  title: 'Create Account | Baalvion Connect',
-  description: 'Join Baalvion Connect as a brand or creator. Start running AI-powered influencer campaigns or monetize your creativity with top global brands.',
+  title: 'Create Account | Baalvion Media',
+  description: 'Create a Baalvion Media account as a creator or a brand.',
   path: '/auth/signup',
   noIndex: true,
 });

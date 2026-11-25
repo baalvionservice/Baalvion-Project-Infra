@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 
 // Next.js dev (webpack HMR + react-refresh) runs on eval() and a localhost websocket; a CSP without
@@ -36,6 +37,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  output: 'standalone',
+  outputFileTracingRoot: path.join(__dirname, '../../'),
   // Keep the server-only Genkit + OpenTelemetry runtime external so Next leaves it as a runtime
   // require() instead of bundling and statically analysing its dynamic `require(expr)` calls
   // (@opentelemetry/instrumentation, require-in-the-middle, protobufjs, express). Removes the
@@ -68,6 +71,20 @@ const nextConfig: NextConfig = {
   },
   eslint: {
     ignoreDuringBuilds: false,
+  },
+  // Screens from the earlier product are replaced. Temporary redirects, so they can be reversed.
+  async redirects() {
+    const moved: [string, string][] = [
+      ['/pricing', '/marketplace'],
+      ['/leaderboard', '/marketplace'],
+      ['/status', '/contact'],
+      ['/dashboard/:path*', '/account'],
+      ['/onboarding/:path*', '/account'],
+      ['/campaigns/:path*', '/account'],
+      ['/creator/:path*', '/marketplace'],
+      ['/admin/:path*', '/'],
+    ];
+    return moved.map(([source, destination]) => ({ source, destination, permanent: false }));
   },
   async rewrites() {
     const authTarget =

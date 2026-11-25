@@ -3,8 +3,8 @@ import { generateMetadata } from '@/lib/seo';
 
 // Transactional auth flow (token-gated) — never index.
 export const metadata: Metadata = generateMetadata({
-  title: 'Set New Password | Baalvion Connect',
-  description: 'Set a new password for your Baalvion Connect account.',
+  title: 'Set New Password | Baalvion Media',
+  description: 'Set a new password for your Baalvion Media account.',
   path: '/auth/reset-password',
   noIndex: true,
 });

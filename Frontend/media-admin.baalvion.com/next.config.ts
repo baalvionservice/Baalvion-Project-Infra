@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 
 const isDev = process.env.NODE_ENV !== 'production';
@@ -28,6 +29,8 @@ const headers = [
 ];
 
 const nextConfig: NextConfig = {
+  output: 'standalone',
+  outputFileTracingRoot: path.join(__dirname, '../../'),
   async rewrites() {
     return [
       { source: '/auth-bff/:path*', destination: `${authTarget}/:path*` },

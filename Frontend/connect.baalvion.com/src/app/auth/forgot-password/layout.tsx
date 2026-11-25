@@ -3,8 +3,8 @@ import { generateMetadata } from '@/lib/seo';
 
 // Transactional auth flow — never index.
 export const metadata: Metadata = generateMetadata({
-  title: 'Reset Password | Baalvion Connect',
-  description: 'Request a password reset link for your Baalvion Connect account.',
+  title: 'Reset Password | Baalvion Media',
+  description: 'Request a password reset link for your Baalvion Media account.',
   path: '/auth/forgot-password',
   noIndex: true,
 });

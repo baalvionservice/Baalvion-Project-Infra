@@ -1,0 +1,73 @@
+# Baalvion Media. Nothing is published to the internet here: put the reverse proxy in front.
+# Run from this folder:  docker compose --env-file .env up -d --build
+name: baalvion-media
+
+services:
+  service:
+    build: { context: ../.., dockerfile: Backend/services/ecosystem/brand-connector-service/Dockerfile }
+    restart: unless-stopped
+    environment:
+      PORT: 3006
+      NODE_ENV: production
+      TRUST_PROXY_HOPS: 2
+      DB_HOST: ${DB_HOST:?}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME:?}
+      DB_USER: ${DB_USER:?}
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      DB_SSL: ${DB_SSL:-false}
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?}
+      JWT_ISSUER: baalvion-auth
+      JWT_AUDIENCE: baalvion-platform
+      CORS_ORIGINS: ${SITE_URL:?},${ADMIN_URL:?}
+      MEDIA_UPLOAD_DIR: /data/uploads
+      MEDIA_UPLOAD_KEY: ${MEDIA_UPLOAD_KEY:?}
+      MEDIA_EMAIL_SENDING: ${MEDIA_EMAIL_SENDING:-off}
+      MEDIA_EMAIL_FROM: ${MEDIA_EMAIL_FROM:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
+      MEDIA_STATE_SECRET: ${MEDIA_STATE_SECRET:-}
+    volumes:
+      - uploads:/data/uploads
+    networks: [internal, platform]
+
+  web:
+    build:
+      context: ../..
+      dockerfile: Frontend/connect.baalvion.com/Dockerfile
+      args:
+        BRAND_API_URL: http://service:3006
+        AUTH_PROXY_TARGET: ${AUTH_PROXY_TARGET:?}
+        NEXT_PUBLIC_APP_URL: ${SITE_URL:?}
+        NEXT_PUBLIC_SHARED_AUTH_URL: ${SHARED_AUTH_URL:-https://auth.baalvion.com}
+    restart: unless-stopped
+    ports: ["127.0.0.1:3035:3035"]
+    depends_on: [service]
+    networks: [internal, platform]
+
+  admin:
+    build:
+      context: ../..
+      dockerfile: Frontend/media-admin.baalvion.com/Dockerfile
+      args:
+        BRAND_API_URL: http://service:3006
+        AUTH_PROXY_TARGET: ${AUTH_PROXY_TARGET:?}
+    restart: unless-stopped
+    ports: ["127.0.0.1:3040:3040"]
+    depends_on: [service]
+    networks: [internal, platform]
+
+volumes:
+  uploads:
+
+networks:
+  internal:
+  # The existing network that Postgres and the login service are on.
+  platform:
+    external: true
+    name: ${PLATFORM_NETWORK:?}

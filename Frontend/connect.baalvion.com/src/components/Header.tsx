@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation'
 import { ChevronDown, Menu as MenuIcon, X } from 'lucide-react'
 import React, { useEffect, useState } from 'react'
 import { MENUS, type MenuColumn } from '@/lib/media/menu'
-import { sharedSignInUrl } from '@/lib/shared-auth'
 
 function Columns({ columns, onNavigate }: { columns: MenuColumn[]; onNavigate: () => void }) {
     return (
@@ -71,9 +70,9 @@ const Header = () => {
                     <Link href="/guides" className={link} onMouseEnter={() => setOpen(null)}>Guides</Link>
                 </nav>
                 <div className="ml-auto flex items-center gap-4 text-sm font-semibold lg:ml-0">
-                    <button type="button" className="text-zinc-300 hover:text-white" onClick={() => window.location.assign(sharedSignInUrl())}>
+                    <Link href="/auth/login" onClick={close} className="text-zinc-300 hover:text-white">
                         Sign in
-                    </button>
+                    </Link>
                     <Link href="/membership" onClick={close} className="rounded-xl border border-white/60 px-5 py-2.5 uppercase hover:bg-white hover:text-slate-950">
                         Join
                     </Link>

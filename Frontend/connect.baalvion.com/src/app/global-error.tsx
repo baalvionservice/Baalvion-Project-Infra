@@ -40,8 +40,7 @@ export default function GlobalError({
             System Malfunction
           </h1>
           <p style={{ margin: '1rem 0 2rem', fontSize: '1.125rem', fontWeight: 500, lineHeight: 1.6, color: '#64748b' }}>
-            A critical error occurred in the marketplace engine. Your data and escrowed funds are
-            safe.
+            Something went wrong on our side. Please try again. 
           </p>
 
           <div

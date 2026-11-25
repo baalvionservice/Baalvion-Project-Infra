@@ -3,8 +3,8 @@ import { generateMetadata } from '@/lib/seo';
 
 // Transactional auth flow (token-gated) — never index.
 export const metadata: Metadata = generateMetadata({
-  title: 'Verify Email | Baalvion Connect',
-  description: 'Confirm your email address to activate your Baalvion Connect account.',
+  title: 'Verify Email | Baalvion Media',
+  description: 'Confirm your email address to activate your Baalvion Media account.',
   path: '/auth/verify-email',
   noIndex: true,
 });

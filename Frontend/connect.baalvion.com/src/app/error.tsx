@@ -40,7 +40,7 @@ export default function GlobalError({
 
           <h1 className="text-4xl font-black text-slate-900 tracking-tighter">System Malfunction</h1>
           <p className="text-slate-500 mt-4 text-lg font-medium leading-relaxed">
-            A critical error occurred in the marketplace engine. Don't worry, your data and escrowed funds are safe.
+            Something went wrong on our side. Please try again. 
           </p>
         </div>
 

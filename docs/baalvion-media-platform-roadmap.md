@@ -38,10 +38,9 @@ Updated 2026-11-26. Everything is local. Nothing is deployed, no email is sent a
 - Identity and bank detail verification
 - Email: built, off. Install dependencies, then set the variables below and test with a real SMTP server
 - YouTube: channel ownership check built, untested against Google. Statistics not built
-- Pagination: lists show the latest 200 to 1000 rows
 - Separate database user without schema rights, so the history protections cannot be switched off
 - Schedule `scripts/backup-media.sh`, keep copies off the server; monitoring and alerts
-- Deployment setup for the admin app
+- Production release: package is in `deploy/baalvion-media/`, never run on a real server
 - Security review and load test
 - Brand team members, shortlists, messaging, creator academy
 - Deletion itself is manual: write the retention rule that says what must be kept
@@ -85,3 +84,10 @@ Confirm again before relying on any of these.
 - Faster payouts or advances (lending: do not offer without legal and licence advice)
 - Languages other than English
 - Brand team accounts, shortlists, messaging
+
+## Verified on 2026-11-26 (laptop, throwaway database)
+
+- All three images build; running together in production mode, every role's journey passes
+- 1000 creators and 1000 brands signed up with no failed requests; all waited for approval
+- Admin, creator and brand screens completed a campaign end to end
+- Not tested: the real login service, real email, real Google, a real server or proxy, long-running load
