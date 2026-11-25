@@ -68,4 +68,9 @@ router.use('/admin', require('./adminRoutes'));
 // Disputes
 router.use('/disputes', require('./disputeRoutes'));
 
+// Baalvion Media public forms
+router.use('/enquiries', require('./enquiryRoutes'));
+router.use('/staff', require('./staffRoutes'));
+router.use('/media-creators', require('./mediaCreatorRoutes'));
+
 module.exports = router;

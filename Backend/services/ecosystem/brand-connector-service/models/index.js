@@ -42,6 +42,10 @@ db.OnboardingState = require('./onboarding_states')(sequelize);
 db.AutomationRule = require('./automation_rules')(sequelize);
 db.Dispute = require('./disputes')(sequelize);
 db.SystemLog = require('./system_logs')(sequelize);
+db.Enquiry = require('./enquiries')(sequelize);
+db.StaffMember = require('./staff_members')(sequelize);
+db.AuditEvent = require('./audit_events')(sequelize);
+db.MediaCreator = require('./media_creators')(sequelize);
 
 // ── Existing associations ──────────────────────────────────────────────────────
 db.BrandProfile.hasMany(db.Campaign, { foreignKey: 'brand_id', as: 'campaigns' });
