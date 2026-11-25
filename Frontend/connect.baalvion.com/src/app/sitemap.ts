@@ -1,4 +1,6 @@
 import { MetadataRoute } from "next";
+import { GUIDES } from "@/lib/media/guides";
+import { NICHES, SERVICES } from "@/lib/media/content";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl =
@@ -51,5 +53,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
   //   priority: 0.7,
   // }));
 
-  return staticRoutes;
+  const mediaRoutes: MetadataRoute.Sitemap = [
+    "/marketplace",
+    "/membership",
+    "/about",
+    "/contact",
+    "/brands",
+    "/guides",
+    ...GUIDES.map((g) => `/guides/${g.slug}`),
+    ...SERVICES.map((s) => `/marketplace/${s.slug}`),
+    ...NICHES.map((n) => `/niches/${n.slug}`),
+  ].map((path) => ({ url: `${baseUrl}${path}`, changeFrequency: "monthly", priority: 0.6 }));
+
+  return [...staticRoutes, ...mediaRoutes];
 }

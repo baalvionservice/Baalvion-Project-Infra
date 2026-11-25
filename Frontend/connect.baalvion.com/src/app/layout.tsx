@@ -22,32 +22,19 @@ export default function RootLayout({
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'Baalvion Connect',
+    name: 'Baalvion Media',
     url: siteUrl,
     logo: `${siteUrl}/logo.png`,
-    sameAs: [
-      'https://twitter.com/baalvion',
-      'https://linkedin.com/company/baalvion',
-      'https://instagram.com/baalvion',
-    ],
-    description: 'The premier marketplace connecting innovative brands with creative talent using AI-powered matching.',
+    description: 'Services for creators and the brands that work with them.',
   };
 
   // WebSite schema enables sitelinks + a leaderboard-backed search box in Google results.
   const webSiteJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'Baalvion Connect',
+    name: 'Baalvion Media',
     url: siteUrl,
-    description: 'AI-powered brand and creator marketplace with secure escrow payments.',
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${siteUrl}/leaderboard?q={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
-    },
+    description: 'Services for creators and the brands that work with them.',
   };
 
   return (

@@ -14,6 +14,7 @@ export default function robots(): MetadataRoute.Robots {
           "/admin/",
           "/dashboard/",
           "/onboarding/",
+          "/studio",
           "/auth/verify-email",
           "/auth/reset-password",
           "/auth/forgot-password",

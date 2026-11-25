@@ -1,82 +1,101 @@
-import { Instagram, Linkedin, Rocket, Twitter } from 'lucide-react'
 import Link from 'next/link'
 import React from 'react'
-import { Button, Input } from './ui'
+import { CATEGORY_LIST, NICHES, SERVICES } from '@/lib/media/content'
+import { COMPANY } from '@/lib/media/company'
+import { LEGAL_PAGES } from '@/lib/media/legal'
 
-const Footer = () => {
+type FooterLink = [name: string, href: string]
+
+const columns: { title: string; links: FooterLink[] }[] = [
+    {
+        title: 'For creators',
+        links: [
+            ['Creator membership', '/membership'],
+            ['Creator dashboard', '/studio'],
+            ['All services', '/marketplace'],
+            ['Services for creators', '/marketplace?for=creators'],
+            ['Creator sign up', '/auth/signup/creator'],
+        ],
+    },
+    {
+        title: 'For brands',
+        links: [
+            ['Brands overview', '/brands'],
+            ['Creator campaigns', '/marketplace/influencer-campaigns'],
+            ['Services for brands', '/marketplace?for=brands'],
+            ['Brand sign up', '/auth/signup/brand'],
+        ],
+    },
+    { title: 'Niches', links: NICHES.map((n) => [n.name, `/niches/${n.slug}`]) },
+    {
+        title: 'Company',
+        links: [
+            ['About', '/about'],
+            ['Guides', '/guides'],
+            ['Contact', '/contact'],
+            ['Status', '/status'],
+        ],
+    },
+]
+
+const heading = 'text-xs font-bold uppercase tracking-widest text-white'
+
+function Links({ links }: { links: FooterLink[] }) {
     return (
-        <footer className="w-full py-20 bg-slate-950 text-slate-400 border-t border-white/5" role="contentinfo">
-            <div className="container px-4 md:px-6 mx-auto">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
-                    <div className="space-y-6">
-                        <Link className="flex items-center" href="/">
-                            <Rocket className="h-8 w-8 text-primary mr-2" aria-hidden="true" />
-                            <span className="font-headline font-bold text-2xl text-white tracking-tight">Baalvion</span>
-                        </Link>
-                        <p className="max-w-xs text-sm leading-relaxed">
-                            The leading influencer marketplace connecting visionary brands with world-class creative talent through AI-powered performance matching.
-                        </p>
-                        <div className="flex gap-4">
-                            <Link href="#" className="h-10 w-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary hover:text-white transition-all" aria-label="Visit our Twitter">
-                                <Twitter className="h-5 w-5" />
-                            </Link>
-                            <Link href="#" className="h-10 w-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary hover:text-white transition-all" aria-label="Visit our LinkedIn">
-                                <Linkedin className="h-5 w-5" />
-                            </Link>
-                            <Link href="#" className="h-10 w-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary hover:text-white transition-all" aria-label="Visit our Instagram">
-                                <Instagram className="h-5 w-5" />
-                            </Link>
-                        </div>
-                    </div>
-
-                    <div>
-                        <h4 className="font-headline font-bold text-white mb-6 uppercase tracking-wider text-xs">Platform</h4>
-                        <ul className="space-y-4 text-sm">
-                            <li><Link href="#" className="hover:text-primary transition-colors">Campaign Discovery</Link></li>
-                            <li><Link href="#" className="hover:text-primary transition-colors">AI Matching Engine</Link></li>
-                            <li><Link href="#" className="hover:text-primary transition-colors">Pricing Plans</Link></li>
-                            <li><Link href="#" className="hover:text-primary transition-colors">Creator Showcase</Link></li>
-                            <li><Link href="#" className="hover:text-primary transition-colors">Performance Analytics</Link></li>
-                        </ul>
-                    </div>
-
-                    <div>
-                        <h4 className="font-headline font-bold text-white mb-6 uppercase tracking-wider text-xs">Company</h4>
-                        <ul className="space-y-4 text-sm">
-                            <li><Link href="#" className="hover:text-primary transition-colors">About Baalvion</Link></li>
-                            <li><Link href="#" className="hover:text-primary transition-colors">Success Stories</Link></li>
-                            <li><Link href="#" className="hover:text-primary transition-colors">Support Center</Link></li>
-                            <li><Link href="#" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
-                            <li><Link href="#" className="hover:text-primary transition-colors">Terms of Service</Link></li>
-                        </ul>
-                    </div>
-
-                    <div className="space-y-6">
-                        <h4 className="font-headline font-bold text-white mb-6 uppercase tracking-wider text-xs">Stay Updated</h4>
-                        <p className="text-sm">Subscribe to our monthly newsletter for the latest creator trends and market insights.</p>
-                        <form className="flex flex-col gap-2">
-                            <Input
-                                type="email"
-                                placeholder="Enter your email"
-                                className="bg-white/5 border-white/10 text-white placeholder:text-slate-500 rounded-xl"
-                                aria-label="Email address for newsletter"
-                            />
-                            <Button className="w-full rounded-xl font-bold bg-primary hover:bg-primary/90 text-white">Subscribe</Button>
-                        </form>
-                    </div>
-                </div>
-
-                <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-xs">
-                    <p>© 2024 Baalvion Connect. All rights reserved. Built for the future of creator marketing.</p>
-                    <div className="flex gap-6">
-                        <Link href="#" className="hover:text-white transition-colors">Status</Link>
-                        <Link href="#" className="hover:text-white transition-colors">Security</Link>
-                        <Link href="#" className="hover:text-white transition-colors">Cookies</Link>
-                    </div>
-                </div>
-            </div>
-        </footer>
+        <ul className="mt-4 space-y-2 text-sm">
+            {links.map(([name, href]) => (
+                <li key={href}>
+                    <Link href={href} className="hover:text-white">{name}</Link>
+                </li>
+            ))}
+        </ul>
     )
 }
+
+const Footer = () => (
+    <footer className="border-t border-white/10 bg-black py-16 text-zinc-400" role="contentinfo">
+        <div className="container mx-auto px-4 md:px-6">
+            <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-10 md:flex-row md:items-center">
+                <div>
+                    <p className="font-headline text-3xl font-extrabold text-white">Baalvion Media</p>
+                    <p className="mt-2 text-sm">Help for creators and the brands that work with them. Services open one at a time.</p>
+                </div>
+                <Link href="/contact" className="self-start rounded-xl bg-white px-6 py-3 text-sm font-bold uppercase text-slate-950 hover:bg-zinc-200">
+                    Ask for help
+                </Link>
+            </div>
+
+            <div className="grid grid-cols-2 gap-10 border-b border-white/10 py-10 lg:grid-cols-4">
+                {columns.map((column) => (
+                    <nav key={column.title} aria-label={column.title}>
+                        <p className={heading}>{column.title}</p>
+                        <Links links={column.links} />
+                    </nav>
+                ))}
+            </div>
+
+            <p className="pt-10 text-sm font-semibold text-white">How we help creators</p>
+            <div className="mt-6 grid grid-cols-2 gap-10 md:grid-cols-3 xl:grid-cols-5">
+                {CATEGORY_LIST.map((category) => (
+                    <nav key={category.name} aria-label={category.name}>
+                        <Link href={`/marketplace?category=${encodeURIComponent(category.name)}`} className={`${heading} hover:text-violet-400`}>
+                            {category.name}
+                        </Link>
+                        <Links links={SERVICES.filter((s) => s.category === category.name).map((s) => [s.name, `/marketplace/${s.slug}`])} />
+                    </nav>
+                ))}
+            </div>
+
+            <nav aria-label="Legal" className="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-white/10 pt-6 text-xs">
+                {LEGAL_PAGES.map((page) => (
+                    <Link key={page.slug} href={`/legal/${page.slug}`} className="hover:text-white">{page.title}</Link>
+                ))}
+            </nav>
+            <p className="mt-4 text-xs">
+                © {new Date().getFullYear()} {COMPANY.name}. CIN {COMPANY.cin}. Baalvion Media is not affiliated with YouTube, Google or TikTok.
+            </p>
+        </div>
+    </footer>
+)
 
 export default Footer
