@@ -1,11 +1,13 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { login, verifyCode } from '@/lib/api';
+import { EnrolmentRequired, finishEnrolment, login, startEnrolment, verifyCode, type Enrolment } from '@/lib/api';
+import { AuthenticatorSetup } from './Security';
 
 export function Login({ onSignedIn }: { onSignedIn: () => void }) {
   const [challenge, setChallenge] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const [enrolment, setEnrolment] = useState<(Enrolment & { token: string }) | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -14,7 +16,9 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
     setBusy(true);
     setError('');
     try {
-      if (challenge) {
+      if (enrolment) {
+        await finishEnrolment(enrolment.token, String(data.get('code')));
+      } else if (challenge) {
         await verifyCode(challenge, String(data.get('code')));
       } else {
         const next = await login(String(data.get('email')), String(data.get('password')));
@@ -25,6 +29,14 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
       }
       onSignedIn();
     } catch (err) {
+      if (err instanceof EnrolmentRequired) {
+        try {
+          setEnrolment({ ...(await startEnrolment(err.challengeToken)), token: err.challengeToken });
+        } catch {
+          setError('Could not start two-factor setup. Sign in again.');
+        }
+        return;
+      }
       setError(err instanceof Error ? err.message : 'Could not sign in');
     } finally {
       setBusy(false);
@@ -35,7 +47,9 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
     <main className="login">
       <form onSubmit={onSubmit} className="card">
         <h1>Baalvion Media Admin</h1>
-        {challenge ? (
+        {enrolment ? (
+          <AuthenticatorSetup enrolment={enrolment} />
+        ) : challenge ? (
           <label key="code">
             Six-digit code
             <input name="code" inputMode="numeric" pattern="\d{6}" maxLength={6} required autoComplete="one-time-code" autoFocus />
@@ -53,7 +67,7 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
           </>
         )}
         {error && <p role="alert" className="error">{error}</p>}
-        <button className="primary" disabled={busy}>{busy ? 'Please wait…' : challenge ? 'Verify' : 'Sign in'}</button>
+        <button className="primary" disabled={busy}>{busy ? 'Please wait…' : challenge || enrolment ? 'Verify' : 'Sign in'}</button>
       </form>
     </main>
   );

@@ -1,5 +1,8 @@
 'use strict';
 const db = require('../models');
+const vault = require('../service/vault');
+const youtube = require('../service/youtube');
+const { sendingEnabled } = require('../service/mailer');
 const { sendSuccess } = require('../utils/response');
 const { handler } = require('../utils/handler');
 
@@ -27,8 +30,9 @@ exports.health = handler(async (req, res) => {
         uptime_seconds: Math.round(process.uptime()),
         notices_waiting: await db.MediaOutbox.count({ where: { status: 'recorded' } }),
         integrations: {
-            email_sending: 'off',
-            youtube_data_api: 'not connected',
+            email_sending: sendingEnabled() ? 'on' : 'off',
+            document_uploads: vault.enabled() ? 'on' : 'off',
+            youtube_data_api: youtube.enabled() ? 'configured' : 'not configured',
             youtube_cms: 'not granted',
             payments: 'off (recorded only)',
         },

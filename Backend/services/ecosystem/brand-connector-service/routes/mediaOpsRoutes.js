@@ -1,5 +1,7 @@
 'use strict';
-const { Router } = require('express');
+const { Router, raw } = require('express');
+const documents = require('../controller/mediaDocumentController');
+const youtube = require('../controller/mediaYoutubeController');
 const ops = require('../controller/mediaOpsController');
 const finance = require('../controller/mediaFinanceController');
 const reports = require('../controller/mediaReportController');
@@ -20,6 +22,14 @@ router.post('/creator/cases', ops.openCase);
 router.get('/creator/channels', ops.myChannels);
 router.post('/creator/channels', ops.addChannel);
 router.get('/creator/earnings', finance.myEarnings);
+
+// Documents and YouTube ownership
+router.get('/documents', documents.mine);
+router.post('/documents', raw({ type: ['application/pdf', 'image/png', 'image/jpeg'], limit: '5mb' }), documents.upload);
+router.get('/staff/documents', staff('documents.read'), documents.list);
+router.get('/staff/documents/:id', staff('documents.read'), documents.download);
+router.post('/creator/youtube/start', youtube.start);
+router.post('/creator/youtube/finish', youtube.finish);
 
 // Staff
 router.get('/staff/creator-options', staff('directory.read'), ops.creatorOptions);

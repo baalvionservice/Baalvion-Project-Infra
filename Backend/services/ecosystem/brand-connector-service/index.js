@@ -11,6 +11,7 @@ const rateLimit = require('./middleware/rateLimit');
 const v1Routes = require('./routes/v1');
 const { errorHandler, notFoundHandler } = require('./middleware/errorMiddleware');
 const db = require('./models');
+const { startMailer } = require('./service/mailer');
 const { initGracefulShutdown, registerShutdown } = require('@baalvion/graceful-shutdown');
 
 const app = express();
@@ -47,6 +48,7 @@ const start = async () => {
         console.error('[BrandConnector] DB connection failed:', err.message);
         process.exit(1);
     }
+    startMailer();
     server.listen(config.port, () => console.log(`[BrandConnector] Service running on port ${config.port}`));
     registerShutdown('db', async () => { if (db.sequelize && db.sequelize.close) await db.sequelize.close(); });
     initGracefulShutdown(server);

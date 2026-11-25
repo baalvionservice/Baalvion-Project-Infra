@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Deliverables } from '@/components/media/Deliverables';
+import { DocumentUpload } from '@/components/media/DocumentUpload';
 import { action, apiMessage, card, field } from '@/components/media/dashboard';
 import { useAuth } from '@/contexts/AuthContext';
 import { baalvion } from '@/lib/baalvion';
@@ -90,6 +91,8 @@ export default function BrandHubPage() {
               <div className="self-end"><button className={action}>Save company</button></div>
               <p className="font-normal text-slate-500 sm:col-span-2">Changing the name or website sends the company for checking again.</p>
             </form>
+
+            {brand && <DocumentUpload kinds={['business']} />}
 
             {verified && (
               <form onSubmit={(e) => send(e, (data) => baalvion.post('/media/brand/briefs', data), 'Brief sent for review.', true)} className={`${card} space-y-4 text-sm font-medium`}>

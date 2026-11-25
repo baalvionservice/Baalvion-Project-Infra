@@ -15,6 +15,7 @@ const headers = [
     key: 'Content-Security-Policy',
     value: [
       "default-src 'self'",
+      "img-src 'self' data:",
       `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
       "style-src 'self' 'unsafe-inline'",
       `connect-src 'self'${isDev ? ' ws://localhost:*' : ''}`,

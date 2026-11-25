@@ -56,13 +56,43 @@ async function authorised(path: string, init?: RequestInit) {
   }
 }
 
+export class EnrolmentRequired extends Error {
+  constructor(readonly challengeToken: string) {
+    super('Set up two-factor sign-in to continue');
+  }
+}
+
+export interface Enrolment {
+  qrCodeUrl: string;
+  secret: string;
+  recoveryCodes: string[];
+}
+
+const post = (path: string, body: object) => send(path, { method: 'POST', body: JSON.stringify(body) });
+
+/** Forced setup during sign-in. */
+export const startEnrolment = (challengeToken: string): Promise<Enrolment> => post('/auth-bff/mfa/enroll/start', { challengeToken });
+export async function finishEnrolment(challengeToken: string, code: string) {
+  accessToken = (await post('/auth-bff/mfa/enroll', { challengeToken, code })).accessToken;
+}
+
+/** Setup by someone already signed in. */
+export const enableMfa = (): Promise<Enrolment> => authorised('/auth-bff/mfa/enable', { method: 'POST' });
+export const confirmMfa = (code: string) => authorised('/auth-bff/mfa/verify', { method: 'POST', body: JSON.stringify({ code }) });
+
+export async function openDocument(id: number, filename: string) {
+  const res = await fetch(`/brand-bff/media/staff/documents/${id}`, { headers: { Authorization: `Bearer ${accessToken}` } });
+  if (!res.ok) throw new ApiError('Could not open the document. Refresh and try again.', res.status);
+  const url = URL.createObjectURL(await res.blob());
+  Object.assign(document.createElement('a'), { href: url, download: filename }).click();
+  URL.revokeObjectURL(url);
+}
+
 /** Returns a challenge token when a two-factor code is still needed. */
 export async function login(email: string, password: string): Promise<string | null> {
   const data = await send('/auth-bff/login', { method: 'POST', body: JSON.stringify({ email, password }) });
   if (data.mfa_required) return data.challengeToken;
-  if (data.mfa_enrollment_required) {
-    throw new ApiError('This account must set up two-factor sign-in first, in the main Baalvion sign-in.', 403);
-  }
+  if (data.mfa_enrollment_required) throw new EnrolmentRequired(data.challengeToken);
   accessToken = data.accessToken;
   return null;
 }

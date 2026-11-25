@@ -32,14 +32,15 @@ Updated 2026-11-26. Everything is local. Nothing is deployed, no email is sent a
 ## Engineering still open before going live
 
 - Real sign-in testing of every role, creator and brand
-- Required two-factor sign-in for staff
-- File uploads for identity and ownership evidence, with virus scanning and access logging
+- Two-factor: setup is built; set `mfa_required` on every staff account (the login token does not
+  carry a second-factor claim, so the admin API cannot check it itself)
+- Virus scanning of uploaded documents, and a retention and deletion rule for them
 - Identity and bank detail verification
-- Email delivery from the recorded notices
-- YouTube sign-in and statistics (after Google approval)
+- Email: built, off. Install dependencies, then set the variables below and test with a real SMTP server
+- YouTube: channel ownership check built, untested against Google. Statistics not built
 - Pagination: lists show the latest 200 to 1000 rows
 - Separate database user without schema rights, so the history protections cannot be switched off
-- Backups with a tested restore, monitoring and alerts
+- Schedule `scripts/backup-media.sh`, keep copies off the server; monitoring and alerts
 - Deployment setup for the admin app
 - Security review and load test
 - Brand team members, shortlists, messaging, creator academy
@@ -48,5 +49,13 @@ Updated 2026-11-26. Everything is local. Nothing is deployed, no email is sent a
 ## Database
 
 Run `Backend/services/ecosystem/brand-connector-service/migrations/001_baalvion_media.sql`
-before the first production start. It also makes the audit log and earnings ledger
+and then `002_media_documents.sql` before the first production start. It also makes the audit log and earnings ledger
 unchangeable.
+
+## Settings that switch tools on (all unset by default)
+
+| Tool | Variables |
+|---|---|
+| Email | `MEDIA_EMAIL_SENDING=on`, `MEDIA_EMAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` |
+| Document uploads | `MEDIA_UPLOAD_DIR` (outside any web folder), `MEDIA_UPLOAD_KEY` (64 hex characters; losing it loses the files) |
+| YouTube ownership check | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` (the site's `/studio` address), `MEDIA_STATE_SECRET` (32+ characters) |

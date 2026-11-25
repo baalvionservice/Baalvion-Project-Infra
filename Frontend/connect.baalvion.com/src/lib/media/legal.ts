@@ -18,11 +18,13 @@ export const LEGAL_PAGES: LegalPage[] = [
       ['What we collect', [
         'Forms: your name, email address, message, and, for membership applications, your channel link and follower number if you give it.',
         'Accounts: the details you enter when you sign up and sign in.',
+        'Verification documents you upload. They are stored encrypted and each staff opening is recorded.',
+        'If you verify a YouTube channel with Google, we keep the channel ID and keep no access to your Google account.',
         'Technical data: your IP address is used to limit abuse, and server logs record requests.',
       ]],
       ['Why we use it', ['To answer you, review applications, run your account and keep the service secure. We ask for your consent on each public form.']],
       ['Connected platform accounts', [
-        'Channel connection is not open yet, and we hold no data from your YouTube or other platform accounts.',
+        'Channel statistics are not connected. Verifying a YouTube channel reads its ID and name once, with read-only permission; the access token is then discarded.',
         'Before it opens, this policy will list each permission requested, what we read, why, and how long we keep it. Connection will use the platform’s official sign-in, and you will be able to disconnect and ask for deletion at any time.',
         'Our use of information received from Google APIs will follow the Google API Services User Data Policy, including its Limited Use requirements. Google’s own privacy policy is at https://policies.google.com/privacy, and you can remove an app’s access at https://myaccount.google.com/permissions.',
       ]],

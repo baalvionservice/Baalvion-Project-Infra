@@ -5,7 +5,9 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { baalvion } from '@/lib/baalvion';
 import { NICHES } from '@/lib/media/content';
+import { DocumentUpload } from '@/components/media/DocumentUpload';
 import { Business } from './Business';
+import { YouTubeConnect } from './YouTubeConnect';
 import { Invitations } from './Invitations';
 
 interface Profile {
@@ -149,14 +151,16 @@ export default function StudioPage() {
             {profile && (
               <>
                 <Invitations />
+                <YouTubeConnect />
                 <Business />
+                <DocumentUpload kinds={['identity', 'ownership']} />
               </>
             )}
 
             <section className={card}>
               <h2 className="text-2xl">Coming to your dashboard</h2>
               <p className="mt-2 text-slate-600">
-                Automatic YouTube connection and statistics. Need a hand? Open a{' '}
+                Channel statistics. Need a hand? Open a{' '}
                 <Link href="/help-desk" className="text-primary underline">support request</Link>, see our{' '}
                 <Link href="/guides" className="text-primary underline">guides</Link>.
               </p>
