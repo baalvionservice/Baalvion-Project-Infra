@@ -2,6 +2,7 @@
 const { z } = require('zod');
 const db = require('../models');
 const audit = require('../service/audit');
+const { notify } = require('../service/notify');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
 
@@ -112,7 +113,9 @@ exports.invite = handler(async (req, res) => {
     if (await db.MediaInvite.findOne({ where: { brief_id: brief.id, creator_id: creator.id } })) {
         throw new AppError('CONFLICT', 'This creator has already been invited', 409);
     }
-    return sendSuccess(req, res, await db.MediaInvite.create({ brief_id: brief.id, creator_id: creator.id, fee: parsed.data.fee }), 201);
+    const invite = await db.MediaInvite.create({ brief_id: brief.id, creator_id: creator.id, fee: parsed.data.fee });
+    await notify(creator.email, `Invitation: ${brief.title}`, `${brand.company_name} invited you. Sign in to read the brief.`);
+    return sendSuccess(req, res, invite, 201);
 });
 
 // ── Creator side ──
@@ -172,6 +175,7 @@ exports.reviewBrand = handler(async (req, res) => {
     const brand = await db.MediaBrand.findByPk(Number(req.params.id) || 0);
     if (!brand) throw notFound('Brand');
     await decide(req, brand, 'brand.status', 'brand', { status: parsed.data.status }, parsed.data.note);
+    await notify(brand.email, `Company check: ${brand.status}`, 'Sign in to your brand dashboard for details.');
     return sendSuccess(req, res, brand);
 });
 
@@ -183,5 +187,7 @@ exports.reviewBrief = handler(async (req, res) => {
     const { status, note } = parsed.data;
     if (!BRIEF_MOVES[brief.status].includes(status)) throw new AppError('CONFLICT', `A ${brief.status} brief cannot be ${status}`, 409);
     await decide(req, brief, 'brief.status', 'brief', { status, review_note: note || null }, note);
+    const owner = await db.MediaBrand.findByPk(brief.brand_id);
+    if (owner) await notify(owner.email, `${brief.title}: ${status}`, 'Sign in to your brand dashboard for details.');
     return sendSuccess(req, res, brief);
 });

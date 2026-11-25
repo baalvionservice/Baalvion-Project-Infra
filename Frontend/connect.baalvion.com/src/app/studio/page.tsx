@@ -150,9 +150,9 @@ export default function StudioPage() {
             <section className={card}>
               <h2 className="text-2xl">Coming to your dashboard</h2>
               <p className="mt-2 text-slate-600">
-                Channel connection, deliverables, earnings, contracts and support. Meanwhile, see our{' '}
-                <Link href="/guides" className="text-primary underline">guides</Link> or{' '}
-                <Link href="/contact" className="text-primary underline">ask for help</Link>.
+                Channel connection, earnings and contracts. Need a hand? Open a{' '}
+                <Link href="/help-desk" className="text-primary underline">support request</Link>, see our{' '}
+                <Link href="/guides" className="text-primary underline">guides</Link>.
               </p>
             </section>
           </>

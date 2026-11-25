@@ -8,9 +8,10 @@ import { Brands, Briefs } from './Brands';
 import { Creators } from './Creators';
 import { Inbox } from './Inbox';
 import { Overview } from './Overview';
+import { Outbox, Support } from './Support';
 import { Team } from './Team';
 
-type View = 'overview' | 'inbox' | 'creators' | 'brands' | 'briefs' | 'team' | 'audit';
+type View = 'overview' | 'inbox' | 'creators' | 'brands' | 'briefs' | 'support' | 'outbox' | 'team' | 'audit';
 
 export function Console({ onSignOut }: { onSignOut: () => void }) {
   const [me, setMe] = useState<Me | null>(null);
@@ -44,6 +45,8 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
     ['creators', 'Creators', can('creator.read')],
     ['brands', 'Brands', can('brand.read')],
     ['briefs', 'Campaign briefs', can('brief.read')],
+    ['support', 'Support desk', can('ticket.read')],
+    ['outbox', 'Email notices', can('outbox.read')],
     ['team', 'Team and roles', can('staff.manage')],
     ['audit', 'Audit log', can('audit.read')],
   ];
@@ -67,6 +70,8 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
         {view === 'creators' && <Creators me={me} />}
         {view === 'brands' && <Brands me={me} />}
         {view === 'briefs' && <Briefs me={me} />}
+        {view === 'support' && <Support me={me} />}
+        {view === 'outbox' && <Outbox />}
         {view === 'team' && <Team />}
         {view === 'audit' && <AuditLog />}
       </main>

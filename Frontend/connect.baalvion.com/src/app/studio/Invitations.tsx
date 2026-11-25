@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { Deliverables } from '@/components/media/Deliverables';
 import { action, apiMessage, card } from '@/components/media/dashboard';
 import { baalvion } from '@/lib/baalvion';
 
@@ -65,6 +66,7 @@ export function Invitations() {
                 <button type="button" className="font-semibold underline" onClick={() => answer(id, 'declined')}>Decline</button>
               </div>
             )}
+            {status === 'accepted' && <Deliverables inviteId={id} as="creator" />}
           </li>
         ))}
       </ul>

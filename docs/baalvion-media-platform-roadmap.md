@@ -14,7 +14,7 @@ Written 2026-11-26. Source: the Creator Economy blueprint (sections 1 to 19 read
 |---|---|---|---|
 | 2 Creators (built; verification and document checks still to do) | Records, workflow, assigned manager | Profile, status, listing consent at `/studio` | |
 | 3 Marketplace (built: verification, search, briefs, invitations; team access, shortlists, deliverables to do) | Brand and brief review | Invitations at `/studio` | `/brand-hub` |
-| 4 Support and notifications | Tickets, response targets, email notices | Help and tickets | Help and tickets |
+| 4 Support and notifications (built: tickets, recorded notices, deliverables; real email sending to do) | Support desk, notice log | `/help-desk`, deliverables | `/help-desk`, review work |
 | 5 Contracts and rights | Contracts, rights records, claim cases | Contracts, licences | Usage rights |
 | 6 Finance | Ledger, maker and approver payouts | Earnings, statements, disputes | Invoices and billing |
 | 7 Channels and network | Official YouTube sign-in; CMS and MCN tools only once granted | Channel connection, analytics | Verified creator figures |

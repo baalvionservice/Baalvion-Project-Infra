@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Deliverables } from '@/components/media/Deliverables';
 import { action, apiMessage, card, field } from '@/components/media/dashboard';
 import { useAuth } from '@/contexts/AuthContext';
 import { baalvion } from '@/lib/baalvion';
@@ -116,7 +117,10 @@ export default function BrandHubPage() {
                       <p className="text-sm text-slate-600">{b.currency} {b.budget} · by {b.deadline} · {b.status}</p>
                       {b.review_note && <p className="text-sm text-amber-700">Reviewer: {b.review_note}</p>}
                       {b.invites.map((i) => (
-                        <p key={i.id} className="text-sm">{i.creator_name}: {b.currency} {i.fee}, {i.status}</p>
+                        <div key={i.id} className="text-sm">
+                          <p>{i.creator_name}: {b.currency} {i.fee}, {i.status}</p>
+                          {i.status === 'accepted' && <Deliverables inviteId={i.id} as="brand" />}
+                        </div>
                       ))}
                     </li>
                   ))}

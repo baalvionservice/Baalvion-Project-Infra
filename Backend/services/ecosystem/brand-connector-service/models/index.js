@@ -49,6 +49,10 @@ db.MediaCreator = require('./media_creators')(sequelize);
 db.MediaBrand = require('./media_brands')(sequelize);
 db.MediaBrief = require('./media_briefs')(sequelize);
 db.MediaInvite = require('./media_invites')(sequelize);
+db.MediaDeliverable = require('./media_deliverables')(sequelize);
+db.MediaTicket = require('./media_tickets')(sequelize);
+db.MediaTicketMessage = require('./media_ticket_messages')(sequelize);
+db.MediaOutbox = require('./media_outbox')(sequelize);
 
 // ── Existing associations ──────────────────────────────────────────────────────
 db.BrandProfile.hasMany(db.Campaign, { foreignKey: 'brand_id', as: 'campaigns' });

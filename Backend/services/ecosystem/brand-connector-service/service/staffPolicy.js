@@ -36,6 +36,16 @@ const ROLES = {
 
 for (const [role, extra] of Object.entries(BRAND_ACCESS)) ROLES[role].permissions = [...ROLES[role].permissions, ...extra];
 
+const SUPPORT_ACCESS = {
+    super_admin: ['ticket.read', 'ticket.manage', 'outbox.read'],
+    operations_head: ['ticket.read', 'ticket.manage', 'outbox.read'],
+    creator_support: ['ticket.read', 'ticket.manage'],
+    creator_manager: ['ticket.read', 'ticket.manage'],
+    legal_compliance: ['ticket.read'],
+    auditor: ['ticket.read'],
+};
+for (const [role, extra] of Object.entries(SUPPORT_ACCESS)) ROLES[role].permissions = [...ROLES[role].permissions, ...extra];
+
 const ASSIGNABLE_ROLES = Object.keys(ROLES).filter((r) => r !== 'super_admin');
 
 const permissionsFor = (role) => (ROLES[role] ? ROLES[role].permissions : []);

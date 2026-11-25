@@ -170,6 +170,38 @@ export const reviewBrand = (id: number, status: string, note?: string) => patch(
 export const listBriefs = (): Promise<Brief[]> => authorised('/brand-bff/media/staff/briefs');
 export const reviewBrief = (id: number, status: string, note?: string) => patch(`/brand-bff/media/staff/briefs/${id}`, { status, note });
 
+export interface Ticket {
+  id: number;
+  email: string;
+  subject: string;
+  category: string;
+  status: string;
+  priority: string;
+  assignee_id: string | null;
+  overdue: boolean;
+}
+
+export interface TicketMessage {
+  id: number;
+  from_staff: boolean;
+  internal: boolean;
+  body: string;
+}
+
+export interface Notice {
+  id: number;
+  to_email: string;
+  subject: string;
+  body: string;
+  created_at?: string;
+  createdAt?: string;
+}
+
+export const listTickets = (): Promise<Ticket[]> => authorised('/brand-bff/media/staff/tickets');
+export const readTicket = (id: number): Promise<TicketMessage[]> => authorised(`/brand-bff/media/staff/tickets/${id}`);
+export const updateTicket = (id: number, changes: object) => patch(`/brand-bff/media/staff/tickets/${id}`, changes);
+export const listOutbox = (): Promise<Notice[]> => authorised('/brand-bff/media/staff/outbox');
+
 export const getMe = (): Promise<Me> => authorised('/brand-bff/staff/me');
 export const listStaff = (): Promise<StaffMember[]> => authorised('/brand-bff/staff');
 export const listRoles = (): Promise<Role[]> => authorised('/brand-bff/staff/roles');
