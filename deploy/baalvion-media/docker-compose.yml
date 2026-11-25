@@ -9,6 +9,7 @@ services:
     environment:
       PORT: 3006
       NODE_ENV: production
+      MEDIA_ONLY: "true"
       TRUST_PROXY_HOPS: 2
       DB_HOST: ${DB_HOST:?}
       DB_PORT: ${DB_PORT:-5432}

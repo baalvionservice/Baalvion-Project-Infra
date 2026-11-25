@@ -1,4 +1,15 @@
 const router = require('express').Router();
+
+// Baalvion Media
+router.use('/enquiries', require('./enquiryRoutes'));
+router.use('/staff', require('./staffRoutes'));
+router.use('/media-creators', require('./mediaCreatorRoutes'));
+router.use('/media', require('./mediaBrandRoutes'));
+router.use('/media', require('./mediaOpsRoutes'));
+
+// With MEDIA_ONLY=true nothing below is reachable. The earlier brand-connector API has not had a
+// security review, so production keeps it switched off.
+router.use((req, res, next) => (process.env.MEDIA_ONLY === 'true' ? next('router') : next()));
 const ctrl = require('../controller/brandConnectorController');
 const { authMiddleware } = require('../middleware/authMiddleware');
 
@@ -68,11 +79,5 @@ router.use('/admin', require('./adminRoutes'));
 // Disputes
 router.use('/disputes', require('./disputeRoutes'));
 
-// Baalvion Media public forms
-router.use('/enquiries', require('./enquiryRoutes'));
-router.use('/staff', require('./staffRoutes'));
-router.use('/media-creators', require('./mediaCreatorRoutes'));
-router.use('/media', require('./mediaBrandRoutes'));
-router.use('/media', require('./mediaOpsRoutes'));
 
 module.exports = router;
