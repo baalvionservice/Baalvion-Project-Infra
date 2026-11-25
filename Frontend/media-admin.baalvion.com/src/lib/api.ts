@@ -24,7 +24,7 @@ export class ApiError extends Error {
 // The access token lives in memory only; the httpOnly refresh cookie restores it after a reload.
 let accessToken: string | null = null;
 
-async function send(path: string, init: RequestInit = {}) {
+async function request(path: string, init: RequestInit = {}) {
   const res = await fetch(path, {
     ...init,
     headers: {
@@ -34,8 +34,10 @@ async function send(path: string, init: RequestInit = {}) {
   });
   const body = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(body?.error?.message || `Request failed (${res.status})`, res.status);
-  return body?.data ?? body;
+  return { data: body?.data ?? body, total: Number(res.headers.get('x-total-count') ?? NaN) };
 }
+
+const send = async (path: string, init?: RequestInit) => (await request(path, init)).data;
 
 export async function restoreSession() {
   try {
@@ -86,6 +88,20 @@ export async function openDocument(id: number, filename: string) {
   const url = URL.createObjectURL(await res.blob());
   Object.assign(document.createElement('a'), { href: url, download: filename }).click();
   URL.revokeObjectURL(url);
+}
+
+/** One page of a staff list and how many records match in total. */
+export async function fetchPage<T>(path: string): Promise<{ rows: T[]; total: number }> {
+  const url = path.startsWith('/') ? path : `/brand-bff/media/staff/${path}`;
+  const call = () => request(url);
+  let result;
+  try {
+    result = await call();
+  } catch (err) {
+    if (!(err instanceof ApiError && err.status === 401 && (await restoreSession()))) throw err;
+    result = await call();
+  }
+  return { rows: result.data, total: Number.isNaN(result.total) ? result.data.length : result.total };
 }
 
 /** Returns a challenge token when a two-factor code is still needed. */
@@ -223,6 +239,7 @@ export interface Notice {
   to_email: string;
   subject: string;
   body: string;
+  status: string;
   created_at?: string;
   createdAt?: string;
 }

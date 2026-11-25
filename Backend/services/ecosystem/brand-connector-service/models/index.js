@@ -10,6 +10,7 @@ const sequelize = new Sequelize(config.db.name, config.db.user, config.db.passwo
     dialectOptions: { ssl: buildPgSsl() },
     logging: config.env === 'development' ? console.log : false,
     define: { underscored: true, timestamps: true },
+    pool: { max: Number(process.env.DB_POOL_MAX || 20), min: 2, acquire: 15_000, idle: 10_000 },
 });
 
 const db = { sequelize, Sequelize };

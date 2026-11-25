@@ -1,6 +1,7 @@
 'use strict';
 const { z } = require('zod');
 const db = require('../models');
+const { findPage } = require('../utils/page');
 const audit = require('../service/audit');
 const { notify } = require('../service/notify');
 const { AppError } = require('../utils/errors');
@@ -65,7 +66,7 @@ exports.reply = handler(async (req, res) => {
 });
 
 exports.list = handler(async (req, res) => {
-    const rows = await db.MediaTicket.findAll({ order: [['due_at', 'ASC']], limit: 200 });
+    const rows = await findPage(req, res, db.MediaTicket, { search: ['subject', 'email'], order: [['due_at', 'ASC'], ['id', 'ASC']] });
     return sendSuccess(req, res, rows.map((t) => ({ ...t.toJSON(), overdue: t.status === 'open' && t.due_at < new Date() })));
 });
 
@@ -99,4 +100,4 @@ exports.update = handler(async (req, res) => {
 });
 
 exports.outbox = handler(async (req, res) =>
-    sendSuccess(req, res, await db.MediaOutbox.findAll({ order: [['id', 'DESC']], limit: 200 })));
+    sendSuccess(req, res, await findPage(req, res, db.MediaOutbox, { search: ['to_email', 'subject'] })));

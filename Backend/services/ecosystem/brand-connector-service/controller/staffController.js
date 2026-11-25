@@ -1,6 +1,7 @@
 'use strict';
 const { z } = require('zod');
 const db = require('../models');
+const { findPage } = require('../utils/page');
 const audit = require('../service/audit');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
@@ -69,6 +70,6 @@ exports.auditLog = async (req, res, next) => {
         const where = {};
         if (req.query.target_type) where.target_type = String(req.query.target_type);
         if (req.query.target_id) where.target_id = String(req.query.target_id);
-        return sendSuccess(req, res, await db.AuditEvent.findAll({ where, order: [['id', 'DESC']], limit: 200 }));
+        return sendSuccess(req, res, await findPage(req, res, db.AuditEvent, { where, search: ['action', 'actor_id'], statuses: false }));
     } catch (err) { return next(err); }
 };

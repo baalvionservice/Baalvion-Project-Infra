@@ -2,6 +2,7 @@
 // A person's rights over their own data, and their earnings statement.
 const { z } = require('zod');
 const db = require('../models');
+const { findPage } = require('../utils/page');
 const audit = require('../service/audit');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
@@ -54,7 +55,7 @@ exports.requestDeletion = handler(async (req, res) => {
 });
 
 exports.requests = handler(async (req, res) => {
-    const rows = await db.MediaPrivacyRequest.findAll({ order: [['due_at', 'ASC']], limit: 200 });
+    const rows = await findPage(req, res, db.MediaPrivacyRequest, { search: ['email'], order: [['due_at', 'ASC'], ['id', 'ASC']] });
     return sendSuccess(req, res, rows.map((r) => ({ ...r.toJSON(), overdue: r.status === 'open' && r.due_at < new Date() })));
 });
 

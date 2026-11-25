@@ -75,7 +75,7 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
         <button onClick={onSignOut}>Sign out</button>
       </nav>
       <main>
-        {view === 'overview' && <Overview me={me} openInbox={() => setView('inbox')} />}
+        {view === 'overview' && <Overview me={me} open={setView} />}
         {view === 'inbox' && <Inbox me={me} />}
         {view === 'creators' && <Creators me={me} />}
         {view === 'brands' && <Brands me={me} />}

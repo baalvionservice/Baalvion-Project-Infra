@@ -1,28 +1,18 @@
 'use client';
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { listOutbox, listTickets, readTicket, updateTicket, when, type Me, type Notice, type Ticket, type TicketMessage } from '@/lib/api';
+import { useEffect, useState, type FormEvent } from 'react';
+import { readTicket, updateTicket, when, type Me, type Notice, type Ticket, type TicketMessage } from '@/lib/api';
+import { Pager, usePaged } from '@/lib/usePaged';
 
 export function Support({ me }: { me: Me }) {
-  const [rows, setRows] = useState<Ticket[] | null>(null);
+  const [status, setStatus] = useState('open');
+  const { rows, total, page, setPage, search, setSearch, error, setError, run } = usePaged<Ticket>(`tickets?status=${status}`);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [thread, setThread] = useState<TicketMessage[]>([]);
-  const [error, setError] = useState('');
   const canManage = me.permissions.includes('ticket.manage');
   const selected = rows?.find((t) => t.id === selectedId) ?? null;
 
-  const load = useCallback(async () => {
-    try {
-      setRows(await listTickets());
-      setError('');
-    } catch {
-      setError('Could not load requests.');
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  const load = () => run();
 
   useEffect(() => {
     setThread([]);
@@ -32,7 +22,7 @@ export function Support({ me }: { me: Me }) {
   async function change(id: number, changes: Record<string, unknown>) {
     try {
       await updateTicket(id, changes);
-      await load();
+      await run();
       return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save');
@@ -51,7 +41,15 @@ export function Support({ me }: { me: Me }) {
     <>
       <div className="title"><h1>Support desk</h1><button onClick={load}>Refresh</button></div>
       {error && <p role="alert" className="error">{error}</p>}
+      <div className="filters">
+        <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
+          <option value="">any status</option>
+          {['open', 'waiting', 'resolved'].map((s) => <option key={s}>{s}</option>)}
+        </select>
+        <input type="search" aria-label="Search" placeholder="Search subject or email" value={search} onChange={(e) => setSearch(e.target.value)} />
+      </div>
       {rows?.length === 0 && <p className="muted">No requests.</p>}
+      {rows && <Pager page={page} total={total} setPage={setPage} />}
       <div className="split">
         <ul className="list">
           {rows?.map((t) => (
@@ -96,26 +94,22 @@ export function Support({ me }: { me: Me }) {
 }
 
 export function Outbox() {
-  const [rows, setRows] = useState<Notice[] | null>(null);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    listOutbox().then(setRows, () => setError('Could not load notices.'));
-  }, []);
+  const { rows, total, page, setPage, error } = usePaged<Notice>('outbox');
 
   return (
     <>
       <div className="title"><h1>Email notices</h1></div>
-      <p className="muted">Recorded only. No email is sent.</p>
+      <p className="muted">Status “recorded” means nothing was sent. Sending is switched on in the server settings.</p>
+      {rows && <Pager page={page} total={total} setPage={setPage} />}
       {error && <p role="alert" className="error">{error}</p>}
       {rows?.length === 0 && <p className="muted">Nothing recorded.</p>}
       {rows && rows.length > 0 && (
         <div className="scroll">
           <table>
-            <thead><tr><th>When</th><th>To</th><th>Subject</th><th>Text</th></tr></thead>
+            <thead><tr><th>When</th><th>To</th><th>Subject</th><th>Text</th><th>Status</th></tr></thead>
             <tbody>
               {rows.map((n) => (
-                <tr key={n.id}><td>{when(n)}</td><td>{n.to_email}</td><td>{n.subject}</td><td>{n.body}</td></tr>
+                <tr key={n.id}><td>{when(n)}</td><td>{n.to_email}</td><td>{n.subject}</td><td>{n.body}</td><td>{n.status}</td></tr>
               ))}
             </tbody>
           </table>

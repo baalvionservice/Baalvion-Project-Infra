@@ -1,6 +1,7 @@
 'use strict';
 const { z } = require('zod');
 const db = require('../models');
+const { findPage } = require('../utils/page');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
 const audit = require('../service/audit');
@@ -44,7 +45,10 @@ exports.list = async (req, res, next) => {
     try {
         const types = readableTypes(req.staff.permissions);
         if (types.length === 0) return next(new AppError('FORBIDDEN', 'Your role has no access to applications', 403));
-        const rows = await db.Enquiry.findAll({ where: { type: types }, order: [['created_at', 'DESC']], limit: 200 });
+        // A requested type narrows the list but can never widen it beyond the caller's role.
+        const wanted = String((req.query && req.query.type) || '');
+        const type = wanted ? types.filter((t) => t === wanted) : types;
+        const rows = await findPage(req, res, db.Enquiry, { where: { type }, search: ['name', 'email', 'topic', 'message', 'channel_url'] });
         return sendSuccess(req, res, rows);
     } catch (err) { return next(err); }
 };

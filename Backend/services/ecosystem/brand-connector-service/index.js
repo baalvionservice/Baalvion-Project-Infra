@@ -17,7 +17,9 @@ const { initGracefulShutdown, registerShutdown } = require('@baalvion/graceful-s
 const app = express();
 const server = http.createServer(app);
 
-app.set('trust proxy', 1);
+// The number of proxies in front of this service. Too low and every visitor shares one rate limit;
+// too high and visitors can choose their own address.
+app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || 1));
 app.use(helmet());
 app.use(cors({ origin: config.corsOrigins, credentials: true }));
 app.use(express.urlencoded({ extended: true }));

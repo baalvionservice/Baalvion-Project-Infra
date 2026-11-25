@@ -1,6 +1,7 @@
 'use strict';
 const { z } = require('zod');
 const db = require('../models');
+const { findPage } = require('../utils/page');
 const audit = require('../service/audit');
 const vault = require('../service/vault');
 const { AppError } = require('../utils/errors');
@@ -39,7 +40,7 @@ exports.mine = handler(async (req, res) => {
 });
 
 exports.list = handler(async (req, res) => {
-    const rows = await db.MediaDocument.findAll({ order: [['id', 'DESC']], limit: 200 });
+    const rows = await findPage(req, res, db.MediaDocument, { search: ['filename'], statuses: false });
     const owners = rows.map((r) => r.owner_user_id);
     const creators = await db.MediaCreator.findAll({ where: { user_id: owners } });
     const brands = await db.MediaBrand.findAll({ where: { user_id: owners } });

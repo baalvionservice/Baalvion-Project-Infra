@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const { Op } = require('sequelize');
 const { z } = require('zod');
 const db = require('../models');
+const { findPage } = require('../utils/page');
 const audit = require('../service/audit');
 const { notify } = require('../service/notify');
 const { AppError } = require('../utils/errors');
@@ -36,8 +37,8 @@ const withNames = async (rows) => {
     const names = new Map(creators.map((c) => [c.id, c.display_name]));
     return rows.map((r) => ({ ...r.toJSON(), creator_name: names.get(r.creator_id) }));
 };
-const listAll = (model) => handler(async (req, res) =>
-    sendSuccess(req, res, await withNames(await db[model].findAll({ order: [['id', 'DESC']], limit: 200 }))));
+const listAll = (model, search) => handler(async (req, res) =>
+    sendSuccess(req, res, await withNames(await findPage(req, res, db[model], { search }))));
 const listMine = (model, hide = () => ({})) => handler(async (req, res) => {
     const creator = await myCreator(req);
     const rows = await db[model].findAll({ where: { creator_id: creator.id, ...hide() }, order: [['id', 'DESC']], limit: 200 });
@@ -59,7 +60,7 @@ const create = (req, model, data, action, targetType) =>
     });
 
 exports.creatorOptions = handler(async (req, res) => {
-    const rows = await db.MediaCreator.findAll({ attributes: ['id', 'display_name'], order: [['display_name', 'ASC']], limit: 1000 });
+    const rows = await db.MediaCreator.findAll({ attributes: ['id', 'display_name'], order: [['display_name', 'ASC']], limit: 5000 });
     return sendSuccess(req, res, rows);
 });
 
@@ -67,7 +68,7 @@ exports.creatorOptions = handler(async (req, res) => {
 const contractSchema = z.object({ creator_id: creatorId, title: text(5, 160), body: text(50, 50_000) });
 const hash = (title, body) => crypto.createHash('sha256').update(`${title}\n${body}`).digest('hex');
 
-exports.contracts = listAll('MediaContract');
+exports.contracts = listAll('MediaContract', ['title']);
 // Drafts stay internal until sent.
 exports.myContracts = listMine('MediaContract', () => ({ status: ['sent', 'accepted', 'declined', 'terminated'] }));
 
@@ -111,7 +112,7 @@ const caseSchema = z.object({
 });
 const CASE_STATUSES = ['open', 'evidence_needed', 'under_review', 'submitted', 'resolved', 'closed'];
 
-exports.assets = listAll('MediaAsset');
+exports.assets = listAll('MediaAsset', ['title', 'reference_url']);
 exports.myAssets = listMine('MediaAsset');
 exports.addAsset = handler(async (req, res) => {
     const creator = await myCreator(req);
@@ -125,7 +126,7 @@ exports.reviewAsset = handler(async (req, res) => {
     return sendSuccess(req, res, row);
 });
 
-exports.cases = listAll('MediaCase');
+exports.cases = listAll('MediaCase', ['content_url', 'description']);
 exports.myCases = handler(async (req, res) => {
     const creator = await myCreator(req);
     const rows = await db.MediaCase.findAll({ where: { creator_id: creator.id }, order: [['id', 'DESC']] });
@@ -147,7 +148,7 @@ exports.updateCase = handler(async (req, res) => {
 // ── Channels and network ─────────────────────────────────────────────────────
 const channelSchema = z.object({ platform: z.enum(['youtube', 'instagram', 'tiktok', 'other']), external_id: text(2, 100), url });
 
-exports.channels = listAll('MediaChannel');
+exports.channels = listAll('MediaChannel', ['external_id', 'url']);
 exports.myChannels = listMine('MediaChannel');
 exports.addChannel = handler(async (req, res) => {
     const creator = await myCreator(req);

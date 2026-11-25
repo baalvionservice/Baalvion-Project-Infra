@@ -1,47 +1,31 @@
 'use client';
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { listAudit, listCreators, updateCreator, when, type AuditEvent, type Creator, type Me } from '@/lib/api';
+import { useEffect, useState, type FormEvent } from 'react';
+import { listAudit, updateCreator, when, type AuditEvent, type Creator, type Me } from '@/lib/api';
+import { Pager, usePaged } from '@/lib/usePaged';
 
 export function Creators({ me }: { me: Me }) {
-  const [rows, setRows] = useState<Creator[] | null>(null);
-  const [error, setError] = useState('');
-  const [status, setStatus] = useState('');
-  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('applied');
+  const { rows, total, page, setPage, search, setSearch, error, setError, run } = usePaged<Creator>(`/brand-bff/media-creators?status=${status}`);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [history, setHistory] = useState<AuditEvent[]>([]);
   const canManage = me.permissions.includes('creator.manage');
   const canSeeHistory = me.permissions.includes('audit.read');
 
-  const load = useCallback(async () => {
-    try {
-      setRows(await listCreators());
-      setError('');
-    } catch {
-      setError('Could not load creators.');
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  const load = () => run();
 
   useEffect(() => {
     setHistory([]);
     if (selectedId && canSeeHistory) listAudit({ type: 'creator', id: selectedId }).then(setHistory, () => setHistory([]));
   }, [selectedId, canSeeHistory, rows]);
 
-  const query = search.trim().toLowerCase();
-  const visible = (rows ?? []).filter(
-    (c) => (!status || c.status === status) && (!query || [c.display_name, c.email, c.channel_url, c.niche].some((v) => v?.toLowerCase().includes(query))),
-  );
+  const visible = rows ?? [];
   const selected = visible.find((c) => c.id === selectedId) ?? null;
-  const statuses = [...new Set((rows ?? []).map((c) => c.status))];
 
   async function save(id: number, changes: Record<string, string>) {
     try {
       await updateCreator(id, changes);
-      await load();
+      await run();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save');
     }
@@ -62,12 +46,13 @@ export function Creators({ me }: { me: Me }) {
       <div className="filters">
         <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">any status</option>
-          {statuses.map((s) => <option key={s}>{s}</option>)}
+          {['applied', 'screening', 'approved', 'onboarding', 'active', 'paused', 'offboarding', 'archived'].map((s) => <option key={s}>{s}</option>)}
         </select>
         <input aria-label="Search" type="search" placeholder="Search name, email, channel, niche" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
       {error && <p role="alert" className="error">{error}</p>}
-      {rows?.length === 0 && <p className="muted">No creators yet. Approve a membership application, then create the record from it.</p>}
+      {rows?.length === 0 && <p className="muted">No creators with this status.</p>}
+      {rows && <Pager page={page} total={total} setPage={setPage} />}
 
       <div className="split">
         <ul className="list">

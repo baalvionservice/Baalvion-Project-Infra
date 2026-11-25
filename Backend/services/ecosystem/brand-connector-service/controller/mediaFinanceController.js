@@ -2,6 +2,7 @@
 // Records what is owed and who approved paying it. No money moves through this service.
 const { z } = require('zod');
 const db = require('../models');
+const { findPage } = require('../utils/page');
 const audit = require('../service/audit');
 const { toMinor, split } = require('../service/money');
 const { AppError } = require('../utils/errors');
@@ -53,7 +54,7 @@ const insert = async (req, entry, transaction) => {
 };
 
 exports.earnings = handler(async (req, res) =>
-    sendSuccess(req, res, await names(await db.MediaEarning.findAll({ order: [['id', 'DESC']], limit: 500 }))));
+    sendSuccess(req, res, await names(await findPage(req, res, db.MediaEarning, { search: ['reference'], statuses: false }))));
 
 exports.myEarnings = handler(async (req, res) => {
     const creator = await db.MediaCreator.findOne({ where: { user_id: String(req.auth.userId) } });
@@ -107,7 +108,7 @@ exports.importRevenue = handler(async (req, res) => {
 });
 
 exports.batches = handler(async (req, res) =>
-    sendSuccess(req, res, await db.MediaPayoutBatch.findAll({ order: [['id', 'DESC']], limit: 200 })));
+    sendSuccess(req, res, await findPage(req, res, db.MediaPayoutBatch, { search: ['payment_reference'] })));
 
 // Platform entries are referenced "YYYY-MM:channel". For each month, compares what the reports say
 // with what actually arrived.

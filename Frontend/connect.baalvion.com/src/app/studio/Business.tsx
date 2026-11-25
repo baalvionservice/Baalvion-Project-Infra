@@ -126,7 +126,7 @@ export function Business() {
       <Section title="Earnings" path="earnings" empty="Nothing recorded yet.">
         {(rows) => (
           <>
-          <button type="button" className="mt-2 font-semibold text-primary underline" onClick={() => downloadStatement(rows)}>Download statement (CSV)</button>
+          {rows.length > 0 && <button type="button" className="mt-2 font-semibold text-primary underline" onClick={() => downloadStatement(rows)}>Download statement (CSV)</button>}
           <ul className="mt-3 divide-y text-sm">
             {rows.map((e) => (
               <li key={e.id} className="py-2">

@@ -1,6 +1,7 @@
 'use strict';
 const { z } = require('zod');
 const db = require('../models');
+const { findPage } = require('../utils/page');
 const audit = require('../service/audit');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
@@ -56,7 +57,7 @@ exports.saveMine = async (req, res, next) => {
 // ── Staff ──
 exports.list = async (req, res, next) => {
     try {
-        const rows = await db.MediaCreator.findAll({ order: [['created_at', 'DESC']], limit: 200 });
+        const rows = await findPage(req, res, db.MediaCreator, { search: ['display_name', 'email', 'channel_url', 'niche'] });
         return sendSuccess(req, res, rows.map(withNext));
     } catch (err) { return next(err); }
 };

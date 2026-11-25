@@ -1,40 +1,35 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { listBrands, listBriefs, reviewBrand, reviewBrief, type Brand, type Brief, type Me } from '@/lib/api';
+import { useState } from 'react';
+import { reviewBrand, reviewBrief, type Brand, type Brief, type Me } from '@/lib/api';
+import { Pager, usePaged } from '@/lib/usePaged';
 
-function useRows<T>(load: () => Promise<T[]>) {
-  const [rows, setRows] = useState<T[] | null>(null);
-  const [error, setError] = useState('');
-  const run = useCallback(
-    async (change?: () => Promise<unknown>) => {
-      try {
-        await change?.();
-        setRows(await load());
-        setError('');
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Something went wrong');
-      }
-    },
-    [load],
+function Filter({ value, onChange, options, search, onSearch }: { value: string; onChange: (v: string) => void; options: string[]; search: string; onSearch: (v: string) => void }) {
+  return (
+    <div className="filters">
+      <select aria-label="Status" value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">any status</option>
+        {options.map((o) => <option key={o}>{o}</option>)}
+      </select>
+      <input type="search" aria-label="Search" placeholder="Search" value={search} onChange={(e) => onSearch(e.target.value)} />
+    </div>
   );
-  useEffect(() => {
-    run();
-  }, [run]);
-  return { rows, error, run };
 }
 
 const ask = () => window.prompt('Note for the record (the brand sees notes on briefs)') ?? undefined;
 
 export function Brands({ me }: { me: Me }) {
-  const { rows, error, run } = useRows<Brand>(listBrands);
+  const [status, setStatus] = useState('pending');
+  const { rows, total, page, setPage, search, setSearch, error, run } = usePaged<Brand>(`brands?status=${status}`);
   const canManage = me.permissions.includes('brand.manage');
   return (
     <>
       <div className="title"><h1>Brands</h1><button onClick={() => run()}>Refresh</button></div>
       <p className="muted">Check that the website belongs to the company and the email is on its domain before verifying.</p>
       {error && <p role="alert" className="error">{error}</p>}
-      {rows?.length === 0 && <p className="muted">No brands yet.</p>}
+      <Filter value={status} onChange={setStatus} options={['pending', 'verified', 'rejected']} search={search} onSearch={setSearch} />
+      {rows?.length === 0 && <p className="muted">No brands with this status.</p>}
+      {rows && <Pager page={page} total={total} setPage={setPage} />}
       <ul className="planned">
         {rows?.map((b) => (
           <li key={b.id} className="card">
@@ -55,13 +50,16 @@ export function Brands({ me }: { me: Me }) {
 }
 
 export function Briefs({ me }: { me: Me }) {
-  const { rows, error, run } = useRows<Brief>(listBriefs);
+  const [status, setStatus] = useState('submitted');
+  const { rows, total, page, setPage, search, setSearch, error, run } = usePaged<Brief>(`briefs?status=${status}`);
   const canManage = me.permissions.includes('brief.manage');
   return (
     <>
       <div className="title"><h1>Campaign briefs</h1><button onClick={() => run()}>Refresh</button></div>
       {error && <p role="alert" className="error">{error}</p>}
-      {rows?.length === 0 && <p className="muted">No briefs yet.</p>}
+      <Filter value={status} onChange={setStatus} options={['submitted', 'approved', 'rejected', 'closed']} search={search} onSearch={setSearch} />
+      {rows?.length === 0 && <p className="muted">No briefs with this status.</p>}
+      {rows && <Pager page={page} total={total} setPage={setPage} />}
       <ul className="planned">
         {rows?.map((b) => (
           <li key={b.id} className="card">

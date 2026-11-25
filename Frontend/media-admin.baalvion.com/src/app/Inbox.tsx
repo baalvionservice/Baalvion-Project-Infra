@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { ApiError, createCreator, listAudit, listEnquiries, setStatus, when, type AuditEvent, type Enquiry, type Me, type Status } from '@/lib/api';
+import { useEffect, useState } from 'react';
+import { createCreator, listAudit, setStatus, when, type AuditEvent, type Enquiry, type Me, type Status } from '@/lib/api';
+import { Pager, usePaged } from '@/lib/usePaged';
 
 const TYPES = [
   ['', 'Everything'],
@@ -13,11 +14,11 @@ const TYPES = [
 const STATUSES = ['', 'new', 'approved', 'rejected'] as const;
 
 export function Inbox({ me }: { me: Me }) {
-  const [rows, setRows] = useState<Enquiry[] | null>(null);
-  const [error, setError] = useState('');
   const [type, setType] = useState('');
   const [status, setStatusFilter] = useState<string>('new');
-  const [search, setSearch] = useState('');
+  const { rows, total, page, setPage, search, setSearch, error, setError, run } = usePaged<Enquiry>(
+    `/brand-bff/enquiries?${new URLSearchParams({ ...(type ? { type } : {}), ...(status ? { status } : {}) })}`,
+  );
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState('');
@@ -25,27 +26,8 @@ export function Inbox({ me }: { me: Me }) {
   const canSeeHistory = me.permissions.includes('audit.read');
   const [created, setCreated] = useState('');
 
-  const load = useCallback(async () => {
-    try {
-      setRows(await listEnquiries());
-      setError('');
-    } catch (err) {
-      const forbidden = err instanceof ApiError && err.status === 403;
-      setError(forbidden ? 'Your account is not a super admin, so it cannot see applications.' : 'Could not load applications.');
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const query = search.trim().toLowerCase();
-  const visible = (rows ?? []).filter(
-    (row) =>
-      (!type || row.type === type) &&
-      (!status || row.status === status) &&
-      (!query || [row.name, row.email, row.topic, row.message, row.channel_url].some((v) => v?.toLowerCase().includes(query))),
-  );
+  const load = () => run();
+  const visible = rows ?? [];
   const selected = visible.find((row) => row.id === selectedId) ?? null;
   const canDecide = selected ? me.permissions.includes(`enquiry.${selected.type}.decide`) : false;
 
@@ -70,7 +52,7 @@ export function Inbox({ me }: { me: Me }) {
     try {
       await setStatus(id, next, note);
       setNote('');
-      await load();
+      await run();
     } catch {
       setError('Could not save that decision.');
     } finally {
@@ -97,7 +79,7 @@ export function Inbox({ me }: { me: Me }) {
 
         {error && <p role="alert" className="error">{error}</p>}
         {!rows && !error && <p>Loading…</p>}
-        {rows?.length === 200 && <p className="muted">Showing the latest 200 only.</p>}
+        {rows && <Pager page={page} total={total} setPage={setPage} />}
 
         <div className="split">
           <ul className="list">

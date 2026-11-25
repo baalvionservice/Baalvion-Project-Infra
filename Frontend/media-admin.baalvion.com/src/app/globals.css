@@ -65,3 +65,4 @@ th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid #e2e2e
 .form { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); margin: 1rem 0; }
 .form .wide { grid-column: 1 / -1; }
 .actions-cell button { margin: 0 .3rem .3rem 0; font-size: .85rem; }
+.pager { display: flex; gap: .75rem; align-items: center; justify-content: flex-end; flex-wrap: wrap; }

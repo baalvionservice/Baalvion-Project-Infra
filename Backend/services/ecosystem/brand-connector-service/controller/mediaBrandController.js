@@ -1,6 +1,7 @@
 'use strict';
 const { z } = require('zod');
 const db = require('../models');
+const { findPage } = require('../utils/page');
 const audit = require('../service/audit');
 const { notify } = require('../service/notify');
 const { AppError } = require('../utils/errors');
@@ -78,7 +79,7 @@ exports.discover = handler(async (req, res) => {
     await verifiedBrand(req);
     const where = { ...LISTED };
     if (req.query.niche) where.niche = String(req.query.niche);
-    const rows = await db.MediaCreator.findAll({ where, order: [['display_name', 'ASC']], limit: 100 });
+    const rows = await findPage(req, res, db.MediaCreator, { where, search: ['display_name', 'niche', 'bio'], statuses: false, order: [['display_name', 'ASC'], ['id', 'ASC']] });
     return sendSuccess(req, res, rows.map(publicCreator));
 });
 
@@ -153,10 +154,10 @@ exports.respond = handler(async (req, res) => {
 
 // ── Staff side ──
 exports.listBrands = handler(async (req, res) =>
-    sendSuccess(req, res, await db.MediaBrand.findAll({ order: [['created_at', 'DESC']], limit: 200 })));
+    sendSuccess(req, res, await findPage(req, res, db.MediaBrand, { search: ['company_name', 'email', 'website', 'contact_name'] })));
 
 exports.listBriefs = handler(async (req, res) => {
-    const briefs = await db.MediaBrief.findAll({ order: [['created_at', 'DESC']], limit: 200 });
+    const briefs = await findPage(req, res, db.MediaBrief, { search: ['title', 'goals'] });
     const brands = await db.MediaBrand.findAll({ where: { id: briefs.map((b) => b.brand_id) } });
     const name = new Map(brands.map((b) => [b.id, b.company_name]));
     return sendSuccess(req, res, briefs.map((b) => ({ ...b.toJSON(), company_name: name.get(b.brand_id) })));

@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { fetchData, sendData, type Row } from '@/lib/api';
+import { Pager, usePaged } from '@/lib/usePaged';
 
 export interface Field {
   name: string;
@@ -30,33 +31,13 @@ interface Props {
 
 /** A staff list with an optional create form and per-row actions. */
 export function Records({ title, path, columns, actions = [], create, children }: Props) {
-  const [rows, setRows] = useState<Row[] | null>(null);
+  const { rows, total, page, setPage, search, setSearch, error, setError, run } = usePaged(path);
   const [creators, setCreators] = useState<Row[]>([]);
-  const [error, setError] = useState('');
   const needsCreators = create?.fields.some((f) => f.type === 'creator');
-
-  const run = useCallback(
-    async (change?: () => Promise<unknown>) => {
-      try {
-        await change?.();
-        setRows(await fetchData<Row[]>(path));
-        setError('');
-        return true;
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Something went wrong');
-        return false;
-      }
-    },
-    [path],
-  );
-
-  useEffect(() => {
-    run();
-  }, [run]);
 
   useEffect(() => {
     if (needsCreators) fetchData<Row[]>('creator-options').then(setCreators, () => setError('Could not load creators.'));
-  }, [needsCreators]);
+  }, [needsCreators, setError]);
 
   async function onCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -76,6 +57,9 @@ export function Records({ title, path, columns, actions = [], create, children }
       <div className="title"><h1>{title}</h1><button onClick={() => run()}>Refresh</button></div>
       {error && <p role="alert" className="error">{error}</p>}
       {children?.(() => run())}
+      <div className="filters">
+        <input type="search" aria-label={`Search ${title}`} placeholder="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
+      </div>
       {create && (
         <form onSubmit={onCreate} className="card form">
           {create.fields.map((f) => (
@@ -98,7 +82,8 @@ export function Records({ title, path, columns, actions = [], create, children }
           <div className="wide"><button className="primary">{create.button}</button></div>
         </form>
       )}
-      {rows?.length === 0 && <p className="muted">Nothing here yet.</p>}
+      {rows?.length === 0 && <p className="muted">Nothing here.</p>}
+      {rows && total > 0 && <Pager page={page} total={total} setPage={setPage} />}
       {rows && rows.length > 0 && (
         <div className="scroll">
           <table>

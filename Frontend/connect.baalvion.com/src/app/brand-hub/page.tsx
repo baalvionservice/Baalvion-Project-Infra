@@ -30,6 +30,8 @@ export default function BrandHubPage() {
   const [creators, setCreators] = useState<Creator[]>([]);
   const [briefs, setBriefs] = useState<Brief[]>([]);
   const [message, setMessage] = useState('');
+  const [find, setFind] = useState({ q: '', page: 1 });
+  const [matches, setMatches] = useState(0);
   const verified = brand?.status === 'verified';
 
   const load = useCallback(async () => {
@@ -37,7 +39,6 @@ export default function BrandHubPage() {
       const mine: Brand | null = (await baalvion.get('/media/brand/me')).data.data.brand;
       setBrand(mine);
       if (mine) setBriefs((await baalvion.get('/media/brand/briefs')).data.data);
-      if (mine?.status === 'verified') setCreators((await baalvion.get('/media/brand/creators')).data.data);
     } catch (err) {
       setMessage(apiMessage(err));
     }
@@ -46,6 +47,20 @@ export default function BrandHubPage() {
   useEffect(() => {
     if (!loading && currentUser) load();
   }, [loading, currentUser, load]);
+
+  useEffect(() => {
+    if (!verified) return;
+    const timer = setTimeout(() => {
+      baalvion.get('/media/brand/creators', { params: { ...find, limit: 24 } }).then(
+        (res) => {
+          setCreators(res.data.data);
+          setMatches(Number(res.headers['x-total-count'] ?? res.data.data.length));
+        },
+        (err) => setMessage(apiMessage(err)),
+      );
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [verified, find]);
 
   async function send(event: FormEvent<HTMLFormElement>, request: (data: Record<string, string>) => Promise<unknown>, done: string, reset = false) {
     event.preventDefault();
@@ -135,7 +150,15 @@ export default function BrandHubPage() {
               <section className={card}>
                 <h2 className="text-2xl">Creators</h2>
                 <p className="mt-1 text-sm text-slate-500">Only active creators who agreed to be listed. Channel links are not yet verified.</p>
-                {creators.length === 0 && <p className="mt-3 text-slate-600">No creators are listed yet.</p>}
+                <input type="search" value={find.q} onChange={(e) => setFind({ q: e.target.value, page: 1 })} placeholder="Search name, niche or description" aria-label="Search creators" className={field} />
+                {creators.length === 0 && <p className="mt-3 text-slate-600">No creators match.</p>}
+                {matches > 24 && (
+                  <p className="mt-3 flex items-center gap-3 text-sm">
+                    <button type="button" disabled={find.page <= 1} onClick={() => setFind({ ...find, page: find.page - 1 })} className="font-semibold underline disabled:opacity-40">Previous</button>
+                    Page {find.page} of {Math.ceil(matches / 24)} · {matches} creators
+                    <button type="button" disabled={find.page * 24 >= matches} onClick={() => setFind({ ...find, page: find.page + 1 })} className="font-semibold underline disabled:opacity-40">Next</button>
+                  </p>
+                )}
                 <ul className="mt-3 divide-y">
                   {creators.map((c) => (
                     <li key={c.id} className="py-4">
