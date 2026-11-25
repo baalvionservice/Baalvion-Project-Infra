@@ -46,6 +46,9 @@ db.Enquiry = require('./enquiries')(sequelize);
 db.StaffMember = require('./staff_members')(sequelize);
 db.AuditEvent = require('./audit_events')(sequelize);
 db.MediaCreator = require('./media_creators')(sequelize);
+db.MediaBrand = require('./media_brands')(sequelize);
+db.MediaBrief = require('./media_briefs')(sequelize);
+db.MediaInvite = require('./media_invites')(sequelize);
 
 // ── Existing associations ──────────────────────────────────────────────────────
 db.BrandProfile.hasMany(db.Campaign, { foreignKey: 'brand_id', as: 'campaigns' });

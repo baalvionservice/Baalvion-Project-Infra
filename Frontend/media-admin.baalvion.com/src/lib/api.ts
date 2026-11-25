@@ -140,6 +140,36 @@ export const createCreator = (enquiryId: number): Promise<Creator> =>
 export const updateCreator = (id: number, changes: Record<string, string>): Promise<Creator> =>
   authorised(`/brand-bff/media-creators/${id}`, { method: 'PATCH', body: JSON.stringify(changes) });
 
+export interface Brand {
+  id: number;
+  company_name: string;
+  website: string;
+  contact_name: string;
+  email: string;
+  country: string | null;
+  status: string;
+}
+
+export interface Brief {
+  id: number;
+  company_name: string;
+  title: string;
+  goals: string;
+  deliverables: string;
+  usage_rights: string;
+  cancellation_terms: string;
+  budget: string;
+  currency: string;
+  deadline: string;
+  status: string;
+}
+
+const patch = (path: string, body: object) => authorised(path, { method: 'PATCH', body: JSON.stringify(body) });
+export const listBrands = (): Promise<Brand[]> => authorised('/brand-bff/media/staff/brands');
+export const reviewBrand = (id: number, status: string, note?: string) => patch(`/brand-bff/media/staff/brands/${id}`, { status, note });
+export const listBriefs = (): Promise<Brief[]> => authorised('/brand-bff/media/staff/briefs');
+export const reviewBrief = (id: number, status: string, note?: string) => patch(`/brand-bff/media/staff/briefs/${id}`, { status, note });
+
 export const getMe = (): Promise<Me> => authorised('/brand-bff/staff/me');
 export const listStaff = (): Promise<StaffMember[]> => authorised('/brand-bff/staff');
 export const listRoles = (): Promise<Role[]> => authorised('/brand-bff/staff/roles');

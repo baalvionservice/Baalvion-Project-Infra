@@ -4,12 +4,13 @@ import { useEffect, useState } from 'react';
 import { getMe, type Me } from '@/lib/api';
 import { plannedFor } from '@/lib/modules';
 import { AuditLog } from './AuditLog';
+import { Brands, Briefs } from './Brands';
 import { Creators } from './Creators';
 import { Inbox } from './Inbox';
 import { Overview } from './Overview';
 import { Team } from './Team';
 
-type View = 'overview' | 'inbox' | 'creators' | 'team' | 'audit';
+type View = 'overview' | 'inbox' | 'creators' | 'brands' | 'briefs' | 'team' | 'audit';
 
 export function Console({ onSignOut }: { onSignOut: () => void }) {
   const [me, setMe] = useState<Me | null>(null);
@@ -41,6 +42,8 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
     ['overview', 'Overview', true],
     ['inbox', 'Applications', me.permissions.some((p) => p.startsWith('enquiry.'))],
     ['creators', 'Creators', can('creator.read')],
+    ['brands', 'Brands', can('brand.read')],
+    ['briefs', 'Campaign briefs', can('brief.read')],
     ['team', 'Team and roles', can('staff.manage')],
     ['audit', 'Audit log', can('audit.read')],
   ];
@@ -62,6 +65,8 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
         {view === 'overview' && <Overview me={me} openInbox={() => setView('inbox')} />}
         {view === 'inbox' && <Inbox me={me} />}
         {view === 'creators' && <Creators me={me} />}
+        {view === 'brands' && <Brands me={me} />}
+        {view === 'briefs' && <Briefs me={me} />}
         {view === 'team' && <Team />}
         {view === 'audit' && <AuditLog />}
       </main>

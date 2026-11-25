@@ -21,6 +21,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
         title: 'For brands',
         links: [
             ['Brands overview', '/brands'],
+            ['Brand dashboard', '/brand-hub'],
             ['Creator campaigns', '/marketplace/influencer-campaigns'],
             ['Services for brands', '/marketplace?for=brands'],
             ['Brand sign up', '/auth/signup/brand'],

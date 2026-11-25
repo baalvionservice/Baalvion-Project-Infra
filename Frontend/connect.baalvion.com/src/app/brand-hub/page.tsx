@@ -1,0 +1,161 @@
+'use client';
+
+import Link from 'next/link';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { action, apiMessage, card, field } from '@/components/media/dashboard';
+import { useAuth } from '@/contexts/AuthContext';
+import { baalvion } from '@/lib/baalvion';
+
+interface Brand { company_name: string; website: string; contact_name: string; email: string; country: string | null; status: string }
+interface Creator { id: number; display_name: string; channel_url: string; niche: string | null; country: string | null; bio: string | null }
+interface Brief {
+  id: number; title: string; budget: string; currency: string; deadline: string; status: string; review_note: string | null;
+  invites: { id: number; creator_name: string; fee: string; status: string }[];
+}
+
+const values = (form: HTMLFormElement) => Object.fromEntries(new FormData(form)) as Record<string, string>;
+
+const LONG_FIELDS = [
+  ['goals', 'Goals', 2000],
+  ['deliverables', 'Deliverables', 2000],
+  ['usage_rights', 'How you may use the content, and for how long', 1000],
+  ['cancellation_terms', 'Cancellation terms', 1000],
+] as const;
+
+export default function BrandHubPage() {
+  const { currentUser, loading } = useAuth();
+  const [brand, setBrand] = useState<Brand | null | undefined>(undefined);
+  const [creators, setCreators] = useState<Creator[]>([]);
+  const [briefs, setBriefs] = useState<Brief[]>([]);
+  const [message, setMessage] = useState('');
+  const verified = brand?.status === 'verified';
+
+  const load = useCallback(async () => {
+    try {
+      const mine: Brand | null = (await baalvion.get('/media/brand/me')).data.data.brand;
+      setBrand(mine);
+      if (mine) setBriefs((await baalvion.get('/media/brand/briefs')).data.data);
+      if (mine?.status === 'verified') setCreators((await baalvion.get('/media/brand/creators')).data.data);
+    } catch (err) {
+      setMessage(apiMessage(err));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!loading && currentUser) load();
+  }, [loading, currentUser, load]);
+
+  async function send(event: FormEvent<HTMLFormElement>, request: (data: Record<string, string>) => Promise<unknown>, done: string, reset = false) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    try {
+      await request(values(form));
+      if (reset) form.reset();
+      await load();
+      setMessage(done);
+    } catch (err) {
+      setMessage(apiMessage(err));
+    }
+  }
+
+  const open = briefs.filter((b) => b.status === 'approved');
+
+  return (
+    <main id="main-content" className="min-h-[70vh] bg-[#121214] px-4 py-12 text-white">
+      <div className="mx-auto max-w-3xl space-y-4">
+        <h1 className="text-4xl md:text-5xl">Brand dashboard</h1>
+
+        {!loading && !currentUser && (
+          <p><Link href="/auth/login?redirect=/brand-hub" className="underline">Sign in</Link> to see your dashboard.</p>
+        )}
+        <p role="status" className="sticky top-16 z-10 empty:hidden rounded-xl bg-violet-900 px-4 py-2">{message}</p>
+
+        {brand !== undefined && (
+          <>
+            <section className="rounded-3xl bg-primary p-6">
+              <p className="text-2xl font-bold">{brand ? `${brand.company_name}: ${brand.status}` : 'Tell us about your company'}</p>
+              <p className="mt-1 text-sm text-white/80">
+                {verified ? 'You can search creators and send briefs.' : 'We check each company before it can see creators or send briefs.'}
+              </p>
+            </section>
+
+            <form onSubmit={(e) => send(e, (data) => baalvion.put('/media/brand/me', data), 'Company saved.')} className={`${card} grid gap-4 text-sm font-medium sm:grid-cols-2`}>
+              <h2 className="text-2xl sm:col-span-2">Company</h2>
+              <label>Company name<input name="company_name" required minLength={2} maxLength={160} defaultValue={brand?.company_name} className={field} /></label>
+              <label>Website<input name="website" type="url" required placeholder="https://" defaultValue={brand?.website} className={field} /></label>
+              <label>Your name<input name="contact_name" required minLength={2} maxLength={120} defaultValue={brand?.contact_name} className={field} /></label>
+              <label>Work email<input name="email" type="email" required defaultValue={brand?.email} className={field} /></label>
+              <label>Country (two letters)<input name="country" maxLength={2} pattern="[A-Za-z]{2}" defaultValue={brand?.country ?? ''} className={field} /></label>
+              <div className="self-end"><button className={action}>Save company</button></div>
+              <p className="font-normal text-slate-500 sm:col-span-2">Changing the name or website sends the company for checking again.</p>
+            </form>
+
+            {verified && (
+              <form onSubmit={(e) => send(e, (data) => baalvion.post('/media/brand/briefs', data), 'Brief sent for review.', true)} className={`${card} space-y-4 text-sm font-medium`}>
+                <h2 className="text-2xl">New campaign brief</h2>
+                <label className="block">Title<input name="title" required minLength={5} maxLength={160} className={field} /></label>
+                {LONG_FIELDS.map(([name, label, max]) => (
+                  <label key={name} className="block">{label}<textarea name={name} required minLength={10} maxLength={max} rows={3} className={field} /></label>
+                ))}
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <label>Total budget<input name="budget" type="number" required min="1" step="0.01" className={field} /></label>
+                  <label>Currency<select name="currency" className={field}>{['INR', 'USD', 'EUR', 'GBP'].map((c) => <option key={c}>{c}</option>)}</select></label>
+                  <label>Deadline<input name="deadline" type="date" required min={new Date().toISOString().slice(0, 10)} className={field} /></label>
+                </div>
+                <button className={action}>Send for review</button>
+              </form>
+            )}
+
+            {briefs.length > 0 && (
+              <section className={card}>
+                <h2 className="text-2xl">Your briefs</h2>
+                <ul className="mt-3 divide-y">
+                  {briefs.map((b) => (
+                    <li key={b.id} className="py-3">
+                      <p className="font-bold">{b.title}</p>
+                      <p className="text-sm text-slate-600">{b.currency} {b.budget} · by {b.deadline} · {b.status}</p>
+                      {b.review_note && <p className="text-sm text-amber-700">Reviewer: {b.review_note}</p>}
+                      {b.invites.map((i) => (
+                        <p key={i.id} className="text-sm">{i.creator_name}: {b.currency} {i.fee}, {i.status}</p>
+                      ))}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {verified && (
+              <section className={card}>
+                <h2 className="text-2xl">Creators</h2>
+                <p className="mt-1 text-sm text-slate-500">Only active creators who agreed to be listed. Channel links are not yet verified.</p>
+                {creators.length === 0 && <p className="mt-3 text-slate-600">No creators are listed yet.</p>}
+                <ul className="mt-3 divide-y">
+                  {creators.map((c) => (
+                    <li key={c.id} className="py-4">
+                      <p className="font-bold">{c.display_name}</p>
+                      <p className="text-sm text-slate-600">{[c.niche, c.country].filter(Boolean).join(' · ')}</p>
+                      <p className="text-sm">{c.bio}</p>
+                      <a href={c.channel_url} target="_blank" rel="noopener noreferrer" className="break-all text-sm text-primary underline">{c.channel_url}</a>
+                      {open.length > 0 && (
+                        <form
+                          onSubmit={(e) => send(e, (data) => baalvion.post(`/media/brand/briefs/${data.brief}/invites`, { creator_id: c.id, fee: data.fee }), `Invitation sent to ${c.display_name}.`, true)}
+                          className="mt-2 flex flex-wrap items-end gap-2 text-sm"
+                        >
+                          <select name="brief" aria-label="Brief" className="rounded-lg border px-2 py-2">
+                            {open.map((b) => <option key={b.id} value={b.id}>{b.title} ({b.currency})</option>)}
+                          </select>
+                          <input name="fee" type="number" required min="1" step="0.01" aria-label="Fee" placeholder="Fee" className="w-32 rounded-lg border px-2 py-2" />
+                          <button className="rounded-lg bg-slate-950 px-4 py-2 font-bold text-white">Invite</button>
+                        </form>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </>
+        )}
+      </div>
+    </main>
+  );
+}

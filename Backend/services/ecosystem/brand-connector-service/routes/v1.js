@@ -72,5 +72,6 @@ router.use('/disputes', require('./disputeRoutes'));
 router.use('/enquiries', require('./enquiryRoutes'));
 router.use('/staff', require('./staffRoutes'));
 router.use('/media-creators', require('./mediaCreatorRoutes'));
+router.use('/media', require('./mediaBrandRoutes'));
 
 module.exports = router;

@@ -8,6 +8,16 @@ const decide = (...types) => types.flatMap((t) => [`enquiry.${t}.read`, `enquiry
 // super_admin comes only from the identity token and can never be granted from the staff table.
 const manageCreators = ['creator.read', 'creator.manage'];
 
+// Added after the role table so each role's brand and brief access is listed in one place.
+const BRAND_ACCESS = {
+    super_admin: ['brand.read', 'brand.manage', 'brief.read', 'brief.manage'],
+    operations_head: ['brand.read', 'brand.manage', 'brief.read', 'brief.manage'],
+    brand_partnerships: ['brand.read', 'brand.manage', 'brief.read', 'brief.manage'],
+    campaign_manager: ['brand.read', 'brief.read', 'brief.manage'],
+    legal_compliance: ['brand.read', 'brief.read'],
+    auditor: ['brand.read', 'brief.read'],
+};
+
 const ROLES = {
     super_admin: { label: 'Super admin', permissions: [...decide(...TYPES), ...manageCreators, 'staff.manage', 'audit.read'] },
     operations_head: { label: 'Operations head', permissions: [...decide(...TYPES), ...manageCreators, 'audit.read'] },
@@ -23,6 +33,8 @@ const ROLES = {
     analyst: { label: 'Analyst', permissions: [] },
     auditor: { label: 'Read-only auditor', permissions: [...read(...TYPES), 'creator.read', 'audit.read'] },
 };
+
+for (const [role, extra] of Object.entries(BRAND_ACCESS)) ROLES[role].permissions = [...ROLES[role].permissions, ...extra];
 
 const ASSIGNABLE_ROLES = Object.keys(ROLES).filter((r) => r !== 'super_admin');
 

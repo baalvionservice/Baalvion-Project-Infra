@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { baalvion } from '@/lib/baalvion';
 import { NICHES } from '@/lib/media/content';
+import { Invitations } from './Invitations';
 
 interface Profile {
   display_name: string;
@@ -144,10 +145,12 @@ export default function StudioPage() {
               <p role="status" className="font-normal text-slate-600">{message}</p>
             </form>
 
+            {profile && <Invitations />}
+
             <section className={card}>
               <h2 className="text-2xl">Coming to your dashboard</h2>
               <p className="mt-2 text-slate-600">
-                Channel connection, brand opportunities, campaigns, earnings, contracts and support. Meanwhile, see our{' '}
+                Channel connection, deliverables, earnings, contracts and support. Meanwhile, see our{' '}
                 <Link href="/guides" className="text-primary underline">guides</Link> or{' '}
                 <Link href="/contact" className="text-primary underline">ask for help</Link>.
               </p>
