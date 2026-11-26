@@ -1,0 +1,11 @@
+name: baalvion
+services:
+  app-mining-web:
+    image: baalvion-mining-web:local
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: 768m
+    environment:
+      NODE_ENV: production
+      CMS_PUBLIC_URL: http://app-platform:3018/api/v1/public
+      AUTH_PROXY_TARGET: http://app-identity:3001/v1/auth
