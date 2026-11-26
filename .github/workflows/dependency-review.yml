@@ -11,6 +11,8 @@ permissions:
 jobs:
   dependency-review:
     name: Review dependency changes
+    # Needs GitHub Advanced Security on a private repository.
+    if: github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
