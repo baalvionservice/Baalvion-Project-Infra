@@ -1,4 +1,4 @@
-<!-- Page Six & NY Post Design System — Search Results View -->
+<!-- Imperialpedia Design System — Search Results View -->
 <style>
 :root {
    --p6-red: #d00000;

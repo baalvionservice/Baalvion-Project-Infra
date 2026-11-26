@@ -213,7 +213,7 @@
             text-transform: uppercase;
             line-height: 1;
          }
-         .p6-brand-logo img { display:block; height:34px; width:auto; max-width:100%; }
+         .p6-brand-logo img { display:block; height:auto; max-height:34px; width:auto; max-width:100%; }
          .p6-brand-logo span {
             color: var(--p6-red);
          }
@@ -317,7 +317,7 @@
             .p6-hsearch-panel{position:static;width:100%;margin-top:8px;max-height:50vh}
          }
 
-         /* Ultra-Clean Lightweight Editorial Layout (Page Six / NY Post Style) */
+         /* Ultra-Clean Lightweight Editorial Layout (Editorial Style) */
          html, body { max-width: 100%; overflow-x: hidden; background-color: #ffffff !important; }
          img, video, iframe, svg { max-width: 100%; height: auto; }
          .table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -355,7 +355,7 @@
          .p6-mob-whatsapp { background: #25d366; }
          .p6-mob-copy { background: #e11d48; }
 
-         /* Master Editorial Typography & Article Design System (Page Six / NY Post) */
+         /* Master Editorial Typography & Article Design System */
          .p6-detail-header {
             background: #ffffff !important;
             border-bottom: 1px solid #e2e8f0 !important;
@@ -524,7 +524,7 @@
             display: block !important;
          }
 
-         /* Signature Page Six & NY Post Inline Recommendation ("SEE ALSO") */
+         /* Inline Recommendation ("SEE ALSO") */
          .p6-see-also-box {
             border-top: 2px solid #0f172a !important;
             border-bottom: 1px solid #e2e8f0 !important;
@@ -584,7 +584,7 @@
       </style>
 
       <!-- Adsense -->
-      <meta name="google-adsense-account" content="ca-pub-8170643011469769">
+      <meta name="google-adsense-account" content="ca-pub-8968452296456450">
       <script>
       (function(){
          var done = false, evs = ['scroll', 'mousemove', 'touchstart', 'keydown', 'click'];
@@ -593,7 +593,7 @@
             evs.forEach(function(e){ removeEventListener(e, load); });
             var s = document.createElement('script');
             s.async = true; s.crossOrigin = 'anonymous';
-            s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8170643011469769';
+            s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8968452296456450';
             document.head.appendChild(s);
          }
          evs.forEach(function(e){ addEventListener(e, load, {once: true, passive: true}); });
@@ -606,19 +606,19 @@
       <div class="p6-masthead">
          <div class="container-fluid px-lg-5">
             <div class="row align-items-center">
-               <div class="col-md-4 col-6">
+               <div class="col-md-4 col-9">
                   <a href="<?php echo base_url(); ?>" class="p6-brand-logo" aria-label="Imperialpedia home">
                      <img src="<?php echo base_url(); ?>assets/img/imperialpedia-logo.svg" alt="Imperialpedia" width="302" height="34" decoding="async" fetchpriority="high">
                   </a>
                </div>
-               <div class="col-md-8 col-6 text-end">
+               <div class="col-md-8 col-3 text-end">
                   <div class="d-inline-flex align-items-center gap-3">
                      <a href="<?php echo base_url(); ?>seo/web-seo/high-traffic-low-competition-website-niches" class="btn btn-outline-danger btn-sm fw-bold d-none d-lg-inline-block" style="font-family:'Oswald',sans-serif; letter-spacing:0.5px;">
                         <i class="fa-solid fa-fire me-1"></i> HOT MASTERCLASS
                      </a>
-                     <a href="<?php if(isset($this->session->userid)){ echo base_url().'logout'; }else{echo base_url().'login';} ?>" class="btn log-btn">
-                        <?php if(isset($this->session->userid)){ echo '<i class="fa-solid fa-right-from-bracket me-1"></i> Logout'; }else{echo '<i class="fa-solid fa-user me-1"></i> Login';} ?>
-                     </a>
+                     <?php if(isset($this->session->userid)){ ?>
+                     <a href="<?php echo base_url(); ?>logout" class="btn log-btn"><i class="fa-solid fa-right-from-bracket me-1"></i> Logout</a>
+                     <?php } ?>
                   </div>
                </div>
             </div>
@@ -719,7 +719,7 @@
 })();
 </script>
 
-<!-- Sticky Mobile Social Action Bar (Page Six & NY Post Engagement System) -->
+<!-- Sticky Mobile Social Action Bar (Engagement System) -->
 <div class="p6-mobile-share-bar d-md-none">
    <div class="d-flex justify-content-around align-items-center h-100 px-3">
       <a href="https://twitter.com/intent/tweet?text=<?php echo urlencode($meta_title); ?>&url=<?php echo urlencode(base_url().uri_string()); ?>" target="_blank" class="p6-mob-share-btn p6-mob-twitter" title="Share on Twitter/X" aria-label="Share on Twitter/X">

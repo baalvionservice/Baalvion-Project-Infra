@@ -31,4 +31,15 @@ class Setting_model extends CI_Model{
 	public function cookies_section_enabled(){
 		return $this->get('cookies_section_enabled', '0') === '1';
 	}
+
+	// Focus mode: only published articles and the sections that hold them are shown.
+	public function focus_mode_enabled(){
+		return $this->get('focus_mode_enabled', '0') === '1';
+	}
+
+	// Sub-categories that have at least one published article.
+	public function live_sub_cat_ids(){
+		$rows = $this->db->query("SELECT DISTINCT sub_cat_id FROM post WHERE status = 'published'")->result_array();
+		return array_map('intval', array_column($rows, 'sub_cat_id'));
+	}
 }

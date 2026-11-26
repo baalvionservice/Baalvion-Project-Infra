@@ -32,7 +32,7 @@ if (!function_exists('insert_ahref_tag')) {
 }
 ?>
 
-<!-- Page Six & NY Post Design System for Cookies View -->
+<!-- Imperialpedia Design System for Cookies View -->
 <style>
 :root {
    --p6-red: #d00000;
@@ -574,7 +574,7 @@ body {
                </div>
 
                <!-- Community Box -->
-               <div class="p6-widget-box">
+               <div class="p6-widget-box p6-community-box">
                   <div class="p6-widget-header">
                      <h3><i class="fa-solid fa-users text-danger me-1"></i> Community</h3>
                   </div>

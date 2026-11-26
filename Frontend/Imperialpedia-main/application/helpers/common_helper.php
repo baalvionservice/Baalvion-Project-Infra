@@ -256,6 +256,8 @@ if (!function_exists('news_feed')) {
             FROM sub_category s JOIN category c ON c.cat_id = s.cat_id
             LEFT JOIN meta m ON m.page_url = CONCAT(REPLACE(c.cat_name, ' ', '-'), '/', REPLACE(s.sub_cat_name, ' ', '-'))
             WHERE c.cat_name = 'news' AND CHAR_LENGTH(s.sub_cat_desc) > 200")->result_array();
+        $CI->load->model('Setting_model');
+        if ($CI->Setting_model->focus_mode_enabled()) { $subs = array(); }
         foreach ($subs as $r) {
             if ((int)$r['n'] > 0) { continue; }
             $items[] = array('title' => !empty($r['meta_title']) ? $r['meta_title'] : ucwords($r['sub_cat_name']),

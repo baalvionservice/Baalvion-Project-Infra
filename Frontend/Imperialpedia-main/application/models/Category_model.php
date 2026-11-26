@@ -9,8 +9,12 @@ class Category_model extends CI_Model{
 
 	public function cat_list(){ 
 		$this->load->model('Setting_model');
+		$focus = $this->Setting_model->focus_mode_enabled();
 		if(!$this->Setting_model->cookies_section_enabled()){
 			$this->db->where('cat_name !=', 'cookies');
+		}
+		if($focus){
+			$this->db->where("cat_id IN (SELECT cat_id FROM post WHERE status = 'published')", null, false);
 		}
 		$query = $this->db->get('category');
  		return $query->result_array();

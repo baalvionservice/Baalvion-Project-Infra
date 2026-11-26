@@ -22,6 +22,13 @@ class PostsCtrl extends CI_Controller{
 			$this->output->set_output("410 Gone\n")->_display();
 			exit;
 		}
+		if($this->Setting_model->focus_mode_enabled() && $this->uri->total_segments() === 2
+			&& empty($this->SubCategory_model->get_subcat_details(str_replace('-', ' ', $this->uri->segment(2))))
+			&& empty($this->Post_model->get_post_by_url($this->uri->segment(2)))){
+			$this->gone();
+			$this->output->_display();
+			exit;
+		}
 	} 
 
 
@@ -30,6 +37,15 @@ class PostsCtrl extends CI_Controller{
 		$this->output->set_status_header(410);
 		$this->output->set_header('X-Robots-Tag: noindex');
 		$this->output->set_output('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Page removed - Imperialpedia</title></head><body style="font-family:sans-serif;max-width:560px;margin:15vh auto;padding:0 20px"><h1>This page has been removed</h1><p>The page you are looking for no longer exists. <a href="' . htmlspecialchars(base_url()) . '">Go to the Imperialpedia homepage</a>.</p></body></html>');
+	}
+
+	// Most article categories share one reading layout; only these keep a template of their own.
+	private function article_view($seg1){
+		$own = array('news', 'cookies', 'attorney', 'online-education');
+		if(in_array($seg1, $own, true) && file_exists(APPPATH.'views/'.$seg1.'_details_view.php')){
+			return $seg1.'_details_view';
+		}
+		return 'article_details_view';
 	}
 
 	private function slugify($v){
@@ -76,6 +92,7 @@ class PostsCtrl extends CI_Controller{
         $data['get_subcat_info'] = $this->SubCategory_model->get_subcat_details($title); 
         $data['post'] = $this->Post_model->post_cat_subcat($title); 
 		$data['comments'] = $this->Post_model->comm_list(uri_string());//for cookies and editor page 
+		$this->apply_daily_date($data);
 		if(!empty($this->uri->segment(1))){ 
 			$seg1 = $this->uri->segment(1);
 			$seg2 = $this->uri->segment(2);
@@ -154,11 +171,7 @@ class PostsCtrl extends CI_Controller{
 					}
 					$data['post_details'] = $post_by_url;
 					$this->load->view('includes/header', $data); 
-					if(file_exists(APPPATH.'views/'.$seg1.'_details_view.php')){
-						$this->load->view($seg1.'_details_view', $data); 
-					} else {
-						$this->load->view('seo_details_view', $data); 
-					}
+					$this->load->view($this->article_view($seg1), $data);
 					$this->load->view('includes/footer');  
 					return;
 				}
@@ -186,7 +199,38 @@ class PostsCtrl extends CI_Controller{
 	}
 
 
-	public function post(){  
+	// Pages listed in the site_setting "daily_date_posts" (comma-separated last uri segments) show today's
+	// date in place of any "October 5 2026" / "October 2026" text in their title, description and body.
+	private function is_daily_page($slug){
+		$this->load->model('Setting_model');
+		$slugs = array_filter(array_map('trim', explode(',', $this->Setting_model->get('daily_date_posts'))));
+		return in_array(strtolower($slug), array_map('strtolower', $slugs), true);
+	}
+
+	private function today_text($text){
+		$months = 'January|February|March|April|May|June|July|August|September|October|November|December';
+		$v = preg_replace('/\b(?:' . $months . ')\s+\d{1,2},?\s+20\d{2}\b/', date('F j Y'), $text);
+		return preg_replace('/\b(?:' . $months . ')\s+20\d{2}\b/', date('F Y'), $v);
+	}
+
+	private function apply_daily_date(&$data){
+		$slug = basename(uri_string());
+		if(!$this->is_daily_page($slug)){ return; }
+		$sets = array(
+			'meta' => array('meta_title', 'meta_desc'),
+			'post_details' => array('post_title', 'meta_desc', 'post_desc'),
+			'get_subcat_info' => array('sub_cat_name', 'sub_cat_desc'),
+		);
+		foreach($sets as $key => $fields){
+			if(empty($data[$key][0])){ continue; }
+			foreach($fields as $f){
+				if(!empty($data[$key][0][$f])){ $data[$key][0][$f] = $this->today_text($data[$key][0][$f]); }
+			}
+		}
+		if(!empty($data['post_details'][0])){ $data['post_details'][0]['post_updated'] = date('Y-m-d H:i:s'); }
+	}
+
+	public function post(){
 	    $pg_url = str_replace('-',' ',$this->uri->segment(1)); 
         $title = str_replace('-',' ',$this->uri->segment(2));
         $url = str_replace('-',' ',$this->uri->segment(3));
@@ -199,8 +243,9 @@ class PostsCtrl extends CI_Controller{
         $data['get_subcat_info'] = $this->SubCategory_model->get_subcat_details($title); //get given sub-category details
         $data['post'] = $this->Post_model->post_cat_subcat($title);
         $data['post_details'] = $this->Post_model->get_post_by_url($url);
-        $data['comments'] = $this->Post_model->comm_list(uri_string());  
-		if(!empty($this->uri->segment(1))){ 
+        $data['comments'] = $this->Post_model->comm_list(uri_string());
+        $this->apply_daily_date($data);
+		if(!empty($this->uri->segment(1))){
 			if(empty($data['post_details'])){
 				$this->gone();
 				return;
@@ -214,7 +259,7 @@ class PostsCtrl extends CI_Controller{
 				return;
 			}
 			$this->load->view('includes/header', $data); 
-			$this->load->view($this->uri->segment(1).'_details_view'); 
+			$this->load->view($this->article_view($this->uri->segment(1))); 
 			$this->load->view('includes/footer'); 
 		}else{ redirect(base_url()); } 
 	}

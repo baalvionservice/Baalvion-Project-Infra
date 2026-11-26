@@ -1,4 +1,4 @@
-<!-- Page Six & NY Post Design System for Marketing Details View -->
+<!-- Imperialpedia Design System for Marketing Details View -->
 <style>
 :root {
    --p6-red: #d00000;
@@ -400,12 +400,12 @@ body {
             <?php } ?>
          </div>
 
-         <!-- Right Sidebar (Page Six / NY Post Style) -->
+         <!-- Right Sidebar (Editorial Style) -->
          <div class="col-lg-4 col-md-12 mb-4">
             <div class="p6-sticky-col">
                
                <!-- Community Box -->
-               <div class="p6-widget-box">
+               <div class="p6-widget-box p6-community-box">
                   <div class="p6-widget-header">
                      <h3><i class="fa-solid fa-users text-danger me-1"></i> Join the Community</h3>
                   </div>
