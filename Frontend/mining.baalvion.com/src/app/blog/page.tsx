@@ -25,20 +25,14 @@ const slugify = (s: string) =>
 // NOTE: Seed fallback only — shown when the central CMS has no posts / is offline.
 // Authors are the in-house editorial desk (no invented bylines). Replace with real
 // published articles via the CMS.
-const FALLBACK_POSTS: MiningPost[] = [
-  { title: "The Rise of Critical Minerals", category: "Market Analysis", date: "2026", author: "Baalvion Editorial Desk", slug: "the-rise-of-critical-minerals", excerpt: "Why lithium, cobalt, and rare earths are reshaping global supply chains.", image: BRAND_IMAGES.insight, readTime: "5 min read", contentHtml: "" },
-  { title: "AI in Mining: Beyond the Hype", category: "Technology", date: "2026", author: "Baalvion Editorial Desk", slug: "ai-in-mining-beyond-the-hype", excerpt: "Where machine learning is genuinely moving the needle in mineral extraction.", image: BRAND_IMAGES.insight, readTime: "6 min read", contentHtml: "" },
-  { title: "Navigating Cross-Border Logistics", category: "Operations", date: "2026", author: "Baalvion Editorial Desk", slug: "navigating-cross-border-logistics", excerpt: "A practical guide to customs, compliance, and clearing for mineral exporters.", image: BRAND_IMAGES.insight, readTime: "4 min read", contentHtml: "" },
-];
 
 export default async function BlogPage() {
-  const live = await cmsGetPosts();
-  const posts: MiningPost[] = live.length > 0 ? live : FALLBACK_POSTS;
+  const posts: MiningPost[] = await cmsGetPosts();
 
   const blogSchema = {
     "@context": "https://schema.org",
     "@type": "Blog",
-    "name": "Baalvion Mining Inc. Insights",
+    "name": "Baalvion Mining. Insights",
     "description": "Mining industry analysis and trade insights.",
     "blogPost": posts.map(p => ({
       "@type": "BlogPosting",
@@ -57,9 +51,11 @@ export default async function BlogPage() {
         <div className="max-w-2xl">
           <h1 className="text-4xl md:text-5xl font-headline font-bold text-primary">Trade Insights</h1>
           <p className="text-lg text-slate-500 mt-4 leading-relaxed">
-            Market analysis, regulatory updates, and technology deep-dives from the leaders in global mineral trading.
+            Market analysis, regulatory updates, and technology deep-dives from Baalvion Mining.
           </p>
         </div>
+
+        {posts.length === 0 && <p className="text-slate-500">No articles have been published yet.</p>}
 
         <div className="grid md:grid-cols-3 gap-8">
           {posts.map((post, i) => {

@@ -1,5 +1,5 @@
 /**
- * @fileOverview Inventory Service for Baalvion Mining Inc.
+ * @fileOverview Inventory Service for Baalvion Mining
  * Manages mineral listings and stock levels.
  */
 

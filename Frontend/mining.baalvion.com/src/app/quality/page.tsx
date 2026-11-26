@@ -22,14 +22,14 @@ import { PendingDisclosure } from "@/components/common/PendingDisclosure";
 export const metadata: Metadata = {
   title: "Quality Control & Assurance",
   description:
-    "Baalvion Mining Inc.'s quality control and assurance approach — sampling, laboratory testing, third-party inspection, traceability and documentation. Specific metrics and certifications are disclosed as released.",
+    "Baalvion Mining's quality control and assurance approach — sampling, laboratory testing, third-party inspection, traceability and documentation. Specific metrics and certifications are disclosed as released.",
   alternates: { canonical: "https://mining.baalvion.com/quality" },
   openGraph: {
     title: "Quality Control & Assurance",
     description:
       "Our quality approach — sampling, testing, third-party inspection, traceability and documentation.",
     url: "https://mining.baalvion.com/quality",
-    siteName: "Baalvion Mining Inc.",
+    siteName: "Baalvion Mining",
   },
 };
 

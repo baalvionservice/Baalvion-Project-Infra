@@ -106,7 +106,7 @@ export async function POST(req: Request): Promise<Response> {
 
     return Response.json({
       success: true,
-      message: "Your inquiry has been received. A trade specialist will be in touch shortly.",
+      message: "Your inquiry has been received. We will be in touch.",
     });
   } catch (error: unknown) {
     serverLogger.error("contact.unhandled_error", {

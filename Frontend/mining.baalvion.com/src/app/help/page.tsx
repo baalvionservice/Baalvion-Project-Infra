@@ -6,46 +6,21 @@ import {
   HelpCircle, 
   ShieldCheck, 
   Truck, 
-  CreditCard, 
   MessageSquare,
   ChevronRight
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Metadata } from "next";
-import { JsonLd } from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = {
   title: 'Help Center Support',
-  description: 'Find answers to frequently asked questions about mineral trading, compliance verification, escrow payments, and global logistics on Baalvion Mining Inc.',
+  description: 'Find answers to frequently asked questions about mineral trading, compliance and global logistics on Baalvion Mining',
 };
 
 export default function HelpCenter() {
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "How does the escrow system work?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Baalvion Mining Inc. uses a milestone-based escrow system where funds are held securely until delivery and inspection are confirmed by the buyer."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "What is AI Compliance Verification?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Our AI tools automatically verify mining licenses and export permits against global regulatory databases to ensure trade legitimacy."
-        }
-      }
-    ]
-  };
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      <JsonLd data={faqSchema} />
       <Navbar />
       
       <div className="bg-primary py-16 text-primary-foreground">
@@ -65,7 +40,6 @@ export default function HelpCenter() {
         <div className="grid md:grid-cols-3 gap-8">
           {[
             { icon: ShieldCheck, title: "Getting Started", desc: "Setting up your account and KYC verification." },
-            { icon: CreditCard, title: "Payments & Escrow", desc: "Understanding the secure settlement process." },
             { icon: Truck, title: "Logistics Hub", desc: "Tracking shipments and managing freight bids." },
             { icon: HelpCircle, title: "RFQ & Tenders", desc: "How to participate in competitive bidding." },
             { icon: MessageSquare, title: "Messaging", desc: "Safe communication with trade partners." },

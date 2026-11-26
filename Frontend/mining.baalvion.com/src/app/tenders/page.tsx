@@ -17,7 +17,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Tenders & Procurement",
   description:
-    "Supplier and vendor engagement with Baalvion Mining Inc. — how to participate, current tenders, vendor registration, and our procurement principles.",
+    "Supplier and vendor engagement with Baalvion Mining — how to participate, current tenders, vendor registration, and our procurement principles.",
   alternates: { canonical: "https://mining.baalvion.com/tenders" },
 };
 
@@ -94,7 +94,7 @@ export default function TendersPage() {
               Partner With Us as a Supplier
             </h1>
             <p className="text-primary-foreground/70 max-w-2xl text-lg leading-relaxed">
-              Baalvion Mining Inc. works with capable, responsible suppliers and
+              Baalvion Mining works with capable, responsible suppliers and
               vendors. We are committed to a fair and transparent procurement
               process.
             </p>

@@ -26,7 +26,7 @@ export default function DisclaimerPage() {
           <div className="bg-white p-8 md:p-12 rounded-xl shadow-sm space-y-10 text-slate-600 leading-relaxed">
             <p className="text-lg text-slate-700">
               The information provided on the Baalvion Mining platform (the &quot;Platform&quot;), operated by Baalvion
-              Industries Private Limited under the brand Baalvion Mining Inc., is for general informational purposes
+              Industries Private Limited under the brand Baalvion Mining, is for general informational purposes
               only. By using the Platform you acknowledge and accept the disclaimers below.
             </p>
 
@@ -88,7 +88,7 @@ export default function DisclaimerPage() {
 
             <div className="pt-8 border-t">
               <p className="text-xs text-slate-500 italic leading-relaxed">
-                This document is provided for transparency and does not constitute legal advice. Baalvion Mining Inc.
+                This document is provided for transparency and does not constitute legal advice. Baalvion Mining
                 is a brand operated by Baalvion Industries Private Limited, incorporated in India under CIN
                 U43121OD2025PTC048479.
               </p>

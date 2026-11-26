@@ -24,14 +24,14 @@ import { PendingDisclosure } from "@/components/common/PendingDisclosure";
 export const metadata: Metadata = {
   title: "Equipment & Fleet",
   description:
-    "An overview of the equipment and fleet capability categories Baalvion Mining Inc. operates across drilling, excavation, loading, crushing, screening and haulage. Specific models and counts are disclosed as released.",
+    "An overview of the equipment and fleet capability categories Baalvion Mining operates across drilling, excavation, loading, crushing, screening and haulage. Specific models and counts are disclosed as released.",
   alternates: { canonical: "https://mining.baalvion.com/equipment" },
   openGraph: {
     title: "Equipment & Fleet",
     description:
       "Equipment and fleet capability categories across drilling, excavation, loading, crushing, screening and haulage.",
     url: "https://mining.baalvion.com/equipment",
-    siteName: "Baalvion Mining Inc.",
+    siteName: "Baalvion Mining",
   },
 };
 

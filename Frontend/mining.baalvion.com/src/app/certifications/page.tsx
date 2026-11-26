@@ -10,14 +10,14 @@ import { PendingDisclosure } from "@/components/company/PendingDisclosure";
 export const metadata: Metadata = {
   title: "Certifications & Registrations",
   description:
-    "Corporate registrations, mining licenses, environmental approvals, and quality certifications for Baalvion Mining Inc. Verified documentation is available upon request.",
+    "Corporate registrations, mining licenses, environmental approvals, and quality certifications for Baalvion Mining. Verified documentation is available upon request.",
   alternates: { canonical: "https://mining.baalvion.com/certifications" },
   openGraph: {
     title: "Certifications & Registrations",
     description:
-      "Corporate registrations and compliance documentation for Baalvion Mining Inc. — available upon request.",
+      "Corporate registrations and compliance documentation for Baalvion Mining — available upon request.",
     url: "https://mining.baalvion.com/certifications",
-    siteName: "Baalvion Mining Inc.",
+    siteName: "Baalvion Mining",
   },
 };
 
@@ -36,7 +36,7 @@ const CATEGORIES: CertificationCategory[] = [
     icon: <FileText className="h-7 w-7 text-secondary" />,
     category: "Corporate Registrations",
     description:
-      "Baalvion Industries Private Limited — incorporated entity behind the Baalvion Mining Inc. brand.",
+      "Baalvion Industries Private Limited — incorporated entity behind the Baalvion Mining brand.",
     detail: "CIN: U43121OD2025PTC048479",
     status: "Certificate of Incorporation — available upon request",
   },
@@ -128,7 +128,7 @@ export default function CertificationsPage() {
 
           <div className="mt-10 rounded-2xl border border-border bg-muted/40 p-6 md:p-8">
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Baalvion Mining Inc. does not display certification numbers, license
+              Baalvion Mining does not display certification numbers, license
               numbers, or approvals that have not been formally issued. Verified
               corporate documentation can be provided to counterparties on
               request. For documentation requests, contact{" "}

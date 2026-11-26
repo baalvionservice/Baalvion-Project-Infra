@@ -78,7 +78,7 @@ export default function CsrPage() {
               Corporate Social Responsibility
             </h1>
             <p className="text-primary-foreground/70 max-w-2xl text-lg leading-relaxed">
-              Giving back is integral to how Baalvion Mining Inc. operates. Our
+              Giving back is integral to how Baalvion Mining operates. Our
               CSR efforts are guided by the statutory framework for corporate
               social responsibility in India and our own commitment to inclusive
               development.

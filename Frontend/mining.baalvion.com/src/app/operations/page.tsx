@@ -97,7 +97,7 @@ export default function OperationsPage() {
               Responsible Mineral Development
             </h1>
             <p className="text-primary-foreground/70 max-w-2xl text-lg leading-relaxed">
-              Baalvion Mining Inc. approaches mineral development with a
+              Baalvion Mining approaches mineral development with a
               commitment to safety, regulatory compliance, and long-term
               environmental and social responsibility.
             </p>

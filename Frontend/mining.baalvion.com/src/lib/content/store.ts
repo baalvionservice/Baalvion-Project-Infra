@@ -31,7 +31,7 @@ import type {
 
 /** The only verified, publishable corporate facts. */
 export const companyFacts = {
-  brand: 'Baalvion Mining Inc.',
+  brand: 'Baalvion Mining',
   legalName: 'Baalvion Industries Private Limited',
   cin: 'U43121OD2025PTC048479',
   incorporated: '2025',

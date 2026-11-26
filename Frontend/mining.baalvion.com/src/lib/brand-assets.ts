@@ -1,5 +1,5 @@
 /**
- * @fileOverview Centralized branded placeholder assets for Baalvion Mining Inc.
+ * @fileOverview Centralized branded placeholder assets for Baalvion Mining
  *
  * Replaces all external `picsum.photos` / random-stock image usage with locally
  * hosted, branded, mining-themed SVG placeholders served from `/public/images/`.

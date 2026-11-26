@@ -19,19 +19,19 @@ import { InvestorContactForm } from "./InvestorContactForm";
 export const metadata: Metadata = {
   title: "Investor Relations",
   description:
-    "Investor Relations for Baalvion Mining Inc., the operating brand of Baalvion Industries Private Limited. Corporate information, governance, and disclosure — financials pending public disclosure.",
+    "Investor Relations for Baalvion Mining, the operating brand of Baalvion Industries Private Limited. Corporate information, governance, and disclosure — financials pending public disclosure.",
   alternates: { canonical: "https://mining.baalvion.com/investors" },
   openGraph: {
     title: "Investor Relations",
     description:
-      "Corporate information, governance, and investor contact for Baalvion Mining Inc.",
+      "Corporate information, governance, and investor contact for Baalvion Mining",
     url: "https://mining.baalvion.com/investors",
-    siteName: "Baalvion Mining Inc.",
+    siteName: "Baalvion Mining",
   },
 };
 
 const CORPORATE_INFO = [
-  { label: "Operating Brand", value: "Baalvion Mining Inc." },
+  { label: "Operating Brand", value: "Baalvion Mining" },
   { label: "Legal Entity", value: "Baalvion Industries Private Limited" },
   { label: "CIN", value: "U43121OD2025PTC048479" },
   {
@@ -82,7 +82,7 @@ export default function InvestorsPage() {
               </h1>
               <p className="max-w-2xl text-lg leading-relaxed text-primary-foreground/80">
                 Transparent corporate information for current and prospective
-                stakeholders of Baalvion Mining Inc. As a young company, certain
+                stakeholders of Baalvion Mining. As a young company, certain
                 disclosures remain pending — and we mark them clearly.
               </p>
             </div>
@@ -96,7 +96,7 @@ export default function InvestorsPage() {
               Corporate Information
             </h2>
             <p className="text-muted-foreground">
-              Official entity details for Baalvion Mining Inc.
+              Official entity details for Baalvion Mining
             </p>
           </div>
 
@@ -130,7 +130,7 @@ export default function InvestorsPage() {
                     Corporate Governance
                   </h2>
                   <p className="max-w-xl leading-relaxed text-muted-foreground">
-                    Baalvion Mining Inc. operates under a compliance-first
+                    Baalvion Mining operates under a compliance-first
                     governance model with board oversight and dedicated risk and
                     compliance functions. Full governance detail is published on
                     our Leadership &amp; Governance page.
