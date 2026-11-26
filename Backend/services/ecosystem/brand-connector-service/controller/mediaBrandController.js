@@ -1,6 +1,7 @@
 'use strict';
 const { z } = require('zod');
 const db = require('../models');
+const { accountEmail } = require('../service/accountEmail');
 const { findPage } = require('../utils/page');
 const audit = require('../service/audit');
 const { notify } = require('../service/notify');
@@ -64,6 +65,7 @@ exports.getMine = handler(async (req, res) => {
 exports.saveMine = handler(async (req, res) => {
     const parsed = brandSchema.safeParse(req.body);
     if (!parsed.success) throw invalid(parsed);
+    parsed.data.email = await accountEmail(req, parsed.data.email);
     const access = await brandFor(req);
     // Company details are the owner's to change.
     if (access && access.role !== 'owner') throw new AppError('FORBIDDEN', 'Only the company owner can change these details', 403);

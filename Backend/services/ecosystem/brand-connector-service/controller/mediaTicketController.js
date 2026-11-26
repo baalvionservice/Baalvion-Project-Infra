@@ -1,6 +1,7 @@
 'use strict';
 const { z } = require('zod');
 const db = require('../models');
+const { accountEmail } = require('../service/accountEmail');
 const { findPage } = require('../utils/page');
 const audit = require('../service/audit');
 const { notify } = require('../service/notify');
@@ -49,7 +50,8 @@ exports.open = handler(async (req, res) => {
     if ((await db.MediaTicket.count({ where: { user_id: userId, status: ['open', 'waiting'] } })) >= 10) {
         throw new AppError('CONFLICT', 'You have 10 open requests already. Please add to one of them.', 409);
     }
-    const { email, subject, category } = parsed.data;
+    const { subject, category } = parsed.data;
+    const email = await accountEmail(req, parsed.data.email);
     const priority = ['privacy', 'payment', 'account'].includes(category) ? 'high' : 'normal';
     const ticket = await db.MediaTicket.create({ user_id: userId, email, subject, category, priority, due_at: dueFor(priority) });
     await db.MediaTicketMessage.create({ ticket_id: ticket.id, from_staff: false, author_id: userId, body: parsed.data.body });
