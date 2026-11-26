@@ -189,7 +189,7 @@ async function issueTokenPair(user, orgId, sessionId, familyId) {
     }, isStaff ? { expiresIn: config.jwt.adminRefreshExpiresIn } : {});
 
     const refreshHash  = jwt.hashToken(rawRefresh);
-    const refreshExp   = (require('jsonwebtoken').decode(rawRefresh) || {}).exp;
+    const refreshExp   = (jwt.decodeUnsafe(rawRefresh) || {}).exp;
 
     await rtRepo.create({
         userId,
