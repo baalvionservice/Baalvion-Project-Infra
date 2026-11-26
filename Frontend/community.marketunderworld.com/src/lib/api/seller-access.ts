@@ -10,7 +10,8 @@ export type PaymentStatus = 'awaiting_payment' | 'payment_submitted' | 'active' 
 export interface CategoryPayment {
   id: string;
   sellerUserId: string;
-  kind?: 'category' | 'buyer_access' | 'wallet_topup' | 'agent_activation';
+  kind?: 'category' | 'buyer_access' | 'wallet_topup' | 'agent_activation' | 'community_tier';
+  tierSlug?: string | null;
   categoryId: string | null;
   amountUsd: string;
   currency: PaymentMethod;
@@ -99,6 +100,9 @@ export const submitPayment = (id: string, body: { txHash?: string; proofs?: Proo
   post<CategoryPayment>(`/seller-bonds/${id}/payment`, body);
 export const submitPaymentHash = (id: string, txHash: string) => submitPayment(id, { txHash });
 export const listPaymentProofs = (id: string) => call<PaymentProof[]>(`/seller-bonds/${id}/proofs`);
+export const getAutoPublish = () => call<{ autoPublishListings?: boolean }>('/payment-settings').then((r) => r.autoPublishListings !== false);
+export const setAutoPublish = (autoPublishListings: boolean) =>
+  call<{ autoPublishListings: boolean }>('/payment-settings/auto-publish', { method: 'PUT', body: JSON.stringify({ autoPublishListings }) });
 export const getReviewWait = () => call<{ reviewWaitMinutes: number; min: number; max: number }>('/payment-settings');
 export const setReviewWait = (reviewWaitMinutes: number) =>
   call<{ reviewWaitMinutes: number }>('/payment-settings', { method: 'PUT', body: JSON.stringify({ reviewWaitMinutes }) });
@@ -124,6 +128,10 @@ export const sendAdminChatMessage = (id: string, body: string) => post<ChatMessa
 // Which ways to pay are switched on right now (no addresses: those are issued with a payment).
 export interface PaymentNetworkInfo { network: string; label: string; available: boolean }
 export interface PaymentMethodInfo { method: PaymentMethod; label: string; available: boolean; networks: PaymentNetworkInfo[] }
+// Switch how an unpaid payment is made (USDT, Bitcoin or Binance Pay); the address changes with it.
+export const changePaymentMethod = (id: string, currency: PaymentMethod, network?: string) => post<CategoryPayment>(`/seller-bonds/${id}/method`, { currency, network });
+// Switch the chain of an unpaid USDT payment; the address changes with it.
+export const changePaymentNetwork = (id: string, network: string) => post<CategoryPayment>(`/seller-bonds/${id}/network`, { network });
 export const listPaymentMethods = () => call<PaymentMethodInfo[]>('/payment-destinations/available');
 
 // Super admin: where sellers send payments. One entry per network (Binance Pay has a single entry with no network).

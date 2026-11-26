@@ -10,7 +10,10 @@ import { access, type Permission, type StaffMe, type Tier } from "@/lib/api/staf
 // super and admin tiers use (those backends enforce their own roles too). Longest prefix wins.
 export const PAGE_REQUIREMENTS: [string, Permission | "platform"][] = [
   ["/admin/staff", "staff.manage"],
+  ["/admin/access-requests", "staff.manage"],
   ["/admin/kyc", "kyc.review"],
+  ["/admin/dating", "content.handle"],
+  ["/admin/content", "content.manage"],
   ["/admin/bounty", "bounty.manage"],
   ["/admin/investments", "content.manage"],
   ["/admin/clubs/bookings", "content.handle"],
@@ -25,6 +28,7 @@ export const PAGE_REQUIREMENTS: [string, Permission | "platform"][] = [
   ["/admin/sessions", "content.manage"],
   ["/admin/support/tickets", "support.handle"],
   ["/admin/system/announcements", "announce.publish"],
+  ["/admin/seller-notice", "announce.publish"],
   ["/admin/system/audit", "audit.view"],
   ["/admin/users", "platform"],
   ["/admin/sellers", "platform"],

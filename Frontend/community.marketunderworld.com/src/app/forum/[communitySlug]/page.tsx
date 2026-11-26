@@ -1,6 +1,6 @@
 "use client";
 
-import React, { use, useEffect, useState } from "react";
+import React, { use, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -79,7 +79,7 @@ function ThreadRow({ thread, communitySlug }: { thread: ForumThread; communitySl
       {/* Stats */}
       <div className="md:col-span-2 flex md:flex-col items-center justify-center gap-4 md:gap-0 text-center text-xs">
         <div className="text-gray-300 font-semibold flex items-center gap-1 md:block">
-          <span>{thread.postcount}</span>
+          <span>{Math.max(0, thread.postcount - 1)}</span>
           <span className="text-[10px] text-gray-500 md:block ml-1 md:ml-0 uppercase">Replies</span>
         </div>
         <div className="text-gray-400 text-[11px] hidden md:block mt-0.5">
@@ -140,6 +140,17 @@ export default function CommunityForumPage({
       setPageLoading(false);
     })();
   }, [communitySlug, authLoading, joinedNow]);
+
+  // A free community has nothing to approve, so signing in is enough: join automatically.
+  const autoJoining = useRef(false);
+  useEffect(() => {
+    if (authLoading || pageLoading || !isAuthenticated || !community || community.membership) return;
+    if (community.accessModel !== "free" || autoJoining.current) return;
+    autoJoining.current = true;
+    joinCommunity(communitySlug)
+      .then(() => setJoinedNow((v) => !v))
+      .catch((err: any) => { setJoinError(err?.message ?? "Could not join. Please try again."); });
+  }, [authLoading, pageLoading, isAuthenticated, community, communitySlug]);
 
   const handleJoin = async () => {
     if (!isAuthenticated) {
@@ -204,8 +215,7 @@ export default function CommunityForumPage({
       return (
         <div className="min-h-screen bg-[#06040a] flex items-center justify-center">
           <div className="text-center text-gray-400">
-            <Loader2 className="w-8 h-8 text-red-500 animate-spin mx-auto mb-3" />
-            <p className="text-sm">Joining community…</p>
+            {joinError ? <p className="text-sm text-red-400">{joinError}</p> : <><Loader2 className="w-8 h-8 text-red-500 animate-spin mx-auto mb-3" /><p className="text-sm">Joining community…</p></>}
           </div>
         </div>
       );

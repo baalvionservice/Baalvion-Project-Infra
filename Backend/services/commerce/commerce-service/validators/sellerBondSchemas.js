@@ -12,6 +12,11 @@ const proofSchema = z.object({
     data: z.string().min(100).max(4 * 1024 * 1024),
 });
 // A payer proves payment with a screenshot, a transaction reference, or both (at least one).
+exports.changeNetworkSchema = z.object({ network: z.enum(['TRC20', 'BEP20', 'ERC20', 'SOLANA']) });
+exports.changeMethodSchema = z.object({
+    currency: z.enum(['BTC', 'USDT', 'BINANCE']),
+    network: z.enum(['TRC20', 'BEP20', 'ERC20', 'SOLANA']).optional(),
+});
 exports.submitPaymentSchema = z.object({
     txHash: z.string().trim().min(6).max(200).optional(),
     proofs: z.array(proofSchema).max(3).optional(),
@@ -36,6 +41,12 @@ exports.createPassSchema = z.object({
 
 exports.topupSchema = z.object({
     amountUsd: z.number().positive().max(100000),
+    currency: z.enum(['BTC', 'USDT', 'BINANCE']),
+    network: z.enum(['TRC20', 'BEP20', 'ERC20', 'SOLANA']).optional(),
+});
+
+exports.startTierSchema = z.object({
+    tierSlug: z.enum(['marketplace-access', 'global-elite', 'vip-access', 'exclusive-member']),
     currency: z.enum(['BTC', 'USDT', 'BINANCE']),
     network: z.enum(['TRC20', 'BEP20', 'ERC20', 'SOLANA']).optional(),
 });

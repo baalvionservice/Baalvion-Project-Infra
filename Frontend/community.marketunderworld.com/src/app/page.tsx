@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
+import { CommunityJoinSection, InviteSection } from '@/components/layout/community-join';
 import { AppButton } from '@/components/ui/AppButton';
 import { ListingCard, Badge } from '@/components/ui/ListingCard';
 import { REGIONS } from '@/data/mockData';
@@ -87,6 +88,11 @@ interface PublicStats {
   cities: number;
   openListings: number;
   upcomingEvents: number;
+  // Head counts; null (or missing, on an older API) means the figure could not be read, so it is left out.
+  members?: number | null;
+  sellers?: number | null;
+  passHolders?: number | null;
+  staff?: number | null;
 }
 
 // Real counts from the community API; shown only once loaded, never as placeholders.
@@ -182,6 +188,7 @@ function SiteEntryWarning({ onEnter }: { onEnter: () => void }) {
   const [phase, setPhase] = useState(0); // 0=scanning, 1=warning shown, 2=fading
   const [scanLines, setScanLines] = useState<string[]>([]);
   const [accepted, setAccepted] = useState(false);
+  const [adult, setAdult] = useState(false);
 
   const SCAN_MESSAGES = [
     '> INITIALISING SURVEILLANCE PROTOCOL...',
@@ -385,9 +392,14 @@ function SiteEntryWarning({ onEnter }: { onEnter: () => void }) {
                   <p className="text-[11px] text-gray-600 uppercase tracking-widest mb-4">
                     By entering you acknowledge you are being tracked.
                   </p>
+                  <label className="flex items-center justify-center gap-2 text-xs text-gray-300 mb-4 cursor-pointer">
+                    <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
+                    I confirm I am 18 or older.
+                  </label>
                   <button
                     onClick={handleEnter}
-                    className="px-10 py-3 font-black uppercase tracking-widest text-sm text-white border border-red-800/60 hover:border-red-500 hover:bg-red-950/40 transition-all"
+                    disabled={!adult}
+                    className="px-10 py-3 font-black uppercase tracking-widest text-sm text-white border border-red-800/60 hover:border-red-500 hover:bg-red-950/40 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                     style={{ background: 'rgba(120,0,0,0.2)' }}
                   >
                     ☠ &nbsp; I UNDERSTAND. ENTER THE SITE &nbsp; ☠
@@ -400,6 +412,12 @@ function SiteEntryWarning({ onEnter }: { onEnter: () => void }) {
       )}
     </AnimatePresence>
   );
+}
+
+// "INDIA · MAHARASHTRA", or just the country/region when the state is unknown.
+function nodeLabel(id: { country: string; state?: string; region: string }) {
+  const place = id.state ? `${id.country} · ${id.state}` : id.country || id.region;
+  return place.toUpperCase();
 }
 
 function CountryCycler({ initialCountry }: { initialCountry: string }) {
@@ -420,9 +438,26 @@ function CountryCycler({ initialCountry }: { initialCountry: string }) {
 export default function HomePage() {
   const { identity, isGlobalView, setGlobalView, isLoading } = useIdentity();
   const publicStats = usePublicStats();
-  const [warningDismissed, setWarningDismissed] = useState(false);
+  // The entry warning is shown once per visitor; null until the browser has been asked.
+  const [warningSeen, setWarningSeen] = useState<boolean | null>(null);
+  useEffect(() => {
+    try { setWarningSeen(localStorage.getItem('_hr_entry_seen') === '1'); } catch { setWarningSeen(false); }
+  }, []);
+  const dismissWarning = () => {
+    try { localStorage.setItem('_hr_entry_seen', '1'); } catch { /* private mode: it may show again */ }
+    setWarningSeen(true);
+  };
+
+  const peopleStats = publicStats ? [
+    { label: 'Members', value: publicStats.members },
+    { label: 'Sellers', value: publicStats.sellers },
+    { label: 'Buyers with access', value: publicStats.passHolders },
+    { label: 'Team', value: publicStats.staff },
+  ].filter((s): s is { label: string; value: number } => typeof s.value === 'number')
+    .map((s) => ({ label: s.label, value: s.value.toLocaleString('en-IN') })) : [];
 
   const heroStats = publicStats ? [
+    ...peopleStats,
     { label: 'Clubs Listed', value: publicStats.clubs.toLocaleString('en-IN') },
     { label: 'Cities', value: publicStats.cities.toLocaleString('en-IN') },
     { label: 'Open Listings', value: publicStats.openListings.toLocaleString('en-IN') },
@@ -442,8 +477,8 @@ export default function HomePage() {
     <div className="min-h-screen bg-[#0B0C0F]">
       <style dangerouslySetInnerHTML={{ __html: SCARY_GLOBAL_CSS }} />
 
-      {/* Full-screen warning overlay — shown to every fresh visitor */}
-      <SiteEntryWarning onEnter={() => setWarningDismissed(true)} />
+      {/* Full-screen warning overlay — shown once to each new visitor */}
+      {warningSeen === false && <SiteEntryWarning onEnter={dismissWarning} />}
 
       <Navbar />
 
@@ -498,7 +533,7 @@ export default function HomePage() {
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-red-900/50 bg-red-950/30">
                 <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
                 <span className="text-[10px] sm:text-[11px] font-bold text-red-400 uppercase tracking-[0.25em]">
-                  {identity && !isGlobalView ? `NODE ACTIVE: ${identity.region?.toUpperCase() || 'UNKNOWN'}` : 'GLOBAL NETWORK ONLINE'}
+                  {identity && !isGlobalView ? `NODE ACTIVE: ${nodeLabel(identity)}` : 'GLOBAL NETWORK ONLINE'}
                 </span>
               </div>
 
@@ -551,7 +586,7 @@ export default function HomePage() {
 
           {/* Terminal panel (right side) */}
           <div id="terminal-auth" className="lg:col-span-5 hidden lg:block">
-            <TerminalPanel identity={identity} />
+            <TerminalPanel identity={identity} ready={!isLoading} />
           </div>
         </div>
       </section>
@@ -633,8 +668,8 @@ export default function HomePage() {
                 className="flex items-center gap-2 px-4 py-2 rounded border text-xs font-bold uppercase tracking-widest"
                 style={{ background: 'rgba(0,180,0,0.08)', borderColor: 'rgba(0,200,0,0.3)', color: '#00cc66' }}
               >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                Connected: {identity.regionId.toUpperCase()}
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                Connected: {nodeLabel(identity)}
               </div>
             )}
           </div>
@@ -662,6 +697,11 @@ export default function HomePage() {
                     )}
                     <div className="text-3xl sm:text-4xl mb-4 sm:mb-6">{reg.icon}</div>
                     <h3 className="text-lg sm:text-xl font-bold text-white mb-2">{reg.name}</h3>
+                    {identity?.regionId === reg.id && !isGlobalView && (
+                      <p className="text-xs font-semibold text-green-400">
+                        Your node: {identity.state ? `${identity.state}, ${identity.country}` : identity.country}
+                      </p>
+                    )}
                   </ListingCard>
                 </Link>
               ))}
@@ -669,6 +709,10 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <InviteSection />
+
+      <CommunityJoinSection />
 
       {/* ══════════════════════════════════════════════════════
           FINAL CTA — Hell Gate Banner
@@ -719,7 +763,7 @@ const SECRET_CODE = 'UNDERGROUND';
 
 type TerminalStage = 'booting' | 'scanning' | 'warning' | 'prompt' | 'checking' | 'denied' | 'granted';
 
-function TerminalPanel({ identity }: { identity: any }) {
+function TerminalPanel({ identity, ready }: { identity: any; ready: boolean }) {
   const [lines, setLines] = useState<Array<{ text: string; color?: string }>>([]);
   const [stage, setStage] = useState<TerminalStage>('booting');
   const [inputVal, setInputVal] = useState('');
@@ -751,7 +795,8 @@ function TerminalPanel({ identity }: { identity: any }) {
 
   // Boot sequence → scan → prompt
   useEffect(() => {
-    if (hasRun.current) return;
+    // Wait until the location lookup has finished, so the lines below show the visitor's real details.
+    if (!ready || hasRun.current) return;
     hasRun.current = true;
     let cancelled = false;
 
@@ -760,9 +805,10 @@ function TerminalPanel({ identity }: { identity: any }) {
         ['> underground_market.boot()', '#444', 0],
         ['✓ Encrypted tunnel established', '#00cc66', 180],
         ['> identity.geolocate()', '#444', 280],
-        [identity ? `✓ Node: ${identity.region}` : '  Scanning global proxy...', '#00cc66', 380],
-        [identity ? `✓ Country: ${identity.country}` : '  Tracing IP headers...', '#00cc66', 480],
-        [identity ? `✓ IP: ${identity.ip}` : '  Verifying anonymity...', '#00cc66', 580],
+        [identity ? `✓ Node: ${identity.region}` : '  Location unavailable', identity ? '#00cc66' : '#888', 380],
+        [identity ? `✓ Country: ${identity.country}` : '  Country: unknown', identity ? '#00cc66' : '#888', 480],
+        ...(identity?.state ? [[`✓ Region: ${identity.state}${identity.city ? `, ${identity.city}` : ''}`, '#00cc66', 530] as [string, string, number]] : []),
+        [identity?.ip ? `✓ IP: ${identity.ip}` : '  IP: unavailable', identity?.ip ? '#00cc66' : '#888', 580],
         ['> market.status()', '#444', 700],
         ['  Status:            online', '#888', 820],
       ]);
@@ -777,7 +823,7 @@ function TerminalPanel({ identity }: { identity: any }) {
         ['⚠  UNKNOWN ENTITY DETECTED ON NETWORK', '#ff3300', 400],
         ['   Facial recognition: RUNNING...', '#888', 600],
         ['   Device fingerprint: CAPTURED', '#ff8800', 800],
-        ['   ISP:  ' + (identity?.ip ? identity.ip.split('.').slice(0, 2).join('.') + '.x.x' : '103.x.x.x'), '#888', 1000],
+        ['   ISP:  ' + (identity?.isp || 'unknown'), '#888', 1000],
         ['   Cookies: HARVESTED', '#ff8800', 1100],
         ['   Browser history: SCANNING...', '#888', 1200],
       ]);
@@ -802,7 +848,8 @@ function TerminalPanel({ identity }: { identity: any }) {
         ['> auth.request_access_code()', '#444', 300],
         ['', undefined, 300],
         ['  HINT: The code is hidden in plain sight.', '#555', 200],
-        ['  Look at what this platform IS.', '#444', 300],
+        ['  Read the big headline on this page.', '#555', 300],
+        ['  The word right before "Market" is the code.', '#555', 300],
         ['  Type it below. One chance.', '#666', 400],
         ['', undefined, 200],
         ['  access_code: _', '#00cc66', 300],
@@ -816,7 +863,7 @@ function TerminalPanel({ identity }: { identity: any }) {
     run();
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [ready]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -832,7 +879,7 @@ function TerminalPanel({ identity }: { identity: any }) {
 
     if (code === SECRET_CODE) {
       // Set access cookie to allow navigating to /auth pages
-      document.cookie = 'underground_unlocked=1; path=/; max-age=86400';
+      document.cookie = 'underground_unlocked=1; path=/; max-age=2592000';
       
       await addLines([
         ['', undefined, 400],

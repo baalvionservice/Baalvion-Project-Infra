@@ -67,7 +67,10 @@ export async function listUsers(opts: { page?: number; limit?: number; search?: 
   if (opts.search) params.set('search', opts.search);
   if (opts.status) params.set('status', opts.status);
   const qs = params.toString();
-  return adminFetch<ListUsersResult>(`/admin/users${qs ? `?${qs}` : ''}`);
+  const out = await adminFetch<ListUsersResult | { data?: unknown }>(`/admin/users${qs ? `?${qs}` : ''}`);
+  // The address this resolves to today belongs to another product's user list, not this site's members.
+  if (!out || !Array.isArray((out as ListUsersResult).items)) throw new Error('USER_REGISTRY_NOT_CONNECTED');
+  return out as ListUsersResult;
 }
 
 export async function getUserDetail(userId: string): Promise<AdminUserDetail> {
@@ -86,8 +89,18 @@ export async function sendUserVerification(userId: string): Promise<void> {
   await adminFetch<{ message: string }>(`/admin/users/${userId}/send-verification`, { method: 'POST' });
 }
 
+// The service reports { users: { total }, orgs: { total }, activeSessions, last24h: { logins, failedLogins }, loginTrend }.
 export async function getPlatformStats(): Promise<PlatformStats> {
-  return adminFetch<PlatformStats>('/admin/stats');
+  const s = await adminFetch<Record<string, any>>('/admin/stats');
+  const c = (v: unknown) => ({ count: String(v ?? 0) });
+  return {
+    userCount: s.userCount ?? c(s.users?.total),
+    orgCount: s.orgCount ?? c(s.orgs?.total),
+    sessionCount: s.sessionCount ?? c(s.activeSessions),
+    recentLogins: s.recentLogins ?? c(s.last24h?.logins),
+    failedLogins: s.failedLogins ?? c(s.last24h?.failedLogins),
+    loginTrend: Array.isArray(s.loginTrend) ? s.loginTrend : [],
+  };
 }
 
 export interface AdminSession {

@@ -24,6 +24,19 @@ export interface Club {
   vibe?: string;
   requiredRoles?: string[];
   vipPackages?: VipPackage[];
+  // Verified facts, present only when the source states them.
+  latitude?: number;
+  longitude?: number;
+  website?: string;
+  phone?: string;
+  openingHours?: string;
+  venueType?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  about?: string;
+  faqs?: { q: string; a: string }[];
+  gallery?: { url: string; alt?: string }[];
+  priceRange?: string;
 }
 
 import { MUMBAI_CLUBS } from "./mumbai-clubs";
