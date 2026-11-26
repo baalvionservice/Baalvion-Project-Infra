@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="100%" height="100%">
+    <defs>
+      <linearGradient id="ytGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#dc2626"/>
+        <stop offset="50%" stop-color="#991b1b"/>
+        <stop offset="100%" stop-color="#450a0a"/>
+      </linearGradient>
+    </defs>
+    <rect width="600" height="340" fill="url(#ytGrad)"/>
+    <g transform="translate(230, 70)">
+      <rect width="140" height="96" rx="28" fill="#ffffff"/>
+      <polygon points="56,30 56,66 92,48" fill="#dc2626"/>
+    </g>
+    <text x="300" y="215" font-family="system-ui, sans-serif" font-weight="900" font-size="34" fill="#ffffff" text-anchor="middle" letter-spacing="2">150K SUBSCRIBERS</text>
+    <g transform="translate(180, 240)">
+      <rect width="240" height="32" rx="16" fill="#ffffff" fill-opacity="0.15" stroke="#ffffff" stroke-opacity="0.3"/>
+      <text x="120" y="21" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="1">ADSENSE ACTIVE · STRIKE FREE</text>
+    </g>
+  </svg>

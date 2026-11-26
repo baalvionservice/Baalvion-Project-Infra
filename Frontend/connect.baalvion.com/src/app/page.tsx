@@ -1,221 +1,129 @@
-'use client';
-
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import {
-  Rocket,
-  ShieldCheck,
-  Zap,
-  ArrowRight,
-  BarChart3,
-  Star,
-  Users,
-  Cpu,
-  UserCheck,
-  Globe,
-  Twitter,
-  Linkedin,
-  Instagram,
-  Facebook,
-  Github
-} from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import Image from 'next/image';
-import { motion } from 'framer-motion';
-import { ParticlesBackground } from '@/components/landing/ParticlesBackground';
-import { StatsBanner } from '@/components/landing/StatsBanner';
-import { HowItWorks } from '@/components/landing/HowItWorks';
-import { MatchingDemo } from '@/components/landing/MatchingDemo';
-import { Pricing } from '@/components/landing/Pricing';
-import { Testimonials } from '@/components/landing/Testimonials';
-import { CreatorShowcase } from '@/components/landing/CreatorShowcase';
-import { ActiveCampaigns } from '@/components/landing/ActiveCampaigns';
-import { FAQ } from '@/components/landing/FAQ';
+import { ArrowUpRight } from 'lucide-react';
+import { CategoryArt } from '@/components/media/CategoryArt';
+import { CategoryTile } from '@/components/media/CategoryTile';
+import { EnquiryForm } from '@/components/media/EnquiryForm';
+import { Partnerships } from '@/components/media/Partnerships';
+import { CATEGORY_LIST, NICHES } from '@/lib/media/content';
 
-export default function LandingPage() {
-  const features = [
-    {
-      title: "AI Matching Engine",
-      desc: "Our proprietary algorithm finds the perfect creators for your specific brand objectives and audience demographics.",
-      icon: Cpu,
-      color: "bg-purple-100 text-purple-600"
-    },
-    {
-      title: "Escrow Payments",
-      desc: "Funds are held in escrow and released only when deliverables are approved. Total security for both parties.",
-      icon: ShieldCheck,
-      color: "bg-green-100 text-green-600"
-    },
-    {
-      title: "Deep Analytics",
-      desc: "Track ROI, engagement rates, and campaign performance in real-time with deep data integration and reporting.",
-      icon: BarChart3,
-      color: "bg-blue-100 text-blue-600"
-    },
-    {
-      title: "Creator Verification",
-      desc: "We vet every creator to ensure a high-quality community of real people with verified performance statistics.",
-      icon: UserCheck,
-      color: "bg-orange-100 text-orange-600"
-    },
-    {
-      title: "Multi-Currency",
-      desc: "Support for global campaigns with automatic currency conversion and localized payment methods worldwide.",
-      icon: Globe,
-      color: "bg-indigo-100 text-indigo-600"
-    },
-    {
-      title: "Community Hub",
-      desc: "Connect with other creators and brands in our exclusive forum to share insights and marketing best practices.",
-      icon: Users,
-      color: "bg-yellow-100 text-yellow-600"
-    }
-  ];
+const promises = [
+  ['A person reviews you', 'Every application is read and answered by email.'],
+  ['No passwords, ever', 'Platform connections use their official sign-in.'],
+  ['Terms in writing', 'Fees, scope and rights are agreed before work starts.'],
+  ['No invented promises', 'We never guarantee views, sales or earnings.'],
+];
 
+const steps = [
+  ['Apply', 'Send your channel link and tell us what you need.'],
+  ['Review', 'We read your application and reply by email.'],
+  ['Start', 'Agree services and terms, then get to work.'],
+];
+
+const nicheColours = [
+  'from-violet-600 to-indigo-950',
+  'from-sky-500 to-blue-950',
+  'from-rose-500 to-rose-950',
+  'from-fuchsia-500 to-purple-950',
+  'from-amber-500 to-orange-950',
+  'from-teal-500 to-slate-950',
+];
+
+export default function HomePage() {
   return (
-    <div className="flex flex-col min-h-screen">
-      
+    <main id="main-content" className="space-y-4 bg-[#121214] px-3 pb-4 text-white md:px-4">
+      <section className="relative overflow-hidden rounded-3xl bg-[radial-gradient(120%_120%_at_85%_10%,#7c3aed_0%,#3b1d8f_35%,#17102e_70%)] px-6 py-24 md:px-14 md:py-36">
+        <CategoryArt art="production" className="absolute -right-6 top-6 h-56 w-56 rotate-12 opacity-40 md:right-24 md:top-16 md:h-80 md:w-80 md:opacity-90" />
+        <CategoryArt art="growth" className="absolute bottom-6 right-4 hidden h-52 w-52 -rotate-6 opacity-70 md:block" />
+        <CategoryArt art="music" className="absolute right-[28rem] top-10 hidden h-32 w-32 rotate-12 opacity-50 xl:block" />
+        <div className="relative max-w-3xl">
+          <h1 className="text-6xl leading-none tracking-tight md:text-[9rem]">Create more</h1>
+          <p className="mt-6 text-2xl font-semibold md:text-3xl">One home for creators and the brands behind them</p>
+          <p className="mt-3 max-w-xl text-zinc-300">
+            Baalvion Media is building growth, production and partnership services, opening one at a time.
+          </p>
+          <Link href="/marketplace" className="mt-10 inline-block rounded-xl bg-white px-8 py-4 text-sm font-bold uppercase tracking-wide text-slate-950 hover:bg-zinc-200">
+            Explore marketplace
+          </Link>
+        </div>
+      </section>
 
-      <main className="flex-1" id="main-content">
-        {/* Hero Section */}
-        <section className="relative w-full min-h-[90vh] flex items-center overflow-hidden bg-gradient-to-br from-[#4c1d95] via-[#312e81] to-[#1e1b4b] text-white py-12 lg:py-0">
-          <ParticlesBackground />
-          <div className="container px-4 md:px-6 relative z-10 mx-auto">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              <motion.div
-                initial={{ opacity: 0, x: -50 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.8 }}
-                className="flex flex-col space-y-8"
-              >
-                <div className="inline-flex items-center rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold border border-white/20 backdrop-blur-sm w-fit">
-                  <Zap className="h-4 w-4 mr-2 text-yellow-400 fill-yellow-400" aria-hidden="true" />
-                  AI-Powered Market Insights
-                </div>
-                <h1 className="text-4xl font-headline font-extrabold tracking-tighter sm:text-6xl xl:text-7xl/none">
-                  Connect Brands with <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-300 to-indigo-200">
-                    Creators Who Deliver
-                  </span>
-                </h1>
-                <p className="max-w-[600px] text-indigo-100/80 md:text-xl font-light leading-relaxed">
-                  The data-driven marketplace where performance meets creativity.
-                  Skip the guesswork and start building campaigns that actually convert.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <Link href="/auth/signup/brand">
-                    <Button size="lg" className="w-full sm:w-auto rounded-full px-8 h-14 text-lg bg-white text-indigo-900 hover:bg-indigo-50">
-                      Start as Brand <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
-                    </Button>
-                  </Link>
-                  <Link href="/auth/signup/creator">
-                    <Button size="lg" variant="outline" className="w-full sm:w-auto rounded-full px-8 h-14 text-lg border-white/30 bg-white/5 hover:bg-white/10 backdrop-blur-sm">
-                      Join as Creator
-                    </Button>
-                  </Link>
-                </div>
-              </motion.div>
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 1, delay: 0.2 }}
-                className="relative hidden lg:block"
-              >
-                <div className="relative z-20 rounded-2xl border border-white/20 bg-white/5 p-4 backdrop-blur-md shadow-2xl">
-                  <div className="aspect-[16/10] relative rounded-xl overflow-hidden border border-white/10">
-                    <Image
-                      src="https://picsum.photos/seed/baalvion-dashboard/1000/625"
-                      alt="Baalvion Dashboard UI showing creator performance and campaign analytics"
-                      fill
-                      className="object-cover"
-                      priority
-                    />
-                  </div>
-                </div>
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[140%] h-[140%] bg-primary/20 blur-[100px] -z-10 rounded-full" aria-hidden="true" />
-              </motion.div>
-            </div>
-          </div>
-        </section>
+      <section className="rounded-3xl bg-primary px-4 py-14 md:px-10">
+        <h2 className="text-center text-3xl md:text-5xl">
+          How we <span className="text-white/60">work with creators</span>
+        </h2>
+        <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {promises.map(([title, text]) => (
+            <li key={title} className="rounded-2xl bg-white/10 p-7">
+              <h3 className="text-2xl leading-tight">{title}</h3>
+              <p className="mt-3 text-sm text-white/80">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
+      <Partnerships />
 
-          <StatsBanner />
-          <HowItWorks />
-          <MatchingDemo />
-          <ActiveCampaigns />
-          <CreatorShowcase />
+      <section className="py-14">
+        <h2 className="mb-12 text-center">
+          <span className="block text-3xl font-normal text-zinc-400 md:text-4xl">Check out our</span>
+          <span className="block text-5xl uppercase tracking-tight md:text-7xl">Marketplace</span>
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {CATEGORY_LIST.map((category) => <CategoryTile key={category.name} category={category} />)}
+          <Link href="/marketplace" className="flex min-h-[22rem] flex-col items-start justify-between rounded-3xl sm:col-span-2 bg-black p-7 hover:bg-zinc-900">
+            <span className="font-headline text-3xl font-bold leading-tight">All services for creators</span>
+            <span className="grid h-14 w-14 place-items-center self-end rounded-full bg-primary" aria-hidden="true">
+              <ArrowUpRight className="h-6 w-6" />
+            </span>
+          </Link>
+        </div>
+      </section>
 
-        <section id="features" className="w-full py-24 bg-slate-50">
-          <div className="container mx-auto px-4 md:px-6">
-            <div className="flex flex-col items-center justify-center space-y-4 text-center mb-16">
-              <h2 className="text-3xl font-headline font-bold tracking-tighter md:text-5xl text-slate-900">Everything You Need to Scale</h2>
-              <p className="max-w-[900px] text-muted-foreground mt-4 md:text-xl/relaxed">
-                Powerful tools built for both sides of the marketplace, powered by advanced matching algorithms.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {features.map((feature, i) => (
-                <motion.article
-                  key={i}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                  className="bg-background p-8 rounded-2xl border transition-all hover:shadow-xl flex flex-col"
-                >
-                  <div className={`mb-6 w-14 h-14 flex items-center justify-center rounded-2xl ${feature.color}`} aria-hidden="true">
-                    <feature.icon className="h-7 w-7" />
-                  </div>
-                  <h3 className="text-xl font-headline font-bold mb-3 text-slate-900">{feature.title}</h3>
-                  <p className="text-muted-foreground mb-6 flex-1">{feature.desc}</p>
-                  <Link href="#" className="inline-flex items-center text-sm font-bold text-primary hover:underline group">
-                    Learn More <ArrowRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
-                  </Link>
-                </motion.article>
-              ))}
-            </div>
-          </div>
-        </section>
+      <section className="rounded-3xl bg-[#1d1d20] px-4 py-16 md:px-10">
+        <h2 className="text-center text-3xl md:text-5xl">
+          Join <span className="text-zinc-400">as a member</span>
+        </h2>
+        <ol className="mt-10 grid gap-4 md:grid-cols-3">
+          {steps.map(([title, text], index) => (
+            <li key={title} className="rounded-2xl bg-black/40 p-8">
+              <p className="font-headline text-7xl font-extrabold text-primary">{index + 1}</p>
+              <h3 className="mt-4 text-2xl">{title}</h3>
+              <p className="mt-2 text-zinc-400">{text}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-10 text-center">
+          <Link href="/membership" className="inline-block rounded-xl bg-white px-8 py-4 text-sm font-bold uppercase text-slate-950 hover:bg-zinc-200">
+            Apply for membership
+          </Link>
+        </div>
+      </section>
 
-        <Testimonials />
-        <Pricing />
-        <FAQ />
+      <section className="py-14">
+        <h2 className="mb-10 text-center text-3xl md:text-5xl">
+          Made for <span className="text-zinc-400">your niche</span>
+        </h2>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {NICHES.map((niche, index) => (
+            <li key={niche.slug}>
+              <Link href={`/niches/${niche.slug}`} className={`flex h-56 flex-col justify-end rounded-3xl bg-gradient-to-br p-7 transition-transform hover:-translate-y-1 ${nicheColours[index % nicheColours.length]}`}>
+                <h3 className="text-3xl">{niche.name}</h3>
+                <p className="mt-2 text-sm text-white/80">{niche.intro}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        {/* CTA Section */}
-        <section className="w-full py-24 bg-white overflow-hidden">
-          <div className="container px-4 md:px-6 mx-auto">
-            <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-primary via-indigo-600 to-indigo-900 px-8 py-20 text-center shadow-2xl">
-              {/* Decorative elements */}
-              <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/2 w-96 h-96 bg-white/10 rounded-full blur-3xl opacity-50" aria-hidden="true" />
-              <div className="absolute bottom-0 left-0 translate-y-1/2 -translate-x-1/2 w-96 h-96 bg-primary-foreground/10 rounded-full blur-3xl opacity-50" aria-hidden="true" />
-
-              <div className="relative z-10 max-w-3xl mx-auto space-y-8">
-                <h2 className="text-3xl font-headline font-bold tracking-tighter text-white md:text-5xl lg:text-6xl">
-                  Ready to grow your brand or income?
-                </h2>
-                <p className="text-indigo-100/90 md:text-xl font-light leading-relaxed">
-                  Join 10,000+ creators and 1,500+ brands already scaling their success on Baalvion Connect. Our AI matching engine is waiting for you.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center mt-10">
-                  <Link href="/auth/signup/brand">
-                    <Button size="lg" variant="secondary" className="w-full sm:w-auto rounded-full px-10 font-bold text-lg h-16 shadow-xl hover:scale-105 transition-transform bg-white text-primary">
-                      Start as Brand
-                    </Button>
-                  </Link>
-                  <Link href="/auth/signup/creator">
-                    <Button size="lg" variant="outline" className="w-full sm:w-auto rounded-full px-10 bg-transparent text-white border-white/30 hover:bg-white/10 h-16 text-lg hover:scale-105 transition-transform">
-                      Join as Creator
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      {/* Footer */}
-      
-    </div>
+      <section className="grid gap-10 rounded-3xl bg-[#1d1d20] p-6 md:grid-cols-2 md:p-14">
+        <div>
+          <h2 className="text-4xl md:text-6xl">Have a question?</h2>
+          <p className="mt-4 max-w-md text-zinc-400">Creators, brands and partners are all welcome to write to us.</p>
+        </div>
+        <div className="rounded-3xl bg-white p-6 md:p-8">
+          <EnquiryForm type="contact" />
+        </div>
+      </section>
+    </main>
   );
 }

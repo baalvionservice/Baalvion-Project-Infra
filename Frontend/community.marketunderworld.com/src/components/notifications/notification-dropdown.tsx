@@ -4,7 +4,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNotifications, Notification } from '@/context/notification-context';
-import { Bell, CheckCircle2, Settings, ExternalLink, Video, Wallet, Package, MessageSquare, Trophy, Info } from 'lucide-react';
+import { Bell, CheckCircle2, Settings, ExternalLink, Video, Wallet, Package, MessageSquare, Trophy, Info, Shield, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
@@ -15,6 +15,8 @@ export const NotificationDropdown = ({ onClose }: { onClose: () => void }) => {
 
   const getIcon = (type: string) => {
     switch (type) {
+      case 'arbiter': return <Shield className="w-4 h-4 text-purple-400" />;
+      case 'escrow': return <Lock className="w-4 h-4 text-emerald-400" />;
       case 'class': return <Video className="w-4 h-4 text-red-400" />;
       case 'payment': return <Wallet className="w-4 h-4 text-emerald-400" />;
       case 'order': return <Package className="w-4 h-4 text-amber-400" />;

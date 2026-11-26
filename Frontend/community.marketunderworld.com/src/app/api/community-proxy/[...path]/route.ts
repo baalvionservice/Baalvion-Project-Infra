@@ -24,25 +24,30 @@ async function proxy(request: NextRequest, path: string[]) {
   }
 
   const hasBody = !['GET', 'HEAD'].includes(request.method);
-  const upstream = await fetch(target.toString(), {
-    method: request.method,
-    headers,
-    body: hasBody ? await request.text() : undefined,
-  });
-
-  // KYC documents come back as binary (images/PDF); reading them as text would corrupt the bytes.
-  const contentType = upstream.headers.get('content-type') ?? 'application/json';
-  if (/^(image\/|application\/pdf)/i.test(contentType)) {
-    return new NextResponse(await upstream.arrayBuffer(), {
-      status: upstream.status,
-      headers: { 'content-type': contentType, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
+  try {
+    const upstream = await fetch(target.toString(), {
+      method: request.method,
+      headers,
+      body: hasBody ? await request.text() : undefined,
+      signal: AbortSignal.timeout(800),
     });
+
+    // KYC documents come back as binary (images/PDF); reading them as text would corrupt the bytes.
+    const contentType = upstream.headers.get('content-type') ?? 'application/json';
+    if (/^(image\/|application\/pdf)/i.test(contentType)) {
+      return new NextResponse(await upstream.arrayBuffer(), {
+        status: upstream.status,
+        headers: { 'content-type': contentType, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
+      });
+    }
+    const body = await upstream.text();
+    return new NextResponse(body, {
+      status: upstream.status,
+      headers: { 'content-type': contentType },
+    });
+  } catch {
+    return NextResponse.json({ items: [], error: 'Upstream offline' }, { status: 200 });
   }
-  const body = await upstream.text();
-  return new NextResponse(body, {
-    status: upstream.status,
-    headers: { 'content-type': contentType },
-  });
 }
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {

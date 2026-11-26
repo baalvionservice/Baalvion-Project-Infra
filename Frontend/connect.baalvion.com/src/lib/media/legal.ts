@@ -1,0 +1,93 @@
+import { COMPANY } from './company';
+
+export interface LegalPage {
+  slug: string;
+  title: string;
+  sections: [heading: string, paragraphs: string[]][];
+}
+
+const operator = `Baalvion Media is operated by ${COMPANY.name} (CIN ${COMPANY.cin}), ${COMPANY.address}.`;
+const reach = 'Write to us through the contact page.';
+
+export const LEGAL_PAGES: LegalPage[] = [
+  {
+    slug: 'privacy',
+    title: 'Privacy policy',
+    sections: [
+      ['Who we are', [operator]],
+      ['What we collect', [
+        'Forms: your name, email address, message, and, for membership applications, your channel link and follower number if you give it.',
+        'Accounts: the details you enter when you sign up and sign in.',
+        'Technical data: your IP address is used to limit abuse, and server logs record requests.',
+      ]],
+      ['Why we use it', ['To answer you, review applications, run your account and keep the service secure. We ask for your consent on each public form.']],
+      ['Connected platform accounts', [
+        'Channel connection is not open yet, and we hold no data from your YouTube or other platform accounts.',
+        'Before it opens, this policy will list each permission requested, what we read, why, and how long we keep it. Connection will use the platform’s official sign-in, and you will be able to disconnect and ask for deletion at any time.',
+        'Our use of information received from Google APIs will follow the Google API Services User Data Policy, including its Limited Use requirements. Google’s own privacy policy is at https://policies.google.com/privacy, and you can remove an app’s access at https://myaccount.google.com/permissions.',
+      ]],
+      ['Who else receives it', [
+        'Providers that host the service and send email act on our behalf. Fonts are loaded from Google, so Google receives your IP address when a page loads.',
+        'We do not sell your personal data.',
+      ]],
+      ['How long we keep it', ['[To be decided: retention period for applications, messages and accounts.]']],
+      ['Your choices', ['You can ask to see, correct or delete your data, or withdraw consent. ' + reach, '[To be added: named grievance officer and response time under India’s Digital Personal Data Protection Act, and rights for other countries served.]']],
+      ['Children', ['Our forms are for adults. A parent or guardian must write to us for anyone under 18.']],
+    ],
+  },
+  {
+    slug: 'terms',
+    title: 'Terms of use',
+    sections: [
+      ['Who you are dealing with', [operator]],
+      ['Services', ['A service marked “Coming soon” is not on sale. Registering interest or applying creates no contract and costs nothing.', 'Paid work starts only after scope, fees and rights are agreed in writing.']],
+      ['Platform terms', ['When you use a feature that connects to YouTube, you also agree to the YouTube Terms of Service at https://www.youtube.com/t/terms. Other platforms’ terms apply to their features.']],
+      ['No promised results', ['We do not guarantee views, subscribers, sales, income or the outcome of any platform appeal.']],
+      ['Your responsibilities', ['Give accurate information, use only content you have the right to use, and follow the rules of each platform you publish on.']],
+      ['Your content', ['You keep ownership of your content. Any licence we or a brand need is set out in the written agreement for that work.']],
+      ['Acceptable use', ['No fake engagement, impersonation, unlawful content, or attempts to break or overload the service.']],
+      ['Liability and disputes', ['[To be drafted by counsel: limitation of liability, governing law, courts and dispute process.]']],
+    ],
+  },
+  {
+    slug: 'cookies',
+    title: 'Cookie policy',
+    sections: [
+      ['What we use', [
+        'A sign-in cookie (baalvion_refresh) keeps you logged in. It cannot be read by page scripts.',
+        'A setup cookie (baalvion_onboarded) remembers whether you finished account setup, for seven days.',
+      ]],
+      ['Advertising and tracking', ['These public pages set no advertising or analytics cookies. This policy will change before any are added.']],
+      ['Control', ['You can delete or block cookies in your browser. Signing in will not work without the sign-in cookie.']],
+    ],
+  },
+  {
+    slug: 'copyright',
+    title: 'Copyright complaints',
+    sections: [
+      ['If your work appears here without permission', [reach]],
+      ['Include', ['Your name and contact details, the work you own, the page address where it appears, a statement that you own the rights or act for the owner, and that your notice is accurate.']],
+      ['Content on other platforms', ['We cannot remove videos from YouTube or any other platform. Use that platform’s own copyright tool.']],
+      ['What happens next', ['We review the notice and may remove the material while we check it. [To be added: designated contact and response time.]']],
+    ],
+  },
+  {
+    slug: 'creator-guidelines',
+    title: 'Creator guidelines',
+    sections: [
+      ['Be real', ['No bought followers, views or comments, and no false claims about your audience.']],
+      ['Disclose paid work', ['Say clearly when content is sponsored, gifted or contains affiliate links, and use the platform’s paid promotion setting.']],
+      ['Respect rights', ['Use music, footage and images only with permission or a valid licence.']],
+      ['Protect people', ['No harassment or hate. Take extra care with children and with anyone’s private information.']],
+      ['Keep accounts safe', ['Turn on two-step verification and never share your password, including with us.']],
+    ],
+  },
+  {
+    slug: 'platforms',
+    title: 'Platform independence',
+    sections: [
+      ['Not affiliated', ['Baalvion Media is independent. It is not owned, certified, endorsed or approved by YouTube, Google, TikTok, Meta, Microsoft or any other platform. Their names belong to their owners.']],
+      ['What we cannot do', ['We cannot restore an account, remove a strike, reverse a platform decision or grant monetisation. Only the platform can.']],
+    ],
+  },
+];

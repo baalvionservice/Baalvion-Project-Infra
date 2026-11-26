@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="100%" height="100%">
+    <defs>
+      <linearGradient id="tlGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#7c3aed"/>
+        <stop offset="50%" stop-color="#6d28d9"/>
+        <stop offset="100%" stop-color="#4c1d95"/>
+      </linearGradient>
+    </defs>
+    <rect width="600" height="340" fill="url(#tlGrad)"/>
+    <text x="300" y="150" font-family="system-ui, sans-serif" font-weight="900" font-size="52" fill="#ffffff" text-anchor="middle" letter-spacing="2">CREATOR VIP</text>
+    <text x="300" y="195" font-family="system-ui, sans-serif" font-weight="800" font-size="18" fill="#e9d5ff" text-anchor="middle" letter-spacing="1">CANVA + ENVATO + FREEPIK</text>
+    <g transform="translate(200, 225)">
+      <rect width="200" height="32" rx="16" fill="#ffffff" fill-opacity="0.15"/>
+      <text x="100" y="21" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">12 MONTH ACCESS</text>
+    </g>
+  </svg>

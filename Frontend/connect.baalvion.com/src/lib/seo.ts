@@ -15,8 +15,8 @@ interface SEOProps {
  * Reusable helper to generate consistent metadata across pages
  */
 export function generateMetadata({
-  title = "Baalvion Connect | AI-Powered Brand & Creator Marketplace",
-  description = "Connect with the world's top creators using our AI matching engine. Scale your brand with data-driven influencer marketing and secure escrow payments.",
+  title = "Baalvion Media | Services for creators and brands",
+  description = "Baalvion Media is building growth, production and brand partnership services for creators and brands.",
   path = "",
   ogImage = "/og-image.jpg",
   noIndex = false,
@@ -24,7 +24,7 @@ export function generateMetadata({
   const url = `${BASE_URL}${path}`;
   const fullTitle = title.includes("Baalvion")
     ? title
-    : `${title} | Baalvion Connect`;
+    : `${title} | Baalvion Media`;
 
   return {
     title: fullTitle,
@@ -48,13 +48,13 @@ export function generateMetadata({
       title: fullTitle,
       description,
       url,
-      siteName: "Baalvion Connect",
+      siteName: "Baalvion Media",
       images: [
         {
           url: ogImage,
           width: 1200,
           height: 630,
-          alt: "Baalvion Connect Marketplace",
+          alt: "Baalvion Media",
         },
       ],
       locale: "en_US",

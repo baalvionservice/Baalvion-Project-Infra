@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { UserMenu } from '@/components/layout/user-menu';
-import { Search, Menu, X, MapPin, Bell, Globe, ArrowRight, Heart, ShoppingCart, ChevronDown } from 'lucide-react';
+import { Search, Menu, X, Bell, Globe, ArrowRight, Heart, ShoppingCart, ChevronDown, Youtube, Instagram, Facebook, Tag, List, ShoppingBag, Clock, Twitter, Mail, Bot, Send, Smartphone, ShieldCheck, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useIdentity } from '@/context/identity-context';
 import { useAuth } from '@/context/auth-context';
@@ -14,8 +14,42 @@ import { useNotifications } from '@/context/notification-context';
 import { useScaryTransition } from '@/components/layout/scary-transition-provider';
 import { useCart } from '@/context/cart-context';
 
-const NAV_ITEMS: { name: string; path: string; authOnly?: boolean }[] = [
-  { name: 'Marketplace', path: '/marketplace' },
+// Sub-navigation for Marketplace dropdown
+const MARKETPLACE_SUBNAV = [
+  {
+    label: 'Marketplace',
+    items: [
+      { name: 'Physical Products', path: '/marketplace', icon: ShoppingBag, desc: 'Buy & sell physical goods' },
+      { name: 'Digital Products',  path: '/marketplace', icon: Tag,         desc: 'Software, licenses & more' },
+      { name: 'Services',          path: '/marketplace', icon: List,        desc: 'Hire experts & freelancers' },
+    ],
+  },
+  {
+    label: 'Social Media Accounts',
+    items: [
+      { name: 'YouTube Channels',   path: '/marketplace/social-media', icon: Youtube,    desc: 'Buy & sell YouTube channels' },
+      { name: 'Instagram Accounts', path: '/marketplace/social-media', icon: Instagram,  desc: 'Trade Instagram pages' },
+      { name: 'Facebook Pages',     path: '/marketplace/social-media', icon: Facebook,   desc: 'Acquire Facebook assets' },
+      { name: 'TikTok Accounts',    path: '/marketplace/social-media', icon: Smartphone, desc: 'TikTok with Creator Rewards' },
+      { name: 'X / Twitter',        path: '/marketplace/social-media', icon: Twitter,    desc: 'Aged & verified X accounts' },
+      { name: 'Telegram Channels',  path: '/marketplace/social-media', icon: Send,       desc: 'Channels & paid groups' },
+      { name: 'Gmail / Email',      path: '/marketplace/social-media', icon: Mail,       desc: 'Aged email accounts' },
+      { name: 'AI Subscriptions',   path: '/marketplace/social-media', icon: Bot,        desc: 'ChatGPT Plus, Claude & more' },
+    ],
+  },
+  {
+    label: 'My Activity',
+    items: [
+      { name: 'Admin & Vendor Command', path: '/marketplace/social-media/admin', icon: ShieldCheck, desc: 'Manage 16 categories & stock' },
+      { name: 'Create Listing',         path: '/marketplace/social-media/admin?tab=create', icon: Plus, desc: 'Publish account or digital asset' },
+      { name: 'My Purchases & Escrow',  path: '/dashboard',                     icon: ShoppingCart, desc: 'View orders & private box' },
+      { name: 'Transaction History',    path: '/dashboard',                     icon: Clock,       desc: 'Full transaction log' },
+    ],
+  },
+];
+
+const NAV_ITEMS: { name: string; path: string; authOnly?: boolean; hasDropdown?: boolean }[] = [
+  { name: 'Marketplace', path: '/marketplace', hasDropdown: true },
   { name: 'Clubs', path: '/clubs' },
   { name: 'Forum', path: '/forum' },
   { name: 'Locals', path: '/locals' },
@@ -34,7 +68,10 @@ export const Navbar = ({ isMarketplace: _isMarketplace }: { isMarketplace?: bool
   const { itemCount } = useCart();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [marketplaceOpen, setMarketplaceOpen] = useState(false);
+  const [mobileMarketplaceOpen, setMobileMarketplaceOpen] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
+  const marketplaceRef = useRef<HTMLDivElement>(null);
 
   const handleScaryClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
@@ -47,6 +84,9 @@ export const Navbar = ({ isMarketplace: _isMarketplace }: { isMarketplace?: bool
     const handleClickOutside = (event: MouseEvent) => {
       if (notifRef.current && !notifRef.current.contains(event.target as Node)) {
         setIsNotifOpen(false);
+      }
+      if (marketplaceRef.current && !marketplaceRef.current.contains(event.target as Node)) {
+        setMarketplaceOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -88,19 +128,108 @@ export const Navbar = ({ isMarketplace: _isMarketplace }: { isMarketplace?: bool
 
           {/* ── Desktop Nav Links (lg+) ── */}
           <div className="hidden xl:flex items-center gap-0.5 flex-1 justify-center px-4">
-            {NAV_ITEMS.filter((item) => !item.authOnly || isAuthenticated).map((item) => (
-              <a
-                key={item.name}
-                href={item.path}
-                onClick={(e) => handleScaryClick(e, item.path)}
-                className={cn(
-                  "relative px-3 py-2 text-[11px] font-bold uppercase tracking-widest transition-colors min-h-[44px] flex items-center rounded-md hover:bg-white/5 cursor-pointer whitespace-nowrap",
-                  pathname === item.path ? "text-brand-green bg-brand-green/5" : "text-text-muted hover:text-white"
-                )}
-              >
-                {item.name}
-              </a>
-            ))}
+            {NAV_ITEMS.filter((item) => !item.authOnly || isAuthenticated).map((item) => {
+              if (item.hasDropdown) {
+                return (
+                  <div key={item.name} className="relative" ref={marketplaceRef}>
+                    <button
+                      onClick={() => setMarketplaceOpen(!marketplaceOpen)}
+                      className={cn(
+                        "relative px-3 py-2 text-[11px] font-bold uppercase tracking-widest transition-colors min-h-[44px] flex items-center gap-1 rounded-md hover:bg-white/5 cursor-pointer whitespace-nowrap",
+                        (pathname.startsWith('/marketplace') || marketplaceOpen) ? "text-brand-green bg-brand-green/5" : "text-text-muted hover:text-white"
+                      )}
+                    >
+                      {item.name}
+                      <ChevronDown className={cn("w-3 h-3 transition-transform", marketplaceOpen && "rotate-180")} />
+                    </button>
+
+                    {/* Mega Dropdown */}
+                    <AnimatePresence>
+                      {marketplaceOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 8 }}
+                          transition={{ duration: 0.15 }}
+                          className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[760px] z-[2000] bg-[#0D0E12] border border-[#252A33] rounded-2xl shadow-2xl overflow-hidden"
+                        >
+                          {/* Dropdown header */}
+                          <div className="px-6 py-4 border-b border-[#252A33] flex items-center justify-between">
+                            <div>
+                              <p className="text-[11px] font-black uppercase tracking-widest text-brand-green">HELL ROAD</p>
+                              <p className="text-white font-bold text-sm mt-0.5">Marketplace</p>
+                            </div>
+                            <Link
+                              href="/marketplace/social-media"
+                              onClick={() => setMarketplaceOpen(false)}
+                              className="text-[10px] font-bold uppercase tracking-widest text-gray-400 hover:text-brand-green transition-colors flex items-center gap-1"
+                            >
+                              Social Media Hub <ArrowRight className="w-3 h-3" />
+                            </Link>
+                          </div>
+
+                          {/* Dropdown body */}
+                          <div className="flex gap-0 divide-x divide-[#252A33] p-2">
+                            {MARKETPLACE_SUBNAV.map((group) => (
+                              <div key={group.label} className={`px-3 py-3 ${group.label === 'Social Media Accounts' ? 'flex-[2]' : 'flex-1'}`}>
+                                <p className="text-[9px] font-black uppercase tracking-[0.2em] text-gray-500 mb-3 px-2">{group.label}</p>
+                                <div className={`${group.label === 'Social Media Accounts' ? 'grid grid-cols-2 gap-0' : 'flex flex-col gap-0.5'}`}>
+                                  {group.items.map((subItem) => {
+                                    const Icon = subItem.icon;
+                                    return (
+                                      <Link
+                                        key={subItem.name}
+                                        href={subItem.path}
+                                        onClick={() => setMarketplaceOpen(false)}
+                                        className="flex items-center gap-2.5 px-2 py-2 rounded-xl hover:bg-white/5 group transition-colors"
+                                      >
+                                        <div className="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center flex-shrink-0 group-hover:bg-brand-green/10 transition-colors">
+                                          <Icon className="w-3 h-3 text-gray-400 group-hover:text-brand-green transition-colors" />
+                                        </div>
+                                        <div>
+                                          <p className="text-[11px] font-bold text-white/80 group-hover:text-white transition-colors leading-tight">{subItem.name}</p>
+                                          <p className="text-[9px] text-gray-600 leading-tight mt-0.5 hidden xl:block">{subItem.desc}</p>
+                                        </div>
+                                      </Link>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+
+                          {/* Dropdown footer CTA */}
+                          <div className="px-6 py-3 border-t border-[#252A33] bg-[#0a0a0c] flex items-center justify-between">
+                            <p className="text-[10px] text-gray-600">Buy & sell verified social media accounts securely</p>
+                            <Link
+                              href="/marketplace/social-media"
+                              onClick={() => setMarketplaceOpen(false)}
+                              className="px-3 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all"
+                              style={{ background: 'rgba(180,0,0,0.2)', color: '#ff4444', border: '1px solid rgba(180,0,0,0.3)' }}
+                            >
+                              Explore Social Media
+                            </Link>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              }
+              return (
+                <a
+                  key={item.name}
+                  href={item.path}
+                  onClick={(e) => handleScaryClick(e, item.path)}
+                  className={cn(
+                    "relative px-3 py-2 text-[11px] font-bold uppercase tracking-widest transition-colors min-h-[44px] flex items-center rounded-md hover:bg-white/5 cursor-pointer whitespace-nowrap",
+                    pathname === item.path ? "text-brand-green bg-brand-green/5" : "text-text-muted hover:text-white"
+                  )}
+                >
+                  {item.name}
+                </a>
+              );
+            })}
           </div>
 
           {/* ── Right side actions ── */}
@@ -226,22 +355,77 @@ export const Navbar = ({ isMarketplace: _isMarketplace }: { isMarketplace?: bool
               {/* Drawer nav links */}
               <nav className="flex-1 overflow-y-auto px-4 py-4">
                 <div className="flex flex-col gap-1">
-                  {NAV_ITEMS.filter((item) => !item.authOnly || isAuthenticated).map((item) => (
-                    <a
-                      key={item.name}
-                      href={item.path}
-                      onClick={(e) => handleScaryClick(e, item.path)}
-                      className={cn(
-                        "flex items-center justify-between px-4 py-3.5 rounded-xl font-bold uppercase tracking-wider text-sm transition-colors group",
-                        pathname === item.path
-                          ? "text-brand-green bg-brand-green/10 border border-brand-green/20"
-                          : "text-white/70 hover:text-white hover:bg-white/5 border border-transparent"
-                      )}
-                    >
-                      {item.name}
-                      <ArrowRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity" />
-                    </a>
-                  ))}
+                  {NAV_ITEMS.filter((item) => !item.authOnly || isAuthenticated).map((item) => {
+                    if (item.hasDropdown) {
+                      return (
+                        <div key={item.name}>
+                          <button
+                            onClick={() => setMobileMarketplaceOpen(!mobileMarketplaceOpen)}
+                            className={cn(
+                              "w-full flex items-center justify-between px-4 py-3.5 rounded-xl font-bold uppercase tracking-wider text-sm transition-colors group border",
+                              pathname.startsWith('/marketplace')
+                                ? "text-brand-green bg-brand-green/10 border-brand-green/20"
+                                : "text-white/70 hover:text-white hover:bg-white/5 border-transparent"
+                            )}
+                          >
+                            {item.name}
+                            <ChevronDown className={cn("w-4 h-4 transition-transform", mobileMarketplaceOpen && "rotate-180")} />
+                          </button>
+                          <AnimatePresence>
+                            {mobileMarketplaceOpen && (
+                              <motion.div
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: 'auto', opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                transition={{ duration: 0.2 }}
+                                className="overflow-hidden"
+                              >
+                                <div className="pl-4 pt-1 pb-2 flex flex-col gap-0.5">
+                                  {MARKETPLACE_SUBNAV.map((group) => (
+                                    <div key={group.label} className="mb-2">
+                                      <p className="text-[9px] font-black uppercase tracking-[0.2em] text-gray-600 px-3 mb-1">{group.label}</p>
+                                      {group.items.map((subItem) => {
+                                        const Icon = subItem.icon;
+                                        return (
+                                          <Link
+                                            key={subItem.name}
+                                            href={subItem.path}
+                                            onClick={() => setIsMobileOpen(false)}
+                                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 group transition-colors"
+                                          >
+                                            <div className="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center flex-shrink-0">
+                                              <Icon className="w-3 h-3 text-gray-400 group-hover:text-brand-green transition-colors" />
+                                            </div>
+                                            <p className="text-[11px] font-bold text-white/70 group-hover:text-white transition-colors">{subItem.name}</p>
+                                          </Link>
+                                        );
+                                      })}
+                                    </div>
+                                  ))}
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+                      );
+                    }
+                    return (
+                      <a
+                        key={item.name}
+                        href={item.path}
+                        onClick={(e) => handleScaryClick(e, item.path)}
+                        className={cn(
+                          "flex items-center justify-between px-4 py-3.5 rounded-xl font-bold uppercase tracking-wider text-sm transition-colors group",
+                          pathname === item.path
+                            ? "text-brand-green bg-brand-green/10 border border-brand-green/20"
+                            : "text-white/70 hover:text-white hover:bg-white/5 border border-transparent"
+                        )}
+                      >
+                        {item.name}
+                        <ArrowRight className="w-4 h-4 opacity-30 group-hover:opacity-100 transition-opacity" />
+                      </a>
+                    );
+                  })}
                   {isAuthenticated && (
                     <Link
                       href="/dashboard"

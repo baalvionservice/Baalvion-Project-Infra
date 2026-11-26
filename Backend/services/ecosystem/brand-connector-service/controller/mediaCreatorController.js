@@ -1,0 +1,109 @@
+'use strict';
+const { z } = require('zod');
+const db = require('../models');
+const audit = require('../service/audit');
+const { AppError } = require('../utils/errors');
+const { sendSuccess } = require('../utils/response');
+const { TRANSITIONS, nextStatuses } = require('../service/creatorLifecycle');
+
+const empty = (v) => (v === '' ? null : v);
+const profileSchema = z.object({
+    display_name: z.string().trim().min(2).max(120),
+    email: z.string().trim().email().max(255),
+    channel_url: z.string().trim().url().max(500).regex(/^https?:\/\//i),
+    niche: z.string().trim().max(60).transform(empty).nullish(),
+    country: z.union([z.literal(''), z.string().trim().length(2).toUpperCase()]).transform(empty).nullish(),
+    bio: z.string().trim().max(1000).transform(empty).nullish(),
+    listed_consent: z.boolean().optional(),
+});
+const staffSchema = z.object({
+    status: z.enum(Object.keys(TRANSITIONS)).optional(),
+    relationship: z.enum(['independent', 'managed']).optional(),
+    manager_user_id: z.string().trim().max(64).transform(empty).nullish(),
+    user_id: z.string().trim().max(64).transform(empty).nullish(),
+    note: z.string().trim().max(500).optional(),
+});
+
+const invalid = (parsed) => new AppError('VALIDATION_ERROR', 'Please check the fields', 400, parsed.error.flatten().fieldErrors);
+const withNext = (row) => ({ ...row.toJSON(), next_statuses: nextStatuses(row.status) });
+// What a creator may see about their own record: no internal manager account.
+const own = (row) => {
+    const { manager_user_id, enquiry_id, ...rest } = row.toJSON();
+    return { ...rest, has_manager: Boolean(manager_user_id) };
+};
+const mine = (req) => db.MediaCreator.findOne({ where: { user_id: String(req.auth.userId) } });
+
+// ── Creator's own record: always found by the signed-in account, never by a supplied ID ──
+exports.getMine = async (req, res, next) => {
+    try {
+        const row = await mine(req);
+        return sendSuccess(req, res, { user_id: String(req.auth.userId), profile: row ? own(row) : null });
+    } catch (err) { return next(err); }
+};
+
+exports.saveMine = async (req, res, next) => {
+    try {
+        if (req.auth.isImpersonation) return next(new AppError('FORBIDDEN', 'Changes are not allowed while impersonating', 403));
+        const parsed = profileSchema.safeParse(req.body);
+        if (!parsed.success) return next(invalid(parsed));
+        let row = await mine(req);
+        if (row) await row.update(parsed.data);
+        else row = await db.MediaCreator.create({ ...parsed.data, user_id: String(req.auth.userId) });
+        return sendSuccess(req, res, own(row));
+    } catch (err) { return next(err); }
+};
+
+// ── Staff ──
+exports.list = async (req, res, next) => {
+    try {
+        const rows = await db.MediaCreator.findAll({ order: [['created_at', 'DESC']], limit: 200 });
+        return sendSuccess(req, res, rows.map(withNext));
+    } catch (err) { return next(err); }
+};
+
+exports.createFromEnquiry = async (req, res, next) => {
+    try {
+        const enquiry = await db.Enquiry.findByPk(Number(req.params.enquiryId) || 0);
+        if (!enquiry || enquiry.type !== 'membership') return next(new AppError('NOT_FOUND', 'Application not found', 404));
+        if (enquiry.status !== 'approved') return next(new AppError('CONFLICT', 'Approve the application first', 409));
+        if (await db.MediaCreator.findOne({ where: { enquiry_id: enquiry.id } })) {
+            return next(new AppError('CONFLICT', 'A creator record already exists for this application', 409));
+        }
+        const row = await db.sequelize.transaction(async (t) => {
+            const created = await db.MediaCreator.create({
+                enquiry_id: enquiry.id,
+                display_name: enquiry.name,
+                email: enquiry.email,
+                channel_url: enquiry.channel_url,
+                status: 'screening',
+            }, { transaction: t });
+            await audit.record(req, { action: 'creator.created', targetType: 'creator', targetId: created.id, after: { status: created.status } }, t);
+            return created;
+        });
+        return sendSuccess(req, res, withNext(row), 201);
+    } catch (err) { return next(err); }
+};
+
+exports.update = async (req, res, next) => {
+    try {
+        const parsed = staffSchema.safeParse(req.body);
+        if (!parsed.success) return next(invalid(parsed));
+        const row = await db.MediaCreator.findByPk(Number(req.params.id) || 0);
+        if (!row) return next(new AppError('NOT_FOUND', 'Creator not found', 404));
+        const { note, ...changes } = parsed.data;
+        for (const key of Object.keys(changes)) if (changes[key] === undefined) delete changes[key];
+        if (changes.status && !nextStatuses(row.status).includes(changes.status)) {
+            return next(new AppError('CONFLICT', `A ${row.status} creator cannot move to ${changes.status}`, 409));
+        }
+        if (changes.user_id && changes.user_id !== row.user_id && (await db.MediaCreator.findOne({ where: { user_id: changes.user_id } }))) {
+            return next(new AppError('CONFLICT', 'That account is already linked to another creator', 409));
+        }
+        if (Object.keys(changes).length === 0 && !note) return next(new AppError('VALIDATION_ERROR', 'Nothing to change', 400));
+        await db.sequelize.transaction(async (t) => {
+            const before = Object.fromEntries(Object.keys(changes).map((k) => [k, row[k]]));
+            await row.update(changes, { transaction: t });
+            await audit.record(req, { action: 'creator.changed', targetType: 'creator', targetId: row.id, before, after: changes, note }, t);
+        });
+        return sendSuccess(req, res, withNext(row));
+    } catch (err) { return next(err); }
+};

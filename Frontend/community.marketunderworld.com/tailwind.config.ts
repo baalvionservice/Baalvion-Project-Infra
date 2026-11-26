@@ -1,5 +1,6 @@
 import type {Config} from 'tailwindcss';
 import baalvionDesign from '@baalvion/design/tailwind';
+import tailwindcssAnimate from 'tailwindcss-animate';
 
 const config: Config = {
   presets: [baalvionDesign],
@@ -63,7 +64,7 @@ const config: Config = {
       },
     },
   },
-  plugins: [require('tailwindcss-animate')],
+  plugins: [tailwindcssAnimate],
 };
 
 export default config;
