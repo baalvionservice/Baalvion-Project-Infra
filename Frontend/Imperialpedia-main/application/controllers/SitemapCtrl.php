@@ -41,6 +41,8 @@ class SitemapCtrl extends CI_Controller{
             FROM sub_category s JOIN category c ON c.cat_id = s.cat_id
             LEFT JOIN meta m ON m.page_url = CONCAT(REPLACE(c.cat_name, ' ', '-'), '/', REPLACE(s.sub_cat_name, ' ', '-'))
             WHERE c.cat_name = 'news' AND s.added_date >= ? AND CHAR_LENGTH(s.sub_cat_desc) > 200", array($since))->result_array();
+        $this->load->model('Setting_model');
+        if($this->Setting_model->focus_mode_enabled()){ $rows = array(); }
         foreach($rows as $r){
             if((int)$r['n'] > 0){ continue; }
             $items[] = array('loc' => $base . '/' . $slug($r['cat_name']) . '/' . $slug($r['sub_cat_name']),
@@ -125,7 +127,7 @@ class SitemapCtrl extends CI_Controller{
         $this->db->group_by('s.sub_cat_id, c.cat_name, s.sub_cat_name, s.sub_cat_desc');
         $subcats = $this->db->get()->result_array();
         foreach($subcats as $sc){
-            if($sc['desc_len'] < 50 && $sc['post_count'] == 0){
+            if($sc['post_count'] == 0 && ($sc['desc_len'] < 50 || $this->Setting_model->focus_mode_enabled())){
                 continue;
             }
             $loc = $base . '/' . $slug($sc['cat_name']) . '/' . $slug($sc['sub_cat_name']);

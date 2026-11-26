@@ -22,6 +22,13 @@ class PostsCtrl extends CI_Controller{
 			$this->output->set_output("410 Gone\n")->_display();
 			exit;
 		}
+		if($this->Setting_model->focus_mode_enabled() && $this->uri->total_segments() === 2
+			&& empty($this->SubCategory_model->get_subcat_details(str_replace('-', ' ', $this->uri->segment(2))))
+			&& empty($this->Post_model->get_post_by_url($this->uri->segment(2)))){
+			$this->gone();
+			$this->output->_display();
+			exit;
+		}
 	} 
 
 
