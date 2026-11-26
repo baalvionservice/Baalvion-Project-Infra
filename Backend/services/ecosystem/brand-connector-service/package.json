@@ -5,25 +5,28 @@
     "pnpm": ">=9"
   },
   "version": "1.0.0",
-  "description": "Baalvion Brand Connector Microservice — Influencer marketing, campaigns, partnerships & deliverables",
+  "description": "Baalvion Media Microservice — Influencer marketing, campaigns, partnerships & deliverables",
   "license": "ISC",
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "dev": "nodemon index.js"
+    "dev": "nodemon index.js",
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "@baalvion/telemetry": "workspace:*",
     "@baalvion/graceful-shutdown": "workspace:*",
     "express-rate-limit": "^7.5.0",
     "@baalvion/auth-node": "workspace:*",
+    "@baalvion/email": "workspace:*",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.3",
+    "nodemailer": "10.0.2",
     "pg": "^8.20.0",
     "pg-hstore": "^2.3.4",
     "sequelize": "^6.37.8",

@@ -97,9 +97,9 @@ const PLATFORM_ENTRIES: StructureEntry[] = [
   },
   {
     name: 'Connect',
-    domain: 'connect.baalvion.com',
+    domain: 'media.baalvion.com',
     desc: 'Enterprise and brand connection layer.',
-    href: 'https://connect.baalvion.com',
+    href: 'https://media.baalvion.com',
     external: true,
   },
   {

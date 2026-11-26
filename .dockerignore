@@ -28,6 +28,8 @@ Frontend/*
 !Frontend/jobs.baalvion.com
 !Frontend/lawelitenetwork.com
 !Frontend/marketunderworld.com
+!Frontend/media.baalvion.com
+!Frontend/media-admin.baalvion.com
 !Frontend/newaiskillsteam.baalvion.com
 !Frontend/proxy.baalvionstack.com
 Frontend/about.baalvion.com/node_modules
@@ -114,3 +116,15 @@ docs
 !Frontend/mining.baalvion.com
 Frontend/mining.baalvion.com/node_modules
 Frontend/mining.baalvion.com/.next
+Frontend/media.baalvion.com/node_modules
+Frontend/media.baalvion.com/.next
+Frontend/media.baalvion.com/.turbo
+Frontend/media.baalvion.com/.env
+Frontend/media.baalvion.com/.env.local
+Frontend/media.baalvion.com/.env.*.local
+Frontend/media-admin.baalvion.com/node_modules
+Frontend/media-admin.baalvion.com/.next
+Frontend/media-admin.baalvion.com/.turbo
+Frontend/media-admin.baalvion.com/.env
+Frontend/media-admin.baalvion.com/.env.local
+Frontend/media-admin.baalvion.com/.env.*.local

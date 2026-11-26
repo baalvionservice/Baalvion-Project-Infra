@@ -32,7 +32,7 @@ const SITES = [
   ['jobs.baalvion.com',       'Baalvion Jobs',          'baalvion-jobs',         'enterprise', ['pages','job_listing'],         'jobs.baalvion.com','jobs-service',        'jobs',   true],
   ['ir.baalvion.com',         'Baalvion Investor Relations','baalvion-ir',       'enterprise', ['pages','news','doc'],          'ir.baalvion.com',        'ir-service',           'ir',     true],
   ['dashboard.baalvion.com',  'Baalvion Dashboard',     'baalvion-dashboard',    'enterprise', ['pages'],                       'dashboard.baalvion.com','dashboard-service','dashboard', true],
-  ['connect.baalvion.com',    'Baalvion Connect',       'baalvion-connect',      'enterprise', ['pages','post'],                'connect.baalvion.com',    'brand-connector-service','brand', true],
+  ['media.baalvion.com',    'Baalvion Connect',       'baalvion-connect',      'enterprise', ['pages','post'],                'media.baalvion.com',    'brand-connector-service','brand', true],
   ['about.baalvion.com',      'About Baalvion',         'about-baalvion',        'enterprise', ['pages','news'],                'about.baalvion.com',     'about-service',        'about',  true],
   ['proxy.baalvionstack.com', 'Proxy by BaalvionStack', 'proxy-baalvionstack',   'enterprise', ['pages','doc'],                 'proxy.baalvionstack.com',     'proxy-service',        'os',     true],
   // Added 2026-09-27: these two payment-taking sites (@baalvion/sites registry, owner-confirmed

@@ -30,7 +30,7 @@
  │  jobs.baalvion.com      │                          │  lawelitenetwork.com          │
  │  ir.baalvion.com        │                          │  controlthemarket.com         │
  │  dashboard.baalvion.com │                          │  baalvionstack ecosystem      │
- │  connect.baalvion.com   │                          └──────────────────────────────┘
+ │  media.baalvion.com   │                          └──────────────────────────────┘
  │  [insiders sub-eco]     │
  └────────────────────────┘
 ```
@@ -109,7 +109,7 @@
 - **Recommended positioning:** Internal product; keep behind auth, not part of public brand navigation.
 - **Potential overlaps:** Overlaps `admin.baalvion.com` (admin platform). Boundary: `admin` = platform/CMS/RBAC administration; `dashboard` = company operations/BI. Clarify to avoid feature drift.
 
-### 2.6 `connect.baalvion.com` — Baalvion Connect
+### 2.6 `media.baalvion.com` — Baalvion Connect
 - **Purpose:** AI-powered brand and creator marketplace.
 - **Target audience:** Brands and creators seeking matches/collaborations.
 - **Business role:** Marketplace product (backed by `brand-connector-service`).
@@ -122,7 +122,7 @@
 - **`insiders.baalvion.com`** (repo `insiders-seo`): public, crawlable SEO discovery surface for founder/investor profiles; complements the app.
 - **Business role:** A community/marketplace product pair (app + SEO front door).
 - **Recommended positioning:** Treat as one **"Baalvion Insiders"** product sub-ecosystem within the Product Layer. ⚠️ Both currently lack deploy config (R-R5).
-- **Potential overlaps:** With `ir.baalvion.com` (investors), `connect.baalvion.com` (marketplace), and `marketplace-service`/Baalvion Invest. Recommend explicit audience boundaries (Insiders = founder/investor network; IR = our shareholders; Connect = brands/creators).
+- **Potential overlaps:** With `ir.baalvion.com` (investors), `media.baalvion.com` (marketplace), and `marketplace-service`/Baalvion Invest. Recommend explicit audience boundaries (Insiders = founder/investor network; IR = our shareholders; Connect = brands/creators).
 
 ---
 
@@ -177,7 +177,7 @@
 | **Corporate front door** | baalvion.com · about.baalvion.com · baalviongroup.com | One hierarchy (§5): apex = brand homepage; About = depth; Group = only if distinct entity, else 301 |
 | **Hiring / talent** | jobs.baalvion.com · controlthemarket.com | jobs = Baalvion hiring *for itself*; CTM = hiring *product for the market* |
 | **Investor / capital** | ir.baalvion.com · founders.baalvion.com (Insiders) · baalviongroup.com · marketplace-service | IR = our shareholders; Insiders = founder/investor network; Group = group-level IR; Marketplace = deal platform |
-| **Marketplace / matching** | connect.baalvion.com · founders.baalvion.com · controlthemarket.com · lawelitenetwork.com | Differentiate by audience (brands/creators · founders/investors · hiring · legal) |
+| **Marketplace / matching** | media.baalvion.com · founders.baalvion.com · controlthemarket.com · lawelitenetwork.com | Differentiate by audience (brands/creators · founders/investors · hiring · legal) |
 | **Internal consoles** | admin.baalvion.com · dashboard.baalvion.com | admin = platform/CMS/RBAC; dashboard = company operations/BI |
 | **Knowledge / analytics** | imperialpedia.com · trade.baalvion.com · ir.baalvion.com | Imperialpedia = public knowledge/SEO; Trade/IR = operational/official |
 

@@ -1,0 +1,5 @@
+# /etc/cron.d/baalvion-media
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+30 20 * * * root /opt/baalvion/media-ops/backup.sh >> /var/log/baalvion-media-backup.log 2>&1
+*/5 * * * * root /opt/baalvion/media-ops/monitor.sh >> /var/log/baalvion-media-monitor.log 2>&1

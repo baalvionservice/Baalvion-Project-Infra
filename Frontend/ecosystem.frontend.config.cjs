@@ -59,7 +59,7 @@ module.exports = {
     next('gti-web', 'Global-Trade-Infrastructure-main', 9003),
     next('law-web', 'lawelitenetwork.com', 9002),
     next('amarise-web', 'amarisemaisonavenue.com', 3033),
-    next('brand-web', 'connect.baalvion.com', 3035),
+    next('brand-web', 'media.baalvion.com', 3035),
     next('mining-web', 'mining.baalvion.com', 3028),
     next('jobs-web', 'jobs.baalvion.com', 3026), // production `next start`
     next('admin-platform', 'admin.baalvion.com', 3030),
