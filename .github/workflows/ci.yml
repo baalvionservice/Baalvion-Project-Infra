@@ -308,6 +308,8 @@ jobs:
           # prerendered pages — and the escape hatch its own error names is exactly this
           # case. Apps that do not read the flag are unaffected.
           ALLOW_LOCALHOST_ORIGIN: '1'
+          # `next build` is run directly, so an app's own build script flags don't apply.
+          NODE_OPTIONS: --max-old-space-size=4096
         
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v7
