@@ -116,7 +116,7 @@ export default function EsgPage() {
               Sustainable & Responsible Mining
             </h1>
             <p className="text-primary-foreground/70 max-w-2xl text-lg leading-relaxed">
-              ESG principles are central to the way Baalvion Mining Inc. builds
+              ESG principles are central to the way Baalvion Mining builds
               its business — balancing environmental stewardship, social
               responsibility, and disciplined governance.
             </p>

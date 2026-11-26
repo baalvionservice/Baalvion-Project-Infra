@@ -47,6 +47,19 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Pages from the earlier marketplace version. Temporary redirects, so they can return later.
+  async redirects() {
+    const to = (destination: string, sources: string[]) => sources.map((source) => ({ source, destination, permanent: false }));
+    return [
+      ...to('/quarry', ['/quarry/:path+', '/mine-sites', '/licenses/:path*', '/certifications', '/corporate-documents']),
+      ...to('/services', ['/solutions', '/operations', '/equipment', '/quality', '/supply-chain', '/logistics', '/tenders', '/marketplace', '/directory', '/projects']),
+      ...to('/responsibility', ['/hse', '/esg', '/community', '/csr']),
+      ...to('/about', ['/leadership', '/investors']),
+      ...to('/contact', ['/partnership-plan', '/register', '/login', '/search', '/help']),
+      ...to('/privacy', ['/aml-kyc', '/data-processing']),
+      ...to('/', ['/news/:path*', '/blog/:path*', '/guides/:path*', '/gallery']),
+    ];
+  },
   async rewrites() {
     const authTarget =
       process.env.AUTH_PROXY_TARGET ||

@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Create Account",
   description:
-    "Create a Baalvion Mining Inc. account to source verified minerals, list supply, and access AI-powered trade compliance.",
+    "Create a Baalvion Mining account to source verified minerals, list supply, and access AI-powered trade compliance.",
   robots: {
     index: false,
     follow: false,

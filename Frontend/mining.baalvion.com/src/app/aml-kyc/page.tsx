@@ -25,7 +25,7 @@ export default function AmlKycPolicyPage() {
         <section className="container px-4 md:px-8 max-w-4xl mx-auto py-12">
           <div className="bg-white p-8 md:p-12 rounded-xl shadow-sm space-y-10 text-slate-600 leading-relaxed">
             <p className="text-lg text-slate-700">
-              Baalvion Industries Private Limited, operating the brand Baalvion Mining Inc. (the &quot;Company&quot;,
+              Baalvion Industries Private Limited, operating the brand Baalvion Mining (the &quot;Company&quot;,
               &quot;we&quot;), is committed to preventing money laundering and the financing of terrorism across the
               Baalvion Mining platform (the &quot;Platform&quot;). This policy describes the principles and controls we
               apply, in alignment with applicable Indian anti-money-laundering (AML) norms.
@@ -121,7 +121,7 @@ export default function AmlKycPolicyPage() {
 
             <div className="pt-8 border-t">
               <p className="text-xs text-slate-500 italic leading-relaxed">
-                This document is provided for transparency and does not constitute legal advice. Baalvion Mining Inc.
+                This document is provided for transparency and does not constitute legal advice. Baalvion Mining
                 is a brand operated by Baalvion Industries Private Limited, incorporated in India under CIN
                 U43121OD2025PTC048479.
               </p>

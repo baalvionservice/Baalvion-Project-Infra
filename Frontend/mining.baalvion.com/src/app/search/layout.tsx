@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Search",
   description:
-    "Search the Baalvion Mining Inc. marketplace, supplier directory, and knowledge base for minerals, suppliers, and trade insights.",
+    "Search the Baalvion Mining marketplace, supplier directory, and knowledge base for minerals, suppliers, and trade insights.",
   robots: {
     index: false,
     follow: true,

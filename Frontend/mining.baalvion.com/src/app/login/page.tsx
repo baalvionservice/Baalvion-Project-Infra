@@ -50,7 +50,7 @@ export default function LoginPage() {
     trackEvent('login', { method: 'password' });
     toast({
       title: "Session Initialized",
-      description: "Welcome back to Baalvion Mining Inc.",
+      description: "Welcome back to Baalvion Mining",
     });
     window.location.href = "/dashboard";
   };

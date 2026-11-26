@@ -28,14 +28,14 @@ export default function PrivacyPage() {
             <p className="text-lg text-slate-700">
               This Privacy Policy explains how your personal and business information is collected, used, disclosed,
               and safeguarded when you access the Baalvion Mining platform (the &quot;Platform&quot;), a B2B mineral
-              trade, escrow/settlement, and KYC verification service. Please read this policy carefully.
+              trade and KYC verification service. Please read this policy carefully.
             </p>
 
             <section className="space-y-4">
               <h2 className="text-2xl font-bold text-slate-900 tracking-tight">1. Data Controller Identity</h2>
               <p>
                 The Platform is operated by <strong>Baalvion Industries Private Limited</strong> (&quot;we&quot;,
-                &quot;us&quot;, &quot;our&quot;), the legal entity behind the brand <strong>Baalvion Mining Inc.</strong>,
+                &quot;us&quot;, &quot;our&quot;), the legal entity behind the brand <strong>Baalvion Mining</strong>,
                 a company incorporated in India.
               </p>
               <ul className="list-disc pl-8 space-y-2 text-sm">
@@ -57,7 +57,7 @@ export default function PrivacyPage() {
               <ul className="list-disc pl-8 space-y-2 text-sm">
                 <li><strong>Account data:</strong> name, business email, phone number, login credentials, role, and organisation profile.</li>
                 <li><strong>KYC / identity documentation:</strong> identity documents, proof of incorporation, business licences, authorised-signatory details, and verification records required to onboard your organisation.</li>
-                <li><strong>Business &amp; financial data:</strong> trade listings, order and settlement records, bank/payout details, tax registrations, and escrow-related information.</li>
+                <li><strong>Business &amp; financial data:</strong> trade listings, order and settlement records, bank/payout details, and tax registrations.</li>
                 <li><strong>Usage data:</strong> device and browser information, IP address, log data, and interactions with the Platform collected through cookies and similar technologies.</li>
               </ul>
             </section>
@@ -66,7 +66,7 @@ export default function PrivacyPage() {
               <h2 className="text-2xl font-bold text-slate-900 tracking-tight">3. Purposes &amp; Legal Bases</h2>
               <p>We process your data for the following purposes and on the corresponding legal bases:</p>
               <ul className="list-disc pl-8 space-y-2 text-sm">
-                <li><strong>To provide the Platform and perform our agreement with you</strong> &mdash; account creation, trade facilitation, escrow and settlement (performance of contract).</li>
+                <li><strong>To provide the Platform and perform our agreement with you</strong> &mdash; account creation, trade facilitation (performance of contract).</li>
                 <li><strong>To verify identity and meet KYC/AML obligations</strong> &mdash; legal obligation and our legitimate interest in preventing fraud.</li>
                 <li><strong>To operate, secure, and improve the Platform</strong> &mdash; our legitimate interests, subject to your rights.</li>
                 <li><strong>To communicate with you</strong> &mdash; service notices, support, and (where required) your consent for non-essential communications.</li>
@@ -88,7 +88,7 @@ export default function PrivacyPage() {
               <p>We do not sell your personal data. We may share data with the following generic categories of recipients, strictly as needed:</p>
               <ul className="list-disc pl-8 space-y-2 text-sm">
                 <li>Identity-verification and KYC/AML screening service providers.</li>
-                <li>Payment, escrow, and settlement service providers.</li>
+                <li>Payment service providers.</li>
                 <li>Cloud hosting, storage, and infrastructure providers.</li>
                 <li>Analytics, security, and communications service providers.</li>
                 <li>Professional advisers, auditors, and regulators or authorities where legally required.</li>
@@ -194,7 +194,7 @@ export default function PrivacyPage() {
 
             <div className="pt-8 border-t">
               <p className="text-xs text-slate-500 italic leading-relaxed">
-                This document is provided for transparency and does not constitute legal advice. Baalvion Mining Inc.
+                This document is provided for transparency and does not constitute legal advice. Baalvion Mining
                 is a brand operated by Baalvion Industries Private Limited, incorporated in India under CIN
                 U43121OD2025PTC048479.
               </p>

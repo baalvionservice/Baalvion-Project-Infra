@@ -24,14 +24,14 @@ import { PendingDisclosure, EmptyState } from "@/components/common/PendingDisclo
 export const metadata: Metadata = {
   title: "Mine Sites & Portfolio",
   description:
-    "Baalvion Mining Inc.'s approach to responsible mine and site development. Site-level disclosures — locations, reserves and production — are published only as released by management.",
+    "Baalvion Mining's approach to responsible mine and site development. Site-level disclosures — locations, reserves and production — are published only as released by management.",
   alternates: { canonical: "https://mining.baalvion.com/mine-sites" },
   openGraph: {
     title: "Mine Sites & Portfolio",
     description:
       "Our approach to responsible mine and site development. Site disclosures are published as released by management.",
     url: "https://mining.baalvion.com/mine-sites",
-    siteName: "Baalvion Mining Inc.",
+    siteName: "Baalvion Mining",
   },
 };
 

@@ -7,6 +7,7 @@ import { Calendar, User, Clock, ArrowLeft, ArrowRight, Share2 } from "lucide-rea
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { cmsGetPost, type MiningPost } from "@/lib/cms";
 import { BRAND_IMAGES } from "@/lib/brand-assets";
@@ -22,10 +23,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug: rawSlug } = await params;
   const slug = rawSlug || "article";
-  const post = (await cmsGetPost(slug)) ?? fallbackPost(slug);
+  const post = await cmsGetPost(slug);
+  if (!post) notFound();
   const description =
     post.excerpt ||
-    `${post.title} — market insight and analysis from Baalvion Mining Inc.`;
+    `${post.title} — market insight and analysis from Baalvion Mining`;
 
   return {
     title: post.title,
@@ -35,45 +37,18 @@ export async function generateMetadata({
       title: post.title,
       description,
       url: `https://mining.baalvion.com/blog/${slug}`,
-      siteName: "Baalvion Mining Inc.",
+      siteName: "Baalvion Mining",
       type: "article",
       images: post.image ? [{ url: post.image }] : undefined,
     },
   };
 }
 
-// Fallback when the central CMS has no matching post (or is offline): synthesize
-// a readable article from the slug so any URL still renders, preserving prior behavior.
-function fallbackPost(slug: string): MiningPost {
-  const title = slug
-    .replace(/-/g, ' ')
-    .split(' ')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
-  const topic = slug.replace(/-/g, ' ');
-  return {
-    slug,
-    title,
-    category: "Market Insights",
-    author: "Baalvion Mining Desk",
-    date: "2026",
-    readTime: "8 min read",
-    excerpt: "",
-    image: BRAND_IMAGES.insight,
-    contentHtml: `
-      <p>The global mineral trade is undergoing a major transformation driven by demand for critical energy-transition materials. In this deep dive we explore how ${topic} is impacting the industrial supply chain and what exporters need to prepare for in the next quarter.</p>
-      <h2>Market Dynamics &amp; Trends</h2>
-      <p>Current data suggests pricing volatility is stabilizing, providing a window for bulk procurement contracts. Regional demand for high-purity concentrates across the Asia Pacific corridor is up double digits.</p>
-      <h2>Strategic Recommendations</h2>
-      <p>For mining companies, the focus should remain on technical-grade consistency and automated compliance verification to minimize port-side delays. Buyers should establish long-term supply agreements to hedge against projected scarcity.</p>
-    `,
-  };
-}
-
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug: rawSlug } = await params;
   const slug = rawSlug || "article";
-  const post = (await cmsGetPost(slug)) ?? fallbackPost(slug);
+  const post = await cmsGetPost(slug);
+  if (!post) notFound();
 
   const blogSchema = {
     "@context": "https://schema.org",
@@ -83,7 +58,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     "author": { "@type": "Person", "name": post.author },
     "publisher": {
       "@type": "Organization",
-      "name": "Baalvion Mining Inc.",
+      "name": "Baalvion Mining",
       "logo": { "@type": "ImageObject", "url": "https://mining.baalvion.com/logo.svg" },
     },
     "datePublished": post.date,

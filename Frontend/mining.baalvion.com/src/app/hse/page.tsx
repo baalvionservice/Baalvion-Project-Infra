@@ -90,7 +90,7 @@ export default function HsePage() {
             </h1>
             <p className="text-primary-foreground/70 max-w-2xl text-lg leading-relaxed">
               The health and safety of our people and the protection of the
-              environment are fundamental to how Baalvion Mining Inc. operates.
+              environment are fundamental to how Baalvion Mining operates.
               We are committed to a goal of zero harm.
             </p>
           </div>

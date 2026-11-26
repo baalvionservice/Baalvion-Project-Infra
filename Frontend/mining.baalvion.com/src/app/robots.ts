@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next';
 
 /**
- * @fileOverview Robots.txt Configuration for Baalvion Mining Inc.
+ * @fileOverview Robots.txt Configuration for Baalvion Mining
  * Manages search engine crawl budget and blocks private environments.
  */
 

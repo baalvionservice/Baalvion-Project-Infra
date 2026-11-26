@@ -31,7 +31,7 @@ export async function generateMetadata({
   const name = category?.name ?? "Products";
   const description =
     category?.description ??
-    `Browse ${name} from Baalvion Mining Inc. Product lines are published as they are formally disclosed.`;
+    `Browse ${name} from Baalvion Mining. Product lines are published as they are formally disclosed.`;
 
   return {
     title: `${name} | Products`,

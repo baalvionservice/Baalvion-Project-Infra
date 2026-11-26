@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * @fileOverview Centralized Monitoring & Analytics Utility for Baalvion Mining Inc.
+ * @fileOverview Centralized Monitoring & Analytics Utility for Baalvion Mining
  * Provides abstractions for event tracking and error reporting with GA4 integration and PII filtering.
  */
 

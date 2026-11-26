@@ -111,3 +111,6 @@ Frontend/proxy.baalvionstack.com/.env.*.local
 e2e
 docs
 *.md
+!Frontend/mining.baalvion.com
+Frontend/mining.baalvion.com/node_modules
+Frontend/mining.baalvion.com/.next

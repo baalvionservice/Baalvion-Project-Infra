@@ -58,7 +58,7 @@ export async function generateMetadata({
 
   const description =
     product?.description ??
-    `Source ${name} from Baalvion Mining Inc. — verified industrial-mineral supplier. Specifications and grade are published once formally disclosed; submit an inquiry for current availability and pricing.`;
+    `Source ${name} from Baalvion Mining — verified industrial-mineral supplier. Specifications and grade are published once formally disclosed; submit an inquiry for current availability and pricing.`;
 
   return {
     title,
@@ -70,7 +70,7 @@ export async function generateMetadata({
       title,
       description,
       url: `https://mining.baalvion.com/products/${category}/${slug}`,
-      siteName: "Baalvion Mining Inc.",
+      siteName: "Baalvion Mining",
       type: "website",
     },
   };
@@ -119,13 +119,13 @@ export default async function ProductDetailPage({
     "image": heroImage,
     "description":
       product?.description ??
-      `${displayName} — product details from Baalvion Mining Inc.`,
+      `${displayName} — product details from Baalvion Mining`,
     "category": categoryName,
     "url": productUrl,
-    "brand": { "@type": "Brand", "name": "Baalvion Mining Inc." },
+    "brand": { "@type": "Brand", "name": "Baalvion Mining" },
     "manufacturer": {
       "@type": "Organization",
-      "name": "Baalvion Mining Inc.",
+      "name": "Baalvion Mining",
       "url": SITE_URL,
     },
     ...(additionalProperty.length > 0 ? { additionalProperty } : {}),

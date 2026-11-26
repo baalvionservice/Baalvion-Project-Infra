@@ -77,7 +77,7 @@ export function InvestorContactForm() {
         <CheckCircle2 className="h-12 w-12 text-secondary" aria-hidden="true" />
         <h3 className="text-xl font-bold text-primary">Inquiry received</h3>
         <p className="max-w-md text-sm text-muted-foreground">
-          Thank you for contacting Baalvion Mining Inc. Investor Relations. A
+          Thank you for contacting Baalvion Mining. Investor Relations. A
           member of our team will respond to your enquiry.
         </p>
         <Button variant="outline" onClick={() => setStatus("idle")}>

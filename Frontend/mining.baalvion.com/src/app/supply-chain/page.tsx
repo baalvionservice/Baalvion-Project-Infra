@@ -22,14 +22,14 @@ import { PendingDisclosure } from "@/components/common/PendingDisclosure";
 export const metadata: Metadata = {
   title: "Supply Chain & Logistics Network",
   description:
-    "How Baalvion Mining Inc. moves material from sourcing through processing to quayside and export. Generic trade corridors are shown; partners, volumes and figures are disclosed as released.",
+    "How Baalvion Mining moves material from sourcing through processing to quayside and export. Generic trade corridors are shown; partners, volumes and figures are disclosed as released.",
   alternates: { canonical: "https://mining.baalvion.com/supply-chain" },
   openGraph: {
     title: "Supply Chain & Logistics Network",
     description:
       "From sourcing through processing to quayside and export — our supply chain and logistics approach.",
     url: "https://mining.baalvion.com/supply-chain",
-    siteName: "Baalvion Mining Inc.",
+    siteName: "Baalvion Mining",
   },
 };
 
