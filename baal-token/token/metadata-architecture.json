@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "status": "design",
+  "asOf": "2026-10-04",
+  "researchStatus": "verified-online",
+  "recommendedV1": {
+    "tokenStandard": "classic-spl-token",
+    "metadataMechanism": "metaplex-token-metadata",
+    "uriPolicy": "stable-https-during-stabilization-then-permanent-arweave-uri-before-finalization",
+    "note": "Verified on 2026-10-04 against Metaplex documentation and the mpl-token-metadata source (see verifiedFacts). Wallet and explorer rendering, name/symbol conflicts and the metadata program's audit status remain unverified (see unknowns). Nothing has been created."
+  },
+  "authorityStates": [
+    {
+      "id": "pre-creation",
+      "updateAuthority": "none-exists",
+      "isMutable": null,
+      "description": "No mint and no metadata account exist."
+    },
+    {
+      "id": "devnet-rehearsal",
+      "updateAuthority": "rehearsal-key-devnet-only",
+      "isMutable": true,
+      "description": "Devnet only, throwaway key, never reused on Mainnet."
+    },
+    {
+      "id": "mainnet-initial",
+      "updateAuthority": "treasury-multisig-or-dedicated-metadata-multisig",
+      "isMutable": true,
+      "description": "Mutable only long enough to fix errors found after publication; authority is a multisig, never a single key or the transient mint key."
+    },
+    {
+      "id": "mainnet-final",
+      "updateAuthority": "none-after-finalization",
+      "isMutable": false,
+      "description": "Metadata marked immutable. The change is irreversible, so it happens only after the URI content, name, symbol and image are verified by wallets and explorers."
+    }
+  ],
+  "fields": [
+    {
+      "name": "name",
+      "decision": "set",
+      "note": "Official name, only after conflict verification."
+    },
+    {
+      "name": "symbol",
+      "decision": "set",
+      "note": "Official symbol, only after conflict verification."
+    },
+    {
+      "name": "uri",
+      "decision": "set",
+      "note": "Stable https URI to a JSON document; no query strings or credentials."
+    },
+    {
+      "name": "image",
+      "decision": "set-in-uri-json",
+      "note": "Official image referenced from the URI document."
+    },
+    {
+      "name": "externalUrl",
+      "decision": "set-in-uri-json",
+      "note": "Official website referenced from the URI document."
+    },
+    {
+      "name": "sellerFeeBasisPoints",
+      "decision": "zero",
+      "note": "Not an NFT; no royalties."
+    },
+    {
+      "name": "creators",
+      "decision": "omit",
+      "note": "No unnecessary mutable fields."
+    },
+    {
+      "name": "collection",
+      "decision": "omit",
+      "note": "Not applicable to a fungible token."
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "wallet-explorer-compatibility",
+      "description": "Which wallets and explorers render the Metaplex account for a classic SPL mint today; to be observed on devnet before finalization, not assumed."
+    },
+    {
+      "id": "name-symbol-conflict",
+      "description": "Conflict check of the name and symbol against existing tokens has not been performed."
+    },
+    {
+      "id": "metadata-program-audit-and-fees",
+      "description": "Audit status of the deployed Token Metadata program and the current creation fee were not verified."
+    },
+    {
+      "id": "uri-hosting-expectations",
+      "description": "Content-type and hosting expectations of specific wallets for the URI document were not verified beyond the Metaplex JSON fields."
+    },
+    {
+      "id": "update-authority-transfer",
+      "description": "Whether the update authority can be rotated to a multisig after creation was inferred from the Update instruction's authority reassignment (Metaplex docs list 'Update authority reassignment') but not exercised."
+    }
+  ],
+  "currentState": "pre-creation",
+  "finalization": {
+    "status": "not-occurred",
+    "note": "Metadata is not immutable until a recorded finalization event after wallets and explorers have rendered it correctly. Nothing exists on-chain."
+  },
+  "verifiedFacts": [
+    {
+      "id": "account-architecture",
+      "source": "https://metaplex.com/docs/token-metadata",
+      "retrievedOn": "2026-10-04",
+      "fact": "The Metadata account is a PDA attached to the mint account and holds name, symbol, URI, seller fee, creators, collection and the isMutable flag."
+    },
+    {
+      "id": "pda-seeds",
+      "source": "https://github.com/metaplex-foundation/mpl-token-metadata",
+      "retrievedOn": "2026-10-04",
+      "fact": "programs/token-metadata/program/src/pda.rs (repo commit 353d01b, 2026-09-15): PREFIX is \"metadata\"; the Metadata PDA is derived from the prefix, the Token Metadata program id and the mint."
+    },
+    {
+      "id": "program-id",
+      "source": "https://github.com/metaplex-foundation/mpl-token-metadata",
+      "retrievedOn": "2026-10-04",
+      "fact": "The repository README links the deployed program metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s."
+    },
+    {
+      "id": "field-limits",
+      "source": "https://github.com/metaplex-foundation/mpl-token-metadata",
+      "retrievedOn": "2026-10-04",
+      "fact": "state/metadata.rs: MAX_NAME_LENGTH 32, MAX_SYMBOL_LENGTH 10, MAX_URI_LENGTH 200."
+    },
+    {
+      "id": "fungible-standard",
+      "source": "https://metaplex.com/docs/smart-contracts/token-metadata/token-standard",
+      "retrievedOn": "2026-10-04",
+      "fact": "A token with no (Master) Edition and at least one decimal is the Fungible standard (zero decimals would make it FungibleAsset); the standard is set automatically and cannot be manually updated. BAAL's 9 decimals therefore yield Fungible."
+    },
+    {
+      "id": "update-authority",
+      "source": "https://metaplex.com/docs/tokens/update-token",
+      "retrievedOn": "2026-10-04",
+      "fact": "Only the designated update authority can modify metadata, via updateV1, and only if the token was created mutable; name, symbol, URI and seller fee basis points can be changed."
+    },
+    {
+      "id": "immutability-irreversible",
+      "source": "https://github.com/metaplex-foundation/mpl-token-metadata",
+      "retrievedOn": "2026-10-04",
+      "fact": "update_metadata_account_v2.rs: isMutable may only be flipped to false (error IsMutableCanOnlyBeFlippedToFalse); docs: an immutable token's metadata cannot be updated."
+    },
+    {
+      "id": "offchain-json",
+      "source": "https://www.metaplex.com/docs/tokens/create-a-token",
+      "retrievedOn": "2026-10-04",
+      "fact": "The off-chain JSON for a fungible token carries name, symbol, description and image; Metaplex recommends a web3 storage provider such as Arweave."
+    },
+    {
+      "id": "optional-fields",
+      "source": "https://github.com/metaplex-foundation/mpl-token-metadata",
+      "retrievedOn": "2026-10-04",
+      "fact": "state/data.rs: creators is Option<Vec<Creator>> and collection is Option<Collection>, so both can be absent; seller_fee_basis_points is a required u16 and is set to 0."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "baal-vesting-harness",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Runtime test harness for the BAAL vesting program (LiteSVM, controllable clock). Test-only: uses public deterministic test keys.",
+  "type": "module",
+  "scripts": {
+    "build": "sh build.sh",
+    "test": "node long-window.mjs"
+  },
+  "dependencies": {
+    "@solana/kit": "8.4.0",
+    "@solana/spl-token": "0.4.15",
+    "@solana/web3.js": "1.99.0",
+    "litesvm": "1.5.0"
+  }
+}

@@ -41,10 +41,23 @@ class SitemapCtrl extends CI_Controller{
             FROM sub_category s JOIN category c ON c.cat_id = s.cat_id
             LEFT JOIN meta m ON m.page_url = CONCAT(REPLACE(c.cat_name, ' ', '-'), '/', REPLACE(s.sub_cat_name, ' ', '-'))
             WHERE c.cat_name = 'news' AND s.added_date >= ? AND CHAR_LENGTH(s.sub_cat_desc) > 200", array($since))->result_array();
+        $this->load->model('Setting_model');
+        if($this->Setting_model->focus_mode_enabled()){ $rows = array(); }
         foreach($rows as $r){
             if((int)$r['n'] > 0){ continue; }
             $items[] = array('loc' => $base . '/' . $slug($r['cat_name']) . '/' . $slug($r['sub_cat_name']),
                              'date' => $r['added_date'], 'title' => !empty($r['meta_title']) ? $r['meta_title'] : ucwords($r['sub_cat_name']));
+        }
+
+        // Search Console rejects an empty sitemap, so with nothing from the last 2 days list the newest news posts.
+        if(empty($items)){
+            $this->db->select('p.post_title, p.uri, p.posted_date, c.cat_name, s.sub_cat_name');
+            $this->db->from('post p')->join('category c', 'c.cat_id = p.cat_id')->join('sub_category s', 's.sub_cat_id = p.sub_cat_id');
+            $this->db->where('p.status', 'published')->where('c.cat_name', 'news')->order_by('p.posted_date', 'DESC')->limit(10);
+            foreach($this->db->get()->result_array() as $r){
+                $items[] = array('loc' => $base . '/' . $slug($r['cat_name']) . '/' . $slug($r['sub_cat_name']) . '/' . $slug($r['uri']),
+                                 'date' => $r['posted_date'], 'title' => ucfirst($r['post_title']));
+            }
         }
 
         header('Content-Type: application/xml; charset=utf-8');
@@ -114,7 +127,7 @@ class SitemapCtrl extends CI_Controller{
         $this->db->group_by('s.sub_cat_id, c.cat_name, s.sub_cat_name, s.sub_cat_desc');
         $subcats = $this->db->get()->result_array();
         foreach($subcats as $sc){
-            if($sc['desc_len'] < 50 && $sc['post_count'] == 0){
+            if($sc['post_count'] == 0 && ($sc['desc_len'] < 50 || $this->Setting_model->focus_mode_enabled())){
                 continue;
             }
             $loc = $base . '/' . $slug($sc['cat_name']) . '/' . $slug($sc['sub_cat_name']);

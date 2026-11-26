@@ -1,0 +1,136 @@
+name: baal-token CI
+
+# Verification only. This workflow has no secrets, no environments and no
+# manual trigger, and it must stay that way: baal-token/ci/workflow-policy.ts
+# fails the build if any deploy/signing path appears (ADR-005).
+
+on:
+  pull_request:
+    paths:
+      - "baal-token/**"
+      - ".github/workflows/baal-token-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "baal-token/**"
+      - ".github/workflows/baal-token-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: baal-token-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: baal-token
+
+jobs:
+  verify:
+    name: Format, lint, types, tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          package_json_file: baal-token/package.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: baal-token/.nvmrc
+          cache: pnpm
+          cache-dependency-path: baal-token/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Formatting
+        run: pnpm run format
+      - name: Lint
+        run: pnpm run lint
+      - name: Type check
+        run: pnpm run typecheck
+      - name: Unit and integration tests
+        run: pnpm run test
+      - name: Workflow policy
+        run: pnpm run check:workflows
+      - name: Build verification
+        run: pnpm run build
+
+  vesting-program:
+    name: Vesting program (Rust, host only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: baal-token/contracts/baal-vesting
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Toolchain (pinned by rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - run: rustup component add rustfmt clippy
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --features baal-vesting/test-config --locked -- -D warnings
+      - run: cargo test --workspace --features baal-vesting/test-config --locked
+      - name: A build without the compiled-in constants must fail
+        run: "! cargo build -p baal-vesting --locked"
+      - name: Rust advisory scan (fails on any vulnerability; unmaintained/unsound warnings are reported)
+        run: cargo install cargo-audit --locked && cargo audit
+
+  dependency-audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          package_json_file: baal-token/package.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: baal-token/.nvmrc
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run audit
+
+  secret-scan:
+    name: Secret scanning
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: baal-token/.nvmrc
+      - name: Built-in Solana-aware scanner
+        run: node scripts/scan-secrets.ts
+      - name: gitleaks
+        working-directory: .
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.18.4 \
+            detect --source /repo/baal-token --no-git --config /repo/baal-token/security/gitleaks.toml --redact --verbose
+
+  static-analysis:
+    name: CodeQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@1190a975f95ce23525efb6a3fc21ea29567c1b52 # v3
+        with:
+          languages: javascript-typescript
+          source-root: baal-token
+      - uses: github/codeql-action/analyze@1190a975f95ce23525efb6a3fc21ea29567c1b52 # v3
+        with:
+          category: baal-token
