@@ -16,4 +16,4 @@ Insiders, community and gift card services need `--profile insiders --profile co
 
 Secrets live only in the server's `.env` files and are not in git.
 
-Not covered here: Baalvion Media (see `deploy/baalvion-media/` on its branch), the Imperialpedia PHP source, and the database contents.
+Not covered here: Baalvion Media (see `deploy/baalvion-media/`), the Imperialpedia PHP source, and the database contents.
