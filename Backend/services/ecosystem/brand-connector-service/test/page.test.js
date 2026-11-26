@@ -20,3 +20,11 @@ test('search wildcards typed by a user are treated as text', async () => {
     const { where } = await probe({ q: '100%_' });
     assert.strictEqual(where[Op.or][0].name[Op.iLike], '%100\\%\\_%');
 });
+
+test('absurd page numbers and null characters never reach the database', async () => {
+    const args = await probe({ page: '1e99', limit: '2.5', q: 'a\u0000b', status: 'x\u0000' });
+    assert.ok(args.offset <= 100_000_000);
+    assert.strictEqual(args.limit, 2);
+    assert.strictEqual(args.where.status, 'x');
+    assert.strictEqual(args.where[Op.or][0].name[Op.iLike], '%ab%');
+});

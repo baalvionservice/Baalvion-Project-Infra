@@ -85,7 +85,7 @@ exports.saveMine = handler(async (req, res) => {
 exports.discover = handler(async (req, res) => {
     await verifiedBrand(req);
     const where = { ...LISTED };
-    if (req.query.niche) where.niche = String(req.query.niche);
+    if (req.query.niche) where.niche = String(req.query.niche).replace(/\0/g, '');
     const rows = await findPage(req, res, db.MediaCreator, { where, search: ['display_name', 'niche', 'bio'], statuses: false, order: [['display_name', 'ASC'], ['id', 'ASC']] });
     return sendSuccess(req, res, rows.map(publicCreator));
 });

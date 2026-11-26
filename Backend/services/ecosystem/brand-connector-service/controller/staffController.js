@@ -69,8 +69,8 @@ exports.update = async (req, res, next) => {
 exports.auditLog = async (req, res, next) => {
     try {
         const where = {};
-        if (req.query.target_type) where.target_type = String(req.query.target_type);
-        if (req.query.target_id) where.target_id = String(req.query.target_id);
+        if (req.query.target_type) where.target_type = String(req.query.target_type).replace(/\0/g, '');
+        if (req.query.target_id) where.target_id = String(req.query.target_id).replace(/\0/g, '');
         return sendSuccess(req, res, await findPage(req, res, db.AuditEvent, { where, search: ['action', 'actor_id'], statuses: false }));
     } catch (err) { return next(err); }
 };
