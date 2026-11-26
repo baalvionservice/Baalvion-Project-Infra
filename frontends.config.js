@@ -29,7 +29,7 @@ module.exports = {
     next('newaiskillsteam.baalvion.com-web', 'newaiskillsteam.baalvion.com',           3034),
     next('dashboard-web',    'dashboard.baalvion.com',   3024),
     next('law-web',          'lawelitenetwork.com',           9002),
-    next('brand-web',        'connect.baalvion.com',             3035),
+    next('brand-web',        'media.baalvion.com',             3035),
     next('mining-web',       'mining.baalvion.com',             3028),
     // Absent until 2026-09: CI derives its frontend build matrix from this list,
     // so Imperialpedia was the one production site CI never built.

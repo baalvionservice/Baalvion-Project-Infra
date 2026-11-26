@@ -243,7 +243,7 @@ export const NETWORK_ENTRIES: NetworkEntry[] = [
  */
 export const NOT_YET_LIVE_DOMAINS = [
   'mining.baalvion.com', // DNS resolves, HTTP 404
-  'connect.baalvion.com', // no response
+  'media.baalvion.com', // no response
   'dashboard.baalvion.com', // no response
   'help.baalvion.com', // app fully built locally, DNS not configured yet
 ];

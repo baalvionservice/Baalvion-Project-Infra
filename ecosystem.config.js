@@ -186,7 +186,7 @@ module.exports = {
       // assigned port — pointing this at that default aimed the BFF at the jobs portal.
       GATEWAY_ORIGIN: process.env.GATEWAY_ORIGIN || 'http://localhost:3099',
     }),
-    nextApp('brand-web', './Frontend/connect.baalvion.com', 3035),
+    nextApp('brand-web', './Frontend/media.baalvion.com', 3035),
     nextApp('newaiskillsteam.baalvion.com-web', './Frontend/newaiskillsteam.baalvion.com', 3034),
     nextApp('dashboard-web', './Frontend/dashboard.baalvion.com', 3024),
     nextApp('gti-web', './Frontend/Global-Trade-Infrastructure-main', 9003),

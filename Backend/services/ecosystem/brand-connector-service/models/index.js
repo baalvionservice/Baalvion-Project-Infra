@@ -10,6 +10,7 @@ const sequelize = new Sequelize(config.db.name, config.db.user, config.db.passwo
     dialectOptions: { ssl: buildPgSsl() },
     logging: config.env === 'development' ? console.log : false,
     define: { underscored: true, timestamps: true },
+    pool: { max: Number(process.env.DB_POOL_MAX || 20), min: 2, acquire: 15_000, idle: 10_000 },
 });
 
 const db = { sequelize, Sequelize };
@@ -42,6 +43,22 @@ db.OnboardingState = require('./onboarding_states')(sequelize);
 db.AutomationRule = require('./automation_rules')(sequelize);
 db.Dispute = require('./disputes')(sequelize);
 db.SystemLog = require('./system_logs')(sequelize);
+db.Enquiry = require('./enquiries')(sequelize);
+db.StaffMember = require('./staff_members')(sequelize);
+db.AuditEvent = require('./audit_events')(sequelize);
+db.MediaCreator = require('./media_creators')(sequelize);
+db.MediaBrand = require('./media_brands')(sequelize);
+db.MediaBrief = require('./media_briefs')(sequelize);
+db.MediaInvite = require('./media_invites')(sequelize);
+db.MediaDeliverable = require('./media_deliverables')(sequelize);
+db.MediaTicket = require('./media_tickets')(sequelize);
+db.MediaTicketMessage = require('./media_ticket_messages')(sequelize);
+db.MediaOutbox = require('./media_outbox')(sequelize);
+Object.assign(db, require('./media_ops')(sequelize));
+db.MediaDocument = require('./media_documents')(sequelize);
+db.MediaPrivacyRequest = require('./media_privacy_requests')(sequelize);
+Object.assign(db, require('./media_community')(sequelize));
+db.MediaConsent = require('./media_consents')(sequelize);
 
 // ── Existing associations ──────────────────────────────────────────────────────
 db.BrandProfile.hasMany(db.Campaign, { foreignKey: 'brand_id', as: 'campaigns' });

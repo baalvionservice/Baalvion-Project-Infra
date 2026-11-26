@@ -29,7 +29,7 @@ Three concentric tiers. Each app belongs to **exactly one** tier — this is the
 │  invest.baalvion.com  (founders)  │         │  imperialpedia.com    (knowledge) │
 │  insiders.baalvion.com            │         │  proxy.baalvion.com   (BaalvionStack)│
 │  app.baalvion.com     (dashboards)│         │                                   │
-│  connect.baalvion.com (brand hub) │         │                                   │
+│  media.baalvion.com (brand hub) │         │                                   │
 │  admin.baalvion.com   (internal)  │         │                                   │
 └──────────────────────────────────┘         └──────────────────────────────────┘
 ```
@@ -59,7 +59,7 @@ Three concentric tiers. Each app belongs to **exactly one** tier — this is the
 | `invest.baalvion.com` | Product | For Invstors and Founders / investment-platform | marketplace-service | Product |
 | `insiders.baalvion.com` | Product | insiders-seo | insiders-service | Sub-ecosystem |
 | `app.baalvion.com` | Product | company-unified-Dashboard-main | dashboard-service | Unified dashboards |
-| `connect.baalvion.com` | Product | brand-connector-main | brand-connector-service | Brand hub |
+| `media.baalvion.com` | Product | brand-connector-main | brand-connector-service | Brand hub |
 | `admin.baalvion.com` | Internal | admin-platform | admin-service | Ops console |
 | `api.baalvion.com` | Infra | — (gateway) | auth-gateway (:3099) | Single API edge |
 | `controlthemarket.com` | Independent | testrank-baalvion | ctm-service | Standalone brand |
@@ -244,7 +244,7 @@ PRODUCT     trade.baalvion.com ...... flagship Global Trade OS
             invest.baalvion.com ..... investors & founders marketplace
             insiders.baalvion.com ... insiders sub-ecosystem
             app.baalvion.com ........ unified authenticated dashboards (ALL products)
-            connect.baalvion.com .... brand connector hub
+            media.baalvion.com .... brand connector hub
             admin.baalvion.com ...... internal ops console
             api.baalvion.com ........ single API edge (gateway)
 

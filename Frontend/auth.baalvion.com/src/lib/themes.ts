@@ -337,7 +337,7 @@ const THEMES: Record<string, Theme> = {
     },
   },
 
-  // ── Brand Connector (connect.baalvion.com) — light, Plus Jakarta Sans, violet ─────
+  // ── Baalvion Media (media.baalvion.com) — light, Plus Jakarta Sans, violet ─────
   'brand-connector': {
     slug: 'brand-connector',
     brandName: 'Baalvion Connect',
@@ -410,7 +410,7 @@ export const HOST_BRAND: Record<string, string> = {
   'www.lawelitenetwork.com': 'law',
   'mining.baalvion.com': 'mining',
   'jobs.baalvion.com': 'jobs',
-  'connect.baalvion.com': 'brand-connector',
+  'media.baalvion.com': 'brand-connector',
   'admin.baalvion.com': 'admin',
 };
 

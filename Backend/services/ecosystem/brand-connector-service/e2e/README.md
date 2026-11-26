@@ -1,0 +1,12 @@
+# End-to-end checks
+
+Run only against a throwaway database and a test signing key, never production.
+
+1. Create an empty database and apply `../migrations/*.sql` in order.
+2. `openssl genrsa -out test.key 2048 && openssl rsa -in test.key -pubout -out test.pub`
+3. Start the service on port 3106 with `JWT_PUBLIC_KEY` set to `test.pub`, `TRUST_PROXY_HOPS=2`,
+   and `MEDIA_UPLOAD_DIR` / `MEDIA_UPLOAD_KEY`.
+4. From the service folder: `node e2e/journey.js` (every role), then on a fresh database
+   `node e2e/limits.js` and `node e2e/load.js` (1000 creators and 1000 brands).
+
+`test.key` is git-ignored.

@@ -1,0 +1,63 @@
+# Deploying Baalvion Media
+
+Nothing here has been run against a production server yet.
+
+## Before you start
+
+- Lawyer-approved privacy policy and terms (the pages still say "Draft")
+- Domain names for the site and the admin panel, pointed at the server
+- Admin panel restricted to your team (VPN or IP allow-list at the reverse proxy)
+- A backup of the production database
+
+## Steps
+
+1. `cp .env.example .env` and fill it in.
+2. Apply the database changes once, in order, as a database owner:
+   `for f in ../../Backend/services/ecosystem/brand-connector-service/migrations/*.sql; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"; done`
+   If the `brand` schema already holds these tables, stop and check before running.
+3. Build on a machine with spare memory. Do not build on a small production server.
+4. `docker compose --env-file .env up -d --build`
+5. Reverse proxy (Caddy example). **The `/auth-bff` rule is required.** The login service limits
+   sign-ups (5 an hour) and password resets per visitor address and trusts exactly one proxy. If its
+   traffic goes through the web app or a gateway, everyone shares one limit and almost nobody can
+   sign up. `AUTH_HOST` is the login service, reachable from the proxy.
+   ```
+   media.baalvion.com {
+       handle_path /auth-bff/* {
+           rewrite * /v1/auth{uri}
+           reverse_proxy AUTH_HOST:3001
+       }
+       handle { reverse_proxy 127.0.0.1:3035 }
+   }
+   media-admin.baalvion.com {
+       @outside not remote_ip YOUR_OFFICE_OR_VPN_RANGE
+       respond @outside 403
+       handle_path /auth-bff/* {
+           rewrite * /v1/auth{uri}
+           reverse_proxy AUTH_HOST:3001
+       }
+       handle { reverse_proxy 127.0.0.1:3040 }
+   }
+   ```
+   After release, sign up six test accounts from two different networks and confirm both can.
+   Also set the login service's `FRONTEND_URL` as you intend for reset emails: it is shared by the
+   whole platform.
+6. Check `TRUST_PROXY_HOPS=2` matches your setup (reverse proxy, then web app). If a CDN sits in
+   front, add one.
+7. Create a super admin in the login service, turn on `mfa_required` for every staff account.
+8. Cron:
+   ```
+   */5 * * * *  cd /path/deploy/baalvion-media && NTFY_URL=… ./monitor.sh
+   30 2 * * *   cd /path/deploy/baalvion-media && DATABASE_URL=… BACKUP_DIR=… NTFY_URL=… ./backup.sh
+   ```
+9. ClamAV needs about 1.5 GB of memory and a few minutes on first start to fetch signatures.
+   Until it is ready, uploads are refused rather than stored unchecked.
+
+## Smoke test after release
+
+Apply as a test creator, register a test brand, approve both in admin, run one campaign to approved
+work, open one support request, then remove the test records.
+
+## Rolling back
+
+Keep the previous image tags. Database changes only add tables, columns and indexes.
