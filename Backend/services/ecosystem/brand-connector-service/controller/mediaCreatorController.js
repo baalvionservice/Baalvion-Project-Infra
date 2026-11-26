@@ -1,6 +1,7 @@
 'use strict';
 const { z } = require('zod');
 const db = require('../models');
+const { accountEmail } = require('../service/accountEmail');
 const { findPage } = require('../utils/page');
 const audit = require('../service/audit');
 const { AppError } = require('../utils/errors');
@@ -47,6 +48,7 @@ exports.saveMine = async (req, res, next) => {
         if (req.auth.isImpersonation) return next(new AppError('FORBIDDEN', 'Changes are not allowed while impersonating', 403));
         const parsed = profileSchema.safeParse(req.body);
         if (!parsed.success) return next(invalid(parsed));
+        parsed.data.email = await accountEmail(req, parsed.data.email);
         let row = await mine(req);
         // A different channel is a different claim: an approved creator is checked again.
         const recheck = row && !['applied', 'screening', 'archived'].includes(row.status) && parsed.data.channel_url !== row.channel_url;

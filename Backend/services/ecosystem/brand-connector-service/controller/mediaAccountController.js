@@ -2,6 +2,7 @@
 // A person's rights over their own data, and their earnings statement.
 const { z } = require('zod');
 const db = require('../models');
+const { accountEmail } = require('../service/accountEmail');
 const { findPage } = require('../utils/page');
 const audit = require('../service/audit');
 const { AppError } = require('../utils/errors');
@@ -55,7 +56,7 @@ exports.requestDeletion = handler(async (req, res) => {
     if (await db.MediaPrivacyRequest.findOne({ where: { user_id: user, status: 'open' } })) {
         throw new AppError('CONFLICT', 'Your request is already open', 409);
     }
-    const row = await db.MediaPrivacyRequest.create({ user_id: user, email: parsed.data.email, due_at: new Date(Date.now() + DAYS * 86_400_000) });
+    const row = await db.MediaPrivacyRequest.create({ user_id: user, email: await accountEmail(req, parsed.data.email), due_at: new Date(Date.now() + DAYS * 86_400_000) });
     return sendSuccess(req, res, { status: row.status, due_at: row.due_at }, 201);
 });
 
