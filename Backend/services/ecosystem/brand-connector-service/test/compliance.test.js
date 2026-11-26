@@ -36,6 +36,7 @@ test('an export is built only from the signed-in account', async () => {
     db.MediaTicket.findAll = async ({ where }) => { asked.push(where.user_id); return []; };
     db.MediaDocument.findAll = async ({ where }) => { asked.push(where.owner_user_id); return []; };
     db.MediaTicketMessage.findAll = async () => [];
+    db.MediaMessage.findAll = async ({ where }) => { asked.push(where.author_id); return []; };
     const { body } = await run(account.exportMine, { method: 'GET', query: { user_id: '999' }, body: { user_id: '999' } });
     assert.deepStrictEqual([...new Set(asked)], ['1']);
     assert.deepStrictEqual(body.data.earnings, []);

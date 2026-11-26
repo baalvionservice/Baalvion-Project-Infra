@@ -21,12 +21,17 @@ exports.exportMine = handler(async (req, res) => {
     const mine = creator ? { creator_id: creator.id } : null;
     const rows = (model, where) => (where ? db[model].findAll({ where }) : []);
     const tickets = await rows('MediaTicket', { user_id: user });
+    const invitations = await rows('MediaInvite', mine);
     return sendSuccess(req, res, {
         exported_at: new Date().toISOString(),
         creator: creator ? without([creator], 'manager_user_id')[0] : null,
         company: brand ? plain([brand])[0] : null,
         channels: plain(await rows('MediaChannel', mine)),
-        invitations: plain(await rows('MediaInvite', mine)),
+        invitations: plain(invitations),
+        messages: without(await rows('MediaMessage', mine && { invite_id: invitations.map((i) => i.id) }), 'author_id'),
+        lessons: plain(await rows('MediaLesson', mine)),
+        referrals: plain(await rows('MediaReferral', mine && { referrer_creator_id: creator.id })),
+        sent_messages: without(await rows('MediaMessage', { author_id: user }), 'author_id'),
         contracts: plain(await rows('MediaContract', mine && { ...mine, status: ['sent', 'accepted', 'declined', 'terminated'] })),
         rights_records: plain(await rows('MediaAsset', mine)),
         cases: without(await rows('MediaCase', mine), 'staff_note'),

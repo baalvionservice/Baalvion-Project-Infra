@@ -48,7 +48,7 @@ Updated 2026-11-26. Everything is local. Nothing is deployed, no email is sent a
 ## Database
 
 Run `Backend/services/ecosystem/brand-connector-service/migrations/001_baalvion_media.sql`
-then `002` to `004` in order, before the first production start. It also makes the audit log and earnings ledger
+then `002` to `007` in order, before the first production start. It also makes the audit log and earnings ledger
 unchangeable.
 
 ## Settings that switch tools on (all unset by default)
@@ -103,3 +103,15 @@ Known and not fixed:
 - Profile email addresses are not verified, so notices could be aimed at someone else's inbox once
   email is on. Verify addresses, or send only to the account's verified address, before turning it on.
 - The security review was done by the builder. Have someone independent review it.
+
+## Phase 2 of the go-live list
+
+Built and tested: brand team accounts (owner, manager, viewer), shortlists, brand and creator
+messages, referral tracking (no reward), data retention preview and delete, and a reading-list
+academy based on the four guides.
+
+Not built: invoices (needs the accountant's format; statements download as CSV), course content and
+certificates, and other languages.
+
+Retention is off until set: `RETAIN_NOTICES_DAYS`, `RETAIN_REJECTED_APPLICATIONS_DAYS`,
+`RETAIN_MESSAGES_DAYS` (30 or more).

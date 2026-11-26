@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Deliverables } from '@/components/media/Deliverables';
+import { Messages } from '@/components/media/Messages';
 import { action, apiMessage, card } from '@/components/media/dashboard';
 import { baalvion } from '@/lib/baalvion';
 
@@ -67,6 +68,7 @@ export function Invitations() {
               </div>
             )}
             {status === 'accepted' && <Deliverables inviteId={id} as="creator" />}
+            {status !== 'declined' && <Messages inviteId={id} as="creator" />}
           </li>
         ))}
       </ul>

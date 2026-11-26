@@ -4,6 +4,7 @@ const db = require('../models');
 const { findPage } = require('../utils/page');
 const audit = require('../service/audit');
 const { notify } = require('../service/notify');
+const { brandFor, requireVerified } = require('../service/brandAccess');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
 
@@ -43,12 +44,8 @@ const handler = (fn) => async (req, res, next) => {
 };
 
 // The brand is always the one owned by the signed-in account, never one named in the request.
-const myBrand = (req) => db.MediaBrand.findOne({ where: { user_id: String(req.auth.userId) } });
-const verifiedBrand = async (req) => {
-    const brand = await myBrand(req);
-    if (!brand || brand.status !== 'verified') throw new AppError('FORBIDDEN', 'Your company must be verified first', 403);
-    return brand;
-};
+const myBrand = async (req) => (await brandFor(req))?.brand || null;
+const verifiedBrand = (req) => requireVerified(req);
 const myBrief = async (req, brand) => {
     const brief = await db.MediaBrief.findOne({ where: { id: Number(req.params.id) || 0, brand_id: brand.id } });
     if (!brief) throw notFound('Brief');
@@ -60,14 +57,17 @@ const LISTED = { status: 'active', listed_consent: true };
 
 // ── Brand side ──
 exports.getMine = handler(async (req, res) => {
-    const brand = await myBrand(req);
-    return sendSuccess(req, res, { brand });
+    const access = await brandFor(req);
+    return sendSuccess(req, res, { brand: access ? access.brand : null, team_role: access ? access.role : null });
 });
 
 exports.saveMine = handler(async (req, res) => {
     const parsed = brandSchema.safeParse(req.body);
     if (!parsed.success) throw invalid(parsed);
-    let brand = await myBrand(req);
+    const access = await brandFor(req);
+    // Company details are the owner's to change.
+    if (access && access.role !== 'owner') throw new AppError('FORBIDDEN', 'Only the company owner can change these details', 403);
+    let brand = access ? access.brand : null;
     if (!brand) return sendSuccess(req, res, await db.MediaBrand.create({ ...parsed.data, user_id: String(req.auth.userId) }), 201);
     // A different name or website is a different claim, so it is checked again.
     const reverify = ['company_name', 'website'].some((k) => parsed.data[k] !== brand[k]);
@@ -97,14 +97,14 @@ exports.myBriefs = handler(async (req, res) => {
 });
 
 exports.createBrief = handler(async (req, res) => {
-    const brand = await verifiedBrand(req);
+    const brand = await requireVerified(req, { write: true });
     const parsed = briefSchema.safeParse(req.body);
     if (!parsed.success) throw invalid(parsed);
     return sendSuccess(req, res, await db.MediaBrief.create({ ...parsed.data, brand_id: brand.id }), 201);
 });
 
 exports.invite = handler(async (req, res) => {
-    const brand = await verifiedBrand(req);
+    const brand = await requireVerified(req, { write: true });
     const brief = await myBrief(req, brand);
     if (brief.status !== 'approved') throw new AppError('CONFLICT', 'The brief has not been approved', 409);
     const parsed = inviteSchema.safeParse(req.body);
@@ -160,7 +160,12 @@ exports.listBriefs = handler(async (req, res) => {
     const briefs = await findPage(req, res, db.MediaBrief, { search: ['title', 'goals'] });
     const brands = await db.MediaBrand.findAll({ where: { id: briefs.map((b) => b.brand_id) } });
     const name = new Map(brands.map((b) => [b.id, b.company_name]));
-    return sendSuccess(req, res, briefs.map((b) => ({ ...b.toJSON(), company_name: name.get(b.brand_id) })));
+    const invites = await db.MediaInvite.findAll({ where: { brief_id: briefs.map((b) => b.id) } });
+    return sendSuccess(req, res, briefs.map((b) => ({
+        ...b.toJSON(),
+        company_name: name.get(b.brand_id),
+        invites: invites.filter((i) => i.brief_id === b.id).map((i) => ({ id: i.id, creator_id: i.creator_id, status: i.status })),
+    })));
 });
 
 const decide = (req, row, action, targetType, changes, note) =>

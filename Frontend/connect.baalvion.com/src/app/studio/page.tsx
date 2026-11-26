@@ -7,6 +7,7 @@ import { baalvion } from '@/lib/baalvion';
 import { NICHES } from '@/lib/media/content';
 import { DocumentUpload } from '@/components/media/DocumentUpload';
 import { Business } from './Business';
+import { Academy, Referrals } from './Growth';
 import { YouTubeConnect } from './YouTubeConnect';
 import { Invitations } from './Invitations';
 
@@ -154,6 +155,8 @@ export default function StudioPage() {
                 <YouTubeConnect />
                 <Business />
                 <DocumentUpload kinds={['identity', 'ownership']} />
+                <Referrals />
+                <Academy />
               </>
             )}
 

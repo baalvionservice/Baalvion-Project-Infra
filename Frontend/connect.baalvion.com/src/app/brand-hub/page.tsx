@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Deliverables } from '@/components/media/Deliverables';
+import { Messages } from '@/components/media/Messages';
+import { JoinTeam, Team } from './Team';
 import { DocumentUpload } from '@/components/media/DocumentUpload';
 import { action, apiMessage, card, field } from '@/components/media/dashboard';
 import { useAuth } from '@/contexts/AuthContext';
@@ -32,12 +34,18 @@ export default function BrandHubPage() {
   const [message, setMessage] = useState('');
   const [find, setFind] = useState({ q: '', page: 1 });
   const [matches, setMatches] = useState(0);
+  const [role, setRole] = useState<string | null>(null);
+  const [saved, setSaved] = useState<Creator[]>([]);
   const verified = brand?.status === 'verified';
+  const canWrite = role === 'owner' || role === 'manager';
 
   const load = useCallback(async () => {
     try {
-      const mine: Brand | null = (await baalvion.get('/media/brand/me')).data.data.brand;
+      const me = (await baalvion.get('/media/brand/me')).data.data;
+      const mine: Brand | null = me.brand;
       setBrand(mine);
+      setRole(me.team_role);
+      if (mine?.status === 'verified') setSaved((await baalvion.get('/media/brand/shortlist')).data.data);
       if (mine) setBriefs((await baalvion.get('/media/brand/briefs')).data.data);
     } catch (err) {
       setMessage(apiMessage(err));
@@ -96,6 +104,9 @@ export default function BrandHubPage() {
               </p>
             </section>
 
+            {!brand && <JoinTeam onJoined={load} />}
+
+            {(!brand || role === 'owner') && (
             <form onSubmit={(e) => send(e, (data) => baalvion.put('/media/brand/me', data), 'Company saved.')} className={`${card} grid gap-4 text-sm font-medium sm:grid-cols-2`}>
               <h2 className="text-2xl sm:col-span-2">Company</h2>
               <label>Company name<input name="company_name" required minLength={2} maxLength={160} defaultValue={brand?.company_name} className={field} /></label>
@@ -106,10 +117,13 @@ export default function BrandHubPage() {
               <div className="self-end"><button className={action}>Save company</button></div>
               <p className="font-normal text-slate-500 sm:col-span-2">Changing the name or website sends the company for checking again.</p>
             </form>
+            )}
 
-            {brand && <DocumentUpload kinds={['business']} />}
+            {role === 'owner' && <Team />}
 
-            {verified && (
+            {role === 'owner' && <DocumentUpload kinds={['business']} />}
+
+            {verified && canWrite && (
               <form onSubmit={(e) => send(e, (data) => baalvion.post('/media/brand/briefs', data), 'Brief sent for review.', true)} className={`${card} space-y-4 text-sm font-medium`}>
                 <h2 className="text-2xl">New campaign brief</h2>
                 <label className="block">Title<input name="title" required minLength={5} maxLength={160} className={field} /></label>
@@ -138,8 +152,23 @@ export default function BrandHubPage() {
                         <div key={i.id} className="text-sm">
                           <p>{i.creator_name}: {b.currency} {i.fee}, {i.status}</p>
                           {i.status === 'accepted' && <Deliverables inviteId={i.id} as="brand" />}
+                          {i.status !== 'declined' && <Messages inviteId={i.id} as="brand" />}
                         </div>
                       ))}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {verified && saved.length > 0 && (
+              <section className={card}>
+                <h2 className="text-2xl">Shortlist</h2>
+                <ul className="mt-2 divide-y text-sm">
+                  {saved.map((c) => (
+                    <li key={c.id} className="flex flex-wrap justify-between gap-2 py-2">
+                      <span><b>{c.display_name}</b> {[c.niche, c.country].filter(Boolean).join(' · ')}</span>
+                      {canWrite && <button type="button" className="underline" onClick={() => baalvion.delete(`/media/brand/shortlist/${c.id}`).then(load, (err) => setMessage(apiMessage(err)))}>Remove</button>}
                     </li>
                   ))}
                 </ul>
@@ -166,7 +195,10 @@ export default function BrandHubPage() {
                       <p className="text-sm text-slate-600">{[c.niche, c.country].filter(Boolean).join(' · ')}</p>
                       <p className="text-sm">{c.bio}</p>
                       <a href={c.channel_url} target="_blank" rel="noopener noreferrer" className="break-all text-sm text-primary underline">{c.channel_url}</a>
-                      {open.length > 0 && (
+                      {canWrite && (saved.some((x) => x.id === c.id)
+                        ? <p className="text-sm text-emerald-700">On your shortlist</p>
+                        : <button type="button" className="block text-sm font-semibold underline" onClick={() => baalvion.put(`/media/brand/shortlist/${c.id}`).then(load, (err) => setMessage(apiMessage(err)))}>Save to shortlist</button>)}
+                      {canWrite && open.length > 0 && (
                         <form
                           onSubmit={(e) => send(e, (data) => baalvion.post(`/media/brand/briefs/${data.brief}/invites`, { creator_id: c.id, fee: data.fee }), `Invitation sent to ${c.display_name}.`, true)}
                           className="mt-2 flex flex-wrap items-end gap-2 text-sm"

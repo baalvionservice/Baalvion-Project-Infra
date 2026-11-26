@@ -1,5 +1,7 @@
 'use strict';
 const { Router, raw } = require('express');
+const community = require('../controller/mediaCommunityController');
+const retention = require('../service/retention');
 const account = require('../controller/mediaAccountController');
 const documents = require('../controller/mediaDocumentController');
 const youtube = require('../controller/mediaYoutubeController');
@@ -39,6 +41,37 @@ router.post('/account/deletion', account.requestDeletion);
 router.get('/staff/privacy', staff('privacy.manage'), account.requests);
 router.patch('/staff/privacy/:id', staff('privacy.manage'), account.closeRequest);
 router.post('/staff/earnings/:id/funds', staff('finance.approve'), finance.confirmFunds);
+
+// Brand team, shortlist, messages, referrals, academy
+router.get('/brand/team', community.team);
+router.post('/brand/team', community.inviteMember);
+router.delete('/brand/team/:id', community.removeMember);
+router.post('/brand/team/join', community.join);
+router.get('/brand/shortlist', community.shortlist);
+router.put('/brand/shortlist/:id', community.addToShortlist);
+router.delete('/brand/shortlist/:id', community.removeFromShortlist);
+router.get('/brand/invites/:id/messages', community.brandMessages.read);
+router.post('/brand/invites/:id/messages', community.brandMessages.send);
+router.get('/creator/invites/:id/messages', community.creatorMessages.read);
+router.post('/creator/invites/:id/messages', community.creatorMessages.send);
+router.get('/creator/referrals', community.myReferrals);
+router.post('/creator/referrals', community.useReferral);
+router.get('/creator/lessons', community.myLessons);
+router.post('/creator/lessons', community.completeLesson);
+router.get('/staff/invites/:id/messages', staff('brief.manage'), community.staffMessages);
+router.get('/staff/referrals', staff('creator.read'), community.referrals);
+// Deleting old data is for super admins only, and only after a preview.
+router.get('/staff/retention', staff('staff.manage'), async (req, res, next) => {
+    try { return res.json({ success: true, data: (await retention.apply()).map((r, i) => ({ id: i + 1, ...r })) }); } catch (err) { return next(err); }
+});
+router.post('/staff/retention', staff('staff.manage'), async (req, res, next) => {
+    try {
+        if (!req.body || req.body.confirm !== 'DELETE') return res.status(400).json({ success: false, error: { code: 'VALIDATION_ERROR', message: 'Confirm with DELETE' } });
+        const results = await retention.apply({ dryRun: false });
+        await require('../service/audit').record(req, { action: 'retention.applied', targetType: 'retention', targetId: 0, after: Object.fromEntries(results.map((r) => [r.key, r.count])) });
+        return res.json({ success: true, data: results });
+    } catch (err) { return next(err); }
+});
 
 // Staff
 router.get('/staff/creator-options', staff('directory.read'), ops.creatorOptions);

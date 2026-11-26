@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { bulkBrands, reviewBrand, reviewBrief, type Brand, type Brief, type Me } from '@/lib/api';
+import { bulkBrands, fetchData, reviewBrand, reviewBrief, type Brand, type Brief, type Me } from '@/lib/api';
 import { Pager, usePaged } from '@/lib/usePaged';
 
 function Filter({ value, onChange, options, search, onSearch }: { value: string; onChange: (v: string) => void; options: string[]; search: string; onSearch: (v: string) => void }) {
@@ -71,6 +71,20 @@ export function Brands({ me }: { me: Me }) {
   );
 }
 
+// Opening a conversation is recorded in the audit log, so it loads only when asked for.
+function Conversation({ id, status }: { id: number; status: string }) {
+  const [lines, setLines] = useState<{ id: number; side: string; body: string }[] | null>(null);
+  return (
+    <div>
+      <button onClick={() => fetchData<{ id: number; side: string; body: string }[]>(`invites/${id}/messages`).then(setLines, () => setLines([]))}>
+        Read messages for invitation {id} ({status})
+      </button>
+      {lines?.length === 0 && <p className="muted">No messages.</p>}
+      {lines?.map((m) => <p key={m.id} className="message"><b>{m.side}:</b> {m.body}</p>)}
+    </div>
+  );
+}
+
 export function Briefs({ me }: { me: Me }) {
   const [status, setStatus] = useState('submitted');
   const { rows, total, page, setPage, search, setSearch, error, run } = usePaged<Brief>(`briefs?status=${status}`);
@@ -87,6 +101,7 @@ export function Briefs({ me }: { me: Me }) {
           <li key={b.id} className="card">
             <b>{b.title}</b> <span className="tag">{b.status}</span>
             <p>{b.company_name} · {b.currency} {b.budget} · by {b.deadline}</p>
+            {canManage && b.invites?.map((invite) => <Conversation key={invite.id} id={invite.id} status={invite.status} />)}
             <details>
               <summary>Read the brief</summary>
               {([['Goals', b.goals], ['Deliverables', b.deliverables], ['Usage rights', b.usage_rights], ['Cancellation', b.cancellation_terms]] as const).map(([term, value]) => (

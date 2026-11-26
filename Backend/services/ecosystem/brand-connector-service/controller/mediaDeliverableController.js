@@ -2,6 +2,7 @@
 const { z } = require('zod');
 const db = require('../models');
 const { notify } = require('../service/notify');
+const { brandFor } = require('../service/brandAccess');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
 const { handler, invalid, notFound, idOf } = require('../utils/handler');
@@ -28,7 +29,9 @@ const creatorInvite = async (req) => {
 
 // An invitation reached through a brief the signed-in brand owns.
 const brandInvite = async (req, inviteId) => {
-    const brand = await db.MediaBrand.findOne({ where: { user_id: String(req.auth.userId) } });
+    const access = await brandFor(req);
+    if (access && access.role === 'viewer' && req.method !== 'GET') throw new AppError('FORBIDDEN', 'Your team role can view but not change this', 403);
+    const brand = access && access.brand;
     const invite = brand && (await db.MediaInvite.findByPk(inviteId));
     const brief = invite && (await db.MediaBrief.findOne({ where: { id: invite.brief_id, brand_id: brand.id } }));
     if (!brief) throw notFound('Deliverable');

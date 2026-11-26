@@ -76,10 +76,11 @@ export function Creators({ me }: { me: Me }) {
             <input type="checkbox" checked={ticked.length === visible.length} onChange={(e) => setTicked(e.target.checked ? visible.map((v) => v.id) : [])} />
             Select all on this page
           </label>
-          <button className="primary" disabled={ticked.length === 0} onClick={moveTicked}>Move {ticked.length || ''} to {NEXT[status]}</button>
-          <span role="status" className="muted">{outcome}</span>
+          <button className="primary" disabled={ticked.length === 0} onClick={moveTicked}>{ticked.length ? `Move ${ticked.length} to ${NEXT[status]}` : 'Tick creators to move'}</button>
         </div>
       )}
+      {/* Outside the bar: the bar goes away once everyone has moved. */}
+      <p role="status" className="muted">{outcome}</p>
 
       <div className="split">
         <ul className="list">

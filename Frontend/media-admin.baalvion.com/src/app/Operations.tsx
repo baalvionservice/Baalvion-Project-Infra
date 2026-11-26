@@ -270,6 +270,39 @@ export function Privacy() {
   );
 }
 
+export function ReferralList() {
+  return <Records title="Referrals" path="referrals" columns={[['Invited by', (r) => r.referrer], ['New creator', (r) => r.referred]]} />;
+}
+
+export function Retention() {
+  const [message, setMessage] = useState('');
+  async function apply() {
+    if (window.prompt('This permanently deletes the records counted above. Type DELETE to continue.') !== 'DELETE') return;
+    try {
+      await sendData('POST', 'retention', { confirm: 'DELETE' });
+      setMessage('Done. Refresh to see the new counts.');
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'Could not delete');
+    }
+  }
+  return (
+    <>
+      <p className="muted">Nothing is deleted until a retention period is set on the server. Ask your lawyer how long each kind must be kept.</p>
+      <Records
+        title="Data retention"
+        path="retention"
+        columns={[
+          ['Kind', (r) => r.label],
+          ['Keep for', (r) => (r.days ? `${r.days} days` : 'not set')],
+          ['Older than that', (r) => r.count],
+        ]}
+      />
+      <button onClick={apply}>Delete old records now</button>
+      <p role="status">{message}</p>
+    </>
+  );
+}
+
 export function Reports({ me }: { me: Me }) {
   const [summary, setSummary] = useState<Record<string, Record<string, number>> | null>(null);
   const [health, setHealth] = useState<Record<string, any> | null>(null);

@@ -7,13 +7,13 @@ import { AuditLog } from './AuditLog';
 import { Brands, Briefs } from './Brands';
 import { Creators } from './Creators';
 import { Inbox } from './Inbox';
-import { Contracts, Finance, Network, Privacy, Reports, Rights } from './Operations';
+import { Contracts, Finance, Network, Privacy, ReferralList, Reports, Retention, Rights } from './Operations';
 import { Overview } from './Overview';
 import { Documents, Security } from './Security';
 import { Outbox, Support } from './Support';
 import { Team } from './Team';
 
-type View = 'overview' | 'inbox' | 'creators' | 'brands' | 'briefs' | 'support' | 'contracts' | 'rights' | 'network' | 'finance' | 'reports' | 'documents' | 'security' | 'privacy' | 'outbox' | 'team' | 'audit';
+type View = 'overview' | 'inbox' | 'creators' | 'brands' | 'briefs' | 'support' | 'contracts' | 'rights' | 'network' | 'finance' | 'reports' | 'documents' | 'security' | 'privacy' | 'referrals' | 'retention' | 'outbox' | 'team' | 'audit';
 
 export function Console({ onSignOut }: { onSignOut: () => void }) {
   const [me, setMe] = useState<Me | null>(null);
@@ -54,6 +54,8 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
     ['network', 'Channel network', can('network.read')],
     ['finance', 'Finance and payouts', can('finance.read')],
     ['reports', 'Reports and system', can('report.read') || can('health.read')],
+    ['referrals', 'Referrals', can('creator.read')],
+    ['retention', 'Data retention', can('staff.manage')],
     ['privacy', 'Privacy requests', can('privacy.manage')],
     ['documents', 'Documents', can('documents.read')],
     ['security', 'My security', true],
@@ -92,6 +94,8 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
         {view === 'network' && <Network me={me} />}
         {view === 'finance' && <Finance me={me} />}
         {view === 'reports' && <Reports me={me} />}
+        {view === 'referrals' && <ReferralList />}
+        {view === 'retention' && <Retention />}
         {view === 'privacy' && <Privacy />}
         {view === 'documents' && <Documents />}
         {view === 'security' && <Security />}

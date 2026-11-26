@@ -199,6 +199,7 @@ export interface Brand {
 
 export interface Brief {
   id: number;
+  invites?: { id: number; creator_id: number; status: string }[];
   company_name: string;
   title: string;
   goals: string;
