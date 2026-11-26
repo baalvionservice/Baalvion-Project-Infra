@@ -223,8 +223,8 @@ importers:
         specifier: ^17.3.1
         version: 17.4.2
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: 24.13.4
@@ -495,10 +495,10 @@ importers:
     dependencies:
       '@modelcontextprotocol/sdk':
         specifier: 1.32.0
-        version: 1.32.0(@cfworker/json-schema@4.1.1)(zod@3.25.76)
+        version: 1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.7)
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: 24.13.4
@@ -539,8 +539,8 @@ importers:
         specifier: workspace:*
         version: link:../sites
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: 24.13.4
@@ -865,8 +865,8 @@ importers:
         specifier: workspace:*
         version: link:../types
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       '@types/express':
         specifier: ^5.0.0
@@ -1050,8 +1050,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -1111,8 +1111,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -1169,8 +1169,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -1227,8 +1227,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -1297,8 +1297,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -1391,8 +1391,8 @@ importers:
         specifier: 8.21.0
         version: 8.21.0
       zod:
-        specifier: ^3.23.0
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       jest:
         specifier: 30.5.1
@@ -1449,8 +1449,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -1504,8 +1504,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -1562,8 +1562,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -1611,8 +1611,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       jest:
         specifier: 30.5.1
@@ -1687,8 +1687,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       jest:
         specifier: 30.5.1
@@ -1751,8 +1751,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -1897,8 +1897,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       jest:
         specifier: 30.5.1
@@ -1979,8 +1979,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.23.8
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.7
@@ -2034,8 +2034,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -2125,8 +2125,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       jest:
         specifier: 30.5.1
@@ -2189,8 +2189,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -2241,8 +2241,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -2359,8 +2359,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     optionalDependencies:
       argon2:
         specifier: ^0.41.1
@@ -2485,8 +2485,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -2610,8 +2610,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -2677,8 +2677,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -2750,8 +2750,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     optionalDependencies:
       firebase-admin:
         specifier: ^13.0.0
@@ -2872,8 +2872,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       '@opentelemetry/api':
         specifier: ^1.9.0
@@ -2979,8 +2979,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     optionalDependencies:
       exceljs:
         specifier: ^4.4.0
@@ -3035,8 +3035,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -3114,8 +3114,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       '@types/express':
         specifier: ^5.0.0
@@ -3196,8 +3196,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -3284,8 +3284,8 @@ importers:
         specifier: 8.21.0
         version: 8.21.0
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -3345,8 +3345,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -3409,8 +3409,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -3491,8 +3491,8 @@ importers:
         specifier: 8.21.0
         version: 8.21.0
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -3546,8 +3546,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -3616,8 +3616,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -3668,8 +3668,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.23.0
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       jest:
         specifier: 30.5.1
@@ -3750,8 +3750,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.23.0
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       jest:
         specifier: 30.5.1
@@ -3814,8 +3814,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.23.0
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       jest:
         specifier: 30.5.1
@@ -3878,8 +3878,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.23.0
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       jest:
         specifier: 30.5.1
@@ -3942,8 +3942,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.23.0
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       jest:
         specifier: 30.5.1
@@ -4006,8 +4006,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.23.0
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       jest:
         specifier: 30.5.1
@@ -4172,8 +4172,8 @@ importers:
         specifier: ^1.0.7
         version: 1.0.7(tailwindcss@3.4.19(tsx@4.23.0)(yaml@2.8.3))
       zod:
-        specifier: ^3.23.8
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
       zustand:
         specifier: ^5.0.1
         version: 5.0.14(@types/react@19.3.0)(react@19.2.8)(use-sync-external-store@1.6.0(react@19.2.8))
@@ -4320,8 +4320,8 @@ importers:
         specifier: ^1.0.7
         version: 1.0.7(tailwindcss@3.4.19(tsx@4.23.0)(yaml@2.8.3))
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       '@eslint/eslintrc':
         specifier: ^3.3.5
@@ -4358,7 +4358,7 @@ importers:
         version: 16.3.4(@typescript-eslint/parser@8.70.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3)
       genkit-cli:
         specifier: ^1.36.0
-        version: 1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@3.25.76)
+        version: 1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@4.6.7)
       postcss:
         specifier: 8.5.23
         version: 8.5.23
@@ -4507,8 +4507,8 @@ importers:
         specifier: ^1.0.7
         version: 1.0.7(tailwindcss@3.4.19(tsx@4.23.0)(yaml@2.8.3))
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: 24.13.4
@@ -4524,7 +4524,7 @@ importers:
         version: 2.16.1
       genkit-cli:
         specifier: ^1.36.0
-        version: 1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@3.25.76)
+        version: 1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@4.6.7)
       postcss:
         specifier: 8.5.23
         version: 8.5.23
@@ -4700,8 +4700,8 @@ importers:
         specifier: ^1.0.7
         version: 1.0.7(tailwindcss@3.4.19(tsx@4.23.0)(yaml@2.8.3))
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
       zustand:
         specifier: ^5.0.2
         version: 5.0.14(@types/react@19.3.0)(react@19.2.8)(use-sync-external-store@1.6.0(react@19.2.8))
@@ -4887,8 +4887,8 @@ importers:
         specifier: ^0.174.0
         version: 0.174.0
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: 24.13.4
@@ -4904,7 +4904,7 @@ importers:
         version: 0.174.0
       genkit-cli:
         specifier: ^1.36.0
-        version: 1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@3.25.76)
+        version: 1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@4.6.7)
       postcss:
         specifier: 8.5.23
         version: 8.5.23
@@ -5128,10 +5128,10 @@ importers:
     dependencies:
       '@ai-sdk/openai':
         specifier: ^4.0.91
-        version: 4.0.91(zod@3.25.76)
+        version: 4.0.91(zod@4.6.7)
       '@ai-sdk/react':
         specifier: ^4.0.139
-        version: 4.0.140(react@19.2.8)(zod@3.25.76)
+        version: 4.0.140(react@19.2.8)(zod@4.6.7)
       '@baalvion/auth-sdk':
         specifier: workspace:*
         version: link:../../Backend/packages/auth-sdk
@@ -5212,7 +5212,7 @@ importers:
         version: 1.2.12(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       ai:
         specifier: ^7.0.136
-        version: 7.0.137(zod@3.25.76)
+        version: 7.0.137(zod@4.6.7)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -5280,8 +5280,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       '@opennextjs/cloudflare':
         specifier: ^1.20.2
@@ -5306,7 +5306,7 @@ importers:
         version: 9.39.4(jiti@2.7.0)
       genkit-cli:
         specifier: ^1.28.0
-        version: 1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@3.25.76)
+        version: 1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@4.6.7)
       postcss:
         specifier: 8.5.23
         version: 8.5.23
@@ -5467,8 +5467,8 @@ importers:
         specifier: ^1.0.7
         version: 1.0.7(tailwindcss@3.4.19(tsx@4.23.0)(yaml@2.8.3))
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       '@types/express':
         specifier: ^5.0.6
@@ -5484,7 +5484,7 @@ importers:
         version: 19.3.0(@types/react@19.3.0)
       genkit-cli:
         specifier: ^1.36.0
-        version: 1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@3.25.76)
+        version: 1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@4.6.7)
       postcss:
         specifier: 8.5.23
         version: 8.5.23
@@ -5670,8 +5670,8 @@ importers:
         specifier: ^1.0.7
         version: 1.0.7(tailwindcss@3.4.19(tsx@4.23.0)(yaml@2.8.3))
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: 24.13.4
@@ -5687,7 +5687,7 @@ importers:
         version: 2.16.1
       genkit-cli:
         specifier: ^1.36.0
-        version: 1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@3.25.76)
+        version: 1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@4.6.7)
       postcss:
         specifier: 8.5.23
         version: 8.5.23
@@ -5851,8 +5851,8 @@ importers:
         specifier: ^10.0.1
         version: 10.1.1(react@19.2.8)
       zod:
-        specifier: ^3.23.8
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
       zustand:
         specifier: ^4.5.2
         version: 4.5.7(@types/react@19.3.0)(react@19.2.8)
@@ -6041,8 +6041,8 @@ importers:
         specifier: ^1.0.7
         version: 1.0.7(tailwindcss@3.4.19(tsx@4.23.0)(yaml@2.8.3))
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
       zustand:
         specifier: ^5.0.3
         version: 5.0.14(@types/react@19.3.0)(react@19.2.8)(use-sync-external-store@1.6.0(react@19.2.8))
@@ -6058,7 +6058,7 @@ importers:
         version: 19.3.0(@types/react@19.3.0)
       genkit-cli:
         specifier: ^1.36.0
-        version: 1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@3.25.76)
+        version: 1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@4.6.7)
       postcss:
         specifier: 8.5.23
         version: 8.5.23
@@ -6234,8 +6234,8 @@ importers:
         specifier: ^0.9.9
         version: 0.9.9(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       '@tailwindcss/typography':
         specifier: ^0.5.16
@@ -6473,8 +6473,8 @@ importers:
         specifier: ^1.0.7
         version: 1.0.7(tailwindcss@3.4.19(tsx@4.23.0)(yaml@2.8.3))
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
       zustand:
         specifier: ^5.0.3
         version: 5.0.14(@types/react@19.3.0)(react@19.2.8)(use-sync-external-store@1.6.0(react@19.2.8))
@@ -6493,7 +6493,7 @@ importers:
         version: 3.0.6
       genkit-cli:
         specifier: ^1.36.0
-        version: 1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@3.25.76)
+        version: 1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@4.6.7)
       postcss:
         specifier: 8.5.23
         version: 8.5.23
@@ -6639,8 +6639,8 @@ importers:
         specifier: ^1.0.7
         version: 1.0.7(tailwindcss@3.4.19(tsx@4.23.0)(yaml@2.8.3))
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       '@eslint/compat':
         specifier: ^2.0.3
@@ -6674,7 +6674,7 @@ importers:
         version: 16.3.4(@typescript-eslint/parser@8.70.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3)
       genkit-cli:
         specifier: ^1.36.0
-        version: 1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@3.25.76)
+        version: 1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@4.6.7)
       postcss:
         specifier: 8.5.23
         version: 8.5.23
@@ -6829,8 +6829,8 @@ importers:
         specifier: 1.0.0-beta.10
         version: 1.0.0-beta.10(@vitejs/plugin-react@6.1.1(vite@8.3.3(@types/node@24.13.4)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.49.0)(tsx@4.23.0)(yaml@2.8.3)))(@vitejs/plugin-rsc@0.5.35(react-dom@19.2.8(react@19.2.8))(react-server-dom-webpack@19.3.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(webpack@5.104.1(@swc/core@1.15.43)(esbuild@0.28.1)(postcss@8.5.23)))(react@19.2.8)(vite@8.3.3(@types/node@24.13.4)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.49.0)(tsx@4.23.0)(yaml@2.8.3)))(next@15.5.29(@babel/core@7.29.7)(@opentelemetry/api@1.9.1)(@playwright/test@1.61.1)(@types/node@24.13.4)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react-dom@19.2.8(react@19.2.8))(react-server-dom-webpack@19.3.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(webpack@5.104.1(@swc/core@1.15.43)(esbuild@0.28.1)(postcss@8.5.23)))(react@19.2.8)(vite@8.3.3(@types/node@24.13.4)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.49.0)(tsx@4.23.0)(yaml@2.8.3))
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       '@cloudflare/vite-plugin':
         specifier: ^1.54.10
@@ -6858,7 +6858,7 @@ importers:
         version: 0.5.35(react-dom@19.2.8(react@19.2.8))(react-server-dom-webpack@19.3.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(webpack@5.104.1(@swc/core@1.15.43)(esbuild@0.28.1)(postcss@8.5.23)))(react@19.2.8)(vite@8.3.3(@types/node@24.13.4)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.49.0)(tsx@4.23.0)(yaml@2.8.3))
       genkit-cli:
         specifier: ^1.36.0
-        version: 1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@3.25.76)
+        version: 1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@4.6.7)
       postcss:
         specifier: 8.5.23
         version: 8.5.23
@@ -7037,8 +7037,8 @@ importers:
         specifier: ^0.9.9
         version: 0.9.9(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       zod:
-        specifier: ^3.25.76
-        version: 3.25.76
+        specifier: ^4.6.6
+        version: 4.6.7
     devDependencies:
       '@tailwindcss/typography':
         specifier: ^0.5.16
@@ -12962,6 +12962,9 @@ packages:
   '@types/ws@8.18.1':
     resolution: {integrity: sha512-ThVF6DCVhA8kUGy+aazFQ4kXQ7E1Ty7A3ypFOe0IcJV8O/M511G99AW24irKrW56Wt44yG9+ij8FaqoBGkuBXg==}
 
+  '@types/ws@8.18.2':
+    resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
+
   '@types/xml-encryption@1.2.4':
     resolution: {integrity: sha512-I69K/WW1Dv7j6O3jh13z0X8sLWJRXbu5xnHDl9yHzUNDUBtUoBY058eb5s+x/WG6yZC1h8aKdI2EoyEPjyEh+Q==}
 
@@ -18557,8 +18560,8 @@ packages:
   react-is@18.3.1:
     resolution: {integrity: sha512-/LLMVyas0ljjAtoYiPqYiL8VWXzUUdThrmU5+n20DZv+a+ClRoevUzw5JxU+Ieh5/c87ytoTBV9G1FiKfNJdmg==}
 
-  react-is@19.3.0:
-    resolution: {integrity: sha512-UpMYezM4v5/18F28aC66AEsjXIgE02kyEMH6yLdgLXu/UTfa1Ntwck/nNLrbqJsEXW7gPb0coNO9FQse9WTovA==}
+  react-is@19.3.1:
+    resolution: {integrity: sha512-RRieF6IyxQBkcK6pP8xOHprLTPW6QjRkbGdImtqNme+/hYVwCZkLQLdlZGOhUqXwkS9IEynaGvPJtv6XB/cz0Q==}
 
   react-joyride@2.9.3:
     resolution: {integrity: sha512-1+Mg34XK5zaqJ63eeBhqdbk7dlGCFp36FXwsEvgpjqrtyywX2C6h9vr3jgxP0bGHCw8Ilsp/nRDzNVq6HJ3rNw==}
@@ -20677,6 +20680,9 @@ packages:
   zod@3.25.76:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
 
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
+
   zustand@4.5.7:
     resolution: {integrity: sha512-CHOUy7mu3lbD6o6LJLfllpjkzhHXSBlX8B9+qPddUsIfeF5S/UZ5q0kmCsnRqT1UHFQZchNFDDzMbQsuesHWlw==}
     engines: {node: '>=12.7.0'}
@@ -20717,46 +20723,46 @@ snapshots:
 
   '@acemir/cssom@0.9.31': {}
 
-  '@ai-sdk/gateway@4.0.110(zod@3.25.76)':
+  '@ai-sdk/gateway@4.0.110(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.26
-      '@ai-sdk/provider-utils': 5.0.58(zod@3.25.76)
+      '@ai-sdk/provider-utils': 5.0.58(zod@4.6.7)
       '@vercel/oidc': 3.2.0
-      zod: 3.25.76
+      zod: 4.6.7
 
-  '@ai-sdk/mcp@2.0.73(zod@3.25.76)':
+  '@ai-sdk/mcp@2.0.73(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.26
-      '@ai-sdk/provider-utils': 5.0.58(zod@3.25.76)
+      '@ai-sdk/provider-utils': 5.0.58(zod@4.6.7)
       cross-spawn: 7.0.5
       pkce-challenge: 5.0.1
-      zod: 3.25.76
+      zod: 4.6.7
 
-  '@ai-sdk/openai@4.0.91(zod@3.25.76)':
+  '@ai-sdk/openai@4.0.91(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.26
-      '@ai-sdk/provider-utils': 5.0.58(zod@3.25.76)
-      zod: 3.25.76
+      '@ai-sdk/provider-utils': 5.0.58(zod@4.6.7)
+      zod: 4.6.7
 
-  '@ai-sdk/provider-utils@5.0.58(zod@3.25.76)':
+  '@ai-sdk/provider-utils@5.0.58(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.26
       '@standard-schema/spec': 1.1.0
       '@workflow/serde': 4.1.0
       eventsource-parser: 3.1.0
       undici: 7.29.0
-      zod: 3.25.76
+      zod: 4.6.7
 
   '@ai-sdk/provider@4.0.26':
     dependencies:
       json-schema: 0.4.0
 
-  '@ai-sdk/react@4.0.140(react@19.2.8)(zod@3.25.76)':
+  '@ai-sdk/react@4.0.140(react@19.2.8)(zod@4.6.7)':
     dependencies:
-      '@ai-sdk/mcp': 2.0.73(zod@3.25.76)
+      '@ai-sdk/mcp': 2.0.73(zod@4.6.7)
       '@ai-sdk/provider': 4.0.26
-      '@ai-sdk/provider-utils': 5.0.58(zod@3.25.76)
-      ai: 7.0.137(zod@3.25.76)
+      '@ai-sdk/provider-utils': 5.0.58(zod@4.6.7)
+      ai: 7.0.137(zod@4.6.7)
       react: 19.2.8
       swr: 2.4.2(react@19.2.8)
       throttleit: 2.1.0
@@ -23666,7 +23672,7 @@ snapshots:
     dependencies:
       minimist: 1.2.8
 
-  '@modelcontextprotocol/sdk@1.32.0(@cfworker/json-schema@4.1.1)(zod@3.25.76)':
+  '@modelcontextprotocol/sdk@1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.7)':
     dependencies:
       '@hono/node-server': 2.0.10(hono@4.13.5)
       ajv: 8.18.0
@@ -23683,8 +23689,8 @@ snapshots:
       json-schema-typed: 8.0.2
       pkce-challenge: 5.0.1
       raw-body: 3.0.2
-      zod: 3.25.76
-      zod-to-json-schema: 3.25.2(zod@3.25.76)
+      zod: 4.6.7
+      zod-to-json-schema: 3.25.2(zod@4.6.7)
     optionalDependencies:
       '@cfworker/json-schema': 4.1.1
     transitivePeerDependencies:
@@ -27870,6 +27876,10 @@ snapshots:
     dependencies:
       '@types/node': 24.13.4
 
+  '@types/ws@8.18.2':
+    dependencies:
+      '@types/node': 24.13.4
+
   '@types/xml-encryption@1.2.4':
     dependencies:
       '@types/node': 24.13.4
@@ -28312,12 +28322,12 @@ snapshots:
     dependencies:
       humanize-ms: 1.2.1
 
-  ai@7.0.137(zod@3.25.76):
+  ai@7.0.137(zod@4.6.7):
     dependencies:
-      '@ai-sdk/gateway': 4.0.110(zod@3.25.76)
+      '@ai-sdk/gateway': 4.0.110(zod@4.6.7)
       '@ai-sdk/provider': 4.0.26
-      '@ai-sdk/provider-utils': 5.0.58(zod@3.25.76)
-      zod: 3.25.76
+      '@ai-sdk/provider-utils': 5.0.58(zod@4.6.7)
+      zod: 4.6.7
 
   ajv-draft-04@1.0.0(ajv@8.18.0):
     optionalDependencies:
@@ -30449,8 +30459,8 @@ snapshots:
       '@babel/parser': 7.29.7
       eslint: 9.39.4(jiti@2.7.0)
       hermes-parser: 0.25.1
-      zod: 3.25.76
-      zod-validation-error: 4.0.2(zod@3.25.76)
+      zod: 4.6.7
+      zod-validation-error: 4.0.2(zod@4.6.7)
     transitivePeerDependencies:
       - supports-color
 
@@ -31183,12 +31193,12 @@ snapshots:
 
   generic-pool@3.9.0: {}
 
-  genkit-cli@1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@3.25.76):
+  genkit-cli@1.39.0(@cfworker/json-schema@4.1.1)(@types/node@24.13.4)(zod@4.6.7):
     dependencies:
       '@genkit-ai/telemetry-server': 1.39.0(@types/node@24.13.4)
       '@genkit-ai/tools-common': 1.39.0(@types/node@24.13.4)
       '@inquirer/prompts': 7.10.1(@types/node@24.13.4)
-      '@modelcontextprotocol/sdk': 1.32.0(@cfworker/json-schema@4.1.1)(zod@3.25.76)
+      '@modelcontextprotocol/sdk': 1.32.0(@cfworker/json-schema@4.1.1)(zod@4.6.7)
       axios: 1.18.0
       colorette: 2.0.20
       commander: 11.1.0
@@ -31534,7 +31544,7 @@ snapshots:
     dependencies:
       '@types/node': 24.13.4
       '@types/whatwg-mimetype': 3.0.2
-      '@types/ws': 8.18.1
+      '@types/ws': 8.18.2
       buffer-image-size: 0.6.4
       entities: 7.0.1
       whatwg-mimetype: 3.0.0
@@ -34344,12 +34354,12 @@ snapshots:
       '@jest/schemas': 30.4.1
       ansi-styles: 5.2.0
       react-is-18: react-is@18.3.1
-      react-is-19: react-is@19.3.0
+      react-is-19: react-is@19.3.1
 
   pretty-format@30.5.1:
     dependencies:
       '@jest/react-is-18': react-is@18.3.1
-      '@jest/react-is-19': react-is@19.3.0
+      '@jest/react-is-19': react-is@19.3.1
       '@jest/schemas': 30.5.0
       ansi-styles: 5.2.0
 
@@ -34733,7 +34743,7 @@ snapshots:
 
   react-is@18.3.1: {}
 
-  react-is@19.3.0: {}
+  react-is@19.3.1: {}
 
   react-joyride@2.9.3(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8):
     dependencies:
@@ -37346,11 +37356,17 @@ snapshots:
     dependencies:
       zod: 3.25.76
 
-  zod-validation-error@4.0.2(zod@3.25.76):
+  zod-to-json-schema@3.25.2(zod@4.6.7):
     dependencies:
-      zod: 3.25.76
+      zod: 4.6.7
+
+  zod-validation-error@4.0.2(zod@4.6.7):
+    dependencies:
+      zod: 4.6.7
 
   zod@3.25.76: {}
+
+  zod@4.6.7: {}
 
   zustand@4.5.7(@types/react@19.3.0)(react@19.2.8):
     dependencies:
