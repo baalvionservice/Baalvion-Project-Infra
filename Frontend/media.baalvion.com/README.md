@@ -37,7 +37,7 @@ It lives inside the Baalvion **pnpm + Turborepo monorepo** under
 it does not stand up its own identity issuer.
 
 - **Local dev port:** `:3035` (Turbopack)
-- **Default public origin:** `https://connect.baalvion.com` (`NEXT_PUBLIC_APP_URL`)
+- **Default public origin:** `https://media.baalvion.com` (`NEXT_PUBLIC_APP_URL`)
 - **Backend service:** `brand-connector` — reached via the same-origin `/brand-bff` rewrite
   (default upstream `https://api.baalvion.com/api/v1/ecosystem/brand-connector`)
 - **Auth:** centralized via `@baalvion/auth-sdk` + same-origin `/auth-bff` proxy → auth-gateway
@@ -91,7 +91,7 @@ flowchart LR
 ### SEO
 
 Per-route metadata is generated from a shared helper (`src/lib/seo.ts`, default origin
-`https://connect.baalvion.com`), with Organization + WebSite JSON-LD (including a
+`https://media.baalvion.com`), with Organization + WebSite JSON-LD (including a
 leaderboard-backed `SearchAction`) emitted from the root layout, a dynamic `sitemap.ts` and
 `robots.ts`, and OpenGraph/Twitter metadata. The primary fonts are **Inter** and **Plus
 Jakarta Sans** (Google Fonts).
@@ -163,7 +163,7 @@ else is server-only. Never commit real secrets. Defaults below come from `next.c
 
 | Variable | Purpose |
 |---|---|
-| `NEXT_PUBLIC_APP_URL` | Public origin for canonical URLs / OG / sitemap (default `https://connect.baalvion.com`) |
+| `NEXT_PUBLIC_APP_URL` | Public origin for canonical URLs / OG / sitemap (default `https://media.baalvion.com`) |
 | `BRAND_API_URL` | `brand-connector` service base for the `/brand-bff` rewrite (default `https://api.baalvion.com/api/v1/ecosystem/brand-connector`) |
 | `AUTH_PROXY_TARGET` | Server-only upstream for the same-origin `/auth-bff/*` rewrite (central gateway) |
 | `NEXT_PUBLIC_REFRESH_COOKIE_NAME` | httpOnly refresh cookie name the edge gate checks (default `baalvion_refresh`) |

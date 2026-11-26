@@ -43,7 +43,7 @@ const scan = async (buffer, env = process.env) => {
     try {
         return await clamd(buffer, env.CLAMAV_HOST, Number(env.CLAMAV_PORT || 3310));
     } catch (err) {
-        console.error('[BrandConnector] virus scan failed:', err.message);
+        console.error('[BaalvionMedia] virus scan failed:', err.message);
         return 'unavailable';
     }
 };

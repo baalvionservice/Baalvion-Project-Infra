@@ -54,7 +54,7 @@ services:
   web:
     build:
       context: ../..
-      dockerfile: Frontend/connect.baalvion.com/Dockerfile
+      dockerfile: Frontend/media.baalvion.com/Dockerfile
       args:
         BRAND_API_URL: http://service:3006
         AUTH_PROXY_TARGET: ${AUTH_PROXY_TARGET:?}

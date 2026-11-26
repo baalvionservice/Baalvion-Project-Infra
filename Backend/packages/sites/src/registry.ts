@@ -248,7 +248,7 @@ export const SITES: readonly Site[] = Object.freeze([
   {
     id: 'connect',
     name: 'Baalvion Connect',
-    domains: ['connect.baalvion.com'],
+    domains: ['media.baalvion.com'],
     apexOwnsSubdomains: false,
     status: 'not_live',
     rails: [],

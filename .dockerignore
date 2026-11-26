@@ -28,7 +28,7 @@ Frontend/*
 !Frontend/jobs.baalvion.com
 !Frontend/lawelitenetwork.com
 !Frontend/marketunderworld.com
-!Frontend/connect.baalvion.com
+!Frontend/media.baalvion.com
 !Frontend/media-admin.baalvion.com
 !Frontend/newaiskillsteam.baalvion.com
 !Frontend/proxy.baalvionstack.com
@@ -113,12 +113,12 @@ Frontend/proxy.baalvionstack.com/.env.*.local
 e2e
 docs
 *.md
-Frontend/connect.baalvion.com/node_modules
-Frontend/connect.baalvion.com/.next
-Frontend/connect.baalvion.com/.turbo
-Frontend/connect.baalvion.com/.env
-Frontend/connect.baalvion.com/.env.local
-Frontend/connect.baalvion.com/.env.*.local
+Frontend/media.baalvion.com/node_modules
+Frontend/media.baalvion.com/.next
+Frontend/media.baalvion.com/.turbo
+Frontend/media.baalvion.com/.env
+Frontend/media.baalvion.com/.env.local
+Frontend/media.baalvion.com/.env.*.local
 Frontend/media-admin.baalvion.com/node_modules
 Frontend/media-admin.baalvion.com/.next
 Frontend/media-admin.baalvion.com/.turbo

@@ -5319,7 +5319,7 @@ importers:
         specifier: ^4.110.0
         version: 4.133.0(@types/node@24.13.4)
 
-  Frontend/connect.baalvion.com:
+  Frontend/media.baalvion.com:
     dependencies:
       '@baalvion/auth-sdk':
         specifier: workspace:*

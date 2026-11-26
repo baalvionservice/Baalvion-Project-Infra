@@ -22,7 +22,7 @@ Nothing here has been run against a production server yet.
    traffic goes through the web app or a gateway, everyone shares one limit and almost nobody can
    sign up. `AUTH_HOST` is the login service, reachable from the proxy.
    ```
-   connect.baalvion.com {
+   media.baalvion.com {
        handle_path /auth-bff/* {
            rewrite * /v1/auth{uri}
            reverse_proxy AUTH_HOST:3001

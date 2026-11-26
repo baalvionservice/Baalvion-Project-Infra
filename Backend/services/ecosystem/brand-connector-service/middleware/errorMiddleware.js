@@ -10,7 +10,7 @@ const errorHandler = (error, req, res, next) => {
     // Errors raised by Express itself (bad JSON, too large) are the caller's fault.
     if (error.status >= 400 && error.status < 500) return sendError(req, res, new AppError('BAD_REQUEST', 'The request could not be read', error.status));
     // Anything else may carry database or file details, which stay in the log.
-    console.error('[BrandConnector] unexpected error', req.requestId, error);
+    console.error('[BaalvionMedia] unexpected error', req.requestId, error);
     return sendError(req, res, new AppError('INTERNAL_SERVER_ERROR', 'Something went wrong on our side', 500));
 };
 

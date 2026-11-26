@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 const BASE_URL =
-  process.env.NEXT_PUBLIC_APP_URL || "https://connect.baalvion.com";
+  process.env.NEXT_PUBLIC_APP_URL || "https://media.baalvion.com";
 
 interface SEOProps {
   title?: string;

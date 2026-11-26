@@ -4,7 +4,7 @@ import { NICHES, SERVICES } from "@/lib/media/content";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl =
-    process.env.NEXT_PUBLIC_APP_URL || "https://connect.baalvion.com";
+    process.env.NEXT_PUBLIC_APP_URL || "https://media.baalvion.com";
 
   // Static routes that are always indexable.
   // NOTE: /auth/* (login, signup, password, verify) are intentionally excluded —

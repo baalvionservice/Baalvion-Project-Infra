@@ -29,7 +29,7 @@ Established 2026. Four operating domains: Trade Infrastructure, Market & Financi
 - [Mining & Resources](https://mining.baalvion.com): Resource and commodity operations infrastructure.
 - [Markets](https://market.baalvion.com): Financial and market systems at institutional tolerance.
 - [Talent](https://jobs.baalvion.com): The connective layer for institutional talent.
-- [Connect](https://connect.baalvion.com): Where institutions and counterparties transact.
+- [Connect](https://media.baalvion.com): Where institutions and counterparties transact.
 - [Enterprise Access](https://dashboard.baalvion.com): The operator's command surface.
 
 ## Corporate record (external properties)

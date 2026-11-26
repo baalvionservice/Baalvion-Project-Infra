@@ -5,7 +5,7 @@
     "pnpm": ">=9"
   },
   "version": "1.0.0",
-  "description": "Baalvion Brand Connector Microservice — Influencer marketing, campaigns, partnerships & deliverables",
+  "description": "Baalvion Media Microservice — Influencer marketing, campaigns, partnerships & deliverables",
   "license": "ISC",
   "type": "commonjs",
   "main": "index.js",

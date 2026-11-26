@@ -7,7 +7,7 @@ const notify = async (to, subject, body) => {
     try {
         await db.MediaOutbox.create({ to_email: to, subject, body, status: sendingEnabled() ? 'queued' : 'recorded' });
     } catch (err) {
-        console.error('[BrandConnector] notice not recorded:', err.message);
+        console.error('[BaalvionMedia] notice not recorded:', err.message);
     }
 };
 

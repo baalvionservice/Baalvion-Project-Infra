@@ -2,7 +2,7 @@ import { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
   const baseUrl =
-    process.env.NEXT_PUBLIC_APP_URL || "https://connect.baalvion.com";
+    process.env.NEXT_PUBLIC_APP_URL || "https://media.baalvion.com";
 
   return {
     rules: [

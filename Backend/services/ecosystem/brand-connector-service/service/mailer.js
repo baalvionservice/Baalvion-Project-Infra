@@ -36,7 +36,7 @@ const sendQueued = async (transport) => {
             await transport.sendMail({ from: process.env.MEDIA_EMAIL_FROM, to: row.to_email, subject: row.subject, text: row.body });
             await db.MediaOutbox.update({ status: 'sent' }, { where: { id: row.id } });
         } catch (err) {
-            console.error('[BrandConnector] email failed:', row.id, err.message);
+            console.error('[BaalvionMedia] email failed:', row.id, err.message);
             await db.MediaOutbox.update({ status: 'failed' }, { where: { id: row.id } });
         }
     }
@@ -45,7 +45,7 @@ const sendQueued = async (transport) => {
 const startMailer = () => {
     if (!sendingEnabled()) return null;
     const transport = createTransport();
-    const timer = setInterval(() => sendQueued(transport).catch((err) => console.error('[BrandConnector] mailer:', err.message)), 30_000);
+    const timer = setInterval(() => sendQueued(transport).catch((err) => console.error('[BaalvionMedia] mailer:', err.message)), 30_000);
     timer.unref();
     return timer;
 };

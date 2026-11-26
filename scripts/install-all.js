@@ -16,7 +16,7 @@ const frontends = [
     'Frontend/about-baalvion-main',
     'Frontend/amarisemaisonavenue.com',
     'Frontend/jobs.baalvion.com',
-    'Frontend/connect.baalvion.com',
+    'Frontend/media.baalvion.com',
     'Frontend/dashboard.baalvion.com',
     'Frontend/newaiskillsteam.baalvion.com',
     'Frontend/Imperialpedia-nextjs-main',

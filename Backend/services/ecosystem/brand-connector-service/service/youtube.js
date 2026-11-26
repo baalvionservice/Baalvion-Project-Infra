@@ -55,7 +55,7 @@ const fetchOwnChannels = async (code, fetcher = fetch) => {
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({ token }),
         signal: AbortSignal.timeout(10_000),
-    }).catch((err) => console.error('[BrandConnector] token revoke failed:', err.message));
+    }).catch((err) => console.error('[BaalvionMedia] token revoke failed:', err.message));
     return items.map((item) => item.id);
 };
 

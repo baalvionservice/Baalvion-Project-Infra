@@ -19,7 +19,7 @@ const hasMfa = async (req, fetcher = fetch) => {
         const body = await response.json();
         if ((body.data || body).mfaEnabled !== true) return false;
     } catch (err) {
-        console.error('[BrandConnector] could not check two-factor status:', err.message);
+        console.error('[BaalvionMedia] could not check two-factor status:', err.message);
         return false;
     }
     if (cache.size > 5000) cache.clear();

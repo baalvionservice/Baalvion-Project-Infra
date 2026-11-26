@@ -19,7 +19,7 @@ const HOST_BRAND = {
     'ir.baalvion.com': 'ir',
     'mining.baalvion.com': 'mining',
     'jobs.baalvion.com': 'jobs',
-    'connect.baalvion.com': 'brand-connector',
+    'media.baalvion.com': 'brand-connector',
     // This app is its own site (registry id `community`), distinct from the apex, which is
     // Baalvion Insiders. Exact hosts are looked up before the apex suffix, so this wins.
     'community.marketunderworld.com': 'community',

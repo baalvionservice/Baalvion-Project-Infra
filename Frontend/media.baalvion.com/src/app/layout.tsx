@@ -18,7 +18,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://connect.baalvion.com';
+  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://media.baalvion.com';
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
