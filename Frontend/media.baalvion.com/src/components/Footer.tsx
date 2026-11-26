@@ -27,7 +27,6 @@ const columns: { title: string; links: FooterLink[] }[] = [
             ['Brand sign up', '/auth/signup/brand'],
         ],
     },
-    { title: 'Niches', links: NICHES.map((n) => [n.name, `/niches/${n.slug}`]) },
     {
         title: 'Company',
         links: [
@@ -75,6 +74,17 @@ const Footer = () => (
                     </nav>
                 ))}
             </div>
+
+            <nav aria-label="Niches" className="border-b border-white/10 py-10">
+                <Link href="/niches" className={`${heading} hover:text-violet-400`}>Niches</Link>
+                <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3 lg:grid-cols-5">
+                    {NICHES.map((n) => (
+                        <li key={n.slug}>
+                            <Link href={`/niches/${n.slug}`} className="hover:text-white">{n.name}</Link>
+                        </li>
+                    ))}
+                </ul>
+            </nav>
 
             <p className="pt-10 text-sm font-semibold text-white">How we help creators</p>
             <div className="mt-6 grid grid-cols-2 gap-10 md:grid-cols-3 xl:grid-cols-5">

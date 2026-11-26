@@ -1,4 +1,4 @@
-import { NICHES, SERVICES } from './content';
+import { FEATURED_NICHES, NICHES, SERVICES } from './content';
 
 export type MenuLink = [name: string, href: string];
 export interface MenuColumn { title: string; links: MenuLink[] }
@@ -15,7 +15,10 @@ export const MENUS: Menu[] = [
       { title: 'Protect', links: inCategory('Channel safety') },
       { title: 'Earn', links: inCategory('More ways to earn', 'Earnings', 'Music') },
       { title: 'Reach and tools', links: inCategory('Translation', 'AI tools') },
-      { title: 'Niches', links: NICHES.map((n) => [n.name, `/niches/${n.slug}`]) },
+      {
+        title: 'Niches',
+        links: [...FEATURED_NICHES.slice(0, 8).map((n): MenuLink => [n.name, `/niches/${n.slug}`]), [`All ${NICHES.length} niches`, '/niches']],
+      },
     ],
   },
   {

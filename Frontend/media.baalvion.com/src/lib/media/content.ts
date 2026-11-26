@@ -86,11 +86,63 @@ export interface Niche {
   focus: string[];
 }
 
-export const NICHES: Niche[] = [
-  { slug: 'gaming', name: 'Gaming', intro: 'For streamers, let’s-players and esports channels.', focus: ['Turning long streams into clips', 'Sponsors that suit a gaming audience', 'Music and footage rights'] },
-  { slug: 'education', name: 'Education', intro: 'For teachers, explainers and skill channels.', focus: ['Series that viewers finish', 'Subtitles for learners abroad', 'Partners that fit a learning audience'] },
-  { slug: 'entertainment', name: 'Entertainment', intro: 'For comedy, vlogs, challenges and shows.', focus: ['Formats that can repeat', 'Thumbnails and titles', 'Brand integrations with clear disclosure'] },
-  { slug: 'music', name: 'Music', intro: 'For artists, producers and labels.', focus: ['Release planning', 'Rights and licence records', 'Short video around releases'] },
-  { slug: 'kids-and-family', name: 'Kids and family', intro: 'For channels made for children and parents.', focus: ['Made-for-kids platform rules', 'Child privacy obligations', 'Family-safe brand partners'] },
-  { slug: 'news-and-commentary', name: 'News and commentary', intro: 'For independent journalists and commentators.', focus: ['Footage and quote rights', 'Advertiser suitability', 'Account security'] },
+export const NICHE_GROUPS: { name: string; niches: Niche[] }[] = [
+  {
+    name: 'Entertainment and culture',
+    niches: [
+      { slug: 'gaming', name: 'Gaming', intro: 'For streamers, let’s-players and esports channels.', focus: ['Turning long streams into clips', 'Sponsors that suit a gaming audience', 'Music and footage rights'] },
+      { slug: 'entertainment', name: 'Entertainment', intro: 'For challenges, shows and variety channels.', focus: ['Formats that can repeat', 'Thumbnails and titles', 'Brand integrations with clear disclosure'] },
+      { slug: 'comedy', name: 'Comedy', intro: 'For sketch, stand-up and parody creators.', focus: ['Series audiences return for', 'Where parody and borrowed clips become a rights risk', 'Brands comfortable with your humour'] },
+      { slug: 'music', name: 'Music', intro: 'For artists, producers and labels.', focus: ['Release planning', 'Rights and licence records', 'Short video around releases'] },
+      { slug: 'film-and-animation', name: 'Film and animation', intro: 'For filmmakers, animators and reviewers.', focus: ['Releasing work that takes months to make', 'Using clips lawfully in reviews', 'Studio and software partners'] },
+      { slug: 'vlogs-and-lifestyle', name: 'Vlogs and lifestyle', intro: 'For daily life, family routines and personal stories.', focus: ['A schedule you can keep up', 'Protecting your privacy and others’', 'Natural brand placements'] },
+      { slug: 'podcasts', name: 'Podcasts', intro: 'For interview and conversation shows.', focus: ['Clips that bring people to full episodes', 'Guest permissions', 'Sponsor reads with disclosure'] },
+      { slug: 'regional-language', name: 'Regional language', intro: 'For creators working in Indian and other regional languages.', focus: ['Titles viewers search in their language', 'Subtitles to reach other regions', 'Brands targeting your region'] },
+    ],
+  },
+  {
+    name: 'Learning and news',
+    niches: [
+      { slug: 'education', name: 'Education', intro: 'For teachers, explainers and skill channels.', focus: ['Series that viewers finish', 'Subtitles for learners abroad', 'Partners that fit a learning audience'] },
+      { slug: 'science-and-nature', name: 'Science and nature', intro: 'For science explainers, wildlife and environment channels.', focus: ['Showing your sources', 'Footage and image licences', 'Sponsors that do not undermine trust'] },
+      { slug: 'technology', name: 'Technology and gadgets', intro: 'For reviewers and tech explainers.', focus: ['Independent, clearly disclosed reviews', 'Handling review units and embargoes', 'Titles that match the content'] },
+      { slug: 'news-and-commentary', name: 'News and commentary', intro: 'For independent journalists and commentators.', focus: ['Footage and quote rights', 'Advertiser suitability', 'Account security'] },
+      { slug: 'finance-and-business', name: 'Finance and business', intro: 'For business, money and career explainers.', focus: ['Rules on financial advice and promotion', 'Clear disclosure of paid links', 'Avoiding promises of returns'] },
+      { slug: 'books-and-writing', name: 'Books and writing', intro: 'For book reviewers, authors and storytellers.', focus: ['Short formats from long reading', 'Quoting without copying too much', 'Publisher partnerships'] },
+      { slug: 'motivation', name: 'Motivation and self-improvement', intro: 'For habits, productivity and personal growth channels.', focus: ['Honest claims about results', 'Original scripts and footage', 'Courses and memberships done fairly'] },
+    ],
+  },
+  {
+    name: 'Lifestyle',
+    niches: [
+      { slug: 'beauty', name: 'Beauty and makeup', intro: 'For tutorials, reviews and skincare.', focus: ['Disclosing gifted and paid products', 'Careful product claims', 'Brand campaigns with approvals'] },
+      { slug: 'fashion', name: 'Fashion and style', intro: 'For styling, hauls and thrift creators.', focus: ['Lookbooks and short video', 'Affiliate links with disclosure', 'Usage rights for brand photos'] },
+      { slug: 'food-and-cooking', name: 'Food and cooking', intro: 'For recipes, street food and reviews.', focus: ['Series by cuisine or occasion', 'Filming permission at venues', 'Kitchen and food brand partners'] },
+      { slug: 'travel', name: 'Travel', intro: 'For destination guides and travel diaries.', focus: ['Disclosing sponsored trips', 'Local filming rules', 'Tourism and gear partners'] },
+      { slug: 'fitness-and-sport', name: 'Fitness and sport', intro: 'For training, coaching and sport channels.', focus: ['Safe, honest guidance', 'Match footage rights', 'Equipment and apparel partners'] },
+      { slug: 'health-and-wellness', name: 'Health and wellness', intro: 'For wellbeing, nutrition and mental health creators.', focus: ['Platform rules on health claims', 'Saying what is not medical advice', 'Choosing sponsors with care'] },
+      { slug: 'photography', name: 'Photography', intro: 'For photographers and visual storytellers.', focus: ['Showing process as well as results', 'Licensing your images', 'Camera and software partners'] },
+    ],
+  },
+  {
+    name: 'Interests and community',
+    niches: [
+      { slug: 'kids-and-family', name: 'Kids and family', intro: 'For channels made for children and parents.', focus: ['Made-for-kids platform rules', 'Child privacy obligations', 'Family-safe brand partners'] },
+      { slug: 'art-and-craft', name: 'Art and craft', intro: 'For artists, illustrators and makers.', focus: ['Time-lapses and tutorials', 'Commission and print enquiries', 'Protecting your designs'] },
+      { slug: 'diy-and-home', name: 'DIY and home', intro: 'For repairs, interiors and gardening.', focus: ['Step-by-step series', 'Safety notes', 'Tool and home brand partners'] },
+      { slug: 'cars-and-bikes', name: 'Cars and bikes', intro: 'For reviews, rides and restoration.', focus: ['Filming safely and legally', 'Disclosing loaned vehicles', 'Accessory partners'] },
+      { slug: 'pets-and-animals', name: 'Pets and animals', intro: 'For pet owners and animal care channels.', focus: ['Animal welfare rules on platforms', 'Pet product partners', 'Short clips that travel well'] },
+      { slug: 'farming-and-rural-life', name: 'Farming and rural life', intro: 'For farmers and village life creators.', focus: ['Content in local languages', 'Honest product demonstrations', 'Agriculture and equipment partners'] },
+      { slug: 'spiritual-and-devotional', name: 'Spiritual and devotional', intro: 'For devotional music, talks and festivals.', focus: ['Rights in devotional music', 'Respectful monetisation', 'Event and festival coverage'] },
+      { slug: 'sports-commentary', name: 'Sports commentary', intro: 'For analysis, reactions and fan channels.', focus: ['What match footage you may not use', 'Original graphics and analysis', 'Fan community partners'] },
+    ],
+  },
 ];
+
+export const NICHES: Niche[] = NICHE_GROUPS.flatMap((group) => group.niches);
+
+/** The ones shown where there is not room for all. */
+export const FEATURED_NICHES: Niche[] = [
+  'gaming', 'education', 'entertainment', 'technology', 'beauty', 'food-and-cooking',
+  'travel', 'fitness-and-sport', 'music', 'comedy', 'finance-and-business', 'kids-and-family',
+].map((slug) => NICHES.find((n) => n.slug === slug)!);

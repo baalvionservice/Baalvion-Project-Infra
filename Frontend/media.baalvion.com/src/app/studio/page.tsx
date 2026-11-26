@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { baalvion } from '@/lib/baalvion';
-import { NICHES } from '@/lib/media/content';
+import { NICHE_GROUPS } from '@/lib/media/content';
 import { DocumentUpload } from '@/components/media/DocumentUpload';
 import { TermsBanner } from '@/components/media/TermsBanner';
 import { Business } from './Business';
@@ -129,7 +129,12 @@ export default function StudioPage() {
                   Niche
                   <select name="niche" defaultValue={profile?.niche ?? ''} className={field}>
                     <option value="">Choose</option>
-                    {NICHES.map((n) => <option key={n.slug} value={n.name}>{n.name}</option>)}
+                    {NICHE_GROUPS.map((group) => (
+                      <optgroup key={group.name} label={group.name}>
+                        {group.niches.map((n) => <option key={n.slug} value={n.name}>{n.name}</option>)}
+                      </optgroup>
+                    ))}
+                    <option value="Other">Other</option>
                   </select>
                 </label>
                 <label className="block">

@@ -4,7 +4,7 @@ import { CategoryArt } from '@/components/media/CategoryArt';
 import { CategoryTile } from '@/components/media/CategoryTile';
 import { EnquiryForm } from '@/components/media/EnquiryForm';
 import { Partnerships } from '@/components/media/Partnerships';
-import { CATEGORY_LIST, NICHES } from '@/lib/media/content';
+import { CATEGORY_LIST, FEATURED_NICHES, NICHES } from '@/lib/media/content';
 
 const promises = [
   ['A person reviews you', 'Every application is read and answered by email.'],
@@ -103,8 +103,8 @@ export default function HomePage() {
         <h2 className="mb-10 text-center text-3xl md:text-5xl">
           Made for <span className="text-zinc-400">your niche</span>
         </h2>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {NICHES.map((niche, index) => (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {FEATURED_NICHES.map((niche, index) => (
             <li key={niche.slug}>
               <Link href={`/niches/${niche.slug}`} className={`flex h-56 flex-col justify-end rounded-3xl bg-gradient-to-br p-7 transition-transform hover:-translate-y-1 ${nicheColours[index % nicheColours.length]}`}>
                 <h3 className="text-3xl">{niche.name}</h3>
@@ -113,6 +113,11 @@ export default function HomePage() {
             </li>
           ))}
         </ul>
+        <p className="mt-8 text-center">
+          <Link href="/niches" className="inline-block rounded-xl border border-white/50 px-8 py-4 text-sm font-bold uppercase hover:bg-white hover:text-slate-950">
+            See all {NICHES.length} niches
+          </Link>
+        </p>
       </section>
 
       <section className="grid gap-10 rounded-3xl bg-[#1d1d20] p-6 md:grid-cols-2 md:p-14">

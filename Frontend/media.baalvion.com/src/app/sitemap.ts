@@ -38,6 +38,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/guides",
     ...GUIDES.map((g) => `/guides/${g.slug}`),
     ...SERVICES.map((s) => `/marketplace/${s.slug}`),
+    "/niches",
     ...NICHES.map((n) => `/niches/${n.slug}`),
   ].map((path) => ({ url: `${baseUrl}${path}`, changeFrequency: "monthly", priority: 0.6 }));
 
