@@ -5,7 +5,9 @@
 // Public reads fall back to the bundled snapshot so a backend outage degrades the directory
 // instead of blanking it; writes never fall back — a failed submit must say so.
 
+import { notifyPassRequired } from "@/lib/access-pass-event";
 import { INDIAN_CLUBS, type Club, type VipPackage } from "@/data/clubs-data";
+import { memo } from "@/lib/server-cache";
 import { MUMBAI_CLUBS } from "@/data/mumbai-clubs";
 
 // All static clubs combined — used as fallback when backend is unreachable
@@ -19,7 +21,7 @@ const DIRECT_BASE = process.env.NEXT_PUBLIC_COMMUNITY_API_BASE ?? "https://api.b
 interface Envelope<T> {
   success: boolean;
   data: T;
-  error?: { code: string; message: string };
+  error?: { code: string; message: string; details?: { priceUsd?: number } };
 }
 
 export class ApiError extends Error {
@@ -37,6 +39,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   });
   const body = (await res.json().catch(() => ({}))) as Envelope<T>;
   if (!res.ok || body.success === false) {
+    notifyPassRequired(body.error);
     throw new ApiError(body.error?.message || `Request failed (${res.status})`, res.status, body.error?.code);
   }
   return body.data;
@@ -72,6 +75,18 @@ export interface ApiClub {
   contactEmail?: string | null;
   rating: number | null;
   status: "active" | "archived";
+  latitude: number | null;
+  longitude: number | null;
+  website: string | null;
+  phone: string | null;
+  openingHours: string | null;
+  venueType: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  about: string | null;
+  faqs: { q: string; a: string }[];
+  gallery: { url: string; alt?: string }[];
+  priceRange: string | null;
 }
 
 // The pages route on Club.id, so the view model carries the slug there (stable, readable URLs).
@@ -91,12 +106,32 @@ const toClub = (c: ApiClub): Club => ({
   vibe: c.vibe ?? undefined,
   requiredRoles: c.requiredRoles.length ? c.requiredRoles : undefined,
   vipPackages: c.vipPackages,
+  latitude: c.latitude ?? undefined,
+  longitude: c.longitude ?? undefined,
+  website: c.website ?? undefined,
+  phone: c.phone ?? undefined,
+  openingHours: c.openingHours ?? undefined,
+  venueType: c.venueType ?? undefined,
+  seoTitle: c.seoTitle ?? undefined,
+  seoDescription: c.seoDescription ?? undefined,
+  about: c.about ?? undefined,
+  faqs: c.faqs ?? [],
+  gallery: c.gallery ?? [],
+  priceRange: c.priceRange ?? undefined,
 });
 
 export async function getClubs(): Promise<Club[]> {
   try {
-    const { items } = await call<{ items: ApiClub[] }>("/nightlife/clubs?limit=200");
-    return items.map(toClub);
+    return await memo("clubs:all", 5 * 60_000, async () => {
+      // The API serves at most 200 per page; read every page so the directory is complete.
+      const all: ApiClub[] = [];
+      for (let offset = 0; offset < 5000; offset += 200) {
+        const { items, total } = await call<{ items: ApiClub[]; total: number }>(`/nightlife/clubs?limit=200&offset=${offset}`);
+        all.push(...items);
+        if (all.length >= total || items.length === 0) break;
+      }
+      return all.map(toClub);
+    });
   } catch {
     return ALL_STATIC_CLUBS;
   }
@@ -143,7 +178,7 @@ export const submitGuestList = (clubSlug: string, input: GuestListInput) =>
 export const submitVipTable = (clubSlug: string, input: VipTableInput) =>
   send<{ id: string }>("POST", `/nightlife/clubs/${encodeURIComponent(clubSlug)}/vip-tables`, input);
 export const getMyBookings = () =>
-  send<{ items: ClubBooking[]; total: number }>("GET", "/nightlife/bookings/me");
+  send<{ items: ClubBooking[]; total: number }>("GET", "/nightlife/bookings/mine");
 
 export type BookingStatus = "pending" | "confirmed" | "declined" | "cancelled";
 export interface ClubBooking {
@@ -178,7 +213,8 @@ export interface ApiEvent {
   description: string | null;
   tag: EventTag;
   ticketUrl: string | null;
-  status: "active" | "cancelled";
+  status: "active" | "cancelled" | "pending_review" | "rejected";
+  ticketPriceText?: string | null;
   club?: { id: string; slug: string; name: string; city: string; state: string };
 }
 
@@ -195,6 +231,7 @@ export interface ClubEvent {
   image: string;
   tag: EventTag;
   ticketUrl?: string;
+  ticketPriceText?: string;
   clubId: string;
 }
 
@@ -209,6 +246,7 @@ const toEvent = (e: ApiEvent): ClubEvent => ({
   image: e.image ?? "",
   tag: e.tag,
   ticketUrl: e.ticketUrl ?? undefined,
+  ticketPriceText: e.ticketPriceText ?? undefined,
   clubId: e.club?.slug ?? "",
 });
 
@@ -349,6 +387,18 @@ export interface ClubInput {
   vipPackages?: VipPackage[];
   contactEmail?: string;
   status?: "active" | "archived";
+  latitude?: number;
+  longitude?: number;
+  website?: string;
+  phone?: string;
+  openingHours?: string;
+  venueType?: string;
+  priceRange?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  about?: string;
+  faqs?: { q: string; a: string }[];
+  gallery?: { url: string; alt?: string }[];
 }
 export type ListingInput = Partial<Omit<ApiListing, "id" | "slug" | "postedAt">>;
 
@@ -361,7 +411,7 @@ export interface EventInput {
   description?: string;
   tag?: EventTag;
   ticketUrl?: string;
-  status?: "active" | "cancelled";
+  status?: "active" | "cancelled" | "rejected";
 }
 
 export const admin = {
@@ -394,3 +444,26 @@ export const admin = {
   enterLottery: (data: any) => send<any>("POST", "/nightlife/lottery", data),
   runLotteryDraw: (data: any) => send<any>("POST", "/admin/nightlife/lottery/draw", data),
 };
+
+// ── Elite parties: asking to join one, and the host's view of those requests ──
+export interface EliteJoin { freeInvite?: boolean; id: string; partyId: string; males: number; females: number; note: string | null; status: "pending" | "approved" | "declined" | "withdrawn"; createdAt: string }
+export interface HostParty { id: string; clubName: string | null; city: string; date: string | null; guests: number | null; status: string; approvedGuests: number; pendingRequests: number }
+export const elite = {
+  join: (partyId: string, d: { males: number; females: number; note?: string }) => send<EliteJoin>("POST", `/nightlife/elite-host/${partyId}/join`, d),
+  myJoins: () => send<{ items: EliteJoin[] }>("GET", "/nightlife/elite-host/mine/joins"),
+  withdraw: (id: string) => send<EliteJoin>("POST", `/nightlife/elite-host/guests/${id}/withdraw`),
+  myParties: () => send<{ items: HostParty[] }>("GET", "/nightlife/elite-host/mine/parties"),
+  guests: (partyId: string) => send<{ capacity: number | null; approvedGuests: number; items: (EliteJoin & { requesterLabel: string | null; requesterProfile: { handle: string; name: string; headline: string; city: string; links: Record<string, string>; photoPath: string | null } | null })[] }>("GET", `/nightlife/elite-host/${partyId}/guests`),
+  decide: (id: string, approve: boolean) => send<EliteJoin>("POST", `/nightlife/elite-host/guests/${id}/decide`, { approve }),
+};
+
+// ── Events a member posts themselves (shown after the events team approves) ──
+export interface EventSubmission { clubId: string; eventName: string; eventDate: string; djName?: string; description: string; image?: string; ticketUrl?: string; ticketPriceText?: string }
+export const myEvents = {
+  submit: (d: EventSubmission) => send<ApiEvent>("POST", "/nightlife/events/submit", d),
+  mine: () => send<{ items: ApiEvent[] }>("GET", "/nightlife/events/mine"),
+};
+
+// Search the venue directory by name, suburb or city (real ids, for forms that must attach to a club).
+export const searchClubs = (q: string) =>
+  call<{ items: ApiClub[]; total: number }>(`/nightlife/clubs?limit=15&q=${encodeURIComponent(q)}`).then((r) => r.items);

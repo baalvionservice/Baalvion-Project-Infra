@@ -176,9 +176,22 @@ export interface SellerApplication {
   identityVerified: boolean;
   payoutCurrency: string | null;
   payoutWalletAddress: string | null;
+  details?: SellerDetails;
+}
+
+// What the applicant told us about the business, products and shipping.
+export interface SellerDetails {
+  businessType?: 'individual' | 'business';
+  city?: string; address?: string; contactEmail?: string; whatsapp?: string; website?: string; instagram?: string;
+  yearsSelling?: 'new' | 'under_1' | '1_to_3' | 'over_3';
+  sellsWhat?: string; productTypes?: string[]; stockLevel?: 'under_20' | '20_to_100' | 'over_100';
+  sampleProducts?: { name: string; price?: string; note?: string }[];
+  shippingMethod?: 'self' | 'courier' | 'pickup'; handlingDays?: number; shipsTo?: string; returns?: '7_days' | '14_days' | '30_days' | 'none';
+  idNumberLast4?: string;
 }
 
 export interface SellerApplicationInput {
+  details?: SellerDetails;
   storeName: string;
   storeCode: string;
   countryCode: string;
@@ -393,10 +406,10 @@ export async function listProductMedia(storeId: string, productId: string): Prom
   return commerceFetch<CommerceProductMedia[]>(`/stores/${storeId}/products/${productId}/media`);
 }
 
-export async function uploadProductMedia(storeId: string, productId: string, file: File, opts: { altText?: string; isFeatured?: boolean } = {}): Promise<CommerceProductMedia> {
+export async function uploadProductMedia(storeId: string, productId: string, file: File, opts: { altText?: string; isFeatured?: boolean; mediaType?: 'image' | 'document' } = {}): Promise<CommerceProductMedia> {
   const form = new FormData();
   form.append('file', file);
-  form.append('mediaType', 'image');
+  form.append('mediaType', opts.mediaType ?? 'image');
   if (opts.altText) form.append('altText', opts.altText);
   if (opts.isFeatured) form.append('isFeatured', 'true');
   const res = await fetch(`${PROXY_BASE}/stores/${storeId}/products/${productId}/media`, {
@@ -492,4 +505,25 @@ export async function updateDiscount(storeId: string, discountId: string, body: 
 
 export async function deleteDiscount(storeId: string, discountId: string): Promise<void> {
   await commerceFetch<null>(`/stores/${storeId}/discounts/${discountId}`, { method: 'DELETE' });
+}
+
+// ── Listing oversight (admin): every product across stores, and a live/hidden switch ────────────
+// Hidden = archived (leaves the storefront, keeps all its data). Live again = published, which the
+// backend still checks against the seller's category access.
+
+export async function listAllProducts(opts: { page?: number; limit?: number; status?: string; search?: string } = {}): Promise<PaginatedResult<AdminProductQueueItem>> {
+  const params = new URLSearchParams();
+  if (opts.page) params.set('page', String(opts.page));
+  if (opts.limit) params.set('limit', String(opts.limit));
+  if (opts.status) params.set('status', opts.status);
+  if (opts.search) params.set('search', opts.search);
+  const qs = params.toString();
+  return commerceFetchPaginated<AdminProductQueueItem>(`/admin/products${qs ? `?${qs}` : ''}`);
+}
+
+export async function setProductLive(storeId: string, productId: string, live: boolean): Promise<{ updated: number }> {
+  return commerceFetch<{ updated: number }>(`/stores/${storeId}/products/bulk`, {
+    method: 'POST',
+    body: JSON.stringify({ ids: [productId], action: live ? 'publish' : 'archive' }),
+  });
 }

@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Loader2, Search, ShieldCheck } from "lucide-react";
+import { HowItWorks } from "@/components/payments/how-it-works";
 import { SERVICE_LABEL, listIntermediaries, type Intermediary } from "@/lib/api/intermediaries";
 
 // The directory of intermediaries an admin has approved. Everything shown comes from the database.
@@ -29,15 +30,17 @@ export default function IntermediariesPage() {
             People who help members buy USDT, trade crypto and set up accounts. You pay the intermediary directly by scanning their QR; check the name in your app before you send.
           </p>
         </div>
-        <div className="flex gap-3 items-center">
-          <div className="relative">
+        <div className="flex flex-wrap gap-3 items-center">
+          <div className="relative w-full sm:w-auto">
             <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Search name or service…" aria-label="Search intermediaries"
-              className="w-60 bg-zinc-900 border border-zinc-800 rounded-lg py-2.5 pl-9 pr-4 text-sm text-white focus:outline-none focus:border-red-500" />
+              className="w-full sm:w-60 bg-zinc-900 border border-zinc-800 rounded-lg py-2.5 pl-9 pr-4 text-sm text-white focus:outline-none focus:border-red-500" />
             <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-3" />
           </div>
           <Link href="/escrow/apply-agent" className="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-lg text-sm whitespace-nowrap">Become an intermediary</Link>
         </div>
       </div>
+
+      <HowItWorks />
 
       {error ? <p className="text-red-400">{error}</p> : items === null ? (
         <div className="flex items-center gap-3 text-zinc-400 py-16 justify-center"><Loader2 className="w-5 h-5 animate-spin" /> Loading…</div>

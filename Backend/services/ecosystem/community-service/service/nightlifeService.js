@@ -26,18 +26,26 @@ const toClub = (r, { admin = false } = {}) => ({
     description: r.description, coverCharge: r.cover_charge, vibe: r.vibe,
     requiredRoles: r.required_roles, vipPackages: r.vip_packages || [], rating: r.rating === null ? null : Number(r.rating),
     status: r.status,
+    latitude: r.latitude, longitude: r.longitude, website: r.website, phone: r.phone, openingHours: r.opening_hours, venueType: r.venue_type,
+    seoTitle: r.seo_title, seoDescription: r.seo_description, about: r.about, faqs: r.faqs || [], gallery: r.gallery || [], priceRange: r.price_range,
 });
 
-async function listClubs({ state, city, q, includeArchived = false, limit, offset } = {}) {
+// How much a venue page can actually say: more verified facts ranks higher, so complete listings lead.
+const COMPLETENESS = `(CASE WHEN "NightClub"."image" IS NOT NULL THEN 3 ELSE 0 END + CASE WHEN "NightClub"."description" IS NOT NULL THEN 2 ELSE 0 END
+  + CASE WHEN "NightClub"."website" IS NOT NULL THEN 2 ELSE 0 END + CASE WHEN "NightClub"."opening_hours" IS NOT NULL THEN 1 ELSE 0 END
+  + CASE WHEN "NightClub"."phone" IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN "NightClub"."address" IS NOT NULL THEN 1 ELSE 0 END)`;
+
+async function listClubs({ state, city, suburb, q, includeArchived = false, limit, offset } = {}) {
     const where = includeArchived ? {} : { status: 'active' };
     if (state) where.state = state;
     if (city) where.city = city;
+    if (suburb) where.suburb = suburb;
     if (q) {
         const like = `%${escapeLike(q)}%`;
         where[Op.or] = [{ name: { [Op.iLike]: like } }, { suburb: { [Op.iLike]: like } }, { city: { [Op.iLike]: like } }];
     }
     const { rows, count } = await db.NightClub.findAndCountAll({
-        where, order: [['rating', 'DESC NULLS LAST'], ['name', 'ASC']],
+        where, order: [['rating', 'DESC NULLS LAST'], [db.sequelize.literal(COMPLETENESS), 'DESC'], ['name', 'ASC']],
         limit: Math.min(Number(limit) || MAX_PAGE_SIZE, MAX_PAGE_SIZE), offset: Number(offset) || 0,
     });
     return { items: rows.map((r) => toClub(r, { admin: includeArchived })), total: count };
@@ -55,6 +63,8 @@ const clubColumns = (d) => ({
     music_types: d.musicTypes, days_open: d.daysOpen, description: d.description,
     cover_charge: d.coverCharge, vibe: d.vibe, required_roles: d.requiredRoles, vip_packages: d.vipPackages, rating: d.rating, contact_email: d.contactEmail,
     status: d.status,
+    latitude: d.latitude, longitude: d.longitude, website: d.website, phone: d.phone, opening_hours: d.openingHours, venue_type: d.venueType,
+    seo_title: d.seoTitle, seo_description: d.seoDescription, about: d.about, faqs: d.faqs, gallery: d.gallery, price_range: d.priceRange,
 });
 const defined = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
 
@@ -125,7 +135,7 @@ async function setBookingStatus(id, status) {
 // ── Events ───────────────────────────────────────────────────────────────────
 const toEvent = (r) => ({
     id: r.id, clubId: r.club_id, eventName: r.event_name, djName: r.dj_name, date: r.event_date,
-    image: r.image, description: r.description, tag: r.tag, ticketUrl: r.ticket_url, status: r.status,
+    image: r.image, description: r.description, tag: r.tag, ticketUrl: r.ticket_url, ticketPriceText: r.ticket_price_text, submittedBy: r.submitted_by, status: r.status,
     club: r.club ? { id: r.club.id, slug: r.club.slug, name: r.club.name, city: r.club.city, state: r.club.state } : undefined,
 });
 const eventInclude = [{ model: db.NightClub, as: 'club' }];
@@ -156,6 +166,34 @@ const eventColumns = (d) => ({
     club_id: d.clubId, event_name: d.eventName, dj_name: d.djName, event_date: d.eventDate, image: d.image,
     description: d.description, tag: d.tag, ticket_url: d.ticketUrl, status: d.status,
 });
+
+// A member's own event. It stays hidden until the events team approves it (status becomes 'active').
+async function submitEvent(userId, data) {
+    const uid = String(userId);
+    if (!(await db.NightClub.findByPk(data.clubId))) throw new AppError('VALIDATION_ERROR', 'clubId: pick a club from the list', 422);
+    const open = await db.ClubEvent.count({ where: { submitted_by: uid, status: 'pending_review' } });
+    if (open >= 3) throw new AppError('TOO_MANY_PENDING', 'You already have three events waiting for review', 409);
+    let image;
+    if (data.image) {
+        // Only a poster this member uploaded here; no links to other sites.
+        const m = /\/media\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(data.image);
+        const asset = m && await db.MediaAsset.findOne({ where: { id: m[1], owner_id: uid, purpose: 'event_poster' }, attributes: ['id'] });
+        if (!asset) throw new AppError('VALIDATION_ERROR', 'image: upload the poster with the upload button', 422);
+        image = data.image;
+    }
+    const tag = data.ticketUrl ? 'BUY TICKETS' : 'FREE ON GUEST LIST';
+    const row = await db.ClubEvent.create(defined({
+        club_id: data.clubId, event_name: data.eventName, dj_name: data.djName, event_date: data.eventDate, image,
+        description: data.description, tag, ticket_url: data.ticketUrl, ticket_price_text: data.ticketPriceText,
+        status: 'pending_review', submitted_by: uid,
+    }));
+    return toEvent(await db.ClubEvent.findByPk(row.id, { include: eventInclude }));
+}
+
+async function myEvents(userId) {
+    const rows = await db.ClubEvent.findAll({ where: { submitted_by: String(userId) }, include: eventInclude, order: [['created_at', 'DESC']], limit: 30 });
+    return { items: rows.map(toEvent) };
+}
 
 async function createEvent(data) {
     const club = await db.NightClub.findByPk(data.clubId);
@@ -321,14 +359,15 @@ async function setApplicationStatus(id, status) {
 // ── Elite Host: a signed-in member applies to host a party; staff approve; approved ones show publicly ──
 const toEliteApplication = (r) => ({
     id: r.id, hostAlias: r.host_alias, budget: Number(r.budget_inr), state: r.state, city: r.city, area: r.area,
-    clubId: r.club_id, clubName: r.club_name, date: r.party_date, guests: r.guests, perks: r.perks || [],
+    clubId: r.club_id, clubName: r.club_name, date: r.party_date, guests: r.guests, perks: r.perks || [], ladiesFree: !!r.ladies_free,
     status: r.status, createdAt: r.createdAt, reviewedAt: r.reviewed_at,
 });
 
 // Public view: no user id, no contact details.
-const toPublicEliteParty = (r) => ({
+const toPublicEliteParty = (r, approvedGuests = 0) => ({
     id: r.id, hostAlias: r.host_alias, budget: Number(r.budget_inr), city: r.city, area: r.area,
-    clubName: r.club_name, date: r.party_date, guests: r.guests, perks: r.perks || [],
+    clubName: r.club_name, date: r.party_date, guests: r.guests, perks: r.perks || [], ladiesFree: !!r.ladies_free,
+    approvedGuests, slotsLeft: r.guests ? Math.max(0, r.guests - approvedGuests) : null,
 });
 
 async function applyEliteHost(userId, data) {
@@ -337,7 +376,7 @@ async function applyEliteHost(userId, data) {
     const row = await db.EliteHostApplication.create({
         user_id: userId, host_alias: data.hostAlias || null, budget_inr: data.budget, state: data.state, city: data.city,
         area: data.area || null, club_id: data.clubId || null, club_name: data.clubName || null,
-        party_date: data.partyDate || null, guests: data.guests || null, perks: data.perks || [],
+        party_date: data.partyDate || null, guests: data.guests || null, perks: data.perks || [], ladies_free: !!data.ladiesFree,
     });
     return toEliteApplication(row);
 }
@@ -346,7 +385,10 @@ async function listApprovedEliteParties() {
     const rows = await db.EliteHostApplication.findAll({
         where: { status: 'approved' }, order: [['party_date', 'ASC'], ['created_at', 'DESC']], limit: 50,
     });
-    return { items: rows.map(toPublicEliteParty), total: rows.length };
+    const guests = require('./eliteGuestService');
+    const items = [];
+    for (const r of rows) items.push(toPublicEliteParty(r, await guests.approvedCount(r.id)));
+    return { items, total: items.length };
 }
 
 async function listEliteApplications({ status, limit, offset } = {}) {
@@ -366,7 +408,7 @@ async function setEliteApplicationStatus(id, status, reviewerId) {
 }
 
 module.exports = {
-    publicStats, listClubs, getClub, createClub, updateClub, listEvents, getEvent, createEvent, updateEvent,
+    publicStats, listClubs, getClub, createClub, updateClub, listEvents, getEvent, createEvent, updateEvent, submitEvent, myEvents,
     createBooking, listMyBookings, listBookings, setBookingStatus,
     listListings, getListing, createListing, updateListing,
     applyToListing, listMyApplications, listApplications, setApplicationStatus,

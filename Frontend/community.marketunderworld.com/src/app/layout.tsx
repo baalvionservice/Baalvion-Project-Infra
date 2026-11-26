@@ -8,6 +8,8 @@ import { AuthProvider } from "@/context/auth-context";
 import { CartProvider } from "@/context/cart-context";
 import { NotificationProvider } from "@/context/notification-context";
 import { LanguageProvider } from "@/context/language-context";
+import { KycGate } from "@/components/auth/kyc-gate";
+import { AuthFetchGuard } from "@/components/auth/auth-fetch-guard";
 import { ToastContainer } from "@/components/notifications/toast-container";
 import { Toaster } from "@/components/ui/toaster";
 import { GlobalSearch } from "@/components/layout/global-search";
@@ -17,7 +19,8 @@ import { BountyChatWidget } from "@/components/chat/bounty-chat-widget";
 import { CSPostHogProvider } from "@/components/providers/posthog-provider";
 import { CookieBanner } from "@/components/layout/cookie-banner";
 import { AiAssistantWidget } from "@/components/chat/ai-assistant-widget";
-import { CustomerSupportWidget } from "@/components/chat/customer-support-widget";
+import { PassPrompt } from "@/components/access/pass-prompt";
+import { DashboardCommunityBar } from "@/components/layout/community-join";
 import { cn } from "@/lib/utils";
 
 const isDev = process.env.NODE_ENV === 'development';
@@ -77,7 +80,8 @@ export default function RootLayout({
       </head>
       <body
         className={cn(
-          !isDev ? `${inter.variable} ${jetbrainsMono.variable}` : "font-sans",
+          !isDev && `${inter.variable} ${jetbrainsMono.variable}`,
+          "font-sans",
           "bg-[#0B0C0F] text-white antialiased min-h-screen flex flex-col"
         )}
         style={isDev ? { fontFamily: 'system-ui, -apple-system, sans-serif' } : {}}
@@ -85,6 +89,8 @@ export default function RootLayout({
         <LanguageProvider>
           <CSPostHogProvider>
             <AuthProvider>
+              <AuthFetchGuard />
+              <KycGate />
               <CartProvider>
                 <NotificationProvider>
                   <IdentityProvider>
@@ -95,12 +101,13 @@ export default function RootLayout({
                       <main className="flex-1 flex flex-col">
                         {children}
                       </main>
+                      <DashboardCommunityBar />
+                      <PassPrompt />
                       <ToastContainer />
                       <Toaster />
                       <GlobalSearch />
                       <BountyChatWidget />
                       {process.env.NEXT_PUBLIC_AI_ASSISTANT === "on" && <AiAssistantWidget />}
-                      <CustomerSupportWidget />
                       <CookieBanner />
                       <AnnouncementBanner />
                     </ScaryTransitionProvider>

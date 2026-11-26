@@ -3,11 +3,12 @@
 import { useEffect, useState, useCallback } from "react"
 import Link from "next/link"
 import { useParams, useSearchParams } from "next/navigation"
-import { ArrowLeft, Check, Circle, ExternalLink, Lock, Rocket, Save } from "lucide-react"
+import { ArrowLeft, Check, Circle, Copy, ExternalLink, Lock, Rocket, Save } from "lucide-react"
 import { NexusCard } from "@/components/ui/nexus-card"
 import { NexusButton } from "@/components/ui/nexus-button"
 import { useToast } from "@/hooks/use-toast"
 import { PhotoUploadField } from "@/components/seller/PhotoUploadField"
+import { DocumentsField } from "@/components/seller/DocumentsField"
 import {
   listMyStores,
   getStoreProduct,
@@ -20,6 +21,7 @@ import {
   type CommerceProductMedia,
 } from "@/lib/api/commerce-admin"
 import { getMyMember, type MyMember } from "@/lib/api/members"
+import { pickMarketStore } from "@/lib/seller-store"
 import { STATUS_COPY, defaultVariantPrice, listingReadiness } from "@/lib/seller-listing"
 
 interface FormState {
@@ -35,11 +37,12 @@ interface FormState {
   currencyCode: string;
   metaTitle: string;
   metaDescription: string;
+  infoLink: string;
 }
 
 const emptyForm: FormState = {
   name: "", slug: "", shortDescription: "", description: "", categoryId: "", sku: "",
-  tags: "", stockQuantity: 0, price: "", currencyCode: "USD", metaTitle: "", metaDescription: "",
+  tags: "", stockQuantity: 0, price: "", currencyCode: "USD", metaTitle: "", metaDescription: "", infoLink: "",
 };
 
 const inputCls = "w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white outline-none focus:border-cyan-500/50";
@@ -79,7 +82,7 @@ export default function EditListingPage() {
   useEffect(() => { getMyMember().then(setMember).catch(() => {}); }, []);
   useEffect(() => {
     if (storeId) return;
-    listMyStores().then((s) => { if (s.length > 0) setStoreId(s[0].id); });
+    listMyStores().then((s) => { const mine = pickMarketStore(s); if (mine) setStoreId(mine.id); });
   }, [storeId]);
 
   const load = useCallback(() => {
@@ -112,6 +115,7 @@ export default function EditListingPage() {
           // come from seo.title/seo.description), not metaTitle/metaDescription.
           metaTitle: typeof seo.title === "string" ? seo.title : "",
           metaDescription: typeof seo.description === "string" ? seo.description : "",
+          infoLink: typeof (p.customFields as Record<string, unknown> | undefined)?.infoLink === "string" ? String((p.customFields as Record<string, unknown>).infoLink) : "",
         });
       })
       .catch((err) => toast({ variant: "destructive", title: "Couldn't load listing", description: err instanceof Error ? err.message : "Please try again." }))
@@ -147,6 +151,7 @@ export default function EditListingPage() {
         tags: form.tags.split(",").map((t) => t.trim()).filter(Boolean),
         stockQuantity: form.stockQuantity,
         seoMetadata: { ...(product?.seoMetadata ?? {}), title: form.metaTitle || undefined, description: form.metaDescription || undefined },
+        customFields: { ...(product?.customFields ?? {}), infoLink: form.infoLink.trim() || undefined },
       });
       if (priceNumber && priceNumber > 0) {
         await updateStoreProductPricing(storeId, productId, { price: priceNumber, currencyCode: form.currencyCode });
@@ -184,11 +189,11 @@ export default function EditListingPage() {
   };
 
   if (loading && !product) {
-    return <div className="p-10 text-gray-500 font-medium">Loading…</div>;
+    return <div className="p-4 sm:p-10 text-gray-500 font-medium">Loading…</div>;
   }
   if (!product) {
     return (
-      <div className="p-10 max-w-[900px] mx-auto space-y-3">
+      <div className="p-4 sm:p-10 max-w-[900px] mx-auto space-y-3">
         <p className="text-white font-bold text-lg">This listing isn&apos;t available</p>
         <p className="text-gray-500">It may not exist, or it belongs to another seller.</p>
         <Link href="/seller/listings" className="text-cyan-400 text-sm">← Back to my listings</Link>
@@ -203,19 +208,19 @@ export default function EditListingPage() {
   const shopName = member?.seller?.application.storeName ?? member?.displayName;
 
   return (
-    <div className="p-10 space-y-8 max-w-[900px] mx-auto">
+    <div className="p-4 sm:p-10 space-y-8 w-full max-w-[900px] mx-auto">
       <header className="space-y-5">
         <Link href="/seller/listings" className="inline-flex items-center gap-2 text-xs text-gray-500 hover:text-white"><ArrowLeft className="w-3.5 h-3.5" /> My listings{shopName ? ` · ${shopName}` : ""}</Link>
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
           <div className="min-w-0">
-            <h1 className="text-4xl font-bold tracking-tight mb-2 break-words">{form.name || "Untitled listing"}</h1>
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-2 break-words">{form.name || "Untitled listing"}</h1>
             <p className="text-gray-500 font-medium">{copy.next}</p>
             {member && <p className="text-[11px] text-gray-600 mt-1">Your listing · <span className="font-mono">{member.memberNumber}</span></p>}
             {product.status === "rejected" && typeof product.customFields?.moderationRejectionReason === "string" && (
               <p className="text-sm text-red-400 mt-2 max-w-xl">Reason: {product.customFields.moderationRejectionReason}</p>
             )}
           </div>
-          <div className="flex gap-3 shrink-0">
+          <div className="flex flex-wrap gap-3 sm:shrink-0">
             {product.status === "published" && categorySlug && (
               <Link href={`/shop/${categorySlug}/${product.slug}`} target="_blank"><NexusButton variant="ghost" className="gap-2"><ExternalLink className="w-4 h-4" /> View live</NexusButton></Link>
             )}
@@ -228,6 +233,15 @@ export default function EditListingPage() {
           </div>
         </div>
 
+        {categorySlug && product.slug && (
+          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 flex flex-wrap items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">{product.status === "published" ? "Your public link" : "Your public link (works once it is live)"}</p>
+              <p className="font-mono text-xs sm:text-sm text-cyan-300 break-all">{typeof window !== "undefined" ? window.location.origin : ""}/shop/{categorySlug}/{product.slug}</p>
+            </div>
+            <button type="button" onClick={() => navigator.clipboard?.writeText(`${window.location.origin}/shop/${categorySlug}/${product.slug}`).then(() => toast({ title: "Link copied" }))} className="h-10 px-4 rounded-lg border border-white/15 text-sm font-semibold flex items-center gap-2"><Copy className="w-4 h-4" /> Copy</button>
+          </div>
+        )}
         <ol className="flex items-center gap-2 flex-wrap" aria-label="Listing progress">
           {STEPS.map((s, i) => (
             <li key={s.key} className="flex items-center gap-2">
@@ -304,6 +318,14 @@ export default function EditListingPage() {
       <NexusCard className="p-6 space-y-4 border-white/5 bg-white/[0.01]">
         <h3 className="font-bold text-sm uppercase tracking-widest text-gray-500">Photos</h3>
         <PhotoUploadField storeId={storeId} productId={productId} media={media} onChange={setMedia} />
+      </NexusCard>
+
+      <NexusCard className="p-6 space-y-5 border-white/5 bg-white/[0.01]">
+        <h3 className="font-bold text-sm uppercase tracking-widest text-gray-500">PDFs and information link (optional)</h3>
+        <DocumentsField storeId={storeId} productId={productId} media={media} onChange={setMedia} />
+        <Field label="Information link" hint="A web page with more about this product. It must start with https://">
+          <input value={form.infoLink} onChange={(e) => setForm((f) => ({ ...f, infoLink: e.target.value }))} placeholder="https://" className={inputCls} />
+        </Field>
       </NexusCard>
 
       <NexusCard className="p-6 space-y-5 border-white/5 bg-white/[0.01]">

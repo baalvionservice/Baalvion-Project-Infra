@@ -7,6 +7,9 @@
 // tokens directly, so it works the same from Server Components, Client Components, and
 // Route Handlers alike.
 
+import { notifyPassRequired } from '@/lib/access-pass-event';
+import { memo } from '@/lib/server-cache';
+
 const PROXY_BASE = '/api/community-proxy';
 
 export type CommunityAccessModel = 'free' | 'invite_only' | 'request_approval' | 'paid';
@@ -18,9 +21,14 @@ export interface Community {
     description: string | null;
     accessModel: CommunityAccessModel;
     // False for the platform-wide access tiers (marketplace-access/global-elite/vip-access) —
-    // they're modeled as communities for shared membership/billing plumbing but have no NodeBB
-    // category and aren't discussion forums. Used to keep the forum hub from listing them.
+    // they are modeled as communities for shared membership/billing plumbing but are not
+    // discussion forums. Used to keep the forum hub from listing them.
     isForum: boolean;
+    group?: string | null;
+    icon?: string | null;
+    topicCount: number;
+    postCount: number;
+    latest?: { tid: string; title: string; by: string; at: number } | null;
 }
 
 export interface CommunityDetail extends Community {
@@ -30,7 +38,7 @@ export interface CommunityDetail extends Community {
 interface ApiEnvelope<T> {
     success: boolean;
     data: T;
-    error?: { code: string; message: string };
+    error?: { code: string; message: string; details?: { priceUsd?: number } };
 }
 
 function absoluteUrl(path: string): string {
@@ -41,6 +49,12 @@ function absoluteUrl(path: string): string {
 }
 
 async function communityFetch<T>(path: string, init: RequestInit = {}, revalidate?: number): Promise<T> {
+    // Public reads that allow caching (revalidate set) are also kept in memory on the server.
+    if (revalidate !== undefined && (!init.method || init.method === 'GET')) return memo(`community:${path}`, revalidate * 1000, () => communityFetchNow<T>(path, init, revalidate));
+    return communityFetchNow<T>(path, init, revalidate);
+}
+
+async function communityFetchNow<T>(path: string, init: RequestInit = {}, revalidate?: number): Promise<T> {
     const res = await fetch(absoluteUrl(`${PROXY_BASE}${path}`), {
         ...init,
         headers: { 'content-type': 'application/json', ...(init.headers || {}) },
@@ -49,13 +63,26 @@ async function communityFetch<T>(path: string, init: RequestInit = {}, revalidat
     });
     const body = (await res.json().catch(() => ({}))) as ApiEnvelope<T>;
     if (!res.ok || body.success === false) {
+        notifyPassRequired(body.error);
         throw new Error(body.error?.message || `community API ${path} failed: ${res.status}`);
     }
     return body.data;
 }
 
+// The server render reads the public API directly: a Worker cannot fetch its own domain, and the
+// board list has to be in the HTML for search engines.
+const DIRECT_BASE = process.env.NEXT_PUBLIC_COMMUNITY_API_BASE ?? 'https://api.baalvion.com/api/v1/community';
+
 export async function getCommunities(): Promise<Community[]> {
     try {
+        if (typeof window === 'undefined') {
+            return await memo('community:public-list', 30_000, async () => {
+                const res = await fetch(`${DIRECT_BASE}/public/communities`, { cache: 'no-store' });
+                const body = (await res.json()) as ApiEnvelope<Community[]>;
+                if (!res.ok || body.success === false) throw new Error(`communities ${res.status}`);
+                return body.data;
+            });
+        }
         return await communityFetch<Community[]>('/public/communities', {}, 60);
     } catch {
         return [];
@@ -97,12 +124,28 @@ export interface ForumThread {
     acceptedPid?: string | null;
 }
 
+export interface ForumAuthorCard {
+    username?: string;
+    picture?: string | null;
+    verified?: boolean;
+    tiers?: { slug: string; name: string }[];
+    memberSince?: number | null;
+    postCount?: number;
+    handle?: string | null;
+    isFounder?: boolean;
+    role?: string | null;
+    company?: string | null;
+    headline?: string | null;
+    city?: string | null;
+}
+
 export interface ForumPost {
     pid: string;
     uid?: string;
     content: string;
     timestamp: number;
-    user?: { username?: string; picture?: string | null };
+    edited?: boolean;
+    user?: ForumAuthorCard;
 }
 
 export async function getThreads(slug: string): Promise<ForumThread[]> {
