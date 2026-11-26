@@ -19,7 +19,11 @@ ARG NEXT_PUBLIC_AUTH_URL
 ARG AUTH_PROXY_TARGET
 ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL NEXT_PUBLIC_MINING_API_URL=$NEXT_PUBLIC_MINING_API_URL NEXT_PUBLIC_AUTH_URL=$NEXT_PUBLIC_AUTH_URL AUTH_PROXY_TARGET=$AUTH_PROXY_TARGET
 RUN pnpm dlx turbo@2.10.4 run build --filter=mining.baalvion.com --env-mode=loose
-ENV NODE_ENV=production
+# A fresh base for the runtime, so the package manager and its bundled libraries are not shipped.
+FROM node:26.9-alpine AS runner
+RUN apk add --no-cache libc6-compat
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+COPY --from=app /app /app
 WORKDIR /app/Frontend/mining.baalvion.com
 RUN chown -R node:node .next
 USER node
