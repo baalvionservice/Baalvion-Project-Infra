@@ -75,6 +75,11 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
         <button onClick={onSignOut}>Sign out</button>
       </nav>
       <main>
+        {me.mfa_enforced && view !== 'security' && (
+          <p className="banner">
+            Two-factor sign-in is required for staff. If screens say you have no access, <button onClick={() => setView('security')}>set it up under My security</button>.
+          </p>
+        )}
         {view === 'overview' && <Overview me={me} open={setView} />}
         {view === 'inbox' && <Inbox me={me} />}
         {view === 'creators' && <Creators me={me} />}

@@ -75,6 +75,9 @@ const nextConfig: NextConfig = {
   // Screens from the earlier product are replaced. Temporary redirects, so they can be reversed.
   async redirects() {
     const moved: [string, string][] = [
+      // The login service emails these two paths; the query string is carried over.
+      ['/reset-password', '/auth/reset-password'],
+      ['/verify-email', '/auth/verify-email'],
       ['/pricing', '/marketplace'],
       ['/leaderboard', '/marketplace'],
       ['/status', '/contact'],

@@ -6,10 +6,12 @@ const notFoundHandler = (req, res, next) =>
 
 const errorHandler = (error, req, res, next) => {
     if (res.headersSent) return next(error);
-    const n = error instanceof AppError
-        ? error
-        : new AppError('INTERNAL_SERVER_ERROR', error.message || 'Server error', 500);
-    return sendError(req, res, n);
+    if (error instanceof AppError) return sendError(req, res, error);
+    // Errors raised by Express itself (bad JSON, too large) are the caller's fault.
+    if (error.status >= 400 && error.status < 500) return sendError(req, res, new AppError('BAD_REQUEST', 'The request could not be read', error.status));
+    // Anything else may carry database or file details, which stay in the log.
+    console.error('[BrandConnector] unexpected error', req.requestId, error);
+    return sendError(req, res, new AppError('INTERNAL_SERVER_ERROR', 'Something went wrong on our side', 500));
 };
 
 module.exports = { notFoundHandler, errorHandler };

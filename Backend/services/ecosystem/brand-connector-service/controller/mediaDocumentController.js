@@ -4,6 +4,7 @@ const db = require('../models');
 const { findPage } = require('../utils/page');
 const audit = require('../service/audit');
 const vault = require('../service/vault');
+const { scan } = require('../service/scan');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
 const { handler, notFound, idOf } = require('../utils/handler');
@@ -11,7 +12,7 @@ const { handler, notFound, idOf } = require('../utils/handler');
 const KINDS = ['identity', 'business', 'ownership'];
 const MAX_PER_ACCOUNT = 20;
 const query = z.object({ kind: z.enum(KINDS), name: z.string().trim().min(1).max(160) });
-const meta = ({ id, kind, filename, mime, size }) => ({ id, kind, filename, mime, size });
+const meta = ({ id, kind, filename, mime, size, scan: scanned }) => ({ id, kind, filename, mime, size, scan: scanned });
 
 exports.upload = handler(async (req, res) => {
     if (!vault.enabled()) throw new AppError('UNAVAILABLE', 'Document upload is not switched on yet', 503);
@@ -22,7 +23,11 @@ exports.upload = handler(async (req, res) => {
     if ((await db.MediaDocument.count({ where: { owner_user_id: owner } })) >= MAX_PER_ACCOUNT) {
         throw new AppError('CONFLICT', 'Document limit reached. Contact support.', 409);
     }
+    const verdict = await scan(req.body);
+    if (verdict === 'infected') throw new AppError('VALIDATION_ERROR', 'This file was rejected by the virus scanner', 400);
+    if (verdict === 'unavailable') throw new AppError('UNAVAILABLE', 'Files cannot be checked right now. Try again later.', 503);
     const row = await db.MediaDocument.create({
+        scan: verdict,
         owner_user_id: owner,
         kind: parsed.data.kind,
         // Kept for display only; the file is stored under a random name.

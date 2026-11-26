@@ -65,7 +65,7 @@ export function Documents() {
   const open = (row: Row) => openDocument(row.id, row.filename).then(() => setError(''), (err) => setError(err.message));
   return (
     <>
-      <p className="muted">Private documents. Every opening is recorded. Files are not virus-scanned yet, so open them with care.</p>
+      <p className="muted">Private documents. Every opening is recorded. Open files marked “not_scanned” with care.</p>
       {error && <p role="alert" className="error">{error}</p>}
       <Records
         title="Documents"
@@ -75,6 +75,7 @@ export function Documents() {
           ['Type', (r) => r.kind],
           ['File', (r) => <button onClick={() => open(r)}>{r.filename}</button>],
           ['Size', (r) => `${Math.ceil(r.size / 1024)} KB`],
+          ['Virus scan', (r) => r.scan],
         ]}
       />
     </>

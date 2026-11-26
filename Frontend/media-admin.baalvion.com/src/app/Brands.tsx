@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { reviewBrand, reviewBrief, type Brand, type Brief, type Me } from '@/lib/api';
+import { useEffect, useState } from 'react';
+import { bulkBrands, reviewBrand, reviewBrief, type Brand, type Brief, type Me } from '@/lib/api';
 import { Pager, usePaged } from '@/lib/usePaged';
 
 function Filter({ value, onChange, options, search, onSearch }: { value: string; onChange: (v: string) => void; options: string[]; search: string; onSearch: (v: string) => void }) {
@@ -22,6 +22,15 @@ export function Brands({ me }: { me: Me }) {
   const [status, setStatus] = useState('pending');
   const { rows, total, page, setPage, search, setSearch, error, run } = usePaged<Brand>(`brands?status=${status}`);
   const canManage = me.permissions.includes('brand.manage');
+  const [ticked, setTicked] = useState<number[]>([]);
+  useEffect(() => setTicked([]), [status, page]);
+
+  async function decideTicked(next: string) {
+    if (!window.confirm(`Mark ${ticked.length} brands as ${next}? Check each website first.`)) return;
+    await run(() => bulkBrands(ticked, next));
+    setTicked([]);
+  }
+
   return (
     <>
       <div className="title"><h1>Brands</h1><button onClick={() => run()}>Refresh</button></div>
@@ -30,9 +39,22 @@ export function Brands({ me }: { me: Me }) {
       <Filter value={status} onChange={setStatus} options={['pending', 'verified', 'rejected']} search={search} onSearch={setSearch} />
       {rows?.length === 0 && <p className="muted">No brands with this status.</p>}
       {rows && <Pager page={page} total={total} setPage={setPage} />}
+      {canManage && status === 'pending' && rows && rows.length > 0 && (
+        <div className="bulk">
+          <label className="check">
+            <input type="checkbox" checked={ticked.length === rows.length} onChange={(e) => setTicked(e.target.checked ? rows.map((r) => r.id) : [])} />
+            Select all on this page
+          </label>
+          <button className="primary" disabled={!ticked.length} onClick={() => decideTicked('verified')}>Verify selected</button>
+          <button disabled={!ticked.length} onClick={() => decideTicked('rejected')}>Reject selected</button>
+        </div>
+      )}
       <ul className="planned">
         {rows?.map((b) => (
           <li key={b.id} className="card">
+            {canManage && status === 'pending' && (
+              <input type="checkbox" aria-label={`Select ${b.company_name}`} checked={ticked.includes(b.id)} onChange={(e) => setTicked(e.target.checked ? [...ticked, b.id] : ticked.filter((t) => t !== b.id))} />
+            )}{' '}
             <b>{b.company_name}</b> <span className="tag">{b.status}</span>
             <p><a href={b.website} target="_blank" rel="noopener noreferrer">{b.website}</a></p>
             <p>{b.contact_name} · {b.email} {b.country}</p>

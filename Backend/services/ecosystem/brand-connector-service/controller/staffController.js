@@ -24,6 +24,7 @@ exports.me = (req, res) => sendSuccess(req, res, {
     role: req.staff ? req.staff.role : null,
     label: req.staff && ROLES[req.staff.role] ? ROLES[req.staff.role].label : null,
     permissions: req.staff ? req.staff.permissions : [],
+    mfa_enforced: Boolean(req.staff) && require('../service/staffMfa').required(),
 });
 
 exports.roles = (req, res) => sendSuccess(req, res, ASSIGNABLE_ROLES.map((value) => ({ value, label: ROLES[value].label })));

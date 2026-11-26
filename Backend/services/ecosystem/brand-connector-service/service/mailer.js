@@ -3,16 +3,28 @@
 // created while it is on are sent, so switching it on never mails an old backlog.
 const db = require('../models');
 
-const sendingEnabled = () => process.env.MEDIA_EMAIL_SENDING === 'on' && Boolean(process.env.SMTP_HOST && process.env.MEDIA_EMAIL_FROM);
+const usesSes = () => process.env.MEDIA_EMAIL_PROVIDER === 'ses';
+const sendingEnabled = () => process.env.MEDIA_EMAIL_SENDING === 'on'
+    && (usesSes() ? Boolean(process.env.AWS_REGION) : Boolean(process.env.SMTP_HOST && process.env.MEDIA_EMAIL_FROM));
+
+const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// Amazon SES through the platform's shared email package, which owns the verified senders.
+const sesTransport = (service) => ({
+    sendMail: async ({ to, subject, text }) => {
+        const result = await service.sendRaw({ to, subject, text, html: `<p>${escapeHtml(text)}</p>`, category: 'notifications', template: 'baalvion-media' });
+        if (result.status !== 'sent') throw new Error(result.error || `SES ${result.status}`);
+    },
+});
 
 // Loaded only when sending is on.
-const createTransport = () => require('nodemailer').createTransport({
+const createTransport = () => (usesSes() ? sesTransport(require('@baalvion/email').createEmailService()) : require('nodemailer').createTransport({
     host: process.env.SMTP_HOST,
     port: Number(process.env.SMTP_PORT || 587),
     secure: Number(process.env.SMTP_PORT) === 465,
     requireTLS: true,
     auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
-});
+}));
 
 const sendQueued = async (transport) => {
     const rows = await db.MediaOutbox.findAll({ where: { status: 'queued' }, order: [['id', 'ASC']], limit: 20 });
@@ -38,4 +50,4 @@ const startMailer = () => {
     return timer;
 };
 
-module.exports = { sendingEnabled, sendQueued, startMailer };
+module.exports = { sendingEnabled, sendQueued, startMailer, sesTransport };

@@ -10,6 +10,13 @@ services:
       PORT: 3006
       NODE_ENV: production
       MEDIA_ONLY: "true"
+      STAFF_REQUIRE_MFA: ${STAFF_REQUIRE_MFA:-true}
+      AUTH_API_URL: ${AUTH_PROXY_TARGET:?}
+      CLAMAV_HOST: clamav
+      MEDIA_EMAIL_PROVIDER: ${MEDIA_EMAIL_PROVIDER:-smtp}
+      AWS_REGION: ${AWS_REGION:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
       TRUST_PROXY_HOPS: 2
       DB_HOST: ${DB_HOST:?}
       DB_PORT: ${DB_PORT:-5432}
@@ -36,6 +43,13 @@ services:
     volumes:
       - uploads:/data/uploads
     networks: [internal, platform]
+
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    volumes:
+      - clamav:/var/lib/clamav
+    networks: [internal]
 
   web:
     build:
@@ -65,6 +79,7 @@ services:
 
 volumes:
   uploads:
+  clamav:
 
 networks:
   internal:

@@ -1,13 +1,16 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { listAudit, updateCreator, when, type AuditEvent, type Creator, type Me } from '@/lib/api';
+import { bulkCreators, listAudit, updateCreator, when, type AuditEvent, type Creator, type Me } from '@/lib/api';
 import { Pager, usePaged } from '@/lib/usePaged';
 
 export function Creators({ me }: { me: Me }) {
   const [status, setStatus] = useState('applied');
   const { rows, total, page, setPage, search, setSearch, error, setError, run } = usePaged<Creator>(`/brand-bff/media-creators?status=${status}`);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [ticked, setTicked] = useState<number[]>([]);
+  const [outcome, setOutcome] = useState('');
+  useEffect(() => setTicked([]), [status, page]);
   const [history, setHistory] = useState<AuditEvent[]>([]);
   const canManage = me.permissions.includes('creator.manage');
   const canSeeHistory = me.permissions.includes('audit.read');
@@ -21,6 +24,19 @@ export function Creators({ me }: { me: Me }) {
 
   const visible = rows ?? [];
   const selected = visible.find((c) => c.id === selectedId) ?? null;
+
+  // The next step every creator at this status can take.
+  const NEXT: Record<string, string> = { applied: 'screening', screening: 'approved', approved: 'onboarding', onboarding: 'active' };
+
+  async function moveTicked() {
+    const next = NEXT[status];
+    if (!window.confirm(`Move ${ticked.length} creators to ${next}?`)) return;
+    await run(async () => {
+      const result = await bulkCreators(ticked, next);
+      setOutcome(`${result.changed} moved to ${next}${result.skipped ? `, ${result.skipped} skipped` : ''}.`);
+    });
+    setTicked([]);
+  }
 
   async function save(id: number, changes: Record<string, string>) {
     try {
@@ -54,10 +70,24 @@ export function Creators({ me }: { me: Me }) {
       {rows?.length === 0 && <p className="muted">No creators with this status.</p>}
       {rows && <Pager page={page} total={total} setPage={setPage} />}
 
+      {canManage && NEXT[status] && visible.length > 0 && (
+        <div className="bulk">
+          <label className="check">
+            <input type="checkbox" checked={ticked.length === visible.length} onChange={(e) => setTicked(e.target.checked ? visible.map((v) => v.id) : [])} />
+            Select all on this page
+          </label>
+          <button className="primary" disabled={ticked.length === 0} onClick={moveTicked}>Move {ticked.length || ''} to {NEXT[status]}</button>
+          <span role="status" className="muted">{outcome}</span>
+        </div>
+      )}
+
       <div className="split">
         <ul className="list">
           {visible.map((c) => (
-            <li key={c.id}>
+            <li key={c.id} className={canManage && NEXT[status] ? 'tickable' : undefined}>
+              {canManage && NEXT[status] && (
+                <input type="checkbox" aria-label={`Select ${c.display_name}`} checked={ticked.includes(c.id)} onChange={(e) => setTicked(e.target.checked ? [...ticked, c.id] : ticked.filter((t) => t !== c.id))} />
+              )}
               <button aria-pressed={c.id === selectedId} onClick={() => setSelectedId(c.id)}>
                 <b>{c.display_name}</b>
                 <span className="tag">{c.status}</span>

@@ -110,12 +110,17 @@ const caseSchema = z.object({
     description: text(10, 2000),
     deadline: z.union([z.literal(''), z.string().date()]).transform((v) => v || null).nullish(),
 });
+// Stops one account filling the queues.
+const limit = async (model, creator, max) => {
+    if ((await db[model].count({ where: { creator_id: creator.id } })) >= max) throw conflict(`You have reached the limit of ${max}. Contact support.`);
+};
 const CASE_STATUSES = ['open', 'evidence_needed', 'under_review', 'submitted', 'resolved', 'closed'];
 
 exports.assets = listAll('MediaAsset', ['title', 'reference_url']);
 exports.myAssets = listMine('MediaAsset');
 exports.addAsset = handler(async (req, res) => {
     const creator = await myCreator(req);
+    await limit('MediaAsset', creator, 500);
     return sendSuccess(req, res, await db.MediaAsset.create({ ...parse(assetSchema, req.body), creator_id: creator.id }), 201);
 });
 exports.reviewAsset = handler(async (req, res) => {
@@ -134,6 +139,7 @@ exports.myCases = handler(async (req, res) => {
 });
 exports.openCase = handler(async (req, res) => {
     const creator = await myCreator(req);
+    await limit('MediaCase', creator, 200);
     return sendSuccess(req, res, await db.MediaCase.create({ ...parse(caseSchema, req.body), creator_id: creator.id }), 201);
 });
 exports.updateCase = handler(async (req, res) => {
@@ -153,6 +159,7 @@ exports.myChannels = listMine('MediaChannel');
 exports.addChannel = handler(async (req, res) => {
     const creator = await myCreator(req);
     const data = parse(channelSchema, req.body);
+    await limit('MediaChannel', creator, 20);
     if (await db.MediaChannel.findOne({ where: { platform: data.platform, external_id: data.external_id } })) {
         throw conflict('That channel is already registered. Contact support if it is yours.');
     }

@@ -180,6 +180,19 @@ exports.reviewBrand = handler(async (req, res) => {
     return sendSuccess(req, res, brand);
 });
 
+exports.bulkReviewBrands = handler(async (req, res) => {
+    const parsed = z.object({ ids: z.array(z.coerce.number().int().positive()).min(1).max(100), status: z.enum(['verified', 'rejected']) }).safeParse(req.body);
+    if (!parsed.success) throw invalid(parsed);
+    const { ids, status } = parsed.data;
+    // Only brands still waiting are decided in bulk; earlier decisions are never overwritten.
+    const waiting = await db.MediaBrand.findAll({ where: { id: ids, status: 'pending' } });
+    for (const brand of waiting) {
+        await decide(req, brand, 'brand.status', 'brand', { status }, 'bulk');
+        await notify(brand.email, `Company check: ${status}`, 'Sign in to your brand dashboard for details.');
+    }
+    return sendSuccess(req, res, { changed: waiting.length, skipped: ids.length - waiting.length });
+});
+
 exports.reviewBrief = handler(async (req, res) => {
     const parsed = briefReview.safeParse(req.body);
     if (!parsed.success) throw invalid(parsed);

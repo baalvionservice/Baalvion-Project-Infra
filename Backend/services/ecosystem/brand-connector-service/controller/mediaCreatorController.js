@@ -48,7 +48,9 @@ exports.saveMine = async (req, res, next) => {
         const parsed = profileSchema.safeParse(req.body);
         if (!parsed.success) return next(invalid(parsed));
         let row = await mine(req);
-        if (row) await row.update(parsed.data);
+        // A different channel is a different claim: an approved creator is checked again.
+        const recheck = row && !['applied', 'screening', 'archived'].includes(row.status) && parsed.data.channel_url !== row.channel_url;
+        if (row) await row.update({ ...parsed.data, ...(recheck ? { status: 'screening' } : {}) });
         else row = await db.MediaCreator.create({ ...parsed.data, user_id: String(req.auth.userId) });
         return sendSuccess(req, res, own(row));
     } catch (err) { return next(err); }
@@ -82,6 +84,27 @@ exports.createFromEnquiry = async (req, res, next) => {
             return created;
         });
         return sendSuccess(req, res, withNext(row), 201);
+    } catch (err) { return next(err); }
+};
+
+const BULK = z.object({ ids: z.array(z.coerce.number().int().positive()).min(1).max(100), status: z.enum(['screening', 'approved', 'onboarding', 'active', 'archived']) });
+
+// Moves many creators one step. Anyone for whom that step is not allowed is skipped, not forced.
+exports.bulk = async (req, res, next) => {
+    try {
+        const parsed = BULK.safeParse(req.body);
+        if (!parsed.success) return next(invalid(parsed));
+        const { ids, status } = parsed.data;
+        const rows = await db.MediaCreator.findAll({ where: { id: ids } });
+        const allowed = rows.filter((row) => nextStatuses(row.status).includes(status));
+        await db.sequelize.transaction(async (t) => {
+            for (const row of allowed) {
+                const before = { status: row.status };
+                await row.update({ status }, { transaction: t });
+                await audit.record(req, { action: 'creator.changed', targetType: 'creator', targetId: row.id, before, after: { status }, note: 'bulk' }, t);
+            }
+        });
+        return sendSuccess(req, res, { changed: allowed.length, skipped: ids.length - allowed.length });
     } catch (err) { return next(err); }
 };
 

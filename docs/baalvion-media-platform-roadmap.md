@@ -91,3 +91,15 @@ Confirm again before relying on any of these.
 - 1000 creators and 1000 brands signed up with no failed requests; all waited for approval
 - Admin, creator and brand screens completed a campaign end to end
 - Not tested: the real login service, real email, real Google, a real server or proxy, long-running load
+
+## Phase 1 of the go-live list
+
+Done and tested: bulk approval, virus scanning (real ClamAV), staff two-factor enforcement, SES or
+SMTP sending (built, off), backup and monitoring scripts (parse-checked only), and the real login
+service end to end (sign up, log in, refresh, password reset, two-factor).
+
+Known and not fixed:
+- The login service accepts any 8-character password, including common ones (identity team's setting).
+- Profile email addresses are not verified, so notices could be aimed at someone else's inbox once
+  email is on. Verify addresses, or send only to the account's verified address, before turning it on.
+- The security review was done by the builder. Have someone independent review it.

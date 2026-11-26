@@ -2,6 +2,7 @@
 const db = require('../models');
 const { AppError } = require('../utils/errors');
 const { permissionsFor } = require('../service/staffPolicy');
+const mfa = require('../service/staffMfa');
 
 // Sets req.staff = { role, permissions } for platform super admins and active staff members.
 const loadStaff = async (req, res, next) => {
@@ -17,9 +18,12 @@ const loadStaff = async (req, res, next) => {
     } catch (err) { return next(err); }
 };
 
-const requireStaff = (permission) => (req, res, next) => {
+const requireStaff = (permission) => async (req, res, next) => {
     if (!req.staff || (permission && !req.staff.permissions.includes(permission))) {
         return next(new AppError('FORBIDDEN', 'You do not have access to this', 403));
+    }
+    if (mfa.required() && !(await mfa.hasMfa(req))) {
+        return next(new AppError('MFA_REQUIRED', 'Set up two-factor sign-in under My security first', 403));
     }
     // Someone impersonating a staff member may look, never act.
     if (req.auth.isImpersonation && req.method !== 'GET') {

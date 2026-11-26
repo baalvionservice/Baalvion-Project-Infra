@@ -136,6 +136,7 @@ export interface Me {
   role: string | null;
   label: string | null;
   permissions: string[];
+  mfa_enforced?: boolean;
 }
 
 export interface StaffMember {
@@ -248,6 +249,11 @@ export const listTickets = (): Promise<Ticket[]> => authorised('/brand-bff/media
 export const readTicket = (id: number): Promise<TicketMessage[]> => authorised(`/brand-bff/media/staff/tickets/${id}`);
 export const updateTicket = (id: number, changes: object) => patch(`/brand-bff/media/staff/tickets/${id}`, changes);
 export const listOutbox = (): Promise<Notice[]> => authorised('/brand-bff/media/staff/outbox');
+
+export const bulkCreators = (ids: number[], status: string): Promise<{ changed: number; skipped: number }> =>
+  authorised('/brand-bff/media-creators/bulk', { method: 'POST', body: JSON.stringify({ ids, status }) });
+export const bulkBrands = (ids: number[], status: string): Promise<{ changed: number; skipped: number }> =>
+  authorised('/brand-bff/media/staff/brands/bulk', { method: 'POST', body: JSON.stringify({ ids, status }) });
 
 export const getMe = (): Promise<Me> => authorised('/brand-bff/staff/me');
 export const listStaff = (): Promise<StaffMember[]> => authorised('/brand-bff/staff');

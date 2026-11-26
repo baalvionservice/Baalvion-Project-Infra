@@ -24,6 +24,7 @@ router.patch('/creator/invites/:id', ctrl.respond);
 
 // Staff
 router.get('/staff/brands', staff('brand.read'), ctrl.listBrands);
+router.post('/staff/brands/bulk', staff('brand.manage'), ctrl.bulkReviewBrands);
 router.patch('/staff/brands/:id', staff('brand.manage'), ctrl.reviewBrand);
 router.get('/staff/briefs', staff('brief.read'), ctrl.listBriefs);
 router.patch('/staff/briefs/:id', staff('brief.manage'), ctrl.reviewBrief);
