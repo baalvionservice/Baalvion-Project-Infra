@@ -74,7 +74,7 @@ export default function ProjectsPage() {
               Our Project Portfolio
             </h1>
             <p className="text-primary-foreground/70 max-w-2xl text-lg leading-relaxed">
-              Baalvion Mining Inc. is building a disciplined portfolio of mineral
+              Baalvion Mining is building a disciplined portfolio of mineral
               projects. Individual projects will be presented here as they are
               formally and publicly disclosed.
             </p>

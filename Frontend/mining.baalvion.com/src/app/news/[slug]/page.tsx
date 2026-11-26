@@ -43,7 +43,7 @@ export async function generateMetadata({
   const description =
     article.seo?.description ??
     article.excerpt ??
-    "Company news and media update from Baalvion Mining Inc.";
+    "Company news and media update from Baalvion Mining";
 
   return {
     title: article.seo?.title ?? article.title,
@@ -53,7 +53,7 @@ export async function generateMetadata({
       title: article.seo?.title ?? article.title,
       description,
       url: `https://mining.baalvion.com/news/${slug}`,
-      siteName: "Baalvion Mining Inc.",
+      siteName: "Baalvion Mining",
       type: "article",
       images: article.coverImage?.url ? [{ url: article.coverImage.url }] : undefined,
     },

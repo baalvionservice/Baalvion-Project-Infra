@@ -76,7 +76,7 @@ export default function GalleryPage() {
               Our Operations in Pictures
             </h1>
             <p className="text-primary-foreground/70 max-w-2xl text-lg leading-relaxed">
-              A visual showcase of Baalvion Mining Inc. — our operations,
+              A visual showcase of Baalvion Mining — our operations,
               facilities, minerals, and people. Official photography is being
               prepared and will be published here in due course.
             </p>

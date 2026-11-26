@@ -12,14 +12,14 @@ import type { ExecutiveProfile } from "@/components/company/ExecutiveProfileCard
 export const metadata: Metadata = {
   title: "Leadership & Governance",
   description:
-    "Meet the leadership behind Baalvion Mining Inc. and learn about our compliance-first corporate governance. Detailed executive bios are pending company disclosure.",
+    "Meet the leadership behind Baalvion Mining and learn about our compliance-first corporate governance. Detailed executive bios are pending company disclosure.",
   alternates: { canonical: "https://mining.baalvion.com/leadership" },
   openGraph: {
     title: "Leadership & Governance",
     description:
-      "Leadership and compliance-first corporate governance at Baalvion Mining Inc.",
+      "Leadership and compliance-first corporate governance at Baalvion Mining",
     url: "https://mining.baalvion.com/leadership",
-    siteName: "Baalvion Mining Inc.",
+    siteName: "Baalvion Mining",
   },
 };
 
@@ -45,7 +45,7 @@ export default function LeadershipPage() {
                 Leadership &amp; Governance
               </h1>
               <p className="max-w-2xl text-lg leading-relaxed text-primary-foreground/80">
-                Baalvion Mining Inc. is led by a team committed to disciplined,
+                Baalvion Mining is led by a team committed to disciplined,
                 compliance-first stewardship of a global mineral trading network.
               </p>
             </div>

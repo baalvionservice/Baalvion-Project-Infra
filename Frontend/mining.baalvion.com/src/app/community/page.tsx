@@ -77,7 +77,7 @@ export default function CommunityPage() {
               Partnering With Host Communities
             </h1>
             <p className="text-primary-foreground/70 max-w-2xl text-lg leading-relaxed">
-              Baalvion Mining Inc. seeks to be a trusted, long-term partner to
+              Baalvion Mining seeks to be a trusted, long-term partner to
               the communities around our operations, creating shared value and
               lasting positive impact.
             </p>

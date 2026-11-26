@@ -1,218 +1,57 @@
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Briefcase,
-  Info,
-  TrendingUp,
-  ShieldCheck,
-  Users,
-  Globe,
-  Mail,
-} from "lucide-react";
-import Link from "next/link";
 import type { Metadata } from "next";
+import { Hero, Section, Shell } from "@/components/corporate/Blocks";
 
 export const metadata: Metadata = {
   title: "Careers",
-  description:
-    "Build your career with Baalvion Mining Inc. Explore our value proposition, life at Baalvion, current opportunities, and how to register your interest.",
+  description: "Careers at Baalvion Mining: quarry, crushing, transport, safety and sales roles from Odisha, India.",
   alternates: { canonical: "https://mining.baalvion.com/careers" },
 };
 
-function PendingDisclosure({ label }: { label?: string }) {
-  return (
-    <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50/60 p-6 flex items-start gap-3 text-slate-500">
-      <Info className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
-      <div>
-        <p className="text-sm font-medium text-slate-600">
-          Information pending company disclosure.
-        </p>
-        {label ? <p className="text-xs text-slate-400 mt-1">{label}</p> : null}
-      </div>
-    </div>
-  );
-}
+const areas = [
+  ["Quarry operations", "Machine operators, drilling and loading teams, and site supervisors."],
+  ["Crushing and quality", "Plant operators, maintenance and material testing."],
+  ["Transport and dispatch", "Drivers, weighbridge and dispatch coordination."],
+  ["Safety and environment", "People who keep our teams and neighbours safe."],
+  ["Sales and tenders", "Quotations, buyer relations and tender documents."],
+  ["Office and accounts", "Administration, compliance and finance."],
+];
 
-const evp = [
-  {
-    icon: TrendingUp,
-    title: "Growth & Development",
-    body: "We aim to support continuous learning and meaningful career progression across technical and leadership paths.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Safety-First Culture",
-    body: "The health and safety of our people comes first in everything we do.",
-  },
-  {
-    icon: Users,
-    title: "Inclusive Workplace",
-    body: "We are building a respectful, diverse, and inclusive environment where everyone can contribute.",
-  },
-  {
-    icon: Globe,
-    title: "Meaningful Impact",
-    body: "Join a company committed to responsible mining and the supply of minerals essential to modern life.",
-  },
+const values = [
+  ["Safety", "Everyone has the right to stop unsafe work."],
+  ["Learning", "We want people to build skills as the company grows."],
+  ["Fairness", "Hiring is on merit, without discrimination."],
 ];
 
 export default function CareersPage() {
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <Navbar />
-
-      <main className="flex-1">
-        <section className="bg-primary text-primary-foreground py-16 lg:py-24 relative overflow-hidden">
-          <div
-            className="absolute right-0 top-0 p-12 opacity-10"
-            aria-hidden="true"
-          >
-            <Briefcase className="h-72 w-72" />
-          </div>
-          <div className="container relative z-10 px-4 md:px-8 max-w-7xl mx-auto space-y-4">
-            <Badge className="bg-secondary/20 text-secondary border-secondary/30 mb-2">
-              Careers
-            </Badge>
-            <h1 className="text-4xl md:text-5xl font-headline font-bold leading-tight max-w-3xl">
-              Build Your Career With Us
-            </h1>
-            <p className="text-primary-foreground/70 max-w-2xl text-lg leading-relaxed">
-              Baalvion Mining Inc. is growing. We are looking for talented,
-              committed people who share our values of safety, integrity, and
-              responsible development.
-            </p>
-          </div>
-        </section>
-
-        <div className="container px-4 md:px-8 max-w-7xl mx-auto py-16 space-y-12">
-          <section aria-labelledby="why-work-here" className="space-y-6">
-            <h2
-              id="why-work-here"
-              className="text-2xl md:text-3xl font-bold text-slate-900"
-            >
-              Why Work Here
-            </h2>
-            <p className="text-slate-600 leading-relaxed max-w-3xl">
-              We are an early-stage, ambitious mining company. That means real
-              ownership, the chance to shape how we build, and a clear sense of
-              purpose. The themes below reflect the kind of employer we are
-              committed to being.
-            </p>
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-              {evp.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Card key={item.title} className="border-none shadow-sm">
-                    <CardContent className="p-6 space-y-3">
-                      <div className="p-3 rounded-xl bg-primary/5 w-fit">
-                        <Icon
-                          className="h-6 w-6 text-primary"
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <h3 className="text-base font-bold text-slate-900">
-                        {item.title}
-                      </h3>
-                      <p className="text-sm text-slate-500 leading-relaxed">
-                        {item.body}
-                      </p>
-                    </CardContent>
-                  </Card>
-                );
-              })}
+    <Shell>
+      <Hero image="road" title="Build your career with us" subtitle="We are an early-stage company. The people who join now help shape how we work." />
+      <Section eyebrow="Working here" title="What we stand for" lead="The kind of employer we intend to be.">
+        <div className="grid gap-6 md:grid-cols-3">
+          {values.map(([title, text]) => (
+            <div key={title} className="border-t-4 border-amber-500 bg-stone-100 p-8">
+              <h3 className="font-headline text-2xl font-bold">{title}</h3>
+              <p className="mt-3 text-slate-600">{text}</p>
             </div>
-          </section>
-
-          <section aria-labelledby="life-at-baalvion" className="space-y-4">
-            <h2
-              id="life-at-baalvion"
-              className="text-2xl md:text-3xl font-bold text-slate-900"
-            >
-              Life at Baalvion
-            </h2>
-            <p className="text-slate-600 leading-relaxed max-w-3xl">
-              Details about our teams, working environment, benefits, and
-              employee experience will be shared here as our organisation grows.
-            </p>
-            <PendingDisclosure label="Team profiles, benefits, locations, and employee stories." />
-          </section>
-
-          <section aria-labelledby="open-positions" className="space-y-4">
-            <h2
-              id="open-positions"
-              className="text-2xl md:text-3xl font-bold text-slate-900"
-            >
-              Open Positions
-            </h2>
-            <Card className="border-none shadow-sm">
-              <CardContent className="p-8 text-center space-y-4">
-                <div className="p-4 rounded-2xl bg-slate-100 w-fit mx-auto">
-                  <Briefcase
-                    className="h-8 w-8 text-slate-400"
-                    aria-hidden="true"
-                  />
-                </div>
-                <h3 className="text-lg font-bold text-slate-900">
-                  No current openings
-                </h3>
-                <p className="text-sm text-slate-500 leading-relaxed max-w-xl mx-auto">
-                  We do not have any advertised vacancies at this time. We
-                  welcome talented professionals to register their interest, and
-                  we will reach out as suitable roles become available.
-                </p>
-              </CardContent>
-            </Card>
-          </section>
-
-          <section aria-labelledby="register-interest" className="space-y-4">
-            <h2
-              id="register-interest"
-              className="text-2xl md:text-3xl font-bold text-slate-900"
-            >
-              Register Your Interest
-            </h2>
-            <p className="text-slate-600 leading-relaxed max-w-3xl">
-              Send us your CV and a short note about your background. We keep
-              expressions of interest on file and consider them as new roles
-              open.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Button asChild className="font-bold h-12 gap-2">
-                <a href="mailto:careers@baalvion.com">
-                  <Mail className="h-4 w-4" /> careers@baalvion.com
-                </a>
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                className="font-bold h-12 border-slate-200"
-              >
-                <Link href="/contact">Contact Us</Link>
-              </Button>
-            </div>
-          </section>
-
-          <section aria-labelledby="equal-opportunity" className="space-y-3">
-            <h2
-              id="equal-opportunity"
-              className="text-xl font-bold text-slate-900"
-            >
-              Equal Opportunity Employer
-            </h2>
-            <p className="text-sm text-slate-500 leading-relaxed max-w-3xl">
-              Baalvion Mining Inc. is committed to being an equal opportunity
-              employer. We make employment decisions on the basis of merit and
-              do not discriminate on the basis of race, religion, gender, age,
-              disability, or any other status protected by applicable law.
-            </p>
-          </section>
+          ))}
         </div>
-      </main>
-
-      <Footer />
-    </div>
+      </Section>
+      <Section dark eyebrow="Areas of work" title="Where you could fit" lead="These are areas of interest, not advertised vacancies.">
+        <div className="grid gap-x-12 md:grid-cols-2 lg:grid-cols-3">
+          {areas.map(([title, text]) => (
+            <div key={title} className="border-t border-white/20 py-8">
+              <h3 className="font-headline text-xl font-bold">{title}</h3>
+              <p className="mt-3 text-slate-300">{text}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
+      <Section eyebrow="Apply" title="Register your interest" lead="There are no advertised openings at the moment. Send your CV and a short note, and we will contact you when a suitable role opens.">
+        <a href="mailto:careers@baalvion.com" className="inline-block bg-amber-500 px-8 py-4 text-sm font-bold uppercase tracking-wider text-slate-950 hover:bg-amber-400">
+          Email careers@baalvion.com
+        </a>
+        <p className="mt-4 text-sm text-slate-500">We never ask applicants to pay a fee.</p>
+      </Section>
+    </Shell>
   );
 }

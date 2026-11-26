@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description:
-    "The terms and conditions governing use of the Baalvion Mining B2B mineral trade, escrow, and KYC platform, including eligibility, fees, liability, governing law, and dispute resolution.",
+    "The terms and conditions governing use of the Baalvion Mining B2B mineral trade and KYC platform, including eligibility, fees, liability, governing law, and dispute resolution.",
   alternates: { canonical: "https://mining.baalvion.com/terms" },
 };
 
@@ -27,7 +27,7 @@ export default function TermsPage() {
             <p className="text-lg text-slate-700">
               These Terms of Service (&quot;Terms&quot;) govern your access to and use of the Baalvion Mining platform
               (the &quot;Platform&quot;), operated by <strong>Baalvion Industries Private Limited</strong> under the
-              brand <strong>Baalvion Mining Inc.</strong> (CIN U43121OD2025PTC048479). By accessing or using the
+              brand <strong>Baalvion Mining</strong> (CIN U43121OD2025PTC048479). By accessing or using the
               Platform you agree to these Terms.
             </p>
 
@@ -76,7 +76,7 @@ export default function TermsPage() {
               <h2 className="text-2xl font-bold text-slate-900 tracking-tight">5. Platform Role (Marketplace Intermediary)</h2>
               <p>
                 The Platform operates as a marketplace and technology intermediary that connects verified buyers and
-                sellers and provides supporting services such as escrow facilitation and KYC. Except where expressly
+                sellers and provides supporting services such as KYC. Except where expressly
                 stated, <strong>we are not a party to the trade contracts</strong> formed between users, do not take
                 title to goods, and do not guarantee the quality, legality, safety, or delivery of any goods or the
                 performance of any counterparty. Users are solely responsible for their own due diligence and contracts.
@@ -84,12 +84,11 @@ export default function TermsPage() {
             </section>
 
             <section className="space-y-4">
-              <h2 className="text-2xl font-bold text-slate-900 tracking-tight">6. Escrow &amp; Payments</h2>
+              <h2 className="text-2xl font-bold text-slate-900 tracking-tight">6. Payments</h2>
               <p>
-                Where escrow and settlement services are offered, funds are handled in accordance with the applicable
-                order or escrow agreement and released subject to the agreed conditions and milestones. Payment
-                processing and escrow may be provided through third-party service providers, whose terms may also apply.
-                You are responsible for ensuring the accuracy of payout and banking information.
+                The Platform does not provide escrow and does not hold funds for trades between users. Buyers and sellers
+                arrange payment directly under their own contract. Fees for Platform services may be processed by
+                third-party payment providers, whose terms may also apply.
               </p>
             </section>
 
@@ -211,7 +210,7 @@ export default function TermsPage() {
 
             <div className="pt-8 border-t">
               <p className="text-xs text-slate-500 italic leading-relaxed">
-                This document is provided for transparency and does not constitute legal advice. Baalvion Mining Inc.
+                This document is provided for transparency and does not constitute legal advice. Baalvion Mining
                 is a brand operated by Baalvion Industries Private Limited, incorporated in India under CIN
                 U43121OD2025PTC048479.
               </p>

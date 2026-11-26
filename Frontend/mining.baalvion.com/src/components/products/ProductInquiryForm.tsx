@@ -88,7 +88,7 @@ export function ProductInquiryForm({ productName }: { productName: string }) {
           title: "Inquiry Sent",
           description:
             json.message ??
-            "A sourcing specialist from Baalvion Mining Inc. will contact you shortly.",
+            "A sourcing specialist from Baalvion Mining will contact you shortly.",
         });
         form.reset();
         return;

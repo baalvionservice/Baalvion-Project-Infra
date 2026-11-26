@@ -73,7 +73,7 @@ export function CookieConsent() {
               </button>
             </div>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Baalvion Mining Inc. uses cookies to run a secure trading environment and, with your consent,
+              Baalvion Mining uses cookies to run a secure trading environment and, with your consent,
               to analyze platform performance. You can accept all, reject non-essential cookies, or manage your
               choices. See our{" "}
               <a href="/cookies" className="text-primary font-bold hover:underline">Cookie Policy</a> and{" "}

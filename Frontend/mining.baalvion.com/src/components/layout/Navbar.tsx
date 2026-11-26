@@ -23,59 +23,11 @@ type NavChild = { label: string; href: string };
 type NavItem = { label: string; href?: string; children?: NavChild[] };
 
 const NAV: NavItem[] = [
-  {
-    label: "About",
-    href: "/about",
-    children: [
-      { label: "About Us", href: "/about" },
-      { label: "Leadership & Governance", href: "/leadership" },
-      { label: "Certifications", href: "/certifications" },
-      { label: "Licenses & Compliance", href: "/licenses" },
-      { label: "Sustainability (ESG)", href: "/esg" },
-      { label: "Health, Safety & Environment", href: "/hse" },
-      { label: "Community & CSR", href: "/community" },
-      { label: "News & Media", href: "/news" },
-    ],
-  },
-  {
-    label: "Operations",
-    href: "/operations",
-    children: [
-      { label: "Mining Operations", href: "/operations" },
-      { label: "Mine Sites", href: "/mine-sites" },
-      { label: "Equipment & Fleet", href: "/equipment" },
-      { label: "Quality Control", href: "/quality" },
-      { label: "Supply Chain", href: "/supply-chain" },
-      { label: "Logistics", href: "/logistics" },
-      { label: "Projects", href: "/projects" },
-    ],
-  },
-  {
-    label: "Quarry",
-    href: "/quarry",
-    children: [
-      { label: "Quarry Overview", href: "/quarry" },
-      { label: "Locations", href: "/quarry/locations" },
-      { label: "Capabilities", href: "/quarry/capabilities" },
-      { label: "Production", href: "/quarry/production" },
-      { label: "Equipment & Machinery", href: "/quarry/equipment" },
-      { label: "Safety Programs", href: "/quarry/safety" },
-      { label: "Environmental", href: "/quarry/environmental" },
-      { label: "Rehabilitation", href: "/quarry/rehabilitation" },
-    ],
-  },
+  { label: "About", href: "/about" },
+  { label: "Our Quarry", href: "/quarry" },
   { label: "Products", href: "/products" },
-  {
-    label: "Investors",
-    href: "/investors",
-    children: [
-      { label: "Investor Relations", href: "/investors" },
-      { label: "Corporate Documents", href: "/corporate-documents" },
-      { label: "Leadership & Governance", href: "/leadership" },
-      { label: "Licenses & Compliance", href: "/licenses" },
-      { label: "ESG Reporting", href: "/esg" },
-    ],
-  },
+  { label: "Services", href: "/services" },
+  { label: "Safety & Community", href: "/responsibility" },
   { label: "Careers", href: "/careers" },
   { label: "Contact", href: "/contact" },
 ];
@@ -93,16 +45,15 @@ export function Navbar() {
     <nav className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shadow-sm" role="navigation" aria-label="Main Navigation">
       <div className="container flex h-16 items-center justify-between px-4 md:px-8 max-w-7xl mx-auto gap-4">
         <div className="flex items-center gap-6 shrink-0">
-          <Link href="/" className="flex items-center gap-2" aria-label="Baalvion Mining Inc. Home">
-            <div className="bg-primary rounded-lg p-1.5" aria-hidden="true">
-              <Globe className="h-6 w-6 text-primary-foreground" />
-            </div>
+          <Link href="/" className="flex items-center gap-2" aria-label="Baalvion Mining. Home">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+<img src="/logo.svg" alt="" className="h-10 w-10" />
             <div className="flex flex-col">
-              <span className="font-headline text-lg md:text-xl font-bold tracking-tight text-primary leading-none">
-                Baalvion <span className="text-secondary">Mining Inc.</span>
+              <span className="font-headline text-lg md:text-xl font-bold tracking-tight text-slate-950 leading-none">
+                Baalvion <span className="text-amber-600">Mining</span>
               </span>
               <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter hidden sm:block">
-                Mining · Quarry · Minerals · Logistics
+                Quarry · Crushed stone · Supply
               </span>
             </div>
           </Link>
@@ -134,31 +85,9 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-2 md:gap-3 flex-1 justify-end">
-          <form onSubmit={handleSearchSubmit} className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-md border bg-muted/50 text-muted-foreground hover:bg-muted transition-colors w-full max-w-[180px] group focus-within:ring-2 focus-within:ring-primary/20">
-            <Search className="h-4 w-4 shrink-0 group-focus-within:text-primary transition-colors" aria-hidden="true" />
-            <input
-              type="search"
-              placeholder="Search..."
-              className="bg-transparent border-none text-xs w-full focus:outline-none placeholder:text-muted-foreground/60"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Search the site"
-            />
-          </form>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => window.location.assign(sharedSignInUrl())}
-            className="hidden sm:flex h-9 gap-2 border-primary text-primary hover:bg-primary/5"
-            aria-label="Sign In"
-          >
-            <User className="h-4 w-4" aria-hidden="true" /> Sign In
-          </Button>
           <Link href="/contact" className="hidden md:block">
-            <Button size="sm" className="h-9 bg-secondary text-secondary-foreground hover:bg-secondary/90 font-bold">
-              Get in touch
+            <Button size="sm" className="h-9 bg-amber-500 text-slate-950 hover:bg-amber-400 font-bold">
+              Send enquiry
             </Button>
           </Link>
 
@@ -172,12 +101,13 @@ export function Navbar() {
             <SheetContent side="right" className="w-[320px] p-0 flex flex-col">
               <SheetTitle className="sr-only">Mobile Navigation</SheetTitle>
               <SheetDescription className="sr-only">Browse the Baalvion corporate site</SheetDescription>
-              <div className="p-6 border-b bg-primary text-white">
+              <div className="p-6 border-b bg-slate-950 text-white">
                 <div className="flex items-center gap-2">
-                  <Globe className="h-6 w-6 text-secondary" />
-                  <span className="font-headline text-xl font-bold">Baalvion Mining Inc.</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+<img src="/logo.svg" alt="" className="h-8 w-8" />
+                  <span className="font-headline text-xl font-bold">Baalvion Mining</span>
                 </div>
-                <p className="text-[10px] text-primary-foreground/60 uppercase font-bold tracking-widest mt-1">Mining · Quarry · Minerals · Logistics</p>
+                <p className="text-[10px] text-primary-foreground/60 uppercase font-bold tracking-widest mt-1">Quarry · Crushed stone · Supply</p>
               </div>
               <div className="flex-1 overflow-y-auto p-4">
                 <Accordion type="multiple" className="w-full">
@@ -199,11 +129,8 @@ export function Navbar() {
                   )}
                 </Accordion>
                 <div className="pt-6 space-y-3">
-                  <Link href="/login" className="block">
-                    <Button variant="outline" className="w-full justify-start h-12 border-primary text-primary"><User className="mr-3 h-5 w-5" /> Sign In</Button>
-                  </Link>
                   <Link href="/contact" className="block">
-                    <Button className="w-full justify-start h-12 bg-secondary text-secondary-foreground"><Globe className="mr-3 h-5 w-5" /> Get in touch</Button>
+                    <Button className="w-full justify-start h-12 bg-secondary text-amber-600-foreground"><Globe className="mr-3 h-5 w-5" /> Get in touch</Button>
                   </Link>
                 </div>
               </div>

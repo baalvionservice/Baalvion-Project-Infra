@@ -130,7 +130,7 @@ export default function DataProcessingAddendumPage() {
 
             <div className="pt-8 border-t">
               <p className="text-xs text-slate-500 italic leading-relaxed">
-                This document is provided for transparency and does not constitute legal advice. Baalvion Mining Inc.
+                This document is provided for transparency and does not constitute legal advice. Baalvion Mining
                 is a brand operated by Baalvion Industries Private Limited, incorporated in India under CIN
                 U43121OD2025PTC048479.
               </p>

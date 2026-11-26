@@ -15,14 +15,14 @@ import { EmptyState } from "@/components/common/PendingDisclosure";
 export const metadata: Metadata = {
   title: "News & Media",
   description:
-    "Company news, press releases and media updates from Baalvion Mining Inc. Releases are published here as they are issued by management.",
+    "Company news, press releases and media updates from Baalvion Mining. Releases are published here as they are issued by management.",
   alternates: { canonical: "https://mining.baalvion.com/news" },
   openGraph: {
     title: "News & Media",
     description:
-      "Company news, press releases and media updates from Baalvion Mining Inc.",
+      "Company news, press releases and media updates from Baalvion Mining",
     url: "https://mining.baalvion.com/news",
-    siteName: "Baalvion Mining Inc.",
+    siteName: "Baalvion Mining",
   },
 };
 
@@ -58,7 +58,7 @@ export default async function NewsPage() {
             </h1>
             <p className="text-primary-foreground/70 max-w-2xl text-lg leading-relaxed">
               Press releases, announcements and media updates from Baalvion
-              Mining Inc., published as they are issued.
+              Mining, published as they are issued.
             </p>
           </div>
         </section>

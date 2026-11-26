@@ -6,14 +6,14 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Trade Solutions",
   description:
-    "End-to-end technology solutions for global mineral trade: AI compliance verification, RFQ procurement, logistics tracking, and secure escrow settlement.",
+    "End-to-end technology solutions for global mineral trade: AI compliance verification, RFQ procurement, and logistics tracking.",
   alternates: { canonical: "https://mining.baalvion.com/solutions" },
   openGraph: {
     title: "Trade Solutions",
     description:
       "End-to-end technology solutions for global mineral trade: AI compliance, RFQ, logistics, and secure settlement.",
     url: "https://mining.baalvion.com/solutions",
-    siteName: "Baalvion Mining Inc.",
+    siteName: "Baalvion Mining",
   },
 };
 
@@ -27,7 +27,7 @@ export default function SolutionsPage() {
             Industrial Solutions for Global Trade
           </h1>
           <p className="text-xl text-muted-foreground leading-relaxed">
-            Baalvion Mining Inc. provides end-to-end technology solutions tailored for the mining and mineral sectors.
+            Baalvion Mining provides end-to-end technology solutions tailored for the mining and mineral sectors.
           </p>
         </div>
 
@@ -35,7 +35,7 @@ export default function SolutionsPage() {
           {[
             {
               title: "Procurement Optimization",
-              desc: "Digitize your supply chain with automated RFQs and competitive bidding from verified global sellers.",
+              desc: "Digitize your supply chain with automated RFQs and competitive bidding between sellers.",
               icon: <BarChart3 className="h-8 w-8 text-secondary" />
             },
             {
@@ -47,11 +47,6 @@ export default function SolutionsPage() {
               title: "Global Logistics Network",
               desc: "Integrated tracking for bulk shipments across sea, rail, and land with real-time ETA updates.",
               icon: <Truck className="h-8 w-8 text-secondary" />
-            },
-            {
-              title: "Secure Settlement",
-              desc: "Escrow-based payments protect both buyers and sellers, ensuring funds are released only upon successful inspection.",
-              icon: <Globe className="h-8 w-8 text-secondary" />
             }
           ].map((solution, i) => (
             <div key={i} className="flex gap-6">

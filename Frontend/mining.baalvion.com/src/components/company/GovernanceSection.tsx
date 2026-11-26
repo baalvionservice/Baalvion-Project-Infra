@@ -45,7 +45,7 @@ export function GovernanceSection() {
           Corporate Governance
         </h2>
         <p className="max-w-3xl text-muted-foreground">
-          Baalvion Mining Inc. is committed to disciplined, compliance-first
+          Baalvion Mining is committed to disciplined, compliance-first
           governance appropriate to a global B2B mineral trading and commodity
           supply network.
         </p>

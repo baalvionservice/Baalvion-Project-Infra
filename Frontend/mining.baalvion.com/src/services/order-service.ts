@@ -1,5 +1,5 @@
 /**
- * @fileOverview Order Service for Baalvion Mining Inc.
+ * @fileOverview Order Service for Baalvion Mining
  * Handles bulk purchase orders and escrow state.
  */
 

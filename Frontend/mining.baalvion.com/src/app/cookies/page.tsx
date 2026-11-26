@@ -26,8 +26,7 @@ export default function CookiePolicyPage() {
         <section className="container px-4 md:px-8 max-w-4xl mx-auto py-12">
           <div className="bg-white p-8 md:p-12 rounded-xl shadow-sm space-y-10 text-slate-600 leading-relaxed">
             <p className="text-lg text-slate-700">
-              This Cookie Policy explains how Baalvion Industries Private Limited (operating the brand Baalvion Mining
-              Inc.) uses cookies and similar technologies on the Baalvion Mining platform (the &quot;Platform&quot;).
+              This Cookie Policy explains how Baalvion Industries Private Limited (operating the brand Baalvion Mining) uses cookies and similar technologies on the Baalvion Mining platform (the &quot;Platform&quot;).
               It should be read together with our{" "}
               <Link href="/privacy" className="text-primary font-semibold underline">Privacy Policy</Link>.
             </p>
@@ -119,7 +118,7 @@ export default function CookiePolicyPage() {
 
             <div className="pt-8 border-t">
               <p className="text-xs text-slate-500 italic leading-relaxed">
-                This document is provided for transparency and does not constitute legal advice. Baalvion Mining Inc.
+                This document is provided for transparency and does not constitute legal advice. Baalvion Mining
                 is a brand operated by Baalvion Industries Private Limited, incorporated in India under CIN
                 U43121OD2025PTC048479.
               </p>
