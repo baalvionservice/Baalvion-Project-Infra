@@ -46,7 +46,7 @@ module.exports = {
         // whose UnifiedAnalytics.tsx calls cms-service from the browser -- the other
         // REVALIDATE_WEBHOOKS sites (about-baalvion, baalvion-ir) only read cms-service
         // server-side and don't need a CORS entry.
-        CORS_ORIGINS: 'https://lawelitenetwork.com,https://imperialpedia.com,https://www.amarisemaisonavenue.com',
+        CORS_ORIGINS: 'https://baalvion.com,https://www.baalvion.com,https://admin.baalvion.com,https://auth.baalvion.com,https://jobs.baalvion.com,https://about.baalvion.com,https://ir.baalvion.com,https://canwemarry.baalvion.com,https://trade.baalvion.com,https://ships.baalvion.com,https://signal.baalvion.com,https://baalvionstack.com,https://proxy.baalvionstack.com,https://amarisemaisonavenue.com,https://www.amarisemaisonavenue.com,https://imperialpedia.com,https://www.imperialpedia.com,https://lawelitenetwork.com,https://www.lawelitenetwork.com,https://marketunderworld.com,https://www.marketunderworld.com,https://community.marketunderworld.com',
       },
     },
     svc('imperialpedia-service', 'knowledge/imperialpedia-service',3004),
@@ -60,7 +60,7 @@ module.exports = {
       env: {
         NODE_ENV: 'production',
         PORT: '3015',
-        CORS_ORIGINS: 'https://lawelitenetwork.com,https://admin.baalvion.com',
+        CORS_ORIGINS: 'https://baalvion.com,https://www.baalvion.com,https://admin.baalvion.com,https://auth.baalvion.com,https://jobs.baalvion.com,https://about.baalvion.com,https://ir.baalvion.com,https://canwemarry.baalvion.com,https://trade.baalvion.com,https://ships.baalvion.com,https://signal.baalvion.com,https://baalvionstack.com,https://proxy.baalvionstack.com,https://amarisemaisonavenue.com,https://www.amarisemaisonavenue.com,https://imperialpedia.com,https://www.imperialpedia.com,https://lawelitenetwork.com,https://www.lawelitenetwork.com,https://marketunderworld.com,https://www.marketunderworld.com,https://community.marketunderworld.com',
       },
     },
     // news-service. Public News API for baalvion-intelligence (signal.baalvion.com), reached via
@@ -72,7 +72,7 @@ module.exports = {
       env: {
         NODE_ENV: 'production',
         PORT: '3045',
-        CORS_ORIGINS: 'https://signal.baalvion.com',
+        CORS_ORIGINS: 'https://baalvion.com,https://www.baalvion.com,https://admin.baalvion.com,https://auth.baalvion.com,https://jobs.baalvion.com,https://about.baalvion.com,https://ir.baalvion.com,https://canwemarry.baalvion.com,https://trade.baalvion.com,https://ships.baalvion.com,https://signal.baalvion.com,https://baalvionstack.com,https://proxy.baalvionstack.com,https://amarisemaisonavenue.com,https://www.amarisemaisonavenue.com,https://imperialpedia.com,https://www.imperialpedia.com,https://lawelitenetwork.com,https://www.lawelitenetwork.com,https://marketunderworld.com,https://www.marketunderworld.com,https://community.marketunderworld.com',
         INTERNAL_API_KEY: process.env.INTERNAL_API_KEY || '',
       },
     },

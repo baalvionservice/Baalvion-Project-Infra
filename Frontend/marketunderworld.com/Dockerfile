@@ -8,7 +8,7 @@
 # box, so there is nothing to bake in — and nothing to get silently wrong the way a bare ARG
 # does when it has no matching ENV.
 FROM node:26.9-alpine AS base
-RUN corepack enable
+RUN npm install -g corepack && corepack enable
 WORKDIR /repo
 
 FROM base AS pruner
