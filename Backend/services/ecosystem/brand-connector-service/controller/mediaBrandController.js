@@ -1,6 +1,7 @@
 'use strict';
 const { z } = require('zod');
 const db = require('../models');
+const { teamNotice } = require('../service/teamNotice');
 const { accountEmail } = require('../service/accountEmail');
 const { findPage } = require('../utils/page');
 const audit = require('../service/audit');
@@ -70,7 +71,11 @@ exports.saveMine = handler(async (req, res) => {
     // Company details are the owner's to change.
     if (access && access.role !== 'owner') throw new AppError('FORBIDDEN', 'Only the company owner can change these details', 403);
     let brand = access ? access.brand : null;
-    if (!brand) return sendSuccess(req, res, await db.MediaBrand.create({ ...parsed.data, user_id: String(req.auth.userId) }), 201);
+    if (!brand) {
+        const created = await db.MediaBrand.create({ ...parsed.data, user_id: String(req.auth.userId) });
+        await teamNotice('brand waiting for verification');
+        return sendSuccess(req, res, created, 201);
+    }
     // A different name or website is a different claim, so it is checked again.
     const reverify = ['company_name', 'website'].some((k) => parsed.data[k] !== brand[k]);
     await brand.update({ ...parsed.data, ...(reverify ? { status: 'pending' } : {}) });

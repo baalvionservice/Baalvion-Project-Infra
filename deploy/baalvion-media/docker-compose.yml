@@ -10,6 +10,8 @@ services:
       PORT: 3006
       NODE_ENV: production
       MEDIA_ONLY: "true"
+      MEDIA_TEAM_EMAIL: ${MEDIA_TEAM_EMAIL:-}
+      MEDIA_REQUIRE_VERIFIED_EMAIL: ${MEDIA_REQUIRE_VERIFIED_EMAIL:-false}
       STAFF_REQUIRE_MFA: ${STAFF_REQUIRE_MFA:-true}
       AUTH_API_URL: ${AUTH_PROXY_TARGET:?}
       CLAMAV_HOST: clamav

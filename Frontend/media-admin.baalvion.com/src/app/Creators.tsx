@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { bulkCreators, listAudit, updateCreator, when, type AuditEvent, type Creator, type Me } from '@/lib/api';
 import { Pager, usePaged } from '@/lib/usePaged';
+import { ExportButton } from './ExportButton';
 
 export function Creators({ me }: { me: Me }) {
   const [status, setStatus] = useState('applied');
@@ -57,6 +58,7 @@ export function Creators({ me }: { me: Me }) {
     <>
       <div className="title">
         <h1>Creators</h1>
+        {canManage && <ExportButton kind="creators" />}
         <button onClick={load}>Refresh</button>
       </div>
       <div className="filters">

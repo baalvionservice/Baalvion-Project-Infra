@@ -82,6 +82,14 @@ export async function finishEnrolment(challengeToken: string, code: string) {
 export const enableMfa = (): Promise<Enrolment> => authorised('/auth-bff/mfa/enable', { method: 'POST' });
 export const confirmMfa = (code: string) => authorised('/auth-bff/mfa/verify', { method: 'POST', body: JSON.stringify({ code }) });
 
+export async function downloadExport(kind: string) {
+  const res = await fetch(`/brand-bff/media/staff/export/${kind}`, { headers: { Authorization: `Bearer ${accessToken}` } });
+  if (!res.ok) throw new ApiError('Could not download. Refresh and try again.', res.status);
+  const url = URL.createObjectURL(await res.blob());
+  Object.assign(document.createElement('a'), { href: url, download: `${kind}.csv` }).click();
+  URL.revokeObjectURL(url);
+}
+
 export async function openDocument(id: number, filename: string) {
   const res = await fetch(`/brand-bff/media/staff/documents/${id}`, { headers: { Authorization: `Bearer ${accessToken}` } });
   if (!res.ok) throw new ApiError('Could not open the document. Refresh and try again.', res.status);

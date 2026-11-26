@@ -1,6 +1,7 @@
 'use strict';
 const { z } = require('zod');
 const db = require('../models');
+const { teamNotice } = require('../service/teamNotice');
 const { findPage } = require('../utils/page');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
@@ -32,6 +33,7 @@ exports.submit = async (req, res, next) => {
         }
         const { consent, ...data } = parsed.data;
         const row = await db.Enquiry.create(data);
+        await teamNotice(data.type === 'membership' ? 'membership application' : 'message');
         return sendSuccess(req, res, { id: row.id }, 201);
     } catch (err) { return next(err); }
 };

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { bulkBrands, fetchData, reviewBrand, reviewBrief, type Brand, type Brief, type Me } from '@/lib/api';
 import { Pager, usePaged } from '@/lib/usePaged';
+import { ExportButton } from './ExportButton';
 
 function Filter({ value, onChange, options, search, onSearch }: { value: string; onChange: (v: string) => void; options: string[]; search: string; onSearch: (v: string) => void }) {
   return (
@@ -33,7 +34,7 @@ export function Brands({ me }: { me: Me }) {
 
   return (
     <>
-      <div className="title"><h1>Brands</h1><button onClick={() => run()}>Refresh</button></div>
+      <div className="title"><h1>Brands</h1>{canManage && <ExportButton kind="brands" />}<button onClick={() => run()}>Refresh</button></div>
       <p className="muted">Check that the website belongs to the company and the email is on its domain before verifying.</p>
       {error && <p role="alert" className="error">{error}</p>}
       <Filter value={status} onChange={setStatus} options={['pending', 'verified', 'rejected']} search={search} onSearch={setSearch} />

@@ -13,10 +13,15 @@ const accountEmail = async (req, typed, fetcher = fetch) => {
         });
         if (response.ok) {
             const body = await response.json();
-            const { email } = body.data || body;
+            const { email, emailVerified } = body.data || body;
+            // Off until the verification email has been tested on the live site.
+            if (email && process.env.MEDIA_REQUIRE_VERIFIED_EMAIL === 'true' && emailVerified !== true) {
+                throw new AppError('EMAIL_NOT_VERIFIED', 'Please verify your email address first. Check your inbox.', 403);
+            }
             if (email) return email;
         }
     } catch (err) {
+        if (err instanceof AppError) throw err;
         console.error('[BrandConnector] could not read the account email:', err.message);
     }
     throw new AppError('UNAVAILABLE', 'We could not confirm your account just now. Please try again.', 503);

@@ -35,8 +35,8 @@ export const LEGAL_PAGES: LegalPage[] = [
         'Providers that host the service and send email act on our behalf. Fonts are loaded from Google, so Google receives your IP address when a page loads.',
         'We do not sell your personal data.',
       ]],
-      ['How long we keep it', ['[To be decided: retention period for applications, messages and accounts.]']],
-      ['Your choices', ['Signed-in users can download their data and ask for deletion on the privacy page of their account. We act on deletion requests within 7 days, and tell you what the law requires us to keep.', 'You can also ask to correct your data or withdraw consent, or send privacy questions and complaints. ' + reach, '[To be added: named grievance officer and response time under India’s Digital Personal Data Protection Act, and rights for other countries served.]']],
+      ['How long we keep it', ['We have not yet fixed set periods. We keep records while your request or account is active and while the law requires it. You can ask us to delete your data.']],
+      ['Your choices', ['Signed-in users can download their data and ask for deletion on the privacy page of their account. We act on deletion requests within 7 days, and tell you what the law requires us to keep.', 'You can also ask to correct your data or withdraw consent, or send privacy questions and complaints. ' + reach]],
       ['Children', ['Our forms are for adults. A parent or guardian must write to us for anyone under 18.']],
     ],
   },
@@ -51,7 +51,7 @@ export const LEGAL_PAGES: LegalPage[] = [
       ['Your responsibilities', ['Give accurate information, use only content you have the right to use, and follow the rules of each platform you publish on.']],
       ['Your content', ['You keep ownership of your content. Any licence we or a brand need is set out in the written agreement for that work.']],
       ['Acceptable use', ['No fake engagement, impersonation, unlawful content, or attempts to break or overload the service.']],
-      ['Liability and disputes', ['[To be drafted by counsel: limitation of liability, governing law, courts and dispute process.]']],
+      ['Questions and disputes', ['Write to us through the contact page first so we can try to resolve it. Further terms on liability, governing law and disputes are still being prepared.']],
     ],
   },
   {
@@ -73,7 +73,7 @@ export const LEGAL_PAGES: LegalPage[] = [
       ['If your work appears here without permission', [reach]],
       ['Include', ['Your name and contact details, the work you own, the page address where it appears, a statement that you own the rights or act for the owner, and that your notice is accurate.']],
       ['Content on other platforms', ['We cannot remove videos from YouTube or any other platform. Use that platform’s own copyright tool.']],
-      ['What happens next', ['We review the notice and may remove the material while we check it. [To be added: designated contact and response time.]']],
+      ['What happens next', ['We review the notice and may remove the material while we check it.']],
     ],
   },
   {

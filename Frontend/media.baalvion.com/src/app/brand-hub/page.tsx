@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Deliverables } from '@/components/media/Deliverables';
 import { Messages } from '@/components/media/Messages';
+import { TermsBanner } from '@/components/media/TermsBanner';
 import { JoinTeam, Team } from './Team';
 import { DocumentUpload } from '@/components/media/DocumentUpload';
 import { action, apiMessage, card, field } from '@/components/media/dashboard';
@@ -97,6 +98,7 @@ export default function BrandHubPage() {
 
         {brand !== undefined && (
           <>
+            <TermsBanner />
             <section className="rounded-3xl bg-primary p-6">
               <p className="text-2xl font-bold">{brand ? `${brand.company_name}: ${brand.status}` : 'Tell us about your company'}</p>
               <p className="mt-1 text-sm text-white/80">

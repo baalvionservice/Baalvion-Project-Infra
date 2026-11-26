@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { baalvion } from '@/lib/baalvion';
 import { NICHES } from '@/lib/media/content';
 import { DocumentUpload } from '@/components/media/DocumentUpload';
+import { TermsBanner } from '@/components/media/TermsBanner';
 import { Business } from './Business';
 import { Academy, Referrals } from './Growth';
 import { YouTubeConnect } from './YouTubeConnect';
@@ -82,6 +83,7 @@ export default function StudioPage() {
 
         {data && (
           <>
+            <TermsBanner />
             <section className="rounded-3xl bg-primary p-6 md:p-8">
               {profile ? (
                 <>

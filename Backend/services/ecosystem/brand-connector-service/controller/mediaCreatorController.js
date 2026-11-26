@@ -1,6 +1,7 @@
 'use strict';
 const { z } = require('zod');
 const db = require('../models');
+const { teamNotice } = require('../service/teamNotice');
 const { accountEmail } = require('../service/accountEmail');
 const { findPage } = require('../utils/page');
 const audit = require('../service/audit');
@@ -53,7 +54,10 @@ exports.saveMine = async (req, res, next) => {
         // A different channel is a different claim: an approved creator is checked again.
         const recheck = row && !['applied', 'screening', 'archived'].includes(row.status) && parsed.data.channel_url !== row.channel_url;
         if (row) await row.update({ ...parsed.data, ...(recheck ? { status: 'screening' } : {}) });
-        else row = await db.MediaCreator.create({ ...parsed.data, user_id: String(req.auth.userId) });
+        else {
+            row = await db.MediaCreator.create({ ...parsed.data, user_id: String(req.auth.userId) });
+            await teamNotice('creator waiting for approval');
+        }
         return sendSuccess(req, res, own(row));
     } catch (err) { return next(err); }
 };

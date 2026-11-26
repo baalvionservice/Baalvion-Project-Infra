@@ -2,6 +2,8 @@
 const { Router, raw } = require('express');
 const community = require('../controller/mediaCommunityController');
 const retention = require('../service/retention');
+const exportsController = require('../controller/mediaExportController');
+const consent = require('../controller/mediaConsentController');
 const account = require('../controller/mediaAccountController');
 const documents = require('../controller/mediaDocumentController');
 const youtube = require('../controller/mediaYoutubeController');
@@ -72,6 +74,10 @@ router.post('/staff/retention', staff('staff.manage'), async (req, res, next) =>
         return res.json({ success: true, data: results });
     } catch (err) { return next(err); }
 });
+
+router.get('/account/consent', consent.status);
+router.post('/account/consent', consent.accept);
+router.get('/staff/export/:kind', staff(), exportsController.download);
 
 // Staff
 router.get('/staff/creator-options', staff('directory.read'), ops.creatorOptions);

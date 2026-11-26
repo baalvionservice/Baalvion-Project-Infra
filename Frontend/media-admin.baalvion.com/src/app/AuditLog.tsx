@@ -1,5 +1,6 @@
 'use client';
 
+import { ExportButton } from './ExportButton';
 import { useEffect, useState } from 'react';
 import { listAudit, when, type AuditEvent } from '@/lib/api';
 
@@ -13,7 +14,7 @@ export function AuditLog() {
 
   return (
     <>
-      <div className="title"><h1>Audit log</h1></div>
+      <div className="title"><h1>Audit log</h1><ExportButton kind="audit" /></div>
       <p className="muted">The latest 200 changes made by staff.</p>
       {error && <p role="alert" className="error">{error}</p>}
       {events?.length === 0 && <p className="muted">Nothing recorded yet.</p>}
