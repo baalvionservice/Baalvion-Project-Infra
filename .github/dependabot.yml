@@ -44,6 +44,9 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # Workflows pin two different majors of this one, and a grouped update moves the
+      # newer pins backwards. Upgrade it by hand.
+      - dependency-name: "pnpm/action-setup"
     groups:
       actions:
         patterns: ["*"]
