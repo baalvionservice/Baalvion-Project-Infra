@@ -584,7 +584,7 @@
       </style>
 
       <!-- Adsense -->
-      <meta name="google-adsense-account" content="ca-pub-8170643011469769">
+      <meta name="google-adsense-account" content="ca-pub-8968452296456450">
       <script>
       (function(){
          var done = false, evs = ['scroll', 'mousemove', 'touchstart', 'keydown', 'click'];
@@ -593,7 +593,7 @@
             evs.forEach(function(e){ removeEventListener(e, load); });
             var s = document.createElement('script');
             s.async = true; s.crossOrigin = 'anonymous';
-            s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8170643011469769';
+            s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8968452296456450';
             document.head.appendChild(s);
          }
          evs.forEach(function(e){ addEventListener(e, load, {once: true, passive: true}); });
