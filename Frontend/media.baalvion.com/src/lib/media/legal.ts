@@ -32,7 +32,7 @@ export const LEGAL_PAGES: LegalPage[] = [
         'Our use of information received from Google APIs follows the Google API Services User Data Policy, including its Limited Use requirements.',
       ]],
       ['Who else receives it', [
-        'Providers that host the service and send email act on our behalf. Fonts are loaded from Google, so Google receives your IP address when a page loads.',
+        'Providers that host the service and send email act on our behalf.',
         'We do not sell your personal data.',
       ]],
       ['How long we keep it', ['We have not yet fixed set periods. We keep records while your request or account is active and while the law requires it. You can ask us to delete your data.']],

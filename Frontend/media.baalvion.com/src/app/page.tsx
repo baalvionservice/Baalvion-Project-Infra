@@ -20,12 +20,12 @@ const steps = [
 ];
 
 const nicheColours = [
-  'from-violet-600 to-indigo-950',
-  'from-sky-500 to-blue-950',
-  'from-rose-500 to-rose-950',
-  'from-fuchsia-500 to-purple-950',
-  'from-amber-500 to-orange-950',
-  'from-teal-500 to-slate-950',
+  'from-violet-700 to-indigo-950',
+  'from-sky-700 to-blue-950',
+  'from-rose-700 to-rose-950',
+  'from-fuchsia-700 to-purple-950',
+  'from-amber-700 to-orange-950',
+  'from-teal-700 to-slate-950',
 ];
 
 export default function HomePage() {
@@ -55,7 +55,7 @@ export default function HomePage() {
           {promises.map(([title, text]) => (
             <li key={title} className="rounded-2xl bg-white/10 p-7">
               <h3 className="text-2xl leading-tight">{title}</h3>
-              <p className="mt-3 text-sm text-white/80">{text}</p>
+              <p className="mt-3 text-sm text-white">{text}</p>
             </li>
           ))}
         </ul>
@@ -108,7 +108,7 @@ export default function HomePage() {
             <li key={niche.slug}>
               <Link href={`/niches/${niche.slug}`} className={`flex h-56 flex-col justify-end rounded-3xl bg-gradient-to-br p-7 transition-transform hover:-translate-y-1 ${nicheColours[index % nicheColours.length]}`}>
                 <h3 className="text-3xl">{niche.name}</h3>
-                <p className="mt-2 text-sm text-white/80">{niche.intro}</p>
+                <p className="mt-2 text-sm text-white">{niche.intro}</p>
               </Link>
             </li>
           ))}

@@ -51,6 +51,26 @@ function userFromToken(token: string): User | null {
   };
 }
 
+// A visitor who has never signed in here is not asked to restore a session on public pages,
+// which otherwise logs a failed request on every visit. Private pages always check.
+const HINT = 'bm-signed-in';
+const PRIVATE = /^\/(studio|brand-hub|help-desk|my-data|account|dashboard|onboarding|admin|campaigns|settings)(\/|$)/;
+const remember = (signedIn: boolean) => {
+  try {
+    if (signedIn) localStorage.setItem(HINT, '1');
+    else localStorage.removeItem(HINT);
+  } catch {
+    /* storage blocked: private pages still check */
+  }
+};
+const worthRestoring = () => {
+  try {
+    return PRIVATE.test(window.location.pathname) || localStorage.getItem(HINT) === '1';
+  } catch {
+    return true;
+  }
+};
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -61,17 +81,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     (async () => {
       try {
+        if (!worthRestoring()) return;
         const res = await fetch(`${AUTH_URL}/refresh`, {
           method: 'POST',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
         });
+        if (res.status === 401) remember(false);
         if (cancelled || !res.ok) return;
         const json = await res.json().catch(() => ({}));
         const data = json.data ?? json;
         const at: string | undefined = data.accessToken ?? data.token;
         if (at) {
           brandTokenStore.set(at);
+      remember(true);
           setCurrentUser(userFromToken(at));
         }
       } catch {
@@ -103,6 +126,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const at: string | undefined = data.accessToken ?? data.token;
       if (!at) throw new Error('Login failed.');
       brandTokenStore.set(at);
+      remember(true);
       setCurrentUser(userFromToken(at));
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Login failed';
@@ -131,6 +155,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const at: string | undefined = data.accessToken ?? data.token;
       if (!at) throw new Error('Registration failed.');
       brandTokenStore.set(at);
+      remember(true);
       setCurrentUser(userFromToken(at));
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Registration failed';
@@ -142,6 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    remember(false);
     try {
       await fetch(`${AUTH_URL}/logout`, {
         method: 'POST',

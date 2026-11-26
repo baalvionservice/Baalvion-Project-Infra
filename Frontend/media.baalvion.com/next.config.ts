@@ -38,6 +38,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // Send title and description in the page head for every visitor, not streamed in later.
+  htmlLimitedBots: /.*/,
   outputFileTracingRoot: path.join(__dirname, '../../'),
   // Keep the server-only Genkit + OpenTelemetry runtime external so Next leaves it as a runtime
   // require() instead of bundling and statically analysing its dynamic `require(expr)` calls

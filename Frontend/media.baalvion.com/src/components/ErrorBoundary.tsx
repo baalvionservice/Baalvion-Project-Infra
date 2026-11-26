@@ -1,7 +1,6 @@
 'use client';
 
 import React, { Component, ErrorInfo, ReactNode } from 'react';
-import { motion } from 'framer-motion';
 import { AlertCircle, RefreshCcw, Home, Rocket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -40,13 +39,11 @@ export class ErrorBoundary extends Component<Props, State> {
 
       return (
         <div className="flex min-h-[400px] w-full flex-col items-center justify-center p-8 text-center bg-white rounded-[3rem] border border-dashed border-red-100 shadow-sm">
-          <motion.div
-            initial={{ scale: 0.5, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
+          <div
             className="mb-6 h-20 w-20 rounded-[2rem] bg-red-50 flex items-center justify-center text-red-600 shadow-inner"
           >
             <AlertCircle className="h-10 w-10" />
-          </motion.div>
+          </div>
 
           <h2 className="text-2xl font-black text-slate-900 tracking-tight mb-2">Oops! Something went wrong</h2>
           <p className="text-slate-500 max-w-md font-medium mb-8 leading-relaxed">

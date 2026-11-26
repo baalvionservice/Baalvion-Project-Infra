@@ -1,8 +1,13 @@
 import type { Metadata, Viewport } from 'next';
+import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { generateMetadata } from '@/lib/seo';
 
 import ClientLayout from '@/components/ClientLayout';
+
+// Downloaded at build time and served from this site, so no page waits on another server.
+const body = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-body' });
+const headline = Plus_Jakarta_Sans({ subsets: ['latin'], display: 'swap', variable: '--font-headline' });
 
 export const metadata: Metadata = generateMetadata();
 
@@ -38,11 +43,8 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en">
+    <html lang="en" className={`${body.variable} ${headline.variable}`}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
