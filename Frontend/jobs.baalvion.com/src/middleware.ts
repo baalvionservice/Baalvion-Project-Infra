@@ -45,13 +45,17 @@ const slugifyRole = (title: string) =>
  * duplicate rather than a permanent move — so both URLs stay indexed and split the
  * ranking signals for the same role. Middleware answers before any rendering, so the
  * redirect is a real one.
+ *
+ * It is also the only place that can still choose the status code: if the lookup
+ * fails, answer 503 so search engines retry. Once the page streams it is a 200.
  */
 async function redirectLegacyJobUrl(request: NextRequest, jobId: string) {
   try {
     const res = await fetch(`${JOBS_SERVICE}/jobs/${jobId}`, {
-      signal: AbortSignal.timeout(2500),
+      signal: AbortSignal.timeout(5000),
       headers: { accept: 'application/json' },
     });
+    if (res.status === 429 || res.status >= 500) return unavailable();
     if (!res.ok) return null;
     const job = (await res.json())?.data;
     if (!job?.title) return null;
@@ -75,11 +79,15 @@ async function redirectLegacyJobUrl(request: NextRequest, jobId: string) {
     const target = `/careers/jobs/${place}/${slugifyRole(job.title)}-${jobId}`;
     return NextResponse.redirect(new URL(target, request.url), 308);
   } catch {
-    // Backend unreachable — fall through and let the page render its own fallback
-    // rather than 308-ing a visitor somewhere wrong.
-    return null;
+    return unavailable();
   }
 }
+
+const unavailable = () =>
+  new NextResponse('This job is temporarily unavailable. Please try again shortly.', {
+    status: 503,
+    headers: { 'Retry-After': '300', 'content-type': 'text/plain; charset=utf-8' },
+  });
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -96,6 +104,7 @@ export async function middleware(request: NextRequest) {
   const canonicalJob = pathname.match(CANONICAL_JOB_PATH);
   if (canonicalJob) {
     const redirect = await redirectLegacyJobUrl(request, canonicalJob[3]);
+    if (redirect?.status === 503) return redirect;
     if (redirect && new URL(redirect.headers.get('location') || '', request.url).pathname !== pathname) {
       return redirect;
     }

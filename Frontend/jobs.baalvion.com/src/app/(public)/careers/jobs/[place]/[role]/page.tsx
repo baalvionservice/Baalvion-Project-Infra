@@ -45,9 +45,11 @@ async function loadJob(roleSegment: string) {
   const id = jobIdFromSlug(roleSegment);
   if (!id) return null;
 
+  // Failures are left to throw: answering them with "not found" tells search engines
+  // to drop a live job.
   const [job, countries] = await Promise.all([
-    talentService.getJobById(id).catch(() => null),
-    talentService.getCountries({ isActive: true }).catch(() => [] as any[]),
+    talentService.getJobById(id),
+    talentService.getCountries({ isActive: true }),
   ]);
   if (!job) return null;
 
