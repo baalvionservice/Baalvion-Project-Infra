@@ -1,0 +1,22 @@
+[package]
+name = "baal-vesting"
+version = "0.1.0"
+edition = "2021"
+description = "BAAL vesting program (Option A). AUDIT STATUS: NOT AUDITED. Not deployed."
+publish = false
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[features]
+# Fixed, obviously fake keys so the crate type-checks in CI. Never usable for a release:
+# the binary built with it is rejected by the audit checklist (see build-info).
+test-config = []
+no-entrypoint = []
+
+[dependencies]
+baal-vesting-core = { path = "../../crates/vesting-core" }
+solana-program = "2"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))', 'cfg(feature, values("custom-heap", "custom-panic"))'] }

@@ -1,0 +1,3 @@
+# branding
+
+**Approved by the founder (2026-10-04) as the BAAL mark.** `baal-mark.svg` (and a 200x200 render, `baal-mark-200.png`) is an original mark: an inverted pentagram in a ring with horns, drawn from scratch and not copied from any existing group's sigil. No trademark search or legal clearance has been done; ownership of an AI-generated design is uncertain in some jurisdictions. Counsel should run a trademark search and have a human designer finalise or assign rights before heavy investment. The token metadata image stays `PLACEHOLDER_NOT_PUBLISHED` until a mint exists. Do not add assets that imitate other projects' branding.

@@ -1,0 +1,21 @@
+# Classic SPL Token authorities (verified 2026-10-04)
+
+Read-only research; no transaction was made. Sources: <https://solana.com/docs/tokens/basics/create-mint>, <https://www.solana-program.com/docs/token> (the former `spl.solana.com/token`, which now redirects there), and the program source `processor.rs` in <https://github.com/solana-program/token> (latest commit seen `8185db1`, 2026-09-21).
+
+| Topic                          | Verified fact                                                                                                                                                                                                                 | Source                              |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Mint authority                 | Optional; used to mint new tokens. If none exists "the mint has a fixed supply and no further tokens may be minted".                                                                                                          | solana.com docs                     |
+| Freeze authority               | Optional; can freeze token accounts until thawed. BAAL sets none (ADR-003).                                                                                                                                                   | solana.com docs; solana-program.com |
+| Supply                         | Total supply is stored in the mint account and changes only through minting and burning.                                                                                                                                      | solana.com docs                     |
+| Decimals                       | A number of base-10 digits fixed when the mint is initialized; in `processor.rs` the value is written only in `InitializeMint`, and no instruction changes it afterwards. BAAL: 9.                                            | docs; `processor.rs` line 53        |
+| Revoking mint authority        | `SetAuthority` to `None` "irreversibly" fixes supply. The source returns `FixedSupply` when anyone tries to set a mint authority again: "Once a mint's supply is fixed, it cannot be undone by setting a new mint_authority". | solana-program.com; `processor.rs`  |
+| Revoking freeze authority      | Same shape: once disabled it cannot be re-enabled (`MintCannotFreeze`).                                                                                                                                                       | `processor.rs`                      |
+| Setting an authority to `None` | Permanent for that authority type on that mint. There is no recovery path and no admin override.                                                                                                                              | `processor.rs`                      |
+| Program stability              | "The SPL Token program is considered complete, and there are no plans to add new functionality."                                                                                                                              | solana-program.com                  |
+
+## Implications for BAAL
+
+- Revoking the mint authority is irreversible and is the only way the 1,000,000,000 cap becomes a property of the chain rather than a promise. It must happen only after the full supply is minted and the mint is checked ([ADR-002](../01-architecture/adr/ADR-002-fixed-supply-revoked-mint.md)).
+- A mistake made before revocation (wrong decimals, wrong supply) cannot be fixed afterwards; the only remedy is a new mint, which is why the devnet rehearsal and pre-flight checks exist.
+- Choosing `None` for the freeze authority means no one can ever freeze BAAL accounts, including to stop theft or sanctions-driven requests ([ADR-003](../01-architecture/adr/ADR-003-no-freeze-authority.md)). That is a decision, not a default.
+- Not verified here: how every wallet and explorer displays a mint whose authorities are `None`.

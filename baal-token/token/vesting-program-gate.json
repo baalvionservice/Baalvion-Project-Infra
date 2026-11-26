@@ -1,0 +1,106 @@
+{
+  "_comment": "Release gate for the BAAL vesting program (Phase 7). Production deployment is BLOCKED unless every condition is met with recorded evidence. Statuses may only be changed to 'met' together with an evidence reference; nothing here is met today.",
+  "program": "baal-vesting",
+  "auditStatus": "NOT AUDITED",
+  "deploymentStatus": "BLOCKED",
+  "conditions": [
+    {
+      "id": "implementation-complete",
+      "title": "Implementation complete",
+      "requirement": "Every instruction in the spec is implemented, the glue is exercised against a real runtime (local validator or program-test), and no TODO remains in scope.",
+      "status": "met",
+      "evidence": "Commit 7dcb83a729. All three instructions (CreateSchedule, Claim, Inspect) are implemented; no TODO/FIXME/unimplemented in crates/, programs/ or the security docs. The glue was exercised against real runtimes: local validator (docs/07-deployment/local-validator-run-2026-10-04.md), Devnet runs 1 and 3 and the multisig run (docs/07-deployment/devnet-*.md), and the in-process harness (contracts/baal-vesting/harness: 26 long-window and 47 hostile-account checks, all with exact error codes). Self-assessed; not independent."
+    },
+    {
+      "id": "local-tests-pass",
+      "title": "Local tests pass",
+      "requirement": "cargo test, clippy, the mutation check and the TypeScript suite pass on the exact commit.",
+      "status": "met",
+      "evidence": "Run on a clean detached checkout of commit 7dcb83a7296633ad2c9a00ebf1299b4c828fa4ad on 2026-10-04: cargo test --workspace --features baal-vesting/test-config, 50 passed 0 failed; cargo clippy --all-targets -D warnings clean; core mutation check, 16 of 17 mutants killed, the one survivor is the documented limitation 12; glue mutation check (harness/glue-mutation-check.py), 3 killed and 2 expected equivalent survivors; pnpm run verify, 320 tests passed 0 failed, secret scan clean. Later commits change only documentation, the launch-status test and this record; the program code is unchanged."
+    },
+    {
+      "id": "security-review-complete",
+      "title": "Security review complete",
+      "requirement": "An internal review of the spec's questions is recorded and all findings closed, before the independent audit begins.",
+      "status": "met",
+      "evidence": "docs/security/internal-security-review-2026-10-04.md: the spec's seven auditor questions answered, two informational findings (I1, I2) closed, no high/medium/low finding, two carry-forward notes assigned to later gates (C1, C2). This is a SELF-review by the program's authors, not an independent audit; condition independent-audit-complete remains not-met."
+    },
+    {
+      "id": "independent-audit-complete",
+      "title": "Independent audit complete",
+      "requirement": "A written report from an independent auditor naming the exact commit and binary hash, with no open high or critical finding.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "build-reproduced",
+      "title": "Exact source-to-binary build reproduced",
+      "requirement": "Two independent builds of the audited commit produce byte-identical binaries that equal the deployed bytes.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "program-identity-verified",
+      "title": "Deployed program identity verified",
+      "requirement": "Program id, deployed bytes and embedded constants match the deployment record, checked from chain data.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "upgrade-authority-verified",
+      "title": "Upgrade authority verified",
+      "requirement": "The program-data upgrade-authority field was read from the network and is empty (ADR-014), by two independent readers.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "devnet-rehearsal-twice",
+      "title": "Devnet rehearsal completed twice",
+      "requirement": "The rehearsal plan was run in full two times with every pass criterion met and recorded.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "independent-operator-reproduces",
+      "title": "Independent operator reproduces the result",
+      "requirement": "An operator who did not run the rehearsal reproduced it from the written plan alone with identical results.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "baal-mint-verified",
+      "title": "BAAL mint verified",
+      "requirement": "The production mint exists, is a classic 9-decimal mint with mint and freeze authority removed, supply 1,000,000,000 BAAL, address equal to the compiled constant.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "schedule-accounts-verified",
+      "title": "Schedule accounts verified",
+      "requirement": "Every schedule account and vault matches the approved schedule file, recomputed independently.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "treasury-signers-approved",
+      "title": "Treasury and signers approved",
+      "requirement": "The creation-authority multisig exists with the approved threshold and at least three independent, verified signers.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "legal-approval-obtained",
+      "title": "Legal approval obtained",
+      "requirement": "Written legal approval for the structure, the disclosures and the beneficiary terms.",
+      "status": "not-met",
+      "evidence": null
+    },
+    {
+      "id": "public-docs-match",
+      "title": "Public documentation matches implementation",
+      "requirement": "Every public statement about the program (schedule, limits, upgrade status, audit status) is checked against the implementation and on-chain state.",
+      "status": "not-met",
+      "evidence": null
+    }
+  ]
+}

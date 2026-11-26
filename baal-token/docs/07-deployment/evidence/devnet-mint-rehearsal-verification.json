@@ -1,0 +1,128 @@
+{
+  "schema": "baal-onchain-verification/1",
+  "tool": {
+    "file": "launch-tools/verify-onchain.mjs",
+    "sha256": "9b19531bbfdc15cb7319e92b38de79dc41b0c82627985e83607739384704a9f4",
+    "node": "v26.5.0"
+  },
+  "checkedAt": "2026-10-04T15:25:43.933Z",
+  "cluster": "devnet",
+  "mint": "GYix2g33TGUTPNTXsqLZ2eNXWHtNrpJGh7quhFGWQXSk",
+  "program": null,
+  "expected": {
+    "decimals": 9,
+    "supplyBaseUnits": "1000000000000000000",
+    "programSha256": null,
+    "upgradeAuthority": "none"
+  },
+  "providers": ["api.devnet.solana.com", "127.0.0.1:8765"],
+  "observed": [
+    {
+      "host": "api.devnet.solana.com",
+      "mint": {
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "type": "mint",
+        "decimals": 9,
+        "supply": "1000000000000000000",
+        "mintAuthority": null,
+        "freezeAuthority": null,
+        "initialized": true
+      }
+    },
+    {
+      "host": "127.0.0.1:8765",
+      "mint": {
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "type": "mint",
+        "decimals": 9,
+        "supply": "1000000000000000000",
+        "mintAuthority": null,
+        "freezeAuthority": null,
+        "initialized": true
+      }
+    }
+  ],
+  "results": [
+    {
+      "name": "two or more distinct RPC providers",
+      "ok": true,
+      "detail": "2 provider(s): api.devnet.solana.com, 127.0.0.1:8765"
+    },
+    {
+      "name": "api.devnet.solana.com: genesis hash is devnet",
+      "ok": true,
+      "detail": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG"
+    },
+    {
+      "name": "api.devnet.solana.com: mint owned by the classic Token program",
+      "ok": true,
+      "detail": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    },
+    {
+      "name": "api.devnet.solana.com: account is an initialized mint",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "api.devnet.solana.com: decimals 9",
+      "ok": true,
+      "detail": "9"
+    },
+    {
+      "name": "api.devnet.solana.com: supply 1000000000000000000 base units",
+      "ok": true,
+      "detail": "1000000000000000000"
+    },
+    {
+      "name": "api.devnet.solana.com: mint authority removed",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "api.devnet.solana.com: freeze authority removed",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "127.0.0.1:8765: genesis hash is devnet",
+      "ok": true,
+      "detail": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG"
+    },
+    {
+      "name": "127.0.0.1:8765: mint owned by the classic Token program",
+      "ok": true,
+      "detail": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    },
+    {
+      "name": "127.0.0.1:8765: account is an initialized mint",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "127.0.0.1:8765: decimals 9",
+      "ok": true,
+      "detail": "9"
+    },
+    {
+      "name": "127.0.0.1:8765: supply 1000000000000000000 base units",
+      "ok": true,
+      "detail": "1000000000000000000"
+    },
+    {
+      "name": "127.0.0.1:8765: mint authority removed",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "127.0.0.1:8765: freeze authority removed",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "api.devnet.solana.com and 127.0.0.1:8765 agree on the mint",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "passed": true
+}
