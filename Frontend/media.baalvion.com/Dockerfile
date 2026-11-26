@@ -1,6 +1,6 @@
 # media.baalvion.com: Next 15 standalone image. Build context = repository root:
 #   docker build -f Frontend/media.baalvion.com/Dockerfile .
-FROM node:26.9-alpine AS base
+FROM node:26.13-alpine AS base
 RUN apk add --no-cache libc6-compat && npm install -g corepack && corepack enable
 WORKDIR /app
 
