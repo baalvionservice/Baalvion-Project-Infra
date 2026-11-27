@@ -412,7 +412,7 @@ body {
 
                <?php $this->load->view('includes/author_box', array('row'=>$row)); ?>
 
-               <?php $this->load->view('includes/comments_view'); ?>
+               <?php if(!focus_on()){ $this->load->view('includes/comments_view'); } ?>
             <?php } ?>
          </div>
 

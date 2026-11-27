@@ -17,8 +17,8 @@ $meta_of = function ($p) { $a = post_author($p); return ($a ? $a['name'] . ' · 
 <main class="ic-home">
    <div class="ic-wrap">
       <header class="ic-intro">
-         <h1>Get found, understand your market, sell with confidence</h1>
-         <p>Clear, practical guides to search on Google, YouTube and Instagram, to how firms compete, and to choosing a product that can pay its way.</p>
+         <h1>SEO, marketing and online business guides</h1>
+         <p>Practical guides to Google, YouTube and Instagram SEO, how markets such as oligopoly compete, and how to choose a product to sell online.</p>
       </header>
 
       <?php if ($lead) { ?>

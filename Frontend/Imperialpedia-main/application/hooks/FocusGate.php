@@ -15,7 +15,7 @@ class FocusGate {
 		$method = strtolower($CI->router->method);
 		$whole = array('searchctrl', 'newsctrl', 'careersctrl', 'advertisectrl', 'termsctrl', 'termctrl', 'google_loginctrl');
 		$set_aside = in_array($class, $whole, true)
-			|| ($class === 'userctrl' && !in_array($method, array('new_subscriber', 'new_comment', 'signout'), true))
+			|| ($class === 'userctrl' && !in_array($method, array('new_subscriber', 'signout'), true))
 			|| ($class === 'pollctrl' && $method === 'dp_proxy')
 			|| ($class === 'postsctrl' && $method === 'index');
 		if($set_aside && focus_on()){

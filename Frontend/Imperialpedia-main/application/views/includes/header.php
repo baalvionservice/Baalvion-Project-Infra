@@ -21,7 +21,7 @@
          // The stored text for these pages still describes subjects that are set aside.
          if(focus_on()){
             $focus_meta = array(
-               '' => array('Imperialpedia: Guides to SEO, Markets and Selling Online', 'Clear, practical guides to Google, YouTube and Instagram search, how firms compete, and choosing a product to sell online.'),
+               '' => array('SEO, Marketing and Online Business Guides - Imperialpedia', 'Practical guides to Google, YouTube and Instagram SEO, how markets compete, and how to choose a product to sell online.'),
                'about' => array('About Imperialpedia', 'Who we are, what we publish and how we write about SEO, market competition and online business.'),
                'author' => array('Our Writers - Imperialpedia', 'The people who write Imperialpedia guides on SEO, market competition and online business.'),
             );
