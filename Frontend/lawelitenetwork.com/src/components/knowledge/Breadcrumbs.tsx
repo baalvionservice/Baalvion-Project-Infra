@@ -24,6 +24,8 @@ interface BreadcrumbsProps {
    * elsewhere on the page, so the two don't duplicate.
    */
   hideBackLink?: boolean;
+  /** Light text for a trail drawn on a dark banner. */
+  onDark?: boolean;
 }
 
 /**
@@ -35,7 +37,7 @@ interface BreadcrumbsProps {
  */
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://www.lawelitenetwork.com';
 
-export function Breadcrumbs({ category, subcategory, articleTitle, categoryIsCurrentPage, hideBackLink }: BreadcrumbsProps) {
+export function Breadcrumbs({ category, subcategory, articleTitle, categoryIsCurrentPage, hideBackLink, onDark }: BreadcrumbsProps) {
   // A CMS article's category slug isn't guaranteed to be one of the site's 8
   // real category pages (e.g. a narrow one-off like `criminal-law-dui-defense`
   // instead of `criminal-law`) -- articleUrl() already falls back to the flat
@@ -115,7 +117,7 @@ export function Breadcrumbs({ category, subcategory, articleTitle, categoryIsCur
           <>
             <ChevronRight className="w-3 h-3 text-slate-200" />
             {categoryIsCurrentPage ? (
-              <span className="text-slate-900" aria-current="page">{category.name}</span>
+              <span className={onDark ? 'text-white' : 'text-slate-900'} aria-current="page">{category.name}</span>
             ) : (
               <Link href={`/${category.slug}`} className="hover:text-blue-600 transition-colors">
                 {category.name}

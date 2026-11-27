@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Shield, Mail, BookOpen } from 'lucide-react';
+import { Shield, Mail } from 'lucide-react';
 import { cmsGetArticles } from '@/lib/cms';
 import { getArticlesByCategorySlug } from '@/data/law-content';
 import { resolveArticleImage } from '@/lib/article-art';
@@ -116,25 +116,20 @@ export async function ArticleSidebar({
                 href={articleUrl({ slug: item.slug, category: { slug: item.categorySlug } })}
                 className="group flex items-start gap-3 py-3"
               >
-                <div className="relative w-14 h-14 flex-shrink-0 bg-slate-100 border border-slate-200 overflow-hidden">
-                  {item.featuredImage ? (
-                    <Image
-                      src={resolveArticleImage({
-                        featuredImage: item.featuredImage,
-                        title: item.title,
-                        category: { name: item.categoryName },
-                        id: item.id,
-                        slug: item.slug,
-                      })}
-                      alt={item.title}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-slate-400 bg-blue-50">
-                      <BookOpen className="w-6 h-6 text-blue-800/60" />
-                    </div>
-                  )}
+                <div className="relative w-24 aspect-video flex-shrink-0 bg-slate-100 border border-slate-200 overflow-hidden">
+                  <Image
+                    src={resolveArticleImage({
+                      featuredImage: item.featuredImage,
+                      title: item.title,
+                      category: { name: item.categoryName },
+                      id: item.id,
+                      slug: item.slug,
+                    })}
+                    alt={item.title}
+                    fill
+                    sizes="96px"
+                    className="object-cover group-hover:scale-105 transition-transform"
+                  />
                 </div>
                 <h5 className="font-headline font-bold text-xs md:text-sm text-slate-900 group-hover:text-[#E13131] leading-snug line-clamp-2 transition-colors">
                   {item.title}
