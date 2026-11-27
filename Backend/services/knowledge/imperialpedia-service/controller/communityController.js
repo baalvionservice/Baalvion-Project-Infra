@@ -92,7 +92,7 @@ const updatePost = async (req, res, next) => {
         const post = await db.CommunityPost.findByPk(parseInt(req.params.id));
         if (!post) return next(new AppError('NOT_FOUND', 'Post not found', 404));
 
-        if (post.author_id !== req.user.id && !(req.auth.roles || []).some((r) => ['admin', 'owner', 'super_admin'].includes(r))) {
+        if (post.author_id !== req.user.id && !(req.auth.roles || []).some((r) => ['super_admin', 'platform_admin'].includes(r))) {
             return next(new AppError('FORBIDDEN', 'Not authorized', 403));
         }
 
@@ -113,7 +113,7 @@ const deletePost = async (req, res, next) => {
         const post = await db.CommunityPost.findByPk(parseInt(req.params.id));
         if (!post) return next(new AppError('NOT_FOUND', 'Post not found', 404));
 
-        if (post.author_id !== req.user.id && !(req.auth.roles || []).some((r) => ['admin', 'owner', 'super_admin'].includes(r))) {
+        if (post.author_id !== req.user.id && !(req.auth.roles || []).some((r) => ['super_admin', 'platform_admin'].includes(r))) {
             return next(new AppError('FORBIDDEN', 'Not authorized', 403));
         }
 
@@ -170,7 +170,7 @@ const votePost = async (req, res, next) => {
 // POST /community/posts/:id/pin — auth, admin only
 const pinPost = async (req, res, next) => {
     try {
-        if (!(req.auth.roles || []).some((r) => ['admin', 'owner', 'super_admin'].includes(r))) {
+        if (!(req.auth.roles || []).some((r) => ['super_admin', 'platform_admin'].includes(r))) {
             return next(new AppError('FORBIDDEN', 'Admin access required', 403));
         }
 
