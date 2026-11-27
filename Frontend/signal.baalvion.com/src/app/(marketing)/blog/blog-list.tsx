@@ -6,22 +6,18 @@ import Link from "next/link";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { blogPosts, type BlogPost } from "@/lib/blog-posts";
+import { publishedPosts, type BlogPost } from "@/lib/blog-posts";
 
 const categories: Array<BlogPost["category"] | "All"> = [
   "All",
-  "AI",
-  "Business",
-  "News Intelligence",
-  "Product Updates",
-  "Engineering",
+  ...Array.from(new Set(publishedPosts.map((post) => post.category))),
 ];
 
 export function BlogList() {
   const [activeCategory, setActiveCategory] = useState<(typeof categories)[number]>("All");
 
   const visiblePosts = useMemo(
-    () => (activeCategory === "All" ? blogPosts : blogPosts.filter((post) => post.category === activeCategory)),
+    () => (activeCategory === "All" ? publishedPosts : publishedPosts.filter((post) => post.category === activeCategory)),
     [activeCategory]
   );
 
