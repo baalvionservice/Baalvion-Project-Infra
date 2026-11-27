@@ -70,6 +70,15 @@ async function updateScopes(id, scopes, orgScope) {
     return publicView(row);
 }
 
+// A plan applies to the whole organization, so a key created after an upgrade gets it too.
+async function withOrgQuota(key) {
+    const own = key.scopes || [];
+    if (!key.org_id) return own;
+    const keys = await db.ApiKey.findAll({ where: { org_id: key.org_id, status: 'active' }, attributes: ['scopes'] });
+    const quota = Math.max(0, ...keys.flatMap((k) => k.scopes || []).map((s) => Number(/^quota:(\d+)$/.exec(s)?.[1] ?? 0)));
+    return quota ? [...own.filter((s) => !s.startsWith('quota:')), `quota:${quota}`] : own;
+}
+
 /** Gateway hot path: resolve a presented key → org/scopes/mode, or reason for denial. */
 async function verify(token, { ip } = {}) {
     if (!token || typeof token !== 'string' || token.length < PREFIX_LOOKUP_LEN) return { valid: false, reason: 'malformed' };
@@ -83,7 +92,7 @@ async function verify(token, { ip } = {}) {
     match.update({ last_used_at: new Date(), last_used_ip: ip || null }).catch(() => {});
     return {
         valid: true, keyId: match.id, orgId: match.org_id, mode: match.mode,
-        scopes: match.scopes || [], rateLimitPerMin: match.rate_limit_per_min,
+        scopes: await withOrgQuota(match), rateLimitPerMin: match.rate_limit_per_min,
     };
 }
 

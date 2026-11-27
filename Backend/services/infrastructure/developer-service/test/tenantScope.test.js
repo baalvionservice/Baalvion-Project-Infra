@@ -10,7 +10,9 @@ const rows = {
     platform: { id: 'platform', org_id: null, status: 'active' },
 };
 const created = [];
+const orgKeys = [];
 const model = {
+    findAll: async ({ where }) => orgKeys.filter((k) => k.org_id === where.org_id && k.status === 'active' && (!where.key_prefix)),
     findByPk: async (id) => (rows[id] ? { ...rows[id], toJSON() { return { ...rows[id] }; } } : null),
     create: async (data) => { created.push(data); return { toJSON: () => ({ ...data }) }; },
 };
@@ -77,4 +79,17 @@ test('the platform-only routes are the ones guarded', () => {
         const line = source.split('\n').find((l) => l.includes(`router.${route}`));
         assert.ok(line && line.includes('requirePlatform'), `${route} is not guarded`);
     }
+});
+
+test('a key created after an upgrade gets the organization quota', async () => {
+    const { sha256 } = require('../services/signing');
+    const token = 'bk_live_' + 'n'.repeat(40);
+    const fresh = { id: 'new', org_id: 'org-q', status: 'active', scopes: [], key_hash: sha256(token), update: async () => {} };
+    orgKeys.push({ org_id: 'org-q', status: 'active', scopes: ['quota:333'] }, { ...fresh });
+    const findAll = model.findAll;
+    model.findAll = async (query) => (query.where.key_prefix ? [fresh] : findAll(query));
+    const result = await apiKeyService.verify(token);
+    model.findAll = findAll;
+    assert.strictEqual(result.valid, true);
+    assert.deepStrictEqual(result.scopes, ['quota:333']);
 });
