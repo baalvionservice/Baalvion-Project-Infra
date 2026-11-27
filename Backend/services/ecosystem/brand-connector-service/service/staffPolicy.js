@@ -32,6 +32,7 @@ const ROLES = {
     technology: { label: 'Technology', permissions: ['audit.read'] },
     analyst: { label: 'Analyst', permissions: [] },
     auditor: { label: 'Read-only auditor', permissions: [...read(...TYPES), 'creator.read', 'audit.read'] },
+    production_team: { label: 'Production team', permissions: [] },
 };
 
 for (const [role, extra] of Object.entries(BRAND_ACCESS)) ROLES[role].permissions = [...ROLES[role].permissions, ...extra];
@@ -70,6 +71,19 @@ for (const role of ['super_admin', 'operations_head', 'legal_compliance']) {
 }
 
 const ASSIGNABLE_ROLES = Object.keys(ROLES).filter((r) => r !== 'super_admin');
+
+// Production work: who may see it, and who may change it.
+const PRODUCTION_ACCESS = {
+    super_admin: [...rw('production')],
+    operations_head: [...rw('production')],
+    production_team: [...rw('production'), 'directory.read'],
+    creator_manager: [...rw('production')],
+    campaign_manager: [...rw('production'), 'directory.read'],
+    brand_partnerships: ['production.read'],
+    legal_compliance: ['production.read'],
+    auditor: ['production.read'],
+};
+for (const [role, extra] of Object.entries(PRODUCTION_ACCESS)) ROLES[role].permissions = [...ROLES[role].permissions, ...extra];
 
 const permissionsFor = (role) => (ROLES[role] ? ROLES[role].permissions : []);
 const readableTypes = (permissions) => TYPES.filter((t) => permissions.includes(`enquiry.${t}.read`));

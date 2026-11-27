@@ -29,6 +29,7 @@ const PATHS = {
   check: 'M4 12l5 5L20 6',
   alert: 'M12 3l10 18H2zM12 10v4M12 17h.01',
   arrow: 'M5 12h14M13 6l6 6-6 6',
+  film: 'M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4',
 } as const;
 
 export type IconName = keyof typeof PATHS;

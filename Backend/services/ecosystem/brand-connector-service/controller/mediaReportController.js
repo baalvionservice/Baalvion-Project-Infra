@@ -17,7 +17,7 @@ const byStatus = async (model) => {
 
 // Counts of real records only. No estimates.
 exports.summary = handler(async (req, res) => {
-    const models = { creators: 'MediaCreator', brands: 'MediaBrand', briefs: 'MediaBrief', invitations: 'MediaInvite', tickets: 'MediaTicket', cases: 'MediaCase', payouts: 'MediaPayoutBatch' };
+    const models = { creators: 'MediaCreator', brands: 'MediaBrand', briefs: 'MediaBrief', invitations: 'MediaInvite', tickets: 'MediaTicket', cases: 'MediaCase', payouts: 'MediaPayoutBatch', productions: 'MediaProduction' };
     const entries = await Promise.all(Object.entries(models).map(async ([key, model]) => [key, await byStatus(model)]));
     return sendSuccess(req, res, Object.fromEntries(entries));
 });

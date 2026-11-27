@@ -115,3 +115,12 @@ certificates, and other languages.
 
 Retention is off until set: `RETAIN_NOTICES_DAYS`, `RETAIN_REJECTED_APPLICATIONS_DAYS`,
 `RETAIN_MESSAGES_DAYS` (30 or more).
+
+## Production (added 2026-11-27, not deployed)
+
+Content from idea to published: stages, owner, creator, tasks, deadlines, publish dates, board and
+calendar. Needs `migrations/009_production.sql` before the new service image starts.
+
+Not covered yet: storage of video and design files, assigning the existing campaign briefs to a
+production, direct publishing to platforms (needs their approval), studio and equipment booking,
+sales pipeline, expenses and budgets per production, HR and payroll.

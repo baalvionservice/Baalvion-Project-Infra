@@ -1,8 +1,8 @@
 import type { IconName } from '@/app/ui/icons';
-import type { Me } from './api';
+import type { Me, Row } from './api';
 
 export type View =
-  | 'overview' | 'inbox' | 'creators' | 'brands' | 'briefs' | 'support' | 'outbox' | 'contracts' | 'rights' | 'network'
+  | 'overview' | 'production' | 'inbox' | 'creators' | 'brands' | 'briefs' | 'support' | 'outbox' | 'contracts' | 'rights' | 'network'
   | 'finance' | 'reports' | 'documents' | 'security' | 'privacy' | 'referrals' | 'retention' | 'team' | 'audit';
 
 /** A record to open when a screen is reached from search. */
@@ -22,25 +22,26 @@ export interface Screen {
 const needs = (permission: string): Screen['show'] => (can) => can(permission);
 
 export const SCREENS: Screen[] = [
-  { view: 'overview', label: 'Overview', icon: 'home', group: 'Home', show: () => true },
-  { view: 'inbox', label: 'Applications', icon: 'inbox', group: 'Pipeline', show: (_, me) => me.permissions.some((p) => p.startsWith('enquiry.')) },
-  { view: 'creators', label: 'Creators', icon: 'users', group: 'Pipeline', show: needs('creator.read') },
-  { view: 'brands', label: 'Brands', icon: 'building', group: 'Pipeline', show: needs('brand.read') },
-  { view: 'briefs', label: 'Campaign briefs', icon: 'megaphone', group: 'Pipeline', show: needs('brief.read') },
+  { view: 'overview', label: 'Today', icon: 'home', group: 'Today', show: () => true },
+  { view: 'production', label: 'Production', icon: 'film', group: 'Production', show: needs('production.read') },
+  { view: 'creators', label: 'Creators', icon: 'users', group: 'Creators', show: needs('creator.read') },
+  { view: 'inbox', label: 'Applications', icon: 'inbox', group: 'Creators', show: (_, me) => me.permissions.some((p) => p.startsWith('enquiry.')) },
+  { view: 'referrals', label: 'Referrals', icon: 'gift', group: 'Creators', show: needs('creator.read') },
+  { view: 'brands', label: 'Brands', icon: 'building', group: 'Brands', show: needs('brand.read') },
+  { view: 'briefs', label: 'Campaign briefs', icon: 'megaphone', group: 'Brands', show: needs('brief.read') },
   { view: 'support', label: 'Support desk', icon: 'support', group: 'Operations', show: needs('ticket.read') },
   { view: 'contracts', label: 'Contracts', icon: 'file', group: 'Operations', show: needs('contract.read') },
   { view: 'rights', label: 'Copyright', icon: 'shield', group: 'Operations', show: needs('rights.read') },
   { view: 'network', label: 'Channel network', icon: 'network', group: 'Operations', show: needs('network.read') },
   { view: 'documents', label: 'Documents', icon: 'folder', group: 'Operations', show: needs('documents.read') },
   { view: 'finance', label: 'Finance and payouts', icon: 'wallet', group: 'Money', show: needs('finance.read') },
-  { view: 'reports', label: 'Reports and system', icon: 'chart', group: 'Insight', show: (can) => can('report.read') || can('health.read') },
-  { view: 'referrals', label: 'Referrals', icon: 'gift', group: 'Insight', show: needs('creator.read') },
-  { view: 'outbox', label: 'Email notices', icon: 'mail', group: 'Insight', show: needs('outbox.read') },
-  { view: 'team', label: 'Team and roles', icon: 'team', group: 'Administration', show: needs('staff.manage') },
-  { view: 'audit', label: 'Audit log', icon: 'activity', group: 'Administration', show: needs('audit.read') },
-  { view: 'privacy', label: 'Privacy requests', icon: 'lock', group: 'Administration', show: needs('privacy.manage') },
-  { view: 'retention', label: 'Data retention', icon: 'clock', group: 'Administration', show: needs('staff.manage') },
-  { view: 'security', label: 'My security', icon: 'key', group: 'Administration', show: () => true },
+  { view: 'reports', label: 'Reports and system', icon: 'chart', group: 'Settings', show: (can) => can('report.read') || can('health.read') },
+  { view: 'team', label: 'Team and roles', icon: 'team', group: 'Settings', show: needs('staff.manage') },
+  { view: 'outbox', label: 'Email notices', icon: 'mail', group: 'Settings', show: needs('outbox.read') },
+  { view: 'audit', label: 'Audit log', icon: 'activity', group: 'Settings', show: needs('audit.read') },
+  { view: 'privacy', label: 'Privacy requests', icon: 'lock', group: 'Settings', show: needs('privacy.manage') },
+  { view: 'retention', label: 'Data retention', icon: 'clock', group: 'Settings', show: needs('staff.manage') },
+  { view: 'security', label: 'My security', icon: 'key', group: 'Settings', show: () => true },
 ];
 
 export interface Queue {
@@ -48,17 +49,22 @@ export interface Queue {
   label: string;
   path: string;
   view: View;
+  /** What the button on a waiting item says. */
+  action: string;
+  item: (row: Row) => { title: string; detail: string; q: string };
 }
+
+const enquiry = (row: Row) => ({ title: row.name, detail: row.email, q: row.email });
 
 /** Work waiting for a person. Each total is the server's own count for that filter. */
 export const QUEUES: Queue[] = [
-  { permission: 'enquiry.membership.read', label: 'Membership applications', path: '/brand-bff/enquiries?type=membership&status=new', view: 'inbox' },
-  { permission: 'enquiry.service.read', label: 'Service requests', path: '/brand-bff/enquiries?type=service&status=new', view: 'inbox' },
-  { permission: 'enquiry.contact.read', label: 'New messages', path: '/brand-bff/enquiries?type=contact&status=new', view: 'inbox' },
-  { permission: 'creator.read', label: 'Creators to review', path: '/brand-bff/media-creators?status=applied', view: 'creators' },
-  { permission: 'brand.read', label: 'Brands to verify', path: 'brands?status=pending', view: 'brands' },
-  { permission: 'brief.read', label: 'Briefs to review', path: 'briefs?status=submitted', view: 'briefs' },
-  { permission: 'ticket.read', label: 'Open support requests', path: 'tickets?status=open', view: 'support' },
-  { permission: 'rights.read', label: 'New copyright cases', path: 'cases?status=open', view: 'rights' },
-  { permission: 'privacy.manage', label: 'Data deletion requests', path: 'privacy?status=open', view: 'privacy' },
+  { permission: 'enquiry.membership.read', label: 'Membership application', path: '/brand-bff/enquiries?type=membership&status=new', view: 'inbox', action: 'Review', item: enquiry },
+  { permission: 'enquiry.service.read', label: 'Service request', path: '/brand-bff/enquiries?type=service&status=new', view: 'inbox', action: 'Review', item: enquiry },
+  { permission: 'enquiry.contact.read', label: 'Message', path: '/brand-bff/enquiries?type=contact&status=new', view: 'inbox', action: 'Read', item: enquiry },
+  { permission: 'creator.read', label: 'Creator', path: '/brand-bff/media-creators?status=applied', view: 'creators', action: 'Screen', item: (r) => ({ title: r.display_name, detail: [r.niche, r.country].filter(Boolean).join(' · ') || r.email, q: r.email }) },
+  { permission: 'brand.read', label: 'Brand', path: 'brands?status=pending', view: 'brands', action: 'Verify', item: (r) => ({ title: r.company_name, detail: r.website, q: r.company_name }) },
+  { permission: 'brief.read', label: 'Campaign brief', path: 'briefs?status=submitted', view: 'briefs', action: 'Review', item: (r) => ({ title: r.title, detail: r.company_name, q: r.title }) },
+  { permission: 'ticket.read', label: 'Support', path: 'tickets?status=open', view: 'support', action: 'Reply', item: (r) => ({ title: r.subject, detail: r.email, q: r.subject }) },
+  { permission: 'rights.read', label: 'Copyright case', path: 'cases?status=open', view: 'rights', action: 'Open', item: (r) => ({ title: String(r.kind).replaceAll('_', ' '), detail: r.creator_name, q: '' }) },
+  { permission: 'privacy.manage', label: 'Data deletion', path: 'privacy?status=open', view: 'privacy', action: 'Open', item: (r) => ({ title: r.email || `Account ${r.user_id}`, detail: 'Asked to be deleted', q: '' }) },
 ];

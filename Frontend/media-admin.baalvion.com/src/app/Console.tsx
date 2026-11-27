@@ -10,6 +10,7 @@ import { Creators } from './Creators';
 import { Inbox } from './Inbox';
 import { Contracts, Finance, Network, Privacy, ReferralList, Reports, Retention, Rights } from './Operations';
 import { Overview, type Totals } from './Overview';
+import { Production } from './Production';
 import { Documents, Security } from './Security';
 import { Outbox, Support } from './Support';
 import { Team } from './Team';
@@ -25,7 +26,6 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
   const [view, setView] = useState<View>(viewFromAddress);
   const [focus, setFocus] = useState<(Focus & { view: View; nonce: number }) | undefined>();
   const [totals, setTotals] = useState<Totals>({});
-  const [menuOpen, setMenuOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const countedAt = useRef(0);
 
@@ -73,7 +73,6 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
 
   const navigate = useCallback((next: View, target?: Focus) => {
     setFocus(target ? { ...target, view: next, nonce: Date.now() } : undefined);
-    setMenuOpen(false);
     setView(next);
     window.location.hash = next;
     window.scrollTo(0, 0);
@@ -98,7 +97,8 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
   const can = (permission: string) => me.permissions.includes(permission);
   const screens = SCREENS.filter((s) => s.show(can, me));
   const current = screens.find((s) => s.view === view) ?? screens[0];
-  const groups = [...new Set(screens.map((s) => s.group))];
+  const sections = [...new Set(screens.map((s) => s.group))];
+  const siblings = screens.filter((s) => s.group === current.group);
 
   // Undefined until every queue behind a screen has answered.
   const waiting = (screen: View) => {
@@ -106,6 +106,7 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
     if (!queues.length || queues.some((q) => totals[q.label] === undefined)) return 0;
     return queues.reduce((sum, q) => sum + totals[q.label], 0);
   };
+  const badge = (n: number) => n > 0 && <span className="count" aria-label={`${n} waiting`}>{n.toLocaleString()}</span>;
 
   function toggleTheme() {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -117,48 +118,46 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
   const key = `${current.view}:${focus?.nonce ?? 0}`;
 
   return (
-    <div className="shell">
-      <nav className={menuOpen ? 'sidebar open' : 'sidebar'} aria-label="Admin">
-        <div className="brand">
-          <span className="mark" aria-hidden="true">B</span>
-          <div>
-            <b>Baalvion Media</b>
-            <small>{me.label}</small>
-          </div>
-        </div>
-        {groups.map((group) => (
-          <div className="navgroup" key={group}>
-            <span>{group}</span>
-            {screens.filter((s) => s.group === group).map((s) => (
-              <button key={s.view} aria-current={current.view === s.view ? 'page' : undefined} onClick={() => navigate(s.view)}>
-                <Icon name={s.icon} />
-                {s.label}
-                {waiting(s.view) > 0 && <span className="count" aria-label={`${waiting(s.view)} waiting`}>{waiting(s.view).toLocaleString()}</span>}
+    <div>
+      <header className="masthead">
+        <button className="wordmark" onClick={() => navigate('overview')}>baalvion<span>media</span></button>
+        <nav aria-label="Sections">
+          {sections.map((section) => {
+            const inside = screens.filter((s) => s.group === section);
+            // Settings opens on its first page; its badge is the sum of what is waiting inside.
+            return (
+              <button key={section} aria-current={current.group === section ? 'page' : undefined} onClick={() => navigate(inside[0].view)}>
+                {section}
+                {badge(inside.reduce((sum, s) => sum + waiting(s.view), 0))}
               </button>
-            ))}
-          </div>
-        ))}
-      </nav>
-      {menuOpen && <button className="scrim" aria-label="Close menu" onClick={() => setMenuOpen(false)} />}
-
-      <div>
-        <div className="topbar">
-          <button className="icon menubutton" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
-            <Icon name="menu" />
+            );
+          })}
+        </nav>
+        <div className="tools">
+          <button className="searchbutton" aria-label="Search" onClick={() => setSearching(true)}>
+            <Icon name="search" size={15} /> <span>Search anything</span> <kbd>⌘K</kbd>
           </button>
-          <button className="searchbutton" onClick={() => setSearching(true)}>
-            <Icon name="search" size={15} /> Search or jump to… <kbd>⌘K</kbd>
-          </button>
-          <span className="spacer" />
-          <button className="icon ghost" aria-label="Switch light or dark theme" title="Light or dark" onClick={toggleTheme}>
+          <button className="icon" aria-label="Switch light or dark theme" title="Light or dark" onClick={toggleTheme}>
             <Icon name="moon" />
           </button>
-          <button className="ghost signout" aria-label="Sign out" title="Sign out" onClick={onSignOut}>
-            <Icon name="logout" /> <span>Sign out</span>
+          <button className="icon" aria-label="Sign out" title={`Sign out (${me.label})`} onClick={onSignOut}>
+            <Icon name="logout" />
           </button>
         </div>
+      </header>
+      {siblings.length > 1 && (
+        <nav className="subnav" aria-label={current.group}>
+          {siblings.map((s) => (
+            <button key={s.view} aria-current={current.view === s.view ? 'page' : undefined} onClick={() => navigate(s.view)}>
+              {s.label}
+              {badge(waiting(s.view))}
+            </button>
+          ))}
+        </nav>
+      )}
 
-        <main className="content">
+      <div>
+        <main className={current.view === 'overview' ? 'content today' : 'content'}>
           {me.mfa_enforced && current.view !== 'security' && (
             <Alert tone="warn">
               Two-factor sign-in is required for staff. If screens say you have no access,{' '}
@@ -167,6 +166,7 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
           )}
           <div key={key}>
             {current.view === 'overview' && <Overview me={me} totals={totals} open={navigate} />}
+            {current.view === 'production' && <Production {...props} />}
             {current.view === 'inbox' && <Inbox {...props} />}
             {current.view === 'creators' && <Creators {...props} />}
             {current.view === 'brands' && <Brands {...props} />}

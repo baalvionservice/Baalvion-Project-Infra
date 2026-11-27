@@ -6,12 +6,13 @@ const WARN = ['new', 'applied', 'screening', 'onboarding', 'pending', 'submitted
 const BAD = ['rejected', 'refused', 'terminated', 'overdue', 'unreachable', 'blocked', 'infected'];
 
 export const label = (value: string) => value.replaceAll('_', ' ');
+/** A stored value as it reads in a menu or badge: "pre_production" becomes "Pre production". */
+export const title = (value: string) => label(value).replace(/^./, (c) => c.toUpperCase());
 
 export function Badge({ value }: { value: string }) {
   if (!value) return null;
   const tone = GOOD.includes(value) ? 'good' : WARN.includes(value) ? 'warn' : BAD.includes(value) ? 'bad' : '';
-  const text = label(value);
-  return <span className={`badge ${tone}`}>{text[0].toUpperCase() + text.slice(1)}</span>;
+  return <span className={`badge ${tone}`}>{title(value)}</span>;
 }
 
 export function Avatar({ name }: { name: string }) {

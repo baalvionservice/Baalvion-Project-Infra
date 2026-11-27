@@ -23,6 +23,7 @@ interface Source {
 }
 
 const SOURCES: Source[] = [
+  { view: 'production', icon: 'film', allowed: (me) => me.permissions.includes('production.read'), path: 'productions', result: (r) => ({ title: r.title, hint: `${r.kind} · ${r.status}`, q: r.title }) },
   { view: 'creators', icon: 'users', allowed: (me) => me.permissions.includes('creator.read'), path: '/brand-bff/media-creators', result: (r) => ({ title: r.display_name, hint: `Creator · ${r.status}`, q: r.email }) },
   { view: 'brands', icon: 'building', allowed: (me) => me.permissions.includes('brand.read'), path: 'brands', result: (r) => ({ title: r.company_name, hint: `Brand · ${r.status}`, q: r.company_name }) },
   { view: 'briefs', icon: 'megaphone', allowed: (me) => me.permissions.includes('brief.read'), path: 'briefs', result: (r) => ({ title: r.title, hint: `Brief · ${r.status}`, q: r.title }) },
@@ -103,7 +104,7 @@ export function CommandPalette({ me, screens, open, close }: { me: Me; screens: 
 
   return (
     <dialog ref={dialog} className="palette" aria-label="Search" onCancel={close} onClick={(e) => e.target === dialog.current && close()}>
-      <input autoFocus value={text} placeholder="Search creators, brands, briefs, requests or screens" onChange={(e) => setText(e.target.value)} onKeyDown={onKeyDown} />
+      <input autoFocus value={text} placeholder="Search content, creators, brands, requests or screens" onChange={(e) => setText(e.target.value)} onKeyDown={onKeyDown} />
       <ul ref={list}>
         {results.map((result, i) => (
           <li key={result.key}>

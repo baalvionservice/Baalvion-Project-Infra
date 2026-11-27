@@ -47,13 +47,7 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
   return (
     <main className="login">
       <form onSubmit={onSubmit} className="card">
-        <div className="brand">
-          <span className="mark" aria-hidden="true">B</span>
-          <div>
-            <b>Baalvion Media</b>
-            <small>Admin</small>
-          </div>
-        </div>
+        <p className="wordmark">baalvion<span>media</span></p>
         <h1 style={{ marginBottom: '1.25rem' }}>{enrolment ? 'Set up two-factor sign-in' : challenge ? 'Enter your code' : 'Sign in'}</h1>
         {enrolment ? (
           <AuthenticatorSetup enrolment={enrolment} />
