@@ -301,7 +301,7 @@ body { background:#fff; }
             <a class="mg-card mg-rise" href="<?php echo htmlspecialchars($url_of($p)); ?>">
                <span class="mg-card-img"><?php if ($im !== '') { ?><img src="<?php echo htmlspecialchars($im); ?>" alt="" loading="lazy" width="640" height="480" onerror="this.parentNode.style.display='none'"><?php } ?></span>
                <span>
-                  <span class="mg-t"><?php echo htmlspecialchars(ucwords($p['sub_cat_name'])); ?></span>
+                  <span class="mg-t"><?php echo htmlspecialchars(brand_name($p['sub_cat_name'])); ?></span>
                   <h3><?php echo htmlspecialchars(ucfirst($p['post_title'])); ?></h3>
                   <span class="mg-m"><?php echo date('M j, Y', strtotime($p['posted_date'])); ?> &middot; <?php echo $mins_of($p); ?> min read</span>
                </span>
