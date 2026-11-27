@@ -77,6 +77,13 @@ function PlanCta({
 }) {
   const variant = plan.highlighted ? "default" : "outline";
 
+  if (plan.comingSoon) {
+    return (
+      <Button className="w-full" variant={variant} disabled>
+        {plan.cta}
+      </Button>
+    );
+  }
   if (plan.name === "Enterprise") {
     return (
       <Button className="w-full" variant={variant} asChild>

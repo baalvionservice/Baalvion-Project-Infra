@@ -11,19 +11,16 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: "Baalvion Intelligence — Turn Every Headline on Earth Into an API Call",
+    default: "Baalvion Intelligence — News Search API for Developers and AI Agents",
     template: "%s | Baalvion Intelligence",
   },
   description:
-    "One API, every major news source, AI summaries and sentiment already attached. Free tier, no credit card — see why developers are wiring this into their agents instead of scraping.",
+    "Search headlines and publisher summaries from US and UK news sources through one API or from your AI agent. Free tier, 100 requests a day, no credit card.",
   keywords: [
     "news API",
-    "real-time news API",
-    "news intelligence platform",
+    "news search API",
     "AI agent news",
-    "trend detection",
-    "sentiment analysis",
-    "competitor monitoring API",
+    "MCP news server",
     "Baalvion Intelligence",
   ],
   authors: [{ name: "Baalvion Intelligence" }],
@@ -33,15 +30,15 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     siteName: "Baalvion Intelligence",
-    title: "Baalvion Intelligence — Turn Every Headline on Earth Into an API Call",
+    title: "Baalvion Intelligence — News Search API for Developers and AI Agents",
     description:
-      "Monitor companies, competitors, and world events with one API call. AI summaries, entity extraction, trend detection, and alerts within minutes of publication.",
+      "Search headlines and publisher summaries from US and UK news sources through one API or from your AI agent. Free tier, 100 requests a day, no credit card.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Baalvion Intelligence — Turn Every Headline on Earth Into an API Call",
+    title: "Baalvion Intelligence — News Search API for Developers and AI Agents",
     description:
-      "Monitor companies, competitors, and world events with one API call. AI summaries, entity extraction, trend detection, and alerts within minutes of publication.",
+      "Search headlines and publisher summaries from US and UK news sources through one API or from your AI agent. Free tier, 100 requests a day, no credit card.",
   },
   robots: {
     index: true,
@@ -62,7 +59,7 @@ const organizationJsonLd = {
   name: "Baalvion Intelligence",
   url: "https://signal.baalvion.com",
   description:
-    "Real-time global news intelligence infrastructure — AI summaries, entity extraction, trend detection, and alerts within minutes of publication, for developers and businesses.",
+    "Search headlines and publisher summaries from US and UK news sources through one API or from your AI agent. Free tier, 100 requests a day, no credit card.",
 };
 
 const websiteJsonLd = {

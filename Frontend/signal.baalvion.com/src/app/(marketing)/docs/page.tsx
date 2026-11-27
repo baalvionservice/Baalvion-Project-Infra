@@ -17,8 +17,7 @@ export default function DocsIndexPage() {
       <span className="eyebrow">Documentation</span>
       <h1>Build with Baalvion Intelligence</h1>
       <p>
-        Start with authentication and your first request, then explore endpoints, SDKs, and
-        webhooks as your integration grows.
+        Start with authentication and your first request, then connect the MCP server to your agent.
       </p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         {docsNav

@@ -10,16 +10,20 @@ const configExample = `{
   "mcpServers": {
     "baalvion-intelligence": {
       "command": "npx",
-      "args": ["-y", "@baalvion/news-mcp-server"],
+      "args": ["-y", "https://signal.baalvion.com/downloads/baalvion-news-mcp-1.0.0.tgz"],
       "env": { "BAALVION_API_KEY": "bk_live_..." }
     }
   }
 }`;
 
+const claudeCodeExample = `claude mcp add baalvion-intelligence \\
+  --env BAALVION_API_KEY=bk_live_... \\
+  -- npx -y https://signal.baalvion.com/downloads/baalvion-news-mcp-1.0.0.tgz`;
+
 const tools = [
   {
     name: "search_news",
-    description: "Search articles by keyword, country, category, sentiment, source, or date range.",
+    description: "Search articles by headline keyword, country, category, source, or date range.",
   },
   {
     name: "get_trending",
@@ -37,7 +41,7 @@ export default function McpServerDocsPage() {
       <span className="eyebrow">MCP Server</span>
       <h1>Connect your agent in one config block</h1>
       <p>
-        <code className="font-mono text-sm">@baalvion/news-mcp-server</code> wraps the News Intelligence API as an{" "}
+        The Baalvion news MCP server wraps the News Intelligence API as an{" "}
         <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
           MCP
         </a>{" "}
@@ -49,17 +53,22 @@ export default function McpServerDocsPage() {
       <p>
         <a href="/signup" className="text-primary hover:underline">
           Create a free account
-        </a>{" "}
-        and copy the key shown on first login to <span className="font-medium text-foreground">Dashboard &rarr; API</span>.
+        </a>
+        , then open <span className="font-medium text-foreground">Dashboard &rarr; API Keys</span>. Your first key is
+        created there and shown once, so copy it.
       </p>
 
       <h2 className="mt-10 text-2xl">2. Configure your MCP client</h2>
       <p>
-        Add this to your client&apos;s MCP config (for Claude Desktop, that&apos;s{" "}
+        You need Node 18 or newer. Add this to your client&apos;s MCP config (for Claude Desktop, that&apos;s{" "}
         <code className="font-mono text-sm">claude_desktop_config.json</code>):
       </p>
       <pre className="overflow-x-auto rounded-md border border-border bg-background p-4 font-mono text-sm text-foreground/90">
         <code>{configExample}</code>
+      </pre>
+      <p>In Claude Code, run this instead:</p>
+      <pre className="overflow-x-auto rounded-md border border-border bg-background p-4 font-mono text-sm text-foreground/90">
+        <code>{claudeCodeExample}</code>
       </pre>
 
       <h2 className="mt-10 text-2xl">3. Available tools</h2>

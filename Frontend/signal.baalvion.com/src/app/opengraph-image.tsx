@@ -38,7 +38,7 @@ export default function OpengraphImage() {
             maxWidth: 980,
           }}
         >
-          Turn every headline on Earth into an API call
+          News search for developers and AI agents
         </div>
         <div
           style={{
@@ -48,7 +48,7 @@ export default function OpengraphImage() {
             maxWidth: 900,
           }}
         >
-          AI summaries, sentiment, and alerts — built for AI agents and businesses.
+          US and UK headlines through one API and an MCP server.
         </div>
       </div>
     ),
