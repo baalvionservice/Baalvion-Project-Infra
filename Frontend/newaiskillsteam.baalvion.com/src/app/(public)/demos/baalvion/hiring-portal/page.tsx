@@ -19,8 +19,8 @@ export const dynamic = 'force-dynamic';
 
 export default async function BaalvionHiringPortal() {
   const companyId = 'company-3';
-  const company = await getCompany(companyId);
-  const allTasks = await getTasks();
+  const company = await getCompany(companyId).catch(() => undefined);
+  const allTasks = await getTasks().catch(() => []);
   
   // Filter for Baalvion's specific backend tasks
   const baalvionTaskIds = [
@@ -51,6 +51,9 @@ export default async function BaalvionHiringPortal() {
 
         <div className="mt-12 mx-auto max-w-3xl space-y-8">
             <h2 className="text-2xl font-bold text-center">Project Modules</h2>
+            {portalTasks.length === 0 && (
+                <p className="text-center text-muted-foreground">The modules aren&apos;t available right now.</p>
+            )}
             {portalTasks.map((task, index) => (
                 <Card key={task.id} className="relative overflow-hidden">
                     <CardHeader>
