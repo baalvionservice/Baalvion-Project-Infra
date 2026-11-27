@@ -32,6 +32,8 @@ router.post('/creator/channels', ops.addChannel);
 router.get('/creator/earnings', finance.myEarnings);
 router.get('/creator/productions', portal.creatorProductions);
 router.get('/creator/youtube', portal.youtubeStatus);
+router.get('/creator/channel-stats', portal.creatorChannelStats);
+router.get('/staff/channel-stats', staff('network.read'), portal.staffChannelStats);
 router.get('/brand/report', portal.brandReport);
 
 // Documents and YouTube ownership

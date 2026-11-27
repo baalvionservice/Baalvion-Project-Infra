@@ -3,6 +3,7 @@
 const { Op } = require('sequelize');
 const db = require('../models');
 const youtube = require('../service/youtube');
+const figures = require('../service/youtubeStats');
 const { brandFor } = require('../service/brandAccess');
 const { sendSuccess } = require('../utils/response');
 const { handler, notFound } = require('../utils/handler');
@@ -23,6 +24,19 @@ exports.creatorProductions = handler(async (req, res) => {
 
 // Lets the studio hide Google sign-in until it has been set up.
 exports.youtubeStatus = handler(async (req, res) => sendSuccess(req, res, { enabled: youtube.enabled() }));
+
+const youtubeIds = async (where) =>
+    (await db.MediaChannel.findAll({ where: { platform: 'youtube', ...where }, attributes: ['external_id'], order: [['id', 'DESC']], limit: 500, raw: true }))
+        .map((c) => c.external_id);
+
+const sendStats = async (req, res, ids) => sendSuccess(req, res, { enabled: figures.enabled(), stats: await figures.statsFor(ids) });
+
+exports.staffChannelStats = handler(async (req, res) => sendStats(req, res, await youtubeIds({})));
+
+exports.creatorChannelStats = handler(async (req, res) => {
+    const creator = await db.MediaCreator.findOne({ where: { user_id: String(req.auth.userId) } });
+    return sendStats(req, res, creator ? await youtubeIds({ creator_id: creator.id }) : []);
+});
 
 /** One line per campaign, counted from invitations and submitted work. No audience figures. */
 exports.brandReport = handler(async (req, res) => {

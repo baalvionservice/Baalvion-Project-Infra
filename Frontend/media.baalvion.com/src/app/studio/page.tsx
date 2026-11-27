@@ -157,7 +157,7 @@ export default function StudioPage() {
           {profile && tab === 'rights' && (<><Cases /><Assets /></>)}
           {profile && tab === 'documents' && <DocumentUpload kinds={['identity', 'ownership']} />}
           {profile && tab === 'learn' && (<><Academy /><Referrals /></>)}
-          <p className="text-sm text-slate-500">Channel statistics are not available yet.</p>
+          <p className="text-sm text-slate-500">Private channel statistics, such as revenue and watch time, are not available yet.</p>
         </>
       )}
     </DashboardShell>

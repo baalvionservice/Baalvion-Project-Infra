@@ -57,7 +57,15 @@ const select = (name: string, label: string, options: string[]) => (
   </select>
 );
 
+type ChannelStats = Record<string, { subscribers: number | null; views: number; videos: number }>;
+
 export function Channels() {
+  const [stats, setStats] = useState<ChannelStats>({});
+
+  useEffect(() => {
+    baalvion.get('/media/creator/channel-stats').then((res) => setStats(res.data.data.stats), () => undefined);
+  }, []);
+
   return (
       <Section title="Your channels" path="channels" empty="Add your channel so we can check it is yours.">
         {(rows, run) => (
@@ -67,6 +75,12 @@ export function Channels() {
                 <li key={c.id} className="py-3">
                   <b>{words(c.platform)}</b> · <span className="break-all">{c.url}</span>
                   <p>{c.verified_at ? `Ownership verified · network: ${words(c.network_status)}` : <>To prove it is yours, put <code className="rounded bg-slate-100 px-1">{c.verification_code}</code> in the channel description, then wait for our check.</>}</p>
+                  {stats[c.external_id] && (
+                    <p className="text-slate-600">
+                      {stats[c.external_id].subscribers === null ? 'Subscribers hidden' : `${stats[c.external_id].subscribers!.toLocaleString()} subscribers`} ·{' '}
+                      {stats[c.external_id].views.toLocaleString()} views · {stats[c.external_id].videos.toLocaleString()} videos (public figures from YouTube)
+                    </p>
+                  )}
                   {c.revenue_share_bps > 0 && <p>Agreed share to Baalvion Media: {c.revenue_share_bps / 100}%</p>}
                 </li>
               ))}

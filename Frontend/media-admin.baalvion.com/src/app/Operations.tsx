@@ -86,8 +86,16 @@ export function Rights({ me }: { me: Me }) {
   );
 }
 
+type ChannelStats = Record<string, { subscribers: number | null; views: number; videos: number }>;
+
 export function Network({ me }: { me: Me }) {
   const manage = me.permissions.includes('network.manage');
+  const [stats, setStats] = useState<ChannelStats | null>(null);
+
+  useEffect(() => {
+    // Shown only once a YouTube API key has been set on the server.
+    fetchData<{ enabled: boolean; stats: ChannelStats }>('channel-stats').then((r) => setStats(r.enabled ? r.stats : null), () => setStats(null));
+  }, []);
   const patch = (label: string, body: (r: Row) => object | null, show: (r: Row) => boolean): RowAction => ({
     label, method: 'PATCH', path: (r) => `channels/${r.id}`, body, show,
   });
@@ -100,6 +108,10 @@ export function Network({ me }: { me: Me }) {
         ['Creator', (r) => r.creator_name],
         ['Channel', (r) => <>{r.platform}: {r.external_id}<br />{link(r.url)}</>],
         ['Ownership', (r) => (r.verified_at ? <Badge value="verified" /> : `look for ${r.verification_code} on the channel`)],
+        ...(stats ? [['Public figures (YouTube)', (r: Row) => {
+          const s = stats[r.external_id];
+          return s ? `${s.subscribers === null ? 'Subscribers hidden' : `${s.subscribers.toLocaleString()} subscribers`} · ${s.views.toLocaleString()} views · ${s.videos.toLocaleString()} videos` : '—';
+        }] as [string, (row: Row) => string]] : []),
         ['Network', (r) => <Badge value={r.network_status} />],
         ['Our share', (r) => `${r.revenue_share_bps / 100}%`],
         ['YouTube terms, due 31 Jan 2027', (r) => (r.platform !== 'youtube' ? '' : r.terms_accepted_at ? 'accepted' : 'not confirmed')],

@@ -24,7 +24,8 @@ export const LEGAL_PAGES: LegalPage[] = [
       ]],
       ['Why we use it', ['To answer you, review applications, run your account and keep the service secure. We ask for your consent on each public form.']],
       ['Connected platform accounts', [
-        'Channel statistics are not connected. Verifying a YouTube channel reads its ID and name once, with read-only permission; the access token is then discarded.',
+        'When you add a YouTube channel, we may show you and our staff its public subscriber, view and video counts, read through YouTube API Services. We hold these figures for a few hours only and do not store them.',
+        'Private channel statistics are not connected. Verifying a YouTube channel reads its ID and name once, with read-only permission; the access token is then discarded.',
         'Before it opens, this policy will list each permission requested, what we read, why, and how long we keep it. Connection will use the platform’s official sign-in, and you will be able to disconnect and ask for deletion at any time.',
         'Baalvion Media uses YouTube API Services. By using that feature you also agree to the YouTube Terms of Service at https://www.youtube.com/t/terms. Google’s privacy policy is at http://www.google.com/policies/privacy.',
         'You can remove our access at any time on Google’s security settings page, https://security.google.com/settings/security/permissions, as well as by asking us to delete your data.',
