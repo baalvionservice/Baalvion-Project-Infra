@@ -1,5 +1,6 @@
 import { articleArtDataUri, personSilhouetteDataUri } from '@baalvion/illustrations';
 import bundledSlugs from '@/data/bundled-article-slugs.json';
+import coverSlugs from '@/data/article-cover-slugs.json';
 
 const SITE = process.env.NEXT_PUBLIC_APP_URL || 'https://www.lawelitenetwork.com';
 // `pnpm run generate:article-art` (wired into `build`) writes one PNG per bundled
@@ -8,6 +9,8 @@ const SITE = process.env.NEXT_PUBLIC_APP_URL || 'https://www.lawelitenetwork.com
 // client bundle of every caller) and not getAllArticles() (which would pull every
 // article body into it).
 const BUNDLED_ARTICLE_SLUGS = new Set<string>(bundledSlugs);
+// Designed covers in public/article-covers/<slug>.jpg; they replace the generated art.
+const COVER_SLUGS = new Set<string>(coverSlugs);
 
 /**
  * Resolves an article's real featured image (from the CMS, law-service, or bundled
@@ -40,6 +43,10 @@ export function resolveArticleImage(article: {
 } | null | undefined): string {
   const real = article?.featuredImage || article?.cover_image || article?.image_url;
   if (real) return real;
+
+  if (article?.slug && COVER_SLUGS.has(article.slug)) {
+    return `${SITE}/article-covers/${article.slug}.jpg`;
+  }
 
   if (article?.slug && BUNDLED_ARTICLE_SLUGS.has(article.slug)) {
     return `${SITE}/article-art/${article.slug}.png`;

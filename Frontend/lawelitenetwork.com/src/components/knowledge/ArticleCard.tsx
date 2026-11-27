@@ -30,7 +30,7 @@ export function ArticleCard({ article }: ArticleCardProps) {
 
   return (
     <Link href={articleUrl(article)} className="group flex flex-col h-full border border-slate-200 hover:border-[#E13131] hover:shadow-md transition-all p-3.5 bg-white rounded-sm">
-      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm bg-slate-900">
+      <div className="relative aspect-video w-full overflow-hidden rounded-sm bg-slate-900">
         <Image
           src={resolveArticleImage(article)}
           alt={article.title}
