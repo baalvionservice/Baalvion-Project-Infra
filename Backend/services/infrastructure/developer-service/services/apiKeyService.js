@@ -46,7 +46,7 @@ async function list(orgScope, { mode, status, limit = 100, offset = 0 } = {}) {
 async function get(id, orgScope) {
     const row = await db.ApiKey.findByPk(id);
     if (!row) throw Errors.notFound('API key not found');
-    if (orgScope && row.org_id && row.org_id !== orgScope) throw Errors.forbidden('Key belongs to another organization');
+    if (orgScope && row.org_id !== orgScope) throw Errors.forbidden('Key belongs to another organization');
     return row;
 }
 
