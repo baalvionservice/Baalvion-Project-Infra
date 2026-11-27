@@ -172,7 +172,7 @@ export default async function KnowledgeHomePage() {
 
 
         {/* Multi-Tab Interactive Media Box */}
-        <TabbedStoryBox popular={feed.trending} exclusives={feed.celebrity} legal={feed.legal} profiles={feed.latest.slice(0, 4)} />
+        <TabbedStoryBox popular={feed.trending} exclusives={feed.celebrity} legal={feed.legal} latest={feed.latest.slice(0, 4)} />
 
 
         <NewsPublisherSchema />
