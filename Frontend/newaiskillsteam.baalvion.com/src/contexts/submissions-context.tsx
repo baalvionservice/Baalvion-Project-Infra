@@ -3,6 +3,7 @@
 
 import type { Submission } from '@/lib/types';
 import * as api from '@/lib/api';
+import { useAuth } from '@/contexts/auth-context';
 import { assignTask as assignTaskWrite, updateSubmission as updateSubmissionWrite } from '@/lib/write-api';
 import React, { createContext, useContext, useState, ReactNode, useCallback, useMemo, useEffect } from 'react';
 
@@ -17,10 +18,19 @@ const SubmissionsContext = createContext<SubmissionsContextType | undefined>(und
 
 export function SubmissionsProvider({ children }: { children: ReactNode }) {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const { user } = useAuth();
+  const userId = user?.id;
 
   useEffect(() => {
-      api.getSubmissions().then(data => setSubmissions(data));
-  }, []);
+      // Submissions are private, so there is nothing to ask for until someone signs in.
+      if (!userId) {
+          setSubmissions([]);
+          return;
+      }
+      api.getSubmissions()
+          .then(data => setSubmissions(data))
+          .catch(() => setSubmissions([]));
+  }, [userId]);
 
   const assignTaskToUser = useCallback(async ({ taskId, userId }: { taskId: string, userId: string }) => {
     const { data: newSubmission } = await assignTaskWrite(taskId, userId);
