@@ -3,24 +3,24 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { legalEntity } from "@/lib/legal-entity";
 
 export const metadata: Metadata = {
-  title: "Why We're Building the Infrastructure Layer for AI-Era News",
+  title: "Why We're Building a News API for AI Agents",
   description:
-    "The team, the mission, and the bet behind Baalvion Intelligence — real-time news infrastructure for AI agents and businesses.",
+    "The team, the mission, and the bet behind Baalvion Intelligence — a news API for AI agents and businesses.",
   alternates: { canonical: "/company/about" },
 };
 
 const values = [
   {
-    title: "Structured over raw",
-    description: "We ship entities, sentiment, and trend scores — not just article text.",
+    title: "Linked to the source",
+    description: "Each article carries its publisher, its link, and the publisher's own summary.",
   },
   {
-    title: "Speed as a feature",
-    description: "Alerts land in under 60 seconds because stale intelligence isn't intelligence.",
+    title: "Honest about freshness",
+    description: "Sources are checked every 15 minutes, so expect minutes rather than seconds.",
   },
   {
     title: "Built for machines and people",
-    description: "The same API that powers your dashboard powers your AI agent's context window.",
+    description: "The same API serves your own code and your AI agent.",
   },
 ];
 
@@ -29,14 +29,13 @@ export default function AboutPage() {
     <div className="section-container section-y">
       <div className="mx-auto max-w-2xl text-center">
         <span className="eyebrow mx-auto w-fit justify-center">About</span>
-        <h1>The Bloomberg + Google News + AI layer for developers</h1>
+        <h1>A news API for developers and AI agents</h1>
         <p>
-          Baalvion Intelligence turns 15M+ articles a day from 50,000+ sources into structured,
-          queryable intelligence — built for developers, analysts, and the AI agents they ship.
+          Baalvion Intelligence collects headlines and publisher summaries from 12 US and UK news
+          sources and makes them searchable — for developers, analysts, and the AI agents they ship.
         </p>
         <p className="mt-3 text-sm text-muted-foreground">
-          We serve customers worldwide, from solo developers to enterprise teams, with plans billed
-          in USD via Razorpay.
+          The free tier includes 100 requests a day. Paid plans are not open yet.
         </p>
       </div>
 

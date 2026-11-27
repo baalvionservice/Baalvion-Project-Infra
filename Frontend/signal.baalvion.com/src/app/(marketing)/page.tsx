@@ -1,11 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, Bot, LineChart, Megaphone, Plug, Radar, Sparkles } from "lucide-react";
+import { ArrowRight, Bot, LineChart, Megaphone, Plug, Sparkles } from "lucide-react";
 
 import { Hero } from "@/components/hero";
-import { LiveDemoWidget } from "@/components/live-demo-widget";
-import { ComparisonTable } from "@/components/comparison-table";
 import { PricingCards } from "@/components/pricing-cards";
-import { StatBar } from "@/components/stat-bar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { fetchNewsService } from "@/lib/news-api.server";
@@ -15,76 +12,46 @@ const personas = [
   {
     icon: Plug,
     title: "For AI Agent Builders",
-    description: "Drop our MCP server into Claude or any MCP-compatible agent — no API glue code required.",
+    description: "Use our MCP server from Claude or another MCP-compatible agent.",
   },
   {
     icon: Bot,
     title: "For AI Startups",
-    description: "Give your AI agents real-time awareness of the world.",
+    description: "Give your agents recent headlines to work from.",
   },
   {
     icon: LineChart,
     title: "For Businesses",
-    description: "Track competitors, customers, and markets automatically.",
+    description: "Search headlines for competitors, customers, and markets.",
   },
   {
     icon: Sparkles,
     title: "For Investors",
-    description: "Detect trends before they become obvious.",
+    description: "See which news categories are growing fastest.",
   },
   {
     icon: Megaphone,
     title: "For Agencies",
-    description: "Monitor brand mentions and reputation in real time.",
+    description: "Search headlines for brand mentions.",
   },
 ];
 
-const useCases = [
-  { title: "AI Agent Builders", description: "Make your agents aware of breaking news." },
-  { title: "Hedge Funds & Analysts", description: "Monitor sentiment shifts across thousands of companies." },
-  { title: "Startups", description: "Track competitors automatically." },
-  { title: "PR Teams", description: "Know when your brand is mentioned." },
-];
-
-const socialProof = [
-  { value: "53", label: "Live news & government sources" },
-  { value: "$0", label: "To start — no credit card" },
-  { value: "SHA-256", label: "Hashed API keys, never stored in plaintext" },
-  { value: "RS256", label: "Centralized auth, no second issuer" },
-];
-
-// Matches the real /v1/news response shape (see Article model + newsController.js) —
-// no fabricated fields like "trend_score" or an AI-written summary that isn't wired up yet.
+// The shape of one item from /v1/news. Placeholder values, not a real article.
 const apiExample = `{
-  "title": "OpenAI ships GPT Enterprise with
-    agentic workflow tools",
-  "source": "TechCrunch",
+  "title": "<headline>",
+  "url": "<link to the publisher>",
+  "summary_raw": "<publisher's summary>",
+  "source": { "name": "TechCrunch", "type": "rss" },
   "category": "AI",
   "country": "US",
-  "sentiment": "positive",
-  "entities": [{ "name": "OpenAI", "count": 4 }],
-  "published_at": "2026-09-24T14:02:00Z"
-}`;
-
-// Real webhook event-dispatch payload shape (developer-service webhookController.js) —
-// rule-based alert conditions aren't built yet, so this shows what's actually live: your
-// endpoint gets called with the matching article the moment it's ingested.
-const alertExample = `POST https://your-app.com/webhooks/baalvion
-
-{
-  "eventType": "article.ingested",
-  "payload": {
-    "title": "OpenAI ships GPT Enterprise...",
-    "category": "AI",
-    "sentiment": "positive"
-  }
+  "published_at": "<timestamp>"
 }`;
 
 const mcpConfigExample = `{
   "mcpServers": {
     "baalvion-intelligence": {
       "command": "npx",
-      "args": ["-y", "@baalvion/news-mcp-server"],
+      "args": ["-y", "https://signal.baalvion.com/downloads/baalvion-news-mcp-1.0.0.tgz"],
       "env": { "BAALVION_API_KEY": "bk_live_..." }
     }
   }
@@ -111,19 +78,11 @@ export default async function HomePage() {
     <>
       <Hero />
 
-      <section className="section-container section-y" id="live-demo">
-        <div className="mx-auto mb-10 max-w-2xl text-center">
-          <span className="eyebrow mx-auto w-fit justify-center">See the shape of it</span>
-          <h2>This is what structured intelligence looks like</h2>
-        </div>
-        <LiveDemoWidget />
-      </section>
-
       <section className="border-t border-border bg-card/40">
         <div className="section-container section-y">
           <div className="mx-auto mb-10 max-w-2xl text-center">
-            <span className="eyebrow mx-auto w-fit justify-center">Problems we solve</span>
-            <h2>Built for the people who monitor the world for a living</h2>
+            <span className="eyebrow mx-auto w-fit justify-center">Who it&apos;s for</span>
+            <h2>Built for people and agents that follow the news</h2>
           </div>
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-5">
             {personas.map((persona) => (
@@ -141,38 +100,20 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="section-container section-y">
-        <div className="mx-auto mb-10 max-w-2xl text-center">
-          <span className="eyebrow mx-auto w-fit justify-center">Why existing news APIs fail</span>
-          <h2>Raw articles aren&apos;t intelligence</h2>
-        </div>
-        <ComparisonTable />
-      </section>
-
       <section className="border-t border-border bg-card/40">
         <div className="section-container section-y">
           <div className="mx-auto mb-10 max-w-2xl text-center">
             <span className="eyebrow mx-auto w-fit justify-center">The product</span>
-            <h2>One API. Summaries, alerts, and trends.</h2>
+            <h2>One API for headlines and trends</h2>
           </div>
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid gap-6 lg:grid-cols-2">
             <Card className="glow-card lg:col-span-1">
               <CardHeader>
-                <h3 className="text-base font-semibold text-foreground">News Intelligence API</h3>
+                <h3 className="text-base font-semibold text-foreground">News API response</h3>
               </CardHeader>
               <CardContent>
                 <pre className="overflow-x-auto rounded-md border border-border bg-background p-4 font-mono text-xs leading-relaxed text-foreground/90">
                   <code>{apiExample}</code>
-                </pre>
-              </CardContent>
-            </Card>
-            <Card className="glow-card lg:col-span-1">
-              <CardHeader>
-                <h3 className="text-base font-semibold text-foreground">Webhook Delivery</h3>
-              </CardHeader>
-              <CardContent>
-                <pre className="overflow-x-auto rounded-md border border-border bg-background p-4 font-mono text-xs leading-relaxed text-foreground/90">
-                  <code>{alertExample}</code>
                 </pre>
               </CardContent>
             </Card>
@@ -239,34 +180,12 @@ export default async function HomePage() {
 
       <section className="section-container section-y">
         <div className="mx-auto mb-10 max-w-2xl text-center">
-          <span className="eyebrow mx-auto w-fit justify-center">Use cases</span>
-          <h2>Built for teams that can&apos;t afford to be last to know</h2>
-        </div>
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-          {useCases.map((useCase) => (
-            <div key={useCase.title} className="glow-card rounded-xl p-6">
-              <Radar className="h-6 w-6 text-primary" aria-hidden />
-              <h3 className="mt-4 text-base font-semibold text-foreground">{useCase.title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{useCase.description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="border-y border-border bg-card/40">
-        <div className="section-container py-14">
-          <StatBar stats={socialProof} />
-        </div>
-      </section>
-
-      <section className="section-container section-y">
-        <div className="mx-auto mb-10 max-w-2xl text-center">
           <span className="eyebrow mx-auto w-fit justify-center">Pricing</span>
           <h2>Simple pricing that scales with you</h2>
         </div>
         <PricingCards compact />
         <p className="mt-8 text-center text-sm text-muted-foreground">
-          Need team accounts, SSO, or an SLA?{" "}
+          Need a higher request limit?{" "}
           <Link href="/pricing" className="text-primary hover:underline">
             See the full plan comparison
           </Link>
@@ -276,9 +195,9 @@ export default async function HomePage() {
 
       <section className="border-t border-border bg-card/40">
         <div className="section-container section-y text-center">
-          <h2>Stop Reading News. Start Understanding It.</h2>
+          <h2>Start with the free tier</h2>
           <p className="mx-auto max-w-xl">
-            Build smarter AI, monitor markets, and discover trends before everyone else.
+            100 requests a day, no credit card.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Button size="lg" asChild>

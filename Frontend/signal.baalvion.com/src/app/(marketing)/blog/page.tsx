@@ -5,7 +5,7 @@ import { BlogList } from "./blog-list";
 export const metadata: Metadata = {
   title: "The Blog Where We Show Our Work (and Our Mistakes)",
   description:
-    "Engineering deep-dives, product updates, and the real story behind building a real-time news intelligence engine — no fluff.",
+    "Engineering deep-dives, product updates, and the real story behind building a news intelligence engine — no fluff.",
   alternates: { canonical: "/blog" },
 };
 

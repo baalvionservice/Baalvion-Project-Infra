@@ -8,8 +8,6 @@ const columns = [
     title: "Products",
     links: [
       { href: "/pricing", label: "News API" },
-      { href: "/pricing", label: "Intelligence API" },
-      { href: "/dashboard/alerts", label: "Alerts" },
       { href: "/company/contact", label: "Enterprise" },
     ],
   },
@@ -19,7 +17,6 @@ const columns = [
       { href: "/docs", label: "Documentation" },
       { href: "/blog", label: "Blog" },
       { href: "/pricing", label: "Pricing" },
-      { href: "/company/about", label: "Customers" },
     ],
   },
   {
@@ -53,11 +50,10 @@ export function Footer() {
             Baalvion Intelligence
           </Link>
           <p className="mt-4 max-w-xs text-sm text-muted-foreground">
-            The real-time intelligence infrastructure for AI and business. Turn global news into
-            structured signal.
+            A news API for developers and AI agents.
           </p>
           <p className="mt-4 text-xs text-muted-foreground">
-            Available worldwide. Payments in USD via Razorpay, all major cards accepted.
+            Free tier available. Paid plans coming soon.
           </p>
         </div>
         {columns.map((col) => (

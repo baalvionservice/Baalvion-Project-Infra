@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 export const metadata: Metadata = {
   title: "We're Hiring the Engineers Behind the Next Layer of the Internet",
-  description: "Open roles at Baalvion Intelligence — remote-first, high-ownership, building real-time news infrastructure at scale.",
+  description: "Open roles at Baalvion Intelligence — remote-first, high-ownership, building news infrastructure.",
   alternates: { canonical: "/company/careers" },
 };
 
@@ -21,7 +21,7 @@ export default function CareersPage() {
     <div className="section-container section-y">
       <div className="mx-auto max-w-2xl text-center">
         <span className="eyebrow mx-auto w-fit justify-center">Careers</span>
-        <h1>Help us build the intelligence layer for the open web</h1>
+        <h1>Help us build a news API for developers and AI agents</h1>
       </div>
 
       <div className="mx-auto mt-14 max-w-2xl space-y-4">
