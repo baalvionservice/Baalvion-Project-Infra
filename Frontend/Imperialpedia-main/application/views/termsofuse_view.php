@@ -14,7 +14,11 @@
    <p>These terms apply when you use imperialpedia.com. By using the site you agree to them. If you do not agree, please do not use it. They are written to be read, so we have kept them short.</p>
 
    <h3>What Imperialpedia is</h3>
-   <p>Imperialpedia publishes guides and articles on insurance, marketing, SEO, internet technology, digital tools and related business topics. Everything on the site is for general information. It is not financial, legal, tax or insurance advice, and it is not a substitute for talking to a qualified professional. Please read our <a href="<?php echo base_url()?>disclaimer">Disclaimer</a> as part of these terms.</p>
+   <?php if(focus_on()): ?>
+<p>Imperialpedia publishes guides and articles on search engine optimisation, marketing and online business. Everything on the site is for general information. It is not financial, legal or tax advice, and it is not a substitute for talking to a qualified professional. Please read our <a href="<?php echo base_url()?>disclaimer">Disclaimer</a> as part of these terms.</p>
+<?php else: ?>
+<p>Imperialpedia publishes guides and articles on insurance, marketing, SEO, internet technology, digital tools and related business topics. Everything on the site is for general information. It is not financial, legal, tax or insurance advice, and it is not a substitute for talking to a qualified professional. Please read our <a href="<?php echo base_url()?>disclaimer">Disclaimer</a> as part of these terms.</p>
+<?php endif; ?>
 
    <h3>Using the site</h3>
    <p>You are welcome to read and share links to our articles. Please do not use the site to break the law, to interfere with how it works, to try to get into accounts or systems that are not yours, or to collect large amounts of content automatically without asking us first.</p>
@@ -35,7 +39,7 @@
    <p>We have applied to show advertising on the site through Google AdSense and may carry ads in the future. Advertisers do not decide what we write, and an ad on the site is not an endorsement of the product it promotes. Any sponsored content will be labelled as such.</p>
 
    <h3>Accuracy and availability</h3>
-   <p>We work to keep our articles correct and up to date, but we cannot promise they are free of mistakes or that they reflect the latest changes, particularly on topics such as search engine rules, software features, prices and insurance products that change often. We also cannot promise that the site will always be available or free of errors. If you find a mistake, please tell us and we will look into it.</p>
+   <p>We work to keep our articles correct and up to date, but we cannot promise they are free of mistakes or that they reflect the latest changes, particularly on topics such as <?php echo focus_on() ? 'search engine rules, software features and prices' : 'search engine rules, software features, prices and insurance products'; ?> that change often. We also cannot promise that the site will always be available or free of errors. If you find a mistake, please tell us and we will look into it.</p>
 
    <h3>Limits on our responsibility</h3>
    <p>You use the site and rely on its content at your own risk. To the extent the law allows, Imperialpedia is not liable for any loss or damage that results from using the site or acting on its content, including lost income, lost data or business losses. Nothing in these terms limits any right you have under the law that cannot be limited.</p>

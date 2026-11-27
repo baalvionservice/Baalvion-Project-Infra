@@ -18,13 +18,23 @@
             }
          }
 
+         // The stored text for these pages still describes subjects that are set aside.
+         if(focus_on()){
+            $focus_meta = array(
+               '' => array('Imperialpedia: SEO, Market Competition and Online Business Guides', 'Plain-language guides to search engine optimisation, YouTube and Instagram search, market competition and choosing what to sell online.'),
+               'about' => array('About Imperialpedia', 'Who we are, what we publish and how we write about SEO, market competition and online business.'),
+               'author' => array('Our Writers - Imperialpedia', 'The people who write Imperialpedia guides on SEO, market competition and online business.'),
+            );
+            if(isset($focus_meta[uri_string()])){ list($meta_title, $meta_desc) = $focus_meta[uri_string()]; }
+         }
+
          // Google cuts descriptions at about 160 characters; keep stored ones to a clean sentence length.
          if(mb_strlen($meta_desc) > 160){ $meta_desc = seo_excerpt($meta_desc, 157); }
          $page_uri = uri_string();
          if($meta_title === 'Imperialpedia Editorial & Tech Archive' && $page_uri !== ''){
             $label = brand_name(str_replace(array('-', '_'), ' ', basename($page_uri)));
             $meta_title = $label . ' - Imperialpedia';
-            $meta_desc = $label . ' on Imperialpedia: independent guides and analysis on marketing, SEO, insurance and technology.';
+            $meta_desc = $label . ' on Imperialpedia: independent guides and analysis on ' . (focus_on() ? 'SEO, marketing and online business.' : 'marketing, SEO, insurance and technology.');
          }
 
          if(!empty($post_details) && is_array($post_details)){
@@ -666,6 +676,7 @@
                </ul>
 
                <!-- Global search: inline field with a dropdown of instant matches -->
+               <?php if(!focus_on()){ ?>
                <div class="p6-hsearch" id="p6HSearch">
                   <form action="<?php echo base_url(); ?>search" method="GET" id="p6HeaderSearchForm" role="search">
                      <i class="fa-solid fa-magnifying-glass p6-hsearch-icon" aria-hidden="true"></i>
@@ -673,6 +684,7 @@
                   </form>
                   <div id="p6LiveSearchResults" class="p6-hsearch-panel" hidden></div>
                </div>
+               <?php } ?>
             </div>
          </div>
       </nav> 

@@ -321,3 +321,26 @@ if (!function_exists('sentence_excerpt')) {
     }
 }
 
+if (!function_exists('focus_on')) {
+    // True while the site shows only its published articles and the pages around them.
+    function focus_on() {
+        static $on = null;
+        if ($on === null) {
+            $CI =& get_instance();
+            $CI->load->model('Setting_model');
+            $on = $CI->Setting_model->focus_mode_enabled();
+        }
+        return $on;
+    }
+}
+
+if (!function_exists('gone_page')) {
+    // 410 tells search engines the page has been removed.
+    function gone_page() {
+        http_response_code(410);
+        header('X-Robots-Tag: noindex');
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Page removed - Imperialpedia</title></head><body style="font-family:sans-serif;max-width:560px;margin:15vh auto;padding:0 20px"><h1>This page has been removed</h1><p>The page you are looking for no longer exists. <a href="' . htmlspecialchars(base_url()) . '">Go to the Imperialpedia homepage</a>.</p></body></html>';
+        exit;
+    }
+}

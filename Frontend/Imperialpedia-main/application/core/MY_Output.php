@@ -37,17 +37,24 @@ class MY_Output extends CI_Output{
 			$live[$cat] = $live[$sub] = $live[$sub . '/' . $slug($r['uri'])] = true;
 			$posts[$slug($r['uri'])] = true;
 		}
+		$writers = array();
+		foreach($CI->db->query("SELECT slug FROM author WHERE id IN (SELECT author_id FROM post WHERE status = 'published')")->result_array() as $a){
+			$writers[$slug($a['slug'])] = true;
+		}
 		$base = rtrim(base_url(), '/');
 		$own = '#^(?:' . preg_quote($base, '#') . '|https?://(?:www\.)?imperialpedia\.com)?/#i';
 
-		$out = preg_replace_callback('#<a\b([^>]*?)\bhref=(["\'])(.*?)\2([^>]*)>(.*?)</a>#is', function($m) use ($own, $sections, $live, $posts, $slug){
+		$out = preg_replace_callback('#<a\b([^>]*?)\bhref=(["\'])(.*?)\2([^>]*)>(.*?)</a>#is', function($m) use ($own, $sections, $live, $posts, $slug, $writers){
 			if(!preg_match($own, $m[3])){
 				return $m[0];
 			}
 			$path = $slug(trim(rawurldecode((string)parse_url(preg_replace($own, '/', $m[3]), PHP_URL_PATH)), '/'));
 			$parts = explode('/', $path);
+			$removed = in_array($parts[0], array('search', 'careers', 'submit-job-application', 'advertise', 'login', 'register', 'terms', 'term'), true)
+				|| $path === 'news'
+				|| ($parts[0] === 'author' && isset($parts[1]) && !isset($writers[$parts[1]]));
 			// An old address of a published article still redirects to it, so it stays.
-			if(!isset($sections[$parts[0]]) || isset($live[$path]) || isset($posts[end($parts)])){
+			if(!$removed && (!isset($sections[$parts[0]]) || isset($live[$path]) || isset($posts[end($parts)]))){
 				return $m[0];
 			}
 			// Buttons, menu items and cards disappear; a link inside a sentence keeps its words.

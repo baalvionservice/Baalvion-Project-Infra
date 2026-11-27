@@ -106,6 +106,9 @@ class SitemapCtrl extends CI_Controller{
             'about', 'contact', 'careers', 'disclaimer', 'privacy-policy',
             'editorial-policy', 'terms-use', 'advertise', 'author',
         );
+        if($this->Setting_model->focus_mode_enabled()){
+            $static_pages = array_diff($static_pages, array('careers', 'advertise'));
+        }
         if($cookies_on){
             $urls[] = array('loc' => $base . '/cookies', 'lastmod' => null, 'priority' => '0.7');
         }

@@ -217,18 +217,28 @@
                </a>
             </div>
             <p style="font-size:0.85rem; line-height:1.6; color:#94a3b8;">
-               Imperialpedia covers SEO updates, digital marketing, health insurance, web hosting, and immigration topics &mdash; written by researchers and industry professionals, not automated tools.
+               Imperialpedia covers <?php echo focus_on() ? 'search engine optimisation, market competition and online business' : 'SEO updates, digital marketing, health insurance, web hosting, and immigration topics'; ?> &mdash; written by researchers and industry professionals, not automated tools.
             </p>
          </div>
          <!-- Column 2: Topics -->
          <div class="col-lg-2 col-md-6 col-6">
             <h4 class="p6-foot-col-title">Topics</h4>
+            <?php if(focus_on()): $topic_ci =& get_instance(); $shown_topics = array(); ?>
+            <ul class="p6-foot-links">
+               <?php foreach($topic_ci->db->query("SELECT c.cat_name, s.sub_cat_name FROM post p JOIN category c ON c.cat_id = p.cat_id JOIN sub_category s ON s.sub_cat_id = p.sub_cat_id WHERE p.status = 'published' AND c.cat_name <> 'cookies' GROUP BY c.cat_name, s.sub_cat_name ORDER BY COUNT(*) DESC, s.sub_cat_name")->result_array() as $topic){
+                  if(isset($shown_topics[$topic['cat_name']])){ continue; }
+                  $shown_topics[$topic['cat_name']] = true; ?>
+               <li><a href="<?php echo base_url(str_replace(' ', '-', $topic['cat_name'].'/'.$topic['sub_cat_name'])); ?>"><i class="fa-solid fa-angle-right text-danger"></i> <?php echo $topic['cat_name'] === 'seo' ? 'SEO' : htmlspecialchars(ucwords($topic['cat_name'])); ?></a></li>
+               <?php } ?>
+            </ul>
+            <?php else: ?>
             <ul class="p6-foot-links">
                <li><a href="<?php echo base_url(); ?>seo/web-seo"><i class="fa-solid fa-angle-right text-danger"></i> SEO</a></li>
                <li><a href="<?php echo base_url(); ?>insurance/india"><i class="fa-solid fa-angle-right text-danger"></i> Insurance</a></li>
                <li><a href="<?php echo base_url(); ?>marketing/content-marketing"><i class="fa-solid fa-angle-right text-danger"></i> Marketing</a></li>
                <li><a href="<?php echo base_url(); ?>internet/surface-web"><i class="fa-solid fa-angle-right text-danger"></i> Internet</a></li>
             </ul>
+            <?php endif; ?>
          </div>
 
          <!-- Column 3: About -->
@@ -259,6 +269,7 @@
       </div>
 
       <!-- A-Z Topic Directory Mesh -->
+      <?php if(!focus_on()){ ?>
       <div class="p6-az-container">
          <div class="p6-az-title"><i class="fa-solid fa-font me-1"></i> Glossary A-Z</div>
          <ul class="p6-az-list">
@@ -273,6 +284,7 @@
             <?php } ?>
          </ul>
       </div>
+      <?php } ?>
 
    </div>
 

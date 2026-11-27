@@ -13,6 +13,9 @@ RewriteRule ^ /%1 [R=301,L,NE]
 # The old web-story mini-app was removed from the site: answer 410 Gone for it and anything under it.
 RewriteRule ^web-story(/|$) - [G,L]
 
+# Never public: job applicants' CVs, an old picture backup, and pictures set aside by focus mode.
+RewriteRule ^uploads/(resume|post_orig_20260930|_set_aside)(/|$) - [F,NC]
+
 # Route all other requests through CodeIgniter front controller
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
