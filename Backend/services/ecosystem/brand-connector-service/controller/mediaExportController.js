@@ -10,6 +10,7 @@ const KINDS = {
     creators: { model: 'MediaCreator', permission: 'creator.manage', columns: ['id', 'display_name', 'email', 'channel_url', 'niche', 'country', 'relationship', 'status', 'created_at'] },
     brands: { model: 'MediaBrand', permission: 'brand.manage', columns: ['id', 'company_name', 'website', 'contact_name', 'email', 'country', 'status', 'created_at'] },
     applications: { model: 'Enquiry', permission: 'enquiry.membership.decide', where: { type: 'membership' }, columns: ['id', 'name', 'email', 'channel_url', 'audience_size', 'status', 'created_at'] },
+    productions: { model: 'MediaProduction', permission: 'production.manage', columns: ['id', 'title', 'kind', 'status', 'priority', 'platform', 'due_date', 'publish_at', 'published_url', 'created_at'] },
     audit: { model: 'AuditEvent', permission: 'audit.read', columns: ['id', 'actor_id', 'actor_role', 'action', 'target_type', 'target_id', 'created_at'] },
 };
 

@@ -12,6 +12,7 @@ const finance = require('../controller/mediaFinanceController');
 const reports = require('../controller/mediaReportController');
 const production = require('../controller/mediaProductionController');
 const network = require('../controller/mediaNetworkController');
+const portal = require('../controller/mediaPortalController');
 const { authMiddleware } = require('../middleware/authMiddleware');
 const { loadStaff, requireStaff } = require('../middleware/staffMiddleware');
 const router = Router();
@@ -29,6 +30,9 @@ router.post('/creator/cases', ops.openCase);
 router.get('/creator/channels', ops.myChannels);
 router.post('/creator/channels', ops.addChannel);
 router.get('/creator/earnings', finance.myEarnings);
+router.get('/creator/productions', portal.creatorProductions);
+router.get('/creator/youtube', portal.youtubeStatus);
+router.get('/brand/report', portal.brandReport);
 
 // Documents and YouTube ownership
 router.get('/documents', documents.mine);

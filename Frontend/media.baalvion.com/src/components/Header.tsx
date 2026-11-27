@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { ChevronDown, Menu as MenuIcon, X } from 'lucide-react'
 import React, { useEffect, useState } from 'react'
 import { MENUS, type MenuColumn } from '@/lib/media/menu'
+import { useAuth } from '@/contexts/AuthContext'
 
 function Columns({ columns, onNavigate }: { columns: MenuColumn[]; onNavigate: () => void }) {
     return (
@@ -29,6 +30,7 @@ const Header = () => {
     const [open, setOpen] = useState<string | null>(null)
     const [mobile, setMobile] = useState(false)
     const pathname = usePathname()
+    const { currentUser, signOut } = useAuth()
 
     const close = () => {
         setOpen(null)
@@ -70,12 +72,25 @@ const Header = () => {
                     <Link href="/guides" className={link} onMouseEnter={() => setOpen(null)}>Guides</Link>
                 </nav>
                 <div className="ml-auto flex items-center gap-4 text-sm font-semibold lg:ml-0">
-                    <Link href="/auth/login" onClick={close} className="text-zinc-300 hover:text-white">
-                        Sign in
-                    </Link>
-                    <Link href="/membership" onClick={close} className="rounded-xl border border-white/60 px-5 py-2.5 uppercase hover:bg-white hover:text-slate-950">
-                        Join
-                    </Link>
+                    {currentUser ? (
+                        <>
+                            <button type="button" onClick={() => signOut()} className="whitespace-nowrap text-zinc-300 hover:text-white">
+                                Sign out
+                            </button>
+                            <Link href="/account" onClick={close} className="whitespace-nowrap rounded-xl border border-white/60 px-4 py-2.5 hover:bg-white hover:text-slate-950">
+                                My account
+                            </Link>
+                        </>
+                    ) : (
+                        <>
+                            <Link href="/auth/login" onClick={close} className="text-zinc-300 hover:text-white">
+                                Sign in
+                            </Link>
+                            <Link href="/membership" onClick={close} className="rounded-xl border border-white/60 px-5 py-2.5 uppercase hover:bg-white hover:text-slate-950">
+                                Join
+                            </Link>
+                        </>
+                    )}
                     <button type="button" className="lg:hidden" aria-label="Menu" aria-expanded={mobile} onClick={() => setMobile(!mobile)}>
                         {mobile ? <X className="h-6 w-6" /> : <MenuIcon className="h-6 w-6" />}
                     </button>

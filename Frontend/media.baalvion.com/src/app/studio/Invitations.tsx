@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Deliverables } from '@/components/media/Deliverables';
 import { Messages } from '@/components/media/Messages';
-import { action, apiMessage, card } from '@/components/media/dashboard';
+import { action, apiMessage, card, words } from '@/components/media/dashboard';
 import { baalvion } from '@/lib/baalvion';
 
 interface Invitation {
@@ -48,7 +48,7 @@ export function Invitations() {
           <li key={id} className="py-4">
             <p className="font-bold">{brief.title}</p>
             <p className="text-sm text-slate-600">
-              {brand.company_name} · {brief.currency} {fee} · by {brief.deadline} · {status}
+              {brand.company_name} · {brief.currency} {fee} · by {brief.deadline} · {words(status)}
             </p>
             <details className="mt-2 text-sm">
               <summary className="cursor-pointer font-semibold">Read the full brief</summary>

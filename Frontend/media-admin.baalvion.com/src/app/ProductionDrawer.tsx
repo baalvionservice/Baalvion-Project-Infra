@@ -153,6 +153,7 @@ export function ProductionDrawer({ id, canManage, canLinkCreators, close, change
                     <option value="">None</option>
                     {creators.map((c) => <option key={c.id} value={c.id}>{c.display_name}</option>)}
                   </select>
+                  <span className="muted">The creator sees the title, stage and dates, not your notes.</span>
                 </label>
               )}
               <label>Deadline<input type="date" name="due_date" defaultValue={item?.due_date ?? ''} /></label>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { createCreator, listAudit, setStatus, when, type AuditEvent, type Enquiry, type Me, type Status } from '@/lib/api';
 import type { Focus } from '@/lib/nav';
 import { Pager, usePaged } from '@/lib/usePaged';
+import { ExportButton } from './ExportButton';
 import { toast } from './ui/feedback';
 import { Alert, Avatar, Badge, Empty, Loading, PageHeader, RefreshButton, SearchField, Segmented } from './ui/kit';
 
@@ -67,6 +68,7 @@ export function Inbox({ me, focus }: { me: Me; focus?: Focus }) {
   return (
     <>
       <PageHeader title="Applications and messages" description="Everything sent through the public forms.">
+        {me.permissions.includes('enquiry.membership.decide') && <ExportButton kind="applications" />}
         <RefreshButton onClick={() => run()} />
       </PageHeader>
       <Segmented value={status} options={STATUSES} onChange={setStatusFilter} />

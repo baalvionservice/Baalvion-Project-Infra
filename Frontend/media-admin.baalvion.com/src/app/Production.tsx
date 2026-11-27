@@ -5,6 +5,7 @@ import { fetchData, sendData, type Me } from '@/lib/api';
 import type { Focus } from '@/lib/nav';
 import { dayOf, isLate, KINDS, OPEN_STAGES, shortDate, STAGES, type Production as Item } from '@/lib/production';
 import { Pager, usePaged } from '@/lib/usePaged';
+import { ExportButton } from './ExportButton';
 import { ProductionDrawer } from './ProductionDrawer';
 import { toast } from './ui/feedback';
 import { Icon } from './ui/icons';
@@ -201,6 +202,7 @@ export function Production({ me, focus }: { me: Me; focus?: Focus }) {
   return (
     <>
       <PageHeader title="Production" description="Every piece of content, from first idea to published.">
+        {canManage && <ExportButton kind="productions" />}
         {canManage && (
           <button className="primary" onClick={() => setOpenId(null)}><Icon name="plus" /> New production</button>
         )}

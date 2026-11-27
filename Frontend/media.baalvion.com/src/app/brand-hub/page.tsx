@@ -1,13 +1,14 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Deliverables } from '@/components/media/Deliverables';
 import { Messages } from '@/components/media/Messages';
 import { TermsBanner } from '@/components/media/TermsBanner';
 import { JoinTeam, Team } from './Team';
 import { DocumentUpload } from '@/components/media/DocumentUpload';
-import { action, apiMessage, card, field } from '@/components/media/dashboard';
+import { action, apiMessage, card, field, words } from '@/components/media/dashboard';
+import { DashboardShell, SignInPrompt, useTab } from '@/components/media/DashboardShell';
+import { Report } from './Report';
 import { useAuth } from '@/contexts/AuthContext';
 import { baalvion } from '@/lib/baalvion';
 
@@ -85,46 +86,57 @@ export default function BrandHubPage() {
   }
 
   const open = briefs.filter((b) => b.status === 'approved');
+  const answered = briefs.flatMap((b) => b.invites).filter((i) => i.status === 'accepted').length;
+
+  const [chosen, openTab] = useTab('home');
+  const tabs = [
+    ['home', 'Home'],
+    ['campaigns', 'Campaigns'],
+    ...(verified ? [['creators', 'Find creators']] : []),
+    ['report', 'Report'],
+    ['company', 'Company and team'],
+  ].map(([key, label]) => ({ key, label }));
+  // Until the company is saved there is only one thing to do.
+  const tab = !brand ? 'company' : tabs.some((t) => t.key === chosen) ? chosen : 'home';
 
   return (
-    <main id="main-content" className="min-h-[70vh] bg-[#121214] px-4 py-12 text-white">
-      <div className="mx-auto max-w-3xl space-y-4">
-        <h1 className="text-4xl md:text-5xl">Brand dashboard</h1>
+    <DashboardShell
+      title={brand?.company_name ?? 'Brand dashboard'}
+      intro={brand ? `Brand dashboard · ${words(brand.status)}` : brand === null ? 'Tell us about your company to start.' : undefined}
+      tabs={brand ? tabs : undefined}
+      tab={tab}
+      onTab={openTab}
+      message={message}
+    >
+      {!loading && !currentUser && <SignInPrompt to="/brand-hub" why="to see your dashboard." />}
 
-        {!loading && !currentUser && (
-          <p><Link href="/auth/login?redirect=/brand-hub" className="underline">Sign in</Link> to see your dashboard.</p>
-        )}
-        <p role="status" className="sticky top-16 z-10 empty:hidden rounded-xl bg-violet-900 px-4 py-2">{message}</p>
+      {brand !== undefined && (
+        <>
+          <TermsBanner />
+          {brand && !verified && <p className="rounded-lg bg-amber-100 px-4 py-3 text-sm">We check each company before it can see creators or send briefs. Add a business document under Company and team to help.</p>}
 
-        {brand !== undefined && (
-          <>
-            <TermsBanner />
-            <section className="rounded-3xl bg-primary p-6">
-              <p className="text-2xl font-bold">{brand ? `${brand.company_name}: ${brand.status}` : 'Tell us about your company'}</p>
-              <p className="mt-1 text-sm text-white/80">
-                {verified ? 'You can search creators and send briefs.' : 'We check each company before it can see creators or send briefs.'}
-              </p>
+          {brand && tab === 'home' && (
+            <section className={card}>
+              <h2 className="text-2xl">At a glance</h2>
+              <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {([['Campaigns', briefs.length], ['Open to invitations', open.length], ['Invitations accepted', answered], ['Creators shortlisted', saved.length]] as const).map(([term, value]) => (
+                  <div key={term}>
+                    <dt className="text-sm text-slate-500">{term}</dt>
+                    <dd className="text-4xl font-extrabold">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {verified && (
+                <div className="mt-6 flex flex-wrap gap-3">
+                  {canWrite && <button type="button" className={action} onClick={() => openTab('campaigns')}>New campaign</button>}
+                  <button type="button" className="rounded-full border border-slate-300 px-6 py-2.5 text-sm font-bold" onClick={() => openTab('creators')}>Find creators</button>
+                </div>
+              )}
             </section>
+          )}
 
-            {!brand && <JoinTeam onJoined={load} />}
-
-            {(!brand || role === 'owner') && (
-            <form onSubmit={(e) => send(e, (data) => baalvion.put('/media/brand/me', data), 'Company saved.')} className={`${card} grid gap-4 text-sm font-medium sm:grid-cols-2`}>
-              <h2 className="text-2xl sm:col-span-2">Company</h2>
-              <label>Company name<input name="company_name" required minLength={2} maxLength={160} defaultValue={brand?.company_name} className={field} /></label>
-              <label>Website<input name="website" type="url" required placeholder="https://" defaultValue={brand?.website} className={field} /></label>
-              <label>Your name<input name="contact_name" required minLength={2} maxLength={120} defaultValue={brand?.contact_name} className={field} /></label>
-              <label>Work email<input name="email" type="email" required defaultValue={brand?.email} className={field} /></label>
-              <label>Country (two letters)<input name="country" maxLength={2} pattern="[A-Za-z]{2}" defaultValue={brand?.country ?? ''} className={field} /></label>
-              <div className="self-end"><button className={action}>Save company</button></div>
-              <p className="font-normal text-slate-500 sm:col-span-2">Changing the name or website sends the company for checking again.</p>
-            </form>
-            )}
-
-            {role === 'owner' && <Team />}
-
-            {role === 'owner' && <DocumentUpload kinds={['business']} />}
-
+          {tab === 'campaigns' && (
+            <>
             {verified && canWrite && (
               <form onSubmit={(e) => send(e, (data) => baalvion.post('/media/brand/briefs', data), 'Brief sent for review.', true)} className={`${card} space-y-4 text-sm font-medium`}>
                 <h2 className="text-2xl">New campaign brief</h2>
@@ -148,11 +160,11 @@ export default function BrandHubPage() {
                   {briefs.map((b) => (
                     <li key={b.id} className="py-3">
                       <p className="font-bold">{b.title}</p>
-                      <p className="text-sm text-slate-600">{b.currency} {b.budget} · by {b.deadline} · {b.status}</p>
+                      <p className="text-sm text-slate-600">{b.currency} {b.budget} · by {b.deadline} · {words(b.status)}</p>
                       {b.review_note && <p className="text-sm text-amber-700">Reviewer: {b.review_note}</p>}
                       {b.invites.map((i) => (
                         <div key={i.id} className="text-sm">
-                          <p>{i.creator_name}: {b.currency} {i.fee}, {i.status}</p>
+                          <p>{i.creator_name}: {b.currency} {i.fee}, {words(i.status).toLowerCase()}</p>
                           {i.status === 'accepted' && <Deliverables inviteId={i.id} as="brand" />}
                           {i.status !== 'declined' && <Messages inviteId={i.id} as="brand" />}
                         </div>
@@ -162,7 +174,12 @@ export default function BrandHubPage() {
                 </ul>
               </section>
             )}
+              {briefs.length === 0 && <p className="text-slate-600">{verified ? 'No campaigns yet.' : 'You can send campaigns once your company is verified.'}</p>}
+            </>
+          )}
 
+          {tab === 'creators' && (
+            <>
             {verified && saved.length > 0 && (
               <section className={card}>
                 <h2 className="text-2xl">Shortlist</h2>
@@ -217,9 +234,33 @@ export default function BrandHubPage() {
                 </ul>
               </section>
             )}
-          </>
-        )}
-      </div>
-    </main>
+            </>
+          )}
+
+          {brand && tab === 'report' && <Report />}
+
+          {tab === 'company' && (
+            <>
+              {!brand && <JoinTeam onJoined={load} />}
+            {(!brand || role === 'owner') && (
+            <form onSubmit={(e) => send(e, (data) => baalvion.put('/media/brand/me', data), 'Company saved.')} className={`${card} grid gap-4 text-sm font-medium sm:grid-cols-2`}>
+              <h2 className="text-2xl sm:col-span-2">Company</h2>
+              <label>Company name<input name="company_name" required minLength={2} maxLength={160} defaultValue={brand?.company_name} className={field} /></label>
+              <label>Website<input name="website" type="url" required placeholder="https://" defaultValue={brand?.website} className={field} /></label>
+              <label>Your name<input name="contact_name" required minLength={2} maxLength={120} defaultValue={brand?.contact_name} className={field} /></label>
+              <label>Work email<input name="email" type="email" required defaultValue={brand?.email} className={field} /></label>
+              <label>Country (two letters)<input name="country" maxLength={2} pattern="[A-Za-z]{2}" defaultValue={brand?.country ?? ''} className={field} /></label>
+              <div className="self-end"><button className={action}>Save company</button></div>
+              <p className="font-normal text-slate-500 sm:col-span-2">Changing the name or website sends the company for checking again.</p>
+            </form>
+            )}
+              {role === 'owner' && <Team />}
+              {role === 'owner' && <DocumentUpload kinds={['business']} />}
+              {brand && role !== 'owner' && <p className="text-slate-600">Only the account owner can change company details and the team.</p>}
+            </>
+          )}
+        </>
+      )}
+    </DashboardShell>
   );
 }

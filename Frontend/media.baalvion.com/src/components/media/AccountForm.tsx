@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { action, card, field } from '@/components/media/dashboard';
+import { action, authCard, field } from '@/components/media/dashboard';
 import { useAuth } from '@/contexts/AuthContext';
 
 /** Only paths on this site may be used as a destination after sign-in. */
@@ -39,7 +39,7 @@ export function AccountForm({ mode, title, intro, next }: { mode: 'login' | 'sig
       <div className="mx-auto max-w-md space-y-4">
         <h1 className="text-4xl">{title}</h1>
         <p className="text-zinc-400">{intro}</p>
-        <form onSubmit={onSubmit} className={`${card} space-y-4 text-sm font-medium`}>
+        <form onSubmit={onSubmit} className={`${authCard} space-y-4 text-sm font-medium`}>
           {signup && (
             <label className="block">Your name<input name="name" required minLength={2} maxLength={120} autoComplete="name" className={field} /></label>
           )}

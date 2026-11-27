@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { action, apiMessage, card, field } from '@/components/media/dashboard';
+import { DashboardShell, SignInPrompt } from '@/components/media/DashboardShell';
 import { useAuth } from '@/contexts/AuthContext';
 import { baalvion } from '@/lib/baalvion';
 
@@ -43,11 +43,8 @@ export default function MyDataPage() {
   }
 
   return (
-    <main id="main-content" className="min-h-[70vh] bg-[#121214] px-4 py-12 text-white">
-      <div className="mx-auto max-w-2xl space-y-4">
-        <h1 className="text-4xl">Your data</h1>
-        {!loading && !currentUser && <p><Link href="/auth/login?redirect=/my-data" className="underline">Sign in</Link> to manage your data.</p>}
-        <p role="status" className="empty:hidden rounded-xl bg-violet-900 px-4 py-2">{message}</p>
+    <DashboardShell title="Your data" intro="Download what we hold about you, or ask us to delete it." message={message}>
+        {!loading && !currentUser && <SignInPrompt to="/my-data" why="to manage your data." />}
         {currentUser && (
           <>
             <section className={card}>
@@ -70,7 +67,6 @@ export default function MyDataPage() {
             </section>
           </>
         )}
-      </div>
-    </main>
+    </DashboardShell>
   );
 }
