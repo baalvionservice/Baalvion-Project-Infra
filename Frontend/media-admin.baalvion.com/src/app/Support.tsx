@@ -2,26 +2,28 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { readTicket, updateTicket, when, type Me, type Notice, type Ticket, type TicketMessage } from '@/lib/api';
+import type { Focus } from '@/lib/nav';
 import { Pager, usePaged } from '@/lib/usePaged';
+import { toast } from './ui/feedback';
+import { Alert, Badge, Empty, Loading, PageHeader, RefreshButton, SearchField, Segmented } from './ui/kit';
 
-export function Support({ me }: { me: Me }) {
-  const [status, setStatus] = useState('open');
-  const { rows, total, page, setPage, search, setSearch, error, setError, run } = usePaged<Ticket>(`tickets?status=${status}`);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+export function Support({ me, focus }: { me: Me; focus?: Focus }) {
+  const [status, setStatus] = useState(focus ? '' : 'open');
+  const { rows, total, page, setPage, search, setSearch, error, setError, run } = usePaged<Ticket>(`tickets?status=${status}`, focus?.q);
+  const [selectedId, setSelectedId] = useState<number | null>(focus?.id ?? null);
   const [thread, setThread] = useState<TicketMessage[]>([]);
   const canManage = me.permissions.includes('ticket.manage');
   const selected = rows?.find((t) => t.id === selectedId) ?? null;
-
-  const load = () => run();
 
   useEffect(() => {
     setThread([]);
     if (selectedId) readTicket(selectedId).then(setThread, () => setError('Could not load the conversation.'));
   }, [selectedId, rows]);
 
-  async function change(id: number, changes: Record<string, unknown>) {
+  async function change(id: number, changes: Record<string, unknown>, done: string) {
     try {
       await updateTicket(id, changes);
+      toast(done);
       await run();
       return true;
     } catch (err) {
@@ -34,61 +36,78 @@ export function Support({ me }: { me: Me }) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
-    if (await change(id, { reply: String(data.get('reply')), internal: data.get('internal') === 'on' })) form.reset();
+    const internal = data.get('internal') === 'on';
+    if (await change(id, { reply: String(data.get('reply')), internal }, internal ? 'Note added' : 'Reply added')) form.reset();
   }
 
   return (
     <>
-      <div className="title"><h1>Support desk</h1><button onClick={load}>Refresh</button></div>
-      {error && <p role="alert" className="error">{error}</p>}
-      <div className="filters">
-        <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">any status</option>
-          {['open', 'waiting', 'resolved'].map((s) => <option key={s}>{s}</option>)}
-        </select>
-        <input type="search" aria-label="Search" placeholder="Search subject or email" value={search} onChange={(e) => setSearch(e.target.value)} />
+      <PageHeader title="Support desk" description="Answer requests from creators and brands.">
+        <RefreshButton onClick={() => run()} />
+      </PageHeader>
+      <Segmented value={status} options={['open', 'waiting', 'resolved']} onChange={setStatus} />
+      <div className="toolbar">
+        <SearchField value={search} onChange={setSearch} placeholder="Search subject or email" />
       </div>
-      {rows?.length === 0 && <p className="muted">No requests.</p>}
+      {error && <Alert>{error}</Alert>}
+      {!rows && !error && <Loading />}
+      {rows?.length === 0 && <Empty icon="support" title="No requests here">Try another status or search.</Empty>}
       {rows && <Pager page={page} total={total} setPage={setPage} />}
-      <div className="split">
-        <ul className="list">
-          {rows?.map((t) => (
-            <li key={t.id}>
-              <button aria-pressed={t.id === selectedId} onClick={() => setSelectedId(t.id)}>
-                <b>#{t.id} {t.subject}</b>
-                <span className={`tag ${t.overdue ? 'rejected' : ''}`}>{t.overdue ? 'overdue' : t.status}</span>
-                <small>{t.category} · {t.priority} priority · {t.assignee_id ? `account ${t.assignee_id}` : 'unassigned'}</small>
-              </button>
-            </li>
-          ))}
-        </ul>
-        {selected && (
-          <section className="card detail" aria-label="Request">
-            <h2>{selected.subject}</h2>
-            <p className="muted">{selected.email}</p>
-            {thread.map((m) => (
-              <p key={m.id} className="message">
-                <b>{m.from_staff ? (m.internal ? 'Internal note' : 'Staff') : 'Requester'}:</b> {m.body}
-              </p>
+      {rows && rows.length > 0 && (
+        <div className="split">
+          <ul className="list">
+            {rows.map((t) => (
+              <li key={t.id}>
+                <button aria-pressed={t.id === selectedId} onClick={() => setSelectedId(t.id)}>
+                  <span className="who">
+                    <b>#{t.id} {t.subject}</b>
+                    <small>{t.category} · {t.priority} priority · {t.assignee_id ? `account ${t.assignee_id}` : 'unassigned'}</small>
+                  </span>
+                  <Badge value={t.overdue ? 'overdue' : t.status} />
+                </button>
+              </li>
             ))}
-            {canManage && (
-              <>
-                <form onSubmit={(e) => onReply(e, selected.id)}>
-                  <label className="note">Reply<textarea name="reply" required minLength={2} maxLength={4000} rows={3} /></label>
-                  <label className="check"><input type="checkbox" name="internal" /> Internal note (the requester cannot see it)</label>
-                  <button className="primary">Add</button>
-                </form>
-                <div className="actions">
-                  <button onClick={() => change(selected.id, { assign_to_me: true })}>Assign to me</button>
-                  <button onClick={() => change(selected.id, { status: selected.status === 'resolved' ? 'open' : 'resolved' })}>
+          </ul>
+          {selected ? (
+            <section className="card detail" aria-label="Request">
+              <div className="detailhead">
+                <div>
+                  <h2>{selected.subject}</h2>
+                  <span className="muted">{selected.email}</span>
+                </div>
+                <Badge value={selected.overdue ? 'overdue' : selected.status} />
+              </div>
+              {canManage && (
+                <div className="actions spaced">
+                  <button onClick={() => change(selected.id, { assign_to_me: true }, 'Assigned to you')}>Assign to me</button>
+                  <button onClick={() => change(selected.id, { status: selected.status === 'resolved' ? 'open' : 'resolved' }, selected.status === 'resolved' ? 'Reopened' : 'Resolved')}>
                     {selected.status === 'resolved' ? 'Reopen' : 'Resolve'}
                   </button>
                 </div>
-              </>
-            )}
-          </section>
-        )}
-      </div>
+              )}
+              <div className="thread">
+                {thread.map((m) => (
+                  <div key={m.id} className={`bubble message${m.from_staff ? (m.internal ? ' private' : ' mine') : ''}`}>
+                    <b>{m.from_staff ? (m.internal ? 'Internal note' : 'Staff') : 'Requester'}</b>
+                    {m.body}
+                  </div>
+                ))}
+              </div>
+              {canManage && (
+                <form onSubmit={(e) => onReply(e, selected.id)}>
+                  <label>Reply<textarea name="reply" required minLength={2} maxLength={4000} rows={3} /></label>
+                  <label className="check"><input type="checkbox" name="internal" /> Internal note (the requester cannot see it)</label>
+                  <button className="primary">Add</button>
+                </form>
+              )}
+            </section>
+          ) : (
+            <section className="card placeholder">
+              <Empty icon="support" title="Select a request">The conversation appears here.</Empty>
+            </section>
+          )}
+        </div>
+      )}
     </>
   );
 }
@@ -98,18 +117,18 @@ export function Outbox() {
 
   return (
     <>
-      <div className="title"><h1>Email notices</h1></div>
-      <p className="muted">Status “recorded” means nothing was sent. Sending is switched on in the server settings.</p>
+      <PageHeader title="Email notices" description="Status “recorded” means nothing was sent. Sending is switched on in the server settings." />
+      {error && <Alert>{error}</Alert>}
+      {!rows && !error && <Loading />}
       {rows && <Pager page={page} total={total} setPage={setPage} />}
-      {error && <p role="alert" className="error">{error}</p>}
-      {rows?.length === 0 && <p className="muted">Nothing recorded.</p>}
+      {rows?.length === 0 && <Empty icon="mail" title="Nothing recorded" />}
       {rows && rows.length > 0 && (
-        <div className="scroll">
+        <div className="tablecard">
           <table>
             <thead><tr><th>When</th><th>To</th><th>Subject</th><th>Text</th><th>Status</th></tr></thead>
             <tbody>
               {rows.map((n) => (
-                <tr key={n.id}><td>{when(n)}</td><td>{n.to_email}</td><td>{n.subject}</td><td>{n.body}</td><td>{n.status}</td></tr>
+                <tr key={n.id}><td>{when(n)}</td><td>{n.to_email}</td><td>{n.subject}</td><td className="message">{n.body}</td><td><Badge value={n.status} /></td></tr>
               ))}
             </tbody>
           </table>

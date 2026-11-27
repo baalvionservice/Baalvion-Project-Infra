@@ -1,62 +1,82 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { fetchPage, type Me } from '@/lib/api';
+import { fetchData, listAudit, when, type AuditEvent, type Health, type Me, type Summary } from '@/lib/api';
+import { QUEUES, SCREENS, type View } from '@/lib/nav';
 import { plannedFor } from '@/lib/modules';
+import { Breakdowns, SystemHealth } from './ui/Insights';
+import { Icon } from './ui/icons';
+import { Alert, label, PageHeader } from './ui/kit';
 
-type View = 'inbox' | 'creators' | 'brands' | 'briefs' | 'support' | 'rights' | 'privacy';
+export type Totals = Record<string, number>;
 
-const QUEUES: { permission: string; label: string; path: string; view: View }[] = [
-  { permission: 'enquiry.membership.read', label: 'New membership applications', path: '/brand-bff/enquiries?type=membership&status=new', view: 'inbox' },
-  { permission: 'enquiry.service.read', label: 'New service requests', path: '/brand-bff/enquiries?type=service&status=new', view: 'inbox' },
-  { permission: 'enquiry.contact.read', label: 'New messages', path: '/brand-bff/enquiries?type=contact&status=new', view: 'inbox' },
-  { permission: 'creator.read', label: 'Creators waiting for approval', path: '/brand-bff/media-creators?status=applied', view: 'creators' },
-  { permission: 'brand.read', label: 'Brands waiting for verification', path: 'brands?status=pending', view: 'brands' },
-  { permission: 'brief.read', label: 'Briefs waiting for review', path: 'briefs?status=submitted', view: 'briefs' },
-  { permission: 'ticket.read', label: 'Open support requests', path: 'tickets?status=open', view: 'support' },
-  { permission: 'rights.read', label: 'New copyright cases', path: 'cases?status=open', view: 'rights' },
-  { permission: 'privacy.manage', label: 'Open data deletion requests', path: 'privacy?status=open', view: 'privacy' },
-];
-
-export function Overview({ me, open }: { me: Me; open: (view: View) => void }) {
-  const [totals, setTotals] = useState<Record<string, number>>({});
+export function Overview({ me, totals, open }: { me: Me; totals: Totals; open: (view: View) => void }) {
+  const [summary, setSummary] = useState<Summary | null>(null);
+  const [health, setHealth] = useState<Health | null>(null);
+  const [events, setEvents] = useState<AuditEvent[]>([]);
+  const [failed, setFailed] = useState(false);
   const queues = QUEUES.filter((q) => me.permissions.includes(q.permission));
   const planned = plannedFor(me.role ?? '');
+  const answered = queues.every((q) => totals[q.label] !== undefined);
+  const waiting = queues.reduce((sum, q) => sum + (totals[q.label] ?? 0), 0);
 
   useEffect(() => {
-    for (const q of QUEUES.filter((item) => me.permissions.includes(item.permission))) {
-      fetchPage(`${q.path}&limit=1`).then(
-        ({ total }) => setTotals((current) => ({ ...current, [q.label]: total })),
-        () => undefined,
-      );
-    }
+    const has = (p: string) => me.permissions.includes(p);
+    const fail = () => setFailed(true);
+    if (has('report.read')) fetchData<Summary>('reports').then(setSummary, fail);
+    if (has('health.read')) fetchData<Health>('health').then(setHealth, fail);
+    if (has('audit.read')) listAudit().then((all) => setEvents(all.slice(0, 8)), fail);
   }, [me]);
+
+  const subtitle = !queues.length
+    ? 'There is no queue for your role.'
+    : !answered
+      ? 'Checking what is waiting…'
+      : waiting
+        ? `${waiting.toLocaleString()} ${waiting === 1 ? 'item is' : 'items are'} waiting for a decision.`
+        : 'Nothing is waiting. You are all caught up.';
 
   return (
     <>
-      <div className="title"><h1>Overview</h1></div>
-      {queues.length === 0 && <p className="muted">There is no queue for your role.</p>}
-      <section className="stats" aria-label="Waiting for action">
+      <PageHeader title="Overview" description={subtitle} />
+      {failed && <Alert>Some figures could not be loaded. Reload the page to try again.</Alert>}
+      <section className="tiles" aria-label="Waiting for action">
         {queues.map((q) => (
-          <button key={q.label} className="stat" onClick={() => open(q.view)}>
+          <button key={q.label} className={`tile ${totals[q.label] ? 'waiting' : 'clear'}`} onClick={() => open(q.view)}>
+            <span className="top">
+              <Icon name={SCREENS.find((s) => s.view === q.view)!.icon} />
+              <Icon name="arrow" size={14} />
+            </span>
             <b>{totals[q.label]?.toLocaleString() ?? '–'}</b>
             <span>{q.label}</span>
           </button>
         ))}
       </section>
-      {planned.length > 0 && (
-        <>
-          <h2 className="gap">Not built yet for your role</h2>
-          <ul className="planned">
-            {planned.map((m) => (
-              <li key={m.name} className="card">
-                <b>{m.name}</b>
-                <p>{m.will}</p>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+
+      <div className="dashboard">
+        {summary && <Breakdowns summary={summary} />}
+        {health && <SystemHealth health={health} />}
+        {events.length > 0 && (
+          <section className="card">
+            <h2>Recent staff activity</h2>
+            <ul className="history">
+              {events.map((e) => (
+                <li key={e.id}>
+                  {label(e.action.replaceAll('.', ' '))} · {e.target_type} {e.target_id}
+                  <em>{label(e.actor_role)} · {when(e)}</em>
+                </li>
+              ))}
+            </ul>
+            <button className="link" onClick={() => open('audit')}>Full audit log</button>
+          </section>
+        )}
+        {planned.map((m) => (
+          <section key={m.name} className="card">
+            <h2>{m.name} <span className="badge">Not built yet</span></h2>
+            <p className="muted">{m.will}</p>
+          </section>
+        ))}
+      </div>
     </>
   );
 }

@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { confirmMfa, enableMfa, openDocument, type Enrolment, type Row } from '@/lib/api';
 import { Records } from './Records';
+import { Alert, Badge, PageHeader } from './ui/kit';
 
 const codeInput = <input name="code" inputMode="numeric" pattern="\d{6}" maxLength={6} required autoComplete="one-time-code" />;
 
@@ -43,10 +44,9 @@ export function Security() {
 
   return (
     <>
-      <div className="title"><h1>My security</h1></div>
-      <p>Everyone with admin access should use two-factor sign-in.</p>
+      <PageHeader title="My security" description="Everyone with admin access should use two-factor sign-in." />
       {enrolment ? (
-        <form onSubmit={onSubmit} className="card">
+        <form onSubmit={onSubmit} className="card" style={{ maxWidth: '28rem' }}>
           <AuthenticatorSetup enrolment={enrolment} />
           <button className="primary">Turn on</button>
         </form>
@@ -65,17 +65,17 @@ export function Documents() {
   const open = (row: Row) => openDocument(row.id, row.filename).then(() => setError(''), (err) => setError(err.message));
   return (
     <>
-      <p className="muted">Private documents. Every opening is recorded. Open files marked “not_scanned” with care.</p>
-      {error && <p role="alert" className="error">{error}</p>}
+      {error && <Alert>{error}</Alert>}
       <Records
         title="Documents"
+        description="Private documents. Every opening is recorded. Open files marked “not scanned” with care."
         path="documents"
         columns={[
           ['From', (r) => r.owner],
           ['Type', (r) => r.kind],
-          ['File', (r) => <button onClick={() => open(r)}>{r.filename}</button>],
+          ['File', (r) => <button className="link" onClick={() => open(r)}>{r.filename}</button>],
           ['Size', (r) => `${Math.ceil(r.size / 1024)} KB`],
-          ['Virus scan', (r) => r.scan],
+          ['Virus scan', (r) => <Badge value={r.scan} />],
         ]}
       />
     </>

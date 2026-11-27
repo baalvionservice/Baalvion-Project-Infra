@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { addStaff, listRoles, listStaff, updateStaff, type Role, type StaffMember } from '@/lib/api';
+import { confirmAction, toast } from './ui/feedback';
+import { Alert, Avatar, Badge, Empty, Loading, PageHeader } from './ui/kit';
 
 export function Team() {
   const [staff, setStaff] = useState<StaffMember[] | null>(null);
@@ -33,14 +35,21 @@ export function Team() {
     const saved = await run(() =>
       addStaff({ user_id: String(data.get('user_id')), display_name: String(data.get('display_name')), role: String(data.get('role')) }),
     );
-    if (saved) form.reset();
+    if (saved) {
+      form.reset();
+      toast('Team member added');
+    }
+  }
+
+  async function toggleAccess(member: StaffMember) {
+    if (member.active && !(await confirmAction(`Remove access for ${member.display_name}?`, 'Remove access'))) return;
+    if (await run(() => updateStaff(member.id, { active: !member.active }))) toast(member.active ? 'Access removed' : 'Access restored');
   }
 
   return (
     <>
-      <div className="title"><h1>Team and roles</h1></div>
-      <p className="muted">A new person signs in here once, copies the account ID shown, and sends it to you.</p>
-      <form onSubmit={onAdd} className="card row">
+      <PageHeader title="Team and roles" description="A new person signs in here once, copies the account ID shown, and sends it to you." />
+      <form onSubmit={onAdd} className="card section inlineform">
         <input name="user_id" aria-label="Account ID" placeholder="Account ID" required maxLength={64} />
         <input name="display_name" aria-label="Name" placeholder="Name" required minLength={2} maxLength={120} />
         <select name="role" aria-label="Role" required defaultValue="">
@@ -49,26 +58,28 @@ export function Team() {
         </select>
         <button className="primary">Add</button>
       </form>
-      {error && <p role="alert" className="error">{error}</p>}
-      {staff?.length === 0 && <p className="muted">No team members yet.</p>}
+      {error && <Alert>{error}</Alert>}
+      {!staff && !error && <Loading rows={3} />}
+      {staff?.length === 0 && <Empty icon="team" title="No team members yet" />}
       {staff && staff.length > 0 && (
-        <div className="scroll">
+        <div className="tablecard">
           <table>
             <thead>
-              <tr><th>Name</th><th>Account ID</th><th>Role</th><th>Access</th></tr>
+              <tr><th>Name</th><th>Account ID</th><th>Role</th><th>Status</th><th>Access</th></tr>
             </thead>
             <tbody>
               {staff.map((member) => (
                 <tr key={member.id}>
-                  <td>{member.display_name}</td>
+                  <td><span className="actions"><Avatar name={member.display_name} />{member.display_name}</span></td>
                   <td>{member.user_id}</td>
                   <td>
                     <select aria-label={`Role of ${member.display_name}`} value={member.role} onChange={(e) => run(() => updateStaff(member.id, { role: e.target.value }))}>
                       {roles.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
                     </select>
                   </td>
+                  <td><Badge value={member.active ? 'active' : 'blocked'} /></td>
                   <td>
-                    <button onClick={() => run(() => updateStaff(member.id, { active: !member.active }))}>
+                    <button className={member.active ? 'danger' : undefined} onClick={() => toggleAccess(member)}>
                       {member.active ? 'Remove access' : 'Restore access'}
                     </button>
                   </td>

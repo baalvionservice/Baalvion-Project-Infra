@@ -2,38 +2,39 @@
 
 import { useEffect, useState } from 'react';
 import { createCreator, listAudit, setStatus, when, type AuditEvent, type Enquiry, type Me, type Status } from '@/lib/api';
+import type { Focus } from '@/lib/nav';
 import { Pager, usePaged } from '@/lib/usePaged';
+import { toast } from './ui/feedback';
+import { Alert, Avatar, Badge, Empty, Loading, PageHeader, RefreshButton, SearchField, Segmented } from './ui/kit';
 
 const TYPES = [
-  ['', 'Everything'],
+  ['', 'Every type'],
   ['membership', 'Membership applications'],
   ['service', 'Service interest'],
   ['contact', 'Messages'],
 ] as const;
 
-const STATUSES = ['', 'new', 'approved', 'rejected'] as const;
+const STATUSES = ['new', 'approved', 'rejected'] as const;
 
-export function Inbox({ me }: { me: Me }) {
+export function Inbox({ me, focus }: { me: Me; focus?: Focus }) {
   const [type, setType] = useState('');
-  const [status, setStatusFilter] = useState<string>('new');
+  const [status, setStatusFilter] = useState<string>(focus ? '' : 'new');
   const { rows, total, page, setPage, search, setSearch, error, setError, run } = usePaged<Enquiry>(
     `/brand-bff/enquiries?${new URLSearchParams({ ...(type ? { type } : {}), ...(status ? { status } : {}) })}`,
+    focus?.q,
   );
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(focus?.id ?? null);
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState('');
   const [history, setHistory] = useState<AuditEvent[]>([]);
   const canSeeHistory = me.permissions.includes('audit.read');
-  const [created, setCreated] = useState('');
 
-  const load = () => run();
   const visible = rows ?? [];
   const selected = visible.find((row) => row.id === selectedId) ?? null;
   const canDecide = selected ? me.permissions.includes(`enquiry.${selected.type}.decide`) : false;
 
   useEffect(() => {
     setNote('');
-    setCreated('');
     setHistory([]);
     if (selectedId && canSeeHistory) listAudit({ type: 'enquiry', id: selectedId }).then(setHistory, () => setHistory([]));
   }, [selectedId, canSeeHistory, rows]);
@@ -41,9 +42,9 @@ export function Inbox({ me }: { me: Me }) {
   async function addCreator(id: number) {
     try {
       await createCreator(id);
-      setCreated('Creator record created. See Creators.');
+      toast('Creator record created. See Creators.');
     } catch (err) {
-      setCreated(err instanceof Error ? err.message : 'Could not create the record');
+      setError(err instanceof Error ? err.message : 'Could not create the record');
     }
   }
 
@@ -52,6 +53,7 @@ export function Inbox({ me }: { me: Me }) {
     try {
       await setStatus(id, next, note);
       setNote('');
+      toast(`Marked as ${next}`);
       await run();
     } catch {
       setError('Could not save that decision.');
@@ -62,45 +64,50 @@ export function Inbox({ me }: { me: Me }) {
 
   return (
     <>
-      <div className="title">
-        <h1>Applications and messages</h1>
-        <button onClick={load}>Refresh</button>
+      <PageHeader title="Applications and messages" description="Everything sent through the public forms.">
+        <RefreshButton onClick={() => run()} />
+      </PageHeader>
+      <Segmented value={status} options={STATUSES} onChange={setStatusFilter} />
+      <div className="toolbar">
+        <select aria-label="Type" value={type} onChange={(e) => setType(e.target.value)}>
+          {TYPES.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+        </select>
+        <SearchField value={search} onChange={setSearch} placeholder="Search name, email, text" />
       </div>
 
-        <div className="filters">
-          <select aria-label="Type" value={type} onChange={(e) => setType(e.target.value)}>
-            {TYPES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-          <select aria-label="Status" value={status} onChange={(e) => setStatusFilter(e.target.value)}>
-            {STATUSES.map((value) => <option key={value} value={value}>{value || 'any status'}</option>)}
-          </select>
-          <input aria-label="Search" type="search" placeholder="Search name, email, text" value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
+      {error && <Alert>{error}</Alert>}
+      {!rows && !error && <Loading />}
+      {rows && <Pager page={page} total={total} setPage={setPage} />}
+      {rows && visible.length === 0 && <Empty title="Nothing matches">Try another status or search.</Empty>}
 
-        {error && <p role="alert" className="error">{error}</p>}
-        {!rows && !error && <p>Loading…</p>}
-        {rows && <Pager page={page} total={total} setPage={setPage} />}
-
+      {visible.length > 0 && (
         <div className="split">
           <ul className="list">
-            {rows && visible.length === 0 && <li className="muted">Nothing matches.</li>}
             {visible.map((row) => (
               <li key={row.id}>
                 <button aria-pressed={row.id === selectedId} onClick={() => setSelectedId(row.id)}>
-                  <b>{row.name}</b>
-                  <span className={`tag ${row.status}`}>{row.status}</span>
-                  <small>{[row.type, row.topic, when(row)].filter(Boolean).join(' · ')}</small>
+                  <Avatar name={row.name} />
+                  <span className="who">
+                    <b>{row.name}</b>
+                    <small>{[row.type, row.topic, when(row)].filter(Boolean).join(' · ')}</small>
+                  </span>
+                  <Badge value={row.status} />
                 </button>
               </li>
             ))}
           </ul>
 
-          {selected && (
+          {selected ? (
             <section className="card detail" aria-label="Details">
-              <h2>{selected.name}</h2>
+              <div className="detailhead">
+                <Avatar name={selected.name} />
+                <div>
+                  <h2>{selected.name}</h2>
+                  <a href={`mailto:${selected.email}`}>{selected.email}</a>
+                </div>
+                <Badge value={selected.status} />
+              </div>
               <dl>
-                <dt>Email</dt>
-                <dd><a href={`mailto:${selected.email}`}>{selected.email}</a></dd>
                 {selected.channel_url && (
                   <>
                     <dt>Channel</dt>
@@ -124,13 +131,14 @@ export function Inbox({ me }: { me: Me }) {
               </dl>
               {canDecide ? (
                 <>
-                  <label className="note">
+                  <h3>Decision</h3>
+                  <label>
                     Note for the record (optional)
                     <textarea value={note} maxLength={500} rows={2} onChange={(e) => setNote(e.target.value)} />
                   </label>
                   <div className="actions">
                     <button className="primary" disabled={saving || selected.status === 'approved'} onClick={() => decide(selected.id, 'approved')}>Approve</button>
-                    <button disabled={saving || selected.status === 'rejected'} onClick={() => decide(selected.id, 'rejected')}>Reject</button>
+                    <button className="danger" disabled={saving || selected.status === 'rejected'} onClick={() => decide(selected.id, 'rejected')}>Reject</button>
                     <button disabled={saving || selected.status === 'new'} onClick={() => decide(selected.id, 'new')}>Mark as new</button>
                   </div>
                   <p className="muted">A decision does not email the person. Reply to them yourself.</p>
@@ -139,9 +147,8 @@ export function Inbox({ me }: { me: Me }) {
                 <p className="muted">Your role can view this but not decide it.</p>
               )}
               {selected.type === 'membership' && selected.status === 'approved' && me.permissions.includes('creator.manage') && (
-                <div className="actions">
+                <div className="actions spaced">
                   <button onClick={() => addCreator(selected.id)}>Create creator record</button>
-                  {created && <span role="status" className="muted">{created}</span>}
                 </div>
               )}
               {history.length > 0 && (
@@ -158,8 +165,13 @@ export function Inbox({ me }: { me: Me }) {
                 </>
               )}
             </section>
+          ) : (
+            <section className="card placeholder">
+              <Empty title="Select an application">Its details and decision buttons appear here.</Empty>
+            </section>
           )}
         </div>
+      )}
     </>
   );
 }

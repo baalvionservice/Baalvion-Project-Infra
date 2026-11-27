@@ -2,21 +2,39 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { bulkCreators, listAudit, updateCreator, when, type AuditEvent, type Creator, type Me } from '@/lib/api';
+import type { Focus } from '@/lib/nav';
 import { Pager, usePaged } from '@/lib/usePaged';
 import { ExportButton } from './ExportButton';
+import { confirmAction, toast } from './ui/feedback';
+import { Alert, Avatar, Badge, Empty, label, Loading, PageHeader, RefreshButton, SearchField, Segmented } from './ui/kit';
 
-export function Creators({ me }: { me: Me }) {
-  const [status, setStatus] = useState('applied');
-  const { rows, total, page, setPage, search, setSearch, error, setError, run } = usePaged<Creator>(`/brand-bff/media-creators?status=${status}`);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+const STATUSES = ['applied', 'screening', 'approved', 'onboarding', 'active', 'paused', 'offboarding', 'archived'] as const;
+const JOURNEY = ['applied', 'screening', 'approved', 'onboarding', 'active'];
+// The next step every creator at this status can take.
+const NEXT: Record<string, string> = { applied: 'screening', screening: 'approved', approved: 'onboarding', onboarding: 'active' };
+
+function Journey({ status }: { status: string }) {
+  const reached = JOURNEY.indexOf(status);
+  if (reached < 0) return null;
+  return (
+    <ol className="steps" aria-label="Progress">
+      {JOURNEY.map((step, i) => (
+        <li key={step} className={i < reached ? 'done' : i === reached ? 'now' : undefined} aria-current={i === reached ? 'step' : undefined}>{step}</li>
+      ))}
+    </ol>
+  );
+}
+
+export function Creators({ me, focus }: { me: Me; focus?: Focus }) {
+  const [status, setStatus] = useState(focus ? '' : 'applied');
+  const { rows, total, page, setPage, search, setSearch, error, setError, run } = usePaged<Creator>(`/brand-bff/media-creators?status=${status}`, focus?.q);
+  const [selectedId, setSelectedId] = useState<number | null>(focus?.id ?? null);
   const [ticked, setTicked] = useState<number[]>([]);
-  const [outcome, setOutcome] = useState('');
-  useEffect(() => setTicked([]), [status, page]);
   const [history, setHistory] = useState<AuditEvent[]>([]);
   const canManage = me.permissions.includes('creator.manage');
   const canSeeHistory = me.permissions.includes('audit.read');
 
-  const load = () => run();
+  useEffect(() => setTicked([]), [status, page]);
 
   useEffect(() => {
     setHistory([]);
@@ -25,16 +43,14 @@ export function Creators({ me }: { me: Me }) {
 
   const visible = rows ?? [];
   const selected = visible.find((c) => c.id === selectedId) ?? null;
-
-  // The next step every creator at this status can take.
-  const NEXT: Record<string, string> = { applied: 'screening', screening: 'approved', approved: 'onboarding', onboarding: 'active' };
+  const bulk = canManage && Boolean(NEXT[status]);
 
   async function moveTicked() {
     const next = NEXT[status];
-    if (!window.confirm(`Move ${ticked.length} creators to ${next}?`)) return;
+    if (!(await confirmAction(`Move ${ticked.length} creators to ${next}?`, 'Move'))) return;
     await run(async () => {
       const result = await bulkCreators(ticked, next);
-      setOutcome(`${result.changed} moved to ${next}${result.skipped ? `, ${result.skipped} skipped` : ''}.`);
+      toast(`${result.changed} moved to ${next}${result.skipped ? `, ${result.skipped} skipped` : ''}`);
     });
     setTicked([]);
   }
@@ -42,6 +58,7 @@ export function Creators({ me }: { me: Me }) {
   async function save(id: number, changes: Record<string, string>) {
     try {
       await updateCreator(id, changes);
+      toast('Saved');
       await run();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save');
@@ -56,23 +73,20 @@ export function Creators({ me }: { me: Me }) {
 
   return (
     <>
-      <div className="title">
-        <h1>Creators</h1>
+      <PageHeader title="Creators" description="Review applications and move each creator through onboarding.">
         {canManage && <ExportButton kind="creators" />}
-        <button onClick={load}>Refresh</button>
+        <RefreshButton onClick={() => run()} />
+      </PageHeader>
+      <Segmented value={status} options={STATUSES} onChange={setStatus} />
+      <div className="toolbar">
+        <SearchField value={search} onChange={setSearch} placeholder="Search name, email, channel, niche" />
       </div>
-      <div className="filters">
-        <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">any status</option>
-          {['applied', 'screening', 'approved', 'onboarding', 'active', 'paused', 'offboarding', 'archived'].map((s) => <option key={s}>{s}</option>)}
-        </select>
-        <input aria-label="Search" type="search" placeholder="Search name, email, channel, niche" value={search} onChange={(e) => setSearch(e.target.value)} />
-      </div>
-      {error && <p role="alert" className="error">{error}</p>}
-      {rows?.length === 0 && <p className="muted">No creators with this status.</p>}
+      {error && <Alert>{error}</Alert>}
+      {!rows && !error && <Loading />}
+      {rows?.length === 0 && <Empty icon="users" title="No creators here">Try another status or search.</Empty>}
       {rows && <Pager page={page} total={total} setPage={setPage} />}
 
-      {canManage && NEXT[status] && visible.length > 0 && (
+      {bulk && visible.length > 0 && (
         <div className="bulk">
           <label className="check">
             <input type="checkbox" checked={ticked.length === visible.length} onChange={(e) => setTicked(e.target.checked ? visible.map((v) => v.id) : [])} />
@@ -81,50 +95,55 @@ export function Creators({ me }: { me: Me }) {
           <button className="primary" disabled={ticked.length === 0} onClick={moveTicked}>{ticked.length ? `Move ${ticked.length} to ${NEXT[status]}` : 'Tick creators to move'}</button>
         </div>
       )}
-      {/* Outside the bar: the bar goes away once everyone has moved. */}
-      <p role="status" className="muted">{outcome}</p>
 
-      <div className="split">
-        <ul className="list">
-          {visible.map((c) => (
-            <li key={c.id} className={canManage && NEXT[status] ? 'tickable' : undefined}>
-              {canManage && NEXT[status] && (
-                <input type="checkbox" aria-label={`Select ${c.display_name}`} checked={ticked.includes(c.id)} onChange={(e) => setTicked(e.target.checked ? [...ticked, c.id] : ticked.filter((t) => t !== c.id))} />
-              )}
-              <button aria-pressed={c.id === selectedId} onClick={() => setSelectedId(c.id)}>
-                <b>{c.display_name}</b>
-                <span className="tag">{c.status}</span>
-                <small>{[c.relationship, c.niche, c.country].filter(Boolean).join(' · ')}</small>
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        {selected && (
-          <section className="card detail" aria-label="Creator" key={`${selected.id}-${selected.status}`}>
-            <h2>{selected.display_name}</h2>
-            <dl>
-              <dt>Email</dt>
-              <dd><a href={`mailto:${selected.email}`}>{selected.email}</a></dd>
-              <dt>Channel (not verified)</dt>
-              <dd><a href={selected.channel_url} target="_blank" rel="noopener noreferrer">{selected.channel_url}</a></dd>
-              <dt>About</dt>
-              <dd className="message">{selected.bio || '—'}</dd>
-              <dt>Agreed to be listed to brands</dt>
-              <dd>{selected.listed_consent ? 'Yes' : 'No'}</dd>
-              <dt>Status</dt>
-              <dd>{selected.status}</dd>
-            </dl>
-
-            {canManage && (
-              <>
-                {selected.next_statuses.length > 0 && (
-                  <div className="actions">
-                    {selected.next_statuses.map((next) => (
-                      <button key={next} onClick={() => save(selected.id, { status: next })}>Move to {next}</button>
-                    ))}
-                  </div>
+      {visible.length > 0 && (
+        <div className="split">
+          <ul className="list">
+            {visible.map((c) => (
+              <li key={c.id}>
+                {bulk && (
+                  <input type="checkbox" aria-label={`Select ${c.display_name}`} checked={ticked.includes(c.id)} onChange={(e) => setTicked(e.target.checked ? [...ticked, c.id] : ticked.filter((t) => t !== c.id))} />
                 )}
+                <button aria-pressed={c.id === selectedId} onClick={() => setSelectedId(c.id)}>
+                  <Avatar name={c.display_name} />
+                  <span className="who">
+                    <b>{c.display_name}</b>
+                    <small>{[c.relationship, c.niche, c.country].filter(Boolean).join(' · ')}</small>
+                  </span>
+                  <Badge value={c.status} />
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          {selected ? (
+            <section className="card detail" aria-label="Creator" key={`${selected.id}-${selected.status}`}>
+              <div className="detailhead">
+                <Avatar name={selected.display_name} />
+                <div>
+                  <h2>{selected.display_name}</h2>
+                  <a href={`mailto:${selected.email}`}>{selected.email}</a>
+                </div>
+                <Badge value={selected.status} />
+              </div>
+              <Journey status={selected.status} />
+              {canManage && selected.next_statuses.length > 0 && (
+                <div className="actions spaced">
+                  {selected.next_statuses.map((next) => (
+                    <button key={next} className={next === NEXT[selected.status] ? 'primary' : undefined} onClick={() => save(selected.id, { status: next })}>Move to {label(next)}</button>
+                  ))}
+                </div>
+              )}
+              <dl>
+                <dt>Channel (not verified)</dt>
+                <dd><a href={selected.channel_url} target="_blank" rel="noopener noreferrer">{selected.channel_url}</a></dd>
+                <dt>About</dt>
+                <dd className="message">{selected.bio || '—'}</dd>
+                <dt>Agreed to be listed to brands</dt>
+                <dd>{selected.listed_consent ? 'Yes' : 'No'}</dd>
+              </dl>
+
+              {canManage && (
                 <form onSubmit={(e) => onDetails(e, selected.id)}>
                   <h3>Account and manager</h3>
                   <label>
@@ -148,25 +167,29 @@ export function Creators({ me }: { me: Me }) {
                   </label>
                   <button className="primary">Save</button>
                 </form>
-              </>
-            )}
+              )}
 
-            {history.length > 0 && (
-              <>
-                <h3>History</h3>
-                <ul className="history">
-                  {history.map((e) => (
-                    <li key={e.id}>
-                      {Object.entries(e.after ?? {}).map(([k, v]) => `${k}: ${v ?? 'none'}`).join(', ') || e.action} · {e.actor_role} · {when(e)}
-                      {e.note && <em>{e.note}</em>}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </section>
-        )}
-      </div>
+              {history.length > 0 && (
+                <>
+                  <h3>History</h3>
+                  <ul className="history">
+                    {history.map((e) => (
+                      <li key={e.id}>
+                        {Object.entries(e.after ?? {}).map(([k, v]) => `${k}: ${v ?? 'none'}`).join(', ') || e.action} · {e.actor_role} · {when(e)}
+                        {e.note && <em>{e.note}</em>}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </section>
+          ) : (
+            <section className="card placeholder">
+              <Empty icon="users" title="Select a creator">Their profile and next step appear here.</Empty>
+            </section>
+          )}
+        </div>
+      )}
     </>
   );
 }

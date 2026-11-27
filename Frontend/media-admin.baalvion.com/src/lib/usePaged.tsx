@@ -6,12 +6,12 @@ import { fetchPage, type Row } from './api';
 export const PAGE_SIZE = 50;
 
 /** A server-paged list. `path` may already carry filters, e.g. "creators?status=applied". */
-export function usePaged<T = Row>(path: string) {
+export function usePaged<T = Row>(path: string, initialSearch = '') {
   const [rows, setRows] = useState<T[] | null>(null);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
-  const [query, setQuery] = useState('');
+  const [search, setSearch] = useState(initialSearch);
+  const [query, setQuery] = useState(initialSearch);
   const [error, setError] = useState('');
 
   // Wait until typing pauses before asking the server.
@@ -62,6 +62,7 @@ export function usePaged<T = Row>(path: string) {
 
 export function Pager({ page, total, setPage }: { page: number; total: number; setPage: (page: number) => void }) {
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (total === 0) return null;
   return (
     <p className="pager">
       <span className="muted">{total.toLocaleString()} in total</span>

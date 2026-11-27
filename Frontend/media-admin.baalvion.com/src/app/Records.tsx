@@ -3,6 +3,9 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { fetchData, sendData, type Row } from '@/lib/api';
 import { Pager, usePaged } from '@/lib/usePaged';
+import { toast } from './ui/feedback';
+import { Icon } from './ui/icons';
+import { Alert, Empty, Loading, PageHeader, RefreshButton, SearchField } from './ui/kit';
 
 export interface Field {
   name: string;
@@ -15,24 +18,27 @@ export interface RowAction {
   label: string;
   method: 'POST' | 'PATCH';
   path: (row: Row) => string;
-  /** Returns null to cancel. */
-  body: (row: Row) => object | null;
+  /** Resolves to null to cancel. */
+  body: (row: Row) => object | null | Promise<object | null>;
   show: (row: Row) => boolean;
 }
 
 interface Props {
   title: string;
+  description?: ReactNode;
+  /** Set when the table is one of several on a page, so it gets a smaller heading. */
+  section?: boolean;
   path: string;
   columns: [string, (row: Row) => ReactNode][];
   actions?: RowAction[];
-  create?: { fields: Field[]; path: string; button: string; transform?: (values: Record<string, string>) => object };
-  children?: (reload: () => void) => ReactNode;
+  create?: { fields: Field[]; path: string; button: string; open: string; transform?: (values: Record<string, string>) => object };
 }
 
 /** A staff list with an optional create form and per-row actions. */
-export function Records({ title, path, columns, actions = [], create, children }: Props) {
+export function Records({ title, description, section, path, columns, actions = [], create }: Props) {
   const { rows, total, page, setPage, search, setSearch, error, setError, run } = usePaged(path);
   const [creators, setCreators] = useState<Row[]>([]);
+  const [creating, setCreating] = useState(false);
   const needsCreators = create?.fields.some((f) => f.type === 'creator');
 
   useEffect(() => {
@@ -44,23 +50,41 @@ export function Records({ title, path, columns, actions = [], create, children }
     if (!create) return;
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form)) as Record<string, string>;
-    if (await run(() => sendData('POST', create.path, create.transform?.(values) ?? values))) form.reset();
+    if (await run(() => sendData('POST', create.path, create.transform?.(values) ?? values))) {
+      form.reset();
+      setCreating(false);
+      toast('Saved');
+    }
   }
 
-  function act(action: RowAction, row: Row) {
-    const body = action.body(row);
-    if (body) run(() => sendData(action.method, action.path(row), body));
+  async function act(action: RowAction, row: Row) {
+    const body = await action.body(row);
+    if (body && (await run(() => sendData(action.method, action.path(row), body)))) toast(`${action.label}: done`);
   }
+
+  const buttons = (
+    <>
+      <RefreshButton onClick={() => run()} />
+      {create && (
+        <button className={creating ? undefined : 'primary'} aria-expanded={creating} onClick={() => setCreating(!creating)}>
+          {creating ? 'Cancel' : <><Icon name="plus" /> {create.open}</>}
+        </button>
+      )}
+    </>
+  );
 
   return (
-    <>
-      <div className="title"><h1>{title}</h1><button onClick={() => run()}>Refresh</button></div>
-      {error && <p role="alert" className="error">{error}</p>}
-      {children?.(() => run())}
-      <div className="filters">
-        <input type="search" aria-label={`Search ${title}`} placeholder="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
-      </div>
-      {create && (
+    <div className="section">
+      {section ? (
+        <div className="sectionhead">
+          <h2>{title}</h2>
+          <div className="actions">{buttons}</div>
+        </div>
+      ) : (
+        <PageHeader title={title} description={description}>{buttons}</PageHeader>
+      )}
+      {error && <Alert>{error}</Alert>}
+      {create && creating && (
         <form onSubmit={onCreate} className="card form">
           {create.fields.map((f) => (
             <label key={f.name} className={f.type === 'textarea' ? 'wide' : undefined}>
@@ -82,17 +106,21 @@ export function Records({ title, path, columns, actions = [], create, children }
           <div className="wide"><button className="primary">{create.button}</button></div>
         </form>
       )}
-      {rows?.length === 0 && <p className="muted">Nothing here.</p>}
-      {rows && total > 0 && <Pager page={page} total={total} setPage={setPage} />}
+      <div className="toolbar">
+        <SearchField value={search} onChange={setSearch} placeholder={`Search ${title.toLowerCase()}`} />
+      </div>
+      {!rows && !error && <Loading rows={3} />}
+      {rows?.length === 0 && <Empty icon="folder" title="Nothing here" />}
+      {rows && <Pager page={page} total={total} setPage={setPage} />}
       {rows && rows.length > 0 && (
-        <div className="scroll">
+        <div className="tablecard">
           <table>
             <thead>
               <tr>{columns.map(([name]) => <th key={name}>{name}</th>)}{actions.length > 0 && <th>Actions</th>}</tr>
             </thead>
             <tbody>
-              {rows.map((row) => (
-                <tr key={row.id}>
+              {rows.map((row, i) => (
+                <tr key={row.id ?? i}>
                   {columns.map(([name, cell]) => <td key={name}>{cell(row)}</td>)}
                   {actions.length > 0 && (
                     <td className="actions-cell">
@@ -105,6 +133,6 @@ export function Records({ title, path, columns, actions = [], create, children }
           </table>
         </div>
       )}
-    </>
+    </div>
   );
 }
