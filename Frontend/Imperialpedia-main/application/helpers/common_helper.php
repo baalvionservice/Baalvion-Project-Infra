@@ -68,7 +68,9 @@ if (!function_exists('render_related_reading_cards')) {
     function render_related_reading_cards($html) {
         if (strpos((string)$html, 'imp-related-reading') === false) return $html;
         return preg_replace_callback('#<p class="imp-related-reading">(.*?)</p>#s', function ($m) {
-            if (!preg_match_all('#<a [^>]*href="([^"]+)"#i', $m[1], $links)) return $m[0];
+            // With no published article to point at, the sentence would only name set-aside ones.
+            $plain = focus_on() ? '' : $m[0];
+            if (!preg_match_all('#<a [^>]*href="([^"]+)"#i', $m[1], $links)) return $plain;
             $CI =& get_instance();
             $CI->load->database();
             $cards = '';
@@ -93,7 +95,7 @@ if (!function_exists('render_related_reading_cards')) {
                     . '<span class="imp-rel-title">' . htmlspecialchars(ucfirst($row['post_title'])) . '</span>'
                     . '<span class="imp-rel-meta">' . post_read_minutes($row['post_desc']) . ' min read</span></span></a>';
             }
-            if ($cards === '') return $m[0];
+            if ($cards === '') return $plain;
             return '<aside class="imp-related" aria-label="Related reading"><h3 class="imp-related-head">Related reading</h3><div class="imp-rel-grid">' . $cards . '</div></aside>';
         }, $html);
     }
