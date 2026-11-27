@@ -5,7 +5,7 @@ const { sendSuccess, sendPaginated } = require('../utils/response');
 const { AppError } = require('../utils/errors');
 const { createTermSchema, updateTermSchema, listQuerySchema } = require('../validators/glossarySchemas');
 
-const ADMIN_ROLES = ['admin', 'owner', 'super_admin', 'system'];
+const ADMIN_ROLES = ['super_admin', 'platform_admin', 'system'];
 const isAdmin = (req) => (req.auth?.roles || []).some((r) => ADMIN_ROLES.includes(r));
 
 const slugify = (s) =>

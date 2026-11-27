@@ -25,7 +25,9 @@ const SLUG_CACHE_TTL = 300; // seconds — slugs are immutable after creation
 
 // Inlined (not imported from cmsAccess) to avoid the cmsAccess ↔ resolveWebsite
 // circular require — cmsAccess requires this module for resolveWebsiteIdParam.
-const PLATFORM_BYPASS_ROLES = ['super_admin', 'owner', 'admin'];
+// Staff only. `owner` and `admin` are roles inside a customer's own organization — every
+// sign-up is `owner` of theirs — so they give no authority over the platform.
+const PLATFORM_BYPASS_ROLES = ['super_admin', 'platform_admin'];
 
 const isPlatformAdmin = (req) => {
     const roles = Array.isArray(req.auth?.roles)
@@ -41,7 +43,7 @@ const slugCacheKey = (orgId, slug) => `cms:slug:${orgId}:${slug}`;
  * No-op when the param is absent or already a UUID. Throws 404 for an unknown
  * slug. Safe to call from any handler that shares the route's param layer.
  *
- * Platform principals (super_admin/owner/admin) manage sites across ALL orgs, so
+ * Platform principals (super_admin/platform_admin) manage sites across ALL orgs, so
  * they resolve a slug WITHOUT the org filter — slugs are globally unique
  * (createWebsite enforces this), so this is unambiguous. The previous
  * unconditional `organizationId: orgId` filter 404'd platform admins on any site

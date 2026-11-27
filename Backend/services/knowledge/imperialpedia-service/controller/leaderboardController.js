@@ -28,7 +28,7 @@ const getLeaderboard = async (req, res, next) => {
 // POST /leaderboard/refresh — auth, admin only
 const refreshLeaderboard = async (req, res, next) => {
     try {
-        if (!(req.auth.roles || []).some((r) => ['admin', 'owner', 'super_admin'].includes(r))) {
+        if (!(req.auth.roles || []).some((r) => ['super_admin', 'platform_admin'].includes(r))) {
             return next(new AppError('FORBIDDEN', 'Admin access required', 403));
         }
 

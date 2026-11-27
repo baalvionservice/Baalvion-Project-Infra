@@ -3,7 +3,9 @@ const { Errors } = require('../utils/errors');
 
 // Reading the audit trail is privileged: super_admin, an explicit audit role, or
 // the `audit:read`/`*` permission. Service principals (internal key) also pass.
-const AUDIT_ROLES = ['super_admin', 'owner', 'admin', 'auditor', 'compliance', 'service'];
+// Staff only. `owner` and `admin` are roles inside a customer's own organization — every
+// sign-up is `owner` of theirs — so they give no authority over the platform.
+const AUDIT_ROLES = ['super_admin', 'platform_admin', 'auditor', 'compliance', 'service'];
 
 const requireAuditReader = (req, res, next) => {
     if (!req.auth) return next(Errors.unauthorized());

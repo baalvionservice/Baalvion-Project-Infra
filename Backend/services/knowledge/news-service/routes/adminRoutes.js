@@ -9,7 +9,9 @@ const images = require('../controller/adminImagesController');
 const seo = require('../controller/adminSeoController');
 const { authMiddleware, requireRole } = require('../middleware/authMiddleware');
 
-router.use(authMiddleware, requireRole('admin', 'super_admin'));
+// Staff only. `owner` and `admin` are roles inside a customer's own organization — every
+// sign-up is `owner` of theirs — so they give no authority over the platform.
+router.use(authMiddleware, requireRole('super_admin', 'platform_admin'));
 
 router.get('/sources', sources.list);
 router.post('/sources', sources.create);

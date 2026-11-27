@@ -14,7 +14,7 @@ const reviewService = require('../service/editorialReviewService');
 const { sendSuccess } = require('../utils/response');
 const { AppError } = require('../utils/errors');
 
-const PRIVILEGED_ROLES = ['admin', 'owner', 'super_admin'];
+const PRIVILEGED_ROLES = ['super_admin', 'platform_admin'];
 const isPrivilegedCaller = (req) => ((req.auth && req.auth.roles) || []).some((r) => PRIVILEGED_ROLES.includes(r));
 
 // Same authorization bar as updateArticle/publishArticle (articlesController.js) — the person
