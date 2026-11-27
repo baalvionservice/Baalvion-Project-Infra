@@ -127,9 +127,11 @@ body {
       <h3 class="fw-bold text-dark m-0"><i class="bi bi-people-fill text-danger me-2"></i> Featured Writers & Experts</h3>
       <small class="text-muted">Click any author profile to view their full bio and complete list of authored articles</small>
     </div>
+    <?php if(!focus_on()){ ?>
     <a href="<?php echo base_url('submit-job-application'); ?>" class="btn btn-outline-dark btn-sm fw-bold">
       <i class="bi bi-pencil-square me-1"></i> Apply as a Writer / Contributor
     </a>
+    <?php } ?>
   </div>
 
   <!-- AUTHORS GRID -->
@@ -176,6 +178,7 @@ body {
   </div>
 
   <!-- JOIN AS A WRITER CTA BOX -->
+  <?php if(!focus_on()){ ?>
   <div class="join-author-box shadow">
     <div class="row align-items-center">
       <div class="col-lg-8">
@@ -189,5 +192,6 @@ body {
       </div>
     </div>
   </div>
+  <?php } ?>
 
 </div>

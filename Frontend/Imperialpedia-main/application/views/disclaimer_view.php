@@ -13,13 +13,23 @@
    <p>Please read this before acting on anything you find on Imperialpedia.</p>
 
    <h3>General information only</h3>
-   <p>Our articles explain topics in insurance, marketing, SEO, internet technology, digital tools and business. They are written to help you understand a subject, not to tell you what to do in your own situation. Nothing on the site is financial, investment, legal, tax or insurance advice, and nothing creates a professional relationship between you and us.</p>
+   <?php if(focus_on()): ?>
+<p>Our articles explain topics in search engine optimisation, marketing and online business. They are written to help you understand a subject, not to tell you what to do in your own situation. Nothing on the site is financial, investment, legal or tax advice, and nothing creates a professional relationship between you and us.</p>
+<?php else: ?>
+<p>Our articles explain topics in insurance, marketing, SEO, internet technology, digital tools and business. They are written to help you understand a subject, not to tell you what to do in your own situation. Nothing on the site is financial, investment, legal, tax or insurance advice, and nothing creates a professional relationship between you and us.</p>
+<?php endif; ?>
 
+   <?php if(!focus_on()): ?>
    <h3>Insurance and money decisions</h3>
    <p>Insurance products, premiums, exclusions, tax rules and regulations differ between providers, change over time and depend on your circumstances. Our insurance articles describe how things generally work. Before you buy a policy or make a financial decision, read the provider&rsquo;s own documents and speak to a licensed adviser or the insurer directly.</p>
+<?php endif; ?>
 
    <h3>Earnings and business results</h3>
-   <p>Some of our marketing and online-business articles discuss ways people try to earn money, such as affiliate marketing, influencer work or running an online store. We cannot promise that you will earn anything by following them. Results depend on your skills, effort, market, timing and luck, and many people earn little or nothing. Any figures in an article are examples or estimates, not a guarantee or a typical outcome.</p>
+   <?php if(focus_on()): ?>
+<p>Some of our articles discuss ways people try to earn money, such as running an online store. We cannot promise that you will earn anything by following them. Results depend on your skills, effort, market, timing and luck, and many people earn little or nothing. Any figures in an article are examples or estimates, not a guarantee or a typical outcome.</p>
+<?php else: ?>
+<p>Some of our marketing and online-business articles discuss ways people try to earn money, such as affiliate marketing, influencer work or running an online store. We cannot promise that you will earn anything by following them. Results depend on your skills, effort, market, timing and luck, and many people earn little or nothing. Any figures in an article are examples or estimates, not a guarantee or a typical outcome.</p>
+<?php endif; ?>
 
    <h3>SEO and search rankings</h3>
    <p>Search engines such as Google change their systems often and do not publish all of their rules. Our SEO articles share what we understand about them and what has worked in our experience. They cannot guarantee a ranking, traffic or revenue, and following them can never be certain to produce a particular result.</p>

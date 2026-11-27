@@ -41,10 +41,18 @@
    <p>Tell us what you would like us to cover, or what we could explain better. Suggestions help us decide what to write next.</p>
 
    <h2>Advertising and partnerships</h2>
-   <p>For advertising, sponsorship or partnership enquiries, see our <a href="<?php echo base_url()?>advertise">Advertise</a> page or email us at the address above.</p>
+   <?php if(focus_on()): ?>
+<p>For advertising, sponsorship or partnership enquiries, email us at the address above.</p>
+<?php else: ?>
+<p>For advertising, sponsorship or partnership enquiries, see our <a href="<?php echo base_url()?>advertise">Advertise</a> page or email us at the address above.</p>
+<?php endif; ?>
 
    <h2>Writing for Imperialpedia</h2>
-   <p>If you are interested in contributing, email us a short introduction, your area of expertise and a sample of your work. You can also see current openings on our <a href="<?php echo base_url()?>careers">Careers</a> page. We cannot reply to every submission individually.</p>
+   <?php if(focus_on()): ?>
+<p>If you are interested in contributing, email us a short introduction, your area of expertise and a sample of your work. We cannot reply to every submission individually.</p>
+<?php else: ?>
+<p>If you are interested in contributing, email us a short introduction, your area of expertise and a sample of your work. You can also see current openings on our <a href="<?php echo base_url()?>careers">Careers</a> page. We cannot reply to every submission individually.</p>
+<?php endif; ?>
 
    <h2>Privacy and permissions</h2>
    <p>Details of how we handle personal information are in our <a href="<?php echo base_url()?>privacy-policy">Privacy Policy</a>. To ask about republishing or quoting our content, please email us first.</p>

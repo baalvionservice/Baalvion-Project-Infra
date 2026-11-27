@@ -41,6 +41,9 @@ class AuthorCtrl extends CI_Controller {
 
 		$authors = $this->_get_authors();
 		if (!isset($authors[$slug])) {
+			if (focus_on()) {
+				gone_page();
+			}
 			show_404();
 			return;
 		}
@@ -63,10 +66,15 @@ class AuthorCtrl extends CI_Controller {
 		$this->load->database();
 		$authors = [];
 		if ($this->db->table_exists('author')) {
+			$only_writers = focus_on();
 			$db_authors = $this->db->order_by('id', 'ASC')->get('author')->result_array();
 			foreach ($db_authors as $a) {
 				$topics = is_array($a['topics']) ? $a['topics'] : array_map('trim', explode(',', $a['topics'] ?? ''));
 				$slug = $a['slug'];
+				$articles = $this->_articles_by($a['id']);
+				if ($only_writers && empty($articles)) {
+					continue;
+				}
 				$authors[$slug] = [
 					'id' => $a['id'],
 					'name' => $a['name'],
@@ -78,7 +86,7 @@ class AuthorCtrl extends CI_Controller {
 					'topics' => $topics,
 					'linkedin' => $a['linkedin'] ?? '',
 					'twitter' => $a['twitter'] ?? '',
-					'articles' => $this->_articles_by($a['id'])
+					'articles' => $articles
 				];
 			}
 		}
