@@ -74,7 +74,6 @@ export const article1LSurvivalGuide: LawArticle[] = [
     updatedAt: '2026-09-24T11:20:00.000Z',
     modifiedAt: '2026-09-21',
     readingTime: 7,
-    views: 0,
     featured: false,
     imageSeed: '1l-survival-guide-month-by-month-timeline',
     primarySources: [

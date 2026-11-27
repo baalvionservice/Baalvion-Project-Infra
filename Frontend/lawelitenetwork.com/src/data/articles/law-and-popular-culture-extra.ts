@@ -120,7 +120,6 @@ export const articleLawAndPopularCultureExtra: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-13T12:30:00.000Z',
     readingTime: 7,
-    views: 1120,
     featured: false,
     imageSeed: 'why-are-courtroom-scenes-so-dramatic-in-movies',
     primarySources: [
@@ -220,7 +219,6 @@ export const articleLawAndPopularCultureExtra: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-04T15:10:00.000Z',
     readingTime: 8,
-    views: 1250,
     featured: false,
     imageSeed: 'how-did-courtroom-dramas-become-so-popular',
     primarySources: [
@@ -323,7 +321,6 @@ export const articleLawAndPopularCultureExtra: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-23T10:05:00.000Z',
     readingTime: 8,
-    views: 1380,
     featured: false,
     imageSeed: 'how-hollywood-changed-the-lawyer-from-courtroom-hero-to-tv-antihero',
     primarySources: [
@@ -424,7 +421,6 @@ export const articleLawAndPopularCultureExtra: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-18T20:05:00.000Z',
     readingTime: 8,
-    views: 1290,
     featured: false,
     imageSeed: 'how-tv-shows-changed-the-way-we-see-lawyers-and-courts',
     primarySources: [

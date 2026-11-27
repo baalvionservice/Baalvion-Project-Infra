@@ -30,7 +30,6 @@ export const technologyIpJurisdictionArticles: LawArticle[] = [
     author: 'Marcus Hale',
     updatedAt: 'August 9, 2026',
     readingTime: 9,
-    views: 0,
     featured: false,
     imageSeed: 'uk-gdpr-vs-eu-gdpr',
     country: 'United Kingdom',

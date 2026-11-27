@@ -50,7 +50,6 @@ export const articleTechnologyAndDigitalCulture: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-08T18:05:00.000Z',
     readingTime: 8,
-    views: 1350,
     featured: true,
     imageSeed: 'how-computers-changed-legal-record-keeping',
     primarySources: [
@@ -101,7 +100,6 @@ export const articleTechnologyAndDigitalCulture: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-16T17:40:00.000Z',
     readingTime: 8,
-    views: 1210,
     featured: false,
     imageSeed: 'the-evolution-of-digital-documents',
     primarySources: [
@@ -161,7 +159,6 @@ export const articleTechnologyAndDigitalCulture: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-14T10:05:00.000Z',
     readingTime: 8,
-    views: 1140,
     featured: false,
     imageSeed: 'how-ocr-preserves-historical-documents',
     primarySources: [
@@ -214,7 +211,6 @@ export const articleTechnologyAndDigitalCulture: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-11T14:50:00.000Z',
     readingTime: 8,
-    views: 1260,
     featured: false,
     imageSeed: 'from-filing-cabinets-to-cloud-storage',
     primarySources: [
@@ -267,7 +263,6 @@ export const articleTechnologyAndDigitalCulture: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-22T08:15:00.000Z',
     readingTime: 9,
-    views: 1410,
     featured: false,
     imageSeed: 'how-ai-became-part-of-legal-technology',
     primarySources: [
@@ -332,7 +327,6 @@ export const articleTechnologyAndDigitalCulture: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-21T12:30:00.000Z',
     readingTime: 8,
-    views: 1050,
     featured: false,
     imageSeed: 'the-history-of-digital-document-search',
     primarySources: [

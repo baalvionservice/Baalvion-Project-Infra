@@ -58,7 +58,6 @@ export const articleColdCalling: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-17T09:40:00.000Z',
     readingTime: 6,
-    views: 0,
     featured: false,
     imageSeed: 'cold-calling-in-law-school-what-to-say-when-not-ready',
     primarySources: [

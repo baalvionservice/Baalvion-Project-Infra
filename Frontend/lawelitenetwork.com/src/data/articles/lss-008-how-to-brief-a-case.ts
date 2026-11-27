@@ -77,7 +77,6 @@ export const articleHowToBriefACase: LawArticle[] = [
     updatedAt: '2026-09-07T11:20:00.000Z',
     modifiedAt: '2026-09-21',
     readingTime: 7,
-    views: 0,
     featured: false,
     imageSeed: 'how-to-brief-a-case-annotated-examples',
     primarySources: [

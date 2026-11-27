@@ -77,7 +77,6 @@ export const lawSchoolSuccessArticles: LawArticle[] = [
     updatedAt: '2026-09-27T13:35:00.000Z',
     modifiedAt: '2026-09-21',
     readingTime: 6,
-    views: 0,
     featured: false,
     imageSeed: 'how-many-hours-should-you-study-in-law-school',
     primarySources: [

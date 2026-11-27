@@ -169,7 +169,7 @@ export default async function CategoryPage(
     // read `summary`, so without this a CMS-led spotlight silently loses
     // its dek paragraph even though the CMS record has one.
     .map((a: any) => ({ ...a, summary: a.summary ?? a.excerpt }))
-    .sort((a: any, b: any) => (b.views || 0) - (a.views || 0));
+    .sort((a: any, b: any) => (b.views || 0) - (a.views || 0) || String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
 
   const spotlightLead = spotlightPool[0];
   const spotlightSecondary = spotlightPool.slice(1, 5);
@@ -177,18 +177,11 @@ export default async function CategoryPage(
     .filter(Boolean)
     .map((a: any) => a.slug);
 
-  // Only the legal pillar's hubs are framed as a lawyer/practice-area
-  // resource -- an Entertainment hub (Movies, Music, ...) using the same
-  // "{name} Lawyers" wording would be nonsensical (see cms-only-categories.ts's
-  // `pillar` field).
-  const isEntertainment = category.pillar === 'entertainment';
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: isEntertainment ? category.name : `${category.name} Lawyers`,
-    description: category.description || (isEntertainment
-      ? `${category.name} coverage on Law Elite Network.`
-      : `Verified ${category.name} lawyers and legal resources.`),
+    name: category.name,
+    description: category.description || `${category.name} coverage on Law Elite Network.`,
     url: `${SITE}/${categorySlug}`,
     isPartOf: { '@type': 'WebSite', name: 'Law Elite Network', url: SITE },
   };
@@ -222,7 +215,7 @@ export default async function CategoryPage(
               onDark
             />
             <span className="inline-block bg-[#E13131] text-white text-[10px] font-black uppercase tracking-[0.2em] px-2.5 py-1 rounded-sm mb-3">
-              {isEntertainment ? 'LAW ELITE ENTERTAINMENT' : 'LAW ELITE COVERAGE'}
+              LAW ELITE COVERAGE
             </span>
             <h1 className="font-serif text-4xl md:text-6xl font-black tracking-tight leading-[1.02] text-white mt-2 uppercase">
               {category.pillarTitle || category.name}

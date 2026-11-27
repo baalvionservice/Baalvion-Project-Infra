@@ -63,7 +63,6 @@ export const articleThinkLikeALawyer: LawArticle[] = [
     updatedAt: '2026-09-18T19:15:00.000Z',
     modifiedAt: '2026-09-21',
     readingTime: 7,
-    views: 0,
     featured: false,
     imageSeed: 'how-to-think-like-a-lawyer-worked-example',
     primarySources: [

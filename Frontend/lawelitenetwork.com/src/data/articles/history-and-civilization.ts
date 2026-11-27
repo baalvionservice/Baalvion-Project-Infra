@@ -69,7 +69,6 @@ export const articleHistoryAndCivilizationDrafts: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-10T19:15:00.000Z',
     readingTime: 6,
-    views: 142,
     featured: true,
     imageSeed: 'what-was-the-first-law-in-history',
     primarySources: [
@@ -149,7 +148,6 @@ export const articleHistoryAndCivilizationDrafts: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-21T16:25:00.000Z',
     readingTime: 7,
-    views: 118,
     featured: true,
     imageSeed: 'the-origins-of-the-jury-system',
     primarySources: [
@@ -216,7 +214,6 @@ export const articleHistoryAndCivilizationDrafts: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-20T14:50:00.000Z',
     readingTime: 7,
-    views: 135,
     featured: true,
     imageSeed: 'how-courtrooms-evolved-through-history',
     primarySources: [
@@ -283,7 +280,6 @@ export const articleHistoryAndCivilizationDrafts: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-25T17:40:00.000Z',
     readingTime: 7,
-    views: 152,
     featured: true,
     imageSeed: 'the-history-of-legal-robes-and-courtroom-clothing',
     primarySources: [
@@ -392,7 +388,6 @@ export const articleHistoryAndCivilizationDrafts: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-24T18:05:00.000Z',
     readingTime: 7,
-    views: 165,
     featured: true,
     imageSeed: 'how-historical-trials-became-public-spectacles',
     primarySources: [
@@ -427,7 +422,6 @@ export const articleHistoryAndCivilizationDrafts: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-04T12:30:00.000Z',
     readingTime: 1,
-    views: 0,
     featured: false,
     imageSeed: 'how-newspapers-changed-the-way-people-followed-trials',
     primarySources: [],

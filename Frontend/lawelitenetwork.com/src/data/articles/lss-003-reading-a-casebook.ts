@@ -64,7 +64,6 @@ export const articleReadingCasebook: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-06T08:15:00.000Z',
     readingTime: 7,
-    views: 0,
     featured: false,
     imageSeed: 'how-to-read-a-law-school-casebook',
     primarySources: [

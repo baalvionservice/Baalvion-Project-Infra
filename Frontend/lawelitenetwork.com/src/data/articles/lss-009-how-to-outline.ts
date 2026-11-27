@@ -86,7 +86,6 @@ export const articleHowToOutline: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-09T13:35:00.000Z',
     readingTime: 7,
-    views: 0,
     featured: false,
     imageSeed: 'how-to-outline-for-law-school-exams',
     primarySources: [

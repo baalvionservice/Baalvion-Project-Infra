@@ -33,7 +33,6 @@ export const celebrityProfilesNewsArticles: LawArticle[] = [
     updatedAt: 'September 17, 2026',
     modifiedAt: '2026-09-21',
     readingTime: 8,
-    views: 0,
     featured: true,
     imageSeed: 'messi-legal-profile',
     primarySources: [
@@ -65,7 +64,6 @@ export const celebrityProfilesNewsArticles: LawArticle[] = [
     updatedAt: 'September 16, 2026',
     modifiedAt: '2026-09-21',
     readingTime: 7,
-    views: 0,
     featured: true,
     imageSeed: 'ronaldo-legal-profile',
     primarySources: [
@@ -91,7 +89,6 @@ export const celebrityProfilesNewsArticles: LawArticle[] = [
     author: 'Sarah Jenkins',
     updatedAt: 'September 14, 2026',
     readingTime: 6,
-    views: 0,
     featured: true,
     imageSeed: 'beyonce-legal-profile',
     noindex: true,
@@ -114,7 +111,6 @@ export const celebrityProfilesNewsArticles: LawArticle[] = [
     author: 'David Thorne',
     updatedAt: 'September 13, 2026',
     readingTime: 7,
-    views: 0,
     featured: false,
     imageSeed: 'lebron-legal-profile',
     noindex: true,
@@ -151,7 +147,6 @@ export const celebrityProfilesNewsArticles: LawArticle[] = [
     updatedAt: 'September 11, 2026',
     modifiedAt: '2026-09-21',
     readingTime: 6,
-    views: 0,
     featured: false,
     imageSeed: 'hanks-legal-profile',
     primarySources: [

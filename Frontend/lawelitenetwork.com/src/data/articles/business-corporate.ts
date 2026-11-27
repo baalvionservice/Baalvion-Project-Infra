@@ -15,7 +15,6 @@ export const businessCorporateArticles: LawArticle[] = [
     updatedAt: 'May 14, 2026',
     modifiedAt: '2026-09-21',
     readingTime: 10,
-    views: 0,
     featured: true,
     imageSeed: 'lawelite-shareholder-pact',
     country: 'United States',
@@ -98,7 +97,6 @@ export const businessCorporateArticles: LawArticle[] = [
     updatedAt: 'April 22, 2026',
     modifiedAt: '2026-09-21',
     readingTime: 9,
-    views: 0,
     featured: false,
     imageSeed: 'lawelite-company-incorporation',
     content: `<p>Forming a company means creating a legal entity that exists separately from the people who own it. Once registered, the company can sign contracts, hold property, sue, and be sued in its own name. This separation is the foundation of limited liability, which generally shields owners\' personal assets from business debts. The process is broadly similar around the world, though the names of forms, the registries, and the tax consequences differ from country to country.</p>
@@ -184,7 +182,6 @@ export const businessCorporateArticles: LawArticle[] = [
     author: 'Priya Menon',
     updatedAt: 'June 3, 2026',
     readingTime: 9,
-    views: 0,
     featured: false,
     imageSeed: 'lawelite-startup-foundations',
     country: 'United States',
