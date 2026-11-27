@@ -64,7 +64,6 @@ export const articleLegalWritingBasics: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-07T07:50:00.000Z',
     readingTime: 7,
-    views: 0,
     featured: false,
     imageSeed: 'legal-writing-basics-before-and-after-creac-examples',
     primarySources: [

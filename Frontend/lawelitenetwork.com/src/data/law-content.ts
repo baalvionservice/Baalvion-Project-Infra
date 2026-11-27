@@ -35,7 +35,8 @@ export interface LawArticle {
   updatedAt: string;
   /** Estimated reading time in minutes. */
   readingTime: number;
-  views: number;
+  /** Only ever a measured count from the CMS; never typed into bundled articles. */
+  views?: number;
   featured: boolean;
   /** Stable seed for the deterministic editorial image. */
   imageSeed: string;
@@ -98,14 +99,17 @@ export function getArticlesByCategoryId(categoryId: string): LawArticle[] {
   return LAW_ARTICLES.filter((a) => a.categoryId === categoryId);
 }
 
+const byViewsThenNewest = (a: LawArticle, b: LawArticle) =>
+  (b.views ?? 0) - (a.views ?? 0) || (b.updatedAt || '').localeCompare(a.updatedAt || '');
+
 export function getTrendingArticles(limit = 6): LawArticle[] {
-  return [...LAW_ARTICLES].sort((a, b) => b.views - a.views).slice(0, limit);
+  return [...LAW_ARTICLES].sort(byViewsThenNewest).slice(0, limit);
 }
 
 export function getFeaturedArticles(limit = 4): LawArticle[] {
   const featured = LAW_ARTICLES.filter((a) => a.featured);
   const pool = featured.length >= limit ? featured : LAW_ARTICLES;
-  return [...pool].sort((a, b) => b.views - a.views).slice(0, limit);
+  return [...pool].sort(byViewsThenNewest).slice(0, limit);
 }
 
 /**

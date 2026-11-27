@@ -50,7 +50,6 @@ export const articleLawCultureAndSociety: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-15T07:50:00.000Z',
     readingTime: 8,
-    views: 1480,
     featured: true,
     imageSeed: 'why-legal-symbols-became-part-of-popular-culture',
     primarySources: [
@@ -103,7 +102,6 @@ export const articleLawCultureAndSociety: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-15T11:20:00.000Z',
     readingTime: 8,
-    views: 1390,
     featured: false,
     imageSeed: 'the-history-behind-the-gavel',
     primarySources: [
@@ -160,7 +158,6 @@ export const articleLawCultureAndSociety: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-17T13:35:00.000Z',
     readingTime: 9,
-    views: 1310,
     featured: false,
     imageSeed: 'why-lawyers-wear-robes-in-some-countries',
     primarySources: [
@@ -212,7 +209,6 @@ export const articleLawCultureAndSociety: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-14T08:15:00.000Z',
     readingTime: 9,
-    views: 1250,
     featured: false,
     imageSeed: 'how-famous-trials-influenced-literature',
     primarySources: [
@@ -261,7 +257,6 @@ export const articleLawCultureAndSociety: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-23T07:50:00.000Z',
     readingTime: 8,
-    views: 1180,
     featured: false,
     imageSeed: 'how-legal-stories-became-newspaper-headlines',
     primarySources: [
@@ -312,7 +307,6 @@ export const articleLawCultureAndSociety: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-25T09:40:00.000Z',
     readingTime: 8,
-    views: 1120,
     featured: false,
     imageSeed: 'why-courtrooms-became-popular-settings-for-fiction',
     primarySources: [

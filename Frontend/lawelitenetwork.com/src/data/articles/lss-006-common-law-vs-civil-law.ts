@@ -54,7 +54,6 @@ export const articleCommonLawVsCivilLaw: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-09T09:40:00.000Z',
     readingTime: 7,
-    views: 0,
     featured: false,
     imageSeed: 'common-law-vs-civil-law',
     primarySources: [

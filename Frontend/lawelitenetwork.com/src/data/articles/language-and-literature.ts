@@ -64,7 +64,6 @@ export const articleLanguageAndLiterature: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-08T17:40:00.000Z',
     readingTime: 8,
-    views: 1420,
     featured: true,
     imageSeed: 'why-legal-language-contains-so-much-latin',
     primarySources: [
@@ -135,7 +134,6 @@ export const articleLanguageAndLiterature: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-27T20:05:00.000Z',
     readingTime: 9,
-    views: 1280,
     featured: false,
     imageSeed: 'where-common-legal-words-came-from',
     primarySources: [
@@ -203,7 +201,6 @@ export const articleLanguageAndLiterature: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-06T10:05:00.000Z',
     readingTime: 9,
-    views: 1150,
     featured: false,
     imageSeed: 'the-history-of-formal-language-in-legal-documents',
     primarySources: [
@@ -284,7 +281,6 @@ export const articleLanguageAndLiterature: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-22T15:10:00.000Z',
     readingTime: 9,
-    views: 1340,
     featured: false,
     imageSeed: '10-latin-expressions-found-in-historical-legal-writing',
     primarySources: [
@@ -355,7 +351,6 @@ export const articleLanguageAndLiterature: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-13T15:10:00.000Z',
     readingTime: 8,
-    views: 1090,
     featured: false,
     imageSeed: 'how-legal-vocabulary-entered-everyday-english',
     primarySources: [
@@ -407,7 +402,6 @@ export const articleLanguageAndLiterature: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-16T18:05:00.000Z',
     readingTime: 8,
-    views: 980,
     featured: false,
     imageSeed: 'how-authors-use-legal-language-to-create-realistic-characters',
     primarySources: [
