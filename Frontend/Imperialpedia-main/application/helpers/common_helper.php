@@ -129,7 +129,8 @@ if (!function_exists('brand_name')) {
     function brand_name($name) {
         static $map = array('envanto' => 'Envato', 'grammerly' => 'Grammarly', 'quillbot' => 'QuillBot', 'amazon prime' => 'Amazon Prime Video', 'hotstar' => 'Disney+ Hotstar');
         $key = strtolower(trim((string)$name));
-        return isset($map[$key]) ? $map[$key] : ucwords($name);
+        $shown = isset($map[$key]) ? $map[$key] : ucwords($name);
+        return preg_replace(array('/\bSeo\b/i', '/\bYoutube\b/i'), array('SEO', 'YouTube'), $shown);
     }
 }
 

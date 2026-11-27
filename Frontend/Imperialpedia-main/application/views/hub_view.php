@@ -285,6 +285,21 @@ if ($count === 0 && trim(strip_tags($guide_html)) !== '' && $sc) {
 </main>
 <script>(function(){var bar=document.querySelector('#naProg i');if(bar){var f=function(){var h=document.documentElement,max=h.scrollHeight-h.clientHeight;bar.style.width=(max>0?Math.min(100,h.scrollTop/max*100):0)+'%';};addEventListener('scroll',f,{passive:true});f();}var b=document.getElementById('naTocBtn');if(b&&window.matchMedia('(max-width:767.98px)').matches){b.style.display='block';}})();</script>
 <?php return; } ?>
+<?php
+// The intro is shown once. A short one moves up under the title and is not called a complete guide;
+// a long guide stays whole, with nothing copied above it.
+$short_guide = str_word_count(strip_tags($guide_html)) < 300;
+if ($short_guide) { $toc = array(); }
+if ($stand !== '') {
+   foreach ($pms[0] as $k => $block) {
+      if (mb_strlen(trim(strip_tags($pms[1][$k]))) < 40) { continue; }
+      $whole = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($pms[1][$k]), ENT_QUOTES, 'UTF-8')));
+      if ($short_guide && $stand === $whole) { $guide_html = preg_replace('/' . preg_quote($block, '/') . '/', '', $guide_html, 1); }
+      else { $stand = ''; }
+      break;
+   }
+}
+?>
 <header class="hub-head">
    <div class="container-fluid px-lg-5">
       <div class="hub-crumb">
@@ -369,7 +384,7 @@ if ($count === 0 && trim(strip_tags($guide_html)) !== '' && $sc) {
    <?php } ?>
 
    <?php if (trim(strip_tags($guide_html)) !== '') { ?>
-   <h2 class="hub-section-title">The complete guide to <?php echo htmlspecialchars($sub_name); ?></h2>
+   <h2 class="hub-section-title"><?php echo $short_guide ? 'About ' : 'The complete guide to '; ?><?php echo htmlspecialchars($sub_name); ?></h2>
    <div class="hub-guide-wrap<?php echo count($toc) > 1 ? '' : ' is-solo'; ?>">
       <?php if (count($toc) > 1) { ?>
       <aside class="hub-toc" id="hubToc">

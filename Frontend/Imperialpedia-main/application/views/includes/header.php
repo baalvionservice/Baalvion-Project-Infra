@@ -650,7 +650,7 @@
                   <?php if(!empty($cat_list)){ foreach($cat_list as $cat_res){ ?>
                   <li class="nav-item dropdown has-megamenu me-1">
                      <a class="nav-link dropdown-toggle text-uppercase font-monospace fw-bold" href="javaScript:void(0);" data-bs-toggle="dropdown">
-                        <?php echo ucfirst($cat_res['cat_name']);?>
+                        <?php echo brand_name($cat_res['cat_name']);?>
                      </a>
                      <div class="dropdown-menu megamenu lod-bg shadow-lg" role="menu" style="border-radius: 0px">
                         <div class="row g-3">
