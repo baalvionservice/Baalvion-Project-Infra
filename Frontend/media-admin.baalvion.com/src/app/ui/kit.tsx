@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Icon, type IconName } from './icons';
 
-const GOOD = ['approved', 'verified', 'active', 'accepted', 'resolved', 'done', 'linked', 'paid', 'ok', 'on', 'configured', 'allowed', 'clean'];
-const WARN = ['new', 'applied', 'screening', 'onboarding', 'pending', 'submitted', 'open', 'waiting', 'prepared', 'invited', 'evidence_needed', 'under_review', 'declared', 'sent', 'not_scanned'];
+const GOOD = ['approved', 'verified', 'active', 'accepted', 'resolved', 'done', 'linked', 'paid', 'ok', 'on', 'configured', 'allowed', 'clean', 'linked'];
+const WARN = ['new', 'applied', 'screening', 'onboarding', 'pending', 'submitted', 'open', 'waiting', 'prepared', 'invited', 'evidence_needed', 'under_review', 'declared', 'sent', 'not_scanned', 'terms_not_accepted'];
 const BAD = ['rejected', 'refused', 'terminated', 'overdue', 'unreachable', 'blocked', 'infected'];
 
 export const label = (value: string) => value.replaceAll('_', ' ');
@@ -77,10 +77,10 @@ export function SearchField({ value, onChange, placeholder }: { value: string; o
 }
 
 /** One-click status filter. An empty value means every status. */
-export function Segmented({ value, options, onChange }: { value: string; options: readonly string[]; onChange: (value: string) => void }) {
+export function Segmented({ value, options, onChange, all = true }: { value: string; options: readonly string[]; onChange: (value: string) => void; all?: boolean }) {
   return (
-    <div className="segmented" role="group" aria-label="Status">
-      {['', ...options].map((option) => (
+    <div className="segmented" role="group" aria-label="Show">
+      {[...(all ? [''] : []), ...options].map((option) => (
         <button key={option} type="button" aria-pressed={value === option} onClick={() => onChange(option)}>
           {option ? label(option) : 'All'}
         </button>

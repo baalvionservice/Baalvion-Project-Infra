@@ -138,8 +138,8 @@ export async function logout() {
 
 export const listEnquiries = (): Promise<Enquiry[]> => authorised('/brand-bff/enquiries');
 
-export const setStatus = (id: number, status: Status, note: string): Promise<Enquiry> =>
-  authorised(`/brand-bff/enquiries/${id}`, { method: 'PATCH', body: JSON.stringify({ status, note }) });
+export const setStatus = (id: number, status: Status, note: string, invite = false): Promise<Enquiry & { invited: boolean }> =>
+  authorised(`/brand-bff/enquiries/${id}`, { method: 'PATCH', body: JSON.stringify({ status, note, invite }) });
 
 /** Counts of records by status, per record type. */
 export type Summary = Record<string, Record<string, number>>;

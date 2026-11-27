@@ -2,7 +2,7 @@ import type { IconName } from '@/app/ui/icons';
 import type { Me, Row } from './api';
 
 export type View =
-  | 'overview' | 'production' | 'inbox' | 'creators' | 'brands' | 'briefs' | 'support' | 'outbox' | 'contracts' | 'rights' | 'network'
+  | 'home' | 'overview' | 'production' | 'inbox' | 'creators' | 'brands' | 'briefs' | 'support' | 'outbox' | 'contracts' | 'rights' | 'network'
   | 'finance' | 'reports' | 'documents' | 'security' | 'privacy' | 'referrals' | 'retention' | 'team' | 'audit';
 
 /** A record to open when a screen is reached from search. */
@@ -22,19 +22,20 @@ export interface Screen {
 const needs = (permission: string): Screen['show'] => (can) => can(permission);
 
 export const SCREENS: Screen[] = [
+  { view: 'home', label: 'Network', icon: 'chart', group: 'Network', show: (can) => can('network.read') || can('finance.read') },
   { view: 'overview', label: 'Today', icon: 'home', group: 'Today', show: () => true },
-  { view: 'production', label: 'Production', icon: 'film', group: 'Production', show: needs('production.read') },
+  { view: 'network', label: 'Channels', icon: 'network', group: 'Channels', show: needs('network.read') },
+  { view: 'finance', label: 'Revenue and payouts', icon: 'wallet', group: 'Money', show: needs('finance.read') },
+  { view: 'rights', label: 'Rights and claims', icon: 'shield', group: 'Rights', show: needs('rights.read') },
   { view: 'creators', label: 'Creators', icon: 'users', group: 'Creators', show: needs('creator.read') },
   { view: 'inbox', label: 'Applications', icon: 'inbox', group: 'Creators', show: (_, me) => me.permissions.some((p) => p.startsWith('enquiry.')) },
+  { view: 'contracts', label: 'Contracts', icon: 'file', group: 'Creators', show: needs('contract.read') },
   { view: 'referrals', label: 'Referrals', icon: 'gift', group: 'Creators', show: needs('creator.read') },
   { view: 'brands', label: 'Brands', icon: 'building', group: 'Brands', show: needs('brand.read') },
   { view: 'briefs', label: 'Campaign briefs', icon: 'megaphone', group: 'Brands', show: needs('brief.read') },
-  { view: 'support', label: 'Support desk', icon: 'support', group: 'Operations', show: needs('ticket.read') },
-  { view: 'contracts', label: 'Contracts', icon: 'file', group: 'Operations', show: needs('contract.read') },
-  { view: 'rights', label: 'Copyright', icon: 'shield', group: 'Operations', show: needs('rights.read') },
-  { view: 'network', label: 'Channel network', icon: 'network', group: 'Operations', show: needs('network.read') },
-  { view: 'documents', label: 'Documents', icon: 'folder', group: 'Operations', show: needs('documents.read') },
-  { view: 'finance', label: 'Finance and payouts', icon: 'wallet', group: 'Money', show: needs('finance.read') },
+  { view: 'production', label: 'Production', icon: 'film', group: 'Production', show: needs('production.read') },
+  { view: 'support', label: 'Support desk', icon: 'support', group: 'Support', show: needs('ticket.read') },
+  { view: 'documents', label: 'Documents', icon: 'folder', group: 'Support', show: needs('documents.read') },
   { view: 'reports', label: 'Reports and system', icon: 'chart', group: 'Settings', show: (can) => can('report.read') || can('health.read') },
   { view: 'team', label: 'Team and roles', icon: 'team', group: 'Settings', show: needs('staff.manage') },
   { view: 'outbox', label: 'Email notices', icon: 'mail', group: 'Settings', show: needs('outbox.read') },

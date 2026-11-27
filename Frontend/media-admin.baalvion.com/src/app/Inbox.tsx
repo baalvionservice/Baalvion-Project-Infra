@@ -26,6 +26,7 @@ export function Inbox({ me, focus }: { me: Me; focus?: Focus }) {
   const [selectedId, setSelectedId] = useState<number | null>(focus?.id ?? null);
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState('');
+  const [invite, setInvite] = useState(true);
   const [history, setHistory] = useState<AuditEvent[]>([]);
   const canSeeHistory = me.permissions.includes('audit.read');
 
@@ -35,6 +36,7 @@ export function Inbox({ me, focus }: { me: Me; focus?: Focus }) {
 
   useEffect(() => {
     setNote('');
+    setInvite(true);
     setHistory([]);
     if (selectedId && canSeeHistory) listAudit({ type: 'enquiry', id: selectedId }).then(setHistory, () => setHistory([]));
   }, [selectedId, canSeeHistory, rows]);
@@ -51,9 +53,9 @@ export function Inbox({ me, focus }: { me: Me; focus?: Focus }) {
   async function decide(id: number, next: Status) {
     setSaving(true);
     try {
-      await setStatus(id, next, note);
+      const result = await setStatus(id, next, note, invite);
       setNote('');
-      toast(`Marked as ${next}`);
+      toast(result.invited ? 'Approved. Invitation added to Email notices.' : `Marked as ${next}`);
       await run();
     } catch {
       setError('Could not save that decision.');
@@ -136,12 +138,18 @@ export function Inbox({ me, focus }: { me: Me; focus?: Focus }) {
                     Note for the record (optional)
                     <textarea value={note} maxLength={500} rows={2} onChange={(e) => setNote(e.target.value)} />
                   </label>
+                  {selected.type === 'membership' && selected.status !== 'approved' && (
+                    <label className="check">
+                      <input type="checkbox" checked={invite} onChange={(e) => setInvite(e.target.checked)} />
+                      On approval, email them how to create their account
+                    </label>
+                  )}
                   <div className="actions">
                     <button className="primary" disabled={saving || selected.status === 'approved'} onClick={() => decide(selected.id, 'approved')}>Approve</button>
                     <button className="danger" disabled={saving || selected.status === 'rejected'} onClick={() => decide(selected.id, 'rejected')}>Reject</button>
                     <button disabled={saving || selected.status === 'new'} onClick={() => decide(selected.id, 'new')}>Mark as new</button>
                   </div>
-                  <p className="muted">A decision does not email the person. Reply to them yourself.</p>
+                  <p className="muted">Only the invitation above is emailed. For a rejection or a question, reply to them yourself.</p>
                 </>
               ) : (
                 <p className="muted">Your role can view this but not decide it.</p>

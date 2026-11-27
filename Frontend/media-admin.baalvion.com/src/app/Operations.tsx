@@ -56,7 +56,7 @@ export function Rights({ me }: { me: Me }) {
   });
   return (
     <>
-      <PageHeader title="Copyright" description="Cases raised by creators, and the works they have declared." />
+      <PageHeader title="Rights and claims" description="Cases raised by creators, and the works they have declared." />
       <Records
         section
         title="Copyright cases"
@@ -93,7 +93,7 @@ export function Network({ me }: { me: Me }) {
   });
   return (
     <Records
-      title="Channel network"
+      title="Channels"
       description="Channels in the CMS / MCN: ownership, link status and revenue share."
       path="channels"
       columns={[
@@ -170,7 +170,7 @@ export function Finance({ me }: { me: Me }) {
 
   return (
     <div key={version}>
-      <PageHeader title="Finance and payouts" description="This records amounts and approvals. No money is moved: pay through your bank, then record the reference." />
+      <PageHeader title="Revenue and payouts" description="This records amounts and approvals. No money is moved: pay through your bank, then record the reference." />
       {can('prepare') && (
         <>
           <div className="card section">

@@ -8,6 +8,7 @@ import { Brands, Briefs } from './Brands';
 import { CommandPalette } from './CommandPalette';
 import { Creators } from './Creators';
 import { Inbox } from './Inbox';
+import { NetworkHome } from './NetworkHome';
 import { Contracts, Finance, Network, Privacy, ReferralList, Reports, Retention, Rights } from './Operations';
 import { Overview, type Totals } from './Overview';
 import { Production } from './Production';
@@ -120,7 +121,7 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
   return (
     <div>
       <header className="masthead">
-        <button className="wordmark" onClick={() => navigate('overview')}>baalvion<span>media</span></button>
+        <button className="wordmark" onClick={() => navigate(screens[0].view)}>baalvion<span>media</span></button>
         <nav aria-label="Sections">
           {sections.map((section) => {
             const inside = screens.filter((s) => s.group === section);
@@ -165,6 +166,7 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
             </Alert>
           )}
           <div key={key}>
+            {current.view === 'home' && <NetworkHome me={me} open={navigate} />}
             {current.view === 'overview' && <Overview me={me} totals={totals} open={navigate} />}
             {current.view === 'production' && <Production {...props} />}
             {current.view === 'inbox' && <Inbox {...props} />}

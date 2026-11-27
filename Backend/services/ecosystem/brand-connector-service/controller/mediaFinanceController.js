@@ -138,6 +138,9 @@ const receiptSchema = z.object({
     bank_amount: z.string().optional(),
 });
 
+exports.reconcile = reconcile;
+exports.CURRENCIES = currency.options;
+
 exports.receipts = handler(async (req, res) => {
     const all = await Promise.all(currency.options.map((c) => reconcile(c)));
     const rows = all.flat().sort((a, b) => b.period.localeCompare(a.period));
