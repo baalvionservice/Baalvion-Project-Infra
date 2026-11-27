@@ -12,6 +12,10 @@ export default function ShippingPolicyPage() {
       <span className="eyebrow">Legal</span>
       <h1>Shipping & Delivery Policy</h1>
       <p className="text-sm text-muted-foreground">Last updated: August 2, 2026</p>
+      <p role="note" className="mt-4 rounded-md border border-border bg-card/60 p-4 text-sm text-foreground">
+        Paid plans are not open yet, so we are not taking any payments. What this page says about payments and
+        payment providers describes how they are intended to work once paid plans open.
+      </p>
 
       <div className="mt-8 space-y-6">
         <section>
