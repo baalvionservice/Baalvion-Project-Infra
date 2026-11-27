@@ -17,7 +17,10 @@ class SitemapCtrl extends CI_Controller{
         header('Content-Type: text/plain; charset=utf-8');
         echo "User-agent: *\nAllow: /\nDisallow: /imp-admin/\nDisallow: /login\nDisallow: /register\nDisallow: /user/\nDisallow: /forgot-password\n\n";
         echo 'Sitemap: ' . rtrim(base_url(), '/') . "/sitemap.xml\n";
-        echo 'Sitemap: ' . rtrim(base_url(), '/') . "/news-sitemap.xml\n";
+        // Search Console rejects an empty sitemap, so the news one is named only while there is news.
+        if($this->db->query("SELECT 1 FROM post p JOIN category c ON c.cat_id = p.cat_id WHERE p.status = 'published' AND c.cat_name = 'news' LIMIT 1")->num_rows() > 0){
+            echo 'Sitemap: ' . rtrim(base_url(), '/') . "/news-sitemap.xml\n";
+        }
     }
 
 

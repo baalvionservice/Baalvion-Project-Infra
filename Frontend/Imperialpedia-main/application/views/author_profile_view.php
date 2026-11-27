@@ -92,9 +92,11 @@ body {
         <img loading="lazy" decoding="async" src="<?php echo htmlspecialchars($author['avatar']); ?>" alt="<?php echo htmlspecialchars($author['name']); ?>" class="profile-avatar">
       </div>
       <div class="col-md-9 text-center text-md-start">
+<?php if(!focus_on()){ ?>
         <div class="badge bg-danger text-uppercase fw-bold mb-2">
           <i class="bi bi-shield-check me-1"></i> VERIFIED EXPERT WRITER
         </div>
+<?php } ?>
         <h1 class="profile-name"><?php echo htmlspecialchars($author['name']); ?></h1>
         <div class="profile-title"><?php echo htmlspecialchars($author['title']); ?></div>
         
@@ -178,10 +180,12 @@ body {
             <?php endforeach; ?>
           </div>
 
+<?php if(!focus_on()){ ?>
           <h6 class="fw-bold text-uppercase text-danger extra-small mb-2">Editorial Verification:</h6>
           <p class="small text-muted mb-3">
             Articles by <?php echo htmlspecialchars($author['name']); ?> adhere to the Imperialpedia Editorial Policy, requiring primary source documentation, empirical data verification, and peer review.
           </p>
+<?php } ?>
 
           <a href="<?php echo base_url('editorial-policy'); ?>" class="btn btn-sm btn-outline-dark w-100 fw-bold">
             Read Editorial Policy
@@ -189,6 +193,7 @@ body {
         </div>
       </div>
 
+<?php if(!focus_on()){ ?>
       <!-- AD / FEATURED TOOL WIDGET -->
       <div class="card bg-primary text-white p-4 rounded shadow-sm">
         <h5 class="fw-bold mb-2"><i class="bi bi-envelope-paper me-2"></i> Follow <?php echo htmlspecialchars($author['name']); ?>'s Work</h5>
@@ -200,6 +205,7 @@ body {
           <button type="submit" class="btn btn-warning w-100 fw-bold">Subscribe to Updates</button>
         </form>
       </div>
+<?php } ?>
 
     </div>
   </div>

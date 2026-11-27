@@ -39,7 +39,7 @@ class HomeCtrl extends CI_Controller{
         $data['home_authors'] = $this->db->table_exists('author') ? $this->db->get('author')->result_array() : array();
         // echo'<pre/>'; print_r($data['unique_latest_posts']);die;  
 		$this->load->view('includes/header', $data); 
-		$this->load->view('home_view'); 
+		$this->load->view(focus_on() ? 'home_clean_view' : 'home_view'); 
 		$this->load->view('includes/footer'); 
 	}
 

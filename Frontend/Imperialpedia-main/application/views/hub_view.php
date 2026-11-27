@@ -23,11 +23,11 @@ usort($posts, function ($a, $b) { return strtotime($b['posted_date']) - strtotim
 
 $cat_slug = $this->uri->segment(1);
 $labels = array(
-   'insurance' => 'Insurance', 'internet' => 'Internet', 'marketing' => 'Marketing', 'news' => 'News',
+   'insurance' => 'Insurance', 'internet' => 'Internet', 'marketing' => 'Marketing', 'news' => 'News', 'business' => 'Business',
    'attorney' => 'Legal', 'online-education' => 'Online Education', 'editor' => 'Editor', 'seo' => 'SEO', 'cookies' => 'Cookies',
 );
 $accents = array(
-   'insurance' => '#15803d', 'internet' => '#0369a1', 'marketing' => '#6d28d9', 'news' => '#b45309',
+   'insurance' => '#15803d', 'internet' => '#0369a1', 'marketing' => '#6d28d9', 'news' => '#b45309', 'business' => '#b45309',
    'attorney' => '#1d4ed8', 'online-education' => '#c2410c', 'editor' => '#be185d', 'seo' => '#047857', 'cookies' => '#0f766e',
 );
 $cat_label = isset($labels[$cat_slug]) ? $labels[$cat_slug] : ucwords(str_replace('-', ' ', $cat_slug));

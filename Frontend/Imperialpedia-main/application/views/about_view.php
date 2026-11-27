@@ -38,7 +38,7 @@
 <ul>
       <li><strong>SEO</strong> &ndash; keyword research, search ranking factors, and how search works on Google, YouTube and Instagram.</li>
       <li><strong>Marketing</strong> &ndash; competition and market structures, such as oligopoly and monopolistic competition.</li>
-      <li><strong>News</strong> &ndash; practical guidance on building an online store.</li>
+      <li><strong>Business</strong> &ndash; practical guidance on choosing what to sell and building an online store.</li>
    </ul>
 <?php else: ?>
 <ul>

@@ -217,7 +217,7 @@
                </a>
             </div>
             <p style="font-size:0.85rem; line-height:1.6; color:#94a3b8;">
-               Imperialpedia covers <?php echo focus_on() ? 'search engine optimisation, market competition and online business' : 'SEO updates, digital marketing, health insurance, web hosting, and immigration topics'; ?> &mdash; written by researchers and industry professionals, not automated tools.
+               <?php echo focus_on() ? 'Plain-language guides to search engine optimisation, market competition and online business.' : 'Imperialpedia covers SEO updates, digital marketing, health insurance, web hosting, and immigration topics &mdash; written by researchers and industry professionals, not automated tools.'; ?>
             </p>
          </div>
          <!-- Column 2: Topics -->
