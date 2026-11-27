@@ -538,7 +538,7 @@ document.addEventListener('DOMContentLoaded', function(){
    var subUrl = '/' + parts.slice(0, 2).join('/');
    var crumb = title.parentNode.querySelector('.p6-breadcrumb');
    var subName = (crumb && crumb.lastElementChild ? crumb.lastElementChild.textContent.trim() : parts[1].replace(/-/g, ' '));
-   subName = subName.toLowerCase().replace(/\b\w/g, function(c){ return c.toUpperCase(); });
+   subName = subName.toLowerCase().replace(/\b\w/g, function(c){ return c.toUpperCase(); }).replace(/\bSeo\b/g, 'SEO').replace(/\bYoutube\b/g, 'YouTube');
 
    // 1. back link above the headline
    var back = document.createElement('a');
