@@ -1,0 +1,106 @@
+/* Reference-site look used while the site shows only its published articles: white pages, one red accent. */
+body.imp-clean{--ink:#111827;--soft:#4b5563;--line:#e5e7eb;--red:#b91c1c;background:#fff;color:var(--ink)}
+body.imp-clean a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+/* header */
+body.imp-clean .p6-masthead{padding:16px 0 12px;border:0;box-shadow:none;background:#fff}
+body.imp-clean .p6-brand-logo img{width:230px;height:auto}
+body.imp-clean .cust-navbar{background:#fff!important;border-top:1px solid var(--line);border-bottom:1px solid var(--ink);box-shadow:none!important;padding-top:2px;padding-bottom:2px}
+body.imp-clean .cust-navbar .nav-link,body.imp-clean .cust-navbar .nav-link.text-warning{color:var(--ink)!important;font-family:inherit!important;font-size:.82rem;font-weight:700;letter-spacing:.06em}
+body.imp-clean .cust-navbar .nav-link:hover{color:var(--red)!important}
+body.imp-clean .cust-navbar .nav-link i.fa-house{display:none}
+body.imp-clean .cust-navbar .navbar-toggler{border-color:var(--line)}
+body.imp-clean .cust-navbar .navbar-toggler-icon{filter:invert(1)}
+body.imp-clean .cust-navbar .navbar-toggler span{color:var(--ink)!important}
+body.imp-clean .megamenu{background:#fff!important;border:1px solid var(--line);box-shadow:0 8px 20px rgba(17,24,39,.08)!important}
+body.imp-clean .megamenu a{color:var(--ink)!important}
+body.imp-clean .megamenu a:hover{color:var(--red)!important}
+
+/* home */
+.ic-wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.ic-intro{padding:40px 0 28px;max-width:760px}
+.ic-intro h1{font-size:2.1rem;line-height:1.2;font-weight:800;letter-spacing:-.02em;margin:0 0 10px;color:#111827}
+.ic-intro p{margin:0;color:#4b5563;font-size:1.05rem;line-height:1.6}
+.ic-home a{text-decoration:none;color:#111827}
+.ic-home a:hover h2,.ic-home a:hover h3{color:#b91c1c}
+.ic-home em{display:block;font-style:normal;font-size:.72rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#b91c1c;margin-bottom:6px}
+.ic-home small{display:block;color:#6b7280;font-size:.8rem}
+.ic-home img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid #e5e7eb}
+.ic-lead{display:grid;grid-template-columns:1.25fr 1fr;gap:32px;align-items:center;padding-bottom:36px;border-bottom:1px solid #111827}
+.ic-lead span{display:block}
+.ic-lead h2{font-size:1.7rem;line-height:1.25;font-weight:800;margin:0 0 10px}
+.ic-lead p{color:#4b5563;line-height:1.65;margin:0 0 12px}
+.ic-topic{padding-top:32px}
+.ic-topic>h2{font-size:1.15rem;font-weight:800;margin:0 0 18px;padding-bottom:8px;border-bottom:1px solid #e5e7eb}
+.ic-about{margin:-8px 0 20px;color:#4b5563}
+.ic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px;margin-bottom:20px}
+.ic-item img{margin-bottom:12px}
+.ic-item h3{font-size:1.06rem;line-height:1.35;font-weight:700;margin:0 0 8px}
+
+/* article: one readable column */
+body.imp-clean .p6-detail-header{background:#fff;border:0;padding:28px 0 0}
+body.imp-clean .p6-detail-header>div,body.imp-clean section.pb-5>div{max-width:800px;margin-left:auto;margin-right:auto;padding-left:20px!important;padding-right:20px!important}
+body.imp-clean section.pb-5 .row>.col-lg-8{width:100%;flex:0 0 100%;max-width:100%}
+body.imp-clean .p6-breadcrumb{color:#6b7280}
+body.imp-clean .p6-meta-tag{background:none!important;color:var(--red)!important;padding:0!important}
+body.imp-clean .p6-detail-title{font-size:2.25rem;line-height:1.2;letter-spacing:-.02em}
+body.imp-clean .p6-author-bar{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:22px}
+body.imp-clean .p6-featured-img-container img{width:100%;height:auto;border-radius:0;border:1px solid var(--line)}
+body.imp-clean .p6-img-caption,body.imp-clean .p6-backbar{display:none!important}
+body.imp-clean .p6-article-body{font-size:1.08rem;line-height:1.8}
+body.imp-clean .p6-article-body a{color:var(--red);font-weight:600}
+body.imp-clean .p6-article-body table{border-radius:0}
+body.imp-clean .imp-related .imp-rel-card{border-radius:0;box-shadow:none}
+
+/* section pages */
+body.imp-clean .hub-head{padding:34px 0 18px;border-bottom:1px solid var(--ink)}
+body.imp-clean .hub-head>div,body.imp-clean main.container-fluid{max-width:1120px;margin-left:auto;margin-right:auto;padding-left:20px!important;padding-right:20px!important}
+body.imp-clean .hub-crumb .hub-chip{background:none;color:var(--red);padding:0}
+body.imp-clean .hub-title{font-size:2.1rem}
+body.imp-clean .hub-card{border-radius:0;box-shadow:none;border:0;border-bottom:1px solid var(--line)}
+body.imp-clean .hub-card:hover{transform:none;box-shadow:none}
+body.imp-clean .hub-card:hover .hub-thumb img{transform:none}
+body.imp-clean .hub-thumb{border:1px solid var(--line)}
+body.imp-clean .hub-new{display:none}
+body.imp-clean .hub-tag{background:none!important;padding:0!important;color:var(--red)!important}
+body.imp-clean .hub-pill{border-radius:0;border:0;padding:4px 0;margin-right:18px;text-decoration:underline}
+body.imp-clean .hub-guide-wrap.is-solo .hub-guide,body.imp-clean .hub-guide{border:0;border-radius:0;padding:0;max-width:760px}
+body.imp-clean .hub-guide h2{border-left:0;padding-left:0;font-size:1.3rem}
+body.imp-clean .hub-section-title{font-size:1.2rem}
+
+/* newsletter and footer */
+body.imp-clean .p6-newsletter-banner{background:#f9fafb;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:26px 0}
+body.imp-clean .p6-news-heading{color:var(--ink);font-size:1.15rem;text-transform:none}
+body.imp-clean .p6-news-heading i{display:none}
+body.imp-clean .p6-news-sub,body.imp-clean .p6-newsletter-banner .form-check-label{color:var(--soft)!important}
+body.imp-clean .p6-news-input{background:#fff;border:1px solid #9ca3af;color:var(--ink);border-radius:0}
+body.imp-clean .p6-news-input::placeholder{color:#6b7280}
+body.imp-clean .p6-news-btn{border-radius:0}
+body.imp-clean .p6-totop{display:none!important}
+
+@media (max-width:800px){
+  .ic-lead{grid-template-columns:1fr;gap:16px}
+  .ic-grid{grid-template-columns:1fr}
+  .ic-intro h1{font-size:1.6rem}
+  body.imp-clean .p6-detail-title{font-size:1.65rem}
+}
+
+/* writers, writer profile and policy pages: same plain heading as everywhere else */
+body.imp-clean section[style*="20vw"]{background:#fff!important;height:auto!important;max-width:800px;margin:0 auto;padding:34px 20px 14px;border-bottom:1px solid var(--ink)}
+body.imp-clean section[style*="20vw"] h1{color:var(--ink)!important;text-align:left!important;font-size:2rem;font-weight:800;margin:0;padding:0}
+body.imp-clean .container.pivacy{max-width:800px;padding-left:20px;padding-right:20px;font-size:1.04rem;line-height:1.75}
+body.imp-clean .author-hero,body.imp-clean .profile-banner{background:#fff!important;color:var(--ink)!important;border:0!important;border-bottom:1px solid var(--ink)!important;padding:34px 0 18px!important}
+body.imp-clean .author-hero h1,body.imp-clean .author-hero p,body.imp-clean .author-hero span,body.imp-clean .profile-banner h1,body.imp-clean .profile-banner h2,body.imp-clean .profile-banner p,body.imp-clean .profile-banner div,body.imp-clean .profile-banner span{color:var(--ink)!important}
+body.imp-clean .profile-name{font-size:2rem}
+body.imp-clean .profile-title{color:var(--red)!important}
+body.imp-clean .profile-avatar{box-shadow:none;border:1px solid var(--line)}
+body.imp-clean .profile-banner .badge{background:#fff!important;border:1px solid var(--line);font-weight:600}
+body.imp-clean .author-card,body.imp-clean .article-card{border-radius:0!important;box-shadow:none!important;transform:none!important}
+body.imp-clean .author-card .badge,body.imp-clean .article-card .badge{border-radius:0}
+body.imp-clean .author-card .btn,body.imp-clean .article-card .btn{background:#fff!important;color:var(--red)!important;border:0!important;padding:0!important;text-decoration:underline}
+
+/* article header rule and section links */
+body.imp-clean .p6-detail-header{border-bottom:0!important;margin-bottom:0}
+body.imp-clean .hub-guide a{color:var(--red)}
+
+body.imp-clean .container.pivacy a{color:var(--red)}

@@ -367,6 +367,7 @@ body {
          <div class="p6-author-bar flex-wrap justify-content-between">
          <?php $this->load->view('includes/byline', array('row'=>$row)); ?>
             <!-- Byline Share Icons (Desktop) -->
+            <?php if(!focus_on()){ ?>
             <div class="d-none d-md-flex align-items-center gap-2 mt-2 mt-md-0">
                <span class="text-uppercase text-muted fw-bold me-1" style="font-size: 0.75rem; letter-spacing: 1px;">Share:</span>
                <a href="https://twitter.com/intent/tweet?text=<?php echo urlencode($row['post_title']); ?>&url=<?php echo urlencode(base_url().uri_string()); ?>" target="_blank" class="btn btn-sm btn-outline-dark rounded-circle" style="width:34px; height:34px; padding:0; display:inline-flex; align-items:center; justify-content:center;" title="Share on Twitter/X">
@@ -379,6 +380,7 @@ body {
                   <i class="fa-brands fa-whatsapp"></i>
                </a>
             </div>
+            <?php } ?>
          </div>
       <?php } ?>
    </div>
@@ -410,11 +412,12 @@ body {
 
                <?php $this->load->view('includes/author_box', array('row'=>$row)); ?>
 
-               <?php $this->load->view('includes/comments_view'); ?>
+               <?php if(!focus_on()){ $this->load->view('includes/comments_view'); } ?>
             <?php } ?>
          </div>
 
          <!-- Right Sidebar (Editorial Style) -->
+         <?php if(!focus_on()){ ?>
          <div class="col-lg-4 col-md-12 mb-4">
             <div class="p6-sticky-col">
                
@@ -462,6 +465,7 @@ body {
 
             </div>
          </div>
+         <?php } ?>
 
       </div>
    </div>

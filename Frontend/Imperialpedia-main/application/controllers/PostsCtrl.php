@@ -14,6 +14,7 @@ class PostsCtrl extends CI_Controller{
 		$this->load->model('Quots_model'); 
 		$this->load->library('session'); 
 		$this->load->model('Setting_model');
+		$this->forward_moved_address();
 		// Section switched off in the admin panel: 410 so search engines drop it.
 		if($this->uri->segment(1) === 'cookies' && !$this->Setting_model->cookies_section_enabled()){
 			$this->output->set_status_header(410);
@@ -32,6 +33,29 @@ class PostsCtrl extends CI_Controller{
 	} 
 
 
+
+	// Addresses that were renamed. Each one forwards only once the new address exists in the database,
+	// so this code can be deployed before or after the rename.
+	private function forward_moved_address(){
+		$moved = array(
+			'which-type-of-pricing-strategy-is-followed-in-an-oligopoly' => 'marketing/oligopoly/pricing-strategies',
+			'profitable-product-to-sell' => 'business/online-store/choose-a-product-to-sell',
+			'link-your-instagram-to-your-website' => 'seo/instagram-seo/rank-your-instagram-account',
+			'erase-your-doubts-with-our-faqs' => 'seo/instagram-seo/instagram-seo-faq',
+			'complete-seo-guide' => 'seo/seo-periodic-table/on-page-vs-off-page-seo',
+			'seo-result' => 'seo/web-seo/how-long-does-seo-take',
+			'youtube-seo-strategy' => 'seo/youtube-seo/youtube-seo-tips',
+			'youtube-seo-and-google-seo-difference' => 'seo/youtube-seo/youtube-seo-vs-google-seo',
+		);
+		$last = strtolower((string)$this->uri->segment($this->uri->total_segments()));
+		if(isset($moved[$last]) && $this->db->get_where('post', array('uri' => basename($moved[$last]), 'status' => 'published'))->num_rows() > 0){
+			redirect(base_url($moved[$last]), 'location', 301);
+		}
+		if($this->uri->uri_string() === 'news/building-an-online-store'
+			&& $this->db->get_where('sub_category', array('sub_cat_name' => 'online store'))->num_rows() > 0){
+			redirect(base_url('business/online-store'), 'location', 301);
+		}
+	}
 
 	private function gone(){
 		$this->output->set_status_header(410);
@@ -184,13 +208,13 @@ class PostsCtrl extends CI_Controller{
 			}
 
 			// Unknown top-level section (e.g. a URL from the retired Next.js site): 410, not a template-load 500.
-			if(!file_exists(APPPATH.'views/'.$seg1.'_view.php')){
+			if($seg1 !== 'business' && !file_exists(APPPATH.'views/'.$seg1.'_view.php')){
 				$this->gone();
 				return;
 			}
 			$this->load->view('includes/header', $data); 
 			// Every content section shares one hub layout; cookies keeps its own service page.
-			$hub_sections = array('insurance','internet','marketing','news','attorney','online-education','editor','seo');
+			$hub_sections = array('insurance','internet','marketing','news','business','attorney','online-education','editor','seo');
 			$this->load->view(in_array($this->uri->segment(1), $hub_sections, true) && !empty($data['get_subcat_info']) ? 'hub_view' : $this->uri->segment(1).'_view', $data); 
 			$this->load->view('includes/footer');  
 		}else{ 
@@ -254,7 +278,7 @@ class PostsCtrl extends CI_Controller{
 			if($canonical !== null){
 				$this->redirect_to_canonical($canonical);
 			}
-			if(!file_exists(APPPATH.'views/'.$this->uri->segment(1).'_details_view.php')){
+			if($this->uri->segment(1) !== 'business' && !file_exists(APPPATH.'views/'.$this->uri->segment(1).'_details_view.php')){
 				$this->gone();
 				return;
 			}

@@ -22,7 +22,7 @@
 
 <!-- heading section  -->
 <section style="background-color: #000;height: 20vw;">
-   <h1 class="text-center sub-text">About Us Imperialpedia</h1>
+   <h1 class="text-center sub-text"><?php echo focus_on() ? 'About Imperialpedia' : 'About Us Imperialpedia'; ?></h1>
 </section>
 <!-- body text sections  -->
 <div class="container my-4 pivacy">
@@ -38,7 +38,7 @@
 <ul>
       <li><strong>SEO</strong> &ndash; keyword research, search ranking factors, and how search works on Google, YouTube and Instagram.</li>
       <li><strong>Marketing</strong> &ndash; competition and market structures, such as oligopoly and monopolistic competition.</li>
-      <li><strong>News</strong> &ndash; practical guidance on building an online store.</li>
+      <li><strong>Business</strong> &ndash; practical guidance on choosing what to sell and building an online store.</li>
    </ul>
 <?php else: ?>
 <ul>

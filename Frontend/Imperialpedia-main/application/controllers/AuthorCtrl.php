@@ -115,7 +115,7 @@ class AuthorCtrl extends CI_Controller {
 				'category' => ucfirst($r['cat_name']),
 				'date' => date('M d, Y', strtotime($r['posted_date'])),
 				'read_time' => post_read_minutes($r['post_desc']) . ' min read',
-				'excerpt' => seo_excerpt($r['post_desc'], 160),
+				'excerpt' => sentence_excerpt($r['post_desc'], 160),
 			];
 		}
 		return $out;

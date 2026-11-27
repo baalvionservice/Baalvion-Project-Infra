@@ -21,7 +21,7 @@
          // The stored text for these pages still describes subjects that are set aside.
          if(focus_on()){
             $focus_meta = array(
-               '' => array('Imperialpedia: SEO, Market Competition and Online Business Guides', 'Plain-language guides to search engine optimisation, YouTube and Instagram search, market competition and choosing what to sell online.'),
+               '' => array('SEO, Marketing and Online Business Guides - Imperialpedia', 'Practical guides to Google, YouTube and Instagram SEO, how markets compete, and how to choose a product to sell online.'),
                'about' => array('About Imperialpedia', 'Who we are, what we publish and how we write about SEO, market competition and online business.'),
                'author' => array('Our Writers - Imperialpedia', 'The people who write Imperialpedia guides on SEO, market competition and online business.'),
             );
@@ -44,7 +44,11 @@
                if(mb_strlen($meta_title) <= 45){ $meta_title .= ' - Imperialpedia'; }
             }
             if(!empty($pd['meta_desc'])){ $meta_desc = $pd['meta_desc']; }
-            else if(!empty($pd['post_desc'])){ $meta_desc = seo_excerpt($pd['post_desc'], 155); }
+            else if(!empty($pd['post_desc'])){
+               // Describe the page with its opening sentences, not whatever follows the first heading.
+               if(focus_on() && preg_match('/<p[^>]*>(.*?)<\/p>/is', $pd['post_desc'], $first_p)){ $meta_desc = sentence_excerpt($first_p[1], 160); }
+               else { $meta_desc = seo_excerpt($pd['post_desc'], 155); }
+            }
             if(!empty($pd['post_img'])){ $meta_image = base_url() . 'uploads/post/' . $pd['post_img']; }
             if(!empty($pd['posted_date'])){ $pub_date = date('c', strtotime($pd['posted_date'])); }
             if(!empty($pd['post_updated'])){ $mod_date = date('c', strtotime($pd['post_updated'])); }
@@ -610,8 +614,9 @@
          setTimeout(load, 12000);
       })();
       </script>
+      <?php if(focus_on()){ ?><link rel="stylesheet" href="<?php echo base_url('assets/css/clean.css?v=4'); ?>"><?php } ?>
    </head>
-   <body>
+   <body<?php echo focus_on() ? ' class="imp-clean"' : ''; ?>>
       <!-- Main Masthead -->
       <div class="p6-masthead">
          <div class="container-fluid px-lg-5">
@@ -623,9 +628,11 @@
                </div>
                <div class="col-md-8 col-3 text-end">
                   <div class="d-inline-flex align-items-center gap-3">
+                     <?php if(!focus_on()){ ?>
                      <a href="<?php echo base_url(); ?>seo/web-seo/high-traffic-low-competition-website-niches" class="btn btn-outline-danger btn-sm fw-bold d-none d-lg-inline-block" style="font-family:'Oswald',sans-serif; letter-spacing:0.5px;">
                         <i class="fa-solid fa-fire me-1"></i> HOT MASTERCLASS
                      </a>
+                     <?php } ?>
                      <?php if(isset($this->session->userid)){ ?>
                      <a href="<?php echo base_url(); ?>logout" class="btn log-btn"><i class="fa-solid fa-right-from-bracket me-1"></i> Logout</a>
                      <?php } ?>
@@ -731,6 +738,7 @@
 })();
 </script>
 
+<?php if(!focus_on()){ ?>
 <!-- Sticky Mobile Social Action Bar (Engagement System) -->
 <div class="p6-mobile-share-bar d-md-none">
    <div class="d-flex justify-content-around align-items-center h-100 px-3">
@@ -747,4 +755,5 @@
          <i class="fa-solid fa-share-nodes"></i>
       </button>
    </div>
+<?php } ?>
 </div> 
