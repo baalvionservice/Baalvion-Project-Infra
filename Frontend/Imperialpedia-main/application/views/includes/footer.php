@@ -179,8 +179,8 @@
       <div class="container-fluid px-lg-5">
          <div class="row align-items-center">
             <div class="col-lg-6 col-md-12 mb-3 mb-lg-0">
-               <h2 class="p6-news-heading"><i class="fa-solid fa-paper-plane text-danger me-2"></i> Get the Imperialpedia newsletter</h2>
-               <p class="p6-news-sub mb-0">New articles from the Imperialpedia editorial desk, sent to your inbox.</p>
+               <h2 class="p6-news-heading"><i class="fa-solid fa-paper-plane text-danger me-2"></i> <?php echo focus_on() ? 'New guides by email' : 'Get the Imperialpedia newsletter'; ?></h2>
+               <p class="p6-news-sub mb-0"><?php echo focus_on() ? 'Get each new article when we publish it.' : 'New articles from the Imperialpedia editorial desk, sent to your inbox.'; ?></p>
             </div>
             <div class="col-lg-6 col-md-12">
                <?php echo form_open('subscribe', array('class' => 'row g-0')); ?>
@@ -195,7 +195,7 @@
                <div class="form-check mt-2">
                   <input class="form-check-input" type="checkbox" name="newsletter" id="newsletter_consent" checked style="cursor:pointer;">
                   <label class="form-check-label text-muted" for="newsletter_consent" style="font-size: 0.75rem;">
-                     I agree to receive Imperialpedia digital briefing updates. Read our <a href="<?php echo base_url();?>privacy-policy" class="text-danger">Privacy Policy</a>.
+                     <?php echo focus_on() ? 'Email me new Imperialpedia articles. Read our' : 'I agree to receive Imperialpedia digital briefing updates. Read our'; ?> <a href="<?php echo base_url();?>privacy-policy" class="text-danger">Privacy Policy</a>.
                   </label>
                </div>
             </div>
@@ -217,7 +217,7 @@
                </a>
             </div>
             <p style="font-size:0.85rem; line-height:1.6; color:#94a3b8;">
-               <?php echo focus_on() ? 'Plain-language guides to search engine optimisation, market competition and online business.' : 'Imperialpedia covers SEO updates, digital marketing, health insurance, web hosting, and immigration topics &mdash; written by researchers and industry professionals, not automated tools.'; ?>
+               <?php echo focus_on() ? 'Clear, practical guides to getting found, understanding markets and selling online.' : 'Imperialpedia covers SEO updates, digital marketing, health insurance, web hosting, and immigration topics &mdash; written by researchers and industry professionals, not automated tools.'; ?>
             </p>
          </div>
          <!-- Column 2: Topics -->

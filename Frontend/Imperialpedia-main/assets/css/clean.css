@@ -32,6 +32,7 @@ body.imp-clean .megamenu a:hover{color:var(--red)!important}
 .ic-lead p{color:#4b5563;line-height:1.65;margin:0 0 12px}
 .ic-topic{padding-top:32px}
 .ic-topic>h2{font-size:1.15rem;font-weight:800;margin:0 0 18px;padding-bottom:8px;border-bottom:1px solid #e5e7eb}
+.ic-about{margin:-8px 0 20px;color:#4b5563}
 .ic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px;margin-bottom:20px}
 .ic-item img{margin-bottom:12px}
 .ic-item h3{font-size:1.06rem;line-height:1.35;font-weight:700;margin:0 0 8px}

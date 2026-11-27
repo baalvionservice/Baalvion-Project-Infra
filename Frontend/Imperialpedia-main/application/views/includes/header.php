@@ -21,7 +21,7 @@
          // The stored text for these pages still describes subjects that are set aside.
          if(focus_on()){
             $focus_meta = array(
-               '' => array('Imperialpedia: SEO, Market Competition and Online Business Guides', 'Plain-language guides to search engine optimisation, YouTube and Instagram search, market competition and choosing what to sell online.'),
+               '' => array('Imperialpedia: Guides to SEO, Markets and Selling Online', 'Clear, practical guides to Google, YouTube and Instagram search, how firms compete, and choosing a product to sell online.'),
                'about' => array('About Imperialpedia', 'Who we are, what we publish and how we write about SEO, market competition and online business.'),
                'author' => array('Our Writers - Imperialpedia', 'The people who write Imperialpedia guides on SEO, market competition and online business.'),
             );
@@ -44,7 +44,11 @@
                if(mb_strlen($meta_title) <= 45){ $meta_title .= ' - Imperialpedia'; }
             }
             if(!empty($pd['meta_desc'])){ $meta_desc = $pd['meta_desc']; }
-            else if(!empty($pd['post_desc'])){ $meta_desc = seo_excerpt($pd['post_desc'], 155); }
+            else if(!empty($pd['post_desc'])){
+               // Describe the page with its opening sentences, not whatever follows the first heading.
+               if(focus_on() && preg_match('/<p[^>]*>(.*?)<\/p>/is', $pd['post_desc'], $first_p)){ $meta_desc = sentence_excerpt($first_p[1], 160); }
+               else { $meta_desc = seo_excerpt($pd['post_desc'], 155); }
+            }
             if(!empty($pd['post_img'])){ $meta_image = base_url() . 'uploads/post/' . $pd['post_img']; }
             if(!empty($pd['posted_date'])){ $pub_date = date('c', strtotime($pd['posted_date'])); }
             if(!empty($pd['post_updated'])){ $mod_date = date('c', strtotime($pd['post_updated'])); }
@@ -610,7 +614,7 @@
          setTimeout(load, 12000);
       })();
       </script>
-      <?php if(focus_on()){ ?><link rel="stylesheet" href="<?php echo base_url('assets/css/clean.css?v=3'); ?>"><?php } ?>
+      <?php if(focus_on()){ ?><link rel="stylesheet" href="<?php echo base_url('assets/css/clean.css?v=4'); ?>"><?php } ?>
    </head>
    <body<?php echo focus_on() ? ' class="imp-clean"' : ''; ?>>
       <!-- Main Masthead -->

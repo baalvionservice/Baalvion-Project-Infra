@@ -109,7 +109,7 @@ body {
             <i class="bi bi-award me-1"></i> <?php echo htmlspecialchars($author['credentials']); ?>
           </span>
           <span class="badge bg-dark text-white p-2">
-            <i class="bi bi-journal-text me-1"></i> <?php echo count($author['articles']); ?> Published Guides
+            <i class="bi bi-journal-text me-1"></i> <?php echo count($author['articles']); ?> <?php echo focus_on() ? 'articles' : 'Published Guides'; ?>
           </span>
         </div>
       </div>
@@ -124,7 +124,7 @@ body {
       
       <div class="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom">
         <h3 class="fw-bold text-dark m-0">
-          <i class="bi bi-journal-richtext text-danger me-2"></i> Articles Authored by <?php echo htmlspecialchars($author['name']); ?>
+          <i class="bi bi-journal-richtext text-danger me-2"></i> <?php echo focus_on() ? 'Articles by' : 'Articles Authored by'; ?> <?php echo htmlspecialchars($author['name']); ?>
         </h3>
         <span class="badge bg-danger"><?php echo count($author['articles']); ?> Total</span>
       </div>
@@ -147,7 +147,7 @@ body {
             </p>
 
             <a href="<?php echo $art['url']; ?>" class="btn btn-sm btn-outline-danger fw-bold">
-              Read Full Article <i class="bi bi-arrow-right me-1"></i>
+              <?php echo focus_on() ? 'Read the article' : 'Read Full Article'; ?> <i class="bi bi-arrow-right me-1"></i>
             </a>
           </div>
         <?php endforeach; ?>
@@ -170,10 +170,12 @@ body {
       
       <div class="card border-0 shadow-sm mb-4">
         <div class="card-header bg-dark text-white fw-bold">
+<?php if(focus_on()){ ?>Topics<?php } else { ?>
           <i class="bi bi-person-badge text-warning me-2"></i> AUTHOR CREDENTIALS & TOPICS
-        </div>
+        <?php } ?>
+</div>
         <div class="card-body">
-          <h6 class="fw-bold text-uppercase text-danger extra-small mb-2">Core Expertise Areas:</h6>
+          <h6 class="fw-bold text-uppercase text-danger extra-small mb-2"><?php echo focus_on() ? 'Writes about' : 'Core Expertise Areas:'; ?></h6>
           <div class="mb-3">
             <?php foreach ($author['topics'] as $topic): ?>
               <span class="badge bg-light text-dark border me-1 mb-1 p-2"><?php echo htmlspecialchars($topic); ?></span>

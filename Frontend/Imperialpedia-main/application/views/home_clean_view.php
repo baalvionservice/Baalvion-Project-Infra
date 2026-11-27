@@ -7,13 +7,18 @@ foreach ($posts as $p) { $by_cat[$p['cat_name']][] = $p; }
 $order = array_intersect(array('seo', 'marketing', 'business', 'news'), array_keys($by_cat));
 $order = array_merge($order, array_diff(array_keys($by_cat), $order));
 $lead = $posts ? $posts[0] : null;
+$about = array(
+   'seo' => 'How people find websites, videos and accounts, and what you can do about it.',
+   'marketing' => 'How markets compete and why firms price the way they do.',
+   'business' => 'Choosing what to sell and testing it before you spend.',
+);
 $meta_of = function ($p) { $a = post_author($p); return ($a ? $a['name'] . ' · ' : '') . max(1, (int)ceil(($p['post_chars'] / 6) / 200)) . ' min read'; };
 ?>
 <main class="ic-home">
    <div class="ic-wrap">
       <header class="ic-intro">
-         <h1>Plain-language guides to search, markets and selling online</h1>
-         <p>How people find things on Google, YouTube and Instagram, how markets compete, and how to choose what to sell.</p>
+         <h1>Get found, understand your market, sell with confidence</h1>
+         <p>Clear, practical guides to search on Google, YouTube and Instagram, to how firms compete, and to choosing a product that can pay its way.</p>
       </header>
 
       <?php if ($lead) { ?>
@@ -22,7 +27,7 @@ $meta_of = function ($p) { $a = post_author($p); return ($a ? $a['name'] . ' · 
          <span>
             <em><?php echo htmlspecialchars(brand_name($lead['sub_cat_name'])); ?></em>
             <h2><?php echo htmlspecialchars(ucfirst($lead['post_title'])); ?></h2>
-            <p><?php echo htmlspecialchars(seo_excerpt($lead['post_sample'], 180)); ?></p>
+            <p><?php echo htmlspecialchars(sentence_excerpt($lead['post_sample'], 180)); ?></p>
             <small><?php echo htmlspecialchars($meta_of($lead)); ?></small>
          </span>
       </a>
@@ -33,6 +38,7 @@ $meta_of = function ($p) { $a = post_author($p); return ($a ? $a['name'] . ' · 
          if (!$list) { continue; } ?>
       <section class="ic-topic">
          <h2><?php echo htmlspecialchars(brand_name($cat)); ?></h2>
+         <?php if (isset($about[$cat])) { ?><p class="ic-about"><?php echo htmlspecialchars($about[$cat]); ?></p><?php } ?>
          <div class="ic-grid">
             <?php foreach ($list as $p) { ?>
             <a class="ic-item" href="<?php echo htmlspecialchars($url_of($p)); ?>">

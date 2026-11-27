@@ -370,7 +370,7 @@ if ($stand !== '') {
    <p class="hub-empty" id="hubNone" style="display:none">No articles match that search.</p>
    <?php } ?>
    <?php if (!empty($get_subcat_list) && count($get_subcat_list) > 1) { ?>
-   <section class="hub-also"><h2 class="hub-section-title">Also in <?php echo htmlspecialchars($cat_label); ?></h2>
+   <section class="hub-also"><h2 class="hub-section-title"><?php echo focus_on() ? 'More topics in ' : 'Also in '; ?><?php echo htmlspecialchars($cat_label); ?></h2>
       <?php if (!empty($get_subcat_list) && count($get_subcat_list) > 1) { ?>
       <nav class="hub-pills" aria-label="More in <?php echo htmlspecialchars($cat_label); ?>">
          <?php foreach ($get_subcat_list as $s) {

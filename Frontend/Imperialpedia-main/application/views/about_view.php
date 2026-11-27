@@ -22,7 +22,7 @@
 
 <!-- heading section  -->
 <section style="background-color: #000;height: 20vw;">
-   <h1 class="text-center sub-text">About Us Imperialpedia</h1>
+   <h1 class="text-center sub-text"><?php echo focus_on() ? 'About Imperialpedia' : 'About Us Imperialpedia'; ?></h1>
 </section>
 <!-- body text sections  -->
 <div class="container my-4 pivacy">
