@@ -254,7 +254,7 @@ export default async function AuthorProfilePage(
 
             {latest && (
               <Link href={articleUrl(latest)} className="group mt-8 grid grid-cols-1 gap-6 border-b border-slate-300 pb-10 md:grid-cols-12 md:gap-10">
-                <div className="relative aspect-[16/10] overflow-hidden bg-slate-200 md:col-span-6">
+                <div className="relative aspect-video overflow-hidden bg-slate-200 md:col-span-6">
                   <Image
                     src={resolveArticleImage(latest)}
                     alt={latest.title}

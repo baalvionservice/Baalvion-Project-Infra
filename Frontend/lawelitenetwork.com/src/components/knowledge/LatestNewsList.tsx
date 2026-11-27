@@ -25,7 +25,7 @@ export function LatestNewsList({ news }: { news: any[] }) {
       <div className="space-y-4 flex-1">
         {first && (
           <Link href={articleUrl(first)} className="group flex gap-3">
-            <div className="relative w-16 h-16 shrink-0 overflow-hidden rounded-md bg-slate-100">
+            <div className="relative w-28 aspect-video shrink-0 overflow-hidden rounded-md bg-slate-100">
               <Image
                 src={resolveArticleImage(first)}
                 alt={first.title}

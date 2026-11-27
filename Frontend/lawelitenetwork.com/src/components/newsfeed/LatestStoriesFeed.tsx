@@ -32,7 +32,7 @@ function LatestRow({ a, last }: { a: any; last: boolean }) {
   const ts = latestTimestamp(a);
   return (
     <article className={`flex gap-5 sm:gap-6 py-6 ${last ? '' : 'border-b border-neutral-300'}`}>
-      <Link href={articleUrl(a)} className="relative block w-[140px] sm:w-[220px] shrink-0 aspect-[3/2] overflow-hidden bg-neutral-200">
+      <Link href={articleUrl(a)} className="relative block w-[140px] sm:w-[220px] shrink-0 aspect-video overflow-hidden bg-neutral-200">
         <Image src={resolveArticleImage(a)} alt={a.title} fill sizes="220px" className="object-cover" />
       </Link>
       <div className="min-w-0">

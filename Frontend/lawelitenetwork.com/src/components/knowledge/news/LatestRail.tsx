@@ -25,12 +25,12 @@ export function LatestRail({ articles, title = 'Essential Reads' }: LatestRailPr
         {articles.map((art) => (
           <li key={art.id || art.slug}>
             <Link href={articleUrl(art)} className="group flex items-start gap-3 py-3">
-              <div className="relative w-16 h-16 shrink-0 overflow-hidden bg-slate-100 dark:bg-slate-800">
+              <div className="relative w-28 aspect-video shrink-0 overflow-hidden bg-slate-100 dark:bg-slate-800">
                 <Image
                   src={resolveArticleImage(art)}
                   alt={art.title}
                   fill
-                  sizes="64px"
+                  sizes="112px"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               </div>

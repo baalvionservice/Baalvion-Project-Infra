@@ -219,6 +219,7 @@ export default async function CategoryPage(
               category={{ name: category.name, slug: categorySlug }}
               categoryIsCurrentPage
               hideBackLink
+              onDark
             />
             <span className="inline-block bg-[#E13131] text-white text-[10px] font-black uppercase tracking-[0.2em] px-2.5 py-1 rounded-sm mb-3">
               {isEntertainment ? 'LAW ELITE ENTERTAINMENT' : 'LAW ELITE COVERAGE'}
