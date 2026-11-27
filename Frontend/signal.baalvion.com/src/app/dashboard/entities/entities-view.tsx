@@ -8,13 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { EntitiesResponse, PaginatedArticles, RealArticle } from "@/lib/types";
-
-async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
-  const body = await res.json();
-  if (!body.success) throw new Error(body.error?.message ?? "Request failed");
-  return body.data as T;
-}
+import { useAuthedFetch } from "@/lib/auth/use-authed-fetch";
 
 function formatExactDateTime(iso: string): string {
   return new Date(iso).toLocaleString("en-US", {
@@ -28,6 +22,7 @@ function formatExactDateTime(iso: string): string {
 }
 
 export function EntitiesView() {
+  const authedFetch = useAuthedFetch();
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q");
 
@@ -38,7 +33,7 @@ export function EntitiesView() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    getJson<EntitiesResponse>("/api/news/entities?limit=50&windowHours=168")
+    authedFetch<EntitiesResponse>("/api/news/entities?limit=50&windowHours=168")
       .then((data) => {
         setEntities(data.items);
         if (!activeEntity && data.items.length > 0) setActiveEntity(data.items[0].name);
@@ -50,10 +45,10 @@ export function EntitiesView() {
   useEffect(() => {
     if (!activeEntity) return;
     setMentions(null);
-    getJson<PaginatedArticles>(`/api/news?entity=${encodeURIComponent(activeEntity)}&limit=20`)
+    authedFetch<PaginatedArticles>(`/api/news?entity=${encodeURIComponent(activeEntity)}&limit=20`)
       .then((data) => setMentions(data.items))
       .catch((err) => setError(err instanceof Error ? err.message : "Failed to load mentions"));
-  }, [activeEntity]);
+  }, [authedFetch, activeEntity]);
 
   const filteredEntities = useMemo(
     () => (entities ?? []).filter((e) => e.name.toLowerCase().includes(search.toLowerCase())),

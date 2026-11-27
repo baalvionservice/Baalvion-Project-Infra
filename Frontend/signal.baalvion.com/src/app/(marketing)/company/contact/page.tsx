@@ -33,7 +33,7 @@ export default function ContactPage() {
             </a>
           </p>
           <p className="mt-1">
-            We serve customers worldwide and respond to every message within one business day.
+            We serve customers worldwide.
           </p>
         </div>
 

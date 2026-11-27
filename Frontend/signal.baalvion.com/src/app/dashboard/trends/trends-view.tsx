@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { TrendingItem } from "@/lib/types";
+import { useAuthedFetch } from "@/lib/auth/use-authed-fetch";
 
 const dimensions: Array<{ value: "category" | "country" | "source"; label: string }> = [
   { value: "category", label: "By Category" },
@@ -13,18 +14,21 @@ const dimensions: Array<{ value: "category" | "country" | "source"; label: strin
 
 function DimensionPanel({ dimension }: { dimension: "category" | "country" | "source" }) {
   const [items, setItems] = useState<TrendingItem[] | null>(null);
+  const authedFetch = useAuthedFetch();
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/news/trending?dimension=${dimension}`)
-      .then((res) => res.json())
-      .then((body) => {
-        if (!cancelled && body.success) setItems(body.data.items);
+    authedFetch<{ items: TrendingItem[] }>(`/api/news/trending?dimension=${dimension}`)
+      .then((data) => {
+        if (!cancelled) setItems(data.items);
+      })
+      .catch(() => {
+        if (!cancelled) setItems([]);
       });
     return () => {
       cancelled = true;
     };
-  }, [dimension]);
+  }, [authedFetch, dimension]);
 
   if (items === null) return <p className="text-sm text-muted-foreground">Loading…</p>;
 
