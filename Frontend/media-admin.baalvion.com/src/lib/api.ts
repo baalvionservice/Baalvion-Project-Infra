@@ -39,14 +39,16 @@ async function request(path: string, init: RequestInit = {}) {
 
 const send = async (path: string, init?: RequestInit) => (await request(path, init)).data;
 
-export async function restoreSession() {
-  try {
-    const data = await send('/auth-bff/refresh', { method: 'POST' });
-    accessToken = data.accessToken ?? null;
-  } catch {
-    accessToken = null;
-  }
-  return accessToken !== null;
+// Screens load several things at once. They must share one refresh, because the login service
+// rotates the refresh token and treats a second use of the old one as theft.
+let restoring: Promise<boolean> | null = null;
+
+export function restoreSession() {
+  restoring ??= send('/auth-bff/refresh', { method: 'POST' })
+    .then((data) => (accessToken = data.accessToken ?? null), () => (accessToken = null))
+    .then(() => accessToken !== null)
+    .finally(() => (restoring = null));
+  return restoring;
 }
 
 async function authorised(path: string, init?: RequestInit) {
@@ -136,8 +138,18 @@ export async function logout() {
 
 export const listEnquiries = (): Promise<Enquiry[]> => authorised('/brand-bff/enquiries');
 
-export const setStatus = (id: number, status: Status, note: string): Promise<Enquiry> =>
-  authorised(`/brand-bff/enquiries/${id}`, { method: 'PATCH', body: JSON.stringify({ status, note }) });
+export const setStatus = (id: number, status: Status, note: string, invite = false): Promise<Enquiry & { invited: boolean }> =>
+  authorised(`/brand-bff/enquiries/${id}`, { method: 'PATCH', body: JSON.stringify({ status, note, invite }) });
+
+/** Counts of records by status, per record type. */
+export type Summary = Record<string, Record<string, number>>;
+
+export interface Health {
+  database: string;
+  uptime_seconds: number;
+  notices_waiting: number;
+  integrations: Record<string, string>;
+}
 
 export interface Me {
   user_id: string;

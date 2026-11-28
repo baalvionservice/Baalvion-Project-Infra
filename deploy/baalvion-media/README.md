@@ -29,14 +29,17 @@ Nothing here has been run against a production server yet.
        }
        handle { reverse_proxy 127.0.0.1:3035 }
    }
-   media-admin.baalvion.com {
-       @outside not remote_ip YOUR_OFFICE_OR_VPN_RANGE
-       respond @outside 403
-       handle_path /auth-bff/* {
-           rewrite * /v1/auth{uri}
-           reverse_proxy AUTH_HOST:3001
+   admin.media.baalvion.com {
+       # Keep "route": without it Caddy runs the handle blocks before respond and blocks nobody.
+       route {
+           @outside not remote_ip YOUR_OFFICE_OR_VPN_RANGE
+           respond @outside 403
+           handle_path /auth-bff/* {
+               rewrite * /v1/auth{uri}
+               reverse_proxy AUTH_HOST:3001
+           }
+           handle { reverse_proxy 127.0.0.1:3040 }
        }
-       handle { reverse_proxy 127.0.0.1:3040 }
    }
    ```
    After release, sign up six test accounts from two different networks and confirm both can.

@@ -1,8 +1,9 @@
 'use strict';
+const { Op } = require('sequelize');
 const { z } = require('zod');
 const db = require('../models');
 const { teamNotice } = require('../service/teamNotice');
-const { accountEmail } = require('../service/accountEmail');
+const { accountOf } = require('../service/accountEmail');
 const { findPage } = require('../utils/page');
 const audit = require('../service/audit');
 const { AppError } = require('../utils/errors');
@@ -36,6 +37,18 @@ const own = (row) => {
 };
 const mine = (req) => db.MediaCreator.findOne({ where: { user_id: String(req.auth.userId) } });
 
+// An approved application already has a record without an account. The person who proves they own
+// that email takes it over, so they are not listed twice. Unproved addresses never claim anything.
+const claim = async (req, { email, verified }) => {
+    if (!verified) return null;
+    const rows = await db.MediaCreator.findAll({
+        where: { user_id: null, [Op.and]: [db.sequelize.where(db.sequelize.fn('lower', db.sequelize.col('email')), email.toLowerCase())] },
+        limit: 2,
+    });
+    // Two waiting records for one address need a person to decide which is right.
+    return rows.length === 1 ? rows[0] : null;
+};
+
 // ── Creator's own record: always found by the signed-in account, never by a supplied ID ──
 exports.getMine = async (req, res, next) => {
     try {
@@ -49,11 +62,12 @@ exports.saveMine = async (req, res, next) => {
         if (req.auth.isImpersonation) return next(new AppError('FORBIDDEN', 'Changes are not allowed while impersonating', 403));
         const parsed = profileSchema.safeParse(req.body);
         if (!parsed.success) return next(invalid(parsed));
-        parsed.data.email = await accountEmail(req, parsed.data.email);
-        let row = await mine(req);
+        const account = await accountOf(req, parsed.data.email);
+        parsed.data.email = account.email;
+        let row = (await mine(req)) || (await claim(req, account));
         // A different channel is a different claim: an approved creator is checked again.
         const recheck = row && !['applied', 'screening', 'archived'].includes(row.status) && parsed.data.channel_url !== row.channel_url;
-        if (row) await row.update({ ...parsed.data, ...(recheck ? { status: 'screening' } : {}) });
+        if (row) await row.update({ ...parsed.data, user_id: String(req.auth.userId), ...(recheck ? { status: 'screening' } : {}) });
         else {
             row = await db.MediaCreator.create({ ...parsed.data, user_id: String(req.auth.userId) });
             await teamNotice('creator waiting for approval');

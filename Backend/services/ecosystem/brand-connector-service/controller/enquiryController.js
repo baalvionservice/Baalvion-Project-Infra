@@ -1,6 +1,7 @@
 'use strict';
 const { z } = require('zod');
 const db = require('../models');
+const { notify } = require('../service/notify');
 const { teamNotice } = require('../service/teamNotice');
 const { findPage } = require('../utils/page');
 const { AppError } = require('../utils/errors');
@@ -41,7 +42,10 @@ exports.submit = async (req, res, next) => {
 const reviewSchema = z.object({
     status: z.enum(['new', 'approved', 'rejected']),
     note: optionalText(500),
+    // Email an approved applicant the way to create their account.
+    invite: z.boolean().optional(),
 });
+const SITE = () => process.env.MEDIA_SITE_URL || 'https://media.baalvion.com';
 
 exports.list = async (req, res, next) => {
     try {
@@ -67,12 +71,18 @@ exports.review = async (req, res, next) => {
         if (!req.staff.permissions.includes(`enquiry.${row.type}.decide`)) {
             return next(new AppError('FORBIDDEN', 'Your role can view this but not decide it', 403));
         }
-        const { status, note } = parsed.data;
+        const { status, note, invite } = parsed.data;
+        const newlyApproved = status === 'approved' && row.status !== 'approved';
         await db.sequelize.transaction(async (t) => {
             const before = { status: row.status };
             await row.update({ status, reviewed_by: String(req.auth.userId), reviewed_at: new Date() }, { transaction: t });
             await audit.record(req, { action: 'enquiry.status', targetType: 'enquiry', targetId: row.id, before, after: { status }, note }, t);
         });
-        return sendSuccess(req, res, row);
+        const invited = Boolean(invite) && newlyApproved && row.type === 'membership';
+        if (invited) {
+            await notify(row.email, 'Your Baalvion Media application is approved',
+                `Hello ${row.name},\n\nYour application is approved. Create your account with this email address at ${SITE()}/auth/signup/creator, confirm your email, then complete your profile and add your channel in the studio.\n\nBaalvion Media will never ask for your password.`);
+        }
+        return sendSuccess(req, res, { ...row.toJSON(), invited });
     } catch (err) { return next(err); }
 };

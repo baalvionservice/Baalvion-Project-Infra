@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { action, apiMessage, card, field } from '@/components/media/dashboard';
+import { action, apiMessage, card, field, words } from '@/components/media/dashboard';
+import { DashboardShell, SignInPrompt } from '@/components/media/DashboardShell';
 import { useAuth } from '@/contexts/AuthContext';
 import { baalvion } from '@/lib/baalvion';
 
@@ -44,13 +44,8 @@ export default function HelpDeskPage() {
   }
 
   return (
-    <main id="main-content" className="min-h-[70vh] bg-[#121214] px-4 py-12 text-white">
-      <div className="mx-auto max-w-3xl space-y-4">
-        <h1 className="text-4xl md:text-5xl">Support</h1>
-        {!loading && !currentUser && (
-          <p><Link href="/auth/login?redirect=/help-desk" className="underline">Sign in</Link> to ask for support.</p>
-        )}
-        <p role="status" className="rounded-xl bg-violet-900 px-4 py-2 empty:hidden">{message}</p>
+    <DashboardShell title="Support" intro="Ask us anything about your account, channel or campaign." message={message}>
+        {!loading && !currentUser && <SignInPrompt to="/help-desk" why="to ask for support." />}
 
         {currentUser && (
           <>
@@ -59,7 +54,7 @@ export default function HelpDeskPage() {
               <label className="block">Reply email<input name="email" type="email" required defaultValue={currentUser.email} className={field} /></label>
               <label className="block">
                 About
-                <select name="category" className={field}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
+                <select name="category" className={field}>{CATEGORIES.map((c) => <option key={c} value={c}>{words(c)}</option>)}</select>
               </label>
               <label className="block">Subject<input name="subject" required minLength={5} maxLength={160} className={field} /></label>
               <label className="block">What happened?<textarea name="body" required minLength={2} maxLength={4000} rows={5} className={field} /></label>
@@ -70,7 +65,7 @@ export default function HelpDeskPage() {
             {tickets?.map((t) => (
               <section key={t.id} className={card}>
                 <p className="font-bold">{t.subject}</p>
-                <p className="text-sm text-slate-500">#{t.id} · {t.category} · {t.status === 'waiting' ? 'waiting for you' : t.status}</p>
+                <p className="text-sm text-slate-500">#{t.id} · {words(t.category)} · {t.status === 'waiting' ? 'Waiting for you' : words(t.status)}</p>
                 <ul className="mt-3 space-y-2 text-sm">
                   {t.messages.map((m) => (
                     <li key={m.id} className={`whitespace-pre-wrap rounded-xl p-3 ${m.from_staff ? 'bg-violet-100' : 'bg-slate-100'}`}>
@@ -86,7 +81,6 @@ export default function HelpDeskPage() {
             ))}
           </>
         )}
-      </div>
-    </main>
+    </DashboardShell>
   );
 }

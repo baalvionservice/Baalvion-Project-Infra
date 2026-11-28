@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { EnrolmentRequired, finishEnrolment, login, startEnrolment, verifyCode, type Enrolment } from '@/lib/api';
 import { AuthenticatorSetup } from './Security';
+import { Alert } from './ui/kit';
 
 export function Login({ onSignedIn }: { onSignedIn: () => void }) {
   const [challenge, setChallenge] = useState<string | null>(null);
@@ -46,7 +47,8 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
   return (
     <main className="login">
       <form onSubmit={onSubmit} className="card">
-        <h1>Baalvion Media Admin</h1>
+        <p className="wordmark">baalvion<span>media</span></p>
+        <h1 style={{ marginBottom: '1.25rem' }}>{enrolment ? 'Set up two-factor sign-in' : challenge ? 'Enter your code' : 'Sign in'}</h1>
         {enrolment ? (
           <AuthenticatorSetup enrolment={enrolment} />
         ) : challenge ? (
@@ -66,7 +68,7 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
             </label>
           </>
         )}
-        {error && <p role="alert" className="error">{error}</p>}
+        {error && <Alert>{error}</Alert>}
         <button className="primary" disabled={busy}>{busy ? 'Please wait…' : challenge || enrolment ? 'Verify' : 'Sign in'}</button>
       </form>
     </main>

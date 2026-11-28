@@ -7,6 +7,7 @@ import { baalvion } from '@/lib/baalvion';
 export function YouTubeConnect() {
   const [message, setMessage] = useState('');
   const [agreed, setAgreed] = useState(false);
+  const [enabled, setEnabled] = useState(false);
   const finished = useRef(false);
 
   // Google sends the creator back here with ?code=…&state=…
@@ -24,6 +25,11 @@ export function YouTubeConnect() {
     );
   }, []);
 
+  // Google sign-in is offered only once the server has been set up for it.
+  useEffect(() => {
+    baalvion.get('/media/creator/youtube').then((res) => setEnabled(res.data.data.enabled), () => undefined);
+  }, []);
+
   async function connect() {
     try {
       const res = await baalvion.post('/media/creator/youtube/start', { consent: true });
@@ -32,6 +38,8 @@ export function YouTubeConnect() {
       setMessage(apiMessage(err));
     }
   }
+
+  if (!enabled) return null;
 
   return (
     <section className={card}>

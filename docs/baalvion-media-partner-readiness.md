@@ -31,3 +31,19 @@ Not researched yet. Check each official partner programme.
 
 - Never show a platform logo or the words "partner", "certified" or "approved" before written approval.
 - After approval, follow that platform's brand guidelines for the badge.
+
+## Signing creators: status checked 2026-11-27
+
+Live now: membership application, creator sign-up and sign-in pages, notification email,
+required two-factor sign-in for staff, nightly database and upload backups.
+
+To do before wider recruitment:
+
+- [ ] Lawyer approves the privacy policy and terms (live pages still say "Draft").
+- [ ] Lawyer-approved creator agreement: revenue share, payment day, minimum payout.
+- [ ] Remove one of the two DMARC records on `_dmarc.baalvion.com` (two records disable DMARC).
+- [ ] Send a test sign-up from an outside mailbox: verification email arrives, wording and sender are right.
+- [ ] Choose how creators are paid (payouts are recorded only).
+
+Before a CMS / MCN application: keep dated records of channels managed, signed agreements,
+rights evidence, how claims and strikes were handled, and monthly reconciliations.

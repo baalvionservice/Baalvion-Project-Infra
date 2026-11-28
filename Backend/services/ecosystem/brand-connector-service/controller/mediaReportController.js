@@ -2,6 +2,7 @@
 const db = require('../models');
 const vault = require('../service/vault');
 const youtube = require('../service/youtube');
+const figures = require('../service/youtubeStats');
 const { sendingEnabled } = require('../service/mailer');
 const { sendSuccess } = require('../utils/response');
 const { handler } = require('../utils/handler');
@@ -17,7 +18,7 @@ const byStatus = async (model) => {
 
 // Counts of real records only. No estimates.
 exports.summary = handler(async (req, res) => {
-    const models = { creators: 'MediaCreator', brands: 'MediaBrand', briefs: 'MediaBrief', invitations: 'MediaInvite', tickets: 'MediaTicket', cases: 'MediaCase', payouts: 'MediaPayoutBatch' };
+    const models = { creators: 'MediaCreator', brands: 'MediaBrand', briefs: 'MediaBrief', invitations: 'MediaInvite', tickets: 'MediaTicket', cases: 'MediaCase', payouts: 'MediaPayoutBatch', productions: 'MediaProduction' };
     const entries = await Promise.all(Object.entries(models).map(async ([key, model]) => [key, await byStatus(model)]));
     return sendSuccess(req, res, Object.fromEntries(entries));
 });
@@ -32,7 +33,8 @@ exports.health = handler(async (req, res) => {
         integrations: {
             email_sending: sendingEnabled() ? 'on' : 'off',
             document_uploads: vault.enabled() ? 'on' : 'off',
-            youtube_data_api: youtube.enabled() ? 'configured' : 'not configured',
+            youtube_sign_in: youtube.enabled() ? 'configured' : 'not configured',
+            youtube_public_figures: figures.enabled() ? 'configured' : 'not configured',
             youtube_cms: 'not granted',
             payments: 'off (recorded only)',
         },

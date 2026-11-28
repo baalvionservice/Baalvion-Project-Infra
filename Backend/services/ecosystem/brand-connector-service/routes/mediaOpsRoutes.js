@@ -10,6 +10,9 @@ const youtube = require('../controller/mediaYoutubeController');
 const ops = require('../controller/mediaOpsController');
 const finance = require('../controller/mediaFinanceController');
 const reports = require('../controller/mediaReportController');
+const production = require('../controller/mediaProductionController');
+const network = require('../controller/mediaNetworkController');
+const portal = require('../controller/mediaPortalController');
 const { authMiddleware } = require('../middleware/authMiddleware');
 const { loadStaff, requireStaff } = require('../middleware/staffMiddleware');
 const router = Router();
@@ -27,6 +30,11 @@ router.post('/creator/cases', ops.openCase);
 router.get('/creator/channels', ops.myChannels);
 router.post('/creator/channels', ops.addChannel);
 router.get('/creator/earnings', finance.myEarnings);
+router.get('/creator/productions', portal.creatorProductions);
+router.get('/creator/youtube', portal.youtubeStatus);
+router.get('/creator/channel-stats', portal.creatorChannelStats);
+router.get('/staff/channel-stats', staff('network.read'), portal.staffChannelStats);
+router.get('/brand/report', portal.brandReport);
 
 // Documents and YouTube ownership
 router.get('/documents', documents.mine);
@@ -99,6 +107,16 @@ router.get('/staff/payouts', staff('finance.read'), finance.batches);
 router.post('/staff/payouts', staff('finance.prepare'), finance.prepareBatch);
 router.patch('/staff/payouts/:id', staff('finance.approve'), finance.decideBatch);
 router.post('/staff/payouts/:id/paid', staff('finance.approve'), finance.markPaid);
+router.get('/staff/network/overview', staff(), network.overview);
+router.get('/staff/productions', staff('production.read'), production.list);
+router.post('/staff/productions', staff('production.manage'), production.create);
+router.get('/staff/productions/board', staff('production.read'), production.board);
+router.get('/staff/productions/calendar', staff('production.read'), production.calendar);
+router.get('/staff/productions/people', staff('production.read'), production.people);
+router.patch('/staff/production-tasks/:id', staff('production.manage'), production.updateTask);
+router.get('/staff/productions/:id', staff('production.read'), production.read);
+router.patch('/staff/productions/:id', staff('production.manage'), production.update);
+router.post('/staff/productions/:id/tasks', staff('production.manage'), production.addTask);
 router.get('/staff/reports', staff('report.read'), reports.summary);
 router.get('/staff/health', staff('health.read'), reports.health);
 

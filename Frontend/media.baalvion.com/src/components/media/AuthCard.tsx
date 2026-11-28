@@ -1,12 +1,12 @@
 import Link from 'next/link';
-import { card } from '@/components/media/dashboard';
+import { authCard } from '@/components/media/dashboard';
 
 export function AuthCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <main id="main-content" className="min-h-[75vh] bg-[#121214] px-4 py-14 text-white">
       <div className="mx-auto max-w-md space-y-4">
         <h1 className="text-4xl">{title}</h1>
-        <div className={`${card} space-y-4 text-sm`}>{children}</div>
+        <div className={`${authCard} space-y-4 text-sm`}>{children}</div>
         <p className="text-sm text-zinc-400">
           <Link href="/auth/login" className="underline">Back to sign in</Link>
         </p>

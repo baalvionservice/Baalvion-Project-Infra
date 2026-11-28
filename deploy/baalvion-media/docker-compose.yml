@@ -42,6 +42,7 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
       MEDIA_STATE_SECRET: ${MEDIA_STATE_SECRET:-}
+      MEDIA_YOUTUBE_API_KEY: ${MEDIA_YOUTUBE_API_KEY:-}
     volumes:
       - uploads:/data/uploads
     networks: [internal, platform]

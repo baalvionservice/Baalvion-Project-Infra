@@ -6,7 +6,7 @@ const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
 const { handler } = require('../utils/handler');
 
-const TERMS_VERSION = '2026-11-draft';
+const TERMS_VERSION = '2026-11-draft-2';
 
 exports.status = handler(async (req, res) => {
     const row = await db.MediaConsent.findOne({ where: { user_id: String(req.auth.userId), version: TERMS_VERSION } });

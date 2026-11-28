@@ -1,26 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { action, apiMessage, card, field } from '@/components/media/dashboard';
+import { action, apiMessage, card, downloadCsv, field, money, words } from '@/components/media/dashboard';
 import { baalvion } from '@/lib/baalvion';
 
 type Row = Record<string, any> & { id: number };
 
-const money = (minor: string | number, currency: string) => `${currency} ${(Number(minor) / 100).toFixed(2)}`;
-
-const downloadStatement = (rows: Row[]) => {
-  // A leading apostrophe stops spreadsheets treating text as a formula.
-  const cell = (v: unknown) => `"${String(v).replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"`;
-  const lines = [
-    ['Reference', 'Source', 'Currency', 'Gross', 'Commission', 'Net', 'Paid'].map(cell).join(','),
-    ...rows.map((e) =>
-      [cell(e.reference), cell(e.source), cell(e.currency), (e.gross_minor / 100).toFixed(2), (e.commission_minor / 100).toFixed(2), (e.net_minor / 100).toFixed(2), cell(e.paid ? 'yes' : 'no')].join(','),
-    ),
-  ];
-  const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
-  Object.assign(document.createElement('a'), { href: url, download: 'baalvion-media-statement.csv' }).click();
-  URL.revokeObjectURL(url);
-};
+const downloadStatement = (rows: Row[]) =>
+  downloadCsv('baalvion-media-statement.csv', [
+    ['Reference', 'Source', 'Currency', 'Gross', 'Commission', 'Net', 'Paid'],
+    ...rows.map((e) => [e.reference, e.source, e.currency, (e.gross_minor / 100).toFixed(2), (e.commission_minor / 100).toFixed(2), (e.net_minor / 100).toFixed(2), e.paid ? 'yes' : 'no']),
+  ]);
 
 function Section({ title, path, empty, children }: { title: string; path: string; empty: string; children: (rows: Row[], run: (request: () => Promise<unknown>) => Promise<boolean>) => ReactNode }) {
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -63,26 +53,40 @@ const submitTo = (run: (request: () => Promise<unknown>) => Promise<boolean>, pa
 
 const select = (name: string, label: string, options: string[]) => (
   <select name={name} aria-label={label} className={field}>
-    {options.map((o) => <option key={o} value={o}>{o.replaceAll('_', ' ')}</option>)}
+    {options.map((o) => <option key={o} value={o}>{words(o)}</option>)}
   </select>
 );
 
-export function Business() {
+type ChannelStats = Record<string, { subscribers: number | null; views: number; videos: number }>;
+
+export function Channels() {
+  const [stats, setStats] = useState<ChannelStats>({});
+
+  useEffect(() => {
+    baalvion.get('/media/creator/channel-stats').then((res) => setStats(res.data.data.stats), () => undefined);
+  }, []);
+
   return (
-    <>
       <Section title="Your channels" path="channels" empty="Add your channel so we can check it is yours.">
         {(rows, run) => (
           <>
             <ul className="mt-3 divide-y text-sm">
               {rows.map((c) => (
                 <li key={c.id} className="py-3">
-                  <b>{c.platform}</b> · <span className="break-all">{c.url}</span>
-                  <p>{c.verified_at ? `Ownership verified · network: ${c.network_status}` : <>To prove it is yours, put <code className="rounded bg-slate-100 px-1">{c.verification_code}</code> in the channel description, then wait for our check.</>}</p>
+                  <b>{words(c.platform)}</b> · <span className="break-all">{c.url}</span>
+                  <p>{c.verified_at ? `Ownership verified · network: ${words(c.network_status)}` : <>To prove it is yours, put <code className="rounded bg-slate-100 px-1">{c.verification_code}</code> in the channel description, then wait for our check.</>}</p>
+                  {stats[c.external_id] && (
+                    <p className="text-slate-600">
+                      {stats[c.external_id].subscribers === null ? 'Subscribers hidden' : `${stats[c.external_id].subscribers!.toLocaleString()} subscribers`} ·{' '}
+                      {stats[c.external_id].views.toLocaleString()} views · {stats[c.external_id].videos.toLocaleString()} videos (public figures from YouTube)
+                    </p>
+                  )}
                   {c.revenue_share_bps > 0 && <p>Agreed share to Baalvion Media: {c.revenue_share_bps / 100}%</p>}
                 </li>
               ))}
             </ul>
-            <form onSubmit={submitTo(run, 'channels')} className="mt-3 grid gap-2 sm:grid-cols-3">
+            <form onSubmit={submitTo(run, 'channels')} className="mt-4 grid gap-2 sm:grid-cols-3">
+              <p className="text-sm text-slate-500 sm:col-span-3">For YouTube, use the channel ID that starts with “UC” (YouTube Studio → Settings → Channel → Advanced).</p>
               {select('platform', 'Platform', ['youtube', 'instagram', 'tiktok', 'other'])}
               <input name="external_id" required minLength={2} aria-label="Channel ID" placeholder="Channel ID or handle" className={field} />
               <input name="url" type="url" required aria-label="Channel link" placeholder="https://" className={field} />
@@ -91,13 +95,17 @@ export function Business() {
           </>
         )}
       </Section>
+  );
+}
 
+export function Agreements() {
+  return (
       <Section title="Agreements" path="contracts" empty="No agreements to read.">
         {(rows, run) => (
           <ul className="mt-3 divide-y text-sm">
             {rows.map((c) => (
               <li key={c.id} className="py-3">
-                <b>{c.title}</b> · {c.status}
+                <b>{c.title}</b> · {words(c.status)}
                 <details className="mt-1">
                   <summary className="cursor-pointer font-semibold">Read</summary>
                   <p className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-3">{c.body}</p>
@@ -122,7 +130,11 @@ export function Business() {
           </ul>
         )}
       </Section>
+  );
+}
 
+export function Earnings() {
+  return (
       <Section title="Earnings" path="earnings" empty="Nothing recorded yet.">
         {(rows) => (
           <>
@@ -137,12 +149,16 @@ export function Business() {
           </>
         )}
       </Section>
+  );
+}
 
+export function Cases() {
+  return (
       <Section title="Copyright and monetisation help" path="cases" empty="No cases.">
         {(rows, run) => (
           <>
             <ul className="mt-3 divide-y text-sm">
-              {rows.map((c) => <li key={c.id} className="py-2">#{c.id} {c.kind.replaceAll('_', ' ')}: {c.status.replaceAll('_', ' ')} <span className="break-all text-slate-500">{c.content_url}</span></li>)}
+              {rows.map((c) => <li key={c.id} className="py-2">#{c.id} {words(c.kind)}: {words(c.status)} <span className="break-all text-slate-500">{c.content_url}</span></li>)}
             </ul>
             <form onSubmit={submitTo(run, 'cases')} className="mt-3 space-y-2">
               {select('kind', 'What happened', ['claim_received', 'strike_received', 'my_work_copied', 'monetisation', 'claim_release', 'allowlist', 'leave_network'])}
@@ -154,12 +170,16 @@ export function Business() {
           </>
         )}
       </Section>
+  );
+}
 
+export function Assets() {
+  return (
       <Section title="Your rights records" path="assets" empty="Record work you own, with evidence.">
         {(rows, run) => (
           <>
             <ul className="mt-3 divide-y text-sm">
-              {rows.map((a) => <li key={a.id} className="py-2">{a.title} ({a.kind}): {a.status}</li>)}
+              {rows.map((a) => <li key={a.id} className="py-2">{a.title} ({words(a.kind)}): {words(a.status)}</li>)}
             </ul>
             <form onSubmit={submitTo(run, 'assets')} className="mt-3 space-y-2">
               <input name="title" required minLength={2} aria-label="Title of the work" placeholder="Title of the work" className={field} />
@@ -171,6 +191,5 @@ export function Business() {
           </>
         )}
       </Section>
-    </>
   );
 }

@@ -115,3 +115,23 @@ certificates, and other languages.
 
 Retention is off until set: `RETAIN_NOTICES_DAYS`, `RETAIN_REJECTED_APPLICATIONS_DAYS`,
 `RETAIN_MESSAGES_DAYS` (30 or more).
+
+## Production (added 2026-11-27, not deployed)
+
+Content from idea to published: stages, owner, creator, tasks, deadlines, publish dates, board and
+calendar. Needs `migrations/009_production.sql` before the new service image starts.
+
+Not covered yet: storage of video and design files, assigning the existing campaign briefs to a
+production, direct publishing to platforms (needs their approval), studio and equipment booking,
+sales pipeline, expenses and budgets per production, HR and payroll.
+
+## Creator and brand dashboards (2026-11-27, not deployed)
+
+Tabbed dashboards in the admin panel's design. Creators gained a production schedule and a "what to
+do next" list; brands gained a campaign report with a CSV download. Google channel sign-in is hidden
+until it is configured, and the site header now offers sign out.
+
+Release needs: `migrations/009_production.sql`, then new service, web and admin images.
+Still not built: online payment and invoices, payouts, video file storage, channel statistics,
+other languages.
+

@@ -12,7 +12,7 @@ export default function AdminPage() {
     restoreSession().then(setSignedIn);
   }, []);
 
-  if (signedIn === null) return <p className="login">Loading…</p>;
+  if (signedIn === null) return <p className="login" role="status">Loading…</p>;
   if (!signedIn) return <Login onSignedIn={() => setSignedIn(true)} />;
   return <Console onSignOut={() => logout().finally(() => setSignedIn(false))} />;
 }
