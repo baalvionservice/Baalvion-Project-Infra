@@ -59,6 +59,18 @@ Open <http://localhost:3029/people>. The first visit to each page is slow.
   publishing. A page with a draft is held out of search. Have a lawyer read anything about
   court cases.
 
+## Weekly check for outdated leaders
+
+```bash
+node scripts/audit-country-leaders.mjs
+```
+
+It rewrites `src/data/countries/audit-flags.json`, which the country and person pages apply,
+and `audit-report.csv` for editors. `hide` rows are already hidden; `check` rows are still
+shown and need a person to confirm them. It adds no one, so a new office holder has to be
+added by hand. It misses departures that Wikidata has not recorded: a clean run does not
+mean every page is correct.
+
 ## Editing a person
 
 **Do not hand-edit the generated files** (`generated.json`, `ministers.json`,

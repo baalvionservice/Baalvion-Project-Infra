@@ -2,6 +2,7 @@ import type { PersonEntity } from '@/types/person';
 import narendraModi from '@/data/people/narendra-modi.json';
 import indiaLeaders from '@/data/people/india-leaders.json';
 import draftedBiographies from '@/data/people-biographies.json';
+import auditFlags from '@/data/countries/audit-flags.json';
 import generated from '@/data/people/generated.json';
 import institutions from '@/data/people/institutions.json';
 import business from '@/data/people/business.json';
@@ -53,7 +54,17 @@ const MERGED: PersonEntity[] = [
 
 /** Draft biographies replace the stored text and hold the page back until an editor approves it. */
 const drafts = draftedBiographies as unknown as Record<string, Partial<PersonEntity>>;
-const PEOPLE: PersonEntity[] = MERGED.map((person) => {
+const officeEnded = new Set(
+  Object.values(auditFlags.countries as Record<string, { hide?: string[] }>).flatMap((c) => c.hide ?? []),
+);
+const PEOPLE: PersonEntity[] = MERGED.map((stored) => {
+  const person: PersonEntity = officeEnded.has(stored.slug)
+    ? {
+        ...stored,
+        reviewStatus: 'unreviewed',
+        officeNotice: 'Our records check suggests an office listed here has ended. An editor has not yet confirmed it.',
+      }
+    : stored;
   const draft = drafts[person.slug];
   if (!draft) return person;
   return {

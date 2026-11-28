@@ -1,0 +1,331 @@
+{
+ "checked": "2026-11-28",
+ "countries": {
+  "AM": {
+   "hide": [
+    "alen-simonyan"
+   ]
+  },
+  "AU": {
+   "hide": [
+    "angus-campbell",
+    "andrew-leigh"
+   ]
+  },
+  "BY": {
+   "hide": [
+    "jury-sieliviorstaw",
+    "sergei-maslyak"
+   ],
+   "language": null
+  },
+  "DO": {
+   "hide": [
+    "miguel-ceara-hatton"
+   ]
+  },
+  "EE": {
+   "hide": [
+    "alar-karis"
+   ]
+  },
+  "JM": {
+   "hide": [
+    "brian-wynter"
+   ],
+   "language": null
+  },
+  "JP": {
+   "hide": [
+    "katsunobu-kato",
+    "shunichi-suzuki"
+   ]
+  },
+  "KZ": {
+   "hide": [
+    "dauren-qosanov",
+    "almassadam-satkaliyev"
+   ],
+   "language": null
+  },
+  "LV": {
+   "hide": [
+    "arvils-aseradens"
+   ]
+  },
+  "MY": {
+   "hide": [
+    "loke-siew-fook"
+   ]
+  },
+  "MT": {
+   "hide": [
+    "aaron-farrugia",
+    "miriam-dalli"
+   ],
+   "language": null
+  },
+  "MA": {
+   "hide": [
+    "aziz-akhannouch"
+   ],
+   "language": null
+  },
+  "NO": {
+   "hide": [
+    "andreas-bjelland-eriksen"
+   ],
+   "language": null
+  },
+  "PY": {
+   "hide": [
+    "santiago-pena-palacios"
+   ],
+   "language": null
+  },
+  "RO": {
+   "hide": [
+    "ilie-bolojan",
+    "diana-anda-buzoianu"
+   ]
+  },
+  "RS": {
+   "hide": [
+    "aleksandar-vucic"
+   ]
+  },
+  "SO": {
+   "hide": [
+    "abdullahi-ahmed-jama"
+   ],
+   "language": null
+  },
+  "TZ": {
+   "hide": [
+    "ashatu-kijaji",
+    "doto-biteko",
+    "hamad-masauni"
+   ],
+   "language": null
+  },
+  "AF": {
+   "language": null
+  },
+  "DZ": {
+   "language": null
+  },
+  "AG": {
+   "language": null
+  },
+  "AT": {
+   "language": null
+  },
+  "AZ": {
+   "language": null
+  },
+  "BB": {
+   "language": null
+  },
+  "BE": {
+   "language": null
+  },
+  "BO": {
+   "language": null
+  },
+  "BA": {
+   "language": null
+  },
+  "BN": {
+   "language": null
+  },
+  "BF": {
+   "language": null
+  },
+  "BI": {
+   "language": null
+  },
+  "CM": {
+   "language": null
+  },
+  "CA": {
+   "language": null
+  },
+  "CV": {
+   "language": null
+  },
+  "CF": {
+   "language": null
+  },
+  "TD": {
+   "language": null
+  },
+  "KM": {
+   "language": null
+  },
+  "CY": {
+   "language": null
+  },
+  "DJ": {
+   "language": null
+  },
+  "EC": {
+   "language": null
+  },
+  "GQ": {
+   "language": null
+  },
+  "ER": {
+   "language": null
+  },
+  "SZ": {
+   "language": null
+  },
+  "FJ": {
+   "language": null
+  },
+  "FI": {
+   "language": null
+  },
+  "GD": {
+   "language": null
+  },
+  "GN": {
+   "language": null
+  },
+  "HT": {
+   "language": null
+  },
+  "IN": {
+   "language": null
+  },
+  "IQ": {
+   "language": null
+  },
+  "IE": {
+   "language": null
+  },
+  "KE": {
+   "language": null
+  },
+  "KI": {
+   "language": null
+  },
+  "XK": {
+   "language": null
+  },
+  "LS": {
+   "language": null
+  },
+  "LU": {
+   "language": null
+  },
+  "MG": {
+   "language": null
+  },
+  "MW": {
+   "language": null
+  },
+  "ML": {
+   "language": null
+  },
+  "MH": {
+   "language": null
+  },
+  "MR": {
+   "language": null
+  },
+  "MU": {
+   "language": null
+  },
+  "MX": {
+   "language": null
+  },
+  "NR": {
+   "language": null
+  },
+  "NZ": {
+   "language": null
+  },
+  "KP": {
+   "language": null
+  },
+  "MK": {
+   "language": null
+  },
+  "PK": {
+   "language": null
+  },
+  "PW": {
+   "language": null
+  },
+  "PG": {
+   "language": null
+  },
+  "PE": {
+   "language": null
+  },
+  "PH": {
+   "language": null
+  },
+  "RW": {
+   "language": null
+  },
+  "WS": {
+   "language": null
+  },
+  "SN": {
+   "language": null
+  },
+  "SC": {
+   "language": null
+  },
+  "SL": {
+   "language": null
+  },
+  "SG": {
+   "language": null
+  },
+  "ZA": {
+   "language": null
+  },
+  "KR": {
+   "language": null
+  },
+  "LK": {
+   "language": null
+  },
+  "SD": {
+   "language": null
+  },
+  "CH": {
+   "language": null
+  },
+  "TW": {
+   "language": null
+  },
+  "TL": {
+   "language": null
+  },
+  "TO": {
+   "language": null
+  },
+  "TV": {
+   "language": null
+  },
+  "UG": {
+   "language": null
+  },
+  "US": {
+   "language": null
+  },
+  "VU": {
+   "language": null
+  },
+  "VE": {
+   "language": null
+  },
+  "ZW": {
+   "language": null
+  }
+ }
+}

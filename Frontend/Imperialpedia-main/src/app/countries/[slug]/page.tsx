@@ -23,6 +23,7 @@ import businessByIso from "@/data/countries/business.json";
 import indexCompaniesByIso from "@/data/countries/index-companies.json";
 import { IndexCompanies, type IndexCompanyList } from "@/components/countries/IndexCompanies";
 import curatedByIso from "@/data/countries/curated.json";
+import auditFlags from "@/data/countries/audit-flags.json";
 import companyProfiles from "@/data/company-profiles.json";
 import { AnnualCharts, LatestReadings, type CuratedCountry } from "@/components/countries/CountryFigures";
 
@@ -143,9 +144,14 @@ export default async function CountryPage({ params }: { params: Params }) {
   const ind = country.indicators;
   const curated = (curatedByIso as Record<string, CuratedCountry>)[country.iso2 ?? ""];
   const synced = country.leaders ?? [];
+  // Results of scripts/audit-country-leaders.mjs. A hand-checked leader list overrides them.
+  const flags = (auditFlags.countries as Record<string, { hide?: string[]; language?: string | null }>)[country.iso2 ?? ""];
   const leaders = curated?.leaderSlugs
     ? curated.leaderSlugs.flatMap((slug) => synced.filter((l) => l.slug === slug))
-    : synced;
+    : synced.filter((l) => !flags?.hide?.includes(l.slug));
+  // null means several languages are recorded and none can safely be printed alone.
+  const officialLanguage =
+    curated?.officialLanguage ?? (flags && "language" in flags ? flags.language : country.official_language);
   const political = leaders.filter((l) => l.officeType !== "central-bank");
   const banker = leaders.find((l) => l.officeType === "central-bank");
   const stories = await coverage(country);
@@ -205,7 +211,7 @@ export default async function CountryPage({ params }: { params: Params }) {
     ["Capital", country.capital],
     ["Region", country.region],
     ["Currency", country.currency],
-    ["Official language", curated?.officialLanguage ?? country.official_language],
+    ...(officialLanguage ? ([["Official language", officialLanguage]] as Array<[string, React.ReactNode]>) : []),
     ...(ind?.population ? ([["Population", `${num(ind.population.value)} (${ind.population.year})`]] as Array<[string, React.ReactNode]>) : []),
     ...(country.iso2 ? ([["ISO code", `${country.iso2}${country.iso3 ? ` · ${country.iso3}` : ""}`]] as Array<[string, React.ReactNode]>) : []),
   ];
@@ -354,7 +360,7 @@ export default async function CountryPage({ params }: { params: Params }) {
               </section>
             )}
 
-            {country.editorialOverview && !curated?.hideOverview && (
+            {country.editorialOverview && !curated?.hideOverview && !flags && (
               <section className="mt-14">
                 <SectionRule label={`About ${country.name}`} />
                 <div className="space-y-4 text-[15px] leading-relaxed text-foreground/90">

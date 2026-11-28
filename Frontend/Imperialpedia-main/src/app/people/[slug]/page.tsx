@@ -460,7 +460,7 @@ export default async function PersonPage({ params }: { params: Params }) {
 
             {person.reviewStatus === "unreviewed" && (
               <p className="mt-4 inline-block border-l-4 border-amber-400 bg-muted/50 px-3 py-1.5 text-sm font-medium text-foreground">
-                Not yet reviewed by an editor. Details may be incomplete or out of date.
+                {person.officeNotice ?? "Not yet reviewed by an editor. Details may be incomplete or out of date."}
               </p>
             )}
 

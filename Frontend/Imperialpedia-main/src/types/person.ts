@@ -107,6 +107,8 @@ export interface PersonEntity extends BaseEntity {
 
   /** Set until an editor has read the record: the page is then noindex and left out of the sitemap. */
   reviewStatus?: 'unreviewed';
+  /** Shown when an automated check suggests a listed office has ended. */
+  officeNotice?: string;
 
   /**
    * Verification metadata is required, not optional. A political profile with
