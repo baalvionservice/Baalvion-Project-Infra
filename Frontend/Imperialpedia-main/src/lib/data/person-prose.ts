@@ -404,7 +404,8 @@ export function composeGovernmentStructure(
       `${hos.name}, ${hos.office}, is head of state. ${hog.name}, ${hog.office}, leads the government.`,
     );
   } else if (hos) {
-    out.push(`${hos.name}, ${hos.office}, is head of state and leads the government.`);
+    // With no head of government on record, who runs the government is not stated.
+    out.push(`${hos.name}, ${hos.office}, is head of state.`);
   } else if (hog) {
     out.push(`${hog.name}, ${hog.office}, leads the government of ${theCountry(countryName)}.`);
   }

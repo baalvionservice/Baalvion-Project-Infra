@@ -56,6 +56,13 @@ const MERGED: PersonEntity[] = [
   }),
 ];
 
+type PositionUpdate = PersonPosition & {
+  source: PersonSource;
+  /** Titles of earlier offices that the new one supersedes. */
+  replaces?: string[];
+  biography?: string[];
+};
+
 /** Draft biographies replace the stored text and hold the page back until an editor approves it. */
 const drafts = draftedBiographies as unknown as Record<string, Partial<PersonEntity>>;
 const officeEnded = new Set(
@@ -69,13 +76,18 @@ const PEOPLE: PersonEntity[] = MERGED.map((stored) => {
         officeNotice: 'Our records check suggests an office listed here has ended. An editor has not yet confirmed it.',
       }
     : stored;
-  const update = (positionUpdates as unknown as Record<string, PersonPosition & { source: PersonSource }>)[person.slug];
+  const update = (positionUpdates as unknown as Record<string, PositionUpdate>)[person.slug];
   if (update) {
-    const { source, ...position } = update;
+    const { source, replaces, biography, ...position } = update;
     return {
       ...person,
-      positions: [position, ...person.positions],
+      // Replaced offices have no confirmed end date, so they leave the timeline.
+      positions: [position, ...person.positions.filter((p) => !replaces?.includes(p.office))],
       description: `${position.office}.`,
+      biography: biography ?? person.biography,
+      // Both were recorded for the previous office.
+      officeHistory: undefined,
+      relatedPeople: undefined,
       sources: [...person.sources, source],
       reviewStatus: 'unreviewed',
     };

@@ -869,5 +869,573 @@
   "hideStaffTable": true,
   "hideOverview": true,
   "officialLanguage": "German"
+ },
+ "FR": {
+  "checked": "2026-11-28",
+  "latest": [
+   {
+    "label": "ECB deposit rate",
+    "value": "2.50%",
+    "period": "Held on 29 October 2026",
+    "source": "European Central Bank",
+    "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261029~9a493adf17.en.html"
+   },
+   {
+    "label": "Consumer inflation",
+    "value": "2.9%",
+    "period": "November 2026, year on year, provisional",
+    "source": "INSEE",
+    "url": "https://www.insee.fr/en/statistiques/9162928"
+   },
+   {
+    "label": "Real GDP growth",
+    "value": "−0.2%",
+    "period": "July to September 2026 on the previous quarter, detailed estimate",
+    "source": "INSEE",
+    "url": "https://www.insee.fr/en/statistiques/9167414"
+   },
+   {
+    "label": "US dollars per euro",
+    "value": "1.0957",
+    "period": "ECB reference rate, 27 November 2026",
+    "source": "European Central Bank",
+    "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+   }
+  ],
+  "charts": [
+   {
+    "title": "Real GDP growth",
+    "unit": "% a year",
+    "indicator": "NY.GDP.MKTP.KD.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 1.1
+     },
+     {
+      "year": "2016",
+      "value": 0.9
+     },
+     {
+      "year": "2017",
+      "value": 2.1
+     },
+     {
+      "year": "2018",
+      "value": 1.6
+     },
+     {
+      "year": "2019",
+      "value": 2.0
+     },
+     {
+      "year": "2020",
+      "value": -7.4
+     },
+     {
+      "year": "2021",
+      "value": 6.9
+     },
+     {
+      "year": "2022",
+      "value": 2.7
+     },
+     {
+      "year": "2023",
+      "value": 1.4
+     },
+     {
+      "year": "2024",
+      "value": 1.2
+     },
+     {
+      "year": "2025",
+      "value": 0.8
+     }
+    ]
+   },
+   {
+    "title": "Consumer price inflation",
+    "unit": "% a year",
+    "indicator": "FP.CPI.TOTL.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 0.0
+     },
+     {
+      "year": "2016",
+      "value": 0.2
+     },
+     {
+      "year": "2017",
+      "value": 1.0
+     },
+     {
+      "year": "2018",
+      "value": 1.9
+     },
+     {
+      "year": "2019",
+      "value": 1.1
+     },
+     {
+      "year": "2020",
+      "value": 0.5
+     },
+     {
+      "year": "2021",
+      "value": 1.6
+     },
+     {
+      "year": "2022",
+      "value": 5.2
+     },
+     {
+      "year": "2023",
+      "value": 4.9
+     },
+     {
+      "year": "2024",
+      "value": 2.0
+     },
+     {
+      "year": "2025",
+      "value": 0.9
+     }
+    ]
+   }
+  ],
+  "chartsUpdated": "2026-11-11",
+  "leaderSlugs": [],
+  "hideStaffTable": true,
+  "hideOverview": true,
+  "officialLanguage": "French"
+ },
+ "IT": {
+  "checked": "2026-11-28",
+  "latest": [
+   {
+    "label": "ECB deposit rate",
+    "value": "2.50%",
+    "period": "Held on 29 October 2026",
+    "source": "European Central Bank",
+    "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261029~9a493adf17.en.html"
+   },
+   {
+    "label": "Consumer inflation",
+    "value": "5.5%",
+    "period": "October 2026, year on year, final",
+    "source": "Istat",
+    "url": "https://www.istat.it/en/press-release/consumer-prices-october-2026/"
+   },
+   {
+    "label": "Real GDP growth",
+    "value": "0.0%",
+    "period": "July to September 2026 on the previous quarter, preliminary",
+    "source": "Istat",
+    "url": "https://www.istat.it/en/press-release/preliminary-estimate-of-gdp-q3-2026/"
+   },
+   {
+    "label": "US dollars per euro",
+    "value": "1.0957",
+    "period": "ECB reference rate, 27 November 2026",
+    "source": "European Central Bank",
+    "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+   }
+  ],
+  "charts": [
+   {
+    "title": "Real GDP growth",
+    "unit": "% a year",
+    "indicator": "NY.GDP.MKTP.KD.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 0.9
+     },
+     {
+      "year": "2016",
+      "value": 1.2
+     },
+     {
+      "year": "2017",
+      "value": 1.6
+     },
+     {
+      "year": "2018",
+      "value": 0.8
+     },
+     {
+      "year": "2019",
+      "value": 0.4
+     },
+     {
+      "year": "2020",
+      "value": -8.9
+     },
+     {
+      "year": "2021",
+      "value": 8.9
+     },
+     {
+      "year": "2022",
+      "value": 4.8
+     },
+     {
+      "year": "2023",
+      "value": 0.9
+     },
+     {
+      "year": "2024",
+      "value": 0.8
+     },
+     {
+      "year": "2025",
+      "value": 0.5
+     }
+    ]
+   },
+   {
+    "title": "Consumer price inflation",
+    "unit": "% a year",
+    "indicator": "FP.CPI.TOTL.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 0.0
+     },
+     {
+      "year": "2016",
+      "value": -0.1
+     },
+     {
+      "year": "2017",
+      "value": 1.2
+     },
+     {
+      "year": "2018",
+      "value": 1.1
+     },
+     {
+      "year": "2019",
+      "value": 0.6
+     },
+     {
+      "year": "2020",
+      "value": -0.1
+     },
+     {
+      "year": "2021",
+      "value": 1.9
+     },
+     {
+      "year": "2022",
+      "value": 8.2
+     },
+     {
+      "year": "2023",
+      "value": 5.6
+     },
+     {
+      "year": "2024",
+      "value": 1.0
+     },
+     {
+      "year": "2025",
+      "value": 1.5
+     }
+    ]
+   }
+  ],
+  "chartsUpdated": "2026-11-11",
+  "leaderSlugs": [],
+  "hideStaffTable": true,
+  "hideOverview": true,
+  "officialLanguage": "Italian"
+ },
+ "CA": {
+  "checked": "2026-11-28",
+  "latest": [
+   {
+    "label": "Policy interest rate",
+    "value": "2.50%",
+    "period": "Raised by 0.25 points on 28 October 2026",
+    "source": "Bank of Canada",
+    "url": "https://www.bankofcanada.ca/2026/10/fad-press-release-2026-10-28/"
+   },
+   {
+    "label": "Consumer inflation",
+    "value": "3.1%",
+    "period": "October 2026, year on year",
+    "source": "Statistics Canada",
+    "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261116/dq261116a-eng.htm"
+   },
+   {
+    "label": "Real GDP growth",
+    "value": "0.8%",
+    "period": "April to June 2026 on the previous quarter (3.3% annualised)",
+    "source": "Statistics Canada",
+    "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/260828/dq260828a-eng.htm"
+   },
+   {
+    "label": "Canadian dollars per US dollar",
+    "value": "1.424",
+    "period": "Calculated from ECB reference rates of 27 November 2026",
+    "source": "European Central Bank",
+    "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+   }
+  ],
+  "charts": [
+   {
+    "title": "Real GDP growth",
+    "unit": "% a year",
+    "indicator": "NY.GDP.MKTP.KD.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 0.6
+     },
+     {
+      "year": "2016",
+      "value": 1.0
+     },
+     {
+      "year": "2017",
+      "value": 3.0
+     },
+     {
+      "year": "2018",
+      "value": 2.7
+     },
+     {
+      "year": "2019",
+      "value": 1.9
+     },
+     {
+      "year": "2020",
+      "value": -5.0
+     },
+     {
+      "year": "2021",
+      "value": 6.0
+     },
+     {
+      "year": "2022",
+      "value": 4.7
+     },
+     {
+      "year": "2023",
+      "value": 2.0
+     },
+     {
+      "year": "2024",
+      "value": 2.0
+     },
+     {
+      "year": "2025",
+      "value": 1.7
+     }
+    ]
+   },
+   {
+    "title": "Consumer price inflation",
+    "unit": "% a year",
+    "indicator": "FP.CPI.TOTL.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 1.1
+     },
+     {
+      "year": "2016",
+      "value": 1.4
+     },
+     {
+      "year": "2017",
+      "value": 1.6
+     },
+     {
+      "year": "2018",
+      "value": 2.3
+     },
+     {
+      "year": "2019",
+      "value": 1.9
+     },
+     {
+      "year": "2020",
+      "value": 0.7
+     },
+     {
+      "year": "2021",
+      "value": 3.4
+     },
+     {
+      "year": "2022",
+      "value": 6.8
+     },
+     {
+      "year": "2023",
+      "value": 3.9
+     },
+     {
+      "year": "2024",
+      "value": 2.4
+     },
+     {
+      "year": "2025",
+      "value": 2.1
+     }
+    ]
+   }
+  ],
+  "chartsUpdated": "2026-11-11",
+  "leaderSlugs": [],
+  "hideStaffTable": true,
+  "hideOverview": true,
+  "officialLanguage": "English and French"
+ },
+ "BR": {
+  "checked": "2026-11-28",
+  "latest": [
+   {
+    "label": "Selic policy rate",
+    "value": "13.75%",
+    "period": "Held on 4 November 2026",
+    "source": "Central Bank of Brazil",
+    "url": "https://www.bcb.gov.br/en/monetarypolicy/copomstatements"
+   },
+   {
+    "label": "Consumer inflation",
+    "value": "4.63%",
+    "period": "12 months to October 2026 (IPCA)",
+    "source": "IBGE",
+    "url": "https://agenciadenoticias.ibge.gov.br/agencia-sala-de-imprensa/2013-agencia-de-noticias/releases/48568-ipca-fica-em-0-14-em-outubro"
+   },
+   {
+    "label": "Real GDP growth",
+    "value": "0.5%",
+    "period": "April to June 2026 on the previous quarter",
+    "source": "IBGE",
+    "url": "https://agenciadenoticias.ibge.gov.br/agencia-sala-de-imprensa/2013-agencia-de-noticias/releases/47902-pib-cresce-0-5-no-segundo-trimestre-de-2026"
+   },
+   {
+    "label": "Brazilian reais per US dollar",
+    "value": "5.498",
+    "period": "Calculated from ECB reference rates of 27 November 2026",
+    "source": "European Central Bank",
+    "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+   }
+  ],
+  "charts": [
+   {
+    "title": "Real GDP growth",
+    "unit": "% a year",
+    "indicator": "NY.GDP.MKTP.KD.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": -3.5
+     },
+     {
+      "year": "2016",
+      "value": -3.3
+     },
+     {
+      "year": "2017",
+      "value": 1.3
+     },
+     {
+      "year": "2018",
+      "value": 1.8
+     },
+     {
+      "year": "2019",
+      "value": 1.2
+     },
+     {
+      "year": "2020",
+      "value": -3.3
+     },
+     {
+      "year": "2021",
+      "value": 4.8
+     },
+     {
+      "year": "2022",
+      "value": 3.0
+     },
+     {
+      "year": "2023",
+      "value": 3.2
+     },
+     {
+      "year": "2024",
+      "value": 3.4
+     },
+     {
+      "year": "2025",
+      "value": 2.3
+     }
+    ]
+   },
+   {
+    "title": "Consumer price inflation",
+    "unit": "% a year",
+    "indicator": "FP.CPI.TOTL.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 9.0
+     },
+     {
+      "year": "2016",
+      "value": 8.7
+     },
+     {
+      "year": "2017",
+      "value": 3.4
+     },
+     {
+      "year": "2018",
+      "value": 3.7
+     },
+     {
+      "year": "2019",
+      "value": 3.7
+     },
+     {
+      "year": "2020",
+      "value": 3.2
+     },
+     {
+      "year": "2021",
+      "value": 8.3
+     },
+     {
+      "year": "2022",
+      "value": 9.3
+     },
+     {
+      "year": "2023",
+      "value": 4.6
+     },
+     {
+      "year": "2024",
+      "value": 4.4
+     },
+     {
+      "year": "2025",
+      "value": 5.0
+     }
+    ]
+   }
+  ],
+  "chartsUpdated": "2026-11-11",
+  "leaderSlugs": [],
+  "hideStaffTable": true,
+  "hideOverview": true,
+  "officialLanguage": "Portuguese"
  }
 }

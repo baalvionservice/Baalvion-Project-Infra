@@ -88,5 +88,172 @@
    "start": "2016-03-03",
    "photo": "/people/andrew-holness.jpg"
   }
+ ],
+ "FR": [
+  {
+   "name": "Emmanuel Macron",
+   "slug": "emmanuel-macron",
+   "office": "President of France",
+   "officeType": "head-of-state",
+   "start": "2017-05-14",
+   "photo": "/people/emmanuel-macron.jpg"
+  },
+  {
+   "name": "Sébastien Lecornu",
+   "slug": "sebastien-lecornu",
+   "office": "Prime Minister of France",
+   "officeType": "head-of-government",
+   "start": "2025-09-09",
+   "photo": "/people/sebastien-lecornu.jpg"
+  },
+  {
+   "name": "Roland Lescure",
+   "slug": "roland-lescure",
+   "office": "Minister of the Economy and Finance",
+   "officeType": "cabinet-minister",
+   "photo": "/people/roland-lescure.jpg"
+  },
+  {
+   "name": "Jean-Noël Barrot",
+   "slug": "jean-noel-barrot",
+   "office": "Minister of Foreign Affairs",
+   "officeType": "cabinet-minister",
+   "start": "2024-09-21",
+   "photo": "/people/jean-noel-barrot.jpg"
+  },
+  {
+   "name": "Emmanuel Moulin",
+   "slug": "emmanuel-moulin",
+   "office": "Governor of the Banque de France",
+   "officeType": "central-bank",
+   "start": "2026-06-02",
+   "photo": "/people/emmanuel-moulin.jpg"
+  }
+ ],
+ "IT": [
+  {
+   "name": "Giorgia Meloni",
+   "slug": "giorgia-meloni",
+   "office": "Prime Minister of Italy",
+   "officeType": "head-of-government",
+   "start": "2022-10-22",
+   "photo": "/people/giorgia-meloni.jpg"
+  },
+  {
+   "name": "Sergio Mattarella",
+   "slug": "sergio-mattarella",
+   "office": "President of Italy",
+   "officeType": "head-of-state",
+   "start": "2015-02-03",
+   "photo": "/people/sergio-mattarella.jpg"
+  },
+  {
+   "name": "Giancarlo Giorgetti",
+   "slug": "giancarlo-giorgetti",
+   "office": "Minister of Economy and Finance",
+   "officeType": "cabinet-minister",
+   "start": "2022-10-22",
+   "photo": "/people/giancarlo-giorgetti.jpg"
+  },
+  {
+   "name": "Antonio Tajani",
+   "slug": "antonio-tajani",
+   "office": "Deputy Prime Minister and Minister of Foreign Affairs",
+   "officeType": "cabinet-minister",
+   "start": "2022-10-22",
+   "photo": "/people/antonio-tajani.jpg"
+  },
+  {
+   "name": "Fabio Panetta",
+   "slug": "fabio-panetta",
+   "office": "Governor of the Banca d’Italia",
+   "officeType": "central-bank",
+   "start": "2023-11-01",
+   "photo": "/people/fabio-panetta.jpg"
+  }
+ ],
+ "CA": [
+  {
+   "name": "Mark Carney",
+   "slug": "mark-carney",
+   "office": "Prime Minister of Canada",
+   "officeType": "head-of-government",
+   "start": "2025-03-14",
+   "photo": "/people/mark-carney.jpg"
+  },
+  {
+   "name": "Charles III",
+   "slug": "charles-iii",
+   "office": "King of Canada",
+   "officeType": "head-of-state",
+   "start": "2022-09-08",
+   "photo": "/people/charles-iii.jpg"
+  },
+  {
+   "name": "Louise Arbour",
+   "slug": "louise-arbour",
+   "office": "Governor General of Canada",
+   "officeType": "other",
+   "start": "2026-06-08",
+   "photo": "/people/louise-arbour.jpg"
+  },
+  {
+   "name": "François-Philippe Champagne",
+   "slug": "francois-philippe-champagne",
+   "office": "Minister of Finance",
+   "officeType": "cabinet-minister",
+   "start": "2025-03-14",
+   "photo": "/people/francois-philippe-champagne.jpg"
+  },
+  {
+   "name": "Anita Anand",
+   "slug": "anita-anand",
+   "office": "Minister of Foreign Affairs",
+   "officeType": "cabinet-minister",
+   "start": "2025-05-13",
+   "photo": "/people/anita-anand.jpg"
+  },
+  {
+   "name": "Tiff Macklem",
+   "slug": "tiff-macklem",
+   "office": "Governor of the Bank of Canada",
+   "officeType": "central-bank",
+   "start": "2020-06-03",
+   "photo": "/people/tiff-macklem.jpg"
+  }
+ ],
+ "BR": [
+  {
+   "name": "Luiz Inácio Lula da Silva",
+   "slug": "luiz-inacio-lula-da-silva",
+   "office": "President of Brazil",
+   "officeType": "head-of-state",
+   "start": "2023-01-01",
+   "photo": "/people/luiz-inacio-lula-da-silva.jpg"
+  },
+  {
+   "name": "Dario Durigan",
+   "slug": "dario-durigan",
+   "office": "Minister of Finance",
+   "officeType": "cabinet-minister",
+   "start": "2026-03-20",
+   "photo": "/people/dario-durigan.jpg"
+  },
+  {
+   "name": "Mauro Vieira",
+   "slug": "mauro-vieira",
+   "office": "Minister of Foreign Affairs",
+   "officeType": "cabinet-minister",
+   "start": "2023-01-01",
+   "photo": "/people/mauro-vieira.jpg"
+  },
+  {
+   "name": "Gabriel Galípolo",
+   "slug": "gabriel-galipolo",
+   "office": "President of the Central Bank of Brazil",
+   "officeType": "central-bank",
+   "start": "2025-01-01",
+   "photo": "/people/gabriel-galipolo.jpg"
+  }
  ]
 }

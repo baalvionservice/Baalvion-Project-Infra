@@ -222,11 +222,15 @@ export default async function CountryPage({ params }: { params: Params }) {
     ...(country.iso2 ? ([["ISO code", `${country.iso2}${country.iso3 ? ` · ${country.iso3}` : ""}`]] as Array<[string, React.ReactNode]>) : []),
   ];
 
+  // Chosen by office, never by list position: a minister is not a head of state.
+  const headOfState = political.find((l) => l.officeType === "head-of-state");
+  const leads = political.find((l) => l.officeType === "head-of-government") ?? headOfState;
+
   const faqs = [
-    ...(political[0]
+    ...(leads
       ? [{
           q: `Who leads ${name}?`,
-          a: `${political[0].name} is the ${political[0].office}${political[0].start ? `, in office since ${fmt(political[0].start)}` : ""}.${political[1] ? ` The head of state is ${political[1].name}, ${political[1].office}.` : ""}`,
+          a: `${leads.name} is the ${leads.office}${leads.start ? `, in office since ${fmt(leads.start)}` : ""}.${headOfState && headOfState !== leads ? ` The head of state is ${headOfState.name}, ${headOfState.office}.` : ""}`,
         }]
       : []),
     ...(ind?.gdp

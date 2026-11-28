@@ -298,5 +298,445 @@
   "reviewStatus": "unreviewed",
   "createdAt": "2026-11-28T00:00:00Z",
   "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-emmanuel-moulin",
+  "name": "Emmanuel Moulin",
+  "fullName": "Emmanuel Moulin",
+  "slug": "emmanuel-moulin",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Governor of the Banque de France since June 2026.",
+  "tags": [
+   "fr",
+   "government"
+  ],
+  "country": "France",
+  "nationality": "France",
+  "positions": [
+   {
+    "office": "Governor of the Banque de France",
+    "officeType": "central-bank",
+    "jurisdiction": "France",
+    "iso2": "FR",
+    "start": "2026-06-02"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Banque de France: appointment release",
+    "url": "https://www.banque-france.fr/en/node/1799034",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q33102859: personal details",
+    "url": "https://www.wikidata.org/wiki/Q33102859",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "wikidataId": "Q33102859",
+  "birthDate": "1968-10-22",
+  "photo": {
+   "src": "/people/emmanuel-moulin.jpg",
+   "width": 640,
+   "height": 959,
+   "alt": "Portrait of Emmanuel Moulin",
+   "licence": "CC BY 4.0",
+   "author": "Thomas Padilla - European Commission",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Emmanuel_Moulin_(cropped).jpg"
+  },
+  "biography": [
+   "Emmanuel Moulin took office as Governor of the Banque de France on 2 June 2026, for a six-year term.",
+   "Moulin was previously Secretary-General of the Élysée, from April 2025 to May 2026, and earlier chief of staff to Prime Minister Gabriel Attal.",
+   "Born on 22 October 1968."
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-francois-philippe-champagne",
+  "name": "François-Philippe Champagne",
+  "fullName": "François-Philippe Champagne",
+  "slug": "francois-philippe-champagne",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "Minister of Finance of Canada since March 2025.",
+  "tags": [
+   "ca",
+   "government"
+  ],
+  "country": "Canada",
+  "nationality": "Canada",
+  "positions": [
+   {
+    "office": "Minister of Finance of Canada",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "Canada",
+    "iso2": "CA",
+    "start": "2025-03-14"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Prime Minister of Canada: swearing-in of the ministry",
+    "url": "https://www.pm.gc.ca/en/news/news-releases/2025/03/14/swearing-30th-canadian-ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 1,
+    "label": "Department of Finance: budget implementation bill, November 2026",
+    "url": "https://www.canada.ca/en/department-finance/news/2026/11/minister-champagne-introduces-legislation-to-implement-budget-2026-masters-of-our-destiny.html",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q21159815: personal details",
+    "url": "https://www.wikidata.org/wiki/Q21159815",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "wikidataId": "Q21159815",
+  "birthDate": "1970-06-25",
+  "photo": {
+   "src": "/people/francois-philippe-champagne.jpg",
+   "width": 640,
+   "height": 955,
+   "alt": "Portrait of François-Philippe Champagne",
+   "licence": "CC BY-SA 2.0",
+   "author": "Saeima",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fran%C3%A7ois-Philippe_Champagne_-_2017_(32684778620)_(cropped).jpg"
+  },
+  "biography": [
+   "François-Philippe Champagne became Canada’s Minister of Finance on 14 March 2025.",
+   "Champagne tabled the federal budget on 5 November 2026.",
+   "Born on 25 June 1970."
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-tiff-macklem",
+  "name": "Tiff Macklem",
+  "fullName": "Tiff Macklem",
+  "slug": "tiff-macklem",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Governor of the Bank of Canada since June 2020.",
+  "tags": [
+   "ca",
+   "government"
+  ],
+  "country": "Canada",
+  "nationality": "Canada",
+  "positions": [
+   {
+    "office": "Governor of the Bank of Canada",
+    "officeType": "central-bank",
+    "jurisdiction": "Canada",
+    "iso2": "CA",
+    "start": "2020-06-03"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Bank of Canada: appointment announcement",
+    "url": "https://www.bankofcanada.ca/2020/05/tiff-macklem-appointed-governor-bank-canada/",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 2,
+    "label": "Advisor.ca: Macklem to step down at end of term",
+    "url": "https://www.advisor.ca/news/tiff-macklem-to-step-down-as-boc-governor-at-end-of-his-term/",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q15127104: personal details",
+    "url": "https://www.wikidata.org/wiki/Q15127104",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "wikidataId": "Q15127104",
+  "photo": {
+   "src": "/people/tiff-macklem.jpg",
+   "width": 640,
+   "height": 854,
+   "alt": "Portrait of Tiff Macklem",
+   "licence": "CC BY 2.0",
+   "author": "Bank of Canada - Banque du Canada",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tiff_Macklem_2018_(cropped_3-4).jpg"
+  },
+  "biography": [
+   "Tiff Macklem began a seven-year term as Governor of the Bank of Canada on 3 June 2020.",
+   "Macklem is not seeking another term; the current one ends on 2 June 2027."
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-louise-arbour",
+  "name": "Louise Arbour",
+  "fullName": "Louise Arbour",
+  "slug": "louise-arbour",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "Governor General of Canada since June 2026.",
+  "tags": [
+   "ca",
+   "government"
+  ],
+  "country": "Canada",
+  "nationality": "Canada",
+  "positions": [
+   {
+    "office": "Governor General of Canada",
+    "officeType": "other",
+    "jurisdiction": "Canada",
+    "iso2": "CA",
+    "start": "2026-06-08"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Governor General of Canada: installation, 8 June 2026",
+    "url": "https://www.gg.ca/en/node/16182",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 1,
+    "label": "Canada Gazette: proclamation, 8 June 2026",
+    "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-06-08-x5/html/extra5-eng.html",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q239235: personal details",
+    "url": "https://www.wikidata.org/wiki/Q239235",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "wikidataId": "Q239235",
+  "birthDate": "1947-02-10",
+  "photo": {
+   "src": "/people/louise-arbour.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of Louise Arbour",
+   "licence": "CC BY-SA 4.0",
+   "author": "Snowolf",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Louise_Arbour_during_her_first_official_visit_to_the_Citadelle_de_Qu%C3%A9bec_(3-4_cropped).jpg"
+  },
+  "biography": [
+   "Louise Arbour was installed as Canada’s 31st Governor General on 8 June 2026, succeeding Mary Simon.",
+   "Arbour is a former justice of the Supreme Court of Canada. The Governor General represents the King in Canada.",
+   "Born on 10 February 1947."
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-dario-durigan",
+  "name": "Dario Durigan",
+  "fullName": "Dario Durigan",
+  "slug": "dario-durigan",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "Minister of Finance of Brazil since March 2026.",
+  "tags": [
+   "br",
+   "government"
+  ],
+  "country": "Brazil",
+  "nationality": "Brazil",
+  "positions": [
+   {
+    "office": "Minister of Finance of Brazil",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "Brazil",
+    "iso2": "BR",
+    "start": "2026-03-20"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "SBT News: appointment made official, March 2026",
+    "url": "https://sbtnews.sbt.com.br/noticia/politica/lula-oficializa-saida-de-haddad-do-governo-e-nomeacao-de-durigan-como-ministro-da-fazenda",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q138701904: personal details",
+    "url": "https://www.wikidata.org/wiki/Q138701904",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "wikidataId": "Q138701904",
+  "photo": {
+   "src": "/people/dario-durigan.jpg",
+   "width": 640,
+   "height": 820,
+   "alt": "Portrait of Dario Durigan",
+   "licence": "Public domain",
+   "author": "Diogo Zacarias",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dario_Durigan_(cropped).jpg"
+  },
+  "biography": [
+   "Dario Durigan became Brazil’s Minister of Finance in March 2026, succeeding Fernando Haddad.",
+   "Durigan had been the ministry’s executive secretary since June 2023."
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-gabriel-galipolo",
+  "name": "Gabriel Galípolo",
+  "fullName": "Gabriel Galípolo",
+  "slug": "gabriel-galipolo",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "President of the Central Bank of Brazil since January 2025.",
+  "tags": [
+   "br",
+   "government"
+  ],
+  "country": "Brazil",
+  "nationality": "Brazil",
+  "positions": [
+   {
+    "office": "President of the Central Bank of Brazil",
+    "officeType": "central-bank",
+    "jurisdiction": "Brazil",
+    "iso2": "BR",
+    "start": "2025-01-01"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "Agência Brasil: new central bank president",
+    "url": "https://agenciabrasil.ebc.com.br/en/economia/noticia/2024-12/brazils-central-bank-has-new-president",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q118333955: personal details",
+    "url": "https://www.wikidata.org/wiki/Q118333955",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "wikidataId": "Q118333955",
+  "birthDate": "1982-04-14",
+  "photo": {
+   "src": "/people/gabriel-galipolo.jpg",
+   "width": 640,
+   "height": 854,
+   "alt": "Portrait of Gabriel Galípolo",
+   "licence": "CC BY 2.0",
+   "author": "Agência Senado",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gabriel_Gal%C3%ADpolo_in_2023.jpg"
+  },
+  "biography": [
+   "Gabriel Galípolo took office as President of the Central Bank of Brazil on 1 January 2025, succeeding Roberto Campos Neto.",
+   "Born on 14 April 1982."
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-mauro-vieira",
+  "name": "Mauro Vieira",
+  "fullName": "Mauro Vieira",
+  "slug": "mauro-vieira",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "Minister of Foreign Affairs of Brazil since January 2023.",
+  "tags": [
+   "br",
+   "government"
+  ],
+  "country": "Brazil",
+  "nationality": "Brazil",
+  "positions": [
+   {
+    "office": "Minister of Foreign Affairs of Brazil",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "Brazil",
+    "iso2": "BR",
+    "start": "2023-01-01"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "Estado de Minas: profile, July 2026",
+    "url": "https://www.em.com.br/politica/2026/07/7457416-mauro-vieira-quem-e-o-diplomata-de-carreira-que-comanda-o-itamaraty.html",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q18708068: personal details",
+    "url": "https://www.wikidata.org/wiki/Q18708068",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "wikidataId": "Q18708068",
+  "birthDate": "1951-02-15",
+  "photo": {
+   "src": "/people/mauro-vieira.jpg",
+   "width": 640,
+   "height": 855,
+   "alt": "Portrait of Mauro Vieira",
+   "licence": "CC BY-SA 2.0",
+   "author": "Υπουργείο Εξωτερικών",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mauro_Vieira_em_2023.jpeg"
+  },
+  "biography": [
+   "Mauro Vieira has been Brazil’s Minister of Foreign Affairs since 1 January 2023.",
+   "A career diplomat, Vieira is serving in the post for a second time.",
+   "Born on 15 February 1951."
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
  }
 ]

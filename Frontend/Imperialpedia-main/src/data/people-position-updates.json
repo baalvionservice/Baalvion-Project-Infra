@@ -10,6 +10,52 @@
    "label": "ERR: sworn in as president, 12 October 2026",
    "url": "https://news.err.ee/1610163856/galleries-ulle-madise-sworn-in-as-president-of-estonia",
    "retrieved": "2026-11-28"
+  },
+  "replaces": [
+   "Chancellor of Justice"
+  ],
+  "biography": [
+   "Ülle Madise became President of Estonia on 12 October 2026.",
+   "Born on 11 December 1974 in Tartu, Madise was educated at the University of Tartu.",
+   "Madise earlier served as Chancellor of Justice, from March 2015."
+  ]
+ },
+ "andrew-holness": {
+  "office": "Prime Minister of Jamaica",
+  "officeType": "head-of-government",
+  "jurisdiction": "Jamaica",
+  "iso2": "JM",
+  "start": "2016-03-03",
+  "replaces": [
+   "Minister of Economic Growth and Job Creation"
+  ],
+  "biography": [
+   "Andrew Holness is Prime Minister of Jamaica and was elected to a third term in September 2025."
+  ],
+  "source": {
+   "tier": 2,
+   "label": "WTOP/AP: third term, September 2025",
+   "url": "https://wtop.com/world/2025/09/jamaican-prime-minister-andrew-holness-elected-to-a-third-term-as-main-opposition-candidate-concedes",
+   "retrieved": "2026-11-28"
+  }
+ },
+ "roland-lescure": {
+  "office": "Minister of the Economy and Finance of France",
+  "officeType": "cabinet-minister",
+  "jurisdiction": "France",
+  "iso2": "FR",
+  "replaces": [
+   "Minister Delegate for Industry"
+  ],
+  "biography": [
+   "Roland Lescure is France’s Minister of the Economy and Finance.",
+   "Born on 26 November 1966 in Paris, Lescure earlier served as Minister Delegate for Industry, appointed in July 2022."
+  ],
+  "source": {
+   "tier": 2,
+   "label": "LCP: Lescure on the 2027 budget",
+   "url": "https://lcp.fr/actualites/l-economie-francaise-est-a-l-arret-et-ira-dans-le-mur-sans-un-redressement-budgetaire",
+   "retrieved": "2026-11-28"
   }
  }
 }

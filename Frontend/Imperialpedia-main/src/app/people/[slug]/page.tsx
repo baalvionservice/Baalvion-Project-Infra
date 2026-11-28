@@ -269,7 +269,7 @@ function TimelineRow({ position }: { position: PersonPosition }) {
         <p className="text-sm text-muted-foreground">{position.jurisdiction}</p>
       </div>
       <p className="shrink-0 text-sm tabular-nums text-muted-foreground">
-        {fmt(position.start)} —{" "}
+        {position.start || position.end ? `${fmt(position.start)} — ` : ""}
         {position.end ? (
           fmt(position.end)
         ) : (
@@ -352,7 +352,8 @@ export default async function PersonPage({ params }: { params: Params }) {
   // used both to explain the head-of-state / head-of-government split and to
   // link the country's officials to each other.
   const coOfficials = listPeople()
-    .filter((p) => p.slug !== person.slug && primaryPosition(p)?.iso2 === office?.iso2)
+    // Someone whose office has ended must not be listed as still holding it.
+    .filter((p) => p.slug !== person.slug && !p.officeNotice && primaryPosition(p)?.iso2 === office?.iso2)
     .map((p) => ({ name: p.name, slug: p.slug, office: primaryPosition(p)?.office ?? "" }))
     .slice(0, 6);
 
