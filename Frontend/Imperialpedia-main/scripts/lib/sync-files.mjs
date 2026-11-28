@@ -13,6 +13,7 @@
  */
 export const SYNC_FILES = [
   'india-leaders.json',
+  'new-leaders.json',
   'institutions.json',
   'institution-heads.json',
   'generated.json',

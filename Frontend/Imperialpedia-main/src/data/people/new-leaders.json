@@ -1,0 +1,302 @@
+[
+ {
+  "id": "person-aleksandar-cupic",
+  "name": "Aleksandar Čupić",
+  "fullName": "Aleksandar Čupić",
+  "slug": "aleksandar-cupic",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "Acting President of Serbia since November 2026.",
+  "tags": [
+   "rs",
+   "government"
+  ],
+  "country": "Serbia",
+  "nationality": "Serbia",
+  "positions": [
+   {
+    "office": "Acting President of Serbia",
+    "officeType": "head-of-state",
+    "jurisdiction": "Serbia",
+    "iso2": "RS",
+    "start": "2026-11-19"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "Euronews: parliament speaker election, 19 November 2026",
+    "url": "https://www.euronews.com/2026/11/19/serbias-student-movement-takes-another-step-towards-power-with-parliament-speaker-election",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q142195374: personal details",
+    "url": "https://www.wikidata.org/wiki/Q142195374",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "wikidataId": "Q142195374",
+  "birthDate": "1978-02-17",
+  "photo": {
+   "src": "/people/aleksandar-cupic.jpg",
+   "width": 640,
+   "height": 527,
+   "alt": "Portrait of Aleksandar Čupić",
+   "licence": "Public domain",
+   "author": "National Assembly of the Republic of Serbia",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aleksandar_Cupic_19.11.2026.png"
+  },
+  "biography": [
+   "Aleksandar Čupić became Acting President of Serbia on 19 November 2026.",
+   "Born on 17 February 1978."
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-fatima-ezzahra-el-mansouri",
+  "name": "Fatima Ezzahra El Mansouri",
+  "fullName": "Fatima Ezzahra El Mansouri",
+  "slug": "fatima-ezzahra-el-mansouri",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "Head of Government of Morocco since September 2026.",
+  "tags": [
+   "ma",
+   "government"
+  ],
+  "country": "Morocco",
+  "nationality": "Morocco",
+  "positions": [
+   {
+    "office": "Head of Government of Morocco",
+    "officeType": "head-of-government",
+    "jurisdiction": "Morocco",
+    "iso2": "MA",
+    "start": "2026-09-29"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "Hespress: appointment published in the Official Gazette",
+    "url": "https://en.hespress.com/146631-el-mansouris-appointment-published-in-moroccos-official-gazette.html",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q3067221: personal details",
+    "url": "https://www.wikidata.org/wiki/Q3067221",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "wikidataId": "Q3067221",
+  "birthDate": "1976-01-03",
+  "photo": {
+   "src": "/people/fatima-ezzahra-el-mansouri.jpg",
+   "width": 640,
+   "height": 753,
+   "alt": "Portrait of Fatima Ezzahra El Mansouri",
+   "licence": "CC BY-SA 3.0",
+   "author": "Author: Maxim Blinov/RIA Novosti",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fatima_Ezzahra_El_Mansouri_Moscow_2026.jpg"
+  },
+  "biography": [
+   "Fatima Ezzahra El Mansouri became Head of Government of Morocco on 29 September 2026.",
+   "Born on 3 January 1976."
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-pedro-alliana",
+  "name": "Pedro Alliana",
+  "fullName": "Pedro Alliana",
+  "slug": "pedro-alliana",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "President of Paraguay since November 2026.",
+  "tags": [
+   "py",
+   "government"
+  ],
+  "country": "Paraguay",
+  "nationality": "Paraguay",
+  "positions": [
+   {
+    "office": "President of Paraguay",
+    "officeType": "head-of-state",
+    "jurisdiction": "Paraguay",
+    "iso2": "PY",
+    "start": "2026-11-06"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "ITV News: Alliana sworn in, 6 November 2026",
+    "url": "https://www.itv.com/news/2026-11-06/paraguays-pedro-alliana-sworn-in-as-president-after-senate-removes-santiago-pea-from-office",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q51885479: personal details",
+    "url": "https://www.wikidata.org/wiki/Q51885479",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "wikidataId": "Q51885479",
+  "birthDate": "1974-02-19",
+  "photo": {
+   "src": "/people/pedro-alliana.jpg",
+   "width": 640,
+   "height": 835,
+   "alt": "Portrait of Pedro Alliana",
+   "licence": "Public domain",
+   "author": "9364837@N06",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pedro_Alliana_2026.jpg"
+  },
+  "biography": [
+   "Pedro Alliana became President of Paraguay on 6 November 2026.",
+   "Born on 19 February 1974."
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-luca-niculescu",
+  "name": "Luca Niculescu",
+  "fullName": "Luca Niculescu",
+  "slug": "luca-niculescu",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "Prime Minister of Romania since October 2026.",
+  "tags": [
+   "ro",
+   "government"
+  ],
+  "country": "Romania",
+  "nationality": "Romania",
+  "positions": [
+   {
+    "office": "Prime Minister of Romania",
+    "officeType": "head-of-government",
+    "jurisdiction": "Romania",
+    "iso2": "RO",
+    "start": "2026-10-20"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "Euronews: government sworn in, October 2026",
+    "url": "https://www.euronews.com/2026/10/21/new-romanian-prime-minister-luca-niculescu-and-cabinet-members-sworn-in",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q121140873: personal details",
+    "url": "https://www.wikidata.org/wiki/Q121140873",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "wikidataId": "Q121140873",
+  "birthDate": "1971-04-25",
+  "photo": {
+   "src": "/people/luca-niculescu.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of Luca Niculescu",
+   "licence": "Attribution",
+   "author": "gov.ro (Romanian Government)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:First_press_conference_of_PM_Luca_Niculescu_(cropped).jpg"
+  },
+  "biography": [
+   "Luca Niculescu became Prime Minister of Romania on 20 October 2026.",
+   "Born on 25 April 1971."
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-satsuki-katayama",
+  "name": "Satsuki Katayama",
+  "fullName": "Satsuki Katayama",
+  "slug": "satsuki-katayama",
+  "type": "person",
+  "category": "Government",
+  "description": "Minister of Finance since October 2025.",
+  "tags": [
+   "jp",
+   "government"
+  ],
+  "country": "Japan",
+  "nationality": "Japan",
+  "positions": [
+   {
+    "office": "Minister of Finance",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "Japan",
+    "iso2": "JP",
+    "start": "2025-10-21"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "The Korea Times: cabinet reshuffle, September 2026",
+    "url": "https://www.koreatimes.co.kr/world/20260917/japans-takaichi-keeps-key-ministers-in-cabinet-reshuffle",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q7426488: personal details",
+    "url": "https://www.wikidata.org/wiki/Q7426488",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "wikidataId": "Q7426488",
+  "birthDate": "1959-05-09",
+  "photo": {
+   "src": "/people/satsuki-katayama.jpg",
+   "width": 640,
+   "height": 960,
+   "alt": "Portrait of Satsuki Katayama",
+   "licence": "CC BY 4.0",
+   "author": "Cabinet Public Relations Office of the Cabinet Secretariat",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Satsuki_Katayama,_Minister_of_Finance.jpg"
+  },
+  "biography": [
+   "Satsuki Katayama became Minister of Finance on 21 October 2025.",
+   "Born on 9 May 1959."
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ }
+]

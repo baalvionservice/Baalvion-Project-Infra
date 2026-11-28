@@ -1,8 +1,10 @@
-import type { PersonEntity } from '@/types/person';
+import type { PersonEntity, PersonPosition, PersonSource } from '@/types/person';
 import narendraModi from '@/data/people/narendra-modi.json';
 import indiaLeaders from '@/data/people/india-leaders.json';
 import draftedBiographies from '@/data/people-biographies.json';
 import auditFlags from '@/data/countries/audit-flags.json';
+import newLeaders from '@/data/people/new-leaders.json';
+import positionUpdates from '@/data/people-position-updates.json';
 import generated from '@/data/people/generated.json';
 import institutions from '@/data/people/institutions.json';
 import business from '@/data/people/business.json';
@@ -26,6 +28,8 @@ const curatedSlugs = new Set(CURATED.map((p) => p.slug));
 const SYNCED = [
   // Indian leaders added from a role list; each is unreviewed until an editor reads it.
   ...(indiaLeaders as unknown as PersonEntity[]),
+  // Office holders added by hand after a change of government.
+  ...(newLeaders as unknown as PersonEntity[]),
   ...(generated as unknown as PersonEntity[]),
   ...(institutions as unknown as PersonEntity[]),
   ...(institutionHeads as unknown as PersonEntity[]),
@@ -65,6 +69,17 @@ const PEOPLE: PersonEntity[] = MERGED.map((stored) => {
         officeNotice: 'Our records check suggests an office listed here has ended. An editor has not yet confirmed it.',
       }
     : stored;
+  const update = (positionUpdates as unknown as Record<string, PersonPosition & { source: PersonSource }>)[person.slug];
+  if (update) {
+    const { source, ...position } = update;
+    return {
+      ...person,
+      positions: [position, ...person.positions],
+      description: `${position.office}.`,
+      sources: [...person.sources, source],
+      reviewStatus: 'unreviewed',
+    };
+  }
   const draft = drafts[person.slug];
   if (!draft) return person;
   return {

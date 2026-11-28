@@ -57,6 +57,13 @@ for (const file of fs.readdirSync(path.join(ROOT, 'src/data/people'))) {
   }
 }
 
+// Hand-added office holders are checked on the same terms as synced ones.
+const additions = read('src/data/countries/leader-additions.json');
+for (const c of countries) {
+  const extra = additions[c.iso2] ?? [];
+  // A hand-added entry replaces the synced one for the same person, as on the page.
+  c.leaders = [...(c.leaders ?? []).filter((l) => !extra.some((a) => a.slug === l.slug)), ...extra];
+}
 const leaders = countries.flatMap((c) => (c.leaders ?? []).map((l) => ({ ...l, country: c, qid: qidBySlug.get(l.slug) })));
 console.log(`checking ${leaders.length} leader entries on ${countries.length} country pages`);
 
@@ -132,8 +139,9 @@ const tally = { ok: 0, hide: 0, check: 0, unchecked: 0 };
 /** When the current head of government (or of state) took office, from the saved record. */
 function governmentSince(country) {
   const list = country.leaders ?? [];
-  const head = list.find((l) => l.officeType === 'head-of-government') ?? list.find((l) => l.officeType === 'head-of-state');
-  return head?.start;
+  // The latest start wins, so a replaced leader still on record does not set the date.
+  const latest = (type) => list.filter((l) => l.officeType === type && l.start).map((l) => l.start).sort().pop();
+  return latest('head-of-government') ?? latest('head-of-state');
 }
 
 for (const leader of leaders) {

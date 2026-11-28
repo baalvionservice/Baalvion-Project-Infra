@@ -24,6 +24,7 @@ import indexCompaniesByIso from "@/data/countries/index-companies.json";
 import { IndexCompanies, type IndexCompanyList } from "@/components/countries/IndexCompanies";
 import curatedByIso from "@/data/countries/curated.json";
 import auditFlags from "@/data/countries/audit-flags.json";
+import leaderAdditions from "@/data/countries/leader-additions.json";
 import companyProfiles from "@/data/company-profiles.json";
 import { AnnualCharts, LatestReadings, type CuratedCountry } from "@/components/countries/CountryFigures";
 
@@ -146,9 +147,14 @@ export default async function CountryPage({ params }: { params: Params }) {
   const synced = country.leaders ?? [];
   // Results of scripts/audit-country-leaders.mjs. A hand-checked leader list overrides them.
   const flags = (auditFlags.countries as Record<string, { hide?: string[]; language?: string | null }>)[country.iso2 ?? ""];
-  const leaders = curated?.leaderSlugs
+  const kept = curated?.leaderSlugs
     ? curated.leaderSlugs.flatMap((slug) => synced.filter((l) => l.slug === slug))
     : synced.filter((l) => !flags?.hide?.includes(l.slug));
+  // Office holders confirmed by hand that the synced list does not have yet. Heads come first.
+  const added = (leaderAdditions as Record<string, CountryLeader[]>)[country.iso2 ?? ""] ?? [];
+  const isHead = (l: CountryLeader) => l.officeType?.startsWith("head-of") ?? false;
+  const others = kept.filter((l) => !added.some((a) => a.slug === l.slug));
+  const leaders = [...added.filter(isHead), ...others, ...added.filter((l) => !isHead(l))];
   // null means several languages are recorded and none can safely be printed alone.
   const officialLanguage =
     curated?.officialLanguage ?? (flags && "language" in flags ? flags.language : country.official_language);

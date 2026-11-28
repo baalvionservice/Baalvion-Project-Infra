@@ -1,0 +1,92 @@
+{
+ "RS": [
+  {
+   "name": "Aleksandar Čupić",
+   "slug": "aleksandar-cupic",
+   "office": "Acting President of Serbia",
+   "officeType": "head-of-state",
+   "start": "2026-11-19",
+   "photo": "/people/aleksandar-cupic.jpg"
+  }
+ ],
+ "MA": [
+  {
+   "name": "Fatima Ezzahra El Mansouri",
+   "slug": "fatima-ezzahra-el-mansouri",
+   "office": "Head of Government of Morocco",
+   "officeType": "head-of-government",
+   "start": "2026-09-29",
+   "photo": "/people/fatima-ezzahra-el-mansouri.jpg"
+  }
+ ],
+ "PY": [
+  {
+   "name": "Pedro Alliana",
+   "slug": "pedro-alliana",
+   "office": "President of Paraguay",
+   "officeType": "head-of-state",
+   "start": "2026-11-06",
+   "photo": "/people/pedro-alliana.jpg"
+  }
+ ],
+ "RO": [
+  {
+   "name": "Luca Niculescu",
+   "slug": "luca-niculescu",
+   "office": "Prime Minister of Romania",
+   "officeType": "head-of-government",
+   "start": "2026-10-20",
+   "photo": "/people/luca-niculescu.jpg"
+  }
+ ],
+ "JP": [
+  {
+   "name": "Satsuki Katayama",
+   "slug": "satsuki-katayama",
+   "office": "Minister of Finance",
+   "officeType": "cabinet-minister",
+   "start": "2025-10-21",
+   "photo": "/people/satsuki-katayama.jpg"
+  }
+ ],
+ "EE": [
+  {
+   "name": "Ülle Madise",
+   "slug": "ulle-madise",
+   "office": "President of Estonia",
+   "officeType": "head-of-state",
+   "start": "2026-10-12",
+   "photo": "/people/ulle-madise.jpg"
+  }
+ ],
+ "US": [
+  {
+   "name": "Scott Bessent",
+   "slug": "scott-bessent",
+   "office": "Secretary of the Treasury",
+   "officeType": "cabinet-minister",
+   "start": "2025-01-28",
+   "photo": "/people/scott-bessent.jpg"
+  }
+ ],
+ "GB": [
+  {
+   "name": "John Healey",
+   "slug": "john-healey",
+   "office": "Chancellor of the Exchequer",
+   "officeType": "cabinet-minister",
+   "start": "2026-07-20",
+   "photo": "/people/john-healey.jpg"
+  }
+ ],
+ "JM": [
+  {
+   "name": "Andrew Holness",
+   "slug": "andrew-holness",
+   "office": "Prime Minister of Jamaica",
+   "officeType": "head-of-government",
+   "start": "2016-03-03",
+   "photo": "/people/andrew-holness.jpg"
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "ulle-madise": {
+  "office": "President of Estonia",
+  "officeType": "head-of-state",
+  "jurisdiction": "Estonia",
+  "iso2": "EE",
+  "start": "2026-10-12",
+  "source": {
+   "tier": 2,
+   "label": "ERR: sworn in as president, 12 October 2026",
+   "url": "https://news.err.ee/1610163856/galleries-ulle-madise-sworn-in-as-president-of-estonia",
+   "retrieved": "2026-11-28"
+  }
+ }
+}
