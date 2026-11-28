@@ -57,5 +57,97 @@
    "url": "https://lcp.fr/actualites/l-economie-francaise-est-a-l-arret-et-ira-dans-le-mur-sans-un-redressement-budgetaire",
    "retrieved": "2026-11-28"
   }
+ },
+ "han-seong-sook": {
+  "office": "Prime Minister of South Korea",
+  "officeType": "head-of-government",
+  "jurisdiction": "South Korea",
+  "iso2": "KR",
+  "start": "2026-07-01",
+  "replaces": [
+   "President of South Korea"
+  ],
+  "biography": [
+   "Han Seong-sook became Prime Minister of South Korea on 1 July 2026, after the National Assembly confirmed her on 30 June 2026.",
+   "A former chief executive of Naver, Han was earlier Minister of SMEs and Startups, from July 2025.",
+   "Born on 20 June 1967."
+  ],
+  "photo": {
+   "src": "/people/han-seong-sook.jpg",
+   "width": 733,
+   "height": 977,
+   "alt": "Portrait of Han Seong-sook",
+   "licence": "KOGL Type 1",
+   "author": "대한민국 국회",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Prime_Minister_Han_Seong-sook_20260707.jpg"
+  },
+  "source": {
+   "tier": 2,
+   "label": "US News/Reuters: parliament confirms Han as prime minister",
+   "url": "https://www.usnews.com/news/world/articles/2026-06-30/south-korea-parliament-confirms-former-naver-ceo-han-seong-sook-as-prime-minister",
+   "retrieved": "2026-11-29"
+  }
+ },
+ "kim-min-seok": {
+  "office": "Prime Minister of South Korea",
+  "officeType": "head-of-government",
+  "jurisdiction": "South Korea",
+  "iso2": "KR",
+  "start": "2025-07-02",
+  "end": "2026-06-30",
+  "replaces": [
+   "Head of Government of South Korea"
+  ],
+  "biography": [
+   "Kim Min-seok was Prime Minister of South Korea from July 2025 until 30 June 2026, when he was succeeded by Han Seong-sook."
+  ],
+  "source": {
+   "tier": 2,
+   "label": "US News/Reuters: Han Seong-sook confirmed as prime minister",
+   "url": "https://www.usnews.com/news/world/articles/2026-06-30/south-korea-parliament-confirms-former-naver-ceo-han-seong-sook-as-prime-minister",
+   "retrieved": "2026-11-29"
+  }
+ },
+ "muhammad-bin-salman-bin-abd-al-aziz-al-saud": {
+  "office": "Crown Prince and Prime Minister of Saudi Arabia",
+  "officeType": "head-of-government",
+  "jurisdiction": "Saudi Arabia",
+  "iso2": "SA",
+  "start": "2022-09-27",
+  "replaces": [
+   "Head of Government of Saudi Arabia"
+  ],
+  "biography": [
+   "Mohammed bin Salman has been Prime Minister of Saudi Arabia since 27 September 2022 and Crown Prince since June 2017.",
+   "Born on 31 August 1985, he was Minister of Defence from 2015 to 2022."
+  ],
+  "photo": {
+   "src": "/people/muhammad-bin-salman-bin-abd-al-aziz-al-saud.jpg",
+   "width": 960,
+   "height": 1200,
+   "alt": "Portrait of Mohammed bin Salman",
+   "licence": "CC BY-SA 4.0",
+   "author": "وكالة الأنباء السعودية",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D8%B5%D9%88%D8%B1%D8%A9_%D8%A7%D9%84%D8%B1%D8%B3%D9%85%D9%8A%D8%A9_%D9%84%D9%84%D8%A3%D9%85%D9%8A%D8%B1_%D9%85%D8%AD%D9%85%D8%AF_%D8%A8%D9%86_%D8%B3%D9%84%D9%85%D8%A7%D9%86_%D8%A8%D9%86_%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B2%D9%8A%D8%B2_%D8%A2%D9%84_%D8%B3%D8%B9%D9%88%D8%AF_(%D9%85%D9%82%D8%B5%D9%88%D8%B5%D8%A9).jpg"
+  },
+  "source": {
+   "tier": 3,
+   "label": "Wikidata Q6892571: offices held",
+   "url": "https://www.wikidata.org/wiki/Q6892571",
+   "retrieved": "2026-11-29"
+  }
+ },
+ "anton-siluanov": {
+  "office": "Deputy Prime Minister and Minister of Finance of Russia",
+  "officeType": "cabinet-minister",
+  "jurisdiction": "Russia",
+  "iso2": "RU",
+  "start": "2026-10-22",
+  "source": {
+   "tier": 2,
+   "label": "Anadolu: Putin appoints new government members, 22 October 2026",
+   "url": "https://aa.com.tr/en/eurasia/putin-appoints-5-new-government-members-in-russian-cabinet-reshuffle/4097357",
+   "retrieved": "2026-11-29"
+  }
  }
 }

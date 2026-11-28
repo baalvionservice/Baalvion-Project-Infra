@@ -255,5 +255,161 @@
    "start": "2025-01-01",
    "photo": "/people/gabriel-galipolo.jpg"
   }
+ ],
+ "RU": [
+  {
+   "name": "Vladimir Putin",
+   "slug": "vladimir-putin",
+   "office": "President of Russia",
+   "officeType": "head-of-state",
+   "start": "2012-05-07",
+   "photo": "/people/vladimir-putin.jpg"
+  },
+  {
+   "name": "Mikhail Mishustin",
+   "slug": "mikhail-mishustin",
+   "office": "Prime Minister of Russia",
+   "officeType": "head-of-government",
+   "start": "2020-01-16",
+   "photo": "/people/mikhail-mishustin.jpg"
+  },
+  {
+   "name": "Anton Siluanov",
+   "slug": "anton-siluanov",
+   "office": "Deputy Prime Minister and Minister of Finance",
+   "officeType": "cabinet-minister",
+   "photo": "/people/anton-siluanov.jpg"
+  },
+  {
+   "name": "Sergey Lavrov",
+   "slug": "sergey-lavrov",
+   "office": "Minister of Foreign Affairs",
+   "officeType": "cabinet-minister",
+   "start": "2004-03-09",
+   "photo": "/people/sergey-lavrov.jpg"
+  },
+  {
+   "name": "Elvira Nabiullina",
+   "slug": "elvira-nabiullina",
+   "office": "Governor of the Bank of Russia",
+   "officeType": "central-bank",
+   "start": "2013-06-24",
+   "photo": "/people/elvira-nabiullina.jpg"
+  }
+ ],
+ "ZA": [
+  {
+   "name": "Cyril Ramaphosa",
+   "slug": "cyril-ramaphosa",
+   "office": "President of South Africa",
+   "officeType": "head-of-state",
+   "start": "2018-02-15",
+   "photo": "/people/cyril-ramaphosa.jpg"
+  },
+  {
+   "name": "Enoch Godongwana",
+   "slug": "enoch-godongwana",
+   "office": "Minister of Finance",
+   "officeType": "cabinet-minister",
+   "start": "2021-08-05",
+   "photo": "/people/enoch-godongwana.jpg"
+  },
+  {
+   "name": "Ronald Lamola",
+   "slug": "ronald-lamola",
+   "office": "Minister of International Relations and Cooperation",
+   "officeType": "cabinet-minister",
+   "start": "2024-07-03",
+   "photo": "/people/ronald-lamola.jpg"
+  },
+  {
+   "name": "Lesetja Kganyago",
+   "slug": "lesetja-kganyago",
+   "office": "Governor of the South African Reserve Bank",
+   "officeType": "central-bank",
+   "start": "2014-11-09",
+   "photo": "/people/lesetja-kganyago.jpg"
+  }
+ ],
+ "SA": [
+  {
+   "name": "Salman bin Abdulaziz Al Saud",
+   "slug": "salman-bin-abdulaziz-al-saud",
+   "office": "King of Saudi Arabia",
+   "officeType": "head-of-state",
+   "start": "2015-01-23",
+   "photo": "/people/salman-bin-abdulaziz-al-saud.jpg"
+  },
+  {
+   "name": "Mohammed bin Salman",
+   "slug": "muhammad-bin-salman-bin-abd-al-aziz-al-saud",
+   "office": "Crown Prince and Prime Minister",
+   "officeType": "head-of-government",
+   "start": "2022-09-27",
+   "photo": "/people/muhammad-bin-salman-bin-abd-al-aziz-al-saud.jpg"
+  },
+  {
+   "name": "Mohammed Al-Jadaan",
+   "slug": "mohammed-al-jadaan",
+   "office": "Minister of Finance",
+   "officeType": "cabinet-minister",
+   "photo": "/people/mohammed-al-jadaan.jpg"
+  },
+  {
+   "name": "Faisal bin Farhan",
+   "slug": "faisal-bin-farhan",
+   "office": "Minister of Foreign Affairs",
+   "officeType": "cabinet-minister",
+   "start": "2019-10-23",
+   "photo": "/people/faisal-bin-farhan.jpg"
+  },
+  {
+   "name": "Ayman Al-Sayari",
+   "slug": "ayman-al-sayari",
+   "office": "Governor of the Saudi Central Bank",
+   "officeType": "central-bank",
+   "start": "2023-02-02"
+  }
+ ],
+ "KR": [
+  {
+   "name": "Lee Jae-myung",
+   "slug": "lee-jae-myung",
+   "office": "President of South Korea",
+   "officeType": "head-of-state",
+   "start": "2025-06-04",
+   "photo": "/people/lee-jae-myung.jpg"
+  },
+  {
+   "name": "Han Seong-sook",
+   "slug": "han-seong-sook",
+   "office": "Prime Minister of South Korea",
+   "officeType": "head-of-government",
+   "start": "2026-07-01",
+   "photo": "/people/han-seong-sook.jpg"
+  },
+  {
+   "name": "Lee Hyoung-il",
+   "slug": "lee-hyoung-il",
+   "office": "Deputy Prime Minister and Minister of Economy and Finance",
+   "officeType": "cabinet-minister",
+   "photo": "/people/lee-hyoung-il.jpg"
+  },
+  {
+   "name": "Cho Hyun",
+   "slug": "cho-hyun",
+   "office": "Minister of Foreign Affairs",
+   "officeType": "cabinet-minister",
+   "start": "2025-07-19",
+   "photo": "/people/cho-hyun.jpg"
+  },
+  {
+   "name": "Hyun Song Shin",
+   "slug": "shin-hyun-song",
+   "office": "Governor of the Bank of Korea",
+   "officeType": "central-bank",
+   "start": "2026-04-21",
+   "photo": "/people/shin-hyun-song.jpg"
+  }
  ]
 }

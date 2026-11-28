@@ -738,5 +738,436 @@
   "reviewStatus": "unreviewed",
   "createdAt": "2026-11-28T00:00:00Z",
   "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-enoch-godongwana",
+  "name": "Enoch Godongwana",
+  "fullName": "Enoch Godongwana",
+  "slug": "enoch-godongwana",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "Minister of Finance of South Africa.",
+  "tags": [
+   "za",
+   "government"
+  ],
+  "country": "South Africa",
+  "nationality": "South Africa",
+  "positions": [
+   {
+    "office": "Minister of Finance of South Africa",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "South Africa",
+    "iso2": "ZA",
+    "start": "2021-08-05"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "Mail & Guardian: medium-term budget, 21 October 2026",
+    "url": "https://mg.co.za/news/south-africa/2026-10-21-budget-2026-godongwana-announces-r10bn-in-temporary-fuel-relief/",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q16746658: personal details",
+    "url": "https://www.wikidata.org/wiki/Q16746658",
+    "retrieved": "2026-11-29"
+   }
+  ],
+  "wikidataId": "Q16746658",
+  "birthDate": "1957-06-09",
+  "photo": {
+   "src": "/people/enoch-godongwana.jpg",
+   "width": 360,
+   "height": 450,
+   "alt": "Portrait of Enoch Godongwana",
+   "licence": "CC BY 2.0",
+   "author": "US Embassy South Africa",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:SA_Finance_Minister_Godongwana_with_US_Treasury_Secretary_Yellen_in_2022.jpg"
+  },
+  "biography": [
+   "Enoch Godongwana has been South Africa’s Minister of Finance since 5 August 2021.",
+   "Godongwana tabled the 2026 Medium-Term Budget Policy Statement on 21 October 2026.",
+   "Born on 9 June 1957."
+  ],
+  "lastVerified": "2026-11-29",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-06",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-29T00:00:00Z",
+  "updatedAt": "2026-11-29T00:00:00Z"
+ },
+ {
+  "id": "person-ronald-lamola",
+  "name": "Ronald Lamola",
+  "fullName": "Ronald Lamola",
+  "slug": "ronald-lamola",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "Minister of International Relations and Cooperation of South Africa.",
+  "tags": [
+   "za",
+   "government"
+  ],
+  "country": "South Africa",
+  "nationality": "South Africa",
+  "positions": [
+   {
+    "office": "Minister of International Relations and Cooperation of South Africa",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "South Africa",
+    "iso2": "ZA",
+    "start": "2024-07-03"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "South African Government: minister’s contact page",
+    "url": "https://www.gov.za/about-government/contact-directory/international-relations-and-cooperation-ministry/ronald-lamola",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 1,
+    "label": "DIRCO: media statements, November 2026",
+    "url": "https://dirco.gov.za/media-statement/",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q1718291: personal details",
+    "url": "https://www.wikidata.org/wiki/Q1718291",
+    "retrieved": "2026-11-29"
+   }
+  ],
+  "wikidataId": "Q1718291",
+  "birthDate": "1983-11-21",
+  "photo": {
+   "src": "/people/ronald-lamola.jpg",
+   "width": 960,
+   "height": 1270,
+   "alt": "Portrait of Ronald Lamola",
+   "licence": "CC BY-SA 3.0",
+   "author": "Garyvdm",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ronald_Lamola_(cropped).jpg"
+  },
+  "biography": [
+   "Ronald Lamola became South Africa’s Minister of International Relations and Cooperation in July 2024, succeeding Naledi Pandor.",
+   "Lamola was previously Minister of Justice and Correctional Services.",
+   "Born on 21 November 1983."
+  ],
+  "lastVerified": "2026-11-29",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-06",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-29T00:00:00Z",
+  "updatedAt": "2026-11-29T00:00:00Z"
+ },
+ {
+  "id": "person-mohammed-al-jadaan",
+  "name": "Mohammed Al-Jadaan",
+  "fullName": "Mohammed Al-Jadaan",
+  "slug": "mohammed-al-jadaan",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "Minister of Finance of Saudi Arabia.",
+  "tags": [
+   "sa",
+   "government"
+  ],
+  "country": "Saudi Arabia",
+  "nationality": "Saudi Arabia",
+  "positions": [
+   {
+    "office": "Minister of Finance of Saudi Arabia",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "Saudi Arabia",
+    "iso2": "SA"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "Asharq Al-Awsat: IMF–World Bank meetings, October 2026",
+    "url": "https://english.aawsat.com/business/5328905-minister-finance-leads-saudi-delegation-2026-imf-world-bank-annual-meetings",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q28715686: personal details",
+    "url": "https://www.wikidata.org/wiki/Q28715686",
+    "retrieved": "2026-11-29"
+   }
+  ],
+  "wikidataId": "Q28715686",
+  "photo": {
+   "src": "/people/mohammed-al-jadaan.jpg",
+   "width": 410,
+   "height": 670,
+   "alt": "Portrait of Mohammed Al-Jadaan",
+   "licence": "Public domain",
+   "author": "United States Secretary of the Treasury",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mohammed_al-Jadaan_at_2018_World_Economic_Forum_2023.jpg"
+  },
+  "biography": [
+   "Mohammed Al-Jadaan has been Saudi Arabia’s Minister of Finance since November 2016.",
+   "Al-Jadaan led the Saudi delegation to the IMF and World Bank annual meetings in October 2026."
+  ],
+  "lastVerified": "2026-11-29",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-06",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-29T00:00:00Z",
+  "updatedAt": "2026-11-29T00:00:00Z"
+ },
+ {
+  "id": "person-ayman-al-sayari",
+  "name": "Ayman Al-Sayari",
+  "fullName": "Ayman Al-Sayari",
+  "slug": "ayman-al-sayari",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Governor of the Saudi Central Bank.",
+  "tags": [
+   "sa",
+   "government"
+  ],
+  "country": "Saudi Arabia",
+  "nationality": "Saudi Arabia",
+  "positions": [
+   {
+    "office": "Governor of the Saudi Central Bank",
+    "officeType": "central-bank",
+    "jurisdiction": "Saudi Arabia",
+    "iso2": "SA",
+    "start": "2023-02-02"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "Asharq Al-Awsat: appointment as governor",
+    "url": "https://english.aawsat.com/node/4133866",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 2,
+    "label": "Saudi Gazette: governor at the IMF, October 2026",
+    "url": "https://saudigazette.com.sa/article/665524/saudi-arabia/saudi-economy-resilient-amid-middle-east-conflict-sama-governor-tells-imf",
+    "retrieved": "2026-11-29"
+   }
+  ],
+  "biography": [
+   "Ayman Al-Sayari was appointed Governor of the Saudi Central Bank by royal order on 2 February 2023.",
+   "Al-Sayari was earlier the bank’s Vice Governor."
+  ],
+  "lastVerified": "2026-11-29",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-06",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-29T00:00:00Z",
+  "updatedAt": "2026-11-29T00:00:00Z"
+ },
+ {
+  "id": "person-lee-hyoung-il",
+  "name": "Lee Hyoung-il",
+  "fullName": "Lee Hyoung-il",
+  "slug": "lee-hyoung-il",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "Deputy Prime Minister and Minister of Economy and Finance of South Korea.",
+  "tags": [
+   "kr",
+   "government"
+  ],
+  "country": "South Korea",
+  "nationality": "South Korea",
+  "positions": [
+   {
+    "office": "Deputy Prime Minister and Minister of Economy and Finance of South Korea",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "South Korea",
+    "iso2": "KR"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "Korea Times: cabinet reshuffle, 30 August 2026",
+    "url": "https://www.koreatimes.co.kr/southkorea/politics/20260830/lee-nominates-6-ministers-in-cabinet-reshuffle",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 2,
+    "label": "Korea Herald: finance minister briefing, November 2026",
+    "url": "https://www.koreaherald.com/article/10946238",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q135011885: personal details",
+    "url": "https://www.wikidata.org/wiki/Q135011885",
+    "retrieved": "2026-11-29"
+   }
+  ],
+  "wikidataId": "Q135011885",
+  "photo": {
+   "src": "/people/lee-hyoung-il.jpg",
+   "width": 226,
+   "height": 265,
+   "alt": "Portrait of Lee Hyoung-il",
+   "licence": "KOGL Type 1",
+   "author": "Office of the President of the Republic of Korea/Lee Jae-myung",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E6%9D%8E%E7%82%AF%E6%97%A5%E7%85%A7%E7%89%87.jpg"
+  },
+  "biography": [
+   "Lee Hyoung-il became South Korea’s Deputy Prime Minister and Minister of Economy and Finance in September 2026, after his nomination on 30 August 2026.",
+   "Lee was previously the ministry’s First Vice Minister."
+  ],
+  "lastVerified": "2026-11-29",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-06",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-29T00:00:00Z",
+  "updatedAt": "2026-11-29T00:00:00Z"
+ },
+ {
+  "id": "person-cho-hyun",
+  "name": "Cho Hyun",
+  "fullName": "Cho Hyun",
+  "slug": "cho-hyun",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "Minister of Foreign Affairs of South Korea.",
+  "tags": [
+   "kr",
+   "government"
+  ],
+  "country": "South Korea",
+  "nationality": "South Korea",
+  "positions": [
+   {
+    "office": "Minister of Foreign Affairs of South Korea",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "South Korea",
+    "iso2": "KR",
+    "start": "2025-07-19"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "UPI: foreign minister to meet Wang Yi, November 2026",
+    "url": "https://www.upi.com/Top_News/World-News/2026/11/12/china-cho-hyun/9601794533128/",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 2,
+    "label": "Urgent.news: before his departure, 26 November 2026",
+    "url": "https://urgent.news/2026/11/26/fm-cho-calls-for-bipartisan-support-for-foreign-policy-ahead-of-21928301",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q31178872: personal details",
+    "url": "https://www.wikidata.org/wiki/Q31178872",
+    "retrieved": "2026-11-29"
+   }
+  ],
+  "wikidataId": "Q31178872",
+  "birthDate": "1957-11-30",
+  "photo": {
+   "src": "/people/cho-hyun.jpg",
+   "width": 756,
+   "height": 1004,
+   "alt": "Portrait of Cho Hyun",
+   "licence": "KOGL Type 1",
+   "author": "대한민국 국회",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cho_Hyun_2025_(cropped).jpg"
+  },
+  "biography": [
+   "Cho Hyun has been South Korea’s Minister of Foreign Affairs since July 2025.",
+   "In November 2026 President Lee Jae-myung nominated Lim Woong-soon to succeed him.",
+   "Born on 30 November 1957."
+  ],
+  "lastVerified": "2026-11-29",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-06",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-29T00:00:00Z",
+  "updatedAt": "2026-11-29T00:00:00Z"
+ },
+ {
+  "id": "person-shin-hyun-song",
+  "name": "Hyun Song Shin",
+  "fullName": "Hyun Song Shin",
+  "slug": "shin-hyun-song",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Governor of the Bank of Korea.",
+  "tags": [
+   "kr",
+   "government"
+  ],
+  "country": "South Korea",
+  "nationality": "South Korea",
+  "positions": [
+   {
+    "office": "Governor of the Bank of Korea",
+    "officeType": "central-bank",
+    "jurisdiction": "South Korea",
+    "iso2": "KR",
+    "start": "2026-04-21"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "BIS: statement on the appointment",
+    "url": "https://www.bis.org/media-releases/20260420-statement-appointment-hyun-song-shin-governor-bank-korea",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 2,
+    "label": "Asia Business Daily: inauguration",
+    "url": "https://www.asiae.co.kr/en/article/2026042109561100473",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q5962488: personal details",
+    "url": "https://www.wikidata.org/wiki/Q5962488",
+    "retrieved": "2026-11-29"
+   }
+  ],
+  "wikidataId": "Q5962488",
+  "photo": {
+   "src": "/people/shin-hyun-song.jpg",
+   "width": 960,
+   "height": 1200,
+   "alt": "Portrait of Hyun Song Shin",
+   "licence": "CC BY 2.0",
+   "author": "G20 Argentina",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hyun_Song_Shin,_deputy_del_Banco_de_Pagos_Internacionales_-_D%C3%ADa_2_-_3era_reuni%C3%B3n_de_ministros_de_Finanzas_y_Presidentes_de_Bancos_Centrales_(cropped).jpg"
+  },
+  "biography": [
+   "Hyun Song Shin took office as the 28th Governor of the Bank of Korea on 21 April 2026; his term runs to April 2030.",
+   "Shin had worked at the Bank for International Settlements for 12 years, succeeding Rhee Chang-yong at the Bank of Korea."
+  ],
+  "lastVerified": "2026-11-29",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-06",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-29T00:00:00Z",
+  "updatedAt": "2026-11-29T00:00:00Z"
  }
 ]

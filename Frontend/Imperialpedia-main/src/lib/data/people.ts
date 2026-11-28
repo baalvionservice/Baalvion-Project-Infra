@@ -1,4 +1,4 @@
-import type { PersonEntity, PersonPosition, PersonSource } from '@/types/person';
+import type { PersonEntity, PersonPhoto, PersonPosition, PersonSource } from '@/types/person';
 import narendraModi from '@/data/people/narendra-modi.json';
 import indiaLeaders from '@/data/people/india-leaders.json';
 import draftedBiographies from '@/data/people-biographies.json';
@@ -61,6 +61,7 @@ type PositionUpdate = PersonPosition & {
   /** Titles of earlier offices that the new one supersedes. */
   replaces?: string[];
   biography?: string[];
+  photo?: PersonPhoto;
 };
 
 /** Draft biographies replace the stored text and hold the page back until an editor approves it. */
@@ -78,13 +79,14 @@ const PEOPLE: PersonEntity[] = MERGED.map((stored) => {
     : stored;
   const update = (positionUpdates as unknown as Record<string, PositionUpdate>)[person.slug];
   if (update) {
-    const { source, replaces, biography, ...position } = update;
+    const { source, replaces, biography, photo, ...position } = update;
     return {
       ...person,
       // Replaced offices have no confirmed end date, so they leave the timeline.
       positions: [position, ...person.positions.filter((p) => !replaces?.includes(p.office))],
-      description: `${position.office}.`,
+      description: position.end ? `Former ${position.office}.` : `${position.office}.`,
       biography: biography ?? person.biography,
+      photo: photo ?? person.photo,
       // Both were recorded for the previous office.
       officeHistory: undefined,
       relatedPeople: undefined,

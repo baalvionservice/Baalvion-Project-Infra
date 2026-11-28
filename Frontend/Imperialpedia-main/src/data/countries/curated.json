@@ -1437,5 +1437,573 @@
   "hideStaffTable": true,
   "hideOverview": true,
   "officialLanguage": "Portuguese"
+ },
+ "RU": {
+  "checked": "2026-11-29",
+  "latest": [
+   {
+    "label": "Key rate",
+    "value": "14.00%",
+    "period": "Held on 23 October 2026",
+    "source": "Bank of Russia",
+    "url": "https://www.cbr.ru/eng/press/keypr/"
+   },
+   {
+    "label": "Consumer inflation",
+    "value": "6.9%",
+    "period": "October 2026, year on year (6.87%)",
+    "source": "Rosstat, via TASS",
+    "url": "https://tass.com/economy/2224837"
+   },
+   {
+    "label": "Real GDP growth",
+    "value": "1.0%",
+    "period": "July to September 2026 on a year earlier, first estimate",
+    "source": "Rosstat, via Interfax",
+    "url": "https://interfax.com/newsroom/top-stories/119909/"
+   },
+   {
+    "label": "Roubles per US dollar",
+    "value": "82.27",
+    "period": "Bank of Russia official rate for 28 November 2026",
+    "source": "Bank of Russia",
+    "url": "https://www.cbr.ru/eng/currency_base/daily/"
+   }
+  ],
+  "charts": [
+   {
+    "title": "Real GDP growth",
+    "unit": "% a year",
+    "indicator": "NY.GDP.MKTP.KD.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": -2.0
+     },
+     {
+      "year": "2016",
+      "value": 0.2
+     },
+     {
+      "year": "2017",
+      "value": 1.8
+     },
+     {
+      "year": "2018",
+      "value": 2.8
+     },
+     {
+      "year": "2019",
+      "value": 2.2
+     },
+     {
+      "year": "2020",
+      "value": -2.7
+     },
+     {
+      "year": "2021",
+      "value": 5.9
+     },
+     {
+      "year": "2022",
+      "value": -1.4
+     },
+     {
+      "year": "2023",
+      "value": 4.1
+     },
+     {
+      "year": "2024",
+      "value": 4.9
+     },
+     {
+      "year": "2025",
+      "value": 1.0
+     }
+    ]
+   },
+   {
+    "title": "Consumer price inflation",
+    "unit": "% a year",
+    "indicator": "FP.CPI.TOTL.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 15.5
+     },
+     {
+      "year": "2016",
+      "value": 7.0
+     },
+     {
+      "year": "2017",
+      "value": 3.7
+     },
+     {
+      "year": "2018",
+      "value": 2.9
+     },
+     {
+      "year": "2019",
+      "value": 4.5
+     },
+     {
+      "year": "2020",
+      "value": 3.4
+     },
+     {
+      "year": "2021",
+      "value": 6.7
+     },
+     {
+      "year": "2022",
+      "value": 13.7
+     },
+     {
+      "year": "2023",
+      "value": 5.9
+     },
+     {
+      "year": "2024",
+      "value": 8.4
+     },
+     {
+      "year": "2025",
+      "value": 8.7
+     }
+    ]
+   }
+  ],
+  "chartsUpdated": "2026-11-11",
+  "leaderSlugs": [],
+  "hideStaffTable": true,
+  "hideOverview": true,
+  "officialLanguage": "Russian"
+ },
+ "ZA": {
+  "checked": "2026-11-29",
+  "latest": [
+   {
+    "label": "Repo rate",
+    "value": "7.25%",
+    "period": "Held on 19 November 2026",
+    "source": "South African Reserve Bank, via Mail & Guardian",
+    "url": "https://mg.co.za/news/south-africa/2026-11-19-reserve-bank-holds-rates-at-7-25-as-mpc-split-over-possible-hike/"
+   },
+   {
+    "label": "Consumer inflation",
+    "value": "5.2%",
+    "period": "October 2026, year on year",
+    "source": "Statistics South Africa",
+    "url": "https://www.statssa.gov.za/publications/P0141/P0141October2026.pdf"
+   },
+   {
+    "label": "Real GDP growth",
+    "value": "−0.2%",
+    "period": "April to June 2026 on the previous quarter",
+    "source": "Statistics South Africa",
+    "url": "https://www.statssa.gov.za/publications/P0441/Press%20release%20-%20Q2%202026.pdf"
+   },
+   {
+    "label": "Rand per US dollar",
+    "value": "17.34",
+    "period": "Calculated from ECB reference rates of 27 November 2026",
+    "source": "European Central Bank",
+    "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+   }
+  ],
+  "charts": [
+   {
+    "title": "Real GDP growth",
+    "unit": "% a year",
+    "indicator": "NY.GDP.MKTP.KD.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 1.3
+     },
+     {
+      "year": "2016",
+      "value": 0.7
+     },
+     {
+      "year": "2017",
+      "value": 1.2
+     },
+     {
+      "year": "2018",
+      "value": 1.6
+     },
+     {
+      "year": "2019",
+      "value": 0.3
+     },
+     {
+      "year": "2020",
+      "value": -6.2
+     },
+     {
+      "year": "2021",
+      "value": 4.9
+     },
+     {
+      "year": "2022",
+      "value": 2.1
+     },
+     {
+      "year": "2023",
+      "value": 0.8
+     },
+     {
+      "year": "2024",
+      "value": 0.5
+     },
+     {
+      "year": "2025",
+      "value": 1.1
+     }
+    ]
+   },
+   {
+    "title": "Consumer price inflation",
+    "unit": "% a year",
+    "indicator": "FP.CPI.TOTL.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 4.5
+     },
+     {
+      "year": "2016",
+      "value": 6.6
+     },
+     {
+      "year": "2017",
+      "value": 5.2
+     },
+     {
+      "year": "2018",
+      "value": 4.5
+     },
+     {
+      "year": "2019",
+      "value": 4.1
+     },
+     {
+      "year": "2020",
+      "value": 3.2
+     },
+     {
+      "year": "2021",
+      "value": 4.6
+     },
+     {
+      "year": "2022",
+      "value": 7.0
+     },
+     {
+      "year": "2023",
+      "value": 6.1
+     },
+     {
+      "year": "2024",
+      "value": 4.4
+     },
+     {
+      "year": "2025",
+      "value": 3.2
+     }
+    ]
+   }
+  ],
+  "chartsUpdated": "2026-11-11",
+  "leaderSlugs": [],
+  "hideStaffTable": true,
+  "hideOverview": true,
+  "officialLanguage": "12 official languages, including isiZulu, isiXhosa, Afrikaans and English"
+ },
+ "SA": {
+  "checked": "2026-11-29",
+  "latest": [
+   {
+    "label": "Repo rate",
+    "value": "4.50%",
+    "period": "Raised by 0.25 points on 16 September 2026",
+    "source": "Saudi Central Bank",
+    "url": "https://www.sama.gov.sa/en-us/MediaCenter/News/Pages/news-1169.aspx"
+   },
+   {
+    "label": "Consumer inflation",
+    "value": "1.7%",
+    "period": "October 2026, year on year",
+    "source": "General Authority for Statistics",
+    "url": "https://www.stats.gov.sa/documents/20117/2435267/CPI-Oct+2026-EN.pdf/c2c30be0-d6cf-76df-a421-e9628787ca0b?t=1794389377646"
+   },
+   {
+    "label": "Real GDP growth",
+    "value": "−3.8%",
+    "period": "July to September 2026 on a year earlier, flash estimate; oil activity −20.4%",
+    "source": "General Authority for Statistics, via Investing.com",
+    "url": "https://www.investing.com/news/economic-indicators/saudi-arabias-gdp-falls-38-in-third-quarter-93CH-4991085"
+   },
+   {
+    "label": "Riyals per US dollar",
+    "value": "3.75",
+    "period": "Fixed exchange rate",
+    "source": "Saudi Central Bank",
+    "url": "https://www.sama.gov.sa/en-US/Pages/default.aspx"
+   }
+  ],
+  "charts": [
+   {
+    "title": "Real GDP growth",
+    "unit": "% a year",
+    "indicator": "NY.GDP.MKTP.KD.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 4.7
+     },
+     {
+      "year": "2016",
+      "value": 1.7
+     },
+     {
+      "year": "2017",
+      "value": 1.2
+     },
+     {
+      "year": "2018",
+      "value": 3.2
+     },
+     {
+      "year": "2019",
+      "value": 1.7
+     },
+     {
+      "year": "2020",
+      "value": -3.8
+     },
+     {
+      "year": "2021",
+      "value": 6.5
+     },
+     {
+      "year": "2022",
+      "value": 12.0
+     },
+     {
+      "year": "2023",
+      "value": 0.5
+     },
+     {
+      "year": "2024",
+      "value": 2.6
+     },
+     {
+      "year": "2025",
+      "value": 4.5
+     }
+    ]
+   },
+   {
+    "title": "Consumer price inflation",
+    "unit": "% a year",
+    "indicator": "FP.CPI.TOTL.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 1.2
+     },
+     {
+      "year": "2016",
+      "value": 2.9
+     },
+     {
+      "year": "2017",
+      "value": -0.9
+     },
+     {
+      "year": "2018",
+      "value": 2.5
+     },
+     {
+      "year": "2019",
+      "value": -2.0
+     },
+     {
+      "year": "2020",
+      "value": 3.2
+     },
+     {
+      "year": "2021",
+      "value": 3.1
+     },
+     {
+      "year": "2022",
+      "value": 2.5
+     },
+     {
+      "year": "2023",
+      "value": 2.5
+     },
+     {
+      "year": "2024",
+      "value": 1.5
+     },
+     {
+      "year": "2025",
+      "value": 2.0
+     }
+    ]
+   }
+  ],
+  "chartsUpdated": "2026-11-11",
+  "leaderSlugs": [],
+  "hideStaffTable": true,
+  "hideOverview": true,
+  "officialLanguage": "Arabic"
+ },
+ "KR": {
+  "checked": "2026-11-29",
+  "latest": [
+   {
+    "label": "Base rate",
+    "value": "3.25%",
+    "period": "Raised by 0.25 points on 26 November 2026",
+    "source": "Bank of Korea, via SBS",
+    "url": "https://news.sbs.co.kr/english/article.do?news_id=N1008864381"
+   },
+   {
+    "label": "Consumer inflation",
+    "value": "2.8%",
+    "period": "October 2026, year on year",
+    "source": "Statistics Korea, via Nocut News",
+    "url": "https://en.nocutnews.co.kr/news/6601041"
+   },
+   {
+    "label": "Real GDP growth",
+    "value": "1.0%",
+    "period": "July to September 2026 on the previous quarter, advance estimate",
+    "source": "Bank of Korea, via JoongAng Daily",
+    "url": "https://www.koreajoongangdaily.com/business/koreas-gdp-expands-1-in-q3-on-strong-exports-investment-bok/12939633"
+   },
+   {
+    "label": "Won per US dollar",
+    "value": "1,335",
+    "period": "Calculated from ECB reference rates of 27 November 2026",
+    "source": "European Central Bank",
+    "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+   }
+  ],
+  "charts": [
+   {
+    "title": "Real GDP growth",
+    "unit": "% a year",
+    "indicator": "NY.GDP.MKTP.KD.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 2.9
+     },
+     {
+      "year": "2016",
+      "value": 3.2
+     },
+     {
+      "year": "2017",
+      "value": 3.4
+     },
+     {
+      "year": "2018",
+      "value": 3.2
+     },
+     {
+      "year": "2019",
+      "value": 2.3
+     },
+     {
+      "year": "2020",
+      "value": -0.7
+     },
+     {
+      "year": "2021",
+      "value": 4.6
+     },
+     {
+      "year": "2022",
+      "value": 2.7
+     },
+     {
+      "year": "2023",
+      "value": 1.6
+     },
+     {
+      "year": "2024",
+      "value": 2.0
+     },
+     {
+      "year": "2025",
+      "value": 1.0
+     }
+    ]
+   },
+   {
+    "title": "Consumer price inflation",
+    "unit": "% a year",
+    "indicator": "FP.CPI.TOTL.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 0.7
+     },
+     {
+      "year": "2016",
+      "value": 1.0
+     },
+     {
+      "year": "2017",
+      "value": 1.9
+     },
+     {
+      "year": "2018",
+      "value": 1.5
+     },
+     {
+      "year": "2019",
+      "value": 0.4
+     },
+     {
+      "year": "2020",
+      "value": 0.5
+     },
+     {
+      "year": "2021",
+      "value": 2.5
+     },
+     {
+      "year": "2022",
+      "value": 5.1
+     },
+     {
+      "year": "2023",
+      "value": 3.6
+     },
+     {
+      "year": "2024",
+      "value": 2.3
+     },
+     {
+      "year": "2025",
+      "value": 2.1
+     }
+    ]
+   }
+  ],
+  "chartsUpdated": "2026-11-11",
+  "leaderSlugs": [],
+  "hideStaffTable": true,
+  "hideOverview": true,
+  "officialLanguage": "Korean"
  }
 }
