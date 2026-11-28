@@ -24,6 +24,7 @@ Frontend/*
 !Frontend/auth.baalvion.com
 !Frontend/baalvionstack.com
 !Frontend/canwemarry.baalvion.com
+!Frontend/community.marketunderworld.com
 !Frontend/dashboard.baalvion.com
 !Frontend/jobs.baalvion.com
 !Frontend/lawelitenetwork.com
@@ -50,6 +51,11 @@ Frontend/baalvionstack.com/.turbo
 Frontend/canwemarry.baalvion.com/node_modules
 Frontend/canwemarry.baalvion.com/.next
 Frontend/canwemarry.baalvion.com/.turbo
+Frontend/community.marketunderworld.com/node_modules
+Frontend/community.marketunderworld.com/.next
+Frontend/community.marketunderworld.com/.turbo
+Frontend/community.marketunderworld.com/.open-next
+Frontend/community.marketunderworld.com/.wrangler
 Frontend/dashboard.baalvion.com/node_modules
 Frontend/dashboard.baalvion.com/.next
 Frontend/dashboard.baalvion.com/.turbo
@@ -92,6 +98,10 @@ Frontend/baalvionstack.com/.env.*.local
 Frontend/canwemarry.baalvion.com/.env
 Frontend/canwemarry.baalvion.com/.env.local
 Frontend/canwemarry.baalvion.com/.env.*.local
+Frontend/community.marketunderworld.com/.env
+Frontend/community.marketunderworld.com/.env.local
+Frontend/community.marketunderworld.com/.env.*.local
+Frontend/community.marketunderworld.com/.dev.vars
 Frontend/dashboard.baalvion.com/.env
 Frontend/dashboard.baalvion.com/.env.local
 Frontend/dashboard.baalvion.com/.env.*.local
