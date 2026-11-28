@@ -1,3 +1,12 @@
+import Link from "next/link";
+
+import companyProfiles from "@/data/company-profiles.json";
+
+/** Symbol to page address, for the companies that have their own page. */
+const PROFILE_BY_SYMBOL = new Map(
+  Object.entries(companyProfiles).map(([slug, company]) => [company.symbol, slug]),
+);
+
 /** The members of a country's benchmark index, grouped by the exchange's own industry labels. */
 
 export interface IndexCompanyList {
@@ -52,7 +61,13 @@ export function IndexCompanies({
               <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
                 {companies.map((c) => (
                   <li key={c.symbol}>
-                    <span className="font-semibold text-foreground">{c.name}</span>
+                    {PROFILE_BY_SYMBOL.has(c.symbol) ? (
+                      <Link href={`/companies/${PROFILE_BY_SYMBOL.get(c.symbol)}`} className="font-semibold text-primary underline">
+                        {c.name}
+                      </Link>
+                    ) : (
+                      <span className="font-semibold text-foreground">{c.name}</span>
+                    )}
                     <span className="ml-1.5 text-xs text-muted-foreground">{c.symbol}</span>
                   </li>
                 ))}

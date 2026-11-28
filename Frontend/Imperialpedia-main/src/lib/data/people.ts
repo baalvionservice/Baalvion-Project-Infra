@@ -1,6 +1,7 @@
 import type { PersonEntity } from '@/types/person';
 import narendraModi from '@/data/people/narendra-modi.json';
 import indiaLeaders from '@/data/people/india-leaders.json';
+import draftedBiographies from '@/data/people-biographies.json';
 import generated from '@/data/people/generated.json';
 import institutions from '@/data/people/institutions.json';
 import business from '@/data/people/business.json';
@@ -41,7 +42,7 @@ const SYNCED = [
 // One person can appear in more than one sync (an EU commissioner who is also a
 // national minister); first wins, and curated always outranks both.
 const seenSynced = new Set<string>();
-const PEOPLE: PersonEntity[] = [
+const MERGED: PersonEntity[] = [
   ...CURATED,
   ...SYNCED.filter((p) => {
     if (curatedSlugs.has(p.slug) || seenSynced.has(p.slug)) return false;
@@ -49,6 +50,19 @@ const PEOPLE: PersonEntity[] = [
     return true;
   }),
 ];
+
+/** Draft biographies replace the stored text and hold the page back until an editor approves it. */
+const drafts = draftedBiographies as unknown as Record<string, Partial<PersonEntity>>;
+const PEOPLE: PersonEntity[] = MERGED.map((person) => {
+  const draft = drafts[person.slug];
+  if (!draft) return person;
+  return {
+    ...person,
+    ...draft,
+    sources: [...person.sources, ...(draft.sources ?? [])],
+    reviewStatus: 'unreviewed',
+  };
+});
 
 export function listPeople(): PersonEntity[] {
   return PEOPLE;

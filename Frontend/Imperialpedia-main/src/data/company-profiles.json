@@ -1,0 +1,737 @@
+{
+ "reliance-industries": {
+  "name": "Reliance Industries",
+  "legalName": "Reliance Industries Limited",
+  "symbol": "RELIANCE",
+  "exchange": "NSE",
+  "industry": "Oil Gas & Consumable Fuels",
+  "headquarters": "Mumbai",
+  "incorporated": "1973",
+  "checked": "2026-11-28",
+  "summary": "Reliance is one of India's largest listed companies, with businesses in oil refining and petrochemicals, oil and gas production, retail, and telecom and digital services.",
+  "leader": {
+   "name": "Mukesh Ambani",
+   "role": "Chairman and Managing Director",
+   "slug": "mukesh-ambani"
+  },
+  "news": [
+   "Jio Platforms, Reliance's digital services company, listed on Indian stock exchanges in October 2026. In the results release, Mukesh Ambani described it as a record-setting listing, subscribed more than 22 times."
+  ],
+  "quarter": {
+   "label": "July to September 2026",
+   "releaseDate": "2026-10-30",
+   "sourceUrl": "https://www.ril.com/sites/default/files/2026-10/30102026_Media%20Release_RIL_Q2_FY2026-27_Financial_and_Operational_Performance.pdf",
+   "figures": [
+    {
+     "label": "Gross revenue",
+     "value": "₹362,268 crore",
+     "change": "27.8%",
+     "up": true
+    },
+    {
+     "label": "EBITDA",
+     "value": "₹62,409 crore",
+     "change": "23.9%",
+     "up": true
+    },
+    {
+     "label": "Profit after tax, with associates",
+     "value": "₹29,550 crore",
+     "change": "33.8%",
+     "up": true
+    },
+    {
+     "label": "Capital spending",
+     "value": "₹38,153 crore",
+     "change": null,
+     "up": null
+    }
+   ]
+  },
+  "segments": [
+   {
+    "name": "Oil to chemicals",
+    "measure": "EBITDA",
+    "value": "₹25,203 crore",
+    "change": "67.9%",
+    "up": true
+   },
+   {
+    "name": "Jio Platforms",
+    "measure": "EBITDA",
+    "value": "₹21,879 crore",
+    "change": "16.6%",
+    "up": true
+   },
+   {
+    "name": "Reliance Retail Ventures",
+    "measure": "EBITDA",
+    "value": "₹6,228 crore",
+    "change": "8.6%",
+    "up": false
+   }
+  ],
+  "annual": {
+   "label": "Year to 31 March",
+   "sourceUrl": "https://www.ril.com/sites/default/files/2026-04/24042026_Media_Release_RIL_Q4_FY2025-26_Financial_and_Operational_Performance.pdf",
+   "years": [
+    "FY2025-26",
+    "FY2024-25"
+   ],
+   "rows": [
+    {
+     "label": "Gross revenue",
+     "values": [
+      "1,175,919",
+      "1,071,174"
+     ]
+    },
+    {
+     "label": "EBITDA",
+     "values": [
+      "207,911",
+      "183,422"
+     ]
+    },
+    {
+     "label": "Profit before tax",
+     "values": [
+      "123,162",
+      "106,017"
+     ]
+    },
+    {
+     "label": "Profit after tax",
+     "values": [
+      "95,610",
+      "80,787"
+     ]
+    }
+   ],
+   "unit": "₹ crore"
+  },
+  "sources": [
+   {
+    "label": "Reliance media release: quarter to 30 September 2026",
+    "url": "https://www.ril.com/sites/default/files/2026-10/30102026_Media%20Release_RIL_Q2_FY2026-27_Financial_and_Operational_Performance.pdf"
+   },
+   {
+    "label": "Reliance media release: year to 31 March 2026",
+    "url": "https://www.ril.com/sites/default/files/2026-04/24042026_Media_Release_RIL_Q4_FY2025-26_Financial_and_Operational_Performance.pdf"
+   },
+   {
+    "label": "NIFTY Indices constituent list (symbol and industry)",
+    "url": "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv"
+   }
+  ],
+  "country": {
+   "name": "India",
+   "slug": "india"
+  },
+  "unitNote": "One crore is 10 million.",
+  "segmentsMeasure": "EBITDA",
+  "segmentsNote": "EBITDA is earnings before interest, tax, depreciation and amortisation. These businesses do not add up to the group total."
+ },
+ "tata-consultancy-services": {
+  "name": "Tata Consultancy Services",
+  "legalName": "Tata Consultancy Services Limited",
+  "symbol": "TCS",
+  "exchange": "NSE",
+  "industry": "Information Technology",
+  "country": {
+   "name": "India",
+   "slug": "india"
+  },
+  "checked": "2026-11-28",
+  "summary": "TCS sells technology and consulting services to businesses around the world and is part of the Tata group.",
+  "leader": {
+   "name": "K. Krithivasan",
+   "role": "Chief Executive Officer and Managing Director",
+   "slug": "k-krithivasan"
+  },
+  "quarter": {
+   "label": "July to September 2026",
+   "sourceUrl": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/0983e81a-ceb5-4d48-a97e-44fae5f8586b.pdf",
+   "figures": [
+    {
+     "label": "Revenue",
+     "value": "₹73,188 crore",
+     "change": "11.2%",
+     "up": true
+    },
+    {
+     "label": "Net profit",
+     "value": "₹13,884 crore",
+     "change": "7.6%",
+     "up": true,
+     "note": "excluding last year's one-off items"
+    },
+    {
+     "label": "Operating margin",
+     "value": "24.0%",
+     "change": null,
+     "up": null
+    },
+    {
+     "label": "New contracts signed",
+     "value": "US$9.6 billion",
+     "change": null,
+     "up": null
+    }
+   ],
+   "releaseDate": "2026-10-08"
+  },
+  "unitNote": "One crore is 10 million.",
+  "sources": [
+   {
+    "label": "TCS press release filed with BSE, quarter to 30 September 2026",
+    "url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/0983e81a-ceb5-4d48-a97e-44fae5f8586b.pdf"
+   },
+   {
+    "label": "NIFTY Indices constituent list (symbol and industry)",
+    "url": "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv"
+   }
+  ],
+  "headquarters": "Mumbai",
+  "news": [
+   "TCS said its annualised revenue from artificial intelligence work reached US$3.1 billion, more than a tenth of total revenue. Its workforce stood at 598,056."
+  ]
+ },
+ "hdfc-bank": {
+  "name": "HDFC Bank",
+  "legalName": "HDFC Bank Limited",
+  "symbol": "HDFCBANK",
+  "exchange": "NSE",
+  "industry": "Financial Services",
+  "country": {
+   "name": "India",
+   "slug": "india"
+  },
+  "checked": "2026-11-28",
+  "summary": "A private-sector Indian bank serving retail, small-business and corporate borrowers.",
+  "leader": {
+   "name": "Anup Bagchi",
+   "role": "Managing Director and Chief Executive Officer",
+   "slug": "anup-bagchi"
+  },
+  "quarter": {
+   "label": "July to September 2026",
+   "sourceUrl": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/press-release/2026/q4-oct-dec/october/press-release-september-2026.pdf",
+   "figures": [
+    {
+     "label": "Profit after tax, standalone",
+     "value": "₹195.1 billion",
+     "change": "4.7%",
+     "up": true
+    },
+    {
+     "label": "Net interest income",
+     "value": "₹346.2 billion",
+     "change": "9.7%",
+     "up": true
+    },
+    {
+     "label": "Gross advances",
+     "value": "₹32,195 billion",
+     "change": "16.3%",
+     "up": true
+    },
+    {
+     "label": "Total deposits",
+     "value": "₹33,274 billion",
+     "change": "18.8%",
+     "up": true
+    }
+   ],
+   "releaseDate": "2026-10-17"
+  },
+  "unitNote": "Figures are for the bank alone, not the group.",
+  "sources": [
+   {
+    "label": "HDFC Bank news release, quarter to 30 September 2026",
+    "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/press-release/2026/q4-oct-dec/october/press-release-september-2026.pdf"
+   },
+   {
+    "label": "NIFTY Indices constituent list (symbol and industry)",
+    "url": "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv"
+   }
+  ],
+  "headquarters": "Mumbai",
+  "news": [
+   "Treasury trading gains fell from ₹23.9 billion to ₹7.8 billion. Without those gains in either year, the bank says profit after tax grew about 12.6%."
+  ]
+ },
+ "icici-bank": {
+  "name": "ICICI Bank",
+  "legalName": "ICICI Bank Limited",
+  "symbol": "ICICIBANK",
+  "exchange": "NSE",
+  "industry": "Financial Services",
+  "country": {
+   "name": "India",
+   "slug": "india"
+  },
+  "checked": "2026-11-28",
+  "summary": "ICICI Bank is a large private-sector lender with banking, insurance, securities and asset-management businesses.",
+  "leader": {
+   "name": "Sandeep Bakhshi",
+   "role": "Managing Director and Chief Executive Officer",
+   "slug": "sandeep-bakhshi"
+  },
+  "quarter": {
+   "label": "July to September 2026",
+   "sourceUrl": "https://www.icici.bank.in/about-us/news-room/2026/performance-review-quarter-ended-september-30-2026",
+   "figures": [
+    {
+     "label": "Profit after tax, standalone",
+     "value": "₹14,843 crore",
+     "change": "20.1%",
+     "up": true
+    },
+    {
+     "label": "Net interest income",
+     "value": "₹25,339 crore",
+     "change": "17.7%",
+     "up": true
+    },
+    {
+     "label": "Core operating profit",
+     "value": "₹20,805 crore",
+     "change": "21.8%",
+     "up": true
+    },
+    {
+     "label": "Net bad-loan (NPA) ratio",
+     "value": "0.30%",
+     "change": null,
+     "up": null
+    }
+   ]
+  },
+  "unitNote": "One crore is 10 million.",
+  "sources": [
+   {
+    "label": "ICICI Bank performance review, quarter to 30 September 2026",
+    "url": "https://www.icici.bank.in/about-us/news-room/2026/performance-review-quarter-ended-september-30-2026"
+   },
+   {
+    "label": "NIFTY Indices constituent list (symbol and industry)",
+    "url": "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv"
+   }
+  ],
+  "headquarters": "Mumbai",
+  "news": [
+   "Including subsidiaries, profit after tax was ₹16,333 crore, compared with ₹13,357 crore a year earlier."
+  ]
+ },
+ "bharti-airtel": {
+  "name": "Bharti Airtel",
+  "legalName": "Bharti Airtel Limited",
+  "symbol": "BHARTIARTL",
+  "exchange": "NSE",
+  "industry": "Telecommunication",
+  "country": {
+   "name": "India",
+   "slug": "india"
+  },
+  "checked": "2026-11-28",
+  "summary": "Bharti Airtel is a telecom operator with mobile and broadband businesses in India and Africa.",
+  "leader": {
+   "name": "Sunil Bharti Mittal",
+   "role": "Chairman",
+   "slug": "sunil-bharti-mittal"
+  },
+  "quarter": {
+   "label": "July to September 2026",
+   "sourceUrl": "https://assets.airtel.in/static-assets/cms/investor/docs/quarterly_results/2026-27/Q2/Quarterly-IR-Pack-Bharti-Airtel-Consolidated.pdf",
+   "figures": [
+    {
+     "label": "Total revenue",
+     "value": "₹60,878 crore",
+     "change": "16.7%",
+     "up": true
+    },
+    {
+     "label": "EBITDA",
+     "value": "₹35,240 crore",
+     "change": "17.8%",
+     "up": true
+    },
+    {
+     "label": "Net income before exceptional items",
+     "value": "₹9,015 crore",
+     "change": "32.7%",
+     "up": true
+    },
+    {
+     "label": "Customers, all markets",
+     "value": "692.6 million",
+     "change": "11.1%",
+     "up": true
+    }
+   ]
+  },
+  "unitNote": "One crore is 10 million.",
+  "sources": [
+   {
+    "label": "Airtel quarterly investor pack, quarter to 30 September 2026",
+    "url": "https://assets.airtel.in/static-assets/cms/investor/docs/quarterly_results/2026-27/Q2/Quarterly-IR-Pack-Bharti-Airtel-Consolidated.pdf"
+   },
+   {
+    "label": "NIFTY Indices constituent list (symbol and industry)",
+    "url": "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv"
+   }
+  ],
+  "news": [
+   "Average monthly revenue per mobile user in India was ₹271, up from ₹256 a year earlier."
+  ]
+ },
+ "state-bank-of-india": {
+  "name": "State Bank of India",
+  "legalName": "State Bank of India",
+  "symbol": "SBIN",
+  "exchange": "NSE",
+  "industry": "Financial Services",
+  "country": {
+   "name": "India",
+   "slug": "india"
+  },
+  "checked": "2026-11-28",
+  "summary": "State Bank of India is the country's largest government-controlled bank.",
+  "leader": {
+   "name": "Challa Sreenivasulu Setty",
+   "role": "Chairman",
+   "slug": "challa-sreenivasulu-setty"
+  },
+  "quarter": {
+   "label": "July to September 2026",
+   "sourceUrl": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/91e92b69-f201-4d3b-9060-9f75feee9a58.pdf",
+   "figures": [
+    {
+     "label": "Net profit",
+     "value": "₹23,038 crore",
+     "change": null,
+     "up": null
+    },
+    {
+     "label": "Operating profit",
+     "value": "₹34,226 crore",
+     "change": "7.28%",
+     "up": true
+    },
+    {
+     "label": "Gross bad-loan (NPA) ratio",
+     "value": "1.39%",
+     "change": null,
+     "up": null
+    },
+    {
+     "label": "Deposits, year-on-year growth",
+     "value": "12.27%",
+     "change": null,
+     "up": null
+    }
+   ],
+   "releaseDate": "2026-11-03"
+  },
+  "unitNote": "One crore is 10 million.",
+  "sources": [
+   {
+    "label": "SBI analyst meeting transcript filed with BSE, 3 November 2026",
+    "url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/91e92b69-f201-4d3b-9060-9f75feee9a58.pdf"
+   },
+   {
+    "label": "NIFTY Indices constituent list (symbol and industry)",
+    "url": "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv"
+   }
+  ],
+  "headquarters": "Mumbai",
+  "news": [
+   "The quarter includes an exceptional gain of ₹7,288 crore from selling part of the bank's stake in SBI Funds, so the profit figure is not directly comparable with a normal quarter."
+  ]
+ },
+ "apple": {
+  "name": "Apple",
+  "legalName": "Apple Inc.",
+  "symbol": "AAPL",
+  "exchange": "Nasdaq",
+  "industry": "Consumer technology",
+  "country": {
+   "name": "United States",
+   "slug": "united-states"
+  },
+  "checked": "2026-11-28",
+  "summary": "Apple designs the iPhone, Mac and iPad and sells services that run on them.",
+  "leader": {
+   "name": "John Ternus",
+   "role": "Chief Executive Officer",
+   "slug": "john-ternus"
+  },
+  "quarter": {
+   "label": "July to September 2026 (fiscal fourth quarter)",
+   "sourceUrl": "https://www.apple.com/newsroom/2026/11/apple-reports-fourth-quarter-results/",
+   "figures": [
+    {
+     "label": "Net sales",
+     "value": "$114.5 billion",
+     "change": "11.7%",
+     "up": true
+    },
+    {
+     "label": "Operating income",
+     "value": "$35.6 billion",
+     "change": "9.9%",
+     "up": true
+    },
+    {
+     "label": "Net income",
+     "value": "$30.7 billion",
+     "change": "11.8%",
+     "up": true
+    },
+    {
+     "label": "Diluted earnings per share",
+     "value": "$2.10",
+     "change": "14%",
+     "up": true
+    }
+   ],
+   "releaseDate": "2026-11-02"
+  },
+  "unitNote": "Figures are in US dollars. Company financial years do not follow the calendar year.",
+  "sources": [
+   {
+    "label": "Apple results announcement",
+    "url": "https://www.apple.com/newsroom/2026/11/apple-reports-fourth-quarter-results/"
+   },
+   {
+    "label": "Apple condensed financial statements",
+    "url": "https://www.apple.com/newsroom/pdfs/fy2026q4/FY26_Q4_Consolidated_Financial_Statements.pdf"
+   }
+  ],
+  "headquarters": "Cupertino, California",
+  "segments": [
+   {
+    "name": "iPhone",
+    "value": "$57.6 billion",
+    "change": "17.5%",
+    "up": true
+   },
+   {
+    "name": "Services",
+    "value": "$31.6 billion",
+    "change": "9.8%",
+    "up": true
+   }
+  ],
+  "segmentsMeasure": "Net sales",
+  "segmentsNote": "Selected categories only.",
+  "annual": {
+   "label": "Financial year to late September",
+   "unit": "US$ million",
+   "sourceUrl": "https://www.apple.com/newsroom/pdfs/fy2026q4/FY26_Q4_Consolidated_Financial_Statements.pdf",
+   "years": [
+    "FY2026",
+    "FY2025"
+   ],
+   "rows": [
+    {
+     "label": "Net sales",
+     "values": [
+      "478,834",
+      "416,161"
+     ]
+    },
+    {
+     "label": "Operating income",
+     "values": [
+      "158,063",
+      "133,050"
+     ]
+    },
+    {
+     "label": "Net income",
+     "values": [
+      "132,175",
+      "112,010"
+     ]
+    }
+   ]
+  },
+  "news": [
+   "Apple said gross margin of 47.9% included about one percentage point from tariff refunds. John Ternus became chief executive on 1 September 2026."
+  ]
+ },
+ "microsoft": {
+  "name": "Microsoft",
+  "legalName": "Microsoft Corporation",
+  "symbol": "MSFT",
+  "exchange": "Nasdaq",
+  "industry": "Software and cloud computing",
+  "country": {
+   "name": "United States",
+   "slug": "united-states"
+  },
+  "checked": "2026-11-28",
+  "summary": "Microsoft makes software for businesses and consumers and runs one of the large cloud computing platforms.",
+  "leader": {
+   "name": "Satya Nadella",
+   "role": "Chief Executive Officer",
+   "slug": "satya-nadella"
+  },
+  "quarter": {
+   "label": "July to September 2026 (fiscal first quarter)",
+   "sourceUrl": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000789019&type=10-Q",
+   "figures": [
+    {
+     "label": "Revenue",
+     "value": "$92.3 billion",
+     "change": "18.8%",
+     "up": true
+    },
+    {
+     "label": "Operating income",
+     "value": "$45.9 billion",
+     "change": "21.0%",
+     "up": true
+    },
+    {
+     "label": "Net income",
+     "value": "$36.6 billion",
+     "change": "32.0%",
+     "up": true
+    }
+   ],
+   "releaseDate": "2026-10-28"
+  },
+  "unitNote": "Figures are in US dollars. Company financial years do not follow the calendar year.",
+  "sources": [
+   {
+    "label": "Microsoft quarterly report (10-Q), US Securities and Exchange Commission",
+    "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000789019&type=10-Q"
+   }
+  ],
+  "headquarters": "Redmond, Washington"
+ },
+ "nvidia": {
+  "name": "NVIDIA",
+  "legalName": "NVIDIA Corporation",
+  "symbol": "NVDA",
+  "exchange": "Nasdaq",
+  "industry": "Semiconductors",
+  "country": {
+   "name": "United States",
+   "slug": "united-states"
+  },
+  "checked": "2026-11-28",
+  "summary": "NVIDIA designs graphics and AI processors, with data centres now its dominant market.",
+  "leader": {
+   "name": "Jensen Huang",
+   "role": "Founder and Chief Executive Officer",
+   "slug": "jensen-huang"
+  },
+  "quarter": {
+   "label": "Quarter to 25 October 2026 (fiscal third quarter)",
+   "sourceUrl": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027",
+   "figures": [
+    {
+     "label": "Revenue",
+     "value": "$115.8 billion",
+     "change": "103%",
+     "up": true
+    },
+    {
+     "label": "Operating income",
+     "value": "$77.5 billion",
+     "change": "115%",
+     "up": true
+    },
+    {
+     "label": "Net income",
+     "value": "$65.3 billion",
+     "change": "105%",
+     "up": true
+    },
+    {
+     "label": "Gross margin",
+     "value": "74.8%",
+     "change": null,
+     "up": null
+    }
+   ],
+   "releaseDate": "2026-11-17"
+  },
+  "unitNote": "Figures are in US dollars. Company financial years do not follow the calendar year.",
+  "sources": [
+   {
+    "label": "NVIDIA results announcement",
+    "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027"
+   }
+  ],
+  "headquarters": "Santa Clara, California",
+  "segments": [
+   {
+    "name": "Data Center",
+    "value": "$107.6 billion",
+    "change": "110%",
+    "up": true
+   }
+  ],
+  "segmentsMeasure": "Revenue",
+  "segmentsNote": "Data Center is NVIDIA's largest market.",
+  "news": [
+   "For the following quarter NVIDIA forecast revenue of $130 billion, plus or minus 3%, with no Data Center compute revenue from China assumed. This is the company's own forecast."
+  ]
+ },
+ "amazon": {
+  "name": "Amazon",
+  "legalName": "Amazon.com, Inc.",
+  "symbol": "AMZN",
+  "exchange": "Nasdaq",
+  "industry": "Online retail and cloud computing",
+  "country": {
+   "name": "United States",
+   "slug": "united-states"
+  },
+  "checked": "2026-11-28",
+  "summary": "Amazon runs online and physical retail, a marketplace for other sellers, advertising and the AWS cloud business.",
+  "leader": {
+   "name": "Andy Jassy",
+   "role": "President and Chief Executive Officer",
+   "slug": "andy-jassy"
+  },
+  "quarter": {
+   "label": "July to September 2026",
+   "sourceUrl": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001018724&type=10-Q",
+   "figures": [
+    {
+     "label": "Net sales",
+     "value": "$201.9 billion",
+     "change": "12.1%",
+     "up": true
+    },
+    {
+     "label": "Operating income",
+     "value": "$28.1 billion",
+     "change": "61.2%",
+     "up": true
+    },
+    {
+     "label": "Net income",
+     "value": "$20.7 billion",
+     "change": "2.4%",
+     "up": false
+    }
+   ],
+   "releaseDate": "2026-10-30"
+  },
+  "unitNote": "Figures are in US dollars. Company financial years do not follow the calendar year.",
+  "sources": [
+   {
+    "label": "Amazon quarterly report (10-Q), US Securities and Exchange Commission",
+    "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001018724&type=10-Q"
+   }
+  ],
+  "headquarters": "Seattle, Washington"
+ }
+}

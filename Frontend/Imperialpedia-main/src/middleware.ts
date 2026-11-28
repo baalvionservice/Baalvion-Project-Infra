@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import companyProfiles from '@/data/company-profiles.json';
 
 /**
  * Imperialpedia middleware — single source of truth (the duplicate root middleware.ts was removed).
@@ -232,6 +233,12 @@ export function middleware(request: NextRequest) {
 
   // Permanently killed URLs — see REMOVED_PATHS above. Checked before every other
   // rule so a removed path never falls through to auth gates or legacy redirects.
+  // Company pages rebuilt to the current standard are served; every other /companies
+  // address stays gone.
+  const isRebuiltCompany =
+    pathname.startsWith('/companies/') &&
+    Object.prototype.hasOwnProperty.call(companyProfiles, pathname.slice('/companies/'.length));
+
   if (REMOVED_PATHS.has(pathname)) {
     return goneResponse();
   }
@@ -243,7 +250,7 @@ export function middleware(request: NextRequest) {
   // the catch-all route's resolveArticleForDetail lookup, which just 404'd —
   // still a dead end, but the wrong status code for a permanent removal.)
   if (
-    pathname === '/companies' || pathname.startsWith('/companies/') ||
+    pathname === '/companies' || (pathname.startsWith('/companies/') && !isRebuiltCompany) ||
     pathname === '/technologies' || pathname.startsWith('/technologies/') ||
     pathname === '/industries' || pathname.startsWith('/industries/')
   ) {

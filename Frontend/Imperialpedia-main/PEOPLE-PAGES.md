@@ -48,6 +48,17 @@ Open <http://localhost:3029/people>. The first visit to each page is slow.
 - Open checks: the Air Force chief (sources disagreed), and the photos of
   Himanta Biswa Sarma and Suvendu Adhikari, which were cropped from group pictures.
 
+## Company pages and draft biographies
+
+- `src/data/company-profiles.json` drives `/companies/<slug>`. Every figure must come from the
+  company's own filing or the regulator's data, with the link. All pages are `noindex`.
+  Figures change every quarter. Only slugs in this file are served; other `/companies`
+  addresses stay `410`.
+- `src/data/people-biographies.json`: draft biographies that are **not editor-written**.
+  Check every fact against an official source and rewrite in your own words before
+  publishing. A page with a draft is held out of search. Have a lawyer read anything about
+  court cases.
+
 ## Editing a person
 
 **Do not hand-edit the generated files** (`generated.json`, `ministers.json`,

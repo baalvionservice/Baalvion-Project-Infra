@@ -435,7 +435,12 @@ export default async function PersonPage({ params }: { params: Params }) {
             <figure className="md:col-span-5">
               {/* Navy cap above the image, mirroring the reference layout. */}
               <div className="h-[5px] w-full bg-primary" />
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
+              {/* Tall portraits keep a tall frame; a wide frame would cut the face. */}
+              <div
+                className={`relative w-full overflow-hidden bg-muted ${
+                  person.photo.height > person.photo.width ? "mx-auto max-w-sm aspect-[4/5]" : "aspect-[4/3]"
+                }`}
+              >
                 <Image
                   src={person.photo.src}
                   alt={person.photo.alt}

@@ -23,6 +23,7 @@ import businessByIso from "@/data/countries/business.json";
 import indexCompaniesByIso from "@/data/countries/index-companies.json";
 import { IndexCompanies, type IndexCompanyList } from "@/components/countries/IndexCompanies";
 import curatedByIso from "@/data/countries/curated.json";
+import companyProfiles from "@/data/company-profiles.json";
 import { AnnualCharts, LatestReadings, type CuratedCountry } from "@/components/countries/CountryFigures";
 
 type Params = Promise<{ slug: string }>;
@@ -191,6 +192,10 @@ export default async function CountryPage({ params }: { params: Params }) {
   const indexList = (indexCompaniesByIso as Record<string, IndexCompanyList>)[country.iso2 ?? ""];
   const landscape = indexList ? [] : composeBusinessLandscape(country.name, business);
   const exchangeProse = curated?.exchanges ?? composeExchanges(country.name, business?.exchanges);
+
+  const profiled = indexList
+    ? []
+    : Object.entries(companyProfiles).filter(([, company]) => company.country.slug === country.slug);
 
   const facts: Array<[string, React.ReactNode]> = [
     ["Capital", country.capital],
@@ -431,6 +436,19 @@ export default async function CountryPage({ params }: { params: Params }) {
             {(indexList || landscape.length > 0) && (
               <section className="mt-14">
                 <SectionRule label="Business and industry" />
+                {profiled.length > 0 && (
+                  <p className="mb-5 text-[15px]">
+                    <span className="font-bold text-foreground">Company profiles: </span>
+                    {profiled.map(([slug, company], i) => (
+                      <span key={slug}>
+                        {i > 0 && ", "}
+                        <Link href={`/companies/${slug}`} className="font-semibold text-primary underline">
+                          {company.name}
+                        </Link>
+                      </span>
+                    ))}
+                  </p>
+                )}
                 {indexList ? (
                   <IndexCompanies
                     list={indexList}
