@@ -105,6 +105,9 @@ export interface PersonEntity extends BaseEntity {
 
   sources: PersonSource[];
 
+  /** Set until an editor has read the record: the page is then noindex and left out of the sitemap. */
+  reviewStatus?: 'unreviewed';
+
   /**
    * Verification metadata is required, not optional. A political profile with
    * no review date is a liability — offices change without notice.

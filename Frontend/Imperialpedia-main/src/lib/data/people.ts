@@ -1,5 +1,6 @@
 import type { PersonEntity } from '@/types/person';
 import narendraModi from '@/data/people/narendra-modi.json';
+import indiaLeaders from '@/data/people/india-leaders.json';
 import generated from '@/data/people/generated.json';
 import institutions from '@/data/people/institutions.json';
 import business from '@/data/people/business.json';
@@ -21,6 +22,8 @@ import legislatureHeads from '@/data/people/legislature-heads.json';
 const CURATED = [narendraModi] as unknown as PersonEntity[];
 const curatedSlugs = new Set(CURATED.map((p) => p.slug));
 const SYNCED = [
+  // Indian leaders added from a role list; each is unreviewed until an editor reads it.
+  ...(indiaLeaders as unknown as PersonEntity[]),
   ...(generated as unknown as PersonEntity[]),
   ...(institutions as unknown as PersonEntity[]),
   ...(institutionHeads as unknown as PersonEntity[]),

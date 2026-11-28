@@ -12,6 +12,7 @@
  * the shape rather than the filename.
  */
 export const SYNC_FILES = [
+  'india-leaders.json',
   'institutions.json',
   'institution-heads.json',
   'generated.json',

@@ -73,6 +73,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title,
     description: person.description,
     alternates: { canonical: `/people/${person.slug}` },
+    ...(person.reviewStatus === "unreviewed" ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title,
       description: person.description,
@@ -452,8 +453,14 @@ export default async function PersonPage({ params }: { params: Params }) {
               {person.name}
             </h1>
 
+            {person.reviewStatus === "unreviewed" && (
+              <p className="mt-4 inline-block border-l-4 border-amber-400 bg-muted/50 px-3 py-1.5 text-sm font-medium text-foreground">
+                Not yet reviewed by an editor. Details may be incomplete or out of date.
+              </p>
+            )}
+
             <p className="mt-5 text-lg sm:text-2xl font-semibold text-foreground leading-snug">
-              {person.fullName} is the {office?.office}.
+              {person.reviewStatus === "unreviewed" ? office?.office : <>{person.fullName} is the {office?.office}.</>}
             </p>
 
             <p className="mt-4 text-base sm:text-lg text-muted-foreground leading-relaxed">

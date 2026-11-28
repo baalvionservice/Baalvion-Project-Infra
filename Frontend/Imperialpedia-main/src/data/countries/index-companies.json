@@ -1,0 +1,260 @@
+{
+ "IN": {
+  "index": "NIFTY 50",
+  "exchange": "National Stock Exchange of India",
+  "sourceUrl": "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+  "retrieved": "2026-11-28",
+  "companies": [
+   {
+    "name": "Adani Enterprises",
+    "symbol": "ADANIENT",
+    "industry": "Metals & Mining"
+   },
+   {
+    "name": "Adani Ports and Special Economic Zone",
+    "symbol": "ADANIPORTS",
+    "industry": "Services"
+   },
+   {
+    "name": "Apollo Hospitals Enterprise",
+    "symbol": "APOLLOHOSP",
+    "industry": "Healthcare"
+   },
+   {
+    "name": "Asian Paints",
+    "symbol": "ASIANPAINT",
+    "industry": "Consumer Durables"
+   },
+   {
+    "name": "Axis Bank",
+    "symbol": "AXISBANK",
+    "industry": "Financial Services"
+   },
+   {
+    "name": "BSE",
+    "symbol": "BSE",
+    "industry": "Financial Services"
+   },
+   {
+    "name": "Bajaj Auto",
+    "symbol": "BAJAJ-AUTO",
+    "industry": "Automobile and Auto Components"
+   },
+   {
+    "name": "Bajaj Finance",
+    "symbol": "BAJFINANCE",
+    "industry": "Financial Services"
+   },
+   {
+    "name": "Bajaj Finserv",
+    "symbol": "BAJAJFINSV",
+    "industry": "Financial Services"
+   },
+   {
+    "name": "Bharat Electronics",
+    "symbol": "BEL",
+    "industry": "Capital Goods"
+   },
+   {
+    "name": "Bharti Airtel",
+    "symbol": "BHARTIARTL",
+    "industry": "Telecommunication"
+   },
+   {
+    "name": "Cipla",
+    "symbol": "CIPLA",
+    "industry": "Healthcare"
+   },
+   {
+    "name": "Coal India",
+    "symbol": "COALINDIA",
+    "industry": "Oil Gas & Consumable Fuels"
+   },
+   {
+    "name": "Dr. Reddy's Laboratories",
+    "symbol": "DRREDDY",
+    "industry": "Healthcare"
+   },
+   {
+    "name": "Eicher Motors",
+    "symbol": "EICHERMOT",
+    "industry": "Automobile and Auto Components"
+   },
+   {
+    "name": "Eternal",
+    "symbol": "ETERNAL",
+    "industry": "Consumer Services"
+   },
+   {
+    "name": "Grasim Industries",
+    "symbol": "GRASIM",
+    "industry": "Construction Materials"
+   },
+   {
+    "name": "HCL Technologies",
+    "symbol": "HCLTECH",
+    "industry": "Information Technology"
+   },
+   {
+    "name": "HDFC Bank",
+    "symbol": "HDFCBANK",
+    "industry": "Financial Services"
+   },
+   {
+    "name": "HDFC Life Insurance Company",
+    "symbol": "HDFCLIFE",
+    "industry": "Financial Services"
+   },
+   {
+    "name": "Hindalco Industries",
+    "symbol": "HINDALCO",
+    "industry": "Metals & Mining"
+   },
+   {
+    "name": "Hindustan Unilever",
+    "symbol": "HINDUNILVR",
+    "industry": "Fast Moving Consumer Goods"
+   },
+   {
+    "name": "ICICI Bank",
+    "symbol": "ICICIBANK",
+    "industry": "Financial Services"
+   },
+   {
+    "name": "ITC",
+    "symbol": "ITC",
+    "industry": "Fast Moving Consumer Goods"
+   },
+   {
+    "name": "Infosys",
+    "symbol": "INFY",
+    "industry": "Information Technology"
+   },
+   {
+    "name": "InterGlobe Aviation",
+    "symbol": "INDIGO",
+    "industry": "Services"
+   },
+   {
+    "name": "JSW Steel",
+    "symbol": "JSWSTEEL",
+    "industry": "Metals & Mining"
+   },
+   {
+    "name": "Jio Financial Services",
+    "symbol": "JIOFIN",
+    "industry": "Financial Services"
+   },
+   {
+    "name": "Kotak Mahindra Bank",
+    "symbol": "KOTAKBANK",
+    "industry": "Financial Services"
+   },
+   {
+    "name": "Larsen & Toubro",
+    "symbol": "LT",
+    "industry": "Construction"
+   },
+   {
+    "name": "Mahindra & Mahindra",
+    "symbol": "M&M",
+    "industry": "Automobile and Auto Components"
+   },
+   {
+    "name": "Maruti Suzuki India",
+    "symbol": "MARUTI",
+    "industry": "Automobile and Auto Components"
+   },
+   {
+    "name": "Max Healthcare Institute",
+    "symbol": "MAXHEALTH",
+    "industry": "Healthcare"
+   },
+   {
+    "name": "NTPC",
+    "symbol": "NTPC",
+    "industry": "Power"
+   },
+   {
+    "name": "Nestle India",
+    "symbol": "NESTLEIND",
+    "industry": "Fast Moving Consumer Goods"
+   },
+   {
+    "name": "Oil & Natural Gas Corporation",
+    "symbol": "ONGC",
+    "industry": "Oil Gas & Consumable Fuels"
+   },
+   {
+    "name": "Power Grid Corporation of India",
+    "symbol": "POWERGRID",
+    "industry": "Power"
+   },
+   {
+    "name": "Reliance Industries",
+    "symbol": "RELIANCE",
+    "industry": "Oil Gas & Consumable Fuels"
+   },
+   {
+    "name": "SBI Life Insurance Company",
+    "symbol": "SBILIFE",
+    "industry": "Financial Services"
+   },
+   {
+    "name": "Shriram Finance",
+    "symbol": "SHRIRAMFIN",
+    "industry": "Financial Services"
+   },
+   {
+    "name": "State Bank of India",
+    "symbol": "SBIN",
+    "industry": "Financial Services"
+   },
+   {
+    "name": "Sun Pharmaceutical Industries",
+    "symbol": "SUNPHARMA",
+    "industry": "Healthcare"
+   },
+   {
+    "name": "Tata Consultancy Services",
+    "symbol": "TCS",
+    "industry": "Information Technology"
+   },
+   {
+    "name": "Tata Consumer Products",
+    "symbol": "TATACONSUM",
+    "industry": "Fast Moving Consumer Goods"
+   },
+   {
+    "name": "Tata Motors Passenger Vehicles",
+    "symbol": "TMPV",
+    "industry": "Automobile and Auto Components"
+   },
+   {
+    "name": "Tata Steel",
+    "symbol": "TATASTEEL",
+    "industry": "Metals & Mining"
+   },
+   {
+    "name": "Tech Mahindra",
+    "symbol": "TECHM",
+    "industry": "Information Technology"
+   },
+   {
+    "name": "Titan Company",
+    "symbol": "TITAN",
+    "industry": "Consumer Durables"
+   },
+   {
+    "name": "Trent",
+    "symbol": "TRENT",
+    "industry": "Consumer Services"
+   },
+   {
+    "name": "UltraTech Cement",
+    "symbol": "ULTRACEMCO",
+    "industry": "Construction Materials"
+   }
+  ]
+ }
+}

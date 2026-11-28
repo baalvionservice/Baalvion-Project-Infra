@@ -20,6 +20,10 @@ import {
   type CountryBusiness,
 } from "@/lib/data/person-prose";
 import businessByIso from "@/data/countries/business.json";
+import indexCompaniesByIso from "@/data/countries/index-companies.json";
+import { IndexCompanies, type IndexCompanyList } from "@/components/countries/IndexCompanies";
+import curatedByIso from "@/data/countries/curated.json";
+import { AnnualCharts, LatestReadings, type CuratedCountry } from "@/components/countries/CountryFigures";
 
 type Params = Promise<{ slug: string }>;
 
@@ -136,6 +140,7 @@ export default async function CountryPage({ params }: { params: Params }) {
   if (!country) notFound();
 
   const ind = country.indicators;
+  const curated = (curatedByIso as Record<string, CuratedCountry>)[country.iso2 ?? ""];
   const leaders = country.leaders ?? [];
   const political = leaders.filter((l) => l.officeType !== "central-bank");
   const banker = leaders.find((l) => l.officeType === "central-bank");
@@ -182,8 +187,10 @@ export default async function CountryPage({ params }: { params: Params }) {
   const peopleCount = listPeople().filter((p) => p.positions?.[0]?.iso2 === country.iso2).length;
 
   const business = (businessByIso as unknown as Record<string, CountryBusiness>)[country.iso2 ?? ""];
-  const landscape = composeBusinessLandscape(country.name, business);
-  const exchangeProse = composeExchanges(country.name, business?.exchanges);
+  // Where a benchmark index list exists it replaces the headcount-ranked table.
+  const indexList = (indexCompaniesByIso as Record<string, IndexCompanyList>)[country.iso2 ?? ""];
+  const landscape = indexList ? [] : composeBusinessLandscape(country.name, business);
+  const exchangeProse = curated?.exchanges ?? composeExchanges(country.name, business?.exchanges);
 
   const facts: Array<[string, React.ReactNode]> = [
     ["Capital", country.capital],
@@ -252,19 +259,26 @@ export default async function CountryPage({ params }: { params: Params }) {
             {country.name}
           </h1>
           <p className="mt-5 text-lg text-muted-foreground sm:text-xl">
-            Leadership, economy and key indicators for {name} — each figure carrying the year it
-            describes, and each office the dates it has been held.
+            Leaders, economy and leading companies of {name}, with a source and date for the
+            figures.
           </p>
         </header>
 
+        {curated && <LatestReadings readings={curated.latest} checkedLabel={fmt(curated.checked)} />}
+
         {/* Headline indicators */}
+        {curated && ind && (
+          <p className="mt-10 -mb-8 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+            Annual figures
+          </p>
+        )}
         {ind && (
           <div className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-4">
             {[
               ind.gdp && ["GDP", usd(ind.gdp.value), ind.gdp.year],
-              ind.gdpGrowth && ["GDP growth", `${ind.gdpGrowth.value.toFixed(1)}%`, ind.gdpGrowth.year],
+              ind.gdpGrowth && ["Real GDP growth", `${ind.gdpGrowth.value.toFixed(1)}%`, ind.gdpGrowth.year],
               ind.population && ["Population", num(ind.population.value), ind.population.year],
-              ind.inflation && ["Inflation", `${ind.inflation.value.toFixed(1)}%`, ind.inflation.year],
+              ind.inflation && ["Inflation, annual", `${ind.inflation.value.toFixed(1)}%`, ind.inflation.year],
             ]
               .filter(Boolean)
               .map((cell) => {
@@ -331,7 +345,7 @@ export default async function CountryPage({ params }: { params: Params }) {
               </section>
             )}
 
-            {country.editorialOverview && (
+            {country.editorialOverview && !curated?.hideOverview && (
               <section className="mt-14">
                 <SectionRule label={`About ${country.name}`} />
                 <div className="space-y-4 text-[15px] leading-relaxed text-foreground/90">
@@ -353,6 +367,13 @@ export default async function CountryPage({ params }: { params: Params }) {
               </section>
             )}
 
+            {curated && (
+              <section className="mt-14">
+                <SectionRule label="Growth and inflation" />
+                <AnnualCharts charts={curated.charts} updatedLabel={fmt(curated.chartsUpdated)} />
+              </section>
+            )}
+
             {trend.length > 0 && (
               <section className="mt-14">
                 <SectionRule label="The last decade" />
@@ -368,7 +389,7 @@ export default async function CountryPage({ params }: { params: Params }) {
                         <tr className="border-b border-border text-left">
                           <th className="py-2 font-bold uppercase tracking-wide text-[11px] text-muted-foreground">Year</th>
                           <th className="py-2 text-right font-bold uppercase tracking-wide text-[11px] text-muted-foreground">Nominal GDP (US$)</th>
-                          <th className="py-2 text-right font-bold uppercase tracking-wide text-[11px] text-muted-foreground">Change</th>
+                          <th className="py-2 text-right font-bold uppercase tracking-wide text-[11px] text-muted-foreground">Change in US$</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -388,8 +409,8 @@ export default async function CountryPage({ params }: { params: Params }) {
                       </tbody>
                     </table>
                     <p className="mt-3 text-xs text-muted-foreground">
-                      Nominal GDP in current US dollars, World Bank series NY.GDP.MKTP.CD. Year-on-year
-                      change is computed from these values.
+                      Nominal GDP in current US dollars, World Bank series NY.GDP.MKTP.CD. The change
+                      column compares dollar values, so it is not real GDP growth.
                     </p>
                   </div>
                 )}
@@ -407,72 +428,82 @@ export default async function CountryPage({ params }: { params: Params }) {
               </section>
             )}
 
-            {landscape.length > 0 && (
+            {(indexList || landscape.length > 0) && (
               <section className="mt-14">
                 <SectionRule label="Business and industry" />
-                <div className="space-y-4 text-[15px] leading-relaxed text-foreground/90">
-                  {landscape.map((para, i) => (
-                    <p key={i}>{para}</p>
-                  ))}
-                </div>
+                {indexList ? (
+                  <IndexCompanies
+                    list={indexList}
+                    countryName={name}
+                    retrievedLabel={fmt(indexList.retrieved)}
+                  />
+                ) : (
+                  <>
+                  <div className="space-y-4 text-[15px] leading-relaxed text-foreground/90">
+                    {landscape.map((para, i) => (
+                      <p key={i}>{para}</p>
+                    ))}
+                  </div>
 
-                <div className="mt-6 overflow-x-auto">
-                  <table className="w-full border-collapse text-left text-sm">
-                    <thead>
-                      <tr className="border-b-2 border-primary text-xs uppercase tracking-wider text-muted-foreground">
-                        <th className="py-2 pr-4 font-bold">Company</th>
-                        <th className="py-2 pr-4 font-bold">Industry</th>
-                        <th className="py-2 pr-4 text-right font-bold">Employees</th>
-                        <th className="py-2 text-right font-bold">Revenue</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {business!.companies.map((c) => (
-                        <tr key={c.wikidataId} className="border-b border-border/60">
-                          <td className="py-2.5 pr-4 font-semibold text-foreground">
-                            {c.name}
-                            {c.founded && (
-                              <span className="ml-2 font-normal text-xs text-muted-foreground">
-                                est. {c.founded}
-                              </span>
-                            )}
-                          </td>
-                          <td className="py-2.5 pr-4 text-muted-foreground">
-                            {c.industries?.slice(0, 2).join(" / ") ?? "\u2014"}
-                          </td>
-                          <td className="py-2.5 pr-4 text-right tabular-nums text-foreground/90">
-                            {c.employees.toLocaleString("en-US")}
-                            {c.employeesAsOf && (
-                              <span className="ml-1.5 text-xs text-muted-foreground">
-                                ({c.employeesAsOf})
-                              </span>
-                            )}
-                          </td>
-                          <td className="py-2.5 text-right tabular-nums text-foreground/90">
-                            {c.revenue && c.revenueCurrency ? (
-                              <>
-                                {num(c.revenue)} {c.revenueCurrency}
-                                {c.revenueAsOf && (
-                                  <span className="ml-1.5 text-xs text-muted-foreground">
-                                    ({c.revenueAsOf})
-                                  </span>
-                                )}
-                              </>
-                            ) : (
-                              "\u2014"
-                            )}
-                          </td>
+                  <div className="mt-6 overflow-x-auto">
+                    <table className="w-full border-collapse text-left text-sm">
+                      <thead>
+                        <tr className="border-b-2 border-primary text-xs uppercase tracking-wider text-muted-foreground">
+                          <th className="py-2 pr-4 font-bold">Company</th>
+                          <th className="py-2 pr-4 font-bold">Industry</th>
+                          <th className="py-2 pr-4 text-right font-bold">Employees</th>
+                          <th className="py-2 text-right font-bold">Revenue</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  <p className="mt-3 text-xs text-muted-foreground">
-                    Ordered by workforce, the only one of these figures that compares across
-                    currencies. Employee counts are published with the year they refer to; an
-                    undated figure is not used. Source: Wikidata, verified{" "}
-                    {fmt(business!.lastVerified)}.
-                  </p>
-                </div>
+                      </thead>
+                      <tbody>
+                        {business!.companies.map((c) => (
+                          <tr key={c.wikidataId} className="border-b border-border/60">
+                            <td className="py-2.5 pr-4 font-semibold text-foreground">
+                              {c.name}
+                              {c.founded && (
+                                <span className="ml-2 font-normal text-xs text-muted-foreground">
+                                  est. {c.founded}
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-2.5 pr-4 text-muted-foreground">
+                              {c.industries?.slice(0, 2).join(" / ") ?? "\u2014"}
+                            </td>
+                            <td className="py-2.5 pr-4 text-right tabular-nums text-foreground/90">
+                              {c.employees.toLocaleString("en-US")}
+                              {c.employeesAsOf && (
+                                <span className="ml-1.5 text-xs text-muted-foreground">
+                                  ({c.employeesAsOf})
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-2.5 text-right tabular-nums text-foreground/90">
+                              {c.revenue && c.revenueCurrency ? (
+                                <>
+                                  {num(c.revenue)} {c.revenueCurrency}
+                                  {c.revenueAsOf && (
+                                    <span className="ml-1.5 text-xs text-muted-foreground">
+                                      ({c.revenueAsOf})
+                                    </span>
+                                  )}
+                                </>
+                              ) : (
+                                "\u2014"
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <p className="mt-3 text-xs text-muted-foreground">
+                      Ordered by workforce, the only one of these figures that compares across
+                      currencies. Employee counts are published with the year they refer to; an
+                      undated figure is not used. Source: Wikidata, verified{" "}
+                      {fmt(business!.lastVerified)}.
+                    </p>
+                  </div>
+                  </>
+                )}
 
                 {exchangeProse.length > 0 && (
                   <div className="mt-8">
@@ -493,10 +524,9 @@ export default async function CountryPage({ params }: { params: Params }) {
               <section className="mt-14">
                 <SectionRule label={`Compared with ${country.region}`} />
                 <p className="mb-5 text-[15px] leading-relaxed text-foreground/90">
-                  {country.name} sits {peerIndex >= 0 ? `${peerIndex + 1} of ${peers.length}` : "outside the ranked set"} among{" "}
-                  {country.region} economies for which World Bank GDP figures exist. The table shows the
-                  countries immediately around it, so the comparison is with genuine peers rather than
-                  the region&rsquo;s largest economies alone.
+                  {peerIndex >= 0
+                    ? `${country.name} is number ${peerIndex + 1} of ${peers.length} ${country.region} economies by GDP. Its nearest neighbours in the ranking:`
+                    : `Selected ${country.region} economies by GDP:`}
                 </p>
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[520px] text-sm">

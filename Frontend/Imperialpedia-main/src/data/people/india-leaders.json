@@ -1,0 +1,6117 @@
+[
+ {
+  "id": "person-c-p-radhakrishnan",
+  "name": "C. P. Radhakrishnan",
+  "fullName": "C. P. Radhakrishnan",
+  "slug": "c-p-radhakrishnan",
+  "type": "person",
+  "category": "Government",
+  "description": "Vice President of India.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Vice President of India",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q15472832",
+  "birthDate": "1957-05-04",
+  "birthPlace": "Tiruppur",
+  "party": "Bharatiya Janata Party",
+  "photo": {
+   "src": "/people/c-p-radhakrishnan.jpg",
+   "width": 640,
+   "height": 769,
+   "alt": "Portrait of C. P. Radhakrishnan",
+   "licence": "GODL-India",
+   "author": "Vice President's Secretariat",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shri_C_P_Radhakrishnan,_Honourable_Vice_President_of_India.jpg"
+  },
+  "biography": [
+   "C. P. Radhakrishnan is listed as Vice President of India.",
+   "Born on 4 May 1957 in Tiruppur.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q15472832: personal details",
+    "url": "https://www.wikidata.org/wiki/Q15472832",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Shri_C_P_Radhakrishnan,_Honourable_Vice_President_of_India.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-nitin-gadkari",
+  "name": "Nitin Gadkari",
+  "fullName": "Nitin Gadkari",
+  "slug": "nitin-gadkari",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Road Transport and Highways since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Road Transport and Highways",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q3504520",
+  "birthDate": "1957-05-27",
+  "birthPlace": "Nagpur",
+  "party": "Bharatiya Janata Party",
+  "officialWebsite": "https://www.nitingadkari.org/",
+  "photo": {
+   "src": "/people/nitin-gadkari.jpg",
+   "width": 640,
+   "height": 750,
+   "alt": "Portrait of Nitin Gadkari",
+   "licence": "GODL-India",
+   "author": "Ministry of Road Transport and Highways",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shri_Nitin_Jairam_Gadkari.jpg"
+  },
+  "biography": [
+   "Nitin Gadkari is listed as Union Cabinet Minister: Road Transport and Highways, since 10 June 2024.",
+   "Born on 27 May 1957 in Nagpur."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q3504520: personal details",
+    "url": "https://www.wikidata.org/wiki/Q3504520",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Shri_Nitin_Jairam_Gadkari.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-j-p-nadda",
+  "name": "J. P. Nadda",
+  "fullName": "J. P. Nadda",
+  "slug": "j-p-nadda",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Health; Chemicals and Fertilizers since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Health; Chemicals and Fertilizers",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q16193764",
+  "birthDate": "1960-12-02",
+  "birthPlace": "Patna",
+  "party": "Bharatiya Janata Party",
+  "photo": {
+   "src": "/people/j-p-nadda.jpg",
+   "width": 640,
+   "height": 802,
+   "alt": "Portrait of J. P. Nadda",
+   "licence": "GODL-India",
+   "author": "President's Secretariat",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jagat_Prakash_Nadda_2023.jpg"
+  },
+  "biography": [
+   "J. P. Nadda is listed as Union Cabinet Minister: Health; Chemicals and Fertilizers, since 10 June 2024.",
+   "Born on 2 December 1960 in Patna."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q16193764: personal details",
+    "url": "https://www.wikidata.org/wiki/Q16193764",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Jagat_Prakash_Nadda_2023.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-manohar-lal-khattar",
+  "name": "Manohar Lal Khattar",
+  "fullName": "Manohar Lal Khattar",
+  "slug": "manohar-lal-khattar",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Power; Housing and Urban Affairs since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Power; Housing and Urban Affairs",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q18336221",
+  "birthDate": "1954-05-05",
+  "birthPlace": "Rohtak district",
+  "party": "Bharatiya Janata Party",
+  "officialWebsite": "http://manoharlalkhattar.in/",
+  "photo": {
+   "src": "/people/manohar-lal-khattar.jpg",
+   "width": 640,
+   "height": 822,
+   "alt": "Portrait of Manohar Lal Khattar",
+   "licence": "CC BY 2.0",
+   "author": "Maryland GovPics",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Manohar_Lal_Khattar_in_2015.jpg"
+  },
+  "biography": [
+   "Manohar Lal Khattar is listed as Union Cabinet Minister: Power; Housing and Urban Affairs, since 10 June 2024.",
+   "Born on 5 May 1954 in Rohtak district."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q18336221: personal details",
+    "url": "https://www.wikidata.org/wiki/Q18336221",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Manohar_Lal_Khattar_in_2015.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-h-d-kumaraswamy",
+  "name": "H. D. Kumaraswamy",
+  "fullName": "H. D. Kumaraswamy",
+  "slug": "h-d-kumaraswamy",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Heavy Industries; Steel since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Heavy Industries; Steel",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q251790",
+  "birthDate": "1959-12-16",
+  "birthPlace": "Haradanahalli",
+  "party": "Janata Dal (Secular)",
+  "officialWebsite": "http://jds.ind.in/h-d-kumaraswamy/",
+  "photo": {
+   "src": "/people/h-d-kumaraswamy.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of H. D. Kumaraswamy",
+   "licence": "GODL-India",
+   "author": "Prime Minister's Office",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:H._D._Kumaraswamy.jpg"
+  },
+  "biography": [
+   "H. D. Kumaraswamy is listed as Union Cabinet Minister: Heavy Industries; Steel, since 10 June 2024.",
+   "Born on 16 December 1959 in Haradanahalli."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q251790: personal details",
+    "url": "https://www.wikidata.org/wiki/Q251790",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:H._D._Kumaraswamy.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-piyush-goyal",
+  "name": "Piyush Goyal",
+  "fullName": "Piyush Goyal",
+  "slug": "piyush-goyal",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Commerce and Industry since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Commerce and Industry",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q7199798",
+  "birthDate": "1964-06-13",
+  "birthPlace": "Delhi",
+  "party": "Bharatiya Janata Party",
+  "officialWebsite": "http://www.piyushgoyal.in",
+  "photo": {
+   "src": "/people/piyush-goyal.jpg",
+   "width": 640,
+   "height": 890,
+   "alt": "Portrait of Piyush Goyal",
+   "licence": "Public domain",
+   "author": "U.S. Department of State from United States",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Piyush_Goyal_(cropped).jpg"
+  },
+  "biography": [
+   "Piyush Goyal is listed as Union Cabinet Minister: Commerce and Industry, since 10 June 2024.",
+   "Born on 13 June 1964 in Delhi."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q7199798: personal details",
+    "url": "https://www.wikidata.org/wiki/Q7199798",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Piyush_Goyal_(cropped).jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-jitan-ram-manjhi",
+  "name": "Jitan Ram Manjhi",
+  "fullName": "Jitan Ram Manjhi",
+  "slug": "jitan-ram-manjhi",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: MSME since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: MSME",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q16910976",
+  "birthDate": "1944-10-06",
+  "birthPlace": "Gaya district",
+  "biography": [
+   "Jitan Ram Manjhi is listed as Union Cabinet Minister: MSME, since 10 June 2024.",
+   "Born on 6 October 1944 in Gaya district."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q16910976: personal details",
+    "url": "https://www.wikidata.org/wiki/Q16910976",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-lalan-singh",
+  "name": "Lalan Singh",
+  "fullName": "Lalan Singh",
+  "slug": "lalan-singh",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Panchayati Raj; Fisheries and Animal Husbandry since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Panchayati Raj; Fisheries and Animal Husbandry",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q7286245",
+  "birthDate": "1955-01-24",
+  "birthPlace": "Patna",
+  "photo": {
+   "src": "/people/lalan-singh.jpg",
+   "width": 640,
+   "height": 875,
+   "alt": "Portrait of Lalan Singh",
+   "licence": "GODL-India",
+   "author": "Vice President's Secretariat",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shri_Lalan_Singh.jpg"
+  },
+  "biography": [
+   "Lalan Singh is listed as Union Cabinet Minister: Panchayati Raj; Fisheries and Animal Husbandry, since 10 June 2024.",
+   "Born on 24 January 1955 in Patna."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q7286245: personal details",
+    "url": "https://www.wikidata.org/wiki/Q7286245",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Shri_Lalan_Singh.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-sarbananda-sonowal",
+  "name": "Sarbananda Sonowal",
+  "fullName": "Sarbananda Sonowal",
+  "slug": "sarbananda-sonowal",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Ports, Shipping and Waterways since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Ports, Shipping and Waterways",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q7423486",
+  "birthDate": "1962-10-31",
+  "birthPlace": "Dinjan",
+  "party": "Bharatiya Janata Party",
+  "photo": {
+   "src": "/people/sarbananda-sonowal.jpg",
+   "width": 640,
+   "height": 836,
+   "alt": "Portrait of Sarbananda Sonowal",
+   "licence": "GODL-India",
+   "author": "Vice President Office, Government of India",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chief_Minister_of_Assam_Sarbananda_Sonowal.jpg"
+  },
+  "biography": [
+   "Sarbananda Sonowal is listed as Union Cabinet Minister: Ports, Shipping and Waterways, since 10 June 2024.",
+   "Born on 31 October 1962 in Dinjan."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q7423486: personal details",
+    "url": "https://www.wikidata.org/wiki/Q7423486",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Chief_Minister_of_Assam_Sarbananda_Sonowal.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-virendra-kumar-khatik",
+  "name": "Virendra Kumar Khatik",
+  "fullName": "Virendra Kumar Khatik",
+  "slug": "virendra-kumar-khatik",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Social Justice since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Social Justice",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q7933694",
+  "birthDate": "1954-02-27",
+  "birthPlace": "Sagar",
+  "party": "Bharatiya Janata Party",
+  "photo": {
+   "src": "/people/virendra-kumar-khatik.jpg",
+   "width": 640,
+   "height": 646,
+   "alt": "Portrait of Virendra Kumar Khatik",
+   "licence": "GODL-India",
+   "author": "Ministry of Women and Child Development",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Virendra_Kumar_releasing_the_compilation_of_speeches,_written_by_children_of_CCIs,_at_the_closing_ceremony_of_the_weeklong_festival_%E2%80%98Hausla_2017%E2%80%99,_in_New_Delhi.jpg"
+  },
+  "biography": [
+   "Virendra Kumar Khatik is listed as Union Cabinet Minister: Social Justice, since 10 June 2024.",
+   "Born on 27 February 1954 in Sagar."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q7933694: personal details",
+    "url": "https://www.wikidata.org/wiki/Q7933694",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Virendra_Kumar_releasing_the_compilation_of_speeches,_written_by_children_of_CCIs,_at_the_closing_ceremony_of_the_weeklong_festival_%E2%80%98Hausla_2017%E2%80%99,_in_New_Delhi.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-kinjarapu-ram-mohan-naidu",
+  "name": "Kinjarapu Ram Mohan Naidu",
+  "fullName": "Kinjarapu Ram Mohan Naidu",
+  "slug": "kinjarapu-ram-mohan-naidu",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Civil Aviation since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Civil Aviation",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q16901223",
+  "birthDate": "1987-12-18",
+  "birthPlace": "Nimmada",
+  "party": "Telugu Desam Party",
+  "photo": {
+   "src": "/people/kinjarapu-ram-mohan-naidu.jpg",
+   "width": 640,
+   "height": 923,
+   "alt": "Portrait of Kinjarapu Ram Mohan Naidu",
+   "licence": "GODL-India",
+   "author": "Ministry of Civil Aviation",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shri_Kinjarapu_Rammohan_Naidu.jpg"
+  },
+  "biography": [
+   "Kinjarapu Ram Mohan Naidu is listed as Union Cabinet Minister: Civil Aviation, since 10 June 2024.",
+   "Born on 18 December 1987 in Nimmada."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q16901223: personal details",
+    "url": "https://www.wikidata.org/wiki/Q16901223",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Shri_Kinjarapu_Rammohan_Naidu.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-pralhad-joshi",
+  "name": "Pralhad Joshi",
+  "fullName": "Pralhad Joshi",
+  "slug": "pralhad-joshi",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Minister of Education since July 2026.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Minister of Consumer Affairs, Food and Public Distribution; New and Renewable Energy",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   },
+   {
+    "office": "Union Minister of Education",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2026-07-25"
+   }
+  ],
+  "wikidataId": "Q7238224",
+  "birthDate": "1962-11-27",
+  "birthPlace": "Vijayapura",
+  "party": "Bharatiya Janata Party",
+  "photo": {
+   "src": "/people/pralhad-joshi.jpg",
+   "width": 640,
+   "height": 588,
+   "alt": "Portrait of Pralhad Joshi",
+   "licence": "GODL-India",
+   "author": "Ministry of Parliamentary Affairs",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Union_Minister_for_Parliamentary_Affairs,_Coal_and_Mines,_Shri_Pralhad_Joshi.jpg"
+  },
+  "biography": [
+   "Pralhad Joshi is listed as Union Minister of Education, since 25 July 2026.",
+   "Born on 27 November 1962 in Vijayapura."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q7238224: personal details",
+    "url": "https://www.wikidata.org/wiki/Q7238224",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:The_Union_Minister_for_Parliamentary_Affairs,_Coal_and_Mines,_Shri_Pralhad_Joshi.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-jual-oram",
+  "name": "Jual Oram",
+  "fullName": "Jual Oram",
+  "slug": "jual-oram",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Tribal Affairs since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Tribal Affairs",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q6298726",
+  "birthDate": "1961-03-22",
+  "birthPlace": "Sundergarh",
+  "party": "Bharatiya Janata Party",
+  "photo": {
+   "src": "/people/jual-oram.jpg",
+   "width": 640,
+   "height": 456,
+   "alt": "Portrait of Jual Oram",
+   "licence": "GODL-India",
+   "author": "Ministry of Tribal Affairs",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jual_Oram_addressing_a_meeting_on_effective_and_efficient_implementation_mechanism_of_schemes_of_Ministry_of_Tribal_Affairs_for_development_of_Tribals,_in_New_Delhi_on_August_05,_2014.jpg"
+  },
+  "biography": [
+   "Jual Oram is listed as Union Cabinet Minister: Tribal Affairs, since 10 June 2024.",
+   "Born on 22 March 1961 in Sundergarh."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q6298726: personal details",
+    "url": "https://www.wikidata.org/wiki/Q6298726",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Jual_Oram_addressing_a_meeting_on_effective_and_efficient_implementation_mechanism_of_schemes_of_Ministry_of_Tribal_Affairs_for_development_of_Tribals,_in_New_Delhi_on_August_05,_2014.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-giriraj-singh",
+  "name": "Giriraj Singh",
+  "fullName": "Giriraj Singh",
+  "slug": "giriraj-singh",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Textiles since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Textiles",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q16736894",
+  "birthDate": "1952-09-08",
+  "birthPlace": "Barahiya",
+  "party": "Bharatiya Janata Party",
+  "officialWebsite": "http://girirajsingh.in",
+  "photo": {
+   "src": "/people/giriraj-singh.jpg",
+   "width": 640,
+   "height": 483,
+   "alt": "Portrait of Giriraj Singh",
+   "licence": "GODL-India",
+   "author": "Ministry of Micro, Small & Medium Enterprises",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Giriraj_Singh_addressing_a_press_conference_on_the_achievements_of_the_Ministry_of_Micro,_Small_%26_Medium_Enterprises,_during_the_last_four_years,_in_New_Delhi.JPG"
+  },
+  "biography": [
+   "Giriraj Singh is listed as Union Cabinet Minister: Textiles, since 10 June 2024.",
+   "Born on 8 September 1952 in Barahiya."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q16736894: personal details",
+    "url": "https://www.wikidata.org/wiki/Q16736894",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Giriraj_Singh_addressing_a_press_conference_on_the_achievements_of_the_Ministry_of_Micro,_Small_%26_Medium_Enterprises,_during_the_last_four_years,_in_New_Delhi.JPG",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-ashwini-vaishnaw",
+  "name": "Ashwini Vaishnaw",
+  "fullName": "Ashwini Vaishnaw",
+  "slug": "ashwini-vaishnaw",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Railways; Information and Broadcasting; Electronics and IT since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Railways; Information and Broadcasting; Electronics and IT",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q75184694",
+  "birthDate": "1970-07-18",
+  "birthPlace": "Jodhpur",
+  "party": "Bharatiya Janata Party",
+  "officialWebsite": "http://www.ashwinivaishnaw.in",
+  "photo": {
+   "src": "/people/ashwini-vaishnaw.jpg",
+   "width": 640,
+   "height": 731,
+   "alt": "Portrait of Ashwini Vaishnaw",
+   "licence": "GODL-India",
+   "author": "Ministry of Railways",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ashwini_Vaishnaw_addressing_the_Media_after_assuming_charge_as_the_Minister_of_Railways_at_Rail_Bhavan.jpg"
+  },
+  "biography": [
+   "Ashwini Vaishnaw is listed as Union Cabinet Minister: Railways; Information and Broadcasting; Electronics and IT, since 10 June 2024.",
+   "Born on 18 July 1970 in Jodhpur."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q75184694: personal details",
+    "url": "https://www.wikidata.org/wiki/Q75184694",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Ashwini_Vaishnaw_addressing_the_Media_after_assuming_charge_as_the_Minister_of_Railways_at_Rail_Bhavan.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-jyotiraditya-scindia",
+  "name": "Jyotiraditya Scindia",
+  "fullName": "Jyotiraditya Scindia",
+  "slug": "jyotiraditya-scindia",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Communications; North East since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Communications; North East",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q16213761",
+  "birthDate": "1971-01-01",
+  "birthPlace": "Mumbai",
+  "officialWebsite": "http://jyotiradityamscindia.com/",
+  "photo": {
+   "src": "/people/jyotiraditya-scindia.jpg",
+   "width": 640,
+   "height": 758,
+   "alt": "Portrait of Jyotiraditya Scindia",
+   "licence": "GODL-India",
+   "author": "Ministry of Civil Aviation",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shri_Jyotiraditya_Madhavrao_Scindia_(cropped).jpg"
+  },
+  "biography": [
+   "Jyotiraditya Scindia is listed as Union Cabinet Minister: Communications; North East, since 10 June 2024.",
+   "Born on 1 January 1971 in Mumbai."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q16213761: personal details",
+    "url": "https://www.wikidata.org/wiki/Q16213761",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Shri_Jyotiraditya_Madhavrao_Scindia_(cropped).jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-bhupender-yadav",
+  "name": "Bhupender Yadav",
+  "fullName": "Bhupender Yadav",
+  "slug": "bhupender-yadav",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Environment and Climate since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Environment and Climate",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q16208337",
+  "birthDate": "1969-06-30",
+  "birthPlace": "Ajmer",
+  "party": "Bharatiya Janata Party",
+  "photo": {
+   "src": "/people/bhupender-yadav.jpg",
+   "width": 640,
+   "height": 797,
+   "alt": "Portrait of Bhupender Yadav",
+   "licence": "GODL-India",
+   "author": "Ministry of Environment, Forest and Climate Change",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Union_Minister_Bhupender_Yadav.jpg"
+  },
+  "biography": [
+   "Bhupender Yadav is listed as Union Cabinet Minister: Environment and Climate, since 10 June 2024.",
+   "Born on 30 June 1969 in Ajmer."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q16208337: personal details",
+    "url": "https://www.wikidata.org/wiki/Q16208337",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Union_Minister_Bhupender_Yadav.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-gajendra-singh-shekhawat",
+  "name": "Gajendra Singh Shekhawat",
+  "fullName": "Gajendra Singh Shekhawat",
+  "slug": "gajendra-singh-shekhawat",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Culture; Tourism since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Culture; Tourism",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q16914124",
+  "birthDate": "1967-10-03",
+  "birthPlace": "Jaisalmer",
+  "party": "Bharatiya Janata Party",
+  "officialWebsite": "http://gajendrasinghshekhawat.com",
+  "photo": {
+   "src": "/people/gajendra-singh-shekhawat.jpg",
+   "width": 640,
+   "height": 779,
+   "alt": "Portrait of Gajendra Singh Shekhawat",
+   "licence": "GODL-India",
+   "author": "Ministry of Tourism",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shri_Gajendra_Singh_Shekhawat.jpg"
+  },
+  "biography": [
+   "Gajendra Singh Shekhawat is listed as Union Cabinet Minister: Culture; Tourism, since 10 June 2024.",
+   "Born on 3 October 1967 in Jaisalmer."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q16914124: personal details",
+    "url": "https://www.wikidata.org/wiki/Q16914124",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Shri_Gajendra_Singh_Shekhawat.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-annpurna-devi",
+  "name": "Annpurna Devi",
+  "fullName": "Annpurna Devi",
+  "slug": "annpurna-devi",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Women and Child Development since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Women and Child Development",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q64010478",
+  "birthDate": "1970-02-02",
+  "party": "Rashtriya Janata Dal",
+  "photo": {
+   "src": "/people/annpurna-devi.jpg",
+   "width": 640,
+   "height": 790,
+   "alt": "Portrait of Annpurna Devi",
+   "licence": "GODL-India",
+   "author": "Prime Minister's Office",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Annpurna_Devi_Minister_(cropped).jpg"
+  },
+  "biography": [
+   "Annpurna Devi is listed as Union Cabinet Minister: Women and Child Development, since 10 June 2024.",
+   "Born on 2 February 1970."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q64010478: personal details",
+    "url": "https://www.wikidata.org/wiki/Q64010478",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Annpurna_Devi_Minister_(cropped).jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-kiren-rijiju",
+  "name": "Kiren Rijiju",
+  "fullName": "Kiren Rijiju",
+  "slug": "kiren-rijiju",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Parliamentary and Minority Affairs since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Parliamentary and Minority Affairs",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q6415053",
+  "birthDate": "1971-11-19",
+  "birthPlace": "Arunachal Pradesh",
+  "party": "Bharatiya Janata Party",
+  "officialWebsite": "http://kirenrijiju.googlepages.com/",
+  "photo": {
+   "src": "/people/kiren-rijiju.jpg",
+   "width": 640,
+   "height": 799,
+   "alt": "Portrait of Kiren Rijiju",
+   "licence": "GODL-India",
+   "author": "Ministry of Parliamentary Affairs",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shri_Kiren_Rijiju.jpg"
+  },
+  "biography": [
+   "Kiren Rijiju is listed as Union Cabinet Minister: Parliamentary and Minority Affairs, since 10 June 2024.",
+   "Born on 19 November 1971 in Arunachal Pradesh."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q6415053: personal details",
+    "url": "https://www.wikidata.org/wiki/Q6415053",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Shri_Kiren_Rijiju.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-hardeep-singh-puri",
+  "name": "Hardeep Singh Puri",
+  "fullName": "Hardeep Singh Puri",
+  "slug": "hardeep-singh-puri",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Petroleum and Natural Gas since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Petroleum and Natural Gas",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q5655835",
+  "birthDate": "1952-02-15",
+  "birthPlace": "Amritsar",
+  "party": "Bharatiya Janata Party",
+  "officialWebsite": "https://hardeepsinghpuri.com/",
+  "photo": {
+   "src": "/people/hardeep-singh-puri.jpg",
+   "width": 640,
+   "height": 1015,
+   "alt": "Portrait of Hardeep Singh Puri",
+   "licence": "CC0",
+   "author": "Andrew Scheer",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hardeep_Singh_Puri_-_2018_(45176824921)_(cropped).jpg"
+  },
+  "biography": [
+   "Hardeep Singh Puri is listed as Union Cabinet Minister: Petroleum and Natural Gas, since 10 June 2024.",
+   "Born on 15 February 1952 in Amritsar."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q5655835: personal details",
+    "url": "https://www.wikidata.org/wiki/Q5655835",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Hardeep_Singh_Puri_-_2018_(45176824921)_(cropped).jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-mansukh-mandaviya",
+  "name": "Mansukh Mandaviya",
+  "fullName": "Mansukh Mandaviya",
+  "slug": "mansukh-mandaviya",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Labour; Youth Affairs and Sports since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Labour; Youth Affairs and Sports",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q21170728",
+  "birthDate": "1972-06-01",
+  "birthPlace": "Palitana",
+  "party": "Bharatiya Janata Party",
+  "officialWebsite": "https://mansukhmandaviya.in/",
+  "photo": {
+   "src": "/people/mansukh-mandaviya.jpg",
+   "width": 640,
+   "height": 543,
+   "alt": "Portrait of Mansukh Mandaviya",
+   "licence": "GODL-India",
+   "author": "Ministry of Chemicals and Fertilizers",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mansukh_L._Mandaviya_addressing_at_the_launch_of_the_%E2%80%98Janaushadhi_Suvidha_-_Oxo-Biodegradable_Sanitary_Napkins%E2%80%99_under_the_%E2%80%98Pradhan_Mantri_Bhartiya_Janaushadhi_Pariyojana_(PMBJP)%E2%80%99,_in_New_Delhi.JPG"
+  },
+  "biography": [
+   "Mansukh Mandaviya is listed as Union Cabinet Minister: Labour; Youth Affairs and Sports, since 10 June 2024.",
+   "Born on 1 June 1972 in Palitana."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q21170728: personal details",
+    "url": "https://www.wikidata.org/wiki/Q21170728",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Mansukh_L._Mandaviya_addressing_at_the_launch_of_the_%E2%80%98Janaushadhi_Suvidha_-_Oxo-Biodegradable_Sanitary_Napkins%E2%80%99_under_the_%E2%80%98Pradhan_Mantri_Bhartiya_Janaushadhi_Pariyojana_(PMBJP)%E2%80%99,_in_New_Delhi.JPG",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-g-kishan-reddy",
+  "name": "G. Kishan Reddy",
+  "fullName": "G. Kishan Reddy",
+  "slug": "g-kishan-reddy",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Coal; Mines since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Coal; Mines",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q5512319",
+  "birthDate": "1964-06-15",
+  "birthPlace": "Thimmapur",
+  "party": "Bharatiya Janata Party",
+  "photo": {
+   "src": "/people/g-kishan-reddy.jpg",
+   "width": 640,
+   "height": 771,
+   "alt": "Portrait of G. Kishan Reddy",
+   "licence": "GODL-India",
+   "author": "Ministry of Labour and Employment",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:G._Kishan_Reddy.jpg"
+  },
+  "biography": [
+   "G. Kishan Reddy is listed as Union Cabinet Minister: Coal; Mines, since 10 June 2024.",
+   "Born on 15 June 1964 in Thimmapur."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q5512319: personal details",
+    "url": "https://www.wikidata.org/wiki/Q5512319",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:G._Kishan_Reddy.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-chirag-paswan",
+  "name": "Chirag Paswan",
+  "fullName": "Chirag Paswan",
+  "slug": "chirag-paswan",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Food Processing since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Food Processing",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q16728004",
+  "birthDate": "1982-10-31",
+  "birthPlace": "Khagaria",
+  "party": "Lok Janshakti Party",
+  "officialWebsite": "https://sansad.in/ls/members/biographyM/4777",
+  "photo": {
+   "src": "/people/chirag-paswan.jpg",
+   "width": 640,
+   "height": 652,
+   "alt": "Portrait of Chirag Paswan",
+   "licence": "GODL-India",
+   "author": "Ministry of Food Processing Industries",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shri_Chirag_Paswan.jpg"
+  },
+  "biography": [
+   "Chirag Paswan is listed as Union Cabinet Minister: Food Processing, since 10 June 2024.",
+   "Born on 31 October 1982 in Khagaria."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q16728004: personal details",
+    "url": "https://www.wikidata.org/wiki/Q16728004",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Shri_Chirag_Paswan.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-c-r-patil",
+  "name": "C. R. Patil",
+  "fullName": "C. R. Patil",
+  "slug": "c-r-patil",
+  "type": "person",
+  "category": "Government",
+  "description": "Union Cabinet Minister: Jal Shakti (water) since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Union Cabinet Minister: Jal Shakti (water)",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2024-06-10"
+   }
+  ],
+  "wikidataId": "Q5071367",
+  "birthDate": "1955-03-16",
+  "party": "Bharatiya Janata Party",
+  "photo": {
+   "src": "/people/c-r-patil.jpg",
+   "width": 640,
+   "height": 764,
+   "alt": "Portrait of C. R. Patil",
+   "licence": "GODL-India",
+   "author": "Prime Minister's Office",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chandrakant_Raghunath_Patil.jpg"
+  },
+  "biography": [
+   "C. R. Patil is listed as Union Cabinet Minister: Jal Shakti (water), since 10 June 2024.",
+   "Born on 16 March 1955."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: Third Modi ministry",
+    "url": "https://en.wikipedia.org/wiki/Third_Modi_ministry",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q5071367: personal details",
+    "url": "https://www.wikidata.org/wiki/Q5071367",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Chandrakant_Raghunath_Patil.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-n-chandrababu-naidu",
+  "name": "N. Chandrababu Naidu",
+  "fullName": "N. Chandrababu Naidu",
+  "slug": "n-chandrababu-naidu",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Andhra Pradesh since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Andhra Pradesh",
+    "officeType": "other",
+    "jurisdiction": "Andhra Pradesh, India",
+    "iso2": "IN",
+    "start": "2024-06-12"
+   }
+  ],
+  "wikidataId": "Q3518013",
+  "birthDate": "1950-04-20",
+  "birthPlace": "Naravari Palle",
+  "photo": {
+   "src": "/people/n-chandrababu-naidu.jpg",
+   "width": 640,
+   "height": 858,
+   "alt": "Portrait of N. Chandrababu Naidu",
+   "licence": "GODL-India",
+   "author": "Prime Minister's Office",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_portrait_of_CM_Shri_Nara_Chandrababu_Naidu.jpg"
+  },
+  "biography": [
+   "N. Chandrababu Naidu is listed as Chief Minister of Andhra Pradesh, since 12 June 2024.",
+   "Born on 20 April 1950 in Naravari Palle."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q3518013: personal details",
+    "url": "https://www.wikidata.org/wiki/Q3518013",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:The_portrait_of_CM_Shri_Nara_Chandrababu_Naidu.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-pema-khandu",
+  "name": "Pema Khandu",
+  "fullName": "Pema Khandu",
+  "slug": "pema-khandu",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Arunachal Pradesh since July 2016.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Arunachal Pradesh",
+    "officeType": "other",
+    "jurisdiction": "Arunachal Pradesh, India",
+    "iso2": "IN",
+    "start": "2016-07-17"
+   }
+  ],
+  "wikidataId": "Q7161834",
+  "birthDate": "1979-08-21",
+  "birthPlace": "Tawang district",
+  "party": "Bharatiya Janata Party",
+  "photo": {
+   "src": "/people/pema-khandu.jpg",
+   "width": 640,
+   "height": 852,
+   "alt": "Portrait of Pema Khandu",
+   "licence": "GODL-India",
+   "author": "Ministry of Home Affairs",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pema_Khandu_in_July_2016.jpg"
+  },
+  "biography": [
+   "Pema Khandu is listed as Chief Minister of Arunachal Pradesh, since 17 July 2016.",
+   "Born on 21 August 1979 in Tawang district."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q7161834: personal details",
+    "url": "https://www.wikidata.org/wiki/Q7161834",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Pema_Khandu_in_July_2016.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-himanta-biswa-sarma",
+  "name": "Himanta Biswa Sarma",
+  "fullName": "Himanta Biswa Sarma",
+  "slug": "himanta-biswa-sarma",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Assam since May 2021.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Assam",
+    "officeType": "other",
+    "jurisdiction": "Assam, India",
+    "iso2": "IN",
+    "start": "2021-05-10"
+   }
+  ],
+  "wikidataId": "Q5765114",
+  "birthDate": "1969-02-01",
+  "birthPlace": "Guwahati",
+  "party": "Bharatiya Janata Party",
+  "officialWebsite": "http://www.himantabiswasarma.com",
+  "photo": {
+   "src": "/people/himanta-biswa-sarma.jpg",
+   "width": 640,
+   "height": 893,
+   "alt": "Portrait of Himanta Biswa Sarma",
+   "licence": "GODL-India",
+   "author": "Prime Minister's Office",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Himanta_Biswa_Sarma_with_PM_Narendra_Modi_Cropped.jpg"
+  },
+  "biography": [
+   "Himanta Biswa Sarma is listed as Chief Minister of Assam, since 10 May 2021.",
+   "Born on 1 February 1969 in Guwahati."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q5765114: personal details",
+    "url": "https://www.wikidata.org/wiki/Q5765114",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Himanta_Biswa_Sarma_with_PM_Narendra_Modi_Cropped.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-samrat-choudhary",
+  "name": "Samrat Choudhary",
+  "fullName": "Samrat Choudhary",
+  "slug": "samrat-choudhary",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Bihar since April 2026.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Bihar",
+    "officeType": "other",
+    "jurisdiction": "Bihar, India",
+    "iso2": "IN",
+    "start": "2026-04-15"
+   }
+  ],
+  "wikidataId": "Q65285292",
+  "birthPlace": "Munger district",
+  "party": "Bharatiya Janata Party",
+  "officialWebsite": "https://samratchoudhary.in/",
+  "photo": {
+   "src": "/people/samrat-choudhary.jpg",
+   "width": 640,
+   "height": 885,
+   "alt": "Portrait of Samrat Choudhary",
+   "licence": "CC BY-SA 4.0",
+   "author": "Samratudhd",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Samrat_Choudhary.jpg"
+  },
+  "biography": [
+   "Samrat Choudhary is listed as Chief Minister of Bihar, since 15 April 2026."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q65285292: personal details",
+    "url": "https://www.wikidata.org/wiki/Q65285292",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Samrat_Choudhary.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-vishnu-deo-sai",
+  "name": "Vishnu Deo Sai",
+  "fullName": "Vishnu Deo Sai",
+  "slug": "vishnu-deo-sai",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Chhattisgarh since December 2023.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Chhattisgarh",
+    "officeType": "other",
+    "jurisdiction": "Chhattisgarh, India",
+    "iso2": "IN",
+    "start": "2023-12-13"
+   }
+  ],
+  "wikidataId": "Q7935991",
+  "birthDate": "1964-02-21",
+  "birthPlace": "Jashpur district",
+  "party": "Bharatiya Janata Party",
+  "photo": {
+   "src": "/people/vishnu-deo-sai.jpg",
+   "width": 640,
+   "height": 727,
+   "alt": "Portrait of Vishnu Deo Sai",
+   "licence": "GODL-India",
+   "author": "Prime Minister's Office",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vishnudeo_Sai.jpg"
+  },
+  "biography": [
+   "Vishnu Deo Sai is listed as Chief Minister of Chhattisgarh, since 13 December 2023.",
+   "Born on 21 February 1964 in Jashpur district."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q7935991: personal details",
+    "url": "https://www.wikidata.org/wiki/Q7935991",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Vishnudeo_Sai.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-rekha-gupta",
+  "name": "Rekha Gupta",
+  "fullName": "Rekha Gupta",
+  "slug": "rekha-gupta",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Delhi since February 2025.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Delhi",
+    "officeType": "other",
+    "jurisdiction": "Delhi, India",
+    "iso2": "IN",
+    "start": "2025-02-20"
+   }
+  ],
+  "wikidataId": "Q19560653",
+  "birthDate": "1974-07-19",
+  "party": "Bharatiya Janata Party",
+  "photo": {
+   "src": "/people/rekha-gupta.jpg",
+   "width": 640,
+   "height": 801,
+   "alt": "Portrait of Rekha Gupta",
+   "licence": "GODL-India",
+   "author": "Prime Minister's Office",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rekha_Gupta,_9th_Chief_Minister_of_Delhi.jpg"
+  },
+  "biography": [
+   "Rekha Gupta is listed as Chief Minister of Delhi, since 20 February 2025.",
+   "Born on 19 July 1974."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q19560653: personal details",
+    "url": "https://www.wikidata.org/wiki/Q19560653",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Rekha_Gupta,_9th_Chief_Minister_of_Delhi.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-pramod-sawant",
+  "name": "Pramod Sawant",
+  "fullName": "Pramod Sawant",
+  "slug": "pramod-sawant",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Goa since March 2019.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Goa",
+    "officeType": "other",
+    "jurisdiction": "Goa, India",
+    "iso2": "IN",
+    "start": "2019-03-19"
+   }
+  ],
+  "wikidataId": "Q28222879",
+  "birthDate": "1973-04-24",
+  "birthPlace": "Goa",
+  "party": "Bharatiya Janata Party",
+  "officialWebsite": "https://drpramodsawant.in/",
+  "photo": {
+   "src": "/people/pramod-sawant.jpg",
+   "width": 640,
+   "height": 822,
+   "alt": "Portrait of Pramod Sawant",
+   "licence": "GODL-India",
+   "author": "Ministry of Home Affairs",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Chief_Minister_of_Goa,_Shri_Pramod_Sawant.jpg"
+  },
+  "biography": [
+   "Pramod Sawant is listed as Chief Minister of Goa, since 19 March 2019.",
+   "Born on 24 April 1973 in Goa."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q28222879: personal details",
+    "url": "https://www.wikidata.org/wiki/Q28222879",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:The_Chief_Minister_of_Goa,_Shri_Pramod_Sawant.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-bhupendrabhai-patel",
+  "name": "Bhupendrabhai Patel",
+  "fullName": "Bhupendrabhai Patel",
+  "slug": "bhupendrabhai-patel",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Gujarat since September 2021.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Gujarat",
+    "officeType": "other",
+    "jurisdiction": "Gujarat, India",
+    "iso2": "IN",
+    "start": "2021-09-13"
+   }
+  ],
+  "wikidataId": "Q48732972",
+  "birthDate": "1962-07-15",
+  "birthPlace": "Ahmedabad",
+  "party": "Bharatiya Janata Party",
+  "photo": {
+   "src": "/people/bhupendrabhai-patel.jpg",
+   "width": 640,
+   "height": 1027,
+   "alt": "Portrait of Bhupendrabhai Patel",
+   "licence": "CC BY-SA 4.0",
+   "author": "NehalDaveND",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bhupendra_PAtel_Sanskrit.jpg"
+  },
+  "biography": [
+   "Bhupendrabhai Patel is listed as Chief Minister of Gujarat, since 13 September 2021.",
+   "Born on 15 July 1962 in Ahmedabad."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q48732972: personal details",
+    "url": "https://www.wikidata.org/wiki/Q48732972",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Bhupendra_PAtel_Sanskrit.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-nayab-singh-saini",
+  "name": "Nayab Singh Saini",
+  "fullName": "Nayab Singh Saini",
+  "slug": "nayab-singh-saini",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Haryana since March 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Haryana",
+    "officeType": "other",
+    "jurisdiction": "Haryana, India",
+    "iso2": "IN",
+    "start": "2024-03-12"
+   }
+  ],
+  "wikidataId": "Q28408160",
+  "birthDate": "1970-01-25",
+  "party": "Bharatiya Janata Party",
+  "photo": {
+   "src": "/people/nayab-singh-saini.jpg",
+   "width": 640,
+   "height": 727,
+   "alt": "Portrait of Nayab Singh Saini",
+   "licence": "GODL-India",
+   "author": "Ministry of Labour and Employment",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nayab_Singh_Saini.jpg"
+  },
+  "biography": [
+   "Nayab Singh Saini is listed as Chief Minister of Haryana, since 12 March 2024.",
+   "Born on 25 January 1970."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q28408160: personal details",
+    "url": "https://www.wikidata.org/wiki/Q28408160",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Nayab_Singh_Saini.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-sukhvinder-singh-sukhu",
+  "name": "Sukhvinder Singh Sukhu",
+  "fullName": "Sukhvinder Singh Sukhu",
+  "slug": "sukhvinder-singh-sukhu",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Himachal Pradesh since December 2022.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Himachal Pradesh",
+    "officeType": "other",
+    "jurisdiction": "Himachal Pradesh, India",
+    "iso2": "IN",
+    "start": "2022-12-11"
+   }
+  ],
+  "wikidataId": "Q112191581",
+  "birthDate": "1964-03-27",
+  "photo": {
+   "src": "/people/sukhvinder-singh-sukhu.jpg",
+   "width": 640,
+   "height": 705,
+   "alt": "Portrait of Sukhvinder Singh Sukhu",
+   "licence": "GODL-India",
+   "author": "Prime Minister's Office (India)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sukhvinder_Singh_Sukhu.jpg"
+  },
+  "biography": [
+   "Sukhvinder Singh Sukhu is listed as Chief Minister of Himachal Pradesh, since 11 December 2022.",
+   "Born on 27 March 1964."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q112191581: personal details",
+    "url": "https://www.wikidata.org/wiki/Q112191581",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Sukhvinder_Singh_Sukhu.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-omar-abdullah",
+  "name": "Omar Abdullah",
+  "fullName": "Omar Abdullah",
+  "slug": "omar-abdullah",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Jammu and Kashmir since October 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Jammu and Kashmir",
+    "officeType": "other",
+    "jurisdiction": "Jammu and Kashmir, India",
+    "iso2": "IN",
+    "start": "2024-10-16"
+   }
+  ],
+  "wikidataId": "Q2745305",
+  "birthDate": "1970-03-10",
+  "birthPlace": "Rochford",
+  "party": "Jammu & Kashmir National Conference",
+  "photo": {
+   "src": "/people/omar-abdullah.jpg",
+   "width": 640,
+   "height": 743,
+   "alt": "Portrait of Omar Abdullah",
+   "licence": "CC BY-SA 2.0",
+   "author": "Joel's Goa Pics",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Omar_Abdullah_(cropped).jpg"
+  },
+  "biography": [
+   "Omar Abdullah is listed as Chief Minister of Jammu and Kashmir, since 16 October 2024.",
+   "Born on 10 March 1970 in Rochford."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q2745305: personal details",
+    "url": "https://www.wikidata.org/wiki/Q2745305",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Omar_Abdullah_(cropped).jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-hemant-soren",
+  "name": "Hemant Soren",
+  "fullName": "Hemant Soren",
+  "slug": "hemant-soren",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Jharkhand since July 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Jharkhand",
+    "officeType": "other",
+    "jurisdiction": "Jharkhand, India",
+    "iso2": "IN",
+    "start": "2024-07-04"
+   }
+  ],
+  "wikidataId": "Q13619621",
+  "birthDate": "1975-08-10",
+  "birthPlace": "Ramgarh district",
+  "party": "Jharkhand Mukti Morcha",
+  "photo": {
+   "src": "/people/hemant-soren.jpg",
+   "width": 640,
+   "height": 958,
+   "alt": "Portrait of Hemant Soren",
+   "licence": "CC BY 3.0",
+   "author": "Biswarup Ganguly",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hemant_Soren_9039.JPG"
+  },
+  "biography": [
+   "Hemant Soren is listed as Chief Minister of Jharkhand, since 4 July 2024.",
+   "Born on 10 August 1975 in Ramgarh district."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q13619621: personal details",
+    "url": "https://www.wikidata.org/wiki/Q13619621",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Hemant_Soren_9039.JPG",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-d-k-shivakumar",
+  "name": "D. K. Shivakumar",
+  "fullName": "D. K. Shivakumar",
+  "slug": "d-k-shivakumar",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Karnataka since June 2026.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Karnataka",
+    "officeType": "other",
+    "jurisdiction": "Karnataka, India",
+    "iso2": "IN",
+    "start": "2026-06-03"
+   }
+  ],
+  "wikidataId": "Q17089931",
+  "birthDate": "1962-05-15",
+  "birthPlace": "Karnataka",
+  "party": "Indian National Congress",
+  "photo": {
+   "src": "/people/d-k-shivakumar.jpg",
+   "width": 640,
+   "height": 860,
+   "alt": "Portrait of D. K. Shivakumar",
+   "licence": "GODL-India",
+   "author": "Ministry of External Affairs",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Deputy_Chief_Minister_of_Karnataka,_Shri_D._K._Shivkumar.jpg"
+  },
+  "biography": [
+   "D. K. Shivakumar is listed as Chief Minister of Karnataka, since 3 June 2026.",
+   "Born on 15 May 1962 in Karnataka."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q17089931: personal details",
+    "url": "https://www.wikidata.org/wiki/Q17089931",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:The_Deputy_Chief_Minister_of_Karnataka,_Shri_D._K._Shivkumar.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-v-d-satheesan",
+  "name": "V. D. Satheesan",
+  "fullName": "V. D. Satheesan",
+  "slug": "v-d-satheesan",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Kerala since May 2026.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Kerala",
+    "officeType": "other",
+    "jurisdiction": "Kerala, India",
+    "iso2": "IN",
+    "start": "2026-05-18"
+   }
+  ],
+  "wikidataId": "Q6956446",
+  "birthDate": "1964-05-31",
+  "birthPlace": "Nettur",
+  "party": "Indian National Congress",
+  "photo": {
+   "src": "/people/v-d-satheesan.jpg",
+   "width": 640,
+   "height": 800,
+   "alt": "Portrait of V. D. Satheesan",
+   "licence": "CC BY-SA 3.0",
+   "author": "Fotokannan",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:VD_SATHEESAN.jpg"
+  },
+  "biography": [
+   "V. D. Satheesan is listed as Chief Minister of Kerala, since 18 May 2026.",
+   "Born on 31 May 1964 in Nettur."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q6956446: personal details",
+    "url": "https://www.wikidata.org/wiki/Q6956446",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:VD_SATHEESAN.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-mohan-yadav",
+  "name": "Mohan Yadav",
+  "fullName": "Mohan Yadav",
+  "slug": "mohan-yadav",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Madhya Pradesh since December 2023.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Madhya Pradesh",
+    "officeType": "other",
+    "jurisdiction": "Madhya Pradesh, India",
+    "iso2": "IN",
+    "start": "2023-12-13"
+   }
+  ],
+  "wikidataId": "Q28794137",
+  "birthDate": "1965-03-25",
+  "birthPlace": "Ujjain",
+  "party": "Bharatiya Janata Party",
+  "photo": {
+   "src": "/people/mohan-yadav.jpg",
+   "width": 640,
+   "height": 844,
+   "alt": "Portrait of Mohan Yadav",
+   "licence": "GODL-India",
+   "author": "Ministry of Defence",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dr._Mohan_Yadav_in_New_Delhi.jpg"
+  },
+  "biography": [
+   "Mohan Yadav is listed as Chief Minister of Madhya Pradesh, since 13 December 2023.",
+   "Born on 25 March 1965 in Ujjain."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q28794137: personal details",
+    "url": "https://www.wikidata.org/wiki/Q28794137",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Dr._Mohan_Yadav_in_New_Delhi.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-devendra-fadnavis",
+  "name": "Devendra Fadnavis",
+  "fullName": "Devendra Fadnavis",
+  "slug": "devendra-fadnavis",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Maharashtra since December 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Maharashtra",
+    "officeType": "other",
+    "jurisdiction": "Maharashtra, India",
+    "iso2": "IN",
+    "start": "2024-12-05"
+   }
+  ],
+  "wikidataId": "Q16728896",
+  "birthDate": "1970-07-22",
+  "birthPlace": "Nagpur",
+  "party": "Bharatiya Janata Party",
+  "officialWebsite": "https://www.devendrafadnavis.in/",
+  "photo": {
+   "src": "/people/devendra-fadnavis.jpg",
+   "width": 640,
+   "height": 857,
+   "alt": "Portrait of Devendra Fadnavis",
+   "licence": "CC BY-SA 4.0",
+   "author": "Correctinfo86",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Devendra_Fadnavis_@Vidhan_Sabha_04-03-2021.jpg"
+  },
+  "biography": [
+   "Devendra Fadnavis is listed as Chief Minister of Maharashtra, since 5 December 2024.",
+   "Born on 22 July 1970 in Nagpur."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q16728896: personal details",
+    "url": "https://www.wikidata.org/wiki/Q16728896",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Devendra_Fadnavis_@Vidhan_Sabha_04-03-2021.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-yumnam-khemchand-singh",
+  "name": "Yumnam Khemchand Singh",
+  "fullName": "Yumnam Khemchand Singh",
+  "slug": "yumnam-khemchand-singh",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Manipur since February 2026.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Manipur",
+    "officeType": "other",
+    "jurisdiction": "Manipur, India",
+    "iso2": "IN",
+    "start": "2026-02-04"
+   }
+  ],
+  "wikidataId": "Q70088090",
+  "birthDate": "1963-03-01",
+  "party": "Bharatiya Janata Party",
+  "biography": [
+   "Yumnam Khemchand Singh is listed as Chief Minister of Manipur, since 4 February 2026.",
+   "Born on 1 March 1963."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q70088090: personal details",
+    "url": "https://www.wikidata.org/wiki/Q70088090",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-conrad-sangma",
+  "name": "Conrad Sangma",
+  "fullName": "Conrad Sangma",
+  "slug": "conrad-sangma",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Meghalaya since March 2018.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Meghalaya",
+    "officeType": "other",
+    "jurisdiction": "Meghalaya, India",
+    "iso2": "IN",
+    "start": "2018-03-06"
+   }
+  ],
+  "wikidataId": "Q5162596",
+  "birthDate": "1977-01-27",
+  "birthPlace": "Tura",
+  "photo": {
+   "src": "/people/conrad-sangma.jpg",
+   "width": 640,
+   "height": 878,
+   "alt": "Portrait of Conrad Sangma",
+   "licence": "GODL-India",
+   "author": "Ministry of Social Justice and Empowerment",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Chief_Minister_of_Meghalaya,_Shri_Conrad_Sangma.JPG"
+  },
+  "biography": [
+   "Conrad Sangma is listed as Chief Minister of Meghalaya, since 6 March 2018.",
+   "Born on 27 January 1977 in Tura."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q5162596: personal details",
+    "url": "https://www.wikidata.org/wiki/Q5162596",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:The_Chief_Minister_of_Meghalaya,_Shri_Conrad_Sangma.JPG",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-lalduhoma",
+  "name": "Lalduhoma",
+  "fullName": "Lalduhoma",
+  "slug": "lalduhoma",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Mizoram since December 2023.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Mizoram",
+    "officeType": "other",
+    "jurisdiction": "Mizoram, India",
+    "iso2": "IN",
+    "start": "2023-12-08"
+   }
+  ],
+  "wikidataId": "Q7503817",
+  "birthDate": "1949-02-22",
+  "birthPlace": "Mizoram",
+  "photo": {
+   "src": "/people/lalduhoma.jpg",
+   "width": 640,
+   "height": 920,
+   "alt": "Portrait of Lalduhoma",
+   "licence": "GODL-India",
+   "author": "Ministry of Information and Broadcasting",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lalduhawma.jpg"
+  },
+  "biography": [
+   "Lalduhoma is listed as Chief Minister of Mizoram, since 8 December 2023.",
+   "Born on 22 February 1949 in Mizoram."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q7503817: personal details",
+    "url": "https://www.wikidata.org/wiki/Q7503817",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Lalduhawma.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-neiphiu-rio",
+  "name": "Neiphiu Rio",
+  "fullName": "Neiphiu Rio",
+  "slug": "neiphiu-rio",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Nagaland since March 2018.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Nagaland",
+    "officeType": "other",
+    "jurisdiction": "Nagaland, India",
+    "iso2": "IN",
+    "start": "2018-03-08"
+   }
+  ],
+  "wikidataId": "Q3530214",
+  "birthDate": "1950-11-11",
+  "birthPlace": "Kohima",
+  "photo": {
+   "src": "/people/neiphiu-rio.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of Neiphiu Rio",
+   "licence": "GODL-India",
+   "author": "Ministry of Textiles, Government of India",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:NeiphiuRio.jpg"
+  },
+  "biography": [
+   "Neiphiu Rio is listed as Chief Minister of Nagaland, since 8 March 2018.",
+   "Born on 11 November 1950 in Kohima."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q3530214: personal details",
+    "url": "https://www.wikidata.org/wiki/Q3530214",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:NeiphiuRio.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-mohan-charan-majhi",
+  "name": "Mohan Charan Majhi",
+  "fullName": "Mohan Charan Majhi",
+  "slug": "mohan-charan-majhi",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Odisha since June 2024.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Odisha",
+    "officeType": "other",
+    "jurisdiction": "Odisha, India",
+    "iso2": "IN",
+    "start": "2024-06-12"
+   }
+  ],
+  "wikidataId": "Q23762152",
+  "birthDate": "1972-01-06",
+  "birthPlace": "Kendujhar district",
+  "party": "Bharatiya Janata Party",
+  "photo": {
+   "src": "/people/mohan-charan-majhi.jpg",
+   "width": 640,
+   "height": 727,
+   "alt": "Portrait of Mohan Charan Majhi",
+   "licence": "CC BY-SA 4.0",
+   "author": "Odisha State Legislative Assembly",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mohan_Charan_Majhi_(new_image).jpg"
+  },
+  "biography": [
+   "Mohan Charan Majhi is listed as Chief Minister of Odisha, since 12 June 2024.",
+   "Born on 6 January 1972 in Kendujhar district."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q23762152: personal details",
+    "url": "https://www.wikidata.org/wiki/Q23762152",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Mohan_Charan_Majhi_(new_image).jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-n-rangaswamy",
+  "name": "N. Rangaswamy",
+  "fullName": "N. Rangaswamy",
+  "slug": "n-rangaswamy",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Puducherry since May 2021.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Puducherry",
+    "officeType": "other",
+    "jurisdiction": "Puducherry, India",
+    "iso2": "IN",
+    "start": "2021-05-07"
+   }
+  ],
+  "wikidataId": "Q599267",
+  "birthDate": "1950-08-04",
+  "birthPlace": "Pondicherry",
+  "photo": {
+   "src": "/people/n-rangaswamy.jpg",
+   "width": 640,
+   "height": 799,
+   "alt": "Portrait of N. Rangaswamy",
+   "licence": "GODL-India",
+   "author": "Prime Minister's Office",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:N_Rangaswamy.jpg"
+  },
+  "biography": [
+   "N. Rangaswamy is listed as Chief Minister of Puducherry, since 7 May 2021.",
+   "Born on 4 August 1950 in Pondicherry."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q599267: personal details",
+    "url": "https://www.wikidata.org/wiki/Q599267",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:N_Rangaswamy.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-bhagwant-mann",
+  "name": "Bhagwant Mann",
+  "fullName": "Bhagwant Mann",
+  "slug": "bhagwant-mann",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Punjab since March 2022.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Punjab",
+    "officeType": "other",
+    "jurisdiction": "Punjab, India",
+    "iso2": "IN",
+    "start": "2022-03-16"
+   }
+  ],
+  "wikidataId": "Q4900687",
+  "birthDate": "1972-10-17",
+  "birthPlace": "Satoj",
+  "party": "Aam Aadmi Party",
+  "photo": {
+   "src": "/people/bhagwant-mann.jpg",
+   "width": 640,
+   "height": 941,
+   "alt": "Portrait of Bhagwant Mann",
+   "licence": "CC BY 3.0",
+   "author": "News18 Punjab/Haryana/Himachal",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bhagwant_Mann.png"
+  },
+  "biography": [
+   "Bhagwant Mann is listed as Chief Minister of Punjab, since 16 March 2022.",
+   "Born on 17 October 1972 in Satoj."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q4900687: personal details",
+    "url": "https://www.wikidata.org/wiki/Q4900687",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Bhagwant_Mann.png",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-bhajan-lal-sharma",
+  "name": "Bhajan Lal Sharma",
+  "fullName": "Bhajan Lal Sharma",
+  "slug": "bhajan-lal-sharma",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Rajasthan since December 2023.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Rajasthan",
+    "officeType": "other",
+    "jurisdiction": "Rajasthan, India",
+    "iso2": "IN",
+    "start": "2023-12-15"
+   }
+  ],
+  "wikidataId": "Q123669679",
+  "birthDate": "1966-12-15",
+  "birthPlace": "Bharatpur district",
+  "party": "Bharatiya Janata Party",
+  "photo": {
+   "src": "/people/bhajan-lal-sharma.jpg",
+   "width": 640,
+   "height": 999,
+   "alt": "Portrait of Bhajan Lal Sharma",
+   "licence": "GODL-India",
+   "author": "Ministry of Defence",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shri_Bhajan_Lal_Sharma.jpg"
+  },
+  "biography": [
+   "Bhajan Lal Sharma is listed as Chief Minister of Rajasthan, since 15 December 2023.",
+   "Born on 15 December 1966 in Bharatpur district."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q123669679: personal details",
+    "url": "https://www.wikidata.org/wiki/Q123669679",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Shri_Bhajan_Lal_Sharma.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-prem-singh-tamang",
+  "name": "Prem Singh Tamang",
+  "fullName": "Prem Singh Tamang",
+  "slug": "prem-singh-tamang",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Sikkim since May 2019.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Sikkim",
+    "officeType": "other",
+    "jurisdiction": "Sikkim, India",
+    "iso2": "IN",
+    "start": "2019-05-27"
+   }
+  ],
+  "wikidataId": "Q23879743",
+  "birthDate": "1968-02-05",
+  "birthPlace": "Soreng",
+  "photo": {
+   "src": "/people/prem-singh-tamang.jpg",
+   "width": 640,
+   "height": 852,
+   "alt": "Portrait of Prem Singh Tamang",
+   "licence": "GODL-India",
+   "author": "Ministry of Power",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Prem_Singh_Tamang.jpg"
+  },
+  "biography": [
+   "Prem Singh Tamang is listed as Chief Minister of Sikkim, since 27 May 2019.",
+   "Born on 5 February 1968 in Soreng."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q23879743: personal details",
+    "url": "https://www.wikidata.org/wiki/Q23879743",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Prem_Singh_Tamang.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-c-joseph-vijay",
+  "name": "C. Joseph Vijay",
+  "fullName": "C. Joseph Vijay",
+  "slug": "c-joseph-vijay",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Tamil Nadu since May 2026.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Tamil Nadu",
+    "officeType": "other",
+    "jurisdiction": "Tamil Nadu, India",
+    "iso2": "IN",
+    "start": "2026-05-10"
+   }
+  ],
+  "wikidataId": "Q528496",
+  "birthDate": "1974-06-22",
+  "birthPlace": "Chennai",
+  "party": "Tamilaga Vettri Kazhagam",
+  "photo": {
+   "src": "/people/c-joseph-vijay.jpg",
+   "width": 640,
+   "height": 904,
+   "alt": "Portrait of C. Joseph Vijay",
+   "licence": "GODL-India",
+   "author": "Prime Minister's Office",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:C._Joseph_Vijay_(cropped).jpg"
+  },
+  "biography": [
+   "C. Joseph Vijay is listed as Chief Minister of Tamil Nadu, since 10 May 2026.",
+   "Born on 22 June 1974 in Chennai."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q528496: personal details",
+    "url": "https://www.wikidata.org/wiki/Q528496",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:C._Joseph_Vijay_(cropped).jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-revanth-reddy",
+  "name": "Revanth Reddy",
+  "fullName": "Revanth Reddy",
+  "slug": "revanth-reddy",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Telangana since December 2023.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Telangana",
+    "officeType": "other",
+    "jurisdiction": "Telangana, India",
+    "iso2": "IN",
+    "start": "2023-12-07"
+   }
+  ],
+  "wikidataId": "Q7317733",
+  "birthDate": "1969-11-08",
+  "birthPlace": "Mahabubnagar district",
+  "party": "Indian National Congress",
+  "photo": {
+   "src": "/people/revanth-reddy.jpg",
+   "width": 640,
+   "height": 854,
+   "alt": "Portrait of Revanth Reddy",
+   "licence": "GODL-India",
+   "author": "Prime Minister's Office",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Portrait_of_Telangana_CM_Revanth_Reddy.png"
+  },
+  "biography": [
+   "Revanth Reddy is listed as Chief Minister of Telangana, since 7 December 2023.",
+   "Born on 8 November 1969 in Mahabubnagar district."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q7317733: personal details",
+    "url": "https://www.wikidata.org/wiki/Q7317733",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Portrait_of_Telangana_CM_Revanth_Reddy.png",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-manik-saha",
+  "name": "Manik Saha",
+  "fullName": "Manik Saha",
+  "slug": "manik-saha",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Tripura since May 2022.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Tripura",
+    "officeType": "other",
+    "jurisdiction": "Tripura, India",
+    "iso2": "IN",
+    "start": "2022-05-15"
+   }
+  ],
+  "wikidataId": "Q111341502",
+  "birthDate": "1953-01-08",
+  "birthPlace": "Agartala",
+  "party": "Bharatiya Janata Party",
+  "photo": {
+   "src": "/people/manik-saha.jpg",
+   "width": 640,
+   "height": 762,
+   "alt": "Portrait of Manik Saha",
+   "licence": "CC BY 4.0",
+   "author": "Government of Odisha",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Manik_Saha_Invitation_for_HWC_2023.jpg"
+  },
+  "biography": [
+   "Manik Saha is listed as Chief Minister of Tripura, since 15 May 2022.",
+   "Born on 8 January 1953 in Agartala."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q111341502: personal details",
+    "url": "https://www.wikidata.org/wiki/Q111341502",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Manik_Saha_Invitation_for_HWC_2023.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-yogi-adityanath",
+  "name": "Yogi Adityanath",
+  "fullName": "Yogi Adityanath",
+  "slug": "yogi-adityanath",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Uttar Pradesh since March 2017.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Uttar Pradesh",
+    "officeType": "other",
+    "jurisdiction": "Uttar Pradesh, India",
+    "iso2": "IN",
+    "start": "2017-03-19"
+   }
+  ],
+  "wikidataId": "Q4683097",
+  "birthDate": "1972-06-05",
+  "birthPlace": "Panchur",
+  "party": "Bharatiya Janata Party",
+  "officialWebsite": "http://www.yogiadityanath.in",
+  "photo": {
+   "src": "/people/yogi-adityanath.jpg",
+   "width": 640,
+   "height": 978,
+   "alt": "Portrait of Yogi Adityanath",
+   "licence": "GODL-India",
+   "author": "Prime Minister's Office",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yogi_Adithyanath_in_Uttar_Pradesh_2023.jpg"
+  },
+  "biography": [
+   "Yogi Adityanath is listed as Chief Minister of Uttar Pradesh, since 19 March 2017.",
+   "Born on 5 June 1972 in Panchur."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q4683097: personal details",
+    "url": "https://www.wikidata.org/wiki/Q4683097",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Yogi_Adithyanath_in_Uttar_Pradesh_2023.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-pushkar-singh-dhami",
+  "name": "Pushkar Singh Dhami",
+  "fullName": "Pushkar Singh Dhami",
+  "slug": "pushkar-singh-dhami",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of Uttarakhand since July 2021.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of Uttarakhand",
+    "officeType": "other",
+    "jurisdiction": "Uttarakhand, India",
+    "iso2": "IN",
+    "start": "2021-07-04"
+   }
+  ],
+  "wikidataId": "Q28370220",
+  "birthDate": "1975-09-16",
+  "birthPlace": "Pithoragarh",
+  "party": "Bharatiya Janata Party",
+  "officialWebsite": "http://www.pushkarsinghdhami.in/",
+  "photo": {
+   "src": "/people/pushkar-singh-dhami.jpg",
+   "width": 640,
+   "height": 801,
+   "alt": "Portrait of Pushkar Singh Dhami",
+   "licence": "GODL-India",
+   "author": "Prime Minister's Office",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pushkar_Singh_Dhami,_Chief_Minister_of_Uttarakhand.jpg"
+  },
+  "biography": [
+   "Pushkar Singh Dhami is listed as Chief Minister of Uttarakhand, since 4 July 2021.",
+   "Born on 16 September 1975 in Pithoragarh."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q28370220: personal details",
+    "url": "https://www.wikidata.org/wiki/Q28370220",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Pushkar_Singh_Dhami,_Chief_Minister_of_Uttarakhand.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-suvendu-adhikari",
+  "name": "Suvendu Adhikari",
+  "fullName": "Suvendu Adhikari",
+  "slug": "suvendu-adhikari",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Minister of West Bengal since May 2026.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Minister of West Bengal",
+    "officeType": "other",
+    "jurisdiction": "West Bengal, India",
+    "iso2": "IN",
+    "start": "2026-05-09"
+   }
+  ],
+  "wikidataId": "Q7650495",
+  "birthDate": "1970-12-15",
+  "birthPlace": "Contai",
+  "photo": {
+   "src": "/people/suvendu-adhikari.jpg",
+   "width": 640,
+   "height": 897,
+   "alt": "Portrait of Suvendu Adhikari",
+   "licence": "GODL-India",
+   "author": "Vice President's Secretariat",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Suvendu_Adhikari_meeting_Vice_President_of_India_(cropped_2).jpg"
+  },
+  "biography": [
+   "Suvendu Adhikari is listed as Chief Minister of West Bengal, since 9 May 2026.",
+   "Born on 15 December 1970 in Contai."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: List of current Indian chief ministers",
+    "url": "https://en.wikipedia.org/wiki/List_of_current_Indian_chief_ministers",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q7650495: personal details",
+    "url": "https://www.wikidata.org/wiki/Q7650495",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Suvendu_Adhikari_meeting_Vice_President_of_India_(cropped_2).jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-nitin-nabin",
+  "name": "Nitin Nabin",
+  "fullName": "Nitin Nabin",
+  "slug": "nitin-nabin",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "BJP National President since January 2026.",
+  "tags": [
+   "in",
+   "parliament-legislature",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "BJP National President",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN",
+    "start": "2026-01-20"
+   }
+  ],
+  "wikidataId": "Q28924924",
+  "birthDate": "1980-05-23",
+  "birthPlace": "Ranchi",
+  "party": "Bharatiya Janata Party",
+  "photo": {
+   "src": "/people/nitin-nabin.jpg",
+   "width": 640,
+   "height": 689,
+   "alt": "Portrait of Nitin Nabin",
+   "licence": "Attribution",
+   "author": "Information and public relations department Government of Bihar",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nitin_nabin_(1)_(1).jpg"
+  },
+  "biography": [
+   "Nitin Nabin is listed as BJP National President, since 20 January 2026.",
+   "Born on 23 May 1980 in Ranchi."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q28924924: personal details",
+    "url": "https://www.wikidata.org/wiki/Q28924924",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Nitin_nabin_(1)_(1).jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-mallikarjun-kharge",
+  "name": "Mallikarjun Kharge",
+  "fullName": "Mallikarjun Kharge",
+  "slug": "mallikarjun-kharge",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Leader, Indian National Congress.",
+  "tags": [
+   "in",
+   "parliament-legislature",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Leader, Indian National Congress",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q6744197",
+  "birthDate": "1942-07-21",
+  "birthPlace": "Bidar district",
+  "party": "Indian National Congress",
+  "photo": {
+   "src": "/people/mallikarjun-kharge.jpg",
+   "width": 640,
+   "height": 640,
+   "alt": "Portrait of Mallikarjun Kharge",
+   "licence": "CC BY 3.0",
+   "author": "Ajay Kumar Koli",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:MallikarjunKharge.png"
+  },
+  "biography": [
+   "Mallikarjun Kharge is listed as Leader, Indian National Congress.",
+   "Born on 21 July 1942 in Bidar district.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q6744197: personal details",
+    "url": "https://www.wikidata.org/wiki/Q6744197",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:MallikarjunKharge.png",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-sonia-gandhi",
+  "name": "Sonia Gandhi",
+  "fullName": "Sonia Gandhi",
+  "slug": "sonia-gandhi",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Leader, Indian National Congress.",
+  "tags": [
+   "in",
+   "parliament-legislature",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Leader, Indian National Congress",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q163225",
+  "birthDate": "1946-12-09",
+  "birthPlace": "Lusiana",
+  "party": "Indian National Congress",
+  "photo": {
+   "src": "/people/sonia-gandhi.jpg",
+   "width": 640,
+   "height": 854,
+   "alt": "Portrait of Sonia Gandhi",
+   "licence": "Public domain",
+   "author": "U.S. Department of State",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sonia_Gandhi_(cropped).jpg"
+  },
+  "biography": [
+   "Sonia Gandhi is listed as Leader, Indian National Congress.",
+   "Born on 9 December 1946 in Lusiana.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q163225: personal details",
+    "url": "https://www.wikidata.org/wiki/Q163225",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Sonia_Gandhi_(cropped).jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-priyanka-gandhi-vadra",
+  "name": "Priyanka Gandhi Vadra",
+  "fullName": "Priyanka Gandhi Vadra",
+  "slug": "priyanka-gandhi-vadra",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Leader, Indian National Congress.",
+  "tags": [
+   "in",
+   "parliament-legislature",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Leader, Indian National Congress",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q607685",
+  "birthDate": "1972-01-12",
+  "birthPlace": "New Delhi",
+  "party": "Indian National Congress",
+  "photo": {
+   "src": "/people/priyanka-gandhi-vadra.jpg",
+   "width": 640,
+   "height": 582,
+   "alt": "Portrait of Priyanka Gandhi Vadra",
+   "licence": "CC BY 3.0",
+   "author": "The Times of India",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Priyanka_Gandhi_Vadra_(7).jpg"
+  },
+  "biography": [
+   "Priyanka Gandhi Vadra is listed as Leader, Indian National Congress.",
+   "Born on 12 January 1972 in New Delhi.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q607685: personal details",
+    "url": "https://www.wikidata.org/wiki/Q607685",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Priyanka_Gandhi_Vadra_(7).jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-mamata-banerjee",
+  "name": "Mamata Banerjee",
+  "fullName": "Mamata Banerjee",
+  "slug": "mamata-banerjee",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Leader, Trinamool Congress.",
+  "tags": [
+   "in",
+   "parliament-legislature",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Leader, Trinamool Congress",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q465041",
+  "birthDate": "1955-01-05",
+  "birthPlace": "Kolkata",
+  "party": "All India Trinamool Congress",
+  "photo": {
+   "src": "/people/mamata-banerjee.jpg",
+   "width": 640,
+   "height": 854,
+   "alt": "Portrait of Mamata Banerjee",
+   "licence": "CC BY 3.0",
+   "author": "Biswarup Ganguly",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mamata_Banerjee_-_Kolkata_2011-12-08_7531_(cropped).JPG"
+  },
+  "biography": [
+   "Mamata Banerjee is listed as Leader, Trinamool Congress.",
+   "Born on 5 January 1955 in Kolkata.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q465041: personal details",
+    "url": "https://www.wikidata.org/wiki/Q465041",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Mamata_Banerjee_-_Kolkata_2011-12-08_7531_(cropped).JPG",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-m-k-stalin",
+  "name": "M. K. Stalin",
+  "fullName": "M. K. Stalin",
+  "slug": "m-k-stalin",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Leader, DMK.",
+  "tags": [
+   "in",
+   "parliament-legislature",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Leader, DMK",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q983475",
+  "birthDate": "1953-03-01",
+  "birthPlace": "Chennai",
+  "party": "Dravida Munnetra Kazhagam",
+  "officialWebsite": "http://www.mkstalin.net/",
+  "photo": {
+   "src": "/people/m-k-stalin.jpg",
+   "width": 640,
+   "height": 426,
+   "alt": "Portrait of M. K. Stalin",
+   "licence": "Public domain",
+   "author": "Kumarrajendran at en.wikipedia",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mkspicture.jpg"
+  },
+  "biography": [
+   "M. K. Stalin is listed as Leader, DMK.",
+   "Born on 1 March 1953 in Chennai.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q983475: personal details",
+    "url": "https://www.wikidata.org/wiki/Q983475",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Mkspicture.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-akhilesh-yadav",
+  "name": "Akhilesh Yadav",
+  "fullName": "Akhilesh Yadav",
+  "slug": "akhilesh-yadav",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Leader, Samajwadi Party.",
+  "tags": [
+   "in",
+   "parliament-legislature",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Leader, Samajwadi Party",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q417657",
+  "birthDate": "1973-07-01",
+  "birthPlace": "Etawah",
+  "party": "Samajwadi Party",
+  "photo": {
+   "src": "/people/akhilesh-yadav.jpg",
+   "width": 640,
+   "height": 821,
+   "alt": "Portrait of Akhilesh Yadav",
+   "licence": "CC BY-SA 3.0",
+   "author": "Indopug",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:UP_CM_Akhilesh_Yadav.PNG"
+  },
+  "biography": [
+   "Akhilesh Yadav is listed as Leader, Samajwadi Party.",
+   "Born on 1 July 1973 in Etawah.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q417657: personal details",
+    "url": "https://www.wikidata.org/wiki/Q417657",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:UP_CM_Akhilesh_Yadav.PNG",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-arvind-kejriwal",
+  "name": "Arvind Kejriwal",
+  "fullName": "Arvind Kejriwal",
+  "slug": "arvind-kejriwal",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Leader, Aam Aadmi Party.",
+  "tags": [
+   "in",
+   "parliament-legislature",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Leader, Aam Aadmi Party",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q59155",
+  "birthDate": "1968-08-16",
+  "birthPlace": "Siwani",
+  "party": "Aam Aadmi Party",
+  "photo": {
+   "src": "/people/arvind-kejriwal.jpg",
+   "width": 640,
+   "height": 879,
+   "alt": "Portrait of Arvind Kejriwal",
+   "licence": "GODL-India",
+   "author": "Vice President's Secretariat",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Arvind_Kejriwal_September_02,_2017_crop.jpg"
+  },
+  "biography": [
+   "Arvind Kejriwal is listed as Leader, Aam Aadmi Party.",
+   "Born on 16 August 1968 in Siwani.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q59155: personal details",
+    "url": "https://www.wikidata.org/wiki/Q59155",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Arvind_Kejriwal_September_02,_2017_crop.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-sharad-pawar",
+  "name": "Sharad Pawar",
+  "fullName": "Sharad Pawar",
+  "slug": "sharad-pawar",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Leader, NCP (SP).",
+  "tags": [
+   "in",
+   "parliament-legislature",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Leader, NCP (SP)",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q982813",
+  "birthDate": "1940-12-12",
+  "birthPlace": "Pune",
+  "photo": {
+   "src": "/people/sharad-pawar.jpg",
+   "width": 640,
+   "height": 692,
+   "alt": "Portrait of Sharad Pawar",
+   "licence": "GODL-India",
+   "author": "Ministry of Agriculture and Farmers' Welfare",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sharad_Pawar_addressing_the_Conference_of_Food_Ministers,_Food_Secretaries_and_Agriculture_Secretaries_of_emerging_procuring_states,_in_New_Delhi_on_December_14,_2011.jpg"
+  },
+  "biography": [
+   "Sharad Pawar is listed as Leader, NCP (SP).",
+   "Born on 12 December 1940 in Pune.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q982813: personal details",
+    "url": "https://www.wikidata.org/wiki/Q982813",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Sharad_Pawar_addressing_the_Conference_of_Food_Ministers,_Food_Secretaries_and_Agriculture_Secretaries_of_emerging_procuring_states,_in_New_Delhi_on_December_14,_2011.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-uddhav-thackeray",
+  "name": "Uddhav Thackeray",
+  "fullName": "Uddhav Thackeray",
+  "slug": "uddhav-thackeray",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Leader, Shiv Sena (UBT).",
+  "tags": [
+   "in",
+   "parliament-legislature",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Leader, Shiv Sena (UBT)",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q3634346",
+  "birthDate": "1960-07-27",
+  "birthPlace": "Mumbai",
+  "party": "Shiv Sena (Uddhav Balasaheb Thackeray)",
+  "officialWebsite": "http://uddhavthackeray.com/",
+  "photo": {
+   "src": "/people/uddhav-thackeray.jpg",
+   "width": 640,
+   "height": 927,
+   "alt": "Portrait of Uddhav Thackeray",
+   "licence": "GODL-India",
+   "author": "Prime Minister's Office",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Chief_Minister_of_Maharashtra,_Shri_Uddhav_Thackeray_calling_on_the_Prime_Minister,_Shri_Narendra_Modi,_in_New_Delhi_on_February_21,_2020_(Uddhav_Thackeray)_(cropped).jpg"
+  },
+  "biography": [
+   "Uddhav Thackeray is listed as Leader, Shiv Sena (UBT).",
+   "Born on 27 July 1960 in Mumbai.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q3634346: personal details",
+    "url": "https://www.wikidata.org/wiki/Q3634346",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:The_Chief_Minister_of_Maharashtra,_Shri_Uddhav_Thackeray_calling_on_the_Prime_Minister,_Shri_Narendra_Modi,_in_New_Delhi_on_February_21,_2020_(Uddhav_Thackeray)_(cropped).jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-tejashwi-yadav",
+  "name": "Tejashwi Yadav",
+  "fullName": "Tejashwi Yadav",
+  "slug": "tejashwi-yadav",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Leader, Rashtriya Janata Dal.",
+  "tags": [
+   "in",
+   "parliament-legislature",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Leader, Rashtriya Janata Dal",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q14317045",
+  "birthDate": "1988-11-09",
+  "birthPlace": "Patna",
+  "party": "Rashtriya Janata Dal",
+  "photo": {
+   "src": "/people/tejashwi-yadav.jpg",
+   "width": 640,
+   "height": 691,
+   "alt": "Portrait of Tejashwi Yadav",
+   "licence": "Attribution",
+   "author": "Information and Public Relations Department, Government of Bihar",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tejaswi_Yadav_2023.jpg"
+  },
+  "biography": [
+   "Tejashwi Yadav is listed as Leader, Rashtriya Janata Dal.",
+   "Born on 9 November 1988 in Patna.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q14317045: personal details",
+    "url": "https://www.wikidata.org/wiki/Q14317045",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Tejaswi_Yadav_2023.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-mayawati",
+  "name": "Mayawati",
+  "fullName": "Mayawati",
+  "slug": "mayawati",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Leader, Bahujan Samaj Party.",
+  "tags": [
+   "in",
+   "parliament-legislature",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Leader, Bahujan Samaj Party",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q264896",
+  "birthDate": "1956-01-15",
+  "birthPlace": "New Delhi",
+  "party": "Bahujan Samaj Party",
+  "photo": {
+   "src": "/people/mayawati.jpg",
+   "width": 640,
+   "height": 855,
+   "alt": "Portrait of Mayawati",
+   "licence": "GODL-India",
+   "author": "Ministry of Parliamentary Affairs",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mayawati.jpg"
+  },
+  "biography": [
+   "Mayawati is listed as Leader, Bahujan Samaj Party.",
+   "Born on 15 January 1956 in New Delhi.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q264896: personal details",
+    "url": "https://www.wikidata.org/wiki/Q264896",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Mayawati.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-asaduddin-owaisi",
+  "name": "Asaduddin Owaisi",
+  "fullName": "Asaduddin Owaisi",
+  "slug": "asaduddin-owaisi",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Leader, AIMIM.",
+  "tags": [
+   "in",
+   "parliament-legislature",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Leader, AIMIM",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q3210225",
+  "birthDate": "1969-05-13",
+  "birthPlace": "Hyderabad",
+  "party": "All India Multiculturalism Minority Rights",
+  "photo": {
+   "src": "/people/asaduddin-owaisi.jpg",
+   "width": 640,
+   "height": 764,
+   "alt": "Portrait of Asaduddin Owaisi",
+   "licence": "CC BY-SA 4.0",
+   "author": "Batthini Vinay Kumar Goud",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Asaduddin.jpg"
+  },
+  "biography": [
+   "Asaduddin Owaisi is listed as Leader, AIMIM.",
+   "Born on 13 May 1969 in Hyderabad.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q3210225: personal details",
+    "url": "https://www.wikidata.org/wiki/Q3210225",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Asaduddin.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-nitish-kumar",
+  "name": "Nitish Kumar",
+  "fullName": "Nitish Kumar",
+  "slug": "nitish-kumar",
+  "type": "person",
+  "category": "Parliament & Legislature",
+  "description": "Leader, Janata Dal (United).",
+  "tags": [
+   "in",
+   "parliament-legislature",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Leader, Janata Dal (United)",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q122304",
+  "birthDate": "1951-03-01",
+  "birthPlace": "Bakhtiarpur",
+  "party": "Janata Dal (United)",
+  "officialWebsite": "http://gov.bih.nic.in/Governance/NitishKumar.htm",
+  "photo": {
+   "src": "/people/nitish-kumar.jpg",
+   "width": 640,
+   "height": 739,
+   "alt": "Portrait of Nitish Kumar",
+   "licence": "CC BY-SA 3.0",
+   "author": "Shivam Setu",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nitish_Kumar.jpg"
+  },
+  "biography": [
+   "Nitish Kumar is listed as Leader, Janata Dal (United).",
+   "Born on 1 March 1951 in Bakhtiarpur.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q122304: personal details",
+    "url": "https://www.wikidata.org/wiki/Q122304",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Nitish_Kumar.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-surya-kant",
+  "name": "Surya Kant",
+  "fullName": "Surya Kant",
+  "slug": "surya-kant",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Justice of India.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Justice of India",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q60735935",
+  "birthDate": "1962-02-10",
+  "birthPlace": "Hisar district",
+  "photo": {
+   "src": "/people/surya-kant.jpg",
+   "width": 640,
+   "height": 960,
+   "alt": "Portrait of Surya Kant",
+   "licence": "GODL-India",
+   "author": "Supreme Court of India",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Justice_Surya_Kant.jpg"
+  },
+  "biography": [
+   "Surya Kant is listed as Chief Justice of India.",
+   "Born on 10 February 1962 in Hisar district."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q60735935: personal details",
+    "url": "https://www.wikidata.org/wiki/Q60735935",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Justice_Surya_Kant.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-sanjay-malhotra",
+  "name": "Sanjay Malhotra",
+  "fullName": "Sanjay Malhotra",
+  "slug": "sanjay-malhotra",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Governor of the Reserve Bank of India.",
+  "tags": [
+   "in",
+   "central-banks",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Governor of the Reserve Bank of India",
+    "officeType": "central-bank",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q131417042",
+  "birthDate": "1968-02-14",
+  "photo": {
+   "src": "/people/sanjay-malhotra.jpg",
+   "width": 640,
+   "height": 853,
+   "alt": "Portrait of Sanjay Malhotra",
+   "licence": "GODL-India",
+   "author": "Ministry of Finance of India",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sanjay_Malhotra,_Governor_of_RBI.jpg"
+  },
+  "biography": [
+   "Sanjay Malhotra is listed as Governor of the Reserve Bank of India.",
+   "Born on 14 February 1968."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q131417042: personal details",
+    "url": "https://www.wikidata.org/wiki/Q131417042",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Sanjay_Malhotra,_Governor_of_RBI.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-tuhin-kanta-pandey",
+  "name": "Tuhin Kanta Pandey",
+  "fullName": "Tuhin Kanta Pandey",
+  "slug": "tuhin-kanta-pandey",
+  "type": "person",
+  "category": "Government",
+  "description": "SEBI Chairman.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "SEBI Chairman",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q133455863",
+  "photo": {
+   "src": "/people/tuhin-kanta-pandey.jpg",
+   "width": 640,
+   "height": 640,
+   "alt": "Portrait of Tuhin Kanta Pandey",
+   "licence": "GODL-India",
+   "author": "Securities and Exchange Board of India (SEBI), Government of India",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tuhin_Kanta_Pandey.jpg"
+  },
+  "biography": [
+   "Tuhin Kanta Pandey is listed as SEBI Chairman."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q133455863: personal details",
+    "url": "https://www.wikidata.org/wiki/Q133455863",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Tuhin_Kanta_Pandey.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-gyanesh-kumar",
+  "name": "Gyanesh Kumar",
+  "fullName": "Gyanesh Kumar",
+  "slug": "gyanesh-kumar",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief Election Commissioner.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief Election Commissioner",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q124883782",
+  "birthDate": "1964-01-27",
+  "photo": {
+   "src": "/people/gyanesh-kumar.jpg",
+   "width": 640,
+   "height": 633,
+   "alt": "Portrait of Gyanesh Kumar",
+   "licence": "GODL-India",
+   "author": "Election Commission of India",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Election_Commissioner_Shri_Gyanesh_Kumar.jpg"
+  },
+  "biography": [
+   "Gyanesh Kumar is listed as Chief Election Commissioner.",
+   "Born on 27 January 1964."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q124883782: personal details",
+    "url": "https://www.wikidata.org/wiki/Q124883782",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Election_Commissioner_Shri_Gyanesh_Kumar.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-k-sanjay-murthy",
+  "name": "K. Sanjay Murthy",
+  "fullName": "K. Sanjay Murthy",
+  "slug": "k-sanjay-murthy",
+  "type": "person",
+  "category": "Government",
+  "description": "Comptroller and Auditor General.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Comptroller and Auditor General",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "biography": [
+   "K. Sanjay Murthy is listed as Comptroller and Auditor General."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikipedia: office-holders in the Government of India",
+    "url": "https://en.wikipedia.org/wiki/List_of_office-holders_in_the_Government_of_India",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-r-venkataramani",
+  "name": "R. Venkataramani",
+  "fullName": "R. Venkataramani",
+  "slug": "r-venkataramani",
+  "type": "person",
+  "category": "Government",
+  "description": "Attorney General.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Attorney General",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q114567638",
+  "birthDate": "1950-04-13",
+  "biography": [
+   "R. Venkataramani is listed as Attorney General.",
+   "Born on 13 April 1950."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q114567638: personal details",
+    "url": "https://www.wikidata.org/wiki/Q114567638",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-ajit-doval",
+  "name": "Ajit Doval",
+  "fullName": "Ajit Doval",
+  "slug": "ajit-doval",
+  "type": "person",
+  "category": "Government",
+  "description": "National Security Adviser.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "National Security Adviser",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q4699784",
+  "birthDate": "1945-01-20",
+  "birthPlace": "Midnapore district",
+  "photo": {
+   "src": "/people/ajit-doval.jpg",
+   "width": 640,
+   "height": 850,
+   "alt": "Portrait of Ajit Doval",
+   "licence": "Public domain",
+   "author": "U.S. Department of State",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:2026_Ajit_Doval_(cropped).jpg"
+  },
+  "biography": [
+   "Ajit Doval is listed as National Security Adviser.",
+   "Born on 20 January 1945 in Midnapore district."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q4699784: personal details",
+    "url": "https://www.wikidata.org/wiki/Q4699784",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:2026_Ajit_Doval_(cropped).jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-n-s-raja-subramani",
+  "name": "N. S. Raja Subramani",
+  "fullName": "N. S. Raja Subramani",
+  "slug": "n-s-raja-subramani",
+  "type": "person",
+  "category": "Government",
+  "description": "Chief of Defence Staff.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chief of Defence Staff",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q139715420",
+  "birthDate": "1965-07-21",
+  "photo": {
+   "src": "/people/n-s-raja-subramani.jpg",
+   "width": 640,
+   "height": 801,
+   "alt": "Portrait of N. S. Raja Subramani",
+   "licence": "GODL-India",
+   "author": "Hq Integrated Defence Staff",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:General_NS_Raja_Subramani.jpg"
+  },
+  "biography": [
+   "N. S. Raja Subramani is listed as Chief of Defence Staff.",
+   "Born on 21 July 1965."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q139715420: personal details",
+    "url": "https://www.wikidata.org/wiki/Q139715420",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:General_NS_Raja_Subramani.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-dhiraj-seth",
+  "name": "Dhiraj Seth",
+  "fullName": "Dhiraj Seth",
+  "slug": "dhiraj-seth",
+  "type": "person",
+  "category": "Government",
+  "description": "Army Chief.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Army Chief",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q123409110",
+  "photo": {
+   "src": "/people/dhiraj-seth.jpg",
+   "width": 640,
+   "height": 768,
+   "alt": "Portrait of Dhiraj Seth",
+   "licence": "GODL-India",
+   "author": "Ministry of Defence",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:General_Dhiraj_Seth,_COAS.jpg"
+  },
+  "biography": [
+   "Dhiraj Seth is listed as Army Chief."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q123409110: personal details",
+    "url": "https://www.wikidata.org/wiki/Q123409110",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:General_Dhiraj_Seth,_COAS.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-krishna-swaminathan",
+  "name": "Krishna Swaminathan",
+  "fullName": "Krishna Swaminathan",
+  "slug": "krishna-swaminathan",
+  "type": "person",
+  "category": "Government",
+  "description": "Navy Chief.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Navy Chief",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q62116102",
+  "photo": {
+   "src": "/people/krishna-swaminathan.jpg",
+   "width": 640,
+   "height": 800,
+   "alt": "Portrait of Krishna Swaminathan",
+   "licence": "GODL-India",
+   "author": "Ministry of Defence",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vice_Admiral_Krishna_Swaminathan,_Chief_of_Staff_of_the_Western_Naval_Command.jpg"
+  },
+  "biography": [
+   "Krishna Swaminathan is listed as Navy Chief."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q62116102: personal details",
+    "url": "https://www.wikidata.org/wiki/Q62116102",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Vice_Admiral_Krishna_Swaminathan,_Chief_of_Staff_of_the_Western_Naval_Command.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-ashutosh-dixit",
+  "name": "Ashutosh Dixit",
+  "fullName": "Ashutosh Dixit",
+  "slug": "ashutosh-dixit",
+  "type": "person",
+  "category": "Government",
+  "description": "Air Force Chief.",
+  "tags": [
+   "in",
+   "government",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Air Force Chief",
+    "officeType": "other",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q140076608",
+  "photo": {
+   "src": "/people/ashutosh-dixit.jpg",
+   "width": 640,
+   "height": 768,
+   "alt": "Portrait of Ashutosh Dixit",
+   "licence": "GODL-India",
+   "author": "Indian Air Force",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Air_Chief_Marshal_Ashutosh_Dixit.jpg"
+  },
+  "biography": [
+   "Ashutosh Dixit is listed as Air Force Chief."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q140076608: personal details",
+    "url": "https://www.wikidata.org/wiki/Q140076608",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Air_Chief_Marshal_Ashutosh_Dixit.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-gautam-adani",
+  "name": "Gautam Adani",
+  "fullName": "Gautam Adani",
+  "slug": "gautam-adani",
+  "type": "person",
+  "category": "Business",
+  "description": "Chairman, Adani Group.",
+  "tags": [
+   "in",
+   "business",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chairman, Adani Group",
+    "officeType": "business",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q5527865",
+  "birthDate": "1962-06-24",
+  "birthPlace": "Ahmedabad",
+  "officialWebsite": "https://www.adani.com/gautam-adani",
+  "photo": {
+   "src": "/people/gautam-adani.jpg",
+   "width": 640,
+   "height": 857,
+   "alt": "Portrait of Gautam Adani",
+   "licence": "CC BY 3.0",
+   "author": "Gautam Adani",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gautam_Adani.jpg"
+  },
+  "biography": [
+   "Gautam Adani is listed as Chairman, Adani Group.",
+   "Born on 24 June 1962 in Ahmedabad.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q5527865: personal details",
+    "url": "https://www.wikidata.org/wiki/Q5527865",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Gautam_Adani.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-n-chandrasekaran",
+  "name": "N. Chandrasekaran",
+  "fullName": "N. Chandrasekaran",
+  "slug": "n-chandrasekaran",
+  "type": "person",
+  "category": "Business",
+  "description": "Chairman, Tata Sons.",
+  "tags": [
+   "in",
+   "business",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chairman, Tata Sons",
+    "officeType": "business",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q6968403",
+  "birthDate": "1963-06-02",
+  "birthPlace": "Mohanur",
+  "photo": {
+   "src": "/people/n-chandrasekaran.jpg",
+   "width": 640,
+   "height": 639,
+   "alt": "Portrait of N. Chandrasekaran",
+   "licence": "CC BY-SA 2.0",
+   "author": "World Economic Forum",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Natarajan_Chandrasekaran_-_India_Economic_Summit_2011.jpg"
+  },
+  "biography": [
+   "N. Chandrasekaran is listed as Chairman, Tata Sons.",
+   "Born on 2 June 1963 in Mohanur."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q6968403: personal details",
+    "url": "https://www.wikidata.org/wiki/Q6968403",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Natarajan_Chandrasekaran_-_India_Economic_Summit_2011.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-k-krithivasan",
+  "name": "K. Krithivasan",
+  "fullName": "K. Krithivasan",
+  "slug": "k-krithivasan",
+  "type": "person",
+  "category": "Business",
+  "description": "CEO, TCS.",
+  "tags": [
+   "in",
+   "business",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "CEO, TCS",
+    "officeType": "business",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "biography": [
+   "K. Krithivasan is listed as CEO, TCS."
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "Business Standard interview, April 2026",
+    "url": "https://www.business-standard.com/companies/people/headwinds-may-be-past-us-fy27-to-be-better-tcs-ceo-k-krithivasan-126041200587_1.html",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-salil-parekh",
+  "name": "Salil Parekh",
+  "fullName": "Salil Parekh",
+  "slug": "salil-parekh",
+  "type": "person",
+  "category": "Business",
+  "description": "CEO, Infosys.",
+  "tags": [
+   "in",
+   "business",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "CEO, Infosys",
+    "officeType": "business",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q47087171",
+  "biography": [
+   "Salil Parekh is listed as CEO, Infosys.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q47087171: personal details",
+    "url": "https://www.wikidata.org/wiki/Q47087171",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-anup-bagchi",
+  "name": "Anup Bagchi",
+  "fullName": "Anup Bagchi",
+  "slug": "anup-bagchi",
+  "type": "person",
+  "category": "Business",
+  "description": "CEO, HDFC Bank.",
+  "tags": [
+   "in",
+   "business",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "CEO, HDFC Bank",
+    "officeType": "business",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "biography": [
+   "Anup Bagchi is listed as CEO, HDFC Bank."
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "The Asian Banker: HDFC Bank chief executive appointment",
+    "url": "https://www.theasianbanker.com/updates-and-articles/anup-bagchi-succeeds-sashidhar-jagdishan-as-hdfc-bank-ceo-as-post-merger-profitability-comes-into-focus",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-sandeep-bakhshi",
+  "name": "Sandeep Bakhshi",
+  "fullName": "Sandeep Bakhshi",
+  "slug": "sandeep-bakhshi",
+  "type": "person",
+  "category": "Business",
+  "description": "CEO, ICICI Bank.",
+  "tags": [
+   "in",
+   "business",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "CEO, ICICI Bank",
+    "officeType": "business",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q55819449",
+  "biography": [
+   "Sandeep Bakhshi is listed as CEO, ICICI Bank."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q55819449: personal details",
+    "url": "https://www.wikidata.org/wiki/Q55819449",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-challa-sreenivasulu-setty",
+  "name": "Challa Sreenivasulu Setty",
+  "fullName": "Challa Sreenivasulu Setty",
+  "slug": "challa-sreenivasulu-setty",
+  "type": "person",
+  "category": "Business",
+  "description": "Chairman, State Bank of India.",
+  "tags": [
+   "in",
+   "business",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chairman, State Bank of India",
+    "officeType": "business",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q126938884",
+  "photo": {
+   "src": "/people/challa-sreenivasulu-setty.jpg",
+   "width": 640,
+   "height": 644,
+   "alt": "Portrait of Challa Sreenivasulu Setty",
+   "licence": "CC BY 3.0",
+   "author": "World Economic Forum",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Challa_Sreenivasulu_Setty_(born_1965)_at_World_Economic_Forum_Annual_Meeting_2025.png"
+  },
+  "biography": [
+   "Challa Sreenivasulu Setty is listed as Chairman, State Bank of India."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q126938884: personal details",
+    "url": "https://www.wikidata.org/wiki/Q126938884",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Challa_Sreenivasulu_Setty_(born_1965)_at_World_Economic_Forum_Annual_Meeting_2025.png",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-sunil-bharti-mittal",
+  "name": "Sunil Bharti Mittal",
+  "fullName": "Sunil Bharti Mittal",
+  "slug": "sunil-bharti-mittal",
+  "type": "person",
+  "category": "Business",
+  "description": "Chairman, Bharti Airtel.",
+  "tags": [
+   "in",
+   "business",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chairman, Bharti Airtel",
+    "officeType": "business",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q1301476",
+  "birthDate": "1957-10-23",
+  "birthPlace": "Ludhiana",
+  "officialWebsite": "https://www.bharti.com/chairman-message.html",
+  "photo": {
+   "src": "/people/sunil-bharti-mittal.jpg",
+   "width": 640,
+   "height": 960,
+   "alt": "Portrait of Sunil Bharti Mittal",
+   "licence": "GODL-India",
+   "author": "Prime Minister's Office",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunil_Mittal.jpg"
+  },
+  "biography": [
+   "Sunil Bharti Mittal is listed as Chairman, Bharti Airtel.",
+   "Born on 23 October 1957 in Ludhiana.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q1301476: personal details",
+    "url": "https://www.wikidata.org/wiki/Q1301476",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Sunil_Mittal.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-kumar-mangalam-birla",
+  "name": "Kumar Mangalam Birla",
+  "fullName": "Kumar Mangalam Birla",
+  "slug": "kumar-mangalam-birla",
+  "type": "person",
+  "category": "Business",
+  "description": "Chairman, Aditya Birla Group.",
+  "tags": [
+   "in",
+   "business",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chairman, Aditya Birla Group",
+    "officeType": "business",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q391072",
+  "birthDate": "1967-06-14",
+  "birthPlace": "Pune",
+  "photo": {
+   "src": "/people/kumar-mangalam-birla.jpg",
+   "width": 640,
+   "height": 466,
+   "alt": "Portrait of Kumar Mangalam Birla",
+   "licence": "GODL-India",
+   "author": "Ministry of Railways",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lalu_Prasad_presenting_the_JRD_Tata_Corporate_Leadership_Award_to_Shri_Kumar_Mangalam_Birla,_Chairman,_Aditya_Birla_Group,_Mumbai,_at_the_Foundation_Day_of_All_India_Management_Association_(AIMA),_in_New_Delhi.jpg"
+  },
+  "biography": [
+   "Kumar Mangalam Birla is listed as Chairman, Aditya Birla Group.",
+   "Born on 14 June 1967 in Pune.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q391072: personal details",
+    "url": "https://www.wikidata.org/wiki/Q391072",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Lalu_Prasad_presenting_the_JRD_Tata_Corporate_Leadership_Award_to_Shri_Kumar_Mangalam_Birla,_Chairman,_Aditya_Birla_Group,_Mumbai,_at_the_Foundation_Day_of_All_India_Management_Association_(AIMA),_in_New_Delhi.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-anand-mahindra",
+  "name": "Anand Mahindra",
+  "fullName": "Anand Mahindra",
+  "slug": "anand-mahindra",
+  "type": "person",
+  "category": "Business",
+  "description": "Chairman, Mahindra Group.",
+  "tags": [
+   "in",
+   "business",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chairman, Mahindra Group",
+    "officeType": "business",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q2121029",
+  "birthDate": "1955-05-01",
+  "birthPlace": "Mumbai",
+  "officialWebsite": "https://www.mahindra.com",
+  "photo": {
+   "src": "/people/anand-mahindra.jpg",
+   "width": 640,
+   "height": 943,
+   "alt": "Portrait of Anand Mahindra",
+   "licence": "CC BY-SA 2.0",
+   "author": "World Economic Forum from Cologny, Switzerland",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Anand_Mahindra_(1).jpg"
+  },
+  "biography": [
+   "Anand Mahindra is listed as Chairman, Mahindra Group.",
+   "Born on 1 May 1955 in Mumbai.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q2121029: personal details",
+    "url": "https://www.wikidata.org/wiki/Q2121029",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Anand_Mahindra_(1).jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-sajjan-jindal",
+  "name": "Sajjan Jindal",
+  "fullName": "Sajjan Jindal",
+  "slug": "sajjan-jindal",
+  "type": "person",
+  "category": "Business",
+  "description": "Chairman, JSW Group.",
+  "tags": [
+   "in",
+   "business",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chairman, JSW Group",
+    "officeType": "business",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q7402688",
+  "birthDate": "1959-12-05",
+  "birthPlace": "Kolkata",
+  "photo": {
+   "src": "/people/sajjan-jindal.jpg",
+   "width": 640,
+   "height": 360,
+   "alt": "Portrait of Sajjan Jindal",
+   "licence": "CC BY-SA 2.0",
+   "author": "JSW Group",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sajjan_Jindal_(2016).jpg"
+  },
+  "biography": [
+   "Sajjan Jindal is listed as Chairman, JSW Group.",
+   "Born on 5 December 1959 in Kolkata.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q7402688: personal details",
+    "url": "https://www.wikidata.org/wiki/Q7402688",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Sajjan_Jindal_(2016).jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-s-n-subrahmanyan",
+  "name": "S. N. Subrahmanyan",
+  "fullName": "S. N. Subrahmanyan",
+  "slug": "s-n-subrahmanyan",
+  "type": "person",
+  "category": "Business",
+  "description": "Chairman, Larsen & Toubro.",
+  "tags": [
+   "in",
+   "business",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chairman, Larsen & Toubro",
+    "officeType": "business",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q84323687",
+  "birthDate": "1960-03-16",
+  "biography": [
+   "S. N. Subrahmanyan is listed as Chairman, Larsen & Toubro.",
+   "Born on 16 March 1960.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q84323687: personal details",
+    "url": "https://www.wikidata.org/wiki/Q84323687",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-uday-kotak",
+  "name": "Uday Kotak",
+  "fullName": "Uday Kotak",
+  "slug": "uday-kotak",
+  "type": "person",
+  "category": "Business",
+  "description": "Founder, Kotak Mahindra Bank.",
+  "tags": [
+   "in",
+   "business",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Founder, Kotak Mahindra Bank",
+    "officeType": "business",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q7876966",
+  "birthDate": "1959-03-15",
+  "birthPlace": "Mumbai",
+  "photo": {
+   "src": "/people/uday-kotak.jpg",
+   "width": 640,
+   "height": 781,
+   "alt": "Portrait of Uday Kotak",
+   "licence": "GODL-India",
+   "author": "Ministry of Finance of India",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Uday_Kotak.jpeg"
+  },
+  "biography": [
+   "Uday Kotak is listed as Founder, Kotak Mahindra Bank.",
+   "Born on 15 March 1959 in Mumbai.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q7876966: personal details",
+    "url": "https://www.wikidata.org/wiki/Q7876966",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Uday_Kotak.jpeg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ },
+ {
+  "id": "person-roshni-nadar-malhotra",
+  "name": "Roshni Nadar Malhotra",
+  "fullName": "Roshni Nadar Malhotra",
+  "slug": "roshni-nadar-malhotra",
+  "type": "person",
+  "category": "Business",
+  "description": "Chairperson, HCLTech.",
+  "tags": [
+   "in",
+   "business",
+   "india-leaders"
+  ],
+  "country": "India",
+  "nationality": "India",
+  "positions": [
+   {
+    "office": "Chairperson, HCLTech",
+    "officeType": "business",
+    "jurisdiction": "India",
+    "iso2": "IN"
+   }
+  ],
+  "wikidataId": "Q7368846",
+  "photo": {
+   "src": "/people/roshni-nadar-malhotra.jpg",
+   "width": 640,
+   "height": 427,
+   "alt": "Portrait of Roshni Nadar Malhotra",
+   "licence": "Public domain",
+   "author": "US EMBASSY NEW DELHI",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Roshni_Nadar_at_Shiv_Nadar_University_during_US_Ambassador%27s_Visit.jpg"
+  },
+  "biography": [
+   "Roshni Nadar Malhotra is listed as Chairperson, HCLTech.",
+   "This role has not yet been checked against a current source."
+  ],
+  "sources": [
+   {
+    "tier": 3,
+    "label": "Wikidata Q7368846: personal details",
+    "url": "https://www.wikidata.org/wiki/Q7368846",
+    "retrieved": "2026-11-28"
+   },
+   {
+    "tier": 3,
+    "label": "Wikimedia Commons: portrait and licence",
+    "url": "https://commons.wikimedia.org/wiki/File:Roshni_Nadar_at_Shiv_Nadar_University_during_US_Ambassador%27s_Visit.jpg",
+    "retrieved": "2026-11-28"
+   }
+  ],
+  "lastVerified": "2026-11-28",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-05",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-11-28T00:00:00Z"
+ }
+]

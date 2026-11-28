@@ -18,6 +18,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 
 const generated = [
+  ...read('src/data/people/india-leaders.json'),
   ...read('src/data/people/generated.json'),
   ...read('src/data/people/institutions.json'),
   ...read('src/data/people/business.json'),

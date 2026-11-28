@@ -397,28 +397,19 @@ export function composeGovernmentStructure(
   const hog = leaders.find((l) => l.officeType === 'head-of-government');
   const hos = leaders.find((l) => l.officeType === 'head-of-state');
   const bank = leaders.find((l) => l.officeType === 'central-bank');
-  const name = theCountry(countryName);
   const out: string[] = [];
 
   if (hog && hos) {
     out.push(
-      `${name} separates its two senior offices. ${hos.name} serves as ${hos.office}, the head of state, while ${hog.name} is ${hog.office} and directs the government day to day. Statements carry different weight depending on which office they come from, and conflating the two is the most common error in reporting on ${name}.`,
+      `${hos.name}, ${hos.office}, is head of state. ${hog.name}, ${hog.office}, leads the government.`,
     );
-  } else if (hos && !hog) {
-    out.push(
-      `In ${name} the head of state also leads the government: ${hos.name} holds the office of ${hos.office}, combining representation of the state with executive authority rather than splitting them between a president and a prime minister.`,
-    );
+  } else if (hos) {
+    out.push(`${hos.name}, ${hos.office}, is head of state and leads the government.`);
   } else if (hog) {
-    out.push(
-      `${hog.name} holds the office of ${hog.office}, directing the executive and carrying political responsibility for government policy.`,
-    );
+    out.push(`${hog.name}, ${hog.office}, leads the government of ${theCountry(countryName)}.`);
   }
 
-  if (bank) {
-    out.push(
-      `Monetary policy sits outside that structure by design. ${bank.name} holds the office of ${bank.office}, setting official interest rates independently of the electoral cycle — an arrangement intended to stop short-term political pressure translating into inflation.`,
-    );
-  }
+  if (bank) out.push(`${bank.name} is ${bank.office}.`);
 
   return out;
 }
@@ -437,20 +428,18 @@ export function composeStanding(
   regionName: string,
 ): string[] {
   if (!gdp || allGdp.length < 20) return [];
-  const name = theCountry(countryName);
-  const out: string[] = [];
-
+  const name = theCountry(countryName).replace(/^./, (c) => c.toUpperCase());
   const globalRank = allGdp.filter((v) => v > gdp).length + 1;
   const regionRank = regionGdp.filter((v) => v > gdp).length + 1;
   const share = (gdp / allGdp.reduce((a, b) => a + b, 0)) * 100;
 
-  out.push(
-    `Measured by nominal GDP, ${name} ranks ${ordinal(globalRank)} of the ${allGdp.length} economies Imperialpedia holds World Bank figures for, and ${ordinal(regionRank)} of ${regionGdp.length} in ${regionName}. That is roughly ${share < 0.1 ? 'under 0.1' : share.toFixed(1)}% of the combined output of those economies.`,
-  );
+  const out = [
+    `${name} ranks ${ordinal(globalRank)} of ${allGdp.length} economies by nominal GDP and ${ordinal(regionRank)} of ${regionGdp.length} in ${regionName}, with about ${share < 0.1 ? 'under 0.1' : share.toFixed(1)}% of their combined output (World Bank data).`,
+  ];
 
   if (gdpPerCapita) {
     out.push(
-      `Nominal GDP measures the size of an economy, not the prosperity of the people in it: on a per-capita basis ${name} records ${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(gdpPerCapita)}. Large populations produce large totals, so the two figures answer different questions and are routinely quoted interchangeably when they should not be.`,
+      `GDP per person is ${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(gdpPerCapita)}.`,
     );
   }
 
@@ -466,11 +455,11 @@ function ordinal(n: number): string {
 /** How a country record is sourced and refreshed. */
 export function composeCountryMethodology(countryName: string, hasLeaders: boolean): string[] {
   return [
-    `Economic figures on this page come from the World Bank's open data series, taken at the latest year available for each indicator rather than a single common year — which is why the dates beside them differ. None is a live reading, and each is labelled with the year it describes.`,
+    `Annual economic figures come from World Bank open data, using the latest year available for each indicator. Years can differ between figures.`,
     hasLeaders
-      ? `Leadership is joined from Imperialpedia's people records rather than restated here, so a country page and the profiles it links to cannot drift apart. Each office is stored as a dated record: when a holder changes, a new record is added and the previous one closed rather than the history being rewritten.`
-      : `No current officeholders are recorded for ${theCountry(countryName)} yet. Leadership will appear here automatically once those profiles exist, rather than being written in by hand and left to go stale.`,
-    `Identity data — capital, currency, official language and ISO codes — comes from Wikidata. Where a field is missing from the source it is left out rather than filled with a plausible guess.`,
+      ? `Leadership comes from Imperialpedia's people records, with the date each office began.`
+      : `No current officeholders are recorded for ${theCountry(countryName)} yet.`,
+    `Capital, currency, official language and country codes come from Wikidata. Missing fields are left out.`,
   ];
 }
 
@@ -500,23 +489,14 @@ export function composeTrend(countryName: string, ind: WideIndicators | undefine
   const last = series[series.length - 1];
   const change = ((last.value - first.value) / first.value) * 100;
   const peak = series.reduce((a, b) => (b.value > a.value ? b : a));
-  const out: string[] = [];
-
-  out.push(
-    `Across the ${series.length} years the World Bank reports between ${first.year} and ${last.year}, nominal GDP moved from ${usd(first.value)} to ${usd(last.value)} — a change of ${change >= 0 ? '+' : ''}${change.toFixed(0)}% in current US dollars. These are nominal figures, so part of any increase reflects prices rather than additional output, and dollar conversion means exchange-rate moves show up here too.`,
-  );
-
-  if (peak.year !== last.year) {
-    out.push(
-      `The highest figure in that window was ${usd(peak.value)} in ${peak.year}, above the most recent reading — a pattern that in current-dollar terms usually reflects currency movement or a commodity cycle as much as domestic activity.`,
-    );
-  }
-
   const falls = series.filter((p, i) => i > 0 && p.value < series[i - 1].value).length;
+
+  const out = [
+    `Nominal GDP went from ${usd(first.value)} in ${first.year} to ${usd(last.value)} in ${last.year}, a change of ${change >= 0 ? '+' : ''}${change.toFixed(0)}% in US dollars. This includes price and exchange-rate movements.`,
+  ];
+  if (peak.year !== last.year) out.push(`The highest figure was ${usd(peak.value)} in ${peak.year}.`);
   if (falls > 0) {
-    out.push(
-      `Measured year on year, the series fell in ${falls} of those ${series.length - 1} intervals.`,
-    );
+    out.push(`The dollar value fell in ${falls} of ${series.length - 1} year-on-year comparisons.`);
   }
   return out;
 }
@@ -527,37 +507,23 @@ export function composeTrend(countryName: string, ind: WideIndicators | undefine
  */
 export function composeStructure(countryName: string, ind: WideIndicators | undefined): string[] {
   if (!ind) return [];
-  const name = theCountry(countryName);
   const out: string[] = [];
   const pct = (n: number) => `${n.toFixed(1)}%`;
+  const sentence = (parts: string[]) => `${joinList(parts).replace(/^./, (c) => c.toUpperCase())}.`;
 
   const trade: string[] = [];
-  if (ind.exports) trade.push(`exports were worth ${pct(ind.exports.value)} of GDP in ${ind.exports.year}`);
+  if (ind.exports) trade.push(`exports were ${pct(ind.exports.value)} of GDP in ${ind.exports.year}`);
   if (ind.imports) trade.push(`imports ${pct(ind.imports.value)} in ${ind.imports.year}`);
-  if (trade.length) {
-    const openness =
-      ind.exports && ind.imports ? ind.exports.value + ind.imports.value : undefined;
-    out.push(
-      `${joinList(trade).replace(/^./, (c) => c.toUpperCase())}.${
-        openness
-          ? ` Together that puts trade at about ${pct(openness)} of output, a common rough measure of how exposed ${name} is to conditions beyond its own borders.`
-          : ''
-      }`,
-    );
-  }
+  if (trade.length) out.push(sentence(trade));
 
   const labour: string[] = [];
-  if (ind.unemployment) labour.push(`unemployment stood at ${pct(ind.unemployment.value)} in ${ind.unemployment.year}`);
-  if (ind.urbanPopulation) labour.push(`${pct(ind.urbanPopulation.value)} of the population lived in urban areas (${ind.urbanPopulation.year})`);
-  if (ind.lifeExpectancy) labour.push(`life expectancy at birth was ${ind.lifeExpectancy.value.toFixed(1)} years (${ind.lifeExpectancy.year})`);
-  if (labour.length) {
-    out.push(`${joinList(labour).replace(/^./, (c) => c.toUpperCase())}.`);
-  }
+  if (ind.unemployment) labour.push(`unemployment was ${pct(ind.unemployment.value)} in ${ind.unemployment.year}`);
+  if (ind.urbanPopulation) labour.push(`the urban share of the population ${pct(ind.urbanPopulation.value)} (${ind.urbanPopulation.year})`);
+  if (ind.lifeExpectancy) labour.push(`life expectancy ${ind.lifeExpectancy.value.toFixed(1)} years (${ind.lifeExpectancy.year})`);
+  if (labour.length) out.push(sentence(labour));
 
   if (ind.fdi) {
-    out.push(
-      `Net foreign direct investment inflows were recorded at ${usd(ind.fdi.value)} in ${ind.fdi.year}. FDI is volatile year to year and a single reading says little on its own; it is included here because it is one of the few direct measures of external capital committing to an economy rather than passing through it.`,
-    );
+    out.push(`Net foreign direct investment inflows were ${usd(ind.fdi.value)} in ${ind.fdi.year}.`);
   }
   return out;
 }
@@ -818,22 +784,16 @@ export function composeExchanges(
   exchanges: CountryExchange[] | undefined,
 ): string[] {
   if (!exchanges?.length) return [];
-  const name = theCountry(countryName);
   const primary = exchanges[0];
   const rest = exchanges.slice(1);
   const founded = primary.founded && /^\d{4}$/.test(primary.founded) ? primary.founded : undefined;
 
-  const first = `${primary.name}${primary.city ? `, based in ${primary.city}` : ''}${
-    founded ? `, has operated since ${founded}` : ' is the exchange recorded for ' + name
-  }${founded ? `, and is the most widely documented of ${name}’s securities markets` : ''}.`;
-
-  const out = [first];
+  const out = [
+    `${primary.name}${primary.city ? `, in ${primary.city},` : ''} is an exchange on record for ${theCountry(countryName)}${founded ? `, dating to ${founded}` : ''}.`,
+  ];
+  // The source lists exchanges without saying whether they still trade, so neither do we.
   if (rest.length) {
-    out.push(
-      `${joinList(rest.map((e) => e.name))} ${rest.length === 1 ? 'is' : 'are'} also recorded as ${
-        rest.length === 1 ? 'an active exchange' : 'active exchanges'
-      } here. Smaller regional exchanges are easy to overstate: several around the world remain listed long after trading has effectively stopped, so this page ranks them by how widely they are documented rather than by age.`,
-    );
+    out.push(`Also on record: ${joinList(rest.map((e) => e.name))}. A listing here does not mean an exchange is trading today.`);
   }
   return out;
 }

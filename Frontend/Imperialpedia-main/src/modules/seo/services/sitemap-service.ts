@@ -310,6 +310,7 @@ export const sitemapService = {
     // date the facts were actually re-checked, which is what a crawler should
     // be recrawling against.
     people.forEach((person) => {
+      if (person.reviewStatus === 'unreviewed') return;
       entries.push({
         loc: `${base}/people/${person.slug}`,
         lastmod: person.lastVerified,

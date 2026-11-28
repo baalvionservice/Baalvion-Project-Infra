@@ -1,0 +1,145 @@
+{
+ "IN": {
+  "checked": "2026-11-28",
+  "latest": [
+   {
+    "label": "Policy repo rate",
+    "value": "5.50%",
+    "period": "Raised from 5.25% on 7 October 2026",
+    "source": "Reserve Bank of India",
+    "url": "https://www.rbi.org.in/"
+   },
+   {
+    "label": "Consumer inflation",
+    "value": "6.09%",
+    "period": "October 2026, provisional (September: 5.54%)",
+    "source": "MoSPI",
+    "url": "https://www.mospi.gov.in/uploads/latestreleasesfiles/1794480048335-Press%20Release%20of%20CPI%20for%20October%202026%20.pdf"
+   },
+   {
+    "label": "Real GDP growth",
+    "value": "7.8%",
+    "period": "April to June 2026, year on year",
+    "source": "MoSPI",
+    "url": "https://www.mospi.gov.in/uploads/latestreleasesfiles/1788174301107-Press%20Note%20on%20GDP%20Estimates%20for%20Q1%202026-27.pdf"
+   },
+   {
+    "label": "Rupees per US dollar",
+    "value": "92.91",
+    "period": "As shown by the RBI on 28 November 2026",
+    "source": "Reserve Bank of India",
+    "url": "https://www.rbi.org.in/"
+   }
+  ],
+  "charts": [
+   {
+    "title": "Real GDP growth",
+    "unit": "% a year",
+    "indicator": "NY.GDP.MKTP.KD.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 8.0
+     },
+     {
+      "year": "2016",
+      "value": 8.3
+     },
+     {
+      "year": "2017",
+      "value": 6.8
+     },
+     {
+      "year": "2018",
+      "value": 6.5
+     },
+     {
+      "year": "2019",
+      "value": 3.9
+     },
+     {
+      "year": "2020",
+      "value": -5.8
+     },
+     {
+      "year": "2021",
+      "value": 9.7
+     },
+     {
+      "year": "2022",
+      "value": 7.6
+     },
+     {
+      "year": "2023",
+      "value": 7.2
+     },
+     {
+      "year": "2024",
+      "value": 7.1
+     },
+     {
+      "year": "2025",
+      "value": 7.6
+     }
+    ]
+   },
+   {
+    "title": "Consumer price inflation",
+    "unit": "% a year",
+    "indicator": "FP.CPI.TOTL.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 4.9
+     },
+     {
+      "year": "2016",
+      "value": 4.9
+     },
+     {
+      "year": "2017",
+      "value": 3.3
+     },
+     {
+      "year": "2018",
+      "value": 3.9
+     },
+     {
+      "year": "2019",
+      "value": 3.7
+     },
+     {
+      "year": "2020",
+      "value": 6.6
+     },
+     {
+      "year": "2021",
+      "value": 5.1
+     },
+     {
+      "year": "2022",
+      "value": 6.7
+     },
+     {
+      "year": "2023",
+      "value": 5.6
+     },
+     {
+      "year": "2024",
+      "value": 5.0
+     },
+     {
+      "year": "2025",
+      "value": 2.4
+     }
+    ]
+   }
+  ],
+  "chartsUpdated": "2026-11-11",
+  "exchanges": [
+   "The National Stock Exchange of India and BSE, both in Mumbai, are the country's two main stock exchanges. BSE dates to 1875 and the National Stock Exchange to 1992.",
+   "Trading on the Calcutta Stock Exchange has been suspended since April 2013. The regulator, SEBI, had not issued a final decision on its future in the reports checked."
+  ],
+  "hideOverview": true
+ }
+}

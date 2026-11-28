@@ -35,6 +35,19 @@ Open <http://localhost:3029/people>. The first visit to each page is slow.
 | How person records are combined | `src/lib/data/people.ts` |
 | Page layouts | `src/app/people/`, `src/app/countries/`, `src/app/organizations/` |
 
+## India (the model being built)
+
+- `src/data/people/india-leaders.json`: 95 starter profiles marked `reviewStatus: "unreviewed"`.
+  They are hidden from search and left out of the sitemap, and the page says so.
+  To publish one: verify every fact against an official source, write the biography,
+  then remove `reviewStatus`.
+- `src/data/countries/curated.json`: India's latest readings and charts. Entered by hand,
+  so they go stale; update the figure, its period, its source link and `checked`.
+- `src/data/countries/index-companies.json`: the NIFTY 50 list. Check the exchange's terms
+  before publishing and update it when membership changes.
+- Open checks: the Air Force chief (sources disagreed), and the photos of
+  Himanta Biswa Sarma and Suvendu Adhikari, which were cropped from group pictures.
+
 ## Editing a person
 
 **Do not hand-edit the generated files** (`generated.json`, `ministers.json`,
