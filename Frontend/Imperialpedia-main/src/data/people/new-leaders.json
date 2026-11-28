@@ -1169,5 +1169,537 @@
   "reviewStatus": "unreviewed",
   "createdAt": "2026-11-29T00:00:00Z",
   "updatedAt": "2026-11-29T00:00:00Z"
+ },
+ {
+  "id": "person-jim-chalmers",
+  "name": "Jim Chalmers",
+  "fullName": "Jim Chalmers",
+  "slug": "jim-chalmers",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "Treasurer of Australia.",
+  "tags": [
+   "au",
+   "government"
+  ],
+  "country": "Australia",
+  "nationality": "Australia",
+  "positions": [
+   {
+    "office": "Treasurer of Australia",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "Australia",
+    "iso2": "AU"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Treasury ministers: press conference, 3 November 2026",
+    "url": "https://ministers.treasury.gov.au/ministers/jim-chalmers-2022/transcripts/press-conference-parliament-house-canberra-19",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q16217223: personal details",
+    "url": "https://www.wikidata.org/wiki/Q16217223",
+    "retrieved": "2026-11-29"
+   }
+  ],
+  "wikidataId": "Q16217223",
+  "birthDate": "1978-03-02",
+  "photo": {
+   "src": "/people/jim-chalmers.jpg",
+   "width": 456,
+   "height": 664,
+   "alt": "Portrait of Jim Chalmers",
+   "licence": "CC BY 4.0",
+   "author": "myPolice Logan",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jim_Chalmers_2020.jpg"
+  },
+  "biography": [
+   "Jim Chalmers has been Treasurer of Australia since 2022 in the Albanese government.",
+   "In November 2026 Chalmers said the mid-year budget update would focus on savings to ease inflation.",
+   "Born on 2 March 1978."
+  ],
+  "lastVerified": "2026-11-29",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-06",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-29T00:00:00Z",
+  "updatedAt": "2026-11-29T00:00:00Z"
+ },
+ {
+  "id": "person-edgar-amador-zamora",
+  "name": "Édgar Amador Zamora",
+  "fullName": "Édgar Amador Zamora",
+  "slug": "edgar-amador-zamora",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "Secretary of Finance and Public Credit of Mexico.",
+  "tags": [
+   "mx",
+   "government"
+  ],
+  "country": "Mexico",
+  "nationality": "Mexico",
+  "positions": [
+   {
+    "office": "Secretary of Finance and Public Credit of Mexico",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "Mexico",
+    "iso2": "MX"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "MVS Noticias: 2027 economic package delivered",
+    "url": "https://mvsnoticias.com/nacional/2026/9/8/entrega-edgar-amador-el-paquete-economico-2027-en-camara-de-diputados-745245.html",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q133243453: personal details",
+    "url": "https://www.wikidata.org/wiki/Q133243453",
+    "retrieved": "2026-11-29"
+   }
+  ],
+  "wikidataId": "Q133243453",
+  "birthDate": "1967-07-23",
+  "biography": [
+   "Édgar Amador Zamora is Mexico’s Secretary of Finance and Public Credit.",
+   "Amador presented the 2027 economic package to the Chamber of Deputies on 8 September 2026.",
+   "Born on 23 July 1967."
+  ],
+  "lastVerified": "2026-11-29",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-06",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-29T00:00:00Z",
+  "updatedAt": "2026-11-29T00:00:00Z"
+ },
+ {
+  "id": "person-roberto-velasco-alvarez",
+  "name": "Roberto Velasco Álvarez",
+  "fullName": "Roberto Velasco Álvarez",
+  "slug": "roberto-velasco-alvarez",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "Secretary of Foreign Affairs of Mexico.",
+  "tags": [
+   "mx",
+   "government"
+  ],
+  "country": "Mexico",
+  "nationality": "Mexico",
+  "positions": [
+   {
+    "office": "Secretary of Foreign Affairs of Mexico",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "Mexico",
+    "iso2": "MX"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "Infobae: Velasco ratified as foreign minister",
+    "url": "https://www.infobae.com/mexico/2026/04/08/roberto-velasco-es-ratificado-como-canciller-tras-comparecer-ante-el-senado/",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q105904526: personal details",
+    "url": "https://www.wikidata.org/wiki/Q105904526",
+    "retrieved": "2026-11-29"
+   }
+  ],
+  "wikidataId": "Q105904526",
+  "birthDate": "1987-09-14",
+  "photo": {
+   "src": "/people/roberto-velasco-alvarez.jpg",
+   "width": 558,
+   "height": 840,
+   "alt": "Portrait of Roberto Velasco Álvarez",
+   "licence": "CC BY 4.0",
+   "author": "Luis Cortes / European Union",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Roberto_Velasco_%C3%81lvarez_in_Mexico_City_-_2026_(P-069792_00-19)_(cropped).jpg"
+  },
+  "biography": [
+   "Roberto Velasco Álvarez became Mexico’s Secretary of Foreign Affairs in April 2026; the Senate ratified him on 8 April 2026.",
+   "Velasco was previously the ministry’s Chief Officer for North America.",
+   "Born on 14 September 1987."
+  ],
+  "lastVerified": "2026-11-29",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-06",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-29T00:00:00Z",
+  "updatedAt": "2026-11-29T00:00:00Z"
+ },
+ {
+  "id": "person-victoria-rodriguez-ceja",
+  "name": "Victoria Rodríguez Ceja",
+  "fullName": "Victoria Rodríguez Ceja",
+  "slug": "victoria-rodriguez-ceja",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Governor of the Bank of Mexico.",
+  "tags": [
+   "mx",
+   "government"
+  ],
+  "country": "Mexico",
+  "nationality": "Mexico",
+  "positions": [
+   {
+    "office": "Governor of the Bank of Mexico",
+    "officeType": "central-bank",
+    "jurisdiction": "Mexico",
+    "iso2": "MX",
+    "start": "2022-01-01"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "Proceso: Banxico governor, 26 November 2026",
+    "url": "https://www.proceso.com.mx/economia/2026/11/26/banxico-se-acerca-al-optimismo-de-crecimiento-economico-de-sheinbaum-384419.html",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q109911726: personal details",
+    "url": "https://www.wikidata.org/wiki/Q109911726",
+    "retrieved": "2026-11-29"
+   }
+  ],
+  "wikidataId": "Q109911726",
+  "birthDate": "1977-10-07",
+  "photo": {
+   "src": "/people/victoria-rodriguez-ceja.jpg",
+   "width": 350,
+   "height": 390,
+   "alt": "Portrait of Victoria Rodríguez Ceja",
+   "licence": "Public domain",
+   "author": "Government of Mexico",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Victoria_Rodr%C3%ADguez_Ceja.jpg"
+  },
+  "biography": [
+   "Victoria Rodríguez Ceja has been Governor of the Bank of Mexico since January 2022, the first woman to hold the post.",
+   "Born on 7 October 1977."
+  ],
+  "lastVerified": "2026-11-29",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-06",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-29T00:00:00Z",
+  "updatedAt": "2026-11-29T00:00:00Z"
+ },
+ {
+  "id": "person-suahasil-nazara",
+  "name": "Suahasil Nazara",
+  "fullName": "Suahasil Nazara",
+  "slug": "suahasil-nazara",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "Minister of Finance of Indonesia.",
+  "tags": [
+   "id",
+   "government"
+  ],
+  "country": "Indonesia",
+  "nationality": "Indonesia",
+  "positions": [
+   {
+    "office": "Minister of Finance of Indonesia",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "Indonesia",
+    "iso2": "ID",
+    "start": "2026-09-14"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "Kompas: Suahasil Nazara replaces Purbaya, 14 September 2026",
+    "url": "https://nasional.kompas.com/read/2026/09/14/15362881/profil-suahasil-nazara-menkeu-baru-pengganti-purbaya-yudhi-sadewa",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q77195503: personal details",
+    "url": "https://www.wikidata.org/wiki/Q77195503",
+    "retrieved": "2026-11-29"
+   }
+  ],
+  "wikidataId": "Q77195503",
+  "birthDate": "1970-11-23",
+  "photo": {
+   "src": "/people/suahasil-nazara.jpg",
+   "width": 960,
+   "height": 1258,
+   "alt": "Portrait of Suahasil Nazara",
+   "licence": "Public domain",
+   "author": "Kementerian Keuangan Republik Indonesia",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wakil_Menteri_Keuangan_Republik_Indonesia_Suahasil_Nazara.jpg"
+  },
+  "biography": [
+   "Suahasil Nazara was sworn in as Indonesia’s Minister of Finance on 14 September 2026, replacing Purbaya Yudhi Sadewa.",
+   "Suahasil had been Deputy Minister of Finance since 2019.",
+   "Born on 23 November 1970."
+  ],
+  "lastVerified": "2026-11-29",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-06",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-29T00:00:00Z",
+  "updatedAt": "2026-11-29T00:00:00Z"
+ },
+ {
+  "id": "person-arrmanatha-nasir",
+  "name": "Arrmanatha Nasir",
+  "fullName": "Arrmanatha Nasir",
+  "slug": "arrmanatha-nasir",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "Minister of Foreign Affairs of Indonesia.",
+  "tags": [
+   "id",
+   "government"
+  ],
+  "country": "Indonesia",
+  "nationality": "Indonesia",
+  "positions": [
+   {
+    "office": "Minister of Foreign Affairs of Indonesia",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "Indonesia",
+    "iso2": "ID",
+    "start": "2026-10-01"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "ANTARA: President swears in new foreign minister",
+    "url": "https://www.antaranews.com/berita/5766497/presiden-lantik-arrmanatha-nasir-jadi-menteri-luar-negeri-yang-baru",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q109752012: personal details",
+    "url": "https://www.wikidata.org/wiki/Q109752012",
+    "retrieved": "2026-11-29"
+   }
+  ],
+  "wikidataId": "Q109752012",
+  "birthDate": "1971-12-30",
+  "photo": {
+   "src": "/people/arrmanatha-nasir.jpg",
+   "width": 960,
+   "height": 1440,
+   "alt": "Portrait of Arrmanatha Nasir",
+   "licence": "Public domain",
+   "author": "Embassy of the Republic of Indonesia in Paris",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Arrmanatha_Christiawan_Nasir.jpg"
+  },
+  "biography": [
+   "Arrmanatha Nasir was sworn in as Indonesia’s Minister of Foreign Affairs on 1 October 2026, succeeding Sugiono.",
+   "A career diplomat since 1997, he had been Deputy Foreign Minister since October 2024 and earlier Indonesia’s ambassador to the United Nations.",
+   "Born on 30 December 1971."
+  ],
+  "lastVerified": "2026-11-29",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-06",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-29T00:00:00Z",
+  "updatedAt": "2026-11-29T00:00:00Z"
+ },
+ {
+  "id": "person-destry-damayanti",
+  "name": "Destry Damayanti",
+  "fullName": "Destry Damayanti",
+  "slug": "destry-damayanti",
+  "type": "person",
+  "category": "Central Banks",
+  "description": "Governor of Bank Indonesia.",
+  "tags": [
+   "id",
+   "government"
+  ],
+  "country": "Indonesia",
+  "nationality": "Indonesia",
+  "positions": [
+   {
+    "office": "Governor of Bank Indonesia",
+    "officeType": "central-bank",
+    "jurisdiction": "Indonesia",
+    "iso2": "ID",
+    "start": "2026-09-02"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 1,
+    "label": "Bank Indonesia: inauguration of the Board of Governors",
+    "url": "https://www.bi.go.id/en/iru/highlight-news/Pages/Inauguration-of-Members-of-the-Bank-Indonesia-Board-of-Governors.aspx",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q85990660: personal details",
+    "url": "https://www.wikidata.org/wiki/Q85990660",
+    "retrieved": "2026-11-29"
+   }
+  ],
+  "wikidataId": "Q85990660",
+  "birthDate": "1963-12-16",
+  "photo": {
+   "src": "/people/destry-damayanti.jpg",
+   "width": 960,
+   "height": 997,
+   "alt": "Portrait of Destry Damayanti",
+   "licence": "Public domain",
+   "author": "Lembaga Penjamin Simpanan",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Destry_Damayanti_Foto.jpg"
+  },
+  "biography": [
+   "Destry Damayanti took the oath as Governor of Bank Indonesia on 2 September 2026, for the 2026–2031 term, the first woman in the post.",
+   "She had been Senior Deputy Governor, and Acting Governor after Perry Warjiyo resigned on 25 July 2026.",
+   "Born on 16 December 1963."
+  ],
+  "lastVerified": "2026-11-29",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-06",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-29T00:00:00Z",
+  "updatedAt": "2026-11-29T00:00:00Z"
+ },
+ {
+  "id": "person-mehmet-simsek",
+  "name": "Mehmet Şimşek",
+  "fullName": "Mehmet Şimşek",
+  "slug": "mehmet-simsek",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "Minister of Treasury and Finance of Turkey.",
+  "tags": [
+   "tr",
+   "government"
+  ],
+  "country": "Turkey",
+  "nationality": "Turkey",
+  "positions": [
+   {
+    "office": "Minister of Treasury and Finance of Turkey",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "Turkey",
+    "iso2": "TR",
+    "start": "2023-06-03"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "Bloomberg HT: Mehmet Şimşek news",
+    "url": "https://www.bloomberght.com/haberleri/mehmet-simsek",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 2,
+    "label": "Sözcü: Şimşek on the investment fund review, November 2026",
+    "url": "https://www.sozcu.com.tr/fon-sorusturmasinda-son-durum-hazine-ve-maliye-bakani-mehmet-simsek-aciklama-yapiyor-p384699",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q945364: personal details",
+    "url": "https://www.wikidata.org/wiki/Q945364",
+    "retrieved": "2026-11-29"
+   }
+  ],
+  "wikidataId": "Q945364",
+  "birthDate": "1967-01-01",
+  "photo": {
+   "src": "/people/mehmet-simsek.jpg",
+   "width": 960,
+   "height": 1281,
+   "alt": "Portrait of Mehmet Şimşek",
+   "licence": "CC BY 2.0",
+   "author": "DFID - UK Department for International Development",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Turkey%27s_Minister_of_Finance_Mehmet_Simsek_(15943285911)_(cropped).jpg"
+  },
+  "biography": [
+   "Mehmet Şimşek has been Turkey’s Minister of Treasury and Finance since June 2023.",
+   "On 5 November 2026 Şimşek denied rumours that he would resign.",
+   "Born on 1 January 1967."
+  ],
+  "lastVerified": "2026-11-29",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-06",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-29T00:00:00Z",
+  "updatedAt": "2026-11-29T00:00:00Z"
+ },
+ {
+  "id": "person-pablo-quirno",
+  "name": "Pablo Quirno",
+  "fullName": "Pablo Quirno",
+  "slug": "pablo-quirno",
+  "type": "person",
+  "category": "World Leaders",
+  "description": "Minister of Foreign Affairs of Argentina.",
+  "tags": [
+   "ar",
+   "government"
+  ],
+  "country": "Argentina",
+  "nationality": "Argentina",
+  "positions": [
+   {
+    "office": "Minister of Foreign Affairs of Argentina",
+    "officeType": "cabinet-minister",
+    "jurisdiction": "Argentina",
+    "iso2": "AR",
+    "start": "2025-10-23"
+   }
+  ],
+  "sources": [
+   {
+    "tier": 2,
+    "label": "MDZ: Quirno after the Malvinas ruling, 28 November 2026",
+    "url": "https://www.mdzol.com/politica/2026/11/28/pablo-quirno-pidio-al-congreso-que-avance-con-la-ley-de-defensa-de-la-soberania-tras-el-fallo-por-malvinas-1998552.html",
+    "retrieved": "2026-11-29"
+   },
+   {
+    "tier": 3,
+    "label": "Wikidata Q136572559: personal details",
+    "url": "https://www.wikidata.org/wiki/Q136572559",
+    "retrieved": "2026-11-29"
+   }
+  ],
+  "wikidataId": "Q136572559",
+  "birthDate": "1966-08-24",
+  "biography": [
+   "Pablo Quirno has been Argentina’s Minister of Foreign Affairs, International Trade and Worship since 23 October 2025.",
+   "Born on 24 August 1966."
+  ],
+  "lastVerified": "2026-11-29",
+  "verifiedBy": "Automated import; not yet reviewed by an editor",
+  "nextReview": "2026-12-06",
+  "reviewIntervalDays": 7,
+  "reviewStatus": "unreviewed",
+  "createdAt": "2026-11-29T00:00:00Z",
+  "updatedAt": "2026-11-29T00:00:00Z"
  }
 ]

@@ -2005,5 +2005,657 @@
   "hideStaffTable": true,
   "hideOverview": true,
   "officialLanguage": "Korean"
+ },
+ "AU": {
+  "checked": "2026-11-29",
+  "latest": [
+   {
+    "label": "Cash rate",
+    "value": "4.85%",
+    "period": "Raised by 0.25 points on 3 November 2026",
+    "source": "Reserve Bank of Australia",
+    "url": "https://www.rba.gov.au/monetary-policy/rba-board-minutes/2026/2026-11-03.html"
+   },
+   {
+    "label": "Consumer inflation",
+    "value": "4.9%",
+    "period": "12 months to October 2026, monthly CPI",
+    "source": "Australian Bureau of Statistics",
+    "url": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia/latest-release"
+   },
+   {
+    "label": "Real GDP growth",
+    "value": "0.4%",
+    "period": "April to June 2026 on the previous quarter",
+    "source": "Australian Bureau of Statistics",
+    "url": "https://www.abs.gov.au/media-centre/media-releases/australian-economy-grew-04-june-quarter"
+   },
+   {
+    "label": "US dollars per Australian dollar",
+    "value": "0.6668",
+    "period": "Calculated from ECB reference rates of 27 November 2026",
+    "source": "European Central Bank",
+    "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+   }
+  ],
+  "charts": [
+   {
+    "title": "Real GDP growth",
+    "unit": "% a year",
+    "indicator": "NY.GDP.MKTP.KD.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 2.2
+     },
+     {
+      "year": "2016",
+      "value": 2.8
+     },
+     {
+      "year": "2017",
+      "value": 2.3
+     },
+     {
+      "year": "2018",
+      "value": 2.9
+     },
+     {
+      "year": "2019",
+      "value": 2.2
+     },
+     {
+      "year": "2020",
+      "value": -0.1
+     },
+     {
+      "year": "2021",
+      "value": 2.0
+     },
+     {
+      "year": "2022",
+      "value": 4.3
+     },
+     {
+      "year": "2023",
+      "value": 3.6
+     },
+     {
+      "year": "2024",
+      "value": 1.4
+     },
+     {
+      "year": "2025",
+      "value": 1.4
+     }
+    ]
+   },
+   {
+    "title": "Consumer price inflation",
+    "unit": "% a year",
+    "indicator": "FP.CPI.TOTL.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 1.5
+     },
+     {
+      "year": "2016",
+      "value": 1.3
+     },
+     {
+      "year": "2017",
+      "value": 1.9
+     },
+     {
+      "year": "2018",
+      "value": 1.9
+     },
+     {
+      "year": "2019",
+      "value": 1.6
+     },
+     {
+      "year": "2020",
+      "value": 0.8
+     },
+     {
+      "year": "2021",
+      "value": 2.9
+     },
+     {
+      "year": "2022",
+      "value": 6.6
+     },
+     {
+      "year": "2023",
+      "value": 5.6
+     },
+     {
+      "year": "2024",
+      "value": 3.2
+     },
+     {
+      "year": "2025",
+      "value": 2.9
+     }
+    ]
+   }
+  ],
+  "chartsUpdated": "2026-11-11",
+  "leaderSlugs": [],
+  "hideStaffTable": true,
+  "hideOverview": true,
+  "officialLanguage": "English (in practice)"
+ },
+ "MX": {
+  "checked": "2026-11-29",
+  "latest": [
+   {
+    "label": "Policy interest rate",
+    "value": "6.25%",
+    "period": "Cut by 0.25 points on 5 November 2026",
+    "source": "Bank of Mexico",
+    "url": "https://www.banxico.org.mx/publications-and-press/announcements-of-monetary-policy-decisions/%7B2E04D4F1-397A-2B77-F666-252D80D8EC69%7D.pdf"
+   },
+   {
+    "label": "Consumer inflation",
+    "value": "3.96%",
+    "period": "First half of November 2026, year on year",
+    "source": "INEGI",
+    "url": "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/inpc/inpc_1q2026_11.pdf"
+   },
+   {
+    "label": "Real GDP growth",
+    "value": "0.9%",
+    "period": "July to September 2026 on the previous quarter (3.3% on a year earlier)",
+    "source": "INEGI",
+    "url": "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/pibt/pib_Pconst2026_11.pdf"
+   },
+   {
+    "label": "Pesos per US dollar",
+    "value": "19.51",
+    "period": "Calculated from ECB reference rates of 27 November 2026",
+    "source": "European Central Bank",
+    "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+   }
+  ],
+  "charts": [
+   {
+    "title": "Real GDP growth",
+    "unit": "% a year",
+    "indicator": "NY.GDP.MKTP.KD.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 2.7
+     },
+     {
+      "year": "2016",
+      "value": 1.8
+     },
+     {
+      "year": "2017",
+      "value": 1.9
+     },
+     {
+      "year": "2018",
+      "value": 2.0
+     },
+     {
+      "year": "2019",
+      "value": -0.4
+     },
+     {
+      "year": "2020",
+      "value": -8.4
+     },
+     {
+      "year": "2021",
+      "value": 6.0
+     },
+     {
+      "year": "2022",
+      "value": 3.7
+     },
+     {
+      "year": "2023",
+      "value": 3.1
+     },
+     {
+      "year": "2024",
+      "value": 1.4
+     },
+     {
+      "year": "2025",
+      "value": 0.6
+     }
+    ]
+   },
+   {
+    "title": "Consumer price inflation",
+    "unit": "% a year",
+    "indicator": "FP.CPI.TOTL.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 2.7
+     },
+     {
+      "year": "2016",
+      "value": 2.8
+     },
+     {
+      "year": "2017",
+      "value": 6.0
+     },
+     {
+      "year": "2018",
+      "value": 4.9
+     },
+     {
+      "year": "2019",
+      "value": 3.6
+     },
+     {
+      "year": "2020",
+      "value": 3.4
+     },
+     {
+      "year": "2021",
+      "value": 5.7
+     },
+     {
+      "year": "2022",
+      "value": 7.9
+     },
+     {
+      "year": "2023",
+      "value": 5.5
+     },
+     {
+      "year": "2024",
+      "value": 4.7
+     },
+     {
+      "year": "2025",
+      "value": 3.8
+     }
+    ]
+   }
+  ],
+  "chartsUpdated": "2026-11-11",
+  "leaderSlugs": [],
+  "hideStaffTable": true,
+  "hideOverview": true,
+  "officialLanguage": "Spanish (in practice)"
+ },
+ "ID": {
+  "checked": "2026-11-29",
+  "latest": [
+   {
+    "label": "BI-Rate",
+    "value": "6.00%",
+    "period": "Raised by 0.25 points on 18 November 2026",
+    "source": "Bank Indonesia",
+    "url": "https://www.bi.go.id/id/statistik/indikator/bi-rate.aspx"
+   },
+   {
+    "label": "Consumer inflation",
+    "value": "3.23%",
+    "period": "October 2026, year on year",
+    "source": "Statistics Indonesia (BPS)",
+    "url": "https://www.bps.go.id/id/pressrelease/2026/11/02/170347/inflasi-year-on-year--y-on-y--pada-oktober-2026-sebesar-3-23-persen-.html"
+   },
+   {
+    "label": "Real GDP growth",
+    "value": "5.47%",
+    "period": "July to September 2026 on a year earlier",
+    "source": "Statistics Indonesia (BPS), via ANTARA",
+    "url": "https://www.antaranews.com/berita/5833219/bps-ekonomi-ri-tumbuh-547-persen-pada-triwulan-iii-2026"
+   },
+   {
+    "label": "Rupiah per US dollar",
+    "value": "18,378",
+    "period": "Calculated from ECB reference rates of 27 November 2026",
+    "source": "European Central Bank",
+    "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+   }
+  ],
+  "charts": [
+   {
+    "title": "Real GDP growth",
+    "unit": "% a year",
+    "indicator": "NY.GDP.MKTP.KD.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 4.9
+     },
+     {
+      "year": "2016",
+      "value": 5.0
+     },
+     {
+      "year": "2017",
+      "value": 5.1
+     },
+     {
+      "year": "2018",
+      "value": 5.2
+     },
+     {
+      "year": "2019",
+      "value": 5.0
+     },
+     {
+      "year": "2020",
+      "value": -2.1
+     },
+     {
+      "year": "2021",
+      "value": 3.7
+     },
+     {
+      "year": "2022",
+      "value": 5.3
+     },
+     {
+      "year": "2023",
+      "value": 5.0
+     },
+     {
+      "year": "2024",
+      "value": 5.0
+     },
+     {
+      "year": "2025",
+      "value": 5.1
+     }
+    ]
+   },
+   {
+    "title": "Consumer price inflation",
+    "unit": "% a year",
+    "indicator": "FP.CPI.TOTL.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 6.4
+     },
+     {
+      "year": "2016",
+      "value": 3.5
+     },
+     {
+      "year": "2017",
+      "value": 3.8
+     },
+     {
+      "year": "2018",
+      "value": 3.2
+     },
+     {
+      "year": "2019",
+      "value": 3.0
+     },
+     {
+      "year": "2020",
+      "value": 1.9
+     },
+     {
+      "year": "2021",
+      "value": 1.6
+     },
+     {
+      "year": "2022",
+      "value": 4.2
+     },
+     {
+      "year": "2023",
+      "value": 3.7
+     },
+     {
+      "year": "2024",
+      "value": 2.2
+     },
+     {
+      "year": "2025",
+      "value": 1.9
+     }
+    ]
+   }
+  ],
+  "chartsUpdated": "2026-11-11",
+  "leaderSlugs": [],
+  "hideStaffTable": true,
+  "hideOverview": true,
+  "officialLanguage": "Indonesian"
+ },
+ "TR": {
+  "checked": "2026-11-29",
+  "latest": [
+   {
+    "label": "Policy rate",
+    "value": "36%",
+    "period": "Cut from 37% on 22 October 2026",
+    "source": "Central Bank of the Republic of Türkiye",
+    "url": "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Announcements/Press+Releases/2026/ANO2026-45"
+   },
+   {
+    "label": "Consumer inflation",
+    "value": "29.77%",
+    "period": "October 2026, year on year",
+    "source": "TurkStat, via Daily Sabah",
+    "url": "https://www.dailysabah.com/business/economy/annual-inflation-in-turkiye-edges-up-slightly-to-2977-in-october"
+   },
+   {
+    "label": "Real GDP growth",
+    "value": "2.3%",
+    "period": "April to June 2026 on a year earlier (1.1% on the previous quarter)",
+    "source": "TurkStat, via Anews",
+    "url": "https://www.anews.com.tr/economy/2026/08/31/turkiyes-economy-grows-23-in-2nd-quarter"
+   },
+   {
+    "label": "Lira per US dollar",
+    "value": "50.79",
+    "period": "Calculated from ECB reference rates of 27 November 2026",
+    "source": "European Central Bank",
+    "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+   }
+  ],
+  "charts": [
+   {
+    "title": "Real GDP growth",
+    "unit": "% a year",
+    "indicator": "NY.GDP.MKTP.KD.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 5.8
+     },
+     {
+      "year": "2016",
+      "value": 3.3
+     },
+     {
+      "year": "2017",
+      "value": 7.8
+     },
+     {
+      "year": "2018",
+      "value": 3.5
+     },
+     {
+      "year": "2019",
+      "value": 1.3
+     },
+     {
+      "year": "2020",
+      "value": 1.8
+     },
+     {
+      "year": "2021",
+      "value": 11.8
+     },
+     {
+      "year": "2022",
+      "value": 5.4
+     },
+     {
+      "year": "2023",
+      "value": 5.0
+     },
+     {
+      "year": "2024",
+      "value": 3.3
+     },
+     {
+      "year": "2025",
+      "value": 3.6
+     }
+    ]
+   },
+   {
+    "title": "Consumer price inflation",
+    "unit": "% a year",
+    "indicator": "FP.CPI.TOTL.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 7.7
+     },
+     {
+      "year": "2016",
+      "value": 7.8
+     },
+     {
+      "year": "2017",
+      "value": 11.1
+     },
+     {
+      "year": "2018",
+      "value": 16.3
+     },
+     {
+      "year": "2019",
+      "value": 15.2
+     },
+     {
+      "year": "2020",
+      "value": 12.3
+     },
+     {
+      "year": "2021",
+      "value": 19.6
+     },
+     {
+      "year": "2022",
+      "value": 72.3
+     },
+     {
+      "year": "2023",
+      "value": 53.9
+     },
+     {
+      "year": "2024",
+      "value": 58.5
+     },
+     {
+      "year": "2025",
+      "value": 34.9
+     }
+    ]
+   }
+  ],
+  "chartsUpdated": "2026-11-11",
+  "leaderSlugs": [],
+  "hideStaffTable": true,
+  "hideOverview": true,
+  "officialLanguage": "Turkish"
+ },
+ "AR": {
+  "checked": "2026-11-29",
+  "latest": [
+   {
+    "label": "Consumer inflation, annual",
+    "value": "33.1%",
+    "period": "12 months to October 2026",
+    "source": "INDEC, via Infobae",
+    "url": "https://www.infobae.com/economia/2026/11/12/la-inflacion-en-octubre-fue-de-22-y-acumulo-331-en-los-ultimos-doce-meses/"
+   },
+   {
+    "label": "Consumer inflation, monthly",
+    "value": "2.2%",
+    "period": "October 2026 on September",
+    "source": "INDEC, via Infobae",
+    "url": "https://www.infobae.com/economia/2026/11/12/la-inflacion-en-octubre-fue-de-22-y-acumulo-331-en-los-ultimos-doce-meses/"
+   },
+   {
+    "label": "Pesos per US dollar",
+    "value": "1,605",
+    "period": "Central bank reference rate (Communication A 3500), 27 November 2026",
+    "source": "Central Bank of Argentina",
+    "url": "https://www.bcra.gob.ar/PublicacionesEstadisticas/Tipos_de_cambios.asp"
+   }
+  ],
+  "charts": [
+   {
+    "title": "Real GDP growth",
+    "unit": "% a year",
+    "indicator": "NY.GDP.MKTP.KD.ZG",
+    "points": [
+     {
+      "year": "2015",
+      "value": 2.7
+     },
+     {
+      "year": "2016",
+      "value": -2.1
+     },
+     {
+      "year": "2017",
+      "value": 2.8
+     },
+     {
+      "year": "2018",
+      "value": -2.6
+     },
+     {
+      "year": "2019",
+      "value": -2.0
+     },
+     {
+      "year": "2020",
+      "value": -9.9
+     },
+     {
+      "year": "2021",
+      "value": 10.4
+     },
+     {
+      "year": "2022",
+      "value": 6.0
+     },
+     {
+      "year": "2023",
+      "value": -1.9
+     },
+     {
+      "year": "2024",
+      "value": -1.3
+     },
+     {
+      "year": "2025",
+      "value": 4.4
+     }
+    ]
+   }
+  ],
+  "chartsUpdated": "2026-11-11",
+  "leaderSlugs": [],
+  "hideStaffTable": true,
+  "hideOverview": true,
+  "officialLanguage": "Spanish (in practice)"
  }
 }

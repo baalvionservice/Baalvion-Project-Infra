@@ -411,5 +411,176 @@
    "start": "2026-04-21",
    "photo": "/people/shin-hyun-song.jpg"
   }
+ ],
+ "AU": [
+  {
+   "name": "Anthony Albanese",
+   "slug": "anthony-albanese",
+   "office": "Prime Minister of Australia",
+   "officeType": "head-of-government",
+   "start": "2022-05-23",
+   "photo": "/people/anthony-albanese.jpg"
+  },
+  {
+   "name": "Charles III",
+   "slug": "charles-iii",
+   "office": "King of Australia",
+   "officeType": "head-of-state",
+   "start": "2022-09-08",
+   "photo": "/people/charles-iii.jpg"
+  },
+  {
+   "name": "Jim Chalmers",
+   "slug": "jim-chalmers",
+   "office": "Treasurer",
+   "officeType": "cabinet-minister",
+   "photo": "/people/jim-chalmers.jpg"
+  },
+  {
+   "name": "Penny Wong",
+   "slug": "penny-wong",
+   "office": "Minister for Foreign Affairs",
+   "officeType": "cabinet-minister",
+   "start": "2022-05-23",
+   "photo": "/people/penny-wong.jpg"
+  },
+  {
+   "name": "Michele Bullock",
+   "slug": "michele-bullock",
+   "office": "Governor of the Reserve Bank of Australia",
+   "officeType": "central-bank",
+   "start": "2023-09-18",
+   "photo": "/people/michele-bullock.jpg"
+  }
+ ],
+ "MX": [
+  {
+   "name": "Claudia Sheinbaum",
+   "slug": "claudia-sheinbaum",
+   "office": "President of Mexico",
+   "officeType": "head-of-state",
+   "start": "2024-10-01",
+   "photo": "/people/claudia-sheinbaum.jpg"
+  },
+  {
+   "name": "Édgar Amador Zamora",
+   "slug": "edgar-amador-zamora",
+   "office": "Secretary of Finance and Public Credit",
+   "officeType": "cabinet-minister"
+  },
+  {
+   "name": "Roberto Velasco Álvarez",
+   "slug": "roberto-velasco-alvarez",
+   "office": "Secretary of Foreign Affairs",
+   "officeType": "cabinet-minister",
+   "photo": "/people/roberto-velasco-alvarez.jpg"
+  },
+  {
+   "name": "Victoria Rodríguez Ceja",
+   "slug": "victoria-rodriguez-ceja",
+   "office": "Governor of the Bank of Mexico",
+   "officeType": "central-bank",
+   "start": "2022-01-01",
+   "photo": "/people/victoria-rodriguez-ceja.jpg"
+  }
+ ],
+ "ID": [
+  {
+   "name": "Prabowo Subianto",
+   "slug": "prabowo-subianto",
+   "office": "President of Indonesia",
+   "officeType": "head-of-state",
+   "start": "2024-10-20",
+   "photo": "/people/prabowo-subianto.jpg"
+  },
+  {
+   "name": "Suahasil Nazara",
+   "slug": "suahasil-nazara",
+   "office": "Minister of Finance",
+   "officeType": "cabinet-minister",
+   "start": "2026-09-14",
+   "photo": "/people/suahasil-nazara.jpg"
+  },
+  {
+   "name": "Arrmanatha Nasir",
+   "slug": "arrmanatha-nasir",
+   "office": "Minister of Foreign Affairs",
+   "officeType": "cabinet-minister",
+   "start": "2026-10-01",
+   "photo": "/people/arrmanatha-nasir.jpg"
+  },
+  {
+   "name": "Destry Damayanti",
+   "slug": "destry-damayanti",
+   "office": "Governor of Bank Indonesia",
+   "officeType": "central-bank",
+   "start": "2026-09-02",
+   "photo": "/people/destry-damayanti.jpg"
+  }
+ ],
+ "TR": [
+  {
+   "name": "Recep Tayyip Erdoğan",
+   "slug": "recep-tayyip-erdogan",
+   "office": "President of Turkey",
+   "officeType": "head-of-state",
+   "start": "2014-08-28",
+   "photo": "/people/recep-tayyip-erdogan.jpg"
+  },
+  {
+   "name": "Mehmet Şimşek",
+   "slug": "mehmet-simsek",
+   "office": "Minister of Treasury and Finance",
+   "officeType": "cabinet-minister",
+   "start": "2023-06-03",
+   "photo": "/people/mehmet-simsek.jpg"
+  },
+  {
+   "name": "Hakan Fidan",
+   "slug": "hakan-fidan",
+   "office": "Minister of Foreign Affairs",
+   "officeType": "cabinet-minister",
+   "start": "2023-06-03",
+   "photo": "/people/hakan-fidan.jpg"
+  },
+  {
+   "name": "Fatih Karahan",
+   "slug": "fatih-karahan",
+   "office": "Governor of the Central Bank of Turkey",
+   "officeType": "central-bank",
+   "start": "2024-02-03"
+  }
+ ],
+ "AR": [
+  {
+   "name": "Javier Milei",
+   "slug": "javier-milei",
+   "office": "President of Argentina",
+   "officeType": "head-of-state",
+   "start": "2023-12-10",
+   "photo": "/people/javier-milei.jpg"
+  },
+  {
+   "name": "Luis Caputo",
+   "slug": "luis-caputo",
+   "office": "Minister of Economy",
+   "officeType": "cabinet-minister",
+   "start": "2023-12-10",
+   "photo": "/people/luis-caputo.jpg"
+  },
+  {
+   "name": "Pablo Quirno",
+   "slug": "pablo-quirno",
+   "office": "Minister of Foreign Affairs",
+   "officeType": "cabinet-minister",
+   "start": "2025-10-23"
+  },
+  {
+   "name": "Santiago Bausili",
+   "slug": "santiago-bausili",
+   "office": "President of the Central Bank of Argentina",
+   "officeType": "central-bank",
+   "photo": "/people/santiago-bausili.jpg"
+  }
  ]
 }

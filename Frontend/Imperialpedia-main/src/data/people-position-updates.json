@@ -149,5 +149,25 @@
    "url": "https://aa.com.tr/en/eurasia/putin-appoints-5-new-government-members-in-russian-cabinet-reshuffle/4097357",
    "retrieved": "2026-11-29"
   }
+ },
+ "sugiono": {
+  "office": "Coordinating Minister for Human Development and Culture of Indonesia",
+  "officeType": "cabinet-minister",
+  "jurisdiction": "Indonesia",
+  "iso2": "ID",
+  "start": "2026-10-01",
+  "replaces": [
+   "Minister of Foreign Affairs"
+  ],
+  "biography": [
+   "Sugiono became Indonesia’s Coordinating Minister for Human Development and Culture on 1 October 2026.",
+   "He was earlier Minister of Foreign Affairs, from October 2024 until 1 October 2026, when Arrmanatha Nasir succeeded him."
+  ],
+  "source": {
+   "tier": 2,
+   "label": "Kompas: Prabowo swears in Arrmanatha Nasir as foreign minister",
+   "url": "https://nasional.kompas.com/read/2026/10/01/15061841/prabowo-lantik-arrmanatha-nasir-jadi-menlu-diplomat-karir-yang-gantikan",
+   "retrieved": "2026-11-29"
+  }
  }
 }

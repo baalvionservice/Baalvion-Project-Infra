@@ -392,9 +392,9 @@ export default async function CountryPage({ params }: { params: Params }) {
               </section>
             )}
 
-            {curated && (
+            {curated && curated.charts.length > 0 && (
               <section className="mt-14">
-                <SectionRule label="Growth and inflation" />
+                <SectionRule label={curated.charts.length > 1 ? "Growth and inflation" : curated.charts[0]?.title ?? "Growth"} />
                 <AnnualCharts charts={curated.charts} updatedLabel={fmt(curated.chartsUpdated)} />
               </section>
             )}
