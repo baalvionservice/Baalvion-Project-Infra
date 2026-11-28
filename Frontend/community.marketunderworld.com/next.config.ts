@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
   // Disable image optimization in dev to bypass processing overhead
   images: {
     unoptimized: isDev,
+    // Optimized images (logo, forum art) are content-addressed by url+width+quality and
+    // rarely change; the 60s default made every return visit re-download them.
+    minimumCacheTTL: 2678400, // 31 days
     remotePatterns: [
       { protocol: 'https', hostname: 'placehold.co' },
       { protocol: 'https', hostname: 'images.unsplash.com' },

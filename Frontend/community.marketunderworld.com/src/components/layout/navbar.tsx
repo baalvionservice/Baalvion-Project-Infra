@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { UserMenu } from '@/components/layout/user-menu';
@@ -79,7 +80,7 @@ export const Navbar = ({ isMarketplace: _isMarketplace }: { isMarketplace?: bool
           {/* ── Logo ── */}
           <Link href="/" className="flex items-center gap-2.5 select-none flex-shrink-0" aria-label="Home">
             <div className="w-8 h-8 rounded overflow-hidden border border-white/10 flex items-center justify-center bg-black flex-shrink-0">
-              <img src="/logo.jpg" alt="Hell Road" className="w-full h-full object-cover" />
+              <Image src="/logo.jpg" alt="Hell Road" width={32} height={32} priority className="w-full h-full object-cover" />
             </div>
             <span className="text-[15px] tracking-widest leading-none font-display uppercase font-bold text-white">
               HELL ROAD
@@ -210,7 +211,7 @@ export const Navbar = ({ isMarketplace: _isMarketplace }: { isMarketplace?: bool
               <div className="flex justify-between items-center px-6 py-5 border-b border-[#252A33]">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded overflow-hidden border border-white/10 flex-shrink-0">
-                    <img src="/logo.jpg" alt="Hell Road" className="w-full h-full object-cover" />
+                    <Image src="/logo.jpg" alt="Hell Road" width={32} height={32} className="w-full h-full object-cover" />
                   </div>
                   <span className="text-sm font-black uppercase tracking-widest text-white">HELL ROAD</span>
                 </div>
