@@ -4,6 +4,14 @@ import { getCommunities } from "@/lib/api/community";
 import { XenCategoryTable } from "@/components/forums/xen-category-table";
 import { groupBoards } from "@/lib/forum-groups";
 
+// The hub is the same for every visitor (per-user bits like the menu render in the browser) and its
+// data is already memoized for 30-60s, so serve a cached render and rebuild it at most every 30s
+// instead of re-rendering on each request. force-static is needed because the shared CMS/community
+// fetch helpers use cache: "no-store", which would otherwise make the route dynamic. Load test on
+// the Hostinger box: ~120 req/s rendering per request.
+export const dynamic = "force-static";
+export const revalidate = 30;
+
 export default async function ForumHubPage() {
   const allCommunities = await getCommunities();
   const groups = groupBoards(allCommunities);
