@@ -13,14 +13,16 @@ guide describes how we work so that changes land safely and predictably.
 
 ## Prerequisites
 
-- **Node.js** `>= 20` (see [`.nvmrc`](./.nvmrc) — `nvm use`)
-- **pnpm** `>= 9` (`corepack enable` then `corepack prepare pnpm@9 --activate`)
+- **Node.js** `26` (pinned in [`.nvmrc`](./.nvmrc): `nvm install && nvm use`)
+- **pnpm** `9.15.0` exactly (`npm install -g pnpm@9.15.0`); not 10 or newer
 - **Docker Desktop** (Postgres, Redis, MinIO for local infra)
 
 ## Getting Started
 
+See the [README](./README.md#getting-started) for cloning and per-app settings.
+
 ```bash
-pnpm install                 # install the whole workspace
+pnpm install --frozen-lockfile   # install the whole workspace
 pnpm run infra:up            # start Postgres + Redis (+ pgAdmin)
 pnpm run migrate:auth        # run identity migrations
 pnpm run dev:identity        # run the identity stack + admin platform

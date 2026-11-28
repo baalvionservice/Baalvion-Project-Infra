@@ -249,15 +249,20 @@ that enforces the architecture contract in CI.
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org) `>= 20` (`nvm use` reads [`.nvmrc`](.nvmrc))
-- [pnpm](https://pnpm.io) `>= 9` (`corepack enable`)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop)
+- [Git](https://git-scm.com) with access to this repository
+- [Node.js](https://nodejs.org) `26`, as pinned in [`.nvmrc`](.nvmrc) (`nvm install && nvm use`)
+- [pnpm](https://pnpm.io) `9.15.0` exactly: `npm install -g pnpm@9.15.0`. Do not use
+  pnpm 10 or newer, which ignores the version pins in `package.json`
+- [Docker Desktop](https://www.docker.com/products/docker-desktop) for Postgres and Redis
 
 ### Install & run
 
 ```bash
-pnpm install                 # install the entire workspace
-cp .env.example .env         # local config (never committed)
+git clone git@github.com:baalvionservice/Baalvion-Project-Infra.git
+cd Baalvion-Project-Infra
+
+pnpm install --frozen-lockfile   # install the entire workspace
+cp .env.example .env             # local config (never committed)
 
 pnpm run infra:up            # Postgres + Redis (+ pgAdmin)
 pnpm run migrate:auth        # run identity migrations
@@ -267,6 +272,17 @@ pnpm run dev:identity        # identity stack + admin platform
 # or target everything:
 pnpm run dev
 ```
+
+To work on one app only, run it together with the packages it depends on, using
+the `name` from its `package.json`:
+
+```bash
+pnpm exec turbo run dev --filter=<name>...
+```
+
+Each app that needs settings has a `.env.example` in its folder. Copy it to
+`.env.local` (frontends) or `.env` (services) and fill it in. Real values are never
+in the repository; get them from the project owner through a password manager.
 
 On Windows, `./start.ps1` and `./stop.ps1` manage the local PM2 fleet.
 
