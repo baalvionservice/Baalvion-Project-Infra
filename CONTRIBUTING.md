@@ -23,13 +23,15 @@ See the [README](./README.md#getting-started) for cloning and per-app settings.
 
 ```bash
 pnpm install --frozen-lockfile   # install the whole workspace
+pnpm run setup:env           # create local settings files
 pnpm run infra:up            # start Postgres + Redis (+ pgAdmin)
 pnpm run migrate:auth        # run identity migrations
+pnpm run generate:keys       # generate the local keypair
 pnpm run dev:identity        # run the identity stack + admin platform
 ```
 
-Secrets are never committed. Copy `.env.example` to `.env` and fill in local
-values; the deployer provides real values via the environment / secrets manager.
+Secrets are never committed. `setup:env` copies the `.env.example` templates;
+fill in local values there; the deployer provides real values via the environment / secrets manager.
 
 ## Repository Layout
 
