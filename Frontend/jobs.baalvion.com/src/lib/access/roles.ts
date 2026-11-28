@@ -6,7 +6,8 @@
 import { type UserRole, ALL_ADMIN_ROLES } from './access.types';
 
 const ROLE_MAP: Record<string, UserRole> = {
-  OWNER: 'SUPER_ADMIN',
+  // Every self-registered account owns its own organization, so this grants nothing.
+  OWNER: 'CANDIDATE',
   SUPER_ADMIN: 'SUPER_ADMIN',
   ADMIN: 'ADMIN',
   MANAGER: 'ADMIN',
