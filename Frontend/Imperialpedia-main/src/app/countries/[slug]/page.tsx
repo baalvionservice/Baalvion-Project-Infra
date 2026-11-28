@@ -142,7 +142,10 @@ export default async function CountryPage({ params }: { params: Params }) {
 
   const ind = country.indicators;
   const curated = (curatedByIso as Record<string, CuratedCountry>)[country.iso2 ?? ""];
-  const leaders = country.leaders ?? [];
+  const synced = country.leaders ?? [];
+  const leaders = curated?.leaderSlugs
+    ? curated.leaderSlugs.flatMap((slug) => synced.filter((l) => l.slug === slug))
+    : synced;
   const political = leaders.filter((l) => l.officeType !== "central-bank");
   const banker = leaders.find((l) => l.officeType === "central-bank");
   const stories = await coverage(country);
@@ -190,7 +193,8 @@ export default async function CountryPage({ params }: { params: Params }) {
   const business = (businessByIso as unknown as Record<string, CountryBusiness>)[country.iso2 ?? ""];
   // Where a benchmark index list exists it replaces the headcount-ranked table.
   const indexList = (indexCompaniesByIso as Record<string, IndexCompanyList>)[country.iso2 ?? ""];
-  const landscape = indexList ? [] : composeBusinessLandscape(country.name, business);
+  const landscape =
+    indexList || curated?.hideStaffTable ? [] : composeBusinessLandscape(country.name, business);
   const exchangeProse = curated?.exchanges ?? composeExchanges(country.name, business?.exchanges);
 
   const profiled = indexList
@@ -201,7 +205,7 @@ export default async function CountryPage({ params }: { params: Params }) {
     ["Capital", country.capital],
     ["Region", country.region],
     ["Currency", country.currency],
-    ["Official language", country.official_language],
+    ["Official language", curated?.officialLanguage ?? country.official_language],
     ...(ind?.population ? ([["Population", `${num(ind.population.value)} (${ind.population.year})`]] as Array<[string, React.ReactNode]>) : []),
     ...(country.iso2 ? ([["ISO code", `${country.iso2}${country.iso3 ? ` · ${country.iso3}` : ""}`]] as Array<[string, React.ReactNode]>) : []),
   ];
@@ -264,8 +268,8 @@ export default async function CountryPage({ params }: { params: Params }) {
             {country.name}
           </h1>
           <p className="mt-5 text-lg text-muted-foreground sm:text-xl">
-            Leaders, economy and leading companies of {name}, with a source and date for the
-            figures.
+            {indexList || profiled.length > 0 ? "Leaders, economy and leading companies" : "Leaders and economy"} of{" "}
+            {name}, with a source and date for the figures.
           </p>
         </header>
 
@@ -278,7 +282,7 @@ export default async function CountryPage({ params }: { params: Params }) {
           </p>
         )}
         {ind && (
-          <div className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-4">
+          <div className="mt-10 flex flex-wrap gap-px overflow-hidden rounded-2xl border border-border bg-border">
             {[
               ind.gdp && ["GDP", usd(ind.gdp.value), ind.gdp.year],
               ind.gdpGrowth && ["Real GDP growth", `${ind.gdpGrowth.value.toFixed(1)}%`, ind.gdpGrowth.year],
@@ -289,7 +293,7 @@ export default async function CountryPage({ params }: { params: Params }) {
               .map((cell) => {
                 const [label, value, year] = cell as [string, string, string];
                 return (
-                  <div key={label} className="bg-background p-5">
+                  <div key={label} className="min-w-[45%] flex-1 bg-background p-5 sm:min-w-0">
                     <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
                       {label} <span className="opacity-60">{year}</span>
                     </p>
@@ -433,7 +437,7 @@ export default async function CountryPage({ params }: { params: Params }) {
               </section>
             )}
 
-            {(indexList || landscape.length > 0) && (
+            {(indexList || landscape.length > 0 || profiled.length > 0 || exchangeProse.length > 0) && (
               <section className="mt-14">
                 <SectionRule label="Business and industry" />
                 {profiled.length > 0 && (
@@ -455,7 +459,7 @@ export default async function CountryPage({ params }: { params: Params }) {
                     countryName={name}
                     retrievedLabel={fmt(indexList.retrieved)}
                   />
-                ) : (
+                ) : landscape.length > 0 ? (
                   <>
                   <div className="space-y-4 text-[15px] leading-relaxed text-foreground/90">
                     {landscape.map((para, i) => (
@@ -521,7 +525,7 @@ export default async function CountryPage({ params }: { params: Params }) {
                     </p>
                   </div>
                   </>
-                )}
+                ) : null}
 
                 {exchangeProse.length > 0 && (
                   <div className="mt-8">

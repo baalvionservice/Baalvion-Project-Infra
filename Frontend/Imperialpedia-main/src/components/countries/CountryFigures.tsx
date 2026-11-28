@@ -22,6 +22,11 @@ export interface CuratedCountry {
   chartsUpdated: string;
   exchanges?: string[];
   hideOverview?: boolean;
+  /** When set, only these leaders are shown, in this order. The synced list can hold stale entries. */
+  leaderSlugs?: string[];
+  /** Drops the companies table ranked by headcount. */
+  hideStaffTable?: boolean;
+  officialLanguage?: string;
 }
 
 export function LatestReadings({ readings, checkedLabel }: { readings: LatestReading[]; checkedLabel: string }) {
@@ -125,6 +130,13 @@ function BarChart({ chart }: { chart: AnnualChart }) {
 }
 
 export function AnnualCharts({ charts, updatedLabel }: { charts: AnnualChart[]; updatedLabel: string }) {
+  // Series can end in different years, so rows are matched by year rather than by position.
+  const years = [...new Set(charts.flatMap((c) => c.points.map((p) => p.year)))].sort();
+  const valueFor = (chart: AnnualChart, year: string) => {
+    const point = chart.points.find((p) => p.year === year);
+    return point ? `${point.value.toFixed(1)}%` : "—";
+  };
+
   return (
     <>
       <div className="grid gap-8 sm:grid-cols-2">
@@ -144,11 +156,11 @@ export function AnnualCharts({ charts, updatedLabel }: { charts: AnnualChart[]; 
             </tr>
           </thead>
           <tbody>
-            {charts[0].points.map((point, i) => (
-              <tr key={point.year} className="border-b border-border/60">
-                <td className="py-1.5 tabular-nums">{point.year}</td>
+            {years.map((year) => (
+              <tr key={year} className="border-b border-border/60">
+                <td className="py-1.5 tabular-nums">{year}</td>
                 {charts.map((c) => (
-                  <td key={c.indicator} className="py-1.5 text-right tabular-nums">{c.points[i].value.toFixed(1)}%</td>
+                  <td key={c.indicator} className="py-1.5 text-right tabular-nums">{valueFor(c, year)}</td>
                 ))}
               </tr>
             ))}
