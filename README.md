@@ -262,10 +262,10 @@ git clone git@github.com:baalvionservice/Baalvion-Project-Infra.git
 cd Baalvion-Project-Infra
 
 pnpm install --frozen-lockfile   # install the entire workspace
-cp .env.example .env             # local config (never committed)
+pnpm run setup:env               # create local settings files (never committed)
 
-pnpm run infra:up            # Postgres + Redis (+ pgAdmin)
-pnpm run migrate:auth        # run identity migrations
+pnpm run infra:up            # Postgres + Redis (+ pgAdmin), needs Docker running
+pnpm run migrate:auth        # run identity migrations inside the database container
 pnpm run generate:keys       # generate local RS256 keypair
 
 pnpm run dev:identity        # identity stack + admin platform
