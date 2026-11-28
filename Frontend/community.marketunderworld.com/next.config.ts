@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
   /* High Performance Configuration */
   reactStrictMode: true,
 
+  // Self-hosted (Hostinger box) image builds set NEXT_OUTPUT_STANDALONE=1 to get a
+  // `node server.js` bundle. Left unset, the Cloudflare/OpenNext build is unchanged.
+  output: process.env.NEXT_OUTPUT_STANDALONE === '1' ? 'standalone' : undefined,
+
   // Disable image optimization in dev to bypass processing overhead
   images: {
     unoptimized: isDev,
