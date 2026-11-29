@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { CheckCircle2 } from 'lucide-react';
 import { ErrorState, LoadingState } from '@/components/ui';
-import { BFF, bff } from '@/lib/auth/session';
+import { bff, session } from '@/lib/auth/session';
 import { useIdentity } from '@/lib/auth/identity';
 
 export function Verify() {
@@ -21,7 +21,8 @@ export function Verify() {
       const r = await bff('/auth/verify-email', { token });
       if (!r.ok) return setState('failed');
       // The current access token predates verification and still says unverified.
-      await fetch(`${BFF}/auth/refresh`, { method: 'POST', credentials: 'include' }).catch(() => {});
+      // Through the session client, so it cannot collide with another renewal and end the session.
+      await session.refreshSession().catch(() => {});
       await refresh(true);
       setState('ok');
     })();
