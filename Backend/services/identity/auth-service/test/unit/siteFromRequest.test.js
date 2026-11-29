@@ -21,6 +21,11 @@ describe('siteFromRequest', () => {
     expect(siteFromRequest(reqWith({ origin: 'https://ir.baalvion.com' }))).toBe('ir');
   });
 
+  it('gives Baalvion AI its own brand, so its emails link back to ai.baalvion.com', () => {
+    expect(siteFromRequest(reqWith({ origin: 'https://ai.baalvion.com' }))).toBe('ai');
+    expect(brandFromRequest(reqWith({ origin: 'https://ai.baalvion.com' }))).toBe('ai');
+  });
+
   it('resolves apex-owned subdomains through the suffix registry', () => {
     expect(siteFromRequest(reqWith({ origin: 'https://imperialpedia.com' }))).toBe('imperialpedia');
     expect(siteFromRequest(reqWith({ origin: 'https://www.lawelitenetwork.com' }))).toBe('law');
