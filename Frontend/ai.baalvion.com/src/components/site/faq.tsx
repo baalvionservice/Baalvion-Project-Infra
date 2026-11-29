@@ -1,13 +1,13 @@
 export function Faq({ items }: { items: { q: string; a: string }[] }) {
   return (
-    <div className="divide-y divide-line rounded-card border border-line">
+    <div className="border-t border-foreground">
       {items.map((f) => (
-        <details key={f.q} className="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
-          <summary className="focus-ring flex cursor-pointer list-none items-center justify-between gap-4 rounded-md text-sm font-medium">
+        <details key={f.q} className="group border-b border-foreground [&_summary::-webkit-details-marker]:hidden">
+          <summary className="focus-ring flex cursor-pointer list-none items-center justify-between gap-6 py-5 font-display text-xl font-semibold tracking-[-0.03em]">
             {f.q}
-            <span className="text-muted transition-transform group-open:rotate-45" aria-hidden>+</span>
+            <span className="grid h-8 w-8 shrink-0 place-items-center border border-foreground font-mono text-base transition-transform group-open:rotate-45" aria-hidden>+</span>
           </summary>
-          <p className="mt-3 text-sm leading-relaxed text-muted">{f.a}</p>
+          <p className="max-w-2xl pb-6 leading-relaxed text-muted">{f.a}</p>
         </details>
       ))}
     </div>

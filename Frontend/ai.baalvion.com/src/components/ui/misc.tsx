@@ -1,7 +1,7 @@
 import { cn } from './cn';
 
 export function Container({ className, children, width = 'site' }: { className?: string; children: React.ReactNode; width?: 'site' | 'prose' }) {
-  return <div className={cn('mx-auto w-full px-5 sm:px-8', width === 'site' ? 'max-w-site' : 'max-w-prose', className)}>{children}</div>;
+  return <div className={cn('mx-auto w-full px-5 sm:px-8 lg:px-12', width === 'site' ? 'max-w-site' : 'max-w-prose', className)}>{children}</div>;
 }
 
 export function Badge({ children, tone = 'neutral', className }: { children: React.ReactNode; tone?: 'neutral' | 'accent' | 'ok' | 'warn' | 'danger' | 'iris'; className?: string }) {
@@ -13,7 +13,7 @@ export function Badge({ children, tone = 'neutral', className }: { children: Rea
     danger: 'bg-danger/10 text-danger border-danger/30',
     iris: 'bg-iris/10 text-iris border-iris/30',
   };
-  return <span className={cn('inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium', tones[tone], className)}>{children}</span>;
+  return <span className={cn('inline-flex items-center gap-1 rounded-[2px] border px-2 py-0.5 text-xs font-medium', tones[tone], className)}>{children}</span>;
 }
 
 export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
@@ -25,7 +25,7 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
     <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
         {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
-        <h1 className="heading text-2xl sm:text-3xl">{title}</h1>
+        <h1 className="heading text-3xl sm:text-4xl">{title}</h1>
         {description && <p className="mt-2 max-w-2xl text-sm text-muted">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 gap-2">{actions}</div>}

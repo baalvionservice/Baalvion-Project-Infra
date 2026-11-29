@@ -2,7 +2,7 @@ import { AlertTriangle, Inbox } from 'lucide-react';
 import { cn } from './cn';
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('skeleton rounded-lg', className)} aria-hidden />;
+  return <div className={cn('skeleton rounded-[3px]', className)} aria-hidden />;
 }
 
 export function LoadingState({ label = 'Loading', rows = 3 }: { label?: string; rows?: number }) {
@@ -40,5 +40,5 @@ export function ErrorState({ title = 'That did not load', message, action }: { t
 
 export function Notice({ tone = 'info', children }: { tone?: 'info' | 'warn' | 'ok'; children: React.ReactNode }) {
   const tones = { info: 'border-line bg-surface-2 text-muted', warn: 'border-warn/30 bg-warn/10 text-foreground', ok: 'border-ok/30 bg-ok/10 text-foreground' };
-  return <div className={cn('rounded-xl border px-4 py-3 text-sm', tones[tone])}>{children}</div>;
+  return <div className={cn('rounded-[3px] border px-4 py-3 text-sm', tones[tone])}>{children}</div>;
 }

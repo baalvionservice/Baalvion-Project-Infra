@@ -2,6 +2,18 @@
 
 Last updated 2026-11-29. Branch `feat/ai-baalvion-platform`, local only (not pushed, not deployed).
 
+**Owner rule:** nothing goes live, frontend or backend, until the whole platform is complete to
+production standard. Design bar: fal.ai-level, a funded AI company, not a template.
+
+## Design system (v2, 2026-11-29)
+
+Rebuilt after owner review. Paper/ink ground, ember (#FF5A1F) action colour, ultramarine (#3A2BFF)
+block colour; square geometry, dotted rules, mono labels; Inter Tight display at very tight tracking.
+Fonts are self-hosted from npm (no build-time dependency on Google Fonts). All imagery is drawn in
+code (`components/art`): an animated pixel field and one illustration family per medium, seeded per
+model. None of it is presented as AI output. New: per-model pages (`/models/[id]`) with inputs table
+and cURL/JS/Python examples; filterable model gallery; Products mega-menu; split-screen auth.
+
 ## Verified working
 
 Proven by tests or by running the real local stack (Postgres, Redis, auth-service, auth-gateway,
@@ -35,6 +47,26 @@ Test totals: ai-service 50, auth-gateway 19, auth-service brand test 10. `archit
 - **fal webhooks**: ED25519 verification is unit-tested with generated keys, not a real delivery.
 - **Razorpay**: Orders, payment verify/capture, Subscriptions, cancel, refunds and webhooks are coded
   to Razorpay's documented API but never called with real (or sandbox) keys.
+
+## Roadmap to production-complete
+
+Ordered. **[owner]** marks items blocked on a decision, an account or a key.
+
+1. **Real imagery.** A showcase: admin features real outputs, the homepage and model pages show
+   them. Needs real generations, so it follows the fal key **[owner]**.
+2. **Studio v2.** Side-by-side compare, prompt history, in-browser 3D viewer, mask painter for
+   inpainting, drag-and-drop between media, keyboard shortcuts.
+3. **Email.** Generation-finished and receipt emails via notification-service; welcome sequence.
+4. **Payments complete.** Razorpay sandbox end to end **[owner]**, GST tax invoices (PDF),
+   international payments provider **[owner]**, payment-spine (`recordPayment`) integration.
+5. **Accounts.** Google sign-in (gateway route), teams/organisations with shared credits and roles.
+6. **Growth.** Referral programme (table exists), affiliate tracking, blog and changelog (CMS-backed),
+   localised pricing pages.
+7. **Trust and operations.** Sentry, PostHog with a consent banner, malware scanning of uploads,
+   Redis rate limits, status page, backups, load test of the worker, Lighthouse 90+ on every page.
+8. **Content and legal.** Counsel-reviewed Terms/Privacy **[owner]**, refund policy, acceptable-use
+   policy, DMCA/takedown process, cookie policy.
+9. **Deploy.** Containers, Caddy routes, S3 bucket, secrets, DNS, then go-live **[owner approval]**.
 
 ## Not built yet
 

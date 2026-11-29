@@ -17,7 +17,7 @@ function Secret({ label, value, onDone }: { label: string; value: string; onDone
     <div className="space-y-4">
       <Notice tone="warn">Copy this {label} now. For your security it will not be shown again.</Notice>
       <div className="flex gap-2">
-        <code className="flex-1 overflow-x-auto rounded-lg border border-line bg-surface-2 px-3 py-2.5 font-mono text-xs">{value}</code>
+        <code className="flex-1 overflow-x-auto rounded-[3px] border border-line bg-surface-2 px-3 py-2.5 font-mono text-xs">{value}</code>
         <Button variant="secondary" onClick={() => { void navigator.clipboard.writeText(value); toast('ok', 'Copied'); }}><Copy className="h-4 w-4" /> Copy</Button>
       </div>
       <Button onClick={onDone}>I have saved it</Button>

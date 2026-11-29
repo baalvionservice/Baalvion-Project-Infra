@@ -55,15 +55,15 @@ export function MediaPicker({ kind, label, value, onChange, signedIn }: { kind: 
     <div>
       <p className="mb-1.5 text-sm font-medium">{label}</p>
       {value ? (
-        <div className="relative flex items-center gap-3 rounded-xl border border-line bg-surface p-2">
-          {value.preview ? <img src={value.preview} alt="" className="h-16 w-16 rounded-lg object-cover" /> : <div className="grid h-16 w-16 place-items-center rounded-lg bg-surface-2"><Music className="h-5 w-5 text-muted" /></div>}
+        <div className="relative flex items-center gap-3 rounded-[3px] border border-line bg-surface p-2">
+          {value.preview ? <img src={value.preview} alt="" className="h-16 w-16 rounded-[3px] object-cover" /> : <div className="grid h-16 w-16 place-items-center rounded-[3px] bg-surface-2"><Music className="h-5 w-5 text-muted" /></div>}
           <p className="flex-1 truncate text-sm text-muted">{value.label ?? 'Selected file'}</p>
-          <button type="button" onClick={() => onChange(null)} className="focus-ring rounded-full p-1.5 text-muted hover:bg-surface-2 hover:text-foreground" aria-label="Remove"><X className="h-4 w-4" /></button>
+          <button type="button" onClick={() => onChange(null)} className="focus-ring rounded-[3px] p-1.5 text-muted hover:bg-surface-2 hover:text-foreground" aria-label="Remove"><X className="h-4 w-4" /></button>
         </div>
       ) : (
         <button type="button" disabled={!signedIn || busy} onClick={() => input.current?.click()}
           onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void onFile(e.dataTransfer.files[0]); }}
-          className="focus-ring flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-line-strong px-4 py-6 text-sm text-muted transition-colors hover:border-accent hover:text-foreground disabled:opacity-60">
+          className="focus-ring flex w-full flex-col items-center gap-2 rounded-[3px] border border-dashed border-line-strong px-4 py-6 text-sm text-muted transition-colors hover:border-accent hover:text-foreground disabled:opacity-60">
           {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : kind === 'image' ? <ImagePlus className="h-5 w-5" /> : <Music className="h-5 w-5" />}
           {signedIn ? (kind === 'image' ? 'Drop an image or click to upload' : 'Drop an audio file or click to upload') : 'Sign in to upload'}
           <span className="text-xs text-muted/80">{kind === 'image' ? 'PNG, JPEG or WebP, up to 25 MB' : 'MP3, WAV, OGG or M4A, up to 25 MB'}</span>
@@ -76,7 +76,7 @@ export function MediaPicker({ kind, label, value, onChange, signedIn }: { kind: 
           <p className="mb-1.5 text-xs text-muted">Or use a recent image</p>
           <div className="flex gap-1.5 overflow-x-auto pb-1">
             {recent.map((r) => (
-              <button key={`${r.type}:${r.id}`} type="button" onClick={() => onChange(r)} className={cn('focus-ring h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-line hover:border-accent')} title={r.label}>
+              <button key={`${r.type}:${r.id}`} type="button" onClick={() => onChange(r)} className={cn('focus-ring h-14 w-14 shrink-0 overflow-hidden rounded-[3px] border border-line hover:border-accent')} title={r.label}>
                 <img src={r.preview} alt="" className="h-full w-full object-cover" loading="lazy" />
               </button>
             ))}

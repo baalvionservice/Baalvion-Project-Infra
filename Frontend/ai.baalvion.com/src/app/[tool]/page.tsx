@@ -1,10 +1,11 @@
 import { notFound } from 'next/navigation';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { TOOLS, toolBySlug } from '@/content/tools';
 import { getModels } from '@/lib/api/public';
 import { ButtonLink, Container } from '@/components/ui';
 import { ModelCard } from '@/components/site/model-card';
 import { Faq, faqJsonLd } from '@/components/site/faq';
+import { CategoryArt } from '@/components/art/category-art';
 import { pageMeta } from '@/lib/seo';
 
 export const revalidate = 300;
@@ -16,6 +17,11 @@ export async function generateMetadata({ params }: { params: Promise<{ tool: str
   return t ? pageMeta(t.title, t.lede, `/${t.slug}`) : {};
 }
 
+const ART: Record<string, 'image' | 'video' | 'audio' | '3d'> = {
+  'ai-image-generator': 'image', 'ai-video-generator': 'video', 'ai-voice-generator': 'audio', 'ai-audio-generator': 'audio',
+  'ai-music-generator': 'audio', 'ai-3d-generator': '3d', 'ai-product-photography': 'image',
+};
+
 export default async function ToolPage({ params }: { params: Promise<{ tool: string }> }) {
   const tool = toolBySlug((await params).tool);
   if (!tool) notFound();
@@ -24,55 +30,55 @@ export default async function ToolPage({ params }: { params: Promise<{ tool: str
   return (
     <>
       {tool.faqs.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(tool.faqs)) }} />}
-      <section className="relative overflow-hidden">
-        <div className="aurora absolute inset-0" aria-hidden />
-        <Container className="relative py-20 sm:py-28">
-          <p className="eyebrow mb-4">{tool.title}</p>
-          <h1 className="heading max-w-3xl text-4xl leading-tight sm:text-6xl">{tool.h1}</h1>
-          <p className="mt-6 max-w-2xl text-lg text-muted">{tool.lede}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            {tool.studioHref ? (
-              <>
-                <ButtonLink href={tool.studioHref} size="lg">Open in studio <ArrowRight className="h-4 w-4" /></ButtonLink>
-                <ButtonLink href="/pricing" size="lg" variant="outline">See pricing</ButtonLink>
-              </>
-            ) : (
-              <ButtonLink href="/create/audio?task=sound_effect" size="lg" variant="secondary">Try sound effects instead</ButtonLink>
-            )}
+      <section className="border-b border-foreground bg-ink text-paper">
+        <Container className="grid gap-12 py-16 sm:py-24 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+          <div>
+            <p className="eyebrow !text-paper/60">{tool.title}</p>
+            <h1 className="display mt-6 text-[clamp(2.8rem,6.5vw,6rem)]">{tool.h1}</h1>
+            <p className="mt-8 max-w-xl text-lg text-paper/75">{tool.lede}</p>
+            <div className="mt-10 flex flex-wrap gap-3">
+              {tool.studioHref ? (
+                <>
+                  <ButtonLink href={tool.studioHref} size="lg" variant="signal">Open in studio <ArrowRight className="h-4 w-4" /></ButtonLink>
+                  <ButtonLink href="/pricing" size="lg" className="!bg-transparent !text-paper ring-1 ring-paper/40 hover:!bg-paper/10">See pricing</ButtonLink>
+                </>
+              ) : (
+                <ButtonLink href="/create/audio?task=sound_effect" size="lg" className="!bg-paper !text-ink">Try sound effects instead</ButtonLink>
+              )}
+            </div>
           </div>
+          <CategoryArt kind={ART[tool.slug] ?? 'image'} seed={tool.slug} className="aspect-[4/3] w-full border border-paper/20" />
         </Container>
       </section>
 
-      <section className="py-16">
-        <Container>
-          <div className="grid gap-4 md:grid-cols-3">
-            {tool.points.map((p) => (
-              <div key={p.title} className="card p-6">
-                <Check className="h-5 w-5 text-accent" aria-hidden />
-                <h2 className="heading mt-4 text-lg">{p.title}</h2>
-                <p className="mt-2 text-sm text-muted">{p.body}</p>
-              </div>
-            ))}
+      <Container className="py-20">
+        {tool.points.map((p, i) => (
+          <div key={p.title}>
+            <div className="rule text-foreground" />
+            <div className="grid gap-4 py-8 md:grid-cols-[4rem_1fr_1fr] md:gap-10">
+              <span className="font-mono text-sm text-muted">0{i + 1}</span>
+              <h2 className="font-display text-3xl font-semibold leading-tight tracking-[-0.045em]">{p.title}</h2>
+              <p className="self-end text-muted">{p.body}</p>
+            </div>
           </div>
-        </Container>
-      </section>
+        ))}
+        <div className="rule text-foreground" />
+      </Container>
 
       {models.length > 0 && (
-        <section className="py-12">
+        <section className="border-y border-foreground bg-surface-2/50 py-20">
           <Container>
-            <h2 className="heading mb-6 text-2xl">Models for this</h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{models.map((m) => <ModelCard key={m.id} model={m} />)}</div>
+            <h2 className="display text-[clamp(2.2rem,4.5vw,4rem)]">Models for this</h2>
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{models.map((m) => <ModelCard key={m.id} model={m} />)}</div>
           </Container>
         </section>
       )}
 
       {tool.faqs.length > 0 && (
-        <section className="py-16">
-          <Container width="prose">
-            <h2 className="heading mb-6 text-2xl">Questions</h2>
-            <Faq items={tool.faqs} />
-          </Container>
-        </section>
+        <Container className="grid gap-12 py-20 lg:grid-cols-[1fr_1.4fr]">
+          <h2 className="display text-[clamp(2.2rem,4.5vw,4rem)]">Questions</h2>
+          <Faq items={tool.faqs} />
+        </Container>
       )}
     </>
   );

@@ -19,7 +19,7 @@ export default function StudioHub() {
       <div className="grid gap-4 sm:grid-cols-2">
         {AREAS.map((a) => (
           <Link key={a.href} href={a.href} className="card group flex gap-5 p-6 transition-colors hover:border-accent/50">
-            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"><a.icon className="h-6 w-6" aria-hidden /></div>
+            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-[3px] bg-accent-soft text-accent"><a.icon className="h-6 w-6" aria-hidden /></div>
             <div>
               <h2 className="heading text-xl">{a.title}</h2>
               <p className="mt-1.5 text-sm text-muted">{a.body}</p>

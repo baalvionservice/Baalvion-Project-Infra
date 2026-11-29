@@ -3,7 +3,7 @@ import { Container } from '@/components/ui';
 export function LegalPage({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
   return (
     <Container width="prose" className="py-16">
-      <div className="mb-8 rounded-xl border border-warn/30 bg-warn/10 px-4 py-3 text-sm">
+      <div className="mb-8 rounded-[3px] border border-warn/30 bg-warn/10 px-4 py-3 text-sm">
         Draft for review. This document has not yet been approved by counsel and may change before launch.
       </div>
       <h1 className="heading text-4xl">{title}</h1>

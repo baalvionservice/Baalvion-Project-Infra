@@ -64,7 +64,7 @@ export default function AdminUser() {
           <p className="eyebrow mb-2">Roles</p>
           <div className="flex flex-wrap gap-1.5">
             {['admin', 'finance', 'support', 'moderator'].map((r) => (
-              <button key={r} type="button" onClick={() => role(r, !roles.includes(r))} className={`focus-ring rounded-full border px-2.5 py-0.5 text-xs ${roles.includes(r) ? 'border-iris bg-iris/10 text-iris' : 'border-line text-muted hover:text-foreground'}`}>{r}</button>
+              <button key={r} type="button" onClick={() => role(r, !roles.includes(r))} className={`focus-ring rounded-[2px] border px-2.5 py-0.5 text-xs ${roles.includes(r) ? 'border-iris bg-iris/10 text-iris' : 'border-line text-muted hover:text-foreground'}`}>{r}</button>
             ))}
           </div>
         </div>

@@ -65,7 +65,7 @@ export function JobCard({ job, favorites, onFavorite, onProject, onReuse, onRege
 
       {active && (
         <div className="p-4">
-          <div className="skeleton grid aspect-video place-items-center rounded-xl">
+          <div className="skeleton grid aspect-video place-items-center rounded-[3px]">
             <div className="text-center text-xs text-muted"><p>{s.label}…</p><p className="mt-1"><Elapsed job={job} /></p></div>
           </div>
           {job.status !== 'running' && <button type="button" onClick={() => onCancel(job)} className="focus-ring mt-2 text-xs text-muted underline-offset-4 hover:text-foreground hover:underline">Cancel and refund</button>}
@@ -73,7 +73,7 @@ export function JobCard({ job, favorites, onFavorite, onProject, onReuse, onRege
       )}
 
       {job.status === 'failed' && (
-        <div className="m-4 flex gap-2 rounded-xl border border-danger/30 bg-danger/10 p-3 text-sm">
+        <div className="m-4 flex gap-2 rounded-[3px] border border-danger/30 bg-danger/10 p-3 text-sm">
           <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden />
           <p><span className="text-foreground">{job.error?.message ?? 'The generation failed.'}</span> <span className="text-muted">Your {credits(job.estimatedCredits)} were returned.</span></p>
         </div>
@@ -85,7 +85,7 @@ export function JobCard({ job, favorites, onFavorite, onProject, onReuse, onRege
             const fav = favorites.has(o.id);
             const tall = o.kind === 'image' || o.kind === 'video';
             return (
-              <div key={o.id} className="group relative overflow-hidden rounded-xl border border-line bg-surface-2">
+              <div key={o.id} className="group relative overflow-hidden rounded-[3px] border border-line bg-surface-2">
                 <div className={cn(tall ? 'aspect-square sm:aspect-[4/3]' : o.kind === 'text' ? 'max-h-72 min-h-32' : 'h-28')}>
                   <Preview o={o} />
                 </div>

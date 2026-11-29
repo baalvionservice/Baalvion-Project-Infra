@@ -1,36 +1,41 @@
 import Link from 'next/link';
 import { SITE } from '@/lib/site';
 import { TOOLS } from '@/content/tools';
-import { Logo } from './logo';
+import { Mark } from './logo';
 
 const COLS = [
-  { title: 'Create', links: TOOLS.map((t) => [`/${t.slug}`, t.title] as const) },
-  { title: 'Platform', links: [['/create', 'Creative Studio'], ['/models', 'Explore models'], ['/templates', 'Templates'], ['/pricing', 'Pricing'], ['/enterprise', 'Enterprise']] as const },
-  { title: 'Developers', links: [['/developers', 'Overview'], ['/docs', 'API documentation'], ['/dashboard/developer', 'API keys']] as const },
-  { title: 'Company', links: [['/about', 'About us'], ['/contact', 'Contact'], ['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Service']] as const },
+  { title: 'Products', links: TOOLS.map((t) => [`/${t.slug}`, t.title] as const) },
+  { title: 'Platform', links: [['/create', 'Creative Studio'], ['/models', 'Model gallery'], ['/templates', 'Templates'], ['/pricing', 'Pricing'], ['/enterprise', 'Enterprise']] as const },
+  { title: 'Developers', links: [['/developers', 'Overview'], ['/docs', 'API reference'], ['/dashboard/developer', 'API keys']] as const },
+  { title: 'Company', links: [['/about', 'About'], ['/contact', 'Contact'], ['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Service']] as const },
 ];
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-line">
-      <div className="mx-auto grid max-w-site gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
-        <div>
-          <Logo />
-          <p className="mt-4 max-w-xs text-sm text-muted">{SITE.description}</p>
-        </div>
-        {COLS.map((c) => (
-          <div key={c.title}>
-            <p className="eyebrow mb-3">{c.title}</p>
-            <ul className="space-y-2">
-              {c.links.map(([href, label]) => <li key={href}><Link href={href} className="focus-ring rounded-sm text-sm text-muted hover:text-foreground">{label}</Link></li>)}
-            </ul>
+    <footer className="bg-ink text-paper">
+      <div className="mx-auto max-w-site px-5 pt-20 sm:px-8 lg:px-12">
+        <div className="grid gap-12 lg:grid-cols-[1.3fr_repeat(4,1fr)]">
+          <div>
+            <Mark className="h-10 w-10" inverted />
+            <p className="mt-6 max-w-xs text-sm text-paper/60">{SITE.description}</p>
           </div>
-        ))}
+          {COLS.map((c) => (
+            <div key={c.title}>
+              <p className="eyebrow !text-paper/50">{c.title}</p>
+              <ul className="mt-4 space-y-2.5">
+                {c.links.map(([href, label]) => <li key={href}><Link href={href} className="focus-ring rounded-[2px] text-sm text-paper/80 hover:text-accent">{label}</Link></li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <p className="mt-20 select-none font-display text-[clamp(4rem,17vw,16rem)] font-bold leading-[0.8] tracking-[-0.07em] text-paper" aria-hidden>
+          Baalvion<span className="text-accent">AI</span>
+        </p>
       </div>
-      <div className="border-t border-line">
-        <div className="mx-auto flex max-w-site flex-col gap-2 px-5 py-6 text-xs text-muted sm:flex-row sm:justify-between sm:px-8">
-          <p>© {new Date().getFullYear()} {SITE.legalName}. CIN {SITE.cin}.</p>
-          <p>Baalvion AI is a product of {SITE.legalName}.</p>
+      <div className="border-t border-paper/15">
+        <div className="mx-auto flex max-w-site flex-col gap-2 px-5 py-6 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-paper/50 sm:flex-row sm:justify-between sm:px-8 lg:px-12">
+          <p>© {new Date().getFullYear()} {SITE.legalName}</p>
+          <p>CIN {SITE.cin}</p>
         </div>
       </div>
     </footer>

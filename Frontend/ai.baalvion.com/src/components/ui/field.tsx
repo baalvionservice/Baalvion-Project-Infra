@@ -1,7 +1,7 @@
 import { forwardRef } from 'react';
 import { cn } from './cn';
 
-const control = 'focus-ring w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-foreground placeholder:text-muted/70 transition-colors hover:border-line-strong disabled:opacity-60';
+const control = 'focus-ring w-full rounded-[3px] border border-line-strong bg-surface px-3.5 text-sm text-foreground placeholder:text-muted/70 transition-colors hover:border-line-strong disabled:opacity-60';
 
 export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...rest }, ref) {
   return <input ref={ref} className={cn(control, 'h-11', className)} {...rest} />;

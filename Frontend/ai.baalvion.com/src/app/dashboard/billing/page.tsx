@@ -99,7 +99,7 @@ export default function BillingPage() {
         {cat.plans.filter((p) => p.code !== 'enterprise').map((p) => {
           const current = (sub?.plan ?? 'free') === p.code;
           return (
-            <div key={p.code} className={cn('card flex flex-col p-5', focus.current === p.code && 'border-accent/60 shadow-glow')}>
+            <div key={p.code} className={cn('card flex flex-col p-5', focus.current === p.code && 'border-accent/60')}>
               <div className="flex items-center justify-between"><p className="heading text-lg">{p.name}</p>{current && <Badge tone="accent">Current</Badge>}</div>
               <p className="mt-2 tabular-nums"><span className="heading text-2xl">{p.priceMinor ? money(p.priceMinor, p.currency) : 'Free'}</span>{p.interval === 'month' && <span className="text-sm text-muted"> /month</span>}</p>
               <p className="mt-1 text-sm text-muted">{p.monthlyCredits.toLocaleString('en-IN')} credits a month</p>
@@ -116,7 +116,7 @@ export default function BillingPage() {
       <h2 className="heading mb-4 text-lg">Credit packs</h2>
       <div className="mb-10 grid gap-3 sm:grid-cols-3">
         {cat.packs.map((p) => (
-          <div key={p.code} className={cn('card p-5', focus.current === p.code && 'border-accent/60 shadow-glow')}>
+          <div key={p.code} className={cn('card p-5', focus.current === p.code && 'border-accent/60')}>
             <p className="heading text-xl tabular-nums">{p.credits.toLocaleString('en-IN')} credits</p>
             <p className="text-sm text-muted">{money(p.priceMinor, p.currency)}{p.validDays ? ` · valid ${p.validDays} days` : ''}</p>
             <Button className="mt-4 w-full" variant="secondary" disabled={!cat.paymentsEnabled} loading={busy === p.code} onClick={() => buyPack(p.code)}>Buy</Button>

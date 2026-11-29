@@ -15,7 +15,7 @@ function Segmented({ p, value, onChange }: { p: ModelParam; value: string; onCha
     <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={p.label}>
       {p.values!.map((v) => (
         <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)}
-          className={cn('focus-ring rounded-lg border px-3 py-1.5 text-sm tabular-nums transition-colors', value === v ? 'border-accent bg-accent-soft text-accent' : 'border-line text-muted hover:border-line-strong hover:text-foreground')}>
+          className={cn('focus-ring rounded-[3px] border px-3 py-1.5 text-sm tabular-nums transition-colors', value === v ? 'border-accent bg-accent-soft text-accent' : 'border-line text-muted hover:border-line-strong hover:text-foreground')}>
           {p.labels?.[v] ?? v}
         </button>
       ))}
@@ -55,7 +55,7 @@ export function ParamForm({ params, values, onChange, signedIn, showAdvanced }: 
         }
         if (p.type === 'bool') {
           return (
-            <label key={p.name} className="flex items-center justify-between gap-4 rounded-xl border border-line px-3.5 py-3 text-sm">
+            <label key={p.name} className="flex items-center justify-between gap-4 rounded-[3px] border border-line px-3.5 py-3 text-sm">
               <span className="font-medium">{p.label}</span>
               <input type="checkbox" checked={Boolean(v)} onChange={(e) => onChange(p.name, e.target.checked)} className="h-4 w-4 accent-[hsl(var(--accent))]" />
             </label>

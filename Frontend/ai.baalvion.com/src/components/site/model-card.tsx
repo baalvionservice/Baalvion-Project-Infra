@@ -1,30 +1,38 @@
 import Link from 'next/link';
-import { AudioLines, Box, Clapperboard, ImageIcon } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import type { Model } from '@/lib/types';
-import { Badge } from '@/components/ui';
 import { unitLabel } from '@/lib/format';
+import { CategoryArt } from '@/components/art/category-art';
 
-const ICON = { image: ImageIcon, video: Clapperboard, audio: AudioLines, '3d': Box };
-const TIER: Record<Model['tier'], { label: string; tone: 'accent' | 'iris' | 'neutral' | 'ok' }> = {
-  fast: { label: 'Fast', tone: 'ok' }, quality: { label: 'Quality', tone: 'accent' }, premium: { label: 'Premium', tone: 'iris' }, tool: { label: 'Tool', tone: 'neutral' },
+export const TASK_LABEL: Record<string, string> = {
+  text_to_image: 'Text to image', image_to_image: 'Image to image', inpaint: 'Inpaint', upscale: 'Upscale', remove_background: 'Background removal',
+  text_to_video: 'Text to video', image_to_video: 'Image to video', text_to_speech: 'Text to speech', transcribe: 'Transcription', sound_effect: 'Sound effects',
+  image_to_3d: 'Image to 3D',
 };
 
-export function ModelCard({ model }: { model: Model }) {
-  const Icon = ICON[model.category];
-  const tier = TIER[model.tier];
+const TAG_TONE: Record<Model['category'], string> = {
+  image: 'bg-accent-soft text-accent-strong', video: 'bg-iris/15 text-iris', audio: 'bg-ok/15 text-ok', '3d': 'bg-foreground/10 text-foreground',
+};
+
+export function ModelCard({ model, size = 'md' }: { model: Model; size?: 'md' | 'lg' }) {
   return (
-    <Link href={`/create/${model.category}?model=${model.id}`} className="card group flex flex-col p-5 transition-colors hover:border-line-strong">
-      <div className="flex items-start justify-between gap-3">
-        <div className="grid h-10 w-10 place-items-center rounded-xl bg-surface-2 text-accent"><Icon className="h-5 w-5" aria-hidden /></div>
-        <Badge tone={tier.tone}>{tier.label}</Badge>
+    <Link href={`/models/${model.id}`} className="focus-ring group flex flex-col border border-foreground/15 bg-surface transition-colors hover:border-foreground">
+      <div className="relative overflow-hidden">
+        <CategoryArt kind={model.category} seed={model.id} className={`w-full transition-transform duration-500 group-hover:scale-[1.03] ${size === 'lg' ? 'aspect-[4/3]' : 'aspect-[16/10]'}`} />
+        {!model.available && model.unavailableReason !== 'provider_not_configured' && (
+          <span className="absolute left-3 top-3 bg-ground px-2 py-1 font-mono text-[0.65rem] uppercase tracking-wider">Unavailable</span>
+        )}
       </div>
-      <h3 className="heading mt-4 text-base">{model.name}</h3>
-      <p className="mt-1.5 flex-1 text-sm text-muted">{model.description}</p>
-      <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-xs">
-        <span className="text-muted">
-          {model.pricing?.creditsPerUnit ? <><span className="font-medium text-foreground tabular-nums">{model.pricing.creditsPerUnit}</span> {model.pricing.creditsPerUnit === 1 ? 'credit' : 'credits'} {unitLabel[model.pricing.unit]}</> : 'Price on request'}
-        </span>
-        {!model.available && <span className="text-warn">{model.unavailableReason === 'provider_not_configured' ? 'Connecting soon' : 'Unavailable'}</span>}
+      <div className="flex flex-1 flex-col p-4">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="font-display text-xl font-semibold leading-tight tracking-[-0.04em]">{model.name}</h3>
+          <span className={`tag shrink-0 ${TAG_TONE[model.category]}`}>{TASK_LABEL[model.task] ?? model.task}</span>
+        </div>
+        <p className="mt-2 line-clamp-2 flex-1 text-sm text-muted">{model.description}</p>
+        <div className="mt-4 flex items-center justify-between font-mono text-[0.72rem] uppercase tracking-wider text-muted">
+          <span>{model.pricing?.creditsPerUnit ? <><span className="text-foreground">{model.pricing.creditsPerUnit} cr</span> {unitLabel[model.pricing.unit]}</> : 'Price on request'}</span>
+          <ArrowUpRight className="h-4 w-4 text-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        </div>
       </div>
     </Link>
   );

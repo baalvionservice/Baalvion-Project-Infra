@@ -1,38 +1,47 @@
 import Link from 'next/link';
-import { ArrowRight, AudioLines, Box, Clapperboard, Coins, ImageIcon, Layers, ShieldCheck, Wand2 } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { getBilling, getModels } from '@/lib/api/public';
-import { TOOLS } from '@/content/tools';
-import { ButtonLink, Container } from '@/components/ui';
+import { ButtonLink } from '@/components/ui';
 import { PromptShowcase } from '@/components/site/prompt-showcase';
-import { ModelCard } from '@/components/site/model-card';
+import { ModelCard, TASK_LABEL } from '@/components/site/model-card';
 import { PricingCards } from '@/components/site/pricing-cards';
 import { Faq, faqJsonLd } from '@/components/site/faq';
+import { Code } from '@/components/site/code';
+import { PixelField } from '@/components/art/pixel-field';
+import { CategoryArt } from '@/components/art/category-art';
+import { PUBLIC_API_BASE } from '@/lib/api/public-base';
 import { SITE } from '@/lib/site';
 
 export const revalidate = 300;
 
-const TOOL_ICONS: Record<string, typeof ImageIcon> = {
-  'ai-image-generator': ImageIcon, 'ai-video-generator': Clapperboard, 'ai-voice-generator': AudioLines,
-  'ai-audio-generator': AudioLines, 'ai-music-generator': AudioLines, 'ai-3d-generator': Box, 'ai-product-photography': Wand2,
-};
+const MEDIA = [
+  { kind: 'image', href: '/ai-image-generator', title: 'Image', line: 'Text to image, editing, inpainting, upscaling, cut-outs.', block: 'bg-accent text-ink', palette: 2 },
+  { kind: 'video', href: '/ai-video-generator', title: 'Video', line: 'Cinematic clips from a prompt or a single still frame.', block: 'bg-iris text-paper', palette: 1 },
+  { kind: 'audio', href: '/ai-audio-generator', title: 'Audio', line: 'Voiceovers, transcription and sound effects.', block: 'bg-paper text-ink', palette: 3 },
+  { kind: '3d', href: '/ai-3d-generator', title: '3D', line: 'One image in, a production-ready GLB mesh out.', block: 'bg-ink text-paper', palette: 0 },
+] as const;
 
-const STEPS = [
-  { icon: Wand2, title: 'Describe it', body: 'Type a prompt or upload a starting image. Pick a model, or stay with the one we suggest.' },
-  { icon: Coins, title: 'See the price', body: 'The exact number of credits appears before you generate. You are never charged more than that.' },
-  { icon: Layers, title: 'Keep and build', body: 'Results land in your private history. Download them, favourite them or file them into projects.' },
+const PRINCIPLES = [
+  { title: 'Priced before you press generate', body: 'Every model quotes its cost in credits for your exact settings. You are never charged more than the quote, and usually less when a result comes in under it.' },
+  { title: 'Failed means free', body: 'If a model errors, times out or a safety filter blocks the result, the reserved credits go straight back to your balance. Automatically.' },
+  { title: 'Private by default', body: 'Uploads and results live in private storage and are served through short-lived signed links tied to your account. Nothing is public unless you share it.' },
+  { title: 'One balance, every medium', body: 'Image, video, audio and 3D share one account, one credit balance, one history and one API key.' },
 ];
 
 const FAQS = [
   { q: 'What is a credit?', a: 'Credits are how generations are paid for. Every model shows its price in credits before you generate, and failed generations are refunded automatically.' },
   { q: 'Is there a free plan?', a: 'Yes. Verified accounts on the Free plan receive a monthly allowance of credits, which reset at the start of each month.' },
-  { q: 'Who owns what I generate?', a: 'Your generations are stored privately in your account. Usage rights depend on each model\'s licence, which the studio shows next to every model; see our Terms of Service for details.' },
+  { q: 'Who owns what I generate?', a: 'Your generations are stored privately in your account. Usage rights depend on each model\'s licence, shown next to every model; see our Terms of Service for details.' },
   { q: 'Do you have an API?', a: 'Yes. Create an API key in your dashboard and call the same models from your own code, billed to the same credit balance.' },
   { q: 'How do I pay?', a: 'Subscriptions and credit packs are paid in Indian rupees through Razorpay. International payment options will follow.' },
 ];
 
+const TICKER = ['Text to image', 'Image to image', 'Inpainting', 'Upscaling', 'Background removal', 'Text to video', 'Image to video', 'Text to speech', 'Transcription', 'Sound effects', 'Image to 3D', 'Developer API'];
+
 export default async function HomePage() {
   const [models, billing] = await Promise.all([getModels(), getBilling()]);
-  const featured = (models ?? []).filter((m) => m.tier !== 'tool').slice(0, 6);
+  const gallery = (models ?? []).slice(0, 8);
+  const tasks = new Set((models ?? []).map((m) => m.task));
 
   return (
     <>
@@ -41,134 +50,144 @@ export default async function HomePage() {
         faqJsonLd(FAQS),
       ]) }} />
 
-      <section className="relative overflow-hidden">
-        <div className="aurora absolute inset-0" aria-hidden />
-        <div className="grid-fade absolute inset-0" aria-hidden />
-        <Container className="relative pb-20 pt-20 text-center sm:pt-28">
-          <p className="eyebrow mb-6 animate-rise">Images · Video · Audio · 3D</p>
-          <h1 className="heading mx-auto max-w-4xl animate-rise text-5xl leading-[1.02] sm:text-7xl">
-            Your Imagination.<br /><span className="text-gradient">Infinite Possibilities.</span>
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-ink text-paper">
+        <PixelField className="absolute inset-0 h-full w-full opacity-90" />
+        <div className="relative mx-auto max-w-site px-5 pb-16 pt-20 sm:px-8 lg:px-12 sm:pb-24 sm:pt-28">
+          <p className="eyebrow !text-paper/60">Image · Video · Audio · 3D</p>
+          <h1 className="display mt-6 max-w-5xl text-[clamp(3.2rem,9vw,8.5rem)]">
+            Your Imagination.<br /><span className="text-accent">Infinite Possibilities.</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl animate-rise text-lg text-muted [animation-delay:80ms]">
-            One powerful AI platform to create stunning images, cinematic videos, audio and 3D content.
-          </p>
-          <div className="mt-10 animate-rise [animation-delay:160ms]"><PromptShowcase /></div>
-        </Container>
+          <p className="mt-8 max-w-xl text-lg text-paper/75">{SITE.description}</p>
+          <div className="mt-10"><PromptShowcase /></div>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <ButtonLink href="/register" size="lg" variant="signal">Start free</ButtonLink>
+            <ButtonLink href="/models" size="lg" className="!bg-transparent !text-paper ring-1 ring-paper/40 hover:!bg-paper/10">Explore models</ButtonLink>
+          </div>
+        </div>
       </section>
 
-      <section className="py-20">
-        <Container>
-          <div className="mb-10 flex items-end justify-between gap-6">
-            <div>
-              <p className="eyebrow mb-2">Tools</p>
-              <h2 className="heading text-3xl sm:text-4xl">Everything you make, in one studio</h2>
-            </div>
-            <ButtonLink href="/create" variant="outline" className="hidden sm:inline-flex">Open studio <ArrowRight className="h-4 w-4" /></ButtonLink>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {TOOLS.map((t) => {
-              const Icon = TOOL_ICONS[t.slug] ?? Wand2;
-              return (
-                <Link key={t.slug} href={`/${t.slug}`} className="card group relative overflow-hidden p-6 transition-colors hover:border-line-strong">
-                  <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-accent/10 blur-2xl transition-opacity group-hover:opacity-100 sm:opacity-0" aria-hidden />
-                  <Icon className="h-6 w-6 text-accent" aria-hidden />
-                  <h3 className="heading mt-5 text-lg">{t.title}</h3>
-                  <p className="mt-2 text-sm text-muted">{t.h1}</p>
-                  {!t.available && <span className="mt-4 inline-block rounded-full border border-line px-2.5 py-0.5 text-xs text-muted">Coming soon</span>}
-                </Link>
-              );
-            })}
-          </div>
-        </Container>
-      </section>
+      {/* Capability ticker */}
+      <div className="overflow-hidden border-b border-foreground bg-accent py-3 text-ink" aria-hidden>
+        <div className="flex w-max animate-marquee gap-10 whitespace-nowrap font-mono text-sm font-medium uppercase tracking-[0.12em]">
+          {[...TICKER, ...TICKER].map((t, i) => <span key={i} className="flex items-center gap-10">{t}<span className="h-1.5 w-1.5 bg-ink" /></span>)}
+        </div>
+      </div>
 
-      {featured.length > 0 && (
-        <section className="border-y border-line bg-surface/40 py-20">
-          <Container>
-            <div className="mb-10 flex items-end justify-between gap-6">
-              <div>
-                <p className="eyebrow mb-2">Models</p>
-                <h2 className="heading text-3xl sm:text-4xl">The right model for every job</h2>
-                <p className="mt-3 max-w-xl text-muted">Fast models for exploring, premium models for the final cut. Prices are shown in credits, so you always know what a result costs.</p>
-              </div>
-              <ButtonLink href="/models" variant="outline" className="hidden sm:inline-flex">All models <ArrowRight className="h-4 w-4" /></ButtonLink>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {featured.map((m) => <ModelCard key={m.id} model={m} />)}
-            </div>
-          </Container>
-        </section>
-      )}
-
-      <section className="py-20">
-        <Container>
-          <p className="eyebrow mb-2 text-center">How it works</p>
-          <h2 className="heading text-center text-3xl sm:text-4xl">From idea to file in three steps</h2>
-          <div className="mt-12 grid gap-4 md:grid-cols-3">
-            {STEPS.map((s, i) => (
-              <div key={s.title} className="card p-6">
-                <div className="flex items-center gap-3">
-                  <span className="font-mono text-xs text-muted">0{i + 1}</span>
-                  <s.icon className="h-5 w-5 text-accent" aria-hidden />
+      {/* Media blocks */}
+      <section className="mx-auto max-w-site px-5 py-24 sm:px-8 lg:px-12">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <h2 className="display max-w-3xl text-[clamp(2.4rem,5vw,4.5rem)]">One studio.<br />Every medium.</h2>
+          <p className="max-w-sm text-muted">Move a result straight from one medium to the next: generate a still, animate it, then turn the object into a 3D mesh.</p>
+        </div>
+        <div className="mt-14 grid gap-px border border-foreground bg-foreground sm:grid-cols-2 lg:grid-cols-4">
+          {MEDIA.map((m) => (
+            <Link key={m.kind} href={m.href} className={`focus-ring group flex flex-col ${m.block}`}>
+              <CategoryArt kind={m.kind} seed={`home-${m.kind}`} palette={m.palette} className="aspect-[4/3] w-full" />
+              <div className="flex flex-1 flex-col p-6">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-display text-4xl font-semibold tracking-[-0.05em]">{m.title}</h3>
+                  <ArrowUpRight className="h-6 w-6 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
                 </div>
-                <h3 className="heading mt-5 text-lg">{s.title}</h3>
-                <p className="mt-2 text-sm text-muted">{s.body}</p>
+                <p className="mt-3 text-sm opacity-80">{m.line}</p>
               </div>
-            ))}
-          </div>
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <div className="card flex gap-4 p-6">
-              <ShieldCheck className="h-6 w-6 shrink-0 text-accent" aria-hidden />
-              <div>
-                <h3 className="heading text-base">Private by default</h3>
-                <p className="mt-1.5 text-sm text-muted">Your uploads and results are stored privately and served only through short-lived links tied to your account.</p>
-              </div>
-            </div>
-            <div className="card flex gap-4 p-6">
-              <Coins className="h-6 w-6 shrink-0 text-accent" aria-hidden />
-              <div>
-                <h3 className="heading text-base">Failed means free</h3>
-                <p className="mt-1.5 text-sm text-muted">If a model errors, times out or its safety filter blocks the result, the credits go straight back to your balance.</p>
-              </div>
-            </div>
-          </div>
-        </Container>
+            </Link>
+          ))}
+        </div>
       </section>
 
-      {billing && billing.plans.length > 0 && (
-        <section className="border-t border-line py-20">
-          <Container>
-            <div className="mb-10 text-center">
-              <p className="eyebrow mb-2">Pricing</p>
-              <h2 className="heading text-3xl sm:text-4xl">Start free. Upgrade when you are ready.</h2>
+      {/* Model gallery */}
+      {gallery.length > 0 && (
+        <section className="border-y border-foreground bg-surface-2/50 py-24">
+          <div className="mx-auto max-w-site px-5 sm:px-8 lg:px-12">
+            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+              <div>
+                <p className="eyebrow">Model gallery</p>
+                <h2 className="display mt-4 text-[clamp(2.4rem,5vw,4.5rem)]">{models!.length} models.<br />{tasks.size} ways to create.</h2>
+              </div>
+              <ButtonLink href="/models" variant="outline" size="lg">All models <ArrowRight className="h-4 w-4" /></ButtonLink>
             </div>
-            <PricingCards plans={billing.plans} compact />
-            <p className="mt-6 text-center text-sm text-muted">Need more? <Link href="/pricing" className="text-foreground underline underline-offset-4">Credit packs and enterprise plans</Link></p>
-          </Container>
+            <div className="mt-8 flex flex-wrap gap-2">
+              {[...tasks].map((t) => <span key={t} className="tag bg-foreground/[0.06]">{TASK_LABEL[t] ?? t}</span>)}
+            </div>
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {gallery.map((m) => <ModelCard key={m.id} model={m} />)}
+            </div>
+          </div>
         </section>
       )}
 
-      <section className="py-20">
-        <Container width="prose">
-          <h2 className="heading mb-8 text-center text-3xl">Questions</h2>
-          <Faq items={FAQS} />
-        </Container>
-      </section>
-
-      <section className="pb-8">
-        <Container>
-          <div className="relative overflow-hidden rounded-[1.5rem] border border-line p-10 text-center sm:p-16">
-            <div className="aurora absolute inset-0" aria-hidden />
-            <div className="relative">
-              <h2 className="heading text-3xl sm:text-5xl">Make something today.</h2>
-              <p className="mx-auto mt-4 max-w-lg text-muted">Create a free account, verify your email and your first monthly credits are waiting.</p>
-              <div className="mt-8 flex justify-center gap-3">
-                <ButtonLink href="/register" size="lg">Start free</ButtonLink>
-                <ButtonLink href="/pricing" size="lg" variant="outline">See pricing</ButtonLink>
+      {/* Principles */}
+      <section className="mx-auto max-w-site px-5 py-24 sm:px-8 lg:px-12">
+        <h2 className="display text-[clamp(2.4rem,5vw,4.5rem)]">Built to be trusted<br />with your money.</h2>
+        <div className="mt-14">
+          {PRINCIPLES.map((p, i) => (
+            <div key={p.title}>
+              <div className="rule text-foreground" />
+              <div className="grid gap-4 py-8 md:grid-cols-[4rem_1fr_1fr] md:gap-10">
+                <span className="font-mono text-sm text-muted">0{i + 1}</span>
+                <h3 className="font-display text-3xl font-semibold leading-tight tracking-[-0.045em]">{p.title}</h3>
+                <p className="self-end text-muted">{p.body}</p>
               </div>
             </div>
+          ))}
+          <div className="rule text-foreground" />
+        </div>
+      </section>
+
+      {/* Developers */}
+      <section className="bg-iris text-paper">
+        <div className="mx-auto grid max-w-site gap-12 px-5 py-24 sm:px-8 lg:px-12 lg:grid-cols-2 lg:items-center">
+          <div>
+            <p className="eyebrow !text-paper/70">For developers</p>
+            <h2 className="display mt-4 text-[clamp(2.4rem,5vw,4.5rem)]">Every model.<br />One API key.</h2>
+            <p className="mt-6 max-w-md text-paper/80">Submit a job, get a signed webhook when it finishes. Idempotent requests, one response shape for every medium, and no accounts with the providers behind it.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <ButtonLink href="/dashboard/developer" size="lg" className="!bg-paper !text-ink hover:!bg-paper/90">Get an API key</ButtonLink>
+              <ButtonLink href="/docs" size="lg" className="!bg-transparent !text-paper ring-1 ring-paper/50 hover:!bg-paper/10">Read the docs</ButtonLink>
+            </div>
           </div>
-        </Container>
+          <Code title="POST /generations">{`curl ${PUBLIC_API_BASE}/generations \\
+  -H "Authorization: Bearer $BAALVION_API_KEY" \\
+  -H "Idempotency-Key: $(uuidgen)" \\
+  -d '{
+    "model": "flux-dev",
+    "input": {
+      "prompt": "an isometric solar-powered village",
+      "aspect_ratio": "4:3"
+    }
+  }'`}</Code>
+        </div>
+      </section>
+
+      {/* Pricing */}
+      {billing && billing.plans.length > 0 && (
+        <section className="mx-auto max-w-site px-5 py-24 sm:px-8 lg:px-12">
+          <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <h2 className="display text-[clamp(2.4rem,5vw,4.5rem)]">Start free.<br />Scale when ready.</h2>
+            <Link href="/pricing" className="focus-ring inline-flex items-center gap-1.5 font-semibold underline-offset-4 hover:underline">Packs, enterprise and per-model prices <ArrowRight className="h-4 w-4" /></Link>
+          </div>
+          <PricingCards plans={billing.plans} compact />
+        </section>
+      )}
+
+      {/* FAQ */}
+      <section className="border-t border-foreground">
+        <div className="mx-auto grid max-w-site gap-12 px-5 py-24 sm:px-8 lg:px-12 lg:grid-cols-[1fr_1.4fr]">
+          <h2 className="display text-[clamp(2.4rem,5vw,4.5rem)]">Questions,<br />answered.</h2>
+          <Faq items={FAQS} />
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="relative overflow-hidden bg-accent text-ink">
+        <div className="mx-auto max-w-site px-5 py-24 sm:px-8 lg:px-12">
+          <h2 className="display text-[clamp(3rem,10vw,9rem)]">Make something<br />today.</h2>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <ButtonLink href="/register" size="lg">Create a free account</ButtonLink>
+            <ButtonLink href="/pricing" size="lg" className="!bg-transparent !text-ink ring-1 ring-ink hover:!bg-ink/10">See pricing</ButtonLink>
+          </div>
+        </div>
       </section>
     </>
   );

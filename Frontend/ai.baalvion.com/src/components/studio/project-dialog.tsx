@@ -47,7 +47,7 @@ export function ProjectDialog({ outputId, onClose }: { outputId: string | null; 
             <ul className="max-h-64 space-y-1 overflow-y-auto">
               {projects.map((p) => (
                 <li key={p.id}>
-                  <button type="button" disabled={busy} onClick={() => add(p.id, p.name)} className="focus-ring flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm hover:bg-surface-2">
+                  <button type="button" disabled={busy} onClick={() => add(p.id, p.name)} className="focus-ring flex w-full items-center justify-between rounded-[3px] px-3 py-2.5 text-left text-sm hover:bg-surface-2">
                     <span>{p.name}</span><span className="text-xs text-muted">{p.items} items</span>
                   </button>
                 </li>

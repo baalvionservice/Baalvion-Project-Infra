@@ -187,7 +187,7 @@ export function Workspace({ category }: { category: Category }) {
             <>
               <div>
                 <p className="mb-1.5 text-sm font-medium">Model</p>
-                <button type="button" onClick={() => setPickerOpen(true)} className="focus-ring flex w-full items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-3 text-left hover:border-line-strong">
+                <button type="button" onClick={() => setPickerOpen(true)} className="focus-ring flex w-full items-center gap-3 rounded-[3px] border border-line bg-surface px-3.5 py-3 text-left hover:border-line-strong">
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-2 truncate text-sm font-medium">{model.name}{!model.available && <Badge tone="warn">Unavailable</Badge>}</p>
                     <p className="truncate text-xs text-muted">{TASK_LABEL[model.task] ?? model.task}</p>
@@ -262,7 +262,7 @@ export function Workspace({ category }: { category: Category }) {
               <p className="eyebrow mb-2">{TASK_LABEL[task] ?? task}</p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {list.map((m) => (
-                  <button key={m.id} type="button" onClick={() => switchModel(m)} className={cn('focus-ring rounded-xl border p-3.5 text-left transition-colors', m.id === modelId ? 'border-accent bg-accent-soft' : 'border-line hover:border-line-strong')}>
+                  <button key={m.id} type="button" onClick={() => switchModel(m)} className={cn('focus-ring rounded-[3px] border p-3.5 text-left transition-colors', m.id === modelId ? 'border-accent bg-accent-soft' : 'border-line hover:border-line-strong')}>
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-sm font-medium">{m.name}</p>
                       {!m.available ? <Badge tone="warn">Unavailable</Badge> : m.pricing?.creditsPerUnit ? <span className="text-xs text-muted tabular-nums">{m.pricing.creditsPerUnit} {unitLabel[m.pricing.unit]}</span> : null}
@@ -281,7 +281,7 @@ export function Workspace({ category }: { category: Category }) {
         <div className="grid gap-2">
           {reuseTargets.map((m) => (
             <button key={m.id} type="button" onClick={() => { const id = reuse!.id; setReuse(null); router.push(`/create/${m.category}?model=${m.id}&image=output:${id}`); if (m.category === category) { setModelId(null); } }}
-              className="focus-ring flex items-center justify-between rounded-xl border border-line p-3 text-left hover:border-line-strong">
+              className="focus-ring flex items-center justify-between rounded-[3px] border border-line p-3 text-left hover:border-line-strong">
               <span><span className="block text-sm font-medium">{TASK_LABEL[m.task] ?? m.task}</span><span className="text-xs text-muted">{m.name}</span></span>
               <Badge>{m.category}</Badge>
             </button>
