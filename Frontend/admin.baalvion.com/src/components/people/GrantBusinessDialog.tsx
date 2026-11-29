@@ -42,7 +42,7 @@ export function GrantBusinessDialog({ target, onClose }: { target: Target | null
         <DialogHeader>
           <DialogTitle>Grant business access</DialogTitle>
           <DialogDescription>
-            {target && <><span className="font-medium text-foreground">{target.fullName}</span> ({target.email}). Takes effect the next time they sign in or their session refreshes, within 15 minutes.</>}
+            {target && <><span className="font-medium text-foreground">{target.fullName}</span>{target.fullName !== target.email && <> ({target.email})</>}. Takes effect the next time they sign in or their session refreshes, within 15 minutes.</>}
           </DialogDescription>
         </DialogHeader>
 

@@ -48,6 +48,30 @@ Test totals: ai-service 50, auth-gateway 19, auth-service brand test 10. `archit
 - **Razorpay**: Orders, payment verify/capture, Subscriptions, cancel, refunds and webhooks are coded
   to Razorpay's documented API but never called with real (or sandbox) keys.
 
+## Admin integration and step 4 (2026-11-29)
+
+Done, tested and committed locally (ADR docs/adr/0007):
+- Payments reported to the group payment spine as site `ai`; staff roles granted centrally in
+  admin.baalvion.com People (business `ai`: viewer, support, moderator, finance, admin); the People
+  screen gained the grant dialog every business was missing; Baalvion AI section and home card in
+  the group console.
+- Data rights: JSON export (rate limited) and erasure (keeps accounting records, unlinked).
+- PDF receipts, gapless per financial year; tax invoices switch on with `SELLER_GSTIN`. Billing
+  profile with GSTIN.
+- Staff: generation detail page, CSV exports (formula-safe, capped, audited), daily charts.
+
+Verified in a real browser on a production build: 14 user pages, every staff role's pages and
+menu, receipt / data-export / CSV downloads, 29 public pages at phone width, and the console's
+Baalvion AI section and People grant dialog. Tests: ai-service 71, auth-node 73, admin-service 67,
+gateway 19, sites 32, payment spine 85.
+
+Still needs the owner: `SELLER_GSTIN` (and confirmation that prices include 18% GST), fal and
+Razorpay keys, counsel review of legal pages, a support inbox. Not built, by decision: email
+notifications (needs the user's email exposed to services; Razorpay already emails receipts),
+deleting the shared Baalvion login (platform decision), refund state in the payment spine (ADR).
+Found elsewhere, not fixed: auth-service mailer tests read the local .env; admin.baalvion.com
+cannot run lint (@baalvion/eslint-config undeclared).
+
 ## Roadmap to production-complete
 
 Ordered. **[owner]** marks items blocked on a decision, an account or a key.
