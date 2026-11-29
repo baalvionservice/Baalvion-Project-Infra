@@ -7,7 +7,7 @@ import { money, relativeTime } from '@/lib/format';
 import { ErrorState, LoadingState, PageHeader, Stat } from '@/components/ui';
 
 interface Overview { users: { total: number; new7d: number }; jobs: { last24h: number; active: number; failed24h: number }; revenue: { currency: string; net30dMinor: number; netAllMinor: number }; providerCost: { usdMicros30d: number }; subscriptions: { active: number } }
-interface Health { database: boolean; storage: string; providers: { name: string; configured: boolean }[]; payments: { razorpay: boolean; webhooks: boolean }; falWebhooks: boolean; queue: { status: string; n: number; oldest: string }[]; failingPaymentWebhooks: number | null }
+interface Health { paymentSpine: { enabled: boolean; pending: number; oldest: string | null }; database: boolean; storage: string; providers: { name: string; configured: boolean }[]; payments: { razorpay: boolean; webhooks: boolean }; falWebhooks: boolean; queue: { status: string; n: number; oldest: string }[]; failingPaymentWebhooks: number | null }
 interface Rev { day: string; purpose: string; grossMinor: number; refundedMinor: number; count: number }
 
 const Check = ({ ok, label }: { ok: boolean; label: string }) => (
@@ -42,6 +42,7 @@ export default function AdminHome() {
               <Check ok={h.data.payments.webhooks} label={h.data.payments.webhooks ? 'Razorpay webhook secret set' : 'Razorpay webhook secret missing'} />
               <Check ok={h.data.storage === 's3'} label={`Storage driver: ${h.data.storage}`} />
               <Check ok={!h.data.failingPaymentWebhooks} label={`${h.data.failingPaymentWebhooks ?? 0} payment webhooks failing`} />
+              <Check ok={h.data.paymentSpine.enabled && !h.data.paymentSpine.pending} label={!h.data.paymentSpine.enabled ? 'Group payment reporting off (PAYMENT_SPINE)' : h.data.paymentSpine.pending ? `${h.data.paymentSpine.pending} payments not yet in admin.baalvion.com` : 'All payments reported to admin.baalvion.com'} />
             </ul>
           </div>
           <div className="card p-5">

@@ -316,8 +316,10 @@ async function systemHealth() {
     const { rows: [webhooks] } = dbOk
         ? await db.query("SELECT COUNT(*) FILTER (WHERE error IS NOT NULL AND processed_at IS NULL)::int AS failing FROM webhook_events")
         : { rows: [{ failing: null }] };
+    const spine = dbOk ? await require('./paymentSpine').pendingCount() : null;
     return {
         database: dbOk,
+        paymentSpine: { enabled: require('./paymentSpine').isEnabled(), ...(spine || {}) },
         storage: storage.driver,
         providers: providers.names().map((n) => ({ name: n, configured: providers.isConfigured(n) })),
         payments: { razorpay: razorpay.isConfigured(), webhooks: razorpay.webhooksConfigured() },

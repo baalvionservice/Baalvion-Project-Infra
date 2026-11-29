@@ -5,6 +5,7 @@ const config = require('./config/appConfig');
 const db = require('./db/pool');
 const processor = require('./service/processor');
 const wallet = require('./service/wallet');
+const paymentSpine = require('./service/paymentSpine');
 
 let stopping = false;
 const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
@@ -21,6 +22,8 @@ async function housekeepingLoop() {
     while (!stopping) {
         try {
             await processor.deliverWebhooks();
+            const spine = await paymentSpine.reportPending();
+            if (spine.reported || spine.failed) console.log(`[ai-worker] payment spine: ${spine.reported} reported, ${spine.failed} failed`);
             const expired = await db.tx((c) => wallet.expireDue(c));
             if (expired) console.log(`[ai-worker] expired ${expired} credit buckets`);
         } catch (err) {
@@ -32,12 +35,14 @@ async function housekeepingLoop() {
 
 async function main() {
     console.log(`[ai-worker] started, polling every ${config.worker.pollIntervalMs}ms`);
+    paymentSpine.startRelay();
     const loops = [jobsLoop(), housekeepingLoop()];
     const stop = async () => {
         if (stopping) return;
         stopping = true;
         console.log('[ai-worker] stopping');
         await Promise.allSettled(loops);
+        await paymentSpine.stopRelay();
         await db.pool.end();
         process.exit(0);
     };
