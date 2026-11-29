@@ -15,7 +15,7 @@ export interface ModelParam {
   advanced: boolean;
 }
 
-export type UnavailableReason = 'disabled' | 'unpriced' | 'provider_disabled' | 'provider_not_configured' | 'not_permitted' | 'unverified' | 'no_adapter' | 'provider_unhealthy';
+export type UnavailableReason = 'disabled' | 'unpriced' | 'provider_disabled' | 'provider_not_configured' | 'not_permitted' | 'unverified' | 'no_adapter' | 'provider_unhealthy' | 'licence_unreviewed' | 'licence_restricted' | 'testing_not_permitted';
 
 export interface Model {
   id: string;

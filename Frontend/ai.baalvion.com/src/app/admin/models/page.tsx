@@ -12,6 +12,7 @@ interface Rule { family: string; name: string; members: number; providers: strin
 
 const REASON: Record<string, string> = {
   disabled: 'switched off', provider_disabled: 'provider off', provider_not_configured: 'no credentials', not_permitted: 'no permission recorded',
+  licence_unreviewed: 'licence not reviewed', licence_restricted: 'licence restricted',
   unverified: 'not verified', unpriced: 'no price', no_adapter: 'no adapter',
 };
 

@@ -47,7 +47,7 @@ export function YourData() {
       </section>
       <section className="card border-danger/40 p-6">
         <h2 className="heading text-base">Delete your Baalvion AI data</h2>
-        <p className="mt-2 text-sm text-muted">Permanently deletes your generations, uploads, projects, prompts, API keys and billing details, and forfeits unused credits. Payment records are kept, unlinked from you, because the law requires us to keep accounting records. Your Baalvion sign-in is not deleted; it is shared with other Baalvion products.</p>
+        <p className="mt-2 text-sm text-muted">Permanently deletes your generations, uploads, projects, prompts, API keys and billing details, and forfeits unused credits. Payment records are kept, unlinked from you, because the law requires us to keep accounting records. So that free monthly credits and promo codes cannot be claimed twice, we also keep a scrambled one-way fingerprint of your sign-in until they lapse. Your Baalvion sign-in is not deleted; it is shared with other Baalvion products.</p>
         <Button variant="danger" className="mt-4" onClick={() => { setTyped(''); setError(null); setOpen(true); }}><Trash2 className="h-4 w-4" /> Delete my data</Button>
       </section>
       <Dialog open={open} onClose={() => setOpen(false)} title="Delete your Baalvion AI data">

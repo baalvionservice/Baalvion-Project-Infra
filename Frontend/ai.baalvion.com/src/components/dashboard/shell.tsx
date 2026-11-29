@@ -36,7 +36,7 @@ export function DashboardShell({ children, nav = NAV, guard = 'user' }: { childr
   }
 
   return (
-    <div className="mx-auto grid max-w-site gap-8 px-5 py-8 sm:px-8 lg:px-12 lg:grid-cols-[14rem_1fr]">
+    <div className="mx-auto grid max-w-site grid-cols-1 gap-8 px-5 py-8 sm:px-8 lg:px-12 lg:grid-cols-[14rem_1fr]">
       <nav aria-label="Dashboard" className="lg:sticky lg:top-24 lg:self-start">
         <ul className="flex gap-1 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
           {nav.map((n) => {

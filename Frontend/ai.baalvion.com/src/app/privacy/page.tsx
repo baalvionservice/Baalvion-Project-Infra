@@ -26,7 +26,7 @@ export default function PrivacyPage() {
       <h2>Sharing</h2>
       <p>We share data only with the processors needed to run the service (model providers, payment processing, storage and email delivery), or where the law requires it. We do not sell personal data.</p>
       <h2>Retention and deletion</h2>
-      <p>You can delete individual results from your history at any time. Billing and audit records are kept for as long as the law requires.</p>
+      <p>You can delete individual results from your history at any time. Billing and audit records are kept for as long as the law requires. If you delete your data, we keep a one-way fingerprint of your sign-in only so that free credits and promo codes you already used cannot be claimed again, and drop it when they lapse.</p>
       <h2>Your rights</h2>
       <p>You can ask to access, correct or delete your personal data through the contact page. We will respond within the time the applicable law allows.</p>
       <h2>Contact</h2>

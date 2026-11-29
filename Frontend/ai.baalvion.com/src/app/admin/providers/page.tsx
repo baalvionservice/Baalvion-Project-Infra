@@ -12,12 +12,14 @@ interface Credential { name: string; label: string; required: boolean; env: stri
 interface Provider {
   id: string; name: string; adapter: string | null; enabled: boolean; configured: boolean; priority: number; maxInflight: number; timeoutMs: number;
   docsUrl: string | null; pricingUrl: string | null; termsUrl: string | null; authMethod: string | null; rateLimitNote: string | null;
-  termsSummary: string | null; allowApp: boolean; allowApi: boolean; permissionNote: string | null; permissionAt: string | null;
+  termsSummary: string | null; allowTesting: boolean; allowApp: boolean; allowApi: boolean; permissionNote: string | null; permissionAt: string | null;
   health: { lastSuccessAt: string | null; lastFailureAt: string | null; lastError: string | null; consecutiveFailures: number; circuitOpen: boolean; lastCheckedAt: string | null; lastCheckOk: boolean | null; lastCheckDetail: string | null };
   credentials: Credential[];
   stats30d: { requests: number; succeeded: number; failed: number; costUsdMicros: number };
   models: { total: number; enabled: number; verified: number };
 }
+interface Authorization { channel: 'testing' | 'app' | 'api'; granted: boolean; note: string | null; restrictions: string | null; at: string }
+const CHANNEL = { testing: 'Internal testing', app: 'Web app', api: 'Developer API' } as const;
 interface Failure { jobId: string; modelId: string; code: string; message: string; at: string }
 
 const when = (v: string | null) => (v ? relativeTime(v) : 'never');
@@ -28,6 +30,7 @@ function ProviderCard({ p, reload }: { p: Provider; reload: () => Promise<void> 
   const [editing, setEditing] = useState<Credential | null>(null);
   const [permission, setPermission] = useState<'allowApp' | 'allowApi' | null>(null);
   const [failures, setFailures] = useState<Failure[] | null>(null);
+  const [history, setHistory] = useState<Authorization[] | null>(null);
 
   const patch = async (body: Record<string, unknown>) => {
     const r = await api.patch(`/admin/providers/${p.id}`, body);
@@ -60,8 +63,13 @@ function ProviderCard({ p, reload }: { p: Provider; reload: () => Promise<void> 
   };
   const grant = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const note = String(new FormData(e.currentTarget).get('note'));
-    if (await patch({ [permission!]: true, permissionNote: note })) setPermission(null);
+    const f = new FormData(e.currentTarget);
+    if (await patch({ [permission!]: true, permissionNote: String(f.get('note')), permissionRestrictions: String(f.get('restrictions') ?? '') })) setPermission(null);
+  };
+  const showHistory = async () => {
+    const r = await api.get<Authorization[]>(`/admin/providers/${p.id}/authorizations`);
+    if (!r.ok) return toast('error', r.error.message);
+    setHistory(r.data);
   };
 
   const success = p.stats30d.requests ? Math.round((p.stats30d.succeeded / p.stats30d.requests) * 100) : null;
@@ -111,7 +119,11 @@ function ProviderCard({ p, reload }: { p: Provider; reload: () => Promise<void> 
             {p.rateLimitNote && <p className="mt-2 text-xs text-muted">Limits: {p.rateLimitNote}</p>}
           </div>
           <div>
-            <p className="eyebrow mb-2">Permission to serve customers</p>
+            <p className="eyebrow mb-2">Permissions</p>
+            <label className="mb-3 flex items-start gap-2 text-sm">
+              <input type="checkbox" checked={p.allowTesting} onChange={(e) => patch({ allowTesting: e.target.checked })} className="mt-0.5 h-4 w-4 accent-[hsl(var(--accent))]" />
+              <span>Internal testing<span className="block text-xs text-muted">Staff test runs. They are billed to us by {p.name}.</span></span>
+            </label>
             {p.termsSummary && <Notice tone="warn">{p.termsSummary}{p.termsUrl && <> <a href={p.termsUrl} target="_blank" rel="noreferrer" className="underline">Terms</a></>}</Notice>}
             <div className="mt-3 space-y-2 text-sm">
               {([['allowApp', 'Customers in the web app', p.allowApp], ['allowApi', 'Customers through the developer API', p.allowApi]] as const).map(([key, label, on]) => (
@@ -121,6 +133,7 @@ function ProviderCard({ p, reload }: { p: Provider; reload: () => Promise<void> 
               ))}
             </div>
             {p.permissionNote && <p className="mt-2 text-xs text-muted">Basis on record{p.permissionAt ? ` (${new Date(p.permissionAt).toLocaleDateString('en-IN')})` : ''}: {p.permissionNote}</p>}
+            <button type="button" className="focus-ring mt-2 text-xs underline" onClick={showHistory}>Permission history</button>
           </div>
         </div>
       )}
@@ -135,8 +148,14 @@ function ProviderCard({ p, reload }: { p: Provider; reload: () => Promise<void> 
         <form onSubmit={grant} className="space-y-4">
           <p className="text-sm text-muted">Turning this on makes {p.name} models usable by customers. Record what allows it: who confirmed it, when, and where it is filed.</p>
           <Field label="Written basis" htmlFor="note"><Textarea id="note" name="note" required minLength={10} rows={4} /></Field>
+          <Field label="Restrictions" htmlFor="restrictions" hint="Any limits the provider set: age, regions, content, volume. Leave empty if none."><Textarea id="restrictions" name="restrictions" maxLength={1000} rows={3} /></Field>
           <Button type="submit">Allow</Button>
         </form>
+      </Dialog>
+      <Dialog open={Boolean(history)} onClose={() => setHistory(null)} title={`${p.name}: permission history`} wide>
+        <Table head={['When', 'Channel', 'Change', 'Basis', 'Restrictions']} empty={!history?.length}>
+          {history?.map((a) => <tr key={`${a.channel}-${a.at}`}><Td className="text-muted">{relativeTime(a.at)}</Td><Td>{CHANNEL[a.channel]}</Td><Td>{a.granted ? 'Allowed' : 'Withdrawn'}</Td><Td>{a.note ?? ''}</Td><Td>{a.restrictions ?? ''}</Td></tr>)}
+        </Table>
       </Dialog>
       <Dialog open={Boolean(failures)} onClose={() => setFailures(null)} title={`${p.name}: recent failures`} wide>
         <Table head={['When', 'Model', 'Code', 'Message']} empty={!failures?.length}>
