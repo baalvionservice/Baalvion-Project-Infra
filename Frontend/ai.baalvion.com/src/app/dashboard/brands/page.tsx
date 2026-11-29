@@ -39,7 +39,7 @@ function BrandForm({ ws, brand, onSaved, onDeleted }: { ws: Workspace; brand: Br
     onSaved(r.data);
   }
   async function remove() {
-    if (!confirm(`Delete the brand ${brand!.name}? Posts and files stay.`)) return;
+    if (!confirm(`Delete the brand ${brand!.name}? Its saved prompts and templates are deleted. Posts and files stay.`)) return;
     const r = await api.delete(`${base}/brands/${brand!.id}`);
     if (!r.ok) return toast('error', r.error.message);
     onDeleted();

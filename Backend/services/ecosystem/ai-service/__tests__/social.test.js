@@ -210,3 +210,32 @@ describe('data rights', () => {
         }
     });
 });
+
+describe('deleting a brand', () => {
+    const T = token('brand-deleter');
+
+    test('takes its saved prompts with it and leaves posts and files editable', async () => {
+        await as(T).get(W).expect(200);
+        const brand = (await as(T).post(`${W}/brands`, { name: 'Gone' }).expect(201)).body.data;
+        const file = (await upload(T, png(7))).body.data;
+        await as(T).patch(`${W}/files/${file.id}`, { brandId: brand.id }).expect(200);
+        await as(T).post(`${W}/snippets`, { kind: 'caption', name: 'orphan', body: 'x', brandId: brand.id }).expect(201);
+        await as(T).post(`${W}/snippets`, { kind: 'caption', name: 'general', body: 'y' }).expect(201);
+        const post = (await as(T).post(`${W}/posts`, { title: 'Uses it', brandId: brand.id }).expect(201)).body.data;
+
+        const flow = (await as(T).post(`${W}/workflows`, { name: 'f', definition: { steps: [{ key: 'p', type: 'create_post', config: { title: 't', brandId: brand.id } }] } }).expect(201)).body.data;
+        await as(T).delete(`${W}/brands/${brand.id}`).expect(200);
+
+        const saved = (await as(T).get(`${W}/workflows/${flow.id}`).expect(200)).body.data;
+        expect(saved.definition.steps[0].config.brandId).toBeUndefined();
+        await as(T).patch(`${W}/workflows/${flow.id}`, { definition: saved.definition }).expect(200);
+
+        expect((await as(T).get(`${W}/snippets`).expect(200)).body.data.map((s) => s.name)).toEqual(['general']);
+        const after = (await as(T).get(`${W}/posts/${post.id}`).expect(200)).body.data;
+        expect(after.brandId).toBeNull();
+        // The editor sends back what it was given: that must still save.
+        await as(T).patch(`${W}/posts/${post.id}`, { title: 'Edited', brandId: after.brandId, revision: after.revision }).expect(200);
+        const files = (await as(T).get(`${W}/files`).expect(200)).body.data.items;
+        expect(files.find((f) => f.id === file.id).brandId).toBeNull();
+    });
+});

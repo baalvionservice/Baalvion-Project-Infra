@@ -78,8 +78,23 @@ async function save(userId, ws, brandId, input) {
 async function remove(userId, ws, brandId) {
     const w = await workspaces.access(userId, ws, 'write');
     const b = await row(w.id, brandId);
-    await db.query('UPDATE brands SET deleted_at = now() WHERE id = $1', [brandId]);
-    await workspaces.log(db, w.id, userId, 'brand.delete', { name: b.name });
+    await db.tx(async (c) => {
+        // Its prompts and templates have no screen to be managed from once it is gone.
+        await c.query('DELETE FROM brand_snippets WHERE brand_id = $1', [brandId]);
+        // A post still pointing at it could never be saved again: the brand would be refused.
+        await c.query('UPDATE posts SET brand_id = NULL WHERE brand_id = $1', [brandId]);
+        await c.query('UPDATE uploads SET brand_id = NULL WHERE brand_id = $1', [brandId]);
+        // Likewise a workflow step naming it: the editor would show "None" yet still send it.
+        const { rows } = await c.query('SELECT id, definition FROM workflows WHERE organization_id = $1 AND deleted_at IS NULL FOR UPDATE', [w.id]);
+        for (const f of rows) {
+            const named = f.definition.steps.filter((step) => step.config?.brandId === brandId);
+            if (!named.length) continue;
+            for (const step of named) delete step.config.brandId;
+            await c.query('UPDATE workflows SET definition = $2, revision = revision + 1, updated_at = now() WHERE id = $1', [f.id, JSON.stringify(f.definition)]);
+        }
+        await c.query('UPDATE brands SET deleted_at = now() WHERE id = $1', [brandId]);
+        await workspaces.log(c, w.id, userId, 'brand.delete', { name: b.name });
+    });
 }
 
 // What the brand adds to a generation prompt. Plain concatenation, shown to the customer before
