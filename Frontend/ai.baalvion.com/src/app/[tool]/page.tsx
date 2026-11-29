@@ -6,6 +6,7 @@ import { ButtonLink, Container } from '@/components/ui';
 import { ModelCard } from '@/components/site/model-card';
 import { Faq, faqJsonLd } from '@/components/site/faq';
 import { CategoryArt } from '@/components/art/category-art';
+import { families } from '@/lib/models';
 import { pageMeta } from '@/lib/seo';
 
 export const revalidate = 300;
@@ -25,7 +26,7 @@ const ART: Record<string, 'image' | 'video' | 'audio' | '3d'> = {
 export default async function ToolPage({ params }: { params: Promise<{ tool: string }> }) {
   const tool = toolBySlug((await params).tool);
   if (!tool) notFound();
-  const models = ((await getModels()) ?? []).filter((m) => tool.tasks.includes(m.task));
+  const models = families(((await getModels()) ?? []).filter((m) => tool.tasks.includes(m.task)));
 
   return (
     <>
@@ -69,7 +70,7 @@ export default async function ToolPage({ params }: { params: Promise<{ tool: str
         <section className="border-y border-foreground bg-surface-2/50 py-20">
           <Container>
             <h2 className="display text-[clamp(2.2rem,4.5vw,4rem)]">Models for this</h2>
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{models.map((m) => <ModelCard key={m.id} model={m} />)}</div>
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{models.map(({ primary, members }) => <ModelCard key={primary.family} model={primary} providerLabel={members.length > 1 ? `${members.length} providers` : primary.provider.name} />)}</div>
           </Container>
         </section>
       )}

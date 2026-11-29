@@ -15,8 +15,16 @@ export interface ModelParam {
   advanced: boolean;
 }
 
+export type UnavailableReason = 'disabled' | 'unpriced' | 'provider_disabled' | 'provider_not_configured' | 'not_permitted' | 'unverified' | 'no_adapter' | 'provider_unhealthy';
+
 export interface Model {
   id: string;
+  family: string;
+  provider: { id: string; name: string };
+  verified: boolean;
+  priceBasis: 'listed' | 'published_example' | 'live_api' | 'none';
+  priceCheckedAt: string | null;
+  version: number;
   name: string;
   description: string;
   category: Category;
@@ -25,7 +33,7 @@ export interface Model {
   commercialUse: 'permitted' | 'restricted' | 'unverified';
   enabled: boolean;
   available: boolean;
-  unavailableReason: 'disabled' | 'unpriced' | 'provider_not_configured' | null;
+  unavailableReason: UnavailableReason | null;
   pricing: { unit: 'megapixel' | 'second' | 'kchar' | 'request'; creditsPerUnit: number | null } | null;
   typicalSeconds: number | null;
   params: ModelParam[];
@@ -48,6 +56,8 @@ export type JobStatus = 'queued' | 'submitted' | 'running' | 'succeeded' | 'fail
 export interface Job {
   id: string;
   model: { id: string; name: string };
+  provider: { id: string; name: string };
+  routing: { strategy: string | null; reason: string | null; failedOver: boolean };
   category: Category;
   task: string;
   status: JobStatus;

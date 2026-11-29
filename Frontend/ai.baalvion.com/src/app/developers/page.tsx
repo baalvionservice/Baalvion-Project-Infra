@@ -27,7 +27,8 @@ export default function DevelopersPage() {
   -H "Idempotency-Key: $(uuidgen)" \\
   -d '{
     "model": "flux-schnell",
-    "input": { "prompt": "a lighthouse in a storm", "aspect_ratio": "16:9" }
+    "prompt": "a lighthouse in a storm",
+    "parameters": { "aspect_ratio": "16:9" }
   }'`}</Code>
         </Container>
       </section>

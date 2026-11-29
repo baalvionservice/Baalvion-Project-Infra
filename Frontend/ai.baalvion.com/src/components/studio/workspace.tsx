@@ -14,6 +14,7 @@ import { ParamForm, defaultsFor, toApiParams, type ParamValues } from './param-f
 import type { MediaValue } from './media-picker';
 import { JobCard } from './job-card';
 import { ProjectDialog } from './project-dialog';
+import { families } from '@/lib/models';
 import { useJobs } from './use-jobs';
 
 const TASK_LABEL: Record<string, string> = {
@@ -27,6 +28,7 @@ const UNAVAILABLE: Record<string, string> = {
   unpriced: 'This model is not priced yet.',
   disabled: 'This model is switched off.',
 };
+const NOT_YET = 'This model is not available yet.';
 
 function initialValues(model: Model, params: URLSearchParams, carry: ParamValues = {}): ParamValues {
   const v: ParamValues = { ...defaultsFor(model.params) };
@@ -54,6 +56,8 @@ export function Workspace({ category }: { category: Category }) {
   const [all, setAll] = useState<Model[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [modelId, setModelId] = useState<string | null>(null);
+  // Empty = let Baalvion choose the provider.
+  const [provider, setProvider] = useState('');
   const [values, setValues] = useState<ParamValues>({});
   const [advanced, setAdvanced] = useState(false);
   const [estimate, setEstimate] = useState<{ credits: number } | null>(null);
@@ -73,11 +77,17 @@ export function Workspace({ category }: { category: Category }) {
 
   const models = useMemo(() => (all ?? []).filter((m) => m.category === category), [all, category]);
   const model = models.find((m) => m.id === modelId) ?? null;
+  const offeredBy = useMemo(() => (model ? models.filter((m) => m.family === model.family) : []), [models, model]);
+  // What the request names: the family when Baalvion chooses, the exact listing when pinned.
+  const target = model ? (provider ? { modelId: model.family, provider } : { modelId: offeredBy.length > 1 ? model.family : model.id }) : null;
 
   useEffect(() => {
     if (!models.length || modelId) return;
     const task = search.get('task');
-    const pick = models.find((m) => m.id === search.get('model'))
+    const asked = models.find((m) => m.id === search.get('model'));
+    // A link to one provider's listing pins that provider.
+    if (asked && asked.id !== asked.family) setProvider(asked.provider.id);
+    const pick = asked
       ?? models.find((m) => m.task === task && m.available) ?? models.find((m) => m.task === task)
       ?? models.find((m) => m.available) ?? models[0]!;
     setModelId(pick.id);
@@ -90,6 +100,7 @@ export function Workspace({ category }: { category: Category }) {
   }, [signedIn]);
 
   const switchModel = (m: Model) => {
+    setProvider('');
     setModelId(m.id);
     setValues(initialValues(m, new URLSearchParams(), values));
     setPickerOpen(false);
@@ -98,7 +109,7 @@ export function Workspace({ category }: { category: Category }) {
 
   const missing = useMemo(() => (model ? model.params.filter((p) => p.required && (values[p.name] === undefined || values[p.name] === null || values[p.name] === '')) : []), [model, values]);
   const apiParams = useMemo(() => (model ? toApiParams(model.params, values) : {}), [model, values]);
-  const paramsKey = JSON.stringify(apiParams);
+  const paramsKey = JSON.stringify(apiParams) + (provider || '');
 
   useEffect(() => {
     setEstimate(null);
@@ -106,7 +117,7 @@ export function Workspace({ category }: { category: Category }) {
     setEstimating(true);
     const ctrl = new AbortController();
     const t = setTimeout(async () => {
-      const r = await api.post<{ credits: number }>('/generations/estimate', { modelId: model.id, params: apiParams }, { signal: ctrl.signal });
+      const r = await api.post<{ credits: number }>('/generations/estimate', { ...target, params: apiParams }, { signal: ctrl.signal });
       if (r.ok) setEstimate({ credits: r.data.credits });
       setEstimating(false);
     }, 350);
@@ -115,14 +126,14 @@ export function Workspace({ category }: { category: Category }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signedIn, model?.id, model?.available, missing.length, paramsKey]);
 
-  const submit = useCallback(async (modelToUse: Model, params: Record<string, unknown>) => {
+  const submit = useCallback(async (ref: { modelId: string; provider?: string }, params: Record<string, unknown>) => {
     if (!signedIn) {
-      router.push(`/login?next=${encodeURIComponent(`/create/${category}?model=${modelToUse.id}`)}`);
+      router.push(`/login?next=${encodeURIComponent(`/create/${category}?model=${ref.modelId}`)}`);
       return;
     }
     setSubmitting(true);
     setSubmitError(null);
-    const r = await api.post<Job>('/generations', { modelId: modelToUse.id, params, idempotencyKey: crypto.randomUUID() });
+    const r = await api.post<Job>('/generations', { ...ref, params, idempotencyKey: crypto.randomUUID() });
     setSubmitting(false);
     if (!r.ok) {
       setSubmitError({ code: r.error.code, message: r.error.message });
@@ -132,14 +143,15 @@ export function Workspace({ category }: { category: Category }) {
     void refresh();
   }, [signedIn, router, category, prepend, refresh]);
 
-  const generate = () => { if (model) void submit(model, apiParams); };
+  const generate = () => { if (target) void submit(target, apiParams); };
 
   const regenerate = (job: Job) => {
     const m = (all ?? []).find((x) => x.id === job.model.id);
     if (!m) return toast('error', 'That model is no longer available.');
     const params = { ...job.params };
     delete params.seed;
-    void submit(m, params);
+    // The same provider again: another one may not support every setting.
+    void submit({ modelId: m.family, provider: job.provider.id }, params);
   };
 
   const cancel = async (job: Job) => {
@@ -171,7 +183,7 @@ export function Workspace({ category }: { category: Category }) {
   const unverified = signedIn && me?.emailVerified === false;
   const groups = useMemo(() => {
     const g = new Map<string, Model[]>();
-    for (const m of models) g.set(m.task, [...(g.get(m.task) ?? []), m]);
+    for (const { primary } of families(models)) g.set(primary.task, [...(g.get(primary.task) ?? []), primary]);
     return [...g.entries()];
   }, [models]);
 
@@ -190,13 +202,27 @@ export function Workspace({ category }: { category: Category }) {
                 <button type="button" onClick={() => setPickerOpen(true)} className="focus-ring flex w-full items-center gap-3 rounded-[3px] border border-line bg-surface px-3.5 py-3 text-left hover:border-line-strong">
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-2 truncate text-sm font-medium">{model.name}{!model.available && <Badge tone="warn">Unavailable</Badge>}</p>
-                    <p className="truncate text-xs text-muted">{TASK_LABEL[model.task] ?? model.task}</p>
+                    <p className="truncate text-xs text-muted">{TASK_LABEL[model.task] ?? model.task}{offeredBy.length > 1 ? ` · ${offeredBy.length} providers` : ` · ${model.provider.name}`}</p>
                   </div>
                   <ChevronDown className="h-4 w-4 text-muted" />
                 </button>
               </div>
 
-              {!model.available && model.unavailableReason && <Notice tone="warn">{UNAVAILABLE[model.unavailableReason]}</Notice>}
+              {offeredBy.length > 1 && (
+                <label className="block text-sm font-medium">Provider
+                  <select value={provider} className="focus-ring mt-1.5 h-10 w-full border border-line-strong bg-surface px-3 text-sm font-normal"
+                    onChange={(e) => {
+                      const id = e.target.value;
+                      setProvider(id);
+                      const next = id ? offeredBy.find((m) => m.provider.id === id) : families(offeredBy)[0]?.primary;
+                      if (next) { setModelId(next.id); setValues(initialValues(next, new URLSearchParams(), values)); }
+                    }}>
+                    <option value="">Automatic</option>
+                    {offeredBy.map((m) => <option key={m.id} value={m.provider.id}>{m.provider.name}{m.available ? '' : ' (not yet available)'}</option>)}
+                  </select>
+                </label>
+              )}
+              {!model.available && model.unavailableReason && <Notice tone="warn">{UNAVAILABLE[model.unavailableReason] ?? NOT_YET}</Notice>}
               {model.commercialUse !== 'permitted' && <Notice tone="warn">Commercial use of this model&apos;s output is {model.commercialUse === 'restricted' ? 'restricted by its licence' : 'not yet confirmed'}.</Notice>}
 
               <ParamForm params={model.params} values={values} onChange={(n, v) => setValues((s) => ({ ...s, [n]: v }))} signedIn={signedIn} showAdvanced={advanced} />
@@ -262,7 +288,7 @@ export function Workspace({ category }: { category: Category }) {
               <p className="eyebrow mb-2">{TASK_LABEL[task] ?? task}</p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {list.map((m) => (
-                  <button key={m.id} type="button" onClick={() => switchModel(m)} className={cn('focus-ring rounded-[3px] border p-3.5 text-left transition-colors', m.id === modelId ? 'border-accent bg-accent-soft' : 'border-line hover:border-line-strong')}>
+                  <button key={m.id} type="button" onClick={() => switchModel(m)} className={cn('focus-ring rounded-[3px] border p-3.5 text-left transition-colors', m.family === model?.family ? 'border-accent bg-accent-soft' : 'border-line hover:border-line-strong')}>
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-sm font-medium">{m.name}</p>
                       {!m.available ? <Badge tone="warn">Unavailable</Badge> : m.pricing?.creditsPerUnit ? <span className="text-xs text-muted tabular-nums">{m.pricing.creditsPerUnit} {unitLabel[m.pricing.unit]}</span> : null}

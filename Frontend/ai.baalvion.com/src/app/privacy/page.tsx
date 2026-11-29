@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         <li><strong className="text-foreground">Usage and security data.</strong> Request logs, API usage and audit records needed to run the service, prevent abuse and resolve disputes.</li>
       </ul>
       <h2>How your content is processed</h2>
-      <p>To generate a result we send your prompt, settings and any input file to the model provider that runs the chosen model. Results are copied into our private storage and served to you only through short-lived links.</p>
+      <p>To generate a result we send your prompt, settings and any input file to the model provider that runs the chosen model. The provider is shown with each model; providers may keep request data and usage information for a period under their own terms. Results are copied into our private storage and served to you only through short-lived links.</p>
       <h2>Why we use it</h2>
       <ul>
         <li>To provide the service, charge the correct credits and keep your history.</li>

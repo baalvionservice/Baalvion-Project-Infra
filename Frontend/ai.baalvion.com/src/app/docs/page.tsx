@@ -7,8 +7,8 @@ import { pageMeta } from '@/lib/seo';
 export const metadata = pageMeta('API documentation', 'Reference for the Baalvion AI developer API: authentication, generations, models, credits, webhooks and errors.', '/docs');
 
 const SECTIONS = [
-  ['auth', 'Authentication'], ['models', 'List models'], ['create', 'Create a generation'], ['get', 'Get a generation'],
-  ['cancel', 'Cancel'], ['credits', 'Credits'], ['webhooks', 'Webhooks'], ['errors', 'Errors'], ['limits', 'Rate limits'],
+  ['auth', 'Authentication'], ['models', 'Models and providers'], ['create', 'Create a generation'], ['routing', 'Providers and routing'], ['get', 'Get a generation'],
+  ['cancel', 'Cancel'], ['credits', 'Credits and usage'], ['webhooks', 'Webhooks'], ['errors', 'Errors'], ['limits', 'Rate limits'],
 ];
 
 function H({ id, children }: { id: string; children: React.ReactNode }) {
@@ -34,33 +34,37 @@ export default function DocsPage() {
           <p>Create a key in <Link href="/dashboard/developer" className="text-accent underline-offset-4 hover:underline">your dashboard</Link> and send it as a bearer token. Keys begin with <code>bv_live_</code>. Generations made with a key are charged to the key owner&apos;s credit balance.</p>
           <Code>{'Authorization: Bearer bv_live_…'}</Code>
 
-          <H id="models">List models</H>
-          <p><code>GET /models</code> returns every model currently available, with its parameters and price in credits per unit.</p>
+          <H id="models">Models and providers</H>
+          <p><code>GET /models</code> returns every model currently available to the API, with its parameters, provider and estimated price in credits. <code>GET /models/:id</code> returns one. <code>GET /providers</code> lists the providers that currently have an available model.</p>
           <Code>{`curl ${PUBLIC_API_BASE}/models -H "Authorization: Bearer $BAALVION_API_KEY"`}</Code>
+          <p>Models offered by more than one provider share a <code>family</code>, for example <code>flux-dev</code>.</p>
 
           <H id="create">Create a generation</H>
-          <p><code>POST /generations</code> with a model id and its input. The response is <code>202</code> with the job in <code>queued</code> state and the credits reserved for it. Send an <code>Idempotency-Key</code> header to make retries safe: repeating a request with the same key returns the original job instead of starting a second one.</p>
+          <p><code>POST /generations</code>. The same shape works for every provider. The response is <code>202</code> with the job in <code>queued</code> state and the credits reserved for it. Send an <code>Idempotency-Key</code> header to make retries safe: repeating a request with the same key returns the original job.</p>
           <Code title="Request">{`POST /generations
 {
   "model": "flux-dev",
-  "input": {
-    "prompt": "an isometric solar-powered village",
-    "aspect_ratio": "4:3",
-    "num_images": 2
-  }
+  "prompt": "an isometric solar-powered village",
+  "parameters": { "aspect_ratio": "4:3", "num_images": 2 }
 }`}</Code>
+          <p>Unknown or unsupported settings are rejected with <code>400</code>; nothing is silently ignored. Inputs that take a file (for example <code>image</code>) expect <code>{'{ "type": "output", "id": "<output id>" }'}</code>, an output from one of your earlier generations.</p>
           <Code title="Response 202">{`{
   "success": true,
   "data": {
     "id": "6f1c…",
     "status": "queued",
     "model": { "id": "flux-dev", "name": "FLUX.1 dev" },
+    "provider": { "id": "fal", "name": "fal.ai" },
+    "routing": { "strategy": "priority", "reason": "configured provider priority", "failedOver": false },
     "estimatedCredits": 10,
     "chargedCredits": null,
     "outputs": []
   }
 }`}</Code>
-          <p>Inputs that take a file (for example <code>image</code> on image-to-image models) expect <code>{'{ "type": "output", "id": "<output id>" }'}</code>, referring to an output from one of your earlier generations.</p>
+
+          <H id="routing">Providers and routing</H>
+          <p>You do not need to choose a provider. When you do, add <code>{'"provider": "replicate"'}</code> and the request is never moved elsewhere. Otherwise <code>routing</code> may be <code>priority</code> (default), <code>lowest_cost</code>, <code>fastest</code> or <code>balanced</code>. Only providers that support all your settings are considered. Speed-based choices fall back to priority until there is enough recent data, and the response&apos;s <code>routing.reason</code> always says how the choice was made.</p>
+          <p>If the chosen provider certainly refused the work (for example it is out of capacity), the job may move to another provider that costs no more than your quote. A job that may already be running is never resubmitted.</p>
 
           <H id="get">Get a generation</H>
           <p><code>GET /generations/:id</code>. Status moves from <code>queued</code> through <code>submitted</code> and <code>running</code> to <code>succeeded</code>, <code>failed</code> or <code>canceled</code>. On success, <code>outputs</code> holds signed URLs that stay valid for 15 minutes; fetch the job again for fresh links.</p>
@@ -72,11 +76,13 @@ export default function DocsPage() {
   ]
 }`}</Code>
 
-          <H id="cancel">Cancel</H>
-          <p><code>POST /generations/:id/cancel</code> cancels a job that has not started yet and returns its credits. Once a model has begun work the job can no longer be cancelled.</p>
+          <p><code>GET /generations</code> lists your recent generations, newest first (<code>limit</code>, <code>before</code>).</p>
 
-          <H id="credits">Credits</H>
-          <p><code>GET /credits</code> returns <code>available</code>, <code>held</code> (reserved by running jobs) and a breakdown by source. You are never charged more than <code>estimatedCredits</code>; failed jobs are refunded in full.</p>
+          <H id="cancel">Cancel</H>
+          <p><code>POST /generations/:id/cancel</code> cancels a job that has not started yet and returns its credits. Once a model has begun work, or where a provider has no cancel operation, it can no longer be cancelled.</p>
+
+          <H id="credits">Credits and usage</H>
+          <p><code>GET /credits</code> returns <code>available</code>, <code>held</code> (reserved by running jobs) and a breakdown by source. <code>GET /usage</code> returns your daily request counts, recent requests and credits used. You are never charged more than <code>estimatedCredits</code>; failed jobs are refunded in full.</p>
 
           <H id="webhooks">Webhooks</H>
           <p>Register an HTTPS endpoint in your dashboard to receive <code>generation.succeeded</code> and <code>generation.failed</code> for jobs created through the API. Each delivery carries <code>Baalvion-Signature: t=&lt;unix&gt;,v1=&lt;hex&gt;</code>, an HMAC-SHA256 of <code>{'`${t}.${rawBody}`'}</code> with your endpoint secret. Reject deliveries older than five minutes. Failed deliveries are retried with backoff up to eight times.</p>
@@ -96,7 +102,8 @@ function verify(rawBody, header, secret) {
             <li><code>402 INSUFFICIENT_CREDITS</code>: <code>details.needed</code> and <code>details.available</code> say by how much.</li>
             <li><code>404 NOT_FOUND</code>: unknown model, or a generation that is not yours.</li>
             <li><code>429 RATE_LIMITED</code> or <code>TOO_MANY_ACTIVE_JOBS</code>: slow down; honour <code>Retry-After</code>.</li>
-            <li><code>503 MODEL_*</code>: the model is temporarily unavailable.</li>
+            <li><code>503 MODEL_*</code>: the model is not available to you yet or right now.</li>
+            <li>A failed job carries <code>error.code</code> such as <code>CONTENT_BLOCKED</code>, <code>PROVIDER_REJECTED_INPUT</code>, <code>PROVIDER_FAILED</code> or <code>TIMEOUT</code>. Provider error text is not passed through.</li>
           </ul>
 
           <H id="limits">Rate limits</H>

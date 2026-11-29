@@ -8,7 +8,7 @@ import { BarChart, ErrorState, LoadingState, PageHeader, Stat } from '@/componen
 import { useIdentity } from '@/lib/auth/identity';
 
 interface Overview { users: { total: number; new7d: number }; jobs: { last24h: number; active: number; failed24h: number }; revenue: { currency: string; net30dMinor: number; netAllMinor: number }; providerCost: { usdMicros30d: number }; subscriptions: { active: number } }
-interface Health { falBalance: { configured: boolean; amount?: number | null; currency?: string; low?: boolean; threshold?: number; error?: string } | null; accountBlocked: { count: number; last: string | null } | null; paymentSpine: { enabled: boolean; pending: number; oldest: string | null }; database: boolean; storage: string; providers: { name: string; configured: boolean }[]; payments: { razorpay: boolean; webhooks: boolean }; falWebhooks: boolean; queue: { status: string; n: number; oldest: string }[]; failingPaymentWebhooks: number | null }
+interface Health { balances: { provider: string; amount?: number | null; currency?: string; low?: boolean; threshold?: number; error?: string }[]; accountBlocked: { provider: string; count: number; last: string | null }[]; paymentSpine: { enabled: boolean; pending: number; oldest: string | null }; database: boolean; storage: string; providers: { name: string; configured: boolean; circuitOpen: boolean }[]; payments: { razorpay: boolean; webhooks: boolean }; providerWebhooks: boolean; queue: { status: string; n: number; oldest: string }[]; failingPaymentWebhooks: number | null }
 interface Rev { day: string; purpose: string; grossMinor: number; refundedMinor: number; count: number }
 
 const Check = ({ ok, label }: { ok: boolean; label: string }) => (
@@ -50,19 +50,14 @@ export default function AdminHome() {
             <h2 className="heading mb-3 text-base">System health</h2>
             <ul className="space-y-2">
               <Check ok={h.data.database} label="Database reachable" />
-              {h.data.accountBlocked && h.data.accountBlocked.count > 0 && (
-                <Check ok={false} label={`fal refused ${h.data.accountBlocked.count} generations in the last hour: top up the fal balance or check the key`} />
-              )}
-              {h.data.falBalance && (
-                <Check
-                  ok={Boolean(h.data.falBalance.configured && !h.data.falBalance.error && !h.data.falBalance.low)}
-                  label={!h.data.falBalance.configured ? 'fal balance unknown (FAL_BILLING_KEY not set)'
-                    : h.data.falBalance.error ? 'Could not read the fal balance'
-                    : `fal balance ${h.data.falBalance.currency} ${h.data.falBalance.amount}${h.data.falBalance.low ? ` (below ${h.data.falBalance.threshold}, top up soon)` : ''}`}
-                />
-              )}
-              {h.data.providers.map((p) => <Check key={p.name} ok={p.configured} label={`Provider ${p.name} ${p.configured ? 'configured' : 'not configured (FAL_KEY missing)'}`} />)}
-              <Check ok={h.data.falWebhooks} label={h.data.falWebhooks ? 'fal webhooks on' : 'fal webhooks off; worker polls'} />
+              {h.data.accountBlocked.map((b) => (
+                <Check key={b.provider} ok={false} label={`${b.provider} refused ${b.count} generations in the last hour: top up or check the key`} />
+              ))}
+              {h.data.balances.map((b) => (
+                <Check key={b.provider} ok={!b.error && !b.low} label={b.error ? `Could not read the ${b.provider} balance` : `${b.provider} balance ${b.currency} ${b.amount}${b.low ? ` (below ${b.threshold}, top up soon)` : ''}`} />
+              ))}
+              {h.data.providers.map((p) => <Check key={p.name} ok={p.configured && !p.circuitOpen} label={`Provider ${p.name} ${p.circuitOpen ? 'paused after failures' : p.configured ? 'configured' : 'has no credentials'}`} />)}
+              <Check ok={h.data.providerWebhooks} label={h.data.providerWebhooks ? 'Provider webhooks on' : 'Provider webhooks off; worker polls'} />
               <Check ok={h.data.payments.razorpay} label={h.data.payments.razorpay ? 'Razorpay keys set' : 'Razorpay keys missing'} />
               <Check ok={h.data.payments.webhooks} label={h.data.payments.webhooks ? 'Razorpay webhook secret set' : 'Razorpay webhook secret missing'} />
               <Check ok={h.data.storage === 's3'} label={`Storage driver: ${h.data.storage}`} />

@@ -10,6 +10,7 @@ import { PUBLIC_API_BASE } from '@/lib/api/public-base';
 import { unitLabel } from '@/lib/format';
 import type { Model, ModelParam } from '@/lib/types';
 import { pageMeta } from '@/lib/seo';
+import { PRICE_BASIS } from '@/lib/models';
 
 export const revalidate = 300;
 
@@ -24,7 +25,7 @@ async function find(id: string) {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { model } = await find((await params).id);
-  return model ? pageMeta(`${model.name}: ${TASK_LABEL[model.task] ?? model.task}`, model.description, `/models/${model.id}`) : {};
+  return model ? pageMeta(`${model.name} on ${model.provider.name}: ${TASK_LABEL[model.task] ?? model.task}`, model.description, `/models/${model.id}`) : {};
 }
 
 function exampleInput(m: Model) {
@@ -49,8 +50,12 @@ function allowed(p: ModelParam) {
 export default async function ModelPage({ params }: { params: Promise<{ id: string }> }) {
   const { model, all } = await find((await params).id);
   if (!model) notFound();
-  const input = JSON.stringify(exampleInput(model), null, 2);
-  const related = all.filter((m) => m.category === model.category && m.id !== model.id).slice(0, 4);
+  const { prompt, ...parameters } = exampleInput(model) as { prompt?: string } & Record<string, unknown>;
+  const offeredBy = all.filter((m) => m.family === model.family);
+  // `model` names the model itself; `provider` pins it to one supplier and may be left out.
+  const body = { model: model.family, ...(prompt ? { prompt } : {}), parameters, ...(offeredBy.length > 1 ? { provider: model.provider.id } : {}) };
+  const json = JSON.stringify(body, null, 2);
+  const related = all.filter((m) => m.category === model.category && m.family !== model.family).slice(0, 4);
   const studio = `/create/${model.category}?model=${model.id}`;
 
   return (
@@ -63,6 +68,7 @@ export default async function ModelPage({ params }: { params: Promise<{ id: stri
               <span className="tag bg-accent text-ink">{TASK_LABEL[model.task] ?? model.task}</span>
               <span className="tag bg-paper/10 capitalize">{model.category}</span>
               <span className="tag bg-paper/10 capitalize">{model.tier}</span>
+              <span className="tag bg-paper/10">{model.provider.name}</span>
               {model.commercialUse === 'permitted' && <span className="tag bg-paper/10">Commercial use</span>}
             </div>
             <h1 className="display mt-6 text-[clamp(2.8rem,6vw,5.5rem)]">{model.name}</h1>
@@ -71,7 +77,7 @@ export default async function ModelPage({ params }: { params: Promise<{ id: stri
               <ButtonLink href={studio} size="lg" variant="signal">Try it in the studio <ArrowRight className="h-4 w-4" /></ButtonLink>
               <ButtonLink href="#api" size="lg" className="!bg-transparent !text-paper ring-1 ring-paper/40 hover:!bg-paper/10">Use the API</ButtonLink>
             </div>
-            {!model.available && <p className="mt-4 font-mono text-xs uppercase tracking-wider text-accent">{model.unavailableReason === 'provider_not_configured' ? 'Connecting soon' : 'Currently unavailable'}</p>}
+            {!model.available && <p className="mt-4 font-mono text-xs uppercase tracking-wider text-accent">Not yet available</p>}
           </div>
           <CategoryArt kind={model.category} seed={model.id} className="aspect-[4/3] w-full border border-paper/20" />
         </Container>
@@ -104,9 +110,9 @@ export default async function ModelPage({ params }: { params: Promise<{ id: stri
             <p className="mt-3 max-w-2xl text-muted">Submit a job, then poll it or receive a webhook. Full reference in the <Link href="/docs" className="text-foreground underline underline-offset-4">API docs</Link>.</p>
             <div className="mt-6">
               <CodeTabs tabs={[
-                { label: 'cURL', code: `curl ${PUBLIC_API_BASE}/generations \\\n  -H "Authorization: Bearer $BAALVION_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -H "Idempotency-Key: $(uuidgen)" \\\n  -d '${JSON.stringify({ model: model.id, input: exampleInput(model) })}'` },
-                { label: 'JavaScript', code: `const res = await fetch('${PUBLIC_API_BASE}/generations', {\n  method: 'POST',\n  headers: {\n    Authorization: \`Bearer \${process.env.BAALVION_API_KEY}\`,\n    'Content-Type': 'application/json',\n    'Idempotency-Key': crypto.randomUUID(),\n  },\n  body: JSON.stringify({\n    model: '${model.id}',\n    input: ${input.replace(/\n/g, '\n    ')},\n  }),\n});\nconst { data: job } = await res.json();` },
-                { label: 'Python', code: `import os, uuid, requests\n\njob = requests.post(\n    "${PUBLIC_API_BASE}/generations",\n    headers={\n        "Authorization": f"Bearer {os.environ['BAALVION_API_KEY']}",\n        "Idempotency-Key": str(uuid.uuid4()),\n    },\n    json={"model": "${model.id}", "input": ${input.replace(/true/g, 'True').replace(/false/g, 'False').replace(/\n/g, '\n    ')}},\n).json()["data"]` },
+                { label: 'cURL', code: `curl ${PUBLIC_API_BASE}/generations \\\n  -H "Authorization: Bearer $BAALVION_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -H "Idempotency-Key: $(uuidgen)" \\\n  -d '${JSON.stringify(body)}'` },
+                { label: 'JavaScript', code: `const res = await fetch('${PUBLIC_API_BASE}/generations', {\n  method: 'POST',\n  headers: {\n    Authorization: \`Bearer \${process.env.BAALVION_API_KEY}\`,\n    'Content-Type': 'application/json',\n    'Idempotency-Key': crypto.randomUUID(),\n  },\n  body: JSON.stringify(${json.replace(/\n/g, '\n  ')}),\n});\nconst { data: job } = await res.json();` },
+                { label: 'Python', code: `import os, uuid, requests\n\njob = requests.post(\n    "${PUBLIC_API_BASE}/generations",\n    headers={\n        "Authorization": f"Bearer {os.environ['BAALVION_API_KEY']}",\n        "Idempotency-Key": str(uuid.uuid4()),\n    },\n    json=${json.replace(/: true/g, ': True').replace(/: false/g, ': False').replace(/\n/g, '\n    ')},\n).json()["data"]` },
               ]} />
             </div>
           </section>
@@ -118,9 +124,19 @@ export default async function ModelPage({ params }: { params: Promise<{ id: stri
             {model.pricing?.creditsPerUnit ? (
               <p className="mt-3"><span className="font-display text-5xl font-semibold tabular-nums tracking-[-0.05em]">{model.pricing.creditsPerUnit}</span> <span className="text-muted">credits {unitLabel[model.pricing.unit]}</span></p>
             ) : <p className="mt-3 text-muted">Not priced yet.</p>}
+            <p className="mt-2 font-mono text-[0.65rem] uppercase tracking-wider text-muted">{PRICE_BASIS[model.priceBasis]}{model.priceCheckedAt ? ` · ${new Date(model.priceCheckedAt).toLocaleDateString('en-IN')}` : ''}</p>
             <p className="mt-3 text-xs text-muted">The studio shows the exact total for your settings before you generate. Failed generations are refunded.</p>
           </div>
           {model.typicalSeconds && <div className="border border-foreground p-5"><p className="eyebrow">Typical time</p><p className="mt-2 font-display text-2xl font-semibold tracking-tight">~{Math.round(model.typicalSeconds / 60)} min</p></div>}
+          <div className="border border-foreground p-5">
+            <p className="eyebrow">Provider</p>
+            <p className="mt-2 text-sm font-medium">{model.provider.name}</p>
+            {offeredBy.length > 1 && (
+              <ul className="mt-2 space-y-1 text-sm">
+                {offeredBy.filter((m) => m.id !== model.id).map((m) => <li key={m.id}><Link href={`/models/${m.id}`} className="text-muted underline underline-offset-4 hover:text-foreground">Also on {m.provider.name}</Link></li>)}
+              </ul>
+            )}
+          </div>
           <div className="border border-foreground p-5">
             <p className="eyebrow">Licence</p>
             <p className="mt-2 text-sm">{model.commercialUse === 'permitted' ? 'The provider lists commercial use for this model.' : model.commercialUse === 'restricted' ? 'Commercial use is restricted by the model licence.' : 'Commercial terms are still being confirmed.'}</p>

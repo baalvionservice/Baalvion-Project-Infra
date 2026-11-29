@@ -17,5 +17,10 @@ async function get<T>(path: string, revalidate = 300): Promise<T | null> {
   }
 }
 
-export const getModels = () => get<Model[]>('/catalog/models');
+// During a rollout the API (or a cached response) can be a version behind; entries without the
+// fields these pages render are skipped rather than crashing the page.
+export const getModels = async () => {
+  const models = await get<Model[]>('/catalog/models');
+  return models ? models.filter((m) => m?.id && m.family && m.provider?.id && Array.isArray(m.params)) : null;
+};
 export const getBilling = () => get<BillingCatalogue>('/billing/catalogue');

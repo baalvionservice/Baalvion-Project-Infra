@@ -23,7 +23,7 @@ export function RegisterForm() {
     setFieldErrors({});
     if (password.length < 12) return setFieldErrors({ password: 'Use at least 12 characters.' });
     if (password !== String(f.get('confirm'))) return setFieldErrors({ confirm: 'Those passwords do not match.' });
-    if (!f.get('terms')) return setFieldErrors({ terms: 'Please accept the Terms to continue.' });
+    if (!f.get('terms')) return setFieldErrors({ terms: 'Please confirm you are 18 or older and accept the Terms to continue.' });
 
     setBusy(true);
     const r = await bff('/auth/register', { email, password, fullName: String(f.get('name') || '') || undefined });
@@ -46,7 +46,7 @@ export function RegisterForm() {
       <Field label="Confirm password" htmlFor="confirm" error={fieldErrors.confirm}><Input id="confirm" name="confirm" type="password" autoComplete="new-password" required /></Field>
       <label className="flex items-start gap-2.5 text-sm text-muted">
         <input type="checkbox" name="terms" className="mt-0.5 h-4 w-4 accent-[hsl(var(--accent))]" />
-        <span>I agree to the <Link href="/terms" className="text-foreground underline underline-offset-2">Terms of Service</Link> and <Link href="/privacy" className="text-foreground underline underline-offset-2">Privacy Policy</Link>.</span>
+        <span>I am 18 or older and agree to the <Link href="/terms" className="text-foreground underline underline-offset-2">Terms of Service</Link> and <Link href="/privacy" className="text-foreground underline underline-offset-2">Privacy Policy</Link>.</span>
       </label>
       {fieldErrors.terms && <p className="text-xs text-danger">{fieldErrors.terms}</p>}
       {error && <ErrorState title="Account not created" message={error} />}

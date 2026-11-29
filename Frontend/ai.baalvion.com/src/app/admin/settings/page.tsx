@@ -4,7 +4,7 @@ import { api } from '@/lib/api/client';
 import { useAdmin } from '@/components/admin/use-admin';
 import { ErrorState, Field, Input, LoadingState, PageHeader, useToast } from '@/components/ui';
 
-interface S { credit_cost_basis_usd_micros: number; promotional_credit_valid_days: number; generation_enabled: boolean; signup_open: boolean }
+interface S { credit_cost_basis_usd_micros: number; promotional_credit_valid_days: number; generation_enabled: boolean; signup_open: boolean; usd_inr_rate: number | null }
 
 export default function AdminSettings() {
   const toast = useToast();
@@ -29,6 +29,11 @@ export default function AdminSettings() {
         <div className="card p-6">
           <Field label="Default validity of promotional credits (days)" htmlFor="promo">
             <Input id="promo" type="number" min={1} max={730} defaultValue={data.promotional_credit_valid_days} className="max-w-xs" onBlur={(e) => Number(e.target.value) !== data.promotional_credit_valid_days && save({ promotional_credit_valid_days: Math.trunc(Number(e.target.value)) })} />
+          </Field>
+        </div>
+        <div className="card p-6">
+          <Field label="Rupees per US dollar (for the contribution report)" htmlFor="fx" hint="Enter the rate your accounts use. Empty hides the contribution figure.">
+            <Input id="fx" type="number" step="0.01" min={1} max={1000} defaultValue={data.usd_inr_rate ?? ''} className="max-w-xs" onBlur={(e) => { const v = e.target.value === '' ? null : Number(e.target.value); if (v !== data.usd_inr_rate) void save({ usd_inr_rate: v }); }} />
           </Field>
         </div>
         <label className="card flex items-center justify-between p-6">

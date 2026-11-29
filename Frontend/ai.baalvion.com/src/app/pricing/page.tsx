@@ -52,16 +52,17 @@ export default async function PricingPage() {
       {models && models.length > 0 && (
         <section className="mt-16">
           <h2 className="heading text-2xl">What things cost</h2>
-          <p className="mt-2 text-sm text-muted">Credits per unit for every available model. The studio calculates the exact total for your settings before you generate.</p>
+          <p className="mt-2 text-sm text-muted">Estimated credits per unit for each model and provider. The studio shows the exact total for your settings before you generate, and you are never charged more than that.</p>
           <div className="mt-6 overflow-x-auto rounded-card border border-line">
             <table className="w-full text-left text-sm">
               <thead className="bg-surface text-xs text-muted">
-                <tr><th className="px-4 py-3 font-medium">Model</th><th className="px-4 py-3 font-medium">Type</th><th className="px-4 py-3 text-right font-medium">Credits</th></tr>
+                <tr><th className="px-4 py-3 font-medium">Model</th><th className="px-4 py-3 font-medium">Provider</th><th className="px-4 py-3 font-medium">Type</th><th className="px-4 py-3 text-right font-medium">Estimated credits</th></tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {models.filter((m) => m.pricing?.creditsPerUnit).map((m) => (
                   <tr key={m.id}>
                     <td className="px-4 py-3 font-medium">{m.name}</td>
+                    <td className="px-4 py-3 text-muted">{m.provider.name}</td>
                     <td className="px-4 py-3 capitalize text-muted">{m.category}</td>
                     <td className="px-4 py-3 text-right tabular-nums">{m.pricing!.creditsPerUnit} <span className="text-muted">{unitLabel[m.pricing!.unit]}</span></td>
                   </tr>

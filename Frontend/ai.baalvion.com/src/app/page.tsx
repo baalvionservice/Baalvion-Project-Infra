@@ -10,6 +10,7 @@ import { Code } from '@/components/site/code';
 import { PixelField } from '@/components/art/pixel-field';
 import { CategoryArt } from '@/components/art/category-art';
 import { PUBLIC_API_BASE } from '@/lib/api/public-base';
+import { families } from '@/lib/models';
 import { SITE } from '@/lib/site';
 
 export const revalidate = 300;
@@ -40,7 +41,8 @@ const TICKER = ['Text to image', 'Image to image', 'Inpainting', 'Upscaling', 'B
 
 export default async function HomePage() {
   const [models, billing] = await Promise.all([getModels(), getBilling()]);
-  const gallery = (models ?? []).slice(0, 8);
+  const distinct = families(models ?? []);
+  const gallery = distinct.slice(0, 8);
   const tasks = new Set((models ?? []).map((m) => m.task));
 
   return (
@@ -103,7 +105,7 @@ export default async function HomePage() {
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div>
                 <p className="eyebrow">Model gallery</p>
-                <h2 className="display mt-4 text-[clamp(2.4rem,5vw,4.5rem)]">{models!.length} models.<br />{tasks.size} ways to create.</h2>
+                <h2 className="display mt-4 text-[clamp(2.4rem,5vw,4.5rem)]">{distinct.length} models.<br />{tasks.size} ways to create.</h2>
               </div>
               <ButtonLink href="/models" variant="outline" size="lg">All models <ArrowRight className="h-4 w-4" /></ButtonLink>
             </div>
@@ -111,7 +113,7 @@ export default async function HomePage() {
               {[...tasks].map((t) => <span key={t} className="tag bg-foreground/[0.06]">{TASK_LABEL[t] ?? t}</span>)}
             </div>
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {gallery.map((m) => <ModelCard key={m.id} model={m} />)}
+              {gallery.map(({ primary, members }) => <ModelCard key={primary.family} model={primary} providerLabel={members.length > 1 ? `${members.length} providers` : primary.provider.name} />)}
             </div>
           </div>
         </section>
@@ -152,10 +154,8 @@ export default async function HomePage() {
   -H "Idempotency-Key: $(uuidgen)" \\
   -d '{
     "model": "flux-dev",
-    "input": {
-      "prompt": "an isometric solar-powered village",
-      "aspect_ratio": "4:3"
-    }
+    "prompt": "an isometric solar-powered village",
+    "parameters": { "aspect_ratio": "4:3" }
   }'`}</Code>
         </div>
       </section>

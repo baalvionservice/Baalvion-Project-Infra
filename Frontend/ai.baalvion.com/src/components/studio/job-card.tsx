@@ -58,6 +58,7 @@ export function JobCard({ job, favorites, onFavorite, onProject, onReuse, onRege
       <header className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3 text-xs">
         <Badge tone={s.tone}>{active && <Loader2 className="h-3 w-3 animate-spin" />}{s.label}</Badge>
         <span className="font-medium text-foreground">{job.model.name}</span>
+        <span className="text-muted">{job.provider.name}</span>
         <span className="text-muted">· {relativeTime(job.createdAt)}</span>
         <span className="ml-auto text-muted tabular-nums">{job.chargedCredits !== null ? credits(job.chargedCredits) : `${credits(job.estimatedCredits)} reserved`}</span>
       </header>
