@@ -7,7 +7,7 @@ import { pageMeta } from '@/lib/seo';
 export const metadata = pageMeta('API documentation', 'Reference for the Baalvion AI developer API: authentication, generations, models, credits, webhooks and errors.', '/docs');
 
 const SECTIONS = [
-  ['auth', 'Authentication'], ['models', 'Models and providers'], ['create', 'Create a generation'], ['routing', 'Providers and routing'], ['get', 'Get a generation'],
+  ['auth', 'Authentication'], ['models', 'Models and providers'], ['create', 'Create a generation'], ['auto', 'Choose a model for me'], ['files', 'Files'], ['routing', 'Providers and routing'], ['get', 'Get a generation'],
   ['cancel', 'Cancel'], ['credits', 'Credits and usage'], ['webhooks', 'Webhooks'], ['errors', 'Errors'], ['limits', 'Rate limits'],
 ];
 
@@ -47,7 +47,7 @@ export default function DocsPage() {
   "prompt": "an isometric solar-powered village",
   "parameters": { "aspect_ratio": "4:3", "num_images": 2 }
 }`}</Code>
-          <p>Unknown or unsupported settings are rejected with <code>400</code>; nothing is silently ignored. Inputs that take a file (for example <code>image</code>) expect <code>{'{ "type": "output", "id": "<output id>" }'}</code>, an output from one of your earlier generations.</p>
+          <p>Unknown or unsupported settings are rejected with <code>400</code>; nothing is silently ignored. Inputs that take a file (for example <code>image</code>) expect <code>{'{ "type": "output", "id": "<output id>" }'}</code> from an earlier generation, or <code>{'{ "type": "upload", "id": "<file id>" }'}</code> from <a href="#files">an upload</a>.</p>
           <Code title="Response 202">{`{
   "success": true,
   "data": {
@@ -61,6 +61,19 @@ export default function DocsPage() {
     "outputs": []
   }
 }`}</Code>
+
+          <H id="auto">Choose a model for me</H>
+          <p>Send <code>{'"model": "auto"'}</code> with a <code>task</code> and, optionally, a <code>mode</code> (<code>auto</code>, <code>best_quality</code> or <code>lowest_cost</code>) and <code>max_credits</code>. <code>POST /models/select</code> takes the same fields and returns the ranking and the reasons without charging anything. Quality is ranked by catalogue tier until benchmark results are recorded, and the response says so.</p>
+          <Code>{`{ "model": "auto", "task": "text_to_image", "mode": "lowest_cost",
+  "max_credits": 20, "prompt": "A lighthouse at dawn" }`}</Code>
+
+          <H id="files">Files</H>
+          <p><code>POST /uploads</code> takes the file itself as the request body. Images up to 25 MB, audio 50 MB, video 200 MB. Files are private, expire after seven days unless you send <code>X-Expires-In</code> (300 to 2592000 seconds), and can be removed with <code>DELETE /uploads/:id</code>. Camera metadata is removed from images, not from video or audio.</p>
+          <Code>{`curl -X POST ${PUBLIC_API_BASE}/uploads \\
+  -H "Authorization: Bearer $BAALVION_API_KEY" \\
+  -H "Content-Type: application/octet-stream" \\
+  -H "X-Filename: product.jpg" \\
+  --data-binary @product.jpg`}</Code>
 
           <H id="routing">Providers and routing</H>
           <p>You do not need to choose a provider. When you do, add <code>{'"provider": "replicate"'}</code> and the request is never moved elsewhere. Otherwise <code>routing</code> may be <code>priority</code> (default), <code>lowest_cost</code>, <code>fastest</code> or <code>balanced</code>. Only providers that support all your settings are considered. Speed-based choices fall back to priority until there is enough recent data, and the response&apos;s <code>routing.reason</code> always says how the choice was made.</p>

@@ -10,6 +10,7 @@ const { ok } = require('../utils/respond');
 const catalog = require('../registry/catalog');
 const jobs = require('../service/jobs');
 const selection = require('../service/selection');
+const home = require('../service/home');
 const wallet = require('../service/wallet');
 const users = require('../service/users');
 const library = require('../service/library');
@@ -74,7 +75,7 @@ router.get('/me/overview', requireAuth, async (req, res) => {
             [uid],
         ),
     ]);
-    ok(res, { credits: w, recent: recent.items, stats });
+    ok(res, { credits: w, recent: recent.items, stats, ...(await home.summary(uid)) });
 });
 
 const estimateBody = z.object({ modelId: z.string().min(1).max(80), params: z.record(z.unknown()).default({}), provider: z.string().max(40).optional() });

@@ -45,7 +45,7 @@ function UserMenu() {
             <p className="eyebrow mt-1">{me?.subscription.planName ?? 'Free'} plan</p>
           </div>
           <div className="rule my-1" />
-          {[['/dashboard', 'Dashboard'], ['/dashboard/history', 'History'], ['/dashboard/projects', 'Projects'], ['/dashboard/billing', 'Billing'], ['/dashboard/settings', 'Settings']].map(([href, label]) => (
+          {[['/dashboard', 'Dashboard'], ['/dashboard/library', 'Content library'], ['/dashboard/social', 'Posts'], ['/dashboard/workflows', 'Workflows'], ['/dashboard/team', 'Team'], ['/dashboard/billing', 'Billing'], ['/dashboard/settings', 'Settings']].map(([href, label]) => (
             <Link key={href} href={href!} onClick={() => setOpen(false)} className="focus-ring block rounded-[2px] px-3 py-2 text-sm hover:bg-surface-2">{label}</Link>
           ))}
           {me?.roles?.length ? <Link href="/admin" onClick={() => setOpen(false)} className="focus-ring flex items-center gap-2 rounded-[2px] px-3 py-2 text-sm hover:bg-surface-2"><Shield className="h-3.5 w-3.5" /> Admin console</Link> : null}
