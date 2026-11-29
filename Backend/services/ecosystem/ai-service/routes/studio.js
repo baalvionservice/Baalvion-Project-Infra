@@ -5,12 +5,13 @@ const express = require('express');
 const { z } = require('zod');
 const v = require('../middleware/validate');
 const { requireVerifiedEmail } = require('../middleware/auth');
-const { uploadLimiter } = require('../middleware/rateLimit');
+const { uploadLimiter, generateLimiter } = require('../middleware/rateLimit');
 const { ok } = require('../utils/respond');
 const brands = require('../service/brands');
 const content = require('../service/content');
 const posts = require('../service/posts');
 const platforms = require('../social/platforms');
+const workflows = require('../service/workflows');
 const { badRequest } = require('../utils/errors');
 
 const router = express.Router({ mergeParams: true });
@@ -19,7 +20,7 @@ const maybeId = uuid.nullable().optional();
 const text = (max) => z.string().trim().max(max);
 const tags = z.array(text(100)).max(60);
 
-for (const name of ['brandId', 'snippetId', 'fileId', 'folderId', 'postId', 'targetId', 'queueId', 'profileId', 'setId']) {
+for (const name of ['brandId', 'snippetId', 'fileId', 'folderId', 'postId', 'targetId', 'queueId', 'profileId', 'setId', 'workflowId', 'runId']) {
     router.param(name, (req, res, next, value) => (uuid.safeParse(value).success ? next() : res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Not found.' } })));
 }
 const who = (req) => [req.actor.userId, req.params.ws];
@@ -105,5 +106,28 @@ router.delete('/social-accounts/:profileId', async (req, res) => { await posts.r
 router.get('/hashtag-sets', async (req, res) => ok(res, await posts.hashtagSets(...who(req))));
 router.post('/hashtag-sets', v.body(z.object({ name: text(60).min(1), tags: tags.min(1) })), async (req, res) => ok(res, await posts.saveHashtagSet(...who(req), req.body), 201));
 router.delete('/hashtag-sets/:setId', async (req, res) => { await posts.removeHashtagSet(...who(req), req.params.setId); ok(res, { deleted: true }); });
+
+// ---- workflows ------------------------------------------------------------------------------
+const stepSchema = z.object({ key: z.string().max(30), type: z.string().max(30), name: text(80).optional(), config: z.record(z.unknown()).default({}) });
+const definition = z.object({
+    inputs: z.array(z.object({ key: z.string().max(30), label: text(80), type: z.string().max(10) })).max(8).default([]),
+    steps: z.array(stepSchema).max(12),
+});
+const workflow = z.object({ name: text(100).min(1), description: text(500).nullable().optional(), definition });
+
+router.get('/workflow-templates', async (req, res) => ok(res, workflows.templates()));
+router.get('/workflows', async (req, res) => ok(res, await workflows.list(...who(req))));
+router.post('/workflows', v.body(workflow), async (req, res) => ok(res, await workflows.save(...who(req), null, req.body), 201));
+router.post('/workflows/estimate', v.body(z.object({ definition })), async (req, res) => ok(res, await workflows.estimate(req.body.definition)));
+router.get('/workflows/:workflowId', async (req, res) => ok(res, await workflows.get(...who(req), req.params.workflowId)));
+router.patch('/workflows/:workflowId', v.body(workflow.partial().extend({ revision: z.number().int().optional() })), async (req, res) => ok(res, await workflows.save(...who(req), req.params.workflowId, req.body)));
+router.delete('/workflows/:workflowId', async (req, res) => { await workflows.remove(...who(req), req.params.workflowId); ok(res, { deleted: true }); });
+router.post('/workflows/:workflowId/runs', requireVerifiedEmail, generateLimiter(), v.body(z.object({ inputs: z.record(z.string().max(5000)).default({}), maxCredits: z.number().int().min(0).max(10_000_000).nullable().optional() })),
+    async (req, res) => ok(res, await workflows.start(...who(req), req.params.workflowId, req.body), 202));
+router.get('/runs', v.query(z.object({ workflowId: uuid.optional(), limit: z.coerce.number().int().min(1).max(100).default(30) })), async (req, res) => ok(res, await workflows.runs(...who(req), req.valid)));
+router.get('/runs/:runId', async (req, res) => ok(res, await workflows.getRun(...who(req), req.params.runId)));
+router.post('/runs/:runId/approve', v.body(z.object({ approved: z.boolean() })), async (req, res) => ok(res, await workflows.approve(...who(req), req.params.runId, req.body.approved)));
+router.post('/runs/:runId/retry', requireVerifiedEmail, generateLimiter(), async (req, res) => ok(res, await workflows.retry(...who(req), req.params.runId)));
+router.post('/runs/:runId/cancel', async (req, res) => ok(res, await workflows.cancel(...who(req), req.params.runId)));
 
 module.exports = router;

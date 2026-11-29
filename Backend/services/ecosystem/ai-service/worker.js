@@ -10,6 +10,7 @@ const privacy = require('./service/privacy');
 const providerBilling = require('./service/providerBilling');
 const files = require('./service/files');
 const posts = require('./service/posts');
+const workflows = require('./service/workflows');
 
 let stopping = false;
 let lastBillingRun = 0;
@@ -18,7 +19,7 @@ const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
 async function jobsLoop() {
     while (!stopping) {
         let n = 0;
-        try { n = await processor.runOnce(); } catch (err) { console.error('[ai-worker] job loop', err.code || '', err.message); }
+        try { n = await processor.runOnce(); n += await workflows.runOnce(); } catch (err) { console.error('[ai-worker] job loop', err.code || '', err.message); }
         if (n === 0) await sleep(config.worker.pollIntervalMs);
     }
 }
