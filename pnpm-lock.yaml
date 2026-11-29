@@ -1511,6 +1511,49 @@ importers:
         specifier: ^3.1.14
         version: 3.1.14
 
+  Backend/services/ecosystem/ai-service:
+    dependencies:
+      '@aws-sdk/client-s3':
+        specifier: ^3.700.0
+        version: 3.1084.0
+      '@aws-sdk/s3-request-presigner':
+        specifier: ^3.700.0
+        version: 3.1084.0
+      '@baalvion/auth-node':
+        specifier: workspace:*
+        version: link:../../../packages/auth-node
+      '@baalvion/graceful-shutdown':
+        specifier: workspace:*
+        version: link:../../../packages/graceful-shutdown
+      cors:
+        specifier: ^2.8.6
+        version: 2.8.6
+      dotenv:
+        specifier: ^17.3.1
+        version: 17.4.2
+      express:
+        specifier: ^5.2.1
+        version: 5.2.1
+      express-rate-limit:
+        specifier: ^7.5.0
+        version: 7.5.1(express@5.2.1)
+      helmet:
+        specifier: ^8.1.0
+        version: 8.2.0
+      pg:
+        specifier: ^8.20.0
+        version: 8.22.0
+      zod:
+        specifier: ^3.24.2
+        version: 3.25.76
+    devDependencies:
+      jest:
+        specifier: 30.5.1
+        version: 30.5.1(@types/node@24.13.4)(ts-node@10.9.2(@swc/core@1.15.43)(@types/node@24.13.4)(typescript@5.9.3))
+      supertest:
+        specifier: ^7.2.2
+        version: 7.2.2
+
   Backend/services/ecosystem/brand-connector-service:
     dependencies:
       '@baalvion/auth-node':
@@ -4222,7 +4265,7 @@ importers:
         version: link:../../Backend/packages/illustrations
       '@genkit-ai/google-genai':
         specifier: ^1.28.0
-        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))
+        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0))
       '@radix-ui/react-accordion':
         specifier: ^1.2.3
         version: 1.2.16(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -4279,7 +4322,7 @@ importers:
         version: 11.18.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       genkit:
         specifier: ^1.28.0
-        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)
+        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0)
       lucide-react:
         specifier: ^0.475.0
         version: 0.475.0(react@19.2.8)
@@ -4385,7 +4428,7 @@ importers:
         version: link:../../Backend/packages/design
       '@genkit-ai/google-genai':
         specifier: ^1.28.0
-        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))
+        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0))
       '@hookform/resolvers':
         specifier: ^4.1.3
         version: 4.1.3(react-hook-form@7.81.0(react@19.2.8))
@@ -4469,7 +4512,7 @@ importers:
         version: 8.6.0(react@19.2.8)
       genkit:
         specifier: ^1.28.0
-        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)
+        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0)
       lucide-react:
         specifier: ^0.475.0
         version: 0.475.0(react@19.2.8)
@@ -4737,6 +4780,61 @@ importers:
         specifier: 4.1.11
         version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.13.4)(@vitest/coverage-v8@4.1.11)(happy-dom@20.10.6)(jsdom@28.1.0(@noble/hashes@1.8.0))(vite@8.3.3(@types/node@24.13.4)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.49.0)(tsx@4.23.0)(yaml@2.8.3))
 
+  Frontend/ai.baalvion.com:
+    dependencies:
+      '@baalvion/auth-sdk':
+        specifier: workspace:*
+        version: link:../../Backend/packages/auth-sdk
+      '@baalvion/company':
+        specifier: workspace:*
+        version: link:../../Backend/packages/company
+      '@baalvion/design':
+        specifier: workspace:*
+        version: link:../../Backend/packages/design
+      lucide-react:
+        specifier: ^0.468.0
+        version: 0.468.0(react@19.2.8)
+      next:
+        specifier: 15.5.29
+        version: 15.5.29(@babel/core@7.29.7)(@opentelemetry/api@1.9.1)(@playwright/test@1.61.1)(@types/node@24.13.4)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      react:
+        specifier: 19.2.8
+        version: 19.2.8
+      react-dom:
+        specifier: 19.2.8
+        version: 19.2.8(react@19.2.8)
+    devDependencies:
+      '@baalvion/eslint-config':
+        specifier: workspace:*
+        version: link:../../Backend/packages/eslint-config
+      '@types/node':
+        specifier: 24.13.4
+        version: 24.13.4
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.3.0)
+      autoprefixer:
+        specifier: ^10.4.20
+        version: 10.5.5(postcss@8.5.23)
+      eslint:
+        specifier: 9.39.4
+        version: 9.39.4(jiti@2.7.0)
+      eslint-config-next:
+        specifier: 15.5.29
+        version: 15.5.29(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3)
+      postcss:
+        specifier: 8.5.23
+        version: 8.5.23
+      tailwindcss:
+        specifier: ^3.4.1
+        version: 3.4.19(tsx@4.23.0)(yaml@2.8.3)
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
   Frontend/amarisemaisonavenue.com:
     dependencies:
       '@baalvion/auth-sdk':
@@ -4750,7 +4848,7 @@ importers:
         version: link:../../Backend/packages/eslint-config
       '@genkit-ai/google-genai':
         specifier: ^1.28.0
-        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))
+        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0))
       '@hookform/resolvers':
         specifier: ^4.1.3
         version: 4.1.3(react-hook-form@7.81.0(react@19.2.8))
@@ -4846,7 +4944,7 @@ importers:
         version: 12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       genkit:
         specifier: ^1.28.0
-        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)
+        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0)
       lucide-react:
         specifier: ^0.475.0
         version: 0.475.0(react@19.2.8)
@@ -5140,7 +5238,7 @@ importers:
         version: link:../../Backend/packages/eslint-config
       '@genkit-ai/google-genai':
         specifier: ^1.28.0
-        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))
+        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0))
       '@hookform/resolvers':
         specifier: ^4.1.3
         version: 4.1.3(react-hook-form@7.81.0(react@19.2.8))
@@ -5230,7 +5328,7 @@ importers:
         version: 11.18.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       genkit:
         specifier: ^1.28.0
-        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)
+        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0)
       lucide-react:
         specifier: ^0.475.0
         version: 0.475.0(react@19.2.8)
@@ -5333,7 +5431,7 @@ importers:
         version: link:../../Backend/packages/eslint-config
       '@genkit-ai/google-genai':
         specifier: ^1.28.0
-        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))
+        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0))
       '@hookform/resolvers':
         specifier: ^4.1.3
         version: 4.1.3(react-hook-form@7.81.0(react@19.2.8))
@@ -5423,7 +5521,7 @@ importers:
         version: 5.2.1
       genkit:
         specifier: ^1.28.0
-        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)
+        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0)
       import-in-the-middle:
         specifier: ^3.0.0
         version: 3.3.1
@@ -5548,7 +5646,7 @@ importers:
         version: link:../../Backend/packages/design
       '@genkit-ai/google-genai':
         specifier: ^1.28.0
-        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))
+        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0))
       '@hookform/resolvers':
         specifier: ^4.1.3
         version: 4.1.3(react-hook-form@7.81.0(react@19.2.8))
@@ -5632,7 +5730,7 @@ importers:
         version: 8.6.0(react@19.2.8)
       genkit:
         specifier: ^1.28.0
-        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)
+        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0)
       lucide-react:
         specifier: ^0.475.0
         version: 0.475.0(react@19.2.8)
@@ -5717,7 +5815,7 @@ importers:
         version: 3.2.2(react@19.2.8)
       '@genkit-ai/google-genai':
         specifier: ^1.0.1
-        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))
+        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0))
       '@hookform/resolvers':
         specifier: ^3.9.0
         version: 3.10.0(react-hook-form@7.81.0(react@19.2.8))
@@ -5810,7 +5908,7 @@ importers:
         version: 11.18.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       genkit:
         specifier: ^1.0.0
-        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)
+        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0)
       googleapis:
         specifier: ^171.4.0
         version: 171.4.0
@@ -5910,7 +6008,7 @@ importers:
         version: link:../../Backend/packages/illustrations
       '@genkit-ai/google-genai':
         specifier: ^1.28.0
-        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))
+        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0))
       '@hookform/resolvers':
         specifier: ^4.1.3
         version: 4.1.3(react-hook-form@7.81.0(react@19.2.8))
@@ -6003,7 +6101,7 @@ importers:
         version: 8.6.0(react@19.2.8)
       genkit:
         specifier: ^1.28.0
-        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)
+        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0)
       lucide-react:
         specifier: ^0.475.0
         version: 0.475.0(react@19.2.8)
@@ -6303,7 +6401,7 @@ importers:
         version: link:../../Backend/packages/design
       '@genkit-ai/google-genai':
         specifier: ^1.28.0
-        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))
+        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0))
       '@hookform/resolvers':
         specifier: ^4.1.3
         version: 4.1.3(react-hook-form@7.81.0(react@19.2.8))
@@ -6417,7 +6515,7 @@ importers:
         version: 12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       genkit:
         specifier: ^1.28.0
-        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)
+        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0)
       jspdf:
         specifier: ^4.2.1
         version: 4.2.1
@@ -6514,7 +6612,7 @@ importers:
         version: link:../../Backend/packages/design
       '@genkit-ai/google-genai':
         specifier: ^1.28.0
-        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))
+        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0))
       '@hookform/resolvers':
         specifier: ^4.1.3
         version: 4.1.3(react-hook-form@7.81.0(react@19.2.8))
@@ -6601,7 +6699,7 @@ importers:
         version: 8.6.0(react@19.2.8)
       genkit:
         specifier: ^1.28.0
-        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)
+        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0)
       lucide-react:
         specifier: ^0.475.0
         version: 0.475.0(react@19.2.8)
@@ -6695,7 +6793,7 @@ importers:
         version: link:../../Backend/packages/design
       '@genkit-ai/google-genai':
         specifier: ^1.28.0
-        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))
+        version: 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0))
       '@hookform/resolvers':
         specifier: ^4.1.3
         version: 4.1.3(react-hook-form@7.81.0(react@19.2.8))
@@ -6785,7 +6883,7 @@ importers:
         version: 12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       genkit:
         specifier: ^1.28.0
-        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)
+        version: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0)
       lucide-react:
         specifier: ^0.475.0
         version: 0.475.0(react@19.2.8)
@@ -9249,12 +9347,6 @@ packages:
     resolution: {integrity: sha512-CmCXPQrkbwExx3j946/PtHWHbYJiCRBRDl4BlkRQcJB/YOwQxJRTpoo7aTsortjgoJ1x7opzTSxn7C+ASSLVjQ==}
     cpu: [x64]
     os: [win32]
-
-  '@napi-rs/wasm-runtime@1.1.6':
-    resolution: {integrity: sha512-ZLv/JdUfkvOy9eCnnBaGfiO+XimbjebAeO+MRQqD/B+FR1tnRN0tpKSJHRbE8sFfS6aqsXZ67TQjfwfsxULVbg==}
-    peerDependencies:
-      '@emnapi/core': ^1.7.1
-      '@emnapi/runtime': ^1.7.1
 
   '@napi-rs/wasm-runtime@1.2.6':
     resolution: {integrity: sha512-mRyDmEw9/fCDXCGfL1sbgIw/GUK0PVxRW4YwgPN61F3LQ+fSyoBFarJVzgGyhF6kRzEQZ0FejDqm4WLXSeqQmw==}
@@ -22607,29 +22699,6 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@genkit-ai/ai@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))':
-    dependencies:
-      '@genkit-ai/core': 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))
-      '@opentelemetry/api': 1.9.1
-      '@types/node': 24.13.4
-      colorette: 2.0.20
-      dotprompt: 1.1.2
-      handlebars: 4.7.10
-      json5: 2.2.3
-      node-fetch: 3.3.2
-      partial-json: 0.1.7
-      uri-templates: 0.2.0
-      uuid: 11.1.1
-    transitivePeerDependencies:
-      - '@google-cloud/firestore'
-      - bufferutil
-      - encoding
-      - firebase
-      - firebase-admin
-      - genkit
-      - supports-color
-      - utf-8-validate
-
   '@genkit-ai/core@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0)(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0))':
     dependencies:
       '@opentelemetry/api': 1.9.1
@@ -22665,41 +22734,6 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@genkit-ai/core@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.52.1
-      '@opentelemetry/context-async-hooks': 1.25.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/core': 2.9.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-logs': 0.52.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-metrics': 2.9.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-node': 0.217.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.9.0(@opentelemetry/api@1.9.1)
-      '@types/json-schema': 7.0.15
-      ajv: 8.18.0
-      ajv-formats: 3.0.1(ajv@8.18.0)
-      async-mutex: 0.5.0
-      cors: 2.8.6
-      dotprompt: 1.1.2
-      express: 4.22.2
-      get-port: 5.1.1
-      json-schema: 0.4.0
-      ws: 8.21.0
-      zod: 3.25.76
-      zod-to-json-schema: 3.25.2(zod@3.25.76)
-    optionalDependencies:
-      '@cfworker/json-schema': 4.1.1
-      '@genkit-ai/firebase': 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))
-    transitivePeerDependencies:
-      - '@google-cloud/firestore'
-      - bufferutil
-      - encoding
-      - firebase
-      - firebase-admin
-      - genkit
-      - supports-color
-      - utf-8-validate
-
   '@genkit-ai/firebase@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0)(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0))':
     dependencies:
       '@genkit-ai/google-cloud': 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0))
@@ -22708,17 +22742,6 @@ snapshots:
       genkit: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0)
     optionalDependencies:
       firebase: 11.10.0
-    transitivePeerDependencies:
-      - encoding
-      - supports-color
-    optional: true
-
-  '@genkit-ai/firebase@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))':
-    dependencies:
-      '@genkit-ai/google-cloud': 1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))
-      '@google-cloud/firestore': 7.11.6
-      firebase-admin: 13.10.0
-      genkit: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)
     transitivePeerDependencies:
       - encoding
       - supports-color
@@ -22751,45 +22774,9 @@ snapshots:
       - supports-color
     optional: true
 
-  '@genkit-ai/google-cloud@1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))':
-    dependencies:
-      '@google-cloud/firestore': 7.11.6
-      '@google-cloud/logging-winston': 6.0.2(winston@3.19.0)
-      '@google-cloud/modelarmor': 0.4.1
-      '@google-cloud/opentelemetry-cloud-monitoring-exporter': 0.19.0(@opentelemetry/api@1.9.1)(@opentelemetry/core@2.9.0(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.9.0(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.9.0(@opentelemetry/api@1.9.1))
-      '@google-cloud/opentelemetry-cloud-trace-exporter': 2.4.1(@opentelemetry/api@1.9.1)(@opentelemetry/core@2.9.0(@opentelemetry/api@1.9.1))(@opentelemetry/resources@2.9.0(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.9.0(@opentelemetry/api@1.9.1))
-      '@google-cloud/opentelemetry-resource-util': 2.4.0(@opentelemetry/resources@2.9.0(@opentelemetry/api@1.9.1))
-      '@opentelemetry/api': 1.9.1
-      '@opentelemetry/auto-instrumentations-node': 0.75.0(@opentelemetry/api@1.9.1)(@opentelemetry/core@2.9.0(@opentelemetry/api@1.9.1))
-      '@opentelemetry/core': 2.9.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation': 0.52.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-pino': 0.41.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/instrumentation-winston': 0.39.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.9.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-metrics': 2.9.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-node': 0.217.0(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.9.0(@opentelemetry/api@1.9.1)
-      genkit: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)
-      google-auth-library: 9.15.1
-      node-fetch: 3.3.2
-      winston: 3.19.0
-    transitivePeerDependencies:
-      - encoding
-      - supports-color
-    optional: true
-
   '@genkit-ai/google-genai@1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0))':
     dependencies:
       genkit: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0)
-      google-auth-library: 9.15.1
-      jsonpath-plus: 10.4.0
-    transitivePeerDependencies:
-      - encoding
-      - supports-color
-
-  '@genkit-ai/google-genai@1.39.0(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))':
-    dependencies:
-      genkit: 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)
       google-auth-library: 9.15.1
       jsonpath-plus: 10.4.0
     transitivePeerDependencies:
@@ -23706,7 +23693,7 @@ snapshots:
   '@msgpackr-extract/msgpackr-extract-win32-x64@3.0.4':
     optional: true
 
-  '@napi-rs/wasm-runtime@1.1.6(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)':
+  '@napi-rs/wasm-runtime@1.2.6(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)':
     dependencies:
       '@emnapi/core': 1.10.0
       '@emnapi/runtime': 1.10.0
@@ -28045,7 +28032,7 @@ snapshots:
     dependencies:
       '@emnapi/core': 1.10.0
       '@emnapi/runtime': 1.10.0
-      '@napi-rs/wasm-runtime': 1.1.6(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
+      '@napi-rs/wasm-runtime': 1.2.6(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
     optional: true
 
   '@unrs/resolver-binding-win32-arm64-msvc@1.12.2':
@@ -31200,20 +31187,6 @@ snapshots:
       - supports-color
       - utf-8-validate
       - zod
-
-  genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0):
-    dependencies:
-      '@genkit-ai/ai': 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))
-      '@genkit-ai/core': 1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0))
-      uuid: 11.1.1
-    transitivePeerDependencies:
-      - '@google-cloud/firestore'
-      - bufferutil
-      - encoding
-      - firebase
-      - firebase-admin
-      - supports-color
-      - utf-8-validate
 
   genkit@1.39.0(@google-cloud/firestore@7.11.6)(firebase-admin@13.10.0)(firebase@11.10.0):
     dependencies:

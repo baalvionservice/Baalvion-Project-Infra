@@ -1,0 +1,58 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { Bell, Code2, Coins, CreditCard, FolderOpen, Heart, History, LayoutDashboard, LifeBuoy, Settings, Sparkles } from 'lucide-react';
+import { useIdentity } from '@/lib/auth/identity';
+import { LoadingState, cn } from '@/components/ui';
+
+const NAV = [
+  { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
+  { href: '/create', label: 'Create', icon: Sparkles },
+  { href: '/dashboard/history', label: 'History & downloads', icon: History },
+  { href: '/dashboard/projects', label: 'Projects', icon: FolderOpen },
+  { href: '/dashboard/favorites', label: 'Favourites', icon: Heart },
+  { href: '/dashboard/credits', label: 'Credits', icon: Coins },
+  { href: '/dashboard/billing', label: 'Plan & billing', icon: CreditCard },
+  { href: '/dashboard/developer', label: 'Developer API', icon: Code2 },
+  { href: '/dashboard/notifications', label: 'Notifications', icon: Bell },
+  { href: '/dashboard/settings', label: 'Settings', icon: Settings },
+  { href: '/dashboard/support', label: 'Support', icon: LifeBuoy },
+];
+
+export function DashboardShell({ children, nav = NAV, guard = 'user' }: { children: React.ReactNode; nav?: typeof NAV; guard?: 'user' | 'staff' }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { status, me } = useIdentity();
+
+  useEffect(() => {
+    if (status === 'signed-out') router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+  }, [status, router, pathname]);
+
+  if (status !== 'signed-in') return <div className="mx-auto max-w-site p-8"><LoadingState rows={4} /></div>;
+  if (guard === 'staff' && me && !me.roles.length) {
+    return <div className="mx-auto max-w-prose p-16 text-center"><h1 className="heading text-2xl">Staff only</h1><p className="mt-2 text-muted">Your account does not have access to the admin console.</p></div>;
+  }
+
+  return (
+    <div className="mx-auto grid max-w-site gap-8 px-5 py-8 sm:px-8 lg:grid-cols-[14rem_1fr]">
+      <nav aria-label="Dashboard" className="lg:sticky lg:top-24 lg:self-start">
+        <ul className="flex gap-1 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
+          {nav.map((n) => {
+            const active = n.href === pathname || (n.href !== '/dashboard' && n.href !== '/admin' && pathname.startsWith(n.href));
+            return (
+              <li key={n.href}>
+                <Link href={n.href} className={cn('focus-ring flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm', active ? 'bg-surface-2 text-foreground' : 'text-muted hover:text-foreground')}>
+                  <n.icon className="h-4 w-4" aria-hidden /> {n.label}
+                  {n.href === '/dashboard/notifications' && me?.unreadNotifications ? <span className="ml-auto rounded-full bg-accent px-1.5 text-[0.65rem] font-semibold text-on-accent">{me.unreadNotifications}</span> : null}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}

@@ -1,0 +1,67 @@
+'use client';
+
+import { CheckCircle2, XCircle } from 'lucide-react';
+import { useAdmin } from '@/components/admin/use-admin';
+import { Table, Td, usd } from '@/components/admin/table';
+import { money, relativeTime } from '@/lib/format';
+import { ErrorState, LoadingState, PageHeader, Stat } from '@/components/ui';
+
+interface Overview { users: { total: number; new7d: number }; jobs: { last24h: number; active: number; failed24h: number }; revenue: { currency: string; net30dMinor: number; netAllMinor: number }; providerCost: { usdMicros30d: number }; subscriptions: { active: number } }
+interface Health { database: boolean; storage: string; providers: { name: string; configured: boolean }[]; payments: { razorpay: boolean; webhooks: boolean }; falWebhooks: boolean; queue: { status: string; n: number; oldest: string }[]; failingPaymentWebhooks: number | null }
+interface Rev { day: string; purpose: string; grossMinor: number; refundedMinor: number; count: number }
+
+const Check = ({ ok, label }: { ok: boolean; label: string }) => (
+  <li className="flex items-center gap-2 text-sm">{ok ? <CheckCircle2 className="h-4 w-4 text-ok" /> : <XCircle className="h-4 w-4 text-danger" />}{label}</li>
+);
+
+export default function AdminHome() {
+  const o = useAdmin<Overview>('/overview');
+  const h = useAdmin<Health>('/health');
+  const rev = useAdmin<Rev[]>('/revenue?days=30');
+  if (o.error) return <ErrorState message={o.error} />;
+  if (!o.data) return <LoadingState rows={4} />;
+  const d = o.data;
+  return (
+    <>
+      <PageHeader eyebrow="Admin" title="Overview" />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Stat label="Users" value={d.users.total.toLocaleString('en-IN')} hint={`${d.users.new7d} new this week`} />
+        <Stat label="Net revenue, 30 days" value={money(d.revenue.net30dMinor, 'INR')} hint={`${money(d.revenue.netAllMinor, 'INR')} all time`} />
+        <Stat label="Provider cost, 30 days" value={usd(d.providerCost.usdMicros30d)} hint="From registry prices on finished jobs" />
+        <Stat label="Generations, 24 h" value={d.jobs.last24h.toLocaleString('en-IN')} hint={`${d.jobs.active} running · ${d.jobs.failed24h} failed`} />
+      </div>
+      {h.data && (
+        <section className="mt-8 grid gap-4 lg:grid-cols-2">
+          <div className="card p-5">
+            <h2 className="heading mb-3 text-base">System health</h2>
+            <ul className="space-y-2">
+              <Check ok={h.data.database} label="Database reachable" />
+              {h.data.providers.map((p) => <Check key={p.name} ok={p.configured} label={`Provider ${p.name} ${p.configured ? 'configured' : 'not configured (FAL_KEY missing)'}`} />)}
+              <Check ok={h.data.falWebhooks} label={h.data.falWebhooks ? 'fal webhooks on' : 'fal webhooks off; worker polls'} />
+              <Check ok={h.data.payments.razorpay} label={h.data.payments.razorpay ? 'Razorpay keys set' : 'Razorpay keys missing'} />
+              <Check ok={h.data.payments.webhooks} label={h.data.payments.webhooks ? 'Razorpay webhook secret set' : 'Razorpay webhook secret missing'} />
+              <Check ok={h.data.storage === 's3'} label={`Storage driver: ${h.data.storage}`} />
+              <Check ok={!h.data.failingPaymentWebhooks} label={`${h.data.failingPaymentWebhooks ?? 0} payment webhooks failing`} />
+            </ul>
+          </div>
+          <div className="card p-5">
+            <h2 className="heading mb-3 text-base">Queue</h2>
+            {h.data.queue.length === 0 ? <p className="text-sm text-muted">Nothing queued or running.</p> : (
+              <ul className="space-y-1 text-sm">{h.data.queue.map((q) => <li key={q.status} className="flex justify-between"><span className="capitalize">{q.status}</span><span className="text-muted">{q.n} · oldest {relativeTime(q.oldest)}</span></li>)}</ul>
+            )}
+          </div>
+        </section>
+      )}
+      {rev.data && (
+        <section className="mt-8">
+          <h2 className="heading mb-3 text-lg">Revenue by day</h2>
+          <Table head={['Day', 'Type', 'Payments', 'Gross', 'Refunded']} empty={!rev.data.length}>
+            {rev.data.map((r) => (
+              <tr key={`${r.day}-${r.purpose}`}><Td>{new Date(r.day).toLocaleDateString('en-IN')}</Td><Td>{r.purpose}</Td><Td>{r.count}</Td><Td className="tabular-nums">{money(r.grossMinor, 'INR')}</Td><Td className="tabular-nums text-muted">{money(r.refundedMinor, 'INR')}</Td></tr>
+            ))}
+          </Table>
+        </section>
+      )}
+    </>
+  );
+}
