@@ -1,6 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
+import { ExportButton } from '@/components/admin/export-button';
 import { useAdmin } from '@/components/admin/use-admin';
 import { Table, Td, usd } from '@/components/admin/table';
 import { relativeTime } from '@/lib/format';
@@ -15,7 +17,7 @@ export default function AdminJobs() {
   const costs = useAdmin<Cost>('/costs?days=30');
   return (
     <>
-      <PageHeader eyebrow="Admin" title="Generations" />
+      <PageHeader eyebrow="Admin" title="Generations" actions={<ExportButton kind="jobs" label="Export generations" />} />
       {costs.data && (
         <section className="mb-8">
           <h2 className="heading mb-3 text-lg">Provider cost by model, 30 days</h2>
@@ -32,7 +34,7 @@ export default function AdminJobs() {
           {jobs.data.map((j) => (
             <tr key={j.id}>
               <Td className="whitespace-nowrap text-muted">{relativeTime(j.created_at)}</Td>
-              <Td>{j.model_id}{j.api_key_id && <Badge className="ml-1">API</Badge>}</Td>
+              <Td><Link href={`/admin/jobs/${j.id}`} className="font-medium underline-offset-2 hover:underline">{j.model_id}</Link>{j.api_key_id && <Badge className="ml-1">API</Badge>}</Td>
               <Td className="font-mono text-xs">{j.user_id.slice(0, 8)}</Td>
               <Td><Badge tone={j.status === 'succeeded' ? 'ok' : j.status === 'failed' ? 'danger' : 'neutral'}>{j.status}</Badge></Td>
               <Td className="tabular-nums">{j.charged_credits ?? j.estimated_credits}</Td>

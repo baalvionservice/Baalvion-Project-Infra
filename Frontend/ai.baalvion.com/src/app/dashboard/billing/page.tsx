@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { api } from '@/lib/api/client';
+import { download } from '@/lib/download';
+import { BillingDetails } from '@/components/dashboard/billing-details';
 import { useIdentity } from '@/lib/auth/identity';
 import { openCheckout } from '@/lib/razorpay';
 import type { BillingCatalogue } from '@/lib/types';
@@ -124,11 +126,13 @@ export default function BillingPage() {
         ))}
       </div>
 
+      <div className="mb-10"><BillingDetails /></div>
+
       <h2 className="heading mb-4 text-lg">Payments</h2>
       {!history || history.length === 0 ? <p className="text-sm text-muted">No payments yet.</p> : (
         <div className="overflow-x-auto rounded-card border border-line">
           <table className="w-full text-left text-sm">
-            <thead className="bg-surface text-xs text-muted"><tr><th className="px-4 py-3 font-medium">Date</th><th className="px-4 py-3 font-medium">For</th><th className="px-4 py-3 font-medium">Status</th><th className="px-4 py-3 text-right font-medium">Amount</th></tr></thead>
+            <thead className="bg-surface text-xs text-muted"><tr><th className="px-4 py-3 font-medium">Date</th><th className="px-4 py-3 font-medium">For</th><th className="px-4 py-3 font-medium">Status</th><th className="px-4 py-3 text-right font-medium">Amount</th><th className="px-4 py-3"><span className="sr-only">Receipt</span></th></tr></thead>
             <tbody className="divide-y divide-line">
               {history.map((h) => (
                 <tr key={h.id}>
@@ -136,6 +140,14 @@ export default function BillingPage() {
                   <td className="px-4 py-3">{h.purpose === 'subscription' ? 'Subscription' : 'Credit pack'} <span className="text-muted">· {h.creditsGranted.toLocaleString('en-IN')} credits</span></td>
                   <td className="px-4 py-3"><Badge tone={h.status === 'captured' ? 'ok' : h.status === 'failed' ? 'danger' : 'warn'}>{h.status.replace('_', ' ')}</Badge></td>
                   <td className="px-4 py-3 text-right tabular-nums">{money(h.amountMinor, h.currency)}{h.refundedMinor > 0 && <span className="block text-xs text-muted">−{money(h.refundedMinor, h.currency)} refunded</span>}</td>
+                  <td className="px-4 py-3 text-right">
+                    {['captured', 'partially_refunded', 'refunded'].includes(h.status) && (
+                      <button type="button" className="focus-ring text-xs font-medium underline underline-offset-2" onClick={async () => {
+                        const r = await download(`/billing/payments/${h.id}/receipt`, 'receipt.pdf');
+                        if (!r.ok) toast('error', r.message);
+                      }}>Receipt</button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

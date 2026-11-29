@@ -47,4 +47,16 @@ async function creditHistory(userId, { before } = {}) {
     };
 }
 
-module.exports = { redeemCoupon, notifications, markRead, creditHistory };
+async function usage(userId, days = 30) {
+    const { rows } = await db.query(
+        `WITH d AS (SELECT generate_series(date_trunc('day', now()) - make_interval(days => $2 - 1), date_trunc('day', now()), interval '1 day') AS day)
+         SELECT d.day, COUNT(j.id) FILTER (WHERE j.status = 'succeeded')::int AS generations, COALESCE(SUM(j.charged_credits), 0)::int AS credits
+         FROM d LEFT JOIN generation_jobs j ON j.user_id = $1 AND date_trunc('day', j.created_at) = d.day
+         GROUP BY d.day ORDER BY d.day`,
+        [userId, days],
+    );
+    return rows.map((r) => ({ day: r.day, generations: r.generations, credits: r.credits }));
+}
+
+module.exports = {
+    usage, redeemCoupon, notifications, markRead, creditHistory };

@@ -16,6 +16,8 @@ const library = require('../service/library');
 const developer = require('../service/developer');
 const engagement = require('../service/engagement');
 const admin = require('../service/admin');
+const privacy = require('../service/privacy');
+const receipts = require('../service/receipts');
 const billing = require('../billing/service');
 const db = require('../db/pool');
 
@@ -125,6 +127,33 @@ router.put('/favorites/:outputId', requireAuth, idParam('outputId'), async (req,
 router.delete('/favorites/:outputId', requireAuth, idParam('outputId'), async (req, res) => { await library.setFavorite(req.actor.userId, req.params.outputId, false); ok(res, { favorite: false }); });
 router.delete('/outputs/:id', requireAuth, idParam(), async (req, res) => { await library.deleteOutput(req.actor.userId, req.params.id); ok(res, { deleted: true }); });
 
+router.get('/me/usage', requireAuth, v.query(z.object({ days: z.coerce.number().int().min(7).max(90).default(30) })), async (req, res) => ok(res, await engagement.usage(req.actor.userId, req.valid.days)));
+
+// Data-protection rights. The export is a JSON document with day-long download links; erasure
+// needs the exact confirmation phrase so it can never be triggered by a stray click or script.
+router.get('/me/export', requireAuth, async (req, res) => {
+    if (!(await privacy.exportAllowed(req.actor.userId))) {
+        return res.status(429).json({ success: false, error: { code: 'EXPORT_RATE_LIMITED', message: 'You requested an export in the last ten minutes. Please wait and try again.' } });
+    }
+    const data = await privacy.exportData(req.actor.userId);
+    res.set('Content-Disposition', `attachment; filename="baalvion-ai-data-${new Date().toISOString().slice(0, 10)}.json"`);
+    return res.json(data);
+});
+router.post('/me/erase', requireAuth, v.body(z.object({ confirm: z.literal('DELETE MY DATA') })), async (req, res) => ok(res, await privacy.erase(req.actor.userId)));
+
+router.get('/billing/profile', requireAuth, async (req, res) => ok(res, await receipts.getProfile(req.actor.userId)));
+router.put('/billing/profile', requireAuth, v.body(z.object({
+    legalName: z.string().trim().max(200).optional().or(z.literal('')),
+    gstin: z.string().trim().toUpperCase().regex(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/, 'Not a valid GSTIN.').optional().or(z.literal('')),
+    address: z.string().trim().max(500).optional().or(z.literal('')),
+    stateCode: z.string().regex(/^[0-9]{2}$/).optional().or(z.literal('')),
+})), async (req, res) => ok(res, await receipts.setProfile(req.actor.userId, req.body)));
+router.get('/billing/payments/:id/receipt', requireAuth, idParam(), async (req, res) => {
+    const { number, pdf } = await receipts.pdfFor(req.params.id, { userId: req.actor.userId });
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${number.replace(/\//g, '-')}.pdf"`, 'Cache-Control': 'private, no-store' });
+    return res.send(pdf);
+});
+
 router.get('/credits', requireAuth, async (req, res) => ok(res, await wallet.summary(db, req.actor.userId)));
 router.get('/credits/history', requireAuth, v.query(z.object({ before: z.string().regex(/^\d+$/).optional() })), async (req, res) => ok(res, await engagement.creditHistory(req.actor.userId, req.valid)));
 router.post('/credits/redeem', requireAuth, requireVerifiedEmail, v.body(z.object({ code: z.string().min(3).max(40) })), async (req, res) => ok(res, await engagement.redeemCoupon(req.actor.userId, req.body.code)));
@@ -183,6 +212,29 @@ staff.post('/users/:id/credits', finance, idParam(), v.body(z.object({
 })), async (req, res) => ok(res, await admin.adjustCredits(req.actor.userId, req.params.id, req.body)));
 
 staff.get('/jobs', support, v.query(z.object({ status: z.string().max(20).optional(), modelId: z.string().max(80).optional() })), async (req, res) => ok(res, await admin.listJobs(req.valid)));
+staff.get('/jobs/:id', support, idParam(), async (req, res) => ok(res, await admin.jobDetail(req.params.id)));
+staff.get('/usage', support, v.query(z.object({ days: z.coerce.number().int().min(7).max(365).default(30) })), async (req, res) => {
+    const rows = await admin.usageSeries(req.valid.days);
+    // Revenue is finance information; support sees activity only.
+    const money = req.actor.roles.some((r) => r === 'admin' || r === 'finance');
+    ok(res, money ? rows : rows.map(({ revenueMinor, ...r }) => r));
+});
+const exportRange = z.object({ from: z.string().datetime(), to: z.string().datetime() })
+    .refine((q) => new Date(q.to) > new Date(q.from), 'to must be after from')
+    .refine((q) => new Date(q.to) - new Date(q.from) <= 366 * 86_400_000, 'At most one year per export');
+const sendCsv = (kind) => async (req, res) => {
+    const csv = await admin.exportCsv(kind, req.valid.from, req.valid.to, req.actor.userId);
+    res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="baalvion-ai-${kind}-${req.valid.from.slice(0, 10)}-to-${req.valid.to.slice(0, 10)}.csv"` });
+    res.send(`\ufeff${csv}`);
+};
+staff.get('/exports/payments.csv', finance, v.query(exportRange), sendCsv('payments'));
+staff.get('/exports/jobs.csv', support, v.query(exportRange), sendCsv('jobs'));
+staff.get('/exports/users.csv', support, v.query(exportRange), sendCsv('users'));
+staff.get('/payments/:id/receipt', finance, idParam(), async (req, res) => {
+    const { number, pdf } = await receipts.pdfFor(req.params.id);
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${number.replace(/\//g, '-')}.pdf"`, 'Cache-Control': 'private, no-store' });
+    res.send(pdf);
+});
 staff.get('/queue', support, async (req, res) => ok(res, await admin.queueHealth()));
 
 staff.get('/models', adminOnly, async (req, res) => ok(res, await admin.models()));

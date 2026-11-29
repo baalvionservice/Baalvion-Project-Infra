@@ -1522,6 +1522,9 @@ importers:
       '@baalvion/auth-node':
         specifier: workspace:*
         version: link:../../../packages/auth-node
+      '@baalvion/company':
+        specifier: workspace:^
+        version: link:../../../packages/company
       '@baalvion/graceful-shutdown':
         specifier: workspace:*
         version: link:../../../packages/graceful-shutdown
@@ -1546,6 +1549,9 @@ importers:
       ioredis:
         specifier: ^5.10.1
         version: 5.11.1
+      pdfkit:
+        specifier: ^0.15.0
+        version: 0.15.2
       pg:
         specifier: ^8.20.0
         version: 8.22.0
@@ -26799,7 +26805,6 @@ snapshots:
   '@swc/helpers@0.3.17':
     dependencies:
       tslib: 2.8.1
-    optional: true
 
   '@swc/helpers@0.5.15':
     dependencies:
@@ -28873,12 +28878,10 @@ snapshots:
   brotli@1.3.3:
     dependencies:
       base64-js: 1.5.1
-    optional: true
 
   browserify-zlib@0.2.0:
     dependencies:
       pako: 1.0.11
-    optional: true
 
   browserslist@4.28.7:
     dependencies:
@@ -29178,8 +29181,7 @@ snapshots:
 
   clone@1.0.4: {}
 
-  clone@2.1.2:
-    optional: true
+  clone@2.1.2: {}
 
   cloudflare@4.5.0:
     dependencies:
@@ -29432,8 +29434,7 @@ snapshots:
       shebang-command: 2.0.0
       which: 2.0.2
 
-  crypto-js@4.2.0:
-    optional: true
+  crypto-js@4.2.0: {}
 
   crypto-random-string@2.0.0: {}
 
@@ -29782,7 +29783,6 @@ snapshots:
       which-boxed-primitive: 1.1.1
       which-collection: 1.0.2
       which-typed-array: 1.1.22
-    optional: true
 
   deep-is@0.1.4: {}
 
@@ -29857,8 +29857,7 @@ snapshots:
       asap: 2.0.6
       wrappy: 1.0.2
 
-  dfa@1.2.0:
-    optional: true
+  dfa@1.2.0: {}
 
   didyoumean@1.2.2: {}
 
@@ -30189,7 +30188,6 @@ snapshots:
       is-string: 1.1.1
       isarray: 2.0.5
       stop-iteration-iterator: 1.1.0
-    optional: true
 
   es-iterator-helpers@1.3.3:
     dependencies:
@@ -30992,7 +30990,6 @@ snapshots:
       tiny-inflate: 1.0.3
       unicode-properties: 1.4.1
       unicode-trie: 2.0.0
-    optional: true
 
   for-each@0.3.5:
     dependencies:
@@ -31900,7 +31897,6 @@ snapshots:
     dependencies:
       call-bound: 1.0.4
       has-tostringtag: 1.0.2
-    optional: true
 
   is-array-buffer@3.0.5:
     dependencies:
@@ -32576,8 +32572,7 @@ snapshots:
 
   joycon@3.1.1: {}
 
-  jpeg-exif@1.1.4:
-    optional: true
+  jpeg-exif@1.1.4: {}
 
   jpeg-js@0.4.4: {}
 
@@ -33759,7 +33754,6 @@ snapshots:
     dependencies:
       call-bind: 1.0.9
       define-properties: 1.2.1
-    optional: true
 
   object-keys@1.1.1: {}
 
@@ -34059,7 +34053,6 @@ snapshots:
       jpeg-exif: 1.1.4
       linebreak: 1.1.0
       png-js: 1.1.0
-    optional: true
 
   peberminta@0.9.0: {}
 
@@ -34211,7 +34204,6 @@ snapshots:
   png-js@1.1.0:
     dependencies:
       browserify-zlib: 0.2.0
-    optional: true
 
   pngjs@5.0.0: {}
 
@@ -35049,8 +35041,7 @@ snapshots:
       onetime: 5.1.2
       signal-exit: 3.0.7
 
-  restructure@2.0.1:
-    optional: true
+  restructure@2.0.1: {}
 
   retimer@3.0.0: {}
 
@@ -36538,7 +36529,6 @@ snapshots:
     dependencies:
       base64-js: 1.5.1
       unicode-trie: 2.0.0
-    optional: true
 
   unicode-trie@2.0.0:
     dependencies:

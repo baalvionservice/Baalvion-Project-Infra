@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { api } from '@/lib/api/client';
+import { download } from '@/lib/download';
+import { ExportButton } from '@/components/admin/export-button';
 import { useAdmin } from '@/components/admin/use-admin';
 import { Table, Td } from '@/components/admin/table';
 import { date, money } from '@/lib/format';
@@ -30,7 +32,7 @@ export default function AdminPayments() {
 
   return (
     <>
-      <PageHeader eyebrow="Admin" title="Payments and refunds" />
+      <PageHeader eyebrow="Admin" title="Payments and refunds" actions={<ExportButton kind="payments" label="Export payments" />} />
       <div className="mb-4"><Select value={status} onChange={(e) => setStatus(e.target.value)} className="w-auto" aria-label="Filter by status"><option value="">All</option><option value="captured">Captured</option><option value="failed">Failed</option><option value="refunded">Refunded</option><option value="partially_refunded">Partially refunded</option><option value="created">Started, not paid</option></Select></div>
       {pays.error ? <ErrorState message={pays.error} /> : !pays.data ? <LoadingState rows={4} /> : (
         <Table head={['When', 'User', 'For', 'Amount', 'Status', 'Credits', '']} empty={!pays.data.length}>
@@ -42,7 +44,12 @@ export default function AdminPayments() {
               <Td className="tabular-nums">{money(p.amount_minor, p.currency.trim())}{p.refunded_minor > 0 && <span className="block text-xs text-muted">−{money(p.refunded_minor, p.currency.trim())}</span>}</Td>
               <Td><Badge tone={p.status === 'captured' ? 'ok' : p.status === 'failed' ? 'danger' : 'warn'}>{p.status}</Badge>{p.failure_reason && <span className="block text-xs text-muted">{p.failure_reason}</span>}</Td>
               <Td className="tabular-nums">{p.credits_granted}</Td>
-              <Td>{(p.status === 'captured' || p.status === 'partially_refunded') && <Button variant="ghost" size="sm" onClick={() => refund(p)}>Refund</Button>}</Td>
+              <Td className="whitespace-nowrap">
+                {['captured', 'partially_refunded', 'refunded'].includes(p.status) && (
+                  <Button variant="ghost" size="sm" onClick={async () => { const r = await download(`/admin/payments/${p.id}/receipt`, 'receipt.pdf'); if (!r.ok) toast('error', r.message); }}>Receipt</Button>
+                )}
+                {(p.status === 'captured' || p.status === 'partially_refunded') && <Button variant="ghost" size="sm" onClick={() => refund(p)}>Refund</Button>}
+              </Td>
             </tr>
           ))}
         </Table>

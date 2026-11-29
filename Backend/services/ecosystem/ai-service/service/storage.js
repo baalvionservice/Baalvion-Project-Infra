@@ -37,6 +37,16 @@ async function put(key, body, contentType) {
     await fs.writeFile(p, body);
 }
 
+// Missing objects are not an error: erasure is retried, and a second pass must succeed.
+async function remove(key) {
+    if (cfg.driver === 's3') {
+        const { DeleteObjectCommand } = require('@aws-sdk/client-s3');
+        await client().send(new DeleteObjectCommand({ Bucket: cfg.bucket, Key: key }));
+        return;
+    }
+    await fs.unlink(localPath(key)).catch((err) => { if (err.code !== 'ENOENT') throw err; });
+}
+
 async function read(key) {
     if (cfg.driver === 's3') {
         const { GetObjectCommand } = require('@aws-sdk/client-s3');
@@ -109,4 +119,4 @@ async function fetchToBuffer(url, maxBytes = cfg.maxOutputBytes) {
     return Buffer.concat(chunks);
 }
 
-module.exports = { put, read, signedUrl, providerUrl, verifyLocal, fetchToBuffer, driver: cfg.driver };
+module.exports = { put, read, remove, signedUrl, providerUrl, verifyLocal, fetchToBuffer, driver: cfg.driver };

@@ -317,7 +317,85 @@ async function systemHealth() {
     };
 }
 
+async function jobDetail(jobId) {
+    const { rows: [j] } = await db.query('SELECT * FROM generation_jobs WHERE id = $1', [jobId]);
+    if (!j) throw notFound('Generation not found.');
+    const [{ rows: outputs }, { rows: ledger }, { rows: deliveries }] = await Promise.all([
+        db.query('SELECT id, kind, content_type, bytes, width, height, storage_key, deleted_at, created_at FROM generation_outputs WHERE job_id = $1 ORDER BY position', [jobId]),
+        j.reservation_id
+            ? db.query('SELECT entry_type, amount, balance_after, reason, created_at FROM credit_ledger WHERE reservation_id = $1 ORDER BY id', [j.reservation_id])
+            : { rows: [] },
+        db.query('SELECT event, status, attempts, last_status, last_error, created_at FROM webhook_deliveries WHERE job_id = $1', [jobId]),
+    ]);
+    return {
+        job: {
+            id: j.id, userId: j.user_id, apiKeyId: j.api_key_id, modelId: j.model_id, provider: j.provider, providerModelId: j.provider_model_id,
+            providerRequestId: j.provider_request_id, status: j.status, input: j.input, attempts: j.attempts,
+            estimatedCredits: j.estimated_credits, chargedCredits: j.charged_credits,
+            estimatedCostUsdMicros: j.estimated_cost_usd_micros, actualCostUsdMicros: j.actual_cost_usd_micros,
+            errorCode: j.error_code, errorMessage: j.error_message,
+            createdAt: j.created_at, submittedAt: j.submitted_at, completedAt: j.completed_at, updatedAt: j.updated_at,
+        },
+        outputs: await Promise.all(outputs.map(async (o) => ({
+            id: o.id, kind: o.kind, contentType: o.content_type, bytes: o.bytes, width: o.width, height: o.height, deletedAt: o.deleted_at,
+            url: o.storage_key && !o.deleted_at ? await storage.signedUrl(o.storage_key, { ttlSec: 600 }) : null,
+        }))),
+        ledger,
+        webhookDeliveries: deliveries,
+    };
+}
+
+// One row per day for the last `days` days, zero-filled so a chart has no holes.
+async function usageSeries(days = 30) {
+    const { rows } = await db.query(
+        `WITH d AS (SELECT generate_series(date_trunc('day', now()) - make_interval(days => $1 - 1), date_trunc('day', now()), interval '1 day') AS day)
+         SELECT d.day,
+                COUNT(j.id)::int AS jobs,
+                COUNT(j.id) FILTER (WHERE j.status = 'succeeded')::int AS succeeded,
+                COUNT(j.id) FILTER (WHERE j.status = 'failed')::int AS failed,
+                COALESCE(SUM(j.charged_credits), 0)::bigint AS credits,
+                COALESCE(SUM(j.actual_cost_usd_micros), 0)::bigint AS cost_usd_micros,
+                (SELECT COALESCE(SUM(p.amount_minor - p.refunded_minor), 0) FROM payments p
+                  WHERE p.status IN ('captured','partially_refunded','refunded') AND p.currency = 'INR'
+                    AND date_trunc('day', p.created_at) = d.day)::bigint AS revenue_minor
+         FROM d LEFT JOIN generation_jobs j ON date_trunc('day', j.created_at) = d.day
+         GROUP BY d.day ORDER BY d.day`,
+        [days],
+    );
+    return rows.map((r) => ({ day: r.day, jobs: r.jobs, succeeded: r.succeeded, failed: r.failed, credits: r.credits, costUsdMicros: r.cost_usd_micros, revenueMinor: r.revenue_minor }));
+}
+
+const EXPORTS = {
+    payments: {
+        sql: `SELECT id, user_id, purpose, reference, provider, provider_order_id, provider_payment_id, amount_minor, refunded_minor, currency,
+                     status, credits_granted, receipt_number, created_at FROM payments
+              WHERE created_at >= $1 AND created_at < $2 AND status <> 'created' ORDER BY created_at`,
+        columns: ['id', 'user_id', 'purpose', 'reference', 'provider', 'provider_order_id', 'provider_payment_id', 'amount_minor', 'refunded_minor', 'currency', 'status', 'credits_granted', 'receipt_number', 'created_at'],
+    },
+    jobs: {
+        sql: `SELECT id, user_id, api_key_id, model_id, status, estimated_credits, charged_credits, actual_cost_usd_micros, error_code,
+                     created_at, completed_at FROM generation_jobs WHERE created_at >= $1 AND created_at < $2 ORDER BY created_at`,
+        columns: ['id', 'user_id', 'api_key_id', 'model_id', 'status', 'estimated_credits', 'charged_credits', 'actual_cost_usd_micros', 'error_code', 'created_at', 'completed_at'],
+    },
+    users: {
+        sql: `SELECT u.id, u.status, u.created_at, u.erased_at,
+                     (SELECT plan_code FROM subscriptions s WHERE s.user_id = u.id AND s.status = 'active' LIMIT 1) AS plan,
+                     (SELECT COUNT(*) FROM generation_jobs j WHERE j.user_id = u.id)::int AS generations
+              FROM users u WHERE u.created_at >= $1 AND u.created_at < $2 ORDER BY u.created_at`,
+        columns: ['id', 'status', 'plan', 'generations', 'created_at', 'erased_at'],
+    },
+};
+
+async function exportCsv(kind, from, to, actorId) {
+    const spec = EXPORTS[kind];
+    if (!spec) throw notFound('Unknown export.');
+    const { rows } = await db.query(spec.sql, [from, to]);
+    await audit.log(db, { actorId, action: 'export.csv', targetType: 'export', targetId: kind, details: { from, to, rows: rows.length } });
+    return require('../utils/csv').toCsv(spec.columns.map((c) => ({ key: c, label: c })), rows);
+}
+
 module.exports = {
+    jobDetail, usageSeries, exportCsv,
     overview, revenueSeries, providerCosts, listUsers, userDetail, setUserStatus, adjustCredits, listJobs, queueHealth,
     models, updateModel, providerStatus, updateProvider, updateSettings, plans, updatePlan, updatePack, listPayments, listSubscriptions,
     listCoupons, createCoupon, setCouponActive, recentOutputs, removeOutput, auditLog, systemHealth,

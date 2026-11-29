@@ -5,6 +5,7 @@ import { useIdentity } from '@/lib/auth/identity';
 import { bff } from '@/lib/auth/session';
 import { Badge, Button, PageHeader, useToast } from '@/components/ui';
 import { ThemeToggle } from '@/components/site/theme-toggle';
+import { YourData } from '@/components/dashboard/your-data';
 
 export default function SettingsPage() {
   const { email, me, signOut } = useIdentity();
@@ -34,6 +35,7 @@ export default function SettingsPage() {
           <div><h2 className="heading text-base">Theme</h2><p className="mt-1 text-sm text-muted">Dark or light. Remembered on this device.</p></div>
           <ThemeToggle />
         </section>
+        <YourData />
         <section className="card flex items-center justify-between p-6">
           <div><h2 className="heading text-base">Sign out</h2><p className="mt-1 text-sm text-muted">End your session on this device.</p></div>
           <Button variant="outline" onClick={() => void signOut()}>Sign out</Button>

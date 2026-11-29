@@ -9,7 +9,7 @@ import { bff } from '@/lib/auth/session';
 import { useIdentity } from '@/lib/auth/identity';
 import type { Credits, Job } from '@/lib/types';
 import { credits as fmtCredits, date, relativeTime } from '@/lib/format';
-import { Badge, ButtonLink, EmptyState, ErrorState, LoadingState, Notice, PageHeader, Stat, useToast } from '@/components/ui';
+import { BarChart, Badge, ButtonLink, EmptyState, ErrorState, LoadingState, Notice, PageHeader, Stat, useToast } from '@/components/ui';
 
 interface Overview { credits: Credits; recent: Job[]; stats: { succeeded: number; active: number; credits_30d: number; images: number; videos: number; audio: number; models3d: number } }
 
@@ -24,8 +24,10 @@ export default function DashboardHome() {
   const welcome = useSearchParams().get('welcome');
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [usage, setUsage] = useState<{ day: string; generations: number; credits: number }[] | null>(null);
 
   useEffect(() => { api.get<Overview>('/me/overview').then((r) => (r.ok ? setData(r.data) : setError(r.error.message))); }, []);
+  useEffect(() => { api.get<{ day: string; generations: number; credits: number }[]>('/me/usage?days=30').then((r) => r.ok && setUsage(r.data)); }, []);
 
   const resend = async () => {
     const r = await bff('/auth/resend-verification', {});
@@ -54,6 +56,12 @@ export default function DashboardHome() {
               </Link>
             ))}
           </div>
+
+          {usage && (
+            <div className="card p-5">
+              <BarChart label="Credits used per day" data={usage.map((u) => ({ day: u.day, value: u.credits }))} format={(n) => `${n.toLocaleString('en-IN')} credits`} />
+            </div>
+          )}
 
           <section>
             <div className="mb-3 flex items-center justify-between"><h2 className="heading text-lg">Recent generations</h2><Link href="/dashboard/history" className="text-sm text-muted hover:text-foreground">See all</Link></div>

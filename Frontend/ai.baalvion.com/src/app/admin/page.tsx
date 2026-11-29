@@ -4,7 +4,8 @@ import { CheckCircle2, XCircle } from 'lucide-react';
 import { useAdmin } from '@/components/admin/use-admin';
 import { Table, Td, usd } from '@/components/admin/table';
 import { money, relativeTime } from '@/lib/format';
-import { ErrorState, LoadingState, PageHeader, Stat } from '@/components/ui';
+import { BarChart, ErrorState, LoadingState, PageHeader, Stat } from '@/components/ui';
+import { useIdentity } from '@/lib/auth/identity';
 
 interface Overview { users: { total: number; new7d: number }; jobs: { last24h: number; active: number; failed24h: number }; revenue: { currency: string; net30dMinor: number; netAllMinor: number }; providerCost: { usdMicros30d: number }; subscriptions: { active: number } }
 interface Health { paymentSpine: { enabled: boolean; pending: number; oldest: string | null }; database: boolean; storage: string; providers: { name: string; configured: boolean }[]; payments: { razorpay: boolean; webhooks: boolean }; falWebhooks: boolean; queue: { status: string; n: number; oldest: string }[]; failingPaymentWebhooks: number | null }
@@ -17,7 +18,10 @@ const Check = ({ ok, label }: { ok: boolean; label: string }) => (
 export default function AdminHome() {
   const o = useAdmin<Overview>('/overview');
   const h = useAdmin<Health>('/health');
-  const rev = useAdmin<Rev[]>('/revenue?days=30');
+  const roles = useIdentity().me?.roles ?? [];
+  const has = (...r: string[]) => roles.includes('admin') || r.some((x) => roles.includes(x));
+  const rev = useAdmin<Rev[]>(has('finance') ? '/revenue?days=30' : null);
+  const usage = useAdmin<{ day: string; jobs: number; failed: number; credits: number; costUsdMicros: number; revenueMinor?: number }[]>(has('support', 'finance', 'moderator') ? '/usage?days=30' : null);
   if (o.error) return <ErrorState message={o.error} />;
   if (!o.data) return <LoadingState rows={4} />;
   const d = o.data;
@@ -30,6 +34,16 @@ export default function AdminHome() {
         <Stat label="Provider cost, 30 days" value={usd(d.providerCost.usdMicros30d)} hint="From registry prices on finished jobs" />
         <Stat label="Generations, 24 h" value={d.jobs.last24h.toLocaleString('en-IN')} hint={`${d.jobs.active} running · ${d.jobs.failed24h} failed`} />
       </div>
+      {usage.data && (
+        <section className="mt-8 grid gap-4 lg:grid-cols-2">
+          <div className="card p-5"><BarChart label="Generations per day" data={usage.data.map((u) => ({ day: u.day, value: u.jobs }))} /></div>
+          <div className="card p-5"><BarChart label="Failed generations per day" tone="danger" data={usage.data.map((u) => ({ day: u.day, value: u.failed }))} /></div>
+          {usage.data[0]?.revenueMinor !== undefined && (
+            <div className="card p-5"><BarChart label="Net revenue per day" tone="ok" data={usage.data.map((u) => ({ day: u.day, value: Number(u.revenueMinor) }))} format={(n) => money(n, 'INR')} /></div>
+          )}
+          <div className="card p-5"><BarChart label="Provider spend per day" tone="iris" data={usage.data.map((u) => ({ day: u.day, value: Number(u.costUsdMicros) }))} format={(n) => usd(n)} /></div>
+        </section>
+      )}
       {h.data && (
         <section className="mt-8 grid gap-4 lg:grid-cols-2">
           <div className="card p-5">

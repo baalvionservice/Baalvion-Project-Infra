@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { ExportButton } from '@/components/admin/export-button';
 import { useAdmin } from '@/components/admin/use-admin';
 import { Table, Td } from '@/components/admin/table';
 import { date } from '@/lib/format';
@@ -15,7 +16,7 @@ export default function AdminUsers() {
   const { data, error } = useAdmin<U[]>(`/users${query ? `?q=${encodeURIComponent(query)}` : ''}`);
   return (
     <>
-      <PageHeader eyebrow="Admin" title="Users" description="Search by account id or platform subject. Email addresses live in the identity service, not here." />
+      <PageHeader eyebrow="Admin" title="Users" description="Search by account id or platform subject. Email addresses live in the identity service, not here." actions={<ExportButton kind="users" label="Export users" />} />
       <form onSubmit={(e) => { e.preventDefault(); setQuery(q.trim()); }} className="mb-4"><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Account id or subject" className="max-w-sm" aria-label="Search users" /></form>
       {error ? <ErrorState message={error} /> : !data ? <LoadingState rows={4} /> : (
         <Table head={['Account', 'Plan', 'Credits', 'Generations', 'Status', 'Joined']} empty={!data.length}>
