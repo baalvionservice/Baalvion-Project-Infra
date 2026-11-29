@@ -13,14 +13,14 @@ export interface BaalvionAiOverview {
 export interface BaalvionAiHealth {
   database: boolean;
   storage: string;
-  providers: { name: string; configured: boolean }[];
+  providers: { name: string; configured: boolean; circuitOpen: boolean }[];
   payments: { razorpay: boolean; webhooks: boolean };
-  falWebhooks: boolean;
+  providerWebhooks: boolean;
   queue: { status: string; n: number; oldest: string }[];
   failingPaymentWebhooks: number | null;
   paymentSpine: { enabled: boolean; pending?: number; oldest?: string | null };
-  falBalance: { configured: boolean; amount?: number | null; currency?: string; low?: boolean; threshold?: number; error?: string } | null;
-  accountBlocked: { count: number; last: string | null } | null;
+  balances: { provider: string; amount?: number | null; currency?: string; low?: boolean; threshold?: number; error?: string }[];
+  accountBlocked: { provider: string; count: number; last: string | null }[];
 }
 
 const unwrap = <T,>(res: { data: { data: T } }) => res.data.data;
