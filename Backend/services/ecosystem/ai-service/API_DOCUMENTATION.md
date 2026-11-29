@@ -1,0 +1,97 @@
+# Baalvion AI API
+
+Base URL: `https://api.ai.baalvion.com/api/v1` (locally `http://localhost:3112/api/v1`).
+Authentication: `Authorization: Bearer bv_live_…` (or `X-API-Key`). Keys are created in the
+dashboard and shown once. Customers never need provider keys.
+
+Every response is `{ "success": true, "data": … }` or
+`{ "success": false, "error": { "code", "message", "details" } }`.
+Rate limit: 60 requests a minute per key by default (`429`, with `Retry-After`).
+
+## Endpoints
+
+| Method and path | Purpose |
+|---|---|
+| `GET /models` | Models available to the API now, with parameters, provider and estimated credits |
+| `GET /models/{id}` | One model |
+| `GET /providers` | Providers with at least one available model |
+| `POST /generations` | Start a generation (`202`) |
+| `GET /generations` | Your generations (`limit`, `before`) |
+| `GET /generations/{id}` | Status and outputs |
+| `POST /generations/{id}/cancel` | Cancel one that has not started |
+| `GET /credits` | `available`, `held`, `bySource`, `nextExpiry` |
+| `GET /usage` | Daily requests and errors, recent requests, credits used (`days`, up to 90) |
+
+## POST /generations
+
+```json
+{
+  "model": "flux-dev",
+  "prompt": "A cinematic photograph of a futuristic city",
+  "parameters": { "aspect_ratio": "16:9", "num_images": 1 },
+  "provider": "fal",
+  "routing": "lowest_cost"
+}
+```
+
+- `model` (required): a model id or family. `GET /models` lists both.
+- `prompt`, `parameters`: the model's settings. `input` is accepted instead of `parameters`.
+  Unsupported settings are rejected, never ignored.
+- `provider` (optional): pin one provider; the request is then never moved.
+- `routing` (optional): `priority` (default), `lowest_cost`, `fastest`, `balanced`. Only providers
+  that support all your settings are candidates. `fastest` and `balanced` fall back to priority
+  until each candidate has 20 results in the past 7 days. `lowest_cost` compares listed estimates,
+  not live quotes. `routing.reason` in the response says what actually decided.
+- Header `Idempotency-Key`: repeating a request with the same key returns the original job.
+- File inputs take `{ "type": "output", "id": "<output id>" }` from an earlier generation, or
+  `{ "type": "upload", "id": "<upload id>" }` for a file uploaded in the web app on the same
+  account. `/api/v1` has no upload endpoint yet.
+
+Response:
+
+```json
+{
+  "id": "6f1c…", "status": "queued",
+  "model": { "id": "flux-dev", "name": "FLUX.1 dev" },
+  "provider": { "id": "fal", "name": "fal.ai" },
+  "routing": { "strategy": "priority", "reason": "configured provider priority", "failedOver": false },
+  "estimatedCredits": 10, "chargedCredits": null, "error": null, "outputs": []
+}
+```
+
+`status`: `queued` → `submitted` → `running` → `succeeded` | `failed` | `canceled`. Output URLs
+are signed and last 15 minutes; fetch the job again for new ones.
+
+## Credits
+
+Reserved when the job is created, settled when it finishes. You are never charged more than
+`estimatedCredits`. Failed, blocked, timed-out and cancelled jobs are refunded in full.
+
+## Errors
+
+| HTTP | Code | Meaning |
+|---|---|---|
+| 400 | `BAD_REQUEST` | `details` names each invalid field |
+| 401 | `INVALID_API_KEY` | Missing, malformed or revoked key |
+| 403 | `ACCOUNT_INACTIVE` | The account that owns the key is not active |
+| 402 | `INSUFFICIENT_CREDITS` | `details.needed`, `details.available` |
+| 404 | `NOT_FOUND` | Unknown model, or not your generation |
+| 429 | `RATE_LIMITED`, `TOO_MANY_ACTIVE_JOBS` | Slow down |
+| 503 | `MODEL_*`, `GENERATION_PAUSED` | Not available |
+
+A failed job has `error.code`: `CONTENT_BLOCKED`, `PROVIDER_REJECTED_INPUT`, `PROVIDER_BUSY`,
+`PROVIDER_FAILED`, `PROVIDER_ERROR`, `PROVIDER_UNREACHABLE`, `PROVIDER_UNAVAILABLE`,
+`PROVIDER_ACCOUNT_BLOCKED`, `PROVIDER_NOT_CONFIGURED`, `MODEL_UNAVAILABLE`, `MODEL_REMOVED`,
+`INPUT_MISSING`, `TIMEOUT`, `EMPTY_RESULT`, `FINALISE_FAILED` or `INTERNAL_ERROR`. Treat unknown
+codes as a failure. Provider error text is never passed through.
+
+## Webhooks
+
+Register an HTTPS endpoint in the dashboard to receive `generation.succeeded` and
+`generation.failed` for jobs created with an API key. Header `Baalvion-Signature: t=<unix>,v1=<hex>` is HMAC-SHA256 of `{t}.{rawBody}` with the
+endpoint secret. Reject anything older than five minutes. Up to eight attempts with backoff.
+
+## Web app API
+
+The web app uses the session API under the platform gateway (`/api/ai/v1/*`), including staff
+routes under `/admin`. It is internal and may change; build integrations on `/api/v1`.

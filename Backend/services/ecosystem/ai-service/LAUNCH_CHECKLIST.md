@@ -9,7 +9,7 @@ server's environment file.
 
 | # | Item | Status |
 |---|---|---|
-| 1 | fal.ai account, credits and keys | IN PROGRESS |
+| 1 | fal.ai account, credits and keys | WAITING ON OWNER |
 | 2 | Razorpay test keys | PENDING |
 | 3 | Razorpay webhook secret | PENDING |
 | 4 | Razorpay plan IDs (Creator, Pro, Business) | PENDING |
@@ -26,10 +26,18 @@ server's environment file.
 | 15 | Staff list and roles | PENDING |
 | 16 | Go-ahead to push and deploy | PENDING |
 | 17 | DNS for ai.baalvion.com and api.ai.baalvion.com | PENDING |
+| 18 | Written permission from fal.ai to serve our customers (web app, developer API) | PENDING, blocks launch |
+| 19 | Replicate account and token, then its written permission | PENDING |
+| 20 | Runware account and key, then its written permission | PENDING |
+
+Items 18 to 20 were added with the provider gateway. **Do item 18 together with item 1**: without a
+provider's written permission its models can be tested by staff but not offered to customers. At
+least one provider needs item 18-style permission before launch. Wording to send, and what each
+provider's terms say, is in [PROVIDER_INTEGRATION_STATUS.md](PROVIDER_INTEGRATION_STATUS.md).
 
 ---
 
-## 1. fal.ai account, credits and keys — IN PROGRESS
+## 1. fal.ai account, credits and keys — WAITING ON OWNER
 
 fal.ai runs the AI models. It is **prepaid**: you buy credits, each generation draws them down,
 and when the balance falls below fal's lock threshold **every generation fails** until you top up.
@@ -53,15 +61,18 @@ Purchased credits expire after 365 days. Server errors are never charged.
 6. Tell me "fal keys added" in chat. Do not paste the keys.
 
 ### What I do after that
-Commands (run in `Backend/services/ecosystem/ai-service`): `node scripts/fal-check.js` for the free
-checks, `node scripts/fal-check.js --generate` for the one paid image.
+Commands (run in `Backend/services/ecosystem/ai-service`):
+`node scripts/provider-check.js` (connection and balance, free),
+`node scripts/provider-check.js --prices` (free),
+`node scripts/provider-check.js --generate flux-schnell` (one paid image; the worker must be running).
 
 1. Free check: every model's price from fal's own pricing API is compared with the prices in our
    model registry; any difference is reported before anyone is charged a wrong amount.
 2. Free check: the fal balance appears in Baalvion AI admin → System health.
 3. Paid check, about USD 0.003: one real FLUX schnell image through the full pipeline (studio →
    queue → fal → our storage → credits charged → receipt of cost from fal's billing API).
-4. Then, only with your OK, one real run per enabled model. Approximate total: under USD 2.
+4. Then, only with your OK, one real run per enabled model (Admin -> Models -> Test). A model that
+   has not had a successful real run is never offered to customers. Approximate total: under USD 2.
 
 ### Done when
 - [ ] Keys in `.env`, service restarted
@@ -70,7 +81,7 @@ checks, `node scripts/fal-check.js --generate` for the one paid image.
 - [ ] One real image generated, stored privately, charged correctly, real cost recorded
 - [ ] Every enabled model run once (with owner OK)
 
-### Built for fal (from fal's documentation, read 2026-11-29) — DONE, 77 tests passing
+### Built for fal (from fal's documentation, read 2026-11-29) — DONE against stand-ins
 - **Locked account alert**: a 403 from fal (no balance, spending limit, or a key that may not use
   the model) is recorded as `PROVIDER_ACCOUNT_BLOCKED`, users get their credits back, and admin
   health shows the alert.
@@ -88,5 +99,19 @@ checks, `node scripts/fal-check.js --generate` for the one paid image.
 - fal stores request inputs and outputs for 90 days by default. Turning that off
   (`X-Fal-Store-IO: 0`) risks losing a result if our worker is slow, so it stays on; asking fal
   for zero data retention is a sales conversation if you want it.
-- fal's terms for resellers and its statement on training with customer data were not on the
-  pages read; please glance at https://fal.ai/terms when you create the account.
+- fal's terms were read afterwards and do not clearly permit this gateway: see item 18.
+- fal's statement on training with customer data was not found on the pages read; ask when you ask
+  for permission.
+
+## 18. Written permission to serve customers — PENDING, blocks launch
+
+1. Send the wording in [PROVIDER_INTEGRATION_STATUS.md](PROVIDER_INTEGRATION_STATUS.md) to fal.ai
+   from the account's email.
+2. Have your lawyer read the reply together with the terms (item 9).
+3. Admin -> Providers -> fal.ai: allow the web app, the developer API, or both, exactly as the reply
+   says, and paste the reference as the permission note.
+
+### Done when
+- [ ] Reply received and checked
+- [ ] Channel switches set with the note recorded
+- [ ] A verified model shows as available to a normal test customer
