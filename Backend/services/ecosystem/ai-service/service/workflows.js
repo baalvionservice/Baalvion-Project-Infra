@@ -276,7 +276,7 @@ async function advanceTo(client, run, next) {
 }
 
 const notify = (c, run, kind, title) => c.query('INSERT INTO notifications (user_id, kind, title, body, link) VALUES ($1, $2, $3, NULL, $4)',
-    [run.started_by, kind, title, `/dashboard/workflows/runs/${run.id}`]);
+    [run.started_by, kind, title, `/dashboard/workflows/runs/${run.id}?ws=${run.organization_id}`]);
 
 // What earlier steps and the inputs offer the current one.
 async function contextFor(run) {

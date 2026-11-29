@@ -19,6 +19,7 @@
 # enters the build context and `turbo prune <name>` fails "package not found".
 Frontend/*
 !Frontend/about.baalvion.com
+!Frontend/ai.baalvion.com
 !Frontend/admin.baalvion.com
 !Frontend/amarisemaisonavenue.com
 !Frontend/auth.baalvion.com

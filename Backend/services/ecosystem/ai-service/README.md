@@ -33,6 +33,13 @@ More: [API](API_DOCUMENTATION.md), [providers and their terms](PROVIDER_INTEGRAT
 | `registry/engine.js` | Declarative input map, output map and price rules shared by every model. |
 | `registry/seed.js` | Models a new install starts with. The live registry is the `ai.models` table. |
 | `registry/store.js`, `registry/catalog.js` | Cached model rows -> public catalogue, availability, validation, credit quotes. |
+| `selection/`, `service/selection.js` | Ranking models by mode and budget, with the basis of each figure. |
+| `service/files.js`, `service/moderation.js`, `service/scanner.js` | Uploads, content rules, takedown, malware scanning hook. |
+| `service/workspaces.js` | Membership, roles, invitations, team spending limits. Every workspace route passes through it. |
+| `service/brands.js`, `service/content.js`, `service/posts.js`, `social/` | Brand workspace, library, post preparation, calendar, queues, platform rules. |
+| `workflows/`, `service/workflows.js` | Workflow definitions, ready-made ones and the run engine. |
+| `service/reports.js` | Staff finance, operations and support reporting. |
+| `db/roles.sql`, `deploy/` | Limited database account; production compose, proxy and settings. |
 | `providers/` | One adapter per provider (fal, Replicate, Runware) over a shared interface in `base.js`. |
 | `service/providers.js` | Provider records, encrypted credentials, health checks, circuit breaker. |
 | `service/routing.js` | Which provider serves a request (priority, lowest cost, fastest, balanced). |

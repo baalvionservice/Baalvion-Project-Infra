@@ -13,7 +13,10 @@ import { BarChart, Badge, ButtonLink, EmptyState, ErrorState, LoadingState, Noti
 
 interface Overview {
   credits: Credits; recent: Job[]; stats: { succeeded: number; active: number; credits_30d: number; images: number; videos: number; audio: number; models3d: number };
-  attention: { duePosts: number; scheduledPosts: number; approvals: number; failedRuns: number };
+  attention: {
+    duePosts: number; scheduledPosts: number; approvals: number; failedRuns: number;
+    workspace?: { duePosts: string | null; scheduledPosts: string | null; approvals: string | null; failedRuns: string | null };
+  };
   progress: { brand: boolean; file: boolean; post: boolean; workflow: boolean; generation: boolean };
 }
 
@@ -52,11 +55,12 @@ function GettingStarted({ done }: { done: Overview['progress'] }) {
 }
 
 function Attention({ a }: { a: Overview['attention'] }) {
+  const at = (path: string, ws: string | null | undefined) => (ws ? `${path}?ws=${ws}` : path);
   const items = [
-    a.duePosts && { href: '/dashboard/social', text: `${a.duePosts} ${a.duePosts === 1 ? 'post is' : 'posts are'} ready to publish` },
-    a.approvals && { href: '/dashboard/workflows', text: `${a.approvals} workflow ${a.approvals === 1 ? 'run needs' : 'runs need'} your approval` },
-    a.failedRuns && { href: '/dashboard/workflows', text: `${a.failedRuns} workflow ${a.failedRuns === 1 ? 'run' : 'runs'} stopped this week` },
-    a.scheduledPosts && { href: '/dashboard/social/calendar', text: `${a.scheduledPosts} ${a.scheduledPosts === 1 ? 'post' : 'posts'} scheduled` },
+    a.duePosts && { href: at('/dashboard/social', a.workspace?.duePosts), text: `${a.duePosts} ${a.duePosts === 1 ? 'post is' : 'posts are'} ready to publish` },
+    a.approvals && { href: at('/dashboard/workflows', a.workspace?.approvals), text: `${a.approvals} workflow ${a.approvals === 1 ? 'run needs' : 'runs need'} your approval` },
+    a.failedRuns && { href: at('/dashboard/workflows', a.workspace?.failedRuns), text: `${a.failedRuns} workflow ${a.failedRuns === 1 ? 'run' : 'runs'} stopped this week` },
+    a.scheduledPosts && { href: at('/dashboard/social/calendar', a.workspace?.scheduledPosts), text: `${a.scheduledPosts} ${a.scheduledPosts === 1 ? 'post' : 'posts'} scheduled` },
   ].filter(Boolean) as { href: string; text: string }[];
   if (!items.length) return null;
   return (

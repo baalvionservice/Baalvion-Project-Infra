@@ -146,6 +146,8 @@ describe('posts', () => {
         expect(due.targets.map((t) => t.status)).toEqual(['due', 'due']);
         const note = (await as(ALICE).get('/v1/notifications').expect(200)).body.data.items[0];
         expect(note.kind).toBe('social.due');
+        // The link names its workspace, so it opens even when another one is selected.
+        expect(note.link).toBe(`/dashboard/social/posts/${p.id}?ws=${aliceWs}`);
         const [li, x] = due.targets;
         await as(ALICE).post(`${W}/posts/${p.id}/targets/${li.id}/outcome`, { outcome: 'published', url: 'https://www.linkedin.com/posts/example' }).expect(200);
         const half = (await as(ALICE).get(`${W}/posts/${p.id}`).expect(200)).body.data;

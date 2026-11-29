@@ -146,5 +146,15 @@ endpoint secret. Reject anything older than five minutes. Up to eight attempts w
 
 ## Web app API
 
-The web app uses the session API under the platform gateway (`/api/ai/v1/*`), including staff
-routes under `/admin`. It is internal and may change; build integrations on `/api/v1`.
+The web app uses the session API under the platform gateway (`/api/ai/v1/*`). It is internal and
+may change; build integrations on `/api/v1`. Its groups:
+
+| Prefix | Covers | Who |
+|---|---|---|
+| `/catalog`, `/billing/catalogue` | Public model and price lists | anyone |
+| `/me`, `/credits`, `/billing`, `/generations`, `/uploads`, `/projects`, `/developer`, `/preferences`, `/models/select`, `/reports` | The signed-in person | owner of the data |
+| `/workspaces` | Teams, members, invitations, dashboard, activity | by role |
+| `/workspaces/{id|personal}/…` | `brands`, `snippets`, `files`, `folders`, `platforms`, `posts`, `queues`, `social-accounts`, `hashtag-sets`, `workflow-templates`, `workflows`, `runs` | members; viewers read only; a stranger gets 404 |
+| `/admin` | Staff | central `ai` business grant |
+
+None of the workspace features is in `/api/v1` yet.

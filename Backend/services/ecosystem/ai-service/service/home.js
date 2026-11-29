@@ -10,6 +10,11 @@ async function summary(userId) {
             (SELECT COUNT(*)::int FROM posts WHERE ${mine} AND status = 'scheduled' AND deleted_at IS NULL) AS scheduled_posts,
             (SELECT COUNT(*)::int FROM workflow_runs WHERE ${mine} AND status = 'waiting_approval') AS approvals,
             (SELECT COUNT(*)::int FROM workflow_runs WHERE started_by = $1 AND status = 'failed' AND created_at > now() - interval '7 days') AS failed_runs,
+            -- Where to send someone who clicks: the workspace holding the longest-waiting item.
+            (SELECT organization_id FROM posts WHERE ${mine} AND status = 'due' AND deleted_at IS NULL ORDER BY scheduled_at LIMIT 1) AS due_in,
+            (SELECT organization_id FROM posts WHERE ${mine} AND status = 'scheduled' AND deleted_at IS NULL ORDER BY scheduled_at LIMIT 1) AS scheduled_in,
+            (SELECT organization_id FROM workflow_runs WHERE ${mine} AND status = 'waiting_approval' ORDER BY created_at LIMIT 1) AS approval_in,
+            (SELECT organization_id FROM workflow_runs WHERE started_by = $1 AND status = 'failed' ORDER BY created_at DESC LIMIT 1) AS failed_in,
             EXISTS (SELECT 1 FROM brands WHERE ${mine} AND deleted_at IS NULL) AS brand,
             EXISTS (SELECT 1 FROM uploads WHERE user_id = $1 AND deleted_at IS NULL) AS file,
             EXISTS (SELECT 1 FROM posts WHERE ${mine} AND deleted_at IS NULL) AS post,
@@ -18,7 +23,10 @@ async function summary(userId) {
         [userId],
     );
     return {
-        attention: { duePosts: r.due_posts, scheduledPosts: r.scheduled_posts, approvals: r.approvals, failedRuns: r.failed_runs },
+        attention: {
+            duePosts: r.due_posts, scheduledPosts: r.scheduled_posts, approvals: r.approvals, failedRuns: r.failed_runs,
+            workspace: { duePosts: r.due_in, scheduledPosts: r.scheduled_in, approvals: r.approval_in, failedRuns: r.failed_in },
+        },
         progress: { brand: r.brand, file: r.file, post: r.post, workflow: r.workflow, generation: r.generation },
     };
 }

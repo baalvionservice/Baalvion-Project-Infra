@@ -253,7 +253,7 @@ async function remove(userId, ws, postId) {
 async function releaseDue(limit = 100) {
     return db.tx(async (c) => {
         const { rows } = await c.query(
-            `SELECT p.id, p.title, p.updated_by, p.created_by FROM posts p
+            `SELECT p.id, p.title, p.updated_by, p.created_by, p.organization_id FROM posts p
              WHERE p.status = 'scheduled' AND p.deleted_at IS NULL AND p.scheduled_at <= now() ORDER BY p.scheduled_at LIMIT $1 FOR UPDATE SKIP LOCKED`,
             [limit],
         );
@@ -261,7 +261,7 @@ async function releaseDue(limit = 100) {
             await c.query("UPDATE posts SET status = 'due', updated_at = now() WHERE id = $1", [p.id]);
             await c.query("UPDATE post_targets SET status = 'due' WHERE post_id = $1 AND status = 'pending'", [p.id]);
             await c.query("INSERT INTO notifications (user_id, kind, title, body, link) VALUES ($1, 'social.due', $2, $3, $4)",
-                [p.updated_by || p.created_by, 'Time to publish a post', `"${p.title}" is due. Publish it on each platform, then mark it done.`, `/dashboard/social/posts/${p.id}`]);
+                [p.updated_by || p.created_by, 'Time to publish a post', `"${p.title}" is due. Publish it on each platform, then mark it done.`, `/dashboard/social/posts/${p.id}?ws=${p.organization_id}`]);
         }
         return rows.length;
     });

@@ -30,6 +30,11 @@ server's environment file.
 | 19 | Replicate account and token, then its written permission | PENDING |
 | 20 | Runware account and key, then its written permission | PENDING |
 | 21 | Open items in [SECURITY_REVIEW.md](SECURITY_REVIEW.md) marked "before launch" | PENDING, blocks launch |
+| 22 | Publishing access from Meta, Google/YouTube, TikTok, LinkedIn, X, Pinterest (each reviews separately; start early) | WAITING ON OWNER |
+| 23 | Malware scanner (clamd) running | PENDING |
+| 24 | Limited database account on the server (`db/roles.sql`) | PENDING |
+| 25 | Private bucket tested end to end | PENDING |
+| 26 | Backups with a tested restore, and monitoring ([PRODUCTION_DEPLOYMENT.md](PRODUCTION_DEPLOYMENT.md)) | PENDING |
 
 Items 18 to 20 were added with the provider gateway. **Do item 18 together with item 1**: without a
 provider's written permission its models can be tested by staff but not offered to customers. At
