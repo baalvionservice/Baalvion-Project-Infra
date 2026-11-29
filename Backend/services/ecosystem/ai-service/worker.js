@@ -7,8 +7,10 @@ const processor = require('./service/processor');
 const wallet = require('./service/wallet');
 const paymentSpine = require('./service/paymentSpine');
 const privacy = require('./service/privacy');
+const providerBilling = require('./service/providerBilling');
 
 let stopping = false;
+let lastBillingRun = 0;
 const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
 async function jobsLoop() {
@@ -24,6 +26,12 @@ async function housekeepingLoop() {
         try {
             await processor.deliverWebhooks();
             await privacy.drainDeletions();
+            // fal's billing data lags; once every ten minutes is plenty.
+            if (Date.now() - lastBillingRun > 10 * 60_000) {
+                lastBillingRun = Date.now();
+                const b = await providerBilling.reconcile().catch((err) => ({ error: err.message }));
+                if (b.reconciled || b.error) console.log('[ai-worker] provider billing', JSON.stringify(b));
+            }
             const spine = await paymentSpine.reportPending();
             if (spine.reported || spine.failed) console.log(`[ai-worker] payment spine: ${spine.reported} reported, ${spine.failed} failed`);
             const expired = await db.tx((c) => wallet.expireDue(c));

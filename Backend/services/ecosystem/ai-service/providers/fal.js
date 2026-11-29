@@ -13,17 +13,26 @@ class ProviderError extends Error {
 
 const isConfigured = () => Boolean(config.fal.key);
 
-async function call(method, url, body) {
-    if (!isConfigured()) throw new ProviderError('FAL_KEY is not set', { code: 'PROVIDER_NOT_CONFIGURED' });
+// 403 on submit is fal refusing the account itself: balance below the lock threshold, a
+// spending limit, or a key that may not use the model. Every job will fail until a human acts.
+function classify(status, type, detail) {
+    if (/content_policy_violation/.test(`${type} ${detail}`)) return 'CONTENT_BLOCKED';
+    if (status === 403 || status === 401) return 'PROVIDER_ACCOUNT_BLOCKED';
+    if (status === 422) return 'PROVIDER_REJECTED_INPUT';
+    return 'PROVIDER_ERROR';
+}
+
+async function call(method, url, body, { key = config.fal.key, origin = config.fal.queueBase, headers = {} } = {}) {
+    if (!key) throw new ProviderError('FAL_KEY is not set', { code: 'PROVIDER_NOT_CONFIGURED' });
     const target = new URL(url);
     // Status/result URLs come back from fal; never follow one to another host with our key on it.
-    if (target.origin !== new URL(config.fal.queueBase).origin) throw new ProviderError(`refusing non-fal URL ${target.origin}`);
+    if (target.origin !== new URL(origin).origin) throw new ProviderError(`refusing non-fal URL ${target.origin}`);
 
     let res;
     try {
         res = await fetch(target, {
             method,
-            headers: { Authorization: `Key ${config.fal.key}`, ...(body ? { 'Content-Type': 'application/json' } : {}), Accept: 'application/json' },
+            headers: { Authorization: `Key ${key}`, ...(body ? { 'Content-Type': 'application/json' } : {}), Accept: 'application/json', ...headers },
             body: body ? JSON.stringify(body) : undefined,
             signal: AbortSignal.timeout(config.fal.requestTimeoutMs),
         });
@@ -35,10 +44,11 @@ async function call(method, url, body) {
     try { json = text ? JSON.parse(text) : null; } catch { json = null; }
     if (!res.ok) {
         const detail = json?.detail ? (typeof json.detail === 'string' ? json.detail : JSON.stringify(json.detail).slice(0, 500)) : text.slice(0, 300);
-        throw new ProviderError(`fal ${res.status}: ${detail}`, {
+        const type = json?.type || json?.error_type || res.headers.get('x-fal-error-type') || '';
+        throw new ProviderError(`fal ${res.status}${type ? ` ${type}` : ''}: ${detail}`, {
             status: res.status,
             retryable: res.status === 429 || res.status >= 500,
-            code: res.status === 422 ? 'PROVIDER_REJECTED_INPUT' : 'PROVIDER_ERROR',
+            code: classify(res.status, type, detail),
         });
     }
     return json;
@@ -47,7 +57,9 @@ async function call(method, url, body) {
 async function submit(endpoint, input, { webhookUrl } = {}) {
     const url = new URL(`${config.fal.queueBase}/${endpoint}`);
     if (webhookUrl) url.searchParams.set('fal_webhook', webhookUrl);
-    const r = await call('POST', url.toString(), input);
+    const r = await call('POST', url.toString(), input, {
+        headers: { 'X-Fal-Object-Lifecycle-Preference': JSON.stringify({ expiration_duration_seconds: config.fal.outputTtlSec }) },
+    });
     if (!r?.request_id) throw new ProviderError('fal submit returned no request_id', { retryable: false });
     return { requestId: r.request_id, statusUrl: r.status_url, responseUrl: r.response_url, cancelUrl: r.cancel_url };
 }
@@ -120,4 +132,44 @@ async function verifyWebhook(headers, rawBody, { keys, now = Date.now() } = {}) 
     return { ok: false, reason: 'bad_signature' };
 }
 
-module.exports = { name: 'fal', isConfigured, submit, status, result, cancel, verifyWebhook, ProviderError };
+// ---- platform API (api.fal.ai), read-only ------------------------------------------------
+
+const platform = (path, key) => call('GET', `${config.fal.apiBase}${path}`, undefined, { key, origin: config.fal.apiBase });
+const billingConfigured = () => Boolean(config.fal.billingKey);
+
+async function balance() {
+    const r = await platform('/v1/account/billing?expand=credits', config.fal.billingKey);
+    return { amount: r?.credits?.current_balance ?? null, currency: r?.credits?.currency ?? 'USD' };
+}
+
+// Real charges for up to 50 requests, all pages. fal's default window is the last 24 hours, so
+// `start` is always sent. Costs come as whole nano-USD; one USD micro is 1,000 nano.
+async function billingEvents(requestIds, start) {
+    const events = [];
+    let cursor = null;
+    for (let page = 0; page < 20; page += 1) {
+        const q = new URLSearchParams({ start: new Date(start).toISOString(), request_id: requestIds.slice(0, 50).join(','), limit: '1000' });
+        if (cursor) q.set('cursor', cursor);
+        const r = await platform(`/v1/models/billing-events?${q}`, config.fal.billingKey);
+        events.push(...(r?.billing_events || []));
+        if (!r?.has_more || !r?.next_cursor) break;
+        cursor = r.next_cursor;
+    }
+    return events.map((e) => ({
+        requestId: e.request_id,
+        endpointId: e.endpoint_id,
+        unit: e.unit,
+        quantity: e.quantity,
+        usdMicros: Math.round(Number(e.cost_estimate_nano_usd || 0) / 1000),
+        at: e.timestamp,
+    }));
+}
+
+async function pricing(endpointIds) {
+    const q = new URLSearchParams();
+    for (const id of endpointIds) q.append('endpoint_id', id);
+    const r = await platform(`/v1/models/pricing?${q}`, config.fal.billingKey || config.fal.key);
+    return r?.prices || [];
+}
+
+module.exports = { name: 'fal', isConfigured, submit, status, result, cancel, verifyWebhook, ProviderError, billingConfigured, balance, billingEvents, pricing, classify };

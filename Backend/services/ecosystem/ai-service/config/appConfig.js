@@ -41,6 +41,12 @@ const config = {
     requireEmailVerification: bool(process.env.REQUIRE_EMAIL_VERIFICATION, true),
     fal: {
         key: process.env.FAL_KEY || '',
+        // Read-only BILLING-preset key: balance and the real cost of each request.
+        billingKey: process.env.FAL_BILLING_KEY || '',
+        apiBase: process.env.FAL_API_BASE || 'https://api.fal.ai',
+        // fal's public copy of each output is deleted after this; ours is the lasting copy.
+        outputTtlSec: num(process.env.FAL_OUTPUT_TTL_SEC, 21600),
+        lowBalanceUsd: num(process.env.FAL_LOW_BALANCE_USD, 20),
         queueBase: process.env.FAL_QUEUE_BASE || 'https://queue.fal.run',
         // Webhooks need a public HTTPS address; locally the worker polls instead.
         webhookBase: process.env.FAL_WEBHOOK_BASE || '',

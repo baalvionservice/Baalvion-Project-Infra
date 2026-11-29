@@ -47,13 +47,14 @@ async function revenueSeries(days = 30) {
 
 async function providerCosts(days = 30) {
     const { rows } = await db.query(
-        `SELECT model_id, provider, COUNT(*)::int AS jobs, SUM(actual_cost_usd_micros)::bigint AS usd_micros, SUM(charged_credits)::bigint AS credits
+        `SELECT model_id, provider, COUNT(*)::int AS jobs, SUM(actual_cost_usd_micros)::bigint AS usd_micros, SUM(charged_credits)::bigint AS credits,
+                SUM(provider_billed_usd_micros)::bigint AS billed_usd_micros, COUNT(provider_billed_at)::int AS billed_jobs
          FROM generation_jobs WHERE status = 'succeeded' AND completed_at > now() - make_interval(days => $1)
          GROUP BY 1, 2 ORDER BY usd_micros DESC NULLS LAST`,
         [days],
     );
     const basis = await settings.get('credit_cost_basis_usd_micros');
-    return { basisUsdMicrosPerCredit: basis, rows: rows.map((r) => ({ modelId: r.model_id, provider: r.provider, jobs: r.jobs, usdMicros: r.usd_micros, credits: r.credits })) };
+    return { basisUsdMicrosPerCredit: basis, rows: rows.map((r) => ({ modelId: r.model_id, provider: r.provider, jobs: r.jobs, usdMicros: r.usd_micros, credits: r.credits, billedUsdMicros: r.billed_usd_micros, billedJobs: r.billed_jobs })) };
 }
 
 async function listUsers({ q, limit = 50, offset = 0 }) {
@@ -305,9 +306,13 @@ async function systemHealth() {
         ? await db.query("SELECT COUNT(*) FILTER (WHERE error IS NOT NULL AND processed_at IS NULL)::int AS failing FROM webhook_events")
         : { rows: [{ failing: null }] };
     const spine = dbOk ? await require('./paymentSpine').pendingCount() : null;
+    const providerBilling = require('./providerBilling');
+    const [falBalance, accountBlocked] = dbOk ? await Promise.all([providerBilling.balance(), providerBilling.blockedRecently()]) : [null, null];
     return {
         database: dbOk,
         paymentSpine: { enabled: require('./paymentSpine').isEnabled(), ...(spine || {}) },
+        falBalance,
+        accountBlocked,
         storage: storage.driver,
         providers: providers.names().map((n) => ({ name: n, configured: providers.isConfigured(n) })),
         payments: { razorpay: razorpay.isConfigured(), webhooks: razorpay.webhooksConfigured() },

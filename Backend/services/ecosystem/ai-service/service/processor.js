@@ -11,6 +11,12 @@ const { sniff, imageSize } = require('../utils/media');
 
 const LEASE_SEC = 90;
 
+const USER_MESSAGE = {
+    PROVIDER_REJECTED_INPUT: 'The model rejected these settings.',
+    CONTENT_BLOCKED: 'The safety filter blocked this request. Try a different prompt or image.',
+    PROVIDER_ACCOUNT_BLOCKED: 'Generation is temporarily unavailable. We have been alerted.',
+};
+
 const backoffMs = (attempt) => Math.min(30_000, 2000 * 2 ** Math.max(0, attempt - 1));
 const pollDelayMs = (job) => {
     const age = Date.now() - new Date(job.submitted_at || job.created_at).getTime();
@@ -113,13 +119,21 @@ async function submit(job) {
             provider_response_url: r.responseUrl, provider_cancel_url: r.cancelUrl, submitted_at: new Date(), attempts: job.attempts + 1,
         });
     } catch (err) {
+        // Our own failure (database, bug), not the provider's: never report it as a provider error.
+        if (!(err instanceof providers.ProviderError)) {
+            console.error(JSON.stringify({ evt: 'generation.internal_error', jobId: job.id, msg: err.message }));
+            return fail(job, 'INTERNAL_ERROR', 'Something went wrong on our side. Your credits have been returned.');
+        }
         const attempts = job.attempts + 1;
         if (err.retryable && attempts < config.worker.maxSubmitAttempts) {
             return reschedule(job.id, backoffMs(attempts), { attempts, error_message: String(err.message).slice(0, 500) });
         }
         console.error(`[ai-worker] submit failed job=${job.id}`, err.message);
-        return fail(job, err.code || 'PROVIDER_ERROR', err.code === 'PROVIDER_REJECTED_INPUT'
-            ? 'The model rejected these settings.' : 'The provider could not start this generation.');
+        if (err.code === 'PROVIDER_ACCOUNT_BLOCKED') {
+            // Every job will fail like this until someone tops up the fal account or fixes the key.
+            console.error(JSON.stringify({ evt: 'provider.account_blocked', provider: job.provider, msg: err.message }));
+        }
+        return fail(job, err.code || 'PROVIDER_ERROR', USER_MESSAGE[err.code] || 'The provider could not start this generation.');
     }
 }
 
@@ -217,6 +231,7 @@ async function poll(job) {
     }
     if (s.state === 'failed') {
         console.warn(`[ai-worker] provider failure job=${job.id} type=${s.errorType}`, s.error);
+        if (/content_policy_violation/.test(`${s.errorType} ${s.error}`)) return fail(job, 'CONTENT_BLOCKED', USER_MESSAGE.CONTENT_BLOCKED);
         return fail(job, 'PROVIDER_FAILED', 'The model could not complete this generation.');
     }
     try {

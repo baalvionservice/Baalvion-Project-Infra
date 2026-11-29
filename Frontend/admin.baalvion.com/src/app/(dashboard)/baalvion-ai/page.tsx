@@ -74,6 +74,13 @@ export default function BaalvionAiPage() {
             {health.isLoading || !h ? <Skeleton className="h-32 w-full" /> : (
               <ul className="grid gap-2 sm:grid-cols-2">
                 <Check ok={h.database} label="Database reachable" />
+                {h.accountBlocked && h.accountBlocked.count > 0 && <Check ok={false} label={`fal refused ${h.accountBlocked.count} generations in the last hour: top up or check the key`} />}
+                {h.falBalance && (
+                  <Check
+                    ok={Boolean(h.falBalance.configured && !h.falBalance.error && !h.falBalance.low)}
+                    label={!h.falBalance.configured ? 'fal balance unknown (billing key not set)' : h.falBalance.error ? 'Could not read the fal balance' : `fal balance ${h.falBalance.currency} ${h.falBalance.amount}${h.falBalance.low ? ' (low, top up soon)' : ''}`}
+                  />
+                )}
                 {h.providers.map((p) => <Check key={p.name} ok={p.configured} label={`Model provider ${p.name} ${p.configured ? 'configured' : 'not configured'}`} />)}
                 <Check ok={h.payments.razorpay} label={h.payments.razorpay ? 'Razorpay keys set' : 'Razorpay keys missing'} />
                 <Check ok={h.payments.webhooks} label={h.payments.webhooks ? 'Razorpay webhook secret set' : 'Razorpay webhook secret missing'} />

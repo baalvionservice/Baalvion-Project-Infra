@@ -19,6 +19,8 @@ export interface BaalvionAiHealth {
   queue: { status: string; n: number; oldest: string }[];
   failingPaymentWebhooks: number | null;
   paymentSpine: { enabled: boolean; pending?: number; oldest?: string | null };
+  falBalance: { configured: boolean; amount?: number | null; currency?: string; low?: boolean; threshold?: number; error?: string } | null;
+  accountBlocked: { count: number; last: string | null } | null;
 }
 
 const unwrap = <T,>(res: { data: { data: T } }) => res.data.data;

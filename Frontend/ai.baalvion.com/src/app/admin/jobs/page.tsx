@@ -10,7 +10,7 @@ import { relativeTime } from '@/lib/format';
 import { Badge, ErrorState, LoadingState, PageHeader, Select } from '@/components/ui';
 
 interface J { id: string; user_id: string; api_key_id: string | null; model_id: string; status: string; estimated_credits: number; charged_credits: number | null; actual_cost_usd_micros: number | null; error_code: string | null; error_message: string | null; attempts: number; created_at: string }
-interface Cost { basisUsdMicrosPerCredit: number; rows: { modelId: string; jobs: number; usdMicros: number; credits: number }[] }
+interface Cost { basisUsdMicrosPerCredit: number; rows: { modelId: string; jobs: number; usdMicros: number; credits: number; billedUsdMicros: number | null; billedJobs: number }[] }
 
 export default function AdminJobs() {
   const [status, setStatus] = useState('');
@@ -24,9 +24,9 @@ export default function AdminJobs() {
       {costs.data && (
         <section className="mb-8">
           <h2 className="heading mb-3 text-lg">Provider cost by model, 30 days</h2>
-          <Table head={['Model', 'Jobs', 'Provider cost', 'Credits charged', 'Revenue basis']} empty={!costs.data.rows.length}>
+          <Table head={['Model', 'Jobs', 'Estimated cost', 'Billed by fal', 'Credits charged', 'Revenue basis']} empty={!costs.data.rows.length}>
             {costs.data.rows.map((r) => (
-              <tr key={r.modelId}><Td>{r.modelId}</Td><Td>{r.jobs}</Td><Td className="tabular-nums">{usd(r.usdMicros)}</Td><Td className="tabular-nums">{Number(r.credits).toLocaleString('en-IN')}</Td><Td className="tabular-nums text-muted">{usd(Number(r.credits) * costs.data!.basisUsdMicrosPerCredit)}</Td></tr>
+              <tr key={r.modelId}><Td>{r.modelId}</Td><Td>{r.jobs}</Td><Td className="tabular-nums">{usd(r.usdMicros)}</Td><Td className="tabular-nums">{r.billedJobs ? <>{usd(r.billedUsdMicros)}<span className="block text-xs text-muted">{r.billedJobs} of {r.jobs} reconciled</span></> : <span className="text-muted">pending</span>}</Td><Td className="tabular-nums">{Number(r.credits).toLocaleString('en-IN')}</Td><Td className="tabular-nums text-muted">{usd(Number(r.credits) * costs.data!.basisUsdMicrosPerCredit)}</Td></tr>
             ))}
           </Table>
         </section>
