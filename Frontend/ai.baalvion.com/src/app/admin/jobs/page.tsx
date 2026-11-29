@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { ExportButton } from '@/components/admin/export-button';
+import { useIdentity } from '@/lib/auth/identity';
 import { useAdmin } from '@/components/admin/use-admin';
 import { Table, Td, usd } from '@/components/admin/table';
 import { relativeTime } from '@/lib/format';
@@ -14,7 +15,9 @@ interface Cost { basisUsdMicrosPerCredit: number; rows: { modelId: string; jobs:
 export default function AdminJobs() {
   const [status, setStatus] = useState('');
   const jobs = useAdmin<J[]>(`/jobs${status ? `?status=${status}` : ''}`);
-  const costs = useAdmin<Cost>('/costs?days=30');
+  const roles = useIdentity().me?.roles ?? [];
+  // Provider spend is finance information; support and moderators see the job list only.
+  const costs = useAdmin<Cost>(roles.includes('admin') || roles.includes('finance') ? '/costs?days=30' : null);
   return (
     <>
       <PageHeader eyebrow="Admin" title="Generations" actions={<ExportButton kind="jobs" label="Export generations" />} />

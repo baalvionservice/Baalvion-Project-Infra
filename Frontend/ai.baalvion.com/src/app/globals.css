@@ -51,6 +51,8 @@
 
 body {
   @apply bg-ground text-foreground antialiased;
+  /* clip, not hidden: hidden would make body a scroll container and break the sticky header. */
+  overflow-x: clip;
 }
 
 @layer components {

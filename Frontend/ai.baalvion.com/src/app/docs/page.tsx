@@ -25,7 +25,7 @@ export default function DocsPage() {
             {SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`} className="block rounded-md px-2 py-1 text-sm text-muted hover:text-foreground">{label}</a>)}
           </div>
         </nav>
-        <article className="max-w-3xl space-y-4 text-[0.95rem] leading-relaxed text-muted [&_code]:font-mono [&_code]:text-[0.85em] [&_code]:text-foreground">
+        <article className="min-w-0 max-w-3xl space-y-4 text-[0.95rem] leading-relaxed text-muted [&_code]:font-mono [&_code]:text-[0.85em] [&_code]:text-foreground">
           <p className="eyebrow">API documentation</p>
           <h1 className="heading text-4xl text-foreground">Baalvion AI API</h1>
           <p>Base URL: <code>{PUBLIC_API_BASE}</code>. Requests and responses are JSON. Every response has the shape <code>{'{ "success": true, "data": … }'}</code> or <code>{'{ "success": false, "error": { "code", "message", "details" } }'}</code>.</p>
