@@ -121,7 +121,7 @@ async function mediaRows(job, columns) {
     const out = {};
     for (const [name, ref] of Object.entries(job.input.media || {})) {
         const table = ref.type === 'upload' ? 'uploads' : 'generation_outputs';
-        const { rows: [row] } = await db.query(`SELECT ${columns} FROM ${table} WHERE id = $1 AND user_id = $2`, [ref.id, job.user_id]);
+        const { rows: [row] } = await db.query(`SELECT ${columns} FROM ${table} WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL`, [ref.id, job.user_id]);
         out[name] = row || null;
     }
     return out;

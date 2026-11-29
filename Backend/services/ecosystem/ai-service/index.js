@@ -26,7 +26,9 @@ app.use('/v1/files', require('./routes/files'));
 app.use('/api/v1', cors({ origin: true, credentials: false }), require('./routes/publicApi'));
 
 app.use(cors({ origin: config.corsOrigins, credentials: true }));
-app.use(express.json({ limit: '128kb' }));
+const parseJson = express.json({ limit: '128kb' });
+// An upload's body is the file itself, whatever it claims to be.
+app.use((req, res, next) => (req.path === '/v1/uploads' ? next() : parseJson(req, res, next)));
 
 app.get('/health', (req, res) => res.json({ status: 'ok', service: 'ai-service' }));
 app.get('/health/ready', async (req, res) => {

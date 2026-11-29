@@ -3,7 +3,6 @@
 // public reads, signed-in user, then staff.
 const express = require('express');
 const { z } = require('zod');
-const config = require('../config/appConfig');
 const { requireAuth, requireVerifiedEmail, requireRole } = require('../middleware/auth');
 const { generateLimiter, uploadLimiter, couponLimiter } = require('../middleware/rateLimit');
 const v = require('../middleware/validate');
@@ -14,6 +13,8 @@ const selection = require('../service/selection');
 const wallet = require('../service/wallet');
 const users = require('../service/users');
 const library = require('../service/library');
+const files = require('../service/files');
+const moderation = require('../service/moderation');
 const developer = require('../service/developer');
 const engagement = require('../service/engagement');
 const admin = require('../service/admin');
@@ -118,12 +119,16 @@ router.get('/generations', requireAuth, v.query(listQuery), async (req, res) => 
 router.get('/generations/:id', requireAuth, idParam(), async (req, res) => ok(res, await jobs.get(req.actor.userId, req.params.id)));
 router.post('/generations/:id/cancel', requireAuth, idParam(), async (req, res) => ok(res, await jobs.cancel(req.actor.userId, req.params.id)));
 
-// Raw body upload: the file is the request body, its name in X-Filename. No multipart parser,
-// no temp files; the bytes are sniffed before anything is stored.
-router.post('/uploads', requireAuth, requireVerifiedEmail, uploadLimiter(), express.raw({ type: () => true, limit: config.storage.maxUploadBytes }), async (req, res) => {
-    ok(res, await library.upload(req.actor.userId, req.body, req.get('X-Filename')), 201);
+// The request body is the file and X-Filename its name: no multipart parser. It is streamed to
+// disk, identified from its bytes and checked before anything is kept.
+router.post('/uploads', requireAuth, requireVerifiedEmail, uploadLimiter(), async (req, res) => ok(res, await files.upload(req.actor.userId, req), 201));
+router.get('/uploads', requireAuth, v.query(z.object({ kind: z.enum(['image', 'audio', 'video']).optional() })), async (req, res) => ok(res, await files.list(req.actor.userId, req.valid)));
+router.get('/uploads/usage', requireAuth, async (req, res) => ok(res, await files.usage(req.actor.userId)));
+router.delete('/uploads/:id', requireAuth, idParam(), async (req, res) => { await files.remove(req.actor.userId, req.params.id); ok(res, { deleted: true }); });
+router.post('/reports', requireAuth, v.body(z.object({ targetType: z.enum(['output', 'upload']), targetId: uuid, reason: z.string().trim().min(3).max(500) })), async (req, res) => {
+    await moderation.report(req.actor.userId, req.body, library.canSee);
+    ok(res, { reported: true }, 201);
 });
-router.get('/uploads', requireAuth, v.query(z.object({ kind: z.enum(['image', 'audio']).optional() })), async (req, res) => ok(res, await library.listUploads(req.actor.userId, req.valid.kind)));
 
 router.get('/projects', requireAuth, async (req, res) => ok(res, await library.listProjects(req.actor.userId)));
 const projectBody = z.object({ name: z.string().trim().min(1).max(120), description: z.string().trim().max(1000).optional() });
@@ -327,6 +332,7 @@ staff.patch('/settings', adminOnly, v.body(z.object({
     generation_enabled: z.boolean().optional(),
     signup_open: z.boolean().optional(),
     usd_inr_rate: z.number().min(1).max(1000).nullable().optional(),
+    moderation_blocked_terms: z.array(z.string().trim().min(2).max(60)).max(500).optional(),
 }).strict()), async (req, res) => ok(res, await admin.updateSettings(req.actor.userId, req.body)));
 
 staff.get('/plans', finance, async (req, res) => ok(res, await admin.plans()));

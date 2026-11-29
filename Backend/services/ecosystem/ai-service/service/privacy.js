@@ -23,7 +23,7 @@ async function exportData(userId) {
         one('SELECT id, model_id, status, input, estimated_credits, charged_credits, error_message, created_at, completed_at FROM generation_jobs WHERE user_id = $1 ORDER BY created_at'),
         one('SELECT id, name, description, created_at FROM projects WHERE user_id = $1 AND deleted_at IS NULL'),
         one('SELECT output_id, created_at FROM favorites WHERE user_id = $1'),
-        one('SELECT id, kind, content_type, bytes, original_name, storage_key, created_at FROM uploads WHERE user_id = $1'),
+        one('SELECT id, kind, content_type, bytes, original_name, storage_key, created_at FROM uploads WHERE user_id = $1 AND deleted_at IS NULL'),
         one('SELECT name, prefix, created_at, last_used_at, revoked_at FROM api_keys WHERE user_id = $1'),
         one('SELECT url, active, created_at FROM developer_webhooks WHERE user_id = $1'),
         one('SELECT kind, title, body, created_at, read_at FROM notifications WHERE user_id = $1 ORDER BY created_at'),
@@ -99,6 +99,8 @@ async function erase(userId) {
             );
         }
 
+        await c.query('DELETE FROM content_reports WHERE reporter_id = $1', [userId]);
+        await c.query('DELETE FROM user_preferences WHERE user_id = $1', [userId]);
         await c.query('DELETE FROM favorites WHERE user_id = $1', [userId]);
         await c.query('DELETE FROM project_items WHERE project_id IN (SELECT id FROM projects WHERE user_id = $1)', [userId]);
         await c.query('UPDATE projects SET name = $2, description = NULL, deleted_at = COALESCE(deleted_at, now()) WHERE user_id = $1', [userId, 'erased']);

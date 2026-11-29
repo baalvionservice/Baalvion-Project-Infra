@@ -9,6 +9,7 @@ const selection = require('./selection');
 const settings = require('./settings');
 const wallet = require('./wallet');
 const storage = require('./storage');
+const moderation = require('./moderation');
 const { badRequest, notFound, conflict, unavailable, AppError } = require('../utils/errors');
 
 const ACTIVE = ['queued', 'submitted', 'running'];
@@ -22,7 +23,7 @@ async function resolveMedia(userId, model, params) {
         if (!ref) continue;
         let row;
         if (ref.type === 'upload') {
-            ({ rows: [row] } = await db.query('SELECT id, storage_key, content_type, kind, width, height FROM uploads WHERE id = $1 AND user_id = $2', [ref.id, userId]));
+            ({ rows: [row] } = await db.query('SELECT id, storage_key, content_type, kind, width, height FROM uploads WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL AND (expires_at IS NULL OR expires_at > now())', [ref.id, userId]));
         } else {
             ({ rows: [row] } = await db.query(
                 'SELECT id, storage_key, content_type, kind, width, height FROM generation_outputs WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL',
@@ -68,6 +69,7 @@ async function create(actor, { modelId, params: rawParams, provider = null, stra
         if (existing) return { job: existing, replayed: true };
     }
 
+    await moderation.screenText(rawParams?.prompt, rawParams?.negative_prompt, rawParams?.text);
     const channel = actor.via === 'api_key' ? 'api' : 'app';
     if (modelId === 'auto' && !task) throw badRequest('Say which task you want done.', { task: ['Required with model "auto".'] });
     const { chosen, fallbacks, routing: route } = modelId === 'auto'

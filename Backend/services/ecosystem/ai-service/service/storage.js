@@ -1,5 +1,6 @@
 'use strict';
 const crypto = require('node:crypto');
+const { createReadStream } = require('node:fs');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const config = require('../config/appConfig');
@@ -35,6 +36,29 @@ async function put(key, body, contentType) {
     const p = localPath(key);
     await fs.mkdir(path.dirname(p), { recursive: true });
     await fs.writeFile(p, body);
+}
+
+// For files already on disk, so a large video never has to fit in memory.
+async function putFile(key, file, contentType, size) {
+    if (cfg.driver === 's3') {
+        const { PutObjectCommand } = require('@aws-sdk/client-s3');
+        await client().send(new PutObjectCommand({ Bucket: cfg.bucket, Key: key, Body: createReadStream(file), ContentType: contentType, ContentLength: size }));
+        return;
+    }
+    const p = localPath(key);
+    await fs.mkdir(path.dirname(p), { recursive: true });
+    await fs.copyFile(file, p);
+}
+
+async function copy(fromKey, toKey) {
+    if (cfg.driver === 's3') {
+        const { CopyObjectCommand } = require('@aws-sdk/client-s3');
+        await client().send(new CopyObjectCommand({ Bucket: cfg.bucket, CopySource: `${cfg.bucket}/${fromKey}`, Key: toKey }));
+        return;
+    }
+    const p = localPath(toKey);
+    await fs.mkdir(path.dirname(p), { recursive: true });
+    await fs.copyFile(localPath(fromKey), p);
 }
 
 // Missing objects are not an error: erasure is retried, and a second pass must succeed.
@@ -118,4 +142,4 @@ async function fetchToBuffer(url, { allowHost, headers = {}, maxBytes = cfg.maxO
     return Buffer.concat(chunks);
 }
 
-module.exports = { put, read, remove, signedUrl, providerUrl, verifyLocal, fetchToBuffer, driver: cfg.driver };
+module.exports = { put, putFile, copy, localPath, read, remove, signedUrl, providerUrl, verifyLocal, fetchToBuffer, driver: cfg.driver };

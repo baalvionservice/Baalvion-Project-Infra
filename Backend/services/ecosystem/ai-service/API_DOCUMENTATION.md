@@ -17,6 +17,9 @@ Rate limit: 60 requests a minute per key by default (`429`, with `Retry-After`).
 | `GET /providers` | Providers with at least one available model |
 | `POST /models/select` | Compare the models for a task and see which would be chosen (no charge) |
 | `POST /generations` | Start a generation (`202`) |
+| `POST /uploads` | Upload a file for a model to use (`201`) |
+| `GET /uploads` | Your files (`kind`, `limit`, `before`) |
+| `GET /uploads/{id}`, `DELETE /uploads/{id}` | One file; remove it now |
 | `GET /generations` | Your generations (`limit`, `before`) |
 | `GET /generations/{id}` | Status and outputs |
 | `POST /generations/{id}/cancel` | Cancel one that has not started |
@@ -46,8 +49,7 @@ Rate limit: 60 requests a minute per key by default (`429`, with `Retry-After`).
 - Header `Idempotency-Key` (at most 200 characters): repeating a request with the same key returns
   the original job.
 - File inputs take `{ "type": "output", "id": "<output id>" }` from an earlier generation, or
-  `{ "type": "upload", "id": "<upload id>" }` for a file uploaded in the web app on the same
-  account. `/api/v1` has no upload endpoint yet.
+  `{ "type": "upload", "id": "<upload id>" }` from `POST /uploads` or the web app.
 
 Response:
 
@@ -63,6 +65,35 @@ Response:
 
 `status`: `queued` → `submitted` → `running` → `succeeded` | `failed` | `canceled`. Output URLs
 are signed and last 15 minutes; fetch the job again for new ones.
+
+## Files
+
+The request body is the file itself (no multipart form):
+
+```bash
+curl -X POST https://api.ai.baalvion.com/api/v1/uploads \
+  -H "Authorization: Bearer $BAALVION_API_KEY" \
+  -H "Content-Type: application/octet-stream" \
+  -H "X-Filename: product.jpg" \
+  -H "X-Expires-In: 3600" \
+  --data-binary @product.jpg
+```
+
+| Kind | Types | Largest |
+|---|---|---|
+| image | PNG, JPEG, WebP; 64 to 8192 px a side | 25 MB |
+| audio | MP3, WAV, OGG, M4A | 50 MB |
+| video | MP4, MOV, WebM | 200 MB |
+
+- The type is read from the bytes, not from your headers.
+- Files are private. `url` is signed and lasts 15 minutes; fetch the file again for a new one.
+- `X-Expires-In` (seconds, 300 to 2592000) defaults to seven days. Expired files are deleted.
+- Camera metadata, including location, is removed from images (`metadataStripped`). It is **not**
+  removed from video or audio.
+- `scanStatus` is `not_scanned` unless malware scanning is switched on.
+- Limits: 30 uploads a minute, 2 GB in any 30 days, 5 GB stored.
+- Errors: `TOO_LARGE`, `STORAGE_QUOTA`, `STORAGE_FULL`, `CONTENT_NOT_ALLOWED`, `MALWARE_DETECTED`,
+  `SCAN_UNAVAILABLE`.
 
 ## Letting Baalvion choose the model
 

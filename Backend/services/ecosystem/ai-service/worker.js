@@ -8,6 +8,7 @@ const wallet = require('./service/wallet');
 const paymentSpine = require('./service/paymentSpine');
 const privacy = require('./service/privacy');
 const providerBilling = require('./service/providerBilling');
+const files = require('./service/files');
 
 let stopping = false;
 let lastBillingRun = 0;
@@ -27,6 +28,8 @@ async function housekeepingLoop() {
             await processor.deliverWebhooks();
             await privacy.drainDeletions();
             await privacy.purgeExpiredMarkers();
+            const gone = await files.expireDue();
+            if (gone) console.log(`[ai-worker] expired ${gone} files`);
             // fal's billing data lags; once every ten minutes is plenty.
             if (Date.now() - lastBillingRun > 10 * 60_000) {
                 lastBillingRun = Date.now();

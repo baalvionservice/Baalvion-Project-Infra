@@ -72,7 +72,11 @@ const config = {
         secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
         forcePathStyle: bool(process.env.S3_FORCE_PATH_STYLE, true),
         signedUrlTtlSec: num(process.env.STORAGE_SIGNED_URL_TTL_SEC, 900),
-        maxUploadBytes: num(process.env.MAX_UPLOAD_BYTES, 25 * 1024 * 1024),
+        maxBytes: {
+            image: num(process.env.MAX_UPLOAD_BYTES, 25 * 1024 * 1024),
+            audio: num(process.env.MAX_AUDIO_UPLOAD_BYTES, 50 * 1024 * 1024),
+            video: num(process.env.MAX_VIDEO_UPLOAD_BYTES, 200 * 1024 * 1024),
+        },
         maxOutputBytes: num(process.env.MAX_OUTPUT_BYTES, 500 * 1024 * 1024),
     },
     worker: {
@@ -89,6 +93,8 @@ const config = {
         uploadPerMin: num(process.env.RATE_LIMIT_UPLOAD_PER_MIN, 30),
         // Per account over any 30 days, so one account cannot fill the bucket.
         uploadBytesPer30Days: num(process.env.UPLOAD_QUOTA_BYTES, 2 * 1024 * 1024 * 1024),
+        storedBytesPerUser: num(process.env.STORED_BYTES_PER_USER, 5 * 1024 * 1024 * 1024),
+        apiUploadTtlSec: num(process.env.API_UPLOAD_TTL_SEC, 7 * 86_400),
         couponPerMin: num(process.env.RATE_LIMIT_COUPON_PER_MIN, 5),
         pageSize: 24,
         maxPageSize: 100,

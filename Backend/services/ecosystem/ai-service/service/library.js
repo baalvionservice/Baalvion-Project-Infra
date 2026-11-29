@@ -1,51 +1,8 @@
 'use strict';
-// Uploads, projects, favourites and output housekeeping.
-const crypto = require('node:crypto');
+// Projects, favourites and output housekeeping.
 const db = require('../db/pool');
-const config = require('../config/appConfig');
 const storage = require('./storage');
-const { sniff, imageSize } = require('../utils/media');
-const { badRequest, notFound, AppError } = require('../utils/errors');
-
-const UPLOADABLE = new Set(['image', 'audio']);
-
-async function upload(userId, buf, originalName) {
-    if (!buf?.length) throw badRequest('The file is empty.');
-    if (buf.length > config.storage.maxUploadBytes) throw badRequest(`Files must be under ${Math.floor(config.storage.maxUploadBytes / 1024 / 1024)} MB.`);
-    const kind = sniff(buf);
-    if (!kind || !UPLOADABLE.has(kind.kind)) throw badRequest('Upload a PNG, JPEG or WebP image, or an MP3, WAV, OGG or M4A audio file.');
-    const size = kind.kind === 'image' ? imageSize(buf, kind.type) : null;
-    if (kind.kind === 'image' && (!size || size.width < 64 || size.height < 64 || size.width > 8192 || size.height > 8192)) {
-        throw badRequest('Images must be between 64 and 8192 pixels on each side.');
-    }
-    const { rows: [{ used }] } = await db.query("SELECT COALESCE(SUM(bytes), 0)::bigint AS used FROM uploads WHERE user_id = $1 AND created_at > now() - interval '30 days'", [userId]);
-    if (used + buf.length > config.limits.uploadBytesPer30Days) {
-        throw new AppError('STORAGE_QUOTA', 'You have reached your upload allowance for the last 30 days.', 413);
-    }
-    const id = crypto.randomUUID();
-    const key = `uploads/${userId}/${id}.${kind.ext}`;
-    await storage.put(key, buf, kind.type);
-    let name = originalName ? String(originalName) : null;
-    try { if (name) name = decodeURIComponent(name); } catch { /* keep as sent */ }
-    name = name ? name.replace(/[^\w .()-]/g, '').slice(0, 120) || null : null;
-    const { rows: [row] } = await db.query(
-        `INSERT INTO uploads (id, user_id, storage_key, content_type, bytes, sha256, kind, width, height, original_name)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id, kind, content_type, bytes, width, height, original_name, created_at`,
-        [id, userId, key, kind.type, buf.length, crypto.createHash('sha256').update(buf).digest('hex'), kind.kind, size?.width || null, size?.height || null, name],
-    );
-    return { ...presentUpload(row), url: await storage.signedUrl(key) };
-}
-
-const presentUpload = (r) => ({ id: r.id, kind: r.kind, contentType: r.content_type, bytes: r.bytes, width: r.width, height: r.height, name: r.original_name, createdAt: r.created_at });
-
-async function listUploads(userId, kind) {
-    const { rows } = await db.query(
-        `SELECT id, kind, content_type, bytes, width, height, original_name, storage_key, created_at FROM uploads
-         WHERE user_id = $1 AND ($2::text IS NULL OR kind = $2) ORDER BY created_at DESC LIMIT 50`,
-        [userId, kind || null],
-    );
-    return Promise.all(rows.map(async (r) => ({ ...presentUpload(r), url: await storage.signedUrl(r.storage_key) })));
-}
+const { notFound } = require('../utils/errors');
 
 // ---- projects ---------------------------------------------------------------------------
 
@@ -142,12 +99,19 @@ async function favoriteIds(userId) {
     return rows.map((r) => r.output_id);
 }
 
+// What a person may report: their own results and files.
+async function canSee(userId, type, id) {
+    const table = type === 'output' ? 'generation_outputs' : 'uploads';
+    const { rows } = await db.query(`SELECT 1 FROM ${table} WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL`, [id, userId]);
+    return rows.length > 0;
+}
+
 async function deleteOutput(userId, outputId) {
     await ownedOutput(userId, outputId);
     await db.query('UPDATE generation_outputs SET deleted_at = now() WHERE id = $1', [outputId]);
 }
 
 module.exports = {
-    upload, listUploads, listProjects, createProject, updateProject, deleteProject, getProject, addToProject, removeFromProject,
-    setFavorite, listFavorites, favoriteIds, deleteOutput,
+    listProjects, createProject, updateProject, deleteProject, getProject, addToProject, removeFromProject,
+    setFavorite, listFavorites, favoriteIds, deleteOutput, canSee,
 };

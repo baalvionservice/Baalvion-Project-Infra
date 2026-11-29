@@ -420,11 +420,7 @@ async function recentOutputs({ kind, limit = 60 }) {
     })));
 }
 
-async function removeOutput(actorId, outputId, reason) {
-    const { rowCount } = await db.query('UPDATE generation_outputs SET deleted_at = now() WHERE id = $1 AND deleted_at IS NULL', [outputId]);
-    if (!rowCount) throw notFound('Output not found.');
-    await audit.log(db, { actorId, action: 'moderation.remove_output', targetType: 'output', targetId: outputId, details: { reason } });
-}
+const removeOutput = (actorId, outputId, reason) => require('./moderation').takeDown(actorId, 'output', outputId, reason);
 
 async function auditLog({ limit = 100, before }) {
     const { rows } = await db.query(

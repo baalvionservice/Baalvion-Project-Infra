@@ -11,12 +11,15 @@ const catalog = require('../registry/catalog');
 const jobs = require('../service/jobs');
 const wallet = require('../service/wallet');
 const developer = require('../service/developer');
+const files = require('../service/files');
+const config = require('../config/appConfig');
 const routing = require('../service/routing');
 const selection = require('../service/selection');
 const db = require('../db/pool');
 
 const router = express.Router();
-router.use(express.json({ limit: '64kb' }));
+const parseJson = express.json({ limit: '64kb' });
+router.use((req, res, next) => (req.path === '/uploads' ? next() : parseJson(req, res, next)));
 router.use(requireApiKey);
 
 const notFound = (res, message) => res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message } });
@@ -73,6 +76,24 @@ router.post('/generations', v.body(generationBody), async (req, res) => {
     });
     res.locals.jobId = job.id;
     ok(res, await jobs.view(job), replayed ? 200 : 202);
+});
+
+// Files for models that take one. The body is the file; they expire unless deleted sooner.
+router.post('/uploads', async (req, res) => {
+    const asked = req.get('X-Expires-In');
+    const ttl = asked === undefined ? config.limits.apiUploadTtlSec : Number(asked);
+    if (!Number.isInteger(ttl) || ttl < 300 || ttl > 30 * 86_400) {
+        return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'X-Expires-In is in seconds, from 300 (five minutes) to 2592000 (30 days).' } });
+    }
+    return ok(res, await files.upload(req.actor.userId, req, { source: 'api', expiresInSec: ttl }), 201);
+});
+router.get('/uploads', v.query(z.object({ kind: z.enum(['image', 'audio', 'video']).optional(), limit: z.coerce.number().int().min(1).max(100).default(50), before: z.string().datetime().optional() })),
+    async (req, res) => ok(res, await files.list(req.actor.userId, req.valid)));
+router.get('/uploads/:id', async (req, res) => (isUuid(req.params.id) ? ok(res, await files.get(req.actor.userId, req.params.id)) : notFound(res, 'File not found.')));
+router.delete('/uploads/:id', async (req, res) => {
+    if (!isUuid(req.params.id)) return notFound(res, 'File not found.');
+    await files.remove(req.actor.userId, req.params.id);
+    return ok(res, { deleted: true });
 });
 
 router.get('/generations', v.query(z.object({

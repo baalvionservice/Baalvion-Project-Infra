@@ -10,9 +10,12 @@ function sniff(buf) {
     if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WAVE') return { kind: 'audio', type: 'audio/wav', ext: 'wav' };
     if (ascii(0, 4) === 'OggS') return { kind: 'audio', type: 'audio/ogg', ext: 'ogg' };
     if (ascii(0, 3) === 'ID3' || (buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0)) return { kind: 'audio', type: 'audio/mpeg', ext: 'mp3' };
+    // EBML header naming a WebM document.
+    if (buf.readUInt32BE(0) === 0x1a45dfa3 && buf.includes('webm', 0, 'latin1')) return { kind: 'video', type: 'video/webm', ext: 'webm' };
     if (ascii(4, 8) === 'ftyp') {
         const brand = ascii(8, 12);
         if (/^M4A /.test(brand)) return { kind: 'audio', type: 'audio/mp4', ext: 'm4a' };
+        if (brand === 'qt  ') return { kind: 'video', type: 'video/quicktime', ext: 'mov' };
         return { kind: 'video', type: 'video/mp4', ext: 'mp4' };
     }
     if (ascii(0, 4) === 'glTF') return { kind: 'model3d', type: 'model/gltf-binary', ext: 'glb' };

@@ -8,6 +8,8 @@ const DEFAULTS = {
     signup_open: true,
     // Rupees per US dollar, entered by finance; only used to show contribution in one currency.
     usd_inr_rate: null,
+    // Terms staff have chosen to refuse in prompts and captions.
+    moderation_blocked_terms: [],
 };
 
 const TTL_MS = 10_000;
