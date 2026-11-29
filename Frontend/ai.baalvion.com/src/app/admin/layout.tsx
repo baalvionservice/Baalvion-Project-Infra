@@ -2,20 +2,24 @@
 
 import { Activity, BarChart3, Boxes, CreditCard, FileClock, Gauge, ShieldAlert, Tag, Users, Wrench } from 'lucide-react';
 import { DashboardShell } from '@/components/dashboard/shell';
+import { useIdentity } from '@/lib/auth/identity';
 
+// `who` mirrors the route guards in ai-service routes/v1.js. admin sees everything.
 const NAV = [
-  { href: '/admin', label: 'Overview', icon: Gauge },
-  { href: '/admin/users', label: 'Users', icon: Users },
-  { href: '/admin/jobs', label: 'Generations', icon: Activity },
-  { href: '/admin/models', label: 'Models & providers', icon: Boxes },
-  { href: '/admin/plans', label: 'Plans & pricing', icon: BarChart3 },
-  { href: '/admin/payments', label: 'Payments & refunds', icon: CreditCard },
-  { href: '/admin/coupons', label: 'Coupons', icon: Tag },
-  { href: '/admin/moderation', label: 'Moderation', icon: ShieldAlert },
-  { href: '/admin/settings', label: 'Settings', icon: Wrench },
-  { href: '/admin/audit', label: 'Audit log', icon: FileClock },
+  { href: '/admin', label: 'Overview', icon: Gauge, who: ['viewer', 'support', 'finance', 'moderator'] },
+  { href: '/admin/users', label: 'Users', icon: Users, who: ['support', 'finance', 'moderator'] },
+  { href: '/admin/jobs', label: 'Generations', icon: Activity, who: ['support', 'finance', 'moderator'] },
+  { href: '/admin/models', label: 'Models & providers', icon: Boxes, who: [] },
+  { href: '/admin/plans', label: 'Plans & pricing', icon: BarChart3, who: ['finance'] },
+  { href: '/admin/payments', label: 'Payments & refunds', icon: CreditCard, who: ['finance'] },
+  { href: '/admin/coupons', label: 'Coupons', icon: Tag, who: ['finance'] },
+  { href: '/admin/moderation', label: 'Moderation', icon: ShieldAlert, who: ['moderator'] },
+  { href: '/admin/settings', label: 'Settings', icon: Wrench, who: [] },
+  { href: '/admin/audit', label: 'Audit log', icon: FileClock, who: [] },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <DashboardShell nav={NAV} guard="staff">{children}</DashboardShell>;
+  const roles = useIdentity().me?.roles ?? [];
+  const nav = NAV.filter((n) => roles.includes('admin') || n.who.some((r) => roles.includes(r)));
+  return <DashboardShell nav={nav} guard="staff">{children}</DashboardShell>;
 }

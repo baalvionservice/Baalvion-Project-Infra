@@ -7,18 +7,17 @@ process.env.FAL_KEY = 'test-fal-key';
 process.env.RAZORPAY_KEY_ID = 'rzp_test_x';
 process.env.RAZORPAY_KEY_SECRET = 'rzp_secret';
 process.env.RAZORPAY_WEBHOOK_SECRET = 'whsec_rzp';
-process.env.BOOTSTRAP_ADMIN_SUBJECT = 'admin-subject';
 
 const request = require('supertest');
 const { db, resetSchema } = require('./helpers');
 const app = require('../index');
 const processor = require('../service/processor');
 
-function token(sub, { emailVerified = true } = {}) {
+function token(sub, { emailVerified = true, businesses, roles = [] } = {}) {
     const enc = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
     const now = Math.floor(Date.now() / 1000);
     const head = enc({ alg: 'RS256', typ: 'JWT' });
-    const body = enc({ sub, iss: 'baalvion-auth', aud: 'baalvion-platform', iat: now, exp: now + 600, jti: crypto.randomUUID(), sid: crypto.randomUUID(), org_id: 'org-1', email_verified: emailVerified, roles: [], permissions: [] });
+    const body = enc({ sub, iss: 'baalvion-auth', aud: 'baalvion-platform', iat: now, exp: now + 600, jti: crypto.randomUUID(), sid: crypto.randomUUID(), org_id: 'org-1', email_verified: emailVerified, roles, permissions: [], ...(businesses ? { businesses } : {}) });
     const sig = crypto.sign('RSA-SHA256', Buffer.from(`${head}.${body}`), privateKey).toString('base64url');
     return `Bearer ${head}.${body}.${sig}`;
 }
@@ -290,12 +289,12 @@ describe('billing', () => {
 describe('admin', () => {
     test('only staff reach the console', async () => {
         await request(app).get('/v1/admin/overview').set('Authorization', token('user-1')).expect(403);
-        const res = await request(app).get('/v1/admin/overview').set('Authorization', token('admin-subject')).expect(200);
+        const res = await request(app).get('/v1/admin/overview').set('Authorization', token('admin-subject', { businesses: { ai: 'admin' } })).expect(200);
         expect(res.body.data.users.total).toBeGreaterThan(0);
     });
 
     test('credit adjustments are audited and idempotent', async () => {
-        const admin = token('admin-subject');
+        const admin = token('admin-subject', { businesses: { ai: 'admin' } });
         const { rows: [u] } = await db.query("SELECT id FROM users WHERE platform_subject = 'user-1'");
         const body = { delta: 50, reason: 'goodwill', idempotencyKey: 'adj-0001', validDays: 30 };
         await request(app).post(`/v1/admin/users/${u.id}/credits`).set('Authorization', admin).send(body).expect(200);
@@ -305,9 +304,53 @@ describe('admin', () => {
     });
 
     test('an unpriced model can be priced and switched on', async () => {
-        const admin = token('admin-subject');
+        const admin = token('admin-subject', { businesses: { ai: 'admin' } });
         await request(app).patch('/v1/admin/models/birefnet').set('Authorization', admin).send({ enabled: true, creditsOverride: 2 }).expect(200);
         const res = await request(app).get('/v1/catalog/models/birefnet').expect(200);
         expect(res.body.data).toMatchObject({ available: true, pricing: { unit: 'request', creditsPerUnit: 2 } });
+    });
+});
+
+describe('staff roles come from the central grant', () => {
+    const as = (business, extra = {}) => token(`staff-${business ?? 'none'}-${Math.random()}`, { businesses: business ? { ai: business } : undefined, ...extra });
+
+    test('each role reaches exactly its own sections', async () => {
+        const viewer = as('viewer');
+        await request(app).get('/v1/admin/overview').set('Authorization', viewer).expect(200);
+        await request(app).get('/v1/admin/users').set('Authorization', viewer).expect(403);
+
+        const support = as('support');
+        await request(app).get('/v1/admin/users').set('Authorization', support).expect(200);
+        await request(app).get('/v1/admin/payments').set('Authorization', support).expect(403);
+
+        const finance = as('finance');
+        await request(app).get('/v1/admin/payments').set('Authorization', finance).expect(200);
+        await request(app).get('/v1/admin/models').set('Authorization', finance).expect(403);
+
+        const moderator = as('moderator');
+        await request(app).get('/v1/admin/moderation/outputs').set('Authorization', moderator).expect(200);
+        await request(app).get('/v1/admin/plans').set('Authorization', moderator).expect(403);
+
+        await request(app).get('/v1/admin/models').set('Authorization', as('admin')).expect(200);
+    });
+
+    test('a grant for another business gives nothing here', async () => {
+        await request(app).get('/v1/admin/overview').set('Authorization', token('trade-ops', { businesses: { trade: 'admin' } })).expect(403);
+    });
+
+    test('a company super_admin is always an admin', async () => {
+        await request(app).get('/v1/admin/models').set('Authorization', token('owner', { roles: ['super_admin'] })).expect(200);
+    });
+
+    test('an old local role row no longer grants anything', async () => {
+        const sub = 'legacy-local-admin';
+        await request(app).get('/v1/me').set('Authorization', token(sub)).expect(200);
+        await db.query("INSERT INTO user_roles (user_id, role) SELECT id, 'admin' FROM users WHERE platform_subject = $1", [sub]);
+        await request(app).get('/v1/admin/overview').set('Authorization', token(sub)).expect(403);
+    });
+
+    test('/me reports the role so the web app can show the console', async () => {
+        const res = await request(app).get('/v1/me').set('Authorization', as('finance')).expect(200);
+        expect(res.body.data.roles).toEqual(['finance']);
     });
 });

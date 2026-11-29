@@ -48,7 +48,16 @@ spine outage delays a report and never loses or duplicates one. Spine payment id
 - Baalvion AI can change its operational screens without touching the group console.
 - No cross-service database access; integration is through the spine contract and the token.
 
+- Staff roles have one source: the `ai` business grant in the token (`req.auth.businesses.ai`,
+  exposed by `@baalvion/auth-node`). A company `super_admin` is always an admin of Baalvion AI.
+  `ai.user_roles` is kept as history and no longer read.
+- The People screen gained a "Grant business" dialog and per-business revoke, which every
+  business (trade, jobs, IR, …) had been missing: grants were API-only before.
+
 ### Negative / Trade-offs
+- A grant or revocation applies when the person's access token is next issued, so revocation
+  takes up to the access-token lifetime (15 minutes). Same as every business on the platform; an
+  immediate cut-off needs the cross-service session revocation path that does not exist yet.
 - Staff use two URLs. Mitigated by the summary card and links between them.
 - The spine has no refund state (`INITIATED → AUTHORIZED → CAPTURED → SETTLED | FAILED`), so the
   group console shows Baalvion AI gross receipts; refunds remain authoritative in `ai.payments` and

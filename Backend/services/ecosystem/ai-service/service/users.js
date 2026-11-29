@@ -1,8 +1,6 @@
 'use strict';
 const db = require('../db/pool');
-const config = require('../config/appConfig');
 const wallet = require('./wallet');
-const audit = require('./audit');
 
 async function provision(subject) {
     const { rows } = await db.query(
@@ -11,17 +9,7 @@ async function provision(subject) {
          RETURNING id, status, display_name, created_at, (xmax = 0) AS created`,
         [subject],
     );
-    const user = rows[0];
-    if (user.created && config.bootstrapAdminSubject && subject === config.bootstrapAdminSubject) {
-        await db.query("INSERT INTO user_roles (user_id, role) VALUES ($1, 'admin') ON CONFLICT DO NOTHING", [user.id]);
-        await audit.log(db, { actorId: user.id, action: 'role.bootstrap', targetType: 'user', targetId: user.id, details: { role: 'admin' } });
-    }
-    return user;
-}
-
-async function rolesFor(userId) {
-    const { rows } = await db.query('SELECT role FROM user_roles WHERE user_id = $1 AND revoked_at IS NULL', [userId]);
-    return rows.map((r) => r.role);
+    return rows[0];
 }
 
 async function activeSubscription(q, userId) {
@@ -52,4 +40,4 @@ async function ensureFreeGrant(userId, emailVerified) {
     });
 }
 
-module.exports = { provision, rolesFor, activeSubscription, ensureFreeGrant };
+module.exports = { provision, activeSubscription, ensureFreeGrant };

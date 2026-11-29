@@ -13,7 +13,7 @@ const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
 async function jobsLoop() {
     while (!stopping) {
         let n = 0;
-        try { n = await processor.runOnce(); } catch (err) { console.error('[ai-worker] job loop', err.message); }
+        try { n = await processor.runOnce(); } catch (err) { console.error('[ai-worker] job loop', err.code || '', err.message); }
         if (n === 0) await sleep(config.worker.pollIntervalMs);
     }
 }
@@ -27,7 +27,7 @@ async function housekeepingLoop() {
             const expired = await db.tx((c) => wallet.expireDue(c));
             if (expired) console.log(`[ai-worker] expired ${expired} credit buckets`);
         } catch (err) {
-            console.error('[ai-worker] housekeeping', err.message);
+            console.error('[ai-worker] housekeeping', err.code || '', err.message);
         }
         await sleep(15_000);
     }

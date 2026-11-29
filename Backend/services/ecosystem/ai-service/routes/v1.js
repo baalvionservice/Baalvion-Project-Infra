@@ -159,12 +159,13 @@ router.delete('/developer/webhooks/:id', requireAuth, idParam(), async (req, res
 const staff = express.Router();
 staff.use(requireAuth);
 const finance = requireRole('finance');
+const viewer = requireRole('viewer', 'support', 'finance', 'moderator');
 const support = requireRole('support', 'finance', 'moderator');
 const moderator = requireRole('moderator');
 const adminOnly = requireRole();
 
-staff.get('/overview', support, async (req, res) => ok(res, await admin.overview()));
-staff.get('/health', support, async (req, res) => ok(res, await admin.systemHealth()));
+staff.get('/overview', viewer, async (req, res) => ok(res, await admin.overview()));
+staff.get('/health', viewer, async (req, res) => ok(res, await admin.systemHealth()));
 staff.get('/revenue', finance, v.query(z.object({ days: z.coerce.number().int().min(1).max(365).default(30) })), async (req, res) => ok(res, await admin.revenueSeries(req.valid.days)));
 staff.get('/costs', finance, v.query(z.object({ days: z.coerce.number().int().min(1).max(365).default(30) })), async (req, res) => ok(res, await admin.providerCosts(req.valid.days)));
 
@@ -173,10 +174,6 @@ staff.get('/users/:id', support, idParam(), async (req, res) => ok(res, await ad
 staff.post('/users/:id/status', adminOnly, idParam(), v.body(z.object({ status: z.enum(['ACTIVE', 'SUSPENDED', 'DEACTIVATED']), reason: z.string().trim().min(3).max(500) })), async (req, res) => {
     await admin.setUserStatus(req.actor.userId, req.params.id, req.body.status, req.body.reason);
     ok(res, { status: req.body.status });
-});
-staff.post('/users/:id/roles', adminOnly, idParam(), v.body(z.object({ role: z.enum(['admin', 'finance', 'support', 'moderator']), grant: z.boolean() })), async (req, res) => {
-    await admin.setRole(req.actor.userId, req.params.id, req.body.role, req.body.grant);
-    ok(res, { role: req.body.role, granted: req.body.grant });
 });
 staff.post('/users/:id/credits', finance, idParam(), v.body(z.object({
     delta: z.number().int().refine((n) => n !== 0 && Math.abs(n) <= 1_000_000, 'Between -1,000,000 and 1,000,000, not zero.'),

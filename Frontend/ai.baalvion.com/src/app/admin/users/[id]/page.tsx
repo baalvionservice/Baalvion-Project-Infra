@@ -8,12 +8,13 @@ import { Table, Td } from '@/components/admin/table';
 import { date, money } from '@/lib/format';
 import { Badge, Button, ErrorState, Field, Input, LoadingState, PageHeader, Select, Stat, useToast } from '@/components/ui';
 
+const CONSOLE = process.env.NEXT_PUBLIC_GROUP_CONSOLE_URL ?? 'https://admin.baalvion.com';
+
 interface Detail {
   user: { id: string; subject: string; status: string; createdAt: string };
   wallet: { available: number; held: number; bySource: Record<string, number> };
   jobs: { id: string; model_id: string; status: string; estimated_credits: number; charged_credits: number | null; error_code: string | null; created_at: string }[];
   payments: { id: string; purpose: string; amount_minor: number; currency: string; status: string; credits_granted: number; created_at: string }[];
-  roles: { role: string }[];
   ledger: { id: number; entry_type: string; amount: number; balance_after: number; reason: string; created_at: string }[];
 }
 
@@ -44,15 +45,9 @@ export default function AdminUser() {
     void reload();
   }
 
-  async function role(roleName: string, grant: boolean) {
-    const r = await api.post(`/admin/users/${id}/roles`, { role: roleName, grant });
-    if (!r.ok) return toast('error', r.error.message);
-    void reload();
-  }
 
   if (error) return <ErrorState message={error} />;
   if (!data) return <LoadingState rows={4} />;
-  const roles = data.roles.map((r) => r.role);
   return (
     <>
       <PageHeader eyebrow="User" title={data.user.id} description={`Platform subject ${data.user.subject} · joined ${date(data.user.createdAt)}`}
@@ -61,12 +56,8 @@ export default function AdminUser() {
         <Stat label="Available credits" value={data.wallet.available.toLocaleString('en-IN')} hint={`${data.wallet.held} held`} />
         <Stat label="Status" value={<Badge tone={data.user.status === 'ACTIVE' ? 'ok' : 'danger'}>{data.user.status}</Badge>} />
         <div className="card p-5">
-          <p className="eyebrow mb-2">Roles</p>
-          <div className="flex flex-wrap gap-1.5">
-            {['admin', 'finance', 'support', 'moderator'].map((r) => (
-              <button key={r} type="button" onClick={() => role(r, !roles.includes(r))} className={`focus-ring rounded-[2px] border px-2.5 py-0.5 text-xs ${roles.includes(r) ? 'border-iris bg-iris/10 text-iris' : 'border-line text-muted hover:text-foreground'}`}>{r}</button>
-            ))}
-          </div>
+          <p className="eyebrow mb-2">Staff access</p>
+          <p className="text-sm text-muted">Staff roles are granted centrally in <a href={`${CONSOLE}/people`} className="text-foreground underline underline-offset-2" target="_blank" rel="noreferrer">admin.baalvion.com → People</a>, business &ldquo;Baalvion AI&rdquo;.</p>
         </div>
       </div>
 

@@ -13,13 +13,23 @@ const verify = createAuthMiddleware({
     staticPublicKey: config.jwt.publicKey,
 });
 
+// Staff roles come only from the central business grant (admin.baalvion.com -> People ->
+// business "ai"), carried in the token. A company super_admin is always an admin here, so the
+// owner can never be locked out of their own product.
+const STAFF_ROLES = new Set(['viewer', 'support', 'moderator', 'finance', 'admin']);
+function rolesFromToken(auth) {
+    if ((auth.roles || []).includes('super_admin')) return ['admin'];
+    const granted = auth.businesses?.ai;
+    return STAFF_ROLES.has(granted) ? [granted] : [];
+}
+
 async function attachActor(req) {
     const user = await users.provision(req.auth.userId);
     if (user.status !== 'ACTIVE') throw forbidden('This account is not active. Contact support.');
     req.actor = {
         userId: user.id,
         subject: req.auth.userId,
-        roles: await users.rolesFor(user.id),
+        roles: rolesFromToken(req.auth),
         emailVerified: req.auth.emailVerified,
         via: 'session',
     };
@@ -59,4 +69,4 @@ const requireRole = (...roles) => (req, res, next) => {
     return next();
 };
 
-module.exports = { requireAuth, optionalAuth, requireVerifiedEmail, requireRole };
+module.exports = { requireAuth, optionalAuth, requireVerifiedEmail, requireRole, rolesFromToken };

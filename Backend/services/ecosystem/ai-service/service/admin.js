@@ -67,25 +67,23 @@ async function listUsers({ q, limit = 50, offset = 0 }) {
         `SELECT u.id, u.platform_subject, u.display_name, u.status, u.created_at,
             (SELECT COALESCE(SUM(remaining), 0) FROM credit_buckets b WHERE b.user_id = u.id AND b.remaining > 0 AND (b.expires_at IS NULL OR b.expires_at > now()))::bigint AS credits,
             (SELECT COUNT(*) FROM generation_jobs j WHERE j.user_id = u.id)::int AS jobs,
-            (SELECT plan_code FROM subscriptions s WHERE s.user_id = u.id AND s.status = 'active' LIMIT 1) AS plan,
-            ARRAY(SELECT role FROM user_roles r WHERE r.user_id = u.id AND r.revoked_at IS NULL) AS roles
+            (SELECT plan_code FROM subscriptions s WHERE s.user_id = u.id AND s.status = 'active' LIMIT 1) AS plan
          FROM users u ${where} ORDER BY u.created_at DESC LIMIT $1 OFFSET $2`,
         args,
     );
-    return rows.map((r) => ({ id: r.id, subject: r.platform_subject, displayName: r.display_name, status: r.status, createdAt: r.created_at, credits: r.credits, jobs: r.jobs, plan: r.plan || 'free', roles: r.roles }));
+    return rows.map((r) => ({ id: r.id, subject: r.platform_subject, displayName: r.display_name, status: r.status, createdAt: r.created_at, credits: r.credits, jobs: r.jobs, plan: r.plan || 'free' }));
 }
 
 async function userDetail(userId) {
     const { rows: [u] } = await db.query('SELECT * FROM users WHERE id = $1', [userId]);
     if (!u) throw notFound('User not found.');
-    const [w, { rows: jobs }, { rows: payments }, { rows: roles }, { rows: ledger }] = await Promise.all([
+    const [w, { rows: jobs }, { rows: payments }, { rows: ledger }] = await Promise.all([
         wallet.summary(db, userId),
         db.query('SELECT id, model_id, status, estimated_credits, charged_credits, error_code, created_at FROM generation_jobs WHERE user_id = $1 ORDER BY created_at DESC LIMIT 25', [userId]),
         db.query('SELECT id, purpose, reference, amount_minor, currency, status, refunded_minor, credits_granted, created_at FROM payments WHERE user_id = $1 ORDER BY created_at DESC LIMIT 25', [userId]),
-        db.query('SELECT role, granted_at FROM user_roles WHERE user_id = $1 AND revoked_at IS NULL', [userId]),
         db.query('SELECT id, entry_type, amount, balance_after, reason, created_at FROM credit_ledger WHERE user_id = $1 ORDER BY id DESC LIMIT 25', [userId]),
     ]);
-    return { user: { id: u.id, subject: u.platform_subject, displayName: u.display_name, status: u.status, createdAt: u.created_at }, wallet: w, jobs, payments, roles, ledger };
+    return { user: { id: u.id, subject: u.platform_subject, displayName: u.display_name, status: u.status, createdAt: u.created_at }, wallet: w, jobs, payments, ledger };
 }
 
 async function setUserStatus(actorId, userId, status, reason) {
@@ -93,16 +91,6 @@ async function setUserStatus(actorId, userId, status, reason) {
     const { rowCount } = await db.query('UPDATE users SET status = $2, updated_at = now() WHERE id = $1', [userId, status]);
     if (!rowCount) throw notFound('User not found.');
     await audit.log(db, { actorId, action: 'user.status', targetType: 'user', targetId: userId, details: { status, reason } });
-}
-
-async function setRole(actorId, userId, role, grant) {
-    if (actorId === userId && !grant) throw badRequest('You cannot revoke your own role.');
-    if (grant) {
-        await db.query('INSERT INTO user_roles (user_id, role, granted_by) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING', [userId, role, actorId]);
-    } else {
-        await db.query('UPDATE user_roles SET revoked_at = now(), revoked_by = $3 WHERE user_id = $1 AND role = $2 AND revoked_at IS NULL', [userId, role, actorId]);
-    }
-    await audit.log(db, { actorId, action: grant ? 'role.grant' : 'role.revoke', targetType: 'user', targetId: userId, details: { role } });
 }
 
 async function adjustCredits(actorId, userId, { delta, reason, idempotencyKey, validDays }) {
@@ -330,7 +318,7 @@ async function systemHealth() {
 }
 
 module.exports = {
-    overview, revenueSeries, providerCosts, listUsers, userDetail, setUserStatus, setRole, adjustCredits, listJobs, queueHealth,
+    overview, revenueSeries, providerCosts, listUsers, userDetail, setUserStatus, adjustCredits, listJobs, queueHealth,
     models, updateModel, providerStatus, updateProvider, updateSettings, plans, updatePlan, updatePack, listPayments, listSubscriptions,
     listCoupons, createCoupon, setCouponActive, recentOutputs, removeOutput, auditLog, systemHealth,
 };

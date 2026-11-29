@@ -38,7 +38,6 @@ const config = {
     },
     // 32-byte hex key for AES-256-GCM (developer webhook secrets). Required in production.
     secretsKey: process.env.SECRETS_KEY || '',
-    bootstrapAdminSubject: process.env.BOOTSTRAP_ADMIN_SUBJECT || '',
     requireEmailVerification: bool(process.env.REQUIRE_EMAIL_VERIFICATION, true),
     fal: {
         key: process.env.FAL_KEY || '',

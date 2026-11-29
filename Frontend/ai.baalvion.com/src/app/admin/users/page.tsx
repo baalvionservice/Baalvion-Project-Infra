@@ -7,7 +7,7 @@ import { Table, Td } from '@/components/admin/table';
 import { date } from '@/lib/format';
 import { Badge, ErrorState, Input, LoadingState, PageHeader } from '@/components/ui';
 
-interface U { id: string; subject: string; displayName: string | null; status: string; createdAt: string; credits: number; jobs: number; plan: string; roles: string[] }
+interface U { id: string; subject: string; displayName: string | null; status: string; createdAt: string; credits: number; jobs: number; plan: string }
 
 export default function AdminUsers() {
   const [q, setQ] = useState('');
@@ -21,7 +21,7 @@ export default function AdminUsers() {
         <Table head={['Account', 'Plan', 'Credits', 'Generations', 'Status', 'Joined']} empty={!data.length}>
           {data.map((u) => (
             <tr key={u.id}>
-              <Td><Link href={`/admin/users/${u.id}`} className="font-mono text-xs text-accent hover:underline">{u.id.slice(0, 8)}</Link> <span className="text-xs text-muted">sub {u.subject}</span> {u.roles.map((r) => <Badge key={r} tone="iris" className="ml-1">{r}</Badge>)}</Td>
+              <Td><Link href={`/admin/users/${u.id}`} className="font-mono text-xs text-accent hover:underline">{u.id.slice(0, 8)}</Link> <span className="text-xs text-muted">sub {u.subject}</span></Td>
               <Td className="capitalize">{u.plan}</Td>
               <Td className="tabular-nums">{Number(u.credits).toLocaleString('en-IN')}</Td>
               <Td className="tabular-nums">{u.jobs}</Td>
