@@ -1,0 +1,112 @@
+'use strict';
+const crypto = require('node:crypto');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const config = require('../config/appConfig');
+
+const cfg = config.storage;
+let s3 = null;
+
+function client() {
+    if (s3) return s3;
+    const { S3Client } = require('@aws-sdk/client-s3');
+    s3 = new S3Client({
+        region: cfg.region,
+        endpoint: cfg.endpoint || undefined,
+        forcePathStyle: cfg.forcePathStyle,
+        credentials: cfg.accessKeyId ? { accessKeyId: cfg.accessKeyId, secretAccessKey: cfg.secretAccessKey } : undefined,
+    });
+    return s3;
+}
+
+const localPath = (key) => {
+    const root = path.resolve(cfg.localDir);
+    const p = path.resolve(root, key);
+    if (!p.startsWith(root + path.sep)) throw new Error('storage key escapes root');
+    return p;
+};
+
+async function put(key, body, contentType) {
+    if (cfg.driver === 's3') {
+        const { PutObjectCommand } = require('@aws-sdk/client-s3');
+        await client().send(new PutObjectCommand({ Bucket: cfg.bucket, Key: key, Body: body, ContentType: contentType }));
+        return;
+    }
+    const p = localPath(key);
+    await fs.mkdir(path.dirname(p), { recursive: true });
+    await fs.writeFile(p, body);
+}
+
+async function read(key) {
+    if (cfg.driver === 's3') {
+        const { GetObjectCommand } = require('@aws-sdk/client-s3');
+        const out = await client().send(new GetObjectCommand({ Bucket: cfg.bucket, Key: key }));
+        return Buffer.from(await out.Body.transformToByteArray());
+    }
+    return fs.readFile(localPath(key));
+}
+
+// Local driver: links are HMAC-signed tokens served by GET /v1/files/:token.
+const signingKey = () => crypto.createHash('sha256').update(`storage:${config.secretsKey || 'dev-only-key'}`).digest();
+
+function signLocal(key, ttlSec, filename) {
+    const payload = Buffer.from(JSON.stringify({ k: key, e: Math.floor(Date.now() / 1000) + ttlSec, f: filename || null })).toString('base64url');
+    const sig = crypto.createHmac('sha256', signingKey()).update(payload).digest('base64url');
+    return `${payload}.${sig}`;
+}
+
+function verifyLocal(token) {
+    const [payload, sig] = String(token).split('.');
+    if (!payload || !sig) return null;
+    const expected = crypto.createHmac('sha256', signingKey()).update(payload).digest('base64url');
+    const a = Buffer.from(sig);
+    const b = Buffer.from(expected);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString());
+    if (data.e < Date.now() / 1000) return null;
+    return { key: data.k, filename: data.f };
+}
+
+async function signedUrl(key, { ttlSec = cfg.signedUrlTtlSec, filename } = {}) {
+    if (cfg.driver === 's3') {
+        const { GetObjectCommand } = require('@aws-sdk/client-s3');
+        const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
+        return getSignedUrl(client(), new GetObjectCommand({
+            Bucket: cfg.bucket,
+            Key: key,
+            ...(filename ? { ResponseContentDisposition: `attachment; filename="${filename.replace(/[^\w.-]/g, '_')}"` } : {}),
+        }), { expiresIn: ttlSec });
+    }
+    return `${config.publicUrl}/v1/files/${signLocal(key, ttlSec, filename)}`;
+}
+
+// A URL the provider can fetch the input from. S3 presigns; a local disk is invisible to fal,
+// so small inputs travel inline as a data URI.
+async function providerUrl(key, contentType) {
+    if (cfg.driver === 's3') return signedUrl(key, { ttlSec: 3600 });
+    const buf = await read(key);
+    return `data:${contentType};base64,${buf.toString('base64')}`;
+}
+
+const ALLOWED_SOURCE = (host) => host === 'fal.media' || host.endsWith('.fal.media');
+
+// Copy a provider output into our storage. Provider URLs are public and expire, so nothing is
+// served from them after the job completes.
+async function fetchToBuffer(url, maxBytes = cfg.maxOutputBytes) {
+    const u = new URL(url);
+    if (u.protocol !== 'https:' || !ALLOWED_SOURCE(u.hostname)) throw new Error(`refusing to fetch output from ${u.hostname}`);
+    const res = await fetch(u, { redirect: 'error', signal: AbortSignal.timeout(120_000) });
+    if (!res.ok) throw new Error(`output fetch ${res.status}`);
+    const declared = Number(res.headers.get('content-length') || 0);
+    if (declared > maxBytes) throw new Error('output too large');
+    const chunks = [];
+    let total = 0;
+    for await (const chunk of res.body) {
+        total += chunk.length;
+        if (total > maxBytes) throw new Error('output too large');
+        chunks.push(chunk);
+    }
+    return Buffer.concat(chunks);
+}
+
+module.exports = { put, read, signedUrl, providerUrl, verifyLocal, fetchToBuffer, driver: cfg.driver };

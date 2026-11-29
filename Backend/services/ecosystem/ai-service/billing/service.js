@@ -1,0 +1,285 @@
+'use strict';
+const db = require('../db/pool');
+const razorpay = require('./razorpay');
+const wallet = require('../service/wallet');
+const audit = require('../service/audit');
+const users = require('../service/users');
+const { badRequest, notFound, conflict, unavailable } = require('../utils/errors');
+
+const requireRazorpay = () => {
+    if (!razorpay.isConfigured()) throw unavailable('Payments are not switched on yet.', 'PAYMENTS_NOT_CONFIGURED');
+};
+
+async function catalogue() {
+    const [{ rows: plans }, { rows: packs }] = await Promise.all([
+        db.query('SELECT code, name, price_minor, currency, billing_interval, monthly_credits, features, razorpay_plan_id IS NOT NULL AS purchasable FROM plans WHERE active AND is_public ORDER BY sort_order'),
+        db.query('SELECT code, name, credits, price_minor, currency, valid_days FROM credit_packs WHERE active ORDER BY sort_order'),
+    ]);
+    return {
+        paymentsEnabled: razorpay.isConfigured(),
+        plans: plans.map((p) => ({
+            code: p.code, name: p.name, priceMinor: p.price_minor, currency: p.currency, interval: p.billing_interval,
+            monthlyCredits: p.monthly_credits, features: p.features, purchasable: p.purchasable && razorpay.isConfigured(),
+        })),
+        packs: packs.map((p) => ({ code: p.code, name: p.name, credits: p.credits, priceMinor: p.price_minor, currency: p.currency, validDays: p.valid_days })),
+    };
+}
+
+// ---- credit packs ----------------------------------------------------------------------
+
+async function startPackCheckout(actor, packCode) {
+    requireRazorpay();
+    const { rows: [pack] } = await db.query('SELECT * FROM credit_packs WHERE code = $1 AND active', [packCode]);
+    if (!pack) throw notFound('That credit pack is not available.');
+    const { rows: [payment] } = await db.query(
+        `INSERT INTO payments (user_id, provider, purpose, reference, amount_minor, currency, status)
+         VALUES ($1, 'razorpay', 'credit_pack', $2, $3, $4, 'created') RETURNING id`,
+        [actor.userId, pack.code, pack.price_minor, pack.currency],
+    );
+    const order = await razorpay.createOrder({
+        amountMinor: Number(pack.price_minor), currency: pack.currency, receipt: payment.id.replace(/-/g, '').slice(0, 40),
+        notes: { payment_id: payment.id, user_id: actor.userId, pack: pack.code },
+    });
+    await db.query('UPDATE payments SET provider_order_id = $2, updated_at = now() WHERE id = $1', [payment.id, order.id]);
+    return { paymentId: payment.id, keyId: razorpay.keyId(), orderId: order.id, amountMinor: Number(pack.price_minor), currency: pack.currency, description: pack.name };
+}
+
+// The one place a pack payment turns into credits. Called from the checkout callback and the
+// webhook; whichever arrives second finds the payment already captured and does nothing.
+async function fulfilPackPayment(orderId, providerPayment) {
+    return db.tx(async (c) => {
+        const { rows: [p] } = await c.query("SELECT * FROM payments WHERE provider = 'razorpay' AND provider_order_id = $1 FOR UPDATE", [orderId]);
+        if (!p) throw notFound('Unknown order.');
+        if (p.status === 'captured' || p.status === 'refunded' || p.status === 'partially_refunded') return { payment: p, alreadyFulfilled: true };
+        if (Number(providerPayment.amount) !== Number(p.amount_minor) || providerPayment.currency !== p.currency.trim()) {
+            await c.query("UPDATE payments SET status = 'failed', failure_reason = 'amount mismatch', updated_at = now() WHERE id = $1", [p.id]);
+            await audit.log(c, { action: 'payment.amount_mismatch', targetType: 'payment', targetId: p.id, details: { expected: p.amount_minor, got: providerPayment.amount } });
+            throw conflict('The payment amount does not match the order.', 'AMOUNT_MISMATCH');
+        }
+        const { rows: [pack] } = await c.query('SELECT credits, valid_days, name FROM credit_packs WHERE code = $1', [p.reference]);
+        const expiresAt = pack.valid_days ? new Date(Date.now() + pack.valid_days * 86_400_000) : null;
+        await wallet.grant(c, {
+            userId: p.user_id, credits: pack.credits, source: 'purchase', expiresAt,
+            originRef: `payment:${p.id}`, reason: `Purchased ${pack.name}`,
+        });
+        const { rows: [updated] } = await c.query(
+            `UPDATE payments SET status = 'captured', provider_payment_id = $2, credits_granted = $3, updated_at = now() WHERE id = $1 RETURNING *`,
+            [p.id, providerPayment.id, pack.credits],
+        );
+        await c.query("INSERT INTO notifications (user_id, kind, title, body, link) VALUES ($1, 'billing.credits_added', $2, NULL, '/dashboard/credits')",
+            [p.user_id, `${pack.credits.toLocaleString('en-IN')} credits added`]);
+        return { payment: updated, alreadyFulfilled: false };
+    });
+}
+
+async function confirmPackCheckout(actor, { orderId, paymentId, signature }) {
+    requireRazorpay();
+    const { rows: [p] } = await db.query("SELECT user_id FROM payments WHERE provider = 'razorpay' AND provider_order_id = $1", [orderId]);
+    if (!p || p.user_id !== actor.userId) throw notFound('Unknown order.');
+    if (!razorpay.verifyPaymentSignature(orderId, paymentId, signature)) throw badRequest('Payment signature did not verify.');
+    // The signature proves the browser saw a payment; the API call proves it settled.
+    let payment = await razorpay.fetchPayment(paymentId);
+    if (payment.order_id !== orderId) throw badRequest('Payment does not belong to this order.');
+    if (payment.status === 'authorized') payment = await razorpay.capturePayment(paymentId, payment.amount, payment.currency);
+    if (payment.status !== 'captured') throw conflict(`Payment is ${payment.status}, not captured.`, 'PAYMENT_NOT_CAPTURED');
+    const r = await fulfilPackPayment(orderId, payment);
+    return { status: r.payment.status, creditsGranted: r.payment.credits_granted };
+}
+
+// ---- subscriptions ---------------------------------------------------------------------
+
+async function startSubscription(actor, planCode) {
+    requireRazorpay();
+    const { rows: [plan] } = await db.query('SELECT * FROM plans WHERE code = $1 AND active', [planCode]);
+    if (!plan || plan.billing_interval === 'none') throw notFound('That plan cannot be subscribed to online.');
+    if (!plan.razorpay_plan_id) throw unavailable('This plan is not connected to Razorpay yet.', 'PLAN_NOT_CONNECTED');
+    if (await users.activeSubscription(db, actor.userId)) throw conflict('You already have an active subscription. Cancel it before choosing another plan.', 'ALREADY_SUBSCRIBED');
+
+    // Clear an abandoned checkout so the one-live-subscription index does not block a retry.
+    await db.query("UPDATE subscriptions SET status = 'expired', updated_at = now() WHERE user_id = $1 AND status = 'created'", [actor.userId]);
+    const sub = await razorpay.createSubscription({
+        planId: plan.razorpay_plan_id,
+        totalCount: plan.billing_interval === 'year' ? 10 : 120,
+        notes: { user_id: actor.userId, plan: plan.code },
+    });
+    await db.query(
+        `INSERT INTO subscriptions (user_id, plan_code, provider, provider_subscription_id, status) VALUES ($1, $2, 'razorpay', $3, 'created')`,
+        [actor.userId, plan.code, sub.id],
+    );
+    return { keyId: razorpay.keyId(), subscriptionId: sub.id, planName: plan.name };
+}
+
+const fromEpoch = (s) => (s ? new Date(Number(s) * 1000) : null);
+
+async function applySubscriptionState(c, entity) {
+    const { rows: [sub] } = await c.query(
+        `UPDATE subscriptions SET status = $2, current_period_start = COALESCE($3, current_period_start),
+            current_period_end = COALESCE($4, current_period_end), updated_at = now()
+         WHERE provider = 'razorpay' AND provider_subscription_id = $1 RETURNING *`,
+        [entity.id, entity.status, fromEpoch(entity.current_start), fromEpoch(entity.current_end)],
+    );
+    return sub || null;
+}
+
+// Grants one billing period of credits. Keyed on the provider payment id so a redelivered
+// `subscription.charged` cannot pay out twice.
+async function grantPeriod(c, sub, providerPayment) {
+    const { rows: [plan] } = await c.query('SELECT name, monthly_credits, price_minor, currency FROM plans WHERE code = $1', [sub.plan_code]);
+    await c.query(
+        `INSERT INTO payments (user_id, provider, purpose, reference, provider_payment_id, amount_minor, currency, status, credits_granted)
+         VALUES ($1, 'razorpay', 'subscription', $2, $3, $4, $5, 'captured', $6) ON CONFLICT (provider, provider_payment_id) DO NOTHING`,
+        [sub.user_id, sub.id, providerPayment.id, providerPayment.amount, providerPayment.currency, plan.monthly_credits],
+    );
+    if (plan.monthly_credits <= 0) return;
+    // Subscription credits last until the period ends (plus a day's grace for renewal lag).
+    const end = sub.current_period_end ? new Date(new Date(sub.current_period_end).getTime() + 86_400_000) : new Date(Date.now() + 32 * 86_400_000);
+    await wallet.grant(c, {
+        userId: sub.user_id, credits: plan.monthly_credits, source: 'subscription', expiresAt: end,
+        originRef: `sub:${sub.id}:${providerPayment.id}`, reason: `${plan.name} plan credits`,
+    });
+}
+
+async function confirmSubscription(actor, { subscriptionId, paymentId, signature }) {
+    requireRazorpay();
+    const { rows: [own] } = await db.query("SELECT user_id FROM subscriptions WHERE provider = 'razorpay' AND provider_subscription_id = $1", [subscriptionId]);
+    if (!own || own.user_id !== actor.userId) throw notFound('Unknown subscription.');
+    if (!razorpay.verifySubscriptionSignature(paymentId, subscriptionId, signature)) throw badRequest('Payment signature did not verify.');
+    const [entity, payment] = await Promise.all([razorpay.fetchSubscription(subscriptionId), razorpay.fetchPayment(paymentId)]);
+    return db.tx(async (c) => {
+        const sub = await applySubscriptionState(c, entity);
+        if (payment.status === 'captured' && ['active', 'authenticated'].includes(entity.status)) await grantPeriod(c, sub, payment);
+        return { status: sub.status };
+    });
+}
+
+async function cancelSubscription(actor) {
+    requireRazorpay();
+    const sub = await users.activeSubscription(db, actor.userId);
+    if (!sub) throw notFound('You have no active subscription.');
+    const entity = await razorpay.cancelSubscription(sub.provider_subscription_id, true);
+    await db.tx(async (c) => {
+        await c.query('UPDATE subscriptions SET cancel_at_period_end = true, updated_at = now() WHERE id = $1', [sub.id]);
+        if (entity?.status) await applySubscriptionState(c, entity);
+        await audit.log(c, { actorId: actor.userId, action: 'subscription.cancel', targetType: 'subscription', targetId: sub.id });
+    });
+    return { cancelAtPeriodEnd: true, currentPeriodEnd: sub.current_period_end };
+}
+
+// ---- webhooks --------------------------------------------------------------------------
+
+async function handleWebhook(eventId, event) {
+    const { rowCount } = await db.query(
+        "INSERT INTO webhook_events (provider, event_id, event_type) VALUES ('razorpay', $1, $2) ON CONFLICT DO NOTHING",
+        [eventId, event.event],
+    );
+    if (!rowCount) {
+        const { rows: [prev] } = await db.query("SELECT processed_at FROM webhook_events WHERE provider = 'razorpay' AND event_id = $1", [eventId]);
+        if (prev?.processed_at) return { duplicate: true };
+    }
+    try {
+        await dispatch(event);
+        await db.query("UPDATE webhook_events SET processed_at = now(), error = NULL WHERE provider = 'razorpay' AND event_id = $1", [eventId]);
+        return { duplicate: false };
+    } catch (err) {
+        await db.query("UPDATE webhook_events SET error = $2 WHERE provider = 'razorpay' AND event_id = $1", [eventId, String(err.message).slice(0, 500)]);
+        throw err;
+    }
+}
+
+async function dispatch(event) {
+    const payment = event.payload?.payment?.entity;
+    const subscription = event.payload?.subscription?.entity;
+    const refund = event.payload?.refund?.entity;
+
+    switch (event.event) {
+        case 'payment.captured':
+        case 'order.paid': {
+            if (!payment?.order_id) return;
+            const { rows: [p] } = await db.query("SELECT purpose FROM payments WHERE provider = 'razorpay' AND provider_order_id = $1", [payment.order_id]);
+            if (p?.purpose === 'credit_pack') await fulfilPackPayment(payment.order_id, payment);
+            return;
+        }
+        case 'payment.failed': {
+            if (!payment?.order_id) return;
+            await db.query(
+                "UPDATE payments SET status = 'failed', failure_reason = $2, updated_at = now() WHERE provider = 'razorpay' AND provider_order_id = $1 AND status = 'created'",
+                [payment.order_id, payment.error_description || payment.error_code || 'failed'],
+            );
+            return;
+        }
+        case 'subscription.authenticated':
+        case 'subscription.activated':
+        case 'subscription.pending':
+        case 'subscription.halted':
+        case 'subscription.cancelled':
+        case 'subscription.completed':
+        case 'subscription.paused':
+        case 'subscription.resumed': {
+            if (!subscription) return;
+            const status = subscription.status === 'paused' ? 'halted' : subscription.status;
+            await db.tx((c) => applySubscriptionState(c, { ...subscription, status }));
+            return;
+        }
+        case 'subscription.charged': {
+            if (!subscription || !payment) return;
+            await db.tx(async (c) => {
+                const sub = await applySubscriptionState(c, subscription);
+                if (sub) await grantPeriod(c, sub, payment);
+            });
+            return;
+        }
+        case 'refund.processed': {
+            if (!refund?.payment_id) return;
+            await applyRefund(refund.payment_id, Number(refund.amount), `refund:${refund.id}`);
+            return;
+        }
+        default:
+    }
+}
+
+// Credits that came with a refunded payment are taken back in proportion, up to what is unspent.
+async function applyRefund(providerPaymentId, refundMinor, refundRef, actorId = null) {
+    return db.tx(async (c) => {
+        const { rows: [p] } = await c.query("SELECT * FROM payments WHERE provider = 'razorpay' AND provider_payment_id = $1 FOR UPDATE", [providerPaymentId]);
+        if (!p) return { applied: false };
+        const seen = await c.query('SELECT 1 FROM audit_logs WHERE action = $1 AND target_id = $2', ['payment.refund_applied', refundRef]);
+        if (seen.rows.length) return { applied: false, duplicate: true };
+        const refunded = Math.min(Number(p.amount_minor), Number(p.refunded_minor) + refundMinor);
+        const status = refunded >= Number(p.amount_minor) ? 'refunded' : 'partially_refunded';
+        await c.query('UPDATE payments SET refunded_minor = $2, status = $3, updated_at = now() WHERE id = $1', [p.id, refunded, status]);
+        const credits = p.amount_minor > 0 ? Math.ceil((p.credits_granted * refundMinor) / Number(p.amount_minor)) : 0;
+        const originRef = p.purpose === 'credit_pack' ? `payment:${p.id}` : `sub:${p.reference}:${p.provider_payment_id}`;
+        const r = credits > 0 ? await wallet.revokeBucket(c, { userId: p.user_id, originRef, reason: 'Payment refunded', actorId, maxCredits: credits }) : { revoked: 0 };
+        await audit.log(c, { actorId, action: 'payment.refund_applied', targetType: 'refund', targetId: refundRef, details: { paymentId: p.id, refundMinor, creditsRevoked: r.revoked } });
+        return { applied: true, creditsRevoked: r.revoked };
+    });
+}
+
+async function adminRefund(actorId, paymentId, amountMinor, reason) {
+    requireRazorpay();
+    const { rows: [p] } = await db.query('SELECT * FROM payments WHERE id = $1', [paymentId]);
+    if (!p || p.status === 'created' || p.status === 'failed') throw notFound('No captured payment with that id.');
+    const remaining = Number(p.amount_minor) - Number(p.refunded_minor);
+    const amount = amountMinor ?? remaining;
+    if (!Number.isInteger(amount) || amount <= 0 || amount > remaining) throw badRequest(`Refund must be between 1 and ${remaining}.`);
+    const refund = await razorpay.refundPayment(p.provider_payment_id, amount, { reason: String(reason).slice(0, 200), by: actorId });
+    // Applied now rather than waiting for refund.processed; the webhook then finds it done.
+    return applyRefund(p.provider_payment_id, amount, `refund:${refund.id}`, actorId);
+}
+
+async function history(userId) {
+    const { rows } = await db.query(
+        `SELECT id, purpose, reference, amount_minor, currency, status, refunded_minor, credits_granted, created_at
+         FROM payments WHERE user_id = $1 AND status <> 'created' ORDER BY created_at DESC LIMIT 100`,
+        [userId],
+    );
+    return rows.map((r) => ({
+        id: r.id, purpose: r.purpose, reference: r.reference, amountMinor: r.amount_minor, currency: r.currency.trim(),
+        status: r.status, refundedMinor: r.refunded_minor, creditsGranted: r.credits_granted, createdAt: r.created_at,
+    }));
+}
+
+module.exports = {
+    catalogue, startPackCheckout, confirmPackCheckout, fulfilPackPayment, startSubscription, confirmSubscription,
+    cancelSubscription, handleWebhook, applyRefund, adminRefund, history,
+};

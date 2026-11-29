@@ -1,0 +1,91 @@
+'use strict';
+require('dotenv').config({ quiet: true });
+
+const list = (v, f = []) => (v ? v.split(',').map((s) => s.trim()).filter(Boolean) : f);
+const bool = (v, f = false) => (v === undefined || v === '' ? f : /^(1|true|yes|on)$/i.test(String(v)));
+const num = (v, f) => (v === undefined || v === '' ? f : Number(v));
+
+const env = process.env.NODE_ENV || 'development';
+const isProd = env === 'production';
+
+const schema = process.env.DB_SCHEMA || 'ai';
+if (!/^[a-z_][a-z0-9_]*$/.test(schema)) throw new Error(`DB_SCHEMA "${schema}" is not a safe identifier`);
+
+const config = {
+    env,
+    isProd,
+    isTest: env === 'test',
+    port: num(process.env.PORT, 3112),
+    publicUrl: process.env.PUBLIC_URL || 'http://localhost:3112',
+    siteUrl: process.env.SITE_URL || 'http://localhost:3113',
+    corsOrigins: list(process.env.CORS_ORIGINS, ['http://localhost:3113']),
+    db: {
+        connectionString: process.env.DATABASE_URL || null,
+        host: process.env.DB_HOST || 'localhost',
+        port: num(process.env.DB_PORT, 5432),
+        name: process.env.DB_NAME || 'baalvion_db',
+        user: process.env.DB_USER || 'baalvion',
+        password: process.env.DB_PASSWORD || '',
+        ssl: bool(process.env.DB_SSL, false),
+        poolMax: num(process.env.DB_POOL_MAX, 15),
+        schema,
+    },
+    jwt: {
+        publicKey: require('@baalvion/auth-node').requireEnv('JWT_PUBLIC_KEY').replace(/\\n/g, '\n'),
+        issuer: process.env.JWT_ISSUER || 'baalvion-auth',
+        audience: process.env.JWT_AUDIENCE || 'baalvion-platform',
+        jwksUri: process.env.BAALVION_JWKS_URI || process.env.JWKS_URI || null,
+    },
+    // 32-byte hex key for AES-256-GCM (developer webhook secrets). Required in production.
+    secretsKey: process.env.SECRETS_KEY || '',
+    bootstrapAdminSubject: process.env.BOOTSTRAP_ADMIN_SUBJECT || '',
+    requireEmailVerification: bool(process.env.REQUIRE_EMAIL_VERIFICATION, true),
+    fal: {
+        key: process.env.FAL_KEY || '',
+        queueBase: process.env.FAL_QUEUE_BASE || 'https://queue.fal.run',
+        // Webhooks need a public HTTPS address; locally the worker polls instead.
+        webhookBase: process.env.FAL_WEBHOOK_BASE || '',
+        jwksUrl: process.env.FAL_JWKS_URL || 'https://rest.fal.ai/.well-known/jwks.json',
+        requestTimeoutMs: num(process.env.FAL_REQUEST_TIMEOUT_MS, 20000),
+    },
+    razorpay: {
+        keyId: process.env.RAZORPAY_KEY_ID || '',
+        keySecret: process.env.RAZORPAY_KEY_SECRET || '',
+        webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '',
+        apiBase: process.env.RAZORPAY_API_BASE || 'https://api.razorpay.com/v1',
+    },
+    storage: {
+        driver: process.env.STORAGE_DRIVER || 'local',
+        localDir: process.env.STORAGE_LOCAL_DIR || './.storage',
+        bucket: process.env.S3_BUCKET || '',
+        region: process.env.S3_REGION || 'auto',
+        endpoint: process.env.S3_ENDPOINT || '',
+        accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
+        secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
+        forcePathStyle: bool(process.env.S3_FORCE_PATH_STYLE, true),
+        signedUrlTtlSec: num(process.env.STORAGE_SIGNED_URL_TTL_SEC, 900),
+        maxUploadBytes: num(process.env.MAX_UPLOAD_BYTES, 25 * 1024 * 1024),
+        maxOutputBytes: num(process.env.MAX_OUTPUT_BYTES, 500 * 1024 * 1024),
+    },
+    worker: {
+        pollIntervalMs: num(process.env.WORKER_POLL_INTERVAL_MS, 2000),
+        batchSize: num(process.env.WORKER_BATCH_SIZE, 10),
+        // Hard stop for a job the provider never finishes. Credits are released at this point.
+        jobTimeoutMin: num(process.env.JOB_TIMEOUT_MIN, 30),
+        maxSubmitAttempts: num(process.env.MAX_SUBMIT_ATTEMPTS, 4),
+    },
+    limits: {
+        ipPerMin: num(process.env.RATE_LIMIT_IP_PER_MIN, 300),
+        generatePerMin: num(process.env.RATE_LIMIT_GENERATE_PER_MIN, 20),
+        maxActiveJobsPerUser: num(process.env.MAX_ACTIVE_JOBS_PER_USER, 5),
+        pageSize: 24,
+        maxPageSize: 100,
+    },
+};
+
+if (isProd) {
+    if (!/^[0-9a-f]{64}$/i.test(config.secretsKey)) throw new Error('SECRETS_KEY must be 64 hex chars in production');
+    if (config.storage.driver !== 's3') throw new Error('STORAGE_DRIVER must be s3 in production');
+}
+
+module.exports = config;

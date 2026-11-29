@@ -1,0 +1,32 @@
+apiVersion: baalvion.io/v1
+kind: Service
+metadata:
+  name: ai-service
+  description: >-
+    Baalvion AI (ai.baalvion.com) — generative media. Owns the model registry, provider
+    adapters (fal.ai first), asynchronous generation jobs, the credit wallet and its
+    append-only ledger, plans and Razorpay billing, the API-key developer API and the
+    staff console. Identity stays with auth-service: the schema holds no credential.
+  domain: ecosystem
+  division: ai
+  context: baalvion-ai
+  owner: "@baalvion/ecosystem"
+  tier: tier-2
+  repo: baalvion-platform
+  path: Backend/services/ecosystem/ai-service
+spec:
+  lifecycle: experimental
+  language: node
+  # Postgres is the only system of record. Generated media lives in S3-compatible object
+  # storage, referenced by key from Postgres.
+  datastores: [postgres, s3]
+  dependsOn: [auth-service]
+  consumesEvents: []
+  producesEvents: []
+  apis: ["/v1/catalog", "/v1/generations", "/v1/uploads", "/v1/projects", "/v1/credits", "/v1/billing", "/v1/developer", "/v1/admin", "/public/v1", "/v1/webhooks"]
+  slo: { availability: 0.99, latencyP95Ms: 500 }
+  deploy: { chart: baalvion-service, namespace: baalvion-ecosystem, minReplicas: 1, maxReplicas: 4 }
+  runtime:
+    deployment: not-deployed
+    port: 3112
+    healthPath: /health

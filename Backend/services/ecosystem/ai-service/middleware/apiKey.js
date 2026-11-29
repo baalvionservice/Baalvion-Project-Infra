@@ -1,0 +1,49 @@
+'use strict';
+const db = require('../db/pool');
+const { sha256 } = require('../utils/secrets');
+const { AppError } = require('../utils/errors');
+
+// Fixed-window counter per key per minute. In-process, so the limit is per instance; put
+// Redis behind it before running more than one API replica.
+const windows = new Map();
+function overLimit(keyId, limit) {
+    const minute = Math.floor(Date.now() / 60_000);
+    const w = windows.get(keyId);
+    if (!w || w.minute !== minute) {
+        windows.set(keyId, { minute, count: 1 });
+        return false;
+    }
+    w.count += 1;
+    return w.count > limit;
+}
+
+async function requireApiKey(req, res, next) {
+    const header = req.headers.authorization || '';
+    const raw = header.startsWith('Bearer ') ? header.slice(7).trim() : (req.headers['x-api-key'] || '').trim();
+    if (!/^bv_(live|test)_[A-Za-z0-9_-]{32,}$/.test(raw)) return next(new AppError('INVALID_API_KEY', 'Missing or malformed API key.', 401));
+
+    const { rows: [key] } = await db.query(
+        `SELECT k.id, k.user_id, k.rate_limit_per_min, u.status FROM api_keys k JOIN users u ON u.id = k.user_id
+         WHERE k.key_hash = $1 AND k.revoked_at IS NULL`,
+        [sha256(raw)],
+    );
+    if (!key) return next(new AppError('INVALID_API_KEY', 'This API key is not valid.', 401));
+    if (key.status !== 'ACTIVE') return next(new AppError('ACCOUNT_INACTIVE', 'The account that owns this key is not active.', 403));
+    if (overLimit(key.id, key.rate_limit_per_min)) {
+        res.set('Retry-After', String(60 - (Math.floor(Date.now() / 1000) % 60)));
+        return next(new AppError('RATE_LIMITED', `Rate limit of ${key.rate_limit_per_min} requests per minute exceeded.`, 429));
+    }
+
+    req.actor = { userId: key.user_id, roles: [], emailVerified: true, via: 'api_key', apiKeyId: key.id };
+    const started = Date.now();
+    res.on('finish', () => {
+        db.query(
+            'INSERT INTO api_usage (api_key_id, user_id, method, path, status, job_id, duration_ms) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+            [key.id, key.user_id, req.method, req.route?.path ? `${req.baseUrl}${req.route.path}` : req.baseUrl, res.statusCode, res.locals.jobId || null, Date.now() - started],
+        ).catch(() => {});
+        db.query('UPDATE api_keys SET last_used_at = now() WHERE id = $1 AND (last_used_at IS NULL OR last_used_at < now() - interval \'1 minute\')', [key.id]).catch(() => {});
+    });
+    return next();
+}
+
+module.exports = { requireApiKey };

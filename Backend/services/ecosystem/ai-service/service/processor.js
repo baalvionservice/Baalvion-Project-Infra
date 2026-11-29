@@ -1,0 +1,299 @@
+'use strict';
+const crypto = require('node:crypto');
+const db = require('../db/pool');
+const config = require('../config/appConfig');
+const catalog = require('../registry/catalog');
+const providers = require('../providers');
+const settings = require('./settings');
+const wallet = require('./wallet');
+const storage = require('./storage');
+const { sniff, imageSize } = require('../utils/media');
+
+const LEASE_SEC = 90;
+
+const backoffMs = (attempt) => Math.min(30_000, 2000 * 2 ** Math.max(0, attempt - 1));
+const pollDelayMs = (job) => {
+    const age = Date.now() - new Date(job.submitted_at || job.created_at).getTime();
+    if (age < 30_000) return 2000;
+    if (age < 180_000) return 5000;
+    return 15_000;
+};
+
+async function claim(limit) {
+    const { rows } = await db.query(
+        `UPDATE generation_jobs SET locked_until = now() + make_interval(secs => $2)
+         WHERE id IN (
+            SELECT id FROM generation_jobs
+            WHERE status IN ('queued', 'submitted', 'running') AND next_poll_at <= now()
+              AND (locked_until IS NULL OR locked_until < now())
+            ORDER BY next_poll_at LIMIT $1 FOR UPDATE SKIP LOCKED)
+         RETURNING *`,
+        [limit, LEASE_SEC],
+    );
+    return rows;
+}
+
+async function reschedule(jobId, delayMs, patch = {}) {
+    const sets = ['next_poll_at = now() + make_interval(secs => $2)', 'locked_until = NULL', 'updated_at = now()'];
+    const args = [jobId, delayMs / 1000];
+    for (const [col, val] of Object.entries(patch)) {
+        args.push(val);
+        sets.push(`${col} = $${args.length}`);
+    }
+    await db.query(`UPDATE generation_jobs SET ${sets.join(', ')} WHERE id = $1`, args);
+}
+
+async function notify(c, userId, { kind, title, body, link }) {
+    await c.query('INSERT INTO notifications (user_id, kind, title, body, link) VALUES ($1, $2, $3, $4, $5)', [userId, kind, title, body, link]);
+}
+
+async function enqueueDeveloperWebhooks(c, job, event) {
+    if (!job.api_key_id) return;
+    await c.query(
+        `INSERT INTO webhook_deliveries (webhook_id, job_id, event, status)
+         SELECT id, $2, $3, 'pending' FROM developer_webhooks WHERE user_id = $1 AND active
+         ON CONFLICT DO NOTHING`,
+        [job.user_id, job.id, event],
+    );
+}
+
+async function fail(job, code, message) {
+    await db.tx(async (c) => {
+        const { rows: [locked] } = await c.query('SELECT status, reservation_id FROM generation_jobs WHERE id = $1 FOR UPDATE', [job.id]);
+        if (!['queued', 'submitted', 'running'].includes(locked.status)) return;
+        await c.query(
+            `UPDATE generation_jobs SET status = 'failed', error_code = $2, error_message = $3, charged_credits = 0,
+                completed_at = now(), locked_until = NULL, updated_at = now() WHERE id = $1`,
+            [job.id, code, String(message).slice(0, 500)],
+        );
+        if (locked.reservation_id) await wallet.release(c, locked.reservation_id, 'Generation failed, credits returned');
+        await notify(c, job.user_id, {
+            kind: 'generation.failed', title: 'A generation failed', body: 'Your credits have been returned.', link: `/dashboard/history?job=${job.id}`,
+        });
+        await enqueueDeveloperWebhooks(c, job, 'generation.failed');
+    });
+}
+
+function webhookUrl(job) {
+    if (!config.fal.webhookBase) return undefined;
+    return `${config.fal.webhookBase.replace(/\/$/, '')}/v1/webhooks/fal?job=${job.id}`;
+}
+
+async function inflight(provider) {
+    const { rows: [{ n }] } = await db.query(
+        "SELECT COUNT(*)::int AS n FROM generation_jobs WHERE provider = $1 AND status IN ('submitted', 'running')",
+        [provider],
+    );
+    const { rows: [ps] } = await db.query('SELECT enabled, max_inflight FROM provider_settings WHERE provider = $1', [provider]);
+    return { n, max: ps?.max_inflight ?? 20, enabled: ps?.enabled ?? true };
+}
+
+async function submit(job) {
+    const model = catalog.get(job.model_id);
+    if (!model) return fail(job, 'MODEL_REMOVED', 'This model is no longer offered.');
+    const adapter = providers.get(job.provider);
+    if (!adapter.isConfigured()) return fail(job, 'PROVIDER_NOT_CONFIGURED', 'The generation provider is not configured.');
+
+    const cap = await inflight(job.provider);
+    if (!cap.enabled) return reschedule(job.id, 15_000);
+    if (cap.n >= cap.max) return reschedule(job.id, 3000);
+
+    const media = {};
+    for (const [name, ref] of Object.entries(job.input.media || {})) {
+        const table = ref.type === 'upload' ? 'uploads' : 'generation_outputs';
+        const { rows: [row] } = await db.query(`SELECT storage_key, content_type, width, height FROM ${table} WHERE id = $1 AND user_id = $2`, [ref.id, job.user_id]);
+        if (!row) return fail(job, 'INPUT_MISSING', 'An input file is no longer available.');
+        media[name] = { url: await storage.providerUrl(row.storage_key, row.content_type), width: row.width, height: row.height };
+    }
+
+    try {
+        const r = await adapter.submit(model.endpoint, model.toProvider(job.input.params, media), { webhookUrl: webhookUrl(job) });
+        await reschedule(job.id, 2000, {
+            status: 'submitted', provider_request_id: r.requestId, provider_status_url: r.statusUrl,
+            provider_response_url: r.responseUrl, provider_cancel_url: r.cancelUrl, submitted_at: new Date(), attempts: job.attempts + 1,
+        });
+    } catch (err) {
+        const attempts = job.attempts + 1;
+        if (err.retryable && attempts < config.worker.maxSubmitAttempts) {
+            return reschedule(job.id, backoffMs(attempts), { attempts, error_message: String(err.message).slice(0, 500) });
+        }
+        console.error(`[ai-worker] submit failed job=${job.id}`, err.message);
+        return fail(job, err.code || 'PROVIDER_ERROR', err.code === 'PROVIDER_REJECTED_INPUT'
+            ? 'The model rejected these settings.' : 'The provider could not start this generation.');
+    }
+}
+
+async function storeOutputs(job, parsed) {
+    const stored = [];
+    for (const [i, out] of parsed.entries()) {
+        if (out.kind === 'text') {
+            stored.push({ ...out, position: i });
+            continue;
+        }
+        const buf = await storage.fetchToBuffer(out.url);
+        const detected = sniff(buf);
+        const contentType = detected?.type || out.contentType || 'application/octet-stream';
+        const ext = detected?.ext || 'bin';
+        const key = `outputs/${job.user_id}/${job.id}/${i}.${ext}`;
+        await storage.put(key, buf, contentType);
+        const size = out.kind === 'image' ? (imageSize(buf, contentType) || {}) : {};
+        stored.push({
+            kind: out.kind, position: i, key, contentType, bytes: buf.length,
+            width: size.width || out.width || null, height: size.height || out.height || null,
+        });
+    }
+    return stored;
+}
+
+async function complete(job) {
+    const model = catalog.get(job.model_id);
+    const adapter = providers.get(job.provider);
+    const result = await adapter.result(job);
+    const parsed = model.parse(result || {});
+    if (!parsed.length) return fail(job, 'EMPTY_RESULT', 'The model returned no output. This can happen when a safety filter blocks the result.');
+
+    // NSFW-flagged images come back as black frames from fal; do not charge for them.
+    if (Array.isArray(result.has_nsfw_concepts) && result.has_nsfw_concepts.length && result.has_nsfw_concepts.every(Boolean)) {
+        return fail(job, 'CONTENT_BLOCKED', 'The result was blocked by the safety filter.');
+    }
+
+    const stored = await storeOutputs(job, parsed);
+
+    const media = {};
+    for (const [name, ref] of Object.entries(job.input.media || {})) {
+        const table = ref.type === 'upload' ? 'uploads' : 'generation_outputs';
+        const { rows: [row] } = await db.query(`SELECT width, height FROM ${table} WHERE id = $1`, [ref.id]);
+        media[name] = row || {};
+    }
+    const actualUsd = model.pricing ? model.actual(job.input.params, stored, media) : null;
+    const basis = await settings.get('credit_cost_basis_usd_micros');
+    const actualCredits = actualUsd === null ? job.estimated_credits : catalog.creditsFor(actualUsd, basis);
+    // Never charge more than the quote the user accepted.
+    const charge = Math.min(job.estimated_credits, actualCredits);
+
+    await db.tx(async (c) => {
+        const { rows: [locked] } = await c.query('SELECT status, reservation_id FROM generation_jobs WHERE id = $1 FOR UPDATE', [job.id]);
+        if (!['submitted', 'running'].includes(locked.status)) return;
+        for (const o of stored) {
+            await c.query(
+                `INSERT INTO generation_outputs (job_id, user_id, position, kind, storage_key, content_type, bytes, width, height, text_content)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT (job_id, position) DO NOTHING`,
+                [job.id, job.user_id, o.position, o.kind, o.key || null, o.contentType, o.bytes || null, o.width || null, o.height || null, o.text || null],
+            );
+        }
+        await wallet.settle(c, locked.reservation_id, charge, `${model.name} generation`);
+        await c.query(
+            `UPDATE generation_jobs SET status = 'succeeded', charged_credits = $2, actual_cost_usd_micros = $3,
+                completed_at = now(), locked_until = NULL, updated_at = now(), error_message = NULL WHERE id = $1`,
+            [job.id, charge, actualUsd],
+        );
+        if (job.project_id) {
+            await c.query(
+                `INSERT INTO project_items (project_id, output_id) SELECT $1, id FROM generation_outputs WHERE job_id = $2 ON CONFLICT DO NOTHING`,
+                [job.project_id, job.id],
+            );
+        }
+        await notify(c, job.user_id, { kind: 'generation.succeeded', title: `${model.name} finished`, body: null, link: `/dashboard/history?job=${job.id}` });
+        await enqueueDeveloperWebhooks(c, job, 'generation.succeeded');
+    });
+}
+
+async function poll(job) {
+    const adapter = providers.get(job.provider);
+    const age = Date.now() - new Date(job.created_at).getTime();
+    if (age > config.worker.jobTimeoutMin * 60_000) {
+        await adapter.cancel(job).catch(() => {});
+        return fail(job, 'TIMEOUT', 'The generation took too long and was stopped.');
+    }
+    let s;
+    try {
+        s = await adapter.status(job);
+    } catch (err) {
+        if (err.retryable) return reschedule(job.id, backoffMs(2));
+        return fail(job, err.code || 'PROVIDER_ERROR', 'Lost track of this generation at the provider.');
+    }
+    if (s.state === 'queued' || s.state === 'running') {
+        return reschedule(job.id, pollDelayMs(job), s.state === 'running' && job.status !== 'running' ? { status: 'running' } : {});
+    }
+    if (s.state === 'failed') {
+        console.warn(`[ai-worker] provider failure job=${job.id} type=${s.errorType}`, s.error);
+        return fail(job, 'PROVIDER_FAILED', 'The model could not complete this generation.');
+    }
+    try {
+        await complete(job);
+    } catch (err) {
+        console.error(`[ai-worker] finalise failed job=${job.id}`, err.message);
+        if (err.retryable !== false && job.attempts < 8) return reschedule(job.id, backoffMs(job.attempts + 1), { attempts: job.attempts + 1 });
+        return fail(job, 'FINALISE_FAILED', 'The result could not be saved.');
+    }
+}
+
+async function process(job) {
+    try {
+        if (job.status === 'queued') return await submit(job);
+        return await poll(job);
+    } catch (err) {
+        console.error(`[ai-worker] job=${job.id} unexpected`, err);
+        return reschedule(job.id, 10_000).catch(() => {});
+    }
+}
+
+async function runOnce() {
+    const jobs = await claim(config.worker.batchSize);
+    await Promise.all(jobs.map(process));
+    return jobs.length;
+}
+
+// ---- developer webhooks ---------------------------------------------------------------
+
+const secrets = require('../utils/secrets');
+
+async function deliverWebhooks(limit = 20) {
+    const { rows } = await db.query(
+        `UPDATE webhook_deliveries SET next_attempt_at = now() + interval '60 seconds'
+         WHERE id IN (SELECT id FROM webhook_deliveries WHERE status = 'pending' AND next_attempt_at <= now()
+                      ORDER BY next_attempt_at LIMIT $1 FOR UPDATE SKIP LOCKED)
+         RETURNING *`,
+        [limit],
+    );
+    for (const d of rows) {
+        const { rows: [hook] } = await db.query('SELECT url, secret_ciphertext, active FROM developer_webhooks WHERE id = $1', [d.webhook_id]);
+        if (!hook?.active) {
+            await db.query("UPDATE webhook_deliveries SET status = 'failed', last_error = 'webhook disabled' WHERE id = $1", [d.id]);
+            continue;
+        }
+        const { rows: [job] } = await db.query('SELECT * FROM generation_jobs WHERE id = $1', [d.job_id]);
+        const jobsSvc = require('./jobs');
+        const outs = await jobsSvc.outputsFor([job.id]);
+        const body = JSON.stringify({ event: d.event, data: jobsSvc.present(job, outs.get(job.id) || []) });
+        const ts = Math.floor(Date.now() / 1000);
+        const sig = crypto.createHmac('sha256', secrets.decrypt(hook.secret_ciphertext)).update(`${ts}.${body}`).digest('hex');
+        let status = 0;
+        let error = null;
+        try {
+            await require('../utils/safeUrl').assertPublicHttps(hook.url);
+            const res = await fetch(hook.url, {
+                method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10_000),
+                headers: { 'Content-Type': 'application/json', 'Baalvion-Signature': `t=${ts},v1=${sig}`, 'Baalvion-Event': d.event, 'Baalvion-Delivery': d.id },
+                body,
+            });
+            status = res.status;
+        } catch (err) {
+            error = err.message;
+        }
+        const attempts = d.attempts + 1;
+        if (status >= 200 && status < 300) {
+            await db.query("UPDATE webhook_deliveries SET status = 'delivered', attempts = $2, last_status = $3 WHERE id = $1", [d.id, attempts, status]);
+        } else if (attempts >= 8) {
+            await db.query("UPDATE webhook_deliveries SET status = 'failed', attempts = $2, last_status = $3, last_error = $4 WHERE id = $1", [d.id, attempts, status || null, error]);
+        } else {
+            await db.query(
+                'UPDATE webhook_deliveries SET attempts = $2, last_status = $3, last_error = $4, next_attempt_at = now() + make_interval(secs => $5) WHERE id = $1',
+                [d.id, attempts, status || null, error, 30 * 2 ** attempts],
+            );
+        }
+    }
+    return rows.length;
+}
+
+module.exports = { runOnce, process, claim, complete, fail, deliverWebhooks };

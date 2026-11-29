@@ -1,0 +1,39 @@
+'use strict';
+const db = require('../db/pool');
+
+const DEFAULTS = {
+    credit_cost_basis_usd_micros: 5000,
+    promotional_credit_valid_days: 30,
+    generation_enabled: true,
+    signup_open: true,
+};
+
+const TTL_MS = 10_000;
+let cache = null;
+let loadedAt = 0;
+
+async function all() {
+    if (cache && Date.now() - loadedAt < TTL_MS) return cache;
+    const { rows } = await db.query('SELECT key, value FROM settings');
+    cache = { ...DEFAULTS, ...Object.fromEntries(rows.map((r) => [r.key, r.value])) };
+    loadedAt = Date.now();
+    return cache;
+}
+
+async function get(key) {
+    return (await all())[key];
+}
+
+async function set(client, key, value, actorId) {
+    if (!(key in DEFAULTS)) throw new Error(`unknown setting ${key}`);
+    await client.query(
+        `INSERT INTO settings (key, value, updated_by, updated_at) VALUES ($1, $2, $3, now())
+         ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = now()`,
+        [key, JSON.stringify(value), actorId],
+    );
+    cache = null;
+}
+
+const invalidate = () => { cache = null; };
+
+module.exports = { get, all, set, invalidate, DEFAULTS };

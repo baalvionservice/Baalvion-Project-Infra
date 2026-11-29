@@ -1,0 +1,82 @@
+'use strict';
+const crypto = require('node:crypto');
+const fal = require('../providers/fal');
+const { privateAddress } = require('../utils/safeUrl');
+const { sniff, imageSize } = require('../utils/media');
+const registry = require('../registry/models');
+
+describe('fal webhook signature', () => {
+    const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
+    const body = Buffer.from(JSON.stringify({ request_id: 'r1', status: 'OK' }));
+    const sign = (ts, payload = body, requestId = 'r1') => {
+        const msg = ['r1', 'u1', String(ts), crypto.createHash('sha256').update(payload).digest('hex')].join('\n');
+        return {
+            'x-fal-webhook-request-id': requestId,
+            'x-fal-webhook-user-id': 'u1',
+            'x-fal-webhook-timestamp': String(ts),
+            'x-fal-webhook-signature': crypto.sign(null, Buffer.from(msg), privateKey).toString('hex'),
+        };
+    };
+    const now = Date.now();
+    const ts = Math.floor(now / 1000);
+
+    test('accepts a correctly signed delivery', async () => {
+        expect(await fal.verifyWebhook(sign(ts), body, { keys: [publicKey], now })).toEqual({ ok: true, requestId: 'r1' });
+    });
+    test('rejects a tampered body', async () => {
+        expect((await fal.verifyWebhook(sign(ts), Buffer.from('{"status":"ERROR"}'), { keys: [publicKey], now })).ok).toBe(false);
+    });
+    test('rejects a stale timestamp', async () => {
+        expect(await fal.verifyWebhook(sign(ts - 301), body, { keys: [publicKey], now })).toEqual({ ok: false, reason: 'stale' });
+    });
+    test('rejects a key it does not trust', async () => {
+        const other = crypto.generateKeyPairSync('ed25519').publicKey;
+        expect((await fal.verifyWebhook(sign(ts), body, { keys: [other], now })).ok).toBe(false);
+    });
+    test('rejects missing headers', async () => {
+        expect((await fal.verifyWebhook({}, body, { keys: [publicKey], now })).reason).toBe('missing_headers');
+    });
+});
+
+describe('private address detection', () => {
+    test.each(['127.0.0.1', '10.2.3.4', '172.16.0.1', '192.168.1.1', '169.254.169.254', '100.64.0.1', '::1', 'fd00::1', '::ffff:10.0.0.1'])('%s is private', (ip) => {
+        expect(privateAddress(ip)).toBe(true);
+    });
+    test.each(['8.8.8.8', '1.1.1.1', '2606:4700:4700::1111'])('%s is public', (ip) => {
+        expect(privateAddress(ip)).toBe(false);
+    });
+});
+
+describe('media sniffing', () => {
+    test('jpeg dimensions come from the SOF marker', () => {
+        const sof = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x04, 0x00, 0x00, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x02, 0x58, 0x03, 0x20, 0x03, 0, 0, 0, 0, 0, 0, 0]);
+        expect(sniff(sof).type).toBe('image/jpeg');
+        expect(imageSize(sof, 'image/jpeg')).toEqual({ width: 800, height: 600 });
+    });
+    test('text dressed up as an image is not an image', () => {
+        expect(sniff(Buffer.from('GIF89a<script>alert(1)</script>'))).toBeNull();
+    });
+});
+
+describe('registry invariants', () => {
+    test('ids are unique and every model can price and build input', () => {
+        const ids = registry.MODELS.map((m) => m.id);
+        expect(new Set(ids).size).toBe(ids.length);
+        for (const m of registry.MODELS) {
+            expect(m.endpoint).toMatch(/^fal-ai\//);
+            const params = Object.fromEntries(m.params.map((p) => [p.name, p.default ?? (p.type === 'text' ? 'x' : p.type === 'int' ? 1 : undefined)]));
+            const media = { image: { url: 'https://x/i.png', width: 1000, height: 1000 }, mask: { url: 'https://x/m.png' }, audio: { url: 'https://x/a.mp3' } };
+            expect(() => m.toProvider(params, media)).not.toThrow();
+            if (m.pricing) expect(m.estimate(params, media)).toBeGreaterThan(0);
+            else expect(m.estimate(params, media)).toBeNull();
+        }
+    });
+    test('standard sizes stay under one billed megapixel', () => {
+        for (const [w, h] of Object.values(registry.SIZES.standard)) expect(registry.billedMegapixels(w, h)).toBe(1);
+        for (const [w, h] of Object.values(registry.SIZES.hd)) expect(registry.billedMegapixels(w, h)).toBe(2);
+        for (const [w, h] of [...Object.values(registry.SIZES.standard), ...Object.values(registry.SIZES.hd)]) {
+            expect(w % 16).toBe(0);
+            expect(h % 16).toBe(0);
+        }
+    });
+});
