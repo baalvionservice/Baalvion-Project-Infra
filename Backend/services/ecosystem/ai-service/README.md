@@ -23,6 +23,7 @@ model registry (missing rows only, never overwriting an admin's edits).
 More: [API](API_DOCUMENTATION.md), [providers and their terms](PROVIDER_INTEGRATION_STATUS.md),
 [model registry](MODEL_REGISTRY.md), [status](DEVELOPMENT_STATUS.md),
 [launch checklist](LAUNCH_CHECKLIST.md),
+[security review](SECURITY_REVIEW.md), [roadmap](PRODUCT_ROADMAP.md),
 [gateway decision](../../../../docs/adr/0008-baalvion-ai-provider-gateway.md).
 
 ## Layout
@@ -46,9 +47,10 @@ More: [API](API_DOCUMENTATION.md), [providers and their terms](PROVIDER_INTEGRAT
 
 ## When a customer can use a model
 
-All of: the model is on and priced; its provider is active, has credentials and has **recorded
-written permission** for that channel (web app or developer API); one real generation has verified
-it; the provider's circuit is closed. Every permission starts off. See
+All of: the model is on, priced and its licence is marked `permitted`; its provider is active, has
+credentials and has **recorded written permission** for that channel (web app or developer API);
+one real generation has verified it; the provider's circuit is closed. Staff test runs need the
+provider's separate internal-testing permission. Every permission starts off. See
 [PROVIDER_INTEGRATION_STATUS.md](PROVIDER_INTEGRATION_STATUS.md).
 
 ## How a generation is paid for

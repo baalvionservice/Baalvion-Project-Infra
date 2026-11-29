@@ -27,6 +27,11 @@ None of the three clearly permits a gateway that resells their models through yo
   Services on a standalone basis (e.g. as a competing API/service) without Runware's written
   permission".
 
+There are three permissions per provider, all off on a new install: **internal testing** (staff
+runs, billed to us), **web app** and **developer API**. A model also needs its licence marked
+`permitted` (Admin -> Models) before any customer can use it. Every change is kept in
+`ai.provider_authorizations` with its basis and restrictions, and shown under Permission history.
+
 **What to do:** ask each provider in writing whether you may offer their models to your customers
 (a) in your web app and (b) through your developer API, and have a lawyer read the answer. Record
 it in Admin -> Providers when you allow a channel; the platform refuses to turn a channel on
@@ -65,9 +70,10 @@ agreement covers it."*
 1. Put its key in `.env` (`FAL_KEY`, `FAL_BILLING_KEY`, `REPLICATE_API_TOKEN`, `RUNWARE_API_KEY`)
    or save it in Admin -> Providers (stored encrypted).
 2. `node scripts/provider-check.js` — connection and balance (free).
-3. `node scripts/provider-check.js --generate flux-schnell-runware` — one real generation (costs
+3. Admin -> Providers: switch on **Internal testing** for that provider.
+4. `node scripts/provider-check.js --generate flux-schnell-runware` — one real generation (costs
    money; worker must be running). Models that take a file are tested from Admin -> Models.
-4. Check the output, the cost shown, and fill in the table above.
+5. Check the output, the cost shown, and fill in the table above.
 
 ## Not integrated
 

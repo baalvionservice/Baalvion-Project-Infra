@@ -133,10 +133,14 @@ async function revokeCredential(providerId, name, actorId) {
 
 const COLUMNS = {
     name: 'name', docsUrl: 'docs_url', pricingUrl: 'pricing_url', termsUrl: 'terms_url', authMethod: 'auth_method', rateLimitNote: 'rate_limit_note',
-    enabled: 'enabled', priority: 'priority', maxInflight: 'max_inflight', timeoutMs: 'timeout_ms', allowApp: 'allow_app', allowApi: 'allow_api',
+    enabled: 'enabled', priority: 'priority', maxInflight: 'max_inflight', timeoutMs: 'timeout_ms', allowTesting: 'allow_testing', allowApp: 'allow_app', allowApi: 'allow_api',
 };
 
+const CHANNELS = [['testing', 'allowTesting', 'allow_testing'], ['app', 'allowApp', 'allow_app'], ['api', 'allowApi', 'allow_api']];
+
 async function update(providerId, patch, actorId) {
+    // Fresh, not cached: what changed is written into a permanent record.
+    invalidate();
     const current = await get(providerId);
     if (!current) throw notFound('Unknown provider.');
     // Opening a provider to customers needs the written basis for doing so on record.
@@ -156,9 +160,26 @@ async function update(providerId, patch, actorId) {
         sets.push(`permission_note = $${args.length - 1}`, `permission_by = $${args.length}`, 'permission_at = now()');
     }
     if (!sets.length) return;
-    await db.query(`UPDATE providers SET ${sets.join(', ')}, updated_by = $${args.length + 1}, updated_at = now() WHERE id = $1`, [...args, actorId]);
-    await audit.log(db, { actorId, action: 'provider.update', targetType: 'provider', targetId: providerId, details: patch });
+    const changed = CHANNELS.filter(([, key, column]) => patch[key] !== undefined && patch[key] !== current[column]);
+    await db.tx(async (c) => {
+        await c.query(`UPDATE providers SET ${sets.join(', ')}, updated_by = $${args.length + 1}, updated_at = now() WHERE id = $1`, [...args, actorId]);
+        for (const [channel, key] of changed) {
+            await c.query(
+                'INSERT INTO provider_authorizations (provider_id, channel, granted, note, restrictions, recorded_by) VALUES ($1, $2, $3, $4, $5, $6)',
+                [providerId, channel, patch[key], patch.permissionNote?.trim() || null, patch.permissionRestrictions?.trim() || null, actorId],
+            );
+        }
+        await audit.log(c, { actorId, action: 'provider.update', targetType: 'provider', targetId: providerId, details: patch });
+    });
     invalidate();
+}
+
+async function authorizations(providerId) {
+    const { rows } = await db.query(
+        'SELECT channel, granted, note, restrictions, recorded_by, created_at FROM provider_authorizations WHERE provider_id = $1 ORDER BY id DESC LIMIT 100',
+        [providerId],
+    );
+    return rows.map((r) => ({ channel: r.channel, granted: r.granted, note: r.note, restrictions: r.restrictions, recordedBy: r.recorded_by, at: r.created_at }));
 }
 
 async function create(input, actorId) {
@@ -197,7 +218,7 @@ async function adminList() {
             id: p.id, name: p.name || p.id, adapter: p.adapter, enabled: p.enabled, configured: await configured(p.id),
             priority: p.priority, maxInflight: p.max_inflight, timeoutMs: p.timeout_ms,
             docsUrl: p.docs_url, pricingUrl: p.pricing_url, termsUrl: p.terms_url, authMethod: p.auth_method, rateLimitNote: p.rate_limit_note,
-            termsSummary: p.terms_summary, allowApp: p.allow_app, allowApi: p.allow_api, permissionNote: p.permission_note, permissionAt: p.permission_at,
+            termsSummary: p.terms_summary, allowTesting: p.allow_testing, allowApp: p.allow_app, allowApi: p.allow_api, permissionNote: p.permission_note, permissionAt: p.permission_at,
             health: {
                 lastSuccessAt: p.last_success_at, lastFailureAt: p.last_failure_at, lastError: p.last_error, consecutiveFailures: p.consecutive_failures,
                 circuitOpen: circuitOpen(p), lastCheckedAt: p.last_checked_at, lastCheckOk: p.last_check_ok, lastCheckDetail: p.last_check_detail,
@@ -225,5 +246,5 @@ async function failures(providerId) {
 
 module.exports = {
     all, get, peek, credentials, configured, circuitOpen, recordSuccess, recordFailure, check, setCredential, revokeCredential,
-    update, create, adminList, failures, invalidate, CIRCUIT_AFTER,
+    update, create, adminList, failures, authorizations, invalidate, CIRCUIT_AFTER,
 };

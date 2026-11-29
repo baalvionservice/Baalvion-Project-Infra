@@ -86,6 +86,10 @@ const config = {
         ipPerMin: num(process.env.RATE_LIMIT_IP_PER_MIN, 300),
         generatePerMin: num(process.env.RATE_LIMIT_GENERATE_PER_MIN, 20),
         maxActiveJobsPerUser: num(process.env.MAX_ACTIVE_JOBS_PER_USER, 5),
+        uploadPerMin: num(process.env.RATE_LIMIT_UPLOAD_PER_MIN, 30),
+        // Per account over any 30 days, so one account cannot fill the bucket.
+        uploadBytesPer30Days: num(process.env.UPLOAD_QUOTA_BYTES, 2 * 1024 * 1024 * 1024),
+        couponPerMin: num(process.env.RATE_LIMIT_COUPON_PER_MIN, 5),
         pageSize: 24,
         maxPageSize: 100,
     },

@@ -10,10 +10,14 @@ const ipLimiter = () => rateLimit({
     skip: (req) => req.path === '/health' || req.path.startsWith('/v1/webhooks/'),
 });
 
-const generateLimiter = () => rateLimit({
-    windowMs: 60_000, limit: config.limits.generatePerMin, standardHeaders: 'draft-7', legacyHeaders: false,
+const perAccount = (limit, message) => rateLimit({
+    windowMs: 60_000, limit, standardHeaders: 'draft-7', legacyHeaders: false,
     keyGenerator: (req) => req.actor?.userId || req.ip,
-    message: body('You are starting generations too quickly. Wait a moment.'),
+    message: body(message),
 });
 
-module.exports = { ipLimiter, generateLimiter };
+const generateLimiter = () => perAccount(config.limits.generatePerMin, 'You are starting generations too quickly. Wait a moment.');
+const uploadLimiter = () => perAccount(config.limits.uploadPerMin, 'You are uploading too quickly. Wait a moment.');
+const couponLimiter = () => perAccount(config.limits.couponPerMin, 'Too many code attempts. Wait a minute.');
+
+module.exports = { ipLimiter, generateLimiter, uploadLimiter, couponLimiter };

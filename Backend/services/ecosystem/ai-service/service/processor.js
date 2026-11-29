@@ -12,7 +12,9 @@ const wallet = require('./wallet');
 const storage = require('./storage');
 const { sniff, imageSize } = require('../utils/media');
 
-const LEASE_SEC = 90;
+// Longer than the largest provider timeout an admin can set (180s). A shorter lease would let a
+// second worker send the same job while the first is still waiting for the provider.
+const LEASE_SEC = 210;
 // Failures that say "this provider cannot take the work now", where another one might.
 const FAILOVER_CODES = new Set(['PROVIDER_ACCOUNT_BLOCKED', 'PROVIDER_BUSY', 'PROVIDER_UNREACHABLE', 'PROVIDER_NOT_CONFIGURED', 'PROVIDER_ERROR']);
 // Failures caused by the request itself; they say nothing about the provider's health.
@@ -53,7 +55,9 @@ async function reschedule(jobId, delayMs, patch = {}) {
         args.push(val);
         sets.push(`${col} = $${args.length}`);
     }
-    await db.query(`UPDATE generation_jobs SET ${sets.join(', ')} WHERE id = $1`, args);
+    // Never write over a job that has finished: that would revive a cancelled, refunded one.
+    const { rowCount } = await db.query(`UPDATE generation_jobs SET ${sets.join(', ')} WHERE id = $1 AND status IN ('queued', 'submitted', 'running')`, args);
+    return rowCount > 0;
 }
 
 async function notify(c, userId, { kind, title, body, link }) {
@@ -165,10 +169,14 @@ async function submit(job) {
             timeoutMs: provider.timeout_ms,
             jobTimeoutSec: config.worker.jobTimeoutMin * 60,
         });
-        await reschedule(job.id, 2000, {
-            status: 'submitted', provider_request_id: r.requestId, provider_status_url: r.statusUrl,
-            provider_response_url: r.responseUrl, provider_cancel_url: r.cancelUrl, submitted_at: new Date(), attempts: job.attempts + 1,
-        });
+        const sent = {
+            provider_request_id: r.requestId, provider_status_url: r.statusUrl,
+            provider_response_url: r.responseUrl, provider_cancel_url: r.cancelUrl,
+        };
+        if (!(await reschedule(job.id, 2000, { status: 'submitted', ...sent, submitted_at: new Date(), attempts: job.attempts + 1 }))) {
+            console.warn(JSON.stringify({ evt: 'generation.finished_during_submit', provider: job.provider, jobId: job.id, requestId: r.requestId }));
+            await adapter.cancel({ ...job, ...sent }, creds).catch((err) => console.warn(`[ai-worker] could not cancel at provider job=${job.id}: ${err.message}`));
+        }
     } catch (err) {
         // Our own failure (database, bug), not the provider's: never report it as a provider error.
         if (!(err instanceof adapters.ProviderError)) {
@@ -336,11 +344,10 @@ async function deliverWebhooks(limit = 20) {
         let status = 0;
         let error = null;
         try {
-            await require('../utils/safeUrl').assertPublicHttps(hook.url);
-            const res = await fetch(hook.url, {
-                method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10_000),
+            const res = await require('../utils/safeUrl').postPublic(hook.url, {
                 headers: { 'Content-Type': 'application/json', 'Baalvion-Signature': `t=${ts},v1=${sig}`, 'Baalvion-Event': d.event, 'Baalvion-Delivery': d.id },
                 body,
+                timeoutMs: 10_000,
             });
             status = res.status;
         } catch (err) {

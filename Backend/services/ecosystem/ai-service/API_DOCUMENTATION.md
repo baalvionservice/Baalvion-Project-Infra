@@ -42,7 +42,8 @@ Rate limit: 60 requests a minute per key by default (`429`, with `Retry-After`).
   that support all your settings are candidates. `fastest` and `balanced` fall back to priority
   until each candidate has 20 results in the past 7 days. `lowest_cost` compares listed estimates,
   not live quotes. `routing.reason` in the response says what actually decided.
-- Header `Idempotency-Key`: repeating a request with the same key returns the original job.
+- Header `Idempotency-Key` (at most 200 characters): repeating a request with the same key returns
+  the original job.
 - File inputs take `{ "type": "output", "id": "<output id>" }` from an earlier generation, or
   `{ "type": "upload", "id": "<upload id>" }` for a file uploaded in the web app on the same
   account. `/api/v1` has no upload endpoint yet.
@@ -76,6 +77,7 @@ Reserved when the job is created, settled when it finishes. You are never charge
 | 403 | `ACCOUNT_INACTIVE` | The account that owns the key is not active |
 | 402 | `INSUFFICIENT_CREDITS` | `details.needed`, `details.available` |
 | 404 | `NOT_FOUND` | Unknown model, or not your generation |
+| 409 | `JOB_STARTING`, `CONFLICT` | Cancel: the job is being sent to the provider (try again), already running or finished |
 | 429 | `RATE_LIMITED`, `TOO_MANY_ACTIVE_JOBS` | Slow down |
 | 503 | `MODEL_*`, `GENERATION_PAUSED` | Not available |
 

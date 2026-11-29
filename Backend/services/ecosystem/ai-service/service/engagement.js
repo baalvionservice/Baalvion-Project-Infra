@@ -2,6 +2,7 @@
 const db = require('../db/pool');
 const wallet = require('./wallet');
 const settings = require('./settings');
+const grantMarkers = require('./grantMarkers');
 const { badRequest, conflict } = require('../utils/errors');
 
 async function redeemCoupon(userId, rawCode) {
@@ -11,6 +12,7 @@ async function redeemCoupon(userId, rawCode) {
         const { rows: [coupon] } = await c.query('SELECT * FROM coupons WHERE code = $1 FOR UPDATE', [code]);
         if (!coupon || !coupon.active || (coupon.expires_at && coupon.expires_at < new Date())) throw badRequest('That code is not valid or has expired.');
         if (coupon.max_redemptions !== null && coupon.redeemed_count >= coupon.max_redemptions) throw badRequest('That code has been fully redeemed.');
+        if (await grantMarkers.claimed(c, userId, `coupon:${code}`)) throw conflict('You have already used this code.');
         const { rowCount } = await c.query('INSERT INTO coupon_redemptions (coupon_code, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [code, userId]);
         if (!rowCount) throw conflict('You have already used this code.');
         await c.query('UPDATE coupons SET redeemed_count = redeemed_count + 1 WHERE code = $1', [code]);

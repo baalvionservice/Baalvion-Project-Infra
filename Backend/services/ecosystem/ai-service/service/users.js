@@ -1,6 +1,7 @@
 'use strict';
 const db = require('../db/pool');
 const wallet = require('./wallet');
+const grantMarkers = require('./grantMarkers');
 
 async function provision(subject) {
     const { rows } = await db.query(
@@ -32,9 +33,11 @@ async function ensureFreeGrant(userId, emailVerified) {
         if (await activeSubscription(c, userId)) return { granted: false, reason: 'subscribed' };
         const { rows: [plan] } = await c.query("SELECT monthly_credits FROM plans WHERE code = 'free' AND active");
         if (!plan || plan.monthly_credits <= 0) return { granted: false, reason: 'no_free_plan' };
+        const originRef = `free:${monthKey()}`;
+        if (await grantMarkers.claimed(c, userId, originRef)) return { granted: false, reason: 'already_claimed' };
         const r = await wallet.grant(c, {
             userId, credits: plan.monthly_credits, source: 'subscription', expiresAt: monthEnd(),
-            originRef: `free:${monthKey()}`, reason: 'Free plan monthly credits',
+            originRef, reason: 'Free plan monthly credits',
         });
         return { granted: !r.duplicate };
     });

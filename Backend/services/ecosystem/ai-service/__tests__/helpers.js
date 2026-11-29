@@ -12,8 +12,8 @@ async function resetSchema() {
 
 // What an owner does before launch: record permission for each provider and prove each model.
 async function openForCustomers() {
-    await db.query("UPDATE providers SET allow_app = true, allow_api = true, permission_note = 'test fixture'");
-    await db.query('UPDATE models SET verified_at = now()');
+    await db.query("UPDATE providers SET allow_testing = true, allow_app = true, allow_api = true, permission_note = 'test fixture'");
+    await db.query("UPDATE models SET verified_at = now(), commercial_use = 'permitted'");
     store.invalidate();
     providers.invalidate();
 }

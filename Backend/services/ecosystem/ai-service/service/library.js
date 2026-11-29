@@ -5,7 +5,7 @@ const db = require('../db/pool');
 const config = require('../config/appConfig');
 const storage = require('./storage');
 const { sniff, imageSize } = require('../utils/media');
-const { badRequest, notFound } = require('../utils/errors');
+const { badRequest, notFound, AppError } = require('../utils/errors');
 
 const UPLOADABLE = new Set(['image', 'audio']);
 
@@ -17,6 +17,10 @@ async function upload(userId, buf, originalName) {
     const size = kind.kind === 'image' ? imageSize(buf, kind.type) : null;
     if (kind.kind === 'image' && (!size || size.width < 64 || size.height < 64 || size.width > 8192 || size.height > 8192)) {
         throw badRequest('Images must be between 64 and 8192 pixels on each side.');
+    }
+    const { rows: [{ used }] } = await db.query("SELECT COALESCE(SUM(bytes), 0)::bigint AS used FROM uploads WHERE user_id = $1 AND created_at > now() - interval '30 days'", [userId]);
+    if (used + buf.length > config.limits.uploadBytesPer30Days) {
+        throw new AppError('STORAGE_QUOTA', 'You have reached your upload allowance for the last 30 days.', 413);
     }
     const id = crypto.randomUUID();
     const key = `uploads/${userId}/${id}.${kind.ext}`;

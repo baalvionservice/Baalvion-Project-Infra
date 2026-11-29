@@ -34,7 +34,7 @@ async function request(name, method, url, { headers = {}, body, timeoutMs = 20_0
         throw new ProviderError(`${name} unreachable: ${err.message}`, { retryable: true, code: 'PROVIDER_UNREACHABLE', accepted: reached ? 'unknown' : false });
     }
     const text = await res.text();
-    let json = null;
+    let json;
     try { json = text ? JSON.parse(text) : null; } catch { json = null; }
     return { ok: res.ok, status: res.status, json, text, headers: res.headers };
 }

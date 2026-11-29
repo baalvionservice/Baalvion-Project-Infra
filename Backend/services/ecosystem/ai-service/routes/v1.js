@@ -5,7 +5,7 @@ const express = require('express');
 const { z } = require('zod');
 const config = require('../config/appConfig');
 const { requireAuth, requireVerifiedEmail, requireRole } = require('../middleware/auth');
-const { generateLimiter } = require('../middleware/rateLimit');
+const { generateLimiter, uploadLimiter, couponLimiter } = require('../middleware/rateLimit');
 const v = require('../middleware/validate');
 const { ok } = require('../utils/respond');
 const catalog = require('../registry/catalog');
@@ -102,7 +102,7 @@ router.post('/generations/:id/cancel', requireAuth, idParam(), async (req, res) 
 
 // Raw body upload: the file is the request body, its name in X-Filename. No multipart parser,
 // no temp files; the bytes are sniffed before anything is stored.
-router.post('/uploads', requireAuth, requireVerifiedEmail, express.raw({ type: () => true, limit: config.storage.maxUploadBytes }), async (req, res) => {
+router.post('/uploads', requireAuth, requireVerifiedEmail, uploadLimiter(), express.raw({ type: () => true, limit: config.storage.maxUploadBytes }), async (req, res) => {
     ok(res, await library.upload(req.actor.userId, req.body, req.get('X-Filename')), 201);
 });
 router.get('/uploads', requireAuth, v.query(z.object({ kind: z.enum(['image', 'audio']).optional() })), async (req, res) => ok(res, await library.listUploads(req.actor.userId, req.valid.kind)));
@@ -157,7 +157,7 @@ router.get('/billing/payments/:id/receipt', requireAuth, idParam(), async (req, 
 
 router.get('/credits', requireAuth, async (req, res) => ok(res, await wallet.summary(db, req.actor.userId)));
 router.get('/credits/history', requireAuth, v.query(z.object({ before: z.string().regex(/^\d+$/).optional() })), async (req, res) => ok(res, await engagement.creditHistory(req.actor.userId, req.valid)));
-router.post('/credits/redeem', requireAuth, requireVerifiedEmail, v.body(z.object({ code: z.string().min(3).max(40) })), async (req, res) => ok(res, await engagement.redeemCoupon(req.actor.userId, req.body.code)));
+router.post('/credits/redeem', requireAuth, requireVerifiedEmail, couponLimiter(), v.body(z.object({ code: z.string().min(3).max(40) })), async (req, res) => ok(res, await engagement.redeemCoupon(req.actor.userId, req.body.code)));
 
 router.get('/billing/history', requireAuth, async (req, res) => ok(res, await billing.history(req.actor.userId)));
 router.post('/billing/packs/checkout', requireAuth, requireVerifiedEmail, v.body(z.object({ pack: z.string().min(1).max(40) })), async (req, res) => ok(res, await billing.startPackCheckout(req.actor, req.body.pack), 201));
@@ -246,7 +246,8 @@ const providerPatch = z.object({
     authMethod: z.string().max(120).optional(), rateLimitNote: z.string().max(500).optional(),
     enabled: z.boolean().optional(), priority: z.number().int().min(1).max(1000).optional(),
     maxInflight: z.number().int().min(1).max(500).optional(), timeoutMs: z.number().int().min(1000).max(180_000).optional(),
-    allowApp: z.boolean().optional(), allowApi: z.boolean().optional(), permissionNote: z.string().trim().max(1000).optional(),
+    allowTesting: z.boolean().optional(), allowApp: z.boolean().optional(), allowApi: z.boolean().optional(),
+    permissionNote: z.string().trim().max(1000).optional(), permissionRestrictions: z.string().trim().max(1000).optional(),
 }).strict();
 const slug = z.string().regex(/^[a-z0-9][a-z0-9-]{1,39}$/, 'Lower-case letters, digits and hyphens.');
 
@@ -263,6 +264,7 @@ staff.delete('/providers/:name/credentials/:credential', adminOnly, async (req, 
     ok(res, { revoked: true });
 });
 staff.post('/providers/:name/test', adminOnly, async (req, res) => ok(res, await providerStore.check(req.params.name, req.actor.userId)));
+staff.get('/providers/:name/authorizations', adminOnly, async (req, res) => ok(res, await providerStore.authorizations(req.params.name)));
 staff.get('/providers/:name/failures', adminOnly, async (req, res) => ok(res, await providerStore.failures(req.params.name)));
 
 const modelPatch = z.object({

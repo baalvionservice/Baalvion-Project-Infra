@@ -11,6 +11,7 @@ const storage = require('./storage');
 const { badRequest, notFound, conflict, unavailable, AppError } = require('../utils/errors');
 
 const ACTIVE = ['queued', 'submitted', 'running'];
+const MAX_IDEMPOTENCY_KEY = 200;
 
 // Media params arrive as {type: 'upload'|'output', id}. Resolve each to a row the caller owns.
 async function resolveMedia(userId, model, params) {
@@ -57,6 +58,9 @@ const findByKey = async (userId, key) => (await db.query('SELECT * FROM generati
 async function create(actor, { modelId, params: rawParams, provider = null, strategy = null, projectId = null, idempotencyKey = null, apiKeyId = null }) {
     if (!(await settings.get('generation_enabled'))) throw unavailable('Generation is paused for maintenance. Please try again shortly.', 'GENERATION_PAUSED');
 
+    if (idempotencyKey && idempotencyKey.length > MAX_IDEMPOTENCY_KEY) {
+        throw badRequest(`Idempotency-Key must be at most ${MAX_IDEMPOTENCY_KEY} characters.`);
+    }
     if (idempotencyKey) {
         const existing = await findByKey(actor.userId, idempotencyKey);
         if (existing) return { job: existing, replayed: true };
@@ -105,13 +109,19 @@ async function create(actor, { modelId, params: rawParams, provider = null, stra
     }
 }
 
+const TEST_BLOCKED = {
+    provider_not_configured: 'Add this provider\'s credentials first.',
+    testing_not_permitted: 'Allow internal testing for this provider first (Admin -> Providers). Test runs cost money.',
+    no_adapter: 'This provider has no adapter.',
+};
+
 // A staff run that proves a model against the real provider before customers can use it. The
 // provider bills us; no credits are taken from anyone.
 async function createTest(actor, modelId, rawParams) {
     const model = await store.get(modelId);
     if (!model) throw notFound('Unknown model.');
     const reason = await catalog.unavailableReason(model, 'staff_test');
-    if (reason) throw unavailable(reason === 'provider_not_configured' ? 'Add this provider\'s credentials first.' : 'This provider has no adapter.', `MODEL_${reason.toUpperCase()}`);
+    if (reason) throw unavailable(TEST_BLOCKED[reason] || 'This model cannot be tested.', `MODEL_${reason.toUpperCase()}`);
     const params = catalog.parseParams(model, rawParams);
     const media = await resolveMedia(actor.userId, model, params);
     const q = await catalog.quote(model, params, media);
@@ -222,8 +232,13 @@ async function cancel(userId, jobId) {
         await adapter.cancel(job, values);
     }
     await db.tx(async (c) => {
-        const { rows: [locked] } = await c.query('SELECT status, reservation_id FROM generation_jobs WHERE id = $1 FOR UPDATE', [jobId]);
+        const { rows: [locked] } = await c.query('SELECT status, reservation_id, locked_until > now() AS held FROM generation_jobs WHERE id = $1 FOR UPDATE', [jobId]);
         if (!ACTIVE.includes(locked.status)) return;
+        // A worker holding a queued job may be sending it to the provider right now. Refunding
+        // here would leave the provider running work nobody pays for.
+        if (job.status === 'queued' && (locked.status !== 'queued' || locked.held)) {
+            throw conflict('This generation is just starting. Try cancelling again in a moment.', 'JOB_STARTING');
+        }
         await c.query("UPDATE generation_jobs SET status = 'canceled', completed_at = now(), updated_at = now(), charged_credits = 0 WHERE id = $1", [jobId]);
         if (locked.reservation_id) await wallet.release(c, locked.reservation_id, 'Generation cancelled');
     });

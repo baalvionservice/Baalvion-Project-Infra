@@ -98,6 +98,9 @@ async function test(creds) {
 let jwks = null;
 let jwksAt = 0;
 const JWKS_TTL_MS = 12 * 60 * 60 * 1000;
+// Anyone can post a badly signed webhook, so a forced refetch is allowed only this often.
+const JWKS_REFRESH_GAP_MS = 60_000;
+let forcedAt = 0;
 
 async function publicKeys({ refresh = false } = {}) {
     if (!refresh && jwks && Date.now() - jwksAt < JWKS_TTL_MS) return jwks;
@@ -123,7 +126,10 @@ async function verifyWebhook(headers, rawBody, { keys, now = Date.now() } = {}) 
     });
     if (tryKeys(keys || await publicKeys())) return { ok: true, requestId };
     // A rotated key would fail against a cached set; refetch once before rejecting.
-    if (!keys && tryKeys(await publicKeys({ refresh: true }))) return { ok: true, requestId };
+    if (!keys && now - forcedAt > JWKS_REFRESH_GAP_MS) {
+        forcedAt = now;
+        if (tryKeys(await publicKeys({ refresh: true }))) return { ok: true, requestId };
+    }
     return { ok: false, reason: 'bad_signature' };
 }
 

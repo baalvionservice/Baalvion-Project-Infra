@@ -29,6 +29,7 @@ server's environment file.
 | 18 | Written permission from fal.ai to serve our customers (web app, developer API) | PENDING, blocks launch |
 | 19 | Replicate account and token, then its written permission | PENDING |
 | 20 | Runware account and key, then its written permission | PENDING |
+| 21 | Open items in [SECURITY_REVIEW.md](SECURITY_REVIEW.md) marked "before launch" | PENDING, blocks launch |
 
 Items 18 to 20 were added with the provider gateway. **Do item 18 together with item 1**: without a
 provider's written permission its models can be tested by staff but not offered to customers. At
@@ -58,7 +59,8 @@ Purchased credits expire after 365 days. Server errors are never charged.
    FAL_KEY=<the API key>
    FAL_BILLING_KEY=<the BILLING key>
    ```
-6. Tell me "fal keys added" in chat. Do not paste the keys.
+6. In Baalvion AI -> Admin -> Providers -> fal.ai, switch on **Internal testing**.
+7. Tell me "fal keys added" in chat. Do not paste the keys.
 
 ### What I do after that
 Commands (run in `Backend/services/ecosystem/ai-service`):
@@ -109,7 +111,8 @@ Commands (run in `Backend/services/ecosystem/ai-service`):
    from the account's email.
 2. Have your lawyer read the reply together with the terms (item 9).
 3. Admin -> Providers -> fal.ai: allow the web app, the developer API, or both, exactly as the reply
-   says, and paste the reference as the permission note.
+   says. Paste the reference as the written basis and any limits under Restrictions.
+4. Admin -> Models: for each model you will offer, check its licence and set "Commercial use".
 
 ### Done when
 - [ ] Reply received and checked

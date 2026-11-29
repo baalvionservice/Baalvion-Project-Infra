@@ -77,7 +77,10 @@ async function unavailableReason(model, channel) {
     if (!staff && !provider.enabled) return 'provider_disabled';
     if (!staff && !model.pricing && !model.creditsOverride) return 'unpriced';
     if (!(await providers.configured(model.providerId))) return 'provider_not_configured';
+    if (staff && !provider.allow_testing) return 'testing_not_permitted';
     if (!staff && !(channel === 'api' ? provider.allow_api : provider.allow_app)) return 'not_permitted';
+    // The provider's permission does not cover a model whose own licence forbids or was never read.
+    if (!staff && model.commercialUse !== 'permitted') return model.commercialUse === 'restricted' ? 'licence_restricted' : 'licence_unreviewed';
     if (!staff && !model.verifiedAt) return 'unverified';
     return null;
 }

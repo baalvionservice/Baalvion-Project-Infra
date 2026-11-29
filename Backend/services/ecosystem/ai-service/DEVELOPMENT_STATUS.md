@@ -1,10 +1,23 @@
 # Baalvion AI — development status
 
-Last updated 2026-11-29. Branch `feat/ai-multi-provider-gateway` (on top of
-`feat/ai-baalvion-platform`), local only (not pushed, not deployed).
+Last updated 2026-11-29. Branch `fix/ai-service-phase-a-security` (on top of
+`feat/ai-multi-provider-gateway`), local only (not pushed, not deployed). Whole-product view:
+[PRODUCT_ROADMAP.md](PRODUCT_ROADMAP.md).
 
 **Owner rule:** nothing goes live, frontend or backend, until the whole platform is complete to
 production standard. Design bar: fal.ai-level, a funded AI company, not a template.
+
+## Security review and provider permissions (2026-11-29)
+
+Findings, fixes and what is still open: [SECURITY_REVIEW.md](SECURITY_REVIEW.md). Also added:
+a separate internal-testing permission, a permission history with restrictions, licence
+enforcement for customers, and a fix for sideways scrolling on dashboard and admin pages on
+phones. Migration `010`.
+
+Verified: ai-service 153 tests in 8 suites; lint 0 errors; `architecture:check` 0 violations; web
+type-check and lint 0 errors; migration 010 applied over the existing local database; Admin ->
+Providers rendered in a headless browser **against a stubbed API**; a real outbound webhook
+connection to example.com. No production build of the web app was made for this change.
 
 ## Multi-provider gateway (2026-11-29)
 

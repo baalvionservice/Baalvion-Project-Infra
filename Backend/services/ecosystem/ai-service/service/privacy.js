@@ -9,6 +9,8 @@ const crypto = require('node:crypto');
 const db = require('../db/pool');
 const storage = require('./storage');
 const audit = require('./audit');
+const grantMarkers = require('./grantMarkers');
+const razorpay = require('../billing/razorpay');
 const { conflict } = require('../utils/errors');
 
 async function exportData(userId) {
@@ -64,16 +66,21 @@ async function exportAllowed(userId) {
 }
 
 async function erase(userId) {
+    let abandoned = [];
     const removedKeys = await db.tx(async (c) => {
-        const { rows: [u] } = await c.query('SELECT id, erased_at FROM users WHERE id = $1 FOR UPDATE', [userId]);
+        const { rows: [u] } = await c.query('SELECT id, platform_subject, erased_at FROM users WHERE id = $1 FOR UPDATE', [userId]);
         if (!u || u.erased_at) return [];
         const { rows: live } = await c.query(
-            "SELECT 1 FROM subscriptions WHERE user_id = $1 AND status IN ('created','authenticated','active','pending') AND NOT cancel_at_period_end",
+            "SELECT 1 FROM subscriptions WHERE user_id = $1 AND status IN ('authenticated','active','pending') AND NOT cancel_at_period_end",
             [userId],
         );
         if (live.length) throw conflict('Cancel your subscription before deleting your data, so you are not charged again.', 'SUBSCRIPTION_ACTIVE');
         const { rows: running } = await c.query("SELECT 1 FROM generation_jobs WHERE user_id = $1 AND status IN ('queued','submitted','running')", [userId]);
         if (running.length) throw conflict('Wait for your running generations to finish, then try again.', 'JOBS_RUNNING');
+
+        // A checkout that was opened and never paid charges nothing, and must not block erasure.
+        ({ rows: abandoned } = await c.query("UPDATE subscriptions SET status = 'expired', updated_at = now() WHERE user_id = $1 AND status = 'created' RETURNING provider_subscription_id", [userId]));
+        await grantMarkers.remember(c, userId, u.platform_subject);
 
         const { rows: files } = await c.query(
             `SELECT storage_key FROM generation_outputs WHERE user_id = $1 AND storage_key IS NOT NULL
@@ -109,6 +116,11 @@ async function erase(userId) {
         await audit.log(c, { actorId: null, action: 'privacy.erase', targetType: 'user', targetId: userId, details: { files: files.length, creditsForfeited: buckets.reduce((s, b) => s + Number(b.remaining), 0) } });
         return files.map((f) => f.storage_key);
     });
+    // So that nobody can complete that checkout afterwards.
+    for (const s of abandoned) {
+        if (!razorpay.isConfigured()) break;
+        await razorpay.cancelSubscription(s.provider_subscription_id, false).catch((err) => console.warn(`[ai] could not cancel abandoned subscription ${s.provider_subscription_id}: ${err.message}`));
+    }
     // Best effort now; anything that fails stays queued for the worker.
     await drainDeletions({ keys: removedKeys });
     return { erased: true };
@@ -131,4 +143,4 @@ async function drainDeletions({ limit = 100, keys = null } = {}) {
     return done;
 }
 
-module.exports = { exportData, exportAllowed, erase, drainDeletions };
+module.exports = { exportData, exportAllowed, erase, drainDeletions, purgeExpiredMarkers: grantMarkers.purgeExpired };

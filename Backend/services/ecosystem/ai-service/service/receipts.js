@@ -54,7 +54,7 @@ async function load(paymentId, { userId = null } = {}) {
         if (!p || (userId && p.user_id !== userId)) throw notFound('Payment not found.');
         if (!ISSUABLE.has(p.status)) throw conflict('A receipt is only available for a completed payment.', 'NOT_PAID');
         const number = await assignNumber(c, p);
-        let item = p.purpose;
+        let item;
         if (p.purpose === 'credit_pack') {
             const { rows: [pack] } = await c.query('SELECT name FROM credit_packs WHERE code = $1', [p.reference]);
             item = `Baalvion AI credits: ${pack?.name ?? p.reference}`;

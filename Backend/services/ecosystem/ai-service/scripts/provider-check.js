@@ -5,6 +5,7 @@
 //   node scripts/provider-check.js --generate <model>  one real generation, which verifies the
 //                                                      model (COSTS MONEY at the provider; the
 //                                                      worker must be running)
+// --generate also needs internal testing switched on for the provider (Admin -> Providers).
 // Only text-to-image and other prompt-only models can be verified here; use the admin console
 // for models that need an input file.
 require('dotenv').config({ quiet: true });

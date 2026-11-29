@@ -39,7 +39,7 @@ async function up({ quiet = false } = {}) {
                 if (!quiet) console.log(`[ai] applied ${f}`);
             } catch (err) {
                 await client.query('ROLLBACK');
-                throw new Error(`${f}: ${err.message}`);
+                throw new Error(`${f}: ${err.message}`, { cause: err });
             }
         }
         // Adds any model the registry gained since the last deploy; never changes existing rows.

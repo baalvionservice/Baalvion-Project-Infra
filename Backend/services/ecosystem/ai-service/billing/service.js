@@ -47,14 +47,15 @@ async function startPackCheckout(actor, packCode) {
 // The one place a pack payment turns into credits. Called from the checkout callback and the
 // webhook; whichever arrives second finds the payment already captured and does nothing.
 async function fulfilPackPayment(orderId, providerPayment) {
-    return db.tx(async (c) => {
+    const outcome = await db.tx(async (c) => {
         const { rows: [p] } = await c.query("SELECT * FROM payments WHERE provider = 'razorpay' AND provider_order_id = $1 FOR UPDATE", [orderId]);
         if (!p) throw notFound('Unknown order.');
         if (p.status === 'captured' || p.status === 'refunded' || p.status === 'partially_refunded') return { payment: p, alreadyFulfilled: true };
         if (Number(providerPayment.amount) !== Number(p.amount_minor) || providerPayment.currency !== p.currency.trim()) {
             await c.query("UPDATE payments SET status = 'failed', failure_reason = 'amount mismatch', updated_at = now() WHERE id = $1", [p.id]);
             await audit.log(c, { action: 'payment.amount_mismatch', targetType: 'payment', targetId: p.id, details: { expected: p.amount_minor, got: providerPayment.amount } });
-            throw conflict('The payment amount does not match the order.', 'AMOUNT_MISMATCH');
+            // Thrown after the commit, or the record of it would be rolled back with it.
+            return { mismatch: true };
         }
         const { rows: [pack] } = await c.query('SELECT credits, valid_days, name FROM credit_packs WHERE code = $1', [p.reference]);
         const expiresAt = pack.valid_days ? new Date(Date.now() + pack.valid_days * 86_400_000) : null;
@@ -70,6 +71,8 @@ async function fulfilPackPayment(orderId, providerPayment) {
             [p.user_id, `${pack.credits.toLocaleString('en-IN')} credits added`]);
         return { payment: updated, alreadyFulfilled: false };
     });
+    if (outcome.mismatch) throw conflict('The payment amount does not match the order.', 'AMOUNT_MISMATCH');
+    return outcome;
 }
 
 async function confirmPackCheckout(actor, { orderId, paymentId, signature }) {
@@ -255,8 +258,26 @@ async function applyRefund(providerPaymentId, refundMinor, refundRef, actorId = 
     });
 }
 
+// One refund at a time per payment: two clicks would otherwise both read the same refundable
+// balance and both send money back.
 async function adminRefund(actorId, paymentId, amountMinor, reason) {
     requireRazorpay();
+    const lockName = `ai-refund:${paymentId}`;
+    const client = await db.pool.connect();
+    try {
+        const { rows: [l] } = await client.query('SELECT pg_try_advisory_lock(hashtext($1)) AS ok', [lockName]);
+        if (!l.ok) throw conflict('A refund for this payment is already being processed.', 'REFUND_IN_PROGRESS');
+        try {
+            return await refundLocked(actorId, paymentId, amountMinor, reason);
+        } finally {
+            await client.query('SELECT pg_advisory_unlock(hashtext($1))', [lockName]);
+        }
+    } finally {
+        client.release();
+    }
+}
+
+async function refundLocked(actorId, paymentId, amountMinor, reason) {
     const { rows: [p] } = await db.query('SELECT * FROM payments WHERE id = $1', [paymentId]);
     if (!p || p.status === 'created' || p.status === 'failed') throw notFound('No captured payment with that id.');
     const remaining = Number(p.amount_minor) - Number(p.refunded_minor);

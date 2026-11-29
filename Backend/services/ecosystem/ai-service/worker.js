@@ -26,6 +26,7 @@ async function housekeepingLoop() {
         try {
             await processor.deliverWebhooks();
             await privacy.drainDeletions();
+            await privacy.purgeExpiredMarkers();
             // fal's billing data lags; once every ten minutes is plenty.
             if (Date.now() - lastBillingRun > 10 * 60_000) {
                 lastBillingRun = Date.now();

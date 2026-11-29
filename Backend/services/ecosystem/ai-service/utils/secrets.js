@@ -17,11 +17,15 @@ function encrypt(plain) {
 function decrypt(token) {
     const [v, iv, tag, body] = token.split('.');
     if (v !== 'v1') throw new Error('unknown secret format');
-    const d = crypto.createDecipheriv('aes-256-gcm', key(), Buffer.from(iv, 'base64url'));
+    // Without a fixed tag length GCM would accept a shortened, far easier to forge, tag.
+    const d = crypto.createDecipheriv('aes-256-gcm', key(), Buffer.from(iv, 'base64url'), { authTagLength: 16 });
     d.setAuthTag(Buffer.from(tag, 'base64url'));
     return Buffer.concat([d.update(Buffer.from(body, 'base64url')), d.final()]).toString('utf8');
 }
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
-module.exports = { encrypt, decrypt, sha256 };
+// Same input, same output, but useless without the server key.
+const fingerprint = (value) => crypto.createHmac('sha256', `grant:${config.secretsKey || 'dev-only-key'}`).update(String(value)).digest('hex');
+
+module.exports = { encrypt, decrypt, sha256, fingerprint };
