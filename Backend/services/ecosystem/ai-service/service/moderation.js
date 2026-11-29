@@ -4,6 +4,7 @@
 const db = require('../db/pool');
 const settings = require('./settings');
 const audit = require('./audit');
+const deletions = require('./deletions');
 const { AppError, notFound, conflict } = require('../utils/errors');
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -27,17 +28,20 @@ const TABLE = { output: 'generation_outputs', upload: 'uploads' };
 // Removing hides the item, deletes the stored file and refuses the same bytes in future.
 async function takeDown(actorId, targetType, targetId, reason) {
     const table = TABLE[targetType];
-    return db.tx(async (c) => {
+    let key = null;
+    await db.tx(async (c) => {
         const { rows: [item] } = await c.query(`SELECT * FROM ${table} WHERE id = $1 FOR UPDATE`, [targetId]);
         if (!item || (item.deleted_at && !item.storage_key)) throw notFound('That item no longer exists.');
         if (item.sha256) {
             await c.query('INSERT INTO blocked_hashes (sha256, reason, blocked_by) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING', [item.sha256, reason, actorId]);
         }
-        if (item.storage_key) await c.query('INSERT INTO storage_deletions (storage_key) VALUES ($1) ON CONFLICT DO NOTHING', [item.storage_key]);
+        key = item.storage_key;
+        if (key) await deletions.queue(c, key);
         await c.query(`UPDATE ${table} SET deleted_at = COALESCE(deleted_at, now())${targetType === 'output' ? ', storage_key = NULL, text_content = NULL' : ''} WHERE id = $1`, [targetId]);
         await c.query("UPDATE content_reports SET status = 'removed', resolved_by = $3, resolved_at = now() WHERE target_type = $1 AND target_id = $2 AND status = 'open'", [targetType, targetId, actorId]);
         await audit.log(c, { actorId, action: `moderation.remove_${targetType}`, targetType, targetId, details: { reason } });
     });
+    await deletions.now([key]);
 }
 
 // People can report what they can see: their own results, and files shared with their team.

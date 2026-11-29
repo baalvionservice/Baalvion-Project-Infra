@@ -12,6 +12,7 @@ const db = require('../db/pool');
 const config = require('../config/appConfig');
 const storage = require('./storage');
 const scanner = require('./scanner');
+const deletions = require('./deletions');
 const moderation = require('./moderation');
 const { sniff, imageSize } = require('../utils/media');
 const { stripMetadata } = require('../utils/stripMetadata');
@@ -178,24 +179,28 @@ async function owned(userId, id) {
 
 const get = async (userId, id) => present(await owned(userId, id));
 
-// Marks the row gone and queues the bytes; the worker keeps trying until storage confirms.
+// Marks the row gone and queues the bytes. Returns the key, for the caller to remove once its
+// transaction has committed.
 async function discard(client, id) {
     const { rows: [row] } = await client.query('UPDATE uploads SET deleted_at = now() WHERE id = $1 AND deleted_at IS NULL RETURNING storage_key', [id]);
-    if (row) await client.query('INSERT INTO storage_deletions (storage_key) VALUES ($1) ON CONFLICT DO NOTHING', [row.storage_key]);
-    return Boolean(row);
+    if (row) await deletions.queue(client, row.storage_key);
+    return row?.storage_key || null;
 }
 
 async function remove(userId, id) {
     await owned(userId, id);
-    await db.tx((c) => discard(c, id));
+    await deletions.now([await db.tx((c) => discard(c, id))]);
 }
 
 async function expireDue(limit = 200) {
-    return db.tx(async (c) => {
+    const keys = await db.tx(async (c) => {
         const { rows } = await c.query('SELECT id FROM uploads WHERE expires_at <= now() AND deleted_at IS NULL LIMIT $1 FOR UPDATE SKIP LOCKED', [limit]);
-        for (const r of rows) await discard(c, r.id);
-        return rows.length;
+        const gone = [];
+        for (const r of rows) gone.push(await discard(c, r.id));
+        return gone;
     });
+    await deletions.now(keys);
+    return keys.length;
 }
 
 async function usage(userId) {

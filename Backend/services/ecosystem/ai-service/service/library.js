@@ -2,6 +2,7 @@
 // Projects, favourites and output housekeeping.
 const db = require('../db/pool');
 const storage = require('./storage');
+const deletions = require('./deletions');
 const workspaces = require('./workspaces');
 const { notFound } = require('../utils/errors');
 
@@ -122,9 +123,16 @@ async function canSee(userId, type, id) {
     return rows.length > 0;
 }
 
+// The listing goes and so does the file: the privacy policy promises the result is deleted.
 async function deleteOutput(userId, outputId) {
     await ownedOutput(userId, outputId);
-    await db.query('UPDATE generation_outputs SET deleted_at = now() WHERE id = $1', [outputId]);
+    const key = await db.tx(async (c) => {
+        const { rows: [o] } = await c.query('SELECT storage_key FROM generation_outputs WHERE id = $1 FOR UPDATE', [outputId]);
+        if (o.storage_key) await deletions.queue(c, o.storage_key);
+        await c.query('UPDATE generation_outputs SET deleted_at = now(), storage_key = NULL, text_content = NULL WHERE id = $1', [outputId]);
+        return o.storage_key;
+    });
+    await deletions.now([key]);
 }
 
 module.exports = {

@@ -8,6 +8,7 @@
 const crypto = require('node:crypto');
 const db = require('../db/pool');
 const storage = require('./storage');
+const deletions = require('./deletions');
 const audit = require('./audit');
 const grantMarkers = require('./grantMarkers');
 const workspaces = require('./workspaces');
@@ -155,25 +156,8 @@ async function erase(userId) {
         await razorpay.cancelSubscription(s.provider_subscription_id, false).catch((err) => console.warn(`[ai] could not cancel abandoned subscription ${s.provider_subscription_id}: ${err.message}`));
     }
     // Best effort now; anything that fails stays queued for the worker.
-    await drainDeletions({ keys: removedKeys });
+    await deletions.drain({ keys: removedKeys });
     return { erased: true };
 }
 
-async function drainDeletions({ limit = 100, keys = null } = {}) {
-    const { rows } = keys
-        ? await db.query('SELECT storage_key FROM storage_deletions WHERE storage_key = ANY($1)', [keys])
-        : await db.query('SELECT storage_key FROM storage_deletions ORDER BY created_at LIMIT $1', [limit]);
-    let done = 0;
-    for (const { storage_key: key } of rows) {
-        try {
-            await storage.remove(key);
-            await db.query('DELETE FROM storage_deletions WHERE storage_key = $1', [key]);
-            done += 1;
-        } catch (err) {
-            await db.query('UPDATE storage_deletions SET attempts = attempts + 1, last_error = $2 WHERE storage_key = $1', [key, String(err.message).slice(0, 300)]);
-        }
-    }
-    return done;
-}
-
-module.exports = { exportData, exportAllowed, erase, drainDeletions, purgeExpiredMarkers: grantMarkers.purgeExpired };
+module.exports = { exportData, exportAllowed, erase, drainDeletions: deletions.drain, purgeExpiredMarkers: grantMarkers.purgeExpired };

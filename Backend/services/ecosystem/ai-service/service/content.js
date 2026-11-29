@@ -5,6 +5,7 @@ const crypto = require('node:crypto');
 const db = require('../db/pool');
 const storage = require('./storage');
 const files = require('./files');
+const deletions = require('./deletions');
 const workspaces = require('./workspaces');
 const { badRequest, notFound, conflict, AppError } = require('../utils/errors');
 
@@ -96,7 +97,7 @@ async function update(userId, ws, id, { title, folderId, brandId }) {
 async function remove(userId, ws, id) {
     const w = await workspaces.access(userId, ws, 'write');
     await fileRow(w, userId, id);
-    await db.tx((c) => files.discard(c, id));
+    await deletions.now([await db.tx((c) => files.discard(c, id))]);
 }
 
 async function folders(userId, ws) {

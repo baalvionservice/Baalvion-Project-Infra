@@ -297,7 +297,8 @@ async function activity(userId, ref) {
 async function purge(client, workspaceId) {
     const files = require('./files');
     const { rows } = await client.query('SELECT id FROM uploads WHERE workspace_id = $1 AND deleted_at IS NULL', [workspaceId]);
-    for (const f of rows) await files.discard(client, f.id);
+    const keys = [];
+    for (const f of rows) keys.push(await files.discard(client, f.id));
     await client.query('UPDATE projects SET deleted_at = COALESCE(deleted_at, now()) WHERE workspace_id = $1', [workspaceId]);
     await client.query("UPDATE workflow_runs SET status = 'canceled', finished_at = now() WHERE organization_id = $1 AND status IN ('running', 'waiting_approval')", [workspaceId]);
     for (const table of ['workflow_runs', 'workflows', 'posts', 'publishing_queues', 'social_profiles', 'hashtag_sets', 'brand_snippets', 'content_folders', 'brands']) {
@@ -306,16 +307,19 @@ async function purge(client, workspaceId) {
     await client.query('DELETE FROM organization_members WHERE organization_id = $1', [workspaceId]);
     await client.query('UPDATE workspace_invites SET revoked_at = COALESCE(revoked_at, now()), label = NULL WHERE organization_id = $1', [workspaceId]);
     await client.query("UPDATE organizations SET deleted_at = now(), name = 'deleted' WHERE id = $1", [workspaceId]);
+    // For the caller to remove after committing.
+    return keys;
 }
 
 async function destroy(userId, ref) {
     const w = await team(userId, ref, 'own');
-    await db.tx(async (c) => {
+    const keys = await db.tx(async (c) => {
         const { rows } = await c.query("SELECT 1 FROM generation_jobs WHERE workspace_id = $1 AND status IN ('queued','submitted','running') LIMIT 1", [w.id]);
         if (rows.length) throw conflict('Wait for the team\'s running generations to finish.', 'JOBS_RUNNING');
         await log(c, w.id, userId, 'workspace.delete');
-        await purge(c, w.id);
+        return purge(c, w.id);
     });
+    await require('./deletions').now(keys);
 }
 
 async function setDisplayName(userId, name) {
