@@ -1,7 +1,8 @@
 # VPS Health & Safe Single-Service Deploy Runbook
 
-Scope: `baalvion-prod` (200.234.44.65), the single VPS running **all ~19 Baalvion
-sites** as one Docker Compose project (36+ containers as of 2026-09-28: Imperialpedia,
+Scope: `baalvion-prod` (189.72.180.218 — verified 2026-11-28; older notes say 200.234.44.65),
+the single VPS (4 vCPU / 15 GB RAM) running **all ~21 Baalvion sites** as one Docker Compose
+project (36+ containers as of 2026-09-28: Imperialpedia,
 GTI, Amarisé, Law Elite Network, Jobs Portal, Insiders, IR, CanWeMarry, the identity/
 platform/commerce/ecosystem backend services, Postgres, Redis, Neo4j, Caddy, NodeBB…).
 
@@ -47,11 +48,12 @@ is `never` (pattern 1) — and if so, use §5's manual build steps, not just a `
 ## 0. Golden rules
 
 1. **Never run a build, `pnpm install`, `next build`, or any other memory-heavy
-   compile step directly on `baalvion-prod`.** The box has 7.8GB RAM total and is
-   already running 36+ live services — one stray build process is enough to exhaust
-   RAM, fill all 4GB of swap, and wedge the Docker daemon for every site on the box
+   compile step directly on `baalvion-prod`.** The box (7.8GB RAM at the time, 15GB
+   since) runs 36+ live services — one stray, *uncapped* build process is enough to
+   exhaust RAM, fill swap, and wedge the Docker daemon for every site on the box
    (this is exactly what happened in the 2026-09-28 incident — see §1). Build
-   locally or in CI, ship an image or a synced artifact instead.
+   locally or in CI, ship an image or a synced artifact instead. If neither is
+   available, the only acceptable on-box build is the hard-capped one in §6.
 2. **A deploy for one site should only ever touch that one site's container.**
    Always snapshot → apply → diff (§4) so you can *prove* nothing else moved.
 3. **Check whether the code is already merged before assuming a "deploy" is
@@ -268,3 +270,49 @@ ssh baalvion-prod "docker run --rm --network baalvion_default curlimages/curl -s
 | Uploads persistence | named volume `baalvion_legacy_imperialpedia_uploads` mounted at `/var/www/html/uploads` — deliberately **not** baked into the image, so an image rebuild never wipes admin-uploaded content |
 | Admin panel route | `/imp-admin` (login), `/imp-admin/dashboard` (after login) |
 | Local dev equivalent | `Frontend/Imperialpedia-main/docker-compose.yml` → `http://localhost:8000/imp-admin` |
+
+---
+
+## 6. Last-resort on-box build (hard-capped) — used 2026-11-28
+
+When neither a local Docker nor CI can produce the image, build on the box **only**
+inside a BuildKit builder whose container is cgroup-capped, so the build is OOM-killed
+before it can touch live services. Never use the default builder for this.
+
+```bash
+# 1.5 CPUs, 3 GB RAM, no extra swap
+ssh baalvion-prod "docker buildx create --name capped-builder --driver docker-container \
+  --driver-opt memory=3g --driver-opt memory-swap=3g \
+  --driver-opt cpu-quota=150000 --driver-opt cpu-period=100000 --bootstrap"
+# ship a clean tree (never a dirty working copy)
+git archive --format=tar HEAD | gzip -1 | ssh baalvion-prod \
+  "rm -rf /opt/baalvion/build/<app> && mkdir -p /opt/baalvion/build/<app> && tar -xz -C /opt/baalvion/build/<app>"
+ssh baalvion-prod "cd /opt/baalvion/build/<app> && nice -n 19 docker buildx build --builder capped-builder \
+  -f Frontend/<app>/Dockerfile -t <image>:next --load ."
+ssh baalvion-prod "docker buildx rm capped-builder"   # remove when done
+```
+
+Watch `load` and `MemAvailable` while it runs and stop the builder if load ≥ 8 or
+available memory < 1.5 GB. Tag the result `:next`, test it in a throwaway container on
+`baalvion_default`, then retag `:local` → `:prev` and `:next` → `:local` and redeploy
+with §4 steps 1/5/6 (keep `:prev` for instant rollback).
+
+## 7. Quick reference — community.marketunderworld.com (self-hosted since 2026-11-28)
+
+| Thing | Value |
+|---|---|
+| Previously | Cloudflare Worker `market-underworld-community` (still deployed; re-adding its custom domains = rollback) |
+| Container / service | `baalvion-app-community-web-1` / `app-community-web`, port 3000, image `baalvion-community-web:local` (`:prev` = previous) |
+| Compose file | `/opt/baalvion/stack/docker-compose.community-web.yml` (own file; add `-f` it to `up`) + `community-web.env` (0600, `WEBHOOK_SECRET`) |
+| Caddy | `community.marketunderworld.com` block, `tls { issuer acme; issuer internal }`; `www.community` → 301 (that DNS record is grey-cloud) |
+| Backend | `app-community:3064` via `api.baalvion.com/api/v1/community`; forum = NodeBB (`baalvion-nodebb-1` + `baalvion-nodebb-postgres-1`) |
+| Monitoring | `/opt/baalvion/community-ops/monitor.sh` every 5 min (`/etc/cron.d/baalvion-community`), emails on change via `media-ops/alert.sh` |
+| Forum backup | `/opt/baalvion/forum-ops/backup.sh` nightly 20:40 UTC → `/opt/baalvion/backups/forum-daily` (14 days); `forum-ops/restore-test.sh` proves a restore |
+| Capacity (2026-11-28, app direct) | `/` ~1,650 req/s; `/forum` (30s ISR) ~1,070 req/s at 100 concurrent, 0 errors |
+
+**Caddyfile is a single-file bind mount** — editing it with `sed -i` or an editor that
+replaces the file leaves Caddy reading the old inode. Overwrite in place
+(`cat new > Caddyfile`), `caddy validate`, then `docker exec baalvion-caddy-1 caddy reload
+--config /etc/caddy/Caddyfile --adapter caddyfile`.
+
+**Caddy `mem_limit` is 256m** (was 96m and sat at 85 MB in normal traffic).

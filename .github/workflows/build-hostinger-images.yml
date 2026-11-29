@@ -1,5 +1,5 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# Build + push images for the Hostinger box (baalvion-prod, 200.234.44.65)
+# Build + push images for the Hostinger box (baalvion-prod, 189.72.180.218)
 #
 #   This is a DIFFERENT production target from box2 (deploy-consolidated-box2.yml,
 #   AWS EC2 13.207.108.167, ECR-backed) — the two never share images, secrets, or
