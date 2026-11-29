@@ -98,14 +98,13 @@ async function providerUrl(key, contentType) {
     return `data:${contentType};base64,${buf.toString('base64')}`;
 }
 
-const ALLOWED_SOURCE = (host) => host === 'fal.media' || host.endsWith('.fal.media');
-
-// Copy a provider output into our storage. Provider URLs are public and expire, so nothing is
-// served from them after the job completes.
-async function fetchToBuffer(url, maxBytes = cfg.maxOutputBytes) {
+// Copy a provider output into our storage. Provider URLs expire, so nothing is served from them
+// after the job completes. Only the hosts that provider's adapter lists are ever fetched, and
+// any credential header goes to those hosts alone (redirects are refused).
+async function fetchToBuffer(url, { allowHost, headers = {}, maxBytes = cfg.maxOutputBytes } = {}) {
     const u = new URL(url);
-    if (u.protocol !== 'https:' || !ALLOWED_SOURCE(u.hostname)) throw new Error(`refusing to fetch output from ${u.hostname}`);
-    const res = await fetch(u, { redirect: 'error', signal: AbortSignal.timeout(120_000) });
+    if (u.protocol !== 'https:' || !allowHost || !allowHost(u.hostname)) throw new Error(`refusing to fetch output from ${u.hostname}`);
+    const res = await fetch(u, { headers, redirect: 'error', signal: AbortSignal.timeout(120_000) });
     if (!res.ok) throw new Error(`output fetch ${res.status}`);
     const declared = Number(res.headers.get('content-length') || 0);
     if (declared > maxBytes) throw new Error('output too large');

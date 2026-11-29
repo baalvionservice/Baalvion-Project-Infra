@@ -1,15 +1,19 @@
 'use strict';
-// Reconciles our estimated provider cost with what fal actually billed, and watches the fal
-// balance so nobody learns about an empty account from failing generations.
+// Reconciles our estimated provider cost with what was actually billed, and watches provider
+// balances so nobody learns about an empty account from failing generations. Runware returns
+// each cost with its result; fal reports it later through its billing API; Replicate reports
+// neither.
 const db = require('../db/pool');
 const config = require('../config/appConfig');
-const fal = require('../providers/fal');
+const adapters = require('../providers');
+const providers = require('./providers');
 
 // Billing data can lag; look at requests finished at least 10 minutes ago and give up after 3
-// days (fal's billing-events window is 90 days, but a charge that has not appeared by then is
-// not coming).
+// days.
 async function reconcile({ limit = 50 } = {}) {
-    if (!fal.billingConfigured()) return { reconciled: 0, skipped: 'no billing key' };
+    const fal = adapters.get('fal');
+    const { values } = await providers.credentials('fal');
+    if (!values.billing_key) return { reconciled: 0, skipped: 'no billing key' };
     const { rows } = await db.query(
         `SELECT id, provider_request_id, created_at FROM generation_jobs
          WHERE provider = 'fal' AND provider_request_id IS NOT NULL AND provider_billed_at IS NULL
@@ -19,7 +23,7 @@ async function reconcile({ limit = 50 } = {}) {
     );
     if (!rows.length) return { reconciled: 0 };
     const start = new Date(Math.min(...rows.map((r) => new Date(r.created_at).getTime())) - 3600_000);
-    const events = await fal.billingEvents(rows.map((r) => r.provider_request_id), start);
+    const events = await fal.billingEvents(values, rows.map((r) => r.provider_request_id), start);
     const byRequest = new Map();
     for (const e of events) byRequest.set(e.requestId, (byRequest.get(e.requestId) || 0) + e.usdMicros);
     let reconciled = 0;
@@ -31,26 +35,43 @@ async function reconcile({ limit = 50 } = {}) {
     return { reconciled };
 }
 
-let cached = null;
-let cachedAt = 0;
-async function balance() {
-    if (!fal.billingConfigured()) return { configured: false };
-    if (cached && Date.now() - cachedAt < 5 * 60_000) return cached;
+const balanceCache = new Map();
+async function balanceFor(providerId) {
+    const provider = await providers.get(providerId);
+    const adapter = adapters.get(provider?.adapter);
+    if (!adapter?.balance) return null;
+    const hit = balanceCache.get(providerId);
+    if (hit && Date.now() - hit.at < 5 * 60_000) return hit.value;
+    let value;
     try {
-        const b = await fal.balance();
-        cached = { configured: true, amount: b.amount, currency: b.currency, low: b.amount !== null && b.amount < config.fal.lowBalanceUsd, threshold: config.fal.lowBalanceUsd };
+        const { values } = await providers.credentials(providerId);
+        const b = await adapter.balance(values);
+        if (!b) return null;
+        value = { provider: providerId, amount: b.amount, currency: b.currency, low: b.amount !== null && b.amount < config.fal.lowBalanceUsd, threshold: config.fal.lowBalanceUsd };
     } catch (err) {
-        cached = { configured: true, error: String(err.message).slice(0, 200) };
+        value = { provider: providerId, error: String(err.message).slice(0, 200) };
     }
-    cachedAt = Date.now();
-    return cached;
+    balanceCache.set(providerId, { at: Date.now(), value });
+    return value;
+}
+
+async function balances() {
+    const all = await providers.all();
+    const out = [];
+    for (const id of all.keys()) {
+        if (!(await providers.configured(id))) continue;
+        const b = await balanceFor(id);
+        if (b) out.push(b);
+    }
+    return out;
 }
 
 async function blockedRecently() {
-    const { rows: [r] } = await db.query(
-        "SELECT COUNT(*)::int AS n, MAX(completed_at) AS last FROM generation_jobs WHERE error_code = 'PROVIDER_ACCOUNT_BLOCKED' AND completed_at > now() - interval '1 hour'",
+    const { rows } = await db.query(
+        `SELECT provider, COUNT(*)::int AS n, MAX(completed_at) AS last FROM generation_jobs
+         WHERE error_code = 'PROVIDER_ACCOUNT_BLOCKED' AND completed_at > now() - interval '1 hour' GROUP BY provider`,
     );
-    return { count: r.n, last: r.last };
+    return rows.map((r) => ({ provider: r.provider, count: r.n, last: r.last }));
 }
 
-module.exports = { reconcile, balance, blockedRecently };
+module.exports = { reconcile, balanceFor, balances, blockedRecently };

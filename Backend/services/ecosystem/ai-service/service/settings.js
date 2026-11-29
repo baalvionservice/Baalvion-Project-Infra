@@ -6,6 +6,8 @@ const DEFAULTS = {
     promotional_credit_valid_days: 30,
     generation_enabled: true,
     signup_open: true,
+    // Rupees per US dollar, entered by finance; only used to show contribution in one currency.
+    usd_inr_rate: null,
 };
 
 const TTL_MS = 10_000;

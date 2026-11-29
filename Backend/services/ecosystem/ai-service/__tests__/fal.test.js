@@ -2,7 +2,7 @@
 process.env.FAL_KEY = 'test-fal-key';
 process.env.FAL_BILLING_KEY = 'test-billing-key';
 
-const { db, resetSchema, makeUser } = require('./helpers');
+const { db, resetSchema, openForCustomers, makeUser } = require('./helpers');
 const processor = require('../service/processor');
 const providerBilling = require('../service/providerBilling');
 const wallet = require('../service/wallet');
@@ -16,6 +16,7 @@ const json = (status, body, headers = {}) => new Response(JSON.stringify(body), 
 
 beforeAll(async () => {
     await resetSchema();
+    await openForCustomers();
     global.fetch = async (input, init = {}) => {
         const url = new URL(typeof input === 'string' ? input : input.toString());
         if (url.hostname === 'queue.fal.run' && init.method === 'POST') {
@@ -71,7 +72,7 @@ test('a locked fal account fails the job with its own code, refunds, and shows i
     expect(j).toMatchObject({ status: 'failed', error_code: 'PROVIDER_ACCOUNT_BLOCKED', charged_credits: 0 });
     expect(j.error_message).toMatch(/temporarily unavailable/);
     expect(await db.tx((c) => wallet.available(c, userId))).toBe(50);
-    expect((await providerBilling.blockedRecently()).count).toBe(1);
+    expect(await providerBilling.blockedRecently()).toEqual([expect.objectContaining({ provider: 'fal', count: 1 })]);
 });
 
 test('a safety block at submit or during processing tells the user plainly', async () => {
@@ -103,8 +104,8 @@ test('real fal charges are summed per request across pages, in exact micro-USD',
 });
 
 test('the fal balance is read with the billing key and flagged when low', async () => {
-    const b = await providerBilling.balance();
-    expect(b).toMatchObject({ configured: true, amount: 12.5, currency: 'USD', low: true, threshold: 20 });
+    const b = await providerBilling.balanceFor('fal');
+    expect(b).toMatchObject({ provider: 'fal', amount: 12.5, currency: 'USD', low: true, threshold: 20 });
 });
 
 test('an internal failure is never reported as the provider\'s', async () => {

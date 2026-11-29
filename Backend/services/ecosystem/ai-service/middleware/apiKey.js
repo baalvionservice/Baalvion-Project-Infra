@@ -1,13 +1,33 @@
 'use strict';
 const db = require('../db/pool');
+const config = require('../config/appConfig');
 const { sha256 } = require('../utils/secrets');
 const { AppError } = require('../utils/errors');
 
-// Fixed-window counter per key per minute. In-process, so the limit is per instance; put
-// Redis behind it before running more than one API replica.
+// Fixed-window counter per key per minute, shared through Redis when REDIS_URL is set so the
+// limit holds across replicas. Falls back to this process's memory if Redis is unreachable.
 const windows = new Map();
-function overLimit(keyId, limit) {
+let redis = null;
+function redisClient() {
+    if (!config.redisUrl || config.isTest) return null;
+    if (!redis) {
+        const Redis = require('ioredis');
+        redis = new Redis(config.redisUrl, { maxRetriesPerRequest: 1, enableOfflineQueue: false });
+        redis.on('error', () => {});
+    }
+    return redis;
+}
+
+async function overLimit(keyId, limit) {
     const minute = Math.floor(Date.now() / 60_000);
+    const client = redisClient();
+    if (client && client.status === 'ready') {
+        try {
+            const key = `ai:rl:${keyId}:${minute}`;
+            const [[, count]] = await client.multi().incr(key).expire(key, 90).exec();
+            return count > limit;
+        } catch { /* fall through to memory */ }
+    }
     const w = windows.get(keyId);
     if (!w || w.minute !== minute) {
         windows.set(keyId, { minute, count: 1 });
@@ -29,7 +49,7 @@ async function requireApiKey(req, res, next) {
     );
     if (!key) return next(new AppError('INVALID_API_KEY', 'This API key is not valid.', 401));
     if (key.status !== 'ACTIVE') return next(new AppError('ACCOUNT_INACTIVE', 'The account that owns this key is not active.', 403));
-    if (overLimit(key.id, key.rate_limit_per_min)) {
+    if (await overLimit(key.id, key.rate_limit_per_min)) {
         res.set('Retry-After', String(60 - (Math.floor(Date.now() / 1000) % 60)));
         return next(new AppError('RATE_LIMITED', `Rate limit of ${key.rate_limit_per_min} requests per minute exceeded.`, 429));
     }

@@ -1,9 +1,9 @@
 'use strict';
 const db = require('../db/pool');
 const config = require('../config/appConfig');
-const registry = require('../registry/models');
 const catalog = require('../registry/catalog');
-const providers = require('../providers');
+const store = require('../registry/store');
+const providerStore = require('./providers');
 const razorpay = require('../billing/razorpay');
 const settings = require('./settings');
 const wallet = require('./wallet');
@@ -131,54 +131,186 @@ async function queueHealth() {
     return rows;
 }
 
+// ---- model registry ---------------------------------------------------------------------
+
 async function models() {
-    const list = await catalog.list({ includeDisabled: true });
-    const { rows } = await db.query('SELECT model_id, enabled, credits_override, updated_at FROM model_settings');
-    const ov = new Map(rows.map((r) => [r.model_id, r]));
-    return list.map((m) => {
-        const def = registry.get(m.id);
-        return {
-            ...m,
-            provider: def.provider,
-            endpoint: def.endpoint,
-            providerPricing: def.pricing,
-            licenceNote: def.licenceNote,
-            override: ov.get(m.id) || null,
-        };
+    store.invalidate();
+    const [all, basis] = await Promise.all([store.all(), settings.get('credit_cost_basis_usd_micros')]);
+    const { rows: stats } = await db.query(
+        `SELECT model_id, COUNT(*) FILTER (WHERE status = 'succeeded')::int AS succeeded, COUNT(*) FILTER (WHERE status = 'failed')::int AS failed
+         FROM generation_jobs WHERE created_at > now() - interval '30 days' GROUP BY model_id`,
+    );
+    const out = [];
+    for (const m of all.values()) {
+        const described = await catalog.describe(m, 'app', basis);
+        const s = stats.find((x) => x.model_id === m.id);
+        out.push({
+            ...described,
+            providerModelId: m.providerModelId, inputMap: m.inputMap, outputMap: m.outputMap, constraints: m.constraints, providerPricing: m.pricing,
+            licenceNote: m.licenceNote, docUrl: m.docUrl, creditsOverride: m.creditsOverride, sort: m.sort, verifiedAt: m.verifiedAt,
+            availableOnApi: (await catalog.unavailableReason(m, 'api')) === null, rawParams: m.params,
+            stats30d: { succeeded: s?.succeeded || 0, failed: s?.failed || 0 },
+        });
+    }
+    return out;
+}
+
+const PARAM_TYPES = new Set(['text', 'enum', 'int', 'number', 'bool', 'media']);
+const PRICE_UNITS = new Set(['megapixel', 'image', 'second', 'kchar', 'request']);
+const OUTPUT_KINDS = new Set(['image', 'video', 'audio', 'model3d', 'text']);
+
+// A bad spec would fail every job for that model, so it is checked before it is saved.
+function validateSpec({ params, inputMap, outputMap, pricing }) {
+    if (params !== undefined) {
+        const names = new Set();
+        for (const p of params) {
+            if (!/^[a-z][a-z0-9_]{0,39}$/.test(p.name || '') || names.has(p.name)) throw badRequest(`Parameter names must be unique lower-case identifiers: "${p.name}".`);
+            names.add(p.name);
+            if (!PARAM_TYPES.has(p.type)) throw badRequest(`Parameter ${p.name} has an unknown type.`);
+            if (!p.label) throw badRequest(`Parameter ${p.name} needs a label.`);
+            if (p.type === 'enum' && !(Array.isArray(p.values) && p.values.length && p.values.every((v) => typeof v === 'string'))) throw badRequest(`Parameter ${p.name} needs a list of text values.`);
+            if ((p.type === 'int' || p.type === 'number') && !(Number.isFinite(p.min) && Number.isFinite(p.max) && p.min <= p.max)) throw badRequest(`Parameter ${p.name} needs min and max.`);
+            if (p.type === 'media' && !['image', 'audio'].includes(p.media)) throw badRequest(`Parameter ${p.name} must say whether it takes an image or audio.`);
+        }
+    }
+    if (inputMap !== undefined && (!inputMap || Array.isArray(inputMap))) throw badRequest('The input map must be an object.');
+    if (outputMap !== undefined) {
+        if (!OUTPUT_KINDS.has(outputMap?.kind)) throw badRequest('The output map needs a kind: image, video, audio, model3d or text.');
+        if (outputMap.kind !== 'text' && !outputMap.list) throw badRequest('The output map needs the path to the results ("list").');
+    }
+    if (pricing) {
+        if (!PRICE_UNITS.has(pricing.unit)) throw badRequest('Price unit must be megapixel, image, second, kchar or request.');
+        if (!Number.isInteger(pricing.usdMicros) || pricing.usdMicros <= 0) throw badRequest('Price must be a positive whole number of USD millionths.');
+    }
+}
+
+const MODEL_COLUMNS = {
+    name: 'name', description: 'description', family: 'family', providerModelId: 'provider_model_id', enabled: 'enabled', creditsOverride: 'credits_override',
+    tier: 'tier', sort: 'sort', commercialUse: 'commercial_use', licenceNote: 'licence_note', docUrl: 'doc_url', typicalSeconds: 'typical_seconds',
+    params: 'params', inputMap: 'input_map', outputMap: 'output_map', constraints: 'constraints', pricing: 'pricing', priceBasis: 'price_basis',
+};
+const JSON_COLUMNS = new Set(['params', 'inputMap', 'outputMap', 'constraints', 'pricing']);
+// Changing any of these means the earlier successful run no longer proves anything.
+const REVERIFY = ['providerModelId', 'params', 'inputMap', 'outputMap'];
+
+async function updateModel(actorId, modelId, patch) {
+    store.invalidate();
+    const current = await store.get(modelId);
+    if (!current) throw notFound('Unknown model.');
+    validateSpec(patch);
+    const sets = [];
+    const args = [modelId];
+    for (const [key, column] of Object.entries(MODEL_COLUMNS)) {
+        if (patch[key] === undefined) continue;
+        args.push(JSON_COLUMNS.has(key) && patch[key] !== null ? JSON.stringify(patch[key]) : patch[key]);
+        sets.push(`${column} = $${args.length}`);
+    }
+    if (!sets.length) return;
+    const changed = REVERIFY.some((k) => patch[k] !== undefined && JSON.stringify(patch[k]) !== JSON.stringify(current[k]));
+    if (changed) sets.push('verified_at = NULL', 'verified_job_id = NULL', 'version = version + 1');
+    const priceChanged = patch.pricing !== undefined && JSON.stringify(patch.pricing) !== JSON.stringify(current.pricing);
+    if (priceChanged) {
+        sets.push('price_checked_at = now()');
+        if (patch.priceBasis === undefined) sets.push(patch.pricing ? "price_basis = 'listed'" : "price_basis = 'none'");
+    }
+    args.push(actorId);
+    await db.tx(async (c) => {
+        await c.query(`UPDATE models SET ${sets.join(', ')}, updated_at = now(), updated_by = $${args.length} WHERE id = $1`, args);
+        if (priceChanged) {
+            await c.query('INSERT INTO model_price_history (model_id, pricing, basis, source, changed_by) VALUES ($1, $2, $3, $4, $5)',
+                [modelId, patch.pricing ? JSON.stringify(patch.pricing) : null, patch.priceBasis || (patch.pricing ? 'listed' : 'none'), 'admin', actorId]);
+        }
+        await audit.log(c, { actorId, action: 'model.update', targetType: 'model', targetId: modelId, details: { ...patch, reverificationRequired: changed } });
     });
+    store.invalidate();
 }
 
-async function updateModel(actorId, modelId, { enabled, creditsOverride }) {
-    if (!registry.get(modelId)) throw notFound('Unknown model.');
-    await db.query(
-        `INSERT INTO model_settings (model_id, enabled, credits_override, updated_by, updated_at) VALUES ($1, $2, $3, $4, now())
-         ON CONFLICT (model_id) DO UPDATE SET enabled = EXCLUDED.enabled, credits_override = EXCLUDED.credits_override, updated_by = EXCLUDED.updated_by, updated_at = now()`,
-        [modelId, enabled ?? null, creditsOverride ?? null, actorId],
+async function createModel(actorId, input) {
+    for (const key of ['name', 'providerModelId', 'params', 'inputMap', 'outputMap']) if (input[key] === undefined) throw badRequest(`${key} is required.`);
+    validateSpec(input);
+    const provider = await providerStore.get(input.providerId);
+    if (!provider) throw badRequest('Unknown provider.');
+    try {
+        await db.query(
+            `INSERT INTO models (id, family, provider_id, provider_model_id, name, description, media, task, tier, params, input_map, output_map, constraints,
+                    pricing, price_basis, price_checked_at, commercial_use, licence_note, doc_url, enabled, updated_by)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, false, $20)`,
+            [input.id, input.family || input.id, input.providerId, input.providerModelId, input.name, input.description || '', input.media, input.task, input.tier || 'quality',
+                JSON.stringify(input.params), JSON.stringify(input.inputMap), JSON.stringify(input.outputMap), JSON.stringify(input.constraints || {}),
+                input.pricing ? JSON.stringify(input.pricing) : null, input.priceBasis || (input.pricing ? 'listed' : 'none'), input.pricing ? new Date() : null,
+                input.commercialUse || 'unverified', input.licenceNote || null, input.docUrl || null, actorId],
+        );
+    } catch (err) {
+        if (err.code === '23505') throw conflict('A model with that id already exists.');
+        if (err.code === '23503') throw badRequest('Unknown category.');
+        throw err;
+    }
+    await audit.log(db, { actorId, action: 'model.create', targetType: 'model', targetId: input.id });
+    store.invalidate();
+}
+
+async function modelHistory(modelId) {
+    const { rows } = await db.query('SELECT pricing, basis, source, created_at FROM model_price_history WHERE model_id = $1 ORDER BY id DESC LIMIT 50', [modelId]);
+    return rows;
+}
+
+// ---- routing -----------------------------------------------------------------------------
+
+async function routingRules() {
+    const { rows } = await db.query(
+        `SELECT m.family, MIN(m.name) AS name, COUNT(*)::int AS members, array_agg(m.provider_id ORDER BY m.provider_id) AS providers,
+                COALESCE(r.strategy, 'priority') AS strategy, COALESCE(r.failover, true) AS failover
+         FROM models m LEFT JOIN routing_rules r ON r.family = m.family GROUP BY m.family, r.strategy, r.failover HAVING COUNT(*) > 1 ORDER BY m.family`,
     );
-    await audit.log(db, { actorId, action: 'model.update', targetType: 'model', targetId: modelId, details: { enabled, creditsOverride } });
+    return rows;
 }
 
-async function providerStatus() {
-    const { rows } = await db.query('SELECT provider, enabled, max_inflight FROM provider_settings');
-    const byName = new Map(rows.map((r) => [r.provider, r]));
-    return providers.names().map((name) => ({
-        provider: name,
-        configured: providers.isConfigured(name),
-        enabled: byName.get(name)?.enabled ?? true,
-        maxInflight: byName.get(name)?.max_inflight ?? 20,
-        webhooks: name === 'fal' ? Boolean(config.fal.webhookBase) : false,
-    }));
-}
-
-async function updateProvider(actorId, provider, { enabled, maxInflight }) {
-    if (!providers.names().includes(provider)) throw notFound('Unknown provider.');
+async function setRoutingRule(actorId, family, { strategy, failover }) {
+    const { rows } = await db.query('SELECT 1 FROM models WHERE family = $1 LIMIT 1', [family]);
+    if (!rows.length) throw notFound('Unknown model family.');
     await db.query(
-        `INSERT INTO provider_settings (provider, enabled, max_inflight, updated_by, updated_at) VALUES ($1, COALESCE($2, true), COALESCE($3, 20), $4, now())
-         ON CONFLICT (provider) DO UPDATE SET enabled = COALESCE($2, provider_settings.enabled), max_inflight = COALESCE($3, provider_settings.max_inflight),
-            updated_by = $4, updated_at = now()`,
-        [provider, enabled ?? null, maxInflight ?? null, actorId],
+        `INSERT INTO routing_rules (family, strategy, failover, updated_by, updated_at) VALUES ($1, $2, $3, $4, now())
+         ON CONFLICT (family) DO UPDATE SET strategy = $2, failover = $3, updated_by = $4, updated_at = now()`,
+        [family, strategy, failover, actorId],
     );
-    await audit.log(db, { actorId, action: 'provider.update', targetType: 'provider', targetId: provider, details: { enabled, maxInflight } });
+    await audit.log(db, { actorId, action: 'routing.update', targetType: 'family', targetId: family, details: { strategy, failover } });
+}
+
+// ---- usage and contribution ---------------------------------------------------------------
+
+async function usageReport(days = 30) {
+    const since = `created_at > now() - make_interval(days => $1)`;
+    const cost = 'COALESCE(provider_billed_usd_micros, actual_cost_usd_micros)';
+    const group = async (column) => (await db.query(
+        `SELECT ${column} AS key, COUNT(*)::int AS requests,
+                COUNT(*) FILTER (WHERE status = 'succeeded')::int AS succeeded, COUNT(*) FILTER (WHERE status = 'failed')::int AS failed,
+                COALESCE(SUM(charged_credits), 0)::bigint AS credits, COALESCE(SUM(${cost}), 0)::bigint AS cost_usd_micros,
+                COALESCE(SUM(provider_billed_usd_micros), 0)::bigint AS billed_usd_micros, COUNT(provider_billed_at)::int AS billed_jobs
+         FROM generation_jobs WHERE ${since} GROUP BY 1 ORDER BY cost_usd_micros DESC`,
+        [days],
+    )).rows.map((r) => ({ key: r.key, requests: r.requests, succeeded: r.succeeded, failed: r.failed, credits: r.credits, costUsdMicros: r.cost_usd_micros, billedUsdMicros: r.billed_usd_micros, billedJobs: r.billed_jobs }));
+
+    const [byProvider, byModel, byChannel, { rows: [rev] }, rate, trend] = await Promise.all([
+        group('provider'), group('model_id'), group('channel'),
+        db.query(`SELECT COALESCE(SUM(amount_minor - refunded_minor), 0)::bigint AS net_minor FROM payments
+                  WHERE status IN ('captured','partially_refunded','refunded') AND currency = 'INR' AND ${since}`, [days]),
+        settings.get('usd_inr_rate'),
+        usageSeries(days),
+    ]);
+    const sum = (key) => byProvider.reduce((s, r) => s + Number(r[key]), 0);
+    const costUsdMicros = sum('costUsdMicros');
+    // Contribution needs one currency. Without a rate entered by finance we show both sides and
+    // no difference, rather than invent an exchange rate.
+    const providerCostInrMinor = rate ? Math.round((costUsdMicros / 1e6) * rate * 100) : null;
+    return {
+        days,
+        totals: { requests: sum('requests'), succeeded: sum('succeeded'), failed: sum('failed'), creditsCharged: sum('credits'), costUsdMicros, billedUsdMicros: sum('billedUsdMicros'), billedJobs: sum('billedJobs') },
+        revenueInrMinor: rev.net_minor,
+        usdInrRate: rate,
+        providerCostInrMinor,
+        contributionInrMinor: providerCostInrMinor === null ? null : Number(rev.net_minor) - providerCostInrMinor,
+        byProvider, byModel, byChannel, trend,
+    };
 }
 
 async function updateSettings(actorId, patch) {
@@ -307,16 +439,22 @@ async function systemHealth() {
         : { rows: [{ failing: null }] };
     const spine = dbOk ? await require('./paymentSpine').pendingCount() : null;
     const providerBilling = require('./providerBilling');
-    const [falBalance, accountBlocked] = dbOk ? await Promise.all([providerBilling.balance(), providerBilling.blockedRecently()]) : [null, null];
+    const [balances, accountBlocked] = dbOk ? await Promise.all([providerBilling.balances(), providerBilling.blockedRecently()]) : [[], []];
+    const providerList = [];
+    if (dbOk) {
+        for (const p of (await providerStore.all()).values()) {
+            if (p.adapter) providerList.push({ name: p.id, configured: await providerStore.configured(p.id), circuitOpen: providerStore.circuitOpen(p) });
+        }
+    }
     return {
         database: dbOk,
         paymentSpine: { enabled: require('./paymentSpine').isEnabled(), ...(spine || {}) },
-        falBalance,
+        balances,
         accountBlocked,
         storage: storage.driver,
-        providers: providers.names().map((n) => ({ name: n, configured: providers.isConfigured(n) })),
+        providers: providerList,
         payments: { razorpay: razorpay.isConfigured(), webhooks: razorpay.webhooksConfigured() },
-        falWebhooks: Boolean(config.fal.webhookBase),
+        providerWebhooks: Boolean(config.webhookBase),
         queue,
         failingPaymentWebhooks: webhooks.failing,
     };
@@ -402,6 +540,6 @@ async function exportCsv(kind, from, to, actorId) {
 module.exports = {
     jobDetail, usageSeries, exportCsv,
     overview, revenueSeries, providerCosts, listUsers, userDetail, setUserStatus, adjustCredits, listJobs, queueHealth,
-    models, updateModel, providerStatus, updateProvider, updateSettings, plans, updatePlan, updatePack, listPayments, listSubscriptions,
+    models, updateModel, createModel, modelHistory, routingRules, setRoutingRule, usageReport, updateSettings, plans, updatePlan, updatePack, listPayments, listSubscriptions,
     listCoupons, createCoupon, setCouponActive, recentOutputs, removeOutput, auditLog, systemHealth,
 };

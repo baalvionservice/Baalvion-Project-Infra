@@ -3,7 +3,8 @@ const crypto = require('node:crypto');
 const fal = require('../providers/fal');
 const { privateAddress } = require('../utils/safeUrl');
 const { sniff, imageSize } = require('../utils/media');
-const registry = require('../registry/models');
+const { MODELS } = require('../registry/seed');
+const engine = require('../registry/engine');
 
 describe('fal webhook signature', () => {
     const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
@@ -59,24 +60,42 @@ describe('media sniffing', () => {
 });
 
 describe('registry invariants', () => {
-    test('ids are unique and every model can price and build input', () => {
-        const ids = registry.MODELS.map((m) => m.id);
+    const media = { image: { url: 'https://x/i.png', width: 1000, height: 1000 }, mask: { url: 'https://x/m.png' }, audio: { url: 'https://x/a.mp3' } };
+    const sample = (m) => Object.fromEntries(m.params.filter((p) => p.type !== 'media')
+        .map((p) => [p.name, p.default ?? (p.type === 'text' ? (p.required ? 'x' : undefined) : p.type === 'int' ? undefined : undefined)])
+        .filter(([, v]) => v !== undefined));
+
+    test('ids are unique and every model builds a request and prices it', () => {
+        const ids = MODELS.map((m) => m.id);
         expect(new Set(ids).size).toBe(ids.length);
-        for (const m of registry.MODELS) {
-            expect(m.endpoint).toMatch(/^fal-ai\//);
-            const params = Object.fromEntries(m.params.map((p) => [p.name, p.default ?? (p.type === 'text' ? 'x' : p.type === 'int' ? 1 : undefined)]));
-            const media = { image: { url: 'https://x/i.png', width: 1000, height: 1000 }, mask: { url: 'https://x/m.png' }, audio: { url: 'https://x/a.mp3' } };
-            expect(() => m.toProvider(params, media)).not.toThrow();
-            if (m.pricing) expect(m.estimate(params, media)).toBeGreaterThan(0);
-            else expect(m.estimate(params, media)).toBeNull();
+        for (const m of MODELS) {
+            const model = { ...m, constraints: m.constraints || {} };
+            const input = engine.buildInput(model, sample(m), media);
+            expect(JSON.stringify(input)).not.toContain('"$');
+            expect(m.outputMap.kind).toBeDefined();
+            const cost = engine.cost(model, sample(m), media);
+            if (m.pricing) expect(cost).toBeGreaterThan(0);
+            else expect(cost).toBeNull();
+        }
+    });
+    test('every required media input reaches the provider request', () => {
+        for (const m of MODELS) {
+            const input = JSON.stringify(engine.buildInput({ ...m, constraints: m.constraints || {} }, sample(m), media));
+            for (const p of m.params.filter((x) => x.type === 'media')) expect(input).toContain(media[p.name].url);
         }
     });
     test('standard sizes stay under one billed megapixel', () => {
-        for (const [w, h] of Object.values(registry.SIZES.standard)) expect(registry.billedMegapixels(w, h)).toBe(1);
-        for (const [w, h] of Object.values(registry.SIZES.hd)) expect(registry.billedMegapixels(w, h)).toBe(2);
-        for (const [w, h] of [...Object.values(registry.SIZES.standard), ...Object.values(registry.SIZES.hd)]) {
-            expect(w % 16).toBe(0);
-            expect(h % 16).toBe(0);
-        }
+        const { standard, mp64 } = engine.SIZE_TABLES;
+        for (const [w, h] of Object.values(standard.standard)) expect(engine.billedMegapixels(w, h)).toBe(1);
+        for (const [w, h] of Object.values(standard.hd)) expect(engine.billedMegapixels(w, h)).toBe(2);
+        for (const [w, h] of [...Object.values(standard.standard), ...Object.values(standard.hd)]) { expect(w % 16).toBe(0); expect(h % 16).toBe(0); }
+        // Runware accepts multiples of 64 up to 1440.
+        for (const [w, h] of Object.values(mp64.standard)) { expect(w % 64).toBe(0); expect(h % 64).toBe(0); expect(Math.max(w, h)).toBeLessThanOrEqual(1440); }
+    });
+    test('multipliers and per-option prices apply', () => {
+        const by = (id) => ({ ...MODELS.find((m) => m.id === id), constraints: {} });
+        expect(engine.cost(by('hunyuan3d-v2'), { textured_mesh: true })).toBe(480000);
+        expect(engine.cost(by('real-esrgan-runware'), { upscale_factor: '4' })).toBe(1300);
+        expect(engine.cost(by('kling-3-t2v'), { duration: '10' })).toBe(1400000);
     });
 });

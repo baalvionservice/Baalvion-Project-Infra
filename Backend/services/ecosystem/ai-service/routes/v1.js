@@ -16,6 +16,7 @@ const library = require('../service/library');
 const developer = require('../service/developer');
 const engagement = require('../service/engagement');
 const admin = require('../service/admin');
+const providerStore = require('../service/providers');
 const privacy = require('../service/privacy');
 const receipts = require('../service/receipts');
 const billing = require('../billing/service');
@@ -73,9 +74,9 @@ router.get('/me/overview', requireAuth, async (req, res) => {
     ok(res, { credits: w, recent: recent.items, stats });
 });
 
-const estimateBody = z.object({ modelId: z.string().min(1).max(80), params: z.record(z.unknown()).default({}) });
+const estimateBody = z.object({ modelId: z.string().min(1).max(80), params: z.record(z.unknown()).default({}), provider: z.string().max(40).optional() });
 router.post('/generations/estimate', requireAuth, v.body(estimateBody), async (req, res) => {
-    ok(res, await jobs.estimate(req.actor.userId, req.body.modelId, req.body.params));
+    ok(res, await jobs.estimate(req.actor, req.body.modelId, req.body.params, { provider: req.body.provider }));
 });
 
 const createBody = estimateBody.extend({
@@ -85,7 +86,7 @@ const createBody = estimateBody.extend({
 router.post('/generations', requireAuth, requireVerifiedEmail, generateLimiter(), v.body(createBody), async (req, res) => {
     const key = req.body.idempotencyKey || req.get('Idempotency-Key') || null;
     const { job, replayed } = await jobs.create(req.actor, { ...req.body, idempotencyKey: key });
-    ok(res, jobs.present(job), replayed ? 200 : 202);
+    ok(res, await jobs.view(job), replayed ? 200 : 202);
 });
 
 const listQuery = z.object({
@@ -237,22 +238,74 @@ staff.get('/payments/:id/receipt', finance, idParam(), async (req, res) => {
 });
 staff.get('/queue', support, async (req, res) => ok(res, await admin.queueHealth()));
 
+// ---- providers, models, routing (owners of the platform only) ------------------------------
+const httpUrl = z.string().url().max(300).startsWith('https://').or(z.literal(''));
+const providerPatch = z.object({
+    name: z.string().trim().min(1).max(60).optional(),
+    docsUrl: httpUrl.optional(), pricingUrl: httpUrl.optional(), termsUrl: httpUrl.optional(),
+    authMethod: z.string().max(120).optional(), rateLimitNote: z.string().max(500).optional(),
+    enabled: z.boolean().optional(), priority: z.number().int().min(1).max(1000).optional(),
+    maxInflight: z.number().int().min(1).max(500).optional(), timeoutMs: z.number().int().min(1000).max(180_000).optional(),
+    allowApp: z.boolean().optional(), allowApi: z.boolean().optional(), permissionNote: z.string().trim().max(1000).optional(),
+}).strict();
+const slug = z.string().regex(/^[a-z0-9][a-z0-9-]{1,39}$/, 'Lower-case letters, digits and hyphens.');
+
+staff.get('/providers', adminOnly, async (req, res) => ok(res, await providerStore.adminList()));
+staff.post('/providers', adminOnly, v.body(z.object({ id: slug, name: z.string().trim().min(1).max(60), docsUrl: httpUrl.optional(), pricingUrl: httpUrl.optional(), termsUrl: httpUrl.optional(), authMethod: z.string().max(120).optional() }).strict()),
+    async (req, res) => { await providerStore.create(req.body, req.actor.userId); ok(res, { created: true }, 201); });
+staff.patch('/providers/:name', adminOnly, v.body(providerPatch), async (req, res) => { await providerStore.update(req.params.name, req.body, req.actor.userId); ok(res, { updated: true }); });
+staff.put('/providers/:name/credentials/:credential', adminOnly, v.body(z.object({ value: z.string().trim().min(8).max(500) }).strict()), async (req, res) => {
+    await providerStore.setCredential(req.params.name, req.params.credential, req.body.value, req.actor.userId);
+    ok(res, { saved: true });
+});
+staff.delete('/providers/:name/credentials/:credential', adminOnly, async (req, res) => {
+    await providerStore.revokeCredential(req.params.name, req.params.credential, req.actor.userId);
+    ok(res, { revoked: true });
+});
+staff.post('/providers/:name/test', adminOnly, async (req, res) => ok(res, await providerStore.check(req.params.name, req.actor.userId)));
+staff.get('/providers/:name/failures', adminOnly, async (req, res) => ok(res, await providerStore.failures(req.params.name)));
+
+const modelPatch = z.object({
+    name: z.string().trim().min(1).max(80).optional(), description: z.string().trim().max(500).optional(),
+    family: z.string().regex(/^[a-z0-9][a-z0-9.-]{1,79}$/).optional(), providerModelId: z.string().trim().min(1).max(200).optional(),
+    enabled: z.boolean().optional(), creditsOverride: z.number().int().min(1).max(100_000).nullable().optional(),
+    tier: z.enum(['fast', 'quality', 'premium', 'tool']).optional(), sort: z.number().int().min(0).max(10_000).optional(),
+    commercialUse: z.enum(['permitted', 'restricted', 'unverified']).optional(), licenceNote: z.string().max(500).nullable().optional(),
+    docUrl: httpUrl.nullable().optional(), typicalSeconds: z.number().int().min(1).max(3600).nullable().optional(),
+    params: z.array(z.record(z.unknown())).max(30).optional(), inputMap: z.record(z.unknown()).optional(),
+    outputMap: z.record(z.unknown()).optional(), constraints: z.record(z.unknown()).optional(),
+    pricing: z.record(z.unknown()).nullable().optional(), priceBasis: z.enum(['listed', 'published_example', 'live_api', 'none']).optional(),
+}).strict();
+const modelCreate = modelPatch.extend({
+    id: z.string().regex(/^[a-z0-9][a-z0-9.-]{1,79}$/), providerId: slug, media: z.enum(['image', 'video', 'audio', '3d', 'text']), task: z.string().max(40),
+});
+
 staff.get('/models', adminOnly, async (req, res) => ok(res, await admin.models()));
-staff.patch('/models/:id', adminOnly, v.body(z.object({ enabled: z.boolean().nullable().optional(), creditsOverride: z.number().int().min(1).max(100_000).nullable().optional() })), async (req, res) => {
-    await admin.updateModel(req.actor.userId, req.params.id, req.body);
-    ok(res, { updated: true });
+staff.get('/categories', adminOnly, async (req, res) => ok(res, await catalog.categories()));
+staff.post('/models', adminOnly, v.body(modelCreate), async (req, res) => { await admin.createModel(req.actor.userId, req.body); ok(res, { created: true }, 201); });
+staff.patch('/models/:id', adminOnly, v.body(modelPatch), async (req, res) => { await admin.updateModel(req.actor.userId, req.params.id, req.body); ok(res, { updated: true }); });
+staff.get('/models/:id/history', adminOnly, async (req, res) => ok(res, await admin.modelHistory(req.params.id)));
+// Costs real money at the provider, so it is rate limited like any generation.
+staff.post('/models/:id/test', adminOnly, generateLimiter(), v.body(z.object({ params: z.record(z.unknown()).default({}) })), async (req, res) => {
+    const job = await jobs.createTest(req.actor, req.params.id, req.body.params);
+    ok(res, await jobs.view(job), 202);
 });
-staff.get('/providers', adminOnly, async (req, res) => ok(res, await admin.providerStatus()));
-staff.patch('/providers/:name', adminOnly, v.body(z.object({ enabled: z.boolean().optional(), maxInflight: z.number().int().min(1).max(500).optional() })), async (req, res) => {
-    await admin.updateProvider(req.actor.userId, req.params.name, req.body);
-    ok(res, { updated: true });
+
+staff.get('/routing', adminOnly, async (req, res) => ok(res, await admin.routingRules()));
+staff.put('/routing/:family', adminOnly, v.body(z.object({ strategy: z.enum(['priority', 'lowest_cost', 'fastest', 'balanced']), failover: z.boolean() }).strict()), async (req, res) => {
+    await admin.setRoutingRule(req.actor.userId, req.params.family, req.body);
+    ok(res, { saved: true });
 });
+
+staff.get('/usage-report', finance, v.query(z.object({ days: z.coerce.number().int().min(7).max(365).default(30) })), async (req, res) => ok(res, await admin.usageReport(req.valid.days)));
+
 staff.get('/settings', adminOnly, async (req, res) => ok(res, await require('../service/settings').all()));
 staff.patch('/settings', adminOnly, v.body(z.object({
     credit_cost_basis_usd_micros: z.number().int().min(100).max(1_000_000).optional(),
     promotional_credit_valid_days: z.number().int().min(1).max(730).optional(),
     generation_enabled: z.boolean().optional(),
     signup_open: z.boolean().optional(),
+    usd_inr_rate: z.number().min(1).max(1000).nullable().optional(),
 }).strict()), async (req, res) => ok(res, await admin.updateSettings(req.actor.userId, req.body)));
 
 staff.get('/plans', finance, async (req, res) => ok(res, await admin.plans()));

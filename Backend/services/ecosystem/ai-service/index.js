@@ -4,7 +4,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const config = require('./config/appConfig');
 const db = require('./db/pool');
-const providers = require('./providers');
+const providers = require('./service/providers');
 const razorpay = require('./billing/razorpay');
 const { ipLimiter } = require('./middleware/rateLimit');
 const { errorHandler, notFoundHandler } = require('./middleware/errors');
@@ -23,7 +23,7 @@ app.use(ipLimiter());
 // Webhooks and signed files come before the JSON parser and CORS: raw bodies, no browser.
 app.use('/v1/webhooks', require('./routes/webhooks'));
 app.use('/v1/files', require('./routes/files'));
-app.use('/public/v1', cors({ origin: true, credentials: false }), require('./routes/publicApi'));
+app.use('/api/v1', cors({ origin: true, credentials: false }), require('./routes/publicApi'));
 
 app.use(cors({ origin: config.corsOrigins, credentials: true }));
 app.use(express.json({ limit: '128kb' }));
@@ -32,7 +32,9 @@ app.get('/health', (req, res) => res.json({ status: 'ok', service: 'ai-service' 
 app.get('/health/ready', async (req, res) => {
     try {
         await db.query('SELECT 1');
-        res.json({ status: 'ready', providers: Object.fromEntries(providers.names().map((n) => [n, providers.isConfigured(n)])), payments: razorpay.isConfigured() });
+        const ready = {};
+        for (const id of (await providers.all()).keys()) ready[id] = await providers.configured(id);
+        res.json({ status: 'ready', providers: ready, payments: razorpay.isConfigured() });
     } catch (err) {
         console.error('[ai] readiness failed', err.message);
         res.status(503).json({ status: 'not_ready' });
@@ -48,7 +50,7 @@ module.exports = app;
 if (require.main === module) {
     const { initGracefulShutdown, registerShutdown } = require('@baalvion/graceful-shutdown');
     const server = app.listen(config.port, () => {
-        const missing = [!providers.isConfigured('fal') && 'FAL_KEY', !razorpay.isConfigured() && 'RAZORPAY_KEY_ID/SECRET'].filter(Boolean);
+        const missing = [!razorpay.isConfigured() && 'RAZORPAY_KEY_ID/SECRET'].filter(Boolean);
         console.log(`[ai] listening on :${config.port} (${config.env}), schema ${config.db.schema}, storage ${config.storage.driver}`);
         if (missing.length) console.warn(`[ai] not configured: ${missing.join(', ')} — those features report themselves unavailable`);
     });

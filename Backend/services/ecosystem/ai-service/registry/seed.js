@@ -1,0 +1,226 @@
+'use strict';
+// First-time contents of ai.models. Applied once per model: after that the database row is the
+// truth and admins edit it; re-running never overwrites. Provider ids, parameter names and
+// prices were read from each provider's documentation on 2026-11-29 (see MODEL_REGISTRY.md).
+
+const ASPECTS = ['1:1', '4:3', '3:4', '3:2', '2:3', '16:9', '9:16', '21:9'];
+
+const prompt = (max = 2000, label = 'Prompt') => ({ name: 'prompt', type: 'text', required: true, min: 1, max, label });
+const seedParam = { name: 'seed', type: 'int', min: 0, max: 2147483647, label: 'Seed', advanced: true };
+const aspect = { name: 'aspect_ratio', type: 'enum', values: ASPECTS, default: '1:1', label: 'Aspect ratio' };
+const quality = { name: 'quality', type: 'enum', values: ['standard', 'hd'], default: 'standard', label: 'Resolution', labels: { standard: '1 MP', hd: '2 MP' } };
+const numImages = { name: 'num_images', type: 'int', min: 1, max: 4, default: 1, label: 'Images' };
+const sourceImage = (label = 'Source image', name = 'image') => ({ name, type: 'media', media: 'image', required: true, label });
+const duration = (values, def = values[0]) => ({ name: 'duration', type: 'enum', values, default: def, label: 'Length (seconds)' });
+
+const falImages = { kind: 'image', list: 'images', url: 'url', width: 'width', height: 'height', contentType: 'content_type', nsfw: 'has_nsfw_concepts' };
+const falImage = { kind: 'image', list: 'image', url: 'url', width: 'width', height: 'height', contentType: 'content_type' };
+const falVideo = { kind: 'video', list: 'video', url: 'url', contentType: 'content_type' };
+const falAudio = (key) => ({ kind: 'audio', list: key, url: 'url', contentType: 'content_type' });
+const falMesh = { kind: 'model3d', list: 'model_mesh', url: 'url', contentType: 'content_type' };
+const replicateImages = { kind: 'image', list: 'output' };
+const runwareImages = { kind: 'image', list: 'data', url: 'imageURL', itemNsfw: 'NSFWContent' };
+
+const FAL_COMMERCIAL = 'fal.ai lists commercial use for this endpoint.';
+const price = (unit, usdMicros, extra = {}) => ({ unit, usdMicros, ...extra });
+
+function falFlux({ id, name, endpoint, usd, steps, tier, description, licence = FAL_COMMERCIAL, sort }) {
+    return {
+        id, family: id, provider: 'fal', providerModelId: endpoint, name, tier, description, media: 'image', task: 'text_to_image', sort,
+        params: [prompt(), aspect, quality, numImages, seedParam],
+        inputMap: { prompt: '$prompt', image_size: '$size', num_images: '$num_images', seed: '$seed', ...(steps ? { num_inference_steps: steps } : {}), enable_safety_checker: true, output_format: 'jpeg' },
+        outputMap: falImages, pricing: price('megapixel', usd), commercialUse: 'permitted', licenceNote: licence,
+        docUrl: `https://fal.ai/models/${endpoint}`,
+    };
+}
+
+const replicateFlux = ({ id, family, name, model, usd, tier, description, withCount, steps, commercialUse, licenceNote, sort }) => ({
+    id, family, provider: 'replicate', providerModelId: model, name, tier, description, media: 'image', task: 'text_to_image', sort,
+    params: [prompt(), aspect, ...(withCount ? [numImages] : []), seedParam],
+    inputMap: { prompt: '$prompt', aspect_ratio: '$aspect_ratio', ...(withCount ? { num_outputs: '$num_images' } : { safety_tolerance: 2 }), ...(steps ? { num_inference_steps: steps } : {}), seed: '$seed' },
+    outputMap: replicateImages, pricing: price('image', usd), commercialUse, licenceNote,
+    docUrl: `https://replicate.com/${model}`,
+});
+
+const runwareFlux = ({ id, family, name, air, usd, basis, tier, description, steps, sort }) => ({
+    id, family, provider: 'runware', providerModelId: air, name, tier, description, media: 'image', task: 'text_to_image', sort,
+    params: [prompt(), aspect, numImages, seedParam],
+    inputMap: { taskType: 'imageInference', positivePrompt: '$prompt', width: '$width', height: '$height', numberResults: '$num_images', seed: '$seed', ...(steps ? { steps } : {}), outputFormat: 'JPG', safety: { checkContent: true } },
+    outputMap: runwareImages, constraints: { sizeTable: 'mp64' }, pricing: price('image', usd), priceBasis: basis,
+    commercialUse: 'unverified', licenceNote: 'Runware terms: commercial use depends on the model licence, which has not been reviewed.',
+    docUrl: 'https://runware.ai/docs',
+});
+
+const MODELS = [
+    falFlux({ id: 'flux-schnell', name: 'FLUX.1 schnell', endpoint: 'fal-ai/flux/schnell', usd: 3000, tier: 'fast', sort: 10, description: 'Fast drafts. Good for exploring an idea before spending on a sharper model.' }),
+    falFlux({ id: 'flux-dev', name: 'FLUX.1 dev', endpoint: 'fal-ai/flux/dev', usd: 25000, steps: 28, tier: 'quality', sort: 11, description: 'Detailed, prompt-faithful images with strong composition.' }),
+    {
+        ...falFlux({ id: 'flux-pro-1.1', name: 'FLUX1.1 pro', endpoint: 'fal-ai/flux-pro/v1.1', usd: 40000, tier: 'premium', sort: 12, description: 'The sharpest FLUX model: photoreal detail and accurate text in images.', licence: 'fal.ai: "Commercial usage rights included".' }),
+        inputMap: { prompt: '$prompt', image_size: '$size', num_images: '$num_images', seed: '$seed', output_format: 'jpeg', safety_tolerance: '2' },
+    },
+    {
+        id: 'flux-dev-i2i', family: 'flux-dev-i2i', provider: 'fal', providerModelId: 'fal-ai/flux/dev/image-to-image', name: 'FLUX.1 dev, image to image', tier: 'quality', sort: 13,
+        description: 'Restyle or rework an existing picture while keeping its layout.', media: 'image', task: 'image_to_image',
+        params: [sourceImage(), prompt(), { name: 'strength', type: 'number', min: 0.05, max: 1, default: 0.85, step: 0.05, label: 'How much to change' }, numImages, seedParam],
+        inputMap: { image_url: '$media.image', prompt: '$prompt', strength: '$strength', num_images: '$num_images', seed: '$seed', enable_safety_checker: true, output_format: 'jpeg' },
+        outputMap: falImages, constraints: { requiresDimensions: ['image'] }, pricing: price('megapixel', 30000), commercialUse: 'permitted', licenceNote: FAL_COMMERCIAL,
+        docUrl: 'https://fal.ai/models/fal-ai/flux/dev/image-to-image',
+    },
+    {
+        id: 'flux-pro-fill', family: 'flux-pro-fill', provider: 'fal', providerModelId: 'fal-ai/flux-pro/v1/fill', name: 'FLUX.1 pro fill', tier: 'premium', sort: 14,
+        description: 'Repaint a masked area of an image from a prompt.', media: 'image', task: 'inpaint',
+        params: [sourceImage(), sourceImage('Mask (white = repaint)', 'mask'), prompt(), numImages, seedParam],
+        inputMap: { image_url: '$media.image', mask_url: '$media.mask', prompt: '$prompt', num_images: '$num_images', seed: '$seed', output_format: 'jpeg', safety_tolerance: '2' },
+        outputMap: falImages, constraints: { requiresDimensions: ['image'] }, pricing: price('megapixel', 50000), commercialUse: 'permitted', licenceNote: FAL_COMMERCIAL,
+        docUrl: 'https://fal.ai/models/fal-ai/flux-pro/v1/fill',
+    },
+    {
+        id: 'clarity-upscaler', family: 'clarity-upscaler', provider: 'fal', providerModelId: 'fal-ai/clarity-upscaler', name: 'Clarity upscaler', tier: 'tool', sort: 15,
+        description: 'Enlarge an image up to 4x and recover fine detail.', media: 'image', task: 'upscale',
+        params: [sourceImage(), { name: 'upscale_factor', type: 'enum', values: ['2', '3', '4'], default: '2', label: 'Scale' }],
+        inputMap: { image_url: '$media.image', upscale_factor: '$int:upscale_factor', enable_safety_checker: true },
+        outputMap: falImage, constraints: { requiresDimensions: ['image'], maxInputMegapixels: 4 }, pricing: price('megapixel', 30000), commercialUse: 'permitted', licenceNote: FAL_COMMERCIAL,
+        docUrl: 'https://fal.ai/models/fal-ai/clarity-upscaler',
+    },
+    {
+        id: 'birefnet', family: 'birefnet', provider: 'fal', providerModelId: 'fal-ai/birefnet', name: 'BiRefNet background removal', tier: 'tool', sort: 16,
+        description: 'Cut the subject out onto a transparent background.', media: 'image', task: 'remove_background',
+        params: [sourceImage()],
+        inputMap: { image_url: '$media.image', model: 'General Use (Light)', output_format: 'png', refine_foreground: true },
+        // fal publishes "$0 per compute second", which is not a price.
+        outputMap: falImage, pricing: null, commercialUse: 'permitted', licenceNote: 'fal.ai: "Commercial use permitted".', docUrl: 'https://fal.ai/models/fal-ai/birefnet',
+    },
+    {
+        id: 'hailuo-02-t2v', family: 'hailuo-02-t2v', provider: 'fal', providerModelId: 'fal-ai/minimax/hailuo-02/standard/text-to-video', name: 'Hailuo 02', tier: 'quality', sort: 20,
+        description: 'Text to video with natural motion. 768p, 6 or 10 seconds.', media: 'video', task: 'text_to_video', typicalSeconds: 240,
+        params: [prompt(), duration(['6', '10'])],
+        inputMap: { prompt: '$prompt', duration: '$duration', prompt_optimizer: true, enable_safety_checker: true },
+        outputMap: falVideo, pricing: price('second', 45000), commercialUse: 'permitted', licenceNote: FAL_COMMERCIAL, docUrl: 'https://fal.ai/models/fal-ai/minimax/hailuo-02/standard/text-to-video',
+    },
+    {
+        id: 'hailuo-02-i2v', family: 'hailuo-02-i2v', provider: 'fal', providerModelId: 'fal-ai/minimax/hailuo-02/standard/image-to-video', name: 'Hailuo 02, image to video', tier: 'quality', sort: 21,
+        description: 'Animate a still image. 768p, 6 or 10 seconds.', media: 'video', task: 'image_to_video', typicalSeconds: 240,
+        params: [sourceImage('Start frame'), prompt(), duration(['6', '10'])],
+        inputMap: { image_url: '$media.image', prompt: '$prompt', duration: '$duration', resolution: '768P', prompt_optimizer: true, enable_safety_checker: true },
+        outputMap: falVideo, pricing: price('second', 45000), commercialUse: 'permitted', licenceNote: FAL_COMMERCIAL, docUrl: 'https://fal.ai/models/fal-ai/minimax/hailuo-02/standard/image-to-video',
+    },
+    {
+        id: 'kling-3-t2v', family: 'kling-3-t2v', provider: 'fal', providerModelId: 'fal-ai/kling-video/v3/standard/text-to-video', name: 'Kling 3.0 Standard', tier: 'premium', sort: 22,
+        description: 'Cinematic text to video, 5 or 10 seconds, with optional generated sound.', media: 'video', task: 'text_to_video', typicalSeconds: 300,
+        params: [prompt(2500), duration(['5', '10']), { name: 'aspect_ratio', type: 'enum', values: ['16:9', '9:16', '1:1'], default: '16:9', label: 'Aspect ratio' },
+            { name: 'generate_audio', type: 'bool', default: false, label: 'Generate sound' }, { name: 'negative_prompt', type: 'text', max: 2500, label: 'Avoid', advanced: true }],
+        inputMap: { prompt: '$prompt', duration: '$duration', aspect_ratio: '$aspect_ratio', generate_audio: '$generate_audio', negative_prompt: '$negative_prompt', enable_safety_checker: true },
+        // The model page says $0.084/s (audio off), the pricing page $0.14/s. Charge the higher.
+        outputMap: falVideo, pricing: price('second', 140000), commercialUse: 'permitted', licenceNote: FAL_COMMERCIAL, docUrl: 'https://fal.ai/models/fal-ai/kling-video/v3/standard/text-to-video',
+    },
+    {
+        id: 'kling-3-i2v', family: 'kling-3-i2v', provider: 'fal', providerModelId: 'fal-ai/kling-video/v3/standard/image-to-video', name: 'Kling 3.0 Standard, image to video', tier: 'premium', sort: 23,
+        description: 'Bring a still image to life with cinematic camera motion.', media: 'video', task: 'image_to_video', typicalSeconds: 300,
+        params: [sourceImage('Start frame'), prompt(2500), duration(['5', '10']), { name: 'generate_audio', type: 'bool', default: false, label: 'Generate sound' }],
+        inputMap: { start_image_url: '$media.image', prompt: '$prompt', duration: '$duration', generate_audio: '$generate_audio', enable_safety_checker: true },
+        outputMap: falVideo, pricing: price('second', 140000), commercialUse: 'permitted', licenceNote: FAL_COMMERCIAL, docUrl: 'https://fal.ai/models/fal-ai/kling-video/v3/standard/image-to-video',
+    },
+    {
+        id: 'kokoro-en', family: 'kokoro-en', provider: 'fal', providerModelId: 'fal-ai/kokoro/american-english', name: 'Kokoro (American English)', tier: 'fast', sort: 30,
+        description: 'Natural text to speech with 20 voices.', media: 'audio', task: 'text_to_speech',
+        params: [prompt(5000, 'Script'), {
+            name: 'voice', type: 'enum', default: 'af_heart', label: 'Voice',
+            values: ['af_heart', 'af_alloy', 'af_aoede', 'af_bella', 'af_jessica', 'af_kore', 'af_nicole', 'af_nova', 'af_river', 'af_sarah', 'af_sky',
+                'am_adam', 'am_echo', 'am_eric', 'am_fenrir', 'am_liam', 'am_michael', 'am_onyx', 'am_puck', 'am_santa'],
+        }, { name: 'speed', type: 'number', min: 0.5, max: 2, default: 1, step: 0.1, label: 'Speed' }],
+        inputMap: { prompt: '$prompt', voice: '$voice', speed: '$speed', enable_safety_checker: true },
+        outputMap: falAudio('audio'), pricing: price('kchar', 20000), commercialUse: 'permitted', licenceNote: 'fal.ai: "Commercial use permitted".', docUrl: 'https://fal.ai/models/fal-ai/kokoro/american-english',
+    },
+    {
+        id: 'stable-audio', family: 'stable-audio', provider: 'fal', providerModelId: 'fal-ai/stable-audio', name: 'Stable Audio Open', tier: 'tool', sort: 31,
+        description: 'Sound effects and short ambient loops up to 47 seconds.', media: 'audio', task: 'sound_effect',
+        params: [prompt(), { name: 'seconds_total', type: 'int', min: 1, max: 47, default: 10, label: 'Length (seconds)' }],
+        inputMap: { prompt: '$prompt', seconds_total: '$seconds_total', enable_safety_checker: true },
+        outputMap: falAudio('audio_file'), pricing: null, commercialUse: 'restricted',
+        licenceNote: 'Stable Audio Open weights are under the Stability AI Community License; check revenue thresholds before enabling.', docUrl: 'https://fal.ai/models/fal-ai/stable-audio',
+    },
+    {
+        id: 'whisper', family: 'whisper', provider: 'fal', providerModelId: 'fal-ai/whisper', name: 'Whisper transcription', tier: 'tool', sort: 32,
+        description: 'Transcribe or translate speech from an audio file.', media: 'audio', task: 'transcribe',
+        params: [{ name: 'audio', type: 'media', media: 'audio', required: true, label: 'Audio file' }, { name: 'task', type: 'enum', values: ['transcribe', 'translate'], default: 'transcribe', label: 'Task' }],
+        inputMap: { audio_url: '$media.audio', task: '$task', chunk_level: 'segment' },
+        outputMap: { kind: 'text', text: 'text' }, pricing: null, commercialUse: 'permitted', licenceNote: FAL_COMMERCIAL, docUrl: 'https://fal.ai/models/fal-ai/whisper',
+    },
+    {
+        id: 'hunyuan3d-v2', family: 'hunyuan3d-v2', provider: 'fal', providerModelId: 'fal-ai/hunyuan3d/v2', name: 'Hunyuan3D 2', tier: 'quality', sort: 40,
+        description: 'Turn one image into a 3D mesh (GLB). Optional textures.', media: '3d', task: 'image_to_3d', typicalSeconds: 90,
+        params: [sourceImage(), { name: 'textured_mesh', type: 'bool', default: false, label: 'Textured (3x price)' }, seedParam],
+        inputMap: { input_image_url: '$media.image', textured_mesh: '$textured_mesh', seed: '$seed', enable_safety_checker: true },
+        outputMap: falMesh, pricing: price('request', 160000, { multipliers: [{ param: 'textured_mesh', equals: true, times: 3 }] }),
+        commercialUse: 'permitted', licenceNote: 'fal.ai: "Commercial use permitted".', docUrl: 'https://fal.ai/models/fal-ai/hunyuan3d/v2',
+    },
+    {
+        id: 'trellis', family: 'trellis', provider: 'fal', providerModelId: 'fal-ai/trellis', name: 'TRELLIS', tier: 'fast', sort: 41,
+        description: 'Fast image to 3D with baked textures.', media: '3d', task: 'image_to_3d',
+        params: [sourceImage(), seedParam],
+        inputMap: { image_url: '$media.image', seed: '$seed', enable_safety_checker: true },
+        outputMap: falMesh, pricing: price('request', 20000), commercialUse: 'unverified', licenceNote: 'Upstream licence (microsoft/TRELLIS) not yet reviewed.',
+        enabled: false, docUrl: 'https://fal.ai/models/fal-ai/trellis',
+    },
+
+    // ---- Replicate ---------------------------------------------------------------------------
+    replicateFlux({ id: 'flux-schnell-replicate', family: 'flux-schnell', name: 'FLUX.1 schnell', model: 'black-forest-labs/flux-schnell', usd: 3000, tier: 'fast', withCount: true, sort: 50,
+        description: 'Fast drafts. Good for exploring an idea before spending on a sharper model.', commercialUse: 'permitted', licenceNote: 'Replicate model page: Apache-2.0, commercial purposes allowed.' }),
+    replicateFlux({ id: 'flux-dev-replicate', family: 'flux-dev', name: 'FLUX.1 dev', model: 'black-forest-labs/flux-dev', usd: 25000, tier: 'quality', withCount: true, steps: 28, sort: 51,
+        description: 'Detailed, prompt-faithful images with strong composition.', commercialUse: 'permitted', licenceNote: 'Replicate: images generated on Replicate with FLUX.1 may be used commercially.' }),
+    replicateFlux({ id: 'flux-pro-1.1-replicate', family: 'flux-pro-1.1', name: 'FLUX1.1 pro', model: 'black-forest-labs/flux-1.1-pro', usd: 40000, tier: 'premium', withCount: false, sort: 52,
+        description: 'The sharpest FLUX model: photoreal detail and accurate text in images.', commercialUse: 'unverified', licenceNote: 'Subject to the Black Forest Labs API agreement, not yet reviewed.' }),
+
+    // ---- Runware -----------------------------------------------------------------------------
+    runwareFlux({ id: 'flux-schnell-runware', family: 'flux-schnell', name: 'FLUX.1 schnell', air: 'runware:100@1', usd: 2000, basis: 'published_example', tier: 'fast', steps: 4, sort: 60,
+        description: 'Fast drafts. Good for exploring an idea before spending on a sharper model.' }),
+    runwareFlux({ id: 'flux-dev-runware', family: 'flux-dev', name: 'FLUX.1 dev', air: 'runware:101@1', usd: 7280, basis: 'published_example', tier: 'quality', steps: 28, sort: 61,
+        description: 'Detailed, prompt-faithful images with strong composition.' }),
+    runwareFlux({ id: 'flux-pro-1.1-runware', family: 'flux-pro-1.1', name: 'FLUX1.1 pro', air: 'bfl:2@1', usd: 40000, basis: 'listed', tier: 'premium', sort: 62,
+        description: 'The sharpest FLUX model: photoreal detail and accurate text in images.' }),
+    {
+        id: 'birefnet-runware', family: 'birefnet', provider: 'runware', providerModelId: 'runware:112@5', name: 'BiRefNet background removal', tier: 'tool', sort: 63,
+        description: 'Cut the subject out onto a transparent background.', media: 'image', task: 'remove_background',
+        params: [sourceImage()],
+        inputMap: { taskType: 'removeBackground', inputs: { image: '$media.image' }, outputFormat: 'PNG' },
+        outputMap: runwareImages, pricing: price('request', 600), priceBasis: 'published_example',
+        commercialUse: 'unverified', licenceNote: 'Model licence not yet reviewed.', docUrl: 'https://runware.ai/docs/models/birefnet-general/schema.json',
+    },
+    {
+        id: 'real-esrgan-runware', family: 'real-esrgan', provider: 'runware', providerModelId: 'runware:504@1', name: 'Real-ESRGAN upscaler', tier: 'tool', sort: 64,
+        description: 'Fast, faithful 2x or 4x enlargement.', media: 'image', task: 'upscale',
+        params: [sourceImage(), { name: 'upscale_factor', type: 'enum', values: ['2', '4'], default: '2', label: 'Scale' }],
+        inputMap: { taskType: 'upscale', inputs: { image: '$media.image' }, upscaleFactor: '$int:upscale_factor' },
+        outputMap: runwareImages, constraints: { requiresDimensions: ['image'], maxInputMegapixels: 4 },
+        pricing: price('request', 600, { byParam: { param: 'upscale_factor', values: { 2: 600, 4: 1300 } } }), priceBasis: 'published_example',
+        commercialUse: 'unverified', licenceNote: 'Model licence not yet reviewed.', docUrl: 'https://runware.ai/docs/models/real-esrgan/schema.json',
+    },
+];
+
+async function apply(q, schema) {
+    const { rows: old } = await q.query(`SELECT model_id, enabled, credits_override FROM ${schema}.model_settings`);
+    const overrides = new Map(old.map((r) => [r.model_id, r]));
+    let inserted = 0;
+    for (const m of MODELS) {
+        const o = overrides.get(m.id);
+        const basis = m.priceBasis || (m.pricing ? 'listed' : 'none');
+        const enabled = o?.enabled ?? (m.enabled !== false && Boolean(m.pricing));
+        const { rowCount } = await q.query(
+            `INSERT INTO ${schema}.models (id, family, provider_id, provider_model_id, name, description, media, task, tier, params, input_map, output_map,
+                constraints, pricing, price_basis, price_checked_at, credits_override, commercial_use, licence_note, doc_url, typical_seconds, enabled, sort)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)
+             ON CONFLICT (id) DO NOTHING`,
+            [m.id, m.family, m.provider, m.providerModelId, m.name, m.description, m.media, m.task, m.tier, JSON.stringify(m.params), JSON.stringify(m.inputMap),
+                JSON.stringify(m.outputMap), JSON.stringify(m.constraints || {}), m.pricing ? JSON.stringify(m.pricing) : null, basis,
+                m.pricing ? '2026-11-29' : null, o?.credits_override ?? null, m.commercialUse, m.licenceNote, m.docUrl, m.typicalSeconds || null, enabled, m.sort],
+        );
+        if (rowCount) {
+            inserted += 1;
+            await q.query(`INSERT INTO ${schema}.model_price_history (model_id, pricing, basis, source) VALUES ($1, $2, $3, 'initial registry')`,
+                [m.id, m.pricing ? JSON.stringify(m.pricing) : null, basis]);
+        }
+    }
+    return inserted;
+}
+
+module.exports = { MODELS, apply };

@@ -1,17 +1,15 @@
 'use strict';
-// Every adapter exposes: isConfigured, submit(endpoint, input, {webhookUrl}),
-// status(job), result(job), cancel(job). Jobs only ever talk to this module.
+// Every adapter exposes: credentialSpec, outputHost, outputHeaders, supportsCancel, webhookUrl,
+// billedUsdMicros, submit, status, result, cancel, test (and balance where the provider has one).
+// Nothing outside providers/ knows a provider's request format.
 const fal = require('./fal');
+const replicate = require('./replicate');
+const runware = require('./runware');
+const { ProviderError } = require('./base');
 
-const ADAPTERS = { fal };
+const ADAPTERS = { fal, replicate, runware };
 
-function get(name) {
-    const a = ADAPTERS[name];
-    if (!a) throw new Error(`no adapter for provider "${name}"`);
-    return a;
-}
-
-const isConfigured = (name) => Boolean(ADAPTERS[name]?.isConfigured());
+const get = (name) => ADAPTERS[name] || null;
 const names = () => Object.keys(ADAPTERS);
 
-module.exports = { get, isConfigured, names, ProviderError: fal.ProviderError };
+module.exports = { get, names, ProviderError };

@@ -2,6 +2,9 @@
 const db = require('../db/pool');
 const config = require('../config/appConfig');
 const catalog = require('../registry/catalog');
+const store = require('../registry/store');
+const providerStore = require('./providers');
+const routing = require('./routing');
 const settings = require('./settings');
 const wallet = require('./wallet');
 const storage = require('./storage');
@@ -28,60 +31,55 @@ async function resolveMedia(userId, model, params) {
         if (row.kind !== spec.media) throw badRequest(`${spec.label} must be ${spec.media === 'image' ? 'an image' : `an ${spec.media} file`}.`, { [spec.name]: ['Wrong file type.'] });
         media[spec.name] = { ref, key: row.storage_key, contentType: row.content_type, width: row.width, height: row.height };
     }
-    for (const name of model.requiresDimensions || []) {
+    for (const name of model.constraints.requiresDimensions || []) {
         if (!media[name]?.width || !media[name]?.height) throw badRequest('Could not read the dimensions of that image. Try a PNG, JPEG or WebP file.');
     }
-    if (model.maxInputMegapixels && media.image && (media.image.width * media.image.height) / 1e6 > model.maxInputMegapixels) {
-        throw badRequest(`That image is too large for ${model.name}. Use one under ${model.maxInputMegapixels} megapixels.`);
+    const max = model.constraints.maxInputMegapixels;
+    if (max && media.image && (media.image.width * media.image.height) / 1e6 > max) {
+        throw badRequest(`That image is too large for ${model.name}. Use one under ${max} megapixels.`);
     }
     return media;
 }
 
-async function prepare(userId, modelId, rawParams) {
-    const model = catalog.get(modelId);
-    if (!model) throw notFound('Unknown model.');
-    const params = catalog.parseParams(model, rawParams);
-    const media = await resolveMedia(userId, model, params);
-    const q = await catalog.quote(modelId, params, media);
-    return { model, params, media, quote: q };
+const refsOf = (media) => Object.fromEntries(Object.entries(media).map(([k, v]) => [k, v.ref]));
+
+const routeArgs = (userId, modelId, rawParams, { provider, strategy, channel }) => ({
+    ref: modelId, providerPref: provider || null, strategy: strategy || null, channel, rawParams,
+    resolveMedia: (model, params) => resolveMedia(userId, model, params),
+});
+
+async function estimate(actor, modelId, rawParams, opts = {}) {
+    return routing.estimate(routeArgs(actor.userId, modelId, rawParams, { ...opts, channel: actor.via === 'api_key' ? 'api' : 'app' }));
 }
 
-async function estimate(userId, modelId, rawParams) {
-    const { quote: q } = await prepare(userId, modelId, rawParams);
-    return { credits: q.credits, available: q.description.available, unavailableReason: q.description.unavailableReason };
-}
+const findByKey = async (userId, key) => (await db.query('SELECT * FROM generation_jobs WHERE user_id = $1 AND idempotency_key = $2', [userId, key])).rows[0] || null;
 
-async function create(actor, { modelId, params: rawParams, projectId = null, idempotencyKey = null, apiKeyId = null }) {
+async function create(actor, { modelId, params: rawParams, provider = null, strategy = null, projectId = null, idempotencyKey = null, apiKeyId = null }) {
     if (!(await settings.get('generation_enabled'))) throw unavailable('Generation is paused for maintenance. Please try again shortly.', 'GENERATION_PAUSED');
 
     if (idempotencyKey) {
-        const { rows: [existing] } = await db.query('SELECT * FROM generation_jobs WHERE user_id = $1 AND idempotency_key = $2', [actor.userId, idempotencyKey]);
+        const existing = await findByKey(actor.userId, idempotencyKey);
         if (existing) return { job: existing, replayed: true };
     }
 
-    const { model, params, media, quote: q } = await prepare(actor.userId, modelId, rawParams);
-    if (!q.description.available) {
-        throw unavailable(
-            q.description.unavailableReason === 'provider_not_configured'
-                ? 'This model is not connected yet.'
-                : 'This model is not available right now.',
-            `MODEL_${q.description.unavailableReason.toUpperCase()}`,
-        );
-    }
+    const channel = actor.via === 'api_key' ? 'api' : 'app';
+    const { chosen, fallbacks, routing: route } = await routing.choose(routeArgs(actor.userId, modelId, rawParams, { provider, strategy, channel }));
     if (projectId) {
         const { rows } = await db.query('SELECT 1 FROM projects WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL', [projectId, actor.userId]);
         if (!rows.length) throw badRequest('Project not found.');
     }
 
-    const storedInput = { params, media: Object.fromEntries(Object.entries(media).map(([k, v]) => [k, v.ref])) };
+    const { model, quote: q } = chosen;
+    const storedInput = {
+        params: chosen.params,
+        media: refsOf(chosen.media),
+        fallbacks: fallbacks.map((c) => ({ modelId: c.model.id, params: c.params, media: refsOf(c.media), usdMicros: c.quote.usdMicros })),
+    };
 
     try {
         const job = await db.tx(async (c) => {
             await wallet.lock(c, actor.userId);
-            const { rows: [{ n }] } = await c.query(
-                'SELECT COUNT(*)::int AS n FROM generation_jobs WHERE user_id = $1 AND status = ANY($2)',
-                [actor.userId, ACTIVE],
-            );
+            const { rows: [{ n }] } = await c.query('SELECT COUNT(*)::int AS n FROM generation_jobs WHERE user_id = $1 AND status = ANY($2)', [actor.userId, ACTIVE]);
             if (n >= config.limits.maxActiveJobsPerUser) {
                 throw new AppError('TOO_MANY_ACTIVE_JOBS', `You already have ${n} generations running. Wait for one to finish.`, 429);
             }
@@ -89,10 +87,10 @@ async function create(actor, { modelId, params: rawParams, projectId = null, ide
             const { rows: [row] } = await c.query(
                 `INSERT INTO generation_jobs
                     (user_id, api_key_id, project_id, model_id, category, task, status, input, provider, provider_model_id,
-                     reservation_id, estimated_credits, estimated_cost_usd_micros, idempotency_key)
-                 VALUES ($1, $2, $3, $4, $5, $6, 'queued', $7, $8, $9, $10, $11, $12, $13) RETURNING *`,
-                [actor.userId, apiKeyId, projectId, model.id, model.category, model.task, JSON.stringify(storedInput),
-                    model.provider, model.endpoint, reservationId, q.credits, q.usdMicros, idempotencyKey],
+                     reservation_id, estimated_credits, estimated_cost_usd_micros, idempotency_key, channel, requested_model, routing)
+                 VALUES ($1, $2, $3, $4, $5, $6, 'queued', $7, $8, $9, $10, $11, $12, $13, $14, $15, $16) RETURNING *`,
+                [actor.userId, apiKeyId, projectId, model.id, model.media, model.task, JSON.stringify(storedInput), model.providerId, model.providerModelId,
+                    reservationId, q.credits, q.usdMicros, idempotencyKey, channel, modelId, JSON.stringify(route)],
             );
             return row;
         });
@@ -100,11 +98,31 @@ async function create(actor, { modelId, params: rawParams, projectId = null, ide
     } catch (err) {
         // Two identical requests raced past the replay check; return the winner.
         if (err.code === '23505' && idempotencyKey) {
-            const { rows: [existing] } = await db.query('SELECT * FROM generation_jobs WHERE user_id = $1 AND idempotency_key = $2', [actor.userId, idempotencyKey]);
+            const existing = await findByKey(actor.userId, idempotencyKey);
             if (existing) return { job: existing, replayed: true };
         }
         throw err;
     }
+}
+
+// A staff run that proves a model against the real provider before customers can use it. The
+// provider bills us; no credits are taken from anyone.
+async function createTest(actor, modelId, rawParams) {
+    const model = await store.get(modelId);
+    if (!model) throw notFound('Unknown model.');
+    const reason = await catalog.unavailableReason(model, 'staff_test');
+    if (reason) throw unavailable(reason === 'provider_not_configured' ? 'Add this provider\'s credentials first.' : 'This provider has no adapter.', `MODEL_${reason.toUpperCase()}`);
+    const params = catalog.parseParams(model, rawParams);
+    const media = await resolveMedia(actor.userId, model, params);
+    const q = await catalog.quote(model, params, media);
+    const { rows: [job] } = await db.query(
+        `INSERT INTO generation_jobs (user_id, model_id, category, task, status, input, provider, provider_model_id, estimated_credits,
+                estimated_cost_usd_micros, channel, requested_model, routing)
+         VALUES ($1, $2, $3, $4, 'queued', $5, $6, $7, $8, $9, 'staff_test', $2, '{"strategy":"explicit","reason":"staff verification"}') RETURNING *`,
+        [actor.userId, model.id, model.media, model.task, JSON.stringify({ params, media: refsOf(media), fallbacks: [] }), model.providerId, model.providerModelId,
+            q.credits || 1, q.usdMicros],
+    );
+    return job;
 }
 
 async function outputsFor(jobIds, { signed = true } = {}) {
@@ -131,10 +149,13 @@ async function outputsFor(jobIds, { signed = true } = {}) {
 }
 
 function present(job, outputs = []) {
-    const model = catalog.get(job.model_id);
+    const model = store.peek(job.model_id);
+    const provider = providerStore.peek(job.provider);
     return {
         id: job.id,
         model: { id: job.model_id, name: model?.name || job.model_id },
+        provider: { id: job.provider, name: provider?.name || job.provider },
+        routing: { strategy: job.routing?.strategy || null, reason: job.routing?.reason || null, failedOver: Boolean(job.routing?.failedOver?.length) },
         category: job.category,
         task: job.task,
         status: job.status,
@@ -151,11 +172,19 @@ function present(job, outputs = []) {
     };
 }
 
+// present() reads names from the caches; fill them first.
+const warm = () => Promise.all([store.all(), providerStore.all()]);
+
+async function view(job, outputs) {
+    await warm();
+    return present(job, outputs);
+}
+
 async function get(userId, jobId) {
     const { rows: [job] } = await db.query('SELECT * FROM generation_jobs WHERE id = $1 AND user_id = $2', [jobId, userId]);
     if (!job) throw notFound('Generation not found.');
     const outs = await outputsFor([job.id]);
-    return present(job, outs.get(job.id) || []);
+    return view(job, outs.get(job.id) || []);
 }
 
 async function list(userId, { category, status, projectId, limit = 24, before } = {}) {
@@ -169,6 +198,7 @@ async function list(userId, { category, status, projectId, limit = 24, before } 
     const { rows } = await db.query(`SELECT j.* FROM generation_jobs j WHERE ${where.join(' AND ')} ORDER BY j.created_at DESC LIMIT $${args.length}`, args);
     const page = rows.slice(0, args[args.length - 1] - 1);
     const outs = await outputsFor(page.map((j) => j.id));
+    await warm();
     return {
         items: page.map((j) => present(j, outs.get(j.id) || [])),
         nextCursor: rows.length > page.length ? page[page.length - 1].created_at.toISOString() : null,
@@ -177,16 +207,19 @@ async function list(userId, { category, status, projectId, limit = 24, before } 
 
 // Only a job the provider has not started can be cancelled for a full refund.
 async function cancel(userId, jobId) {
-    const providers = require('../providers');
+    const adapters = require('../providers');
     const { rows: [job] } = await db.query('SELECT * FROM generation_jobs WHERE id = $1 AND user_id = $2', [jobId, userId]);
     if (!job) throw notFound('Generation not found.');
     if (!ACTIVE.includes(job.status)) throw conflict('This generation has already finished.');
     if (job.status === 'running') throw conflict('This generation is already in progress and can no longer be cancelled.');
     if (job.status === 'submitted') {
-        const adapter = providers.get(job.provider);
-        const s = await adapter.status(job);
+        const provider = await providerStore.get(job.provider);
+        const adapter = adapters.get(provider?.adapter);
+        if (!adapter?.supportsCancel) throw conflict('This provider cannot cancel a generation once it has been submitted.');
+        const { values } = await providerStore.credentials(job.provider);
+        const s = await adapter.status(job, values);
         if (s.state !== 'queued') throw conflict('This generation is already in progress and can no longer be cancelled.');
-        await adapter.cancel(job);
+        await adapter.cancel(job, values);
     }
     await db.tx(async (c) => {
         const { rows: [locked] } = await c.query('SELECT status, reservation_id FROM generation_jobs WHERE id = $1 FOR UPDATE', [jobId]);
@@ -197,4 +230,4 @@ async function cancel(userId, jobId) {
     return get(userId, jobId);
 }
 
-module.exports = { create, estimate, get, list, cancel, present, outputsFor, ACTIVE };
+module.exports = { create, createTest, estimate, get, list, cancel, present, view, outputsFor, ACTIVE };

@@ -3,13 +3,20 @@ const crypto = require('node:crypto');
 const db = require('../db/pool');
 const config = require('../config/appConfig');
 const catalog = require('../registry/catalog');
-const providers = require('../providers');
+const store = require('../registry/store');
+const engine = require('../registry/engine');
+const adapters = require('../providers');
+const providerStore = require('./providers');
 const settings = require('./settings');
 const wallet = require('./wallet');
 const storage = require('./storage');
 const { sniff, imageSize } = require('../utils/media');
 
 const LEASE_SEC = 90;
+// Failures that say "this provider cannot take the work now", where another one might.
+const FAILOVER_CODES = new Set(['PROVIDER_ACCOUNT_BLOCKED', 'PROVIDER_BUSY', 'PROVIDER_UNREACHABLE', 'PROVIDER_NOT_CONFIGURED', 'PROVIDER_ERROR']);
+// Failures caused by the request itself; they say nothing about the provider's health.
+const REQUEST_FAULTS = new Set(['PROVIDER_REJECTED_INPUT', 'CONTENT_BLOCKED']);
 
 const USER_MESSAGE = {
     PROVIDER_REJECTED_INPUT: 'The model rejected these settings.',
@@ -63,127 +70,164 @@ async function enqueueDeveloperWebhooks(c, job, event) {
     );
 }
 
-async function fail(job, code, message) {
+async function fail(job, code, message, { providerError = false } = {}) {
     await db.tx(async (c) => {
         const { rows: [locked] } = await c.query('SELECT status, reservation_id FROM generation_jobs WHERE id = $1 FOR UPDATE', [job.id]);
         if (!['queued', 'submitted', 'running'].includes(locked.status)) return;
         await c.query(
-            `UPDATE generation_jobs SET status = 'failed', error_code = $2, error_message = $3, charged_credits = 0,
+            `UPDATE generation_jobs SET status = 'failed', error_code = $2, error_message = $3, charged_credits = 0, provider_error = $4,
                 completed_at = now(), locked_until = NULL, updated_at = now() WHERE id = $1`,
-            [job.id, code, String(message).slice(0, 500)],
+            [job.id, code, String(message).slice(0, 500), providerError],
         );
         if (locked.reservation_id) await wallet.release(c, locked.reservation_id, 'Generation failed, credits returned');
         await notify(c, job.user_id, {
-            kind: 'generation.failed', title: 'A generation failed', body: 'Your credits have been returned.', link: `/dashboard/history?job=${job.id}`,
+            kind: 'generation.failed', title: 'A generation failed', body: locked.reservation_id ? 'Your credits have been returned.' : null, link: `/dashboard/history?job=${job.id}`,
         });
         await enqueueDeveloperWebhooks(c, job, 'generation.failed');
     });
 }
 
-function webhookUrl(job) {
-    if (!config.fal.webhookBase) return undefined;
-    return `${config.fal.webhookBase.replace(/\/$/, '')}/v1/webhooks/fal?job=${job.id}`;
+// Moves a job the first provider never accepted to the next candidate. The credits already
+// reserved cover it: fallbacks were only kept if they cost no more.
+async function failover(job, why) {
+    const queue = [...(job.input.fallbacks || [])];
+    while (queue.length) {
+        const next = queue.shift();
+        const model = await store.get(next.modelId);
+        if (!model || (await catalog.unavailableReason(model, job.channel))) continue;
+        if (providerStore.circuitOpen(await providerStore.get(model.providerId))) continue;
+        const route = { ...job.routing, failedOver: [...(job.routing.failedOver || []), { from: job.model_id, why }] };
+        await reschedule(job.id, 0, {
+            status: 'queued', model_id: model.id, provider: model.providerId, provider_model_id: model.providerModelId,
+            input: JSON.stringify({ params: next.params, media: next.media, fallbacks: queue }), routing: JSON.stringify(route),
+            estimated_cost_usd_micros: next.usdMicros, attempts: 0,
+        });
+        console.warn(JSON.stringify({ evt: 'generation.failover', jobId: job.id, from: job.model_id, to: model.id, why }));
+        return true;
+    }
+    return false;
 }
 
 async function inflight(provider) {
-    const { rows: [{ n }] } = await db.query(
-        "SELECT COUNT(*)::int AS n FROM generation_jobs WHERE provider = $1 AND status IN ('submitted', 'running')",
-        [provider],
-    );
-    const { rows: [ps] } = await db.query('SELECT enabled, max_inflight FROM provider_settings WHERE provider = $1', [provider]);
-    return { n, max: ps?.max_inflight ?? 20, enabled: ps?.enabled ?? true };
+    const { rows: [{ n }] } = await db.query("SELECT COUNT(*)::int AS n FROM generation_jobs WHERE provider = $1 AND status IN ('submitted', 'running')", [provider.id]);
+    return n < provider.max_inflight;
 }
 
-async function submit(job) {
-    const model = catalog.get(job.model_id);
-    if (!model) return fail(job, 'MODEL_REMOVED', 'This model is no longer offered.');
-    const adapter = providers.get(job.provider);
-    if (!adapter.isConfigured()) return fail(job, 'PROVIDER_NOT_CONFIGURED', 'The generation provider is not configured.');
-
-    const cap = await inflight(job.provider);
-    if (!cap.enabled) return reschedule(job.id, 15_000);
-    if (cap.n >= cap.max) return reschedule(job.id, 3000);
-
-    const media = {};
+async function mediaRows(job, columns) {
+    const out = {};
     for (const [name, ref] of Object.entries(job.input.media || {})) {
         const table = ref.type === 'upload' ? 'uploads' : 'generation_outputs';
-        const { rows: [row] } = await db.query(`SELECT storage_key, content_type, width, height FROM ${table} WHERE id = $1 AND user_id = $2`, [ref.id, job.user_id]);
-        if (!row) return fail(job, 'INPUT_MISSING', 'An input file is no longer available.');
+        const { rows: [row] } = await db.query(`SELECT ${columns} FROM ${table} WHERE id = $1 AND user_id = $2`, [ref.id, job.user_id]);
+        out[name] = row || null;
+    }
+    return out;
+}
+
+const context = async (job) => {
+    const model = await store.get(job.model_id);
+    const provider = await providerStore.get(job.provider);
+    const adapter = adapters.get(provider?.adapter);
+    const { values: creds } = await providerStore.credentials(job.provider);
+    return { model, provider, adapter, creds };
+};
+
+const timedOut = (job) => Date.now() - new Date(job.created_at).getTime() > config.worker.jobTimeoutMin * 60_000;
+
+async function submit(job) {
+    const { model, provider, adapter, creds } = await context(job);
+    if (!model) return fail(job, 'MODEL_REMOVED', 'This model is no longer offered.');
+    // Permission, credentials or the model switch may have changed since the job was queued.
+    const reason = await catalog.unavailableReason(model, job.channel);
+    if (reason) {
+        if (await failover(job, reason)) return;
+        return fail(job, reason === 'provider_not_configured' ? 'PROVIDER_NOT_CONFIGURED' : 'MODEL_UNAVAILABLE', 'This model is not available right now.');
+    }
+    if (providerStore.circuitOpen(provider)) {
+        if (await failover(job, 'circuit_open')) return;
+        if (timedOut(job)) return fail(job, 'PROVIDER_UNAVAILABLE', 'The provider is unavailable. Please try again later.', { providerError: true });
+        return reschedule(job.id, 15_000);
+    }
+    if (!(await inflight(provider))) return reschedule(job.id, 3000);
+
+    const rows = await mediaRows(job, 'storage_key, content_type, width, height');
+    const media = {};
+    for (const [name, row] of Object.entries(rows)) {
+        if (!row?.storage_key) return fail(job, 'INPUT_MISSING', 'An input file is no longer available.');
         media[name] = { url: await storage.providerUrl(row.storage_key, row.content_type), width: row.width, height: row.height };
     }
 
     try {
-        const r = await adapter.submit(model.endpoint, model.toProvider(job.input.params, media), { webhookUrl: webhookUrl(job) });
+        const r = await adapter.submit({
+            model,
+            input: engine.buildInput(model, job.input.params, media),
+            webhookUrl: config.webhookBase ? adapter.webhookUrl(config.webhookBase, job) : undefined,
+            creds,
+            timeoutMs: provider.timeout_ms,
+            jobTimeoutSec: config.worker.jobTimeoutMin * 60,
+        });
         await reschedule(job.id, 2000, {
             status: 'submitted', provider_request_id: r.requestId, provider_status_url: r.statusUrl,
             provider_response_url: r.responseUrl, provider_cancel_url: r.cancelUrl, submitted_at: new Date(), attempts: job.attempts + 1,
         });
     } catch (err) {
         // Our own failure (database, bug), not the provider's: never report it as a provider error.
-        if (!(err instanceof providers.ProviderError)) {
+        if (!(err instanceof adapters.ProviderError)) {
             console.error(JSON.stringify({ evt: 'generation.internal_error', jobId: job.id, msg: err.message }));
             return fail(job, 'INTERNAL_ERROR', 'Something went wrong on our side. Your credits have been returned.');
         }
-        const attempts = job.attempts + 1;
-        if (err.retryable && attempts < config.worker.maxSubmitAttempts) {
-            return reschedule(job.id, backoffMs(attempts), { attempts, error_message: String(err.message).slice(0, 500) });
+        const providerFault = !REQUEST_FAULTS.has(err.code);
+        if (providerFault) await providerStore.recordFailure(job.provider, err.message);
+        console.error(JSON.stringify({ evt: err.code === 'PROVIDER_ACCOUNT_BLOCKED' ? 'provider.account_blocked' : 'provider.submit_failed', provider: job.provider, jobId: job.id, msg: err.message }));
+
+        // Only work the provider certainly did not take may be resent or moved elsewhere.
+        if (err.accepted === false) {
+            if (FAILOVER_CODES.has(err.code) && (await failover(job, err.code))) return;
+            const attempts = job.attempts + 1;
+            if (err.retryable && attempts < config.worker.maxSubmitAttempts) {
+                return reschedule(job.id, backoffMs(attempts), { attempts, error_message: String(err.message).slice(0, 500) });
+            }
         }
-        console.error(`[ai-worker] submit failed job=${job.id}`, err.message);
-        if (err.code === 'PROVIDER_ACCOUNT_BLOCKED') {
-            // Every job will fail like this until someone tops up the fal account or fixes the key.
-            console.error(JSON.stringify({ evt: 'provider.account_blocked', provider: job.provider, msg: err.message }));
-        }
-        return fail(job, err.code || 'PROVIDER_ERROR', USER_MESSAGE[err.code] || 'The provider could not start this generation.');
+        return fail(job, err.code, USER_MESSAGE[err.code] || 'The provider could not start this generation.', { providerError: providerFault });
     }
 }
 
-async function storeOutputs(job, parsed) {
+async function storeOutputs(job, parsed, adapter, creds) {
     const stored = [];
     for (const [i, out] of parsed.entries()) {
         if (out.kind === 'text') {
             stored.push({ ...out, position: i });
             continue;
         }
-        const buf = await storage.fetchToBuffer(out.url);
+        const buf = await storage.fetchToBuffer(out.url, { allowHost: adapter.outputHost, headers: adapter.outputHeaders(creds) });
         const detected = sniff(buf);
         const contentType = detected?.type || out.contentType || 'application/octet-stream';
-        const ext = detected?.ext || 'bin';
-        const key = `outputs/${job.user_id}/${job.id}/${i}.${ext}`;
+        const key = `outputs/${job.user_id}/${job.id}/${i}.${detected?.ext || 'bin'}`;
         await storage.put(key, buf, contentType);
         const size = out.kind === 'image' ? (imageSize(buf, contentType) || {}) : {};
-        stored.push({
-            kind: out.kind, position: i, key, contentType, bytes: buf.length,
-            width: size.width || out.width || null, height: size.height || out.height || null,
-        });
+        stored.push({ kind: out.kind, position: i, key, contentType, bytes: buf.length, width: size.width || out.width || null, height: size.height || out.height || null });
     }
     return stored;
 }
 
-async function complete(job) {
-    const model = catalog.get(job.model_id);
-    const adapter = providers.get(job.provider);
-    const result = await adapter.result(job);
-    const parsed = model.parse(result || {});
-    if (!parsed.length) return fail(job, 'EMPTY_RESULT', 'The model returned no output. This can happen when a safety filter blocks the result.');
+async function complete(job, inline = null) {
+    const { model, adapter, creds } = await context(job);
+    if (!model) return fail(job, 'MODEL_REMOVED', 'This model is no longer offered.');
+    const result = inline ?? (await adapter.result(job, creds));
+    const parsed = engine.parseOutput(model, result || {});
+    if (engine.allBlocked(model, result || {}, parsed)) return fail(job, 'CONTENT_BLOCKED', 'The result was blocked by the safety filter.');
+    if (!parsed.length) return fail(job, 'EMPTY_RESULT', 'The model returned no output. This can happen when a safety filter blocks the result.', { providerError: true });
 
-    // NSFW-flagged images come back as black frames from fal; do not charge for them.
-    if (Array.isArray(result.has_nsfw_concepts) && result.has_nsfw_concepts.length && result.has_nsfw_concepts.every(Boolean)) {
-        return fail(job, 'CONTENT_BLOCKED', 'The result was blocked by the safety filter.');
-    }
-
-    const stored = await storeOutputs(job, parsed);
-
-    const media = {};
-    for (const [name, ref] of Object.entries(job.input.media || {})) {
-        const table = ref.type === 'upload' ? 'uploads' : 'generation_outputs';
-        const { rows: [row] } = await db.query(`SELECT width, height FROM ${table} WHERE id = $1`, [ref.id]);
-        media[name] = row || {};
-    }
-    const actualUsd = model.pricing ? model.actual(job.input.params, stored, media) : null;
+    const stored = await storeOutputs(job, parsed.filter((o) => !o.flagged), adapter, creds);
+    const rows = await mediaRows(job, 'width, height');
+    const media = Object.fromEntries(Object.entries(rows).map(([k, v]) => [k, v || {}]));
+    const computedUsd = engine.cost(model, job.input.params, media, stored);
+    const billedUsd = adapter.billedUsdMicros(result);
     const basis = await settings.get('credit_cost_basis_usd_micros');
-    const actualCredits = actualUsd === null ? job.estimated_credits : catalog.creditsFor(actualUsd, basis);
+    let actualCredits = job.estimated_credits;
+    if (model.creditsOverride) actualCredits = model.creditsOverride * (job.input.params.num_images ? stored.length : 1);
+    else if (computedUsd !== null) actualCredits = catalog.creditsFor(computedUsd, basis);
     // Never charge more than the quote the user accepted.
-    const charge = Math.min(job.estimated_credits, actualCredits);
+    const charge = job.channel === 'staff_test' ? 0 : Math.min(job.estimated_credits, actualCredits);
 
     await db.tx(async (c) => {
         const { rows: [locked] } = await c.query('SELECT status, reservation_id FROM generation_jobs WHERE id = $1 FOR UPDATE', [job.id]);
@@ -195,47 +239,53 @@ async function complete(job) {
                 [job.id, job.user_id, o.position, o.kind, o.key || null, o.contentType, o.bytes || null, o.width || null, o.height || null, o.text || null],
             );
         }
-        await wallet.settle(c, locked.reservation_id, charge, `${model.name} generation`);
+        if (locked.reservation_id) await wallet.settle(c, locked.reservation_id, charge, `${model.name} generation`);
         await c.query(
             `UPDATE generation_jobs SET status = 'succeeded', charged_credits = $2, actual_cost_usd_micros = $3,
+                provider_billed_usd_micros = $4::bigint, provider_billed_at = CASE WHEN $4::bigint IS NULL THEN NULL ELSE now() END,
                 completed_at = now(), locked_until = NULL, updated_at = now(), error_message = NULL WHERE id = $1`,
-            [job.id, charge, actualUsd],
+            [job.id, charge, computedUsd, billedUsd],
         );
         if (job.project_id) {
-            await c.query(
-                `INSERT INTO project_items (project_id, output_id) SELECT $1, id FROM generation_outputs WHERE job_id = $2 ON CONFLICT DO NOTHING`,
-                [job.project_id, job.id],
-            );
+            await c.query('INSERT INTO project_items (project_id, output_id) SELECT $1, id FROM generation_outputs WHERE job_id = $2 ON CONFLICT DO NOTHING', [job.project_id, job.id]);
         }
+        // A real result from the real provider is what proves a model works.
+        await c.query('UPDATE models SET verified_at = now(), verified_job_id = $2 WHERE id = $1 AND verified_at IS NULL', [model.id, job.id]);
         await notify(c, job.user_id, { kind: 'generation.succeeded', title: `${model.name} finished`, body: null, link: `/dashboard/history?job=${job.id}` });
         await enqueueDeveloperWebhooks(c, job, 'generation.succeeded');
     });
+    store.invalidate();
+    await providerStore.recordSuccess(job.provider);
 }
 
 async function poll(job) {
-    const adapter = providers.get(job.provider);
-    const age = Date.now() - new Date(job.created_at).getTime();
-    if (age > config.worker.jobTimeoutMin * 60_000) {
-        await adapter.cancel(job).catch(() => {});
-        return fail(job, 'TIMEOUT', 'The generation took too long and was stopped.');
+    const { provider, adapter, creds } = await context(job);
+    if (!adapter) return fail(job, 'PROVIDER_NOT_CONFIGURED', 'The generation provider is not available.');
+    if (timedOut(job)) {
+        await adapter.cancel(job, creds).catch(() => {});
+        await providerStore.recordFailure(job.provider, 'generation timed out');
+        return fail(job, 'TIMEOUT', 'The generation took too long and was stopped.', { providerError: true });
     }
     let s;
     try {
-        s = await adapter.status(job);
+        s = await adapter.status(job, creds, provider.timeout_ms);
     } catch (err) {
+        // Asking again is free and safe, so keep polling until the job timeout.
         if (err.retryable) return reschedule(job.id, backoffMs(2));
-        return fail(job, err.code || 'PROVIDER_ERROR', 'Lost track of this generation at the provider.');
+        await providerStore.recordFailure(job.provider, err.message);
+        return fail(job, err.code || 'PROVIDER_ERROR', 'Lost track of this generation at the provider.', { providerError: true });
     }
     if (s.state === 'queued' || s.state === 'running') {
         return reschedule(job.id, pollDelayMs(job), s.state === 'running' && job.status !== 'running' ? { status: 'running' } : {});
     }
     if (s.state === 'failed') {
-        console.warn(`[ai-worker] provider failure job=${job.id} type=${s.errorType}`, s.error);
+        console.warn(JSON.stringify({ evt: 'provider.generation_failed', provider: job.provider, jobId: job.id, type: s.errorType, msg: s.error }));
         if (/content_policy_violation/.test(`${s.errorType} ${s.error}`)) return fail(job, 'CONTENT_BLOCKED', USER_MESSAGE.CONTENT_BLOCKED);
-        return fail(job, 'PROVIDER_FAILED', 'The model could not complete this generation.');
+        await providerStore.recordFailure(job.provider, s.error);
+        return fail(job, 'PROVIDER_FAILED', 'The model could not complete this generation.', { providerError: true });
     }
     try {
-        await complete(job);
+        await complete(job, s.result);
     } catch (err) {
         console.error(`[ai-worker] finalise failed job=${job.id}`, err.message);
         if (err.retryable !== false && job.attempts < 8) return reschedule(job.id, backoffMs(job.attempts + 1), { attempts: job.attempts + 1 });
@@ -280,7 +330,7 @@ async function deliverWebhooks(limit = 20) {
         const { rows: [job] } = await db.query('SELECT * FROM generation_jobs WHERE id = $1', [d.job_id]);
         const jobsSvc = require('./jobs');
         const outs = await jobsSvc.outputsFor([job.id]);
-        const body = JSON.stringify({ event: d.event, data: jobsSvc.present(job, outs.get(job.id) || []) });
+        const body = JSON.stringify({ event: d.event, data: await jobsSvc.view(job, outs.get(job.id) || []) });
         const ts = Math.floor(Date.now() / 1000);
         const sig = crypto.createHmac('sha256', secrets.decrypt(hook.secret_ciphertext)).update(`${ts}.${body}`).digest('hex');
         let status = 0;

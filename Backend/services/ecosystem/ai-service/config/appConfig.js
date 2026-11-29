@@ -48,11 +48,14 @@ const config = {
         outputTtlSec: num(process.env.FAL_OUTPUT_TTL_SEC, 21600),
         lowBalanceUsd: num(process.env.FAL_LOW_BALANCE_USD, 20),
         queueBase: process.env.FAL_QUEUE_BASE || 'https://queue.fal.run',
-        // Webhooks need a public HTTPS address; locally the worker polls instead.
-        webhookBase: process.env.FAL_WEBHOOK_BASE || '',
         jwksUrl: process.env.FAL_JWKS_URL || 'https://rest.fal.ai/.well-known/jwks.json',
         requestTimeoutMs: num(process.env.FAL_REQUEST_TIMEOUT_MS, 20000),
     },
+    replicate: { base: process.env.REPLICATE_API_BASE || 'https://api.replicate.com' },
+    runware: { base: process.env.RUNWARE_API_BASE || 'https://api.runware.ai' },
+    // Public HTTPS address providers can call back on. FAL_WEBHOOK_BASE is the older name.
+    webhookBase: (process.env.WEBHOOK_BASE || process.env.FAL_WEBHOOK_BASE || '').replace(/\/$/, ''),
+    redisUrl: process.env.REDIS_URL || '',
     razorpay: {
         keyId: process.env.RAZORPAY_KEY_ID || '',
         keySecret: process.env.RAZORPAY_KEY_SECRET || '',

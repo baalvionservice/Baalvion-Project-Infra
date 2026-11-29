@@ -1,5 +1,7 @@
 'use strict';
-// Developer API: authenticated with a Baalvion API key, never with provider credentials.
+// Developer API (/api/v1): authenticated with a Baalvion API key, never with provider
+// credentials. A request names a model; which provider serves it is Baalvion's business unless
+// the caller asks for one.
 const express = require('express');
 const { z } = require('zod');
 const { requireApiKey } = require('../middleware/apiKey');
@@ -8,42 +10,65 @@ const { ok } = require('../utils/respond');
 const catalog = require('../registry/catalog');
 const jobs = require('../service/jobs');
 const wallet = require('../service/wallet');
+const developer = require('../service/developer');
+const routing = require('../service/routing');
 const db = require('../db/pool');
 
-const r = express.Router();
-r.use(express.json({ limit: '64kb' }));
-r.use(requireApiKey);
+const router = express.Router();
+router.use(express.json({ limit: '64kb' }));
+router.use(requireApiKey);
 
-r.get('/models', async (req, res) => {
-    const models = await catalog.list();
-    ok(res, models.filter((m) => m.available));
-});
+const notFound = (res, message) => res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message } });
+const isUuid = (s) => z.string().uuid().safeParse(s).success;
 
-r.get('/credits', async (req, res) => ok(res, await wallet.summary(db, req.actor.userId)));
+router.get('/models', async (req, res) => ok(res, (await catalog.list({ channel: 'api' })).filter((m) => m.available)));
 
-r.post('/generations', v.body(z.object({
+router.get('/models/:id', async (req, res) => ok(res, await catalog.describeOne(req.params.id, { channel: 'api' })));
+
+router.get('/providers', async (req, res) => ok(res, (await catalog.publicProviders('api')).filter((p) => p.availableModels > 0)));
+
+router.get('/credits', async (req, res) => ok(res, await wallet.summary(db, req.actor.userId)));
+
+router.get('/usage', v.query(z.object({ days: z.coerce.number().int().min(1).max(90).default(30) })), async (req, res) => ok(res, await developer.usage(req.actor.userId, req.valid.days)));
+
+const generationBody = z.object({
     model: z.string().min(1).max(80),
-    input: z.record(z.unknown()).default({}),
-})), async (req, res) => {
+    prompt: z.string().max(10_000).optional(),
+    parameters: z.record(z.unknown()).optional(),
+    // `input` is accepted as another name for `parameters`.
+    input: z.record(z.unknown()).optional(),
+    provider: z.string().min(1).max(40).optional(),
+    routing: z.enum(routing.STRATEGIES).optional(),
+}).strict();
+
+router.post('/generations', v.body(generationBody), async (req, res) => {
+    const { model, prompt, parameters, input, provider, routing: strategy } = req.body;
     const { job, replayed } = await jobs.create(req.actor, {
-        modelId: req.body.model,
-        params: req.body.input,
+        modelId: model,
+        params: { ...(input || {}), ...(parameters || {}), ...(prompt !== undefined ? { prompt } : {}) },
+        provider,
+        strategy,
         apiKeyId: req.actor.apiKeyId,
         idempotencyKey: req.get('Idempotency-Key') || null,
     });
     res.locals.jobId = job.id;
-    ok(res, jobs.present(job), replayed ? 200 : 202);
+    ok(res, await jobs.view(job), replayed ? 200 : 202);
 });
 
-r.get('/generations/:id', async (req, res) => {
-    if (!z.string().uuid().safeParse(req.params.id).success) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Generation not found.' } });
+router.get('/generations', v.query(z.object({
+    limit: z.coerce.number().int().min(1).max(100).default(24),
+    before: z.string().datetime().optional(),
+})), async (req, res) => ok(res, await jobs.list(req.actor.userId, req.valid)));
+
+router.get('/generations/:id', async (req, res) => {
+    if (!isUuid(req.params.id)) return notFound(res, 'Generation not found.');
     res.locals.jobId = req.params.id;
     return ok(res, await jobs.get(req.actor.userId, req.params.id));
 });
 
-r.post('/generations/:id/cancel', async (req, res) => {
-    if (!z.string().uuid().safeParse(req.params.id).success) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Generation not found.' } });
+router.post('/generations/:id/cancel', async (req, res) => {
+    if (!isUuid(req.params.id)) return notFound(res, 'Generation not found.');
     return ok(res, await jobs.cancel(req.actor.userId, req.params.id));
 });
 
-module.exports = r;
+module.exports = router;

@@ -42,6 +42,9 @@ async function up({ quiet = false } = {}) {
                 throw new Error(`${f}: ${err.message}`);
             }
         }
+        // Adds any model the registry gained since the last deploy; never changes existing rows.
+        const added = await require('./registry/seed').apply(client, schema);
+        if (added && !quiet) console.log(`[ai] registered ${added} models`);
     } finally {
         await client.query('SELECT pg_advisory_unlock(hashtext($1))', [`migrate:${schema}`]).catch(() => {});
         client.release();

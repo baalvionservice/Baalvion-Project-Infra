@@ -9,7 +9,7 @@ process.env.RAZORPAY_KEY_SECRET = 'rzp_secret';
 process.env.RAZORPAY_WEBHOOK_SECRET = 'whsec_rzp';
 
 const request = require('supertest');
-const { db, resetSchema } = require('./helpers');
+const { db, resetSchema, openForCustomers } = require('./helpers');
 const app = require('../index');
 const processor = require('../service/processor');
 
@@ -44,6 +44,7 @@ function json(status, body) {
 
 beforeAll(async () => {
     await resetSchema();
+    await openForCustomers();
     global.fetch = async (input, init = {}) => {
         const url = new URL(typeof input === 'string' ? input : input.toString());
         if (url.hostname === 'queue.fal.run') {
@@ -220,10 +221,10 @@ describe('developer API', () => {
         const list = await request(app).get('/v1/developer/keys').set('Authorization', user).expect(200);
         expect(JSON.stringify(list.body)).not.toContain(key);
 
-        const job = await request(app).post('/public/v1/generations').set('Authorization', `Bearer ${key}`)
+        const job = await request(app).post('/api/v1/generations').set('Authorization', `Bearer ${key}`)
             .send({ model: 'flux-schnell', input: { prompt: 'api test' } }).expect(202);
         await drain();
-        const done = await request(app).get(`/public/v1/generations/${job.body.data.id}`).set('Authorization', `Bearer ${key}`).expect(200);
+        const done = await request(app).get(`/api/v1/generations/${job.body.data.id}`).set('Authorization', `Bearer ${key}`).expect(200);
         expect(done.body.data.status).toBe('succeeded');
         const usage = await request(app).get('/v1/developer/usage').set('Authorization', user).expect(200);
         expect(usage.body.data.recent.length).toBeGreaterThan(0);
@@ -232,7 +233,7 @@ describe('developer API', () => {
     test('a revoked key stops working', async () => {
         const { body } = await request(app).get('/v1/developer/keys').set('Authorization', user);
         await request(app).delete(`/v1/developer/keys/${body.data[0].id}`).set('Authorization', user).expect(200);
-        await request(app).get('/public/v1/models').set('Authorization', `Bearer ${key}`).expect(401);
+        await request(app).get('/api/v1/models').set('Authorization', `Bearer ${key}`).expect(401);
     });
 
     test('webhook URLs pointing inside the network are refused', async () => {
