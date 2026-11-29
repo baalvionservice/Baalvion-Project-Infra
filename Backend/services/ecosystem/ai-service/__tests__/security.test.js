@@ -17,6 +17,7 @@ const request = require('supertest');
 const { db, store, providers, resetSchema, openForCustomers } = require('./helpers');
 const app = require('../index');
 const processor = require('../service/processor');
+const settings = require('../service/settings');
 const catalog = require('../registry/catalog');
 const privacy = require('../service/privacy');
 const billing = require('../billing/service');

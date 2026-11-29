@@ -2,15 +2,23 @@
 const db = require('../db/pool');
 const wallet = require('./wallet');
 const grantMarkers = require('./grantMarkers');
+const settings = require('./settings');
+const { AppError } = require('../utils/errors');
 
+const COLUMNS = 'id, status, display_name, created_at';
+const find = async (subject) => (await db.query(`SELECT ${COLUMNS} FROM users WHERE platform_subject = $1`, [subject])).rows[0] || null;
+
+// Runs on every signed-in request, so the common case is a read: writing each time would leave a
+// dead row version behind per request.
 async function provision(subject) {
+    const existing = await find(subject);
+    if (existing) return existing;
+    if (!(await settings.get('signup_open'))) throw new AppError('SIGNUP_CLOSED', 'Baalvion AI is not accepting new accounts at the moment.', 403);
     const { rows } = await db.query(
-        `INSERT INTO users (platform_subject) VALUES ($1)
-         ON CONFLICT (platform_subject) DO UPDATE SET platform_subject = EXCLUDED.platform_subject
-         RETURNING id, status, display_name, created_at, (xmax = 0) AS created`,
+        `INSERT INTO users (platform_subject) VALUES ($1) ON CONFLICT (platform_subject) DO NOTHING RETURNING ${COLUMNS}`,
         [subject],
     );
-    return rows[0];
+    return rows[0] || find(subject);
 }
 
 async function activeSubscription(q, userId) {
@@ -29,6 +37,9 @@ const monthEnd = (d = new Date()) => new Date(Date.UTC(d.getUTCFullYear(), d.get
 // up. Only for verified email addresses: an unverified account costs us nothing to create.
 async function ensureFreeGrant(userId, emailVerified) {
     if (emailVerified !== true) return { granted: false, reason: 'email_unverified' };
+    // Asked on every page load: skip the transaction and wallet lock once this month's is done.
+    const { rows: already } = await db.query('SELECT 1 FROM credit_buckets WHERE user_id = $1 AND origin_ref = $2', [userId, `free:${monthKey()}`]);
+    if (already.length) return { granted: false, reason: 'already_granted' };
     return db.tx(async (c) => {
         if (await activeSubscription(c, userId)) return { granted: false, reason: 'subscribed' };
         const { rows: [plan] } = await c.query("SELECT monthly_credits FROM plans WHERE code = 'free' AND active");

@@ -9,7 +9,7 @@ const settings = require('./settings');
 const wallet = require('./wallet');
 const storage = require('./storage');
 const audit = require('./audit');
-const { notFound, badRequest, conflict } = require('../utils/errors');
+const { notFound, badRequest, conflict, forbidden } = require('../utils/errors');
 
 async function overview() {
     const [{ rows: [u] }, { rows: [j] }, { rows: [rev] }, { rows: [cost] }, { rows: [subs] }] = await Promise.all([
@@ -95,6 +95,8 @@ async function setUserStatus(actorId, userId, status, reason) {
 }
 
 async function adjustCredits(actorId, userId, { delta, reason, idempotencyKey, validDays }) {
+    // Staff test runs exist for testing; nobody tops up their own wallet.
+    if (actorId === userId && delta > 0) throw forbidden('You cannot add credits to your own account. Ask a colleague.');
     return db.tx(async (c) => {
         let r;
         if (delta > 0 && validDays) {
@@ -407,7 +409,8 @@ async function setCouponActive(actorId, code, active) {
 }
 
 // Most recent outputs across all users, for review. Removal hides the file from its owner too.
-async function recentOutputs({ kind, limit = 60 }) {
+async function recentOutputs({ kind, limit = 60 }, actorId) {
+    await audit.log(db, { actorId, action: 'content.view_recent_outputs', targetType: 'output', details: { kind: kind || null } });
     const { rows } = await db.query(
         `SELECT o.id, o.user_id, o.job_id, o.kind, o.storage_key, o.content_type, o.text_content, o.created_at, j.model_id, j.input->'params'->>'prompt' AS prompt
          FROM generation_outputs o JOIN generation_jobs j ON j.id = o.job_id
@@ -453,9 +456,11 @@ async function systemHealth() {
     };
 }
 
-async function jobDetail(jobId) {
+async function jobDetail(jobId, actorId) {
     const { rows: [j] } = await db.query('SELECT * FROM generation_jobs WHERE id = $1', [jobId]);
     if (!j) throw notFound('Generation not found.');
+    // This shows a customer's prompt and results.
+    await audit.log(db, { actorId, action: 'content.view_generation', targetType: 'job', targetId: jobId, details: { ownerId: j.user_id } });
     const [{ rows: outputs }, { rows: ledger }, { rows: deliveries }] = await Promise.all([
         db.query('SELECT id, kind, content_type, bytes, width, height, storage_key, deleted_at, created_at FROM generation_outputs WHERE job_id = $1 ORDER BY position', [jobId]),
         j.reservation_id

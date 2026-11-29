@@ -11,9 +11,11 @@ const providerBilling = require('./service/providerBilling');
 const files = require('./service/files');
 const posts = require('./service/posts');
 const workflows = require('./service/workflows');
+const retention = require('./service/retention');
 
 let stopping = false;
 let lastBillingRun = 0;
+let lastPurge = 0;
 const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
 async function jobsLoop() {
@@ -30,6 +32,11 @@ async function housekeepingLoop() {
             await processor.deliverWebhooks();
             await privacy.drainDeletions();
             await privacy.purgeExpiredMarkers();
+            if (Date.now() - lastPurge > 6 * 3600_000) {
+                lastPurge = Date.now();
+                const removed = await retention.purge();
+                if (removed) console.log(`[ai-worker] retention removed ${removed} old records`);
+            }
             const due = await posts.releaseDue();
             if (due) console.log(`[ai-worker] ${due} posts are due`);
             const gone = await files.expireDue();

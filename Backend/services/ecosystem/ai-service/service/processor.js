@@ -1,5 +1,8 @@
 'use strict';
 const crypto = require('node:crypto');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
 const db = require('../db/pool');
 const config = require('../config/appConfig');
 const catalog = require('../registry/catalog');
@@ -203,20 +206,40 @@ async function submit(job) {
     }
 }
 
+// Enough of a file to identify it and read an image's dimensions.
+const HEAD_BYTES = 256 * 1024;
+async function headOf(file) {
+    const handle = await fs.open(file, 'r');
+    try {
+        const buf = Buffer.alloc(HEAD_BYTES);
+        const { bytesRead } = await handle.read(buf, 0, HEAD_BYTES, 0);
+        return buf.subarray(0, bytesRead);
+    } finally {
+        await handle.close();
+    }
+}
+
 async function storeOutputs(job, parsed, adapter, creds) {
     const stored = [];
-    for (const [i, out] of parsed.entries()) {
-        if (out.kind === 'text') {
-            stored.push({ ...out, position: i });
-            continue;
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'ai-output-'));
+    try {
+        for (const [i, out] of parsed.entries()) {
+            if (out.kind === 'text') {
+                stored.push({ ...out, position: i });
+                continue;
+            }
+            const file = path.join(dir, String(i));
+            const size = await storage.fetchToFile(out.url, file, { allowHost: adapter.outputHost, headers: adapter.outputHeaders(creds) });
+            const head = await headOf(file);
+            const detected = sniff(head);
+            const contentType = detected?.type || out.contentType || 'application/octet-stream';
+            const key = `outputs/${job.user_id}/${job.id}/${i}.${detected?.ext || 'bin'}`;
+            await storage.putFile(key, file, contentType, size);
+            const dims = out.kind === 'image' ? (imageSize(head, contentType) || {}) : {};
+            stored.push({ kind: out.kind, position: i, key, contentType, bytes: size, width: dims.width || out.width || null, height: dims.height || out.height || null });
         }
-        const buf = await storage.fetchToBuffer(out.url, { allowHost: adapter.outputHost, headers: adapter.outputHeaders(creds) });
-        const detected = sniff(buf);
-        const contentType = detected?.type || out.contentType || 'application/octet-stream';
-        const key = `outputs/${job.user_id}/${job.id}/${i}.${detected?.ext || 'bin'}`;
-        await storage.put(key, buf, contentType);
-        const size = out.kind === 'image' ? (imageSize(buf, contentType) || {}) : {};
-        stored.push({ kind: out.kind, position: i, key, contentType, bytes: buf.length, width: size.width || out.width || null, height: size.height || out.height || null });
+    } finally {
+        await fs.rm(dir, { recursive: true, force: true });
     }
     return stored;
 }
@@ -243,7 +266,14 @@ async function complete(job, inline = null) {
 
     await db.tx(async (c) => {
         const { rows: [locked] } = await c.query('SELECT status, reservation_id FROM generation_jobs WHERE id = $1 FOR UPDATE', [job.id]);
-        if (!['submitted', 'running'].includes(locked.status)) return;
+        if (!['submitted', 'running'].includes(locked.status)) {
+            // Cancelled while we were fetching: the files belong to nobody. A job already
+            // finished by another worker keeps them, as they are the same files.
+            if (locked.status === 'canceled') {
+                for (const o of stored) if (o.key) await c.query('INSERT INTO storage_deletions (storage_key) VALUES ($1) ON CONFLICT DO NOTHING', [o.key]);
+            }
+            return;
+        }
         for (const o of stored) {
             await c.query(
                 `INSERT INTO generation_outputs (job_id, user_id, position, kind, storage_key, content_type, bytes, width, height, text_content)

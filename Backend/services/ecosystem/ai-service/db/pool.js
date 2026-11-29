@@ -17,7 +17,7 @@ const pool = new Pool(config.db.connectionString
         user: config.db.user,
         password: config.db.password,
         max: config.db.poolMax,
-        ssl: config.db.ssl ? { rejectUnauthorized: false } : undefined,
+        ssl: config.db.ssl ? { rejectUnauthorized: !config.db.sslInsecure, ca: config.db.sslCa || undefined } : undefined,
     });
 
 pool.on('error', (err) => console.error('[ai] idle pg client error', err.message));

@@ -10,7 +10,7 @@ const { ipLimiter } = require('./middleware/rateLimit');
 const { errorHandler, notFoundHandler } = require('./middleware/errors');
 
 const app = express();
-app.set('trust proxy', 1);
+app.set('trust proxy', config.trustProxy);
 app.disable('x-powered-by');
 
 app.use(helmet({

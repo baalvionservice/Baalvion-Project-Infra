@@ -16,6 +16,8 @@ const config = {
     isProd,
     isTest: env === 'test',
     port: num(process.env.PORT, 3112),
+    // Number of reverse proxies in front, which decides whose address the IP limit counts.
+    trustProxy: num(process.env.TRUST_PROXY_HOPS, 1),
     publicUrl: process.env.PUBLIC_URL || 'http://localhost:3112',
     siteUrl: process.env.SITE_URL || 'http://localhost:3113',
     corsOrigins: list(process.env.CORS_ORIGINS, ['http://localhost:3113']),
@@ -27,6 +29,9 @@ const config = {
         user: process.env.DB_USER || 'baalvion',
         password: process.env.DB_PASSWORD || '',
         ssl: bool(process.env.DB_SSL, false),
+        // PEM of the server's certificate authority. Verification is on unless switched off by name.
+        sslCa: (process.env.DB_SSL_CA || '').replace(/\\n/g, '\n') || null,
+        sslInsecure: bool(process.env.DB_SSL_INSECURE, false),
         poolMax: num(process.env.DB_POOL_MAX, 15),
         schema,
     },

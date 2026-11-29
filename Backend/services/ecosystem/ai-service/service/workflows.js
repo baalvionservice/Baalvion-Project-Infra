@@ -178,8 +178,8 @@ async function start(userId, ws, workflowId, { inputs, maxCredits = null }) {
 
 const spent = async (runId) => (await db.query(
     `SELECT COALESCE(SUM(CASE WHEN j.status IN ('queued','submitted','running') THEN j.estimated_credits ELSE COALESCE(j.charged_credits, 0) END), 0)::int AS n
-     FROM generation_jobs j WHERE j.idempotency_key LIKE $1`,
-    [`wf:${runId}:%`],
+     FROM generation_jobs j WHERE j.workflow_run_id = $1`,
+    [runId],
 )).rows[0].n;
 
 async function presentRun(r, withSteps = true) {
@@ -314,7 +314,7 @@ const EXECUTE = {
             const { job } = await jobs.create({ userId: run.started_by, via: 'session' }, {
                 modelId: c.model, task: c.task, mode: c.mode, params, maxCredits: left,
                 workspaceId: w.kind === 'team' ? w.id : null,
-                idempotencyKey: `wf:${run.id}:${step.position}:${state.attempt}`, source: 'workflow',
+                idempotencyKey: `wf:${run.id}:${step.position}:${state.attempt}`, source: 'workflow', workflowRunId: run.id,
             });
             return { wait: true, jobId: job.id };
         }

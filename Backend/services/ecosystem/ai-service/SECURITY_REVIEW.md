@@ -1,7 +1,8 @@
 # Baalvion AI — security review
 
-Reviewed 2026-11-29 on branch `fix/ai-service-phase-a-security`. Baalvion AI is not deployed, so
-none of these could have been used against real customers.
+First review 2026-11-29; second pass 2026-11-30 on branch `feat/ai-platform-internal`, covering the
+upload, team, brand, social, workflow and staff features added since. Baalvion AI is not deployed,
+so none of these could have been used against real customers.
 
 **Scope.** All of `ai-service`, read by hand. For the web app: security headers and the screens
 touched here. For the platform: only that the auth-gateway enforces CSRF.
@@ -27,30 +28,51 @@ audit.
 | Low | AES-GCM accepted a shortened authentication tag. | Tag length fixed at 16 bytes. |
 | Low | `Idempotency-Key` had no length limit. | 200 characters. |
 
+## Closed on the second pass
+
+| Area | What changed | Proof |
+|---|---|---|
+| Customer isolation | Every route under a workspace passes one membership gate before its handler, then the service checks the role again. | `isolation.test.js` enumerates the router: strangers 404, viewers refused, signed-out 401 |
+| Team money | A member's generation spends the owner's credits only within a limit that starts at zero, checked under the owner's wallet lock. | `workspaces.test.js`, including simultaneous requests |
+| Uploads | Streamed to disk, typed from their bytes, size limits per kind, serialised allowance check, camera metadata (including GPS) removed from images. | `files.test.js` |
+| Malware | clamd scanning hook; `SCANNER_REQUIRED` refuses anything unscanned. **Off until we run clamd.** | `files.test.js` against a stand-in daemon |
+| Content | Staff term list for prompts and captions, user reports, takedown that deletes the file and blocks the same bytes. | `files.test.js`, `admin.test.js` |
+| Database account | `db/roles.sql` creates an account limited to rows in the `ai` schema. | Run locally: the app worked; other schemas, ledger edits and DDL were refused |
+| Database TLS | The server certificate is verified unless `DB_SSL_INSECURE` is set. | `hardening.test.js` |
+| Own-account credits | Staff cannot add credits to themselves. | `hardening.test.js` |
+| Staff viewing content | Opening a customer's generation or the recent results is audited. | `hardening.test.js` |
+| Billing integrity | A pack delivers what was quoted at checkout; an older subscription event cannot overwrite a newer one. | `hardening.test.js` |
+| Sign-up switch | `signup_open` now closes new accounts. | `hardening.test.js` |
+| Files after cancel | Results arriving for a cancelled job are queued for deletion. | `hardening.test.js` |
+
+Performance changes: results are streamed to disk rather than held in memory; signed-in requests no
+longer write a row each time; the monthly grant no longer locks the wallet on every page load;
+workflow spend is indexed; operational records are purged on a schedule.
+
+Read load on a laptop (20 concurrent, test data, `scripts/load-test.js`): p95 between 11 and 84 ms,
+no errors; 316 to 3,362 requests a second depending on the route. **Not** a capacity figure: no
+generation, upload or payment load, one process, tiny tables.
+
 ## Open
 
 Before launch:
 
-1. **No content moderation or malware scanning.** Prompts and uploads rely on each provider's own
-   safety filter. Removing an output hides it but leaves the file in storage, which is not enough
-   for unlawful material.
-2. **Uploaded photos keep their metadata** (including GPS location) and are sent to providers.
-3. **Database role.** The platform's `baalvion_app` role is a superuser. ai-service should have its
-   own role limited to the `ai` schema. With `DB_SSL` on, the server certificate is not verified.
-4. **IP rate limit behind the proxy chain.** It is per process and in memory, and web traffic may
-   all arrive from one address. Verify on the real topology, or it will throttle real users.
-5. **Legal review** of the erasure fingerprint, along with the rest of the privacy text.
-6. **Dependency audit** and an independent penetration test.
+1. **No content classifier.** The term list and reports are the only checks of our own.
+2. **Malware scanning is not running.** Needs a clamd service and `SCANNER=clamav`.
+3. **Video and audio keep their metadata**; only images are cleaned.
+4. **IP rate limit.** Set `TRUST_PROXY_HOPS` for the real proxy chain and confirm `seenClientIp` in
+   Admin health is the visitor's address. The counter is per process and in memory.
+5. **Use the limited database account** from `db/roles.sql` (the platform default is a superuser).
+6. **Legal review** of: the erasure fingerprint; what stays with a team when a member erases their
+   data (files and posts they added remain, unlinked); privacy and terms generally.
+7. **Dependency audit** and an independent penetration test.
 
 Accepted or later:
 
-- A worker that dies after a provider accepts a job but before that is saved will send it again
-  when the lease ends. The customer is charged once; we may be billed twice.
-- Finance staff can grant credits to their own account (it is audited).
-- Staff with moderation or support roles can see prompts and outputs; viewing is not audited.
-- The upload allowance check is not atomic; the rate limit bounds the overshoot.
-- Razorpay subscription webhooks arriving out of order can move a status backwards.
-- A credit pack's size is read when payment is captured, not when checkout started.
-- The `signup_open` setting is accepted by the admin API but nothing reads it.
-- Provider outputs (up to 500 MB) are held in worker memory while being stored.
-- Cancelling a job the provider has already queued can leave a stored file nobody references.
+- Invitation links are not tied to an email address: whoever opens one first joins. They are
+  single use, expire in seven days and can be withdrawn.
+- A worker that dies after a provider accepts a job but before that is saved will send it again.
+  The customer is charged once; we may be billed twice.
+- A workflow step that dies between creating a post or file and recording it can create it twice.
+- Staff with support or moderation roles can see prompts and outputs (now audited).
+- The web app's content security policy still allows inline scripts.

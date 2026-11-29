@@ -62,7 +62,7 @@ async function estimate(actor, modelId, rawParams, opts = {}) {
 const findByKey = async (userId, key) => (await db.query('SELECT * FROM generation_jobs WHERE user_id = $1 AND idempotency_key = $2', [userId, key])).rows[0] || null;
 
 // modelId "auto" chooses among models for `task`; maxCredits caps what this request may reserve.
-async function create(actor, { modelId, params: rawParams, provider = null, strategy = null, projectId = null, idempotencyKey = null, apiKeyId = null, task = null, mode = null, maxCredits = null, source = null, workspaceId = null }) {
+async function create(actor, { modelId, params: rawParams, provider = null, strategy = null, projectId = null, idempotencyKey = null, apiKeyId = null, task = null, mode = null, maxCredits = null, source = null, workspaceId = null, workflowRunId = null }) {
     if (!(await settings.get('generation_enabled'))) throw unavailable('Generation is paused for maintenance. Please try again shortly.', 'GENERATION_PAUSED');
 
     if (idempotencyKey && idempotencyKey.length > MAX_IDEMPOTENCY_KEY) {
@@ -115,10 +115,10 @@ async function create(actor, { modelId, params: rawParams, provider = null, stra
             const { rows: [row] } = await c.query(
                 `INSERT INTO generation_jobs
                     (user_id, api_key_id, project_id, model_id, category, task, status, input, provider, provider_model_id,
-                     reservation_id, estimated_credits, estimated_cost_usd_micros, idempotency_key, channel, requested_model, routing, workspace_id)
-                 VALUES ($1, $2, $3, $4, $5, $6, 'queued', $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17) RETURNING *`,
+                     reservation_id, estimated_credits, estimated_cost_usd_micros, idempotency_key, channel, requested_model, routing, workspace_id, workflow_run_id)
+                 VALUES ($1, $2, $3, $4, $5, $6, 'queued', $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) RETURNING *`,
                 [actor.userId, apiKeyId, projectId, model.id, model.media, model.task, JSON.stringify(storedInput), model.providerId, model.providerModelId,
-                    reservationId, q.credits, q.usdMicros, idempotencyKey, channel, modelId, JSON.stringify(source ? { ...route, source } : route), shared?.id || null],
+                    reservationId, q.credits, q.usdMicros, idempotencyKey, channel, modelId, JSON.stringify(source ? { ...route, source } : route), shared?.id || null, workflowRunId],
             );
             return row;
         });

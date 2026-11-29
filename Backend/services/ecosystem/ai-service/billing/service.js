@@ -32,9 +32,9 @@ async function startPackCheckout(actor, packCode) {
     const { rows: [pack] } = await db.query('SELECT * FROM credit_packs WHERE code = $1 AND active', [packCode]);
     if (!pack) throw notFound('That credit pack is not available.');
     const { rows: [payment] } = await db.query(
-        `INSERT INTO payments (user_id, provider, purpose, reference, amount_minor, currency, status)
-         VALUES ($1, 'razorpay', 'credit_pack', $2, $3, $4, 'created') RETURNING id`,
-        [actor.userId, pack.code, pack.price_minor, pack.currency],
+        `INSERT INTO payments (user_id, provider, purpose, reference, amount_minor, currency, status, quoted_credits, quoted_valid_days)
+         VALUES ($1, 'razorpay', 'credit_pack', $2, $3, $4, 'created', $5, $6) RETURNING id`,
+        [actor.userId, pack.code, pack.price_minor, pack.currency, pack.credits, pack.valid_days],
     );
     const order = await razorpay.createOrder({
         amountMinor: Number(pack.price_minor), currency: pack.currency, receipt: payment.id.replace(/-/g, '').slice(0, 40),
@@ -57,7 +57,9 @@ async function fulfilPackPayment(orderId, providerPayment) {
             // Thrown after the commit, or the record of it would be rolled back with it.
             return { mismatch: true };
         }
-        const { rows: [pack] } = await c.query('SELECT credits, valid_days, name FROM credit_packs WHERE code = $1', [p.reference]);
+        const { rows: [current] } = await c.query('SELECT credits, valid_days, name FROM credit_packs WHERE code = $1', [p.reference]);
+        // Orders opened before quotes were recorded fall back to the pack as it is now.
+        const pack = p.quoted_credits ? { name: current.name, credits: p.quoted_credits, valid_days: p.quoted_valid_days } : current;
         const expiresAt = pack.valid_days ? new Date(Date.now() + pack.valid_days * 86_400_000) : null;
         await wallet.grant(c, {
             userId: p.user_id, credits: pack.credits, source: 'purchase', expiresAt,
@@ -114,14 +116,19 @@ async function startSubscription(actor, planCode) {
 
 const fromEpoch = (s) => (s ? new Date(Number(s) * 1000) : null);
 
-async function applySubscriptionState(c, entity) {
+// `eventAt` is when Razorpay raised the event. A call we make ourselves reads current state and
+// passes none.
+async function applySubscriptionState(c, entity, eventAt = null) {
     const { rows: [sub] } = await c.query(
         `UPDATE subscriptions SET status = $2, current_period_start = COALESCE($3, current_period_start),
-            current_period_end = COALESCE($4, current_period_end), updated_at = now()
-         WHERE provider = 'razorpay' AND provider_subscription_id = $1 RETURNING *`,
-        [entity.id, entity.status, fromEpoch(entity.current_start), fromEpoch(entity.current_end)],
+            current_period_end = COALESCE($4, current_period_end), last_event_at = COALESCE($5, last_event_at), updated_at = now()
+         WHERE provider = 'razorpay' AND provider_subscription_id = $1 AND ($5::timestamptz IS NULL OR last_event_at IS NULL OR last_event_at <= $5)
+         RETURNING *`,
+        [entity.id, entity.status, fromEpoch(entity.current_start), fromEpoch(entity.current_end), eventAt],
     );
-    return sub || null;
+    if (sub) return sub;
+    const { rows: [current] } = await c.query("SELECT * FROM subscriptions WHERE provider = 'razorpay' AND provider_subscription_id = $1", [entity.id]);
+    return current || null;
 }
 
 // Grants one billing period of credits. Keyed on the provider payment id so a redelivered
@@ -220,13 +227,14 @@ async function dispatch(event) {
         case 'subscription.resumed': {
             if (!subscription) return;
             const status = subscription.status === 'paused' ? 'halted' : subscription.status;
-            await db.tx((c) => applySubscriptionState(c, { ...subscription, status }));
+            await db.tx((c) => applySubscriptionState(c, { ...subscription, status }, fromEpoch(event.created_at)));
             return;
         }
         case 'subscription.charged': {
             if (!subscription || !payment) return;
             await db.tx(async (c) => {
-                const sub = await applySubscriptionState(c, subscription);
+                // A late charge still grants the period it paid for.
+                const sub = await applySubscriptionState(c, subscription, fromEpoch(event.created_at));
                 if (sub) await grantPeriod(c, sub, payment);
             });
             return;

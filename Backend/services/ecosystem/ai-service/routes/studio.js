@@ -12,6 +12,7 @@ const content = require('../service/content');
 const posts = require('../service/posts');
 const platforms = require('../social/platforms');
 const workflows = require('../service/workflows');
+const workspaces = require('../service/workspaces');
 const { badRequest } = require('../utils/errors');
 
 const router = express.Router({ mergeParams: true });
@@ -24,6 +25,13 @@ for (const name of ['brandId', 'snippetId', 'fileId', 'folderId', 'postId', 'tar
     router.param(name, (req, res, next, value) => (uuid.safeParse(value).success ? next() : res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Not found.' } })));
 }
 const who = (req) => [req.actor.userId, req.params.ws];
+
+// Nothing below is reachable without membership, whatever the handler does. The services check
+// again, with the role each action needs.
+router.use(async (req, res, next) => {
+    await workspaces.access(req.actor.userId, req.params.ws, 'read');
+    next();
+});
 
 // ---- brands ---------------------------------------------------------------------------------
 const brand = z.object({

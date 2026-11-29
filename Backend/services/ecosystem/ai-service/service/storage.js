@@ -125,21 +125,25 @@ async function providerUrl(key, contentType) {
 // Copy a provider output into our storage. Provider URLs expire, so nothing is served from them
 // after the job completes. Only the hosts that provider's adapter lists are ever fetched, and
 // any credential header goes to those hosts alone (redirects are refused).
-async function fetchToBuffer(url, { allowHost, headers = {}, maxBytes = cfg.maxOutputBytes } = {}) {
+async function fetchToFile(url, file, { allowHost, headers = {}, maxBytes = cfg.maxOutputBytes } = {}) {
     const u = new URL(url);
     if (u.protocol !== 'https:' || !allowHost || !allowHost(u.hostname)) throw new Error(`refusing to fetch output from ${u.hostname}`);
     const res = await fetch(u, { headers, redirect: 'error', signal: AbortSignal.timeout(120_000) });
     if (!res.ok) throw new Error(`output fetch ${res.status}`);
     const declared = Number(res.headers.get('content-length') || 0);
     if (declared > maxBytes) throw new Error('output too large');
-    const chunks = [];
+    const handle = await fs.open(file, 'w');
     let total = 0;
-    for await (const chunk of res.body) {
-        total += chunk.length;
-        if (total > maxBytes) throw new Error('output too large');
-        chunks.push(chunk);
+    try {
+        for await (const chunk of res.body) {
+            total += chunk.length;
+            if (total > maxBytes) throw new Error('output too large');
+            await handle.write(chunk);
+        }
+    } finally {
+        await handle.close();
     }
-    return Buffer.concat(chunks);
+    return total;
 }
 
-module.exports = { put, putFile, copy, localPath, read, remove, signedUrl, providerUrl, verifyLocal, fetchToBuffer, driver: cfg.driver };
+module.exports = { put, putFile, copy, localPath, read, remove, signedUrl, providerUrl, verifyLocal, fetchToFile, driver: cfg.driver };

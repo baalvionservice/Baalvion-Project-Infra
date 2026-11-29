@@ -220,7 +220,8 @@ const moderator = requireRole('moderator');
 const adminOnly = requireRole();
 
 staff.get('/overview', viewer, async (req, res) => ok(res, await admin.overview()));
-staff.get('/health', viewer, async (req, res) => ok(res, await admin.systemHealth()));
+// seenClientIp is what the IP rate limit counts: at deploy it must be the visitor's address.
+staff.get('/health', viewer, async (req, res) => ok(res, { ...(await admin.systemHealth()), seenClientIp: req.ip }));
 staff.get('/revenue', finance, v.query(z.object({ days: z.coerce.number().int().min(1).max(365).default(30) })), async (req, res) => ok(res, await admin.revenueSeries(req.valid.days)));
 staff.get('/costs', finance, v.query(z.object({ days: z.coerce.number().int().min(1).max(365).default(30) })), async (req, res) => ok(res, await admin.providerCosts(req.valid.days)));
 
@@ -238,7 +239,7 @@ staff.post('/users/:id/credits', finance, idParam(), v.body(z.object({
 })), async (req, res) => ok(res, await admin.adjustCredits(req.actor.userId, req.params.id, req.body)));
 
 staff.get('/jobs', support, v.query(z.object({ status: z.string().max(20).optional(), modelId: z.string().max(80).optional() })), async (req, res) => ok(res, await admin.listJobs(req.valid)));
-staff.get('/jobs/:id', support, idParam(), async (req, res) => ok(res, await admin.jobDetail(req.params.id)));
+staff.get('/jobs/:id', support, idParam(), async (req, res) => ok(res, await admin.jobDetail(req.params.id, req.actor.userId)));
 staff.get('/usage', support, v.query(z.object({ days: z.coerce.number().int().min(7).max(365).default(30) })), async (req, res) => {
     const rows = await admin.usageSeries(req.valid.days);
     // Revenue is finance information; support sees activity only.
@@ -373,7 +374,7 @@ staff.post('/coupons/:code/active', finance, v.body(z.object({ active: z.boolean
     ok(res, { active: req.body.active });
 });
 
-staff.get('/moderation/outputs', moderator, v.query(z.object({ kind: z.enum(['image', 'video', 'audio', 'model3d', 'text']).optional() })), async (req, res) => ok(res, await admin.recentOutputs(req.valid)));
+staff.get('/moderation/outputs', moderator, v.query(z.object({ kind: z.enum(['image', 'video', 'audio', 'model3d', 'text']).optional() })), async (req, res) => ok(res, await admin.recentOutputs(req.valid, req.actor.userId)));
 staff.post('/moderation/outputs/:id/remove', moderator, idParam(), v.body(z.object({ reason: z.string().trim().min(3).max(500) })), async (req, res) => {
     await admin.removeOutput(req.actor.userId, req.params.id, req.body.reason);
     ok(res, { removed: true });
