@@ -69,5 +69,8 @@ spine outage delays a report and never loses or duplicates one. Spine payment id
 - Set the `ai` site's `legalEntity` once the collecting entity is decided (same open question as
   every other site).
 - Flip the `ai` site's `status` to `live` at launch so Mission Control starts probing it.
+- Deploy (console summary): add `"baalvionAi": "<gateway route to ai-service>/v1/admin"` to the
+  console's `NEXT_PUBLIC_SERVICE_URLS`, add `https://admin.baalvion.com` to ai-service
+  `CORS_ORIGINS`, and expose only `/v1/admin/overview` and `/v1/admin/health` on that route.
 - Deploy: `PAYMENT_SPINE=true` and `REDIS_URL` on the ai worker; rebuild `@baalvion/sites` dist in
   admin-service's image so the console labels the new site.

@@ -377,6 +377,9 @@ export const NAVIGATION: NavGroup[] = [
   {
     label: 'AI & Data',
     items: [
+      // Baalvion AI (ai.baalvion.com) — a product, not the console's own AI tooling below. The
+      // summary lives here; operations run in its own admin (docs/adr/0007).
+      { title: 'Baalvion AI', href: '/baalvion-ai', iconName: 'Sparkles' },
       {
         title: 'AI Operations',
         href: '/ai',
