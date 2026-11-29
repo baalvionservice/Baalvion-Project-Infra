@@ -12,6 +12,7 @@ const jobs = require('../service/jobs');
 const wallet = require('../service/wallet');
 const developer = require('../service/developer');
 const routing = require('../service/routing');
+const selection = require('../service/selection');
 const db = require('../db/pool');
 
 const router = express.Router();
@@ -39,15 +40,34 @@ const generationBody = z.object({
     input: z.record(z.unknown()).optional(),
     provider: z.string().min(1).max(40).optional(),
     routing: z.enum(routing.STRATEGIES).optional(),
+    // With model "auto".
+    task: z.string().min(1).max(40).optional(),
+    mode: z.enum(selection.MODES).optional(),
+    max_credits: z.number().int().min(1).max(1_000_000).optional(),
 }).strict();
 
+router.post('/models/select', v.body(z.object({
+    task: z.string().min(1).max(40), mode: z.enum(selection.MODES).optional(), max_credits: z.number().int().min(1).max(1_000_000).optional(),
+    prompt: z.string().max(10_000).optional(), parameters: z.record(z.unknown()).optional(),
+}).strict()), async (req, res) => {
+    const { task, mode, max_credits: maxCredits, prompt, parameters } = req.body;
+    ok(res, await selection.recommend(req.actor.userId, {
+        task, mode, maxCredits, channel: 'api',
+        params: { ...(parameters || {}), ...(prompt !== undefined ? { prompt } : {}) },
+        resolveMedia: (m, p) => jobs.resolveMedia(req.actor.userId, m, p),
+    }));
+});
+
 router.post('/generations', v.body(generationBody), async (req, res) => {
-    const { model, prompt, parameters, input, provider, routing: strategy } = req.body;
+    const { model, prompt, parameters, input, provider, routing: strategy, task, mode, max_credits: maxCredits } = req.body;
     const { job, replayed } = await jobs.create(req.actor, {
         modelId: model,
         params: { ...(input || {}), ...(parameters || {}), ...(prompt !== undefined ? { prompt } : {}) },
         provider,
         strategy,
+        task,
+        mode,
+        maxCredits,
         apiKeyId: req.actor.apiKeyId,
         idempotencyKey: req.get('Idempotency-Key') || null,
     });

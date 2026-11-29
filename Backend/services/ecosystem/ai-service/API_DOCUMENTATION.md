@@ -15,6 +15,7 @@ Rate limit: 60 requests a minute per key by default (`429`, with `Retry-After`).
 | `GET /models` | Models available to the API now, with parameters, provider and estimated credits |
 | `GET /models/{id}` | One model |
 | `GET /providers` | Providers with at least one available model |
+| `POST /models/select` | Compare the models for a task and see which would be chosen (no charge) |
 | `POST /generations` | Start a generation (`202`) |
 | `GET /generations` | Your generations (`limit`, `before`) |
 | `GET /generations/{id}` | Status and outputs |
@@ -62,6 +63,25 @@ Response:
 
 `status`: `queued` → `submitted` → `running` → `succeeded` | `failed` | `canceled`. Output URLs
 are signed and last 15 minutes; fetch the job again for new ones.
+
+## Letting Baalvion choose the model
+
+```json
+{ "model": "auto", "task": "text_to_image", "mode": "lowest_cost", "max_credits": 20, "prompt": "A lighthouse at dawn" }
+```
+
+- `task`: `text_to_image`, `image_to_image`, `text_to_video` and the other values in `GET /models`.
+- `mode`: `auto`, `best_quality` or `lowest_cost`; your saved preference if omitted.
+- `max_credits`: nothing more expensive is considered. It also caps a request that names a model
+  (`400 OVER_BUDGET`).
+- Only settings a model declares are sent; a model lacking one you asked for is ruled out.
+- If a provider cannot take the work, only the same model on another provider, at no higher price,
+  is tried. A different model is never substituted.
+
+`POST /models/select` takes `task`, `mode`, `max_credits`, `prompt` and `parameters` and returns the
+ranked candidates, why each was ruled out, and `notes` saying what the ranking rests on. Until
+benchmarks are recorded, "quality" means the catalogue tier. Errors: `NO_MODEL_MATCHES`,
+`NO_MODEL_AVAILABLE`.
 
 ## Credits
 

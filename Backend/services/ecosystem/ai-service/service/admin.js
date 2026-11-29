@@ -147,7 +147,7 @@ async function models() {
         out.push({
             ...described,
             providerModelId: m.providerModelId, inputMap: m.inputMap, outputMap: m.outputMap, constraints: m.constraints, providerPricing: m.pricing,
-            licenceNote: m.licenceNote, docUrl: m.docUrl, creditsOverride: m.creditsOverride, sort: m.sort, verifiedAt: m.verifiedAt,
+            licenceNote: m.licenceNote, qualityScore: m.qualityScore ?? null, qualitySource: m.qualitySource || null, docUrl: m.docUrl, creditsOverride: m.creditsOverride, sort: m.sort, verifiedAt: m.verifiedAt,
             availableOnApi: (await catalog.unavailableReason(m, 'api')) === null, rawParams: m.params,
             stats30d: { succeeded: s?.succeeded || 0, failed: s?.failed || 0 },
         });
@@ -188,6 +188,7 @@ const MODEL_COLUMNS = {
     name: 'name', description: 'description', family: 'family', providerModelId: 'provider_model_id', enabled: 'enabled', creditsOverride: 'credits_override',
     tier: 'tier', sort: 'sort', commercialUse: 'commercial_use', licenceNote: 'licence_note', docUrl: 'doc_url', typicalSeconds: 'typical_seconds',
     params: 'params', inputMap: 'input_map', outputMap: 'output_map', constraints: 'constraints', pricing: 'pricing', priceBasis: 'price_basis',
+    qualityScore: 'quality_score', qualitySource: 'quality_source',
 };
 const JSON_COLUMNS = new Set(['params', 'inputMap', 'outputMap', 'constraints', 'pricing']);
 // Changing any of these means the earlier successful run no longer proves anything.
@@ -198,6 +199,9 @@ async function updateModel(actorId, modelId, patch) {
     const current = await store.get(modelId);
     if (!current) throw notFound('Unknown model.');
     validateSpec(patch);
+    const score = patch.qualityScore !== undefined ? patch.qualityScore : current.qualityScore;
+    const sourceText = patch.qualitySource !== undefined ? patch.qualitySource : current.qualitySource;
+    if (score !== null && score !== undefined && !sourceText) throw badRequest('A quality score needs its source: which benchmark, run when.', { qualitySource: ['Required.'] });
     const sets = [];
     const args = [modelId];
     for (const [key, column] of Object.entries(MODEL_COLUMNS)) {

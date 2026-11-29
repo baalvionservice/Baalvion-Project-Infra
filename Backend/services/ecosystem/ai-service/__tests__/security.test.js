@@ -365,3 +365,20 @@ describe('provider permissions and model licences', () => {
         await expect(db.query('UPDATE provider_authorizations SET granted = false')).rejects.toThrow(/append-only/);
     });
 });
+
+describe('automatic model choice through the API', () => {
+    test('generates once, charges once, and honours the budget', async () => {
+        const t = token('auto-user');
+        await userId(t);
+        const send = () => request(app).post('/v1/generations').set('Authorization', t).set('Idempotency-Key', 'auto-key-123')
+            .send({ modelId: 'auto', task: 'text_to_image', mode: 'lowest_cost', params: { prompt: 'a lighthouse' } });
+        const first = await send().expect(202);
+        const again = await send().expect(200);
+        expect(again.body.data.id).toBe(first.body.data.id);
+        expect(first.body.data.routing.strategy).toBe('lowest_cost');
+        expect(await balance(t)).toBe(30 - first.body.data.estimatedCredits);
+        const over = await request(app).post('/v1/generations').set('Authorization', t)
+            .send({ modelId: 'flux-pro-1.1', params: { prompt: 'x' }, maxCredits: 1 }).expect(400);
+        expect(over.body.error.code).toBe('OVER_BUDGET');
+    });
+});

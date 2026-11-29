@@ -6,7 +6,7 @@ import { Button, ErrorState, Field, Input, Notice, Select, Textarea, useToast } 
 
 export interface AdminModel {
   id: string; family: string; name: string; description: string; category: string; task: string; tier: string;
-  provider: { id: string; name: string }; providerModelId: string; commercialUse: string; licenceNote: string | null; docUrl: string | null;
+  provider: { id: string; name: string }; providerModelId: string; commercialUse: string; licenceNote: string | null; docUrl: string | null; qualityScore: number | null; qualitySource: string | null;
   enabled: boolean; available: boolean; availableOnApi: boolean; unavailableReason: string | null; verified: boolean; verifiedAt: string | null; version: number;
   priceBasis: string; providerPricing: { unit: string; usdMicros: number; byParam?: unknown; multipliers?: unknown } | null;
   pricing: { creditsPerUnit: number | null } | null; creditsOverride: number | null;
@@ -38,7 +38,8 @@ export function ModelEditor({ source, copy, providers, onSaved }: { source: Admi
     const pricing = usdPrice ? { ...(source.providerPricing ?? {}), unit: s('unit'), usdMicros: Math.round(Number(usdPrice) * 1e6) } : null;
     const body: Record<string, unknown> = {
       name: s('name'), description: s('description'), family: s('family'), providerModelId: s('providerModelId'), tier: s('tier'),
-      commercialUse: s('commercialUse'), licenceNote: s('licenceNote') || null, params, inputMap, outputMap, constraints,
+      commercialUse: s('commercialUse'), licenceNote: s('licenceNote') || null,
+      qualityScore: s('qualityScore') === '' ? null : Number(s('qualityScore')), qualitySource: s('qualitySource') || null, params, inputMap, outputMap, constraints,
     };
     if (copy || JSON.stringify(pricing) !== JSON.stringify(source.providerPricing)) { body.pricing = pricing; if (pricing) body.priceBasis = 'listed'; }
     setBusy(true);
@@ -68,6 +69,8 @@ export function ModelEditor({ source, copy, providers, onSaved }: { source: Admi
         <Field label="Price unit" htmlFor="munit"><Select id="munit" name="unit" defaultValue={source.providerPricing?.unit ?? 'image'}>{['image', 'megapixel', 'second', 'kchar', 'request'].map((u) => <option key={u}>{u}</option>)}</Select></Field>
         <Field label="Commercial use" htmlFor="mcom"><Select id="mcom" name="commercialUse" defaultValue={source.commercialUse}><option value="permitted">permitted</option><option value="restricted">restricted</option><option value="unverified">unverified</option></Select></Field>
         <Field label="Licence note" htmlFor="mlic"><Input id="mlic" name="licenceNote" defaultValue={source.licenceNote ?? ''} /></Field>
+        <Field label="Benchmark score (0 to 100)" htmlFor="mqs" hint="Leave empty unless you have measured it."><Input id="mqs" name="qualityScore" type="number" min={0} max={100} defaultValue={source.qualityScore ?? ''} /></Field>
+        <Field label="Benchmark source" htmlFor="mqsrc" hint="Which benchmark, and when it was run."><Input id="mqsrc" name="qualitySource" defaultValue={source.qualitySource ?? ''} /></Field>
       </div>
       <Field label="Description" htmlFor="mdesc"><Textarea id="mdesc" name="description" rows={2} defaultValue={source.description} /></Field>
       <Notice>Parameters define the form customers see. The input map builds the provider request ($name, $media.image, $size). The output map says where results are.</Notice>

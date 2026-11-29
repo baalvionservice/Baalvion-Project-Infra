@@ -10,6 +10,7 @@ const v = require('../middleware/validate');
 const { ok } = require('../utils/respond');
 const catalog = require('../registry/catalog');
 const jobs = require('../service/jobs');
+const selection = require('../service/selection');
 const wallet = require('../service/wallet');
 const users = require('../service/users');
 const library = require('../service/library');
@@ -79,7 +80,24 @@ router.post('/generations/estimate', requireAuth, v.body(estimateBody), async (r
     ok(res, await jobs.estimate(req.actor, req.body.modelId, req.body.params, { provider: req.body.provider }));
 });
 
+const settingsValues = z.record(z.unknown()).default({});
+const selectBody = z.object({
+    task: z.string().min(1).max(40), mode: z.enum(selection.MODES).optional(),
+    maxCredits: z.number().int().min(1).max(1_000_000).nullable().optional(), params: settingsValues,
+});
+router.post('/models/select', requireAuth, v.body(selectBody), async (req, res) => {
+    ok(res, await selection.recommend(req.actor.userId, { ...req.body, channel: 'app', resolveMedia: (m, p) => jobs.resolveMedia(req.actor.userId, m, p) }));
+});
+router.get('/preferences', requireAuth, async (req, res) => ok(res, await selection.preferences(req.actor.userId)));
+router.put('/preferences', requireAuth, v.body(z.object({
+    mode: z.enum(selection.MODES), maxCredits: z.number().int().min(1).max(1_000_000).nullable().optional(),
+    excludedProviders: z.array(z.string().max(40)).max(20).optional(),
+})), async (req, res) => ok(res, await selection.savePreferences(req.actor.userId, req.body)));
+
 const createBody = estimateBody.extend({
+    task: z.string().min(1).max(40).optional(),
+    mode: z.enum(selection.MODES).optional(),
+    maxCredits: z.number().int().min(1).max(1_000_000).optional(),
     projectId: z.string().uuid().nullable().optional(),
     idempotencyKey: z.string().min(8).max(100).optional(),
 });
@@ -271,7 +289,8 @@ const modelPatch = z.object({
     name: z.string().trim().min(1).max(80).optional(), description: z.string().trim().max(500).optional(),
     family: z.string().regex(/^[a-z0-9][a-z0-9.-]{1,79}$/).optional(), providerModelId: z.string().trim().min(1).max(200).optional(),
     enabled: z.boolean().optional(), creditsOverride: z.number().int().min(1).max(100_000).nullable().optional(),
-    tier: z.enum(['fast', 'quality', 'premium', 'tool']).optional(), sort: z.number().int().min(0).max(10_000).optional(),
+    tier: z.enum(['fast', 'quality', 'premium', 'tool']).optional(), qualityScore: z.number().int().min(0).max(100).nullable().optional(),
+    qualitySource: z.string().trim().max(500).nullable().optional(), sort: z.number().int().min(0).max(10_000).optional(),
     commercialUse: z.enum(['permitted', 'restricted', 'unverified']).optional(), licenceNote: z.string().max(500).nullable().optional(),
     docUrl: httpUrl.nullable().optional(), typicalSeconds: z.number().int().min(1).max(3600).nullable().optional(),
     params: z.array(z.record(z.unknown())).max(30).optional(), inputMap: z.record(z.unknown()).optional(),

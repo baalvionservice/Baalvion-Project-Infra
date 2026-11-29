@@ -5,6 +5,7 @@ const catalog = require('../registry/catalog');
 const store = require('../registry/store');
 const providerStore = require('./providers');
 const routing = require('./routing');
+const selection = require('./selection');
 const settings = require('./settings');
 const wallet = require('./wallet');
 const storage = require('./storage');
@@ -55,7 +56,8 @@ async function estimate(actor, modelId, rawParams, opts = {}) {
 
 const findByKey = async (userId, key) => (await db.query('SELECT * FROM generation_jobs WHERE user_id = $1 AND idempotency_key = $2', [userId, key])).rows[0] || null;
 
-async function create(actor, { modelId, params: rawParams, provider = null, strategy = null, projectId = null, idempotencyKey = null, apiKeyId = null }) {
+// modelId "auto" chooses among models for `task`; maxCredits caps what this request may reserve.
+async function create(actor, { modelId, params: rawParams, provider = null, strategy = null, projectId = null, idempotencyKey = null, apiKeyId = null, task = null, mode = null, maxCredits = null, source = null }) {
     if (!(await settings.get('generation_enabled'))) throw unavailable('Generation is paused for maintenance. Please try again shortly.', 'GENERATION_PAUSED');
 
     if (idempotencyKey && idempotencyKey.length > MAX_IDEMPOTENCY_KEY) {
@@ -67,7 +69,13 @@ async function create(actor, { modelId, params: rawParams, provider = null, stra
     }
 
     const channel = actor.via === 'api_key' ? 'api' : 'app';
-    const { chosen, fallbacks, routing: route } = await routing.choose(routeArgs(actor.userId, modelId, rawParams, { provider, strategy, channel }));
+    if (modelId === 'auto' && !task) throw badRequest('Say which task you want done.', { task: ['Required with model "auto".'] });
+    const { chosen, fallbacks, routing: route } = modelId === 'auto'
+        ? await selection.choose(actor.userId, { task, mode, maxCredits, params: rawParams || {}, channel, resolveMedia: (m, p) => resolveMedia(actor.userId, m, p) })
+        : await routing.choose(routeArgs(actor.userId, modelId, rawParams, { provider, strategy, channel }));
+    if (maxCredits && chosen.quote.credits > maxCredits) {
+        throw new AppError('OVER_BUDGET', `This costs ${chosen.quote.credits} credits, over your limit of ${maxCredits}.`, 400, { needed: chosen.quote.credits, maxCredits });
+    }
     if (projectId) {
         const { rows } = await db.query('SELECT 1 FROM projects WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL', [projectId, actor.userId]);
         if (!rows.length) throw badRequest('Project not found.');
@@ -94,7 +102,7 @@ async function create(actor, { modelId, params: rawParams, provider = null, stra
                      reservation_id, estimated_credits, estimated_cost_usd_micros, idempotency_key, channel, requested_model, routing)
                  VALUES ($1, $2, $3, $4, $5, $6, 'queued', $7, $8, $9, $10, $11, $12, $13, $14, $15, $16) RETURNING *`,
                 [actor.userId, apiKeyId, projectId, model.id, model.media, model.task, JSON.stringify(storedInput), model.providerId, model.providerModelId,
-                    reservationId, q.credits, q.usdMicros, idempotencyKey, channel, modelId, JSON.stringify(route)],
+                    reservationId, q.credits, q.usdMicros, idempotencyKey, channel, modelId, JSON.stringify(source ? { ...route, source } : route)],
             );
             return row;
         });
@@ -245,4 +253,4 @@ async function cancel(userId, jobId) {
     return get(userId, jobId);
 }
 
-module.exports = { create, createTest, estimate, get, list, cancel, present, view, outputsFor, ACTIVE };
+module.exports = { create, createTest, estimate, get, list, cancel, present, view, outputsFor, resolveMedia, ACTIVE };
