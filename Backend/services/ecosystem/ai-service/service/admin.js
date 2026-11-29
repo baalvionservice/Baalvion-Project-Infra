@@ -422,14 +422,6 @@ async function recentOutputs({ kind, limit = 60 }) {
 
 const removeOutput = (actorId, outputId, reason) => require('./moderation').takeDown(actorId, 'output', outputId, reason);
 
-async function auditLog({ limit = 100, before }) {
-    const { rows } = await db.query(
-        'SELECT id, actor_user_id, action, target_type, target_id, details, created_at FROM audit_logs WHERE ($1::bigint IS NULL OR id < $1) ORDER BY id DESC LIMIT $2',
-        [before || null, limit],
-    );
-    return rows;
-}
-
 async function systemHealth() {
     let dbOk = true;
     try { await db.query('SELECT 1'); } catch { dbOk = false; }
@@ -457,6 +449,7 @@ async function systemHealth() {
         providerWebhooks: Boolean(config.webhookBase),
         queue,
         failingPaymentWebhooks: webhooks.failing,
+        ledger: dbOk ? await require('./reports').reconciliation(5) : null,
     };
 }
 
@@ -541,5 +534,5 @@ module.exports = {
     jobDetail, usageSeries, exportCsv,
     overview, revenueSeries, providerCosts, listUsers, userDetail, setUserStatus, adjustCredits, listJobs, queueHealth,
     models, updateModel, createModel, modelHistory, routingRules, setRoutingRule, usageReport, updateSettings, plans, updatePlan, updatePack, listPayments, listSubscriptions,
-    listCoupons, createCoupon, setCouponActive, recentOutputs, removeOutput, auditLog, systemHealth,
+    listCoupons, createCoupon, setCouponActive, recentOutputs, removeOutput, systemHealth,
 };

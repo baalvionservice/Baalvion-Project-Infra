@@ -18,6 +18,7 @@ const moderation = require('../service/moderation');
 const developer = require('../service/developer');
 const engagement = require('../service/engagement');
 const admin = require('../service/admin');
+const reports = require('../service/reports');
 const providerStore = require('../service/providers');
 const privacy = require('../service/privacy');
 const receipts = require('../service/receipts');
@@ -377,7 +378,25 @@ staff.post('/moderation/outputs/:id/remove', moderator, idParam(), v.body(z.obje
     await admin.removeOutput(req.actor.userId, req.params.id, req.body.reason);
     ok(res, { removed: true });
 });
-staff.get('/audit', adminOnly, v.query(z.object({ before: z.coerce.number().int().optional() })), async (req, res) => ok(res, await admin.auditLog(req.valid)));
+staff.get('/audit', adminOnly, v.query(z.object({
+    before: z.coerce.number().int().optional(), action: z.string().regex(/^[a-z_.]{1,60}$/).optional(), actorId: uuid.optional(), targetId: z.string().max(80).optional(),
+})), async (req, res) => ok(res, await reports.auditSearch(req.valid)));
+
+const period = z.object({ days: z.coerce.number().int().min(1).max(365).default(30) });
+staff.get('/reports/wallets', finance, v.query(period), async (req, res) => ok(res, await reports.wallets(req.valid.days)));
+staff.get('/reports/customers', finance, v.query(period), async (req, res) => ok(res, await reports.customers(req.valid.days)));
+staff.get('/reports/products', finance, v.query(period), async (req, res) => ok(res, await reports.products(req.valid.days)));
+staff.get('/teams', support, async (req, res) => ok(res, await reports.teams()));
+staff.get('/workflow-runs', support, v.query(z.object({ status: z.enum(['running', 'waiting_approval', 'succeeded', 'failed', 'canceled']).optional() })), async (req, res) => ok(res, await reports.workflowRuns(req.valid)));
+staff.post('/workflow-runs/:id/cancel', support, idParam(), v.body(z.object({ reason: z.string().trim().min(3).max(500) })), async (req, res) => { await reports.cancelRun(req.actor.userId, req.params.id, req.body.reason); ok(res, { canceled: true }); });
+staff.get('/users/:id/timeline', support, idParam(), async (req, res) => ok(res, await reports.timeline(req.params.id)));
+staff.get('/users/:id/notes', support, idParam(), async (req, res) => ok(res, await reports.notes(req.params.id)));
+staff.post('/users/:id/notes', support, idParam(), v.body(z.object({ body: z.string().trim().min(2).max(2000) })), async (req, res) => ok(res, await reports.addNote(req.actor.userId, req.params.id, req.body.body), 201));
+staff.get('/moderation/reports', moderator, async (req, res) => ok(res, await reports.contentReports()));
+staff.post('/moderation/reports/:id/resolve', moderator, idParam(), v.body(z.object({ action: z.enum(['remove', 'dismiss']), reason: z.string().trim().min(3).max(500) })), async (req, res) => {
+    await reports.resolveReport(req.actor.userId, req.params.id, req.body);
+    ok(res, { resolved: true });
+});
 
 router.use('/workspaces', require('./workspaces'));
 router.use('/admin', staff);

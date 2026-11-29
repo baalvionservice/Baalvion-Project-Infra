@@ -126,6 +126,7 @@ async function erase(userId) {
         }
 
         await c.query('DELETE FROM content_reports WHERE reporter_id = $1', [userId]);
+        await c.query('DELETE FROM support_notes WHERE user_id = $1', [userId]);
         await c.query('DELETE FROM user_preferences WHERE user_id = $1', [userId]);
         await c.query('DELETE FROM favorites WHERE user_id = $1', [userId]);
         for (const w of owned) await workspaces.purge(c, w.id);

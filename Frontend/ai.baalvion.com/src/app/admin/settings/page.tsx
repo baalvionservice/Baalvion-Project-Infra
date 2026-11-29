@@ -2,9 +2,9 @@
 
 import { api } from '@/lib/api/client';
 import { useAdmin } from '@/components/admin/use-admin';
-import { ErrorState, Field, Input, LoadingState, PageHeader, useToast } from '@/components/ui';
+import { ErrorState, Field, Input, LoadingState, PageHeader, Textarea, useToast } from '@/components/ui';
 
-interface S { credit_cost_basis_usd_micros: number; promotional_credit_valid_days: number; generation_enabled: boolean; signup_open: boolean; usd_inr_rate: number | null }
+interface S { credit_cost_basis_usd_micros: number; promotional_credit_valid_days: number; generation_enabled: boolean; signup_open: boolean; usd_inr_rate: number | null; moderation_blocked_terms: string[] }
 
 export default function AdminSettings() {
   const toast = useToast();
@@ -34,6 +34,12 @@ export default function AdminSettings() {
         <div className="card p-6">
           <Field label="Rupees per US dollar (for the contribution report)" htmlFor="fx" hint="Enter the rate your accounts use. Empty hides the contribution figure.">
             <Input id="fx" type="number" step="0.01" min={1} max={1000} defaultValue={data.usd_inr_rate ?? ''} className="max-w-xs" onBlur={(e) => { const v = e.target.value === '' ? null : Number(e.target.value); if (v !== data.usd_inr_rate) void save({ usd_inr_rate: v }); }} />
+          </Field>
+        </div>
+        <div className="card p-6">
+          <Field label="Words and phrases refused in prompts and captions" htmlFor="blocked" hint="One per line. Whole words only. This is a list, not a classifier: providers also apply their own safety filters.">
+            <Textarea id="blocked" rows={5} className="max-w-xl" defaultValue={data.moderation_blocked_terms.join('\n')}
+              onBlur={(e) => { const next = e.target.value.split('\n').map((x) => x.trim()).filter((x) => x.length >= 2); if (next.join('\n') !== data.moderation_blocked_terms.join('\n')) void save({ moderation_blocked_terms: next }); }} />
           </Field>
         </div>
         <label className="card flex items-center justify-between p-6">

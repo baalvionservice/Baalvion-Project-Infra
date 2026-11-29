@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Box } from 'lucide-react';
 import { api } from '@/lib/api/client';
 import { useAdmin } from '@/components/admin/use-admin';
+import { ReportQueue } from '@/components/admin/report-queue';
 import { relativeTime } from '@/lib/format';
 import { Button, EmptyState, ErrorState, LoadingState, PageHeader, Select, useToast } from '@/components/ui';
 
@@ -22,7 +23,9 @@ export default function AdminModeration() {
   }
   return (
     <>
-      <PageHeader eyebrow="Admin" title="Content moderation" description="The most recent results across all accounts. Removing one hides it from its owner as well. Suspend repeat offenders from their user page." />
+      <PageHeader eyebrow="Admin" title="Content moderation" description="The most recent results across all accounts. Removing one deletes the stored file and hides it from its owner. Suspend repeat offenders from their user page." />
+      <ReportQueue />
+      <h2 className="heading mb-3 text-lg">Latest results</h2>
       <div className="mb-4"><Select value={kind} onChange={(e) => setKind(e.target.value)} className="w-auto" aria-label="Filter by type"><option value="">All types</option><option value="image">Images</option><option value="video">Video</option><option value="audio">Audio</option><option value="model3d">3D</option><option value="text">Text</option></Select></div>
       {error ? <ErrorState message={error} /> : !data ? <LoadingState rows={4} /> : data.length === 0 ? <EmptyState title="Nothing to review" /> : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

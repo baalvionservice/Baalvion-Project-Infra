@@ -1,6 +1,6 @@
 'use client';
 
-import { Activity, BarChart3, Boxes, CreditCard, FileClock, Gauge, LineChart, Plug, ShieldAlert, Tag, Users, Wrench } from 'lucide-react';
+import { Activity, BarChart3, Boxes, CreditCard, FileClock, Gauge, LineChart, Plug, ShieldAlert, Tag, Users, Wrench, Wallet, Workflow } from 'lucide-react';
 import { DashboardShell } from '@/components/dashboard/shell';
 import { useIdentity } from '@/lib/auth/identity';
 
@@ -9,6 +9,8 @@ const NAV = [
   { href: '/admin', label: 'Overview', icon: Gauge, who: ['viewer', 'support', 'finance', 'moderator'] },
   { href: '/admin/users', label: 'Users', icon: Users, who: ['support', 'finance', 'moderator'] },
   { href: '/admin/jobs', label: 'Generations', icon: Activity, who: ['support', 'finance', 'moderator'] },
+  { href: '/admin/operations', label: 'Teams & workflows', icon: Workflow, who: ['support', 'finance', 'moderator'] },
+  { href: '/admin/finance', label: 'Finance', icon: Wallet, who: ['finance'] },
   { href: '/admin/providers', label: 'Providers', icon: Plug, who: [] },
   { href: '/admin/models', label: 'Models', icon: Boxes, who: [] },
   { href: '/admin/usage', label: 'Usage & cost', icon: LineChart, who: ['finance'] },

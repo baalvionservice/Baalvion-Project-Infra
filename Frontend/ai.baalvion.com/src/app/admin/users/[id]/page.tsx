@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { api } from '@/lib/api/client';
 import { useAdmin } from '@/components/admin/use-admin';
+import { SupportPanel } from '@/components/admin/support-panel';
 import { Table, Td } from '@/components/admin/table';
 import { date, money } from '@/lib/format';
 import { Badge, Button, ErrorState, Field, Input, LoadingState, PageHeader, Select, Stat, useToast } from '@/components/ui';
@@ -86,6 +87,8 @@ export default function AdminUser() {
       <Table head={['When', 'Model', 'Status', 'Credits']} empty={!data.jobs.length}>
         {data.jobs.map((j) => <tr key={j.id}><Td className="text-muted">{date(j.created_at)}</Td><Td>{j.model_id}</Td><Td>{j.status}{j.error_code && <span className="text-xs text-danger"> · {j.error_code}</span>}</Td><Td className="tabular-nums">{j.charged_credits ?? `${j.estimated_credits} held`}</Td></tr>)}
       </Table>
+
+      <SupportPanel userId={id} />
     </>
   );
 }
