@@ -111,6 +111,13 @@ const PUBLIC_PATHS = [
   '/insiders/v1/public/render',
   '/insiders/v1/public/sitemap.xml',
   '/insiders/v1/public/sitemap-:section.xml',
+
+  // ── Baalvion AI ──────────────────────────────────────────────────────────────────────
+  // The model catalogue and the price list. Both are marketing pages a visitor reads before
+  // signing up; neither carries anything about any user.
+  '/ai/v1/catalog/models',
+  '/ai/v1/catalog/models/:id',
+  '/ai/v1/billing/catalogue',
 ];
 
 const SAFE_METHODS = new Set(['GET', 'HEAD']);
