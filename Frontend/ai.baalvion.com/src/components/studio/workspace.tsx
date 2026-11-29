@@ -7,6 +7,7 @@ import { ChevronDown, Coins, Info, Sparkles, SlidersHorizontal } from 'lucide-re
 import { api } from '@/lib/api/client';
 import { bff } from '@/lib/auth/session';
 import { useIdentity } from '@/lib/auth/identity';
+import { useWorkspaces } from '@/lib/workspaces';
 import type { Category, Job, Model, Output } from '@/lib/types';
 import { credits, unitLabel } from '@/lib/format';
 import { Badge, Button, Dialog, EmptyState, ErrorState, LoadingState, Notice, Skeleton, cn, useToast } from '@/components/ui';
@@ -52,6 +53,10 @@ export function Workspace({ category }: { category: Category }) {
   const toast = useToast();
   const { status, me, refresh } = useIdentity();
   const signedIn = status === 'signed-in';
+  const { workspaces } = useWorkspaces();
+  // Whose credits pay: empty means your own; a team means its owner's, within your limit.
+  const [team, setTeam] = useState('');
+  const teams = (workspaces ?? []).filter((w) => w.kind === 'team' && w.role !== 'viewer');
 
   const [all, setAll] = useState<Model[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -133,7 +138,7 @@ export function Workspace({ category }: { category: Category }) {
     }
     setSubmitting(true);
     setSubmitError(null);
-    const r = await api.post<Job>('/generations', { ...ref, params, idempotencyKey: crypto.randomUUID() });
+    const r = await api.post<Job>('/generations', { ...ref, params, ...(team ? { workspaceId: team } : {}), idempotencyKey: crypto.randomUUID() });
     setSubmitting(false);
     if (!r.ok) {
       setSubmitError({ code: r.error.code, message: r.error.message });
@@ -141,7 +146,7 @@ export function Workspace({ category }: { category: Category }) {
     }
     prepend(r.data);
     void refresh();
-  }, [signedIn, router, category, prepend, refresh]);
+  }, [signedIn, router, category, prepend, refresh, team]);
 
   const generate = () => { if (target) void submit(target, apiParams); };
 
@@ -179,7 +184,8 @@ export function Workspace({ category }: { category: Category }) {
   };
 
   const balance = me?.credits.available ?? null;
-  const short = estimate && balance !== null && estimate.credits > balance;
+  // A team is paid from its owner's balance, which members do not see.
+  const short = !team && estimate && balance !== null && estimate.credits > balance;
   const unverified = signedIn && me?.emailVerified === false;
   const groups = useMemo(() => {
     const g = new Map<string, Model[]>();
@@ -247,6 +253,14 @@ export function Workspace({ category }: { category: Category }) {
                   : missing.length ? <span className="text-muted">Fill in {missing.map((m) => m.label.toLowerCase()).join(', ')}</span> : '—'}
               </span>
             </div>
+            {teams.length > 0 && (
+              <label className="mb-3 flex items-center justify-between gap-3 text-sm text-muted">Pay with
+                <select value={team} onChange={(e) => setTeam(e.target.value)} className="focus-ring h-9 border border-line-strong bg-surface px-2 text-sm text-foreground">
+                  <option value="">My credits</option>
+                  {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                </select>
+              </label>
+            )}
             {unverified ? (
               <Notice tone="warn">Verify your email to start generating. <button type="button" onClick={resend} className="underline underline-offset-2">Resend the link</button></Notice>
             ) : (

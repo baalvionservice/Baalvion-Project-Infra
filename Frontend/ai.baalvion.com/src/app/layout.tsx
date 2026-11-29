@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { IdentityProvider } from '@/lib/auth/identity';
+import { WorkspaceProvider } from '@/lib/workspaces';
 import { ToastProvider } from '@/components/ui';
 import { Header } from '@/components/site/header';
 import { Footer } from '@/components/site/footer';
@@ -45,11 +46,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen font-sans">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[3px] focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent">Skip to content</a>
         <IdentityProvider>
-          <ToastProvider>
-            <Header />
-            <main id="main">{children}</main>
-            <Footer />
-          </ToastProvider>
+          <WorkspaceProvider>
+            <ToastProvider>
+              <Header />
+              <main id="main">{children}</main>
+              <Footer />
+            </ToastProvider>
+          </WorkspaceProvider>
         </IdentityProvider>
       </body>
     </html>

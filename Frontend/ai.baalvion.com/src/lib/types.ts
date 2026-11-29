@@ -127,6 +127,7 @@ export interface Upload {
 }
 
 export interface Project {
+  workspace?: { id: string; name: string } | null;
   id: string;
   name: string;
   description: string | null;

@@ -121,7 +121,11 @@ async function mediaRows(job, columns) {
     const out = {};
     for (const [name, ref] of Object.entries(job.input.media || {})) {
         const table = ref.type === 'upload' ? 'uploads' : 'generation_outputs';
-        const { rows: [row] } = await db.query(`SELECT ${columns} FROM ${table} WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL`, [ref.id, job.user_id]);
+        // Still theirs, or still a file of a team they belong to.
+        const owner = ref.type === 'upload'
+            ? '((user_id = $2 AND workspace_id IS NULL) OR workspace_id IN (SELECT organization_id FROM organization_members WHERE user_id = $2))'
+            : 'user_id = $2';
+        const { rows: [row] } = await db.query(`SELECT ${columns} FROM ${table} WHERE id = $1 AND ${owner} AND deleted_at IS NULL`, [ref.id, job.user_id]);
         out[name] = row || null;
     }
     return out;

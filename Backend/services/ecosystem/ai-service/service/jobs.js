@@ -10,6 +10,7 @@ const settings = require('./settings');
 const wallet = require('./wallet');
 const storage = require('./storage');
 const moderation = require('./moderation');
+const workspaces = require('./workspaces');
 const { badRequest, notFound, conflict, unavailable, AppError } = require('../utils/errors');
 
 const ACTIVE = ['queued', 'submitted', 'running'];
@@ -23,7 +24,10 @@ async function resolveMedia(userId, model, params) {
         if (!ref) continue;
         let row;
         if (ref.type === 'upload') {
-            ({ rows: [row] } = await db.query('SELECT id, storage_key, content_type, kind, width, height FROM uploads WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL AND (expires_at IS NULL OR expires_at > now())', [ref.id, userId]));
+            ({ rows: [row] } = await db.query(`SELECT id, storage_key, content_type, kind, width, height FROM uploads
+                 WHERE id = $1 AND deleted_at IS NULL AND (expires_at IS NULL OR expires_at > now())
+                   AND ((user_id = $2 AND workspace_id IS NULL) OR workspace_id IN
+                        (SELECT organization_id FROM organization_members WHERE user_id = $2 AND role <> 'viewer'))`, [ref.id, userId]));
         } else {
             ({ rows: [row] } = await db.query(
                 'SELECT id, storage_key, content_type, kind, width, height FROM generation_outputs WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL',
@@ -58,7 +62,7 @@ async function estimate(actor, modelId, rawParams, opts = {}) {
 const findByKey = async (userId, key) => (await db.query('SELECT * FROM generation_jobs WHERE user_id = $1 AND idempotency_key = $2', [userId, key])).rows[0] || null;
 
 // modelId "auto" chooses among models for `task`; maxCredits caps what this request may reserve.
-async function create(actor, { modelId, params: rawParams, provider = null, strategy = null, projectId = null, idempotencyKey = null, apiKeyId = null, task = null, mode = null, maxCredits = null, source = null }) {
+async function create(actor, { modelId, params: rawParams, provider = null, strategy = null, projectId = null, idempotencyKey = null, apiKeyId = null, task = null, mode = null, maxCredits = null, source = null, workspaceId = null }) {
     if (!(await settings.get('generation_enabled'))) throw unavailable('Generation is paused for maintenance. Please try again shortly.', 'GENERATION_PAUSED');
 
     if (idempotencyKey && idempotencyKey.length > MAX_IDEMPOTENCY_KEY) {
@@ -79,9 +83,18 @@ async function create(actor, { modelId, params: rawParams, provider = null, stra
         throw new AppError('OVER_BUDGET', `This costs ${chosen.quote.credits} credits, over your limit of ${maxCredits}.`, 400, { needed: chosen.quote.credits, maxCredits });
     }
     if (projectId) {
-        const { rows } = await db.query('SELECT 1 FROM projects WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL', [projectId, actor.userId]);
+        const { rows } = await db.query(
+            `SELECT 1 FROM projects WHERE id = $1 AND deleted_at IS NULL AND ((user_id = $2 AND workspace_id IS NULL)
+                OR workspace_id IN (SELECT organization_id FROM organization_members WHERE user_id = $2 AND role <> 'viewer'))`,
+            [projectId, actor.userId],
+        );
         if (!rows.length) throw badRequest('Project not found.');
     }
+
+    // In a team, the owner's credits pay and the member's limits apply.
+    const member = workspaceId ? await workspaces.access(actor.userId, workspaceId, 'write') : null;
+    const shared = member?.kind === 'team' ? member : null;
+    const payer = shared ? shared.owner_id : actor.userId;
 
     const { model, quote: q } = chosen;
     const storedInput = {
@@ -92,19 +105,20 @@ async function create(actor, { modelId, params: rawParams, provider = null, stra
 
     try {
         const job = await db.tx(async (c) => {
-            await wallet.lock(c, actor.userId);
+            await wallet.lock(c, payer);
             const { rows: [{ n }] } = await c.query('SELECT COUNT(*)::int AS n FROM generation_jobs WHERE user_id = $1 AND status = ANY($2)', [actor.userId, ACTIVE]);
             if (n >= config.limits.maxActiveJobsPerUser) {
                 throw new AppError('TOO_MANY_ACTIVE_JOBS', `You already have ${n} generations running. Wait for one to finish.`, 429);
             }
-            const { reservationId } = await wallet.reserve(c, { userId: actor.userId, amount: q.credits, reason: `${model.name} generation` });
+            if (shared) await workspaces.assertWithinLimits(c, shared, actor.userId, q.credits);
+            const reservationId = await reserveFor(c, payer, q.credits, shared ? `${model.name} generation (team ${shared.name})` : `${model.name} generation`, shared);
             const { rows: [row] } = await c.query(
                 `INSERT INTO generation_jobs
                     (user_id, api_key_id, project_id, model_id, category, task, status, input, provider, provider_model_id,
-                     reservation_id, estimated_credits, estimated_cost_usd_micros, idempotency_key, channel, requested_model, routing)
-                 VALUES ($1, $2, $3, $4, $5, $6, 'queued', $7, $8, $9, $10, $11, $12, $13, $14, $15, $16) RETURNING *`,
+                     reservation_id, estimated_credits, estimated_cost_usd_micros, idempotency_key, channel, requested_model, routing, workspace_id)
+                 VALUES ($1, $2, $3, $4, $5, $6, 'queued', $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17) RETURNING *`,
                 [actor.userId, apiKeyId, projectId, model.id, model.media, model.task, JSON.stringify(storedInput), model.providerId, model.providerModelId,
-                    reservationId, q.credits, q.usdMicros, idempotencyKey, channel, modelId, JSON.stringify(source ? { ...route, source } : route)],
+                    reservationId, q.credits, q.usdMicros, idempotencyKey, channel, modelId, JSON.stringify(source ? { ...route, source } : route), shared?.id || null],
             );
             return row;
         });
@@ -114,6 +128,18 @@ async function create(actor, { modelId, params: rawParams, provider = null, stra
         if (err.code === '23505' && idempotencyKey) {
             const existing = await findByKey(actor.userId, idempotencyKey);
             if (existing) return { job: existing, replayed: true };
+        }
+        throw err;
+    }
+}
+
+async function reserveFor(client, payer, amount, reason, shared) {
+    try {
+        return (await wallet.reserve(client, { userId: payer, amount, reason })).reservationId;
+    } catch (err) {
+        // A member must not learn the owner's balance from the error.
+        if (shared && shared.role !== 'owner' && err.code === 'INSUFFICIENT_CREDITS') {
+            throw new AppError('TEAM_OUT_OF_CREDITS', 'The team does not have enough credits. Ask the owner to add more.', 402);
         }
         throw err;
     }

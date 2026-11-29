@@ -163,7 +163,7 @@ const LIVE = 'deleted_at IS NULL AND (expires_at IS NULL OR expires_at > now())'
 
 async function list(userId, { kind = null, limit = 50, before = null } = {}) {
     const { rows } = await db.query(
-        `SELECT * FROM uploads WHERE user_id = $1 AND ${LIVE} AND ($2::text IS NULL OR kind = $2) AND ($4::timestamptz IS NULL OR created_at < $4)
+        `SELECT * FROM uploads WHERE user_id = $1 AND workspace_id IS NULL AND ${LIVE} AND ($2::text IS NULL OR kind = $2) AND ($4::timestamptz IS NULL OR created_at < $4)
          ORDER BY created_at DESC LIMIT $3`,
         [userId, kind, limit, before],
     );
@@ -171,7 +171,7 @@ async function list(userId, { kind = null, limit = 50, before = null } = {}) {
 }
 
 async function owned(userId, id) {
-    const { rows: [row] } = await db.query(`SELECT * FROM uploads WHERE id = $1 AND user_id = $2 AND ${LIVE}`, [id, userId]);
+    const { rows: [row] } = await db.query(`SELECT * FROM uploads WHERE id = $1 AND user_id = $2 AND workspace_id IS NULL AND ${LIVE}`, [id, userId]);
     if (!row) throw notFound('File not found.');
     return row;
 }

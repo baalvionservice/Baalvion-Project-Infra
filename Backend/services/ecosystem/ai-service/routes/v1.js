@@ -99,6 +99,7 @@ const createBody = estimateBody.extend({
     task: z.string().min(1).max(40).optional(),
     mode: z.enum(selection.MODES).optional(),
     maxCredits: z.number().int().min(1).max(1_000_000).optional(),
+    workspaceId: z.string().uuid().optional(),
     projectId: z.string().uuid().nullable().optional(),
     idempotencyKey: z.string().min(8).max(100).optional(),
 });
@@ -131,7 +132,7 @@ router.post('/reports', requireAuth, v.body(z.object({ targetType: z.enum(['outp
 });
 
 router.get('/projects', requireAuth, async (req, res) => ok(res, await library.listProjects(req.actor.userId)));
-const projectBody = z.object({ name: z.string().trim().min(1).max(120), description: z.string().trim().max(1000).optional() });
+const projectBody = z.object({ name: z.string().trim().min(1).max(120), description: z.string().trim().max(1000).optional(), workspaceId: z.string().uuid().optional() });
 router.post('/projects', requireAuth, v.body(projectBody), async (req, res) => ok(res, await library.createProject(req.actor.userId, req.body), 201));
 router.get('/projects/:id', requireAuth, idParam(), async (req, res) => ok(res, await library.getProject(req.actor.userId, req.params.id)));
 router.patch('/projects/:id', requireAuth, idParam(), v.body(projectBody.partial()), async (req, res) => ok(res, await library.updateProject(req.actor.userId, req.params.id, req.body)));
@@ -378,6 +379,7 @@ staff.post('/moderation/outputs/:id/remove', moderator, idParam(), v.body(z.obje
 });
 staff.get('/audit', adminOnly, v.query(z.object({ before: z.coerce.number().int().optional() })), async (req, res) => ok(res, await admin.auditLog(req.valid)));
 
+router.use('/workspaces', require('./workspaces'));
 router.use('/admin', staff);
 
 module.exports = router;

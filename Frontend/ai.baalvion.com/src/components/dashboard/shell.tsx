@@ -3,17 +3,20 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { Bell, Code2, Coins, CreditCard, FolderOpen, Heart, History, LayoutDashboard, LifeBuoy, Settings, Sparkles } from 'lucide-react';
+import { Bell, Code2, Coins, CreditCard, FolderOpen, Heart, History, LayoutDashboard, LifeBuoy, Settings, Sparkles, Users } from 'lucide-react';
 import { useIdentity } from '@/lib/auth/identity';
 import { LoadingState, cn } from '@/components/ui';
 
-const NAV = [
+interface NavItem { href: string; label: string; icon: typeof Bell; group?: string }
+
+const NAV: NavItem[] = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
-  { href: '/create', label: 'Create', icon: Sparkles },
+  { href: '/create', label: 'Create', icon: Sparkles, group: 'Create' },
   { href: '/dashboard/history', label: 'History & downloads', icon: History },
   { href: '/dashboard/projects', label: 'Projects', icon: FolderOpen },
   { href: '/dashboard/favorites', label: 'Favourites', icon: Heart },
-  { href: '/dashboard/credits', label: 'Credits', icon: Coins },
+  { href: '/dashboard/team', label: 'Team', icon: Users, group: 'Business' },
+  { href: '/dashboard/credits', label: 'Credits', icon: Coins, group: 'Account' },
   { href: '/dashboard/billing', label: 'Plan & billing', icon: CreditCard },
   { href: '/dashboard/developer', label: 'Developer API', icon: Code2 },
   { href: '/dashboard/notifications', label: 'Notifications', icon: Bell },
@@ -21,7 +24,7 @@ const NAV = [
   { href: '/dashboard/support', label: 'Support', icon: LifeBuoy },
 ];
 
-export function DashboardShell({ children, nav = NAV, guard = 'user' }: { children: React.ReactNode; nav?: typeof NAV; guard?: 'user' | 'staff' }) {
+export function DashboardShell({ children, nav = NAV, guard = 'user' }: { children: React.ReactNode; nav?: NavItem[]; guard?: 'user' | 'staff' }) {
   const pathname = usePathname();
   const router = useRouter();
   const { status, me } = useIdentity();
@@ -37,12 +40,13 @@ export function DashboardShell({ children, nav = NAV, guard = 'user' }: { childr
 
   return (
     <div className="mx-auto grid max-w-site grid-cols-1 gap-8 px-5 py-8 sm:px-8 lg:px-12 lg:grid-cols-[14rem_1fr]">
-      <nav aria-label="Dashboard" className="lg:sticky lg:top-24 lg:self-start">
+      <nav aria-label="Dashboard" className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
         <ul className="flex gap-1 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
           {nav.map((n) => {
             const active = n.href === pathname || (n.href !== '/dashboard' && n.href !== '/admin' && pathname.startsWith(n.href));
             return (
               <li key={n.href}>
+                {n.group && <p className="eyebrow hidden px-3 pb-1 pt-4 lg:block">{n.group}</p>}
                 <Link href={n.href} className={cn('focus-ring flex items-center gap-2.5 whitespace-nowrap rounded-[3px] px-3 py-2 text-sm', active ? 'bg-surface-2 text-foreground' : 'text-muted hover:text-foreground')}>
                   <n.icon className="h-4 w-4" aria-hidden /> {n.label}
                   {n.href === '/dashboard/notifications' && me?.unreadNotifications ? <span className="ml-auto rounded-full bg-accent px-1.5 text-[0.65rem] font-semibold text-on-accent">{me.unreadNotifications}</span> : null}
