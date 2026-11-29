@@ -35,6 +35,13 @@ async function exportData(userId) {
         'SELECT id, job_id, kind, content_type, bytes, width, height, text_content, storage_key, created_at FROM generation_outputs WHERE user_id = $1 AND deleted_at IS NULL ORDER BY created_at',
     );
     const teams = await one('SELECT o.name, o.kind, m.role, m.created_at AS joined_at FROM organization_members m JOIN organizations o ON o.id = m.organization_id WHERE m.user_id = $1');
+    const mine = 'organization_id IN (SELECT id FROM organizations WHERE owner_id = $1 AND deleted_at IS NULL)';
+    const [brandRows, snippetRows, postRows, profileRows] = await Promise.all([
+        one(`SELECT name, tagline, description, voice, visual_style, language, colors, default_hashtags, descriptions, created_at FROM brands WHERE ${mine} AND deleted_at IS NULL`),
+        one(`SELECT kind, name, body, created_at FROM brand_snippets WHERE ${mine}`),
+        one(`SELECT title, body, hashtags, status, scheduled_at, created_at FROM posts WHERE ${mine} AND deleted_at IS NULL`),
+        one(`SELECT platform, handle, created_at FROM social_profiles WHERE ${mine}`),
+    ]);
     // Files are linked, not embedded: links last a day, long enough to download them.
     const withLinks = async (rows) => Promise.all(rows.map(async ({ storage_key: key, ...r }) => ({ ...r, download: key ? await storage.signedUrl(key, { ttlSec: 86_400 }) : null })));
     await audit.log(db, { actorId: userId, action: 'privacy.export', targetType: 'user', targetId: userId });
@@ -51,6 +58,10 @@ async function exportData(userId) {
         uploads: await withLinks(uploads),
         projects,
         workspaces: teams,
+        brands: brandRows,
+        savedPrompts: snippetRows,
+        socialPosts: postRows,
+        socialAccounts: profileRows,
         favorites,
         apiKeys: keys,
         webhooks: hooks,
@@ -115,10 +126,10 @@ async function erase(userId) {
         await c.query('DELETE FROM content_reports WHERE reporter_id = $1', [userId]);
         await c.query('DELETE FROM user_preferences WHERE user_id = $1', [userId]);
         await c.query('DELETE FROM favorites WHERE user_id = $1', [userId]);
+        for (const w of owned) await workspaces.purge(c, w.id);
         await c.query('DELETE FROM project_items WHERE project_id IN (SELECT id FROM projects WHERE user_id = $1) OR output_id IN (SELECT id FROM generation_outputs WHERE user_id = $1)', [userId]);
         await c.query('UPDATE projects SET name = $2, description = NULL, deleted_at = COALESCE(deleted_at, now()) WHERE user_id = $1 AND workspace_id IS NULL', [userId, 'erased']);
         await c.query("UPDATE generation_outputs SET storage_key = NULL, text_content = NULL, deleted_at = COALESCE(deleted_at, now()) WHERE user_id = $1", [userId]);
-        for (const w of owned) await workspaces.purge(c, w.id);
         await c.query('DELETE FROM uploads WHERE user_id = $1 AND (workspace_id IS NULL OR workspace_id = ANY($2))', [userId, owned.map((w) => w.id)]);
         await c.query('DELETE FROM organization_members WHERE user_id = $1', [userId]);
         await c.query(`UPDATE generation_jobs SET input = '{"erased": true}'::jsonb, error_message = NULL, idempotency_key = NULL WHERE user_id = $1`, [userId]);

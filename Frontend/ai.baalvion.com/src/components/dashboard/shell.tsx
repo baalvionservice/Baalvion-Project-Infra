@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { Bell, Code2, Coins, CreditCard, FolderOpen, Heart, History, LayoutDashboard, LifeBuoy, Settings, Sparkles, Users } from 'lucide-react';
+import { Bell, Code2, Coins, CreditCard, FolderOpen, Heart, History, LayoutDashboard, LifeBuoy, Settings, Sparkles, Users, Images, Palette, Megaphone, CalendarDays, AtSign } from 'lucide-react';
 import { useIdentity } from '@/lib/auth/identity';
 import { LoadingState, cn } from '@/components/ui';
 
@@ -15,7 +15,12 @@ const NAV: NavItem[] = [
   { href: '/dashboard/history', label: 'History & downloads', icon: History },
   { href: '/dashboard/projects', label: 'Projects', icon: FolderOpen },
   { href: '/dashboard/favorites', label: 'Favourites', icon: Heart },
-  { href: '/dashboard/team', label: 'Team', icon: Users, group: 'Business' },
+  { href: '/dashboard/library', label: 'Content library', icon: Images, group: 'Publish' },
+  { href: '/dashboard/social', label: 'Posts', icon: Megaphone },
+  { href: '/dashboard/social/calendar', label: 'Calendar', icon: CalendarDays },
+  { href: '/dashboard/social/accounts', label: 'Accounts & queues', icon: AtSign },
+  { href: '/dashboard/brands', label: 'Brands', icon: Palette, group: 'Business' },
+  { href: '/dashboard/team', label: 'Team', icon: Users },
   { href: '/dashboard/credits', label: 'Credits', icon: Coins, group: 'Account' },
   { href: '/dashboard/billing', label: 'Plan & billing', icon: CreditCard },
   { href: '/dashboard/developer', label: 'Developer API', icon: Code2 },
@@ -43,7 +48,8 @@ export function DashboardShell({ children, nav = NAV, guard = 'user' }: { childr
       <nav aria-label="Dashboard" className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
         <ul className="flex gap-1 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
           {nav.map((n) => {
-            const active = n.href === pathname || (n.href !== '/dashboard' && n.href !== '/admin' && pathname.startsWith(n.href));
+            const matches = (href: string) => href === pathname || (href !== '/dashboard' && href !== '/admin' && pathname.startsWith(`${href}/`));
+            const active = matches(n.href) && !nav.some((other) => other.href.length > n.href.length && matches(other.href));
             return (
               <li key={n.href}>
                 {n.group && <p className="eyebrow hidden px-3 pb-1 pt-4 lg:block">{n.group}</p>}

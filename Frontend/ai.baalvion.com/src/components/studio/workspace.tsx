@@ -8,6 +8,7 @@ import { api } from '@/lib/api/client';
 import { bff } from '@/lib/auth/session';
 import { useIdentity } from '@/lib/auth/identity';
 import { useWorkspaces } from '@/lib/workspaces';
+import { BrandAssist } from './brand-assist';
 import type { Category, Job, Model, Output } from '@/lib/types';
 import { credits, unitLabel } from '@/lib/format';
 import { Badge, Button, Dialog, EmptyState, ErrorState, LoadingState, Notice, Skeleton, cn, useToast } from '@/components/ui';
@@ -230,6 +231,10 @@ export function Workspace({ category }: { category: Category }) {
               )}
               {!model.available && model.unavailableReason && <Notice tone="warn">{UNAVAILABLE[model.unavailableReason] ?? NOT_YET}</Notice>}
               {model.commercialUse !== 'permitted' && <Notice tone="warn">Commercial use of this model&apos;s output is {model.commercialUse === 'restricted' ? 'restricted by its licence' : 'not yet confirmed'}.</Notice>}
+
+              {signedIn && model.category !== 'audio' && model.params.some((p) => p.name === 'prompt') && (
+                <BrandAssist prompt={String(values.prompt ?? '')} onPrompt={(next) => setValues((s) => ({ ...s, prompt: next }))} />
+              )}
 
               <ParamForm params={model.params} values={values} onChange={(n, v) => setValues((s) => ({ ...s, [n]: v }))} signedIn={signedIn} showAdvanced={advanced} />
 

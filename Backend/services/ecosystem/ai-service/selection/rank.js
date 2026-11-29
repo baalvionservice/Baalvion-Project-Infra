@@ -56,7 +56,8 @@ function explain(mode, ranked, chosen, { maxCredits }) {
     if (mode === 'lowest_cost') return `${chosen.model.name} has the lowest listed price of ${ranked.list.length} models that support this request${within}: ${chosen.credits} credits.`;
     if (mode === 'best_quality') return `${chosen.model.name} ranks highest by ${quality}${within}.`;
     const used = { quality, cost: 'price', speed: 'measured generation time', reliability: 'measured success rate' };
-    return `${chosen.model.name} scores best of ${ranked.list.length} on ${ranked.signals.map((s) => used[s]).join(', ')}${within}.`;
+    const names = ranked.signals.map((s) => used[s]);
+    return `${chosen.model.name} scores best of ${ranked.list.length} weighing ${names.slice(0, -1).join(', ')} and ${names.at(-1)}${within}.`;
 }
 
 module.exports = { rank, explain, MODES, TIER_RANK, WEIGHTS };

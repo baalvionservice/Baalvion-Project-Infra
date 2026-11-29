@@ -3,23 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, Loader2, Music, X } from 'lucide-react';
 import { api } from '@/lib/api/client';
-import { session } from '@/lib/auth/session';
+import { uploadFile } from '@/lib/upload';
 import type { Job, Upload } from '@/lib/types';
 import { cn } from '@/components/ui';
 
 export interface MediaValue { type: 'upload' | 'output'; id: string; preview?: string; label?: string }
-
-async function uploadFile(file: File): Promise<{ ok: true; data: Upload } | { ok: false; message: string }> {
-  const res = await session.authFetch('/ai/v1/uploads', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/octet-stream', 'X-Filename': encodeURIComponent(file.name).slice(0, 120) },
-    body: file,
-  }).catch(() => null);
-  if (!res) return { ok: false, message: 'Upload failed. Check your connection.' };
-  const json = await res.json().catch(() => null);
-  if (!res.ok || !json?.success) return { ok: false, message: json?.error?.message ?? 'That file could not be uploaded.' };
-  return { ok: true, data: json.data };
-}
 
 export function MediaPicker({ kind, label, value, onChange, signedIn }: { kind: 'image' | 'audio'; label: string; value: MediaValue | null; onChange: (v: MediaValue | null) => void; signedIn: boolean }) {
   const input = useRef<HTMLInputElement>(null);
@@ -45,7 +33,7 @@ export function MediaPicker({ kind, label, value, onChange, signedIn }: { kind: 
     if (!file) return;
     setBusy(true);
     setError(null);
-    const r = await uploadFile(file);
+    const r = await uploadFile<Upload>('/uploads', file);
     setBusy(false);
     if (!r.ok) return setError(r.message);
     onChange({ type: 'upload', id: r.data.id, preview: r.data.kind === 'image' ? r.data.url : undefined, label: r.data.name ?? file.name });

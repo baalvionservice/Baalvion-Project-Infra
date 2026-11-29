@@ -1,5 +1,6 @@
 'use client';
 
+import { SaveToLibrary } from './save-to-library';
 import { useState } from 'react';
 import { Box, Download, FolderPlus, Heart, Loader2, RotateCcw, Trash2, Wand2, XCircle } from 'lucide-react';
 import type { Job, Output } from '@/lib/types';
@@ -94,6 +95,7 @@ export function JobCard({ job, favorites, onFavorite, onProject, onReuse, onRege
                   {o.downloadUrl && <a href={o.downloadUrl} className="focus-ring rounded-md p-2 text-muted hover:bg-surface-2 hover:text-foreground" aria-label="Download" title="Download"><Download className="h-4 w-4" /></a>}
                   {o.kind === 'text' && <button type="button" onClick={() => { void navigator.clipboard.writeText(o.text ?? ''); toast('ok', 'Copied'); }} className="focus-ring rounded-md px-2 py-1.5 text-xs text-muted hover:bg-surface-2 hover:text-foreground">Copy</button>}
                   <button type="button" onClick={() => onFavorite(o.id, !fav)} className={cn('focus-ring rounded-md p-2 hover:bg-surface-2', fav ? 'text-danger' : 'text-muted hover:text-foreground')} aria-label={fav ? 'Remove from favourites' : 'Add to favourites'} aria-pressed={fav}><Heart className={cn('h-4 w-4', fav && 'fill-current')} /></button>
+                  {o.kind !== 'text' && o.kind !== 'model3d' && <SaveToLibrary outputId={o.id} />}
                   <button type="button" onClick={() => onProject(o.id)} className="focus-ring rounded-md p-2 text-muted hover:bg-surface-2 hover:text-foreground" aria-label="Add to project" title="Add to project"><FolderPlus className="h-4 w-4" /></button>
                   {onReuse && o.kind === 'image' && <button type="button" onClick={() => onReuse(o)} className="focus-ring rounded-md p-2 text-muted hover:bg-surface-2 hover:text-foreground" aria-label="Use as input" title="Use as input for another model"><Wand2 className="h-4 w-4" /></button>}
                   <button type="button" onClick={() => del(o)} disabled={deleting === o.id} className="focus-ring ml-auto rounded-md p-2 text-muted hover:bg-surface-2 hover:text-danger" aria-label="Delete"><Trash2 className="h-4 w-4" /></button>

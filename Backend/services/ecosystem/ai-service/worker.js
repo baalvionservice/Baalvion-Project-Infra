@@ -9,6 +9,7 @@ const paymentSpine = require('./service/paymentSpine');
 const privacy = require('./service/privacy');
 const providerBilling = require('./service/providerBilling');
 const files = require('./service/files');
+const posts = require('./service/posts');
 
 let stopping = false;
 let lastBillingRun = 0;
@@ -28,6 +29,8 @@ async function housekeepingLoop() {
             await processor.deliverWebhooks();
             await privacy.drainDeletions();
             await privacy.purgeExpiredMarkers();
+            const due = await posts.releaseDue();
+            if (due) console.log(`[ai-worker] ${due} posts are due`);
             const gone = await files.expireDue();
             if (gone) console.log(`[ai-worker] expired ${gone} files`);
             // fal's billing data lags; once every ten minutes is plenty.

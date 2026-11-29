@@ -45,4 +45,6 @@ router.post('/:ws/invites', requireVerifiedEmail, v.body(z.object({ role: member
     async (req, res) => ok(res, await workspaces.invite(req.actor.userId, req.params.ws, req.body), 201));
 router.delete('/:ws/invites/:inviteId', async (req, res) => { await workspaces.revokeInvite(req.actor.userId, req.params.ws, req.params.inviteId); ok(res, { revoked: true }); });
 
+router.use('/:ws', require('./studio'));
+
 module.exports = router;

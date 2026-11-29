@@ -114,8 +114,11 @@ async function favoriteIds(userId) {
 
 // What a person may report: their own results and files.
 async function canSee(userId, type, id) {
-    const table = type === 'output' ? 'generation_outputs' : 'uploads';
-    const { rows } = await db.query(`SELECT 1 FROM ${table} WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL`, [id, userId]);
+    const sql = type === 'output'
+        ? 'SELECT 1 FROM generation_outputs WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL'
+        : `SELECT 1 FROM uploads WHERE id = $1 AND deleted_at IS NULL AND ((user_id = $2 AND workspace_id IS NULL)
+             OR workspace_id IN (SELECT organization_id FROM organization_members WHERE user_id = $2))`;
+    const { rows } = await db.query(sql, [id, userId]);
     return rows.length > 0;
 }
 

@@ -268,7 +268,8 @@ async function dashboard(userId, ref) {
         db.query(
             `SELECT (SELECT COUNT(*) FROM organization_members WHERE organization_id = $1)::int AS members,
                     (SELECT COUNT(*) FROM uploads WHERE workspace_id = $1 AND deleted_at IS NULL)::int AS files,
-                    (SELECT COUNT(*) FROM projects WHERE workspace_id = $1 AND deleted_at IS NULL)::int AS projects`,
+                    (SELECT COUNT(*) FROM projects WHERE workspace_id = $1 AND deleted_at IS NULL)::int AS projects,
+                    (SELECT COUNT(*) FROM posts WHERE organization_id = $1 AND deleted_at IS NULL)::int AS posts`,
             [w.id],
         ),
     ]);
@@ -298,6 +299,9 @@ async function purge(client, workspaceId) {
     const { rows } = await client.query('SELECT id FROM uploads WHERE workspace_id = $1 AND deleted_at IS NULL', [workspaceId]);
     for (const f of rows) await files.discard(client, f.id);
     await client.query('UPDATE projects SET deleted_at = COALESCE(deleted_at, now()) WHERE workspace_id = $1', [workspaceId]);
+    for (const table of ['posts', 'publishing_queues', 'social_profiles', 'hashtag_sets', 'brand_snippets', 'content_folders', 'brands']) {
+        await client.query(`DELETE FROM ${table} WHERE organization_id = $1`, [workspaceId]);
+    }
     await client.query('DELETE FROM organization_members WHERE organization_id = $1', [workspaceId]);
     await client.query('UPDATE workspace_invites SET revoked_at = COALESCE(revoked_at, now()), label = NULL WHERE organization_id = $1', [workspaceId]);
     await client.query("UPDATE organizations SET deleted_at = now(), name = 'deleted' WHERE id = $1", [workspaceId]);
