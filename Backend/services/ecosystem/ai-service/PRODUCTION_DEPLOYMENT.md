@@ -1,8 +1,8 @@
 # Baalvion AI — production deployment
 
 **Not deployed. Do not run any of this without the owner's go-ahead.** These steps have not been
-run on a server; the images were built locally, and the database role was checked against a local
-database. Server layout can change: check the server before trusting a path or network name here.
+run on a server; both images were built and started locally (on this machine's architecture), and the
+database role was checked against a local database. Server layout can change: check the server before trusting a path or network name here.
 
 ## What runs
 
@@ -21,7 +21,8 @@ S3-compatible bucket.
 1. **DNS:** `ai.baalvion.com` and `api.ai.baalvion.com` to the server.
 2. **Bucket:** private, with a rule allowing `GET` from `https://ai.baalvion.com` (browsers load
    media from signed links). Note its origin for `MEDIA_ORIGINS`.
-3. **Secrets:** copy `deploy/ai.env.example` to `ai.env`, mode 600. Generate `SECRETS_KEY` with
+3. **Secrets:** copy `deploy/ai.env.example` to `ai.env`, mode 600. `JWT_PUBLIC_KEY` goes on **one
+   line**, with `\n` where the key breaks; Docker rejects the file otherwise. Generate `SECRETS_KEY` with
    `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` and store a copy
    somewhere safe.
 4. **auth-service:** set `FRONTEND_URL_AI=https://ai.baalvion.com`.

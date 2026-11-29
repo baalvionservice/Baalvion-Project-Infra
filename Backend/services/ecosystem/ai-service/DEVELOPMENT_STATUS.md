@@ -56,7 +56,7 @@ See also [roadmap](PRODUCT_ROADMAP.md), [security review](SECURITY_REVIEW.md),
 
 2026-11-30, on a development laptop:
 
-- ai-service: **327 tests in 16 suites** pass (providers and Razorpay answered by stand-ins),
+- ai-service: **328 tests in 17 suites** pass (providers and Razorpay answered by stand-ins),
   including a sweep of every workspace route for isolation.
 - Web: type-check clean, lint 0 errors (25 warnings), production build succeeds.
 - Browser, production build against the real service and database with the sign-in gateway
@@ -64,10 +64,14 @@ See also [roadmap](PRODUCT_ROADMAP.md), [security review](SECURITY_REVIEW.md),
   errors, failed requests or sideways scroll; plus flows for model comparison, writing and
   scheduling a post, publishing by hand, upload, brand apply, team invite and workflows.
 - Database account from `db/roles.sql`: app works, other schemas and ledger edits refused.
-- Migrations 010 to 017 applied over existing local data (schema `ai_ui`; the `ai` schema is at 010).
+- Migrations 011 to 017 applied over the existing local `ai` data; the local stack runs this code.
+- Both Docker images build; each was started and answered (service in production mode against a
+  throwaway schema, with its worker). The web image was not built with a real bucket origin.
+- A 60 MB upload through the web app's proxy arrived byte for byte, piped rather than buffered.
 - Read load, see the security review. No generation, upload or payment load.
 
-Not verified: the real auth-service and gateway with the new screens; S3; the server.
+Not verified: signing in through the real auth-service and using the new screens (only public
+and signed-out routes were checked through the real gateway); S3; the server.
 
 ## Known gaps
 
