@@ -9,6 +9,19 @@ FROM base AS pruner
 COPY . .
 RUN pnpm dlx turbo@2.10.4 prune ai-service --docker
 
+# The @baalvion/* packages compile to dist/, which is not committed, and turbo prune leaves out
+# optional peers such as @baalvion/events that payment-consistency declares. So build them with a
+# full Backend workspace install, as the other services using the payment spine do, and carry
+# only dist/ forward.
+FROM base AS pkgbuild
+COPY deploy/consolidated/pnpm-workspace.docker.yaml ./pnpm-workspace.yaml
+COPY package.json pnpm-lock.yaml tsconfig.base.json ./
+COPY Backend ./Backend
+RUN pnpm install --no-frozen-lockfile --prod=false \
+ && pnpm -r --filter "./Backend/packages/*" run build \
+ && mkdir -p /dists \
+ && for d in Backend/packages/*/dist; do mkdir -p "/dists/$(dirname "$d")"; cp -r "$d" "/dists/$(dirname "$d")/"; done
+
 FROM base AS installer
 COPY .npmrc ./
 COPY --from=pruner /repo/out/json/ ./
@@ -17,8 +30,7 @@ COPY --from=pruner /repo/out/pnpm-lock.yaml ./pnpm-lock.yaml
 # fails (ERR_PNPM_LOCKFILE_MISSING_DEPENDENCY); --no-frozen lets pnpm repair it in-image.
 RUN pnpm install --no-frozen-lockfile --filter ai-service...
 COPY --from=pruner /repo/out/full/ ./
-COPY tsconfig.base.json ./tsconfig.base.json
-RUN pnpm -r --filter "./Backend/packages/*" run build
+COPY --from=pkgbuild /dists/Backend/packages ./Backend/packages
 RUN pnpm deploy --filter=ai-service --prod /out
 
 FROM node:26.13-alpine AS final

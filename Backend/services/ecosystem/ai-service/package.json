@@ -34,6 +34,7 @@
     "@aws-sdk/s3-request-presigner": "^3.700.0",
     "@baalvion/auth-node": "workspace:*",
     "@baalvion/company": "workspace:^",
+    "@baalvion/events": "workspace:*",
     "@baalvion/graceful-shutdown": "workspace:*",
     "@baalvion/payment-consistency": "workspace:*",
     "cors": "^2.8.6",

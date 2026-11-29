@@ -1525,6 +1525,9 @@ importers:
       '@baalvion/company':
         specifier: workspace:^
         version: link:../../../packages/company
+      '@baalvion/events':
+        specifier: workspace:*
+        version: link:../../../packages/events
       '@baalvion/graceful-shutdown':
         specifier: workspace:*
         version: link:../../../packages/graceful-shutdown

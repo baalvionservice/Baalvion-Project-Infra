@@ -78,17 +78,23 @@ async function forward(request: NextRequest, path: string[]) {
 
   const hasBody = !['GET', 'HEAD'].includes(request.method);
 
+  // File uploads (up to 200 MB of video) are piped through. Holding each one in memory first
+  // would let a few at once exhaust the web server. Everything else is small and sent whole.
+  const streams = hasBody && request.headers.get('content-type')?.startsWith('application/octet-stream');
+
   let upstream: Response;
   try {
     upstream = await fetch(target, {
       method: request.method,
       headers,
-      body: hasBody ? await request.arrayBuffer() : undefined,
+      body: !hasBody ? undefined : streams ? request.body : await request.arrayBuffer(),
+      // Required by fetch for a streamed request body; not in the DOM types yet.
+      ...(streams ? { duplex: 'half' } : {}),
       // A 302 from the gateway is meaningful to the browser; following it here would
       // swallow the redirect and return the wrong body.
       redirect: 'manual',
       cache: 'no-store',
-    });
+    } as RequestInit);
   } catch {
     return NextResponse.json(
       { success: false, error: { code: 'GATEWAY_UNREACHABLE', message: 'The service is not reachable right now.', details: {} } },
