@@ -22,6 +22,7 @@ router.use(requireAuth);
 router.get('/', async (req, res) => ok(res, await workspaces.list(req.actor.userId)));
 router.post('/', requireVerifiedEmail, v.body(z.object({ name: z.string().trim().min(1).max(80), timezone: z.string().max(60).optional() })),
     async (req, res) => ok(res, await workspaces.create(req.actor.userId, req.body), 201));
+router.get('/profile', async (req, res) => ok(res, await workspaces.displayName(req.actor.userId)));
 router.put('/profile', v.body(z.object({ displayName: z.string().trim().max(60) })), async (req, res) => ok(res, await workspaces.setDisplayName(req.actor.userId, req.body.displayName)));
 // Limited like promo codes: both are secrets someone could try to guess.
 router.post('/invites/accept', requireVerifiedEmail, couponLimiter(), v.body(z.object({ token: z.string().min(20).max(100) })),

@@ -322,6 +322,11 @@ async function destroy(userId, ref) {
     await require('./deletions').now(keys);
 }
 
+async function displayName(userId) {
+    const { rows: [u] } = await db.query('SELECT display_name FROM users WHERE id = $1', [userId]);
+    return { displayName: u?.display_name || null };
+}
+
 async function setDisplayName(userId, name) {
     await db.query('UPDATE users SET display_name = $2, updated_at = now() WHERE id = $1', [userId, name || null]);
     return { displayName: name || null };
@@ -329,5 +334,5 @@ async function setDisplayName(userId, name) {
 
 module.exports = {
     access, personal, list, create, update, members, invite, invites, revokeInvite, accept, updateMember, removeMember, transfer,
-    assertWithinLimits, dashboard, activity, destroy, purge, log, setDisplayName, present, atLeast, ROLES,
+    assertWithinLimits, dashboard, activity, destroy, purge, log, displayName, setDisplayName, present, atLeast, ROLES,
 };

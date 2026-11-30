@@ -22,6 +22,10 @@ const ACTION: Record<string, string> = {
   'workspace.create': 'created the team', 'workspace.update': 'changed team settings', 'workspace.invite': 'created an invitation',
   'workspace.invite_revoke': 'withdrew an invitation', 'workspace.join': 'joined', 'workspace.member_update': 'changed a member',
   'workspace.member_remove': 'removed a member', 'workspace.leave': 'left', 'workspace.transfer': 'transferred ownership',
+  'brand.create': 'added a brand', 'brand.delete': 'deleted a brand',
+  'post.schedule': 'scheduled a post', 'post.queue': 'queued a post', 'post.delete': 'deleted a post',
+  'workflow.create': 'saved a workflow', 'workflow.delete': 'deleted a workflow', 'workflow.run': 'started a workflow',
+  'workflow.approve': 'approved a workflow step', 'workflow.reject': 'rejected a workflow step', 'workflow.cancel': 'cancelled a workflow run',
 };
 
 function Members({ ws, onChanged }: { ws: Workspace; onChanged: () => void }) {
@@ -210,7 +214,7 @@ function TeamDetail({ ws }: { ws: Workspace }) {
         <section className="card p-5">
           <h2 className="heading mb-3 text-lg">Activity</h2>
           <ul className="max-h-72 space-y-1.5 overflow-y-auto text-sm">
-            {activity.map((a) => <li key={a.id} className="flex justify-between gap-3"><span>{a.by} {ACTION[a.action] ?? a.action}</span><span className="shrink-0 text-muted">{relativeTime(a.at)}</span></li>)}
+            {activity.map((a) => <li key={a.id} className="flex justify-between gap-3"><span>{a.by} {ACTION[a.action] ?? 'made a change'}</span><span className="shrink-0 text-muted">{relativeTime(a.at)}</span></li>)}
           </ul>
         </section>
       )}
@@ -222,6 +226,11 @@ export default function TeamPage() {
   const toast = useToast();
   const { workspaces, current, error, select, reload } = useWorkspaces();
   const [creating, setCreating] = useState(false);
+  // Null until loaded, so Save cannot replace a name that is not on screen yet.
+  const [myName, setMyName] = useState<string | null>(null);
+  useEffect(() => {
+    api.get<{ displayName: string | null }>('/workspaces/profile').then((r) => r.ok && setMyName(r.data.displayName ?? ''));
+  }, []);
 
   async function create(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -233,7 +242,7 @@ export default function TeamPage() {
   }
   async function saveName(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const r = await api.put('/workspaces/profile', { displayName: String(new FormData(e.currentTarget).get('displayName')) });
+    const r = await api.put('/workspaces/profile', { displayName: myName });
     toast(r.ok ? 'ok' : 'error', r.ok ? 'Teammates will see this name.' : r.error.message);
   }
 
@@ -245,8 +254,8 @@ export default function TeamPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <WorkspaceSwitcher />
             <form onSubmit={saveName} className="flex items-end gap-2">
-              <Field label="Your name in teams" htmlFor="displayName" className="flex-1"><Input id="displayName" name="displayName" maxLength={60} placeholder="Shown to teammates" /></Field>
-              <Button type="submit" variant="secondary">Save</Button>
+              <Field label="Your name in teams" htmlFor="displayName" className="flex-1"><Input id="displayName" maxLength={60} placeholder="Shown to teammates" value={myName ?? ''} disabled={myName === null} onChange={(e) => setMyName(e.target.value)} /></Field>
+              <Button type="submit" variant="secondary" disabled={myName === null}>Save</Button>
             </form>
           </div>
           {current?.kind === 'team' ? <TeamDetail key={current.id} ws={current} /> : (

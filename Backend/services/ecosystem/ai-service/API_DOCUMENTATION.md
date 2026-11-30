@@ -154,6 +154,7 @@ may change; build integrations on `/api/v1`. Its groups:
 | `/catalog`, `/billing/catalogue` | Public model and price lists | anyone |
 | `/me`, `/credits`, `/billing`, `/generations`, `/uploads`, `/projects`, `/developer`, `/preferences`, `/models/select`, `/reports` | The signed-in person | owner of the data |
 | `/workspaces` | Teams, members, invitations, dashboard, activity | by role |
+| `/workspaces/profile` | Read (GET) or set (PUT) the name teammates see | signed in |
 | `/workspaces/{id|personal}/…` | `brands`, `snippets`, `files`, `folders`, `platforms`, `posts`, `queues`, `social-accounts`, `hashtag-sets`, `workflow-templates`, `workflows`, `runs` | members; viewers read only; a stranger gets 404 |
 | `/admin` | Staff | central `ai` business grant |
 

@@ -21,6 +21,7 @@ afterAll(() => db.pool.end());
 const as = (t) => ({
     get: (url) => request(app).get(url).set('Authorization', t),
     post: (url, body) => request(app).post(url).set('Authorization', t).send(body),
+    put: (url, body) => request(app).put(url).set('Authorization', t).send(body),
     patch: (url, body) => request(app).patch(url).set('Authorization', t).send(body),
     delete: (url) => request(app).delete(url).set('Authorization', t),
 });
@@ -51,6 +52,14 @@ beforeAll(async () => {
 });
 
 describe('membership and roles', () => {
+    // The team page fills its name field from this, so Save cannot blank a name the user never saw.
+    test('the saved team name can be read back', async () => {
+        await as(OWNER).put('/v1/workspaces/profile', { displayName: 'Priya' }).expect(200);
+        expect((await as(OWNER).get('/v1/workspaces/profile').expect(200)).body.data).toEqual({ displayName: 'Priya' });
+        expect((await as(OUTSIDER).get('/v1/workspaces/profile').expect(200)).body.data).toEqual({ displayName: null });
+        await as(OWNER).put('/v1/workspaces/profile', { displayName: '' }).expect(200);
+    });
+
     test('everyone has a personal workspace', async () => {
         const list = (await as(OUTSIDER).get('/v1/workspaces').expect(200)).body.data;
         expect(list).toEqual([expect.objectContaining({ kind: 'personal', role: 'owner' })]);
