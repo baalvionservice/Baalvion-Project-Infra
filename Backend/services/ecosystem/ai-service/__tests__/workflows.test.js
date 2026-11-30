@@ -214,4 +214,14 @@ describe('running', () => {
         await drain();
         expect((await view(r.id)).status).toBe('canceled');
     });
+
+    // The run page offers Approve for any step that still says it is waiting.
+    test('a cancelled run has no step still waiting or working', async () => {
+        const f = await create(TEMPLATES.find((t) => t.id === 'announcement').definition);
+        const r = await run(f.id, { inputs: { headline: 'a', detail: 'b', picture: picture.id } });
+        await drain();
+        expect((await view(r.id)).steps[1].status).toBe('waiting');
+        const after = (await as(USER).post(`${W}/runs/${r.id}/cancel`).expect(200)).body.data;
+        expect(after.steps.map((x) => x.status)).toEqual(['succeeded', 'pending', 'pending']);
+    });
 });

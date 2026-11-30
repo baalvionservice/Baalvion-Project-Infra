@@ -191,8 +191,10 @@ async function presentRun(r, withSteps = true) {
     const { rows } = await db.query('SELECT * FROM workflow_run_steps WHERE run_id = $1 ORDER BY position', [r.id]);
     const outputIds = rows.flatMap((s) => (s.output?.files || []).filter((x) => x.type === 'output').map((x) => x.jobId));
     const outputs = await jobs.outputsFor(outputIds);
+    // A cancelled run leaves its current step as it was. Nothing is waiting or working on it any more.
+    const stepStatus = (s) => (r.status === 'canceled' && (s.status === 'waiting' || s.status === 'running') ? 'pending' : s.status);
     out.steps = rows.map((s) => ({
-        position: s.position, key: s.step_key, type: s.type, name: s.name, status: s.status, attempt: s.attempt, jobId: s.job_id,
+        position: s.position, key: s.step_key, type: s.type, name: s.name, status: stepStatus(s), attempt: s.attempt, jobId: s.job_id,
         message: s.type === 'approval' ? r.definition.steps[s.position]?.config.message : undefined,
         text: s.output?.text ?? null,
         postId: s.output?.postId ?? null,
