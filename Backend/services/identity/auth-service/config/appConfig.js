@@ -159,6 +159,9 @@ module.exports = {
         siteSlug: process.env.AUTH_SITE_SLUG || process.env.CMS_WEBSITE_SLUG || '',
         cmsBaseUrl: process.env.CMS_BASE_URL || process.env.CMS_INTERNAL_URL || 'http://localhost:3011/api/v1',
         stateTtlMs: Number(process.env.OAUTH_STATE_TTL_MS || 10 * 60 * 1000),
+        // Further sites that sign in through the auth-gateway, as exact origins, e.g.
+        // https://ai.baalvion.com. A site not listed here cannot be returned to.
+        gatewayAppOrigins: String(process.env.OAUTH_GATEWAY_APP_ORIGINS || '').split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean),
         google: {
             clientId: process.env.GOOGLE_OAUTH_CLIENT_ID || '',
             clientSecret: process.env.GOOGLE_OAUTH_CLIENT_SECRET || '',

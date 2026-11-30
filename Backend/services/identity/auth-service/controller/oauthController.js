@@ -34,29 +34,37 @@ const CLIENT_ERROR_CODES = new Set([
   'oauth_no_email', 'oauth_no_id', 'account_disabled', 'org_suspended', 'mfa_required',
 ]);
 
-function fail(res, returnTo, code) {
+function fail(res, returnTo, code, base = APP_URL) {
   const safe = CLIENT_ERROR_CODES.has(code) ? code : 'login_failed';
   const path = safePath(returnTo);
   const sep = path.includes('?') ? '&' : '?';
-  res.redirect(`${APP_URL}${path}${sep}oauth_error=${encodeURIComponent(safe)}`);
+  res.redirect(`${base}${path}${sep}oauth_error=${encodeURIComponent(safe)}`);
 }
 
 // Success → back to the (public) return page with an `oauth=ok` marker. The refresh
 // cookie is set; the page forwards to the member area, which restores the session once
 // (avoids a double /refresh that would trip refresh-token rotation/reuse detection).
-function succeed(res, returnTo) {
+function succeed(res, returnTo, base = APP_URL) {
   const path = safePath(returnTo);
   const sep = path.includes('?') ? '&' : '?';
-  res.redirect(`${APP_URL}${path}${sep}oauth=ok`);
+  res.redirect(`${base}${path}${sep}oauth=ok`);
 }
 
 module.exports = {
+  // Which sign-in buttons a site should show.
+  providers: async (_req, res) => {
+    res.json({ success: true, data: { google: await oauth.isConfigured('google').catch(() => false) } });
+  },
+
   start: async (req, res) => {
     const returnTo = safePath(req.query.returnTo);
+    // Only a listed site is ever returned to; anything else falls back to the default one.
+    const app = oauth.gatewayApp(req.query.app);
+    const base = app || APP_URL;
     try {
       const provider = String(req.params.provider || '').toLowerCase();
-      if (!oauth.isSupportedProvider(provider)) return fail(res, returnTo, 'unsupported_provider');
-      if (!(await oauth.isConfigured(provider))) return fail(res, returnTo, 'provider_not_configured');
+      if (!oauth.isSupportedProvider(provider)) return fail(res, returnTo, 'unsupported_provider', base);
+      if (!(await oauth.isConfigured(provider))) return fail(res, returnTo, 'provider_not_configured', base);
 
       const nonce = crypto.randomBytes(24).toString('hex');
       const pkce = oauth.createPkce();
@@ -66,22 +74,23 @@ module.exports = {
       // the original site. Round-tripped through the tx cookie, same as returnTo.
       const brand = brandFromRequest(req);
       // Options inlined (not via a helper) so the httpOnly/secure flags are statically visible.
-      res.cookie(TX_COOKIE, oauth.encodeTx({ nonce, provider, verifier: pkce.verifier, returnTo, brand }), {
+      res.cookie(TX_COOKIE, oauth.encodeTx({ nonce, provider, verifier: pkce.verifier, returnTo, brand, app }), {
         httpOnly: true,
         secure: config.env === 'production',
         sameSite: 'lax',
         maxAge: config.oauth.stateTtlMs,
         path: '/',
       });
-      return res.redirect(await oauth.authorizeUrl(provider, { state: nonce, codeChallenge: pkce.challenge }));
+      return res.redirect(await oauth.authorizeUrl(provider, { state: nonce, codeChallenge: pkce.challenge, app }));
     } catch (e) {
       logger.error('[oauth] start: ' + (e && e.message));
-      return fail(res, returnTo, 'start_failed');
+      return fail(res, returnTo, 'start_failed', base);
     }
   },
 
   callback: async (req, res) => {
     let returnTo = '/';
+    let base = APP_URL;
     try {
       const provider = String(req.params.provider || '').toLowerCase();
       if (!oauth.isSupportedProvider(provider)) return fail(res, returnTo, 'unsupported_provider');
@@ -89,21 +98,24 @@ module.exports = {
       const tx = oauth.decodeTx(req.cookies && req.cookies[TX_COOKIE]);
       res.clearCookie(TX_COOKIE, { path: '/' });
       if (tx && tx.returnTo) returnTo = safePath(tx.returnTo);
+      // Checked again: the cookie came back from the browser.
+      const app = oauth.gatewayApp(tx && tx.app);
+      base = app || APP_URL;
 
-      if (req.query.error) return fail(res, returnTo, 'provider_denied');
-      if (!tx || tx.provider !== provider) return fail(res, returnTo, 'invalid_state');
-      if (!req.query.state || req.query.state !== tx.nonce) return fail(res, returnTo, 'state_mismatch');
-      if (!req.query.code) return fail(res, returnTo, 'missing_code');
+      if (req.query.error) return fail(res, returnTo, 'provider_denied', base);
+      if (!tx || tx.provider !== provider) return fail(res, returnTo, 'invalid_state', base);
+      if (!req.query.state || req.query.state !== tx.nonce) return fail(res, returnTo, 'state_mismatch', base);
+      if (!req.query.code) return fail(res, returnTo, 'missing_code', base);
 
       const ctx = { ipAddress: req.ip, userAgent: req.headers['user-agent'], brand: tx.brand };
-      const profile = await oauth.exchangeAndFetchProfile(provider, { code: req.query.code, codeVerifier: tx.verifier });
+      const profile = await oauth.exchangeAndFetchProfile(provider, { code: req.query.code, codeVerifier: tx.verifier, app });
       const result = await oauth.loginWithProfile(profile, ctx);
       setRefresh(res, result.refreshToken);
-      return succeed(res, returnTo);
+      return succeed(res, returnTo, base);
     } catch (e) {
       logger.error('[oauth] callback: ' + (e && e.message));
       const code = e && e.code ? String(e.code).toLowerCase() : 'login_failed';
-      return fail(res, returnTo, code);
+      return fail(res, returnTo, code, base);
     }
   },
 };

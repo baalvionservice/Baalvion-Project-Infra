@@ -60,7 +60,16 @@ export function IdentityProvider({ children }: { children: React.ReactNode }) {
     setEmail(null);
   }, []);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    // Coming back from Google: the session cookie is new and the marker is not there yet.
+    const url = new URL(window.location.href);
+    const returned = url.searchParams.get('oauth') === 'ok';
+    if (returned) {
+      url.searchParams.delete('oauth');
+      window.history.replaceState(null, '', url);
+    }
+    void refresh(returned);
+  }, [refresh]);
 
   const value = useMemo(() => ({ status, email, me, accountError, refresh, signOut }), [status, email, me, accountError, refresh, signOut]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

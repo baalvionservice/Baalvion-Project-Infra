@@ -48,16 +48,19 @@ async function isConfigured(provider) {
   return !!(await resolveClient(provider));
 }
 
-const redirectUri = (provider) =>
-  `${String(config.oauth.publicBaseUrl).replace(/\/$/, '')}/auth-bff/oauth/${provider}/callback`;
+// `app` is a gateway site from the allow-list; its callback goes through the gateway's /auth routes.
+const gatewayApp = (app) => (typeof app === 'string' && config.oauth.gatewayAppOrigins.includes(app) ? app : null);
+const redirectUri = (provider, app) => (gatewayApp(app)
+  ? `${app}/auth-bff/auth/oauth/${provider}/callback`
+  : `${String(config.oauth.publicBaseUrl).replace(/\/$/, '')}/auth-bff/oauth/${provider}/callback`);
 
-async function authorizeUrl(provider, { state, codeChallenge } = {}) {
+async function authorizeUrl(provider, { state, codeChallenge, app } = {}) {
   const c = await resolveClient(provider);
   if (!c) throw new AppError('OAUTH_NOT_CONFIGURED', 'Provider is not configured', 400);
-  return providers.buildAuthorizeUrl(provider, { clientId: c.clientId, redirectUri: redirectUri(provider), state, codeChallenge });
+  return providers.buildAuthorizeUrl(provider, { clientId: c.clientId, redirectUri: redirectUri(provider, app), state, codeChallenge });
 }
 
-async function exchangeCode(provider, { code, codeVerifier } = {}) {
+async function exchangeCode(provider, { code, codeVerifier, app } = {}) {
   const c = await resolveClient(provider);
   if (!c) throw new AppError('OAUTH_NOT_CONFIGURED', 'Provider is not configured', 400);
   const ep = providers.ENDPOINTS[provider];
@@ -65,7 +68,7 @@ async function exchangeCode(provider, { code, codeVerifier } = {}) {
     client_id: c.clientId,
     client_secret: c.clientSecret,
     code,
-    redirect_uri: redirectUri(provider),
+    redirect_uri: redirectUri(provider, app),
     grant_type: 'authorization_code',
   });
   if (codeVerifier && (provider === 'google' || provider === 'facebook' || provider === 'discord')) body.set('code_verifier', codeVerifier);
@@ -107,8 +110,8 @@ async function fetchProfile(provider, accessToken) {
   return profile;
 }
 
-async function exchangeAndFetchProfile(provider, { code, codeVerifier } = {}) {
-  return fetchProfile(provider, await exchangeCode(provider, { code, codeVerifier }));
+async function exchangeAndFetchProfile(provider, { code, codeVerifier, app } = {}) {
+  return fetchProfile(provider, await exchangeCode(provider, { code, codeVerifier, app }));
 }
 
 /**
@@ -133,7 +136,14 @@ async function loginWithProfile(profile, { ipAddress, userAgent, brand } = {}) {
         patch.oauth_provider_id = profile.providerUserId;
       }
       if (!user.avatar_url && profile.avatarUrl) patch.avatar_url = profile.avatarUrl;
-      if (!user.email_verified_at) patch.email_verified_at = new Date();
+      if (!user.email_verified_at) {
+        patch.email_verified_at = new Date();
+        // Nobody had proved this address until now, so whoever set the password may not be its
+        // owner. Keeping it would let someone register another person's email and wait for them to
+        // arrive through the provider. The password stops working and open sessions end.
+        patch.password_hash = await password.hash('oauth-link:' + crypto.randomBytes(24).toString('hex'));
+        await sessionRepo.revokeAllForUser(user.id);
+      }
       if (Object.keys(patch).length) await db.User.update(patch, { where: { id: user.id } });
     }
   }
@@ -206,6 +216,7 @@ module.exports = {
   decodeTx: providers.decodeTx,
   isConfigured,
   redirectUri,
+  gatewayApp,
   authorizeUrl,
   exchangeAndFetchProfile,
   loginWithProfile,

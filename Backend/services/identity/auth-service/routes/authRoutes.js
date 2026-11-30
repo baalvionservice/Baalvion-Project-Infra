@@ -53,6 +53,7 @@ const router = express.Router();
 
 // Social login (Google / Facebook) — public; the browser is redirected to the provider
 // and back. See controller/oauthController.js + service/oauthLogin.js.
+router.get('/oauth-providers',           oauthCtrl.providers);
 router.get('/oauth/:provider/start',    oauthCtrl.start);
 router.get('/oauth/:provider/callback', oauthCtrl.callback);
 
