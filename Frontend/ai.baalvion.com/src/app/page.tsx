@@ -9,6 +9,7 @@ import { Faq, faqJsonLd } from '@/components/site/faq';
 import { Code } from '@/components/site/code';
 import { PixelField } from '@/components/art/pixel-field';
 import { CategoryArt } from '@/components/art/category-art';
+import { ErasedNotice } from '@/components/site/erased-notice';
 import { PUBLIC_API_BASE } from '@/lib/api/public-base';
 import { families } from '@/lib/models';
 import { SITE } from '@/lib/site';
@@ -51,6 +52,8 @@ export default async function HomePage() {
         { '@context': 'https://schema.org', '@type': 'WebApplication', name: SITE.name, url: SITE.url, applicationCategory: 'MultimediaApplication', operatingSystem: 'Web', publisher: { '@type': 'Organization', name: SITE.legalName } },
         faqJsonLd(FAQS),
       ]) }} />
+
+      <ErasedNotice />
 
       {/* Hero */}
       <section className="relative overflow-hidden bg-ink text-paper">

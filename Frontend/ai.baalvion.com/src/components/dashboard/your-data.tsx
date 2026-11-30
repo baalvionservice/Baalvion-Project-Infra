@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Download, Trash2 } from 'lucide-react';
 import { api } from '@/lib/api/client';
 import { download } from '@/lib/download';
@@ -12,7 +11,6 @@ const PHRASE = 'DELETE MY DATA';
 
 export function YourData() {
   const toast = useToast();
-  const router = useRouter();
   const { signOut } = useIdentity();
   const [exporting, setExporting] = useState(false);
   const [open, setOpen] = useState(false);
@@ -35,7 +33,9 @@ export function YourData() {
     if (!r.ok) return setError(r.error.message);
     setOpen(false);
     await signOut();
-    router.push('/?erased=1');
+    // A full page load: signing out makes the dashboard send people to sign in, which would win
+    // over a soft navigation and leave them with no word that the deletion worked.
+    window.location.assign('/?erased=1');
   }
 
   return (

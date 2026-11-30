@@ -7,7 +7,7 @@ import { api } from '@/lib/api/client';
 import { Button, EmptyState, ErrorState, LoadingState, PageHeader, useToast } from '@/components/ui';
 import { OutputGrid, type GridItem } from '@/components/dashboard/output-grid';
 
-interface ProjectDetail { id: string; name: string; description: string | null; items: GridItem[] }
+interface ProjectDetail { id: string; name: string; description: string | null; items: GridItem[]; can: { edit: boolean; delete: boolean } }
 
 export default function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -34,9 +34,9 @@ export default function ProjectDetailPage() {
   if (!p) return <LoadingState rows={3} />;
   return (
     <>
-      <PageHeader eyebrow="Project" title={p.name} description={p.description ?? undefined} actions={<Button variant="danger" size="sm" onClick={del}><Trash2 className="h-4 w-4" /> Delete project</Button>} />
-      {p.items.length === 0 ? <EmptyState title="This project is empty" body="Use the folder button on any result to add it here." />
-        : <OutputGrid items={p.items} action={(it) => <button type="button" onClick={() => remove(it.id)} className="focus-ring rounded-md p-1.5 text-muted hover:text-foreground" aria-label="Remove from project"><X className="h-4 w-4" /></button>} />}
+      <PageHeader eyebrow="Project" title={p.name} description={p.description ?? undefined} actions={p.can.delete ? <Button variant="danger" size="sm" onClick={del}><Trash2 className="h-4 w-4" /> Delete project</Button> : undefined} />
+      {p.items.length === 0 ? <EmptyState title="This project is empty" body={p.can.edit ? 'Use the folder button on any result to add it here.' : 'Nothing has been added yet.'} />
+        : <OutputGrid items={p.items} action={p.can.edit ? (it) => <button type="button" onClick={() => remove(it.id)} className="focus-ring rounded-md p-1.5 text-muted hover:text-foreground" aria-label="Remove from project"><X className="h-4 w-4" /></button> : undefined} />}
     </>
   );
 }

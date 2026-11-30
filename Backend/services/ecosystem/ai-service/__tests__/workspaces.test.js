@@ -180,6 +180,14 @@ describe('shared projects', () => {
         expect((await as(VIEWER).get('/v1/projects').expect(200)).body.data.map((x) => x.id)).toContain(p.id);
         expect((await as(OUTSIDER).get('/v1/projects').expect(200)).body.data).toEqual([]);
         await as(OUTSIDER).post('/v1/projects', { name: 'sneak', workspaceId: team }).expect(404);
+        // The project page shows a change button only where the server would allow the change.
+        const can = async (who) => (await as(who).get(`/v1/projects/${p.id}`).expect(200)).body.data.can;
+        expect(await can(VIEWER)).toEqual({ edit: false, delete: false });
+        expect(await can(EDITOR)).toEqual({ edit: true, delete: true });
+        expect(await can(OWNER)).toEqual({ edit: true, delete: true });
+        const theirs = (await as(OWNER).post('/v1/projects', { name: 'Owner only', workspaceId: team }).expect(201)).body.data;
+        expect((await as(EDITOR).get(`/v1/projects/${theirs.id}`).expect(200)).body.data.can).toEqual({ edit: true, delete: false });
+        await as(EDITOR).delete(`/v1/projects/${theirs.id}`).expect(403);
     });
 });
 

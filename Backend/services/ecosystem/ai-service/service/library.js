@@ -65,7 +65,11 @@ async function getProject(userId, projectId) {
         modelId: r.model_id, prompt: r.input?.params?.prompt || null, addedAt: r.added_at,
         url: r.storage_key ? await storage.signedUrl(r.storage_key) : null,
     })));
-    return { id: p.id, name: p.name, description: p.description, workspaceId: p.workspace_id, createdAt: p.created_at, updatedAt: p.updated_at, items };
+    // The same rules updateProject and deleteProject apply, so the page offers only what will work.
+    const role = p.workspace_id ? (await workspaces.access(userId, p.workspace_id, 'read')).role : 'owner';
+    const edit = workspaces.atLeast(role, 'editor');
+    const can = { edit, delete: edit && (!p.workspace_id || p.user_id === userId || workspaces.atLeast(role, 'admin')) };
+    return { id: p.id, name: p.name, description: p.description, can, workspaceId: p.workspace_id, createdAt: p.created_at, updatedAt: p.updated_at, items };
 }
 
 async function ownedOutput(userId, outputId) {
