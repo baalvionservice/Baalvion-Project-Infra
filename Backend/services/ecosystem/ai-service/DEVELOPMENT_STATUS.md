@@ -52,6 +52,15 @@ See also [roadmap](PRODUCT_ROADMAP.md), [security review](SECURITY_REVIEW.md),
 | Email (invites, receipts, finished jobs) | notification-service | Invite links are copied by hand; in-app notifications |
 | Benchmarks | `models.quality_score` and `quality_source` | Quality ranked by catalogue tier, and says so |
 
+## Six more providers (2026-11-30, branch `feat/ai-more-providers`)
+
+OpenAI, Google AI, Runway, Stability AI, Black Forest Labs and ElevenLabs: connectors, 29 models
+(all switched off), keys in the console or environment. Providers that return the file in the same
+request run beside the worker loop; a worker that dies mid-call refunds the job and never resends
+it. 53 tests against stand-ins in the documented shapes; ai-service 405 tests in 20 suites.
+**No real call has been made to any of them.** Details and open points:
+[providers](PROVIDER_INTEGRATION_STATUS.md).
+
 ## Payments and key connection (2026-11-30, branch `feat/ai-payments-connect`)
 
 Added, and tested only against a stand-in Razorpay (no real Razorpay or provider call was made):

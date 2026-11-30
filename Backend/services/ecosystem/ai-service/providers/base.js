@@ -16,27 +16,60 @@ class ProviderError extends Error {
 
 const NEVER_REACHED = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'UND_ERR_CONNECT_TIMEOUT']);
 
-async function request(name, method, url, { headers = {}, body, timeoutMs = 20_000, origin } = {}) {
+// `form` sends multipart instead of JSON. With `binary`, a reply that is not JSON comes back as bytes.
+async function request(name, method, url, { headers = {}, body, form, binary = false, timeoutMs = 20_000, origin } = {}) {
     const target = new URL(url);
     // Status and result URLs come back from the provider; never send our key to another host.
     if (origin && target.origin !== new URL(origin).origin) throw new ProviderError(`refusing non-${name} URL ${target.origin}`);
     let res;
+    let bytes = null;
+    let text = '';
     try {
         res = await fetch(target, {
             method,
             headers: { Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}), ...headers },
-            body: body ? JSON.stringify(body) : undefined,
+            body: form || (body ? JSON.stringify(body) : undefined),
             redirect: 'error',
             signal: AbortSignal.timeout(timeoutMs),
         });
+        if (binary && res.ok && !/json/i.test(res.headers.get('content-type') || '')) bytes = Buffer.from(await res.arrayBuffer());
+        else text = await res.text();
     } catch (err) {
-        const reached = !NEVER_REACHED.has(err.cause?.code);
-        throw new ProviderError(`${name} unreachable: ${err.message}`, { retryable: true, code: 'PROVIDER_UNREACHABLE', accepted: reached ? 'unknown' : false });
+        // Once a reply has started, the provider certainly took the work.
+        const reached = Boolean(res) || !NEVER_REACHED.has(err.cause?.code);
+        throw new ProviderError(`${name} unreachable: ${err.message}`, { retryable: !res, code: 'PROVIDER_UNREACHABLE', accepted: reached ? 'unknown' : false });
     }
-    const text = await res.text();
     let json;
     try { json = text ? JSON.parse(text) : null; } catch { json = null; }
-    return { ok: res.ok, status: res.status, json, text, headers: res.headers };
+    return { ok: res.ok, status: res.status, json, text, bytes, headers: res.headers };
+}
+
+// An input file, as bytes. `url` is one we made ourselves: a data URI or our own signed link.
+async function loadMedia(url, { maxBytes } = {}) {
+    let buffer;
+    let type;
+    const data = /^data:([^;,]+);base64,(.*)$/s.exec(url);
+    if (data) {
+        [, type] = data;
+        buffer = Buffer.from(data[2], 'base64');
+    } else {
+        const res = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(60_000) });
+        if (!res.ok) throw new ProviderError(`could not read the input file (${res.status})`, { code: 'PROVIDER_ERROR' });
+        type = res.headers.get('content-type') || 'application/octet-stream';
+        buffer = Buffer.from(await res.arrayBuffer());
+    }
+    if (maxBytes && buffer.length > maxBytes) {
+        throw new ProviderError(`input file is ${buffer.length} bytes; this provider takes at most ${maxBytes}`, { code: 'PROVIDER_REJECTED_INPUT' });
+    }
+    return { buffer, type, base64: buffer.toString('base64'), blob: new Blob([buffer], { type }) };
+}
+
+// What a provider's refusal means for the job. 429, other 4xx and 503 certainly did not take the
+// work; other server errors may have.
+function refusal(name, status, detail, code = classify(status, detail), { retryable = status === 429 || status === 503 } = {}) {
+    return new ProviderError(`${name} ${status}: ${String(detail).slice(0, 400)}`, {
+        status, code, retryable, accepted: status < 500 || status === 503 ? false : 'unknown',
+    });
 }
 
 function classify(status, detail = '') {
@@ -47,4 +80,4 @@ function classify(status, detail = '') {
     return 'PROVIDER_ERROR';
 }
 
-module.exports = { ProviderError, request, classify };
+module.exports = { ProviderError, request, classify, loadMedia, refusal };

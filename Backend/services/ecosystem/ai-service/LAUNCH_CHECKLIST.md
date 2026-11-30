@@ -31,6 +31,7 @@ server's environment file.
 | 18 | Written permission from fal.ai to serve our customers (web app, developer API) | PENDING, blocks launch |
 | 19 | Replicate account and token, then its written permission | PENDING |
 | 20 | Runware account and key, then its written permission | PENDING |
+| 20a | OpenAI, Google AI, Runway, Stability AI, Black Forest Labs, ElevenLabs: account, key, one test run per model, terms read and written permission | PENDING |
 | 21 | Open items in [SECURITY_REVIEW.md](SECURITY_REVIEW.md) marked "before launch" | PENDING, blocks launch |
 | 22 | Publishing access from Meta, Google/YouTube, TikTok, LinkedIn, X, Pinterest (each reviews separately; start early) | WAITING ON OWNER |
 | 23 | Malware scanner (clamd) running | PENDING |

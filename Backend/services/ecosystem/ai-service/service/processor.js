@@ -144,6 +144,51 @@ const context = async (job) => {
 
 const timedOut = (job) => Date.now() - new Date(job.created_at).getTime() > config.worker.jobTimeoutMin * 60_000;
 
+// A provider that answers with the result itself gives us no id to ask about later. The job is
+// marked as sent before the call, so a worker that dies midway refunds it instead of sending it
+// again, and the call runs beside the loop so a long one holds nothing else up.
+const direct = new Set();
+const idle = () => Promise.all([...direct]);
+
+function runDirect(job, adapter, request) {
+    const task = (async () => {
+        try {
+            const result = await adapter.submit(request);
+            try {
+                await complete(job, result);
+            } catch (err) {
+                // The reply cannot be asked for again.
+                console.error(`[ai-worker] finalise failed job=${job.id}`, err.message);
+                await fail(job, 'FINALISE_FAILED', 'The result could not be saved. Your credits have been returned.');
+            }
+        } catch (err) {
+            await submitFailed(job, err);
+        }
+    })().catch((err) => console.error(`[ai-worker] job=${job.id} unexpected`, err)).finally(() => direct.delete(task));
+    direct.add(task);
+}
+
+async function submitFailed(job, err) {
+    // Our own failure (database, bug), not the provider's: never report it as a provider error.
+    if (!(err instanceof adapters.ProviderError)) {
+        console.error(JSON.stringify({ evt: 'generation.internal_error', jobId: job.id, msg: err.message }));
+        return fail(job, 'INTERNAL_ERROR', 'Something went wrong on our side. Your credits have been returned.');
+    }
+    const providerFault = !REQUEST_FAULTS.has(err.code);
+    if (providerFault) await providerStore.recordFailure(job.provider, err.message);
+    console.error(JSON.stringify({ evt: err.code === 'PROVIDER_ACCOUNT_BLOCKED' ? 'provider.account_blocked' : 'provider.submit_failed', provider: job.provider, jobId: job.id, msg: err.message }));
+
+    // Only work the provider certainly did not take may be resent or moved elsewhere.
+    if (err.accepted === false) {
+        if (FAILOVER_CODES.has(err.code) && (await failover(job, err.code))) return;
+        const attempts = job.attempts + 1;
+        if (err.retryable && attempts < config.worker.maxSubmitAttempts) {
+            return reschedule(job.id, backoffMs(attempts), { status: 'queued', attempts, error_message: String(err.message).slice(0, 500) });
+        }
+    }
+    return fail(job, err.code, USER_MESSAGE[err.code] || 'The provider could not start this generation.', { providerError: providerFault });
+}
+
 async function submit(job) {
     const { model, provider, adapter, creds } = await context(job);
     if (!model) return fail(job, 'MODEL_REMOVED', 'This model is no longer offered.');
@@ -167,15 +212,26 @@ async function submit(job) {
         media[name] = { url: await storage.providerUrl(row.storage_key, row.content_type), width: row.width, height: row.height };
     }
 
+    const request = {
+        model,
+        input: engine.buildInput(model, job.input.params, media),
+        webhookUrl: config.webhookBase ? adapter.webhookUrl(config.webhookBase, job) : undefined,
+        creds,
+        timeoutMs: provider.timeout_ms,
+        jobTimeoutSec: config.worker.jobTimeoutMin * 60,
+    };
+    if (adapter.direct) {
+        // "running", so it cannot be cancelled: the provider is already working on it.
+        const { rowCount } = await db.query(
+            `UPDATE generation_jobs SET status = 'running', provider_request_id = $2, submitted_at = now(), attempts = attempts + 1,
+                locked_until = now() + make_interval(secs => $3), updated_at = now() WHERE id = $1 AND status = 'queued'`,
+            [job.id, `direct:${job.id}:${job.attempts + 1}`, LEASE_SEC],
+        );
+        if (rowCount) runDirect({ ...job, status: 'running' }, adapter, request);
+        return;
+    }
     try {
-        const r = await adapter.submit({
-            model,
-            input: engine.buildInput(model, job.input.params, media),
-            webhookUrl: config.webhookBase ? adapter.webhookUrl(config.webhookBase, job) : undefined,
-            creds,
-            timeoutMs: provider.timeout_ms,
-            jobTimeoutSec: config.worker.jobTimeoutMin * 60,
-        });
+        const r = await adapter.submit(request);
         const sent = {
             provider_request_id: r.requestId, provider_status_url: r.statusUrl,
             provider_response_url: r.responseUrl, provider_cancel_url: r.cancelUrl,
@@ -185,24 +241,7 @@ async function submit(job) {
             await adapter.cancel({ ...job, ...sent }, creds).catch((err) => console.warn(`[ai-worker] could not cancel at provider job=${job.id}: ${err.message}`));
         }
     } catch (err) {
-        // Our own failure (database, bug), not the provider's: never report it as a provider error.
-        if (!(err instanceof adapters.ProviderError)) {
-            console.error(JSON.stringify({ evt: 'generation.internal_error', jobId: job.id, msg: err.message }));
-            return fail(job, 'INTERNAL_ERROR', 'Something went wrong on our side. Your credits have been returned.');
-        }
-        const providerFault = !REQUEST_FAULTS.has(err.code);
-        if (providerFault) await providerStore.recordFailure(job.provider, err.message);
-        console.error(JSON.stringify({ evt: err.code === 'PROVIDER_ACCOUNT_BLOCKED' ? 'provider.account_blocked' : 'provider.submit_failed', provider: job.provider, jobId: job.id, msg: err.message }));
-
-        // Only work the provider certainly did not take may be resent or moved elsewhere.
-        if (err.accepted === false) {
-            if (FAILOVER_CODES.has(err.code) && (await failover(job, err.code))) return;
-            const attempts = job.attempts + 1;
-            if (err.retryable && attempts < config.worker.maxSubmitAttempts) {
-                return reschedule(job.id, backoffMs(attempts), { attempts, error_message: String(err.message).slice(0, 500) });
-            }
-        }
-        return fail(job, err.code, USER_MESSAGE[err.code] || 'The provider could not start this generation.', { providerError: providerFault });
+        await submitFailed(job, err);
     }
 }
 
@@ -229,7 +268,14 @@ async function storeOutputs(job, parsed, adapter, creds) {
                 continue;
             }
             const file = path.join(dir, String(i));
-            const size = await storage.fetchToFile(out.url, file, { allowHost: adapter.outputHost, headers: adapter.outputHeaders(creds) });
+            let size;
+            if (out.data) {
+                if (out.data.length > config.storage.maxOutputBytes) throw new Error('output too large');
+                await fs.writeFile(file, out.data);
+                size = out.data.length;
+            } else {
+                size = await storage.fetchToFile(out.url, file, { allowHost: adapter.outputHost, headers: adapter.outputHeaders(creds) });
+            }
             const head = await headOf(file);
             const detected = sniff(head);
             const contentType = detected?.type || out.contentType || 'application/octet-stream';
@@ -248,7 +294,8 @@ async function complete(job, inline = null) {
     const { model, adapter, creds } = await context(job);
     if (!model) return fail(job, 'MODEL_REMOVED', 'This model is no longer offered.');
     const result = inline ?? (await adapter.result(job, creds));
-    const parsed = engine.parseOutput(model, result || {});
+    // A direct provider hands over the files; the others are described by the model's output map.
+    const parsed = result?.files || engine.parseOutput(model, result || {});
     if (engine.allBlocked(model, result || {}, parsed)) return fail(job, 'CONTENT_BLOCKED', 'The result was blocked by the safety filter.');
     if (!parsed.length) return fail(job, 'EMPTY_RESULT', 'The model returned no output. This can happen when a safety filter blocks the result.', { providerError: true });
 
@@ -303,6 +350,8 @@ async function complete(job, inline = null) {
 async function poll(job) {
     const { provider, adapter, creds } = await context(job);
     if (!adapter) return fail(job, 'PROVIDER_NOT_CONFIGURED', 'The generation provider is not available.');
+    // Only reached once the lease has run out: the worker that was waiting for the reply is gone.
+    if (adapter.direct) return fail(job, 'RESULT_LOST', 'We lost the connection while the model was working. Your credits have been returned.', { providerError: true });
     if (timedOut(job)) {
         await adapter.cancel(job, creds).catch(() => {});
         await providerStore.recordFailure(job.provider, 'generation timed out');
@@ -402,4 +451,4 @@ async function deliverWebhooks(limit = 20) {
     return rows.length;
 }
 
-module.exports = { runOnce, process, claim, complete, fail, deliverWebhooks };
+module.exports = { runOnce, process, claim, complete, fail, deliverWebhooks, idle };

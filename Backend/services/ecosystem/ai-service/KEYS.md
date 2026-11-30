@@ -33,14 +33,23 @@ pay for credits they cannot use. Nothing in the code stops this.
 
 ## AI providers
 
-Three have adapters. Only fal.ai is needed to launch; it is also the only one with video, audio
-and 3D.
+Nine have connectors. Only fal.ai is needed to launch.
 
-| Provider | Models listed | Keys |
-|---|---|---|
-| fal.ai | 16 (7 image, 4 video, 3 audio, 2 3D) | `FAL_KEY`; `FAL_BILLING_KEY` optional (balance and real cost) |
-| Replicate | 3 image | `REPLICATE_API_TOKEN` |
-| Runware | 5 image | `RUNWARE_API_KEY` |
+| Provider | Models listed | Setting | Priced |
+|---|---|---|---|
+| fal.ai | 16 (image, video, audio, 3D) | `FAL_KEY`; `FAL_BILLING_KEY` optional | 13 |
+| Replicate | 3 image | `REPLICATE_API_TOKEN` | 3 |
+| Runware | 5 image | `RUNWARE_API_KEY` | 5 |
+| OpenAI | 4 (image, editing, transcription) | `OPENAI_API_KEY` | none |
+| Google AI | 5 (image, editing, video, speech) | `GEMINI_API_KEY` | 2 |
+| Runway | 4 (video, image) | `RUNWAY_API_KEY` | 4 |
+| Stability AI | 8 (image, editing, upscale, audio, 3D) | `STABILITY_API_KEY` | 8 |
+| Black Forest Labs | 3 image | `BFL_API_KEY` | 3 |
+| ElevenLabs | 5 (speech, sound, music, transcription) | `ELEVENLABS_API_KEY` | 4 |
+
+Models from the six added on 2026-11-30 start **switched off**. A model with no price is one whose
+provider publishes no price per image, clip or second; after a test run, set a credit price in
+**Admin → Models**.
 
 Paste a key in **Admin → Providers → Set**. It is stored encrypted, used at once with no restart,
 and checked immediately with a free lookup. (The environment file also works, with a restart.)
@@ -53,6 +62,8 @@ card lists what is left:
 3. Record the provider's written permission to serve customers
    ([PROVIDER_INTEGRATION_STATUS.md](PROVIDER_INTEGRATION_STATUS.md) has the wording to send).
 4. Each model must also be switched on, priced and licence-reviewed.
+
+Before customers use a new provider, check the privacy policy covers sending their content to it.
 
 ## Server and storage
 

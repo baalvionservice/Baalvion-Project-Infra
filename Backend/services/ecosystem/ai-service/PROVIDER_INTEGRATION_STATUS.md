@@ -1,6 +1,6 @@
 # Provider integration status
 
-Last updated 2026-11-29. **No provider is production verified.** A provider is production verified
+Last updated 2026-11-30. **No provider is production verified.** A provider is production verified
 only after an authorised real API call succeeds; no credentials exist on this machine yet.
 
 | Provider | Adapter | Models | Tested against stand-ins | Real API test | Credentials | Serve customers: app / API |
@@ -8,6 +8,31 @@ only after an authorised real API call succeeds; no credentials exist on this ma
 | fal.ai | `providers/fal.js` | 16 | yes | **not run** | missing | off / off |
 | Replicate | `providers/replicate.js` | 3 | yes | **not run** | missing | off / off |
 | Runware | `providers/runware.js` | 5 | yes | **not run** | missing | off / off |
+| OpenAI | `providers/openai.js` | 4 | yes | **not run** | missing | off / off |
+| Google AI | `providers/google.js` | 5 | yes | **not run** | missing | off / off |
+| Runway | `providers/runway.js` | 4 | yes | **not run** | missing | off / off |
+| Stability AI | `providers/stability.js` | 8 | yes | **not run** | missing | off / off |
+| Black Forest Labs | `providers/bfl.js` | 3 | yes | **not run** | missing | off / off |
+| ElevenLabs | `providers/elevenlabs.js` | 5 | yes | **not run** | missing | off / off |
+
+## The six added on 2026-11-30
+
+Written from each company's documentation as read that day. **Their terms have not been read**, so
+nothing here says they allow reselling. Things the documentation did not settle, to check on the
+first real run:
+
+- **OpenAI:** no price per image is published (billing is per token; the real cost is recorded from
+  the reply). Image editing sends the picture as an inline link, which the reference does not
+  clearly allow. Sora video and the speech voices are being shut down and are not built.
+- **Google AI:** Imagen and Veo are shut down in this API; images, video and speech use the Gemini
+  models. Image prices are from a summarised pricing page. No price found for video. A long video
+  could exceed the 180 second limit.
+- **Runway:** only one result host is shown in the documentation; if a run is refused for its
+  download address, add it to `RUNWAY_OUTPUT_HOSTS`. Inline input images are limited to about
+  3.3 MB, and links to private storage may be rejected, so image-to-video needs a real check.
+- **Stability AI:** input images are limited to 9 MB here.
+- **Black Forest Labs:** prices come from release notes, not the pricing table.
+- **ElevenLabs:** only one default voice id is documented; add others from the account.
 
 ## Read this before enabling anyone: the terms
 

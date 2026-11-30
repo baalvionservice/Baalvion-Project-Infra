@@ -70,6 +70,8 @@ async function main() {
         stopping = true;
         console.log('[ai-worker] stopping');
         await Promise.allSettled(loops);
+        // Replies still being waited for. If we are killed first, those jobs are refunded later.
+        await processor.idle();
         await paymentSpine.stopRelay();
         await db.pool.end();
         process.exit(0);

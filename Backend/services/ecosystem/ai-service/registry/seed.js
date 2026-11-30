@@ -197,6 +197,153 @@ const MODELS = [
     },
 ];
 
+// ---- providers added 2026-11-30 -----------------------------------------------------------
+// Read from each company's documentation that day. A model with no pricing is one whose provider
+// publishes no price per image, clip or second; staff set a credit price after a test run. All are
+// switched off until then, and none has had its licence reviewed.
+const OUTPUT_KIND = { image: 'image', video: 'video', audio: 'audio', '3d': 'model3d', text: 'text' };
+const added = ({ id, provider, model, name, description, media, task, tier = 'quality', params, inputMap, outputMap, pricing = null, basis, constraints, typicalSeconds, family = id, sort, company, docUrl }) => ({
+    id, family, provider, providerModelId: model, name, description, media, task, tier, params, inputMap,
+    outputMap: outputMap || { kind: task === 'transcribe' ? 'text' : OUTPUT_KIND[media] },
+    constraints, pricing, priceBasis: basis, typicalSeconds, commercialUse: 'unverified', licenceNote: `${company} terms not yet reviewed.`,
+    enabled: false, checkedAt: '2026-11-30', sort, docUrl,
+});
+const choice = (name, values, label, labels) => ({ name, type: 'enum', values, default: values[0], label, ...(labels ? { labels } : {}) });
+const audioFile = { name: 'audio', type: 'media', media: 'audio', required: true, label: 'Audio file' };
+const seconds = (min, max, def) => ({ name: 'duration', type: 'int', min, max, default: def, label: 'Length (seconds)' });
+const byValue = (unit, param, values) => price(unit, Object.values(values)[0], { byParam: { param, values } });
+
+const openaiImage = (id, model, name, description, sort) => added({
+    id, provider: 'openai', company: 'OpenAI', model, name, description, media: 'image', task: 'text_to_image', sort, docUrl: 'https://developers.openai.com/api/reference/resources/images/methods/generate',
+    params: [prompt(4000), choice('image_size', ['1024x1024', '1536x1024', '1024x1536'], 'Size'), choice('quality', ['medium', 'low', 'high'], 'Quality'), numImages],
+    inputMap: { prompt: '$prompt', size: '$image_size', quality: '$quality', n: '$num_images', output_format: 'jpeg' },
+});
+
+const bananaImage = [choice('aspect_ratio', ['1:1', '5:4', '16:9', '21:9'], 'Aspect ratio'), choice('image_size', ['1K', '2K', '4K'], 'Resolution')];
+const bananaPrice = byValue('image', 'image_size', { '1K': 33600, '2K': 50400, '4K': 113000 });
+const GEMINI_VOICES = ['Kore', 'Zephyr', 'Puck', 'Charon', 'Fenrir', 'Leda', 'Orus', 'Aoede', 'Callirrhoe', 'Autonoe', 'Enceladus', 'Iapetus', 'Umbriel', 'Algieba', 'Despina', 'Erinome', 'Algenib', 'Rasalgethi', 'Laomedeia', 'Achernar', 'Alnilam', 'Schedar', 'Gacrux', 'Pulcherrima', 'Achird', 'Zubenelgenubi', 'Vindemiatrix', 'Sadachbia', 'Sadaltager', 'Sulafat'];
+const omni = (id, task, name, description, withImage, sort) => added({
+    id, provider: 'google', company: 'Google', model: 'gemini-omni-1.2-flash', name, description, media: 'video', task, sort, typicalSeconds: 120, docUrl: 'https://ai.google.dev/gemini-api/docs/omni',
+    params: [...(withImage ? [sourceImage('Start image')] : []), prompt(), choice('aspect_ratio', ['16:9', '9:16'], 'Aspect ratio'), choice('resolution', ['720p', '1080p'], 'Resolution'), choice('duration', ['5', '10'], 'Length (seconds)')],
+    inputMap: { ...(withImage ? { image: '$media.image' } : {}), prompt: '$prompt', aspect_ratio: '$aspect_ratio', resolution: '$resolution', duration: '$duration' },
+});
+
+const runwayVideo = (id, task, model, name, description, usd, withImage, sort) => added({
+    id, provider: 'runway', company: 'Runway', model, name, description, media: 'video', task, sort, typicalSeconds: 120, docUrl: 'https://docs.dev.runwayml.com/api/',
+    params: [...(withImage ? [sourceImage('Start frame')] : []), prompt(1000), choice('ratio', ['1280:720', '720:1280'], 'Frame'), choice('duration', ['5', '10'], 'Length (seconds)'), seedParam],
+    inputMap: { ...(withImage ? { promptImage: '$media.image' } : {}), promptText: '$prompt', ratio: '$ratio', duration: '$int:duration', seed: '$seed' },
+    outputMap: { kind: 'video', list: 'output' }, pricing: price('second', usd),
+});
+
+const STABILITY_ASPECTS = ['1:1', '16:9', '9:16', '3:2', '2:3', '4:5', '5:4', '21:9', '9:21'];
+const stability = (spec) => added({ provider: 'stability', company: 'Stability AI', docUrl: 'https://docs.stability.ai', ...spec });
+const stabilityImage = (id, path, name, description, usd, tier, sort) => stability({
+    id, model: path, name, description, media: 'image', task: 'text_to_image', tier, sort, pricing: price('image', usd),
+    params: [prompt(10000), choice('aspect_ratio', STABILITY_ASPECTS, 'Aspect ratio'), seedParam],
+    inputMap: { prompt: '$prompt', aspect_ratio: '$aspect_ratio', seed: '$seed', output_format: 'jpeg' },
+});
+
+const bfl = (spec) => added({ provider: 'bfl', company: 'Black Forest Labs', media: 'image', docUrl: 'https://docs.bfl.ai', outputMap: { kind: 'image', list: 'result.sample' }, ...spec });
+
+const eleven = (spec) => added({ provider: 'elevenlabs', company: 'ElevenLabs', media: 'audio', docUrl: 'https://elevenlabs.io/docs/api-reference', ...spec });
+// Only the voice shown in ElevenLabs' documentation. Add more voice ids from the account in Admin -> Models.
+const elevenVoice = choice('voice', ['JBFqnCBsd6RMkjVDRZzb'], 'Voice', { JBFqnCBsd6RMkjVDRZzb: 'George' });
+const elevenSpeech = (id, model, name, description, usd, tier, sort) => eleven({
+    id, model: `tts#${model}`, name, description, task: 'text_to_speech', tier, sort, pricing: price('kchar', usd),
+    params: [prompt(5000, 'Script'), elevenVoice], inputMap: { text: '$prompt', voice_id: '$voice' },
+});
+
+const ADDED = [
+    openaiImage('gpt-image-flare', 'gpt-image-2.6-flare', 'GPT Image 2.6 Flare', 'OpenAI image generation, strong at following instructions.', 70),
+    openaiImage('gpt-image-sunburst', 'gpt-image-2.6-sunburst', 'GPT Image 2.6 Sunburst', 'OpenAI image generation with more detail.', 71),
+    added({
+        id: 'gpt-image-edit', provider: 'openai', company: 'OpenAI', model: 'gpt-image-2.6-sunburst', name: 'GPT Image editing', description: 'Change an existing picture by describing the change.', media: 'image', task: 'image_to_image', sort: 72,
+        params: [sourceImage(), prompt(4000)], inputMap: { image: '$media.image', prompt: '$prompt', output_format: 'jpeg' }, docUrl: 'https://developers.openai.com/api/reference/resources/images/methods/edit',
+    }),
+    added({
+        id: 'gpt-transcribe', provider: 'openai', company: 'OpenAI', model: 'gpt-transcribe', name: 'GPT Transcribe', description: 'Turn speech into text. Files up to 25 MB.', media: 'audio', task: 'transcribe', tier: 'tool', sort: 73,
+        params: [audioFile], inputMap: { audio: '$media.audio' }, docUrl: 'https://developers.openai.com/api/docs/guides/speech-to-text',
+    }),
+
+    added({
+        id: 'nano-banana', provider: 'google', company: 'Google', model: 'gemini-nano-banana-2.1', name: 'Nano Banana 2.1', description: 'Google image generation.', media: 'image', task: 'text_to_image', sort: 80,
+        params: [prompt(4000), ...bananaImage], inputMap: { prompt: '$prompt', aspect_ratio: '$aspect_ratio', image_size: '$image_size' }, pricing: bananaPrice, basis: 'published_example', docUrl: 'https://ai.google.dev/gemini-api/docs/image-generation',
+    }),
+    added({
+        id: 'nano-banana-edit', provider: 'google', company: 'Google', model: 'gemini-nano-banana-2.1', name: 'Nano Banana 2.1 editing', description: 'Change an existing picture by describing the change.', media: 'image', task: 'image_to_image', sort: 81,
+        params: [sourceImage(), prompt(4000), ...bananaImage], inputMap: { image: '$media.image', prompt: '$prompt', aspect_ratio: '$aspect_ratio', image_size: '$image_size' }, pricing: bananaPrice, basis: 'published_example', docUrl: 'https://ai.google.dev/gemini-api/docs/image-generation',
+    }),
+    omni('gemini-omni-video', 'text_to_video', 'Gemini Omni Flash', 'Google video from a description.', false, 82),
+    omni('gemini-omni-animate', 'image_to_video', 'Gemini Omni Flash, image to video', 'Animate a still image.', true, 83),
+    added({
+        id: 'gemini-tts', provider: 'google', company: 'Google', model: 'gemini-3.8-flash-tts', name: 'Gemini speech', description: 'Text to speech with 30 voices.', media: 'audio', task: 'text_to_speech', sort: 84,
+        params: [prompt(5000, 'Script'), choice('voice', GEMINI_VOICES, 'Voice')], inputMap: { prompt: '$prompt', voice: '$voice' }, docUrl: 'https://ai.google.dev/gemini-api/docs/speech-generation',
+    }),
+
+    runwayVideo('runway-gen45', 'text_to_video', 'gen4.5', 'Runway Gen-4.5', 'Cinematic video from a description.', 120000, false, 90),
+    runwayVideo('runway-gen45-animate', 'image_to_video', 'gen4.5', 'Runway Gen-4.5, image to video', 'Animate a still image.', 120000, true, 91),
+    runwayVideo('runway-gen4-turbo', 'image_to_video', 'gen4_turbo', 'Runway Gen-4 Turbo', 'Quicker, cheaper animation of a still image.', 50000, true, 92),
+    added({
+        id: 'runway-gen4-image', provider: 'runway', company: 'Runway', model: 'gen4_image', name: 'Runway Gen-4 Image', description: 'Runway still images.', media: 'image', task: 'text_to_image', sort: 93,
+        params: [prompt(1000), choice('ratio', ['1920:1080', '1280:720'], 'Frame')], inputMap: { promptText: '$prompt', ratio: '$ratio' },
+        outputMap: { kind: 'image', list: 'output' }, pricing: byValue('image', 'ratio', { '1920:1080': 80000, '1280:720': 50000 }), docUrl: 'https://docs.dev.runwayml.com/api/',
+    }),
+
+    stabilityImage('stable-image-core', 'stable-image/generate/core', 'Stable Image Core', 'Quick, inexpensive images.', 30000, 'fast', 100),
+    stabilityImage('stable-image-ultra', 'stable-image/generate/ultra', 'Stable Image Ultra', 'Stability\'s most detailed images.', 80000, 'premium', 101),
+    stabilityImage('sd35-large', 'stable-image/generate/sd3#sd3.5-large', 'Stable Diffusion 3.5 Large', 'Detailed images from Stable Diffusion 3.5.', 65000, 'quality', 102),
+    stability({
+        id: 'stability-inpaint', model: 'stable-image/edit/inpaint', name: 'Stability inpaint', description: 'Repaint a masked area of an image.', media: 'image', task: 'inpaint', sort: 103, pricing: price('request', 50000),
+        params: [sourceImage(), sourceImage('Mask (white = repaint)', 'mask'), prompt(4000)], inputMap: { image: '$media.image', mask: '$media.mask', prompt: '$prompt', output_format: 'jpeg' },
+    }),
+    stability({
+        id: 'stability-remove-background', model: 'stable-image/edit/remove-background', name: 'Stability background removal', description: 'Cut the subject out onto a transparent background.', media: 'image', task: 'remove_background', tier: 'tool', sort: 104, pricing: price('request', 50000),
+        params: [sourceImage()], inputMap: { image: '$media.image', output_format: 'png' },
+    }),
+    stability({
+        id: 'stability-upscale-fast', model: 'stable-image/upscale/fast', name: 'Stability fast upscaler', description: 'Four times larger. For images up to about 1 megapixel.', media: 'image', task: 'upscale', tier: 'tool', sort: 105, pricing: price('request', 20000),
+        params: [sourceImage()], inputMap: { image: '$media.image', output_format: 'png' }, constraints: { requiresDimensions: ['image'], maxInputMegapixels: 1 },
+    }),
+    stability({
+        id: 'stable-audio-25', model: 'audio/stable-audio-2/text-to-audio#stable-audio-2.5', name: 'Stable Audio 2.5', description: 'Music and sound from a description, up to 190 seconds.', media: 'audio', task: 'music', sort: 106, pricing: price('request', 80000),
+        params: [prompt(), seconds(1, 190, 30)], inputMap: { prompt: '$prompt', duration: '$duration', output_format: 'mp3' },
+    }),
+    stability({
+        id: 'stable-fast-3d', model: '3d/stable-fast-3d', name: 'Stable Fast 3D', description: 'Turn one image into a 3D mesh (GLB).', media: '3d', task: 'image_to_3d', tier: 'fast', sort: 107, pricing: price('request', 100000),
+        params: [sourceImage()], inputMap: { image: '$media.image' },
+    }),
+
+    bfl({
+        id: 'flux-2-pro-bfl', model: 'flux-2-pro', name: 'FLUX.2 pro', description: 'Black Forest Labs\' FLUX.2.', task: 'text_to_image', tier: 'premium', sort: 110, pricing: price('megapixel', 30000), basis: 'published_example',
+        params: [prompt(4000), aspect, quality, seedParam], inputMap: { prompt: '$prompt', width: '$width', height: '$height', seed: '$seed', safety_tolerance: 2, output_format: 'jpeg' },
+    }),
+    bfl({
+        id: 'flux-2-pro-edit-bfl', model: 'flux-2-pro', name: 'FLUX.2 pro editing', description: 'Change an existing picture by describing the change.', task: 'image_to_image', tier: 'premium', sort: 111, pricing: price('megapixel', 30000), basis: 'published_example',
+        params: [sourceImage(), prompt(4000), seedParam], inputMap: { input_image: '$media.image', prompt: '$prompt', seed: '$seed', safety_tolerance: 2, output_format: 'jpeg' }, constraints: { requiresDimensions: ['image'] },
+    }),
+    bfl({
+        id: 'flux-3-image-bfl', model: 'flux-3-image', name: 'FLUX 3 Image', description: 'The newest FLUX image model.', task: 'text_to_image', tier: 'premium', sort: 112, pricing: byValue('image', 'resolution', { '1k': 48000, '2k': 100000 }), basis: 'published_example',
+        params: [prompt(4000), choice('aspect_ratio', ['1:1', '16:9', '9:16', '4:3', '3:4', '3:2', '2:3', '21:9'], 'Aspect ratio'), choice('resolution', ['1k', '2k'], 'Resolution')],
+        inputMap: { prompt: '$prompt', aspect_ratio: '$aspect_ratio', resolution: '$resolution', safety_tolerance: 2 },
+    }),
+
+    elevenSpeech('eleven-multilingual', 'eleven_multilingual_v2', 'ElevenLabs Multilingual', 'Natural speech in many languages.', 80000, 'premium', 120),
+    elevenSpeech('eleven-flash', 'eleven_flash_v2_5', 'ElevenLabs Flash', 'Quicker, cheaper speech.', 40000, 'fast', 121),
+    eleven({
+        id: 'eleven-sound', model: 'sound#eleven_text_to_sound_v3', name: 'ElevenLabs sound effects', description: 'A sound effect from a description.', task: 'sound_effect', tier: 'tool', sort: 122, pricing: price('second', 2000),
+        params: [prompt(), seconds(1, 30, 5)], inputMap: { text: '$prompt', duration_seconds: '$duration' },
+    }),
+    eleven({
+        id: 'eleven-music', model: 'music#music_v2_5', name: 'ElevenLabs music', description: 'Music from a description.', task: 'music', sort: 123, pricing: price('second', 2500),
+        params: [prompt(), seconds(3, 300, 30)], inputMap: { prompt: '$prompt', seconds: '$duration' },
+    }),
+    eleven({
+        id: 'eleven-scribe', model: 'stt#scribe_v2', name: 'ElevenLabs Scribe', description: 'Turn speech into text.', task: 'transcribe', tier: 'tool', sort: 124,
+        params: [audioFile], inputMap: { audio: '$media.audio' },
+    }),
+];
+MODELS.push(...ADDED);
+
 async function apply(q, schema) {
     const { rows: old } = await q.query(`SELECT model_id, enabled, credits_override FROM ${schema}.model_settings`);
     const overrides = new Map(old.map((r) => [r.model_id, r]));
@@ -212,7 +359,7 @@ async function apply(q, schema) {
              ON CONFLICT (id) DO NOTHING`,
             [m.id, m.family, m.provider, m.providerModelId, m.name, m.description, m.media, m.task, m.tier, JSON.stringify(m.params), JSON.stringify(m.inputMap),
                 JSON.stringify(m.outputMap), JSON.stringify(m.constraints || {}), m.pricing ? JSON.stringify(m.pricing) : null, basis,
-                m.pricing ? '2026-11-29' : null, o?.credits_override ?? null, m.commercialUse, m.licenceNote, m.docUrl, m.typicalSeconds || null, enabled, m.sort],
+                m.pricing ? m.checkedAt || '2026-11-29' : null, o?.credits_override ?? null, m.commercialUse, m.licenceNote, m.docUrl, m.typicalSeconds || null, enabled, m.sort],
         );
         if (rowCount) {
             inserted += 1;

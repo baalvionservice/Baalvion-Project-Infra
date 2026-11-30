@@ -58,6 +58,15 @@ const config = {
     },
     replicate: { base: process.env.REPLICATE_API_BASE || 'https://api.replicate.com' },
     runware: { base: process.env.RUNWARE_API_BASE || 'https://api.runware.ai' },
+    openai: { base: process.env.OPENAI_API_BASE || 'https://api.openai.com' },
+    google: { base: process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com' },
+    runway: {
+        base: process.env.RUNWAY_API_BASE || 'https://api.dev.runwayml.com',
+        outputHosts: list(process.env.RUNWAY_OUTPUT_HOSTS, ['dnznrvs05pmza.cloudfront.net']),
+    },
+    stability: { base: process.env.STABILITY_API_BASE || 'https://api.stability.ai' },
+    bfl: { base: process.env.BFL_API_BASE || 'https://api.bfl.ai' },
+    elevenlabs: { base: process.env.ELEVENLABS_API_BASE || 'https://api.elevenlabs.io' },
     // Public HTTPS address providers can call back on. FAL_WEBHOOK_BASE is the older name.
     webhookBase: (process.env.WEBHOOK_BASE || process.env.FAL_WEBHOOK_BASE || '').replace(/\/$/, ''),
     redisUrl: process.env.REDIS_URL || '',
