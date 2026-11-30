@@ -42,16 +42,16 @@ export default function HomePage() {
         <Points points={WHAT_WE_DO} columns={4} />
       </Block>
 
-      <Block id="why" title="Why creators join" intro="What you can expect once you work with us.">
+      <Block id="why" title="Why creators partner with us" intro="What you can expect once you work with us.">
         <Points points={CREATOR_BENEFITS} />
       </Block>
 
-      <Block id="joining" title="How joining works">
+      <Block id="joining" title="Onboarding process">
         <Steps steps={JOINING_STEPS} />
         <p className="mt-6"><Link href="/how-it-works" className="font-semibold underline">See how it works in full</Link></p>
       </Block>
 
-      <Block id="money" title="How money is handled">
+      <Block id="money" title="Payments and reporting">
         <Points points={MONEY_RULES} columns={4} />
       </Block>
 
@@ -68,7 +68,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <Block id="niches" title="Niches we welcome">
+      <Block id="niches" title="Content categories">
         <ul className="flex flex-wrap gap-3">
           {FEATURED_NICHES.map((niche) => (
             <li key={niche.slug}>
@@ -81,13 +81,13 @@ export default function HomePage() {
         </ul>
       </Block>
 
-      <Block id="questions" title="Questions people ask">
+      <Block id="questions" title="Frequently asked questions">
         <Questions items={FAQS} />
       </Block>
 
       <section aria-labelledby="ask" className="mx-3 grid gap-10 rounded-3xl bg-[#1d1d20] p-6 md:mx-4 md:grid-cols-2 md:p-14">
         <div>
-          <h2 id="ask" className="text-3xl md:text-5xl">Have a question?</h2>
+          <h2 id="ask" className="text-3xl md:text-5xl">Contact our team</h2>
           <p className="mt-4 max-w-md text-zinc-400">Creators, brands, rights holders and platform teams are all welcome to write to us.</p>
         </div>
         <div className="rounded-3xl bg-white p-6 md:p-8">

@@ -11,19 +11,19 @@ export const metadata = seo({
 });
 
 const ownership: Point[] = [
-  ['A person reviews each application', 'We look at the channel before a creator is accepted.'],
-  ['Ownership is proved', 'A creator places a short code in the channel description, and we check it before treating the channel as theirs.'],
+  ['Channel due diligence', 'Each channel is assessed before a creator is accepted.'],
+  ['Ownership verification', 'A creator places a short code in the channel description, and we check it before treating the channel as theirs.'],
   ['Terms are accepted in writing', 'The agreement a creator accepts is the exact text they were shown.'],
 ];
 
 const rights: Point[] = [
   ['Rights records', 'For each work the creator records what it is, where it is and why they own it. Our team marks it verified or rejected.'],
-  ['Cases with deadlines', 'Claims, strikes, copied videos and release requests are opened as cases and followed to a result.'],
+  ['Case management', 'Copyright claims, strikes, unauthorised uploads and release requests are tracked to resolution against platform deadlines.'],
   ['Honest disputes', 'We dispute only where there is a real right to rely on. A legal notice may need a lawyer.'],
 ];
 
 const access: Point[] = [
-  ['No passwords', 'Where we need access to a channel, you grant it through the platform’s own permissions and can remove it.'],
+  ['No password sharing', 'Where we need access to a channel, you grant it through the platform’s own permissions and can remove it.'],
   ['Limited staff access', 'Staff see what their role needs, and each opening of an uploaded document is recorded.'],
   ['Your data', 'Signed-in users can download their data and ask for deletion.'],
 ];

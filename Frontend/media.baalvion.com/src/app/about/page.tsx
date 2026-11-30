@@ -20,9 +20,9 @@ const audiences: Point[] = [
 ];
 
 const values: Point[] = [
-  ['A person answers', 'Applications are read by a person, and a managed creator has a named manager to ask.'],
-  ['Written, not assumed', 'Terms, earnings, approvals and cases are recorded where you can see them.'],
-  ['Only what is true', 'We publish no numbers, names or badges we cannot prove, and we say what we do not offer.'],
+  ['Direct accountability', 'Every application is reviewed by our team, and each managed creator has a dedicated manager.'],
+  ['Documented agreements', 'Terms, revenue, approvals and cases are recorded and visible to you.'],
+  ['Verifiable claims', 'We publish no figures, names or badges we cannot substantiate, and we state what we do not offer.'],
 ];
 
 const founded = new Date(COMPANY.incorporated).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });

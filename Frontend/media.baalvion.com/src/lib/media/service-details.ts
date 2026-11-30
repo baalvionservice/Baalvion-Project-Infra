@@ -12,12 +12,12 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     limits: ['The channel stays in your account', 'We do not post anything you have not agreed to', 'No promise of views, subscribers or income'],
   },
   'rights-management': {
-    gets: ['A record of your works and why you own them', 'Review of those records by our team', 'Cases for copied videos, claims and release requests, followed to a result'],
+    gets: ['Asset-level ownership documentation', 'Review of ownership evidence by our team', 'Tracked cases for unauthorised uploads, copyright claims and release requests'],
     needs: ['A link to each work', 'Honest evidence of ownership or licence', 'Quick answers when a platform sets a deadline'],
     limits: ['We do not claim content without a real right to it', 'We do not offer Content ID, which only YouTube can grant', 'Court action and legal advice need a lawyer'],
   },
   'channel-review': {
-    gets: ['A person reads through your titles, thumbnails, retention and upload rhythm', 'A written list of actions in order of priority'],
+    gets: ['A review of titles, thumbnails, audience retention and publishing frequency', 'A prioritised written action plan'],
     needs: ['Your channel link', 'The figures from your analytics that you are happy to share'],
     limits: ['A review is advice, not a promise of growth'],
   },

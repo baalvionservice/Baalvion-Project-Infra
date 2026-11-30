@@ -12,8 +12,8 @@ export const MENUS: Menu[] = [
     name: 'For creators',
     columns: [
       { title: 'Grow', links: inCategory('Management', 'Channel growth', 'Production') },
-      { title: 'Protect', links: inCategory('Channel safety') },
-      { title: 'Earn', links: inCategory('More ways to earn', 'Earnings', 'Music') },
+      { title: 'Rights and security', links: inCategory('Rights and security') },
+      { title: 'Monetisation', links: inCategory('Revenue diversification', 'Earnings', 'Music') },
       { title: 'Reach and tools', links: inCategory('Translation', 'AI tools') },
       {
         title: 'Niches',
@@ -30,7 +30,7 @@ export const MENUS: Menu[] = [
           ['Catalog owners', '/business'],
           ['Brands overview', '/brands'],
           ['Brand dashboard', '/brand-hub'],
-          ['Creator campaigns', '/marketplace/influencer-campaigns'],
+          ['Influencer campaigns', '/marketplace/influencer-campaigns'],
           ['Services for brands', '/marketplace?for=brands'],
           ['Brand sign up', '/auth/signup/brand'],
         ],

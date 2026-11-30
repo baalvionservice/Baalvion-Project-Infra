@@ -4,19 +4,19 @@ import { COMPANY } from './company';
 export type Point = [title: string, text: string];
 
 export const WHAT_WE_DO: Point[] = [
-  ['Channel management', 'A named manager works with you on planning, publishing, packaging and the problems that come up.'],
-  ['Rights and channel safety', 'We keep your ownership records and work through claims, strikes and copied videos with you.'],
-  ['Brand partnerships', 'Brands send a brief, we review it, and you decide whether to take part.'],
-  ['Clear money records', 'Every earning is listed with the gross amount, our share and what is due to you.'],
+  ['Channel management', 'A dedicated manager for content planning, publishing, metadata optimisation and platform issues.'],
+  ['Rights management', 'Ownership documentation, copyright claims and strikes, disputes and unauthorised uploads, handled as tracked cases.'],
+  ['Brand partnerships', 'Reviewed campaign briefs and sponsorship opportunities that you accept or decline.'],
+  ['Revenue reporting', 'Itemised statements showing gross revenue, our share and the net amount due to you.'],
 ];
 
 export const CREATOR_BENEFITS: Point[] = [
-  ['You keep your channel', 'It stays in your account and your videos stay yours. We never ask for your password.'],
-  ['A written agreement first', 'Services, share and term are written down. You read it in your dashboard and can decline.'],
-  ['A person to ask', 'An assigned manager and a support desk that keeps the whole conversation.'],
-  ['Statements you can check', 'Gross, share and net for each entry, with a spreadsheet download.'],
-  ['You choose the brands', 'Every invitation can be accepted or declined.'],
-  ['You can ask to leave', 'Send the request from your dashboard. Your agreement sets out the notice period.'],
+  ['Full channel ownership', 'Your channel and content remain yours. We never ask for your password.'],
+  ['Written agreement', 'Services, share and term are written down. You read it in your dashboard and can decline.'],
+  ['Dedicated manager', 'An assigned manager and a support desk with a complete case history.'],
+  ['Transparent statements', 'Gross, share and net for each entry, with a spreadsheet download.'],
+  ['Brand approval control', 'Every invitation can be accepted or declined.'],
+  ['Clear exit terms', 'Send the request from your dashboard. Your agreement sets out the notice period.'],
 ];
 
 export const CREATOR_REQUIREMENTS = [
@@ -28,11 +28,11 @@ export const CREATOR_REQUIREMENTS = [
 
 export const JOINING_STEPS: Point[] = [
   ['Apply', 'Send your channel link and tell us what you need. Applying is free.'],
-  ['Review', 'A person looks at your channel and replies by email.'],
-  ['Create your account', 'An approved applicant signs up with the same email address and completes a profile.'],
-  ['Prove ownership', 'Add the channel and place a short code in its description so we can confirm it is yours.'],
-  ['Agree terms', 'Read the agreement in your dashboard. Accept it or decline it.'],
-  ['Start work', 'Meet your manager, plan the schedule and follow earnings and cases in one place.'],
+  ['Channel review', 'Our team assesses your channel and replies by email.'],
+  ['Account setup', 'An approved applicant signs up with the same email address and completes a profile.'],
+  ['Ownership verification', 'Add the channel and place a short code in its description so we can confirm it is yours.'],
+  ['Agreement', 'Read the agreement in your dashboard. Accept it or decline it.'],
+  ['Onboarding', 'Meet your manager, plan the schedule and follow earnings and cases in one place.'],
 ];
 
 export const BRAND_STEPS: Point[] = [
@@ -44,10 +44,10 @@ export const BRAND_STEPS: Point[] = [
 ];
 
 export const MONEY_RULES: Point[] = [
-  ['Recorded line by line', 'Each earning shows its source, gross amount, commission and net.'],
-  ['Money must arrive first', 'An earning enters a payment run only after the money for it is confirmed as received.'],
-  ['Two people for every payment', 'The person who prepares a payment run cannot approve it.'],
-  ['History is kept', 'Staff decisions are written to an audit log.'],
+  ['Itemised earnings', 'Each earning shows its source, gross amount, commission and net.'],
+  ['Cleared funds only', 'An earning is scheduled for payment only after the funds are confirmed as received.'],
+  ['Dual authorisation', 'Each payment run is prepared by one person and approved by another.'],
+  ['Audit trail', 'Staff decisions are written to an audit log.'],
 ];
 
 export const NETWORK_STATUS =
