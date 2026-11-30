@@ -4,9 +4,11 @@ const db = require('../models');
 const { notify } = require('../service/notify');
 const { teamNotice } = require('../service/teamNotice');
 const { findPage } = require('../utils/page');
+const { Op } = require('sequelize');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
 const audit = require('../service/audit');
+const { createFromEnquiry } = require('../service/creatorFromEnquiry');
 const { readableTypes } = require('../service/staffPolicy');
 
 const optionalText = (max) => z.string().trim().max(max).optional().transform((v) => v || null);
@@ -73,16 +75,28 @@ exports.review = async (req, res, next) => {
         }
         const { status, note, invite } = parsed.data;
         const newlyApproved = status === 'approved' && row.status !== 'approved';
+        let creatorAdded = false;
         await db.sequelize.transaction(async (t) => {
             const before = { status: row.status };
             await row.update({ status, reviewed_by: String(req.auth.userId), reviewed_at: new Date() }, { transaction: t });
             await audit.record(req, { action: 'enquiry.status', targetType: 'enquiry', targetId: row.id, before, after: { status }, note }, t);
+            // An approved applicant becomes a creator record, unless one already exists for them.
+            if (newlyApproved && row.type === 'membership' && req.staff.permissions.includes('creator.manage')) {
+                const existing = await db.MediaCreator.findOne({
+                    where: { [Op.or]: [{ enquiry_id: row.id }, db.sequelize.where(db.sequelize.fn('lower', db.sequelize.col('email')), row.email.toLowerCase())] },
+                    transaction: t,
+                });
+                if (!existing) {
+                    await createFromEnquiry(req, row, t);
+                    creatorAdded = true;
+                }
+            }
         });
         const invited = Boolean(invite) && newlyApproved && row.type === 'membership';
         if (invited) {
             await notify(row.email, 'Your Baalvion Media application is approved',
                 `Hello ${row.name},\n\nYour application is approved. Create your account with this email address at ${SITE()}/auth/signup/creator, confirm your email, then complete your profile and add your channel in the studio.\n\nBaalvion Media will never ask for your password.`);
         }
-        return sendSuccess(req, res, { ...row.toJSON(), invited });
+        return sendSuccess(req, res, { ...row.toJSON(), invited, creator_added: creatorAdded });
     } catch (err) { return next(err); }
 };

@@ -20,6 +20,9 @@ const TABS = [
   ['earnings', 'Earnings'], ['agreements', 'Agreements'], ['rights', 'Rights'], ['documents', 'Documents'], ['learn', 'Learn and refer'],
 ].map(([key, label]) => ({ key, label }));
 
+/** What an approved applicant sent us, used to fill the form the first time. */
+type Application = Pick<Profile, 'display_name' | 'channel_url'>;
+
 interface Profile {
   display_name: string;
   email: string;
@@ -35,9 +38,10 @@ interface Profile {
 
 export default function StudioPage() {
   const { currentUser, loading } = useAuth();
-  const [data, setData] = useState<{ user_id: string; profile: Profile | null } | null>(null);
+  const [data, setData] = useState<{ user_id: string; profile: Profile | null; application: Application | null } | null>(null);
   const [message, setMessage] = useState('');
   const [failed, setFailed] = useState(false);
+  const [notice, setNotice] = useState('');
 
   useEffect(() => {
     if (loading || !currentUser) return;
@@ -62,14 +66,18 @@ export default function StudioPage() {
         bio: text('bio'),
         listed_consent: form.get('listed_consent') === 'on',
       });
+      const first = !data?.profile;
       setData((current) => current && { ...current, profile: res.data.data });
       setMessage('Saved.');
+      // The form is replaced by the dashboard on the first save, so say it there.
+      if (first) setNotice(res.data.data.status === 'applied' ? 'Application received. We will email you when it has been reviewed.' : 'Profile saved. Next, add your channel.');
     } catch {
       setMessage('Could not save. Check the fields and try again.');
     }
   }
 
   const profile = data?.profile;
+  const prefill = profile ?? data?.application;
   const [chosen, open] = useTab('home');
   // Google sends the creator back with a code in the address; show the screen that handles it.
   const [fromGoogle, setFromGoogle] = useState(false);
@@ -83,7 +91,7 @@ export default function StudioPage() {
       <h2 className="text-2xl">Your profile</h2>
       <label className="block">
         Creator or channel name
-        <input name="display_name" required minLength={2} maxLength={120} defaultValue={profile?.display_name} className={field} />
+        <input name="display_name" required minLength={2} maxLength={120} defaultValue={prefill?.display_name} className={field} />
       </label>
       <label className="block">
         Contact email
@@ -91,7 +99,7 @@ export default function StudioPage() {
       </label>
       <label className="block">
         Channel link
-        <input name="channel_url" type="url" required placeholder="https://" defaultValue={profile?.channel_url} className={field} />
+        <input name="channel_url" type="url" required placeholder="https://" defaultValue={prefill?.channel_url} className={field} />
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
@@ -119,7 +127,7 @@ export default function StudioPage() {
         <input name="listed_consent" type="checkbox" defaultChecked={profile?.listed_consent} className="mt-1" />
         <span>Brands may see my name, channel, niche and description. I can switch this off at any time.</span>
       </label>
-      <button className={action}>{profile ? 'Save profile' : 'Apply'}</button>
+      <button className={action}>{profile ? 'Save profile' : data.application ? 'Confirm profile' : 'Apply'}</button>
       <p role="status" className="font-normal text-slate-600">{message}</p>
     </form>
   );
@@ -130,7 +138,8 @@ export default function StudioPage() {
       intro={profile ? `Creator dashboard · ${words(profile.status)}` : data ? 'Complete your profile to apply.' : undefined}
       tabs={profile ? TABS : undefined}
       tab={tab}
-      onTab={(key) => { setFromGoogle(false); open(key); }}
+      onTab={(key) => { setFromGoogle(false); setNotice(''); open(key); }}
+      message={notice}
     >
       {!loading && !currentUser && <SignInPrompt to="/studio" why="to see your dashboard." />}
       {failed && <p role="alert">We could not load your dashboard. Please try again later.</p>}

@@ -22,6 +22,10 @@ const { assertNoRoleConfusion, isPlatformRole } = require('@baalvion/auth-node')
 const MAX_IP_ATTEMPTS    = config.security.ipRateLimit    || 20;
 const MAX_EMAIL_ATTEMPTS = config.security.emailRateLimit || 10;
 
+// Sites that want their own name in account emails. Everyone else keeps the group name.
+const ACCOUNT_NAMES = { 'brand-connector': 'Baalvion Media' };
+const accountName = (brand) => ACCOUNT_NAMES[brand] || 'Baalvion';
+
 // ── Session enrichment (Phase 2) ────────────────────────────────────────────────
 // Annotate a freshly-created session with geo/device/risk. analyseLoginEvent is itself
 // fail-soft (returns null, never throws); this wrapper adds a second guard so a surprise
@@ -245,7 +249,7 @@ async function register({ email, password: plainPw, fullName, orgName, accountTy
     const frontendUrl = config.frontendUrlFor(brand);
     sendMail({
         to:      email,
-        subject: 'Verify your Baalvion account',
+        subject: `Verify your ${accountName(brand)} account`,
         html:    `<p>Welcome! <a href="${frontendUrl}/verify-email?token=${verifyToken}">Verify your email</a>. Expires in 24 hours.</p>`,
     }).catch(() => {});
 
@@ -519,7 +523,7 @@ async function forgotPassword({ email, ipAddress }) {
     // Direct SMTP fallback (runs if notification-service is unavailable)
     sendMail({
         to:      email,
-        subject: 'Reset your Baalvion password',
+        subject: `Reset your ${accountName(user.signup_brand)} password`,
         html:    `<p><a href="${resetUrl}">Reset your password</a>. Expires in 1 hour.</p>`,
     }).catch(() => {});
 
@@ -604,7 +608,7 @@ async function resendVerification({ email, ipAddress, brand }) {
 
     sendMail({
         to:      email,
-        subject: 'Verify your Baalvion account',
+        subject: `Verify your ${accountName(brand || user.signup_brand)} account`,
         html:    `<p><a href="${verifyUrl}">Verify your email</a>. Expires in 24 hours.</p>`,
     }).catch(() => {});
 

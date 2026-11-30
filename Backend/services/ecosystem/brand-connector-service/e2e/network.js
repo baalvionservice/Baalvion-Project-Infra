@@ -22,10 +22,17 @@ const login = http.createServer((req, res) => {
     check('invitation sent once', approved.invited === true);
     const again = expect('approve again', await call(boss, 'PATCH', `/enquiries/${enquiry.id}`, { status: 'approved', invite: true }), 200);
     check('no second invitation', again.invited === false);
-    expect('record', await call(boss, 'POST', `/media-creators/from-enquiry/${enquiry.id}`), 201);
+    check('approval adds the creator record', approved.creator_added === true);
+    check('approving again adds nothing', again.creator_added === false);
+    expect('no second record', await call(boss, 'POST', `/media-creators/from-enquiry/${enquiry.id}`), 409);
   }
   const outbox = expect('outbox', await call(boss, 'GET', '/media/staff/outbox'), 200);
   check('invitation names the sign-up page', outbox.some((n) => /auth\/signup\/creator/.test(n.body)));
+
+  const jo = expect('verified person opens the studio', await call(token('jo'), 'GET', '/media-creators/me'), 200);
+  check('their application fills the form', jo.profile === null && jo.application?.channel_url === 'https://example.com/jo');
+  const sam = expect('unverified person opens the studio', await call(token('sam'), 'GET', '/media-creators/me'), 200);
+  check('nothing is shown for an unproved address', sam.application === null);
 
   expect('verified person saves', await call(token('jo'), 'PUT', '/media-creators/me', profile('jo@example.com')), 200);
   expect('unverified person saves', await call(token('sam'), 'PUT', '/media-creators/me', profile('sam@example.com')), 200);
