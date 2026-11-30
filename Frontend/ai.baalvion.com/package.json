@@ -11,7 +11,8 @@
     "build": "next build",
     "start": "next start -p 3113",
     "lint": "eslint .",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "@baalvion/auth-sdk": "workspace:*",

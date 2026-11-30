@@ -27,14 +27,15 @@ export default function AdminUser() {
 
   async function adjust(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const f = new FormData(form);
     const validDays = Number(f.get('validDays')) || undefined;
     setBusy('credits');
     const r = await api.post(`/admin/users/${id}/credits`, { delta: Math.trunc(Number(f.get('delta'))), reason: String(f.get('reason')), idempotencyKey: crypto.randomUUID(), validDays });
     setBusy(null);
     if (!r.ok) return toast('error', r.error.message);
     toast('ok', 'Credits adjusted.');
-    e.currentTarget.reset();
+    form.reset();
     void reload();
   }
 

@@ -16,7 +16,8 @@ export default function AdminCoupons() {
 
   async function create(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const f = new FormData(form);
     const opt = (k: string) => (f.get(k) ? Math.trunc(Number(f.get(k))) : undefined);
     setBusy(true);
     const r = await api.post('/admin/coupons', {
@@ -25,7 +26,7 @@ export default function AdminCoupons() {
     });
     setBusy(false);
     if (!r.ok) return toast('error', r.error.message);
-    e.currentTarget.reset();
+    form.reset();
     void reload();
   }
   async function toggle(c: C) {
