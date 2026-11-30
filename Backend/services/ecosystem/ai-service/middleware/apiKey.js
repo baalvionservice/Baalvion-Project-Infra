@@ -43,7 +43,7 @@ async function requireApiKey(req, res, next) {
     if (!/^bv_(live|test)_[A-Za-z0-9_-]{32,}$/.test(raw)) return next(new AppError('INVALID_API_KEY', 'Missing or malformed API key.', 401));
 
     const { rows: [key] } = await db.query(
-        `SELECT k.id, k.user_id, k.rate_limit_per_min, u.status FROM api_keys k JOIN users u ON u.id = k.user_id
+        `SELECT k.id, k.user_id, k.rate_limit_per_min, k.scopes, u.status FROM api_keys k JOIN users u ON u.id = k.user_id
          WHERE k.key_hash = $1 AND k.revoked_at IS NULL`,
         [sha256(raw)],
     );
@@ -54,7 +54,7 @@ async function requireApiKey(req, res, next) {
         return next(new AppError('RATE_LIMITED', `Rate limit of ${key.rate_limit_per_min} requests per minute exceeded.`, 429));
     }
 
-    req.actor = { userId: key.user_id, roles: [], emailVerified: true, via: 'api_key', apiKeyId: key.id };
+    req.actor = { userId: key.user_id, roles: [], emailVerified: true, via: 'api_key', apiKeyId: key.id, scopes: key.scopes };
     const started = Date.now();
     res.on('finish', () => {
         db.query(
@@ -66,4 +66,9 @@ async function requireApiKey(req, res, next) {
     return next();
 }
 
-module.exports = { requireApiKey };
+// A key does only what it was given. Any one of the listed scopes is enough.
+const requireScope = (...scopes) => (req, res, next) => (scopes.some((s) => req.actor.scopes.includes(s))
+    ? next()
+    : next(new AppError('KEY_SCOPE', `This API key does not have the "${scopes[0]}" permission. Change it in the dashboard.`, 403)));
+
+module.exports = { requireApiKey, requireScope };

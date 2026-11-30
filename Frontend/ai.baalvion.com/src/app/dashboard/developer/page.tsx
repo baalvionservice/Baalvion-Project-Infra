@@ -7,7 +7,7 @@ import { api } from '@/lib/api/client';
 import { date, relativeTime } from '@/lib/format';
 import { Badge, Button, Dialog, EmptyState, ErrorState, Field, Input, LoadingState, Notice, PageHeader, Stat, useToast } from '@/components/ui';
 
-interface Key { id: string; name: string; prefix: string; rateLimitPerMin: number; lastUsedAt: string | null; createdAt: string; revokedAt: string | null }
+interface Key { id: string; name: string; prefix: string; scopes: string[]; monthlyCreditLimit: number | null; usedThisMonth: number; rateLimitPerMin: number; lastUsedAt: string | null; createdAt: string; revokedAt: string | null }
 interface Hook { id: string; url: string; createdAt: string }
 interface Usage { daily: { day: string; requests: number; errors: number }[]; recent: { method: string; path: string; status: number; durationMs: number; keyName: string; at: string }[]; creditsUsed: number }
 
@@ -25,6 +25,32 @@ function Secret({ label, value, onDone }: { label: string; value: string; onDone
   );
 }
 
+const SCOPES: [string, string, string][] = [
+  ['generate', 'Generate', 'Models, generations, uploads and writing.'],
+  ['content', 'Content', 'Teams, library, brands, drafts and figures.'],
+  ['publish', 'Publish', 'Schedule posts, which can make them public.'],
+  ['workflows', 'Workflows', 'Read and run workflows.'],
+];
+
+function KeyRules({ value }: { value?: Key }) {
+  return (
+    <>
+      <fieldset>
+        <legend className="mb-1 text-sm font-medium">This key may</legend>
+        {SCOPES.map(([id, label, hint]) => (
+          <label key={id} className="flex items-start gap-2 py-1 text-sm">
+            <input type="checkbox" name="scope" value={id} defaultChecked={value ? value.scopes.includes(id) : id === 'generate'} className="mt-0.5 h-4 w-4" />
+            <span><span className="font-medium">{label}</span> <span className="text-muted">{hint}</span></span>
+          </label>
+        ))}
+      </fieldset>
+      <Field label="Most it may spend each month (credits)" htmlFor="kl" hint="Empty means no limit beyond your balance."><Input id="kl" name="limit" type="number" min={0} defaultValue={value?.monthlyCreditLimit ?? ''} /></Field>
+    </>
+  );
+}
+
+const rulesFrom = (f: FormData) => ({ scopes: f.getAll('scope').map(String), monthlyCreditLimit: f.get('limit') === '' ? null : Number(f.get('limit')) });
+
 export default function DeveloperPage() {
   const toast = useToast();
   const [keys, setKeys] = useState<Key[] | null>(null);
@@ -34,6 +60,7 @@ export default function DeveloperPage() {
   const [dialog, setDialog] = useState<'key' | 'hook' | null>(null);
   const [secret, setSecret] = useState<{ label: string; value: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState<Key | null>(null);
 
   const load = useCallback(async () => {
     const [k, h, u] = await Promise.all([api.get<Key[]>('/developer/keys'), api.get<Hook[]>('/developer/webhooks'), api.get<Usage>('/developer/usage')]);
@@ -46,11 +73,25 @@ export default function DeveloperPage() {
 
   async function createKey(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const rules = rulesFrom(f);
+    if (!rules.scopes.length) return toast('error', 'Choose at least one permission.');
     setBusy(true);
-    const r = await api.post<Key & { key: string }>('/developer/keys', { name: String(new FormData(e.currentTarget).get('name')) });
+    const r = await api.post<Key & { key: string }>('/developer/keys', { name: String(f.get('name')), ...rules });
     setBusy(false);
     if (!r.ok) return toast('error', r.error.message);
     setSecret({ label: 'API key', value: r.data.key });
+    void load();
+  }
+
+  async function saveKey(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const rules = rulesFrom(new FormData(e.currentTarget));
+    if (!rules.scopes.length) return toast('error', 'Choose at least one permission.');
+    const r = await api.patch(`/developer/keys/${editing!.id}`, rules);
+    if (!r.ok) return toast('error', r.error.message);
+    setEditing(null);
+    toast('ok', 'Saved');
     void load();
   }
 
@@ -102,7 +143,9 @@ export default function DeveloperPage() {
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">{k.name} {k.revokedAt && <Badge tone="danger">Revoked</Badge>}</p>
                       <p className="font-mono text-xs text-muted">{k.prefix}… · created {date(k.createdAt)} · {k.lastUsedAt ? `last used ${relativeTime(k.lastUsedAt)}` : 'never used'} · {k.rateLimitPerMin}/min</p>
+                      <p className="text-xs text-muted">May: {k.scopes.join(', ')} · {k.usedThisMonth.toLocaleString('en-IN')} credits this month{k.monthlyCreditLimit === null ? '' : ` of ${k.monthlyCreditLimit.toLocaleString('en-IN')}`}</p>
                     </div>
+                    {!k.revokedAt && <Button variant="ghost" size="sm" onClick={() => setEditing(k)}>Change</Button>}
                     {!k.revokedAt && <Button variant="ghost" size="sm" onClick={() => revoke(k)}><Trash2 className="h-4 w-4" /> Revoke</Button>}
                   </li>
                 ))}
@@ -152,9 +195,13 @@ export default function DeveloperPage() {
         {secret ? <Secret label={secret.label} value={secret.value} onDone={closeDialog} /> : (
           <form onSubmit={createKey} className="space-y-4">
             <Field label="Name" htmlFor="kn" hint="Something to recognise it by, like the app or server that uses it."><Input id="kn" name="name" required maxLength={80} /></Field>
+            <KeyRules />
             <Button type="submit" loading={busy}>Create key</Button>
           </form>
         )}
+      </Dialog>
+      <Dialog open={Boolean(editing)} onClose={() => setEditing(null)} title={`Change ${editing?.name ?? 'key'}`}>
+        {editing && <form key={editing.id} onSubmit={saveKey} className="space-y-4"><KeyRules value={editing} /><Button type="submit">Save</Button></form>}
       </Dialog>
       <Dialog open={dialog === 'hook'} onClose={closeDialog} title={secret ? 'Endpoint added' : 'Add a webhook endpoint'}>
         {secret ? <Secret label={secret.label} value={secret.value} onDone={closeDialog} /> : (

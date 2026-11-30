@@ -4,7 +4,8 @@
 // the caller asks for one.
 const express = require('express');
 const { z } = require('zod');
-const { requireApiKey } = require('../middleware/apiKey');
+const { requireApiKey, requireScope } = require('../middleware/apiKey');
+const apiWorkspaces = require('./publicWorkspaces');
 const v = require('../middleware/validate');
 const { ok } = require('../utils/respond');
 const catalog = require('../registry/catalog');
@@ -19,8 +20,13 @@ const db = require('../db/pool');
 
 const router = express.Router();
 const parseJson = express.json({ limit: '64kb' });
-router.use((req, res, next) => (req.path === '/uploads' ? next() : parseJson(req, res, next)));
+// File bodies arrive raw and are read by the upload handler.
+router.use((req, res, next) => (req.path === '/uploads' || /^\/workspaces\/[^/]+\/files$/.test(req.path) ? next() : parseJson(req, res, next)));
 router.use(requireApiKey);
+
+// Everything about generating; workspace routes carry their own permissions.
+router.use(['/models', '/providers', '/generations', '/uploads'], requireScope('generate'));
+router.use('/workspaces', apiWorkspaces);
 
 const notFound = (res, message) => res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message } });
 const isUuid = (s) => z.string().uuid().safeParse(s).success;

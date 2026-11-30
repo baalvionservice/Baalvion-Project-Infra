@@ -11,6 +11,7 @@ const wallet = require('./wallet');
 const storage = require('./storage');
 const moderation = require('./moderation');
 const workspaces = require('./workspaces');
+const developer = require('./developer');
 const { badRequest, notFound, conflict, unavailable, AppError } = require('../utils/errors');
 
 const ACTIVE = ['queued', 'submitted', 'running'];
@@ -111,6 +112,7 @@ async function create(actor, { modelId, params: rawParams, provider = null, stra
                 throw new AppError('TOO_MANY_ACTIVE_JOBS', `You already have ${n} generations running. Wait for one to finish.`, 429);
             }
             if (shared) await workspaces.assertWithinLimits(c, shared, actor.userId, q.credits);
+            if (apiKeyId) await developer.assertKeyBudget(c, apiKeyId, q.credits);
             const reservationId = await reserveFor(c, payer, q.credits, shared ? `${model.name} generation (team ${shared.name})` : `${model.name} generation`, shared);
             const { rows: [row] } = await c.query(
                 `INSERT INTO generation_jobs

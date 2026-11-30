@@ -155,7 +155,7 @@ async function checkInputs(w, userId, def, given) {
     return out;
 }
 
-async function start(userId, ws, workflowId, { inputs, maxCredits = null }) {
+async function start(userId, ws, workflowId, { inputs, maxCredits = null, apiKeyId = null }) {
     const w = await workspaces.access(userId, ws, 'write');
     const f = await row(w.id, workflowId);
     const def = validate(f.definition, { models: await allModels() });
@@ -171,8 +171,8 @@ async function start(userId, ws, workflowId, { inputs, maxCredits = null }) {
         const { rows: [{ n }] } = await c.query("SELECT COUNT(*)::int AS n FROM workflow_runs WHERE started_by = $1 AND status = 'running'", [userId]);
         if (n >= MAX_ACTIVE_RUNS) throw new AppError('TOO_MANY_RUNS', `You already have ${n} workflows running.`, 429);
         const { rows: [r] } = await c.query(
-            'INSERT INTO workflow_runs (workflow_id, organization_id, name, definition, inputs, max_credits, started_by) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id',
-            [f.id, w.id, f.name, JSON.stringify(def), JSON.stringify(clean), maxCredits, userId],
+            'INSERT INTO workflow_runs (workflow_id, organization_id, name, definition, inputs, max_credits, started_by, api_key_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id',
+            [f.id, w.id, f.name, JSON.stringify(def), JSON.stringify(clean), maxCredits, userId, apiKeyId],
         );
         for (const [i, s] of def.steps.entries()) {
             await c.query('INSERT INTO workflow_run_steps (run_id, position, step_key, type, name) VALUES ($1, $2, $3, $4, $5)', [r.id, i, s.key, s.type, s.name]);
@@ -319,7 +319,8 @@ async function stepJob({ run, step, w, state }, request) {
         if (left <= 0) throw new AppError('OVER_BUDGET', 'This run has reached its credit limit.', 400);
     }
     const { job } = await jobs.create({ userId: run.started_by, via: 'session' }, {
-        ...request, maxCredits: left, workspaceId: w.kind === 'team' ? w.id : null,
+        // A run started with an API key spends within that key's limit.
+        ...request, maxCredits: left, apiKeyId: run.api_key_id, workspaceId: w.kind === 'team' ? w.id : null,
         idempotencyKey: `wf:${run.id}:${step.position}:${state.attempt}`, source: 'workflow', workflowRunId: run.id,
     });
     return { wait: true, jobId: job.id };

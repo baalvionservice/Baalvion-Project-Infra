@@ -8,7 +8,7 @@ export const metadata = pageMeta('API documentation', 'Reference for the Baalvio
 
 const SECTIONS = [
   ['auth', 'Authentication'], ['models', 'Models and providers'], ['create', 'Create a generation'], ['auto', 'Choose a model for me'], ['files', 'Files'], ['routing', 'Providers and routing'], ['get', 'Get a generation'],
-  ['cancel', 'Cancel'], ['credits', 'Credits and usage'], ['webhooks', 'Webhooks'], ['errors', 'Errors'], ['limits', 'Rate limits'],
+  ['cancel', 'Cancel'], ['permissions', 'Key permissions'], ['workspaces', 'Teams, posts and workflows'], ['sdks', 'Client libraries'], ['credits', 'Credits and usage'], ['webhooks', 'Webhooks'], ['errors', 'Errors'], ['limits', 'Rate limits'],
 ];
 
 function H({ id, children }: { id: string; children: React.ReactNode }) {
@@ -94,6 +94,40 @@ export default function DocsPage() {
           <H id="cancel">Cancel</H>
           <p><code>POST /generations/:id/cancel</code> cancels a job that has not started yet and returns its credits. Once a model has begun work, or where a provider has no cancel operation, it can no longer be cancelled.</p>
 
+          <H id="permissions">Key permissions and limits</H>
+          <p>Each key has its own permissions, set in your dashboard: <code>generate</code> (models, generations, uploads, writing), <code>content</code> (teams, library, brands, drafts, figures), <code>publish</code> (scheduling posts) and <code>workflows</code>. A new key can only generate. You can also set the most a key may spend in a calendar month; work still running counts, and a request over the limit is refused with <code>402 KEY_LIMIT_REACHED</code>.</p>
+
+          <H id="workspaces">Teams, posts and workflows</H>
+          <p><code>GET /workspaces</code> lists the workspaces the key&apos;s owner belongs to. The same roles apply as on screen. Inviting and removing people is done on screen only.</p>
+          <Code>{`GET    /workspaces/:ws                 /members  /dashboard  /activity
+GET    /workspaces/:ws/files           POST sends a file as the body
+GET    /workspaces/:ws/brands          /social-accounts  /analytics
+GET    /workspaces/:ws/posts           POST creates a draft
+PATCH  /workspaces/:ws/posts/:id       DELETE removes it
+POST   /workspaces/:ws/posts/:id/schedule   { "at": "2027-01-15T09:30:00Z" }
+POST   /workspaces/:ws/copy            { "action": "caption", "brief": "…" }
+GET    /workspaces/:ws/copy/:id
+GET    /workspaces/:ws/workflows
+POST   /workspaces/:ws/workflows/:id/runs   { "inputs": {…}, "maxCredits": 50 }
+GET    /workspaces/:ws/runs/:id        POST …/approve  …/cancel`}</Code>
+          <p>A workflow that schedules posts needs the <code>publish</code> permission as well as <code>workflows</code>.</p>
+
+          <H id="sdks">Client libraries</H>
+          <p>Single files with no dependencies, to copy into your project: <a href="/sdk/baalvion.mjs" download>baalvion.mjs</a> (Node 18+) and <a href="/sdk/baalvion.py" download>baalvion.py</a> (Python 3.8+). Both add an idempotency key to generations, retry only what is safe to repeat, and check webhook signatures. Use them on a server, never in a web page.</p>
+          <Code title="JavaScript">{`import { Baalvion } from './baalvion.mjs';
+
+const ai = new Baalvion(process.env.BAALVION_API_KEY);
+const job = await ai.generations.create({ model: 'auto', task: 'text_to_image', prompt: 'A red bicycle' });
+const done = await ai.generations.wait(job.id);
+console.log(done.outputs[0].url);`}</Code>
+          <Code title="Python">{`import os
+from baalvion import Baalvion
+
+ai = Baalvion(os.environ["BAALVION_API_KEY"])
+job = ai.generate(model="auto", task="text_to_image", prompt="A red bicycle")
+done = ai.wait_generation(job["id"])
+print(done["outputs"][0]["url"])`}</Code>
+
           <H id="credits">Credits and usage</H>
           <p><code>GET /credits</code> returns <code>available</code>, <code>held</code> (reserved by running jobs) and a breakdown by source. <code>GET /usage</code> returns your daily request counts, recent requests and credits used. You are never charged more than <code>estimatedCredits</code>; failed jobs are refunded in full.</p>
 
@@ -113,6 +147,8 @@ function verify(rawBody, header, secret) {
             <li><code>400 BAD_REQUEST</code>: the input does not match the model; <code>details</code> names each field.</li>
             <li><code>401 INVALID_API_KEY</code>: missing, malformed or revoked key.</li>
             <li><code>402 INSUFFICIENT_CREDITS</code>: <code>details.needed</code> and <code>details.available</code> say by how much.</li>
+            <li><code>402 KEY_LIMIT_REACHED</code>: this key&apos;s monthly limit.</li>
+            <li><code>403 KEY_SCOPE</code>: the key lacks the permission for this request.</li>
             <li><code>404 NOT_FOUND</code>: unknown model, or a generation that is not yours.</li>
             <li><code>429 RATE_LIMITED</code> or <code>TOO_MANY_ACTIVE_JOBS</code>: slow down; honour <code>Retry-After</code>.</li>
             <li><code>503 MODEL_*</code>: the model is not available to you yet or right now.</li>

@@ -179,4 +179,7 @@ router.post('/runs/:runId/approve', v.body(z.object({ approved: z.boolean() })),
 router.post('/runs/:runId/retry', requireVerifiedEmail, generateLimiter(), async (req, res) => ok(res, await workflows.retry(...who(req), req.params.runId)));
 router.post('/runs/:runId/cancel', async (req, res) => ok(res, await workflows.cancel(...who(req), req.params.runId)));
 
+// The developer API accepts the same shapes.
+router.schemas = { post, copyRequest, runBody: z.object({ inputs: z.record(z.string().max(5000)).default({}), maxCredits: z.number().int().min(0).max(10_000_000).nullable().optional() }) };
+
 module.exports = router;

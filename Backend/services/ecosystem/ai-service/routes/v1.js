@@ -205,7 +205,9 @@ router.post('/notifications/read', requireAuth, v.body(z.object({ ids: z.union([
 });
 
 router.get('/developer/keys', requireAuth, async (req, res) => ok(res, await developer.listKeys(req.actor.userId)));
-router.post('/developer/keys', requireAuth, requireVerifiedEmail, v.body(z.object({ name: z.string().trim().min(1).max(80) })), async (req, res) => ok(res, await developer.createKey(req.actor.userId, req.body.name), 201));
+const keyRules = { scopes: z.array(z.string()).max(8).optional(), monthlyCreditLimit: z.number().int().min(0).max(100_000_000).nullable().optional() };
+router.post('/developer/keys', requireAuth, requireVerifiedEmail, v.body(z.object({ name: z.string().trim().min(1).max(80), ...keyRules })), async (req, res) => ok(res, await developer.createKey(req.actor.userId, req.body.name, req.body), 201));
+router.patch('/developer/keys/:id', requireAuth, requireVerifiedEmail, idParam(), v.body(z.object(keyRules).strict()), async (req, res) => { await developer.updateKey(req.actor.userId, req.params.id, req.body); ok(res, { updated: true }); });
 router.delete('/developer/keys/:id', requireAuth, idParam(), async (req, res) => { await developer.revokeKey(req.actor.userId, req.params.id); ok(res, { revoked: true }); });
 router.get('/developer/usage', requireAuth, async (req, res) => ok(res, await developer.usage(req.actor.userId)));
 router.get('/developer/webhooks', requireAuth, async (req, res) => ok(res, await developer.listWebhooks(req.actor.userId)));

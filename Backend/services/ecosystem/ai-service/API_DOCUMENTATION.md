@@ -144,6 +144,37 @@ Register an HTTPS endpoint in the dashboard to receive `generation.succeeded` an
 `generation.failed` for jobs created with an API key. Header `Baalvion-Signature: t=<unix>,v1=<hex>` is HMAC-SHA256 of `{t}.{rawBody}` with the
 endpoint secret. Reject anything older than five minutes. Up to eight attempts with backoff.
 
+## Key permissions and monthly limits
+
+A key carries permissions: `generate`, `content`, `publish`, `workflows`. New keys and every key
+made before this have `generate` only. `PATCH /v1/developer/keys/:id` (web) changes them and sets
+`monthlyCreditLimit` (null for none). Over the limit: `402 KEY_LIMIT_REACHED`. Missing permission:
+`403 KEY_SCOPE`.
+
+## Teams, posts, writing and workflows
+
+All under `/api/v1/workspaces`. The key acts as its owner, so membership and roles apply.
+
+| Route | Permission |
+|---|---|
+| `GET /` , `GET /:ws` | content or workflows (list also publish) |
+| `GET /:ws/members`, `/dashboard`, `/activity` | content |
+| `GET /:ws/files`, `/brands`, `/social-accounts`, `/analytics` | content or workflows |
+| `POST /:ws/files` (body is the file) | content |
+| `GET/POST/PATCH/DELETE /:ws/posts[/:id]` | content (reading: or workflows) |
+| `POST /:ws/posts/:id/schedule`, `/unschedule` | publish |
+| `POST /:ws/copy`, `GET /:ws/copy/:id` | generate |
+| `GET /:ws/workflows[/:id]`, `POST …/:id/runs`, `/:ws/runs[/:id]`, `approve`, `cancel` | workflows (plus publish if the workflow schedules posts) |
+
+Not offered by API: inviting, removing or re-roling members, connecting social accounts, billing.
+
+## Client libraries
+
+[baalvion.mjs](../../../../Frontend/ai.baalvion.com/public/sdk/baalvion.mjs) (Node 18+) and
+[baalvion.py](../../../../Frontend/ai.baalvion.com/public/sdk/baalvion.py) (Python 3.8+), served at
+`/sdk/` on the website. Tested in `__tests__/developer.test.js` against the running service. Not
+published to npm or PyPI.
+
 ## Web app API
 
 The web app uses the session API under the platform gateway (`/api/ai/v1/*`). It is internal and
