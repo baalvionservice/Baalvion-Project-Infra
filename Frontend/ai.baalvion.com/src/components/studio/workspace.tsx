@@ -197,7 +197,7 @@ export function Workspace({ category }: { category: Category }) {
   if (loadError) return <div className="p-6"><ErrorState message={loadError} /></div>;
 
   return (
-    <div className="grid min-h-[calc(100vh-4rem)] lg:grid-cols-[25rem_1fr]">
+    <div className="grid min-h-[calc(100vh-4rem)] grid-cols-1 lg:grid-cols-[25rem_1fr]">
       <aside className="border-b border-line bg-surface/50 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:border-b-0 lg:border-r">
         <div className="space-y-6 p-5">
           {!all ? <div className="space-y-3"><Skeleton className="h-16" /><Skeleton className="h-32" /><Skeleton className="h-10" /></div> : !model ? (
