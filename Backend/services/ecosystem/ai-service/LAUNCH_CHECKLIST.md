@@ -40,7 +40,7 @@ server's environment file.
 | 26 | Backups with a tested restore, and monitoring ([PRODUCTION_DEPLOYMENT.md](PRODUCTION_DEPLOYMENT.md)) | PENDING |
 | 27 | Merge the verification fixes; rebuild and deploy every site that uses the shared sign-in code (`@baalvion/auth-sdk`) | PENDING |
 | 28 | Sign in with the owner's own account on staging and check the admin console | PENDING |
-| 29 | Rebuild both images (the service image now includes ffmpeg) and run migrations 018 to 025 | PENDING |
+| 29 | Rebuild both images (the service image now includes ffmpeg) and run migrations 018 to 026 | PENDING |
 | 30 | Schedule `scripts/backup.sh` and `scripts/check.js` on the server | PENDING |
 | 31 | One writing provider key, so captions and translation work | WAITING ON OWNER |
 

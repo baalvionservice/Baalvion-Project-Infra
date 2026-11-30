@@ -323,6 +323,22 @@ describe('publishing', () => {
         expect(sent.some((s) => s.host === 'api.pinterest.com')).toBe(false);
         await openPlatform('pinterest');
     });
+
+    test('closing a platform stops customers even while staff testing is on', async () => {
+        await as(ADMIN).patch('/admin/social/linkedin', { enabled: false, allowTesting: true }).expect(200);
+        const post = await publish({ targets: [on('linkedin')] });
+        expect(post.targets[0].status).toBe('due');
+        expect(sent.some((s) => s.host === 'api.linkedin.com')).toBe(false);
+        await as(ADMIN).patch('/admin/social/linkedin', { enabled: true, allowTesting: false, approvalNote: 'test fixture approval' }).expect(200);
+    });
+
+    test('a connection staff made to test a closed platform works while testing is on', async () => {
+        await as(ADMIN).patch('/admin/social/linkedin', { enabled: false, allowTesting: true }).expect(200);
+        await db.query("UPDATE social_connections SET testing = true WHERE platform = 'linkedin'");
+        expect((await publish({ targets: [on('linkedin')] })).targets[0].status).toBe('published');
+        await db.query("UPDATE social_connections SET testing = false WHERE platform = 'linkedin'");
+        await as(ADMIN).patch('/admin/social/linkedin', { enabled: true, allowTesting: false, approvalNote: 'test fixture approval' }).expect(200);
+    });
 });
 
 // ---- figures ---------------------------------------------------------------------------------

@@ -70,7 +70,7 @@ Built after the owner asked for everything in the directive, one branch per area
 - Google sign-in was tested only against stand-ins, through a second gateway on port 3199; the
   gateway already running was not restarted.
 - Backup and restore were rehearsed on the test schema in a throwaway database.
-- Migrations 018 to 025 were applied to the local development database.
+- Migrations 018 to 026 were applied to the local development database.
 
 ## Six more providers (2026-11-30, branch `feat/ai-more-providers`)
 

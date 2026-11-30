@@ -295,8 +295,8 @@ async function releaseDue(limit = 100) {
         for (const p of rows) {
             await c.query("UPDATE posts SET status = 'due', updated_at = now() WHERE id = $1", [p.id]);
             await c.query(
-                `UPDATE post_targets t SET status = 'publishing', next_attempt_at = now() FROM social_connections s, social_platforms sp
-                 WHERE t.post_id = $1 AND t.status = 'pending' AND s.profile_id = t.profile_id AND s.status = 'connected' AND sp.platform = t.platform AND (sp.enabled OR sp.allow_testing)`,
+                `UPDATE post_targets t SET status = 'publishing', next_attempt_at = now() FROM social_connections c, social_platforms sp
+                 WHERE t.post_id = $1 AND t.status = 'pending' AND c.profile_id = t.profile_id AND c.status = 'connected' AND sp.platform = t.platform AND (sp.enabled OR (sp.allow_testing AND c.testing))`,
                 [p.id],
             );
             const { rowCount: byHand } = await c.query("UPDATE post_targets SET status = 'due' WHERE post_id = $1 AND status = 'pending'", [p.id]);

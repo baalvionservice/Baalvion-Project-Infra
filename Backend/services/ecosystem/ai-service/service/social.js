@@ -31,6 +31,10 @@ async function credentials(platform) {
 
 const settingsFor = async (platform) => (await db.query('SELECT * FROM social_platforms WHERE platform = $1', [platform])).rows[0] || null;
 
+// May a stored connection be used now? Open platforms: any. Closed ones: staff test connections,
+// while testing is switched on. `c` and `sp` are the connection and platform rows in a query.
+const USABLE_SQL = '(sp.enabled OR (sp.allow_testing AND c.testing))';
+
 // May this person connect an account on this platform? Staff may while testing is switched on.
 async function connectable(platform, { staff = false } = {}) {
     const s = await settingsFor(platform);
@@ -75,6 +79,8 @@ async function finish(actor, { state, code }) {
     if (!(await connectable(s.platform, { staff: actor.roles?.length > 0 }))) throw unavailable('That platform is not available.', 'PLATFORM_NOT_AVAILABLE');
     const connector = connectors.get(s.platform);
     const { values: creds } = await credentials(s.platform);
+    // Connected while closed to customers: that can only have been a staff test.
+    const testing = !(await settingsFor(s.platform)).enabled;
 
     let tokens;
     let found;
@@ -103,13 +109,13 @@ async function finish(actor, { state, code }) {
             // Pages come with their own token; everything else uses the person's.
             const access = a.accessToken || tokens.accessToken;
             await c.query(
-                `INSERT INTO social_connections (organization_id, profile_id, platform, external_id, access_ciphertext, refresh_ciphertext, expires_at, refresh_expires_at, scopes, connected_by)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+                `INSERT INTO social_connections (organization_id, profile_id, platform, external_id, access_ciphertext, refresh_ciphertext, expires_at, refresh_expires_at, scopes, connected_by, testing)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
                  ON CONFLICT (profile_id) DO UPDATE SET external_id = EXCLUDED.external_id, access_ciphertext = EXCLUDED.access_ciphertext, refresh_ciphertext = EXCLUDED.refresh_ciphertext,
                     expires_at = EXCLUDED.expires_at, refresh_expires_at = EXCLUDED.refresh_expires_at, scopes = EXCLUDED.scopes, connected_by = EXCLUDED.connected_by,
-                    status = 'connected', last_error = NULL, updated_at = now()`,
+                    testing = EXCLUDED.testing, status = 'connected', last_error = NULL, updated_at = now()`,
                 [w.id, profileId, s.platform, a.externalId, secrets.encrypt(access), tokens.refreshToken ? secrets.encrypt(tokens.refreshToken) : null,
-                    a.accessToken ? null : tokens.expiresAt, tokens.refreshExpiresAt, tokens.scopes, actor.userId],
+                    a.accessToken ? null : tokens.expiresAt, tokens.refreshExpiresAt, tokens.scopes, actor.userId, testing],
             );
             out.push({ platform: s.platform, handle, profileId });
         }
@@ -210,6 +216,6 @@ async function adminUpdate(actorId, platform, patch) {
 }
 
 module.exports = {
-    redirectUri, credentials, connectable, platformList, begin, finish, disconnect, tokenFor, markReconnect, settingsFor,
+    USABLE_SQL, redirectUri, credentials, connectable, platformList, begin, finish, disconnect, tokenFor, markReconnect, settingsFor,
     adminList, adminOperations, adminSetCredential, adminUpdate,
 };

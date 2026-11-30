@@ -57,7 +57,7 @@ psql -v role=ai_app -v schema=ai -v password="$AI_DB_PASSWORD" -f db/roles.sql
 ```
 
 Later releases: back up first (`DATABASE_URL=… scripts/backup.sh <dir>`), then run only the migrate
-step. Migrations 001 to 025 add tables and columns and widen two status checks; none drops or
+step. Migrations 001 to 026 add tables and columns and widen two status checks; none drops or
 rewrites customer data. `scripts/restore.sh` restores into an empty database only.
 
 ## Start

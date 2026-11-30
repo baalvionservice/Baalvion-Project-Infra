@@ -18,6 +18,7 @@ async function collect(limit = 50) {
     const { rows: targets } = await db.query(
         `SELECT t.id, t.platform, t.external_id, c.id AS connection_id, c.access_ciphertext, c.refresh_ciphertext, c.expires_at, c.external_id AS account_id, c.platform AS connection_platform
          FROM post_targets t JOIN social_connections c ON c.profile_id = t.profile_id AND c.status = 'connected'
+         JOIN social_platforms sp ON sp.platform = c.platform AND ${social.USABLE_SQL}
          LEFT JOIN LATERAL (SELECT MAX(fetched_at) AS at FROM post_metrics m WHERE m.target_id = t.id) m ON true
          WHERE t.status = 'published' AND t.external_id IS NOT NULL AND t.published_at > now() - make_interval(days => $2)
            AND (m.at IS NULL OR m.at < now() - interval '6 hours')
@@ -43,7 +44,7 @@ async function collect(limit = 50) {
         }
     }
     const { rows: accounts } = await db.query(
-        `SELECT c.* FROM social_connections c WHERE c.status = 'connected'
+        `SELECT c.* FROM social_connections c JOIN social_platforms sp ON sp.platform = c.platform WHERE c.status = 'connected' AND ${social.USABLE_SQL}
            AND NOT EXISTS (SELECT 1 FROM follower_snapshots f WHERE f.connection_id = c.id AND f.day = current_date) LIMIT $1`,
         [limit],
     );

@@ -27,7 +27,8 @@ async function load(target) {
     const { rows: [post] } = await db.query('SELECT * FROM posts WHERE id = $1 AND deleted_at IS NULL', [target.post_id]);
     if (!post) return {};
     const { rows: [conn] } = await db.query(
-        `SELECT c.*, p.handle FROM social_connections c JOIN social_profiles p ON p.id = c.profile_id WHERE c.profile_id = $1 AND c.organization_id = $2 AND c.platform = $3`,
+        `SELECT c.*, p.handle, ${social.USABLE_SQL} AS usable FROM social_connections c JOIN social_profiles p ON p.id = c.profile_id JOIN social_platforms sp ON sp.platform = c.platform
+         WHERE c.profile_id = $1 AND c.organization_id = $2 AND c.platform = $3`,
         [target.profile_id, post.organization_id, target.platform],
     );
     const { rows: media } = await db.query(
@@ -105,7 +106,7 @@ async function attempt(target) {
         return settle(target, post, 'failed', { detail: `We lost contact while publishing. Check ${name} before trying again: it may already be there.` });
     }
     if (!conn) return manual('No connected account was chosen for this platform.');
-    if (!(await social.connectable(target.platform)) && !(await social.settingsFor(target.platform))?.allow_testing) return manual(`Automatic publishing to ${name} is switched off at the moment.`);
+    if (!conn.usable || !(await social.credentials(target.platform)).configured) return manual(`Automatic publishing to ${name} is switched off at the moment.`);
     if (conn.status !== 'connected') return manual(`Reconnect ${name}, or publish this one yourself.`);
 
     let committed = false;
