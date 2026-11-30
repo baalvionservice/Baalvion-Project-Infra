@@ -32,7 +32,8 @@ const BODIES = {
     'post /workflows': { name: 'x', definition: { steps: [{ key: 'a', type: 'text', config: { template: 'x' } }] } },
     'post /workflows/estimate': { definition: { steps: [] } }, 'patch /workflows/:workflowId': { name: 'x' },
     'post /workflows/:workflowId/runs': { inputs: {} }, 'post /runs/:runId/approve': { approved: true },
-    'post /copy': { action: 'caption', brief: 'x' }, 'post /copy/estimate': { action: 'caption', brief: 'x' },
+    'post /copy': { action: 'caption', brief: 'x' },
+    'post /workflows/:workflowId/schedules': { frequency: 'daily', time: '09:00', maxCredits: 0 }, 'patch /schedules/:scheduleId': { active: false }, 'post /copy/estimate': { action: 'caption', brief: 'x' },
 };
 // POSTs that only read.
 const READS = new Set(['post /brands/:brandId/apply', 'post /workflows/estimate']);

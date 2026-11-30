@@ -11,7 +11,9 @@ const jobs = require('./jobs');
 const posts = require('./posts');
 const content = require('./content');
 const workspaces = require('./workspaces');
-const { validate, render } = require('../workflows/definition');
+const video = require('./video');
+const copy = require('./copy');
+const { validate, render, holds } = require('../workflows/definition');
 const { TEMPLATES } = require('../workflows/templates');
 const { badRequest, notFound, conflict, unavailable, AppError } = require('../utils/errors');
 
@@ -27,7 +29,10 @@ const enabledModels = async () => (await allModels()).filter((m) => m.enabled);
 // Brands, queues and the like named inside a definition must belong to this workspace.
 async function assertReferences(w, def) {
     for (const s of def.steps) {
-        const { brandId, queueId } = s.config;
+        const { brandId, queueId, accounts } = s.config;
+        for (const id of accounts || []) {
+            if (!(await db.query('SELECT 1 FROM social_profiles WHERE id = $1 AND organization_id = $2', [id, w.id])).rows.length) throw badRequest('A step names an account that is not in this workspace.');
+        }
         if (brandId && !(await db.query('SELECT 1 FROM brands WHERE id = $1 AND organization_id = $2 AND deleted_at IS NULL', [brandId, w.id])).rows.length) {
             throw badRequest('A step names a brand that is not in this workspace.');
         }
@@ -95,6 +100,7 @@ async function remove(userId, ws, id) {
 async function candidates(step) {
     const models = await enabledModels();
     const c = step.config;
+    if (step.type === 'write') return models.filter((m) => (!c.model || c.model === 'auto' ? m.task === 'text_generation' : m.id === c.model));
     if (c.model === 'auto') return models.filter((m) => m.task === c.task);
     return models.filter((m) => m.id === c.model || m.family === c.model);
 }
@@ -104,18 +110,19 @@ async function candidates(step) {
 async function estimate(definition) {
     const def = validate(definition, { models: await allModels() });
     const steps = [];
-    for (const s of def.steps.filter((x) => x.type === 'generate')) {
+    for (const s of def.steps.filter((x) => x.type === 'generate' || x.type === 'write')) {
         const usable = await candidates(s);
         const prices = [];
         let ready = false;
         for (const m of usable) {
             const defaults = Object.fromEntries(m.params.filter((p) => p.default !== undefined).map((p) => [p.name, p.default]));
             // Per-character prices depend on the text, which we only have the template for.
-            const q = await catalog.quote(m, { ...defaults, ...(s.config.params || {}), prompt: s.config.prompt || '' }, {});
+            const q = await catalog.quote(m, { ...defaults, ...(s.config.params || {}), prompt: s.config.prompt || s.config.input || '' }, {});
             if (q.credits !== null) prices.push(q.credits);
             if (!(await catalog.unavailableReason(m, 'app')) && !providers.circuitOpen(await providers.get(m.providerId))) ready = true;
         }
-        steps.push({ key: s.key, name: s.name, minCredits: prices.length ? Math.min(...prices) : null, maxCredits: prices.length ? Math.max(...prices) : null, ready });
+        // A conditional step might not run at all.
+        steps.push({ key: s.key, name: s.name, minCredits: prices.length ? (s.when ? 0 : Math.min(...prices)) : null, maxCredits: prices.length ? Math.max(...prices) : null, ready });
     }
     const priced = steps.filter((s) => s.minCredits !== null);
     return {
@@ -247,7 +254,7 @@ async function retry(userId, ws, runId) {
     if (r.status !== 'failed') throw conflict('Only a failed run can be retried.');
     if (r.started_by !== userId) throw conflict('Only the person who started a run can retry it, because it spends their allowance.');
     await db.tx(async (c) => {
-        await c.query("UPDATE workflow_run_steps SET status = 'pending', attempt = attempt + 1, job_id = NULL, error = NULL, error_code = NULL, output = NULL, finished_at = NULL WHERE run_id = $1 AND status = 'failed'", [r.id]);
+        await c.query("UPDATE workflow_run_steps SET status = 'pending', attempt = attempt + 1, job_id = NULL, task_id = NULL, error = NULL, error_code = NULL, output = NULL, finished_at = NULL WHERE run_id = $1 AND status = 'failed'", [r.id]);
         await c.query("UPDATE workflow_runs SET status = 'running', finished_at = NULL, next_check_at = now(), locked_until = NULL, updated_at = now() WHERE id = $1", [r.id]);
     });
     return getRun(userId, w.id, runId);
@@ -303,29 +310,83 @@ async function asUpload(run, w, ref) {
     return (await content.saveOutput(run.started_by, w.id, ref.id)).id;
 }
 
+// A generation started by a step: same pricing, limits and refunds as any other, never twice.
+async function stepJob({ run, step, w, state }, request) {
+    if (state.job_id) return null;
+    let left = null;
+    if (run.max_credits !== null) {
+        left = run.max_credits - (await spent(run.id));
+        if (left <= 0) throw new AppError('OVER_BUDGET', 'This run has reached its credit limit.', 400);
+    }
+    const { job } = await jobs.create({ userId: run.started_by, via: 'session' }, {
+        ...request, maxCredits: left, workspaceId: w.kind === 'team' ? w.id : null,
+        idempotencyKey: `wf:${run.id}:${step.position}:${state.attempt}`, source: 'workflow', workflowRunId: run.id,
+    });
+    return { wait: true, jobId: job.id };
+}
+
+// -> the finished job's outputs, or a "wait" while it is still working.
+async function jobOutputs(jobId) {
+    const { rows: [job] } = await db.query('SELECT id, status, error_code, error_message FROM generation_jobs WHERE id = $1', [jobId]);
+    if (['queued', 'submitted', 'running'].includes(job.status)) return { waiting: { wait: true, jobId: job.id } };
+    if (job.status !== 'succeeded') throw new AppError(job.error_code || 'GENERATION_FAILED', job.error_message || 'The generation did not finish.', 400);
+    return { job, outputs: (await jobs.outputsFor([job.id], { signed: false })).get(job.id) || [] };
+}
+
+// A video job done by our own tools: queued once, then watched.
+async function mediaStep({ run, step, w, state, ctx, config: c }, kind) {
+    if (!state.task_id) {
+        const source = await asUpload(run, w, fileRef(ctx, c.from));
+        const task = await video.enqueue(db, w, run.started_by, source, kind, kind === 'clips' ? { count: c.count, seconds: c.seconds, aspect: c.aspect } : {});
+        await db.query('UPDATE workflow_run_steps SET task_id = $3 WHERE run_id = $1 AND position = $2', [run.id, step.position, task.id]);
+        return { wait: true };
+    }
+    const { rows: [task] } = await db.query('SELECT * FROM media_tasks WHERE id = $1', [state.task_id]);
+    if (!task) throw new AppError('INPUT_MISSING', 'The video this step needs is no longer available.', 400);
+    if (task.status === 'failed') throw new AppError('VIDEO_FAILED', task.error, 400);
+    if (task.status !== 'succeeded') return { wait: true };
+    return { output: { files: task.result.map((f) => ({ type: 'upload', id: f.id })) } };
+}
+
+// Each platform, with the chosen account where one was picked for it.
+async function targetsFor(c, w) {
+    const { rows } = await db.query('SELECT id, platform FROM social_profiles WHERE organization_id = $1 AND id = ANY($2::uuid[])', [w.id, c.accounts || []]);
+    const platforms = new Set([...(c.platforms || []), ...rows.map((r) => r.platform)]);
+    return [...platforms].map((platform) => ({ platform, profileId: rows.find((r) => r.platform === platform)?.id || null }));
+}
+
 const EXECUTE = {
-    async generate({ run, step, config: c, ctx, w, state }) {
+    async generate(at) {
+        const { config: c, ctx, state } = at;
         if (!state.job_id) {
             const media = Object.fromEntries(Object.entries(c.media || {}).map(([name, ref]) => [name, fileRef(ctx, ref)]));
             const params = { ...(c.params || {}), ...media, ...(c.prompt ? { prompt: render(c.prompt, ctx) } : {}) };
-            let left = null;
-            if (run.max_credits !== null) {
-                left = run.max_credits - (await spent(run.id));
-                if (left <= 0) throw new AppError('OVER_BUDGET', 'This run has reached its credit limit.', 400);
-            }
-            const { job } = await jobs.create({ userId: run.started_by, via: 'session' }, {
-                modelId: c.model, task: c.task, mode: c.mode, params, maxCredits: left,
-                workspaceId: w.kind === 'team' ? w.id : null,
-                idempotencyKey: `wf:${run.id}:${step.position}:${state.attempt}`, source: 'workflow', workflowRunId: run.id,
-            });
-            return { wait: true, jobId: job.id };
+            return stepJob(at, { modelId: c.model, task: c.task, mode: c.mode, params });
         }
-        const { rows: [job] } = await db.query('SELECT id, status, error_code, error_message FROM generation_jobs WHERE id = $1', [state.job_id]);
-        if (['queued', 'submitted', 'running'].includes(job.status)) return { wait: true, jobId: job.id };
-        if (job.status !== 'succeeded') throw new AppError(job.error_code || 'GENERATION_FAILED', job.error_message || 'The generation did not finish.', 400);
-        const outputs = (await jobs.outputsFor([job.id], { signed: false })).get(job.id) || [];
+        const { waiting, job, outputs } = await jobOutputs(state.job_id);
+        if (waiting) return waiting;
         const text = outputs.find((o) => o.kind === 'text')?.text;
         return { output: text !== undefined ? { text } : { files: outputs.map((o) => ({ type: 'output', id: o.id, jobId: job.id })) } };
+    },
+    async write(at) {
+        const { run, config: c, ctx, w, state } = at;
+        if (!state.job_id) {
+            const source = render(c.input, ctx);
+            const params = await copy.compose(run.started_by, w, { action: c.action, brief: source, text: source, language: c.language, platform: c.platform, tone: c.tone, brandId: c.brandId, count: 1 });
+            return stepJob(at, { modelId: c.model || 'auto', task: 'text_generation', mode: c.mode, params });
+        }
+        const { waiting, outputs } = await jobOutputs(state.job_id);
+        if (waiting) return waiting;
+        const text = copy.parse(outputs.find((o) => o.kind === 'text')?.text).options[0]?.text;
+        if (!text) throw new AppError('EMPTY_RESULT', 'The model wrote nothing usable.', 400);
+        return { output: { text } };
+    },
+    video_clips: (at) => mediaStep(at, 'clips'),
+    extract_audio: (at) => mediaStep(at, 'audio'),
+    async publish_post({ run, config: c, ctx, w }) {
+        const when = new Date(Date.now() + (c.delayMinutes ?? 60) * 60_000);
+        await posts.schedule(run.started_by, w.id, ctx[c.post].postId, { at: when.toISOString() });
+        return { output: { postId: ctx[c.post].postId, text: `Scheduled for ${when.toISOString()}` } };
     },
     async text({ config: c, ctx }) {
         return { output: { text: render(c.template, ctx) } };
@@ -342,7 +403,7 @@ const EXECUTE = {
         for (const ref of c.media || []) mediaIds.push(await asUpload(run, w, fileRef(ctx, ref)));
         const post = await posts.create(run.started_by, w.id, {
             title: render(c.title, ctx).slice(0, 200) || run.name, body: render(c.body, ctx), hashtags: c.hashtags || [],
-            brandId: c.brandId || null, mediaIds, targets: (c.platforms || []).map((platform) => ({ platform })),
+            brandId: c.brandId || null, mediaIds, targets: await targetsFor(c, w),
         });
         return { output: { postId: post.id } };
     },
@@ -352,6 +413,15 @@ const EXECUTE = {
         return { output: { postId, text: `Scheduled for ${new Date(post.scheduledAt).toISOString()}` } };
     },
 };
+
+// Skipped when its condition is false, or when a file or post it needs was never made because an
+// earlier step was skipped. Missing text just renders as nothing.
+function skipped(step, ctx, run) {
+    if (step.when && !holds(step.when, ctx)) return true;
+    const c = step.config;
+    const needs = [...Object.values(c.media && !Array.isArray(c.media) ? c.media : {}), ...(Array.isArray(c.media) ? c.media : []), c.from, c.post].filter(Boolean);
+    return needs.some((ref) => ref.startsWith('steps.') && !ctx[ref] && run.definition.steps.some((s) => `steps.${s.key}` === ref));
+}
 
 async function failRun(run, position, err) {
     const known = err instanceof AppError;
@@ -377,7 +447,8 @@ async function advance(run) {
             "UPDATE workflow_run_steps SET status = 'running', started_at = COALESCE(started_at, now()) WHERE run_id = $1 AND position = $2 RETURNING *",
             [run.id, step.position],
         );
-        const result = await EXECUTE[step.type]({ run, step, config: step.config, ctx: await contextFor(run), w, state });
+        const ctx = await contextFor(run);
+        const result = skipped(step, ctx, run) ? { skip: true } : await EXECUTE[step.type]({ run, step, config: step.config, ctx, w, state });
         await db.tx(async (c) => {
             const { rows: [now] } = await c.query('SELECT status FROM workflow_runs WHERE id = $1 FOR UPDATE', [run.id]);
             if (now.status !== 'running') {
@@ -385,8 +456,11 @@ async function advance(run) {
                 if (result.jobId) await c.query('UPDATE workflow_run_steps SET job_id = $3 WHERE run_id = $1 AND position = $2', [run.id, step.position, result.jobId]);
                 return;
             }
-            if (result.wait) {
-                await c.query('UPDATE workflow_run_steps SET job_id = $3 WHERE run_id = $1 AND position = $2', [run.id, step.position, result.jobId]);
+            if (result.skip) {
+                await c.query("UPDATE workflow_run_steps SET status = 'skipped', finished_at = now() WHERE run_id = $1 AND position = $2", [run.id, step.position]);
+                await advanceTo(c, run, step.position + 1);
+            } else if (result.wait) {
+                await c.query('UPDATE workflow_run_steps SET job_id = COALESCE($3, job_id) WHERE run_id = $1 AND position = $2', [run.id, step.position, result.jobId || null]);
                 await c.query('UPDATE workflow_runs SET next_check_at = now() + make_interval(secs => $2), locked_until = NULL, updated_at = now() WHERE id = $1', [run.id, POLL_MS / 1000]);
             } else if (result.approval) {
                 await c.query("UPDATE workflow_run_steps SET status = 'waiting' WHERE run_id = $1 AND position = $2", [run.id, step.position]);
@@ -416,4 +490,4 @@ async function runOnce(limit = config.worker.batchSize) {
 
 const templates = () => TEMPLATES;
 
-module.exports = { list, get, save, remove, estimate, start, runs, getRun, approve, retry, cancel, runOnce, templates };
+module.exports = { list, get, save, remove, estimate, start, runs, getRun, approve, retry, cancel, runOnce, templates, checkInputs, row };

@@ -10,6 +10,7 @@ import { canWrite, type Workspace } from '@/lib/workspaces';
 import { date } from '@/lib/format';
 import { WorkspaceGate } from '@/components/content/workspace-gate';
 import { FilePreview } from '@/components/content/file-preview';
+import { VideoTools } from '@/components/content/video-tools';
 import { Badge, Button, Dialog, EmptyState, ErrorState, Field, Input, LoadingState, PageHeader, Select, cn, useToast } from '@/components/ui';
 
 function Library({ ws }: { ws: Workspace }) {
@@ -26,6 +27,7 @@ function Library({ ws }: { ws: Workspace }) {
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(0);
   const [open, setOpen] = useState<LibraryFile | null>(null);
+  const [cutting, setCutting] = useState<LibraryFile | null>(null);
   const input = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async (before?: string) => {
@@ -140,6 +142,7 @@ function Library({ ws }: { ws: Workspace }) {
               {writer && (
                 <div className="flex flex-wrap gap-2 pt-2">
                   <Button type="submit" size="sm">Save</Button>
+                  {open.kind === 'video' && <Button type="button" size="sm" variant="secondary" onClick={() => { setCutting(open); setOpen(null); }}>Cut clips</Button>}
                   {open.kind !== 'audio' && <Link href={`/dashboard/social/posts/new?media=${open.id}`} className="focus-ring inline-flex h-8 items-center border border-line-strong px-3 text-sm font-semibold hover:bg-surface-2">Use in a post</Link>}
                   <Button type="button" size="sm" variant="danger" onClick={remove}>Delete</Button>
                 </div>
@@ -147,6 +150,9 @@ function Library({ ws }: { ws: Workspace }) {
             </form>
           </div>
         )}
+      </Dialog>
+      <Dialog open={Boolean(cutting)} onClose={() => setCutting(null)} title={`Cut clips from ${cutting?.title ?? cutting?.name ?? 'video'}`} wide>
+        {cutting && <VideoTools ws={ws} file={cutting} onDone={() => { void load(); void loadFolders(); }} />}
       </Dialog>
     </div>
   );

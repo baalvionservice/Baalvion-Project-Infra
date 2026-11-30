@@ -12,6 +12,8 @@ const files = require('./service/files');
 const posts = require('./service/posts');
 const publisher = require('./service/publisher');
 const analytics = require('./service/analytics');
+const video = require('./service/video');
+const schedules = require('./service/schedules');
 const workflows = require('./service/workflows');
 const retention = require('./service/retention');
 const billing = require('./billing/service');
@@ -48,6 +50,15 @@ async function publishingLoop() {
     }
 }
 
+// Video work is heavy; one at a time per worker.
+async function videoLoop() {
+    while (!stopping) {
+        let n = 0;
+        try { n = await video.runOnce(); } catch (err) { console.error('[ai-worker] video', err.code || '', err.message); }
+        if (n === 0) await sleep(config.worker.pollIntervalMs);
+    }
+}
+
 async function housekeepingLoop() {
     while (!stopping) {
         try {
@@ -59,6 +70,8 @@ async function housekeepingLoop() {
                 const removed = await retention.purge();
                 if (removed) console.log(`[ai-worker] retention removed ${removed} old records`);
             }
+            const started = await schedules.runDue();
+            if (started) console.log(`[ai-worker] started ${started} scheduled workflows`);
             const due = await posts.releaseDue();
             if (due) console.log(`[ai-worker] ${due} posts are due`);
             const gone = await files.expireDue();
@@ -85,7 +98,7 @@ async function housekeepingLoop() {
 async function main() {
     console.log(`[ai-worker] started, polling every ${config.worker.pollIntervalMs}ms`);
     paymentSpine.startRelay();
-    const loops = [jobsLoop(), housekeepingLoop(), publishingLoop()];
+    const loops = [jobsLoop(), housekeepingLoop(), publishingLoop(), videoLoop()];
     const stop = async () => {
         if (stopping) return;
         stopping = true;

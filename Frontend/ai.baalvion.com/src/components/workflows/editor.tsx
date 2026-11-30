@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, Play } from 'lucide-react';
 import { api } from '@/lib/api/client';
 import type { Model } from '@/lib/types';
-import type { Brand, LibraryFile, Platform, Queue } from '@/lib/studio-types';
+import type { Account, Brand, LibraryFile, Platform, Queue } from '@/lib/studio-types';
 import type { Definition, Estimate, Run, Template, Workflow } from '@/lib/workflow-types';
 import { canWrite, type Workspace } from '@/lib/workspaces';
 import { credits as fmtCredits } from '@/lib/format';
@@ -14,6 +14,7 @@ import { LibraryPicker } from '@/components/content/library-picker';
 import { FilePreview } from '@/components/content/file-preview';
 import { Button, ErrorState, Field, Input, LoadingState, Notice, PageHeader, Textarea, useToast } from '@/components/ui';
 import { Builder, type BuilderData } from './builder';
+import { Schedules } from './schedules';
 
 const EMPTY: Definition = { inputs: [], steps: [] };
 
@@ -48,7 +49,7 @@ function RunPanel({ ws, workflow, def, dirty }: { ws: Workspace; workflow: Workf
   }
 
   return (
-    <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+    <div className="space-y-4">
       <section className="card p-4">
         <h2 className="heading text-base">Cost</h2>
         {!estimate ? <p className="mt-2 text-sm text-muted">Complete the steps to see an estimate.</p> : estimate.steps.length === 0 ? <p className="mt-2 text-sm text-muted">No AI steps, so it costs no credits.</p> : (
@@ -105,8 +106,8 @@ export function WorkflowEditor({ ws, workflowId, templateId }: { ws: Workspace; 
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    Promise.all([api.get<Model[]>('/catalog/models'), api.get<Brand[]>(`${base}/brands`), api.get<Platform[]>(`${base}/platforms`), api.get<Queue[]>(`${base}/queues`)])
-      .then(([m, b, p, q]) => setData({ models: m.ok ? m.data : [], brands: b.ok ? b.data : [], platforms: p.ok ? p.data : [], queues: q.ok ? q.data : [] }));
+    Promise.all([api.get<Model[]>('/catalog/models'), api.get<Brand[]>(`${base}/brands`), api.get<Platform[]>(`${base}/platforms`), api.get<Queue[]>(`${base}/queues`), api.get<Account[]>(`${base}/social-accounts`)])
+      .then(([m, b, p, q, a]) => setData({ models: m.ok ? m.data : [], brands: b.ok ? b.data : [], platforms: p.ok ? p.data : [], queues: q.ok ? q.data : [], accounts: a.ok ? a.data : [] }));
   }, [base]);
   useEffect(() => {
     if (workflowId) {
@@ -157,7 +158,10 @@ export function WorkflowEditor({ ws, workflowId, templateId }: { ws: Workspace; 
           {error && <div role="alert" className="border border-danger/30 bg-danger/10 p-4 text-sm"><p className="font-medium">Not saved</p><ul className="mt-1 list-disc pl-5 text-muted">{error.map((e) => <li key={e}>{e}</li>)}</ul></div>}
           <Builder def={def} data={data} readOnly={!writer} onChange={(d) => { setDef(d); setDirty(true); }} />
         </div>
-        <RunPanel ws={ws} workflow={workflow} def={def} dirty={dirty} />
+        <div className="space-y-4">
+          <RunPanel ws={ws} workflow={workflow} def={def} dirty={dirty} />
+          {workflow && !dirty && <Schedules ws={ws} workflowId={workflow.id} def={workflow.definition} />}
+        </div>
       </div>
     </>
   );

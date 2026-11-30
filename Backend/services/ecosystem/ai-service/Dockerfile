@@ -34,7 +34,7 @@ COPY --from=pkgbuild /dists/Backend/packages ./Backend/packages
 RUN pnpm deploy --filter=ai-service --prod /out
 
 FROM node:26.13-alpine AS final
-RUN apk add --no-cache dumb-init \
+RUN apk add --no-cache dumb-init ffmpeg \
     && addgroup -S app && adduser -S app -G app
 ENV NODE_ENV=production
 WORKDIR /app

@@ -133,6 +133,8 @@ async function erase(userId) {
         // Accounts this person signed in to, including ones in other people's teams: the tokens are theirs.
         await c.query('DELETE FROM social_connections WHERE connected_by = $1', [userId]);
         await c.query('DELETE FROM social_oauth_states WHERE user_id = $1', [userId]);
+        await c.query('DELETE FROM workflow_schedules WHERE created_by = $1', [userId]);
+        await c.query('DELETE FROM media_tasks WHERE user_id = $1', [userId]);
         for (const w of owned) await workspaces.purge(c, w.id);
         await c.query('DELETE FROM project_items WHERE project_id IN (SELECT id FROM projects WHERE user_id = $1) OR output_id IN (SELECT id FROM generation_outputs WHERE user_id = $1)', [userId]);
         await c.query('UPDATE projects SET name = $2, description = NULL, deleted_at = COALESCE(deleted_at, now()) WHERE user_id = $1 AND workspace_id IS NULL', [userId, 'erased']);

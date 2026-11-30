@@ -12,6 +12,8 @@ const content = require('../service/content');
 const posts = require('../service/posts');
 const social = require('../service/social');
 const analytics = require('../service/analytics');
+const video = require('../service/video');
+const schedules = require('../service/schedules');
 const workflows = require('../service/workflows');
 const copy = require('../service/copy');
 const workspaces = require('../service/workspaces');
@@ -23,7 +25,7 @@ const maybeId = uuid.nullable().optional();
 const text = (max) => z.string().trim().max(max);
 const tags = z.array(text(100)).max(60);
 
-for (const name of ['brandId', 'snippetId', 'fileId', 'folderId', 'postId', 'targetId', 'queueId', 'profileId', 'setId', 'workflowId', 'runId', 'copyId']) {
+for (const name of ['brandId', 'snippetId', 'fileId', 'folderId', 'postId', 'targetId', 'queueId', 'profileId', 'setId', 'workflowId', 'runId', 'copyId', 'taskId', 'scheduleId']) {
     router.param(name, (req, res, next, value) => (uuid.safeParse(value).success ? next() : res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Not found.' } })));
 }
 const who = (req) => [req.actor.userId, req.params.ws];
@@ -70,6 +72,13 @@ router.post('/files', requireVerifiedEmail, uploadLimiter(), async (req, res) =>
 router.post('/files/from-output', v.body(z.object({ outputId: uuid, folderId: maybeId, brandId: maybeId })), async (req, res) => ok(res, await content.saveOutput(...who(req), req.body.outputId, req.body), 201));
 router.patch('/files/:fileId', v.body(z.object({ title: text(160).nullable().optional(), folderId: maybeId, brandId: maybeId })), async (req, res) => ok(res, await content.update(...who(req), req.params.fileId, req.body)));
 router.delete('/files/:fileId', async (req, res) => { await content.remove(...who(req), req.params.fileId); ok(res, { deleted: true }); });
+const clips = z.object({
+    clips: z.array(z.object({ start: z.number().min(0), end: z.number().min(0) }).strict()).max(10).optional(),
+    count: z.number().int().min(1).max(10).optional(), seconds: z.number().min(1).max(180).optional(), aspect: z.string().max(10).optional(),
+}).strict();
+router.post('/files/:fileId/clips', requireVerifiedEmail, uploadLimiter(), v.body(clips), async (req, res) => ok(res, await video.create(...who(req), req.params.fileId, 'clips', req.body), 202));
+router.post('/files/:fileId/audio', requireVerifiedEmail, uploadLimiter(), async (req, res) => ok(res, await video.create(...who(req), req.params.fileId, 'audio'), 202));
+router.get('/media-tasks/:taskId', async (req, res) => ok(res, await video.get(...who(req), req.params.taskId)));
 router.get('/folders', async (req, res) => ok(res, await content.folders(...who(req))));
 router.post('/folders', v.body(z.object({ name: text(80).min(1) })), async (req, res) => ok(res, await content.createFolder(...who(req), req.body.name), 201));
 router.delete('/folders/:folderId', async (req, res) => { await content.removeFolder(...who(req), req.params.folderId); ok(res, { deleted: true }); });
@@ -137,7 +146,10 @@ router.post('/copy', requireVerifiedEmail, generateLimiter(), v.body(copyRequest
 router.get('/copy/:copyId', async (req, res) => ok(res, await copy.get(req.actor.userId, req.params.ws, req.params.copyId)));
 
 // ---- workflows ------------------------------------------------------------------------------
-const stepSchema = z.object({ key: z.string().max(30), type: z.string().max(30), name: text(80).optional(), config: z.record(z.unknown()).default({}) });
+const stepSchema = z.object({
+    key: z.string().max(30), type: z.string().max(30), name: text(80).optional(), config: z.record(z.unknown()).default({}),
+    when: z.object({ ref: z.string().max(60), op: z.string().max(20), value: text(200).optional() }).nullable().optional(),
+});
 const definition = z.object({
     inputs: z.array(z.object({ key: z.string().max(30), label: text(80), type: z.string().max(10) })).max(8).default([]),
     steps: z.array(stepSchema).max(12),
@@ -153,6 +165,14 @@ router.patch('/workflows/:workflowId', v.body(workflow.partial().extend({ revisi
 router.delete('/workflows/:workflowId', async (req, res) => { await workflows.remove(...who(req), req.params.workflowId); ok(res, { deleted: true }); });
 router.post('/workflows/:workflowId/runs', requireVerifiedEmail, generateLimiter(), v.body(z.object({ inputs: z.record(z.string().max(5000)).default({}), maxCredits: z.number().int().min(0).max(10_000_000).nullable().optional() })),
     async (req, res) => ok(res, await workflows.start(...who(req), req.params.workflowId, req.body), 202));
+const schedule = z.object({
+    frequency: z.enum(['daily', 'weekly']), day: z.number().int().min(0).max(6).nullable().optional(), time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+    inputs: z.record(z.string().max(5000)).default({}), maxCredits: z.number().int().min(0).max(10_000_000), active: z.boolean().optional(),
+}).strict();
+router.get('/workflows/:workflowId/schedules', async (req, res) => ok(res, await schedules.list(...who(req), req.params.workflowId)));
+router.post('/workflows/:workflowId/schedules', requireVerifiedEmail, v.body(schedule), async (req, res) => ok(res, await schedules.create(...who(req), req.params.workflowId, req.body), 201));
+router.patch('/schedules/:scheduleId', v.body(z.object({ active: z.boolean() }).strict()), async (req, res) => ok(res, await schedules.setActive(...who(req), req.params.scheduleId, req.body.active)));
+router.delete('/schedules/:scheduleId', async (req, res) => { await schedules.remove(...who(req), req.params.scheduleId); ok(res, { deleted: true }); });
 router.get('/runs', v.query(z.object({ workflowId: uuid.optional(), limit: z.coerce.number().int().min(1).max(100).default(30) })), async (req, res) => ok(res, await workflows.runs(...who(req), req.valid)));
 router.get('/runs/:runId', async (req, res) => ok(res, await workflows.getRun(...who(req), req.params.runId)));
 router.post('/runs/:runId/approve', v.body(z.object({ approved: z.boolean() })), async (req, res) => ok(res, await workflows.approve(...who(req), req.params.runId, req.body.approved)));
