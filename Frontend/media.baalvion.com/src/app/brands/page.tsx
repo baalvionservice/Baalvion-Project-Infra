@@ -1,11 +1,10 @@
+import { columns, Hero, OnThisPage, Rows, Section, ServiceEntry, Stages, wrap } from '@/components/media/Enterprise';
 import { EnquiryForm } from '@/components/media/EnquiryForm';
-import { PageIntro } from '@/components/media/PageIntro';
-import { ServiceEntry } from '@/components/media/Enterprise';
-import { Actions, Block, Points, Steps } from '@/components/media/Sections';
-import { Photo } from '@/components/media/Photo';
-import { PHOTOS } from '@/lib/media/photos';
+import { ProductShot } from '@/components/media/ProductShot';
+import { TrustBand } from '@/components/media/TrustBand';
 import { generateMetadata as seo } from '@/lib/seo';
 import { SERVICES } from '@/lib/media/content';
+import { PHOTOS } from '@/lib/media/photos';
 import { BRAND_STEPS, type Point } from '@/lib/media/story';
 
 export const metadata = seo({
@@ -23,31 +22,43 @@ const protections: Point[] = [
 
 export default function BrandsPage() {
   return (
-    <main id="main-content" className="bg-[#121214] pb-16 text-white">
-      <PageIntro title="Creator campaigns for brands" trail={[['For brands', '/brands']]}>
-        Send a clear brief, work with creators who want the job and approve what goes out.
-      </PageIntro>
-      <div className="container mx-auto px-4 pb-8 md:px-6">
-        <Photo picture={PHOTOS.workshop} className="mx-auto aspect-[3/2] max-w-4xl md:aspect-[21/9]" sizes="(min-width: 900px) 896px, 100vw" priority />
-      </div>
-      <div className="flex justify-center">
-        <Actions primary={['Register your brand', '/auth/signup/brand']} secondary={['Talk to us first', '#enquiry']} />
-      </div>
-      <Block id="steps" title="How a campaign runs">
-        <Steps steps={BRAND_STEPS} />
-      </Block>
-      <Block id="protect" title="What protects your brand" intro="Fees and payment terms are agreed with you in writing. No payment is taken on this website.">
-        <Points points={protections} columns={4} />
-      </Block>
-      <div className="container mx-auto grid gap-4 px-4 py-12 md:grid-cols-2 md:px-6">
-        <div className="content-start rounded-3xl bg-white px-6 text-slate-900 md:px-8">
-          {SERVICES.filter((s) => s.category === 'Brand partnerships').map((s) => <ServiceEntry key={s.slug} service={s} />)}
+    <main id="main-content" className="bg-white text-slate-900">
+      <Hero
+        eyebrow="For brands"
+        title="Creator campaigns with approvals on record."
+        intro="Send a clear brief, work with creators who want the job and approve what goes out."
+        trail={[['For brands', '/brands']]}
+        picture={PHOTOS.workshop}
+        primary={['Register your brand', '/auth/signup/brand']}
+        secondary={['Talk to us first', '#enquiry']}
+      />
+      <TrustBand />
+      <OnThisPage items={[['Campaign stages', 'steps'], ['Brand safety', 'protect'], ['Services', 'services'], ['Enquire', 'enquiry']]} />
+
+      <Section id="steps" title="How a campaign runs">
+        <Stages steps={BRAND_STEPS} />
+        <div className="mt-12 max-w-2xl"><ProductShot name="campaigns" /></div>
+      </Section>
+
+      <Section id="protect" title="What protects your brand" intro="Fees and payment terms are agreed with you in writing. No payment is taken on this website." shaded>
+        <Rows points={protections} />
+      </Section>
+
+      <Section id="services" title="Services for brands">
+        {SERVICES.filter((s) => s.category === 'Brand partnerships').map((s) => <ServiceEntry key={s.slug} service={s} />)}
+      </Section>
+
+      <section id="enquiry" aria-labelledby="enquiry-title" className="scroll-mt-32 bg-[#f4f3f7] py-20">
+        <div className={`${wrap} ${columns}`}>
+          <div>
+            <h2 id="enquiry-title" className="text-3xl md:text-4xl">Tell us about your campaign</h2>
+            <p className="mt-4 leading-relaxed text-slate-600">Goals, audience, timing and budget range are enough to start.</p>
+          </div>
+          <div className="max-w-xl bg-white p-6 md:p-8">
+            <EnquiryForm type="service" topic="Brand campaign" />
+          </div>
         </div>
-        <div id="enquiry" className="scroll-mt-24 self-start rounded-3xl bg-white p-6 text-slate-900 md:p-8">
-          <h2 className="mb-5 text-2xl">Tell us about your campaign</h2>
-          <EnquiryForm type="service" topic="Brand campaign" />
-        </div>
-      </div>
+      </section>
     </main>
   );
 }

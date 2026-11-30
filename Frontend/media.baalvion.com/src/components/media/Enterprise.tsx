@@ -11,12 +11,13 @@ import { SERVICE_DETAILS } from '@/lib/media/service-details';
 export const wrap = 'mx-auto max-w-6xl px-5 md:px-8';
 export const columns = 'grid gap-10 lg:grid-cols-[20rem_1fr] lg:gap-20';
 
-export function Hero({ eyebrow, title, intro, trail, picture, secondary = ['Rights and platform standards', '/standards'] }: {
+export function Hero({ eyebrow, title, intro, trail, picture, primary = ['Speak to our team', '#enquire'], secondary = ['Rights and platform standards', '/standards'] }: {
   eyebrow: string;
   title: React.ReactNode;
   intro: string;
   trail: Crumb[];
   picture: Picture;
+  primary?: [string, string];
   secondary?: [string, string];
 }) {
   return (
@@ -28,7 +29,7 @@ export function Hero({ eyebrow, title, intro, trail, picture, secondary = ['Righ
           <h1 className="mt-5 text-4xl leading-[1.12] tracking-tight md:text-[3.25rem]">{title}</h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/70">{intro}</p>
           <div className="mt-10 flex flex-wrap gap-4 text-sm font-semibold">
-            <a href="#enquire" className="bg-white px-7 py-4 text-slate-950 hover:bg-violet-100">Speak to our team</a>
+            <Link href={primary[1]} className="bg-white px-7 py-4 text-slate-950 hover:bg-violet-100">{primary[0]}</Link>
             <Link href={secondary[1]} className="px-2 py-4 underline underline-offset-8">{secondary[0]}</Link>
           </div>
         </div>
@@ -153,5 +154,74 @@ export function Enquire({ topic, text }: { topic: string; text: string }) {
         <EnquiryForm type="service" topic={topic} />
       </div>
     </section>
+  );
+}
+
+/** A ruled section: heading on the left, content on the right. */
+export function Section({ id, title, intro, shaded = false, children }: {
+  id: string;
+  title: string;
+  intro?: string;
+  shaded?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className={`scroll-mt-32 border-b border-slate-200 py-20 ${shaded ? 'bg-[#f4f3f7]' : ''}`}>
+      <div className={`${wrap} ${columns}`}>
+        <div>
+          <h2 id={`${id}-title`} className="text-3xl leading-tight md:text-4xl">{title}</h2>
+          {intro && <p className="mt-4 leading-relaxed text-slate-600">{intro}</p>}
+        </div>
+        <div>{children}</div>
+      </div>
+    </section>
+  );
+}
+
+export function Rows({ points }: { points: Point[] }) {
+  return (
+    <dl className="grid gap-x-10 sm:grid-cols-2">
+      {points.map(([name, text]) => (
+        <div key={name} className="border-t border-slate-900 py-6">
+          <dt className="text-xl font-semibold">{name}</dt>
+          <dd className="mt-2 leading-relaxed text-slate-600">{text}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function Stages({ steps }: { steps: Point[] }) {
+  return (
+    <ol className="border-t border-slate-900">
+      {steps.map(([name, text], index) => (
+        <li key={name} className="grid gap-x-8 gap-y-1 border-b border-slate-200 py-6 sm:grid-cols-[5rem_14rem_1fr]">
+          <p className="text-sm font-semibold text-violet-700">Stage {index + 1}</p>
+          <h3 className="text-xl">{name}</h3>
+          <p className="leading-relaxed text-slate-600">{text}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function Checklist({ items }: { items: string[] }) {
+  return (
+    <ul className="border-t border-slate-900">
+      {items.map((item) => <li key={item} className="border-b border-slate-200 py-5 text-lg">{item}</li>)}
+    </ul>
+  );
+}
+
+export function Facts({ items }: { items: [label: string, value: React.ReactNode][] }) {
+  return (
+    <dl className="border-t border-slate-900">
+      {items.map(([label, value]) => (
+        <div key={label} className="grid gap-1 border-b border-slate-200 py-5 sm:grid-cols-[16rem_1fr]">
+          <dt className="text-slate-500">{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

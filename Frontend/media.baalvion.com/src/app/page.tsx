@@ -4,6 +4,7 @@ import { columns, Faqs, wrap } from '@/components/media/Enterprise';
 import { Partnerships } from '@/components/media/Partnerships';
 import { Photo } from '@/components/media/Photo';
 import { ProductShot } from '@/components/media/ProductShot';
+import { TrustBand } from '@/components/media/TrustBand';
 import { NetworkFigures } from '@/components/media/Sections';
 import { ARTICLES } from '@/lib/media/articles';
 import { NICHES, SERVICES } from '@/lib/media/content';
@@ -53,6 +54,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      <TrustBand />
       <NetworkFigures />
       <Partnerships />
 

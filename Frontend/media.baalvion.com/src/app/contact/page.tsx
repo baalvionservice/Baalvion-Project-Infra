@@ -1,9 +1,11 @@
+import { columns, Facts, Hero, wrap } from '@/components/media/Enterprise';
 import { EnquiryForm } from '@/components/media/EnquiryForm';
-import { PageIntro } from '@/components/media/PageIntro';
 import { generateMetadata as seo } from '@/lib/seo';
 import { SERVICES } from '@/lib/media/content';
 import { COMPANY } from '@/lib/media/company';
 import { PHONE } from '@/lib/media/network';
+import { PHOTOS } from '@/lib/media/photos';
+import { COMPANY_FACTS } from '@/lib/media/trust';
 
 export const metadata = seo({
   title: 'Contact',
@@ -16,34 +18,43 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const service = SERVICES.find((s) => s.slug === slug);
 
   return (
-    <main id="main-content" className="bg-[#121214] pb-16 text-white">
-      <PageIntro title={service ? service.name : 'Contact us'} trail={[['Contact', '/contact']]}>
-        {!service && 'Creators, brands, rights holders and platform teams are welcome.'}
-        {service && 'Tell us what you need and our team will reply by email.'}
-      </PageIntro>
-      <div className="container mx-auto grid max-w-5xl gap-10 px-4 py-10 md:grid-cols-5">
-        <div className="rounded-3xl bg-white p-6 text-slate-900 md:col-span-3 md:p-8">
-          <h2 className="mb-5 text-2xl text-slate-950">Send a message</h2>
-          <EnquiryForm key={slug ?? 'contact'} type={service ? 'service' : 'contact'} topic={service?.name} />
-        </div>
-        <div className="space-y-6 md:col-span-2">
+    <main id="main-content" className="bg-white text-slate-900">
+      <Hero
+        eyebrow="Contact"
+        title={service ? service.name : 'Talk to our team.'}
+        intro={service ? 'Tell us what you need and our team will reply by email.' : 'Creators, brands, rights holders and platform teams are welcome.'}
+        trail={[['Contact', '/contact']]}
+        picture={PHOTOS.planning}
+        primary={['Send a message', '#enquire']}
+        secondary={['Email us', `mailto:${COMPANY.email}`]}
+      />
+
+      <section id="enquire" aria-labelledby="enquire-title" className="scroll-mt-24 border-b border-slate-200 py-20">
+        <div className={`${wrap} ${columns}`}>
           <div>
-            <h2 className="text-xl">Email</h2>
-            <a href={`mailto:${COMPANY.email}`} className="mt-1 inline-block break-all underline">{COMPANY.email}</a>
+            <h2 id="enquire-title" className="text-3xl md:text-4xl">Send a message</h2>
+            <p className="mt-4 leading-relaxed text-slate-600">We will never ask for your password or a sign-in code. Do not send them to anyone.</p>
           </div>
-          {PHONE && (
-            <div>
-              <h2 className="text-xl">Phone</h2>
-              <a href={`tel:${PHONE.replaceAll(' ', '')}`} className="mt-1 inline-block underline">{PHONE}</a>
-            </div>
-          )}
-          <div>
-            <h2 className="text-xl">Office</h2>
-            <address className="mt-1 not-italic text-zinc-300">{COMPANY.name}<br />{COMPANY.address}</address>
+          <div className="max-w-xl">
+            <EnquiryForm key={slug ?? 'contact'} type={service ? 'service' : 'contact'} topic={service?.name} />
           </div>
-          <p className="text-sm text-zinc-400">We will never ask for your password or a sign-in code. Do not send them to anyone.</p>
         </div>
-      </div>
+      </section>
+
+      <section aria-labelledby="company-title" className="bg-[#f4f3f7] py-20">
+        <div className={`${wrap} ${columns}`}>
+          <h2 id="company-title" className="text-3xl md:text-4xl">Company details</h2>
+          <Facts
+            items={[
+              ...COMPANY_FACTS.map(([label, value]): [string, React.ReactNode] => [
+                label,
+                label === 'Email' ? <a href={`mailto:${value}`} className="underline underline-offset-4">{value}</a> : value,
+              ]),
+              ...(PHONE ? [['Phone', <a key="phone" href={`tel:${PHONE.replaceAll(' ', '')}`} className="underline">{PHONE}</a>] as [string, React.ReactNode]] : []),
+            ]}
+          />
+        </div>
+      </section>
     </main>
   );
 }

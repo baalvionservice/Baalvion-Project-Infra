@@ -1,5 +1,6 @@
 'use client';
 
+import { useReady } from '@/hooks/use-ready';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { action, authCard, field } from '@/components/media/dashboard';
@@ -18,6 +19,7 @@ const recordConsent = async () => {
 };
 
 export function AccountForm({ mode, title, intro, next }: { mode: 'login' | 'signup'; title: string; intro: string; next: string }) {
+  const ready = useReady();
   const { loginWithEmail, register } = useAuth();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -48,7 +50,7 @@ export function AccountForm({ mode, title, intro, next }: { mode: 'login' | 'sig
       <div className="mx-auto max-w-md space-y-4">
         <h1 className="text-4xl">{title}</h1>
         <p className="text-zinc-400">{intro}</p>
-        <form onSubmit={onSubmit} className={`${authCard} space-y-4 text-sm font-medium`}>
+        <form method="post" onSubmit={onSubmit} className={`${authCard} space-y-4 text-sm font-medium`}>
           {signup && (
             <label className="block">Your name<input name="name" required minLength={2} maxLength={120} autoComplete="name" className={field} /></label>
           )}
@@ -64,7 +66,7 @@ export function AccountForm({ mode, title, intro, next }: { mode: 'login' | 'sig
             </label>
           )}
           {error && <p role="alert" className="text-red-700">{error}</p>}
-          <button disabled={busy} className={`${action} w-full disabled:opacity-60`}>{busy ? 'Please wait…' : signup ? 'Create account' : 'Sign in'}</button>
+          <button disabled={!ready || busy} className={`${action} w-full disabled:opacity-60`}>{busy ? 'Please wait…' : signup ? 'Create account' : 'Sign in'}</button>
         </form>
         <p className="text-sm text-zinc-400">
           {signup ? (

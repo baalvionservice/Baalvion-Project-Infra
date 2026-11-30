@@ -1,5 +1,6 @@
 'use client';
 
+import { useReady } from '@/hooks/use-ready';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 
@@ -8,6 +9,7 @@ type Type = 'membership' | 'contact' | 'service';
 const field = 'mt-1 w-full border border-slate-300 bg-white px-3 py-2.5 text-slate-900 focus:border-slate-900';
 
 export function EnquiryForm({ type, topic }: { type: Type; topic?: string }) {
+  const ready = useReady();
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [error, setError] = useState('');
   const isMembership = type === 'membership';
@@ -53,7 +55,7 @@ export function EnquiryForm({ type, topic }: { type: Type; topic?: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 text-sm font-medium text-slate-700">
+    <form method="post" onSubmit={onSubmit} className="space-y-4 text-sm font-medium text-slate-700">
       <label className="block">
         Your name
         <input name="name" required minLength={2} maxLength={120} autoComplete="name" className={field} />
@@ -88,7 +90,7 @@ export function EnquiryForm({ type, topic }: { type: Type; topic?: string }) {
       {error && <p role="alert" className="text-red-700">{error}</p>}
       <button
         type="submit"
-        disabled={state === 'sending'}
+        disabled={!ready || state === 'sending'}
         className="bg-slate-950 px-6 py-3 font-semibold text-white hover:bg-primary disabled:opacity-60"
       >
         {state === 'sending' ? 'Sending…' : isMembership ? 'Send application' : 'Send message'}

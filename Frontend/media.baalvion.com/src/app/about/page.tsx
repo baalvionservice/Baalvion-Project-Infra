@@ -1,11 +1,12 @@
-import { PageIntro } from '@/components/media/PageIntro';
-import { Actions, Block, NetworkFigures, Points } from '@/components/media/Sections';
+import { Checklist, Enquire, Facts, Hero, OnThisPage, Rows, Section, wrap } from '@/components/media/Enterprise';
 import { Photo } from '@/components/media/Photo';
-import { PHOTOS } from '@/lib/media/photos';
+import { NetworkFigures } from '@/components/media/Sections';
+import { TrustBand } from '@/components/media/TrustBand';
 import { generateMetadata as seo } from '@/lib/seo';
-import { COMPANY } from '@/lib/media/company';
 import { TEAM } from '@/lib/media/network';
-import { NEVER, WHAT_WE_DO, type Point } from '@/lib/media/story';
+import { PHOTOS } from '@/lib/media/photos';
+import { NETWORK_STATUS, NEVER, WHAT_WE_DO, type Point } from '@/lib/media/story';
+import { COMPANY_FACTS } from '@/lib/media/trust';
 
 export const metadata = seo({
   title: 'About us',
@@ -13,93 +14,82 @@ export const metadata = seo({
   path: '/about',
 });
 
-const audiences: Point[] = [
-  ['Creators', 'People who publish regularly and want help running, protecting and earning from a channel.'],
-  ['Brands', 'Companies that want creator campaigns with a clear brief, approvals and disclosure.'],
-  ['Rights holders', 'Owners of video or music who need their records in order and their claims handled with care.'],
-];
-
 const values: Point[] = [
   ['Direct accountability', 'Every application is reviewed by our team, and each managed creator has a dedicated manager.'],
   ['Documented agreements', 'Terms, revenue, approvals and cases are recorded and visible to you.'],
   ['Verifiable claims', 'We publish no figures, names or badges we cannot substantiate, and we state what we do not offer.'],
 ];
 
-const founded = new Date(COMPANY.incorporated).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-
-const facts = [
-  ['Legal name', COMPANY.name],
-  ['Corporate identity number', COMPANY.cin],
-  ['Incorporated', `${founded}, India`],
-  ['Office address', COMPANY.address],
-  ['Email', COMPANY.email],
+const audiences: Point[] = [
+  ['Creators', 'People who publish regularly and want help running, protecting and earning from a channel.'],
+  ['Brands', 'Companies that want creator campaigns with a clear brief, approvals and disclosure.'],
+  ['Rights holders', 'Owners of video or music who need their records in order and their claims handled with care.'],
+  ['Platform teams', 'Anyone assessing how we work can read our standards and write to us.'],
 ];
 
 export default function AboutPage() {
   return (
-    <main id="main-content" className="bg-[#121214] pb-16 text-white">
-      <PageIntro title="About Baalvion Media" trail={[['About', '/about']]}>
-        We are a creator services company in India. We manage channels, look after rights and bring creators and brands together.
-      </PageIntro>
-      <div className="container mx-auto px-4 pb-8 md:px-6">
-        <Photo picture={PHOTOS.crew} className="mx-auto aspect-[3/2] max-w-4xl md:aspect-[21/9]" sizes="(min-width: 900px) 896px, 100vw" priority />
-      </div>
+    <main id="main-content" className="bg-white text-slate-900">
+      <Hero
+        eyebrow="About Baalvion Media"
+        title="A creator services company you can check."
+        intro="We are based in India. We manage channels, look after rights and bring creators and brands together, on terms written down before anything starts."
+        trail={[['About', '/about']]}
+        picture={PHOTOS.crew}
+        primary={['Contact us', '#enquire']}
+      />
+      <TrustBand />
+      <OnThisPage items={[['Why we exist', 'why'], ['What we do', 'what'], ['Who we serve', 'who'], ['Our commitments', 'never'], ['Company details', 'company']]} />
       <NetworkFigures />
 
-      <Block id="why" title="Why we exist">
-        <div className="max-w-3xl space-y-4 text-lg text-zinc-300">
-          <p>Running a channel is more than making videos. A creator also has to understand copyright, keep the account safe, answer brands, and check that the money adds up.</p>
+      <Section id="why" title="Why we exist">
+        <div className="max-w-2xl space-y-5 border-t border-slate-900 pt-6 text-xl leading-relaxed text-slate-700">
+          <p>Running a channel is more than making videos. A creator also has to understand copyright, keep the account safe, answer brands and check that the money adds up.</p>
           <p>Baalvion Media takes on that work alongside the creator. The creator keeps the channel and the content. We agree what we will do, record what happens and show it in the creator’s own dashboard.</p>
         </div>
-      </Block>
+      </Section>
 
-      <Block id="values" title="What defines us">
-        <Points points={values} />
-      </Block>
+      <Section id="what" title="What we do" shaded>
+        <Rows points={WHAT_WE_DO} />
+      </Section>
 
-      <Block id="what" title="What we do">
-        <Points points={WHAT_WE_DO} columns={4} />
-      </Block>
+      <Section id="values" title="What defines us">
+        <Rows points={values} />
+      </Section>
 
-      <Block id="who" title="Who we serve">
-        <Points points={audiences} />
-      </Block>
+      <Section id="who" title="Who we serve" shaded>
+        <Rows points={audiences} />
+      </Section>
 
-      <Block id="never" title="What we will not do">
-        <ul className="max-w-3xl divide-y divide-white/15 border-y border-white/15">
-          {NEVER.map((item) => <li key={item} className="py-3 text-zinc-300">{item}</li>)}
-        </ul>
-      </Block>
+      <div className={`${wrap} py-16`}>
+        <Photo picture={PHOTOS.workshop} className="aspect-[3/2] !rounded-none md:aspect-[21/9]" sizes="(min-width: 1152px) 1088px, 100vw" />
+      </div>
+
+      <Section id="never" title="What we will not do" intro={NETWORK_STATUS}>
+        <Checklist items={NEVER} />
+      </Section>
 
       {TEAM.length > 0 && (
-        <Block id="team" title="Who runs it">
-          <ul className="grid gap-8 md:grid-cols-3">
+        <Section id="team" title="Who runs it" shaded>
+          <ul className="grid gap-10 sm:grid-cols-2">
             {TEAM.map((person) => (
-              <li key={person.name} className="border-t border-white/20 pt-5">
+              <li key={person.name} className="border-t border-slate-900 pt-5">
                 <h3 className="text-xl">
                   {person.profileUrl ? <a href={person.profileUrl} rel="noopener" className="underline">{person.name}</a> : person.name}
                 </h3>
-                <p className="text-sm text-violet-400">{person.role}</p>
-                <p className="mt-2 text-zinc-400">{person.bio}</p>
+                <p className="text-sm font-semibold text-violet-700">{person.role}</p>
+                <p className="mt-2 text-slate-600">{person.bio}</p>
               </li>
             ))}
           </ul>
-        </Block>
+        </Section>
       )}
 
-      <Block id="company" title="Company details">
-        <dl className="max-w-3xl divide-y divide-white/15 border-y border-white/15">
-          {facts.map(([label, value]) => (
-            <div key={label} className="grid gap-1 py-3 sm:grid-cols-3">
-              <dt className="text-zinc-400">{label}</dt>
-              <dd className="sm:col-span-2">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="mt-10">
-          <Actions primary={['Contact us', '/contact']} secondary={['Our standards', '/standards']} />
-        </div>
-      </Block>
+      <Section id="company" title="Company details">
+        <Facts items={COMPANY_FACTS} />
+      </Section>
+
+      <Enquire topic="About Baalvion Media" text="Questions about the company, how we work or a partnership are welcome." />
     </main>
   );
 }

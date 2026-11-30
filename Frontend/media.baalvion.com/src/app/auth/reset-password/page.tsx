@@ -1,11 +1,13 @@
 'use client';
 
+import { useReady } from '@/hooks/use-ready';
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { AuthCard, authPost } from '@/components/media/AuthCard';
 import { action, field } from '@/components/media/dashboard';
 
 export default function ResetPasswordPage() {
+  const ready = useReady();
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
@@ -40,7 +42,7 @@ export default function ResetPasswordPage() {
         </p>
       )}
       {token && !done && (
-        <form onSubmit={onSubmit} className="space-y-4 font-medium">
+        <form method="post" onSubmit={onSubmit} className="space-y-4 font-medium">
           <label className="block">New password<input name="password" type="password" required minLength={8} autoComplete="new-password" className={field} /></label>
           <label className="block">Same password again<input name="again" type="password" required minLength={8} autoComplete="new-password" className={field} /></label>
           {error && (
@@ -48,7 +50,7 @@ export default function ResetPasswordPage() {
               {error} <Link href="/auth/forgot-password" className="underline">Ask for a new link</Link>.
             </p>
           )}
-          <button disabled={busy} className={`${action} w-full disabled:opacity-60`}>Change password</button>
+          <button disabled={!ready || busy} className={`${action} w-full disabled:opacity-60`}>Change password</button>
         </form>
       )}
     </AuthCard>

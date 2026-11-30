@@ -1,10 +1,12 @@
 'use client';
 
+import { useReady } from '@/hooks/use-ready';
 import { useState, type FormEvent } from 'react';
 import { AuthCard, authPost } from '@/components/media/AuthCard';
 import { action, field } from '@/components/media/dashboard';
 
 export default function ForgotPasswordPage() {
+  const ready = useReady();
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [error, setError] = useState('');
 
@@ -27,10 +29,10 @@ export default function ForgotPasswordPage() {
         // The same answer whether or not the address has an account.
         <p role="status">If that email has an account, we have sent it a link. Check your spam folder too.</p>
       ) : (
-        <form onSubmit={onSubmit} className="space-y-4 font-medium">
+        <form method="post" onSubmit={onSubmit} className="space-y-4 font-medium">
           <label className="block">Email<input name="email" type="email" required autoComplete="email" className={field} /></label>
           {error && <p role="alert" className="text-red-700">{error}</p>}
-          <button disabled={state === 'sending'} className={`${action} w-full disabled:opacity-60`}>Send the link</button>
+          <button disabled={!ready || state === 'sending'} className={`${action} w-full disabled:opacity-60`}>Send the link</button>
         </form>
       )}
     </AuthCard>

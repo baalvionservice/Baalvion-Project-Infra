@@ -1,9 +1,8 @@
-import Link from 'next/link';
-import { Breadcrumbs } from '@/components/media/Breadcrumbs';
-import { EnquiryForm } from '@/components/media/EnquiryForm';
-import { Block, NetworkFigures, Questions } from '@/components/media/Sections';
+import { Enquire, Faqs, Hero, OnThisPage, Section } from '@/components/media/Enterprise';
+import { TrustBand } from '@/components/media/TrustBand';
 import { generateMetadata as seo } from '@/lib/seo';
 import { CATALOG_FAQS, CATALOG_OWNERS, CATALOG_SERVICES } from '@/lib/media/business';
+import { PHOTOS } from '@/lib/media/photos';
 import { NETWORK_STATUS } from '@/lib/media/story';
 
 export const metadata = seo({
@@ -14,61 +13,40 @@ export const metadata = seo({
 
 export default function BusinessPage() {
   return (
-    <main id="main-content" className="bg-[#121214] pb-4 text-white">
-      <Breadcrumbs trail={[['For business', '/business']]} />
-      <div className="px-3 pt-4 md:px-4">
-        <section className="rounded-3xl bg-[radial-gradient(120%_120%_at_85%_10%,#7c3aed_0%,#3b1d8f_35%,#17102e_70%)] px-6 py-20 md:px-14 md:py-28">
-          <p className="text-sm font-bold uppercase tracking-widest text-white/70">For business</p>
-          <h1 className="mt-4 max-w-3xl text-4xl leading-tight tracking-tight md:text-6xl">Rights and channel management for your catalog</h1>
-          <p className="mt-6 max-w-2xl text-lg text-zinc-200">
-            Baalvion Media provides rights management, copyright enforcement, channel management and branded content for organisations that own video and music catalogs.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-3 text-sm font-bold uppercase">
-            <a href="#talk" className="rounded-xl bg-white px-7 py-4 text-slate-950 hover:bg-zinc-200">Request a catalog assessment</a>
-            <a href="#services" className="rounded-xl border border-white/50 px-7 py-4 hover:bg-white hover:text-slate-950">Our services</a>
-          </div>
-          <ul aria-label="Who this is for" className="mt-10 flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-widest">
-            {CATALOG_OWNERS.map((owner) => <li key={owner} className="rounded-full border border-white/30 px-4 py-2">{owner}</li>)}
-          </ul>
-        </section>
-      </div>
+    <main id="main-content" className="bg-white text-slate-900">
+      <Hero
+        eyebrow="For business"
+        title="Rights and channel management for your catalog."
+        intro="Baalvion Media provides rights management, copyright enforcement, channel management and branded content for organisations that own video and music catalogs."
+        trail={[['For business', '/business']]}
+        picture={PHOTOS.archive}
+        primary={['Request a catalog assessment', '#enquire']}
+        secondary={['Our services', '#services']}
+      />
+      <TrustBand />
+      <OnThisPage items={[['Catalog services', 'services'], ['YouTube status', 'status'], ['Questions', 'questions'], ['Assessment', 'enquire']]} />
 
-      <section aria-labelledby="services" className="px-3 py-12 md:px-4">
-        <h2 id="services" className="mb-8 scroll-mt-24 px-3 text-3xl md:text-4xl">Catalog services</h2>
-        <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <Section id="services" title="Catalog services">
+        <ol>
           {CATALOG_SERVICES.map((service, index) => (
-            <li key={service.title} className={`rounded-3xl bg-gradient-to-br p-7 ${service.gradient}`}>
-              <p aria-hidden="true" className="font-headline text-4xl font-extrabold text-white/60">{String(index + 1).padStart(2, '0')}</p>
-              <h3 className="mt-10 text-2xl">{service.title}</h3>
-              <p className="mt-3 text-sm text-white/85">{service.text}</p>
+            <li key={service.title} className="grid gap-x-8 gap-y-2 border-t border-slate-900 py-8 sm:grid-cols-[3rem_1fr]">
+              <p aria-hidden="true" className="text-sm font-semibold text-violet-700">{String(index + 1).padStart(2, '0')}</p>
+              <div>
+                <h3 className="text-2xl">{service.title}</h3>
+                <p className="mt-3 max-w-2xl leading-relaxed text-slate-600">{service.text}</p>
+              </div>
             </li>
           ))}
         </ol>
-      </section>
+        <p className="mt-6 text-sm text-slate-500">For {CATALOG_OWNERS.join(', ').toLowerCase()}.</p>
+      </Section>
 
-      <NetworkFigures />
+      <Section id="status" title="YouTube partnership status" shaded>
+        <p className="max-w-2xl border-t border-slate-900 pt-6 text-xl leading-relaxed text-slate-700">{NETWORK_STATUS}</p>
+      </Section>
 
-      <Block id="status" title="YouTube partnership status" intro={NETWORK_STATUS}>
-        <p className="font-semibold">
-          <Link href="/standards" className="underline">Rights and platform standards</Link>
-        </p>
-      </Block>
-
-      <Block id="questions" title="Frequently asked questions">
-        <Questions items={CATALOG_FAQS} />
-      </Block>
-
-      <section aria-labelledby="talk" className="mx-3 grid gap-10 rounded-3xl bg-[#1d1d20] p-6 md:mx-4 md:grid-cols-2 md:p-14">
-        <div>
-          <h2 id="talk" className="scroll-mt-24 text-3xl md:text-5xl">Request a catalog assessment</h2>
-          <p className="mt-4 max-w-md text-zinc-400">
-            Share the content type, catalog size, territories where you hold rights and current distribution platforms. Our team responds by email.
-          </p>
-        </div>
-        <div className="rounded-3xl bg-white p-6 md:p-8">
-          <EnquiryForm type="service" topic="Catalog assessment" />
-        </div>
-      </section>
+      <Faqs items={CATALOG_FAQS} />
+      <Enquire topic="Catalog assessment" text="Share the content type, catalog size, territories where you hold rights and current distribution platforms. Our team responds by email." />
     </main>
   );
 }

@@ -3,26 +3,22 @@ import type { Point } from './story';
 
 export const CATALOG_OWNERS = ['Broadcasters', 'Record labels', 'Production studios', 'Publishers', 'Rights holders', 'Brands'];
 
-export const CATALOG_SERVICES: { title: string; text: string; gradient: string }[] = [
+export const CATALOG_SERVICES: { title: string; text: string }[] = [
   {
     title: 'Rights management',
     text: 'Asset-level ownership documentation by work and territory, licence chain review and Content ID readiness for catalogs that may qualify.',
-    gradient: 'from-slate-800 to-slate-950',
   },
   {
     title: 'Copyright enforcement',
     text: 'Review of unauthorised uploads, copyright removal requests made on your written authority, claim disputes and counter-notification support.',
-    gradient: 'from-blue-600 to-blue-950',
   },
   {
     title: 'Channel management',
     text: 'Programming, metadata optimisation, publishing and production scheduling for channels built from your catalog.',
-    gradient: 'from-violet-600 to-indigo-950',
   },
   {
     title: 'Branded content',
     text: 'Creator campaigns with a reviewed brief, deliverable approval and paid promotion disclosure.',
-    gradient: 'from-fuchsia-700 to-purple-950',
   },
 ];
 
