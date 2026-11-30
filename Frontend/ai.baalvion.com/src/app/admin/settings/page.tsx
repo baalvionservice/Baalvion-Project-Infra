@@ -4,7 +4,7 @@ import { api } from '@/lib/api/client';
 import { useAdmin } from '@/components/admin/use-admin';
 import { ErrorState, Field, Input, LoadingState, PageHeader, Textarea, useToast } from '@/components/ui';
 
-interface S { credit_cost_basis_usd_micros: number; promotional_credit_valid_days: number; generation_enabled: boolean; signup_open: boolean; usd_inr_rate: number | null; moderation_blocked_terms: string[] }
+interface S { credit_cost_basis_usd_micros: number; promotional_credit_valid_days: number; generation_enabled: boolean; signup_open: boolean; usd_inr_rate: number | null; moderation_blocked_terms: string[]; content_classifier: 'off' | 'openai' }
 
 export default function AdminSettings() {
   const toast = useToast();
@@ -37,11 +37,15 @@ export default function AdminSettings() {
           </Field>
         </div>
         <div className="card p-6">
-          <Field label="Words and phrases refused in prompts and captions" htmlFor="blocked" hint="One per line. Whole words only. This is a list, not a classifier: providers also apply their own safety filters.">
+          <Field label="Words and phrases refused in prompts and captions" htmlFor="blocked" hint="One per line. Whole words only. Providers also apply their own safety filters.">
             <Textarea id="blocked" rows={5} className="max-w-xl" defaultValue={data.moderation_blocked_terms.join('\n')}
               onBlur={(e) => { const next = e.target.value.split('\n').map((x) => x.trim()).filter((x) => x.length >= 2); if (next.join('\n') !== data.moderation_blocked_terms.join('\n')) void save({ moderation_blocked_terms: next }); }} />
           </Field>
         </div>
+        <label className="card flex items-center justify-between gap-6 p-6">
+          <span><span className="heading block text-base">Automatic content check</span><span className="text-sm text-muted">Sends prompts, captions and images to OpenAI&apos;s free moderation check before accepting them. Needs the OpenAI key. While on, nothing is accepted if the check cannot be reached. Say so in the privacy policy before turning it on.</span></span>
+          <input type="checkbox" checked={data.content_classifier === 'openai'} onChange={(e) => save({ content_classifier: e.target.checked ? 'openai' : 'off' })} className="h-5 w-5 shrink-0 accent-[hsl(var(--accent))]" />
+        </label>
         <label className="card flex items-center justify-between p-6">
           <span><span className="heading block text-base">Generation enabled</span><span className="text-sm text-muted">Turn off to pause all new generations, for example during a provider incident. Running jobs finish normally.</span></span>
           <input type="checkbox" checked={data.generation_enabled} onChange={(e) => save({ generation_enabled: e.target.checked })} className="h-5 w-5 accent-[hsl(var(--accent))]" />

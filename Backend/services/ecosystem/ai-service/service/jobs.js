@@ -73,7 +73,7 @@ async function create(actor, { modelId, params: rawParams, provider = null, stra
         if (existing) return { job: existing, replayed: true };
     }
 
-    await moderation.screenText(rawParams?.prompt, rawParams?.negative_prompt, rawParams?.text);
+    await moderation.screenText(rawParams?.prompt, rawParams?.negative_prompt, rawParams?.text, rawParams?.system);
     const channel = actor.via === 'api_key' ? 'api' : 'app';
     if (modelId === 'auto' && !task) throw badRequest('Say which task you want done.', { task: ['Required with model "auto".'] });
     const { chosen, fallbacks, routing: route } = modelId === 'auto'

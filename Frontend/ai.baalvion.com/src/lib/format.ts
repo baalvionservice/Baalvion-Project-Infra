@@ -28,4 +28,4 @@ export function relativeTime(iso: string) {
 
 export const date = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
-export const unitLabel: Record<string, string> = { image: 'per image', megapixel: 'per megapixel', second: 'per second', kchar: 'per 1,000 characters', request: 'per generation' };
+export const unitLabel: Record<string, string> = { image: 'per image', megapixel: 'per megapixel', second: 'per second', kchar: 'per 1,000 characters', request: 'per generation', text: 'at most, per request' };

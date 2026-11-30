@@ -1,18 +1,24 @@
 'use strict';
-// Content checks and reports. The only automatic text check is a list of terms staff maintain
-// (empty by default); there is no classifier. Providers apply their own safety filters.
+// Content checks and reports: a list of terms staff maintain (empty by default) and, when switched
+// on, a classifier. Providers apply their own safety filters as well.
 const db = require('../db/pool');
 const settings = require('./settings');
 const audit = require('./audit');
 const deletions = require('./deletions');
+const classifier = require('./classifier');
 const { AppError, notFound, conflict } = require('../utils/errors');
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 async function screenText(...texts) {
+    const text = texts.filter((t) => typeof t === 'string').join('\n');
+    await screenTerms(text);
+    await classifier.text(text);
+}
+
+async function screenTerms(text) {
     const terms = await settings.get('moderation_blocked_terms');
     if (!terms?.length) return;
-    const text = texts.filter((t) => typeof t === 'string').join('\n');
     // Whole words only, so a blocked term does not catch an innocent word that contains it.
     const hit = terms.some((t) => new RegExp(`(^|[^\\p{L}\\p{N}])${escape(t)}($|[^\\p{L}\\p{N}])`, 'iu').test(text));
     if (hit) throw new AppError('CONTENT_NOT_ALLOWED', 'This text is not allowed by our content rules.', 400);

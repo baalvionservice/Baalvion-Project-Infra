@@ -8,6 +8,7 @@ import { api } from '@/lib/api/client';
 import { STATUS_LABEL, STATUS_TONE, type Account, type Brand, type HashtagSet, type LibraryFile, type Platform, type Post, type Queue, type Snippet, type Target } from '@/lib/studio-types';
 import { canWrite, type Workspace } from '@/lib/workspaces';
 import { Badge, Button, ErrorState, Field, Input, LoadingState, Notice, PageHeader, Select, Textarea, cn, useToast } from '@/components/ui';
+import { AiWriter, type WritingAction, type WritingOption } from '@/components/writing/ai-writer';
 import { FilePreview } from './file-preview';
 import { LibraryPicker } from './library-picker';
 
@@ -83,6 +84,7 @@ export function PostEditor({ ws, postId, startMedia, startAt }: { ws: Workspace;
   const [queues, setQueues] = useState<Queue[]>([]);
   const [open, setOpen] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
+  const [writing, setWriting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [when, setWhen] = useState(() => localInput(startAt ? new Date(startAt) : new Date(Date.now() + 86_400_000)));
@@ -157,6 +159,14 @@ export function PostEditor({ ws, postId, startMedia, startAt }: { ws: Workspace;
   };
   const setOverride = (id: string, patch: Partial<Override>) => edit({ targets: { ...draft.targets, [id]: { ...(draft.targets[id] ?? blank()), ...patch } } });
 
+  // Puts a written option where it belongs. Nothing is saved until the person saves.
+  const useWritten = (action: WritingAction, option: WritingOption) => {
+    if (action === 'title') return edit({ title: option.text.slice(0, 200) });
+    if (action === 'hashtags') return edit({ hashtags: [...new Set([...splitTags(draft.hashtags), ...splitTags(option.text)])].join(' ') });
+    if (action === 'adapt' && option.platform && platforms.some((p) => p.id === option.platform)) return setOverride(option.platform, { body: option.text });
+    return edit({ body: option.text });
+  };
+
   return (
     <>
       <Link href="/dashboard/social" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground"><ArrowLeft className="h-4 w-4" /> All posts</Link>
@@ -216,6 +226,21 @@ export function PostEditor({ ws, postId, startMedia, startAt }: { ws: Workspace;
             </div>
           </fieldset>
         </section>
+
+        {writer && !published && (
+          <section className="card p-5">
+            <button type="button" className="focus-ring flex w-full items-center justify-between text-left" aria-expanded={writing} onClick={() => setWriting(!writing)}>
+              <span className="heading text-lg">Write with AI</span>
+              <span className="text-xs text-muted">{writing ? 'Hide' : 'Captions, hashtags, translations'}</span>
+            </button>
+            {writing && (
+              <div className="mt-4">
+                <AiWriter ws={ws} actions={['caption', 'title', 'description', 'hashtags', 'variations', 'translate', 'adapt']} initialText={draft.body} brandId={draft.brandId}
+                  platforms={platforms} chosen={Object.keys(draft.targets)} onUse={useWritten} />
+              </div>
+            )}
+          </section>
+        )}
 
         <section className="card p-5">
           <h2 className="heading text-lg">Platforms</h2>

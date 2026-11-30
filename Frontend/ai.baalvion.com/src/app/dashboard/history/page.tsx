@@ -51,7 +51,7 @@ export default function HistoryPage() {
       <PageHeader eyebrow="History" title="Everything you have made" description="Download links are refreshed each time this page loads." />
       <div className="mb-6 flex flex-wrap gap-2">
         <Select value={category} onChange={(e) => setCategory(e.target.value)} className="w-auto" aria-label="Filter by type">
-          <option value="">All types</option><option value="image">Images</option><option value="video">Video</option><option value="audio">Audio</option><option value="3d">3D</option>
+          <option value="">All types</option><option value="image">Images</option><option value="video">Video</option><option value="audio">Audio</option><option value="3d">3D</option><option value="text">Writing</option>
         </Select>
         <Select value={status} onChange={(e) => setStatus(e.target.value)} className="w-auto" aria-label="Filter by status">
           <option value="">Any status</option><option value="succeeded">Finished</option><option value="running">Generating</option><option value="failed">Failed</option><option value="canceled">Cancelled</option>
@@ -65,7 +65,7 @@ export default function HistoryPage() {
             <div key={j.id} id={`job-${j.id}`} className={highlight === j.id ? 'rounded-card ring-2 ring-accent' : undefined}>
               <JobCard job={j} favorites={favorites} onFavorite={favorite} onProject={setProjectFor}
                 onReuse={(o) => router.push(`/create/image?model=flux-dev-i2i&image=output:${o.id}`)}
-                onRegenerate={(job) => router.push(`/create/${job.category}?model=${job.model.id}${typeof job.params.prompt === 'string' ? `&prompt=${encodeURIComponent(job.params.prompt)}` : ''}`)}
+                onRegenerate={(job) => router.push(job.category === 'text' ? '/dashboard/write' : `/create/${job.category}?model=${job.model.id}${typeof job.params.prompt === 'string' ? `&prompt=${encodeURIComponent(job.params.prompt)}` : ''}`)}
                 onDeleted={(oid) => setItems((list) => list!.map((x) => ({ ...x, outputs: x.outputs.filter((o) => o.id !== oid) })))}
                 onCancel={async (job) => { const r = await api.post<Job>(`/generations/${job.id}/cancel`); if (!r.ok) return toast('error', r.error.message); void load(); }} />
             </div>

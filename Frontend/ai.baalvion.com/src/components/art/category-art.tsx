@@ -1,6 +1,6 @@
 import { PALETTES, hash, rng } from './seed';
 
-type Kind = 'image' | 'video' | 'audio' | '3d';
+type Kind = 'image' | 'video' | 'audio' | '3d' | 'text';
 
 // Server and browser can disagree in the last float digits, which breaks hydration.
 const n = (v: number) => Math.round(v * 100) / 100;
@@ -14,7 +14,20 @@ export function CategoryArt({ kind, seed, palette, className }: { kind: Kind; se
   const H = 260;
   const shapes: React.ReactNode[] = [];
 
-  if (kind === 'image') {
+  if (kind === 'text') {
+    // Ragged lines of copy, with one word picked out per paragraph.
+    for (let row = 0; row < 11; row++) {
+      let x = 28;
+      const y = 26 + row * 20;
+      const picked = Math.floor(r() * 5);
+      for (let word = 0; x < W - 60; word++) {
+        const w = 18 + r() * 46;
+        shapes.push(<rect key={`${row}-${word}`} x={n(x)} y={y} width={n(Math.min(w, W - 28 - x))} height={7} fill={word === picked && row % 3 === 0 ? p.a : p.c} opacity={word === picked && row % 3 === 0 ? 1 : 0.35} />);
+        x += w + 8;
+        if (row % 4 === 3 && x > W / 2) break;
+      }
+    }
+  } else if (kind === 'image') {
     // Halftone: dot size follows a soft radial field around two random centres.
     const c1 = [r() * W, r() * H];
     const c2 = [r() * W, r() * H];

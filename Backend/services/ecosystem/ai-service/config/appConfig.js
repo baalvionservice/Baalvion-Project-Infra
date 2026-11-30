@@ -67,6 +67,7 @@ const config = {
     stability: { base: process.env.STABILITY_API_BASE || 'https://api.stability.ai' },
     bfl: { base: process.env.BFL_API_BASE || 'https://api.bfl.ai' },
     elevenlabs: { base: process.env.ELEVENLABS_API_BASE || 'https://api.elevenlabs.io' },
+    anthropic: { base: process.env.ANTHROPIC_API_BASE || 'https://api.anthropic.com' },
     // Public HTTPS address providers can call back on. FAL_WEBHOOK_BASE is the older name.
     webhookBase: (process.env.WEBHOOK_BASE || process.env.FAL_WEBHOOK_BASE || '').replace(/\/$/, ''),
     redisUrl: process.env.REDIS_URL || '',

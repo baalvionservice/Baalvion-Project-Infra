@@ -7,11 +7,11 @@ import { CategoryArt } from '@/components/art/category-art';
 export const TASK_LABEL: Record<string, string> = {
   text_to_image: 'Text to image', image_to_image: 'Image to image', inpaint: 'Inpaint', upscale: 'Upscale', remove_background: 'Background removal',
   text_to_video: 'Text to video', image_to_video: 'Image to video', text_to_speech: 'Text to speech', transcribe: 'Transcription', sound_effect: 'Sound effects',
-  image_to_3d: 'Image to 3D',
+  image_to_3d: 'Image to 3D', text_generation: 'Writing',
 };
 
 const TAG_TONE: Record<Model['category'], string> = {
-  image: 'bg-accent-soft text-accent-strong', video: 'bg-iris/15 text-iris', audio: 'bg-ok/15 text-ok', '3d': 'bg-foreground/10 text-foreground',
+  image: 'bg-accent-soft text-accent-strong', video: 'bg-iris/15 text-iris', audio: 'bg-ok/15 text-ok', '3d': 'bg-foreground/10 text-foreground', text: 'bg-foreground/10 text-foreground',
 };
 
 export function ModelCard({ model, size = 'md', providerLabel }: { model: Model; size?: 'md' | 'lg'; providerLabel?: string }) {

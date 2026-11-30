@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { api } from '@/lib/api/client';
 import type { Brand, Snippet } from '@/lib/studio-types';
 import { useWorkspaces } from '@/lib/workspaces';
-import { Select, useToast } from '@/components/ui';
+import { Button, Dialog, Select, useToast } from '@/components/ui';
+import { AiWriter } from '@/components/writing/ai-writer';
 
 // Saved prompts and brand style for the current workspace. The result lands in the prompt box,
 // where it can be read and changed before anything is generated.
@@ -13,6 +14,7 @@ export function BrandAssist({ prompt, onPrompt }: { prompt: string; onPrompt: (n
   const { current } = useWorkspaces();
   const [brands, setBrands] = useState<Brand[]>([]);
   const [prompts, setPrompts] = useState<Snippet[]>([]);
+  const [helping, setHelping] = useState(false);
 
   useEffect(() => {
     if (!current) return;
@@ -20,7 +22,7 @@ export function BrandAssist({ prompt, onPrompt }: { prompt: string; onPrompt: (n
     api.get<Snippet[]>(`/workspaces/${current.id}/snippets?kind=prompt`).then((r) => r.ok && setPrompts(r.data));
   }, [current]);
 
-  if (!current || (!brands.length && !prompts.length)) return null;
+  if (!current) return null;
 
   async function apply(brandId: string) {
     if (!prompt.trim()) return toast('error', 'Write a prompt first, then apply the brand.');
@@ -42,6 +44,10 @@ export function BrandAssist({ prompt, onPrompt }: { prompt: string; onPrompt: (n
           <option value="">Apply brand style…</option>{brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
         </Select>
       )}
+      <Button type="button" size="sm" variant="ghost" onClick={() => setHelping(true)}>Improve prompt</Button>
+      <Dialog open={helping} onClose={() => setHelping(false)} title="Improve this prompt">
+        {helping && <AiWriter ws={current} actions={['prompt']} initialText={prompt} onUse={(_, option) => { onPrompt(option.text); setHelping(false); }} />}
+      </Dialog>
     </div>
   );
 }

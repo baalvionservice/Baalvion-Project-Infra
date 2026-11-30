@@ -52,19 +52,29 @@ provider's pricing API; `none` = no usable price (model stays off).
 | `birefnet-runware` | `birefnet` | `runware:112@5` | remove_background | $0.0006 / request | published_example | unverified | yes | image* |
 | `real-esrgan-runware` | `real-esrgan` | `runware:504@1` | upscale | $0.0006 / request; by upscale_factor: 2=$0.0006, 4=$0.0013 | published_example | unverified | yes | image*, upscale_factor |
 
-## openai (4)
+## anthropic (1)
 
 | Id | Family | Provider model id | Task | Price | Basis | Commercial use | On | Parameters (* required) |
 |---|---|---|---|---|---|---|---|---|
+| `claude-opus-5.5` | `claude-opus-5.5` | `claude-opus-5-5` | text_generation | $4.00 in, $20.00 out per million tokens | listed | unverified | no | prompt*, system |
+
+## openai (6)
+
+| Id | Family | Provider model id | Task | Price | Basis | Commercial use | On | Parameters (* required) |
+|---|---|---|---|---|---|---|---|---|
+| `gpt-sol` | `gpt-sol` | `gpt-6.1-sol` | text_generation | $2.00 in, $10.00 out per million tokens | listed | unverified | no | prompt*, system |
+| `gpt-luna` | `gpt-luna` | `gpt-6-luna` | text_generation | $0.10 in, $0.50 out per million tokens | listed | unverified | no | prompt*, system |
 | `gpt-image-flare` | `gpt-image-flare` | `gpt-image-2.6-flare` | text_to_image | none | none | unverified | no | prompt*, image_size, quality, num_images |
 | `gpt-image-sunburst` | `gpt-image-sunburst` | `gpt-image-2.6-sunburst` | text_to_image | none | none | unverified | no | prompt*, image_size, quality, num_images |
 | `gpt-image-edit` | `gpt-image-edit` | `gpt-image-2.6-sunburst` | image_to_image | none | none | unverified | no | image*, prompt* |
 | `gpt-transcribe` | `gpt-transcribe` | `gpt-transcribe` | transcribe | none | none | unverified | no | audio* |
 
-## google (5)
+## google (7)
 
 | Id | Family | Provider model id | Task | Price | Basis | Commercial use | On | Parameters (* required) |
 |---|---|---|---|---|---|---|---|---|
+| `gemini-flash` | `gemini-flash` | `gemini-3.8-flash` | text_generation | $0.75 in, $3.75 out per million tokens | listed | unverified | no | prompt*, system |
+| `gemini-flash-lite` | `gemini-flash-lite` | `gemini-3.1-flash-lite` | text_generation | $0.25 in, $1.50 out per million tokens | listed | unverified | no | prompt*, system |
 | `nano-banana` | `nano-banana` | `gemini-nano-banana-2.1` | text_to_image | $0.034 / image; by image_size: 1K=$0.0336, 2K=$0.0504, 4K=$0.1130 | published_example | unverified | no | prompt*, aspect_ratio, image_size |
 | `nano-banana-edit` | `nano-banana-edit` | `gemini-nano-banana-2.1` | image_to_image | $0.034 / image; by image_size: 1K=$0.0336, 2K=$0.0504, 4K=$0.1130 | published_example | unverified | no | image*, prompt*, aspect_ratio, image_size |
 | `gemini-omni-video` | `gemini-omni-video` | `gemini-omni-1.2-flash` | text_to_video | none | none | unverified | no | prompt*, aspect_ratio, resolution, duration |
@@ -123,6 +133,6 @@ provider's pricing API; `none` = no usable price (model stays off).
 Admin -> Models -> **Copy** an existing model, then set: provider, provider model id, parameters
 (the form customers see), input map (`$name`, `$int:name`, `$media.name`, `$size`, `$width`,
 `$height`; anything else is sent as written), output map (`kind`, `list`, `url`), price and
-unit (megapixel, image, second, kchar, request). It is created switched off. Run **Test**; a
+unit (megapixel, image, second, kchar, request, mtok). It is created switched off. Run **Test**; a
 successful run verifies it. Changing the provider model id, parameters or maps removes
 verification.

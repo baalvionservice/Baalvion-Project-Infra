@@ -160,9 +160,10 @@ const CASES = [
     ['eleven-scribe', () => ({ audio: uploads.audio }), 'text', 'text/plain'],
 ];
 
+// Writing models are covered in text.test.js.
 describe('every new model', () => {
     test('has a case here', async () => {
-        const { rows } = await db.query("SELECT id FROM models WHERE provider_id IN ('openai', 'google', 'runway', 'stability', 'bfl', 'elevenlabs') ORDER BY id");
+        const { rows } = await db.query("SELECT id FROM models WHERE provider_id IN ('openai', 'google', 'runway', 'stability', 'bfl', 'elevenlabs') AND task <> 'text_generation' ORDER BY id");
         expect(rows.map((r) => r.id)).toEqual(CASES.map((c) => c[0]).sort());
     });
 

@@ -90,6 +90,8 @@ async function describe(model, channel, basis) {
     const reason = await unavailableReason(model, channel);
     let perUnit = null;
     if (model.creditsOverride) perUnit = model.creditsOverride;
+    // Text is billed by length, so the honest single figure is the most a short request can cost.
+    else if (model.pricing?.unit === 'mtok') perUnit = creditsFor(engine.cost(model, { prompt: 'x'.repeat(1000) }), basis);
     else if (model.pricing) perUnit = creditsFor(model.pricing.usdMicros, basis);
     return {
         id: model.id,
@@ -105,7 +107,7 @@ async function describe(model, channel, basis) {
         verified: Boolean(model.verifiedAt),
         available: reason === null,
         unavailableReason: reason,
-        pricing: perUnit ? { unit: model.creditsOverride ? 'request' : model.pricing.unit, creditsPerUnit: perUnit } : null,
+        pricing: perUnit ? { unit: model.creditsOverride ? 'request' : model.pricing.unit === 'mtok' ? 'text' : model.pricing.unit, creditsPerUnit: perUnit } : null,
         // 'live_api' means read back from the provider's pricing API; anything else is an estimate
         // taken from published material.
         priceBasis: model.priceBasis,

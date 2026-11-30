@@ -12,9 +12,10 @@ const runway = require('./runway');
 const stability = require('./stability');
 const bfl = require('./bfl');
 const elevenlabs = require('./elevenlabs');
+const anthropic = require('./anthropic');
 const { ProviderError } = require('./base');
 
-const ADAPTERS = { fal, replicate, runware, openai, google, runway, stability, bfl, elevenlabs };
+const ADAPTERS = { fal, replicate, runware, openai, google, runway, stability, bfl, elevenlabs, anthropic };
 
 const get = (name) => ADAPTERS[name] || null;
 const names = () => Object.keys(ADAPTERS);

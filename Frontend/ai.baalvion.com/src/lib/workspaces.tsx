@@ -26,7 +26,9 @@ export const canManage = (w: Workspace | null) => Boolean(w && (w.role === 'owne
 
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const { status } = useIdentity();
-  const [workspaces, setWorkspaces] = useState<Workspace[] | null>(null);
+  const [loaded, setWorkspaces] = useState<Workspace[] | null>(null);
+  // Nothing from an earlier session is shown once signed out.
+  const workspaces = status === 'signed-in' ? loaded : null;
   const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -36,7 +38,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (status !== 'signed-in') { setWorkspaces(null); return; }
+    if (status !== 'signed-in') return;
     try { setSelected(localStorage.getItem(KEY)); } catch { /* private mode: the personal workspace is used */ }
     void reload();
   }, [status, reload]);

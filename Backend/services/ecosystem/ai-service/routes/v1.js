@@ -113,7 +113,7 @@ router.post('/generations', requireAuth, requireVerifiedEmail, generateLimiter()
 });
 
 const listQuery = z.object({
-    category: z.enum(['image', 'video', 'audio', '3d']).optional(),
+    category: z.enum(['image', 'video', 'audio', '3d', 'text']).optional(),
     status: z.enum(['queued', 'submitted', 'running', 'succeeded', 'failed', 'canceled']).optional(),
     projectId: z.string().uuid().optional(),
     limit: z.coerce.number().int().min(1).max(100).default(24),
@@ -340,7 +340,13 @@ staff.patch('/settings', adminOnly, v.body(z.object({
     signup_open: z.boolean().optional(),
     usd_inr_rate: z.number().min(1).max(1000).nullable().optional(),
     moderation_blocked_terms: z.array(z.string().trim().min(2).max(60)).max(500).optional(),
-}).strict()), async (req, res) => ok(res, await admin.updateSettings(req.actor.userId, req.body)));
+    content_classifier: z.enum(['off', 'openai']).optional(),
+}).strict()), async (req, res) => {
+    if (req.body.content_classifier === 'openai' && !(await providerStore.configured('openai'))) {
+        throw require('../utils/errors').badRequest('Add the OpenAI key first (Admin -> Providers). The check uses it.');
+    }
+    ok(res, await admin.updateSettings(req.actor.userId, req.body));
+});
 
 staff.get('/plans', finance, async (req, res) => ok(res, await admin.plans()));
 staff.patch('/plans/:code', finance, v.body(z.object({

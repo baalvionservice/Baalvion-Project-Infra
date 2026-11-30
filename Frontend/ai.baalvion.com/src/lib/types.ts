@@ -1,4 +1,6 @@
 export type Category = 'image' | 'video' | 'audio' | '3d';
+/** Writing models have no studio of their own; they are used from the Writing page. */
+export type MediaKind = Category | 'text';
 
 export interface ModelParam {
   name: string;
@@ -27,14 +29,14 @@ export interface Model {
   version: number;
   name: string;
   description: string;
-  category: Category;
+  category: MediaKind;
   task: string;
   tier: 'fast' | 'quality' | 'premium' | 'tool';
   commercialUse: 'permitted' | 'restricted' | 'unverified';
   enabled: boolean;
   available: boolean;
   unavailableReason: UnavailableReason | null;
-  pricing: { unit: 'megapixel' | 'second' | 'kchar' | 'request'; creditsPerUnit: number | null } | null;
+  pricing: { unit: 'megapixel' | 'second' | 'kchar' | 'request' | 'text'; creditsPerUnit: number | null } | null;
   typicalSeconds: number | null;
   params: ModelParam[];
 }
@@ -58,7 +60,7 @@ export interface Job {
   model: { id: string; name: string };
   provider: { id: string; name: string };
   routing: { strategy: string | null; reason: string | null; failedOver: boolean };
-  category: Category;
+  category: MediaKind;
   task: string;
   status: JobStatus;
   params: Record<string, unknown>;

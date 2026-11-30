@@ -128,6 +128,8 @@ async function store(userId, received, { name = null, source = 'web', expiresInS
             }
         }
 
+        if (kind.kind === 'image') await require('./classifier').image(await fsp.readFile(received.file), kind.type);
+
         const verdict = await scanner.scan(received.file);
         if (verdict.status === 'infected') {
             console.warn(JSON.stringify({ evt: 'upload.malware_refused', userId, signature: verdict.detail }));

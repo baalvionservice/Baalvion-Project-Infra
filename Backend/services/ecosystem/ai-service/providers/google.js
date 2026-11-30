@@ -43,7 +43,19 @@ async function body(model, input) {
     return { model: model.providerModelId, input: parts, response_format: format };
 }
 
+async function text({ model, input, creds, timeoutMs }) {
+    const r = await call('POST', '/v1beta/interactions', {
+        key: creds.api_key, timeoutMs,
+        body: { model: model.providerModelId, input: input.prompt, ...(input.system ? { system_instruction: input.system } : {}), generation_config: { max_output_tokens: input.max_output_tokens } },
+    });
+    const out = (r?.steps || []).filter((s) => s.type === 'model_output').flatMap((s) => s.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('').trim();
+    const u = r?.usage || {};
+    // Thinking is billed as output.
+    return { files: out ? [{ kind: 'text', text: out, contentType: 'text/plain' }] : [], tokens: { input: u.total_input_tokens || 0, output: (u.total_output_tokens || 0) + (u.total_thought_tokens || 0) } };
+}
+
 async function submit({ model, input, creds, timeoutMs }) {
+    if (model.task === 'text_generation') return text({ model, input, creds, timeoutMs });
     const r = await call('POST', '/v1beta/interactions', { key: creds.api_key, body: await body(model, input), timeoutMs });
     const kind = KIND[model.media];
     const files = (r?.steps || []).filter((s) => s.type === 'model_output').flatMap((s) => s.content || [])

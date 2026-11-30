@@ -13,6 +13,7 @@ const providerStore = require('./providers');
 const settings = require('./settings');
 const wallet = require('./wallet');
 const storage = require('./storage');
+const classifier = require('./classifier');
 const { sniff, imageSize } = require('../utils/media');
 
 // Longer than the largest provider timeout an admin can set (180s). A shorter lease would let a
@@ -264,6 +265,7 @@ async function storeOutputs(job, parsed, adapter, creds) {
     try {
         for (const [i, out] of parsed.entries()) {
             if (out.kind === 'text') {
+                await classifier.text(String(out.text || ''));
                 stored.push({ ...out, position: i });
                 continue;
             }
@@ -279,6 +281,7 @@ async function storeOutputs(job, parsed, adapter, creds) {
             const head = await headOf(file);
             const detected = sniff(head);
             const contentType = detected?.type || out.contentType || 'application/octet-stream';
+            if (out.kind === 'image' && (await classifier.enabled())) await classifier.image(await fs.readFile(file), contentType);
             const key = `outputs/${job.user_id}/${job.id}/${i}.${detected?.ext || 'bin'}`;
             await storage.putFile(key, file, contentType, size);
             const dims = out.kind === 'image' ? (imageSize(head, contentType) || {}) : {};
@@ -299,10 +302,16 @@ async function complete(job, inline = null) {
     if (engine.allBlocked(model, result || {}, parsed)) return fail(job, 'CONTENT_BLOCKED', 'The result was blocked by the safety filter.');
     if (!parsed.length) return fail(job, 'EMPTY_RESULT', 'The model returned no output. This can happen when a safety filter blocks the result.', { providerError: true });
 
-    const stored = await storeOutputs(job, parsed.filter((o) => !o.flagged), adapter, creds);
+    let stored;
+    try {
+        stored = await storeOutputs(job, parsed.filter((o) => !o.flagged), adapter, creds);
+    } catch (err) {
+        if (err.code === 'CONTENT_NOT_ALLOWED') return fail(job, 'CONTENT_BLOCKED', USER_MESSAGE.CONTENT_BLOCKED);
+        throw err;
+    }
     const rows = await mediaRows(job, 'width, height');
     const media = Object.fromEntries(Object.entries(rows).map(([k, v]) => [k, v || {}]));
-    const computedUsd = engine.cost(model, job.input.params, media, stored);
+    const computedUsd = engine.cost(model, job.input.params, media, stored, result?.tokens);
     const billedUsd = adapter.billedUsdMicros(result);
     const basis = await settings.get('credit_cost_basis_usd_micros');
     let actualCredits = job.estimated_credits;

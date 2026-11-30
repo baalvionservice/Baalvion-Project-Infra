@@ -158,7 +158,7 @@ async function models() {
 }
 
 const PARAM_TYPES = new Set(['text', 'enum', 'int', 'number', 'bool', 'media']);
-const PRICE_UNITS = new Set(['megapixel', 'image', 'second', 'kchar', 'request']);
+const PRICE_UNITS = new Set(['megapixel', 'image', 'second', 'kchar', 'request', 'mtok']);
 const OUTPUT_KINDS = new Set(['image', 'video', 'audio', 'model3d', 'text']);
 
 // A bad spec would fail every job for that model, so it is checked before it is saved.
@@ -181,7 +181,8 @@ function validateSpec({ params, inputMap, outputMap, pricing }) {
         if (outputMap.kind !== 'text' && !outputMap.list) throw badRequest('The output map needs the path to the results ("list").');
     }
     if (pricing) {
-        if (!PRICE_UNITS.has(pricing.unit)) throw badRequest('Price unit must be megapixel, image, second, kchar or request.');
+        if (!PRICE_UNITS.has(pricing.unit)) throw badRequest('Price unit must be megapixel, image, second, kchar, request or mtok.');
+        if (pricing.unit === 'mtok' && !(Number.isInteger(pricing.outputUsdMicros) && pricing.outputUsdMicros > 0)) throw badRequest('Text prices need outputUsdMicros: the price of a million output tokens.');
         if (!Number.isInteger(pricing.usdMicros) || pricing.usdMicros <= 0) throw badRequest('Price must be a positive whole number of USD millionths.');
     }
 }

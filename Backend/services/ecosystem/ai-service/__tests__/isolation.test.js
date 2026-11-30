@@ -32,6 +32,7 @@ const BODIES = {
     'post /workflows': { name: 'x', definition: { steps: [{ key: 'a', type: 'text', config: { template: 'x' } }] } },
     'post /workflows/estimate': { definition: { steps: [] } }, 'patch /workflows/:workflowId': { name: 'x' },
     'post /workflows/:workflowId/runs': { inputs: {} }, 'post /runs/:runId/approve': { approved: true },
+    'post /copy': { action: 'caption', brief: 'x' }, 'post /copy/estimate': { action: 'caption', brief: 'x' },
 };
 // POSTs that only read.
 const READS = new Set(['post /brands/:brandId/apply', 'post /workflows/estimate']);

@@ -253,7 +253,22 @@ const elevenSpeech = (id, model, name, description, usd, tier, sort) => eleven({
     params: [prompt(5000, 'Script'), elevenVoice], inputMap: { text: '$prompt', voice_id: '$voice' },
 });
 
+// maxOutputTokens bounds both the reply and the quote.
+const textModel = ({ id, provider, company, model, name, description, tier, sort, inUsd, outUsd, docUrl }) => added({
+    id, provider, company, model, name, description, media: 'text', task: 'text_generation', tier, sort, docUrl, basis: 'listed',
+    params: [prompt(20000), { name: 'system', type: 'text', max: 6000, label: 'Instructions for the model', advanced: true }],
+    inputMap: { prompt: '$prompt', system: '$system' }, constraints: { maxOutputTokens: 8000 },
+    pricing: { unit: 'mtok', usdMicros: inUsd, outputUsdMicros: outUsd },
+});
+
 const ADDED = [
+    textModel({ id: 'claude-opus-5.5', provider: 'anthropic', company: 'Anthropic', model: 'claude-opus-5-5', name: 'Claude Opus 5.5', description: 'Writing, captions and translation of the highest quality.', tier: 'premium', sort: 130, inUsd: 4_000_000, outUsd: 20_000_000, docUrl: 'https://platform.claude.com/docs' }),
+    textModel({ id: 'gpt-sol', provider: 'openai', company: 'OpenAI', model: 'gpt-6.1-sol', name: 'GPT-6.1 Sol', description: 'Strong general writing.', tier: 'quality', sort: 131, inUsd: 2_000_000, outUsd: 10_000_000, docUrl: 'https://developers.openai.com/api/docs/guides/text' }),
+    textModel({ id: 'gpt-luna', provider: 'openai', company: 'OpenAI', model: 'gpt-6-luna', name: 'GPT-6 Luna', description: 'Quick, low-cost captions and hashtags.', tier: 'fast', sort: 132, inUsd: 100_000, outUsd: 500_000, docUrl: 'https://developers.openai.com/api/docs/guides/text' }),
+    // Google has announced this rises to $1.50 / $7.50 on 1 January 2027.
+    textModel({ id: 'gemini-flash', provider: 'google', company: 'Google', model: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash', description: 'Fast general writing and translation.', tier: 'quality', sort: 133, inUsd: 750_000, outUsd: 3_750_000, docUrl: 'https://ai.google.dev/gemini-api/docs/text-generation' }),
+    textModel({ id: 'gemini-flash-lite', provider: 'google', company: 'Google', model: 'gemini-3.1-flash-lite', name: 'Gemini 3.1 Flash-Lite', description: 'The lowest-cost Google writing model.', tier: 'fast', sort: 134, inUsd: 250_000, outUsd: 1_500_000, docUrl: 'https://ai.google.dev/gemini-api/docs/text-generation' }),
+
     openaiImage('gpt-image-flare', 'gpt-image-2.6-flare', 'GPT Image 2.6 Flare', 'OpenAI image generation, strong at following instructions.', 70),
     openaiImage('gpt-image-sunburst', 'gpt-image-2.6-sunburst', 'GPT Image 2.6 Sunburst', 'OpenAI image generation with more detail.', 71),
     added({

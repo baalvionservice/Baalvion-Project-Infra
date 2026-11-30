@@ -12,6 +12,7 @@ const content = require('../service/content');
 const posts = require('../service/posts');
 const platforms = require('../social/platforms');
 const workflows = require('../service/workflows');
+const copy = require('../service/copy');
 const workspaces = require('../service/workspaces');
 const { badRequest } = require('../utils/errors');
 
@@ -21,7 +22,7 @@ const maybeId = uuid.nullable().optional();
 const text = (max) => z.string().trim().max(max);
 const tags = z.array(text(100)).max(60);
 
-for (const name of ['brandId', 'snippetId', 'fileId', 'folderId', 'postId', 'targetId', 'queueId', 'profileId', 'setId', 'workflowId', 'runId']) {
+for (const name of ['brandId', 'snippetId', 'fileId', 'folderId', 'postId', 'targetId', 'queueId', 'profileId', 'setId', 'workflowId', 'runId', 'copyId']) {
     router.param(name, (req, res, next, value) => (uuid.safeParse(value).success ? next() : res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Not found.' } })));
 }
 const who = (req) => [req.actor.userId, req.params.ws];
@@ -114,6 +115,20 @@ router.delete('/social-accounts/:profileId', async (req, res) => { await posts.r
 router.get('/hashtag-sets', async (req, res) => ok(res, await posts.hashtagSets(...who(req))));
 router.post('/hashtag-sets', v.body(z.object({ name: text(60).min(1), tags: tags.min(1) })), async (req, res) => ok(res, await posts.saveHashtagSet(...who(req), req.body), 201));
 router.delete('/hashtag-sets/:setId', async (req, res) => { await posts.removeHashtagSet(...who(req), req.params.setId); ok(res, { deleted: true }); });
+
+// ---- AI writing -----------------------------------------------------------------------------
+const copyRequest = z.object({
+    action: z.enum(Object.keys(copy.ACTIONS)), brief: text(4000).optional(), text: text(8000).optional(), brandId: maybeId,
+    platform: z.string().max(20).optional(), platforms: z.array(z.string().max(20)).max(10).optional(), language: text(40).min(2).optional(),
+    tone: text(120).optional(), media: z.enum(['image', 'video', 'audio', '3d']).optional(), count: z.number().int().min(1).max(8).optional(),
+    mode: z.enum(['auto', 'best_quality', 'lowest_cost']).optional(), model: z.string().max(80).optional(), maxCredits: z.number().int().min(1).max(1_000_000).optional(),
+}).strict();
+router.post('/copy/estimate', v.body(copyRequest), async (req, res) => ok(res, await copy.estimate(req.actor, req.params.ws, req.body)));
+router.post('/copy', requireVerifiedEmail, generateLimiter(), v.body(copyRequest), async (req, res) => {
+    const { result, replayed } = await copy.start(req.actor, req.params.ws, req.body, { idempotencyKey: req.get('Idempotency-Key') || null });
+    ok(res, result, replayed ? 200 : 202);
+});
+router.get('/copy/:copyId', async (req, res) => ok(res, await copy.get(req.actor.userId, req.params.ws, req.params.copyId)));
 
 // ---- workflows ------------------------------------------------------------------------------
 const stepSchema = z.object({ key: z.string().max(30), type: z.string().max(30), name: text(80).optional(), config: z.record(z.unknown()).default({}) });

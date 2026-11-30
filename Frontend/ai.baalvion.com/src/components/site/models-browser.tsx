@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import type { Model } from '@/lib/types';
 import { Button, Dialog, cn } from '@/components/ui';
-import { PRICE_BASIS } from '@/lib/models';
+import { PRICE_BASIS, studioHref } from '@/lib/models';
 import { unitLabel } from '@/lib/format';
 import { ModelCard, TASK_LABEL } from './model-card';
 
@@ -34,7 +34,7 @@ function Compare({ models, onClose }: { models: Model[]; onClose: () => void }) 
             {rows.map(([label, value]) => (
               <tr key={label}><th className="whitespace-nowrap py-2 pr-3 align-top font-mono text-[0.7rem] uppercase tracking-wider text-muted">{label}</th>{models.map((m) => <td key={m.id} className="px-3 py-2 align-top">{value(m)}</td>)}</tr>
             ))}
-            <tr><td />{models.map((m) => <td key={m.id} className="px-3 pt-3"><Link href={`/create/${m.category}?model=${m.id}`} className="text-sm font-semibold underline underline-offset-4">Open in studio</Link></td>)}</tr>
+            <tr><td />{models.map((m) => <td key={m.id} className="px-3 pt-3"><Link href={studioHref(m)} className="text-sm font-semibold underline underline-offset-4">Open in studio</Link></td>)}</tr>
           </tbody>
         </table>
       </div>

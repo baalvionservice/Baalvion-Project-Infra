@@ -10,7 +10,7 @@ import { PUBLIC_API_BASE } from '@/lib/api/public-base';
 import { unitLabel } from '@/lib/format';
 import type { Model, ModelParam } from '@/lib/types';
 import { pageMeta } from '@/lib/seo';
-import { PRICE_BASIS } from '@/lib/models';
+import { PRICE_BASIS, studioHref } from '@/lib/models';
 
 export const revalidate = 300;
 
@@ -56,7 +56,7 @@ export default async function ModelPage({ params }: { params: Promise<{ id: stri
   const body = { model: model.family, ...(prompt ? { prompt } : {}), parameters, ...(offeredBy.length > 1 ? { provider: model.provider.id } : {}) };
   const json = JSON.stringify(body, null, 2);
   const related = all.filter((m) => m.category === model.category && m.family !== model.family).slice(0, 4);
-  const studio = `/create/${model.category}?model=${model.id}`;
+  const studio = studioHref(model);
 
   return (
     <>
@@ -74,7 +74,7 @@ export default async function ModelPage({ params }: { params: Promise<{ id: stri
             <h1 className="display mt-6 text-[clamp(2.8rem,6vw,5.5rem)]">{model.name}</h1>
             <p className="mt-6 max-w-lg text-lg text-paper/75">{model.description}</p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <ButtonLink href={studio} size="lg" variant="signal">Try it in the studio <ArrowRight className="h-4 w-4" /></ButtonLink>
+              <ButtonLink href={studio} size="lg" variant="signal">{model.category === 'text' ? 'Use it for writing' : 'Try it in the studio'} <ArrowRight className="h-4 w-4" /></ButtonLink>
               <ButtonLink href="#api" size="lg" className="!bg-transparent !text-paper ring-1 ring-paper/40 hover:!bg-paper/10">Use the API</ButtonLink>
             </div>
             {!model.available && <p className="mt-4 font-mono text-xs uppercase tracking-wider text-accent">Not yet available</p>}

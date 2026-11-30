@@ -8,7 +8,8 @@
 //
 // output_map: { kind, list: path to the results, url, width, height, contentType, text, nsfw }.
 //
-// pricing: { unit: megapixel|image|second|kchar|request, usdMicros, multipliers?: [{param,
+// pricing: { unit: megapixel|image|second|kchar|request|mtok, usdMicros (for mtok: per million
+// input tokens, with outputUsdMicros per million output tokens), multipliers?: [{param,
 // equals, times}], byParam?: { param, values: { value: usdMicros } } }.
 
 const MP = 1_000_000;
@@ -65,7 +66,10 @@ function resolve(value, ctx) {
     return value;
 }
 
-const buildInput = (model, params, media = {}) => resolve(model.inputMap, { model, params, media });
+const buildInput = (model, params, media = {}) => {
+    const input = resolve(model.inputMap, { model, params, media });
+    return model.constraints?.maxOutputTokens ? { ...input, max_output_tokens: model.constraints.maxOutputTokens } : input;
+};
 
 const at = (obj, path) => (path ? String(path).split('.').reduce((o, k) => (o === null || o === undefined ? undefined : o[k]), obj) : obj);
 
@@ -106,8 +110,12 @@ function unitPrice(pricing, params) {
     return price;
 }
 
-// `outputs` is empty when estimating; when reconciling it carries the real dimensions.
-function cost(model, params, media = {}, outputs = null) {
+// Deliberately high, so the quote covers non-Latin scripts too.
+const CHARS_PER_TOKEN = 2;
+
+// `outputs` is empty when estimating; when reconciling it carries the real dimensions, and for text
+// `tokens` carries what the provider counted. An estimate assumes the longest reply allowed.
+function cost(model, params, media = {}, outputs = null, tokens = null) {
     const p = model.pricing;
     if (!p) return null;
     const price = unitPrice(p, params);
@@ -115,6 +123,13 @@ function cost(model, params, media = {}, outputs = null) {
     switch (p.unit) {
         case 'image': return price * count;
         case 'request': return price;
+        case 'mtok': {
+            const used = tokens?.input || tokens?.output ? tokens : {
+                input: Math.ceil((String(params.prompt || '').length + String(params.system || '').length) / CHARS_PER_TOKEN),
+                output: model.constraints?.maxOutputTokens || 0,
+            };
+            return Math.ceil((used.input * price + used.output * p.outputUsdMicros) / MP);
+        }
         case 'second': return Math.round(Number(params.duration || params.seconds_total || 0) * price);
         case 'kchar': return Math.ceil((String(params.prompt || '').length * price) / 1000);
         case 'megapixel': {

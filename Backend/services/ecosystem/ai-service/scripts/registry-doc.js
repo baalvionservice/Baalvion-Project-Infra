@@ -10,6 +10,7 @@ const price = (m) => {
     if (!m.pricing) return 'none';
     const p = m.pricing;
     const base = `$${(p.usdMicros / 1e6).toFixed(p.usdMicros < 1000 ? 4 : 3)} / ${p.unit}`;
+    if (p.unit === 'mtok') return `$${(p.usdMicros / 1e6).toFixed(2)} in, $${(p.outputUsdMicros / 1e6).toFixed(2)} out per million tokens`;
     if (p.byParam) return `${base}; by ${p.byParam.param}: ${Object.entries(p.byParam.values).map(([k, v]) => `${k}=$${(v / 1e6).toFixed(4)}`).join(', ')}`;
     if (p.multipliers) return `${base}; ${p.multipliers.map((r) => `${r.param} x${r.times}`).join(', ')}`;
     return base;
@@ -50,7 +51,7 @@ out += `
 Admin -> Models -> **Copy** an existing model, then set: provider, provider model id, parameters
 (the form customers see), input map (\`$name\`, \`$int:name\`, \`$media.name\`, \`$size\`, \`$width\`,
 \`$height\`; anything else is sent as written), output map (\`kind\`, \`list\`, \`url\`), price and
-unit (megapixel, image, second, kchar, request). It is created switched off. Run **Test**; a
+unit (megapixel, image, second, kchar, request, mtok). It is created switched off. Run **Test**; a
 successful run verifies it. Changing the provider model id, parameters or maps removes
 verification.
 `;

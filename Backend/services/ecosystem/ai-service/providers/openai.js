@@ -1,5 +1,5 @@
 'use strict';
-// OpenAI images and transcription. The reply is the result itself.
+// OpenAI text, images and transcription. The reply is the result itself.
 // Read from developers.openai.com on 2026-11-30. Sora video and the speech voices are being shut
 // down by OpenAI, so neither is built.
 const config = require('../config/appConfig');
@@ -24,7 +24,21 @@ async function call(method, path, { key, body, form, timeoutMs = 20_000 } = {}) 
     throw refusal(NAME, res.status, detail, classify(res.status, detail));
 }
 
+async function text({ model, input, creds, timeoutMs }) {
+    const r = await call('POST', '/v1/responses', {
+        key: creds.api_key, timeoutMs,
+        body: { model: model.providerModelId, input: input.prompt, ...(input.system ? { instructions: input.system } : {}), max_output_tokens: input.max_output_tokens, reasoning: { effort: 'low' }, store: false },
+    });
+    const parts = (r?.output || []).filter((o) => o.type === 'message').flatMap((o) => o.content || []);
+    if (r?.incomplete_details?.reason === 'content_filter' || (parts.some((p) => p.type === 'refusal') && !parts.some((p) => p.type === 'output_text'))) {
+        throw refusal(NAME, 200, 'declined by the model', 'CONTENT_BLOCKED');
+    }
+    const out = parts.filter((p) => p.type === 'output_text').map((p) => p.text).join('').trim();
+    return { files: out ? [{ kind: 'text', text: out, contentType: 'text/plain' }] : [], tokens: { input: r?.usage?.input_tokens || 0, output: r?.usage?.output_tokens || 0 } };
+}
+
 async function submit({ model, input, creds, timeoutMs }) {
+    if (model.task === 'text_generation') return text({ model, input, creds, timeoutMs });
     if (model.task === 'transcribe') {
         const audio = await loadMedia(input.audio, { maxBytes: MAX_AUDIO });
         const form = new FormData();
@@ -47,6 +61,14 @@ function billedUsdMicros(result) {
     return Math.round((u.input_tokens_details?.text_tokens || 0) * PRICE.text + (u.input_tokens_details?.image_tokens || 0) * PRICE.image + u.output_tokens * PRICE.output);
 }
 
+// -> { flagged, categories } for a string or a list of content parts.
+async function moderate(creds, input) {
+    const r = await call('POST', '/v1/moderations', { key: creds.api_key, body: { model: 'omni-moderation-latest', input } });
+    const first = r?.results?.[0];
+    if (!first) throw new ProviderError('openai returned no moderation result');
+    return first;
+}
+
 async function test(creds) {
     const r = await call('GET', '/v1/models', { key: creds.api_key });
     return { ok: true, detail: `Key accepted; ${r?.data?.length ?? 0} models visible to it.` };
@@ -61,5 +83,5 @@ module.exports = {
     supportsCancel: false,
     webhookUrl: () => undefined,
     billedUsdMicros,
-    submit, cancel: async () => {}, test,
+    submit, cancel: async () => {}, test, moderate,
 };
