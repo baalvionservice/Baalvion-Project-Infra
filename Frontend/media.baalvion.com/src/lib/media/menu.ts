@@ -27,6 +27,7 @@ export const MENUS: Menu[] = [
       {
         title: 'Work with creators',
         links: [
+          ['Catalog owners', '/business'],
           ['Brands overview', '/brands'],
           ['Brand dashboard', '/brand-hub'],
           ['Creator campaigns', '/marketplace/influencer-campaigns'],

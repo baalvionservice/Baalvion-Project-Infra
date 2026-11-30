@@ -19,6 +19,12 @@ const audiences: Point[] = [
   ['Rights holders', 'Owners of video or music who need their records in order and their claims handled with care.'],
 ];
 
+const values: Point[] = [
+  ['A person answers', 'Applications are read by a person, and a managed creator has a named manager to ask.'],
+  ['Written, not assumed', 'Terms, earnings, approvals and cases are recorded where you can see them.'],
+  ['Only what is true', 'We publish no numbers, names or badges we cannot prove, and we say what we do not offer.'],
+];
+
 const founded = new Date(COMPANY.incorporated).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 const facts = [
@@ -45,6 +51,10 @@ export default function AboutPage() {
           <p>Running a channel is more than making videos. A creator also has to understand copyright, keep the account safe, answer brands, and check that the money adds up.</p>
           <p>Baalvion Media takes on that work alongside the creator. The creator keeps the channel and the content. We agree what we will do, record what happens and show it in the creator’s own dashboard.</p>
         </div>
+      </Block>
+
+      <Block id="values" title="What defines us">
+        <Points points={values} />
       </Block>
 
       <Block id="what" title="What we do">

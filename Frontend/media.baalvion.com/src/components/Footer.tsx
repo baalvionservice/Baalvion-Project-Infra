@@ -21,6 +21,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
         title: 'For brands',
         links: [
             ['Brands overview', '/brands'],
+            ['Catalog owners', '/business'],
             ['Brand dashboard', '/brand-hub'],
             ['Creator campaigns', '/marketplace/influencer-campaigns'],
             ['Services for brands', '/marketplace?for=brands'],
@@ -34,6 +35,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
             ['How it works', '/how-it-works'],
             ['Standards', '/standards'],
             ['Guides', '/guides'],
+            ['Blog', '/blog'],
             ['Support', '/help-desk'],
             ['Your data', '/my-data'],
             ['Contact', '/contact'],

@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { ARTICLES } from "@/lib/media/articles";
 import { GUIDES } from "@/lib/media/guides";
 import { NICHES, SERVICES } from "@/lib/media/content";
 
@@ -26,6 +27,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/standards",
     "/contact",
     "/brands",
+    "/business",
+    "/blog",
+    ...ARTICLES.map((a) => `/blog/${a.slug}`),
     "/guides",
     ...GUIDES.map((g) => `/guides/${g.slug}`),
     ...SERVICES.map((s) => `/marketplace/${s.slug}`),

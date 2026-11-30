@@ -70,6 +70,7 @@ const Header = () => {
                         </button>
                     ))}
                     <Link href="/guides" className={link} onMouseEnter={() => setOpen(null)}>Guides</Link>
+                    <Link href="/blog" className={link} onMouseEnter={() => setOpen(null)}>Blog</Link>
                 </nav>
                 <div className="ml-auto flex items-center gap-4 text-sm font-semibold lg:ml-0">
                     {currentUser ? (
@@ -117,6 +118,7 @@ const Header = () => {
                         </details>
                     ))}
                     <Link href="/guides" onClick={close} className="block border-t border-white/10 py-3 font-semibold">Guides</Link>
+                    <Link href="/blog" onClick={close} className="block border-t border-white/10 py-3 font-semibold">Blog</Link>
                 </nav>
             )}
         </header>

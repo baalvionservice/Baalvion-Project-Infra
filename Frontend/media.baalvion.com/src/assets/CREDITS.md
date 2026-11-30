@@ -10,3 +10,8 @@ the site must never say or imply that they are. Replace them with our own photog
 | creator-mic | YA3HZPUFYL |
 | crew | PT8C3EOE19 |
 | workshop | 84GOP2OAKR |
+| archive | WME0F6N0MU |
+| city-photographer | YCK0SQKB21 |
+| creator-camera | 9969Z0OHVX |
+| planning | Y01VDYAX63 |
+| videographer | OQT16Q7SG7 |
