@@ -21,6 +21,7 @@ const engagement = require('../service/engagement');
 const admin = require('../service/admin');
 const reports = require('../service/reports');
 const providerStore = require('../service/providers');
+const social = require('../service/social');
 const privacy = require('../service/privacy');
 const receipts = require('../service/receipts');
 const billing = require('../billing/service');
@@ -278,6 +279,17 @@ const providerPatch = z.object({
     permissionNote: z.string().trim().max(1000).optional(), permissionRestrictions: z.string().trim().max(1000).optional(),
 }).strict();
 const slug = z.string().regex(/^[a-z0-9][a-z0-9-]{1,39}$/, 'Lower-case letters, digits and hyphens.');
+
+// The platform returns the person to the web app, which hands us the code.
+router.post('/social/callback', requireAuth, v.body(z.object({ state: z.string().min(20).max(200), code: z.string().min(1).max(2000) }).strict()),
+    async (req, res) => ok(res, await social.finish(req.actor, req.body)));
+
+staff.get('/social', adminOnly, async (req, res) => ok(res, await social.adminList()));
+staff.get('/social/operations', adminOnly, async (req, res) => ok(res, await social.adminOperations()));
+staff.put('/social/:platform/credential', adminOnly, v.body(z.object({ name: z.enum(['client_id', 'client_secret']), value: z.string().trim().min(4).max(500) }).strict()),
+    async (req, res) => { await social.adminSetCredential(req.actor.userId, req.params.platform, req.body.name, req.body.value); ok(res, { saved: true }); });
+staff.patch('/social/:platform', adminOnly, v.body(z.object({ enabled: z.boolean().optional(), allowTesting: z.boolean().optional(), approvalNote: z.string().trim().max(500).nullable().optional() }).strict()),
+    async (req, res) => { await social.adminUpdate(req.actor.userId, req.params.platform, req.body); ok(res, { updated: true }); });
 
 staff.get('/providers', adminOnly, async (req, res) => ok(res, await providerStore.adminList()));
 staff.post('/providers', adminOnly, v.body(z.object({ id: slug, name: z.string().trim().min(1).max(60), docsUrl: httpUrl.optional(), pricingUrl: httpUrl.optional(), termsUrl: httpUrl.optional(), authMethod: z.string().max(120).optional() }).strict()),

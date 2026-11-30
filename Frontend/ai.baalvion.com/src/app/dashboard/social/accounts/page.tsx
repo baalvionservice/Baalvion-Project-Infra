@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import { api } from '@/lib/api/client';
 import type { Account, HashtagSet, Platform, Queue } from '@/lib/studio-types';
-import { canWrite, type Workspace } from '@/lib/workspaces';
+import { canManage, canWrite, type Workspace } from '@/lib/workspaces';
 import { WorkspaceGate } from '@/components/content/workspace-gate';
 import { Badge, Button, Field, Input, LoadingState, Notice, PageHeader, Select, useToast } from '@/components/ui';
 
@@ -14,6 +14,8 @@ function Accounts({ ws }: { ws: Workspace }) {
   const toast = useToast();
   const base = `/workspaces/${ws.id}`;
   const writer = canWrite(ws);
+  const manager = canManage(ws) || ws.kind === 'personal';
+  const [connecting, setConnecting] = useState<string | null>(null);
   const [platforms, setPlatforms] = useState<Platform[] | null>(null);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [queues, setQueues] = useState<Queue[]>([]);
@@ -44,30 +46,51 @@ function Accounts({ ws }: { ws: Workspace }) {
     if (await handler(new FormData(form))) form.reset();
   };
 
+  // The person signs in on the platform's own site; we never see their password.
+  async function connect(platform: string) {
+    setConnecting(platform);
+    const r = await api.post<{ url: string }>(`${base}/social/${platform}/connect`, {});
+    if (!r.ok) { setConnecting(null); return toast('error', r.error.message); }
+    window.location.assign(r.data.url);
+  }
+
   if (!platforms) return <LoadingState rows={4} />;
+  const anyOpen = platforms.some((p) => p.connectable);
   const name = (id: string) => platforms.find((p) => p.id === id)?.name ?? id;
 
   return (
     <>
-      <PageHeader eyebrow="Social studio" title="Accounts and queues" description="The accounts you plan for, your posting times and hashtag sets." />
-      <Notice>Connecting accounts is not available yet. We will use each platform’s official sign-in when it is; we will never ask for a social media password. Listing a handle here only helps you organise.</Notice>
+      <PageHeader eyebrow="Social studio" title="Accounts and queues" description="The accounts you publish to, your posting times and hashtag sets." />
+      <Notice>
+        {anyOpen ? 'Connected accounts are published to automatically at the scheduled time. You sign in on the platform’s own page; we never ask for a social media password.'
+          : 'Connecting accounts is not available yet. We will use each platform’s official sign-in when it is; we will never ask for a social media password. Listing a handle here only helps you organise.'}
+      </Notice>
 
       <section className="card mt-6 p-5">
         <h2 className="heading text-lg">Platforms</h2>
         <ul className="mt-3 divide-y divide-line border-y border-line">
-          {platforms.map((p) => (
-            <li key={p.id} className="flex flex-wrap items-center gap-2 py-3 text-sm">
-              <span className="w-36 font-medium">{p.name}</span>
-              <span className="flex min-w-0 flex-1 flex-wrap gap-2">
-                {accounts.filter((a) => a.platform === p.id).map((a) => (
-                  <span key={a.id} className="inline-flex items-center gap-1 border border-line px-2 py-1 text-xs">@{a.handle}
-                    {writer && <button type="button" aria-label={`Remove ${a.handle}`} onClick={() => send(api.delete(`${base}/social-accounts/${a.id}`))} className="focus-ring text-muted hover:text-foreground"><X className="h-3 w-3" /></button>}
-                  </span>
-                ))}
-              </span>
-              <Badge>Not connected</Badge>
-            </li>
-          ))}
+          {platforms.map((p) => {
+            const mine = accounts.filter((a) => a.platform === p.id);
+            return (
+              <li key={p.id} className="flex flex-wrap items-center gap-2 py-3 text-sm">
+                <span className="w-36 font-medium">{p.name}</span>
+                <span className="flex min-w-0 flex-1 flex-wrap gap-2">
+                  {mine.map((a) => (
+                    <span key={a.id} className="inline-flex flex-wrap items-center gap-1.5 border border-line px-2 py-1 text-xs">@{a.handle}
+                      {a.connection === 'connected' && <Badge tone="ok">Connected</Badge>}
+                      {a.connection === 'needs_reconnect' && <Badge tone="warn">Reconnect</Badge>}
+                      {a.connection && manager && (
+                        <button type="button" onClick={() => confirm(`Disconnect @${a.handle}? Scheduled posts for it will be handed back to you to publish.`) && send(api.post(`${base}/social-accounts/${a.id}/disconnect`, {}))} className="focus-ring text-muted underline hover:text-foreground">Disconnect</button>
+                      )}
+                      {!a.connection && writer && <button type="button" aria-label={`Remove ${a.handle}`} onClick={() => send(api.delete(`${base}/social-accounts/${a.id}`))} className="focus-ring text-muted hover:text-foreground"><X className="h-3 w-3" /></button>}
+                    </span>
+                  ))}
+                </span>
+                {p.connectable && manager ? <Button size="sm" variant="secondary" loading={connecting === p.id} onClick={() => connect(p.id)}>{mine.some((a) => a.connection) ? 'Add or reconnect' : 'Connect'}</Button>
+                  : p.connectable ? <span className="text-xs text-muted">An owner or admin can connect</span> : <Badge>Publish by hand</Badge>}
+              </li>
+            );
+          })}
         </ul>
         {writer && (
           <form onSubmit={submit((f) => send(api.post(`${base}/social-accounts`, { platform: String(f.get('platform')), handle: String(f.get('handle')) })))} className="mt-4 flex flex-wrap items-end gap-2">

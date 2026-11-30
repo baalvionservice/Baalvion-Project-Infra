@@ -301,7 +301,7 @@ async function purge(client, workspaceId) {
     for (const f of rows) keys.push(await files.discard(client, f.id));
     await client.query('UPDATE projects SET deleted_at = COALESCE(deleted_at, now()) WHERE workspace_id = $1', [workspaceId]);
     await client.query("UPDATE workflow_runs SET status = 'canceled', finished_at = now() WHERE organization_id = $1 AND status IN ('running', 'waiting_approval')", [workspaceId]);
-    for (const table of ['workflow_runs', 'workflows', 'posts', 'publishing_queues', 'social_profiles', 'hashtag_sets', 'brand_snippets', 'content_folders', 'brands']) {
+    for (const table of ['workflow_runs', 'workflows', 'posts', 'publishing_queues', 'social_connections', 'social_oauth_states', 'social_profiles', 'hashtag_sets', 'brand_snippets', 'content_folders', 'brands']) {
         await client.query(`DELETE FROM ${table} WHERE organization_id = $1`, [workspaceId]);
     }
     await client.query('DELETE FROM organization_members WHERE organization_id = $1', [workspaceId]);

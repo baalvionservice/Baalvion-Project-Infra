@@ -1,7 +1,7 @@
 'use strict';
-// Drafting, preparing per platform, scheduling and tracking posts. Nothing is sent to any social
-// network: when a post falls due and no publisher exists for its platform, the customer is asked
-// to publish it and then mark it done.
+// Drafting, preparing per platform, scheduling and tracking posts. When a post falls due it is sent
+// to the platforms with a connected account (service/publisher.js); for the rest the customer is
+// asked to publish it and then mark it done.
 const db = require('../db/pool');
 const storage = require('./storage');
 const workspaces = require('./workspaces');
@@ -41,14 +41,17 @@ function presentTarget(t, post, media) {
         text: platforms.compose(body, hashtags),
         title: platforms.get(t.platform)?.titleMax ? title : null,
         problems: platforms.check(t.platform, { title, body, hashtags, media }),
-        status: t.status, publishedUrl: t.published_url, publishedAt: t.published_at, error: t.error,
+        status: t.status, publishedUrl: t.published_url, publishedAt: t.published_at, error: t.error, note: t.note, options: t.options,
+        automatic: Boolean(t.connection_status === 'connected'),
     };
 }
 
 async function hydrate(rows) {
     const ids = rows.map((r) => r.id);
     const media = await mediaFor(ids);
-    const { rows: targets } = ids.length ? await db.query('SELECT * FROM post_targets WHERE post_id = ANY($1) ORDER BY platform', [ids]) : { rows: [] };
+    const { rows: targets } = ids.length ? await db.query(
+        `SELECT t.*, c.status AS connection_status FROM post_targets t LEFT JOIN social_connections c ON c.profile_id = t.profile_id
+         WHERE t.post_id = ANY($1) ORDER BY t.platform`, [ids]) : { rows: [] };
     return rows.map((p) => {
         const m = media.get(p.id) || [];
         return {
@@ -103,10 +106,10 @@ async function setTargets(client, w, postId, targets) {
     await client.query("DELETE FROM post_targets WHERE post_id = $1 AND status <> 'published' AND NOT (platform = ANY($2))", [postId, targets.map((t) => t.platform)]);
     for (const t of targets) {
         await client.query(
-            `INSERT INTO post_targets (post_id, platform, profile_id, title, body, hashtags) VALUES ($1, $2, $3, $4, $5, $6)
-             ON CONFLICT (post_id, platform) DO UPDATE SET profile_id = EXCLUDED.profile_id, title = EXCLUDED.title, body = EXCLUDED.body, hashtags = EXCLUDED.hashtags
+            `INSERT INTO post_targets (post_id, platform, profile_id, title, body, hashtags, options) VALUES ($1, $2, $3, $4, $5, $6, $7)
+             ON CONFLICT (post_id, platform) DO UPDATE SET profile_id = EXCLUDED.profile_id, title = EXCLUDED.title, body = EXCLUDED.body, hashtags = EXCLUDED.hashtags, options = EXCLUDED.options
              WHERE post_targets.status <> 'published'`,
-            [postId, t.platform, t.profileId || null, t.title ?? null, t.body ?? null, t.hashtags ? cleanTags(t.hashtags) : null],
+            [postId, t.platform, t.profileId || null, t.title ?? null, t.body ?? null, t.hashtags ? cleanTags(t.hashtags) : null, JSON.stringify(t.options || {})],
         );
     }
 }
@@ -135,6 +138,12 @@ async function create(userId, ws, input) {
     return get(userId, w.id, id);
 }
 
+// A post being sent cannot change under the worker's feet.
+async function assertIdle(client, postId) {
+    const { rows } = await client.query("SELECT 1 FROM post_targets WHERE post_id = $1 AND status = 'publishing'", [postId]);
+    if (rows.length) throw conflict('This post is being published. Wait for it to finish.', 'PUBLISHING');
+}
+
 async function update(userId, ws, postId, input) {
     const w = await workspaces.access(userId, ws, 'write');
     await screen(input);
@@ -143,6 +152,7 @@ async function update(userId, ws, postId, input) {
         const { rows: [p] } = await c.query('SELECT * FROM posts WHERE id = $1 AND organization_id = $2 AND deleted_at IS NULL FOR UPDATE', [postId, w.id]);
         if (!p) throw notFound('Post not found.');
         if (p.status === 'published') throw conflict('A published post cannot be edited. Duplicate it to make a new one.');
+        await assertIdle(c, postId);
         if (input.revision !== undefined && input.revision !== p.revision) throw conflict('Someone else changed this post. Reload it before saving.', 'STALE_REVISION');
         await c.query(
             `UPDATE posts SET title = COALESCE($2, title), body = COALESCE($3, body), hashtags = COALESCE($4, hashtags),
@@ -164,13 +174,14 @@ async function assertReady(post) {
 
 async function setSchedule(client, postId, userId, when, queueId = null) {
     await client.query("UPDATE posts SET status = 'scheduled', scheduled_at = $2, queue_id = $3, revision = revision + 1, updated_by = $4, updated_at = now() WHERE id = $1", [postId, when, queueId, userId]);
-    await client.query("UPDATE post_targets SET status = 'pending', error = NULL WHERE post_id = $1 AND status <> 'published'", [postId]);
+    await client.query("UPDATE post_targets SET status = 'pending', error = NULL, note = NULL, attempts = 0, committed_at = NULL, external_state = NULL WHERE post_id = $1 AND status <> 'published'", [postId]);
 }
 
 async function schedule(userId, ws, postId, { at }) {
     const w = await workspaces.access(userId, ws, 'write');
     const post = await get(userId, w.id, postId);
     if (post.status === 'published') throw conflict('This post is already published.');
+    await assertIdle(db, postId);
     await assertReady(post);
     const when = new Date(at);
     if (when.getTime() < Date.now() - 60_000) throw badRequest('Choose a time in the future.', { at: ['In the past.'] });
@@ -184,6 +195,7 @@ async function enqueue(userId, ws, postId, queueId) {
     const w = await workspaces.access(userId, ws, 'write');
     const post = await get(userId, w.id, postId);
     if (post.status === 'published') throw conflict('This post is already published.');
+    await assertIdle(db, postId);
     await assertReady(post);
     await db.tx(async (c) => {
         const { rows: [q] } = await c.query('SELECT * FROM publishing_queues WHERE id = $1 AND organization_id = $2 FOR UPDATE', [queueId, w.id]);
@@ -202,6 +214,7 @@ async function unschedule(userId, ws, postId) {
     const w = await workspaces.access(userId, ws, 'write');
     const p = await row(w.id, postId);
     if (!['scheduled', 'due', 'failed'].includes(p.status)) throw conflict('This post is not scheduled.');
+    await assertIdle(db, postId);
     await db.query("UPDATE posts SET status = 'draft', scheduled_at = NULL, queue_id = NULL, revision = revision + 1, updated_at = now() WHERE id = $1", [postId]);
     await db.query("UPDATE post_targets SET status = 'pending', error = NULL WHERE post_id = $1 AND status <> 'published'", [postId]);
     return get(userId, w.id, postId);
@@ -212,7 +225,7 @@ async function roll(client, postId) {
     const { rows } = await client.query('SELECT status FROM post_targets WHERE post_id = $1', [postId]);
     const all = rows.map((r) => r.status);
     if (all.length && all.every((s) => s === 'published')) await client.query("UPDATE posts SET status = 'published', updated_at = now() WHERE id = $1", [postId]);
-    else if (all.includes('failed') && !all.includes('due') && !all.includes('pending')) await client.query("UPDATE posts SET status = 'failed', updated_at = now() WHERE id = $1", [postId]);
+    else if (all.includes('failed') && !all.some((s) => ['due', 'pending', 'publishing'].includes(s))) await client.query("UPDATE posts SET status = 'failed', updated_at = now() WHERE id = $1", [postId]);
 }
 
 // The customer published it themselves, or tried and could not.
@@ -223,6 +236,7 @@ async function record(userId, ws, postId, targetId, { outcome, url, error }) {
         const { rows: [t] } = await c.query('SELECT * FROM post_targets WHERE id = $1 AND post_id = $2 FOR UPDATE', [targetId, postId]);
         if (!t) throw notFound('Platform not found on this post.');
         if (t.status === 'published') throw conflict('Already marked as published.');
+        if (t.status === 'publishing') throw conflict('This is being published automatically. Wait for it to finish.', 'PUBLISHING');
         await c.query(
             `UPDATE post_targets SET status = $2, published_url = $3, published_at = CASE WHEN $2 = 'published' THEN now() END, error = $4 WHERE id = $1`,
             [targetId, outcome, outcome === 'published' ? url || null : null, outcome === 'failed' ? error || 'Not published' : null],
@@ -233,23 +247,44 @@ async function record(userId, ws, postId, targetId, { outcome, url, error }) {
     return get(userId, w.id, postId);
 }
 
+// Sends a failed platform again. The person has been told to check the platform first.
+async function retry(userId, ws, postId, targetId) {
+    const w = await workspaces.access(userId, ws, 'write');
+    await row(w.id, postId);
+    await db.tx(async (c) => {
+        const { rows: [t] } = await c.query(
+            `SELECT t.*, c.status AS connection_status FROM post_targets t LEFT JOIN social_connections c ON c.profile_id = t.profile_id WHERE t.id = $1 AND t.post_id = $2 FOR UPDATE OF t`,
+            [targetId, postId],
+        );
+        if (!t) throw notFound('Platform not found on this post.');
+        if (t.status !== 'failed') throw conflict('Only a failed publish can be tried again.');
+        if (t.connection_status !== 'connected') throw badRequest('Reconnect the account first, or publish this one yourself.');
+        await c.query("UPDATE post_targets SET status = 'publishing', error = NULL, note = NULL, attempts = 0, committed_at = NULL, external_state = NULL, next_attempt_at = now() WHERE id = $1", [targetId]);
+        await c.query("UPDATE posts SET status = 'due', updated_at = now() WHERE id = $1", [postId]);
+        await workspaces.log(c, w.id, userId, 'post.retry', { postId, platform: t.platform });
+    });
+    return get(userId, w.id, postId);
+}
+
 async function duplicate(userId, ws, postId) {
     const source = await get(userId, ws, postId);
     return create(userId, ws, {
         title: `${source.title} (copy)`.slice(0, 200), body: source.body, hashtags: source.hashtags, brandId: source.brandId,
         mediaIds: source.media.map((m) => m.id),
-        targets: source.targets.map((t) => ({ platform: t.platform, profileId: t.profileId, ...t.override })),
+        targets: source.targets.map((t) => ({ platform: t.platform, profileId: t.profileId, options: t.options, ...t.override })),
     });
 }
 
 async function remove(userId, ws, postId) {
     const w = await workspaces.access(userId, ws, 'write');
     await row(w.id, postId);
+    await assertIdle(db, postId);
     await db.query('UPDATE posts SET deleted_at = now() WHERE id = $1', [postId]);
     await workspaces.log(db, w.id, userId, 'post.delete', { postId });
 }
 
-// Run by the worker. A due post with no publisher for a platform is handed to its author.
+// Run by the worker. Platforms with a connected account are queued for sending; the rest are handed
+// to the post's author.
 async function releaseDue(limit = 100) {
     return db.tx(async (c) => {
         const { rows } = await c.query(
@@ -259,9 +294,16 @@ async function releaseDue(limit = 100) {
         );
         for (const p of rows) {
             await c.query("UPDATE posts SET status = 'due', updated_at = now() WHERE id = $1", [p.id]);
-            await c.query("UPDATE post_targets SET status = 'due' WHERE post_id = $1 AND status = 'pending'", [p.id]);
-            await c.query("INSERT INTO notifications (user_id, kind, title, body, link) VALUES ($1, 'social.due', $2, $3, $4)",
-                [p.updated_by || p.created_by, 'Time to publish a post', `"${p.title}" is due. Publish it on each platform, then mark it done.`, `/dashboard/social/posts/${p.id}?ws=${p.organization_id}`]);
+            await c.query(
+                `UPDATE post_targets t SET status = 'publishing', next_attempt_at = now() FROM social_connections s, social_platforms sp
+                 WHERE t.post_id = $1 AND t.status = 'pending' AND s.profile_id = t.profile_id AND s.status = 'connected' AND sp.platform = t.platform AND (sp.enabled OR sp.allow_testing)`,
+                [p.id],
+            );
+            const { rowCount: byHand } = await c.query("UPDATE post_targets SET status = 'due' WHERE post_id = $1 AND status = 'pending'", [p.id]);
+            if (byHand) {
+                await c.query("INSERT INTO notifications (user_id, kind, title, body, link) VALUES ($1, 'social.due', $2, $3, $4)",
+                    [p.updated_by || p.created_by, 'Time to publish a post', `"${p.title}" is due. Publish it on each platform, then mark it done.`, `/dashboard/social/posts/${p.id}?ws=${p.organization_id}`]);
+            }
         }
         return rows.length;
     });
@@ -294,8 +336,10 @@ async function removeQueue(userId, ws, queueId) {
 
 async function profiles(userId, ws) {
     const w = await workspaces.access(userId, ws, 'read');
-    const { rows } = await db.query('SELECT id, platform, handle, created_at FROM social_profiles WHERE organization_id = $1 ORDER BY platform, handle', [w.id]);
-    return rows.map((r) => ({ id: r.id, platform: r.platform, handle: r.handle, connected: false, createdAt: r.created_at }));
+    const { rows } = await db.query(
+        `SELECT p.id, p.platform, p.handle, p.created_at, c.status, c.last_error, c.connected_at FROM social_profiles p LEFT JOIN social_connections c ON c.profile_id = p.id
+         WHERE p.organization_id = $1 ORDER BY p.platform, p.handle`, [w.id]);
+    return rows.map((r) => ({ id: r.id, platform: r.platform, handle: r.handle, connected: r.status === 'connected', connection: r.status, problem: r.last_error, connectedAt: r.connected_at, createdAt: r.created_at }));
 }
 
 async function addProfile(userId, ws, { platform, handle }) {
@@ -312,6 +356,8 @@ async function addProfile(userId, ws, { platform, handle }) {
 
 async function removeProfile(userId, ws, profileId) {
     const w = await workspaces.access(userId, ws, 'write');
+    const { rows: connected } = await db.query('SELECT 1 FROM social_connections WHERE profile_id = $1 AND organization_id = $2', [profileId, w.id]);
+    if (connected.length) throw conflict('Disconnect this account first.', 'CONNECTED');
     const { rowCount } = await db.query('DELETE FROM social_profiles WHERE id = $1 AND organization_id = $2', [profileId, w.id]);
     if (!rowCount) throw notFound('Account not found.');
 }
@@ -342,6 +388,6 @@ async function removeHashtagSet(userId, ws, setId) {
 }
 
 module.exports = {
-    list, get, create, update, schedule, enqueue, unschedule, record, duplicate, remove, releaseDue,
+    list, get, create, update, schedule, enqueue, unschedule, record, retry, duplicate, remove, releaseDue, roll,
     queues, saveQueue, removeQueue, profiles, addProfile, removeProfile, hashtagSets, saveHashtagSet, removeHashtagSet, cleanTags,
 };

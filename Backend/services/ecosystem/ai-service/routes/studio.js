@@ -10,7 +10,8 @@ const { ok } = require('../utils/respond');
 const brands = require('../service/brands');
 const content = require('../service/content');
 const posts = require('../service/posts');
-const platforms = require('../social/platforms');
+const social = require('../service/social');
+const analytics = require('../service/analytics');
 const workflows = require('../service/workflows');
 const copy = require('../service/copy');
 const workspaces = require('../service/workspaces');
@@ -77,6 +78,7 @@ router.delete('/folders/:folderId', async (req, res) => { await content.removeFo
 const target = z.object({
     platform: z.string().max(20), profileId: maybeId,
     title: text(500).nullable().optional(), body: text(70_000).nullable().optional(), hashtags: tags.nullable().optional(),
+    options: z.object({ privacy: z.string().max(40).optional(), madeForKids: z.boolean().optional() }).strict().optional(),
 });
 const post = z.object({
     title: text(200).min(1), body: text(70_000).optional(), hashtags: tags.optional(), brandId: maybeId,
@@ -84,7 +86,7 @@ const post = z.object({
     targets: z.array(target).max(10).refine((t) => new Set(t.map((x) => x.platform)).size === t.length, 'Each platform once.').optional(),
 });
 
-router.get('/platforms', async (req, res) => ok(res, platforms.list()));
+router.get('/platforms', async (req, res) => ok(res, await social.platformList({ staff: req.actor.roles.length > 0 })));
 router.get('/posts', v.query(z.object({
     status: z.enum(['draft', 'scheduled', 'due', 'published', 'failed', 'canceled']).optional(), platform: z.string().max(20).optional(),
     from: z.string().datetime().optional(), to: z.string().datetime().optional(), q: z.string().max(100).optional(),
@@ -97,6 +99,7 @@ router.delete('/posts/:postId', async (req, res) => { await posts.remove(...who(
 router.post('/posts/:postId/duplicate', async (req, res) => ok(res, await posts.duplicate(...who(req), req.params.postId), 201));
 router.post('/posts/:postId/schedule', v.body(z.object({ at: z.string().datetime() })), async (req, res) => ok(res, await posts.schedule(...who(req), req.params.postId, req.body)));
 router.post('/posts/:postId/queue', v.body(z.object({ queueId: uuid })), async (req, res) => ok(res, await posts.enqueue(...who(req), req.params.postId, req.body.queueId)));
+router.post('/posts/:postId/targets/:targetId/retry', async (req, res) => ok(res, await posts.retry(...who(req), req.params.postId, req.params.targetId)));
 router.post('/posts/:postId/unschedule', async (req, res) => ok(res, await posts.unschedule(...who(req), req.params.postId)));
 router.post('/posts/:postId/targets/:targetId/outcome', v.body(z.object({
     outcome: z.enum(['published', 'failed']), url: z.string().url().max(500).startsWith('https://').optional(), error: text(300).optional(),
@@ -110,6 +113,9 @@ router.delete('/queues/:queueId', async (req, res) => { await posts.removeQueue(
 
 router.get('/social-accounts', async (req, res) => ok(res, await posts.profiles(...who(req))));
 router.post('/social-accounts', v.body(z.object({ platform: z.string().max(20), handle: text(100).min(1) })), async (req, res) => ok(res, await posts.addProfile(...who(req), req.body), 201));
+router.post('/social/:platform/connect', requireVerifiedEmail, async (req, res) => ok(res, await social.begin(req.actor, req.params.ws, req.params.platform)));
+router.post('/social-accounts/:profileId/disconnect', async (req, res) => { await social.disconnect(...who(req), req.params.profileId); ok(res, { disconnected: true }); });
+router.get('/analytics', v.query(z.object({ days: z.coerce.number().int().min(7).max(90).default(30) })), async (req, res) => ok(res, await analytics.report(...who(req), req.valid)));
 router.delete('/social-accounts/:profileId', async (req, res) => { await posts.removeProfile(...who(req), req.params.profileId); ok(res, { deleted: true }); });
 
 router.get('/hashtag-sets', async (req, res) => ok(res, await posts.hashtagSets(...who(req))));

@@ -12,15 +12,17 @@ import { AiWriter, type WritingAction, type WritingOption } from '@/components/w
 import { FilePreview } from './file-preview';
 import { LibraryPicker } from './library-picker';
 
-interface Override { title: string | null; body: string | null; hashtags: string | null; profileId: string | null }
+interface Override { title: string | null; body: string | null; hashtags: string | null; profileId: string | null; options: Target['options'] }
 interface Draft { title: string; body: string; hashtags: string; brandId: string; media: Post['media']; targets: Record<string, Override> }
 
 const splitTags = (v: string) => v.split(/[\s,]+/).map((t) => t.replace(/^#+/, '')).filter(Boolean);
-const blank = (): Override => ({ title: null, body: null, hashtags: null, profileId: null });
+const blank = (): Override => ({ title: null, body: null, hashtags: null, profileId: null, options: {} });
+
+const PRIVACY_LABEL: Record<string, string> = { PUBLIC_TO_EVERYONE: 'Everyone', MUTUAL_FOLLOW_FRIENDS: 'Friends (you follow each other)', FOLLOWER_OF_CREATOR: 'Your followers', SELF_ONLY: 'Only you' };
 
 const toDraft = (p: Post | null): Draft => ({
   title: p?.title ?? '', body: p?.body ?? '', hashtags: p?.hashtags.join(' ') ?? '', brandId: p?.brandId ?? '', media: p?.media ?? [],
-  targets: Object.fromEntries((p?.targets ?? []).map((t) => [t.platform, { title: t.override.title, body: t.override.body, hashtags: t.override.hashtags?.join(' ') ?? null, profileId: t.profileId }])),
+  targets: Object.fromEntries((p?.targets ?? []).map((t) => [t.platform, { title: t.override.title, body: t.override.body, hashtags: t.override.hashtags?.join(' ') ?? null, profileId: t.profileId, options: t.options ?? {} }])),
 });
 
 const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
@@ -37,10 +39,22 @@ function PublishPanel({ ws, post, platforms, onChange }: { ws: Workspace; post: 
     if (!r.ok) return toast('error', r.error.message);
     onChange(r.data);
   }
+  async function again(t: Target) {
+    if (!confirm(`${t.error ?? 'This did not publish.'}\n\nSend it to ${name(t.platform)} again?`)) return;
+    const r = await api.post<Post>(`/workspaces/${ws.id}/posts/${post.id}/targets/${t.id}/retry`, {});
+    if (!r.ok) return toast('error', r.error.message);
+    onChange(r.data);
+  }
+  const sending = post.targets.some((t) => t.status === 'publishing');
+  useEffect(() => {
+    if (!sending) return;
+    const timer = setInterval(() => { api.get<Post>(`/workspaces/${ws.id}/posts/${post.id}`).then((r) => r.ok && onChange(r.data)); }, 5000);
+    return () => clearInterval(timer);
+  }, [sending, ws.id, post.id, onChange]);
   return (
     <section className="card p-5">
       <h2 className="heading text-lg">Publish</h2>
-      <p className="mt-1 text-sm text-muted">No social network is connected yet, so you publish each one yourself: copy the text, download the files, post it, then mark it done.</p>
+      <p className="mt-1 text-sm text-muted">Connected accounts are sent automatically. For the others, copy the text, download the files, post it, then mark it done.</p>
       {post.media.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-3 text-sm">
           {post.media.map((m, i) => <a key={m.id} href={m.url} download className="inline-flex items-center gap-1.5 text-accent underline-offset-4 hover:underline"><Download className="h-4 w-4" /> {m.name ?? `File ${i + 1}`}</a>)}
@@ -51,11 +65,13 @@ function PublishPanel({ ws, post, platforms, onChange }: { ws: Workspace; post: 
           <li key={t.id} className="flex flex-wrap items-center gap-2 py-3 text-sm">
             <span className="min-w-0 flex-1 font-medium">{name(t.platform)}
               {t.publishedUrl && <a href={t.publishedUrl} target="_blank" rel="noreferrer" className="ml-2 font-normal text-accent underline">View</a>}
+              {(t.error || t.note) && <span className="block break-words text-xs font-normal text-muted">{t.error ?? t.note}</span>}
             </span>
-            <Badge tone={t.status === 'published' ? 'ok' : t.status === 'failed' ? 'danger' : t.status === 'due' ? 'warn' : 'neutral'}>{t.status === 'due' ? 'Ready' : t.status}</Badge>
+            <Badge tone={t.status === 'published' ? 'ok' : t.status === 'failed' ? 'danger' : t.status === 'due' || t.status === 'publishing' ? 'warn' : 'neutral'}>{t.status === 'due' ? 'Ready' : t.status === 'publishing' ? 'Sending…' : t.status}</Badge>
+            {t.status === 'failed' && t.automatic && canWrite(ws) && <Button size="sm" variant="secondary" onClick={() => again(t)}>Try again</Button>}
             {t.title && <Button size="sm" variant="ghost" onClick={() => copy(t.title!)}><Copy className="h-4 w-4" /> Title</Button>}
             <Button size="sm" variant="secondary" onClick={() => copy(t.text)}><Copy className="h-4 w-4" /> Text</Button>
-            {t.status !== 'published' && canWrite(ws) && (
+            {t.status !== 'published' && t.status !== 'publishing' && canWrite(ws) && (
               <>
                 <Button size="sm" onClick={() => mark(t, 'published')}>Mark published</Button>
                 <Button size="sm" variant="ghost" onClick={() => mark(t, 'failed')}>Did not publish</Button>
@@ -119,7 +135,7 @@ export function PostEditor({ ws, postId, startMedia, startAt }: { ws: Workspace;
 
   const body = () => ({
     title: draft.title.trim(), body: draft.body, hashtags: splitTags(draft.hashtags), brandId: draft.brandId || null, mediaIds: draft.media.map((m) => m.id),
-    targets: Object.entries(draft.targets).map(([platform, o]) => ({ platform, profileId: o.profileId, title: o.title, body: o.body, hashtags: o.hashtags === null ? null : splitTags(o.hashtags) })),
+    targets: Object.entries(draft.targets).map(([platform, o]) => ({ platform, profileId: o.profileId, title: o.title, body: o.body, hashtags: o.hashtags === null ? null : splitTags(o.hashtags), options: o.options })),
   });
 
   async function save(): Promise<Post | null> {
@@ -175,7 +191,7 @@ export function PostEditor({ ws, postId, startMedia, startAt }: { ws: Workspace;
         actions={post ? <Badge tone={STATUS_TONE[post.status]}>{STATUS_LABEL[post.status]}</Badge> : undefined} />
 
       <div className="space-y-5">
-        {post && ['due', 'failed', 'published'].includes(post.status) && <PublishPanel ws={ws} post={post} platforms={platforms} onChange={take} />}
+        {post && (['due', 'failed', 'published'].includes(post.status) || post.targets.some((t) => t.status === 'publishing')) && <PublishPanel ws={ws} post={post} platforms={platforms} onChange={take} />}
 
         <section className="card space-y-4 p-5">
           <fieldset disabled={locked} className="space-y-4">
@@ -265,7 +281,9 @@ export function PostEditor({ ws, postId, startMedia, startAt }: { ws: Workspace;
                   {open === p.id && (
                     <fieldset disabled={locked} className="mt-3 space-y-3">
                       <p className="text-xs text-muted">Up to {p.bodyMax.toLocaleString('en-IN')} {p.id === 'youtube' ? 'bytes' : 'characters'}{p.hashtagMax !== null ? ` and ${p.hashtagMax} hashtags` : ''}. {p.basis === 'official' ? 'From the platform’s documentation' : 'Not confirmed in the platform’s own documentation'}, checked {p.checkedAt}.{p.note ? ` ${p.note}` : ''}</p>
-                      {mine.length > 0 && <Field label="Account" htmlFor={`acc-${p.id}`}><Select id={`acc-${p.id}`} value={o.profileId ?? ''} onChange={(e) => setOverride(p.id, { profileId: e.target.value || null })}><option value="">Not chosen</option>{mine.map((a) => <option key={a.id} value={a.id}>@{a.handle}</option>)}</Select></Field>}
+                      {mine.length > 0 && <Field label="Account" htmlFor={`acc-${p.id}`} hint="A connected account is published to automatically."><Select id={`acc-${p.id}`} value={o.profileId ?? ''} onChange={(e) => setOverride(p.id, { profileId: e.target.value || null })}><option value="">Not chosen</option>{mine.map((a) => <option key={a.id} value={a.id}>@{a.handle}{a.connected ? ' (connected)' : ''}</option>)}</Select></Field>}
+                      {p.privacyOptions && <Field label="Who can see it" htmlFor={`pr-${p.id}`} hint="TikTok requires you to choose this for each video."><Select id={`pr-${p.id}`} value={o.options.privacy ?? ''} onChange={(e) => setOverride(p.id, { options: { ...o.options, privacy: e.target.value || undefined } })}><option value="">Choose…</option>{p.privacyOptions.map((v) => <option key={v} value={v}>{PRIVACY_LABEL[v] ?? v}</option>)}</Select></Field>}
+                      {p.id === 'youtube' && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={Boolean(o.options.madeForKids)} onChange={(e) => setOverride(p.id, { options: { ...o.options, madeForKids: e.target.checked } })} /> This video is made for children</label>}
                       {p.titleMax && <Field label="Title for this platform" htmlFor={`ti-${p.id}`}><Input id={`ti-${p.id}`} value={o.title ?? ''} placeholder={draft.title} maxLength={500} onChange={(e) => setOverride(p.id, { title: e.target.value || null })} /></Field>}
                       <Field label="Caption for this platform" htmlFor={`bo-${p.id}`} hint="Empty uses the main caption."><Textarea id={`bo-${p.id}`} rows={3} value={o.body ?? ''} placeholder={draft.body} onChange={(e) => setOverride(p.id, { body: e.target.value || null })} /></Field>
                       <Field label="Hashtags for this platform" htmlFor={`ha-${p.id}`} hint="Empty uses the main hashtags."><Input id={`ha-${p.id}`} value={o.hashtags ?? ''} onChange={(e) => setOverride(p.id, { hashtags: e.target.value === '' ? null : e.target.value })} /></Field>
@@ -299,7 +317,7 @@ export function PostEditor({ ws, postId, startMedia, startAt }: { ws: Workspace;
                 </>
               ) : <Link href="/dashboard/social/accounts#queues" className="text-sm text-muted underline">Set up a queue</Link>}
             </div>
-            <p className="text-xs text-muted">At the scheduled time we notify you to publish it. Posting automatically starts once a platform is connected.</p>
+            <p className="text-xs text-muted">At the scheduled time, connected accounts are published to automatically; for the rest we notify you.</p>
           </section>
         )}
       </div>

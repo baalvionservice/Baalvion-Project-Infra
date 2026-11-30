@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { Bell, Code2, Coins, CreditCard, FolderOpen, Heart, History, LayoutDashboard, LifeBuoy, Settings, Sparkles, Users, Images, Palette, Megaphone, CalendarDays, AtSign, Workflow, ChevronDown, PenLine } from 'lucide-react';
+import { Bell, Code2, Coins, CreditCard, FolderOpen, Heart, History, LayoutDashboard, LifeBuoy, Settings, Sparkles, Users, Images, Palette, Megaphone, CalendarDays, AtSign, Workflow, ChevronDown, PenLine, LineChart } from 'lucide-react';
 import { useIdentity } from '@/lib/auth/identity';
 import { LoadingState, cn } from '@/components/ui';
 
@@ -20,6 +20,7 @@ const NAV: NavItem[] = [
   { href: '/dashboard/library', label: 'Content library', icon: Images, group: 'Publish' },
   { href: '/dashboard/social', label: 'Posts', icon: Megaphone },
   { href: '/dashboard/social/calendar', label: 'Calendar', icon: CalendarDays },
+  { href: '/dashboard/social/analytics', label: 'Analytics', icon: LineChart },
   { href: '/dashboard/social/accounts', label: 'Accounts & queues', icon: AtSign },
   { href: '/dashboard/brands', label: 'Brands', icon: Palette, group: 'Business' },
   { href: '/dashboard/team', label: 'Team', icon: Users },

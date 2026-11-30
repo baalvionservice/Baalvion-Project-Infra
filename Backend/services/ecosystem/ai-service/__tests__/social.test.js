@@ -57,7 +57,6 @@ describe('platform rules', () => {
         expect(platforms.check('youtube', { title: 't', body: 'é'.repeat(2501), media: [{ kind: 'video' }] })).toEqual([expect.stringMatching(/5002 bytes/)]);
         for (const p of platforms.list()) {
             expect(['official', 'secondary']).toContain(p.basis);
-            expect(p.connectable).toBe(false);
         }
     });
 

@@ -10,6 +10,8 @@ const privacy = require('./service/privacy');
 const providerBilling = require('./service/providerBilling');
 const files = require('./service/files');
 const posts = require('./service/posts');
+const publisher = require('./service/publisher');
+const analytics = require('./service/analytics');
 const workflows = require('./service/workflows');
 const retention = require('./service/retention');
 const billing = require('./billing/service');
@@ -17,6 +19,7 @@ const billing = require('./billing/service');
 let stopping = false;
 let lastBillingRun = 0;
 let lastPurge = 0;
+let lastAnalytics = 0;
 const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
 async function jobsLoop() {
@@ -24,6 +27,24 @@ async function jobsLoop() {
         let n = 0;
         try { n = await processor.runOnce(); n += await workflows.runOnce(); } catch (err) { console.error('[ai-worker] job loop', err.code || '', err.message); }
         if (n === 0) await sleep(config.worker.pollIntervalMs);
+    }
+}
+
+// Its own loop: sending a video can take minutes and must not hold up payments or expiry.
+async function publishingLoop() {
+    while (!stopping) {
+        let n = 0;
+        try {
+            n = await publisher.runOnce();
+            if (Date.now() - lastAnalytics > 10 * 60_000) {
+                lastAnalytics = Date.now();
+                const a = await analytics.collect();
+                if (a.posts || a.accounts || a.errors) console.log('[ai-worker] social figures', JSON.stringify(a));
+            }
+        } catch (err) {
+            console.error('[ai-worker] publishing', err.code || '', err.message);
+        }
+        if (n === 0) await sleep(10_000);
     }
 }
 
@@ -64,7 +85,7 @@ async function housekeepingLoop() {
 async function main() {
     console.log(`[ai-worker] started, polling every ${config.worker.pollIntervalMs}ms`);
     paymentSpine.startRelay();
-    const loops = [jobsLoop(), housekeepingLoop()];
+    const loops = [jobsLoop(), housekeepingLoop(), publishingLoop()];
     const stop = async () => {
         if (stopping) return;
         stopping = true;

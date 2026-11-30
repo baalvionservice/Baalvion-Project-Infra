@@ -24,13 +24,9 @@ const PLATFORMS = {
     pinterest: { name: 'Pinterest', bodyMax: 500, titleMax: 100, hashtagMax: null, mediaMin: 1, mediaMax: 1, accepts: ['image', 'video'], basis: 'secondary' },
 };
 
-// No platform has an API integration. When one is built it registers here with connect() and
-// publish(); until then every due post is handed back to the customer to publish.
-const PUBLISHERS = {};
-
-const list = () => Object.entries(PLATFORMS).map(([id, p]) => ({ id, ...p, checkedAt: CHECKED, connectable: Boolean(PUBLISHERS[id]) }));
+// Whether an account can be connected is decided per request (service/social.js).
+const list = () => Object.entries(PLATFORMS).map(([id, p]) => ({ id, ...p, checkedAt: CHECKED }));
 const get = (id) => (PLATFORMS[id] ? { id, ...PLATFORMS[id] } : null);
-const publisher = (id) => PUBLISHERS[id] || null;
 
 // The text as it would be pasted: caption, then hashtags on their own line.
 const compose = (body, hashtags) => [body?.trim(), (hashtags || []).map((t) => `#${t}`).join(' ')].filter(Boolean).join('\n\n');
@@ -55,4 +51,4 @@ function check(platformId, { title, body, hashtags, media }) {
     return out;
 }
 
-module.exports = { list, get, publisher, check, compose, CHECKED };
+module.exports = { list, get, check, compose, CHECKED };

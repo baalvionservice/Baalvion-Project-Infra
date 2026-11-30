@@ -12,12 +12,13 @@ export interface Brand {
 export interface Snippet { id: string; brandId: string | null; kind: 'prompt' | 'caption'; name: string; body: string }
 export interface Platform {
   id: string; name: string; bodyMax: number; titleMax: number | null; titleRequired?: boolean; hashtagMax: number | null; mediaMin: number; mediaMax: number;
-  accepts: ('image' | 'video')[]; basis: 'official' | 'secondary'; note?: string; checkedAt: string; connectable: boolean;
+  accepts: ('image' | 'video')[]; basis: 'official' | 'secondary'; note?: string; checkedAt: string; connectable: boolean; privacyOptions?: string[];
 }
 export type PostStatus = 'draft' | 'scheduled' | 'due' | 'published' | 'failed' | 'canceled';
 export interface Target {
   id: string; platform: string; profileId: string | null; override: { title: string | null; body: string | null; hashtags: string[] | null };
-  text: string; title: string | null; problems: string[]; status: 'pending' | 'due' | 'published' | 'failed'; publishedUrl: string | null; error: string | null;
+  text: string; title: string | null; problems: string[]; status: 'pending' | 'due' | 'publishing' | 'published' | 'failed'; publishedUrl: string | null; error: string | null;
+  note: string | null; options: { privacy?: string; madeForKids?: boolean }; automatic: boolean;
 }
 export interface Post {
   id: string; title: string; body: string; hashtags: string[]; status: PostStatus; scheduledAt: string | null; brandId: string | null; queueId: string | null;
@@ -26,7 +27,7 @@ export interface Post {
   targets: Target[];
 }
 export interface Queue { id: string; name: string; slots: { day: number; time: string }[]; timezone: string; next: string[] }
-export interface Account { id: string; platform: string; handle: string; connected: boolean }
+export interface Account { id: string; platform: string; handle: string; connected: boolean; connection: 'connected' | 'needs_reconnect' | null; problem: string | null }
 export interface HashtagSet { id: string; name: string; tags: string[] }
 
 export const STATUS_TONE = { draft: 'neutral', scheduled: 'iris', due: 'warn', published: 'ok', failed: 'danger', canceled: 'neutral' } as const;
