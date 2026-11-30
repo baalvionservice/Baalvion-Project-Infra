@@ -22,7 +22,7 @@ const securityHeaders = [
       `img-src 'self' data: blob: ${media}${isDev ? ' http://localhost:*' : ''}`,
       `media-src 'self' blob: ${media}${isDev ? ' http://localhost:*' : ''}`,
       "font-src 'self' data:",
-      `connect-src 'self' https://lumberjack.razorpay.com https://cloudflareinsights.com ${media}${isDev ? ' ws://localhost:* http://localhost:*' : ''}`,
+      `connect-src 'self' blob: https://lumberjack.razorpay.com https://cloudflareinsights.com ${media}${isDev ? ' ws://localhost:* http://localhost:*' : ''}`,
       'frame-src https://api.razorpay.com https://checkout.razorpay.com',
       "frame-ancestors 'none'",
       "form-action 'self'",

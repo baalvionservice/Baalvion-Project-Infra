@@ -5,7 +5,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Bell, Code2, Coins, CreditCard, FolderOpen, Heart, History, LayoutDashboard, LifeBuoy, Settings, Sparkles, Users, Images, Palette, Megaphone, CalendarDays, AtSign, Workflow, ChevronDown, PenLine, LineChart } from 'lucide-react';
 import { useIdentity } from '@/lib/auth/identity';
-import { LoadingState, cn } from '@/components/ui';
+import { InviteReminder } from '@/components/team/invite-reminder';
+import { Button, ErrorState, LoadingState, cn } from '@/components/ui';
 
 interface NavItem { href: string; label: string; icon: typeof Bell; group?: string }
 
@@ -35,7 +36,7 @@ const NAV: NavItem[] = [
 export function DashboardShell({ children, nav = NAV, guard = 'user' }: { children: React.ReactNode; nav?: NavItem[]; guard?: 'user' | 'staff' }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { status, me } = useIdentity();
+  const { status, me, accountError, refresh } = useIdentity();
 
   useEffect(() => {
     if (status === 'signed-out') router.replace(`/login?next=${encodeURIComponent(pathname)}`);
@@ -46,6 +47,10 @@ export function DashboardShell({ children, nav = NAV, guard = 'user' }: { childr
   const current = nav.filter((n) => matches(n.href)).sort((a, b) => b.href.length - a.href.length)[0];
 
   if (status !== 'signed-in') return <div className="mx-auto max-w-site p-8"><LoadingState rows={4} /></div>;
+  // Without this the page would show placeholders for ever.
+  if (!me && accountError) {
+    return <div className="mx-auto max-w-prose p-10"><ErrorState title="Your account could not be loaded" message={accountError} action={<Button size="sm" onClick={() => void refresh(true)}>Try again</Button>} /></div>;
+  }
   if (guard === 'staff' && me && !me.roles.length) {
     return <div className="mx-auto max-w-prose p-16 text-center"><h1 className="heading text-2xl">Staff only</h1><p className="mt-2 text-muted">Your account does not have access to the admin console.</p></div>;
   }
@@ -82,7 +87,10 @@ export function DashboardShell({ children, nav = NAV, guard = 'user' }: { childr
           })}
         </ul>
       </nav>
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0 space-y-4">
+        {guard === 'user' && pathname === '/dashboard' && <InviteReminder />}
+        <div>{children}</div>
+      </div>
     </div>
   );
 }

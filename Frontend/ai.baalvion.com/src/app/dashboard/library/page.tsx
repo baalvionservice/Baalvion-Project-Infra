@@ -11,6 +11,7 @@ import { date } from '@/lib/format';
 import { WorkspaceGate } from '@/components/content/workspace-gate';
 import { FilePreview } from '@/components/content/file-preview';
 import { VideoTools } from '@/components/content/video-tools';
+import { ReportButton } from '@/components/studio/report-button';
 import { Badge, Button, Dialog, EmptyState, ErrorState, Field, Input, LoadingState, PageHeader, Select, cn, useToast } from '@/components/ui';
 
 function Library({ ws }: { ws: Workspace }) {
@@ -132,7 +133,10 @@ function Library({ ws }: { ws: Workspace }) {
             <div className="space-y-2">
               <div className={cn('bg-surface-2', open.kind === 'audio' ? 'h-32' : 'aspect-square')}><FilePreview file={open} controls className="object-contain" /></div>
               <p className="text-xs text-muted">{open.contentType} · {bytes(open.bytes)}{open.width ? ` · ${open.width}×${open.height}` : ''}</p>
-              <a href={open.url} download className="text-sm text-accent underline-offset-4 hover:underline">Download</a>
+              <div className="flex items-center gap-2">
+                <a href={open.url} download className="text-sm text-accent underline-offset-4 hover:underline">Download</a>
+                {ws.kind === 'team' && <ReportButton targetType="upload" targetId={open.id} className="ml-auto inline-flex items-center" text />}
+              </div>
             </div>
             <form onSubmit={save} className="space-y-3">
               <Field label="Title" htmlFor="f-title"><Input id="f-title" name="title" maxLength={160} defaultValue={open.title ?? ''} disabled={!writer} /></Field>

@@ -167,6 +167,21 @@ test('another customer cannot read the result', async () => {
     await finish(job.id);
 });
 
+test('earlier prompts are the ones the person typed, newest first, without repeats', async () => {
+    await db.query("UPDATE generation_jobs SET status = 'failed' WHERE status = 'queued'");
+    for (const prompt of ['typed one', 'typed two', 'typed one']) {
+        await call('post', '/generations').send({ modelId: 'gpt-luna', params: { prompt }, idempotencyKey: crypto.randomUUID() }).expect(202);
+        await processor.runOnce();
+        await processor.idle();
+    }
+    const list = (await call('get', '/prompts').expect(200)).body.data.map((p) => p.prompt);
+    expect(list.slice(0, 2)).toEqual(['typed one', 'typed two']);
+    // Prompts the writing tools composed are not something anyone typed.
+    expect(list.some((p) => p.includes('Reply as'))).toBe(false);
+    const other = await request(app).get('/v1/prompts').set('Authorization', token('stranger')).expect(200);
+    expect(other.body.data).toEqual([]);
+});
+
 describe('content check', () => {
     afterAll(async () => {
         await db.query("DELETE FROM settings WHERE key = 'content_classifier'");

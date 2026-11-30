@@ -253,6 +253,19 @@ async function list(userId, { category, status, projectId, limit = 24, before } 
     };
 }
 
+// What this person typed before, newest first, without repeats. Prompts written by the writing
+// tools and workflows are left out: nobody typed those.
+async function recentPrompts(userId, { category = null, limit = 30 } = {}) {
+    const { rows } = await db.query(
+        `SELECT input->'params'->>'prompt' AS prompt, MAX(created_at) AS used_at FROM generation_jobs
+         WHERE user_id = $1 AND ($2::text IS NULL OR category = $2) AND channel <> 'staff_test' AND routing->'source' IS NULL
+           AND COALESCE(input->'params'->>'prompt', '') <> ''
+         GROUP BY 1 ORDER BY used_at DESC LIMIT $3`,
+        [userId, category, limit],
+    );
+    return rows.map((r) => ({ prompt: r.prompt, usedAt: r.used_at }));
+}
+
 // Only a job the provider has not started can be cancelled for a full refund.
 async function cancel(userId, jobId) {
     const adapters = require('../providers');
@@ -283,4 +296,4 @@ async function cancel(userId, jobId) {
     return get(userId, jobId);
 }
 
-module.exports = { create, createTest, estimate, get, list, cancel, present, view, outputsFor, resolveMedia, ACTIVE };
+module.exports = { recentPrompts, create, createTest, estimate, get, list, cancel, present, view, outputsFor, resolveMedia, ACTIVE };

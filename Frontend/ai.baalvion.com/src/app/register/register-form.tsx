@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { safeNext } from '@/components/auth/auth-shell';
 import { Button, ErrorState, Field, Input } from '@/components/ui';
 import { bff, session } from '@/lib/auth/session';
 import { useIdentity } from '@/lib/auth/identity';
@@ -34,7 +35,9 @@ export function RegisterForm() {
     }
     await session.login(email, password).catch(() => undefined);
     await refresh(true);
-    router.push('/dashboard?welcome=1');
+    // Read here rather than with useSearchParams, so the page stays static.
+    const next = new URLSearchParams(window.location.search).get('next');
+    router.push(next ? safeNext(next) : '/dashboard?welcome=1');
     router.refresh();
   }
 

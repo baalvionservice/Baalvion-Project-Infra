@@ -9,6 +9,8 @@ interface IdentityState {
   status: 'loading' | 'signed-out' | 'signed-in';
   email: string | null;
   me: Me | null;
+  /** Set when signed in but the account details could not be read. */
+  accountError: string | null;
   refresh: (probe?: boolean) => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -28,6 +30,7 @@ export function IdentityProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<IdentityState['status']>('loading');
   const [email, setEmail] = useState<string | null>(null);
   const [me, setMe] = useState<Me | null>(null);
+  const [accountError, setAccountError] = useState<string | null>(null);
 
   const refresh = useCallback(async (probe = false) => {
     if (!probe && !hasMarker()) {
@@ -45,6 +48,7 @@ export function IdentityProvider({ children }: { children: React.ReactNode }) {
     setEmail(s.email ?? null);
     const r = await api.get<Me>('/me');
     if (r.ok) setMe(r.data);
+    setAccountError(r.ok ? null : r.error.message);
     setStatus('signed-in');
   }, []);
 
@@ -58,7 +62,7 @@ export function IdentityProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { void refresh(); }, [refresh]);
 
-  const value = useMemo(() => ({ status, email, me, refresh, signOut }), [status, email, me, refresh, signOut]);
+  const value = useMemo(() => ({ status, email, me, accountError, refresh, signOut }), [status, email, me, accountError, refresh, signOut]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

@@ -121,6 +121,7 @@ const listQuery = z.object({
     before: z.string().datetime().optional(),
 });
 router.get('/generations', requireAuth, v.query(listQuery), async (req, res) => ok(res, await jobs.list(req.actor.userId, req.valid)));
+router.get('/prompts', requireAuth, v.query(z.object({ category: z.enum(['image', 'video', 'audio', '3d']).optional() })), async (req, res) => ok(res, await jobs.recentPrompts(req.actor.userId, req.valid)));
 router.get('/generations/:id', requireAuth, idParam(), async (req, res) => ok(res, await jobs.get(req.actor.userId, req.params.id)));
 router.post('/generations/:id/cancel', requireAuth, idParam(), async (req, res) => ok(res, await jobs.cancel(req.actor.userId, req.params.id)));
 

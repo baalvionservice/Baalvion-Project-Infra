@@ -1,7 +1,10 @@
 'use client';
 
+import { useState } from 'react';
+import { Paintbrush } from 'lucide-react';
 import type { ModelParam } from '@/lib/types';
 import { Field, Input, Select, Textarea, cn } from '@/components/ui';
+import { MaskPainter } from './mask-painter';
 import { MediaPicker, type MediaValue } from './media-picker';
 
 export type ParamValues = Record<string, string | number | boolean | MediaValue | null | undefined>;
@@ -24,11 +27,25 @@ function Segmented({ p, value, onChange }: { p: ModelParam; value: string; onCha
 }
 
 export function ParamForm({ params, values, onChange, signedIn, showAdvanced }: { params: ModelParam[]; values: ParamValues; onChange: (name: string, v: ParamValues[string]) => void; signedIn: boolean; showAdvanced: boolean }) {
+  const [painting, setPainting] = useState(false);
+  // The picture a mask is painted over.
+  const source = (values.image as MediaValue | null | undefined)?.preview;
   return (
     <div className="space-y-5">
       {params.filter((p) => showAdvanced || !p.advanced).map((p) => {
         const id = `p-${p.name}`;
         const v = values[p.name];
+        if (p.name === 'mask' && p.type === 'media') {
+          return (
+            <div key={p.name} className="space-y-2">
+              <MediaPicker kind="image" label={p.label} value={(v as MediaValue) ?? null} onChange={(m) => onChange(p.name, m)} signedIn={signedIn} />
+              {signedIn && (source
+                ? <button type="button" onClick={() => setPainting(true)} className="focus-ring inline-flex items-center gap-1.5 border border-line-strong px-3 py-1.5 text-sm hover:bg-surface-2"><Paintbrush className="h-4 w-4" /> Paint the mask on your picture</button>
+                : <p className="text-xs text-muted">Choose the source image first and you can paint the mask on it.</p>)}
+              {source && <MaskPainter open={painting} image={source} onClose={() => setPainting(false)} onDone={(m) => onChange(p.name, m)} />}
+            </div>
+          );
+        }
         if (p.type === 'media') return <MediaPicker key={p.name} kind={p.media ?? 'image'} label={p.label} value={(v as MediaValue) ?? null} onChange={(m) => onChange(p.name, m)} signedIn={signedIn} />;
         if (p.type === 'text') {
           const big = p.name === 'prompt';

@@ -21,6 +21,8 @@ function Accounts({ ws }: { ws: Workspace }) {
   const [queues, setQueues] = useState<Queue[]>([]);
   const [sets, setSets] = useState<HashtagSet[]>([]);
   const [slots, setSlots] = useState<{ day: number; time: string }[]>([{ day: 1, time: '09:00' }]);
+  const [editing, setEditing] = useState<Queue | null>(null);
+  const [queueName, setQueueName] = useState('');
 
   const load = useCallback(async () => {
     const [p, a, q, h] = await Promise.all([
@@ -56,6 +58,11 @@ function Accounts({ ws }: { ws: Workspace }) {
 
   if (!platforms) return <LoadingState rows={4} />;
   const anyOpen = platforms.some((p) => p.connectable);
+  const editQueue = (q: Queue | null) => {
+    setEditing(q);
+    setQueueName(q?.name ?? '');
+    setSlots(q ? q.slots : [{ day: 1, time: '09:00' }]);
+  };
   const name = (id: string) => platforms.find((p) => p.id === id)?.name ?? id;
 
   return (
@@ -109,13 +116,14 @@ function Accounts({ ws }: { ws: Workspace }) {
           {queues.map((q) => (
             <li key={q.id} className="flex items-center gap-3 py-3">
               <span className="min-w-0 flex-1"><span className="font-medium">{q.name}</span><span className="block text-muted">{q.slots.map((s) => `${DAYS[s.day]!.slice(0, 3)} ${s.time}`).join(', ')}</span></span>
+              {writer && <Button size="sm" variant="ghost" onClick={() => editQueue(q)}>Edit</Button>}
               {writer && <Button size="sm" variant="ghost" aria-label={`Delete ${q.name}`} onClick={() => confirm(`Delete the queue ${q.name}? Posts already scheduled keep their time.`) && send(api.delete(`${base}/queues/${q.id}`))}><Trash2 className="h-4 w-4" /></Button>}
             </li>
           ))}
         </ul>
         {writer && (
-          <form onSubmit={submit(async (f) => { const ok = await send(api.post(`${base}/queues`, { name: String(f.get('name')), slots })); if (ok) setSlots([{ day: 1, time: '09:00' }]); return ok; })} className="mt-4 space-y-3">
-            <Field label="New queue" htmlFor="q-name"><Input id="q-name" name="name" required maxLength={80} placeholder="Weekday mornings" className="max-w-sm" /></Field>
+          <form onSubmit={(e) => { e.preventDefault(); void send(editing ? api.put(`${base}/queues/${editing.id}`, { name: queueName, slots }) : api.post(`${base}/queues`, { name: queueName, slots })).then((ok) => ok && editQueue(null)); }} className="mt-4 space-y-3">
+            <Field label={editing ? `Editing ${editing.name}` : 'New queue'} htmlFor="q-name" hint={editing ? 'Posts already scheduled keep their time.' : undefined}><Input id="q-name" value={queueName} onChange={(e) => setQueueName(e.target.value)} required maxLength={80} placeholder="Weekday mornings" className="max-w-sm" /></Field>
             {slots.map((s, i) => (
               <div key={i} className="flex flex-wrap items-center gap-2">
                 <Select aria-label="Day" value={s.day} onChange={(e) => setSlots(slots.map((x, j) => (j === i ? { ...x, day: Number(e.target.value) } : x)))} className="h-9 w-40">{DAYS.map((d, n) => <option key={d} value={n}>{d}</option>)}</Select>
@@ -125,7 +133,8 @@ function Accounts({ ws }: { ws: Workspace }) {
             ))}
             <div className="flex gap-2">
               <Button type="button" size="sm" variant="ghost" onClick={() => setSlots([...slots, { day: 1, time: '17:00' }])}><Plus className="h-4 w-4" /> Add a time</Button>
-              <Button type="submit" size="sm" variant="secondary">Create queue</Button>
+              <Button type="submit" size="sm" variant="secondary">{editing ? 'Save queue' : 'Create queue'}</Button>
+              {editing && <Button type="button" size="sm" variant="ghost" onClick={() => editQueue(null)}>Cancel</Button>}
             </div>
           </form>
         )}

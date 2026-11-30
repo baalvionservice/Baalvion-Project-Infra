@@ -1,6 +1,8 @@
 'use client';
 
 import { SaveToLibrary } from './save-to-library';
+import { ModelViewer } from './model-viewer';
+import { ReportButton } from './report-button';
 import { useState } from 'react';
 import { Box, Download, FolderPlus, Heart, Loader2, RotateCcw, Trash2, Wand2, XCircle } from 'lucide-react';
 import type { Job, Output } from '@/lib/types';
@@ -24,6 +26,7 @@ function Preview({ o, aspect }: { o: Output; aspect?: string }) {
   if (o.kind === 'image' && o.url) return <img src={o.url} alt="" width={o.width ?? undefined} height={o.height ?? undefined} loading="lazy" className="h-full w-full object-cover" />;
   if (o.kind === 'video' && o.url) return <video src={o.url} controls playsInline preload="metadata" className="h-full w-full bg-black object-contain" />;
   if (o.kind === 'audio' && o.url) return <div className="flex h-full items-center p-4"><audio src={o.url} controls preload="metadata" className="w-full" /></div>;
+  if (o.kind === 'model3d' && o.url) return <ModelViewer src={o.url} />;
   if (o.kind === 'model3d') return <div className="grid h-full place-items-center gap-2 text-sm text-muted"><Box className="h-10 w-10 text-accent" /><span>GLB mesh ready to download</span></div>;
   if (o.kind === 'text') return <div className="h-full overflow-y-auto whitespace-pre-wrap p-4 text-sm leading-relaxed">{o.text}</div>;
   return <div className={cn('grid h-full place-items-center text-sm text-muted', aspect)}>No preview</div>;
@@ -85,7 +88,7 @@ export function JobCard({ job, favorites, onFavorite, onProject, onReuse, onRege
         <div className={cn('grid gap-2 p-4', job.outputs.length > 1 && 'sm:grid-cols-2')}>
           {job.outputs.map((o) => {
             const fav = favorites.has(o.id);
-            const tall = o.kind === 'image' || o.kind === 'video';
+            const tall = o.kind === 'image' || o.kind === 'video' || o.kind === 'model3d';
             return (
               <div key={o.id} className="group relative overflow-hidden rounded-[3px] border border-line bg-surface-2">
                 <div className={cn(tall ? 'aspect-square sm:aspect-[4/3]' : o.kind === 'text' ? 'max-h-72 min-h-32' : 'h-28')}>
@@ -98,7 +101,8 @@ export function JobCard({ job, favorites, onFavorite, onProject, onReuse, onRege
                   {o.kind !== 'text' && o.kind !== 'model3d' && <SaveToLibrary outputId={o.id} />}
                   <button type="button" onClick={() => onProject(o.id)} className="focus-ring rounded-md p-2 text-muted hover:bg-surface-2 hover:text-foreground" aria-label="Add to project" title="Add to project"><FolderPlus className="h-4 w-4" /></button>
                   {onReuse && o.kind === 'image' && <button type="button" onClick={() => onReuse(o)} className="focus-ring rounded-md p-2 text-muted hover:bg-surface-2 hover:text-foreground" aria-label="Use as input" title="Use as input for another model"><Wand2 className="h-4 w-4" /></button>}
-                  <button type="button" onClick={() => del(o)} disabled={deleting === o.id} className="focus-ring ml-auto rounded-md p-2 text-muted hover:bg-surface-2 hover:text-danger" aria-label="Delete"><Trash2 className="h-4 w-4" /></button>
+                  <ReportButton targetType="output" targetId={o.id} className="ml-auto" />
+                  <button type="button" onClick={() => del(o)} disabled={deleting === o.id} className="focus-ring rounded-md p-2 text-muted hover:bg-surface-2 hover:text-danger" aria-label="Delete"><Trash2 className="h-4 w-4" /></button>
                 </div>
               </div>
             );

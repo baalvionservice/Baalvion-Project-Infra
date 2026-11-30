@@ -48,6 +48,9 @@ function initialValues(model: Model, params: URLSearchParams, carry: ParamValues
   return v;
 }
 
+// The service lets one person run this many at once.
+const MAX_BATCH = 5;
+
 export function Workspace({ category }: { category: Category }) {
   const router = useRouter();
   const search = useSearchParams();
@@ -74,6 +77,9 @@ export function Workspace({ category }: { category: Category }) {
   const [projectFor, setProjectFor] = useState<string | null>(null);
   const [reuse, setReuse] = useState<Output | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  // One generation for each line of the prompt.
+  const [batch, setBatch] = useState(false);
+  const [recent, setRecent] = useState<string[]>([]);
 
   const { jobs, loading: jobsLoading, error: jobsError, prepend, replace, removeOutput } = useJobs(category, signedIn);
 
@@ -105,6 +111,14 @@ export function Workspace({ category }: { category: Category }) {
     api.get<string[]>('/favorites/ids').then((r) => r.ok && setFavorites(new Set(r.data)));
   }, [signedIn]);
 
+  useEffect(() => {
+    if (!signedIn) return;
+    api.get<{ prompt: string }[]>(`/prompts?category=${category}`).then((r) => r.ok && setRecent(r.data.map((x) => x.prompt)));
+  }, [signedIn, category, jobs.length]);
+
+  const hasPrompt = Boolean(model?.params.some((p) => p.name === 'prompt'));
+  const lines = batch && hasPrompt ? String(values.prompt ?? '').split('\n').map((l) => l.trim()).filter(Boolean) : [];
+
   const switchModel = (m: Model) => {
     setProvider('');
     setModelId(m.id);
@@ -135,7 +149,7 @@ export function Workspace({ category }: { category: Category }) {
   const submit = useCallback(async (ref: { modelId: string; provider?: string }, params: Record<string, unknown>) => {
     if (!signedIn) {
       router.push(`/login?next=${encodeURIComponent(`/create/${category}?model=${ref.modelId}`)}`);
-      return;
+      return false;
     }
     setSubmitting(true);
     setSubmitError(null);
@@ -143,13 +157,27 @@ export function Workspace({ category }: { category: Category }) {
     setSubmitting(false);
     if (!r.ok) {
       setSubmitError({ code: r.error.code, message: r.error.message });
-      return;
+      return false;
     }
     prepend(r.data);
     void refresh();
+    return true;
   }, [signedIn, router, category, prepend, refresh, team]);
 
-  const generate = () => { if (target) void submit(target, apiParams); };
+  const generate = async () => {
+    if (!target) return;
+    if (!batch || lines.length < 2) return void submit(target, apiParams);
+    if (lines.length > MAX_BATCH) return setSubmitError({ code: 'BATCH', message: `Up to ${MAX_BATCH} lines at a time: that is how many can run at once.` });
+    // One at a time, so the first problem stops the rest.
+    for (const [i, prompt] of lines.entries()) {
+      const started = await submit(target, { ...apiParams, prompt });
+      if (!started) {
+        if (i > 0) toast('error', `${i} of ${lines.length} started before it stopped.`);
+        return;
+      }
+    }
+    toast('ok', `${lines.length} generations started`);
+  };
 
   const regenerate = (job: Job) => {
     const m = (all ?? []).find((x) => x.id === job.model.id);
@@ -186,7 +214,7 @@ export function Workspace({ category }: { category: Category }) {
 
   const balance = me?.credits.available ?? null;
   // A team is paid from its owner's balance, which members do not see.
-  const short = !team && estimate && balance !== null && estimate.credits > balance;
+  const short = !team && estimate && balance !== null && estimate.credits * Math.max(1, lines.length) > balance;
   const unverified = signedIn && me?.emailVerified === false;
   const groups = useMemo(() => {
     const g = new Map<string, Model[]>();
@@ -236,7 +264,21 @@ export function Workspace({ category }: { category: Category }) {
                 <BrandAssist prompt={String(values.prompt ?? '')} onPrompt={(next) => setValues((s) => ({ ...s, prompt: next }))} />
               )}
 
+              {signedIn && hasPrompt && recent.length > 0 && (
+                <select aria-label="Reuse an earlier prompt" value="" onChange={(e) => { const p = recent[Number(e.target.value)]; if (p) setValues((s) => ({ ...s, prompt: p })); }} className="focus-ring h-9 w-full border border-line-strong bg-surface px-2 text-sm text-muted">
+                  <option value="">Earlier prompts…</option>
+                  {recent.map((p, i) => <option key={p} value={i}>{p.length > 90 ? `${p.slice(0, 90)}…` : p}</option>)}
+                </select>
+              )}
+
               <ParamForm params={model.params} values={values} onChange={(n, v) => setValues((s) => ({ ...s, [n]: v }))} signedIn={signedIn} showAdvanced={advanced} />
+
+              {signedIn && hasPrompt && (
+                <label className="flex items-start gap-2 text-sm">
+                  <input type="checkbox" checked={batch} onChange={(e) => setBatch(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[hsl(var(--accent))]" />
+                  <span>Batch: one result for each line of the prompt<span className="block text-xs text-muted">{batch ? `${lines.length || 0} of up to ${MAX_BATCH} lines. Each is charged separately.` : ''}</span></span>
+                </label>
+              )}
 
               {model.params.some((p) => p.advanced) && (
                 <button type="button" onClick={() => setAdvanced((a) => !a)} className="focus-ring flex items-center gap-1.5 rounded-md text-xs text-muted hover:text-foreground">
@@ -254,6 +296,7 @@ export function Workspace({ category }: { category: Category }) {
               <span className="tabular-nums">
                 {!signedIn ? (model.pricing?.creditsPerUnit ? `${model.pricing.creditsPerUnit} ${unitLabel[model.pricing.unit]}` : '—')
                   : estimating ? <Skeleton className="inline-block h-4 w-16 align-middle" />
+                  : estimate && lines.length > 1 ? <span className="font-medium">about {credits(estimate.credits * lines.length)} for {lines.length}</span>
                   : estimate ? <><span className="font-medium">{credits(estimate.credits)}</span>{balance !== null && <span className="text-muted"> of {balance.toLocaleString('en-IN')}</span>}</>
                   : missing.length ? <span className="text-muted">Fill in {missing.map((m) => m.label.toLowerCase()).join(', ')}</span> : '—'}
               </span>
@@ -270,7 +313,7 @@ export function Workspace({ category }: { category: Category }) {
               <Notice tone="warn">Verify your email to start generating. <button type="button" onClick={resend} className="underline underline-offset-2">Resend the link</button></Notice>
             ) : (
               <Button className="w-full" size="lg" onClick={generate} loading={submitting} disabled={status === 'loading' || !model.available || (signedIn && missing.length > 0) || Boolean(short)}>
-                <Sparkles className="h-4 w-4" /> {status === 'signed-out' ? 'Sign in to generate' : 'Generate'}
+                <Sparkles className="h-4 w-4" /> {status === 'signed-out' ? 'Sign in to generate' : lines.length > 1 ? `Generate ${lines.length}` : 'Generate'}
               </Button>
             )}
             {short && <p className="mt-2 text-center text-xs text-warn">Not enough credits. <Link href="/dashboard/billing" className="underline">Top up</Link></p>}
