@@ -48,6 +48,12 @@ module.exports = {
     refundPayment: (id, amountMinor, notes) => call('POST', `/payments/${encodeURIComponent(id)}/refund`, { amount: amountMinor, notes }),
     createSubscription: ({ planId, totalCount, notes }) => call('POST', '/subscriptions', { plan_id: planId, total_count: totalCount, customer_notify: 1, notes }),
     fetchSubscription: (id) => call('GET', `/subscriptions/${encodeURIComponent(id)}`),
+    fetchOrderPayments: async (orderId) => (await call('GET', `/orders/${encodeURIComponent(orderId)}/payments`)).items || [],
+    fetchInvoices: async (subscriptionId) => (await call('GET', `/invoices?subscription_id=${encodeURIComponent(subscriptionId)}`)).items || [],
+    createPlan: ({ period, name, amountMinor, currency, notes }) => call('POST', '/plans', { period, interval: 1, item: { name, amount: amountMinor, currency }, notes }),
+    fetchPlan: (id) => call('GET', `/plans/${encodeURIComponent(id)}`),
+    // Reads one record: proves the keys are accepted without changing anything.
+    ping: () => call('GET', '/payments?count=1'),
     cancelSubscription: (id, atCycleEnd) => call('POST', `/subscriptions/${encodeURIComponent(id)}/cancel`, { cancel_at_cycle_end: atCycleEnd ? 1 : 0 }),
     verifyPaymentSignature: (orderId, paymentId, signature) => safeEqualHex(hmac(cfg.keySecret, `${orderId}|${paymentId}`), signature),
     verifySubscriptionSignature: (paymentId, subscriptionId, signature) => safeEqualHex(hmac(cfg.keySecret, `${paymentId}|${subscriptionId}`), signature),

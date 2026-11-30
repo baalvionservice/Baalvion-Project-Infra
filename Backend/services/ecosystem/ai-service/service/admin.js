@@ -346,6 +346,10 @@ async function updatePlan(actorId, code, patch) {
         sets.push(`${col} = $${args.length}`);
     }
     if (!sets.length) return;
+    // A Razorpay plan has a fixed price, so a new price needs a new one.
+    if (patch.priceMinor !== undefined && patch.razorpayPlanId === undefined) {
+        sets.push(`razorpay_plan_id = CASE WHEN price_minor = $${args.push(patch.priceMinor)} THEN razorpay_plan_id END`);
+    }
     const { rowCount } = await db.query(`UPDATE plans SET ${sets.join(', ')}, updated_at = now() WHERE code = $1`, args);
     if (!rowCount) throw notFound('Unknown plan.');
     await audit.log(db, { actorId, action: 'plan.update', targetType: 'plan', targetId: code, details: patch });

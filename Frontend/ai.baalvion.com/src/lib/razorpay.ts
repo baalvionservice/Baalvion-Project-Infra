@@ -24,12 +24,15 @@ function load() {
 export async function openCheckout(opts: Omit<RazorpayOptions, 'handler' | 'modal' | 'name' | 'theme'>): Promise<RazorpayResponse | null> {
   await load();
   return new Promise((resolve, reject) => {
+    // A failed attempt is not the end: checkout stays open and the customer may try another way.
+    // Giving up here would throw away a later success.
+    let failure: string | null = null;
     const rz = new window.Razorpay!({
-      ...opts, name: 'Baalvion AI', theme: { color: '#b9f23a' },
+      ...opts, name: 'Baalvion AI', theme: { color: '#ff5b1a' },
       handler: (r) => resolve(r),
-      modal: { ondismiss: () => resolve(null) },
+      modal: { ondismiss: () => (failure ? reject(new Error(failure)) : resolve(null)) },
     });
-    rz.on('payment.failed', (r) => reject(new Error(r.error?.description ?? 'The payment failed.')));
+    rz.on('payment.failed', (r) => { failure = r.error?.description ?? 'The payment failed.'; });
     rz.open();
   });
 }

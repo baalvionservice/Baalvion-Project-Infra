@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { api } from '@/lib/api/client';
 import { download } from '@/lib/download';
 import { ExportButton } from '@/components/admin/export-button';
+import { PaymentSetup } from '@/components/admin/payment-setup';
 import { useAdmin } from '@/components/admin/use-admin';
 import { Table, Td } from '@/components/admin/table';
 import { date, money } from '@/lib/format';
@@ -33,6 +34,7 @@ export default function AdminPayments() {
   return (
     <>
       <PageHeader eyebrow="Admin" title="Payments and refunds" actions={<ExportButton kind="payments" label="Export payments" />} />
+      <PaymentSetup />
       <div className="mb-4"><Select value={status} onChange={(e) => setStatus(e.target.value)} className="w-auto" aria-label="Filter by status"><option value="">All</option><option value="captured">Captured</option><option value="failed">Failed</option><option value="refunded">Refunded</option><option value="partially_refunded">Partially refunded</option><option value="created">Started, not paid</option></Select></div>
       {pays.error ? <ErrorState message={pays.error} /> : !pays.data ? <LoadingState rows={4} /> : (
         <Table head={['When', 'User', 'For', 'Amount', 'Status', 'Credits', '']} empty={!pays.data.length}>

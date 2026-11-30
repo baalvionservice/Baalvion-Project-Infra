@@ -1,5 +1,7 @@
 # Baalvion AI — launch checklist
 
+Where each key goes and what it switches on: [KEYS.md](KEYS.md).
+
 One item at a time. Each item says what is needed, who does it, how, and how we prove it works.
 Status: **DONE** · **IN PROGRESS** · **WAITING ON OWNER** · **PENDING** (not started).
 
@@ -12,7 +14,7 @@ server's environment file.
 | 1 | fal.ai account, credits and keys | WAITING ON OWNER |
 | 2 | Razorpay test keys | PENDING |
 | 3 | Razorpay webhook secret | PENDING |
-| 4 | Razorpay plan IDs (Creator, Pro, Business) | PENDING |
+| 4 | Connect plans (Admin → Plans → Create in Razorpay) | PENDING |
 | 5 | File storage (Cloudflare R2) | PENDING |
 | 6 | GSTIN and GST-inclusive or exclusive prices | PENDING |
 | 7 | Support email address | PENDING |

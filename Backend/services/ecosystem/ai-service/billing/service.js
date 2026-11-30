@@ -6,6 +6,12 @@ const audit = require('../service/audit');
 const users = require('../service/users');
 const { badRequest, notFound, conflict, unavailable } = require('../utils/errors');
 
+const PERIOD = { month: 'monthly', year: 'yearly' };
+
+// The customer is charged what the Razorpay plan says, not what our page says, so the two must agree.
+const planMatches = (plan, remote) => remote?.period === PERIOD[plan.billing_interval] && Number(remote.interval) === 1
+    && Number(remote.item?.amount) === Number(plan.price_minor) && remote.item?.currency === plan.currency.trim();
+
 const requireRazorpay = () => {
     if (!razorpay.isConfigured()) throw unavailable('Payments are not switched on yet.', 'PAYMENTS_NOT_CONFIGURED');
 };
@@ -98,7 +104,15 @@ async function startSubscription(actor, planCode) {
     const { rows: [plan] } = await db.query('SELECT * FROM plans WHERE code = $1 AND active', [planCode]);
     if (!plan || plan.billing_interval === 'none') throw notFound('That plan cannot be subscribed to online.');
     if (!plan.razorpay_plan_id) throw unavailable('This plan is not connected to Razorpay yet.', 'PLAN_NOT_CONNECTED');
-    if (await users.activeSubscription(db, actor.userId)) throw conflict('You already have an active subscription. Cancel it before choosing another plan.', 'ALREADY_SUBSCRIBED');
+    const live = await users.activeSubscription(db, actor.userId);
+    if (live) {
+        throw conflict(live.cancel_at_period_end
+            ? 'Your current plan is cancelled but still running. You can choose another after it ends.'
+            : 'You already have an active subscription. Cancel it before choosing another plan.', 'ALREADY_SUBSCRIBED');
+    }
+    const remote = await razorpay.fetchPlan(plan.razorpay_plan_id);
+    if (!planMatches(plan, remote)) throw unavailable('This plan cannot be bought right now. We have been told.', 'PLAN_PRICE_MISMATCH');
+    await endStalled(actor.userId);
 
     // Clear an abandoned checkout so the one-live-subscription index does not block a retry.
     await db.query("UPDATE subscriptions SET status = 'expired', updated_at = now() WHERE user_id = $1 AND status = 'created'", [actor.userId]);
@@ -107,14 +121,39 @@ async function startSubscription(actor, planCode) {
         totalCount: plan.billing_interval === 'year' ? 10 : 120,
         notes: { user_id: actor.userId, plan: plan.code },
     });
-    await db.query(
-        `INSERT INTO subscriptions (user_id, plan_code, provider, provider_subscription_id, status) VALUES ($1, $2, 'razorpay', $3, 'created')`,
-        [actor.userId, plan.code, sub.id],
-    );
+    try {
+        await db.query(
+            `INSERT INTO subscriptions (user_id, plan_code, provider, provider_subscription_id, status) VALUES ($1, $2, 'razorpay', $3, 'created')`,
+            [actor.userId, plan.code, sub.id],
+        );
+    } catch (err) {
+        // A second checkout opened at the same moment. Nothing is charged for the unused one.
+        if (err.code === '23505') throw conflict('A checkout is already open. Finish it, or try again in a moment.', 'CHECKOUT_OPEN');
+        throw err;
+    }
     return { keyId: razorpay.keyId(), subscriptionId: sub.id, planName: plan.name };
 }
 
 const fromEpoch = (s) => (s ? new Date(Number(s) * 1000) : null);
+const ENDED = ['cancelled', 'completed', 'expired'];
+// Razorpay's "paused" is our "halted": no money is being taken.
+const localStatus = (entity) => ({ ...entity, status: entity.status === 'paused' ? 'halted' : entity.status });
+
+// A subscription that stopped taking payments can come back to life at Razorpay. It is ended
+// before a new one starts, or the customer could be charged for both.
+async function endStalled(userId) {
+    const { rows } = await db.query("SELECT provider_subscription_id AS id FROM subscriptions WHERE user_id = $1 AND status = 'halted' AND provider = 'razorpay'", [userId]);
+    for (const { id } of rows) {
+        let entity;
+        try {
+            entity = await razorpay.cancelSubscription(id, false);
+        } catch (err) {
+            entity = await razorpay.fetchSubscription(id);
+            if (!ENDED.includes(entity.status)) throw err;
+        }
+        await db.tx((c) => applySubscriptionState(c, localStatus(entity)));
+    }
+}
 
 // `eventAt` is when Razorpay raised the event. A call we make ourselves reads current state and
 // passes none.
@@ -175,6 +214,81 @@ async function cancelSubscription(actor) {
     return { cancelAtPeriodEnd: true, currentPeriodEnd: sub.current_period_end };
 }
 
+// ---- catching up ---------------------------------------------------------------------------
+// Notifications can be lost, and a customer can close the tab before checkout returns. The money
+// is taken all the same, so the worker asks Razorpay directly.
+
+// Capture if needed, then grant. fulfilPackPayment makes a second call harmless.
+async function settleOrder(orderId, items) {
+    let payment = items.find((p) => p.status === 'captured');
+    if (!payment) {
+        const waiting = items.find((p) => p.status === 'authorized');
+        if (!waiting) return false;
+        payment = await razorpay.capturePayment(waiting.id, waiting.amount, waiting.currency);
+    }
+    if (payment.status !== 'captured') return false;
+    return !(await fulfilPackPayment(orderId, payment)).alreadyFulfilled;
+}
+
+// Gaps between looks grow with age (half the record's age, at most six hours), for three days.
+const DUE = `created_at > now() - interval '3 days' AND created_at < now() - interval '2 minutes'
+    AND (updated_at <= created_at OR updated_at < now() - LEAST(interval '6 hours', (now() - created_at) / 2))`;
+
+async function catchUpSubscription(row) {
+    const entity = localStatus(await razorpay.fetchSubscription(row.id));
+    const paidInvoices = (await razorpay.fetchInvoices(row.id)).filter((i) => i.status === 'paid' && i.payment_id)
+        .sort((a, b) => Number(b.billing_start || b.paid_at || 0) - Number(a.billing_start || a.paid_at || 0));
+    const payment = paidInvoices.length ? await razorpay.fetchPayment(paidInvoices[0].payment_id) : null;
+    return db.tx(async (c) => {
+        const sub = await applySubscriptionState(c, entity);
+        if (!sub || payment?.status !== 'captured') return false;
+        const { rowCount } = await c.query("SELECT 1 FROM payments WHERE provider = 'razorpay' AND provider_payment_id = $1", [payment.id]);
+        if (rowCount) return false;
+        await grantPeriod(c, sub, payment);
+        return true;
+    });
+}
+
+async function reconcile({ limit = 20 } = {}) {
+    const done = { fulfilled: 0, renewed: 0, errors: 0 };
+    if (!razorpay.isConfigured()) return done;
+    const { rows: orders } = await db.query(
+        `SELECT id, provider_order_id AS order_id FROM payments
+         WHERE provider = 'razorpay' AND purpose = 'credit_pack' AND status IN ('created', 'failed') AND provider_order_id IS NOT NULL
+           AND failure_reason IS DISTINCT FROM 'amount mismatch' AND ${DUE}
+         ORDER BY updated_at LIMIT $1`,
+        [limit],
+    );
+    for (const o of orders) {
+        try {
+            await db.query('UPDATE payments SET updated_at = now() WHERE id = $1', [o.id]);
+            if (await settleOrder(o.order_id, await razorpay.fetchOrderPayments(o.order_id))) done.fulfilled += 1;
+        } catch (err) {
+            done.errors += 1;
+            console.error('[ai] payment catch-up failed', o.order_id, err.message);
+        }
+    }
+    // New subscriptions still waiting, and running ones whose paid period has run out.
+    const { rows: subs } = await db.query(
+        `SELECT id AS row_id, provider_subscription_id AS id FROM subscriptions
+         WHERE provider = 'razorpay' AND ((status IN ('created', 'authenticated') AND ${DUE})
+            OR (status IN ('active', 'pending') AND (current_period_end IS NULL OR current_period_end < now())
+                AND created_at < now() - interval '2 minutes' AND updated_at < now() - interval '1 hour'))
+         ORDER BY updated_at LIMIT $1`,
+        [limit],
+    );
+    for (const s of subs) {
+        try {
+            await db.query('UPDATE subscriptions SET updated_at = now() WHERE id = $1', [s.row_id]);
+            if (await catchUpSubscription(s)) done.renewed += 1;
+        } catch (err) {
+            done.errors += 1;
+            console.error('[ai] subscription catch-up failed', s.id, err.message);
+        }
+    }
+    return done;
+}
+
 // ---- webhooks --------------------------------------------------------------------------
 
 async function handleWebhook(eventId, event) {
@@ -209,6 +323,24 @@ async function dispatch(event) {
             if (p?.purpose === 'credit_pack') await fulfilPackPayment(payment.order_id, payment);
             return;
         }
+        // Only matters if automatic capture is off in the Razorpay dashboard.
+        case 'payment.authorized': {
+            if (!payment?.order_id) return;
+            const { rows: [p] } = await db.query("SELECT purpose FROM payments WHERE provider = 'razorpay' AND provider_order_id = $1", [payment.order_id]);
+            if (p?.purpose === 'credit_pack') await settleOrder(payment.order_id, [await razorpay.fetchPayment(payment.id)]);
+            return;
+        }
+        case 'payment.dispute.created': {
+            const d = event.payload?.dispute?.entity;
+            if (d) await audit.log(db, { action: 'payment.dispute_opened', targetType: 'dispute', targetId: d.id, details: { paymentId: d.payment_id, amountMinor: d.amount, reason: d.reason_code } });
+            return;
+        }
+        // The bank has taken the money back, so unspent credits it bought go too.
+        case 'payment.dispute.lost': {
+            const d = event.payload?.dispute?.entity;
+            if (d?.payment_id) await applyRefund(d.payment_id, Number(d.amount), `dispute:${d.id}`);
+            return;
+        }
         case 'payment.failed': {
             if (!payment?.order_id) return;
             await db.query(
@@ -226,8 +358,7 @@ async function dispatch(event) {
         case 'subscription.paused':
         case 'subscription.resumed': {
             if (!subscription) return;
-            const status = subscription.status === 'paused' ? 'halted' : subscription.status;
-            await db.tx((c) => applySubscriptionState(c, { ...subscription, status }, fromEpoch(event.created_at)));
+            await db.tx((c) => applySubscriptionState(c, localStatus(subscription), fromEpoch(event.created_at)));
             return;
         }
         case 'subscription.charged': {
@@ -310,5 +441,5 @@ async function history(userId) {
 
 module.exports = {
     catalogue, startPackCheckout, confirmPackCheckout, fulfilPackPayment, startSubscription, confirmSubscription,
-    cancelSubscription, handleWebhook, applyRefund, adminRefund, history,
+    cancelSubscription, handleWebhook, applyRefund, adminRefund, history, reconcile, planMatches, PERIOD,
 };

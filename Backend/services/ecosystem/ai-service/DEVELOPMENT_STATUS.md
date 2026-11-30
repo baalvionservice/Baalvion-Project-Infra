@@ -14,7 +14,7 @@ Design bar: a funded AI company, not a template. External integrations are delib
 See also [roadmap](PRODUCT_ROADMAP.md), [security review](SECURITY_REVIEW.md),
 [launch checklist](LAUNCH_CHECKLIST.md), [deployment](PRODUCTION_DEPLOYMENT.md),
 [competitive analysis](COMPETITIVE_ANALYSIS.md), [API](API_DOCUMENTATION.md),
-[providers](PROVIDER_INTEGRATION_STATUS.md).
+[providers](PROVIDER_INTEGRATION_STATUS.md), [keys](KEYS.md).
 
 ## Built, and working without any external service
 
@@ -51,6 +51,25 @@ See also [roadmap](PRODUCT_ROADMAP.md), [security review](SECURITY_REVIEW.md),
 | Content classifier | `service/moderation.js` | Staff term list and reports |
 | Email (invites, receipts, finished jobs) | notification-service | Invite links are copied by hand; in-app notifications |
 | Benchmarks | `models.quality_score` and `quality_source` | Quality ranked by catalogue tier, and says so |
+
+## Payments and key connection (2026-11-30, branch `feat/ai-payments-connect`)
+
+Added, and tested only against a stand-in Razorpay (no real Razorpay or provider call was made):
+
+- Worker catch-up for payments and renewals whose notification never arrived.
+- A plan cannot be bought if Razorpay would charge a different amount or period than shown.
+  Changing a price disconnects the plan.
+- "Create in Razorpay" and a Payment setup panel in the admin console.
+- Authorised-but-not-captured payments, lost disputes, stalled subscriptions before a new one.
+- A declined card no longer throws away a successful retry in the same checkout window.
+- A provider key is checked as soon as it is saved; each provider shows what is still left.
+
+Tests: 16 new, ai-service 352 in 19 suites. Through the real screens with a fake Razorpay and fake
+checkout window, in a throwaway database schema: 10 checks.
+
+**Still to do with real test keys:** Razorpay's own checkout window, webhooks from Razorpay, a real
+subscription renewal, and a refund. Fetching a plan and the payment event names were not confirmed
+from Razorpay's documentation pages read.
 
 ## Verified with real sign-in (2026-11-30, development laptop)
 
@@ -117,7 +136,8 @@ account. The Docker images were not rebuilt after these fixes. No load test with
 
 ### Seen once and not explained
 
-- The test "posts › a stale edit is refused" failed once in a full run, then passed in every later run.
+- (Explained since) Now and then one test saw a 401 or 404, because another program on the laptop
+  held the same port and answered it. Test requests now go over `::1`.
 - One browser run of the team checks stalled on the shared-content step and did not do so again.
   Other stalls coincided with another build overloading the laptop.
 

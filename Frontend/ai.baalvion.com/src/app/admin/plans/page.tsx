@@ -1,9 +1,10 @@
 'use client';
 
+import { useState } from 'react';
 import { api } from '@/lib/api/client';
 import { useAdmin } from '@/components/admin/use-admin';
 import { Table, Td } from '@/components/admin/table';
-import { ErrorState, Input, LoadingState, Notice, PageHeader, useToast } from '@/components/ui';
+import { Button, ErrorState, Input, LoadingState, Notice, PageHeader, useToast } from '@/components/ui';
 
 interface Plan { code: string; name: string; price_minor: number; currency: string; billing_interval: string; monthly_credits: number; razorpay_plan_id: string | null; active: boolean }
 interface Pack { code: string; name: string; credits: number; price_minor: number; currency: string; valid_days: number | null; active: boolean }
@@ -11,6 +12,15 @@ interface Pack { code: string; name: string; credits: number; price_minor: numbe
 export default function AdminPlans() {
   const toast = useToast();
   const { data, error, reload } = useAdmin<{ plans: Plan[]; packs: Pack[] }>('/plans');
+  const [connecting, setConnecting] = useState<string | null>(null);
+  const connect = async (code: string) => {
+    setConnecting(code);
+    const r = await api.post<{ razorpayPlanId: string; created: boolean }>(`/admin/plans/${code}/connect`);
+    setConnecting(null);
+    if (!r.ok) return toast('error', r.error.message);
+    toast('ok', r.data.created ? 'Created in Razorpay and connected.' : 'Already connected and matching.');
+    void reload();
+  };
   const save = async (kind: 'plans' | 'packs', code: string, body: Record<string, unknown>) => {
     const r = await api.patch(`/admin/${kind}/${code}`, body);
     if (!r.ok) return toast('error', r.error.message);
@@ -23,14 +33,14 @@ export default function AdminPlans() {
   return (
     <>
       <PageHeader eyebrow="Admin" title="Plans and pricing" description="Prices are in paise (₹1 = 100). Changes apply to new purchases; existing subscriptions keep the Razorpay plan they were created on." />
-      <div className="mb-4"><Notice>A paid plan can only be bought once it is linked to a plan created in the Razorpay dashboard with the same price and interval. Paste that plan id here.</Notice></div>
+      <div className="mb-4"><Notice>A paid plan can only be bought once it is connected to a Razorpay plan with the same price and interval. &ldquo;Create in Razorpay&rdquo; does that for you. Changing a price disconnects the plan until you create it again.</Notice></div>
       <Table head={['Plan', 'Price (paise)', 'Credits / month', 'Razorpay plan id', 'Active']}>
         {data.plans.map((p) => (
           <tr key={p.code}>
             <Td><p className="font-medium">{p.name}</p><p className="text-xs text-muted">{p.code} · {p.billing_interval}</p></Td>
             <Td><Input type="number" defaultValue={p.price_minor} className="h-8 w-28" onBlur={(e) => num(e.target.value) !== p.price_minor && save('plans', p.code, { priceMinor: num(e.target.value) })} aria-label={`${p.name} price`} /></Td>
             <Td><Input type="number" defaultValue={p.monthly_credits} className="h-8 w-24" onBlur={(e) => num(e.target.value) !== p.monthly_credits && save('plans', p.code, { monthlyCredits: num(e.target.value) })} aria-label={`${p.name} credits`} /></Td>
-            <Td>{p.billing_interval === 'none' ? <span className="text-xs text-muted">n/a</span> : <Input defaultValue={p.razorpay_plan_id ?? ''} placeholder="plan_…" className="h-8 w-44 font-mono text-xs" onBlur={(e) => (e.target.value || null) !== p.razorpay_plan_id && save('plans', p.code, { razorpayPlanId: e.target.value.trim() || null })} aria-label={`${p.name} Razorpay plan`} />}</Td>
+            <Td>{p.billing_interval === 'none' ? <span className="text-xs text-muted">n/a</span> : <div className="flex items-center gap-2"><Input key={p.razorpay_plan_id ?? ''} defaultValue={p.razorpay_plan_id ?? ''} placeholder="plan_…" className="h-8 w-44 font-mono text-xs" onBlur={(e) => (e.target.value || null) !== p.razorpay_plan_id && save('plans', p.code, { razorpayPlanId: e.target.value.trim() || null })} aria-label={`${p.name} Razorpay plan`} />{p.price_minor > 0 && <Button size="sm" variant="secondary" loading={connecting === p.code} onClick={() => connect(p.code)}>{p.razorpay_plan_id ? 'Check' : 'Create in Razorpay'}</Button>}</div>}</Td>
             <Td><input type="checkbox" checked={p.active} onChange={(e) => save('plans', p.code, { active: e.target.checked })} className="h-4 w-4 accent-[hsl(var(--accent))]" aria-label={`${p.name} active`} /></Td>
           </tr>
         ))}

@@ -157,5 +157,6 @@ may change; build integrations on `/api/v1`. Its groups:
 | `/workspaces/profile` | Read (GET) or set (PUT) the name teammates see | signed in |
 | `/workspaces/{id|personal}/…` | `brands`, `snippets`, `files`, `folders`, `platforms`, `posts`, `queues`, `social-accounts`, `hashtag-sets`, `workflow-templates`, `workflows`, `runs` | members; viewers read only; a stranger gets 404 |
 | `/admin` | Staff | central `ai` business grant |
+| `/admin/payments/setup`, `/admin/plans/{code}/connect` | Payment readiness; create the matching Razorpay plan | finance |
 
 None of the workspace features is in `/api/v1` yet.

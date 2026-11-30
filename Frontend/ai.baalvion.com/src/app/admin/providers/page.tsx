@@ -49,10 +49,10 @@ function ProviderCard({ p, reload }: { p: Provider; reload: () => Promise<void> 
   const saveCredential = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const value = String(new FormData(e.currentTarget).get('value'));
-    const r = await api.put(`/admin/providers/${p.id}/credentials/${editing!.name}`, { value });
+    const r = await api.put<{ check: { ok: boolean; detail: string } }>(`/admin/providers/${p.id}/credentials/${editing!.name}`, { value });
     if (!r.ok) return toast('error', r.error.message);
     setEditing(null);
-    toast('ok', 'Saved, encrypted. Use Test connection to check it.');
+    toast(r.data.check.ok ? 'ok' : 'error', `Saved, encrypted. ${r.data.check.ok ? '' : 'The connection check failed: '}${r.data.check.detail}`);
     void reload();
   };
   const removeCredential = async (c: Credential) => {
@@ -72,6 +72,14 @@ function ProviderCard({ p, reload }: { p: Provider; reload: () => Promise<void> 
     setHistory(r.data);
   };
 
+  // The same conditions the catalogue applies before a customer may use a model.
+  const left = [
+    !p.configured && 'add the key',
+    !p.allowTesting && 'switch on internal testing',
+    !p.models.verified && 'run one real test per model (Models page; the provider charges for it)',
+    !p.allowApp && 'record the provider\u2019s written permission',
+  ].filter(Boolean) as string[];
+
   const success = p.stats30d.requests ? Math.round((p.stats30d.succeeded / p.stats30d.requests) * 100) : null;
 
   return (
@@ -87,6 +95,8 @@ function ProviderCard({ p, reload }: { p: Provider; reload: () => Promise<void> 
           <Button size="sm" variant="secondary" loading={busy} disabled={!p.adapter} onClick={test}>Test connection</Button>
         </span>
       </header>
+
+      {p.adapter && <p className="mt-3 text-sm text-muted">{left.length ? <>Before customers can use it: {left.join('; ')}.</> : 'Open to customers for every model that is switched on, priced, licence-reviewed and tested.'}</p>}
 
       <dl className="mt-4 grid gap-x-8 gap-y-1 text-sm sm:grid-cols-4">
         <div><dt className="text-xs text-muted">Requests, 30 days</dt><dd className="tabular-nums">{p.stats30d.requests}{success !== null && <span className="text-muted"> · {success}% succeeded</span>}</dd></div>

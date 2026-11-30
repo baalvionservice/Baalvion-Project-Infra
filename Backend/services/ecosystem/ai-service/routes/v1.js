@@ -24,6 +24,7 @@ const providerStore = require('../service/providers');
 const privacy = require('../service/privacy');
 const receipts = require('../service/receipts');
 const billing = require('../billing/service');
+const billingSetup = require('../billing/setup');
 const db = require('../db/pool');
 
 const router = express.Router();
@@ -284,7 +285,9 @@ staff.post('/providers', adminOnly, v.body(z.object({ id: slug, name: z.string()
 staff.patch('/providers/:name', adminOnly, v.body(providerPatch), async (req, res) => { await providerStore.update(req.params.name, req.body, req.actor.userId); ok(res, { updated: true }); });
 staff.put('/providers/:name/credentials/:credential', adminOnly, v.body(z.object({ value: z.string().trim().min(8).max(500) }).strict()), async (req, res) => {
     await providerStore.setCredential(req.params.name, req.params.credential, req.body.value, req.actor.userId);
-    ok(res, { saved: true });
+    // A free account or price lookup, so a mistyped key shows up now and not on a customer's first job.
+    const check = await providerStore.check(req.params.name, req.actor.userId);
+    ok(res, { saved: true, check: { ok: check.ok, detail: check.detail } });
 });
 staff.delete('/providers/:name/credentials/:credential', adminOnly, async (req, res) => {
     await providerStore.revokeCredential(req.params.name, req.params.credential, req.actor.userId);
@@ -356,6 +359,9 @@ staff.patch('/packs/:code', finance, v.body(z.object({
     active: z.boolean().optional(),
 })), async (req, res) => { await admin.updatePack(req.actor.userId, req.params.code, req.body); ok(res, { updated: true }); });
 
+staff.get('/payments/setup', finance, async (req, res) => ok(res, await billingSetup.status()));
+// Creates a plan in the Razorpay account, so only on an explicit click.
+staff.post('/plans/:code/connect', finance, async (req, res) => ok(res, await billingSetup.connectPlan(req.actor.userId, req.params.code)));
 staff.get('/payments', finance, v.query(z.object({ status: z.string().max(20).optional() })), async (req, res) => ok(res, await admin.listPayments(req.valid)));
 staff.post('/payments/:id/refund', finance, idParam(), v.body(z.object({ amountMinor: z.number().int().min(1).optional(), reason: z.string().trim().min(3).max(200) })), async (req, res) => {
     ok(res, await billing.adminRefund(req.actor.userId, req.params.id, req.body.amountMinor, req.body.reason));
