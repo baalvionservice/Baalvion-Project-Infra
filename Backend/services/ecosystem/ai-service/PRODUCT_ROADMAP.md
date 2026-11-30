@@ -29,8 +29,19 @@ finish the platform itself before any external integration. Detail:
 | E. Workflows and business | Brands, visual workflows, teams, limits, dashboards | Still ours: branching, scheduled runs, seat billing, single sign-on |
 | F. Production and launch | Images build, compose, deploy and rollback guide, database account, read load test | Server, bucket, DNS, monitoring, backups, load test with real work, private beta |
 
+## Real-user verification (2026-11-30)
+
+Done on one laptop with real sign-in: the ten internal development areas, access between customers
+and teams, and signed-in layouts. Ten problems found and fixed. Results and limits:
+[DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md). This is not a staging or production verification.
+
+Small items it turned up, still ours to do: a customer Report button; keep the invitation through
+sign-up; rename a project on screen; show an error when the account request fails.
+
 ## Next, in order
 
+0. **Owner: decide when to merge and release the fixes.** The two-tab sign-out fix is in the shared
+   sign-in code, so each site using it has to be rebuilt and deployed to get it.
 1. **Owner: apply to Meta, Google (YouTube) and the others for publishing access.** Longest wait of
    anything on this list.
 2. Owner: fal keys and top-up; send the permission request. Then the first real generation.

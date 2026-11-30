@@ -1,7 +1,7 @@
 # Baalvion AI — development status
 
-Last updated 2026-11-30. Branch `feat/ai-platform-internal` (on top of
-`fix/ai-service-phase-a-security`, `feat/ai-multi-provider-gateway` and
+Last updated 2026-11-30 (real-user verification). Branch `fix/ai-real-user-verification` (on top of
+`feat/ai-platform-internal`, `fix/ai-service-phase-a-security`, `feat/ai-multi-provider-gateway` and
 `feat/ai-baalvion-platform`). Local only: not pushed, not deployed.
 
 **Not launched and not ready to launch.** No AI provider, payment gateway or social platform has
@@ -52,29 +52,85 @@ See also [roadmap](PRODUCT_ROADMAP.md), [security review](SECURITY_REVIEW.md),
 | Email (invites, receipts, finished jobs) | notification-service | Invite links are copied by hand; in-app notifications |
 | Benchmarks | `models.quality_score` and `quality_source` | Quality ranked by catalogue tier, and says so |
 
-## Verified
+## Verified with real sign-in (2026-11-30, development laptop)
 
-2026-11-30, on a development laptop:
+A real browser (Chromium) used the production build of the web app, which talked to the real
+auth-gateway, auth-service, ai-service, worker, Postgres and Redis. Nothing was intercepted.
+Accounts were new test accounts registered through the sign-up screen, not the owner's account.
+Email sending was switched off for the test and links were read from the sign-in service log.
 
-- ai-service: **328 tests in 17 suites** pass (providers and Razorpay answered by stand-ins),
-  including a sweep of every workspace route for isolation.
-- Web: type-check clean, lint 0 errors (25 warnings), production build succeeds.
-- Browser, production build against the real service and database with the sign-in gateway
-  simulated: **116 page loads** (visitor, customer, admin; desktop and 390 px) with no console
-  errors, failed requests or sideways scroll; plus flows for model comparison, writing and
-  scheduling a post, publishing by hand, upload, brand apply, team invite and workflows.
-- Database account from `db/roles.sql`: app works, other schemas and ledger edits refused.
-- Migrations 011 to 017 applied over the existing local `ai` data; the local stack runs this code.
-- Both Docker images build; each was started and answered (service in production mode against a
-  throwaway schema, with its worker). The web image was not built with a real bucket origin.
-- A 60 MB upload through the web app's proxy arrived byte for byte, piped rather than buffered.
-- Read load, see the security review. No generation, upload or payment load.
+| Checked | Browser checks passing |
+|---|---|
+| Sign-up, verification, sign-in, sign-out, cookies, password reset, session renewal, two tabs | 21, plus the two-tab case 5 times out of 5 |
+| Customer, super_admin and staff roles, suspension | 9 |
+| Model comparison, preferences, uploads, limits, expiry, deletion, developer API and webhooks | 10 |
+| Posts, library, accounts, queues, calendar, manual publishing, brands | 14 |
+| Workflows: build, edit, run, approve, reject, cancel, retry, delete | 11 |
+| Teams with three accounts: invitations, roles, limits, transfer, deletion | 14 |
+| One customer against another (62 direct attempts, 12 attempts to borrow, lists, API key, links) | 7 |
+| One team against another | 4 |
+| Admin screens: users, credits, coupons, plans, models, routing, providers, moderation, audit | 17 |
+| History, favourites, projects, billing details, credits, data export and deletion | 13 |
+| 25 customer and 14 admin pages at 390 px and 1366 px (78 page loads) | 5 |
 
-Not verified: signing in through the real auth-service and using the new screens (only public
-and signed-out routes were checked through the real gateway); S3; the server.
+The sign-in, role and session checks ran before the later fixes; the sign-in code did not change
+after them. The admin and the two access groups last ran just before a one-line layout change to the
+studio page. All other groups passed on the final build.
+
+**How far "real" goes.** These steps were arranged by hand and are not what a customer does:
+
+- `super_admin` was set directly in the database; there is no screen that creates one.
+- Expiry of uploads and of the access cookie was forced instead of waited for.
+- History, favourites and project checks used stand-in results written into the database and
+  labelled "SEEDED TEST RESULT, not generated". They were removed afterwards.
+- Permission checks, and some setup, were requests sent from the signed-in page rather than clicks.
+
+**Database.** The upgraded local `ai` schema is identical to a fresh build of migrations 001-017:
+61 tables, 105 foreign keys (all validated), 130 indexes, no orphaned or cross-workspace rows, and
+the ledger agrees with the wallets. Two unused older tables have no primary key. No new migration
+was needed for the fixes below.
+
+**Automated tests** (stand-ins for providers, Razorpay and sign-in tokens): ai-service 336 tests in
+18 suites, auth-sdk 2, web app 2. All pass. Type check clean, lint 0 errors, architecture check 0
+violations.
+
+### Found and fixed in this pass
+
+| Problem | Regression test |
+|---|---|
+| A result deleted from history kept its file for ever; a deleted upload stayed downloadable until the worker ran | `deletion.test.js` |
+| Two tabs renewing the session at once signed the customer out (shared sign-in code, all sites using it) | auth-sdk `refresh-lock.test.mjs` |
+| Deleting a brand left its saved prompts, and posts and workflows that named it could not be saved | `social.test.js` |
+| A cancelled workflow run still offered "Approve and continue" | `workflows.test.js` |
+| "Your name in teams" was always blank, so Save erased it | `workspaces.test.js` |
+| Team activity showed codes such as `workflow.run` | none (wording) |
+| A viewer of a shared project was shown Delete and Remove buttons | `workspaces.test.js` |
+| "Delete my data" ended on the sign-in screen with no confirmation | none (browser only) |
+| Granting credits and creating a coupon crashed after saving, inviting a second grant | web `event-after-await.test.mjs` |
+| The 3D studio page was twice the width of a phone screen | none (browser only) |
+
+### Not verified
+
+Real email delivery, Google sign-in, any AI generation, payments, social publishing, S3, the
+malware scanner, the production server, Safari, Firefox, a physical phone, and the owner's own
+account. The Docker images were not rebuilt after these fixes. No load test with real work.
+
+### Seen once and not explained
+
+- The test "posts › a stale edit is refused" failed once in a full run, then passed in every later run.
+- One browser run of the team checks stalled on the shared-content step and did not do so again.
+  Other stalls coincided with another build overloading the laptop.
 
 ## Known gaps
 
+- No Report button on any customer screen. The API and the staff queue work.
+- Removing a staff role takes effect when the person's session next renews (up to 15 minutes).
+  Suspending an account is immediate.
+- Choosing "Create an account" from an invitation does not carry the invitation along; the link has
+  to be opened again after verifying (from reading the code).
+- Projects cannot be renamed on screen.
+- If the account request fails (seen once, when the rate limit was hit), a page can keep showing
+  placeholders instead of an error.
 - `/api/v1` has no workspace, brand, post or workflow endpoints; those are web only.
 - API keys have no per-key spend limit or scopes.
 - Workflows are a straight line: no branches, loops or schedules.

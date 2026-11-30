@@ -53,6 +53,14 @@ Read load on a laptop (20 concurrent, test data, `scripts/load-test.js`): p95 be
 no errors; 316 to 3,362 requests a second depending on the route. **Not** a capacity figure: no
 generation, upload or payment load, one process, tiny tables.
 
+## Checked with real signed-in accounts (2026-11-30)
+
+No customer or team could read, change, delete or borrow another's content by its id (see
+[DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md)). Fixed from that pass: deleted files that stayed on
+disk, and a session race that signed customers out. A signed file link opens for whoever holds it
+until it expires; altered links are refused. Staff role removal can lag by up to 15 minutes.
+Not a penetration test.
+
 ## Open
 
 Before launch:

@@ -35,6 +35,8 @@ server's environment file.
 | 24 | Limited database account on the server (`db/roles.sql`) | PENDING |
 | 25 | Private bucket tested end to end | PENDING |
 | 26 | Backups with a tested restore, and monitoring ([PRODUCTION_DEPLOYMENT.md](PRODUCTION_DEPLOYMENT.md)) | PENDING |
+| 27 | Merge the verification fixes; rebuild and deploy every site that uses the shared sign-in code (`@baalvion/auth-sdk`) | PENDING |
+| 28 | Sign in with the owner's own account on staging and check the admin console | PENDING |
 
 Items 18 to 20 were added with the provider gateway. **Do item 18 together with item 1**: without a
 provider's written permission its models can be tested by staff but not offered to customers. At
