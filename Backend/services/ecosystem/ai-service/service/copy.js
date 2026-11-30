@@ -7,8 +7,9 @@ const jobs = require('./jobs');
 const selection = require('./selection');
 const workspaces = require('./workspaces');
 const platforms = require('../social/platforms');
+const store = require('../registry/store');
 const db = require('../db/pool');
-const { badRequest, notFound } = require('../utils/errors');
+const { badRequest, notFound, unavailable } = require('../utils/errors');
 
 const ACTIONS = {
     caption: { label: 'Captions', needs: 'brief', ask: (n) => `Write ${n} different social media captions.` },
@@ -88,9 +89,14 @@ function parse(text) {
     return { options: body ? [{ text: body }] : [], structured: false };
 }
 
+// Writing models are all off until staff switch them on, which is an ordinary state, not a mistake
+// by the person asking.
+const anyModel = async () => [...(await store.all()).values()].some((m) => m.task === 'text_generation' && m.enabled);
+
 async function estimate(actor, ws, input) {
     const w = await workspaces.access(actor.userId, ws, 'write');
     const params = await compose(actor.userId, w, input);
+    if (!(await anyModel())) return { canGenerate: false, credits: null, model: null, explanation: 'No writing model is connected yet.' };
     const r = await selection.recommend(actor.userId, { task: 'text_generation', mode: input.mode, maxCredits: input.maxCredits, params, channel: actor.via === 'api_key' ? 'api' : 'app', resolveMedia: async () => ({}) });
     return { canGenerate: r.canGenerate, credits: r.recommended?.credits ?? null, model: r.recommended ? { id: r.recommended.modelId, name: r.recommended.name } : null, explanation: r.explanation };
 }
@@ -98,6 +104,7 @@ async function estimate(actor, ws, input) {
 async function start(actor, ws, input, { idempotencyKey = null, apiKeyId = null } = {}) {
     const w = await workspaces.access(actor.userId, ws, 'write');
     const params = await compose(actor.userId, w, input);
+    if (!(await anyModel())) throw unavailable('No writing model is available yet.', 'NO_MODEL_AVAILABLE');
     const { job, replayed } = await jobs.create(actor, {
         modelId: input.model || 'auto', task: 'text_generation', mode: input.mode, maxCredits: input.maxCredits ?? null, params,
         workspaceId: w.kind === 'team' ? w.id : null, idempotencyKey, apiKeyId, source: { kind: 'copy', action: input.action, workspaceId: w.id },

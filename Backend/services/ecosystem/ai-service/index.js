@@ -20,9 +20,10 @@ app.use(helmet({
 }));
 app.use(ipLimiter());
 
-// Webhooks and signed files come before the JSON parser and CORS: raw bodies, no browser.
+// Webhooks and signed files come before the JSON parser: raw bodies.
 app.use('/v1/webhooks', require('./routes/webhooks'));
-app.use('/v1/files', require('./routes/files'));
+// The signed link is the permission. CORS lets our own pages read a file's bytes, as the 3D viewer must.
+app.use('/v1/files', cors({ origin: config.corsOrigins, credentials: false }), require('./routes/files'));
 app.use('/api/v1', cors({ origin: true, credentials: false }), require('./routes/publicApi'));
 
 app.use(cors({ origin: config.corsOrigins, credentials: true }));

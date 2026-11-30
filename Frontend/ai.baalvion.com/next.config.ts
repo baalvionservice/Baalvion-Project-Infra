@@ -16,8 +16,9 @@ const securityHeaders = [
     key: 'Content-Security-Policy',
     value: [
       "default-src 'self'",
-      // Razorpay Checkout is a script plus an iframe on its own origins.
-      `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://static.cloudflareinsights.com${isDev ? " 'unsafe-eval'" : ''}`,
+      // Razorpay Checkout is a script plus an iframe on its own origins. 'wasm-unsafe-eval' allows
+      // WebAssembly only (the 3D viewer's mesh decoder), not eval of JavaScript.
+      `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://checkout.razorpay.com https://static.cloudflareinsights.com${isDev ? " 'unsafe-eval'" : ''}`,
       "style-src 'self' 'unsafe-inline'",
       `img-src 'self' data: blob: ${media}${isDev ? ' http://localhost:*' : ''}`,
       `media-src 'self' blob: ${media}${isDev ? ' http://localhost:*' : ''}`,

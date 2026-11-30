@@ -7,7 +7,7 @@ export interface Folder { id: string; name: string; files: number }
 export interface Brand {
   id: string; name: string; tagline: string | null; description: string | null; voice: string | null; visualStyle: string | null; language: string;
   colors: { name: string; hex: string }[]; defaultHashtags: string[]; descriptions: { label: string; text: string }[];
-  preferences: { emoji?: boolean; callToAction?: string; avoid?: string }; logoUploadId: string | null; logoUrl: string | null;
+  preferences: { emoji?: boolean; callToAction?: string; avoid?: string; accounts?: string[] }; logoUploadId: string | null; logoUrl: string | null;
 }
 export interface Snippet { id: string; brandId: string | null; kind: 'prompt' | 'caption'; name: string; body: string }
 export interface Platform {

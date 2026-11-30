@@ -175,6 +175,16 @@ export function PostEditor({ ws, postId, startMedia, startAt }: { ws: Workspace;
   };
   const setOverride = (id: string, patch: Partial<Override>) => edit({ targets: { ...draft.targets, [id]: { ...(draft.targets[id] ?? blank()), ...patch } } });
 
+  // A brand's own accounts are selected with it; platforms already chosen are left as they are.
+  const chooseBrand = (id: string) => {
+    const targets = { ...draft.targets };
+    for (const accountId of brands.find((b) => b.id === id)?.preferences.accounts ?? []) {
+      const account = accounts.find((a) => a.id === accountId);
+      if (account && !targets[account.platform]) targets[account.platform] = { ...blank(), profileId: account.id };
+    }
+    edit({ brandId: id, targets });
+  };
+
   // Puts a written option where it belongs. Nothing is saved until the person saves.
   const useWritten = (action: WritingAction, option: WritingOption) => {
     if (action === 'title') return edit({ title: option.text.slice(0, 200) });
@@ -198,7 +208,7 @@ export function PostEditor({ ws, postId, startMedia, startAt }: { ws: Workspace;
             <div className="grid gap-3 sm:grid-cols-[1fr_14rem]">
               <Field label="Title" htmlFor="p-title" hint="For your reference, and the video or pin title where one is needed."><Input id="p-title" value={draft.title} maxLength={200} onChange={(e) => edit({ title: e.target.value })} /></Field>
               <Field label="Brand" htmlFor="p-brand">
-                <Select id="p-brand" value={draft.brandId} onChange={(e) => edit({ brandId: e.target.value })}>
+                <Select id="p-brand" value={draft.brandId} onChange={(e) => chooseBrand(e.target.value)}>
                   <option value="">None</option>{brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                 </Select>
               </Field>

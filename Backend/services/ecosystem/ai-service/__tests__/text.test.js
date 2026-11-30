@@ -161,6 +161,17 @@ test('an estimate says what it would cost without creating anything', async () =
     expect(await n()).toBe(before);
 });
 
+test('with no writing model switched on it says so, without calling it the person\'s mistake', async () => {
+    await db.query("UPDATE models SET enabled = false WHERE task = 'text_generation'");
+    store.invalidate();
+    const r = await call('post', `/workspaces/${ws}/copy/estimate`).send({ action: 'caption', brief: 'coffee' }).expect(200);
+    expect(r.body.data).toMatchObject({ canGenerate: false, credits: null });
+    const s = await call('post', `/workspaces/${ws}/copy`).send({ action: 'caption', brief: 'coffee' }).expect(503);
+    expect(s.body.error.code).toBe('NO_MODEL_AVAILABLE');
+    await db.query("UPDATE models SET enabled = true WHERE task = 'text_generation'");
+    store.invalidate();
+});
+
 test('another customer cannot read the result', async () => {
     const job = await write({ action: 'caption', brief: 'secret plan', model: 'gpt-sol' });
     await request(app).get(`/v1/workspaces/${ws}/copy/${job.id}`).set('Authorization', token('stranger')).expect(404);

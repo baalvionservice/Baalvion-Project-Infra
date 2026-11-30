@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Palette, Plus, Trash2, X } from 'lucide-react';
 import { api } from '@/lib/api/client';
-import type { Brand, Snippet } from '@/lib/studio-types';
+import type { Account, Brand, Snippet } from '@/lib/studio-types';
 import { canWrite, type Workspace } from '@/lib/workspaces';
 import { WorkspaceGate } from '@/components/content/workspace-gate';
 import { LibraryPicker } from '@/components/content/library-picker';
@@ -18,6 +18,9 @@ function BrandForm({ ws, brand, onSaved, onDeleted }: { ws: Workspace; brand: Br
   const [logo, setLogo] = useState({ id: brand?.logoUploadId ?? null, url: brand?.logoUrl ?? null });
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [chosen, setChosen] = useState<string[]>(brand?.preferences.accounts ?? []);
+  useEffect(() => { api.get<Account[]>(`${base}/social-accounts`).then((r) => r.ok && setAccounts(r.data)); }, [base]);
   const [error, setError] = useState<string | null>(null);
 
   async function save(e: React.FormEvent<HTMLFormElement>) {
@@ -28,7 +31,7 @@ function BrandForm({ ws, brand, onSaved, onDeleted }: { ws: Workspace; brand: Br
       name: s('name'), tagline: s('tagline') || null, description: s('description') || null, voice: s('voice') || null, visualStyle: s('visualStyle') || null,
       language: s('language') || 'en', defaultHashtags: s('hashtags').split(/[\s,]+/).filter(Boolean), colors,
       descriptions: descriptions.filter((d) => d.label.trim() && d.text.trim()),
-      preferences: { callToAction: s('callToAction'), avoid: s('avoid') }, logoUploadId: logo.id,
+      preferences: { callToAction: s('callToAction'), avoid: s('avoid'), accounts: chosen.filter((id) => accounts.some((a) => a.id === id)) }, logoUploadId: logo.id,
     };
     setBusy(true);
     setError(null);
@@ -66,6 +69,19 @@ function BrandForm({ ws, brand, onSaved, onDeleted }: { ws: Workspace; brand: Br
           <Field label="Usual call to action" htmlFor="b-cta"><Input id="b-cta" name="callToAction" maxLength={200} defaultValue={brand?.preferences.callToAction ?? ''} /></Field>
           <Field label="Words and topics to avoid" htmlFor="b-avoid"><Input id="b-avoid" name="avoid" maxLength={500} defaultValue={brand?.preferences.avoid ?? ''} /></Field>
         </div>
+        {accounts.length > 0 && (
+          <fieldset>
+            <legend className="mb-1 text-sm font-medium">This brand posts to</legend>
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              {accounts.map((a) => (
+                <label key={a.id} className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={chosen.includes(a.id)} onChange={(e) => setChosen((c) => (e.target.checked ? [...c, a.id] : c.filter((x) => x !== a.id)))} /> <span className="capitalize">{a.platform}</span> @{a.handle}
+                </label>
+              ))}
+            </div>
+            <p className="mt-1 text-xs text-muted">Choosing this brand on a new post selects these accounts.</p>
+          </fieldset>
+        )}
         <div>
           <p className="mb-2 text-sm font-medium">Colours</p>
           <div className="flex flex-wrap gap-2">

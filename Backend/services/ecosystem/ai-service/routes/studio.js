@@ -42,7 +42,7 @@ const brand = z.object({
     name: text(80).min(1), tagline: text(200).nullable(), description: text(2000).nullable(), voice: text(1000).nullable(), visualStyle: text(500).nullable(),
     language: text(40).min(2), colors: z.array(z.object({ name: text(40).min(1), hex: z.string().regex(/^#[0-9a-fA-F]{6}$/) })).max(12),
     defaultHashtags: tags, descriptions: z.array(z.object({ label: text(60).min(1), text: text(2000).min(1) })).max(10),
-    preferences: z.object({ emoji: z.boolean().optional(), callToAction: text(200).optional(), avoid: text(500).optional() }),
+    preferences: z.object({ emoji: z.boolean().optional(), callToAction: text(200).optional(), avoid: text(500).optional(), accounts: z.array(uuid).max(20).optional() }),
     logoUploadId: uuid.nullable(),
 }).partial().strict();
 const clean = (b) => (b.defaultHashtags ? { ...b, defaultHashtags: posts.cleanTags(b.defaultHashtags) } : b);

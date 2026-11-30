@@ -54,6 +54,10 @@ async function logoBelongs(workspace, userId, uploadId) {
 async function save(userId, ws, brandId, input) {
     const w = await workspaces.access(userId, ws, 'write');
     if (input.logoUploadId) await logoBelongs(w, userId, input.logoUploadId);
+    for (const id of input.preferences?.accounts || []) {
+        const { rows } = await db.query('SELECT 1 FROM social_profiles WHERE id = $1 AND organization_id = $2', [id, w.id]);
+        if (!rows.length) throw badRequest('That account is not in this workspace.', { preferences: ['Unknown account.'] });
+    }
     await moderation.screenText(input.name, input.tagline, input.description);
     const entries = Object.entries(COLUMNS).filter(([k]) => input[k] !== undefined);
     const values = entries.map(([k]) => (JSON_COLUMNS.has(k) ? JSON.stringify(input[k]) : input[k]));

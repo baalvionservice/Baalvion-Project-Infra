@@ -172,3 +172,16 @@ test('database TLS is verified unless switched off by name', () => {
     expect(load({ DB_SSL: 'true' })).toMatchObject({ ssl: true, sslInsecure: false });
     expect(load({ DB_SSL: 'true', DB_SSL_INSECURE: 'true' }).sslInsecure).toBe(true);
 });
+
+test('signed files can be read by our own pages and by no other site', async () => {
+    const request = require('supertest');
+    const app = require('../index');
+    const storage = require('../service/storage');
+    await storage.put('cors-check/a.txt', Buffer.from('hello'), 'text/plain');
+    const url = new URL(await storage.signedUrl('cors-check/a.txt')).pathname;
+    const ours = await request(app).get(url).set('Origin', 'http://localhost:3113').expect(200);
+    expect(ours.headers['access-control-allow-origin']).toBe('http://localhost:3113');
+    const theirs = await request(app).get(url).set('Origin', 'https://evil.example').expect(200);
+    expect(theirs.headers['access-control-allow-origin']).toBeUndefined();
+    await storage.remove('cors-check/a.txt');
+});

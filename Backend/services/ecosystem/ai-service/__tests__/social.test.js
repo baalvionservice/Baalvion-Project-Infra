@@ -238,3 +238,13 @@ describe('deleting a brand', () => {
         expect(files.find((f) => f.id === file.id).brandId).toBeNull();
     });
 });
+
+describe('brand accounts', () => {
+    test('a brand remembers its own accounts and refuses another workspace\'s', async () => {
+        const mine = (await as(ALICE).post(`${W}/social-accounts`, { platform: 'linkedin', handle: 'brandacct' }).expect(201)).body.data.find((a) => a.handle === 'brandacct');
+        const theirs = (await as(BOB).post(`${W}/social-accounts`, { platform: 'linkedin', handle: 'other' }).expect(201)).body.data[0];
+        const brand = (await as(ALICE).post(`${W}/brands`, { name: 'With accounts', preferences: { accounts: [mine.id] } }).expect(201)).body.data;
+        expect(brand.preferences.accounts).toEqual([mine.id]);
+        await as(ALICE).patch(`${W}/brands/${brand.id}`, { preferences: { accounts: [theirs.id] } }).expect(400);
+    });
+});
