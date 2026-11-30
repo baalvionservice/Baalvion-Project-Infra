@@ -8,7 +8,7 @@ import { BarChart, ErrorState, LoadingState, PageHeader, Stat } from '@/componen
 import { useIdentity } from '@/lib/auth/identity';
 
 interface Overview { users: { total: number; new7d: number }; jobs: { last24h: number; active: number; failed24h: number }; revenue: { currency: string; net30dMinor: number; netAllMinor: number }; providerCost: { usdMicros30d: number }; subscriptions: { active: number } }
-interface Health { balances: { provider: string; amount?: number | null; currency?: string; low?: boolean; threshold?: number; error?: string }[]; accountBlocked: { provider: string; count: number; last: string | null }[]; paymentSpine: { enabled: boolean; pending: number; oldest: string | null }; database: boolean; storage: string; providers: { name: string; configured: boolean; circuitOpen: boolean }[]; payments: { razorpay: boolean; webhooks: boolean }; providerWebhooks: boolean; queue: { status: string; n: number; oldest: string }[]; failingPaymentWebhooks: number | null; ledger: { balanced: boolean; mismatches: unknown[] } | null }
+interface Health { balances: { provider: string; amount?: number | null; currency?: string; low?: boolean; threshold?: number; error?: string }[]; accountBlocked: { provider: string; count: number; last: string | null }[]; paymentSpine: { enabled: boolean; pending: number; oldest: string | null }; database: boolean; storage: string; providers: { name: string; configured: boolean; circuitOpen: boolean }[]; payments: { razorpay: boolean; webhooks: boolean }; providerWebhooks: boolean; queue: { status: string; n: number; oldest: string }[]; failingPaymentWebhooks: number | null; ledger: { balanced: boolean; mismatches: unknown[] } | null; automation: { workerSeenSecondsAgo: number | null; publishing: number; videoWaiting: number; schedules: number; accountsNeedingReconnect: number } | null }
 interface Rev { day: string; purpose: string; grossMinor: number; refundedMinor: number; count: number }
 
 const Check = ({ ok, label }: { ok: boolean; label: string }) => (
@@ -50,6 +50,8 @@ export default function AdminHome() {
             <h2 className="heading mb-3 text-base">System health</h2>
             <ul className="space-y-2">
               <Check ok={h.data.database} label="Database reachable" />
+              {h.data.automation && <Check ok={h.data.automation.workerSeenSecondsAgo !== null && h.data.automation.workerSeenSecondsAgo <= 120} label={h.data.automation.workerSeenSecondsAgo === null ? 'The background worker has never reported' : h.data.automation.workerSeenSecondsAgo <= 120 ? 'Background worker running' : `Background worker not seen for ${Math.round(h.data.automation.workerSeenSecondsAgo / 60)} minutes`} />}
+              {h.data.automation && <Check ok={!h.data.automation.accountsNeedingReconnect} label={`${h.data.automation.publishing} posts sending · ${h.data.automation.videoWaiting} video jobs · ${h.data.automation.schedules} schedules · ${h.data.automation.accountsNeedingReconnect} social accounts need reconnecting`} />}
               {h.data.accountBlocked.map((b) => (
                 <Check key={b.provider} ok={false} label={`${b.provider} refused ${b.count} generations in the last hour: top up or check the key`} />
               ))}

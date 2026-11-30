@@ -195,3 +195,19 @@ print(json.dumps(out))
         expect(JSON.parse(stdout)).toEqual({ models: true, ws: true, post: 'Py', posts: true, missing: [404, 'NOT_FOUND'], hook: [true, false] });
     });
 });
+
+describe('staff view of keys', () => {
+    test('lists use without anything that could be used, and only an admin can revoke', async () => {
+        const staff = (role) => token(`dev-staff-${role}`, { businesses: { ai: role } });
+        const key = await makeKey(OTHER);
+        await api(key).get('/models').expect(200);
+        const list = (await web(staff('support')).get('/admin/api-keys').expect(200)).body.data;
+        expect(list.find((k) => k.id === key.id)).toMatchObject({ scopes: ['generate'], revokedAt: null });
+        expect(JSON.stringify(list)).not.toContain(key.key);
+        expect(JSON.stringify(list)).not.toMatch(/key_hash/);
+        await web(OTHER).get('/admin/api-keys').expect(403);
+        await web(staff('support')).post(`/admin/api-keys/${key.id}/revoke`, { reason: 'leaked' }).expect(403);
+        await web(staff('admin')).post(`/admin/api-keys/${key.id}/revoke`, { reason: 'leaked' }).expect(200);
+        await api(key).get('/models').expect(401);
+    });
+});

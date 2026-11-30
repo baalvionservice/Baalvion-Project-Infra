@@ -271,6 +271,8 @@ staff.get('/payments/:id/receipt', finance, idParam(), async (req, res) => {
     res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${number.replace(/\//g, '-')}.pdf"`, 'Cache-Control': 'private, no-store' });
     res.send(pdf);
 });
+staff.get('/api-keys', support, async (req, res) => ok(res, await admin.apiKeys()));
+staff.post('/api-keys/:id/revoke', adminOnly, idParam(), v.body(z.object({ reason: z.string().trim().min(3).max(200) })), async (req, res) => { await admin.revokeApiKey(req.actor.userId, req.params.id, req.body.reason); ok(res, { revoked: true }); });
 staff.get('/queue', support, async (req, res) => ok(res, await admin.queueHealth()));
 
 // ---- providers, models, routing (owners of the platform only) ------------------------------

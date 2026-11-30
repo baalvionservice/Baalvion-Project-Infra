@@ -60,9 +60,12 @@ async function videoLoop() {
     }
 }
 
+const heartbeat = () => db.query("INSERT INTO worker_heartbeats (name) VALUES ('worker') ON CONFLICT (name) DO UPDATE SET seen_at = now()");
+
 async function housekeepingLoop() {
     while (!stopping) {
         try {
+            await heartbeat();
             await processor.deliverWebhooks();
             await privacy.drainDeletions();
             await privacy.purgeExpiredMarkers();

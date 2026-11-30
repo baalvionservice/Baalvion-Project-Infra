@@ -430,6 +430,38 @@ async function recentOutputs({ kind, limit = 60 }, actorId) {
 
 const removeOutput = (actorId, outputId, reason) => require('./moderation').takeDown(actorId, 'output', outputId, reason);
 
+// Customers' API keys, without anything that would let staff use one.
+async function apiKeys({ limit = 100 } = {}) {
+    const { rows } = await db.query(
+        `SELECT k.id, k.user_id, k.name, k.prefix, k.scopes, k.monthly_credit_limit, k.last_used_at, k.created_at, k.revoked_at,
+                (SELECT COUNT(*)::int FROM api_usage u WHERE u.api_key_id = k.id AND u.created_at > now() - interval '30 days') AS requests_30d,
+                (SELECT COALESCE(SUM(j.charged_credits), 0)::int FROM generation_jobs j WHERE j.api_key_id = k.id AND j.created_at > now() - interval '30 days') AS credits_30d
+         FROM api_keys k ORDER BY k.revoked_at NULLS FIRST, k.last_used_at DESC NULLS LAST LIMIT $1`,
+        [limit],
+    );
+    return rows.map((r) => ({
+        id: r.id, userId: r.user_id, name: r.name, prefix: r.prefix, scopes: r.scopes, monthlyCreditLimit: r.monthly_credit_limit,
+        lastUsedAt: r.last_used_at, createdAt: r.created_at, revokedAt: r.revoked_at, requests30d: r.requests_30d, credits30d: r.credits_30d,
+    }));
+}
+
+async function revokeApiKey(actorId, keyId, reason) {
+    const { rowCount } = await db.query('UPDATE api_keys SET revoked_at = now() WHERE id = $1 AND revoked_at IS NULL', [keyId]);
+    if (!rowCount) throw notFound('No active key with that id.');
+    await audit.log(db, { actorId, action: 'api_key.revoke_by_staff', targetType: 'api_key', targetId: keyId, details: { reason } });
+}
+
+async function automationHealth() {
+    const { rows: [r] } = await db.query(
+        `SELECT (SELECT EXTRACT(EPOCH FROM now() - MAX(seen_at))::int FROM worker_heartbeats) AS worker_age,
+                (SELECT COUNT(*)::int FROM post_targets WHERE status = 'publishing') AS publishing,
+                (SELECT COUNT(*)::int FROM media_tasks WHERE status IN ('queued', 'running')) AS video_waiting,
+                (SELECT COUNT(*)::int FROM workflow_schedules WHERE active) AS schedules,
+                (SELECT COUNT(*)::int FROM social_connections WHERE status = 'needs_reconnect') AS reconnect`,
+    );
+    return { workerSeenSecondsAgo: r.worker_age, publishing: r.publishing, videoWaiting: r.video_waiting, schedules: r.schedules, accountsNeedingReconnect: r.reconnect };
+}
+
 async function systemHealth() {
     let dbOk = true;
     try { await db.query('SELECT 1'); } catch { dbOk = false; }
@@ -458,6 +490,7 @@ async function systemHealth() {
         queue,
         failingPaymentWebhooks: webhooks.failing,
         ledger: dbOk ? await require('./reports').reconciliation(5) : null,
+        automation: dbOk ? await automationHealth() : null,
     };
 }
 
@@ -544,5 +577,5 @@ module.exports = {
     jobDetail, usageSeries, exportCsv,
     overview, revenueSeries, providerCosts, listUsers, userDetail, setUserStatus, adjustCredits, listJobs, queueHealth,
     models, updateModel, createModel, modelHistory, routingRules, setRoutingRule, usageReport, updateSettings, plans, updatePlan, updatePack, listPayments, listSubscriptions,
-    listCoupons, createCoupon, setCouponActive, recentOutputs, removeOutput, systemHealth,
+    listCoupons, createCoupon, setCouponActive, recentOutputs, removeOutput, systemHealth, apiKeys, revokeApiKey,
 };
