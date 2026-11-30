@@ -52,6 +52,19 @@ provider's pricing API; `none` = no usable price (model stays off).
 | `birefnet-runware` | `birefnet` | `runware:112@5` | remove_background | $0.0006 / request | published_example | unverified | yes | image* |
 | `real-esrgan-runware` | `real-esrgan` | `runware:504@1` | upscale | $0.0006 / request; by upscale_factor: 2=$0.0006, 4=$0.0013 | published_example | unverified | yes | image*, upscale_factor |
 
+## meshy (1)
+
+| Id | Family | Provider model id | Task | Price | Basis | Commercial use | On | Parameters (* required) |
+|---|---|---|---|---|---|---|---|---|
+| `meshy-image-to-3d` | `meshy-image-to-3d` | `meshy-7.1` | image_to_3d | none | none | unverified | no | image*, should_texture |
+
+## deepgram (2)
+
+| Id | Family | Provider model id | Task | Price | Basis | Commercial use | On | Parameters (* required) |
+|---|---|---|---|---|---|---|---|---|
+| `deepgram-nova` | `deepgram-nova` | `stt#nova-3` | transcribe | none | none | unverified | no | audio* |
+| `deepgram-aura` | `deepgram-aura` | `tts#aura-2` | text_to_speech | $0.030 / kchar | listed | unverified | no | prompt*, voice |
+
 ## anthropic (1)
 
 | Id | Family | Provider model id | Task | Price | Basis | Commercial use | On | Parameters (* required) |

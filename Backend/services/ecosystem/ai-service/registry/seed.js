@@ -262,6 +262,23 @@ const textModel = ({ id, provider, company, model, name, description, tier, sort
 });
 
 const ADDED = [
+    // Meshy publishes credits per task but no dollar price per credit, so it is left unpriced.
+    added({
+        id: 'meshy-image-to-3d', provider: 'meshy', company: 'Meshy', model: 'meshy-7.1', name: 'Meshy 7.1', description: 'Turn one image into a textured 3D model (GLB).', media: '3d', task: 'image_to_3d', sort: 140, typicalSeconds: 180,
+        params: [sourceImage(), { name: 'should_texture', type: 'bool', default: true, label: 'Textured' }], inputMap: { image_url: '$media.image', should_texture: '$should_texture' },
+        outputMap: { kind: 'model3d', list: 'model_urls.glb' }, docUrl: 'https://docs.meshy.ai/en/api/image-to-3d',
+    }),
+    added({
+        id: 'deepgram-nova', provider: 'deepgram', company: 'Deepgram', model: 'stt#nova-3', name: 'Deepgram Nova-3', description: 'Turn speech into text, with punctuation.', media: 'audio', task: 'transcribe', tier: 'tool', sort: 141,
+        params: [audioFile], inputMap: { audio: '$media.audio' }, docUrl: 'https://developers.deepgram.com/docs/pre-recorded-audio',
+    }),
+    added({
+        id: 'deepgram-aura', provider: 'deepgram', company: 'Deepgram', model: 'tts#aura-2', name: 'Deepgram Aura-2', description: 'Quick English text to speech.', media: 'audio', task: 'text_to_speech', tier: 'fast', sort: 142,
+        // Only the voice shown in Deepgram's documentation. Add others from the account in Admin -> Models.
+        params: [prompt(2000, 'Script'), choice('voice', ['aura-2-thalia-en'], 'Voice', { 'aura-2-thalia-en': 'Thalia' })], inputMap: { text: '$prompt', voice: '$voice' },
+        pricing: price('kchar', 30000), basis: 'listed', docUrl: 'https://developers.deepgram.com/docs/text-to-speech',
+    }),
+
     textModel({ id: 'claude-opus-5.5', provider: 'anthropic', company: 'Anthropic', model: 'claude-opus-5-5', name: 'Claude Opus 5.5', description: 'Writing, captions and translation of the highest quality.', tier: 'premium', sort: 130, inUsd: 4_000_000, outUsd: 20_000_000, docUrl: 'https://platform.claude.com/docs' }),
     textModel({ id: 'gpt-sol', provider: 'openai', company: 'OpenAI', model: 'gpt-6.1-sol', name: 'GPT-6.1 Sol', description: 'Strong general writing.', tier: 'quality', sort: 131, inUsd: 2_000_000, outUsd: 10_000_000, docUrl: 'https://developers.openai.com/api/docs/guides/text' }),
     textModel({ id: 'gpt-luna', provider: 'openai', company: 'OpenAI', model: 'gpt-6-luna', name: 'GPT-6 Luna', description: 'Quick, low-cost captions and hashtags.', tier: 'fast', sort: 132, inUsd: 100_000, outUsd: 500_000, docUrl: 'https://developers.openai.com/api/docs/guides/text' }),

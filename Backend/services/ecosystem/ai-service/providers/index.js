@@ -13,9 +13,11 @@ const stability = require('./stability');
 const bfl = require('./bfl');
 const elevenlabs = require('./elevenlabs');
 const anthropic = require('./anthropic');
+const meshy = require('./meshy');
+const deepgram = require('./deepgram');
 const { ProviderError } = require('./base');
 
-const ADAPTERS = { fal, replicate, runware, openai, google, runway, stability, bfl, elevenlabs, anthropic };
+const ADAPTERS = { fal, replicate, runware, openai, google, runway, stability, bfl, elevenlabs, anthropic, meshy, deepgram };
 
 const get = (name) => ADAPTERS[name] || null;
 const names = () => Object.keys(ADAPTERS);

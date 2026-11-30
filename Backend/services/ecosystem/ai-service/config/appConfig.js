@@ -67,6 +67,8 @@ const config = {
     stability: { base: process.env.STABILITY_API_BASE || 'https://api.stability.ai' },
     bfl: { base: process.env.BFL_API_BASE || 'https://api.bfl.ai' },
     elevenlabs: { base: process.env.ELEVENLABS_API_BASE || 'https://api.elevenlabs.io' },
+    meshy: { base: process.env.MESHY_API_BASE || 'https://api.meshy.ai', outputHosts: list(process.env.MESHY_OUTPUT_HOSTS, ['assets.meshy.ai']) },
+    deepgram: { base: process.env.DEEPGRAM_API_BASE || 'https://api.deepgram.com' },
     anthropic: { base: process.env.ANTHROPIC_API_BASE || 'https://api.anthropic.com' },
     social: { linkedinVersion: process.env.LINKEDIN_VERSION || '202611' },
     // Public HTTPS address providers can call back on. FAL_WEBHOOK_BASE is the older name.

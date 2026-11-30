@@ -7,7 +7,7 @@ const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', { modulusLen
 process.env.JWT_PUBLIC_KEY = publicKey.export({ type: 'spki', format: 'pem' });
 process.env.RATE_LIMIT_GENERATE_PER_MIN = '1000';
 process.env.RATE_LIMIT_IP_PER_MIN = '10000';
-for (const name of ['OPENAI_API_KEY', 'GEMINI_API_KEY', 'RUNWAY_API_KEY', 'STABILITY_API_KEY', 'BFL_API_KEY', 'ELEVENLABS_API_KEY']) process.env[name] = `key-${name}`;
+for (const name of ['OPENAI_API_KEY', 'GEMINI_API_KEY', 'RUNWAY_API_KEY', 'STABILITY_API_KEY', 'BFL_API_KEY', 'ELEVENLABS_API_KEY', 'MESHY_API_KEY', 'DEEPGRAM_API_KEY']) process.env[name] = `key-${name}`;
 
 const request = require('supertest');
 const { db, resetSchema, openForCustomers, store, providers } = require('./helpers');
@@ -36,16 +36,27 @@ let reply = {};
 let serial = 0;
 const unique = () => { serial += 1; return serial; };
 
-const HOSTS = ['api.openai.com', 'generativelanguage.googleapis.com', 'api.dev.runwayml.com', 'dnznrvs05pmza.cloudfront.net', 'api.stability.ai', 'api.bfl.ai', 'api.us1.bfl.ai', 'delivery-eu1.bfl.ai', 'api.elevenlabs.io'];
+const HOSTS = ['api.openai.com', 'generativelanguage.googleapis.com', 'api.dev.runwayml.com', 'dnznrvs05pmza.cloudfront.net', 'api.stability.ai', 'api.bfl.ai', 'api.us1.bfl.ai', 'delivery-eu1.bfl.ai', 'api.elevenlabs.io', 'api.meshy.ai', 'assets.meshy.ai', 'api.deepgram.com'];
 
 async function stub(url, init) {
     const call = { host: url.hostname, path: url.pathname, search: url.search, method: init.method || 'GET', headers: init.headers || {} };
     if (init.body instanceof FormData) call.form = Object.fromEntries([...init.body.entries()].map(([k, v]) => [k, v instanceof Blob ? `file:${v.size}` : v]));
+    else if (Buffer.isBuffer(init.body)) call.raw = init.body.length;
     else if (init.body) call.body = JSON.parse(init.body);
     sent.push(call);
     if (reply[url.hostname]) { const r = await reply[url.hostname](call); if (r) return r; }
     const p = url.pathname;
     switch (url.hostname) {
+        case 'api.meshy.ai':
+            if (call.method === 'POST') return json(202, { result: `task-${unique()}` });
+            if (call.search.includes('page_size')) return json(200, []);
+            return json(200, { status: 'SUCCEEDED', model_urls: { glb: 'https://assets.meshy.ai/model.glb' } });
+        case 'assets.meshy.ai':
+            return bytes(glb, 'model/gltf-binary');
+        case 'api.deepgram.com':
+            if (p === '/v1/listen') return json(200, { results: { channels: [{ alternatives: [{ transcript: 'hello from the recording' }] }] } });
+            if (p === '/v1/speak') return bytes(mp3, 'audio/mpeg');
+            return json(200, { projects: [] });
         case 'api.openai.com':
             if (p === '/v1/models') return json(200, { object: 'list', data: [{ id: 'gpt-image-2.6-flare' }] });
             if (p === '/v1/audio/transcriptions') return json(200, { text: 'hello from the recording' });
@@ -157,13 +168,16 @@ const CASES = [
     ['eleven-flash', () => ({ prompt: 'Hello there' }), 'audio', 'audio/mpeg'],
     ['eleven-sound', () => ({ prompt: 'a door' }), 'audio', 'audio/mpeg'],
     ['eleven-music', () => ({ prompt: 'calm piano' }), 'audio', 'audio/mpeg'],
+    ['meshy-image-to-3d', () => ({ image: uploads.image }), 'model3d', 'model/gltf-binary'],
+    ['deepgram-nova', () => ({ audio: uploads.audio }), 'text', 'text/plain'],
+    ['deepgram-aura', () => ({ prompt: 'Hello there' }), 'audio', 'audio/mpeg'],
     ['eleven-scribe', () => ({ audio: uploads.audio }), 'text', 'text/plain'],
 ];
 
 // Writing models are covered in text.test.js.
 describe('every new model', () => {
     test('has a case here', async () => {
-        const { rows } = await db.query("SELECT id FROM models WHERE provider_id IN ('openai', 'google', 'runway', 'stability', 'bfl', 'elevenlabs') AND task <> 'text_generation' ORDER BY id");
+        const { rows } = await db.query("SELECT id FROM models WHERE provider_id IN ('openai', 'google', 'runway', 'stability', 'bfl', 'elevenlabs', 'meshy', 'deepgram') AND task <> 'text_generation' ORDER BY id");
         expect(rows.map((r) => r.id)).toEqual(CASES.map((c) => c[0]).sort());
     });
 
