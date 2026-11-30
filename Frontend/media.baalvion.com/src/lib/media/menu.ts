@@ -11,7 +11,7 @@ export const MENUS: Menu[] = [
   {
     name: 'For creators',
     columns: [
-      { title: 'Grow', links: inCategory('Channel growth', 'Production') },
+      { title: 'Grow', links: inCategory('Management', 'Channel growth', 'Production') },
       { title: 'Protect', links: inCategory('Channel safety') },
       { title: 'Earn', links: inCategory('More ways to earn', 'Earnings', 'Music') },
       { title: 'Reach and tools', links: inCategory('Translation', 'AI tools') },
@@ -39,7 +39,7 @@ export const MENUS: Menu[] = [
   {
     name: 'Company',
     columns: [
-      { title: 'Baalvion Media', links: [['About', '/about'], ['Contact', '/contact'], ['Membership', '/membership'], ['Creator dashboard', '/studio'], ['Support', '/help-desk']] },
+      { title: 'Baalvion Media', links: [['About', '/about'], ['How it works', '/how-it-works'], ['Standards', '/standards'], ['Contact', '/contact'], ['Membership', '/membership'], ['Creator dashboard', '/studio'], ['Support', '/help-desk']] },
       { title: 'Partner with us', links: inCategory('Partner programmes') },
       {
         title: 'Legal',

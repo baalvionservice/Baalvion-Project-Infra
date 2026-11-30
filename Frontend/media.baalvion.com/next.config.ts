@@ -5,6 +5,11 @@ import type { NextConfig } from 'next';
 // 'unsafe-eval'/ws breaks the client bundle in dev (nothing hydrates). Relax in dev only; prod stays strict.
 const isDev = process.env.NODE_ENV !== 'production';
 
+// Google Analytics hosts are allowed only in a build that has an analytics ID.
+const analytics = Boolean(process.env.NEXT_PUBLIC_GA_ID);
+const gaScript = analytics ? ' https://www.googletagmanager.com' : '';
+const gaConnect = analytics ? ' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com' : '';
+
 const securityHeaders = [
   { key: 'X-DNS-Prefetch-Control', value: 'on' },
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
@@ -23,11 +28,11 @@ const securityHeaders = [
     key: 'Content-Security-Policy',
     value: [
       "default-src 'self'",
-      `script-src 'self' 'unsafe-inline' https://apis.google.com${isDev ? " 'unsafe-eval'" : ''}`,
+      `script-src 'self' 'unsafe-inline' https://apis.google.com${gaScript}${isDev ? " 'unsafe-eval'" : ''}`,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "img-src 'self' data: blob: https://placehold.co https://images.unsplash.com https://picsum.photos https://fastly.picsum.photos",
+      `img-src 'self' data: blob: https://placehold.co https://images.unsplash.com https://picsum.photos https://fastly.picsum.photos${gaConnect}`,
       "font-src 'self' data: https://fonts.gstatic.com",
-      `connect-src 'self' https://api.baalvion.com wss://api.baalvion.com https://*.firebaseio.com https://*.googleapis.com${isDev ? ' ws://localhost:* ws://127.0.0.1:* http://localhost:* http://127.0.0.1:*' : ''}`,
+      `connect-src 'self' https://api.baalvion.com wss://api.baalvion.com https://*.firebaseio.com https://*.googleapis.com${gaConnect}${isDev ? ' ws://localhost:* ws://127.0.0.1:* http://localhost:* http://127.0.0.1:*' : ''}`,
       "frame-ancestors 'none'",
       "form-action 'self'",
       "base-uri 'self'",
@@ -74,22 +79,27 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: false,
   },
-  // Screens from the earlier product are replaced. Temporary redirects, so they can be reversed.
+  // Addresses from the earlier product. Public ones have moved for good; signed-in screens may return.
   async redirects() {
-    const moved: [string, string][] = [
-      // The login service emails these two paths; the query string is carried over.
-      ['/reset-password', '/auth/reset-password'],
-      ['/verify-email', '/auth/verify-email'],
-      ['/pricing', '/marketplace'],
-      ['/leaderboard', '/marketplace'],
-      ['/status', '/contact'],
-      ['/dashboard/:path*', '/account'],
-      ['/onboarding/:path*', '/account'],
-      ['/campaigns/:path*', '/account'],
-      ['/creator/:path*', '/marketplace'],
-      ['/admin/:path*', '/'],
+    const to = (permanent: boolean, moved: [string, string][]) =>
+      moved.map(([source, destination]) => ({ source, destination, permanent }));
+    return [
+      ...to(true, [
+        ['/pricing', '/marketplace'],
+        ['/leaderboard', '/marketplace'],
+        ['/status', '/contact'],
+        ['/campaigns/:path*', '/marketplace'],
+        ['/creator/:path*', '/marketplace'],
+      ]),
+      ...to(false, [
+        // The login service emails these two paths; the query string is carried over.
+        ['/reset-password', '/auth/reset-password'],
+        ['/verify-email', '/auth/verify-email'],
+        ['/dashboard/:path*', '/account'],
+        ['/onboarding/:path*', '/account'],
+        ['/admin/:path*', '/'],
+      ]),
     ];
-    return moved.map(([source, destination]) => ({ source, destination, permanent: false }));
   },
   async rewrites() {
     const authTarget =

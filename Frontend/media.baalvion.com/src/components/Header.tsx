@@ -54,7 +54,7 @@ const Header = () => {
                     Baalvion <span className="text-violet-400">Media</span>
                 </Link>
                 <nav aria-label="Main" className="mx-auto hidden items-center gap-7 text-sm font-medium text-zinc-300 lg:flex">
-                    <Link href="/marketplace" className={link} onMouseEnter={() => setOpen(null)}>Marketplace</Link>
+                    <Link href="/marketplace" className={link} onMouseEnter={() => setOpen(null)}>Services</Link>
                     {MENUS.map((menu) => (
                         <button
                             key={menu.name}
@@ -107,7 +107,7 @@ const Header = () => {
 
             {mobile && (
                 <nav aria-label="Mobile" className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-white/10 px-4 py-4 lg:hidden">
-                    <Link href="/marketplace" onClick={close} className="block py-3 font-semibold">Marketplace</Link>
+                    <Link href="/marketplace" onClick={close} className="block py-3 font-semibold">Services</Link>
                     {MENUS.map((menu) => (
                         <details key={menu.name} className="border-t border-white/10">
                             <summary className="cursor-pointer py-3 font-semibold">{menu.name}</summary>

@@ -1,5 +1,7 @@
 // Single source for Baalvion Media services and niches.
-// Flip `available` to true only once the team can actually deliver a service.
+// A service is open only once it has an entry in service-details.ts. Add one when the team can deliver it.
+
+import { SERVICE_DETAILS } from './service-details';
 
 export type Audience = 'creators' | 'brands';
 
@@ -26,6 +28,7 @@ export interface Category {
 }
 
 export const CATEGORY_LIST: Category[] = [
+  { name: 'Management', art: 'partners', pitch: 'A manager and a plan for your channel.', gradient: 'from-indigo-500 via-violet-700 to-slate-950' },
   { name: 'Channel growth', art: 'growth', pitch: 'Reviews and planning to help your channel move.', gradient: 'from-emerald-400 via-emerald-500 to-teal-800' },
   { name: 'Brand partnerships', art: 'brands', pitch: 'Sponsorships and creator campaigns in one place.', gradient: 'from-violet-500 via-violet-600 to-indigo-900' },
   { name: 'Production', art: 'production', pitch: 'Editing, thumbnails and channel design.', gradient: 'from-orange-400 via-rose-500 to-rose-900' },
@@ -48,9 +51,11 @@ const service = (
   summary: string,
   benefits: Benefit[],
   audience: Audience = 'creators',
-): Service => ({ slug, name, category, summary, benefits, audience, available: false });
+): Service => ({ slug, name, category, summary, benefits, audience, available: slug in SERVICE_DETAILS });
 
 export const SERVICES: Service[] = [
+  service('channel-management', 'Channel management', 'Management', 'A named manager works with you on planning, publishing, packaging and channel problems, under a written agreement.', ['Views', 'Subscribers', 'Income']),
+  service('rights-management', 'Rights management', 'Channel safety', 'Records of what you own, and cases for copied videos, claims and release requests, followed through to a result.', ['Security', 'Income']),
   service('channel-review', 'Channel review', 'Channel growth', 'A person goes through your titles, thumbnails, retention and upload rhythm, then sends a written action list.', ['Views', 'Watch time']),
   service('content-strategy', 'Content strategy', 'Channel growth', 'Plan formats, series and a publishing calendar around what your audience already watches.', ['Views', 'Subscribers']),
   service('thumbnail-design', 'Thumbnail and channel design', 'Production', 'Thumbnails, banners and a consistent visual identity for your channel.', ['Views', 'Subscribers']),

@@ -17,7 +17,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props) {
   const niche = find((await params).slug);
   if (!niche) return {};
-  return seo({ title: `${niche.name} creators`, description: niche.intro, path: `/niches/${niche.slug}` });
+  return seo({ title: `${niche.name} creators`, description: `${niche.intro} See what Baalvion Media looks at for ${niche.name.toLowerCase()} channels and how to apply.`, path: `/niches/${niche.slug}` });
 }
 
 export default async function NichePage({ params }: Props) {
@@ -26,10 +26,10 @@ export default async function NichePage({ params }: Props) {
 
   return (
     <main id="main-content" className="bg-[#121214] pb-16 text-white">
-      <PageIntro title={`${niche.name} creators`}>{niche.intro}</PageIntro>
+      <PageIntro title={`${niche.name} creators`} trail={[['Niches', '/niches'], [niche.name, `/niches/${niche.slug}`]]}>{niche.intro}</PageIntro>
       <div className="container mx-auto px-4 max-w-3xl py-10 md:px-6">
         <div className="rounded-3xl bg-white p-6 text-slate-900 md:p-8">
-        <h2 className="text-2xl text-slate-950">What we want to help with</h2>
+        <h2 className="text-2xl text-slate-950">What we look at with you</h2>
         <ul className="mt-6 max-w-2xl divide-y border-y">
           {niche.focus.map((item) => <li key={item} className="py-3 text-slate-700">{item}</li>)}
         </ul>

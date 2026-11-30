@@ -16,7 +16,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props) {
   const guide = find((await params).slug);
   if (!guide) return {};
-  return seo({ title: guide.title, description: guide.summary, path: `/guides/${guide.slug}` });
+  return seo({ title: guide.title, description: `${guide.summary} A free Baalvion Media guide for creators.`, path: `/guides/${guide.slug}` });
 }
 
 export default async function GuidePage({ params }: Props) {
@@ -24,7 +24,7 @@ export default async function GuidePage({ params }: Props) {
   if (!guide) notFound();
 
   return (
-    <Article title={guide.title} intro={guide.summary} sections={guide.sections}>
+    <Article title={guide.title} trail={[['Guides', '/guides'], [guide.title, `/guides/${guide.slug}`]]} intro={guide.summary} sections={guide.sections}>
       <p className="border-t pt-6 text-sm text-slate-600">
         General information, not legal advice. Platform rules change, so confirm with the official source:{' '}
         {guide.official.map(([name, url]) => (

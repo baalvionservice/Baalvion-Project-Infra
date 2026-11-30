@@ -31,6 +31,8 @@ const columns: { title: string; links: FooterLink[] }[] = [
         title: 'Company',
         links: [
             ['About', '/about'],
+            ['How it works', '/how-it-works'],
+            ['Standards', '/standards'],
             ['Guides', '/guides'],
             ['Support', '/help-desk'],
             ['Your data', '/my-data'],
@@ -59,7 +61,7 @@ const Footer = () => (
             <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-10 md:flex-row md:items-center">
                 <div>
                     <p className="font-headline text-3xl font-extrabold text-white">Baalvion Media</p>
-                    <p className="mt-2 text-sm">Help for creators and the brands that work with them. Services open one at a time.</p>
+                    <p className="mt-2 text-sm">Channel management, rights support and brand partnerships for creators.</p>
                 </div>
                 <Link href="/contact" className="self-start rounded-xl bg-white px-6 py-3 text-sm font-bold uppercase text-slate-950 hover:bg-zinc-200">
                     Ask for help

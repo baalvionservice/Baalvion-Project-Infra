@@ -12,7 +12,7 @@ export const metadata = seo({
 export default function GuidesPage() {
   return (
     <main id="main-content" className="bg-[#121214] pb-16 text-white">
-      <PageIntro title="Guides">Free help for creators. No sign-up needed.</PageIntro>
+      <PageIntro title="Guides" trail={[['Guides', '/guides']]}>Free help for creators. No sign-up needed.</PageIntro>
       <ul className="container mx-auto grid gap-4 px-4 pt-6 md:grid-cols-2 md:px-6">
         {GUIDES.map((guide) => (
           <li key={guide.slug}>

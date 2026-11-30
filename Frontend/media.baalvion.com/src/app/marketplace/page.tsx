@@ -5,8 +5,8 @@ import { generateMetadata as seo } from '@/lib/seo';
 import { BENEFITS, CATEGORIES, SERVICES } from '@/lib/media/content';
 
 export const metadata = seo({
-  title: 'Services marketplace',
-  description: 'Growth, production, brand partnership, translation, safety and music services from Baalvion Media.',
+  title: 'Services for creators and brands',
+  description: 'Channel management, rights and safety support, earnings statements and brand campaigns from Baalvion Media.',
   path: '/marketplace',
 });
 
@@ -19,12 +19,13 @@ const href = (params: Params) => {
 
 export default async function MarketplacePage({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
+  // Open services come first.
   const services = SERVICES.filter(
     (s) =>
       (!params.category || s.category === params.category) &&
       (!params.for || s.audience === params.for) &&
       (!params.benefit || s.benefits.some((b) => b === params.benefit)),
-  );
+  ).sort((a, b) => Number(b.available) - Number(a.available));
 
   const groups: { key: keyof Params; title: string; options: [string, string][] }[] = [
     { key: 'category', title: 'Service type', options: CATEGORIES.map((c) => [c, c]) },
@@ -34,7 +35,9 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
 
   return (
     <main id="main-content" className="bg-[#121214] pb-16 text-white">
-      <PageIntro title="Marketplace">Pick the services you want. Register interest to hear when each one opens.</PageIntro>
+      <PageIntro title="Services" trail={[['Services', '/marketplace']]}>
+        Ask for any open service. For those marked coming soon, you can register interest.
+      </PageIntro>
       <div className="container mx-auto flex flex-col gap-6 px-4 pt-8 md:px-6 lg:flex-row-reverse lg:items-start">
         <aside aria-label="Filters" className="rounded-3xl bg-[#222226] p-6 lg:sticky lg:top-24 lg:w-80 lg:shrink-0">
           <div className="flex items-center justify-between">

@@ -12,7 +12,7 @@ export const metadata = seo({
 export default function NichesPage() {
   return (
     <main id="main-content" className="bg-[#121214] pb-16 text-white">
-      <PageIntro title="Find your niche">
+      <PageIntro title="Find your niche" trail={[['Niches', '/niches']]}>
         {NICHES.length} niches so far. If yours is missing, you can still apply and tell us about it.
       </PageIntro>
       <div className="container mx-auto space-y-12 px-4 pt-8 md:px-6">

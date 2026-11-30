@@ -13,26 +13,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
+      changeFrequency: "weekly",
       priority: 1.0,
     },
   ];
-
-  // TODO: Add dynamic routes for campaigns and creators when database integration is complete
-  // Example:
-  // const campaigns = await db.campaigns.findAll();
-  // const campaignRoutes = campaigns.map(campaign => ({
-  //   url: `${baseUrl}/campaigns/${campaign.id}`,
-  //   lastModified: new Date(campaign.updatedAt),
-  //   changeFrequency: 'weekly',
-  //   priority: 0.7,
-  // }));
 
   const mediaRoutes: MetadataRoute.Sitemap = [
     "/marketplace",
     "/membership",
     "/about",
+    "/how-it-works",
+    "/standards",
     "/contact",
     "/brands",
     "/guides",

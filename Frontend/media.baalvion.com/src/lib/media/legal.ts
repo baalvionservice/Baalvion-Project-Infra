@@ -7,7 +7,8 @@ export interface LegalPage {
 }
 
 const operator = `Baalvion Media is operated by ${COMPANY.name} (CIN ${COMPANY.cin}), ${COMPANY.address}.`;
-const reach = 'Write to us through the contact page.';
+const reach = `Write to ${COMPANY.email} or use the contact page.`;
+const analytics = Boolean(process.env.NEXT_PUBLIC_GA_ID);
 
 export const LEGAL_PAGES: LegalPage[] = [
   {
@@ -26,12 +27,15 @@ export const LEGAL_PAGES: LegalPage[] = [
       ['Connected platform accounts', [
         'When you add a YouTube channel, we may show you and our staff its public subscriber, view and video counts, read through YouTube API Services. We hold these figures for a few hours only and do not store them.',
         'Private channel statistics are not connected. Verifying a YouTube channel reads its ID and name once, with read-only permission; the access token is then discarded.',
-        'Before it opens, this policy will list each permission requested, what we read, why, and how long we keep it. Connection will use the platform’s official sign-in, and you will be able to disconnect and ask for deletion at any time.',
+        'Any connection uses the platform’s official sign-in. If we later ask to read more, this policy will first list each permission, what we read, why, and how long we keep it.',
         'Baalvion Media uses YouTube API Services. By using that feature you also agree to the YouTube Terms of Service at https://www.youtube.com/t/terms. Google’s privacy policy is at http://www.google.com/policies/privacy.',
         'You can remove our access at any time on Google’s security settings page, https://security.google.com/settings/security/permissions, as well as by asking us to delete your data.',
         'Deleting data held by us does not affect any data stored by YouTube.',
         'Our use of information received from Google APIs follows the Google API Services User Data Policy, including its Limited Use requirements.',
       ]],
+      ...(analytics
+        ? [['Analytics', ['If you allow it, Google Analytics counts visits to our public pages and receives technical data about your browser. It is not loaded on sign-in or account pages, or if you do not allow it.']] as [string, string[]]]
+        : []),
       ['Who else receives it', [
         'Providers that host the service and send email act on our behalf.',
         'We do not sell your personal data.',
@@ -63,7 +67,9 @@ export const LEGAL_PAGES: LegalPage[] = [
         'A sign-in cookie (baalvion_refresh) keeps you logged in. It cannot be read by page scripts.',
         'A setup cookie (baalvion_onboarded) remembers whether you finished account setup, for seven days.',
       ]],
-      ['Advertising and tracking', ['These public pages set no advertising or analytics cookies. This policy will change before any are added.']],
+      ['Advertising and tracking', analytics
+        ? ['We set no advertising cookies. Google Analytics cookies are set only if you choose “Allow”. Your choice is remembered in your browser; clear this site’s data to be asked again.']
+        : ['These public pages set no advertising or analytics cookies. This policy will change before any are added.']],
       ['Control', ['You can delete or block cookies in your browser. Signing in will not work without the sign-in cookie.']],
     ],
   },

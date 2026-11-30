@@ -1,43 +1,46 @@
 import { EnquiryForm } from '@/components/media/EnquiryForm';
 import { PageIntro } from '@/components/media/PageIntro';
 import { ServiceCard } from '@/components/media/ServiceCard';
+import { Actions, Block, Points, Steps } from '@/components/media/Sections';
 import { generateMetadata as seo } from '@/lib/seo';
 import { SERVICES } from '@/lib/media/content';
+import { BRAND_STEPS, type Point } from '@/lib/media/story';
 
 export const metadata = seo({
   title: 'For brands',
-  description: 'Plan creator campaigns with clear briefs, approvals and disclosure.',
+  description: 'Run creator campaigns with a reviewed brief, creators who choose to take part, approvals on record and clear disclosure.',
   path: '/brands',
 });
 
-const steps = [
-  ['Brief', 'Goals, deliverables, dates, budget and how the content may be used.'],
-  ['Shortlist', 'Creators who fit, each of whom can accept or decline.'],
-  ['Approve', 'Review deliverables, with sponsorship clearly disclosed.'],
+const protections: Point[] = [
+  ['Creators who opted in', 'You only see creators who agreed to be listed.'],
+  ['Disclosure required', 'Paid content must say it is paid, using the platform’s own setting too.'],
+  ['Approvals on record', 'Each deliverable is submitted and reviewed in your dashboard.'],
+  ['No result guarantees', 'We do not promise views or sales, and we do not buy engagement.'],
 ];
 
 export default function BrandsPage() {
   return (
     <main id="main-content" className="bg-[#121214] pb-16 text-white">
-      <PageIntro title="For brands">Work with creators on written terms, with approvals on record.</PageIntro>
-      <div className="container mx-auto space-y-10 px-4 pt-6 md:px-6">
-        <ol className="grid gap-4 md:grid-cols-3">
-          {steps.map(([title, text], index) => (
-            <li key={title} className="rounded-3xl bg-[#1d1d20] p-8">
-              <p className="font-headline text-5xl font-extrabold text-violet-400">{index + 1}</p>
-              <h2 className="mt-3 text-2xl">{title}</h2>
-              <p className="mt-2 text-zinc-400">{text}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="grid content-start gap-4">
-            {SERVICES.filter((s) => s.audience === 'brands').map((s) => <ServiceCard key={s.slug} service={s} />)}
-          </div>
-          <div className="self-start rounded-3xl bg-white p-6 text-slate-900 md:p-8">
-            <h2 className="mb-5 text-2xl">Tell us about your campaign</h2>
-            <EnquiryForm type="service" topic="Brand campaign" />
-          </div>
+      <PageIntro title="Creator campaigns for brands" trail={[['For brands', '/brands']]}>
+        Send a clear brief, work with creators who want the job and approve what goes out.
+      </PageIntro>
+      <div className="flex justify-center">
+        <Actions primary={['Register your brand', '/auth/signup/brand']} secondary={['Talk to us first', '#enquiry']} />
+      </div>
+      <Block id="steps" title="How a campaign runs">
+        <Steps steps={BRAND_STEPS} />
+      </Block>
+      <Block id="protect" title="What protects your brand" intro="Fees and payment terms are agreed with you in writing. No payment is taken on this website.">
+        <Points points={protections} columns={4} />
+      </Block>
+      <div className="container mx-auto grid gap-4 px-4 py-12 md:grid-cols-2 md:px-6">
+        <div className="grid content-start gap-4">
+          {SERVICES.filter((s) => s.audience === 'brands').map((s) => <ServiceCard key={s.slug} service={s} />)}
+        </div>
+        <div id="enquiry" className="scroll-mt-24 self-start rounded-3xl bg-white p-6 text-slate-900 md:p-8">
+          <h2 className="mb-5 text-2xl">Tell us about your campaign</h2>
+          <EnquiryForm type="service" topic="Brand campaign" />
         </div>
       </div>
     </main>
