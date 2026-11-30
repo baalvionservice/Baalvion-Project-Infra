@@ -19,8 +19,8 @@ S3-compatible bucket.
 ## Before the first deploy
 
 1. **DNS:** `ai.baalvion.com` and `api.ai.baalvion.com` to the server.
-2. **Bucket:** private, with a rule allowing `GET` from `https://ai.baalvion.com` (browsers load
-   media from signed links). Note its origin for `MEDIA_ORIGINS`.
+2. **Bucket:** private, with a CORS rule allowing `GET` from `https://ai.baalvion.com` (browsers
+   load media from signed links, and the 3D viewer reads the file by script). Note its origin for `MEDIA_ORIGINS`.
 3. **Secrets:** copy `deploy/ai.env.example` to `ai.env`, mode 600. `JWT_PUBLIC_KEY` goes on **one
    line**, with `\n` where the key breaks; Docker rejects the file otherwise. Generate `SECRETS_KEY` with
    `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` and store a copy
@@ -56,8 +56,9 @@ docker run --rm --network $PLATFORM_NETWORK --env-file ai-owner.env baalvion-ai-
 psql -v role=ai_app -v schema=ai -v password="$AI_DB_PASSWORD" -f db/roles.sql
 ```
 
-Later releases: back up the `ai` schema, then run only the migrate step. Migrations 001 to 017 only
-add; none drops or rewrites customer data.
+Later releases: back up first (`DATABASE_URL=… scripts/backup.sh <dir>`), then run only the migrate
+step. Migrations 001 to 025 add tables and columns and widen two status checks; none drops or
+rewrites customer data. `scripts/restore.sh` restores into an empty database only.
 
 ## Start
 
@@ -86,6 +87,15 @@ will throttle everyone together.
 Load check, read-only: `BASE_URL=… TOKEN=… node scripts/load-test.js 20 30` (raise
 `RATE_LIMIT_IP_PER_MIN` for the test, then restore it).
 
+## Order for this release
+
+1. auth-service and auth-gateway (new sign-in routes), then the AI service and worker, then the
+   website. A newer website against an older gateway only hides the Google button.
+2. The service image now installs `ffmpeg`; rebuild it. Video work needs spare CPU and disk in
+   `/tmp` (a source video plus its clips).
+3. New settings are all optional and listed in `deploy/ai.env.example`: provider keys, PayPal,
+   social apps, `LINKEDIN_VERSION`, `MESHY_OUTPUT_HOSTS`.
+
 ## Roll back
 
 1. Keep the previous image tags. Start compose again with them.
@@ -97,6 +107,9 @@ Load check, read-only: `BASE_URL=… TOKEN=… node scripts/load-test.js 20 30` 
 
 ## Monitoring still to set up
 
-Health probe and alert on `/health/ready`; alert on log events `provider.account_blocked`,
-`generation.internal_error`, `upload.scan_failed`, `upload.malware_refused`; daily check that Admin
-shows the ledger agreeing; database and bucket backups with a tested restore; error tracking.
+Run `node scripts/check.js` from cron or a monitor and alert when it exits 1: it checks the service,
+the worker's heartbeat, stuck generations, overdue publishing and failing payment notifications.
+Also alert on log events `provider.account_blocked`, `generation.internal_error`,
+`upload.scan_failed`, `upload.malware_refused`, `publish.internal_error`,
+`moderation.classifier_unavailable`; daily check that Admin shows the ledger agreeing; schedule
+`scripts/backup.sh` and copy its output off the server; error tracking.

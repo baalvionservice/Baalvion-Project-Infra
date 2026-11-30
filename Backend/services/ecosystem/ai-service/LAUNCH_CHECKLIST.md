@@ -23,8 +23,8 @@ server's environment file.
 | 10 | Monthly credits per plan | PENDING |
 | 11 | Credit pack prices | PENDING |
 | 12 | Kling video model: launch or not | PENDING |
-| 13 | International payments | PENDING |
-| 14 | Google sign-in | PENDING |
+| 13 | PayPal account and keys, dollar pack prices, accountant's view on dollar invoices | WAITING ON OWNER |
+| 14 | Google OAuth client and keys ([KEYS.md](KEYS.md)); review of the sign-in code change | WAITING ON OWNER |
 | 15 | Staff list and roles | PENDING |
 | 16 | Go-ahead to push and deploy | PENDING |
 | 17 | DNS for ai.baalvion.com and api.ai.baalvion.com | PENDING |
@@ -40,6 +40,9 @@ server's environment file.
 | 26 | Backups with a tested restore, and monitoring ([PRODUCTION_DEPLOYMENT.md](PRODUCTION_DEPLOYMENT.md)) | PENDING |
 | 27 | Merge the verification fixes; rebuild and deploy every site that uses the shared sign-in code (`@baalvion/auth-sdk`) | PENDING |
 | 28 | Sign in with the owner's own account on staging and check the admin console | PENDING |
+| 29 | Rebuild both images (the service image now includes ffmpeg) and run migrations 018 to 025 | PENDING |
+| 30 | Schedule `scripts/backup.sh` and `scripts/check.js` on the server | PENDING |
+| 31 | One writing provider key, so captions and translation work | WAITING ON OWNER |
 
 Items 18 to 20 were added with the provider gateway. **Do item 18 together with item 1**: without a
 provider's written permission its models can be tested by staff but not offered to customers. At

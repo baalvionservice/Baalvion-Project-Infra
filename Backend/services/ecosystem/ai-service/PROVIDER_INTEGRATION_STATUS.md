@@ -8,12 +8,15 @@ only after an authorised real API call succeeds; no credentials exist on this ma
 | fal.ai | `providers/fal.js` | 16 | yes | **not run** | missing | off / off |
 | Replicate | `providers/replicate.js` | 3 | yes | **not run** | missing | off / off |
 | Runware | `providers/runware.js` | 5 | yes | **not run** | missing | off / off |
-| OpenAI | `providers/openai.js` | 4 | yes | **not run** | missing | off / off |
-| Google AI | `providers/google.js` | 5 | yes | **not run** | missing | off / off |
+| OpenAI | `providers/openai.js` | 6 | yes | **not run** | missing | off / off |
+| Google AI | `providers/google.js` | 7 | yes | **not run** | missing | off / off |
 | Runway | `providers/runway.js` | 4 | yes | **not run** | missing | off / off |
 | Stability AI | `providers/stability.js` | 8 | yes | **not run** | missing | off / off |
 | Black Forest Labs | `providers/bfl.js` | 3 | yes | **not run** | missing | off / off |
 | ElevenLabs | `providers/elevenlabs.js` | 5 | yes | **not run** | missing | off / off |
+| Anthropic | `providers/anthropic.js` | 1 | yes | **not run** | missing | off / off |
+| Meshy | `providers/meshy.js` | 1 | yes | **not run** | missing | off / off |
+| Deepgram | `providers/deepgram.js` | 2 | yes | **not run** | missing | off / off |
 
 ## The six added on 2026-11-30
 
@@ -33,6 +36,22 @@ first real run:
 - **Stability AI:** input images are limited to 9 MB here.
 - **Black Forest Labs:** prices come from release notes, not the pricing table.
 - **ElevenLabs:** only one default voice id is documented; add others from the account.
+
+## Writing models and three more providers (2026-11-30)
+
+Terms not read for any of these.
+
+- **Writing models** (Claude Opus 5.5, GPT-6.1 Sol, GPT-6 Luna, Gemini 3.8 Flash, Gemini 3.1
+  Flash-Lite): priced per token from each company's pricing page. The quote assumes the longest
+  reply allowed; the charge uses what was counted. Gemini 3.8 Flash's price doubles on 1 January
+  2027 and must be updated in Admin -> Models. Claude requests use the official SDK with the
+  server-side refusal fallback.
+- **Meshy:** no dollar price per credit is published. The download host is assumed
+  (`assets.meshy.ai`); add others with `MESHY_OUTPUT_HOSTS`.
+- **Deepgram:** only one voice id is documented. No per-minute price found for pre-recorded
+  speech to text.
+- **Not added:** Luma (its documentation says it is out of date) and Ideogram (the endpoint
+  documented is marked legacy).
 
 ## Read this before enabling anyone: the terms
 

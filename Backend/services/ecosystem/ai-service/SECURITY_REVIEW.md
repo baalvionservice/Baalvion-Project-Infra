@@ -61,11 +61,27 @@ disk, and a session race that signed customers out. A signed file link opens for
 until it expires; altered links are refused. Staff role removal can lag by up to 15 minutes.
 Not a penetration test.
 
+## Added with the directive features (2026-11-30)
+
+- **Social tokens** are encrypted, never returned by any route, and deleted on disconnect, team
+  deletion and account erasure. A sign-in state value is stored hashed and works once.
+- **A post that may have gone out is never sent again** without the person asking.
+- **Video tools** read customer files only as the container they were recognised as, with network
+  protocols off, so a crafted file cannot make the server fetch an address.
+- **API keys** now carry permissions and an optional monthly limit, checked inside the same
+  transaction that reserves credits.
+- **Signed files** may be read by script from our own site only (needed by the 3D viewer). The
+  web policy now allows WebAssembly (`wasm-unsafe-eval`), not JavaScript eval.
+- **Shared sign-in change, needs review:** linking a Google sign-in to an account whose email was
+  never verified now voids its password and sessions. Before this, someone could register another
+  person's address and keep access after that person arrived through Google. This applies to every
+  site using auth-service social sign-in once deployed.
+
 ## Open
 
 Before launch:
 
-1. **No content classifier.** The term list and reports are the only checks of our own.
+1. **The content classifier is off.** It uses OpenAI's moderation check and needs that key.
 2. **Malware scanning is not running.** Needs a clamd service and `SCANNER=clamav`.
 3. **Video and audio keep their metadata**; only images are cleaned.
 4. **IP rate limit.** Set `TRUST_PROXY_HOPS` for the real proxy chain and confirm `seenClientIp` in

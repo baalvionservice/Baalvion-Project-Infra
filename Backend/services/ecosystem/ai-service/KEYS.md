@@ -33,21 +33,25 @@ pay for credits they cannot use. Nothing in the code stops this.
 
 ## AI providers
 
-Nine have connectors. Only fal.ai is needed to launch.
+Twelve have connectors. Only fal.ai is needed to launch; add one writing provider for captions and
+translation.
 
 | Provider | Models listed | Setting | Priced |
 |---|---|---|---|
 | fal.ai | 16 (image, video, audio, 3D) | `FAL_KEY`; `FAL_BILLING_KEY` optional | 13 |
 | Replicate | 3 image | `REPLICATE_API_TOKEN` | 3 |
 | Runware | 5 image | `RUNWARE_API_KEY` | 5 |
-| OpenAI | 4 (image, editing, transcription) | `OPENAI_API_KEY` | none |
-| Google AI | 5 (image, editing, video, speech) | `GEMINI_API_KEY` | 2 |
+| OpenAI | 6 (writing, image, editing, transcription) | `OPENAI_API_KEY` | 2 |
+| Google AI | 7 (writing, image, editing, video, speech) | `GEMINI_API_KEY` | 4 |
 | Runway | 4 (video, image) | `RUNWAY_API_KEY` | 4 |
 | Stability AI | 8 (image, editing, upscale, audio, 3D) | `STABILITY_API_KEY` | 8 |
 | Black Forest Labs | 3 image | `BFL_API_KEY` | 3 |
 | ElevenLabs | 5 (speech, sound, music, transcription) | `ELEVENLABS_API_KEY` | 4 |
+| Anthropic | 1 (writing) | `ANTHROPIC_API_KEY` | 1 |
+| Meshy | 1 (3D) | `MESHY_API_KEY` | none |
+| Deepgram | 2 (speech to text, text to speech) | `DEEPGRAM_API_KEY` | 1 |
 
-Models from the six added on 2026-11-30 start **switched off**. A model with no price is one whose
+Models from the nine added on 2026-11-30 start **switched off**. A model with no price is one whose
 provider publishes no price per image, clip or second; after a test run, set a credit price in
 **Admin → Models**.
 
@@ -64,6 +68,42 @@ card lists what is left:
 4. Each model must also be switched on, priced and licence-reviewed.
 
 Before customers use a new provider, check the privacy policy covers sending their content to it.
+
+## International payments (PayPal)
+
+`PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`, and `PAYPAL_MODE` (`sandbox` until
+you are ready, then `live`). In PayPal add a webhook to `https://api.ai.baalvion.com/v1/webhooks/paypal`
+for *Checkout order approved*, *Payment capture completed*, *refunded* and *reversed*. Then set a
+dollar price per pack in **Admin → Plans & pricing** (in cents; empty means not sold abroad). Ask
+your accountant how dollar sales are invoiced before going live.
+
+## Social platforms
+
+For each of Instagram, Facebook, YouTube, TikTok, LinkedIn, X and Pinterest: create an app with the
+platform, then paste its client id and secret in **Admin → Social platforms** (or
+`INSTAGRAM_CLIENT_ID` and so on). Register the redirect address shown there:
+`https://ai.baalvion.com/dashboard/social/callback`.
+
+1. Switch on *Staff may connect for testing*, connect your own account, publish a test post.
+2. Apply for the platform's app review.
+3. Record the approval reference and **Open to customers**.
+
+Posting through X is a paid product. Instagram, Facebook and Pinterest fetch files from us, so file
+storage must have public HTTPS links (S3 or R2). TikTok's calls were not read from TikTok's own
+pages; expect corrections on the first run.
+
+## Google sign-in
+
+In Google Cloud create an OAuth client with the redirect
+`https://ai.baalvion.com/auth-bff/auth/oauth/google/callback`. Set on **auth-service**:
+`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` and
+`OAUTH_GATEWAY_APP_ORIGINS=https://ai.baalvion.com`. Deploy the auth-gateway before the website.
+The button appears by itself once the keys work.
+
+## Automatic content check
+
+Needs only the OpenAI key (the check itself is free). Switch on in **Admin → Settings**. Say in the
+privacy policy that content is sent to OpenAI for checking before you do.
 
 ## Server and storage
 

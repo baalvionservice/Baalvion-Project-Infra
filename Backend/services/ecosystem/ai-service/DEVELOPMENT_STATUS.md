@@ -1,15 +1,16 @@
 # Baalvion AI — development status
 
-Last updated 2026-11-30 (real-user verification). Branch `fix/ai-real-user-verification` (on top of
-`feat/ai-platform-internal`, `fix/ai-service-phase-a-security`, `feat/ai-multi-provider-gateway` and
-`feat/ai-baalvion-platform`). Local only: not pushed, not deployed.
+Last updated 2026-11-30 (directive features). Branch `feat/ai-admin-ops-and-launch`, the top of a
+stack of local branches. Local only: not pushed, not deployed.
 
-**Not launched and not ready to launch.** No AI provider, payment gateway or social platform has
+**Not launched and not ready to launch.** No AI provider, payment company or social platform has
 ever been called with real credentials.
 
 **Owner rules:** nothing goes live until the whole platform is complete to production standard.
-Design bar: a funded AI company, not a template. External integrations are deliberately deferred
-(owner, 2026-11-30).
+Design bar: a funded AI company, not a template.
+
+What is done and not done, line by line against the master directive:
+[DIRECTIVE_CHECKLIST.md](DIRECTIVE_CHECKLIST.md).
 
 See also [roadmap](PRODUCT_ROADMAP.md), [security review](SECURITY_REVIEW.md),
 [launch checklist](LAUNCH_CHECKLIST.md), [deployment](PRODUCTION_DEPLOYMENT.md),
@@ -32,6 +33,7 @@ See also [roadmap](PRODUCT_ROADMAP.md), [security review](SECURITY_REVIEW.md),
 
 ## Built but never run against the real thing
 
+- **Social platforms, PayPal, Google sign-in and the content check:** stand-ins only.
 - **AI providers:** no generation has run. Workflows with AI steps refuse to start until a model is
   connected.
 - **Razorpay:** coded, never called, not even in test mode.
@@ -39,18 +41,36 @@ See also [roadmap](PRODUCT_ROADMAP.md), [security review](SECURITY_REVIEW.md),
 - **S3 storage:** the code path is not exercised; everything was tested on local disk.
 - **Webhooks from providers:** signature checks tested with generated keys only.
 
-## Ready for a future connection
+## Directive features (2026-11-30)
 
-| Integration | Where it plugs in | Until then |
-|---|---|---|
-| More AI providers | `providers/<name>.js` plus registry rows | Provider listed as "No adapter yet" |
-| Social publishing | `social/platforms.js` `PUBLISHERS` (connect, publish); `posts.releaseDue` marks posts due | Posts are handed to the customer to publish and mark done |
-| Social analytics | Nothing built: no data source | No analytics page, no numbers |
-| AI captions, hashtags, translation | A text model task in the registry | Templates, brand text and hashtag sets |
-| Malware scanner | `SCANNER=clamav` | Files recorded `not_scanned` |
-| Content classifier | `service/moderation.js` | Staff term list and reports |
-| Email (invites, receipts, finished jobs) | notification-service | Invite links are copied by hand; in-app notifications |
-| Benchmarks | `models.quality_score` and `quality_source` | Quality ranked by catalogue tier, and says so |
+Built after the owner asked for everything in the directive, one branch per area:
+
+| Branch | Added |
+|---|---|
+| `feat/ai-text-and-copy` | Writing models (Claude, OpenAI, Google), captions to translation, optional content check |
+| `feat/ai-social-publishing` | Sign-in, publishing, retries and figures for seven platforms |
+| `feat/ai-workflows-advanced` | Conditions, schedules, writing, publishing and video steps; clip cutting |
+| `feat/ai-developer-platform` | Key permissions and limits, workspace API, JavaScript and Python files |
+| `feat/ai-studio-editing` | 3D viewer, mask painter, earlier prompts, batch, Report, screen gaps |
+| `feat/ai-signin-and-international` | Google sign-in through the gateway; PayPal dollar packs |
+| `feat/ai-more-media-providers` | Meshy and Deepgram |
+| `feat/ai-admin-ops-and-launch` | Staff view of keys, worker heartbeat, backup scripts, brand accounts, fixes |
+
+### Found by the real-browser check and fixed
+
+- The 3D viewer could not load a model (no CORS header on signed files; WebAssembly blocked).
+- The Writing page showed an error, not "no model is connected", when writing models were off.
+
+### How it was checked
+
+- Real browser, real sign-in, on the laptop: 14 checks of the new screens, and the earlier library,
+  social, workflow, team, isolation, cross-team and layout checks re-run.
+- The earlier "delete my data" browser step was not repeated: it needs email logging, which is off.
+  Its automated tests pass.
+- Google sign-in was tested only against stand-ins, through a second gateway on port 3199; the
+  gateway already running was not restarted.
+- Backup and restore were rehearsed on the test schema in a throwaway database.
+- Migrations 018 to 025 were applied to the local development database.
 
 ## Six more providers (2026-11-30, branch `feat/ai-more-providers`)
 
@@ -152,24 +172,14 @@ account. The Docker images were not rebuilt after these fixes. No load test with
 
 ## Known gaps
 
-- No Report button on any customer screen. The API and the staff queue work.
+- One account per platform on a post.
+- Long-video highlights are not detected; captions are not burned into video.
+- No AI video-editing models.
+- No single sign-on, referrals, blog or other languages; marketing pages do not describe the newer
+  features.
+- Dollar sales are not in the rupee revenue totals; no dollar subscriptions.
 - Removing a staff role takes effect when the person's session next renews (up to 15 minutes).
-  Suspending an account is immediate.
-- Choosing "Create an account" from an invitation does not carry the invitation along; the link has
-  to be opened again after verifying (from reading the code).
-- Projects cannot be renamed on screen.
-- If the account request fails (seen once, when the rate limit was hit), a page can keep showing
-  placeholders instead of an error.
-- `/api/v1` has no workspace, brand, post or workflow endpoints; those are web only.
-- API keys have no per-key spend limit or scopes.
-- Workflows are a straight line: no branches, loops or schedules.
-- The publishing calendar has month view only, and drag-to-reschedule needs a mouse.
-- Queues cannot be edited in the web app (delete and recreate).
-- No in-app 3D viewer, mask painter, prompt history, video trimming or clip extraction.
-- No music generation (no licensed provider chosen).
-- Google sign-in, international payments, referrals, blog: not built.
-- Only the English language.
-- The public marketing pages do not yet describe brands, publishing, teams or workflows.
+- The Docker images have not been rebuilt since these changes.
 
 ## Decisions needed from the owner
 
