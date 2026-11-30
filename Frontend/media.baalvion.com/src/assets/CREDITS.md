@@ -15,3 +15,6 @@ the site must never say or imply that they are. Replace them with our own photog
 | creator-camera | 9969Z0OHVX |
 | planning | Y01VDYAX63 |
 | videographer | OQT16Q7SG7 |
+| camera-rig | PDNKBKWJFI |
+| filming | WCBSZOLB8B |
+| microphone | IQVHQYS3GL |

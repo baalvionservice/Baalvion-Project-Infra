@@ -5,6 +5,9 @@ import cityPhotographer from '@/assets/photos/city-photographer.webp';
 import creatorCamera from '@/assets/photos/creator-camera.webp';
 import planning from '@/assets/photos/planning.webp';
 import videographer from '@/assets/photos/videographer.webp';
+import cameraRig from '@/assets/photos/camera-rig.webp';
+import filming from '@/assets/photos/filming.webp';
+import microphone from '@/assets/photos/microphone.webp';
 import creatorDesk from '@/assets/photos/creator-desk.webp';
 import creatorMic from '@/assets/photos/creator-mic.webp';
 import crew from '@/assets/photos/crew.webp';
@@ -25,4 +28,7 @@ export const PHOTOS = {
   creatorCamera: { src: creatorCamera, alt: 'A woman raising a camera to take a picture' },
   planning: { src: planning, alt: 'Two people going through written plans beside their laptops' },
   videographer: { src: videographer, alt: 'A videographer lining up a professional camera' },
+  cameraRig: { src: cameraRig, alt: 'A camera on a tripod in a bright studio' },
+  filming: { src: filming, alt: 'A man filming with a handheld camera' },
+  microphone: { src: microphone, alt: 'A studio microphone beside recording equipment' },
 } satisfies Record<string, Picture>;

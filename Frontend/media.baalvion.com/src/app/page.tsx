@@ -1,13 +1,12 @@
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
-import { CategoryArt } from '@/components/media/CategoryArt';
-import { CategoryTile } from '@/components/media/CategoryTile';
+import { SolutionIndex } from '@/components/media/SolutionIndex';
+import { wrap } from '@/components/media/Enterprise';
 import { EnquiryForm } from '@/components/media/EnquiryForm';
 import { Photo } from '@/components/media/Photo';
 import { PHOTOS } from '@/lib/media/photos';
 import { Partnerships } from '@/components/media/Partnerships';
 import { Actions, Block, NetworkFigures, Points, Questions, Steps } from '@/components/media/Sections';
-import { CATEGORY_LIST, FEATURED_NICHES, NICHES } from '@/lib/media/content';
+import { FEATURED_NICHES, NICHES } from '@/lib/media/content';
 import { CREATOR_BENEFITS, FAQS, JOINING_STEPS, MONEY_RULES, WHAT_WE_DO } from '@/lib/media/story';
 
 export default function HomePage() {
@@ -15,9 +14,10 @@ export default function HomePage() {
     <main id="main-content" className="bg-[#121214] pb-4 text-white">
       <div className="px-3 md:px-4">
         <section className="relative overflow-hidden rounded-3xl bg-[radial-gradient(120%_120%_at_85%_10%,#7c3aed_0%,#3b1d8f_35%,#17102e_70%)] px-6 py-20 md:px-14 md:py-28">
-          <CategoryArt art="production" className="absolute -right-6 top-6 h-48 w-48 rotate-12 opacity-30 lg:right-20 lg:top-14 lg:h-72 lg:w-72 lg:opacity-90" />
-          <CategoryArt art="growth" className="absolute bottom-6 right-4 hidden h-48 w-48 -rotate-6 opacity-70 lg:block" />
-          <div className="relative max-w-3xl">
+          <div className="absolute inset-y-14 right-10 hidden w-[36%] lg:block">
+            <Photo picture={PHOTOS.videographer} className="h-full !rounded-none" sizes="36vw" priority />
+          </div>
+          <div className="relative max-w-3xl lg:max-w-[56%]">
             <h1 className="text-4xl leading-tight tracking-tight md:text-6xl">Channel management and brand partnerships for creators</h1>
             <p className="mt-6 max-w-2xl text-lg text-zinc-200">
               Baalvion Media helps creators run their channels, protect their work, understand their earnings and work with brands, on terms written down before anything starts.
@@ -55,16 +55,11 @@ export default function HomePage() {
         <Points points={MONEY_RULES} columns={4} />
       </Block>
 
-      <section aria-labelledby="services" className="px-3 py-12 md:px-4">
-        <h2 id="services" className="mb-8 px-3 text-3xl md:text-4xl">Services</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {CATEGORY_LIST.map((category) => <CategoryTile key={category.name} category={category} />)}
-          <Link href="/marketplace" className="flex min-h-[22rem] flex-col items-start justify-between rounded-3xl bg-black p-7 hover:bg-zinc-900">
-            <span className="font-headline text-3xl font-bold leading-tight">All services</span>
-            <span className="grid h-14 w-14 place-items-center self-end rounded-full bg-primary" aria-hidden="true">
-              <ArrowUpRight className="h-6 w-6" />
-            </span>
-          </Link>
+      <section aria-labelledby="services" className="bg-white py-20 text-slate-900">
+        <div className={wrap}>
+          <h2 id="services" className="text-3xl md:text-5xl">Our services</h2>
+          <p className="mb-10 mt-4 max-w-xl text-slate-600">Eleven practice areas for creators, brands and rights holders.</p>
+          <SolutionIndex heading="h3" />
         </div>
       </section>
 

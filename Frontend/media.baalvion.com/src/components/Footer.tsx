@@ -3,6 +3,7 @@ import React from 'react'
 import { CATEGORY_LIST, NICHES, SERVICES } from '@/lib/media/content'
 import { COMPANY } from '@/lib/media/company'
 import { LEGAL_PAGES } from '@/lib/media/legal'
+import { solutionPath } from '@/lib/media/solutions'
 
 type FooterLink = [name: string, href: string]
 
@@ -13,7 +14,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
             ['Creator membership', '/membership'],
             ['Creator dashboard', '/studio'],
             ['All services', '/marketplace'],
-            ['Services for creators', '/marketplace?for=creators'],
+            ['Channel management', '/solutions/channel-management'],
             ['Creator sign up', '/auth/signup/creator'],
         ],
     },
@@ -24,7 +25,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
             ['Catalog owners', '/business'],
             ['Brand dashboard', '/brand-hub'],
             ['Influencer campaigns', '/marketplace/influencer-campaigns'],
-            ['Services for brands', '/marketplace?for=brands'],
+            ['Services for brands', '/solutions/brand-partnerships'],
             ['Brand sign up', '/auth/signup/brand'],
         ],
     },
@@ -94,7 +95,7 @@ const Footer = () => (
             <div className="mt-6 grid grid-cols-2 gap-10 md:grid-cols-3 xl:grid-cols-5">
                 {CATEGORY_LIST.map((category) => (
                     <nav key={category.name} aria-label={category.name}>
-                        <Link href={`/marketplace?category=${encodeURIComponent(category.name)}`} className={`${heading} hover:text-violet-400`}>
+                        <Link href={solutionPath(category.name)} className={`${heading} hover:text-violet-400`}>
                             {category.name}
                         </Link>
                         <Links links={SERVICES.filter((s) => s.category === category.name).map((s) => [s.name, `/marketplace/${s.slug}`])} />

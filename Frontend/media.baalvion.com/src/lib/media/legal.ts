@@ -50,7 +50,7 @@ export const LEGAL_PAGES: LegalPage[] = [
     title: 'Terms of use',
     sections: [
       ['Who you are dealing with', [operator]],
-      ['Services', ['A service marked “Coming soon” is not on sale. Registering interest or applying creates no contract and costs nothing.', 'Paid work starts only after scope, fees and rights are agreed in writing.']],
+      ['Services', ['Sending an enquiry or an application creates no contract and costs nothing.', 'Paid work starts only after scope, fees and rights are agreed in writing.']],
       ['Platform terms', ['Baalvion Media uses YouTube API Services. By using features that connect to YouTube, you agree to be bound by the YouTube Terms of Service at https://www.youtube.com/t/terms. Other platforms’ terms apply to their features.']],
       ['No promised results', ['We do not guarantee views, subscribers, sales, income or the outcome of any platform appeal.']],
       ['Your responsibilities', ['Give accurate information, use only content you have the right to use, and follow the rules of each platform you publish on.']],

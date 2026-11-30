@@ -1,6 +1,6 @@
 import { EnquiryForm } from '@/components/media/EnquiryForm';
 import { PageIntro } from '@/components/media/PageIntro';
-import { ServiceCard } from '@/components/media/ServiceCard';
+import { ServiceEntry } from '@/components/media/Enterprise';
 import { Actions, Block, Points, Steps } from '@/components/media/Sections';
 import { Photo } from '@/components/media/Photo';
 import { PHOTOS } from '@/lib/media/photos';
@@ -40,8 +40,8 @@ export default function BrandsPage() {
         <Points points={protections} columns={4} />
       </Block>
       <div className="container mx-auto grid gap-4 px-4 py-12 md:grid-cols-2 md:px-6">
-        <div className="grid content-start gap-4">
-          {SERVICES.filter((s) => s.audience === 'brands').map((s) => <ServiceCard key={s.slug} service={s} />)}
+        <div className="content-start rounded-3xl bg-white px-6 text-slate-900 md:px-8">
+          {SERVICES.filter((s) => s.category === 'Brand partnerships').map((s) => <ServiceEntry key={s.slug} service={s} />)}
         </div>
         <div id="enquiry" className="scroll-mt-24 self-start rounded-3xl bg-white p-6 text-slate-900 md:p-8">
           <h2 className="mb-5 text-2xl">Tell us about your campaign</h2>

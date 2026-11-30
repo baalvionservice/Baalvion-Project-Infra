@@ -40,7 +40,7 @@ air.io and yoola.com were read on 2026-11-30. Their claims are their own and wer
 | Platform partner badges | Only after written approval |
 | Published joining thresholds (Yoola) | Decide whether to publish ours |
 | Advances on earnings | Do not offer: lending needs legal and licence advice |
-| Dubbing, translation, live streaming, music tools | Listed as coming soon until a team or supplier exists |
+| Dubbing, translation, live streaming, music | Open since 2026-11-30: the owner confirmed the team delivers them. Keep partner and consent records |
 
 ## Order of work
 

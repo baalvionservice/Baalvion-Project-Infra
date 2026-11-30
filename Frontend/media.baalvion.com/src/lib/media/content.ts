@@ -1,5 +1,5 @@
 // Single source for Baalvion Media services and niches.
-// A service is open only once it has an entry in service-details.ts. Add one when the team can deliver it.
+// A service is open only while it has an entry in service-details.ts.
 
 import { SERVICE_DETAILS } from './service-details';
 
@@ -67,7 +67,7 @@ export const SERVICES: Service[] = [
   service('account-security', 'Account security audit', 'Rights and security', 'An audit of sign-in methods, access permissions and recovery settings to reduce the risk of losing control of a channel.', ['Security']),
   service('strike-help', 'Copyright claims and strikes', 'Rights and security', 'Assessment of copyright claims and policy strikes, with the available options, deadlines and response preparation.', ['Security', 'Income']),
   service('music-distribution', 'Music distribution', 'Music', 'Release your tracks to streaming platforms and keep your rights documents together.', ['Income']),
-  service('earnings-reports', 'Revenue reporting', 'Earnings', 'One clear statement of what each campaign and source has earned.', ['Income']),
+  service('earnings-reports', 'Revenue reporting', 'Earnings', 'Consolidated statements of campaign and platform earnings recorded with us.', ['Income']),
   service('troubleshooting', 'Performance diagnostics', 'Rights and security', 'Diagnosis of sudden traffic changes, feature issues and settings problems, with a clear route to resolution.', ['Views', 'Security']),
   service('hacked-channel-help', 'Channel recovery', 'Rights and security', 'Support through the platform’s official recovery process when a channel has been compromised.', ['Security']),
   service('monetisation-appeals', 'Monetisation appeals', 'Rights and security', 'Policy analysis and appeal preparation when monetisation is limited. The platform makes the final decision.', ['Income', 'Security']),
@@ -77,11 +77,11 @@ export const SERVICES: Service[] = [
   service('live-streaming', '24/7 live streaming', 'Revenue diversification', 'Replay your own videos as a continuous live stream, within platform rules.', ['Watch time', 'Income']),
   service('video-distribution', 'Video distribution', 'Revenue diversification', 'Publish your videos to more platforms where you hold the rights to do so.', ['Views', 'Income']),
   service('memberships-setup', 'Fan memberships setup', 'Revenue diversification', 'Set up tiers, perks and a posting plan for paying supporters.', ['Income']),
-  service('idea-generator', 'Content ideation', 'AI tools', 'Suggests topics to consider based on what you tell it about your channel.', ['Views']),
-  service('title-thumbnail-helper', 'Title and thumbnail assistant', 'AI tools', 'Drafts title and thumbnail options for you to edit and choose from.', ['Views']),
-  service('comment-analysis', 'Comment insights', 'AI tools', 'Groups viewer comments into questions, requests and complaints.', ['Watch time']),
-  service('creator-referrals', 'Creator referral programme', 'Partner programmes', 'Invite other creators. Any reward and its terms will be published before it opens.', ['Income']),
-  service('affiliate-programme', 'Affiliate programme', 'Partner programmes', 'Share services you use with your audience, with clear disclosure.', ['Income']),
+  service('idea-generator', 'Content ideation', 'AI tools', 'AI-assisted topic research for your channel, reviewed and shortlisted by our team.', ['Views']),
+  service('title-thumbnail-helper', 'Title and thumbnail assistant', 'AI tools', 'AI-assisted title and thumbnail options, refined by our team for you to choose from.', ['Views']),
+  service('comment-analysis', 'Comment insights', 'AI tools', 'AI-assisted grouping of viewer comments into questions, requests and complaints, summarised by our team.', ['Watch time']),
+  service('creator-referrals', 'Creator referral programme', 'Partner programmes', 'Introduce creators to Baalvion Media with a personal code, with any reward set out in written terms.', ['Income']),
+  service('affiliate-programme', 'Affiliate programme', 'Partner programmes', 'Affiliate partnerships that suit your audience, with written terms and clear disclosure.', ['Income']),
 ];
 
 export interface Niche {

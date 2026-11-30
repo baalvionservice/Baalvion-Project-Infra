@@ -1,4 +1,4 @@
-// What each open service includes. Add an entry here before marking a service available.
+// What each service includes. A service is open only while it has an entry here.
 export interface ServiceDetail {
   gets: string[];
   needs: string[];
@@ -70,5 +70,80 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     gets: ['The policy named in the notice, explained', 'A review of the videos concerned', 'Help writing an accurate appeal'],
     needs: ['The notice and its deadline'],
     limits: ['Only the platform can restore monetisation'],
+  },
+  'promotion-campaigns': {
+    gets: ['A campaign plan with objective, audience, budget and dates', 'Setup through the platform’s own advertising tools', 'A report of spend and the platform’s reported results'],
+    needs: ['An agreed budget, paid for advertising separately from our fee', 'Access granted through the advertising platform’s permissions'],
+    limits: ['Paid promotion does not guarantee subscribers or income', 'We never buy views, followers or engagement'],
+  },
+  'thumbnail-design': {
+    gets: ['Thumbnail concepts for each video', 'Channel banner, profile image and a consistent visual style', 'Agreed revision rounds and source files'],
+    needs: ['Your video or a summary of it', 'Brand assets and images you have the right to use'],
+    limits: ['Thumbnails must reflect the content and follow platform policy', 'Click-through results vary'],
+  },
+  'video-editing': {
+    gets: ['Long-form and short-form editing', 'Titles, captions and basic sound clean-up', 'Agreed revision rounds and delivery dates'],
+    needs: ['Raw footage and a brief', 'Licences for any music or third-party clips'],
+    limits: ['We do not add material you have no right to use', 'Turnaround depends on length and footage quality'],
+  },
+  'subtitles': {
+    gets: ['Timed subtitle files in the languages agreed', 'Translated titles and descriptions', 'A review pass for names and terms'],
+    needs: ['The final video and any glossary', 'The languages you want to reach'],
+    limits: ['Dialects and wordplay may be adapted rather than translated literally', 'New languages do not guarantee new viewers'],
+  },
+  'dubbing': {
+    gets: ['Voice tracks in the agreed languages', 'Script adaptation and timing', 'A review copy before publishing'],
+    needs: ['The final video and a clean audio mix where possible', 'Written consent from anyone whose voice is replaced or recreated'],
+    limits: ['Synthetic voices are used only with consent and disclosed where platforms require it', 'Availability of multi-language audio depends on the platform'],
+  },
+  'metadata-translation': {
+    gets: ['Translated titles, descriptions and tags', 'Search phrasing checked in the target language'],
+    needs: ['The videos to localise', 'The languages and regions you want'],
+    limits: ['Translation helps discovery but does not guarantee it'],
+  },
+  'music-distribution': {
+    gets: ['Release preparation and metadata', 'Delivery to streaming services through distribution partners', 'A file of rights and split agreements for each release'],
+    needs: ['Master recordings and artwork', 'Proof of ownership or licence for composition and recording', 'Written agreement from every contributor on splits'],
+    limits: ['Each store decides what it accepts and when it goes live', 'Samples without clearance cannot be released'],
+  },
+  'live-streaming': {
+    gets: ['A continuous stream built from your own videos', 'Scheduling, playlist order and monitoring', 'Notes on interruptions and what caused them'],
+    needs: ['Videos you own, including their music', 'A channel that has live streaming enabled'],
+    limits: ['Platforms may limit monetisation of repetitive streams', 'A stream can be interrupted by the platform or the connection'],
+  },
+  'video-distribution': {
+    gets: ['A publishing plan for further platforms', 'Versions formatted for each destination', 'A record of what was published where'],
+    needs: ['Rights that cover each platform and territory', 'Access through each platform’s permissions'],
+    limits: ['Each platform applies its own rules and revenue terms', 'Content with limited music or footage rights is excluded'],
+  },
+  'memberships-setup': {
+    gets: ['Tier and perk design', 'Setup guidance and a posting calendar', 'Member communication templates'],
+    needs: ['A channel eligible for the platform’s membership features', 'Perks you can keep delivering'],
+    limits: ['Eligibility is decided by the platform', 'Promised perks are your commitment to your members'],
+  },
+  'idea-generator': {
+    gets: ['AI-assisted topic research for your niche', 'A shortlist reviewed by our team, with the reasoning'],
+    needs: ['Your goals, audience and recent videos'],
+    limits: ['AI suggestions can be wrong, so facts are checked before use', 'You decide what to make'],
+  },
+  'title-thumbnail-helper': {
+    gets: ['Several title directions and thumbnail concepts per video', 'AI-assisted drafts refined by our team'],
+    needs: ['The video or a summary of it'],
+    limits: ['Options must describe the video honestly', 'No click-through figure is promised'],
+  },
+  'comment-analysis': {
+    gets: ['Comments grouped into questions, requests and complaints', 'A short written summary with video ideas'],
+    needs: ['Your permission to process the comments on the chosen videos'],
+    limits: ['AI-assisted grouping can misread tone, so check before acting', 'Comments are used only for your report'],
+  },
+  'creator-referrals': {
+    gets: ['A personal referral code', 'A view of who joined with it'],
+    needs: ['An active creator account'],
+    limits: ['Any reward is set out in written terms before it applies', 'Referred creators are reviewed like everyone else'],
+  },
+  'affiliate-programme': {
+    gets: ['Help choosing partners that suit your audience', 'Written terms and tracked links', 'Disclosure wording you can use'],
+    needs: ['A creator account and the platforms you will share on'],
+    limits: ['Every paid link must be disclosed', 'Earnings depend on your audience and the partner’s terms'],
   },
 };

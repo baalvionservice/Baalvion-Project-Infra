@@ -31,7 +31,7 @@ export const MENUS: Menu[] = [
           ['Brands overview', '/brands'],
           ['Brand dashboard', '/brand-hub'],
           ['Influencer campaigns', '/marketplace/influencer-campaigns'],
-          ['Services for brands', '/marketplace?for=brands'],
+          ['Services for brands', '/solutions/brand-partnerships'],
           ['Brand sign up', '/auth/signup/brand'],
         ],
       },

@@ -19,7 +19,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
     <main id="main-content" className="bg-[#121214] pb-16 text-white">
       <PageIntro title={service ? service.name : 'Contact us'} trail={[['Contact', '/contact']]}>
         {!service && 'Creators, brands, rights holders and platform teams are welcome.'}
-        {service && (service.available ? 'Tell us what you need and we will reply by email.' : 'Tell us what you need and we will let you know when this service opens.')}
+        {service && 'Tell us what you need and our team will reply by email.'}
       </PageIntro>
       <div className="container mx-auto grid max-w-5xl gap-10 px-4 py-10 md:grid-cols-5">
         <div className="rounded-3xl bg-white p-6 text-slate-900 md:col-span-3 md:p-8">
