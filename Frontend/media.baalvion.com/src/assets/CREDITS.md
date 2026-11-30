@@ -18,3 +18,5 @@ the site must never say or imply that they are. Replace them with our own photog
 | camera-rig | PDNKBKWJFI |
 | filming | WCBSZOLB8B |
 | microphone | IQVHQYS3GL |
+
+`product/`: screenshots of our own creator and brand dashboards, filled with sample data.

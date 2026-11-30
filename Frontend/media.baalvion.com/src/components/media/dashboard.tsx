@@ -10,7 +10,8 @@ export const apiMessage = (err: unknown) =>
   'Something went wrong. Please try again.';
 
 /** A stored value as it reads on screen: "under_review" becomes "Under review". */
-export const words = (value: string) => value.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
+const NAMES: Record<string, string> = { youtube: 'YouTube', tiktok: 'TikTok' };
+export const words = (value: string) => NAMES[value] ?? value.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
 
 export const money = (minor: string | number, currency: string) => `${currency} ${(Number(minor) / 100).toFixed(2)}`;
 
