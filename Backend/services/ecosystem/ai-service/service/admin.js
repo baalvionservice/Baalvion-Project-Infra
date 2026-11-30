@@ -357,7 +357,7 @@ async function updatePlan(actorId, code, patch) {
 }
 
 async function updatePack(actorId, code, patch) {
-    const cols = { name: 'name', credits: 'credits', priceMinor: 'price_minor', validDays: 'valid_days', active: 'active' };
+    const cols = { name: 'name', credits: 'credits', priceMinor: 'price_minor', usdPriceMinor: 'usd_price_minor', validDays: 'valid_days', active: 'active' };
     const sets = [];
     const args = [code];
     for (const [k, col] of Object.entries(cols)) {

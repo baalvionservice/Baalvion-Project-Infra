@@ -26,6 +26,7 @@ const privacy = require('../service/privacy');
 const receipts = require('../service/receipts');
 const billing = require('../billing/service');
 const billingSetup = require('../billing/setup');
+const international = require('../billing/international');
 const db = require('../db/pool');
 
 const router = express.Router();
@@ -193,6 +194,8 @@ router.post('/billing/packs/checkout', requireAuth, requireVerifiedEmail, v.body
 router.post('/billing/packs/confirm', requireAuth, v.body(z.object({
     orderId: z.string().min(1).max(64), paymentId: z.string().min(1).max(64), signature: z.string().regex(/^[0-9a-f]{64}$/),
 })), async (req, res) => ok(res, await billing.confirmPackCheckout(req.actor, req.body)));
+router.post('/billing/paypal/checkout', requireAuth, requireVerifiedEmail, v.body(z.object({ pack: z.string().min(1).max(40) })), async (req, res) => ok(res, await international.start(req.actor, req.body.pack), 201));
+router.post('/billing/paypal/confirm', requireAuth, v.body(z.object({ orderId: z.string().regex(/^[A-Z0-9-]{5,64}$/i) })), async (req, res) => ok(res, await international.confirm(req.actor, req.body.orderId)));
 router.post('/billing/subscription', requireAuth, requireVerifiedEmail, v.body(z.object({ plan: z.string().min(1).max(40) })), async (req, res) => ok(res, await billing.startSubscription(req.actor, req.body.plan), 201));
 router.post('/billing/subscription/confirm', requireAuth, v.body(z.object({
     subscriptionId: z.string().min(1).max(64), paymentId: z.string().min(1).max(64), signature: z.string().regex(/^[0-9a-f]{64}$/),
@@ -377,6 +380,7 @@ staff.patch('/packs/:code', finance, v.body(z.object({
     credits: z.number().int().min(1).optional(),
     priceMinor: z.number().int().min(100).optional(),
     validDays: z.number().int().min(1).max(3650).nullable().optional(),
+    usdPriceMinor: z.number().int().min(100).nullable().optional(),
     active: z.boolean().optional(),
 })), async (req, res) => { await admin.updatePack(req.actor.userId, req.params.code, req.body); ok(res, { updated: true }); });
 

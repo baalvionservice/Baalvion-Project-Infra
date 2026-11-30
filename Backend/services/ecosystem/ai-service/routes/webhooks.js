@@ -10,6 +10,8 @@ const adapters = require('../providers');
 const providers = require('../service/providers');
 const razorpay = require('../billing/razorpay');
 const billing = require('../billing/service');
+const paypal = require('../billing/paypal');
+const international = require('../billing/international');
 
 const router = express.Router();
 const raw = express.raw({ type: () => true, limit: '2mb' });
@@ -64,6 +66,18 @@ router.post('/razorpay', raw, async (req, res) => {
     } catch (err) {
         // A 5xx makes Razorpay retry, which is what we want for a transient failure.
         console.error('[ai] razorpay webhook failed', eventId, err.message);
+        return res.status(err.status && err.status < 500 ? 200 : 500).json({ ok: false });
+    }
+});
+
+router.post('/paypal', raw, async (req, res) => {
+    const event = parse(req.body);
+    if (!event?.id || !(await paypal.verifyWebhook(req.headers, event))) return res.status(401).json({ ok: false });
+    try {
+        await international.handleWebhook(event);
+        return res.json({ ok: true });
+    } catch (err) {
+        console.error('[ai] paypal webhook failed', event.id, err.message);
         return res.status(err.status && err.status < 500 ? 200 : 500).json({ ok: false });
     }
 });

@@ -17,6 +17,7 @@ const schedules = require('./service/schedules');
 const workflows = require('./service/workflows');
 const retention = require('./service/retention');
 const billing = require('./billing/service');
+const international = require('./billing/international');
 
 let stopping = false;
 let lastBillingRun = 0;
@@ -84,6 +85,8 @@ async function housekeepingLoop() {
             }
             const paid = await billing.reconcile();
             if (paid.fulfilled || paid.renewed || paid.errors) console.log('[ai-worker] payment catch-up', JSON.stringify(paid));
+            const abroad = await international.reconcile();
+            if (abroad.fulfilled || abroad.errors) console.log('[ai-worker] paypal catch-up', JSON.stringify(abroad));
             const spine = await paymentSpine.reportPending();
             if (spine.reported || spine.failed) console.log(`[ai-worker] payment spine: ${spine.reported} reported, ${spine.failed} failed`);
             const expired = await db.tx((c) => wallet.expireDue(c));

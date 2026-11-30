@@ -78,6 +78,13 @@ const config = {
         webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '',
         apiBase: process.env.RAZORPAY_API_BASE || 'https://api.razorpay.com/v1',
     },
+    paypal: {
+        clientId: process.env.PAYPAL_CLIENT_ID || '',
+        clientSecret: process.env.PAYPAL_CLIENT_SECRET || '',
+        webhookId: process.env.PAYPAL_WEBHOOK_ID || '',
+        mode: process.env.PAYPAL_MODE === 'live' ? 'live' : 'sandbox',
+        apiBase: process.env.PAYPAL_API_BASE || '',
+    },
     storage: {
         driver: process.env.STORAGE_DRIVER || 'local',
         localDir: process.env.STORAGE_LOCAL_DIR || './.storage',

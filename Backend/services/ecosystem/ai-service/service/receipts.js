@@ -77,7 +77,8 @@ const addressLine = (a) => [a.street, a.locality, `${a.region} ${a.postalCode}`,
 
 function render({ payment: p, item, profile }) {
     const t = tax();
-    const isInvoice = Boolean(t.gstin);
+    // GST is split out only for rupee sales. How dollar sales are invoiced is for the accountant.
+    const isInvoice = Boolean(t.gstin) && p.currency.trim() === 'INR';
     const buyerState = profile?.state_code || (profile?.gstin ? profile.gstin.slice(0, 2) : null);
     const intra = Boolean(isInvoice && buyerState && buyerState === t.stateCode);
     const split = isInvoice ? splitInclusive(Number(p.amount_minor), t.rateBps, intra) : null;
@@ -127,7 +128,7 @@ function render({ payment: p, item, profile }) {
     if (Number(p.refunded_minor) > 0) row('Refunded', `-${money(Number(p.refunded_minor), p.currency)}`);
 
     doc.moveDown(1).fontSize(9).fillColor('#555').font('Helvetica')
-        .text(`Paid by ${p.provider === 'razorpay' ? 'Razorpay' : p.provider}${p.provider_payment_id ? `, reference ${p.provider_payment_id}` : ''}.`);
+        .text(`Paid by ${({ razorpay: 'Razorpay', paypal: 'PayPal' })[p.provider] || p.provider}${p.provider_payment_id ? `, reference ${p.provider_payment_id}` : ''}.`);
     if (!isInvoice) doc.text('This is a receipt for your payment, not a tax invoice.');
     doc.text('Computer-generated document; no signature required.');
     doc.end();

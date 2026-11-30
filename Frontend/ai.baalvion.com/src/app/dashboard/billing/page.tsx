@@ -22,6 +22,7 @@ export default function BillingPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const focus = useRef<string | null>(params.get('plan') ?? params.get('pack'));
+  const returned = useRef(false);
 
   const load = useCallback(async () => {
     const [c, h] = await Promise.all([api.get<BillingCatalogue>('/billing/catalogue'), api.get<PaymentRow[]>('/billing/history')]);
@@ -48,6 +49,30 @@ export default function BillingPage() {
       setBusy(null);
     }
   }
+
+  // PayPal is a visit to their site and back.
+  async function buyAbroad(code: string) {
+    setBusy(`usd-${code}`);
+    const r = await api.post<{ approvalUrl: string }>('/billing/paypal/checkout', { pack: code });
+    if (!r.ok) { setBusy(null); return toast('error', r.error.message); }
+    window.location.assign(r.data.approvalUrl);
+  }
+
+  useEffect(() => {
+    if (returned.current) return;
+    const outcome = params.get('paypal');
+    if (!outcome) return;
+    returned.current = true;
+    const order = params.get('token');
+    window.history.replaceState(null, '', '/dashboard/billing');
+    if (outcome === 'cancel' || !order) return toast('error', 'The PayPal payment was cancelled. Nothing was charged.');
+    api.post<{ creditsGranted: number }>('/billing/paypal/confirm', { orderId: order }).then((r) => {
+      if (!r.ok) return toast('error', r.error.message);
+      toast('ok', `${r.data.creditsGranted.toLocaleString('en-IN')} credits added.`);
+      void refresh();
+      void load();
+    });
+  }, [params, toast, refresh, load]);
 
   async function subscribe(code: string) {
     setBusy(code);
@@ -122,6 +147,7 @@ export default function BillingPage() {
             <p className="heading text-xl tabular-nums">{p.credits.toLocaleString('en-IN')} credits</p>
             <p className="text-sm text-muted">{money(p.priceMinor, p.currency)}{p.validDays ? ` · valid ${p.validDays} days` : ''}</p>
             <Button className="mt-4 w-full" variant="secondary" disabled={!cat.paymentsEnabled} loading={busy === p.code} onClick={() => buyPack(p.code)}>Buy</Button>
+            {cat.internationalEnabled && p.usdPriceMinor ? <Button className="mt-2 w-full" variant="ghost" loading={busy === `usd-${p.code}`} onClick={() => buyAbroad(p.code)}>Pay US${(p.usdPriceMinor / 100).toFixed(2)} with PayPal</Button> : null}
           </div>
         ))}
       </div>

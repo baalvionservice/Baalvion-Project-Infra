@@ -19,7 +19,7 @@ const requireRazorpay = () => {
 async function catalogue() {
     const [{ rows: plans }, { rows: packs }] = await Promise.all([
         db.query('SELECT code, name, price_minor, currency, billing_interval, monthly_credits, features, razorpay_plan_id IS NOT NULL AS purchasable FROM plans WHERE active AND is_public ORDER BY sort_order'),
-        db.query('SELECT code, name, credits, price_minor, currency, valid_days FROM credit_packs WHERE active ORDER BY sort_order'),
+        db.query('SELECT code, name, credits, price_minor, currency, usd_price_minor, valid_days FROM credit_packs WHERE active ORDER BY sort_order'),
     ]);
     return {
         paymentsEnabled: razorpay.isConfigured(),
@@ -27,7 +27,8 @@ async function catalogue() {
             code: p.code, name: p.name, priceMinor: p.price_minor, currency: p.currency, interval: p.billing_interval,
             monthlyCredits: p.monthly_credits, features: p.features, purchasable: p.purchasable && razorpay.isConfigured(),
         })),
-        packs: packs.map((p) => ({ code: p.code, name: p.name, credits: p.credits, priceMinor: p.price_minor, currency: p.currency, validDays: p.valid_days })),
+        internationalEnabled: require('./paypal').isConfigured(),
+        packs: packs.map((p) => ({ code: p.code, name: p.name, credits: p.credits, priceMinor: p.price_minor, currency: p.currency, usdPriceMinor: p.usd_price_minor, validDays: p.valid_days })),
     };
 }
 
@@ -52,9 +53,9 @@ async function startPackCheckout(actor, packCode) {
 
 // The one place a pack payment turns into credits. Called from the checkout callback and the
 // webhook; whichever arrives second finds the payment already captured and does nothing.
-async function fulfilPackPayment(orderId, providerPayment) {
+async function fulfilPackPayment(orderId, providerPayment, provider = 'razorpay') {
     const outcome = await db.tx(async (c) => {
-        const { rows: [p] } = await c.query("SELECT * FROM payments WHERE provider = 'razorpay' AND provider_order_id = $1 FOR UPDATE", [orderId]);
+        const { rows: [p] } = await c.query('SELECT * FROM payments WHERE provider = $1 AND provider_order_id = $2 FOR UPDATE', [provider, orderId]);
         if (!p) throw notFound('Unknown order.');
         if (p.status === 'captured' || p.status === 'refunded' || p.status === 'partially_refunded') return { payment: p, alreadyFulfilled: true };
         if (Number(providerPayment.amount) !== Number(p.amount_minor) || providerPayment.currency !== p.currency.trim()) {
@@ -380,9 +381,9 @@ async function dispatch(event) {
 }
 
 // Credits that came with a refunded payment are taken back in proportion, up to what is unspent.
-async function applyRefund(providerPaymentId, refundMinor, refundRef, actorId = null) {
+async function applyRefund(providerPaymentId, refundMinor, refundRef, actorId = null, provider = 'razorpay') {
     return db.tx(async (c) => {
-        const { rows: [p] } = await c.query("SELECT * FROM payments WHERE provider = 'razorpay' AND provider_payment_id = $1 FOR UPDATE", [providerPaymentId]);
+        const { rows: [p] } = await c.query('SELECT * FROM payments WHERE provider = $1 AND provider_payment_id = $2 FOR UPDATE', [provider, providerPaymentId]);
         if (!p) return { applied: false };
         const seen = await c.query('SELECT 1 FROM audit_logs WHERE action = $1 AND target_id = $2', ['payment.refund_applied', refundRef]);
         if (seen.rows.length) return { applied: false, duplicate: true };
@@ -400,7 +401,10 @@ async function applyRefund(providerPaymentId, refundMinor, refundRef, actorId = 
 // One refund at a time per payment: two clicks would otherwise both read the same refundable
 // balance and both send money back.
 async function adminRefund(actorId, paymentId, amountMinor, reason) {
-    requireRazorpay();
+    const { rows: [target] } = await db.query('SELECT provider FROM payments WHERE id = $1', [paymentId]);
+    if (target?.provider === 'paypal') {
+        if (!require('./paypal').isConfigured()) throw unavailable('PayPal is not switched on.', 'PAYMENTS_NOT_CONFIGURED');
+    } else requireRazorpay();
     const lockName = `ai-refund:${paymentId}`;
     const client = await db.pool.connect();
     try {
@@ -422,6 +426,12 @@ async function refundLocked(actorId, paymentId, amountMinor, reason) {
     const remaining = Number(p.amount_minor) - Number(p.refunded_minor);
     const amount = amountMinor ?? remaining;
     if (!Number.isInteger(amount) || amount <= 0 || amount > remaining) throw badRequest(`Refund must be between 1 and ${remaining}.`);
+    if (p.provider === 'paypal') {
+        const paypal = require('./paypal');
+        // The same refund asked twice carries the same request id, so PayPal does it once.
+        const r = await paypal.refund({ captureId: p.provider_payment_id, amountMinor: amount, currency: p.currency.trim(), requestId: `ai-refund-${p.id}-${p.refunded_minor}-${amount}` });
+        return applyRefund(p.provider_payment_id, amount, `paypal:${r.id}`, actorId, 'paypal');
+    }
     const refund = await razorpay.refundPayment(p.provider_payment_id, amount, { reason: String(reason).slice(0, 200), by: actorId });
     // Applied now rather than waiting for refund.processed; the webhook then finds it done.
     return applyRefund(p.provider_payment_id, amount, `refund:${refund.id}`, actorId);

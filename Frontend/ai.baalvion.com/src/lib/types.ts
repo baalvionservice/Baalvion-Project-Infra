@@ -107,6 +107,7 @@ export interface Pack {
   name: string;
   credits: number;
   priceMinor: number;
+  usdPriceMinor?: number | null;
   currency: string;
   validDays: number | null;
 }
@@ -115,6 +116,7 @@ export interface BillingCatalogue {
   paymentsEnabled: boolean;
   plans: Plan[];
   packs: Pack[];
+  internationalEnabled?: boolean;
 }
 
 export interface Upload {
