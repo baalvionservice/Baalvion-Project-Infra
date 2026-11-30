@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 
 type Type = 'membership' | 'contact' | 'service';
@@ -81,7 +82,7 @@ export function EnquiryForm({ type, topic }: { type: Type; topic?: string }) {
         <input name="consent" type="checkbox" required className="mt-1" />
         <span>
           Baalvion Media may store these details and contact me about this request. See the{' '}
-          <a href="/legal/privacy" className="underline">privacy policy</a>.
+          <Link href="/legal/privacy" className="underline">privacy policy</Link>.
         </span>
       </label>
       {error && <p role="alert" className="text-red-700">{error}</p>}

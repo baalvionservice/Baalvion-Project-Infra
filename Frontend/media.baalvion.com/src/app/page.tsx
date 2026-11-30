@@ -3,6 +3,8 @@ import { ArrowUpRight } from 'lucide-react';
 import { CategoryArt } from '@/components/media/CategoryArt';
 import { CategoryTile } from '@/components/media/CategoryTile';
 import { EnquiryForm } from '@/components/media/EnquiryForm';
+import { Photo } from '@/components/media/Photo';
+import { PHOTOS } from '@/lib/media/photos';
 import { Partnerships } from '@/components/media/Partnerships';
 import { Actions, Block, NetworkFigures, Points, Questions, Steps } from '@/components/media/Sections';
 import { CATEGORY_LIST, FEATURED_NICHES, NICHES } from '@/lib/media/content';
@@ -25,6 +27,12 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+      </div>
+
+      <div className="mt-4 grid gap-4 px-3 sm:grid-cols-3 md:px-4">
+        {[PHOTOS.creatorDesk, PHOTOS.crew, PHOTOS.creatorMic].map((picture) => (
+          <Photo key={picture.alt} picture={picture} className="aspect-[4/3]" sizes="(min-width: 640px) 33vw, 100vw" />
+        ))}
       </div>
 
       <NetworkFigures />

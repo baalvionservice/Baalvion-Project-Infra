@@ -106,7 +106,7 @@ const Footer = () => (
                 ))}
             </nav>
             <p className="mt-4 text-xs">
-                © {new Date().getFullYear()} {COMPANY.name}. CIN {COMPANY.cin}. Baalvion Media is not affiliated with YouTube, Google or TikTok.
+                © {new Date().getFullYear()} {COMPANY.name}. CIN {COMPANY.cin}. Baalvion Media is not affiliated with YouTube, Google or TikTok. Photographs are illustrative stock images.
             </p>
         </div>
     </footer>

@@ -2,6 +2,8 @@ import { EnquiryForm } from '@/components/media/EnquiryForm';
 import { PageIntro } from '@/components/media/PageIntro';
 import { ServiceCard } from '@/components/media/ServiceCard';
 import { Actions, Block, Points, Steps } from '@/components/media/Sections';
+import { Photo } from '@/components/media/Photo';
+import { PHOTOS } from '@/lib/media/photos';
 import { generateMetadata as seo } from '@/lib/seo';
 import { SERVICES } from '@/lib/media/content';
 import { BRAND_STEPS, type Point } from '@/lib/media/story';
@@ -25,6 +27,9 @@ export default function BrandsPage() {
       <PageIntro title="Creator campaigns for brands" trail={[['For brands', '/brands']]}>
         Send a clear brief, work with creators who want the job and approve what goes out.
       </PageIntro>
+      <div className="container mx-auto px-4 pb-8 md:px-6">
+        <Photo picture={PHOTOS.workshop} className="mx-auto aspect-[3/2] max-w-4xl md:aspect-[21/9]" sizes="(min-width: 900px) 896px, 100vw" priority />
+      </div>
       <div className="flex justify-center">
         <Actions primary={['Register your brand', '/auth/signup/brand']} secondary={['Talk to us first', '#enquiry']} />
       </div>

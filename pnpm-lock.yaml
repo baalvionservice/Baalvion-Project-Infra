@@ -6476,6 +6476,9 @@ importers:
         specifier: ^5.0.3
         version: 5.0.14(@types/react@19.3.0)(react@19.2.8)(use-sync-external-store@1.6.0(react@19.2.8))
     devDependencies:
+      '@baalvion/eslint-config':
+        specifier: workspace:*
+        version: link:../../Backend/packages/eslint-config
       '@types/node':
         specifier: 24.13.4
         version: 24.13.4

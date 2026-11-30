@@ -68,6 +68,8 @@ export default function GlobalError({
               >
                 Try again
               </button>
+              {/* A full page load is wanted here: the app itself has failed. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
               <a
                 href="/"
                 style={{

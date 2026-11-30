@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { action, apiMessage, card } from '@/components/media/dashboard';
 import { baalvion } from '@/lib/baalvion';
@@ -50,7 +51,7 @@ export function YouTubeConnect() {
       <label className="mt-3 flex items-start gap-2 text-sm">
         <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1" />
         <span>
-          I accept the <a href="/legal/privacy" className="underline">privacy policy</a>, the <a href="/legal/terms" className="underline">terms</a> and the{' '}
+          I accept the <Link href="/legal/privacy" className="underline">privacy policy</Link>, the <Link href="/legal/terms" className="underline">terms</Link> and the{' '}
           <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" className="underline">YouTube Terms of Service</a>.
         </span>
       </label>

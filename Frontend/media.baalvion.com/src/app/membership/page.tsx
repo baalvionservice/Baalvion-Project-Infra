@@ -1,6 +1,8 @@
 import { EnquiryForm } from '@/components/media/EnquiryForm';
 import { PageIntro } from '@/components/media/PageIntro';
 import { Block, Points, Questions, Steps } from '@/components/media/Sections';
+import { Photo } from '@/components/media/Photo';
+import { PHOTOS } from '@/lib/media/photos';
 import { generateMetadata as seo } from '@/lib/seo';
 import { CREATOR_BENEFITS, CREATOR_REQUIREMENTS, FAQS, JOINING_STEPS } from '@/lib/media/story';
 
@@ -16,6 +18,9 @@ export default function MembershipPage() {
       <PageIntro title="Join as a creator" trail={[['For creators', '/membership']]}>
         Keep your channel and your content. Get a manager, rights support, brand invitations and statements you can check.
       </PageIntro>
+      <div className="container mx-auto px-4 pb-8 md:px-6">
+        <Photo picture={PHOTOS.creatorDesk} className="mx-auto aspect-[3/2] max-w-4xl md:aspect-[21/9]" sizes="(min-width: 900px) 896px, 100vw" priority />
+      </div>
       <p className="text-center">
         <a href="#apply" className="inline-block rounded-xl bg-white px-7 py-4 text-sm font-bold uppercase text-slate-950">Go to the application</a>
       </p>

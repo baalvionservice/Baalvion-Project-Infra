@@ -1,5 +1,7 @@
 import { PageIntro } from '@/components/media/PageIntro';
 import { Actions, Block, NetworkFigures, Points } from '@/components/media/Sections';
+import { Photo } from '@/components/media/Photo';
+import { PHOTOS } from '@/lib/media/photos';
 import { generateMetadata as seo } from '@/lib/seo';
 import { COMPANY } from '@/lib/media/company';
 import { TEAM } from '@/lib/media/network';
@@ -33,6 +35,9 @@ export default function AboutPage() {
       <PageIntro title="About Baalvion Media" trail={[['About', '/about']]}>
         We are a creator services company in India. We manage channels, look after rights and bring creators and brands together.
       </PageIntro>
+      <div className="container mx-auto px-4 pb-8 md:px-6">
+        <Photo picture={PHOTOS.crew} className="mx-auto aspect-[3/2] max-w-4xl md:aspect-[21/9]" sizes="(min-width: 900px) 896px, 100vw" priority />
+      </div>
       <NetworkFigures />
 
       <Block id="why" title="Why we exist">
