@@ -426,3 +426,15 @@ p.login { color: #fff; }
 .bulk select, .bulk input[type='date'] { width: auto; }
 .tick { width: 2.5rem; }
 .form > label { align-content: start; }
+.myday { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; align-items: start; margin-bottom: 1rem; }
+.myday .block { margin: 0; }
+.daygroup { padding: .5rem 0; border-bottom: 1px solid var(--border); }
+.daygroup:last-child { border-bottom: 0; }
+.daygrouphead { border: 0; background: none; padding: .15rem 0; justify-content: flex-start; text-align: left; }
+.daygrouphead:hover:not(:disabled) { background: none; color: var(--accent-text); }
+.daygroup ul { list-style: none; margin: .25rem 0 0; padding: 0; }
+.daygroup li { padding: .2rem 0; }
+.daygroup li .link { text-align: left; }
+.daygroup li small { display: block; color: var(--text-3); font-size: .78rem; }
+.alertbell { position: relative; }
+.alertbell .count { position: absolute; top: -.35rem; right: -.35rem; background: var(--bad); color: #fff; }

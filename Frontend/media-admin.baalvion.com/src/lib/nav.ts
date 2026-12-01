@@ -22,8 +22,8 @@ export interface Screen {
 const needs = (permission: string): Screen['show'] => (can) => can(permission);
 
 export const SCREENS: Screen[] = [
-  { view: 'home', label: 'Network', icon: 'chart', group: 'Overview', show: (can) => can('network.read') || can('finance.read') },
   { view: 'overview', label: 'Today', icon: 'home', group: 'Overview', show: () => true },
+  { view: 'home', label: 'Network', icon: 'chart', group: 'Overview', show: (can) => can('network.read') || can('finance.read') },
   { view: 'production', label: 'Production', icon: 'film', group: 'Content', show: needs('production.read') },
   { view: 'ourchannels', label: 'Our channels', icon: 'network', group: 'Content', show: needs('production.read') },
   { view: 'inbox', label: 'Applications', icon: 'inbox', group: 'Creators', show: (_, me) => me.permissions.some((p) => p.startsWith('enquiry.')) },

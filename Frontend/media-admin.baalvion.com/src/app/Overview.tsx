@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { fetchData, fetchPage, listAudit, type AuditEvent, type Health, type Me, type Row, type Summary } from '@/lib/api';
 import { QUEUES, type Focus, type Queue, type View } from '@/lib/nav';
-import { isLate, OPEN_STAGES, shortDate, type Production } from '@/lib/production';
+import { OPEN_STAGES, type Production } from '@/lib/production';
+import { MyDay, type MyDayData } from './MyDay';
 import { Alert, Empty, label, Loading } from './ui/kit';
 
 export type Totals = Record<string, number>;
@@ -54,7 +55,7 @@ function Pipeline({ title, steps, onOpen }: { title: string; steps: [string, num
   );
 }
 
-export function Overview({ me, totals, open }: { me: Me; totals: Totals; open: (view: View, focus?: Focus) => void }) {
+export function Overview({ me, totals, open, day, dayFailed }: { me: Me; totals: Totals; open: (view: View, focus?: Focus) => void; day: MyDayData | null; dayFailed: boolean }) {
   const [items, setItems] = useState<Waiting[] | null>(null);
   const [board, setBoard] = useState<Production[] | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
@@ -80,18 +81,23 @@ export function Overview({ me, totals, open }: { me: Me; totals: Totals; open: (
 
   const views = [...new Set(queues.map((q) => q.view))];
   const count = (view: View) => queues.filter((q) => q.view === view).reduce((sum, q) => sum + (totals[q.label] ?? 0), 0);
+  const approvals = day?.mine.find((g) => g.key === 'my_approvals')?.count ?? 0;
+  const attention = day?.alerts.reduce((sum, a) => sum + a.count, 0) ?? 0;
+  const decisions = waiting + approvals;
   const shown = (items ?? []).filter((i) => !tab || i.queue.view === tab).slice(0, SHOWN);
-  const late = (board ?? []).filter(isLate);
   const first = items?.[0];
   const go = (item: Waiting) => open(item.queue.view, item.focus);
 
-  const headline = !queues.length
-    ? 'Welcome back.'
-    : !answered
-      ? 'Checking what is waiting…'
-      : waiting
-        ? `${waiting.toLocaleString()} ${waiting === 1 ? 'decision' : 'decisions'} waiting for you.`
-        : 'You are all caught up.';
+  // "All caught up" only when nothing anywhere on this page is waiting.
+  const headline = !answered || (!day && !dayFailed)
+    ? 'Checking what is waiting…'
+    : decisions
+      ? `${decisions.toLocaleString()} ${decisions === 1 ? 'decision' : 'decisions'} waiting for you.`
+      : attention
+        ? `${attention.toLocaleString()} ${attention === 1 ? 'item needs' : 'items need'} attention.`
+        : dayFailed
+          ? 'Welcome back.'
+          : 'You are all caught up.';
 
   return (
     <>
@@ -101,7 +107,7 @@ export function Overview({ me, totals, open }: { me: Me; totals: Totals; open: (
           <p>
             {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
             {first && ` · the oldest has waited ${age(first.since)}`}
-            {late.length > 0 && ` · ${late.length} behind schedule`}
+            {decisions > 0 && attention > 0 && ` · ${attention} need attention`}
           </p>
         </div>
         {first && <button onClick={() => go(first)}>Start with the oldest →</button>}
@@ -109,7 +115,8 @@ export function Overview({ me, totals, open }: { me: Me; totals: Totals; open: (
 
       <div className="todaybody">
         <div>
-          {failed && <Alert>Some figures could not be loaded. Reload the page to try again.</Alert>}
+          {(failed || dayFailed) && <Alert>Some figures could not be loaded. Reload the page to try again.</Alert>}
+          {day && <MyDay data={day} open={open} />}
           {queues.length > 0 && (
             <>
               <div className="tabs" role="group" aria-label="Show">
@@ -135,22 +142,6 @@ export function Overview({ me, totals, open }: { me: Me; totals: Totals; open: (
               </ul>
               {items && (tab ? count(tab) : waiting) > shown.length && <p className="muted">Showing the {shown.length} that have waited longest. Open a section for the rest.</p>}
             </>
-          )}
-
-          {late.length > 0 && (
-            <section className="block">
-              <h3>Behind schedule</h3>
-              <ul className="worklist">
-                {late.slice(0, 8).map((p) => (
-                  <li key={p.id}>
-                    <span className="kind late">{p.kind}</span>
-                    <span className="what"><b>{p.title}</b><small>{label(p.status)} · {p.owner_name ?? 'Unassigned'}</small></span>
-                    <span className="age">Due {shortDate(p.due_date!)}</span>
-                    <button onClick={() => open('production', { q: p.title, id: p.id })}>Open</button>
-                  </li>
-                ))}
-              </ul>
-            </section>
           )}
 
           {board && <Pipeline title="In production" steps={OPEN_STAGES.map((s) => [s, board.filter((p) => p.status === s).length])} onOpen={() => open('production')} />}

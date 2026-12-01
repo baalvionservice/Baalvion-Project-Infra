@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchPage, getAccount, getMe, type Me } from '@/lib/api';
+import { fetchData, fetchPage, getAccount, getMe, type Me } from '@/lib/api';
+import type { MyDayData } from './MyDay';
 import { QUEUES, SCREENS, type Focus, type View } from '@/lib/nav';
 import { AuditLog } from './AuditLog';
 import { Brands, Briefs } from './Brands';
@@ -30,6 +31,8 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
   const [totals, setTotals] = useState<Totals>({});
   const [searching, setSearching] = useState(false);
   const countedAt = useRef(0);
+  const [day, setDay] = useState<MyDayData | null>(null);
+  const [dayFailed, setDayFailed] = useState(false);
   const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem('media-admin-sidebar') === 'closed'; } catch { return false; } });
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -68,6 +71,7 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
 
   const count = useCallback((who: Me) => {
     countedAt.current = Date.now();
+    fetchData<MyDayData>('my-day').then((data) => { setDay(data); setDayFailed(false); }, () => setDayFailed(true));
     for (const queue of QUEUES.filter((q) => who.permissions.includes(q.permission))) {
       fetchPage(`${queue.path}&limit=1`).then(
         ({ total }) => setTotals((current) => ({ ...current, [queue.label]: total })),
@@ -132,6 +136,7 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
   }
 
   const props = { me, focus };
+  const alerts = day?.alerts.reduce((sum, group) => sum + group.count, 0) ?? 0;
   const key = `${current.view}:${focus?.nonce ?? 0}`;
 
   return (
@@ -165,6 +170,12 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
           <button className="icon menubutton" aria-label="Open menu" onClick={() => setMenuOpen(true)}><Icon name="menu" /></button>
           <p className="crumbs">{current.group} <span>/</span> <b>{current.label}</b></p>
           <div className="tools">
+            {!locked && day && (
+              <button className="icon alertbell" aria-label={`${alerts} alerts`} title="Alerts" onClick={() => navigate('overview')}>
+                <Icon name="alert" />
+                {alerts > 0 && <span className="count">{alerts}</span>}
+              </button>
+            )}
             <button className="searchbutton" aria-label="Search" onClick={() => setSearching(true)}>
               <Icon name="search" size={15} /> <span>Search records and screens</span> <kbd>Ctrl K</kbd>
             </button>
@@ -181,7 +192,7 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
           {locked && <Alert tone="warn">Set up two-factor sign-in to use the admin panel.</Alert>}
           <div key={key}>
             {current.view === 'home' && <NetworkHome me={me} open={navigate} />}
-            {current.view === 'overview' && <Overview me={me} totals={totals} open={navigate} />}
+            {current.view === 'overview' && <Overview me={me} totals={totals} open={navigate} day={day} dayFailed={dayFailed} />}
             {current.view === 'production' && <Production {...props} />}
           {current.view === 'ourchannels' && <CompanyChannels me={me} />}
             {current.view === 'inbox' && <Inbox {...props} />}
