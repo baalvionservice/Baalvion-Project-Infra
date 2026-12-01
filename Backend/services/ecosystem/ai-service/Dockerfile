@@ -35,7 +35,8 @@ RUN pnpm deploy --filter=ai-service --prod /out
 
 FROM node:26.13-alpine AS final
 RUN apk add --no-cache dumb-init ffmpeg \
-    && addgroup -S app && adduser -S app -G app
+    && addgroup -S app && adduser -S app -G app \
+    && mkdir -p /data && chown app:app /data
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=installer /out ./

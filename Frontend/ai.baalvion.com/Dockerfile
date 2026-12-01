@@ -36,8 +36,15 @@ RUN pnpm install --no-frozen-lockfile --ignore-scripts
 ARG SITE_URL
 # Storage/CDN origins for the media CSP; headers() is evaluated at build time.
 ARG MEDIA_ORIGINS=""
+# Shown in the developer documentation, and built into the pages.
+ARG NEXT_PUBLIC_API_PUBLIC_BASE=https://api.ai.baalvion.com/api/v1
+# A line shown on every page while parts are not connected. Empty shows nothing.
+ARG NEXT_PUBLIC_LAUNCH_NOTICE=""
+# 1 once the sign-in service with Google support is released.
+ARG NEXT_PUBLIC_GOOGLE_SIGNIN=""
 ENV NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production BUILD_STANDALONE=1
 ENV SITE_URL=${SITE_URL} NEXT_PUBLIC_SITE_URL=${SITE_URL} MEDIA_ORIGINS=${MEDIA_ORIGINS}
+ENV NEXT_PUBLIC_API_PUBLIC_BASE=${NEXT_PUBLIC_API_PUBLIC_BASE} NEXT_PUBLIC_LAUNCH_NOTICE=${NEXT_PUBLIC_LAUNCH_NOTICE} NEXT_PUBLIC_GOOGLE_SIGNIN=${NEXT_PUBLIC_GOOGLE_SIGNIN}
 COPY --from=pruner /app/out/full/ ./
 COPY tsconfig.base.json ./tsconfig.base.json
 COPY Backend/tsconfig.base.json ./Backend/tsconfig.base.json

@@ -20,7 +20,11 @@ export function GoogleButton() {
   const [href, setHref] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
 
+  // Asked only where the sign-in service has been released with Google support.
+  const released = process.env.NEXT_PUBLIC_GOOGLE_SIGNIN === '1';
+
   useEffect(() => {
+    if (!released) return;
     const query = new URLSearchParams(window.location.search);
     const code = query.get('oauth_error');
     if (code) setProblem(PROBLEMS[code] ?? 'Google sign-in did not finish. Please try again.');
@@ -30,7 +34,7 @@ export function GoogleButton() {
       .then((r) => (r.ok ? r.json() : null))
       .then((p) => setAvailable(Boolean(p?.google)))
       .catch(() => setAvailable(false));
-  }, []);
+  }, [released]);
 
   return (
     <>

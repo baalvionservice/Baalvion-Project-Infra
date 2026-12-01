@@ -1,0 +1,14 @@
+ai.baalvion.com {
+	encode gzip zstd
+
+	# Developer API, provider and payment notifications, and signed file links.
+	@service path /api/v1 /api/v1/* /v1/webhooks/* /v1/files/*
+	handle @service {
+		reverse_proxy ai-service:3112
+	}
+
+	# Everything else is the website. Signed-in calls go from it to the auth-gateway.
+	handle {
+		reverse_proxy ai-web:3113
+	}
+}

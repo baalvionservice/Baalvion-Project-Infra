@@ -5,6 +5,7 @@ import { WorkspaceProvider } from '@/lib/workspaces';
 import { ToastProvider } from '@/components/ui';
 import { Header } from '@/components/site/header';
 import { Footer } from '@/components/site/footer';
+import { LaunchNotice } from '@/components/site/launch-notice';
 import { themeScript } from '@/lib/theme-script';
 import { SITE } from '@/lib/site';
 import './globals.css';
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <IdentityProvider>
           <WorkspaceProvider>
             <ToastProvider>
+              <LaunchNotice />
               <Header />
               <main id="main">{children}</main>
               <Footer />
