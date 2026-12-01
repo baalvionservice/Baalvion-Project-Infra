@@ -107,7 +107,10 @@ const find = async (id) => {
 
 exports.list = handler(async (req, res) => {
     const where = KINDS.includes(req.query.kind) ? { kind: req.query.kind } : {};
-    return sendSuccess(req, res, await describe(await findPage(req, res, db.MediaProduction, { where, search: ['title'] })));
+    const channel = Number(req.query.company_channel_id);
+    if (Number.isInteger(channel) && channel > 0) where.company_channel_id = channel;
+    const sortable = ['title', 'kind', 'status', 'due_date', 'publish_at'];
+    return sendSuccess(req, res, await describe(await findPage(req, res, db.MediaProduction, { where, search: ['title'], sortable })));
 });
 
 /** Everything still in progress, soonest deadline first. */
@@ -302,6 +305,30 @@ exports.updateChannel = handler(async (req, res) => {
         await audit.record(req, { action: 'company_channel.updated', targetType: 'company_channel', targetId: row.id, before, after: changes }, t);
     }).catch(duplicateName);
     return sendSuccess(req, res, row);
+});
+
+const bulkSchema = z.object({
+    ids: z.array(z.coerce.number().int().positive()).min(1).max(100),
+    owner_staff_id: reference,
+    priority: z.enum(['low', 'normal', 'high']).optional(),
+    due_date: date,
+});
+
+// Only planning fields change in bulk; stages and anything an approver reviews are changed one at a time.
+exports.bulk = handler(async (req, res) => {
+    const { ids, ...rest } = parse(bulkSchema, req.body);
+    const changes = defined(rest);
+    if (!Object.keys(changes).length) throw conflict('Choose what to change');
+    await checkReferences(changes);
+    const rows = await db.MediaProduction.findAll({ where: { id: ids, status: { [Op.notIn]: FINISHED } } });
+    await db.sequelize.transaction(async (t) => {
+        for (const row of rows) {
+            const before = Object.fromEntries(Object.keys(changes).map((k) => [k, row[k]]));
+            await row.update(changes, { transaction: t });
+            await audit.record(req, { action: 'production.updated', targetType: 'production', targetId: row.id, before, after: changes, note: 'bulk' }, t);
+        }
+    });
+    return sendSuccess(req, res, { changed: rows.length, skipped: ids.length - rows.length });
 });
 
 exports.addTask = handler(async (req, res) => {

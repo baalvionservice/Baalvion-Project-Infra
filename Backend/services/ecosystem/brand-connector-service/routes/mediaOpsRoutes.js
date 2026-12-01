@@ -110,6 +110,7 @@ router.post('/staff/payouts/:id/paid', staff('finance.approve'), finance.markPai
 router.get('/staff/network/overview', staff(), network.overview);
 router.get('/staff/productions', staff('production.read'), production.list);
 router.post('/staff/productions', staff('production.manage'), production.create);
+router.post('/staff/productions/bulk', staff('production.manage'), production.bulk);
 router.get('/staff/productions/board', staff('production.read'), production.board);
 router.get('/staff/productions/calendar', staff('production.read'), production.calendar);
 router.get('/staff/productions/people', staff('production.read'), production.people);

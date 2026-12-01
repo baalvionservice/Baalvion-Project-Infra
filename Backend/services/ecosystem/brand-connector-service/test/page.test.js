@@ -28,3 +28,14 @@ test('absurd page numbers and null characters never reach the database', async (
     assert.strictEqual(args.where.status, 'x');
     assert.strictEqual(args.where[Op.or][0].name[Op.iLike], '%ab%');
 });
+
+test('only named columns can be sorted on', async () => {
+    const order = async (sort) => {
+        let args;
+        await findPage({ query: { sort } }, {}, { findAll: async (a) => { args = a; return []; } }, { sortable: ['name'] });
+        return args.order;
+    };
+    assert.deepStrictEqual(await order('name'), [['name', 'ASC NULLS LAST'], ['id', 'DESC']]);
+    assert.deepStrictEqual(await order('-name'), [['name', 'DESC NULLS LAST'], ['id', 'DESC']]);
+    for (const bad of ['password', 'name; drop table x', '--name', '']) assert.deepStrictEqual(await order(bad), [['id', 'DESC']], bad);
+});

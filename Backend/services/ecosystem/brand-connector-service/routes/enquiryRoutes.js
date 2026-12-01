@@ -17,6 +17,7 @@ const submitLimit = rateLimit({
 
 router.post('/public', submitLimit, ctrl.submit);
 router.get('/', authMiddleware, loadStaff, requireStaff(), ctrl.list);
+router.post('/bulk', authMiddleware, loadStaff, requireStaff(), ctrl.bulk);
 router.patch('/:id', authMiddleware, loadStaff, requireStaff(), ctrl.review);
 
 module.exports = router;

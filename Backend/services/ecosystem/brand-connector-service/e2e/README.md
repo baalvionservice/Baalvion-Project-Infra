@@ -10,6 +10,7 @@ Run only against a throwaway database and a test signing key, never production.
    `node e2e/limits.js` and `node e2e/load.js` (1000 creators and 1000 brands).
    `node e2e/production.js` checks the production board, tasks, calendar and who may change them.
    `node e2e/publishing.js` checks company channels and approval before a video is released.
+   `node e2e/lists.js` checks sorting, bulk actions and filtered downloads (fresh database).
    `node e2e/portal.js` checks what creators and brands can see of their own work.
    `node e2e/network.js` needs the service started with `AUTH_API_URL=http://127.0.0.1:3998`.
 

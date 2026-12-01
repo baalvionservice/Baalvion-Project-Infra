@@ -56,8 +56,30 @@ exports.list = async (req, res, next) => {
         // A requested type narrows the list but can never widen it beyond the caller's role.
         const wanted = String((req.query && req.query.type) || '');
         const type = wanted ? types.filter((t) => t === wanted) : types;
-        const rows = await findPage(req, res, db.Enquiry, { where: { type }, search: ['name', 'email', 'topic', 'message', 'channel_url'] });
+        const rows = await findPage(req, res, db.Enquiry, { where: { type }, search: ['name', 'email', 'topic', 'message', 'channel_url'], sortable: ['name', 'status', 'audience_size'] });
         return sendSuccess(req, res, rows);
+    } catch (err) { return next(err); }
+};
+
+const bulkSchema = z.object({ ids: z.array(z.coerce.number().int().positive()).min(1).max(100), status: z.literal('rejected'), note: optionalText(500) });
+
+// Many new applications can be turned down together. Approving creates records and sends email,
+// so that stays one at a time. Anything already decided, or outside the role, is skipped.
+exports.bulk = async (req, res, next) => {
+    try {
+        const parsed = bulkSchema.safeParse(req.body);
+        if (!parsed.success) return next(new AppError('VALIDATION_ERROR', 'Only rejecting is available in bulk', 400));
+        const { ids, status, note } = parsed.data;
+        const types = ['membership', 'service', 'contact'].filter((t) => req.staff.permissions.includes(`enquiry.${t}.decide`));
+        if (!types.length) return next(new AppError('FORBIDDEN', 'Your role can view these but not decide them', 403));
+        const rows = await db.Enquiry.findAll({ where: { id: ids, type: types, status: 'new' } });
+        await db.sequelize.transaction(async (t) => {
+            for (const row of rows) {
+                await row.update({ status, reviewed_by: String(req.auth.userId), reviewed_at: new Date() }, { transaction: t });
+                await audit.record(req, { action: 'enquiry.status', targetType: 'enquiry', targetId: row.id, before: { status: 'new' }, after: { status }, note: note || 'bulk' }, t);
+            }
+        });
+        return sendSuccess(req, res, { changed: rows.length, skipped: ids.length - rows.length });
     } catch (err) { return next(err); }
 };
 
