@@ -117,6 +117,10 @@ router.patch('/staff/production-tasks/:id', staff('production.manage'), producti
 router.get('/staff/productions/:id', staff('production.read'), production.read);
 router.patch('/staff/productions/:id', staff('production.manage'), production.update);
 router.post('/staff/productions/:id/tasks', staff('production.manage'), production.addTask);
+router.post('/staff/productions/:id/approval', staff('production.approve'), production.approve);
+router.get('/staff/company-channels', staff('production.read'), production.channels);
+router.post('/staff/company-channels', staff('production.approve'), production.addChannel);
+router.patch('/staff/company-channels/:id', staff('production.approve'), production.updateChannel);
 router.get('/staff/reports', staff('report.read'), reports.summary);
 router.get('/staff/health', staff('health.read'), reports.health);
 

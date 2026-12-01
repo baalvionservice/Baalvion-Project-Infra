@@ -85,6 +85,9 @@ const PRODUCTION_ACCESS = {
 };
 for (const [role, extra] of Object.entries(PRODUCTION_ACCESS)) ROLES[role].permissions = [...ROLES[role].permissions, ...extra];
 
+// Releasing a video on our own channels, and managing those channels, is a manager's decision.
+for (const role of ['super_admin', 'operations_head']) ROLES[role].permissions = [...ROLES[role].permissions, 'production.approve'];
+
 const permissionsFor = (role) => (ROLES[role] ? ROLES[role].permissions : []);
 const readableTypes = (permissions) => TYPES.filter((t) => permissions.includes(`enquiry.${t}.read`));
 
