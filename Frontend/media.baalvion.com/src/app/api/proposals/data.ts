@@ -1,7 +1,7 @@
 import { Proposal } from "@/types/proposal";
 
 // In-memory store
-export let proposals: Proposal[] = [
+export const proposals: Proposal[] = [
   {
     id: "prop_1",
     dealId: "deal_1",

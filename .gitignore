@@ -162,3 +162,6 @@ deploy/consolidated/caddy/.bluegreen/
 # Multi-MB, machine-local, and regenerable — never part of a commit.
 Frontend/Imperialpedia-nextjs-main/.cache-*.json
 Frontend/Imperialpedia-nextjs-main/.drafts/
+
+# Local Baalvion Media run: keys, uploads and logs (scripts/media-local.sh)
+.media-local/

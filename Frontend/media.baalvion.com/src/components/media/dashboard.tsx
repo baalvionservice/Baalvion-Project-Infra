@@ -1,8 +1,8 @@
 export const field = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900';
 /** A section of a signed-in page: a heavy rule and open space, no box. */
 export const card = 'border-t-2 border-slate-950 pt-5 text-slate-900';
-/** The boxed form on the dark sign-in screens. */
-export const authCard = 'rounded-3xl bg-white p-6 text-slate-900 md:p-8';
+/** The boxed form on the sign-in screens. */
+export const authCard = 'border border-slate-200 bg-white p-6 text-slate-900 md:p-8';
 export const action = 'rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white hover:bg-violet-800';
 
 export const apiMessage = (err: unknown) =>
@@ -10,7 +10,8 @@ export const apiMessage = (err: unknown) =>
   'Something went wrong. Please try again.';
 
 /** A stored value as it reads on screen: "under_review" becomes "Under review". */
-export const words = (value: string) => value.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
+const NAMES: Record<string, string> = { youtube: 'YouTube', tiktok: 'TikTok' };
+export const words = (value: string) => NAMES[value] ?? value.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
 
 export const money = (minor: string | number, currency: string) => `${currency} ${(Number(minor) / 100).toFixed(2)}`;
 

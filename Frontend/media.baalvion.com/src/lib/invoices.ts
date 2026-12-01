@@ -96,7 +96,7 @@ export async function generateAndAttachInvoice(
 
     // 5. Line Items Table
     let tableData = [];
-    let tableHeaders = [["Description", "Amount (INR)"]];
+    const tableHeaders = [["Description", "Amount (INR)"]];
 
     if (isBrandInvoice) {
       const platformFee = Math.round(tx.amount * 0.15);

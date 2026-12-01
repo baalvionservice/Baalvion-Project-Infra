@@ -54,7 +54,7 @@ const Header = () => {
                     Baalvion <span className="text-violet-400">Media</span>
                 </Link>
                 <nav aria-label="Main" className="mx-auto hidden items-center gap-7 text-sm font-medium text-zinc-300 lg:flex">
-                    <Link href="/marketplace" className={link} onMouseEnter={() => setOpen(null)}>Marketplace</Link>
+                    <Link href="/marketplace" className={link} onMouseEnter={() => setOpen(null)}>Services</Link>
                     {MENUS.map((menu) => (
                         <button
                             key={menu.name}
@@ -70,6 +70,7 @@ const Header = () => {
                         </button>
                     ))}
                     <Link href="/guides" className={link} onMouseEnter={() => setOpen(null)}>Guides</Link>
+                    <Link href="/blog" className={link} onMouseEnter={() => setOpen(null)}>Blog</Link>
                 </nav>
                 <div className="ml-auto flex items-center gap-4 text-sm font-semibold lg:ml-0">
                     {currentUser ? (
@@ -77,7 +78,7 @@ const Header = () => {
                             <button type="button" onClick={() => signOut()} className="whitespace-nowrap text-zinc-300 hover:text-white">
                                 Sign out
                             </button>
-                            <Link href="/account" onClick={close} className="whitespace-nowrap rounded-xl border border-white/60 px-4 py-2.5 hover:bg-white hover:text-slate-950">
+                            <Link href="/account" onClick={close} className="whitespace-nowrap border border-white/60 px-4 py-2.5 hover:bg-white hover:text-slate-950">
                                 My account
                             </Link>
                         </>
@@ -86,7 +87,7 @@ const Header = () => {
                             <Link href="/auth/login" onClick={close} className="text-zinc-300 hover:text-white">
                                 Sign in
                             </Link>
-                            <Link href="/membership" onClick={close} className="rounded-xl border border-white/60 px-5 py-2.5 uppercase hover:bg-white hover:text-slate-950">
+                            <Link href="/membership" onClick={close} className="border border-white/60 px-5 py-2.5 uppercase hover:bg-white hover:text-slate-950">
                                 Join
                             </Link>
                         </>
@@ -107,7 +108,7 @@ const Header = () => {
 
             {mobile && (
                 <nav aria-label="Mobile" className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-white/10 px-4 py-4 lg:hidden">
-                    <Link href="/marketplace" onClick={close} className="block py-3 font-semibold">Marketplace</Link>
+                    <Link href="/marketplace" onClick={close} className="block py-3 font-semibold">Services</Link>
                     {MENUS.map((menu) => (
                         <details key={menu.name} className="border-t border-white/10">
                             <summary className="cursor-pointer py-3 font-semibold">{menu.name}</summary>
@@ -117,6 +118,7 @@ const Header = () => {
                         </details>
                     ))}
                     <Link href="/guides" onClick={close} className="block border-t border-white/10 py-3 font-semibold">Guides</Link>
+                    <Link href="/blog" onClick={close} className="block border-t border-white/10 py-3 font-semibold">Blog</Link>
                 </nav>
             )}
         </header>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-const BASE_URL =
+export const SITE_URL =
   process.env.NEXT_PUBLIC_APP_URL || "https://media.baalvion.com";
 
 interface SEOProps {
@@ -15,21 +15,21 @@ interface SEOProps {
  * Reusable helper to generate consistent metadata across pages
  */
 export function generateMetadata({
-  title = "Baalvion Media | Services for creators and brands",
-  description = "Baalvion Media is building growth, production and brand partnership services for creators and brands.",
+  title = "Baalvion Media | Creator channel management and brand deals",
+  description = "Baalvion Media manages creator channels: growth, rights and safety support, clear earnings statements and brand partnerships, all on written terms.",
   path = "",
   ogImage = "/og-image.jpg",
   noIndex = false,
 }: SEOProps = {}): Metadata {
-  const url = `${BASE_URL}${path}`;
-  const fullTitle = title.includes("Baalvion")
+  const url = `${SITE_URL}${path}`;
+  const fullTitle = title.includes("Baalvion Media")
     ? title
     : `${title} | Baalvion Media`;
 
   return {
     title: fullTitle,
     description,
-    metadataBase: new URL(BASE_URL),
+    metadataBase: new URL(SITE_URL),
     alternates: {
       canonical: url,
     },
@@ -54,7 +54,7 @@ export function generateMetadata({
           url: ogImage,
           width: 1200,
           height: 630,
-          alt: "Baalvion Media",
+          alt: "Baalvion Media: channel management and brand partnerships for creators",
         },
       ],
       locale: "en_US",
@@ -65,8 +65,6 @@ export function generateMetadata({
       title: fullTitle,
       description,
       images: [ogImage],
-      creator: "@baalvion",
     },
-    icons: { icon: "data:," },
   };
 }

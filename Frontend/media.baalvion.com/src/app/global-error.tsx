@@ -33,14 +33,14 @@ export default function GlobalError({
       >
         <main style={{ maxWidth: '36rem', width: '100%', textAlign: 'center' }}>
           <p style={{ margin: '0 0 3rem', fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.02em' }}>
-            Baalvion <span style={{ color: '#6C3AE8' }}>Connect</span>
+            Baalvion <span style={{ color: '#6C3AE8' }}>Media</span>
           </p>
 
           <h1 style={{ margin: 0, fontSize: '2.25rem', fontWeight: 900, letterSpacing: '-0.05em' }}>
-            System Malfunction
+            Something went wrong
           </h1>
           <p style={{ margin: '1rem 0 2rem', fontSize: '1.125rem', fontWeight: 500, lineHeight: 1.6, color: '#64748b' }}>
-            Something went wrong on our side. Please try again. 
+            The fault is on our side. Please try again.
           </p>
 
           <div
@@ -66,8 +66,10 @@ export default function GlobalError({
                   cursor: 'pointer',
                 }}
               >
-                Re-initialize Workspace
+                Try again
               </button>
+              {/* A full page load is wanted here: the app itself has failed. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
               <a
                 href="/"
                 style={{
@@ -84,7 +86,7 @@ export default function GlobalError({
                   textDecoration: 'none',
                 }}
               >
-                Return to Safety
+                Go to the home page
               </a>
             </div>
 

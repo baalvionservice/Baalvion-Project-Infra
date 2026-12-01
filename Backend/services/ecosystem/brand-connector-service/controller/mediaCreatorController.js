@@ -4,6 +4,7 @@ const { z } = require('zod');
 const db = require('../models');
 const { teamNotice } = require('../service/teamNotice');
 const { accountOf } = require('../service/accountEmail');
+const { createFromEnquiry } = require('../service/creatorFromEnquiry');
 const { findPage } = require('../utils/page');
 const audit = require('../service/audit');
 const { AppError } = require('../utils/errors');
@@ -49,11 +50,18 @@ const claim = async (req, { email, verified }) => {
     return rows.length === 1 ? rows[0] : null;
 };
 
+// What an approved applicant already told us, so they are not asked twice. Only for a proved address,
+// and only to fill in the form: nothing is claimed until they save.
+const waitingFor = async (req) => {
+    const waiting = await claim(req, await accountOf(req, '')).catch(() => null);
+    return waiting ? { display_name: waiting.display_name, channel_url: waiting.channel_url } : null;
+};
+
 // ── Creator's own record: always found by the signed-in account, never by a supplied ID ──
 exports.getMine = async (req, res, next) => {
     try {
         const row = await mine(req);
-        return sendSuccess(req, res, { user_id: String(req.auth.userId), profile: row ? own(row) : null });
+        return sendSuccess(req, res, { user_id: String(req.auth.userId), profile: row ? own(row) : null, application: row ? null : await waitingFor(req) });
     } catch (err) { return next(err); }
 };
 
@@ -92,17 +100,7 @@ exports.createFromEnquiry = async (req, res, next) => {
         if (await db.MediaCreator.findOne({ where: { enquiry_id: enquiry.id } })) {
             return next(new AppError('CONFLICT', 'A creator record already exists for this application', 409));
         }
-        const row = await db.sequelize.transaction(async (t) => {
-            const created = await db.MediaCreator.create({
-                enquiry_id: enquiry.id,
-                display_name: enquiry.name,
-                email: enquiry.email,
-                channel_url: enquiry.channel_url,
-                status: 'screening',
-            }, { transaction: t });
-            await audit.record(req, { action: 'creator.created', targetType: 'creator', targetId: created.id, after: { status: created.status } }, t);
-            return created;
-        });
+        const row = await db.sequelize.transaction((t) => createFromEnquiry(req, enquiry, t));
         return sendSuccess(req, res, withNext(row), 201);
     } catch (err) { return next(err); }
 };

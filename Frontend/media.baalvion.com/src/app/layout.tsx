@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
-import { generateMetadata } from '@/lib/seo';
+import { generateMetadata, SITE_URL } from '@/lib/seo';
+import { COMPANY } from '@/lib/media/company';
+import { JsonLd } from '@/components/media/JsonLd';
+import { Analytics } from '@/components/media/Analytics';
 
 import ClientLayout from '@/components/ClientLayout';
 
@@ -23,37 +26,30 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://media.baalvion.com';
-  const jsonLd = {
+  const organization = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': `${SITE_URL}/#organization`,
     name: 'Baalvion Media',
-    url: siteUrl,
-    logo: `${siteUrl}/logo.png`,
-    description: 'Services for creators and the brands that work with them.',
+    legalName: COMPANY.name,
+    url: SITE_URL,
+    logo: `${SITE_URL}/logo.png`,
+    description: 'Channel management, rights and safety support and brand partnerships for creators.',
+    foundingDate: COMPANY.incorporated,
+    identifier: { '@type': 'PropertyValue', propertyID: 'CIN', value: COMPANY.cin },
+    address: { '@type': 'PostalAddress', ...COMPANY.postal },
+    contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: COMPANY.email },
   };
-
-  // WebSite schema enables sitelinks + a leaderboard-backed search box in Google results.
-  const webSiteJsonLd = {
+  const website = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'Baalvion Media',
-    url: siteUrl,
-    description: 'Services for creators and the brands that work with them.',
+    url: SITE_URL,
+    publisher: { '@id': `${SITE_URL}/#organization` },
   };
 
   return (
     <html lang="en" className={`${body.variable} ${headline.variable}`}>
-      <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd) }}
-        />
-      </head>
       <body className="font-body antialiased bg-background text-foreground min-h-screen">
         <a
           href="#main-content"
@@ -61,9 +57,12 @@ export default function RootLayout({
         >
           Skip to content
         </a>
+        <JsonLd data={organization} />
+        <JsonLd data={website} />
         <ClientLayout>
           {children}
         </ClientLayout>
+        <Analytics />
       </body>
     </html>
   );

@@ -11,9 +11,9 @@ export const MENUS: Menu[] = [
   {
     name: 'For creators',
     columns: [
-      { title: 'Grow', links: inCategory('Channel growth', 'Production') },
-      { title: 'Protect', links: inCategory('Channel safety') },
-      { title: 'Earn', links: inCategory('More ways to earn', 'Earnings', 'Music') },
+      { title: 'Grow', links: inCategory('Management', 'Channel growth', 'Production') },
+      { title: 'Rights and security', links: inCategory('Rights and security') },
+      { title: 'Monetisation', links: inCategory('Revenue diversification', 'Earnings', 'Music') },
       { title: 'Reach and tools', links: inCategory('Translation', 'AI tools') },
       {
         title: 'Niches',
@@ -27,10 +27,11 @@ export const MENUS: Menu[] = [
       {
         title: 'Work with creators',
         links: [
+          ['Catalog owners', '/business'],
           ['Brands overview', '/brands'],
           ['Brand dashboard', '/brand-hub'],
-          ['Creator campaigns', '/marketplace/influencer-campaigns'],
-          ['Services for brands', '/marketplace?for=brands'],
+          ['Influencer campaigns', '/marketplace/influencer-campaigns'],
+          ['Services for brands', '/solutions/brand-partnerships'],
           ['Brand sign up', '/auth/signup/brand'],
         ],
       },
@@ -39,7 +40,7 @@ export const MENUS: Menu[] = [
   {
     name: 'Company',
     columns: [
-      { title: 'Baalvion Media', links: [['About', '/about'], ['Contact', '/contact'], ['Membership', '/membership'], ['Creator dashboard', '/studio'], ['Support', '/help-desk']] },
+      { title: 'Baalvion Media', links: [['About', '/about'], ['How it works', '/how-it-works'], ['Standards', '/standards'], ['Contact', '/contact'], ['Membership', '/membership'], ['Creator dashboard', '/studio'], ['Support', '/help-desk']] },
       { title: 'Partner with us', links: inCategory('Partner programmes') },
       {
         title: 'Legal',

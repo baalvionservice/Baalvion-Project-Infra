@@ -56,7 +56,8 @@ export function Inbox({ me, focus }: { me: Me; focus?: Focus }) {
     try {
       const result = await setStatus(id, next, note, invite);
       setNote('');
-      toast(result.invited ? 'Approved. Invitation added to Email notices.' : `Marked as ${next}`);
+      const done = [result.creator_added && 'Creator record added.', result.invited && 'Invitation added to Email notices.'].filter(Boolean);
+      toast(done.length ? `Approved. ${done.join(' ')}` : `Marked as ${next}`);
       await run();
     } catch {
       setError('Could not save that decision.');
@@ -158,7 +159,7 @@ export function Inbox({ me, focus }: { me: Me; focus?: Focus }) {
               )}
               {selected.type === 'membership' && selected.status === 'approved' && me.permissions.includes('creator.manage') && (
                 <div className="actions spaced">
-                  <button onClick={() => addCreator(selected.id)}>Create creator record</button>
+                  <button onClick={() => addCreator(selected.id)}>Create creator record if missing</button>
                 </div>
               )}
               {history.length > 0 && (

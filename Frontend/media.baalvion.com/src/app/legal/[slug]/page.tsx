@@ -26,7 +26,7 @@ export default async function LegalPage({ params }: Props) {
   if (!page) notFound();
 
   return (
-    <Article title={page.title} intro="Draft awaiting legal review. It is not yet in force." sections={page.sections}>
+    <Article title={page.title} trail={[[page.title, `/legal/${page.slug}`]]} intro="Draft awaiting legal review. It is not yet in force." sections={page.sections}>
       <Link href="/contact" className="font-semibold text-primary underline">Contact us</Link>
     </Article>
   );

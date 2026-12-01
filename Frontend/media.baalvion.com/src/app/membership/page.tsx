@@ -1,43 +1,57 @@
+import { Checklist, columns, Faqs, Hero, OnThisPage, Rows, Section, Stages, wrap } from '@/components/media/Enterprise';
 import { EnquiryForm } from '@/components/media/EnquiryForm';
-import { PageIntro } from '@/components/media/PageIntro';
+import { ProductShot } from '@/components/media/ProductShot';
+import { TrustBand } from '@/components/media/TrustBand';
 import { generateMetadata as seo } from '@/lib/seo';
+import { PHOTOS } from '@/lib/media/photos';
+import { CREATOR_BENEFITS, CREATOR_REQUIREMENTS, FAQS, JOINING_STEPS } from '@/lib/media/story';
 
 export const metadata = seo({
-  title: 'Creator membership',
-  description: 'Apply to join Baalvion Media as a creator. Every application is reviewed by a person.',
+  title: 'For creators',
+  description: 'Why creators join Baalvion Media, what we ask of you and how to apply. Applying is free and a person reviews it.',
   path: '/membership',
 });
 
-const faqs = [
-  ['Does applying guarantee a place?', 'No. We review each application and reply by email.'],
-  ['Do you need my password?', 'No. Never send a password to us or to anyone claiming to be us.'],
-  ['Do you guarantee views or earnings?', 'No. No honest service can promise either.'],
-  ['What does it cost?', 'Fees are not set yet. Nothing is charged for applying, and any fee is agreed in writing first.'],
-];
-
 export default function MembershipPage() {
   return (
-    <main id="main-content" className="bg-[#121214] pb-16 text-white">
-      <PageIntro title="Join as a creator">
-        Membership is by application. Tell us about your channel and what you want to improve.
-      </PageIntro>
-      <div className="container mx-auto grid gap-14 px-4 py-16 md:grid-cols-2 md:px-6">
-        <section aria-labelledby="apply" className="rounded-3xl bg-white p-6 text-slate-900 md:p-8">
-          <h2 id="apply" className="mb-6 text-2xl text-slate-950">Your application</h2>
-          <EnquiryForm type="membership" />
-        </section>
-        <section aria-labelledby="faq" className="rounded-3xl bg-white p-6 text-slate-900 md:p-8 self-start">
-          <h2 id="faq" className="mb-6 text-2xl text-slate-950">Questions</h2>
-          <dl className="divide-y border-y">
-            {faqs.map(([q, a]) => (
-              <div key={q} className="py-4">
-                <dt className="font-semibold text-slate-950">{q}</dt>
-                <dd className="mt-1 text-slate-600">{a}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      </div>
+    <main id="main-content" className="bg-white text-slate-900">
+      <Hero
+        eyebrow="For creators"
+        title="Join as a creator."
+        intro="Keep your channel and your content. Get a manager, rights support, brand invitations and statements you can check."
+        trail={[['For creators', '/membership']]}
+        picture={PHOTOS.creatorMic}
+        primary={['Apply now', '#apply']}
+      />
+      <TrustBand />
+      <OnThisPage items={[['What you get', 'why'], ['Requirements', 'need'], ['Joining stages', 'steps'], ['Your application', 'apply'], ['Questions', 'questions']]} />
+
+      <Section id="why" title="What you get">
+        <Rows points={CREATOR_BENEFITS} />
+        <div className="mt-12 max-w-2xl"><ProductShot name="earnings" /></div>
+      </Section>
+
+      <Section id="need" title="What we ask of you" intro="These protect your channel as much as ours." shaded>
+        <Checklist items={CREATOR_REQUIREMENTS} />
+      </Section>
+
+      <Section id="steps" title="What happens after you apply">
+        <Stages steps={JOINING_STEPS} />
+      </Section>
+
+      <section id="apply" aria-labelledby="apply-title" className="scroll-mt-32 border-b border-slate-200 bg-[#f4f3f7] py-20">
+        <div className={`${wrap} ${columns}`}>
+          <div>
+            <h2 id="apply-title" className="text-3xl md:text-4xl">Your application</h2>
+            <p className="mt-4 leading-relaxed text-slate-600">Applying is free and creates no contract. Never send a password to us or to anyone claiming to be us.</p>
+          </div>
+          <div className="max-w-xl bg-white p-6 md:p-8">
+            <EnquiryForm type="membership" />
+          </div>
+        </div>
+      </section>
+
+      <Faqs items={FAQS} />
     </main>
   );
 }
