@@ -47,4 +47,6 @@ As of 2026-12-01. Delete a line when it is done.
       are redirected and unused; remove them after checking nothing imports them.
 - [ ] Lint has warnings, mostly in those old screens.
 - [ ] Four login-service test files fail without a database password in the environment.
+- [ ] The CI vulnerability scan fails for `brand-connector-service` and `auth-service`: update their
+      vulnerable packages.
 - [ ] Not verified on production: signing up and using the dashboards with a real account.
