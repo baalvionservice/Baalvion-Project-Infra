@@ -11,6 +11,7 @@ const ops = require('../controller/mediaOpsController');
 const finance = require('../controller/mediaFinanceController');
 const reports = require('../controller/mediaReportController');
 const production = require('../controller/mediaProductionController');
+const myDay = require('../controller/mediaMyDayController');
 const network = require('../controller/mediaNetworkController');
 const portal = require('../controller/mediaPortalController');
 const { authMiddleware } = require('../middleware/authMiddleware');
@@ -122,6 +123,7 @@ router.post('/staff/productions/:id/approval', staff('production.approve'), prod
 router.get('/staff/company-channels', staff('production.read'), production.channels);
 router.post('/staff/company-channels', staff('production.approve'), production.addChannel);
 router.patch('/staff/company-channels/:id', staff('production.approve'), production.updateChannel);
+router.get('/staff/my-day', staff(), myDay.myDay);
 router.get('/staff/reports', staff('report.read'), reports.summary);
 router.get('/staff/health', staff('health.read'), reports.health);
 
