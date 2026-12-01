@@ -80,3 +80,13 @@ work, open one support request, then remove the test records.
 ## Rolling back
 
 Keep the previous image tags. Database changes only add tables, columns and indexes.
+
+## Server scripts (`server/`)
+
+Copy changes to `/opt/baalvion/media-ops/` and `/etc/cron.d/baalvion-media`; they do not update themselves.
+
+- `backup.sh` nightly; copies off the server only when `BACKUP_REMOTE` and `BACKUP_PASS_FILE` are set.
+- `restore-test.sh` weekly; restores the newest backup into a throwaway container. Set `RESTORE_IMAGE` to
+  the same PostgreSQL major version as production.
+- `monitor.sh` every five minutes; also reports errors logged by the media service.
+- `alert.sh` emails `ALERT_TO`.
