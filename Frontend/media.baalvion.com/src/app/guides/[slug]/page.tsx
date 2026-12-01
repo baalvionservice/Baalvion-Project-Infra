@@ -28,7 +28,7 @@ export default async function GuidePage({ params }: Props) {
       <p className="border-t pt-6 text-sm text-slate-600">
         General information, not legal advice. Platform rules change, so confirm with the official source:{' '}
         {guide.official.map(([name, url]) => (
-          <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="mr-3 font-semibold text-primary underline">{name}</a>
+          <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="mr-3 font-semibold text-violet-700 underline">{name}</a>
         ))}
       </p>
     </Article>

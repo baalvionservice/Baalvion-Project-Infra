@@ -46,10 +46,10 @@ export function AccountForm({ mode, title, intro, next }: { mode: 'login' | 'sig
   }
 
   return (
-    <main id="main-content" className="min-h-[75vh] bg-[#121214] px-4 py-14 text-white">
+    <main id="main-content" className="min-h-[75vh] bg-[#f4f3f7] px-4 py-16 text-slate-900">
       <div className="mx-auto max-w-md space-y-4">
         <h1 className="text-4xl">{title}</h1>
-        <p className="text-zinc-400">{intro}</p>
+        <p className="text-slate-600">{intro}</p>
         <form method="post" onSubmit={onSubmit} className={`${authCard} space-y-4 text-sm font-medium`}>
           {signup && (
             <label className="block">Your name<input name="name" required minLength={2} maxLength={120} autoComplete="name" className={field} /></label>
@@ -68,7 +68,7 @@ export function AccountForm({ mode, title, intro, next }: { mode: 'login' | 'sig
           {error && <p role="alert" className="text-red-700">{error}</p>}
           <button disabled={!ready || busy} className={`${action} w-full disabled:opacity-60`}>{busy ? 'Please wait…' : signup ? 'Create account' : 'Sign in'}</button>
         </form>
-        <p className="text-sm text-zinc-400">
+        <p className="text-sm text-slate-600">
           {signup ? (
             <>Already have an account? <Link href="/auth/login" className="underline">Sign in</Link></>
           ) : (

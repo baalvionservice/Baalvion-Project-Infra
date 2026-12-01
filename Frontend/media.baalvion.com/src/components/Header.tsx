@@ -78,7 +78,7 @@ const Header = () => {
                             <button type="button" onClick={() => signOut()} className="whitespace-nowrap text-zinc-300 hover:text-white">
                                 Sign out
                             </button>
-                            <Link href="/account" onClick={close} className="whitespace-nowrap rounded-xl border border-white/60 px-4 py-2.5 hover:bg-white hover:text-slate-950">
+                            <Link href="/account" onClick={close} className="whitespace-nowrap border border-white/60 px-4 py-2.5 hover:bg-white hover:text-slate-950">
                                 My account
                             </Link>
                         </>
@@ -87,7 +87,7 @@ const Header = () => {
                             <Link href="/auth/login" onClick={close} className="text-zinc-300 hover:text-white">
                                 Sign in
                             </Link>
-                            <Link href="/membership" onClick={close} className="rounded-xl border border-white/60 px-5 py-2.5 uppercase hover:bg-white hover:text-slate-950">
+                            <Link href="/membership" onClick={close} className="border border-white/60 px-5 py-2.5 uppercase hover:bg-white hover:text-slate-950">
                                 Join
                             </Link>
                         </>

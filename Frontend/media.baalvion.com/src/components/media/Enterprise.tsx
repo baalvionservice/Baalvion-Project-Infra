@@ -17,8 +17,8 @@ export function Hero({ eyebrow, title, intro, trail, picture, primary = ['Speak 
   intro: string;
   trail: Crumb[];
   picture: Picture;
-  primary?: [string, string];
-  secondary?: [string, string];
+  primary?: [string, string] | null;
+  secondary?: [string, string] | null;
 }) {
   return (
     <section className="bg-[#0d0b18] text-white">
@@ -28,10 +28,12 @@ export function Hero({ eyebrow, title, intro, trail, picture, primary = ['Speak 
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-violet-300">{eyebrow}</p>
           <h1 className="mt-5 text-4xl leading-[1.12] tracking-tight md:text-[3.25rem]">{title}</h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/70">{intro}</p>
-          <div className="mt-10 flex flex-wrap gap-4 text-sm font-semibold">
-            <Link href={primary[1]} className="bg-white px-7 py-4 text-slate-950 hover:bg-violet-100">{primary[0]}</Link>
-            <Link href={secondary[1]} className="px-2 py-4 underline underline-offset-8">{secondary[0]}</Link>
-          </div>
+          {(primary || secondary) && (
+            <div className="mt-10 flex flex-wrap gap-4 text-sm font-semibold">
+              {primary && <Link href={primary[1]} className="bg-white px-7 py-4 text-slate-950 hover:bg-violet-100">{primary[0]}</Link>}
+              {secondary && <Link href={secondary[1]} className="px-2 py-4 underline underline-offset-8">{secondary[0]}</Link>}
+            </div>
+          )}
         </div>
         <Photo picture={picture} className="aspect-[4/3] !rounded-none" sizes="(min-width: 1024px) 45vw, 100vw" priority />
       </div>

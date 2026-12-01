@@ -33,12 +33,12 @@ export default function HomePage() {
   return (
     <main id="main-content" className="bg-white text-slate-900">
       <section className="relative isolate overflow-hidden bg-[#0d0b18] text-white">
-        <div aria-hidden="true" className="absolute inset-0 -z-10 grid grid-cols-2 grid-rows-3 lg:grid-cols-3 lg:grid-rows-2">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 grid grid-cols-2 grid-rows-3 gap-px bg-white/10 lg:grid-cols-3 lg:grid-rows-2">
           {heroWall.map((picture) => (
             <Photo key={picture.alt} picture={{ ...picture, alt: '' }} className="!rounded-none" sizes="(min-width: 1024px) 34vw, 50vw" priority />
           ))}
         </div>
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0d0b18] via-[#0d0b18]/85 to-[#0d0b18]/35" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0d0b18]/85 via-[#0d0b18]/70 to-[#0d0b18]/35" />
         <div className={`${wrap} flex min-h-[38rem] flex-col justify-center py-24 lg:min-h-[44rem]`}>
           <p className={`${eyebrow} text-violet-300`}>Baalvion Media · Creator management company</p>
           <h1 className="mt-6 max-w-4xl text-[2.75rem] leading-[1.02] tracking-tight md:text-7xl lg:text-[5.25rem]">

@@ -3,11 +3,11 @@ import { authCard } from '@/components/media/dashboard';
 
 export function AuthCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <main id="main-content" className="min-h-[75vh] bg-[#121214] px-4 py-14 text-white">
+    <main id="main-content" className="min-h-[75vh] bg-[#f4f3f7] px-4 py-16 text-slate-900">
       <div className="mx-auto max-w-md space-y-4">
         <h1 className="text-4xl">{title}</h1>
         <div className={`${authCard} space-y-4 text-sm`}>{children}</div>
-        <p className="text-sm text-zinc-400">
+        <p className="text-sm text-slate-600">
           <Link href="/auth/login" className="underline">Back to sign in</Link>
         </p>
       </div>
