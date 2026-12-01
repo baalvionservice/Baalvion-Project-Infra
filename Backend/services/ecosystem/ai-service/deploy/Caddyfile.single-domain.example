@@ -1,4 +1,9 @@
 ai.baalvion.com {
+	# Works behind Cloudflare's proxy too: same certificate setting as community.marketunderworld.com.
+	tls {
+		issuer acme
+		issuer internal
+	}
 	encode gzip zstd
 
 	# Developer API, provider and payment notifications, and signed file links.

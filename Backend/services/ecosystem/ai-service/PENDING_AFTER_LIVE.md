@@ -4,23 +4,21 @@ Written 1 December 2026, when the site was installed on the server. Update this 
 
 ## Where it stands
 
-The website, service, background worker and database are running on the server, and the shared
-sign-in knows about ai.baalvion.com.
+**Live since 1 December 2026** at https://ai.baalvion.com. https://www.ai.baalvion.com redirects to it.
+Certificates are from Let's Encrypt and renew by themselves.
 
-**Nobody can open the site yet: the two DNS records are missing.** In Cloudflare, under
-baalvion.com, add:
+Checked in a headless browser, signed out, desktop and phone size: public pages, sign-in and sign-up
+screens, a wrong password, and that the dashboard and admin send a visitor to sign in.
 
-| Type | Name | Address | Proxy |
-|---|---|---|---|
-| A | `ai` | 189.72.180.218 | DNS only (grey cloud) |
-| A | `www.ai` | 189.72.180.218 | DNS only (grey cloud) |
+**One setting to change.** In Cloudflare, `ai` has the orange (proxied) cloud on. Switch it to grey,
+"DNS only", like `www.ai`. With it on:
 
-"DNS only" matters: Cloudflare's free certificate does not cover `www.ai`.
+- Cloudflare adds a Google tag to the home page that is not part of our code. The site's security
+  rules block it, which shows as an error in the browser console.
+- Our server sees Cloudflare's addresses instead of visitors', so sign-in and request limits are
+  shared between strangers and the login records show the wrong address.
 
-After the records exist, the web server rules still have to be added (they are written and
-rehearsed, `deploy/Caddyfile.single-domain.example`) and both addresses checked.
-
-## What visitors will and will not be able to do
+## What visitors can and cannot do
 
 | Works | Switched off or not working |
 |---|---|
@@ -36,7 +34,6 @@ Sign-up is open. It can be closed in Admin.
 
 ## Not tested on the real site
 
-- Opening it in a browser at its own address (needs DNS).
 - A real person signing up, receiving the email, verifying and signing in.
 - The owner's own account and admin console.
 - Signed-in pages were checked on the server with a stand-in sign-in against a temporary database,
@@ -50,9 +47,9 @@ Never send keys or passwords in chat. Where each goes: [KEYS.md](KEYS.md).
 
 Do first:
 
-1. Add the two DNS records above.
+1. Switch the `ai` record to grey (DNS only).
 2. Sign in at ai.baalvion.com with your own account and open the admin console.
-3. Have a lawyer read the Terms and Privacy pages. **They will be public as soon as DNS is added**
+3. Have a lawyer read the Terms and Privacy pages. **They are public now**
    and have not been reviewed. Decide the refund policy, support email and company name to charge under.
 
 To switch on AI making:
@@ -82,7 +79,9 @@ Later:
 
 Soon after going live:
 
-- Add the web server rules once DNS exists; check certificates for both addresses.
+- On phones, the squares graphic on the home page runs behind the headline and paragraph and makes
+  them harder to read.
+- The home page is large (about 700 KB, 96 KB compressed) and has not had a speed test.
 - Push this work and open pull requests. **It exists only on this laptop** (more than 60 commits on
   local branches ending at `feat/ai-go-live`) and in the server's images. Needs your go-ahead.
 - Merge before anyone rebuilds the shared backend image from `main`, or the rebuild drops the AI
