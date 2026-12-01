@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchPage, getMe, type Me } from '@/lib/api';
+import { fetchPage, getAccount, getMe, type Me } from '@/lib/api';
 import { QUEUES, SCREENS, type Focus, type View } from '@/lib/nav';
 import { AuditLog } from './AuditLog';
 import { Brands, Briefs } from './Brands';
@@ -33,9 +33,15 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
   const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem('media-admin-sidebar') === 'closed'; } catch { return false; } });
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const [mfaMissing, setMfaMissing] = useState(false);
+  const checkMfa = useCallback(() => {
+    getAccount().then((account) => setMfaMissing(account.mfaEnabled !== true), () => undefined);
+  }, []);
+
   useEffect(() => {
     getMe().then(setMe, () => setError('Could not check your access.'));
-  }, []);
+    checkMfa();
+  }, [checkMfa]);
 
   // The address holds the current screen, so reload and the back button keep your place.
   useEffect(() => {
@@ -100,7 +106,9 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
   }
 
   const can = (permission: string) => me.permissions.includes(permission);
-  const screens = SCREENS.filter((s) => s.show(can, me));
+  // Until two-factor sign-in is set up, only that screen is offered. The service enforces it too.
+  const locked = Boolean(me.mfa_enforced) && mfaMissing;
+  const screens = SCREENS.filter((s) => (locked ? s.view === 'security' : s.show(can, me)));
   const current = screens.find((s) => s.view === view) ?? screens[0];
   const sections = [...new Set(screens.map((s) => s.group))];
 
@@ -170,12 +178,7 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
           </div>
         </header>
         <main className={current.view === 'overview' ? 'content today' : 'content'}>
-          {me.mfa_enforced && current.view !== 'security' && (
-            <Alert tone="warn">
-              Two-factor sign-in is required for staff. If screens say you have no access,{' '}
-              <button className="link" onClick={() => navigate('security')}>set it up under My security</button>.
-            </Alert>
-          )}
+          {locked && <Alert tone="warn">Set up two-factor sign-in to use the admin panel.</Alert>}
           <div key={key}>
             {current.view === 'home' && <NetworkHome me={me} open={navigate} />}
             {current.view === 'overview' && <Overview me={me} totals={totals} open={navigate} />}
@@ -196,7 +199,7 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
             {current.view === 'retention' && <Retention />}
             {current.view === 'privacy' && <Privacy />}
             {current.view === 'documents' && <Documents />}
-            {current.view === 'security' && <Security />}
+            {current.view === 'security' && <Security onChanged={checkMfa} />}
             {current.view === 'team' && <Team />}
             {current.view === 'audit' && <AuditLog />}
           </div>

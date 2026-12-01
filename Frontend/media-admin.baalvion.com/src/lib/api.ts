@@ -130,11 +130,35 @@ export async function verifyCode(challengeToken: string, code: string) {
 
 export async function logout() {
   try {
-    await send('/auth-bff/logout', { method: 'POST' });
+    await authorised('/auth-bff/logout', { method: 'POST' });
   } finally {
     accessToken = null;
   }
 }
+
+export interface Session {
+  id: string;
+  ipAddress: string | null;
+  userAgent: string | null;
+  createdAt: string | null;
+  lastSeenAt: string | null;
+}
+
+/** Which session this browser holds, read from the token. Display only. */
+export function currentSessionId(): string | null {
+  try {
+    const part = accessToken!.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const claims = JSON.parse(atob(part));
+    return claims.sid ?? claims.sessionId ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export const listSessions = (): Promise<Session[]> => authorised('/auth-bff/sessions');
+export const endSession = (id: string) => authorised(`/auth-bff/sessions/${encodeURIComponent(id)}`, { method: 'DELETE' });
+export const endOtherSessions = () => authorised('/auth-bff/sessions', { method: 'DELETE' });
+export const getAccount = (): Promise<{ mfaEnabled?: boolean }> => authorised('/auth-bff/me');
 
 export const listEnquiries = (): Promise<Enquiry[]> => authorised('/brand-bff/enquiries');
 
