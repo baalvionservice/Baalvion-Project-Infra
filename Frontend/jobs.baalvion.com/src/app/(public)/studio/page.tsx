@@ -31,12 +31,12 @@ import {
 export const metadata: Metadata = {
   title: 'Studio — Students Build Real Things',
   description:
-    'Students and new graduates ship real production work alongside mentors, and earn a direct pathway into internships and full-time roles.',
+    'Students and new graduates ship real production work alongside mentors, and can progress to internships and full-time roles.',
   alternates: { canonical: '/studio' },
   openGraph: {
     title: 'Baalvion Studio | TalentOS by Baalvion',
     description:
-      'A talent incubator where students do real project work with mentors and earn a direct pathway into internships and full-time roles.',
+      'A talent incubator where students do real project work with mentors and can progress to internships and full-time roles.',
     url: '/studio',
   },
 };
@@ -77,7 +77,7 @@ const phases = [
     step: '04',
     title: 'Earn your pathway',
     description:
-      'Demonstrated impact converts into internships and full-time offers — judged on what you built, not where you studied.',
+      'Strong work can lead to an internship or full-time offer, judged on what you built, not where you studied. Neither is guaranteed.',
   },
 ];
 
@@ -86,7 +86,7 @@ const programJsonLd = {
   '@type': 'EducationalOccupationalProgram',
   name: 'Baalvion Studio',
   description:
-    'A talent incubator where students and new graduates do real, production-grade project work with mentors and earn a pathway into internships and full-time roles.',
+    'A talent incubator where students and new graduates do real, production-grade project work with mentors and can progress to internships and full-time roles.',
   url: `${AppConfig.baseUrl}/studio`,
   provider: {
     '@type': 'Organization',
@@ -136,7 +136,7 @@ export default function StudioPage() {
           <p className="mt-6 text-lg text-muted-foreground">
             Studio is Baalvion&apos;s hands-on incubator. Instead of toy assignments, you
             ship production-grade work on real projects, mentored by people who do this for
-            a living — and earn a direct pathway into internships and full-time roles.
+            a living — and can progress to internships and full-time roles.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Button size="lg" asChild>
@@ -170,7 +170,7 @@ export default function StudioPage() {
             <div>
               <p className="text-4xl font-bold text-primary">Real pathway</p>
               <p className="mt-2 text-sm text-muted-foreground">
-                Impact converts into internships and full-time offers — on merit.
+                Strong work can lead to internship or full-time offers. Neither is guaranteed.
               </p>
             </div>
           </div>

@@ -42,9 +42,12 @@ export default function CareersPage() {
               We are looking for visionaries, architects, and engineers to build the global trade infrastructure of tomorrow.
             </p>
             <div className="pt-10">
-              <span className="inline-block px-8 py-4 bg-gray-50 border border-gray-100 rounded-sm text-sm font-bold text-gray-400 uppercase tracking-widest">
-                0 Open Roles • Q1 2026
-              </span>
+              <a
+                href="https://jobs.baalvion.com/careers"
+                className="inline-block px-8 py-4 bg-gray-50 border border-gray-200 rounded-sm text-sm font-bold text-gray-700 uppercase tracking-widest hover:border-gray-400"
+              >
+                See open roles
+              </a>
             </div>
           </div>
         </SubPageContent>

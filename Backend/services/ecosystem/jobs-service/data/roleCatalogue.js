@@ -10,7 +10,7 @@
  * Salary bands follow Baalvion's actual pay structure, not a generic market survey:
  *
  *   ₹12,000/month   site labour and support staff — the floor
- *   ₹15,000/month   interns
+ *   ₹15,000–25,000  interns, monthly stipend
  *   ₹15,000–28,000  operators and skilled trades, monthly
  *   ₹3–5 LPA        entry, salaried
  *   ₹7–14 LPA       mid
@@ -374,11 +374,11 @@ const ROLES = [
   },
   {
     title: 'Marketing Design Intern', department: 'dept_mktg', level: 'entry', type: 'internship', period: 'month',
-    ...IN, city: 'Bengaluru', region: 'Karnataka', remote: true, salary: [15000, 25000],
+    ...IN, city: 'Bengaluru', region: 'Karnataka', remote: false, salary: [15000, 25000],
     skills: ['Figma', 'Visual Design'],
     description:
-      'Six months on the marketing team designing campaigns, site pages and social work that goes out under your name.',
-    requirements: ['A portfolio, in any form', 'Available for six months'],
+      'Three to six months, hybrid, on the marketing team designing campaigns, site pages and social work that goes out under your name.',
+    requirements: ['A portfolio, in any form', 'Available for three to six months, at least three days a week on-site'],
   },
 
   // ══ Partnerships ═══════════════════════════════════════════════════════════
@@ -4026,18 +4026,18 @@ const ROLES = [
   // ══ Internships ════════════════════════════════════════════════════════════
   {
     title: 'Software Engineering Intern', department: 'dept_eng_it', level: 'entry', type: 'internship', period: 'month',
-    ...IN, city: 'Remote', region: null, remote: true, salary: [15000, 25000],
+    ...IN, city: 'Koraput', region: 'Odisha', remote: false, salary: [15000, 25000],
     skills: ['JavaScript', 'React', 'Node.js'],
     description:
-      'Six months on a product team shipping real features to real users, with a mentor and a review cycle. Strong interns are offered full-time roles.',
+      'Three to six months, hybrid, on a product team shipping real features to real users, with a named mentor and weekly review. Strong performers may be offered a full-time role; this is not guaranteed.',
     requirements: ['Final-year student or recent graduate', 'Something you have built that you can talk about'],
   },
   {
     title: 'Data Science Intern', department: 'dept_data', level: 'entry', type: 'internship', period: 'month',
-    ...IN, city: 'Bengaluru', region: 'Karnataka', remote: true, salary: [15000, 25000],
+    ...IN, city: 'Bengaluru', region: 'Karnataka', remote: false, salary: [15000, 25000],
     skills: ['Python', 'Statistics', 'Machine Learning'],
     description:
-      'Six months with the data team on matching and analytics, working on a question that matters rather than a toy dataset.',
+      'Three to six months, hybrid, with the data team on matching and analytics, working on a question that matters rather than a toy dataset.',
     requirements: ['Final-year student or recent graduate in a quantitative field'],
   },
 ];
