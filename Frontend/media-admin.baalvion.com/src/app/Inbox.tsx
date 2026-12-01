@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { createCreator, listAudit, setStatus, when, type AuditEvent, type Enquiry, type Me, type Status } from '@/lib/api';
+import { createCreator, listAudit, rejectEnquiries, setStatus, when, type AuditEvent, type Enquiry, type Me, type Status } from '@/lib/api';
 import type { Focus } from '@/lib/nav';
 import { Pager, usePaged } from '@/lib/usePaged';
 import { ExportButton } from './ExportButton';
-import { toast } from './ui/feedback';
+import { query, SavedViews, SortSelect } from './ListTools';
+import { confirmAction, toast } from './ui/feedback';
 import { Alert, Avatar, Badge, Empty, Loading, PageHeader, RefreshButton, SearchField, Segmented } from './ui/kit';
 
 const TYPES = [
@@ -20,10 +21,12 @@ const STATUSES = ['new', 'approved', 'rejected'] as const;
 export function Inbox({ me, focus }: { me: Me; focus?: Focus }) {
   const [type, setType] = useState('');
   const [status, setStatusFilter] = useState<string>(focus ? '' : 'new');
+  const [sort, setSort] = useState('');
   const { rows, total, page, setPage, search, setSearch, error, setError, run } = usePaged<Enquiry>(
-    `/brand-bff/enquiries?${new URLSearchParams({ ...(type ? { type } : {}), ...(status ? { status } : {}) })}`,
+    `/brand-bff/enquiries?${query({ type, status, sort })}`,
     focus?.q,
   );
+  const [ticked, setTicked] = useState<number[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(focus?.id ?? null);
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState('');
@@ -34,6 +37,18 @@ export function Inbox({ me, focus }: { me: Me; focus?: Focus }) {
   const visible = rows ?? [];
   const selected = visible.find((row) => row.id === selectedId) ?? null;
   const canDecide = selected ? me.permissions.includes(`enquiry.${selected.type}.decide`) : false;
+  // Bulk rejection is offered for new applications this role may decide.
+  const decidable = status === 'new' ? visible.filter((row) => me.permissions.includes(`enquiry.${row.type}.decide`)) : [];
+  useEffect(() => setTicked([]), [type, status, page, sort, search]);
+
+  async function rejectTicked() {
+    if (!(await confirmAction(`Reject ${ticked.length} applications? Nobody is emailed.`, 'Reject'))) return;
+    await run(async () => {
+      const result = await rejectEnquiries(ticked);
+      toast(`${result.changed} rejected${result.skipped ? `, ${result.skipped} skipped` : ''}`);
+    });
+    setTicked([]);
+  }
 
   useEffect(() => {
     setNote('');
@@ -69,7 +84,9 @@ export function Inbox({ me, focus }: { me: Me; focus?: Focus }) {
   return (
     <>
       <PageHeader title="Applications and messages" description="Everything sent through the public forms.">
-        {me.permissions.includes('enquiry.membership.decide') && <ExportButton kind="applications" />}
+        {me.permissions.includes('enquiry.membership.decide') && (
+          <ExportButton kind="applications" filters={query({ status, q: search.trim() })} label="Download membership applications" />
+        )}
         <RefreshButton onClick={() => run()} />
       </PageHeader>
       <Segmented value={status} options={STATUSES} onChange={setStatusFilter} />
@@ -78,7 +95,19 @@ export function Inbox({ me, focus }: { me: Me; focus?: Focus }) {
           {TYPES.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
         </select>
         <SearchField value={search} onChange={setSearch} placeholder="Search name, email, text" />
+        <SortSelect sort={sort} setSort={setSort} options={[['name', 'Name, A to Z'], ['-name', 'Name, Z to A'], ['-audience_size', 'Most followers'], ['audience_size', 'Fewest followers']]} />
+        <SavedViews screen="inbox" userId={String(me.user_id)} current={{ type, status, sort, search }} apply={(v) => { setType(v.type ?? ''); setStatusFilter(v.status ?? ''); setSort(v.sort ?? ''); setSearch(v.search ?? ''); }} />
       </div>
+
+      {decidable.length > 0 && (
+        <div className="bulk">
+          <label className="check">
+            <input type="checkbox" checked={ticked.length === decidable.length} onChange={(e) => setTicked(e.target.checked ? decidable.map((r) => r.id) : [])} />
+            Select all on this page
+          </label>
+          <button className="danger" disabled={ticked.length === 0} onClick={rejectTicked}>{ticked.length ? `Reject ${ticked.length}` : 'Tick applications to reject'}</button>
+        </div>
+      )}
 
       {error && <Alert>{error}</Alert>}
       {!rows && !error && <Loading />}
@@ -90,6 +119,9 @@ export function Inbox({ me, focus }: { me: Me; focus?: Focus }) {
           <ul className="list">
             {visible.map((row) => (
               <li key={row.id}>
+                {decidable.some((d) => d.id === row.id) && (
+                  <input type="checkbox" aria-label={`Select ${row.name}`} checked={ticked.includes(row.id)} onChange={(e) => setTicked(e.target.checked ? [...ticked, row.id] : ticked.filter((t) => t !== row.id))} />
+                )}
                 <button aria-pressed={row.id === selectedId} onClick={() => setSelectedId(row.id)}>
                   <Avatar name={row.name} />
                   <span className="who">

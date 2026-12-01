@@ -36,6 +36,8 @@ export function ProductionDrawer({ id, canManage, canLinkCreators, canApprove, u
   const [channelId, setChannelId] = useState('');
   const [watched, setWatched] = useState(false);
   const [dirty, setDirty] = useState(false);
+  // The form waits for its choices, so nothing typed is wiped when a list arrives.
+  const [listsReady, setListsReady] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -50,9 +52,11 @@ export function ProductionDrawer({ id, canManage, canLinkCreators, canApprove, u
 
   useEffect(() => {
     dialog.current?.showModal();
-    fetchData<Person[]>('productions/people').then(setPeople, () => setError('Could not load the team.'));
-    fetchData<CompanyChannel[]>('company-channels').then(setChannels, () => setError('Could not load our channels.'));
-    if (canLinkCreators) fetchData<Row[]>('creator-options').then(setCreators, () => setError('Could not load creators.'));
+    Promise.all([
+      fetchData<Person[]>('productions/people').then(setPeople, () => setError('Could not load the team.')),
+      fetchData<CompanyChannel[]>('company-channels').then(setChannels, () => setError('Could not load our channels.')),
+      canLinkCreators ? fetchData<Row[]>('creator-options').then(setCreators, () => setError('Could not load creators.')) : null,
+    ]).then(() => setListsReady(true));
   }, [canLinkCreators]);
 
   useEffect(() => {
@@ -117,7 +121,7 @@ export function ProductionDrawer({ id, canManage, canLinkCreators, canApprove, u
       await load(current!);
     }, approved ? 'Approved' : 'Approval withdrawn');
 
-  const ready = !current || item !== null;
+  const ready = listsReady && (!current || item !== null);
   // The publishing fields stay hidden if the channel list failed, so saving cannot clear them.
   const listed = channels.some((c) => String(c.id) === channelId);
   const name = (staffId: number | null) => people.find((p) => p.id === staffId)?.display_name;
@@ -132,7 +136,7 @@ export function ProductionDrawer({ id, canManage, canLinkCreators, canApprove, u
         {error && <Alert>{error}</Alert>}
         {!ready && !error && <Loading />}
         {ready && (
-          <form onSubmit={onSave} onChange={() => setDirty(true)} key={`${current}-${item?.status}-${creators.length}-${people.length}-${channels.length}`}>
+          <form onSubmit={onSave} onChange={() => setDirty(true)} key={`${current}-${item?.status}`}>
             <fieldset disabled={!canManage || saving} className="form">
               <label className="wide">Title<input name="title" required minLength={2} maxLength={160} defaultValue={item?.title} autoFocus={!current} /></label>
               <label>

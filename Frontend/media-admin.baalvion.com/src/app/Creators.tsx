@@ -5,6 +5,7 @@ import { bulkCreators, listAudit, updateCreator, when, type AuditEvent, type Cre
 import type { Focus } from '@/lib/nav';
 import { Pager, usePaged } from '@/lib/usePaged';
 import { ExportButton } from './ExportButton';
+import { query, SavedViews, SortSelect } from './ListTools';
 import { confirmAction, toast } from './ui/feedback';
 import { Alert, Avatar, Badge, Empty, label, Loading, PageHeader, RefreshButton, SearchField, Segmented } from './ui/kit';
 
@@ -27,14 +28,15 @@ function Journey({ status }: { status: string }) {
 
 export function Creators({ me, focus }: { me: Me; focus?: Focus }) {
   const [status, setStatus] = useState(focus ? '' : 'applied');
-  const { rows, total, page, setPage, search, setSearch, error, setError, run } = usePaged<Creator>(`/brand-bff/media-creators?status=${status}`, focus?.q);
+  const [sort, setSort] = useState('');
+  const { rows, total, page, setPage, search, setSearch, error, setError, run } = usePaged<Creator>(`/brand-bff/media-creators?${query({ status, sort })}`, focus?.q);
   const [selectedId, setSelectedId] = useState<number | null>(focus?.id ?? null);
   const [ticked, setTicked] = useState<number[]>([]);
   const [history, setHistory] = useState<AuditEvent[]>([]);
   const canManage = me.permissions.includes('creator.manage');
   const canSeeHistory = me.permissions.includes('audit.read');
 
-  useEffect(() => setTicked([]), [status, page]);
+  useEffect(() => setTicked([]), [status, page, sort, search]);
 
   useEffect(() => {
     setHistory([]);
@@ -74,12 +76,14 @@ export function Creators({ me, focus }: { me: Me; focus?: Focus }) {
   return (
     <>
       <PageHeader title="Creators" description="Review applications and move each creator through onboarding.">
-        {canManage && <ExportButton kind="creators" />}
+        {canManage && <ExportButton kind="creators" filters={query({ status, q: search.trim() })} />}
         <RefreshButton onClick={() => run()} />
       </PageHeader>
       <Segmented value={status} options={STATUSES} onChange={setStatus} />
       <div className="toolbar">
         <SearchField value={search} onChange={setSearch} placeholder="Search name, email, channel, niche" />
+        <SortSelect sort={sort} setSort={setSort} options={[['display_name', 'Name, A to Z'], ['-display_name', 'Name, Z to A'], ['country', 'Country'], ['niche', 'Niche'], ['status', 'Status']]} />
+        <SavedViews screen="creators" userId={String(me.user_id)} current={{ status, sort, search }} apply={(v) => { setStatus(v.status ?? ''); setSort(v.sort ?? ''); setSearch(v.search ?? ''); }} />
       </div>
       {error && <Alert>{error}</Alert>}
       {!rows && !error && <Loading />}

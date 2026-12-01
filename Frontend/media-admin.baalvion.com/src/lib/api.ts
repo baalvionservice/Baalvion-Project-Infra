@@ -84,8 +84,8 @@ export async function finishEnrolment(challengeToken: string, code: string) {
 export const enableMfa = (): Promise<Enrolment> => authorised('/auth-bff/mfa/enable', { method: 'POST' });
 export const confirmMfa = (code: string) => authorised('/auth-bff/mfa/verify', { method: 'POST', body: JSON.stringify({ code }) });
 
-export async function downloadExport(kind: string) {
-  const res = await fetch(`/brand-bff/media/staff/export/${kind}`, { headers: { Authorization: `Bearer ${accessToken}` } });
+export async function downloadExport(kind: string, filters = '') {
+  const res = await fetch(`/brand-bff/media/staff/export/${kind}${filters ? `?${filters}` : ''}`, { headers: { Authorization: `Bearer ${accessToken}` } });
   if (!res.ok) throw new ApiError('Could not download. Refresh and try again.', res.status);
   const url = URL.createObjectURL(await res.blob());
   Object.assign(document.createElement('a'), { href: url, download: `${kind}.csv` }).click();
@@ -154,6 +154,9 @@ export function currentSessionId(): string | null {
     return null;
   }
 }
+
+export const rejectEnquiries = (ids: number[]): Promise<{ changed: number; skipped: number }> =>
+  authorised('/brand-bff/enquiries/bulk', { method: 'POST', body: JSON.stringify({ ids, status: 'rejected' }) });
 
 export const listSessions = (): Promise<Session[]> => authorised('/auth-bff/sessions');
 export const endSession = (id: string) => authorised(`/auth-bff/sessions/${encodeURIComponent(id)}`, { method: 'DELETE' });
