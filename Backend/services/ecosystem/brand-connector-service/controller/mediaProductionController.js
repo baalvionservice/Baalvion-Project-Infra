@@ -99,6 +99,13 @@ const describe = async (rows) => {
 
 const BOTH = 'A video is either ours or a creator\'s, not both';
 
+// Whoever has owned a video had a hand in it, so reassigning it cannot free them to approve it.
+const involved = async (known, staffIds) => {
+    const ids = staffIds.filter(Boolean);
+    const people = ids.length ? await db.StaffMember.findAll({ where: { id: ids }, attributes: ['user_id'] }) : [];
+    return [...new Set([...known, ...people.map((p) => p.user_id)])];
+};
+
 const find = async (id) => {
     const row = await db.MediaProduction.findByPk(id);
     if (!row) throw notFound('Production');
@@ -162,7 +169,8 @@ exports.create = handler(async (req, res) => {
     await checkReferences(data);
     const row = await db.sequelize.transaction(async (t) => {
         const author = String(req.auth.userId);
-        const created = await db.MediaProduction.create({ ...data, created_by: author, authors: [author] }, { transaction: t });
+        const authors = await involved([author], [data.owner_staff_id]);
+        const created = await db.MediaProduction.create({ ...data, created_by: author, authors }, { transaction: t });
         await audit.record(req, { action: 'production.created', targetType: 'production', targetId: created.id, after: { title: created.title, kind: created.kind } }, t);
         return created;
     });
@@ -187,7 +195,12 @@ exports.update = handler(async (req, res) => {
         if (edited && locked.approved_at) Object.assign(writes, { approved_at: null, approved_by_staff_id: null });
         const approved = locked.approved_at && !edited;
         const author = String(req.auth.userId);
-        if (edited && !locked.authors.includes(author)) writes.authors = [...locked.authors, author];
+        const reassigned = changes.owner_staff_id !== undefined && changes.owner_staff_id !== locked.owner_staff_id;
+        if (edited || reassigned) {
+            const known = edited ? [...locked.authors, author] : locked.authors;
+            const authors = await involved(known, reassigned ? [locked.owner_staff_id, changes.owner_staff_id] : []);
+            if (authors.join() !== locked.authors.join()) writes.authors = authors;
+        }
         // Checked when a video moves into release or is altered there, so older records stay editable.
         if (next.company_channel_id && RELEASED.includes(next.status) && !approved && (edited || !RELEASED.includes(locked.status))) {
             throw conflict(edited && RELEASED.includes(locked.status)
@@ -320,13 +333,16 @@ exports.bulk = handler(async (req, res) => {
     const changes = defined(rest);
     if (!Object.keys(changes).length) throw conflict('Choose what to change');
     await checkReferences(changes);
-    const rows = await db.MediaProduction.findAll({ where: { id: ids, status: { [Op.notIn]: FINISHED } } });
-    await db.sequelize.transaction(async (t) => {
-        for (const row of rows) {
+    const rows = await db.sequelize.transaction(async (t) => {
+        const found = await db.MediaProduction.findAll({ where: { id: ids, status: { [Op.notIn]: FINISHED } }, transaction: t, lock: t.LOCK.UPDATE });
+        for (const row of found) {
             const before = Object.fromEntries(Object.keys(changes).map((k) => [k, row[k]]));
-            await row.update(changes, { transaction: t });
+            const writes = { ...changes };
+            if (changes.owner_staff_id !== undefined) writes.authors = await involved(row.authors, [row.owner_staff_id, changes.owner_staff_id]);
+            await row.update(writes, { transaction: t });
             await audit.record(req, { action: 'production.updated', targetType: 'production', targetId: row.id, before, after: changes, note: 'bulk' }, t);
         }
+        return found;
     });
     return sendSuccess(req, res, { changed: rows.length, skipped: ids.length - rows.length });
 });

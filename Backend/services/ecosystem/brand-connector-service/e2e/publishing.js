@@ -74,6 +74,16 @@ const { token, call, expect, check, done } = require('./lib');
   const owned = expect('owned by the head', await call(crew, 'POST', base, { ...ready, title: 'Owned by the head', owner_staff_id: head.id }), 201);
   expect('owner cannot approve', await signOff(lead, owned.id), 403);
 
+  // Handing a video to someone else does not let the owner approve it.
+  const other2 = expect('add spare', await call(boss, 'POST', '/staff', { user_id: 'pub3', display_name: 'Spare', role: 'production_team' }), 201);
+  const mine = expect('head owns', await call(crew, 'POST', base, { ...ready, title: 'Reassigned', owner_staff_id: head.id }), 201);
+  expect('reassign', await call(lead, 'PATCH', `${base}/${mine.id}`, { owner_staff_id: other2.id }), 200);
+  expect('former owner cannot approve', await signOff(lead, mine.id), 403);
+  const bulked = expect('head owns two', await call(crew, 'POST', base, { ...ready, title: 'Bulk reassigned', owner_staff_id: head.id }), 201);
+  expect('bulk reassign', await call(lead, 'POST', `${base}/bulk`, { ids: [bulked.id], owner_staff_id: other2.id }), 200);
+  expect('former owner cannot approve after bulk', await signOff(lead, bulked.id), 403);
+  expect('someone uninvolved can', await signOff(boss, bulked.id), 200);
+
   // Other work is unaffected.
   const other = expect('plain production', await call(crew, 'POST', base, { title: 'Not a company video', kind: 'video' }), 201);
   expect('no approval needed', await call(crew, 'PATCH', `${base}/${other.id}`, { status: 'scheduled', publish_at: '2027-05-01T10:00:00Z' }), 200);
