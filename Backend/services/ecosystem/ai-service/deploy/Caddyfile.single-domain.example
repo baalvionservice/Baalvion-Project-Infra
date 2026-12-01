@@ -12,3 +12,9 @@ ai.baalvion.com {
 		reverse_proxy ai-web:3113
 	}
 }
+
+# www opens too, and lands on the bare name. Both names need their own DNS record, "DNS only" in
+# Cloudflare: its free certificate does not cover a name two levels down.
+www.ai.baalvion.com {
+	redir https://ai.baalvion.com{uri} permanent
+}
