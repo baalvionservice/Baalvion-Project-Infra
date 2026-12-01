@@ -16,27 +16,25 @@ import {
   Star,
   BookOpen,
   Award,
-  Globe,
   ClipboardList,
 } from 'lucide-react';
 import Link from 'next/link';
+import { INTERNSHIP_POLICY, PPO_DISCLAIMER } from '@/config/internship-policy';
 
 export const metadata: Metadata = {
   title: 'Paid Tech Internships in India',
   description:
-    'Paid tech internships in India: ₹15,000–₹25,000/month, six tracks, and a pre-placement offer pathway for students and recent graduates.',
+    'Paid hybrid internships in India: ₹15,000–₹25,000/month stipend, 3–6 months, no application, registration or internship fee, mentorship, certificate and a possible pre-placement offer.',
   keywords: [
     'tech internship India',
     'paid internship India',
     'software internship with stipend',
-    'internship to full time',
+    'internship with no registration fee',
     'data science internship India',
-    'product management internship',
+    'design internship India',
     'PPO internship India',
     'Baalvion internship program',
     'TalentOS internship',
-    'engineering internship Bangalore',
-    'performance based internship',
     'final year internship India',
   ],
   alternates: {
@@ -45,7 +43,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Paid Tech Internship in India | Baalvion TalentOS',
     description:
-      'Merit-driven internship with a ₹15,000–₹25,000/month stipend, 6 specialization tracks, and a direct PPO pathway to a full-time role.',
+      '₹15,000–₹25,000/month stipend, 3–6 months, hybrid, and no fees to apply, register or intern. Pre-placement offers are possible, not guaranteed.',
     url: '/careers/internship-program',
     type: 'website',
   },
@@ -53,9 +51,38 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Paid Tech Internship in India | Baalvion',
     description:
-      'Performance-based internship with real stipend, real ownership, and a clear path to full-time at Baalvion.',
+      'Paid hybrid internship with a named mentor, monthly written evaluation and no application, registration or internship fee.',
   },
 };
+
+const keyTerms = [
+  {
+    label: 'Fees you pay',
+    value: INTERNSHIP_POLICY.fee,
+    note: 'To apply, register or intern',
+  },
+  {
+    label: 'Stipend',
+    value: INTERNSHIP_POLICY.stipend,
+    note: 'Depends on role and performance structure',
+  },
+  {
+    label: 'Duration',
+    value: INTERNSHIP_POLICY.duration,
+    note: 'Confirmed at offer stage',
+  },
+  {
+    label: 'Mode',
+    value: INTERNSHIP_POLICY.mode,
+    note: 'At least 3 days a week on-site in India',
+  },
+];
+
+const fees = [
+  'Application fee',
+  'Registration fee',
+  'Internship or programme fee',
+];
 
 const specializations = [
   'Full-Stack Engineering (React, Go)',
@@ -130,79 +157,127 @@ const selectionSteps = [
     step: '05',
     title: 'Offer & Onboarding',
     description:
-      'Selected candidates receive an offer within 5 business days. Onboarding is structured, week-one is intensive, and you own real work from day two.',
+      'Selected candidates receive an offer confirming the track, duration, stipend and work location.',
   },
 ];
 
-const benefits = [
+const internRoles = [
   {
-    icon: Zap,
-    title: 'Real Ownership',
-    description:
-      'You work on production features and live infrastructure — not sandbox projects. Your commits ship.',
+    title: 'Software Engineering Intern',
+    duties: [
+      'Work on a real project with a defined outcome',
+      'Ship code to production under review from the team you sit with',
+      'Pair with engineers to learn how a change moves from idea to running software',
+      'Present what you built at the end of the internship',
+    ],
   },
   {
+    title: 'Data Science Intern',
+    duties: [
+      'Work on a defined analysis or modelling project with a real question behind it',
+      'Learn to work in the data warehouse and the codebase, not only in a notebook',
+      'Present your findings to the team at the end, including what did not work',
+    ],
+  },
+  {
+    title: 'Marketing Design Intern',
+    duties: [
+      'Produce social and campaign assets to brand guidelines, with a designer reviewing',
+      'Adapt campaign concepts across the formats they need',
+      'Learn production: file setup, export, and what a printer will reject',
+    ],
+  },
+];
+
+const sharedDuties = [
+  'Deliver the work agreed with your mentor',
+  'Work on-site at least 3 days a week',
+  'Take part in a review with your mentor every week',
+  'Take part in a written performance evaluation every month',
+];
+
+const supervision = [
+  {
     icon: Users,
-    title: 'Senior Mentorship',
+    title: 'Named Mentor',
     description:
-      'Each intern is paired with a senior engineer or domain lead who reviews work weekly and invests in your growth.',
+      'Every intern is assigned a named senior engineer or domain lead for the whole internship.',
+  },
+  {
+    icon: Zap,
+    title: 'Weekly Review',
+    description:
+      'Your mentor reviews your work every week and tells you what to improve.',
   },
   {
     icon: ClipboardList,
-    title: 'Monthly Performance Reviews',
+    title: 'Monthly Written Evaluation',
     description:
-      'Clear, written feedback every month tied directly to your stipend tier. No surprises, no ambiguity.',
+      'Each month you receive written feedback against the five core competencies.',
+  },
+];
+
+const pathway = [
+  {
+    title: 'Intern with weekly review',
+    description: 'You work on your project with your named mentor.',
   },
   {
-    icon: Award,
-    title: 'PPO Pathway',
-    description:
-      'Consistently high performers receive a Pre-Placement Offer before the internship concludes. The bar is high; the opportunity is real.',
+    title: 'Be evaluated every month',
+    description: 'Written evaluations build the record of your performance.',
   },
   {
-    icon: Globe,
-    title: 'Global Exposure',
+    title: 'Strong performers may be offered a role',
     description:
-      'Work with a globally distributed team and contribute to a platform serving talent and employers across 30+ countries.',
+      'Before the internship ends, Baalvion may make a Pre-Placement Offer (PPO) to interns who have performed strongly.',
   },
   {
-    icon: Star,
-    title: 'Completion Certificate',
+    title: 'You decide',
     description:
-      'All interns receive a verified Baalvion certificate of completion. Top performers receive a performance excellence endorsement.',
+      'A PPO states its own role and terms, including when it starts. You are free to accept or decline it.',
   },
 ];
 
 const faqs = [
   {
+    question: 'Is there any fee to apply for or join the internship?',
+    answer:
+      'No. Students pay ₹0: there is no application fee, registration fee or internship fee. If anyone asks you to pay one, do not pay, and tell us through the contact page.',
+  },
+  {
     question: 'What is the stipend and how is it determined?',
     answer:
-      'The monthly stipend ranges from ₹15,000 to ₹25,000, set by your track and your assessed level at the start. At the end of each month your mentor and team lead review your output against the competency framework, and the stipend moves with it. The stronger reason to do this well is the pre-placement offer at the end.',
+      'The stipend is ₹15,000 to ₹25,000 per month, depending on the internship role and its performance structure. Performance is evaluated every month. The figure that applies to you is confirmed at offer stage.',
   },
   {
     question: 'How long is the internship program?',
     answer:
-      'The standard internship duration is 3 to 6 months. Final-year students completing a semester-long internship typically join for the full 6-month cycle. The exact duration is confirmed at offer stage based on your availability and track.',
+      'The internship runs for 3 to 6 months. The exact duration is confirmed at offer stage based on your availability and track. If the internship counts toward your degree, check your institution’s requirements before you accept.',
   },
   {
     question: 'Is the internship remote, hybrid, or on-site?',
     answer:
-      'The program is primarily hybrid, based at our India headquarters. Interns are expected on-site at least 3 days per week. Certain tracks (Data Science, UX/UI Design) may have more flexible arrangements — confirm with the hiring team at offer stage.',
+      'It is hybrid. Interns work on-site in India at least 3 days a week.',
   },
   {
     question: 'Who is eligible to apply?',
     answer:
-      'Final-year students, recent graduates (within 12 months of graduation), career switchers, and self-taught candidates with a demonstrable portfolio. We do not screen by institution or CGPA — we screen by demonstrated skill and potential.',
+      'Final-year students, recent graduates (within 12 months of graduation), career switchers, and self-taught candidates with a demonstrable portfolio. We do not screen by institution or CGPA. Individual listings state the skills that role needs.',
   },
   {
-    question: 'What is the PPO conversion rate?',
+    question: 'Do I get a completion certificate?',
     answer:
-      'We do not publish a fixed conversion rate because we do not run the program to fill a quota. Every intern who consistently exceeds expectations receives an offer. Historically, roughly 40–60% of interns who complete the program receive a PPO. The program is designed so that the offer is genuinely earnable by anyone who performs.',
+      'Yes. Interns who complete the internship receive a Baalvion completion certificate. It is issued only for an internship that was actually completed.',
+  },
+  {
+    question: 'Is a job guaranteed after the internship?',
+    answer:
+      'No. Strong performers may receive a Pre-Placement Offer, but it is not guaranteed. Completing the internship or receiving the certificate does not by itself entitle anyone to a job.',
   },
   {
     question: 'How do I apply?',
     answer:
-      'Apply via the open positions page — filter by job type "Internship" to see all available tracks. Each listing shows the current intake window. Applications are reviewed on a rolling basis; earlier applications receive earlier feedback.',
+      'Apply through the open positions page, filtered to the job type "Internship". Applying is free. Which tracks are open varies by intake, and each listing states the role.',
   },
 ];
 
@@ -274,8 +349,9 @@ export default function InternshipProgramPage() {
             Performance-Based Internship Program
           </h1>
           <p className="mt-6 text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
-            A merit-driven launchpad for the next generation of tech leaders.
-            Real stipend. Real ownership. A clear path to a full-time role.
+            A paid, hybrid internship for students and recent graduates, with a
+            named mentor, monthly evaluation and a completion certificate.
+            Students pay nothing to apply, register or intern.
           </p>
           <div className="mt-8 flex flex-wrap gap-4 justify-center">
             <Button size="lg" asChild>
@@ -287,30 +363,42 @@ export default function InternshipProgramPage() {
               <Link href="/careers/hiring-process">How We Hire</Link>
             </Button>
           </div>
-          <div className="mt-10 flex flex-wrap gap-6 justify-center text-sm text-muted-foreground">
-            <span className="font-semibold text-foreground text-base">
-              ₹15,000 – ₹25,000 / month
-            </span>
-            <span>6 Specialization Tracks</span>
-            <span>3 – 6 Month Duration</span>
-            <span>PPO Pathway</span>
-          </div>
+          <dl className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {keyTerms.map((term) => (
+              <div key={term.label} className="rounded-lg border bg-background p-5">
+                <dt className="text-sm text-muted-foreground">{term.label}</dt>
+                <dd className="mt-1 text-xl font-bold">{term.value}</dd>
+                <dd className="mt-2 text-xs text-muted-foreground">{term.note}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
-      {/* Program Philosophy */}
-      <section className="py-20 lg:py-32">
-        <div className="container mx-auto px-4 max-w-3xl text-center">
-          <h2 className="text-4xl md:text-5xl font-bold tracking-tight">
-            Meritocracy in Action
+      {/* Fees */}
+      <section className="py-20 lg:py-28">
+        <div className="container mx-auto px-4 max-w-3xl">
+          <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-center">
+            Students Pay ₹0
           </h2>
-          <p className="mt-6 text-lg text-muted-foreground">
-            Our internship is not a typical program. It is an extended,
-            high-stakes evaluation designed to identify and cultivate top-tier
-            talent. Your compensation, responsibilities, and pathway to a
-            full-time role are directly tied to your demonstrated competency and
-            impact — not your institution, your CGPA, or how long you have been
-            here.
+          <p className="mt-6 text-lg text-muted-foreground text-center">
+            Baalvion charges students no application, registration or
+            internship fee.
+          </p>
+          <ul className="mt-10 divide-y rounded-lg border">
+            {fees.map((fee) => (
+              <li key={fee} className="flex justify-between gap-4 px-5 py-3">
+                <span>{fee}</span>
+                <span className="font-semibold">{INTERNSHIP_POLICY.fee}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-sm text-muted-foreground text-center">
+            Asked to pay one of these by someone claiming to act for Baalvion? Do not pay.{' '}
+            <Link href="/contact" className="text-primary underline underline-offset-4">
+              Tell us
+            </Link>
+            .
           </p>
         </div>
       </section>
@@ -323,8 +411,8 @@ export default function InternshipProgramPage() {
               Who Should Apply
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              We evaluate skill and potential, not pedigree. If you can do the
-              work and demonstrate the drive, you are eligible.
+              We evaluate skill and potential, not pedigree. Any one of these
+              profiles may apply; each listing states the skills it needs.
             </p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
@@ -369,17 +457,58 @@ export default function InternshipProgramPage() {
         </div>
       </section>
 
-      {/* Core Competency + Compensation */}
+      {/* Roles and Responsibilities */}
       <section className="py-20 lg:py-32 bg-muted/30">
+        <div className="container mx-auto px-4 max-w-5xl">
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <h2 className="text-4xl md:text-5xl font-bold tracking-tight">
+              Roles and Responsibilities
+            </h2>
+            <p className="mt-4 text-lg text-muted-foreground">
+              These are the intern roles we have advertised. Which tracks are open
+              varies by intake, and each listing states its own duties.
+            </p>
+          </div>
+          <div className="grid md:grid-cols-3 gap-6">
+            {internRoles.map((role) => (
+              <Card key={role.title} className="bg-card">
+                <CardHeader>
+                  <CardTitle className="text-base">{role.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ul className="list-disc space-y-2 pl-4 text-sm text-muted-foreground">
+                    {role.duties.map((duty) => (
+                      <li key={duty}>{duty}</li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+          <h3 className="mt-12 text-2xl font-bold tracking-tight text-center">
+            Every intern, whatever the role
+          </h3>
+          <ul className="mt-6 mx-auto max-w-xl space-y-3">
+            {sharedDuties.map((duty) => (
+              <li key={duty} className="flex items-start gap-3">
+                <Check className="h-5 w-5 text-green-500 mt-0.5 shrink-0" />
+                <span>{duty}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Core Competency + Compensation */}
+      <section className="py-20 lg:py-32">
         <div className="container mx-auto px-4 grid md:grid-cols-2 gap-12 items-center max-w-5xl mx-auto">
           <div>
             <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6">
-              Core Competency Framework
+              How You Are Evaluated
             </h2>
             <p className="text-muted-foreground mb-6 text-lg">
-              You will be rigorously assessed against our five core
-              competencies. Mastery in these areas is non-negotiable for
-              progressing within Baalvion.
+              Your mentor reviews your work every week, and you receive a written
+              evaluation every month against five core competencies.
             </p>
             <ul className="space-y-4">
               {competencies.map((item) => (
@@ -392,16 +521,16 @@ export default function InternshipProgramPage() {
           </div>
           <Card className="bg-card">
             <CardHeader>
-              <CardTitle>Performance-Based Compensation</CardTitle>
+              <CardTitle>Stipend</CardTitle>
               <CardDescription>
-                Your stipend reflects your impact. Reviewed every month.
+                Paid internship. You are paid; you do not pay.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <p className="text-muted-foreground">
-                Your monthly stipend is determined by your performance tier,
-                reviewed at the end of each month. Exceptional impact is
-                rewarded immediately — there is no waiting period.
+                The stipend depends on the internship role and its performance
+                structure. Performance is evaluated every month, and the figure
+                that applies to you is confirmed at offer stage.
               </p>
               <div className="text-center p-6 border rounded-lg bg-background">
                 <p className="text-sm text-muted-foreground">Stipend Range</p>
@@ -409,7 +538,7 @@ export default function InternshipProgramPage() {
                   ₹15,000 – ₹25,000 / month
                 </p>
                 <p className="text-xs text-muted-foreground mt-2">
-                  Based on monthly performance review · India headquarters
+                  Depending on role and performance structure
                 </p>
               </div>
             </CardContent>
@@ -417,38 +546,47 @@ export default function InternshipProgramPage() {
         </div>
       </section>
 
-      {/* What You'll Get */}
-      <section className="py-20 lg:py-32">
+      {/* Supervision and Mentorship */}
+      <section className="py-20 lg:py-32 bg-muted/30">
         <div className="container mx-auto px-4">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <h2 className="text-4xl md:text-5xl font-bold tracking-tight">
-              What You Will Get
-            </h2>
-            <p className="mt-4 text-lg text-muted-foreground">
-              Beyond the stipend — here is what makes a Baalvion internship
-              genuinely different.
-            </p>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            {benefits.map((benefit) => {
-              const Icon = benefit.icon;
+          <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-center mb-12">
+            Supervision and Mentorship
+          </h2>
+          <div className="grid sm:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {supervision.map((item) => {
+              const Icon = item.icon;
               return (
-                <Card key={benefit.title} className="bg-card">
+                <Card key={item.title} className="bg-card">
                   <CardHeader>
                     <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center mb-2">
                       <Icon className="h-5 w-5 text-primary" />
                     </div>
-                    <CardTitle className="text-base">{benefit.title}</CardTitle>
+                    <CardTitle className="text-base">{item.title}</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <p className="text-sm text-muted-foreground">
-                      {benefit.description}
+                      {item.description}
                     </p>
                   </CardContent>
                 </Card>
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* Completion Certificate */}
+      <section className="py-20 lg:py-28">
+        <div className="container mx-auto px-4 max-w-3xl text-center">
+          <Award className="mx-auto h-10 w-10 text-primary" />
+          <h2 className="mt-4 text-4xl md:text-5xl font-bold tracking-tight">
+            Completion Certificate
+          </h2>
+          <p className="mt-6 text-lg text-muted-foreground">
+            Interns who complete the internship receive a Baalvion completion
+            certificate. It is issued only for an internship that was actually
+            completed.
+          </p>
         </div>
       </section>
 
@@ -460,8 +598,8 @@ export default function InternshipProgramPage() {
               Selection Process
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              Our process is designed to be rigorous, fair, and fast. Most
-              candidates hear back within 2 weeks of applying.
+              Five stages, with no application fee. You can follow your
+              application from your dashboard.
             </p>
           </div>
           <ol className="space-y-8">
@@ -488,14 +626,23 @@ export default function InternshipProgramPage() {
       <section className="py-20 lg:py-32">
         <div className="container mx-auto px-4 max-w-3xl text-center">
           <h2 className="text-4xl md:text-5xl font-bold tracking-tight">
-            Pathway to a Full-Time Role
+            From Internship to a Full-Time Role
           </h2>
-          <p className="mt-6 text-lg text-muted-foreground">
-            This is not just an internship — it is your interview for a
-            full-time position. Interns who consistently exceed expectations
-            and demonstrate mastery of our core competencies receive a
-            Pre-Placement Offer (PPO) to join Baalvion as a full-time employee
-            upon graduation. The bar is high. The opportunity is real.
+          <ol className="mt-10 space-y-6 text-left">
+            {pathway.map((stage, index) => (
+              <li key={stage.title} className="flex gap-5 items-start">
+                <span className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center">
+                  {index + 1}
+                </span>
+                <div>
+                  <h3 className="text-lg font-semibold">{stage.title}</h3>
+                  <p className="mt-1 text-muted-foreground">{stage.description}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-8 rounded-lg border bg-muted/30 p-5 text-left font-medium">
+            {PPO_DISCLAIMER}
           </p>
           <div className="mt-8">
             <Button size="lg" asChild>

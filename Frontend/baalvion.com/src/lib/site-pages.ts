@@ -513,3 +513,22 @@ export const CAREERS_PAGE = {
   cta: { label: 'View open roles on the Talent platform', href: 'https://jobs.baalvion.com' },
   ctaSecondary: { label: 'Introduce yourself directly', href: 'mailto:hello@baalvion.com' },
 } as const;
+
+/**
+ * Headline terms of the internship programme. The full programme is on the Talent
+ * platform; these must match Frontend/jobs.baalvion.com/src/config/internship-policy.ts.
+ */
+export const INTERNSHIP_SUMMARY = {
+  title: 'Internships',
+  intro: 'A paid, hybrid internship in India for students and recent graduates.',
+  terms: [
+    { term: 'Fees you pay', detail: '₹0. No application, registration or internship fee.' },
+    { term: 'Stipend', detail: '₹15,000 – ₹25,000 per month, depending on the internship role and its performance structure.' },
+    { term: 'Duration', detail: '3 to 6 months.' },
+    { term: 'Mode', detail: 'Hybrid: at least 3 days a week on-site in India.' },
+    { term: 'Supervision', detail: 'A named mentor, a weekly review and a monthly written evaluation.' },
+    { term: 'Certificate', detail: 'A completion certificate for interns who complete the internship.' },
+  ],
+  note: 'Strong performers may receive a pre-placement offer. It is not guaranteed.',
+  cta: { label: 'Read the full internship programme', href: 'https://jobs.baalvion.com/careers/internship-program' },
+} as const;

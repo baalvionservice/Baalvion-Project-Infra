@@ -40,6 +40,7 @@ type Job = {
   placeSlug?: string | null;
   metroSlug?: string | null;
   departmentId?: string;
+  employmentType?: string;
   remoteAllowed?: boolean;
   responsibilities?: string[];
   qualifications?: string[];
@@ -107,7 +108,9 @@ export function buildJobArticle(
     });
   }
 
-  if (place) {
+  // The city notes describe how employees work there, remote-friendly in places, which
+  // is not true of interns: their mode is set by the internship programme.
+  if (place && job.employmentType !== 'Internship') {
     sections.push({
       id: 'location',
       heading: job.city && job.city !== 'Remote' ? `About ${job.city}` : 'Where this role sits',

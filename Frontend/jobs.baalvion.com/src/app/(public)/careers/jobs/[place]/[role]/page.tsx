@@ -9,6 +9,7 @@ import { JobSection } from '@/modules/talent-acquisition/components/job-detail/J
 import { JobComplianceSection } from '@/modules/talent-acquisition/components/job-detail/JobComplianceSection';
 import { JobJumpNav, type JumpSection } from '@/modules/talent-acquisition/components/job-detail/JobJumpNav';
 import { JobBenefitsBlock } from '@/modules/talent-acquisition/components/job-detail/JobBenefitsBlock';
+import { InternshipTermsBlock } from '@/modules/talent-acquisition/components/job-detail/InternshipTermsBlock';
 import { ApplyCTA } from '@/modules/talent-acquisition/components/job-detail/ApplyCTA';
 import { Separator } from '@/components/ui/separator';
 import { TrackViewedJob } from '@/modules/jobs/components/TrackViewedJob';
@@ -148,11 +149,16 @@ export default async function JobDetailPage(props: Props) {
     departmentName: department?.name,
   });
 
+  // Interns do not get employee benefits. The programme terms apply to India only.
+  const isInternship = job.employmentType === 'Internship';
+  const showInternshipTerms = isInternship && country.isoCode === 'IN';
+
   // The jump nav only lists sections this posting actually has, so it never points at
   // an anchor that is not on the page.
   const sections: JumpSection[] = [
     ...article.sections.map((s) => ({ id: s.id, label: JUMP_LABELS[s.id] ?? s.heading })),
-    { id: 'benefits', label: 'Benefits' },
+    ...(showInternshipTerms ? [{ id: 'internship-terms', label: 'Internship terms' }] : []),
+    ...(isInternship ? [] : [{ id: 'benefits', label: 'Benefits' }]),
   ];
 
   return (
@@ -205,7 +211,8 @@ export default async function JobDetailPage(props: Props) {
 
         {/* The one heavy block on the page — it stops a long posting trailing into the
             footer, and it is where the reference puts its benefits too. */}
-        <JobBenefitsBlock id="benefits" />
+        {showInternshipTerms && <InternshipTermsBlock id="internship-terms" />}
+        {!isInternship && <JobBenefitsBlock id="benefits" />}
 
         {/* Apply repeated at the end: someone who has read this far should not have to
             scroll back up. */}
