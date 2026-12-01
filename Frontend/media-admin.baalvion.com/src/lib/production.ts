@@ -21,6 +21,31 @@ export interface Production {
   creator_name: string | null;
   tasks_total: number;
   tasks_done: number;
+  company_channel_id: number | null;
+  channel_name: string | null;
+  description: string | null;
+  tags: string | null;
+  synthetic: boolean | null;
+  review_url: string | null;
+  authors: string[];
+  created_by: string;
+  approved_at: string | null;
+  approved_by_name: string | null;
+  updatedAt?: string;
+  updated_at?: string;
+}
+
+export interface CompanyChannel {
+  id: number;
+  name: string;
+  url: string | null;
+  language: string | null;
+  made_for_kids: boolean | null;
+  owner_staff_id: number | null;
+  backup_staff_id: number | null;
+  owner_name: string | null;
+  backup_name: string | null;
+  active: boolean;
 }
 
 export interface ProductionTask {

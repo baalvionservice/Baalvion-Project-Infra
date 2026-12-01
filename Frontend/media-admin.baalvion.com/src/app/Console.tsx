@@ -12,10 +12,11 @@ import { NetworkHome } from './NetworkHome';
 import { Contracts, Finance, Network, Privacy, ReferralList, Reports, Retention, Rights } from './Operations';
 import { Overview, type Totals } from './Overview';
 import { Production } from './Production';
+import { CompanyChannels } from './CompanyChannels';
 import { Documents, Security } from './Security';
 import { Outbox, Support } from './Support';
 import { Team } from './Team';
-import { Alert } from './ui/kit';
+import { Alert, Avatar, title } from './ui/kit';
 import { FeedbackHost } from './ui/feedback';
 import { Icon } from './ui/icons';
 
@@ -29,6 +30,8 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
   const [totals, setTotals] = useState<Totals>({});
   const [searching, setSearching] = useState(false);
   const countedAt = useRef(0);
+  const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem('media-admin-sidebar') === 'closed'; } catch { return false; } });
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     getMe().then(setMe, () => setError('Could not check your access.'));
@@ -75,6 +78,7 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
   const navigate = useCallback((next: View, target?: Focus) => {
     setFocus(target ? { ...target, view: next, nonce: Date.now() } : undefined);
     setView(next);
+    setMenuOpen(false);
     window.location.hash = next;
     window.scrollTo(0, 0);
   }, []);
@@ -99,7 +103,6 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
   const screens = SCREENS.filter((s) => s.show(can, me));
   const current = screens.find((s) => s.view === view) ?? screens[0];
   const sections = [...new Set(screens.map((s) => s.group))];
-  const siblings = screens.filter((s) => s.group === current.group);
 
   // Undefined until every queue behind a screen has answered.
   const waiting = (screen: View) => {
@@ -115,49 +118,57 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
     try { localStorage.setItem('media-admin-theme', next); } catch { /* private browsing */ }
   }
 
+  function toggleSidebar() {
+    setCollapsed(!collapsed);
+    try { localStorage.setItem('media-admin-sidebar', collapsed ? 'open' : 'closed'); } catch { /* private browsing */ }
+  }
+
   const props = { me, focus };
   const key = `${current.view}:${focus?.nonce ?? 0}`;
 
   return (
-    <div>
-      <header className="masthead">
-        <button className="wordmark" onClick={() => navigate(screens[0].view)}>baalvion<span>media</span></button>
-        <nav aria-label="Sections">
-          {sections.map((section) => {
-            const inside = screens.filter((s) => s.group === section);
-            // Settings opens on its first page; its badge is the sum of what is waiting inside.
-            return (
-              <button key={section} aria-current={current.group === section ? 'page' : undefined} onClick={() => navigate(inside[0].view)}>
-                {section}
-                {badge(inside.reduce((sum, s) => sum + waiting(s.view), 0))}
-              </button>
-            );
-          })}
-        </nav>
-        <div className="tools">
-          <button className="searchbutton" aria-label="Search" onClick={() => setSearching(true)}>
-            <Icon name="search" size={15} /> <span>Search anything</span> <kbd>⌘K</kbd>
-          </button>
-          <button className="icon" aria-label="Switch light or dark theme" title="Light or dark" onClick={toggleTheme}>
-            <Icon name="moon" />
-          </button>
-          <button className="icon" aria-label="Sign out" title={`Sign out (${me.label})`} onClick={onSignOut}>
-            <Icon name="logout" />
-          </button>
-        </div>
-      </header>
-      {siblings.length > 1 && (
-        <nav className="subnav" aria-label={current.group}>
-          {siblings.map((s) => (
-            <button key={s.view} aria-current={current.view === s.view ? 'page' : undefined} onClick={() => navigate(s.view)}>
-              {s.label}
-              {badge(waiting(s.view))}
-            </button>
+    <div className={`shell${collapsed ? ' collapsed' : ''}${menuOpen ? ' menuopen' : ''}`}>
+      <aside className="sidebar">
+        <button className="wordmark" onClick={() => navigate(screens[0].view)}>
+          <b>b</b><span className="name">baalvion<span>media</span></span>
+        </button>
+        <nav aria-label="Main">
+          {sections.map((section) => (
+            <div key={section} className="navgroup">
+              <h2>{section}</h2>
+              {screens.filter((s) => s.group === section).map((s) => (
+                <button key={s.view} title={s.label} aria-current={current.view === s.view ? 'page' : undefined} onClick={() => navigate(s.view)}>
+                  <Icon name={s.icon} size={16} />
+                  <span className="name">{s.label}</span>
+                  {badge(waiting(s.view))}
+                </button>
+              ))}
+            </div>
           ))}
         </nav>
-      )}
+        <button className="collapse" onClick={toggleSidebar} aria-pressed={collapsed} title={collapsed ? 'Expand menu' : 'Collapse menu'}>
+          <Icon name="menu" size={16} /> <span className="name">Collapse menu</span>
+        </button>
+      </aside>
+      {menuOpen && <button className="scrim" aria-label="Close menu" onClick={() => setMenuOpen(false)} />}
 
-      <div>
+      <div className="workspace">
+        <header className="topbar">
+          <button className="icon menubutton" aria-label="Open menu" onClick={() => setMenuOpen(true)}><Icon name="menu" /></button>
+          <p className="crumbs">{current.group} <span>/</span> <b>{current.label}</b></p>
+          <div className="tools">
+            <button className="searchbutton" aria-label="Search" onClick={() => setSearching(true)}>
+              <Icon name="search" size={15} /> <span>Search records and screens</span> <kbd>Ctrl K</kbd>
+            </button>
+            <button className="icon" aria-label="Switch light or dark theme" title="Light or dark" onClick={toggleTheme}>
+              <Icon name="moon" />
+            </button>
+            <span className="who"><Avatar name={me.label ?? '?'} /><span><b>{me.label}</b><small>{title(me.role ?? '')}</small></span></span>
+            <button className="icon" aria-label="Sign out" title="Sign out" onClick={onSignOut}>
+              <Icon name="logout" />
+            </button>
+          </div>
+        </header>
         <main className={current.view === 'overview' ? 'content today' : 'content'}>
           {me.mfa_enforced && current.view !== 'security' && (
             <Alert tone="warn">
@@ -169,6 +180,7 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
             {current.view === 'home' && <NetworkHome me={me} open={navigate} />}
             {current.view === 'overview' && <Overview me={me} totals={totals} open={navigate} />}
             {current.view === 'production' && <Production {...props} />}
+          {current.view === 'ourchannels' && <CompanyChannels me={me} />}
             {current.view === 'inbox' && <Inbox {...props} />}
             {current.view === 'creators' && <Creators {...props} />}
             {current.view === 'brands' && <Brands {...props} />}

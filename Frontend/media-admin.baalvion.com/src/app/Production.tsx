@@ -25,7 +25,8 @@ function Card({ item, draggable, open }: { item: Item; draggable: boolean; open:
       >
         <span className="kind">{item.kind}{item.priority === 'high' && <em> · high</em>}</span>
         <b>{item.title}</b>
-        <small>{[item.creator_name, item.owner_name ?? 'Unassigned'].filter(Boolean).join(' · ')}</small>
+        <small>{[item.channel_name ?? item.creator_name, item.owner_name ?? 'Unassigned'].filter(Boolean).join(' · ')}</small>
+        {item.company_channel_id && !item.approved_at && ['review', 'editing'].includes(item.status) && <small>Needs approval</small>}
         {(item.due_date || item.tasks_total > 0) && (
           <small className="meta">
             {item.due_date && <span className={isLate(item) ? 'late' : undefined}>{isLate(item) ? 'Late · ' : 'Due '}{shortDate(item.due_date)}</span>}
@@ -218,6 +219,8 @@ export function Production({ me, focus }: { me: Me; focus?: Focus }) {
           id={openId}
           canManage={canManage}
           canLinkCreators={me.permissions.includes('directory.read')}
+          canApprove={me.permissions.includes('production.approve')}
+          userId={String(me.user_id)}
           close={() => setOpenId(undefined)}
           changed={changed}
         />
