@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useDebounced } from '@/lib/hooks/useDebounced';
 import { useQuery } from '@tanstack/react-query';
-import { Users, Building2, Globe, Search, ShieldAlert, AlertTriangle, ShieldOff, Clock, Loader2, Boxes } from 'lucide-react';
+import { Users, Building2, Globe, Search, ShieldAlert, AlertTriangle, ShieldOff, Clock, Loader2, Boxes, Plus, X } from 'lucide-react';
+import { GrantBusinessDialog, businessLabel } from '@/components/people/GrantBusinessDialog';
 import PageHeader from '@/components/common/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -102,12 +103,16 @@ export default function PeoplePage() {
   const [dept, setDept] = useState('all');
   const [page, setPage] = useState(1);
   const [revokeTarget, setRevokeTarget] = useState<Person | null>(null);
+  const [grantTarget, setGrantTarget] = useState<Person | null>(null);
+  const { mutate: revokeOneBusiness } = useRevokeBusinessAccess();
   const { mutate: revokeAll, isPending: revoking } = useRevokeAllSiteAccess();
   const { mutate: changeRole } = useChangeUserRole();
 
   // Offer only roles this viewer could actually grant. The server enforces the same rule —
   // this just avoids presenting a choice that would come back 403.
   const { roles: myRoles, principal } = useAccess();
+  // Mirrors admin-service's requireStaffAdmin on /business-access.
+  const canGrantBusiness = myRoles.some((r) => r === 'super_admin' || r === 'platform_admin');
   const currentUserId = useAuthStore((st) => st.user?.id);
   const myRank = useMemo(() => Math.max(-1, ...myRoles.map((r) => roleLevel(r))), [myRoles]);
   const grantableRoles = useMemo(
@@ -493,11 +498,34 @@ export default function PeoplePage() {
                                 }
                               >
                                 <Boxes className="h-2.5 w-2.5" />
-                                {b.business}
+                                {businessLabel(b.business)}
                                 <span className="opacity-70">· {b.role}</span>
                                 {b.expiresAt && <Clock className="h-2.5 w-2.5 opacity-70" />}
+                                {canGrantBusiness && (
+                                  <button
+                                    type="button"
+                                    aria-label={`Remove ${businessLabel(b.business)} access`}
+                                    className="ml-0.5 rounded-sm opacity-60 hover:opacity-100"
+                                    onClick={() => {
+                                      if (confirm(`Remove ${p.fullName}'s ${businessLabel(b.business)} access?`)) revokeOneBusiness({ userId: p.userId, business: b.business });
+                                    }}
+                                  >
+                                    <X className="h-2.5 w-2.5" />
+                                  </button>
+                                )}
                               </Badge>
                             ))
+                          )}
+                          {canGrantBusiness && !businessesFailed && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-6 px-2 text-[11px] text-muted-foreground"
+                              onClick={() => setGrantTarget(p)}
+                            >
+                              <Plus className="mr-1 h-3 w-3" />
+                              Grant business
+                            </Button>
                           )}
                         </div>
                       </div>
@@ -582,6 +610,10 @@ export default function PeoplePage() {
         </AlertDialogContent>
       </AlertDialog>
 
+      <GrantBusinessDialog
+        target={grantTarget && { userId: grantTarget.userId, fullName: grantTarget.fullName, email: grantTarget.email, existing: grantTarget.businesses.map((b) => b.business) }}
+        onClose={() => setGrantTarget(null)}
+      />
     </div>
   );
 }

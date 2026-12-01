@@ -1,0 +1,19 @@
+# Add to the server's Caddyfile. Edit in place: replacing a bind-mounted file does not reach the
+# running container.
+ai.baalvion.com {
+	reverse_proxy 127.0.0.1:3113
+}
+
+api.ai.baalvion.com {
+	# The developer API and provider/payment callbacks. Everything else stays private.
+	@public path /api/v1/* /v1/webhooks/*
+	handle @public {
+		request_body {
+			max_size 205MB
+		}
+		reverse_proxy 127.0.0.1:3112
+	}
+	handle {
+		respond 404
+	}
+}

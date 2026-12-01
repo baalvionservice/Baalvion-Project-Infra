@@ -1,0 +1,27 @@
+# Used with docker-compose.yml where one domain serves everything and files stay on the server's own
+# disk (no object storage yet). The reverse proxy sends /api/v1, /v1/webhooks and /v1/files of the
+# site's domain to ai-service and everything else to ai-web: see Caddyfile.single-domain.example.
+#   docker compose -f docker-compose.yml -f docker-compose.single-domain.yml --env-file ai.env up -d
+services:
+  ai-service:
+    mem_limit: 768m
+    volumes: ["ai-files:/data"]
+    networks: [platform, scanner]
+
+  ai-worker:
+    # Video work needs memory and room in /tmp.
+    mem_limit: 1536m
+    volumes: ["ai-files:/data"]
+    networks: [platform, scanner]
+
+  ai-web:
+    mem_limit: 768m
+
+volumes:
+  ai-files:
+
+networks:
+  # A network where a clamd daemon is reachable (SCANNER=clamav, CLAMAV_HOST=its name).
+  scanner:
+    external: true
+    name: ${SCANNER_NETWORK:?set SCANNER_NETWORK to the docker network clamd is on}

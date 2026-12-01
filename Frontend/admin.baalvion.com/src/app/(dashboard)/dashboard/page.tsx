@@ -25,6 +25,7 @@ import { useRealtimeStore } from '@/lib/store/realtimeStore';
 import { identityAdminApi } from '@/lib/api/identity-admin';
 import { useIntegrationsSummary } from '@/lib/queries/cms-integrations.queries';
 import { cn } from '@/lib/utils/cn';
+import { BaalvionAiCard } from '@/components/baalvion-ai/BaalvionAiCard';
 
 // ── Live clock ────────────────────────────────────────────────────────────────
 function LiveClock() {
@@ -404,6 +405,8 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       )}
+
+      <BaalvionAiCard />
 
       {/* ── Row 5: Website Connections (per-website API & payment keys) ── */}
       <Card>

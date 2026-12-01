@@ -127,7 +127,7 @@ test('an unknown site id throws rather than returning empty rails', () => {
 // ---------------------------------------------------------------- registry integrity
 
 test('registry is internally consistent', () => {
-  assert.equal(SITES.length, 21);
+  assert.equal(SITES.length, 22);
   const ids = SITES.map((s) => s.id);
   assert.equal(new Set(ids).size, ids.length, 'site ids must be unique');
 
@@ -158,7 +158,8 @@ test('exactly the sites with a working charge path carry rails', () => {
   // and never reported.
   assert.deepEqual(
     sitesWithRails().map((s) => s.id).sort(),
-    ['amarise', 'community', 'ctm', 'gti', 'insiders', 'law', 'proxy', 'signal'],
+    // ai: ai-service ships a Razorpay Orders + Subscriptions integration (2026-11-29).
+    ['ai', 'amarise', 'community', 'ctm', 'gti', 'insiders', 'law', 'proxy', 'signal'],
   );
 });
 
@@ -183,7 +184,7 @@ test('an unassigned site says so rather than inventing a placeholder', () => {
   const a = legalEntityFor('gti', {});
   assert.equal(a.legalEntityId, null);
   assert.equal(a.source, 'unassigned');
-  assert.equal(sitesWithoutLegalEntity({}).length, 21);
+  assert.equal(sitesWithoutLegalEntity({}).length, 22);
 });
 
 test('a per-site override wins, then the registry, then the default', () => {
@@ -212,4 +213,11 @@ test('a path that truly needs an entity refuses to guess one', () => {
 
 test('an unknown site is rejected before any entity lookup', () => {
   assert.throws(() => legalEntityFor('nope', {}), (e) => e.code === 'UNKNOWN_SITE_ID');
+});
+
+test('Baalvion AI takes Razorpay only, on its own subdomain', () => {
+  const s = SITES.find((x) => x.id === 'ai');
+  assert.ok(s);
+  assert.deepEqual([...s.rails], ['razorpay']);
+  assert.equal(s.apexOwnsSubdomains, false);
 });

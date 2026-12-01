@@ -398,6 +398,54 @@ router.get('/me', async (req, res) => {
 });
 
 // POST /auth/refresh → rotate access cookie + new session/csrf. NO token in body.
+// ---- sign in with Google ------------------------------------------------------------------------
+// The browser is passed to auth-service, which talks to the provider. On the way back its refresh
+// token becomes an ordinary gateway session, exactly as after a password sign-in.
+const OAUTH_PROVIDERS = new Set(['google']);
+
+async function oauthPass(req, path) {
+  const headers = {};
+  for (const name of ['cookie', 'user-agent', 'referer']) if (req.headers[name]) headers[name] = req.headers[name];
+  const ip = clientIp(req);
+  if (ip) headers['x-forwarded-for'] = ip;
+  return fetch(`${config.authServiceUrl}${path}`, { headers, redirect: 'manual' });
+}
+
+router.get('/oauth-providers', async (req, res) => {
+  const upstream = await oauthPass(req, '/oauth-providers').catch(() => null);
+  const json = upstream && upstream.ok ? await upstream.json().catch(() => null) : null;
+  return res.json(json?.data || { google: false });
+});
+
+router.get('/oauth/:provider/start', async (req, res) => {
+  if (!OAUTH_PROVIDERS.has(req.params.provider)) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } });
+  const query = new URLSearchParams({ app: String(req.query.app || ''), returnTo: String(req.query.returnTo || '/') });
+  const upstream = await oauthPass(req, `/oauth/${req.params.provider}/start?${query}`).catch(() => null);
+  const location = upstream?.headers.get('location');
+  if (!location) return res.status(502).json({ error: { code: 'OAUTH_UNAVAILABLE', message: 'Sign-in with that provider is unavailable.' } });
+  for (const c of upstream.headers.getSetCookie()) res.append('Set-Cookie', c);
+  return res.redirect(302, location);
+});
+
+router.get('/oauth/:provider/callback', async (req, res) => {
+  if (!OAUTH_PROVIDERS.has(req.params.provider)) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } });
+  const query = new URLSearchParams(Object.entries(req.query).filter(([, v]) => typeof v === 'string'));
+  const upstream = await oauthPass(req, `/oauth/${req.params.provider}/callback?${query}`).catch(() => null);
+  let location = upstream?.headers.get('location');
+  if (!location) return res.status(502).json({ error: { code: 'OAUTH_UNAVAILABLE', message: 'Sign-in with that provider is unavailable.' } });
+  const cookies = upstream.headers.getSetCookie();
+  // Clears the one-time state cookie. The refresh cookie is not passed on: establish() sets it.
+  for (const c of cookies) if (!c.startsWith(`${config.cookie.refreshName}=`)) res.append('Set-Cookie', c);
+  const refreshToken = pickSetCookie(cookies, config.cookie.refreshName);
+  if (refreshToken) {
+    const turned = await authService('/refresh', {}, { headers: { cookie: `${config.cookie.refreshName}=${refreshToken}`, 'user-agent': req.headers['user-agent'], 'x-forwarded-for': req.headers['x-forwarded-for'] }, socket: req.socket });
+    const accessToken = turned.json?.success && turned.json.data?.accessToken;
+    if (accessToken) await establish(req, res, accessToken, turned.refreshFromCookie || refreshToken);
+    else location = location.replace('oauth=ok', 'oauth_error=login_failed');
+  }
+  return res.redirect(302, location);
+});
+
 router.post('/refresh', async (req, res) => {
   const refreshToken = req.cookies && req.cookies[config.cookie.refreshName];
   if (!refreshToken) return res.status(401).json({ error: { code: 'NO_REFRESH', message: 'No refresh cookie' } });

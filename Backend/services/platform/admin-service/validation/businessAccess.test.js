@@ -89,3 +89,10 @@ test('validation is case-sensitive — "Trade" is not "trade"', () => {
   rejects({ business: 'Trade', role: 'ops' });
   rejects({ business: 'trade', role: 'Ops' });
 });
+
+test('Baalvion AI is a grantable business with its staff roles', () => {
+  assert.ok(KNOWN_BUSINESSES.includes('ai'));
+  assert.deepEqual(BUSINESS_ROLES.ai, ['viewer', 'support', 'moderator', 'finance', 'admin']);
+  assert.doesNotThrow(() => assertValidGrant({ business: 'ai', role: 'finance' }));
+  assert.throws(() => assertValidGrant({ business: 'ai', role: 'recruiter' }));
+});

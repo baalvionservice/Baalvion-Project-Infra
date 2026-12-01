@@ -34,6 +34,9 @@ const TARGETS = {
   // CanWeMarry — the community support platform. Routed through the BFF so the browser
   // holds no token and case reads inherit session revocation, CSRF and rate limiting.
   canwemarry:     process.env.SVC_CANWEMARRY   || 'http://localhost:3070',
+  // Baalvion AI (ai.baalvion.com) — generation, credits, billing, admin. Webhooks and the
+  // API-key developer API do not come through here; see ai-service/README.md.
+  ai:             process.env.SVC_AI           || 'http://localhost:3112',
   // financial-services-java — system of record for money/KYC/risk (Spring resource servers,
   // base path /api/v1/...). RS256-verified against auth-service when APP_SECURITY_ENABLED=true,
   // gateway-trusted (X-Tenant-ID) in dev. risk moved 3025→3035 to free :3025 for trade.
