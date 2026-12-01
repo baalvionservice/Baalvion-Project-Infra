@@ -1,6 +1,22 @@
 # Deploying Baalvion Media
 
-Nothing here has been run against a production server yet.
+## Releasing a change (how it is done now)
+
+The site is live. Build on a developer machine from `main`, never on the production server.
+
+1. Note what is running: `docker ps` on the server.
+2. If there is a database migration, back up the `brand` schema first.
+3. Build the changed images for `linux/amd64`, tagged `release-<commit>`. The website and admin
+   fix their service addresses at build time, so pass the same `BRAND_API_URL`, `AUTH_PROXY_TARGET`,
+   `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_SHARED_AUTH_URL` that `docker-compose.yml` uses.
+4. Copy them: `docker save <image> | gzip | ssh <server> 'gunzip | docker load'`.
+5. On the server, tag the running `:latest` as `:rollback-<name>`, tag the release as `:latest`,
+   then `docker compose --env-file <env file> up -d --no-build --no-deps <service>`.
+6. Check health, the sitemap pages and a form on the live site.
+
+To roll back, tag the `rollback-` image as `:latest` and run the same `up` command.
+
+The rest of this file is the first-time setup of a server.
 
 ## Before you start
 
