@@ -8,7 +8,7 @@ import {
 const TERMS = [
   {
     title: 'Fees you pay',
-    body: `${INTERNSHIP_POLICY.fee}. No application, registration or internship fee.`,
+    body: `${INTERNSHIP_POLICY.fee}. No application, registration, internship, selection or placement fee.`,
   },
   {
     title: 'Stipend',

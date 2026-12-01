@@ -522,7 +522,7 @@ export const INTERNSHIP_SUMMARY = {
   title: 'Internships',
   intro: 'A paid, hybrid internship in India for students and recent graduates.',
   terms: [
-    { term: 'Fees you pay', detail: '₹0. No application, registration or internship fee.' },
+    { term: 'Fees you pay', detail: '₹0. No application, registration, internship, selection or placement fee.' },
     { term: 'Stipend', detail: '₹15,000 – ₹25,000 per month, depending on the internship role and its performance structure.' },
     { term: 'Duration', detail: '3 to 6 months.' },
     { term: 'Mode', detail: 'Hybrid: at least 3 days a week on-site in India.' },

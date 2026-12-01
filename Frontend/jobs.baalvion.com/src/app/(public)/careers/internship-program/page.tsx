@@ -59,7 +59,7 @@ const keyTerms = [
   {
     label: 'Fees you pay',
     value: INTERNSHIP_POLICY.fee,
-    note: 'To apply, register or intern',
+    note: 'To apply, be selected, intern or be placed',
   },
   {
     label: 'Stipend',
@@ -82,6 +82,8 @@ const fees = [
   'Application fee',
   'Registration fee',
   'Internship or programme fee',
+  'Selection fee',
+  'Placement fee',
 ];
 
 const specializations = [
@@ -242,7 +244,7 @@ const faqs = [
   {
     question: 'Is there any fee to apply for or join the internship?',
     answer:
-      'No. Students pay ₹0: there is no application fee, registration fee or internship fee. If anyone asks you to pay one, do not pay, and tell us through the contact page.',
+      'No. Students pay ₹0: there is no application, registration, internship, selection or placement fee. If anyone asks you to pay one, do not pay, and tell us through the contact page.',
   },
   {
     question: 'What is the stipend and how is it determined?',
@@ -382,8 +384,8 @@ export default function InternshipProgramPage() {
             Students Pay ₹0
           </h2>
           <p className="mt-6 text-lg text-muted-foreground text-center">
-            Baalvion charges students no application, registration or
-            internship fee.
+            Baalvion charges students no application, registration, internship,
+            selection or placement fee.
           </p>
           <ul className="mt-10 divide-y rounded-lg border">
             {fees.map((fee) => (
@@ -598,7 +600,7 @@ export default function InternshipProgramPage() {
               Selection Process
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              Five stages, with no application fee. You can follow your
+              Five stages, with no selection fee. You can follow your
               application from your dashboard.
             </p>
           </div>
