@@ -16,6 +16,11 @@ database role was checked against a local database. Server layout can change: ch
 It also needs Postgres, Redis, the auth-service and the auth-gateway already running, and an
 S3-compatible bucket.
 
+Without a bucket, one server can keep files on its own disk: set `STORAGE_DRIVER=local`,
+`STORAGE_LOCAL_DIR=/data/storage` and `STORAGE_LOCAL_IN_PRODUCTION=true`, and use
+`deploy/docker-compose.single-domain.yml`, which keeps `/data` on a volume. That volume must be in the
+backups, and files cannot be shared with a second server.
+
 ## Before the first deploy
 
 1. **DNS:** `ai.baalvion.com` and `api.ai.baalvion.com` to the server.

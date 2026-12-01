@@ -99,3 +99,28 @@ describe('registry invariants', () => {
         expect(engine.cost(by('kling-3-t2v'), { duration: '10' })).toBe(1400000);
     });
 });
+
+describe('production file storage', () => {
+    const { spawnSync } = require('node:child_process');
+    const file = require.resolve('../config/appConfig');
+    const start = (storage) => spawnSync(process.execPath, ['-e', `require(${JSON.stringify(file)})`], {
+        cwd: require('node:os').tmpdir(),
+        env: { PATH: process.env.PATH, NODE_PATH: require('node:path').join(__dirname, '..', 'node_modules'), NODE_ENV: 'production', SECRETS_KEY: 'a'.repeat(64), JWT_PUBLIC_KEY: 'test', ...storage },
+        encoding: 'utf8',
+    });
+
+    test('accepts object storage', () => {
+        expect(start({ STORAGE_DRIVER: 's3' }).status).toBe(0);
+    });
+    test('refuses a local disk that was not asked for', () => {
+        const run = start({ STORAGE_DRIVER: 'local', STORAGE_LOCAL_DIR: '/data/storage' });
+        expect(run.status).not.toBe(0);
+        expect(run.stderr).toContain('STORAGE_DRIVER must be s3');
+    });
+    test('refuses a folder that would be lost with the container', () => {
+        expect(start({ STORAGE_DRIVER: 'local', STORAGE_LOCAL_IN_PRODUCTION: 'true', STORAGE_LOCAL_DIR: './.storage' }).status).not.toBe(0);
+    });
+    test('accepts a kept disk when asked for by name', () => {
+        expect(start({ STORAGE_DRIVER: 'local', STORAGE_LOCAL_IN_PRODUCTION: 'true', STORAGE_LOCAL_DIR: '/data/storage' }).status).toBe(0);
+    });
+});

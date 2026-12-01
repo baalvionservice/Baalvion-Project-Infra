@@ -90,6 +90,8 @@ const config = {
     storage: {
         driver: process.env.STORAGE_DRIVER || 'local',
         localDir: process.env.STORAGE_LOCAL_DIR || './.storage',
+        // One server with its own disk and no object storage. Has to be asked for by name.
+        allowLocalInProduction: bool(process.env.STORAGE_LOCAL_IN_PRODUCTION),
         bucket: process.env.S3_BUCKET || '',
         region: process.env.S3_REGION || 'auto',
         endpoint: process.env.S3_ENDPOINT || '',
@@ -128,7 +130,12 @@ const config = {
 
 if (isProd) {
     if (!/^[0-9a-f]{64}$/i.test(config.secretsKey)) throw new Error('SECRETS_KEY must be 64 hex chars in production');
-    if (config.storage.driver !== 's3') throw new Error('STORAGE_DRIVER must be s3 in production');
+    const { driver, localDir, allowLocalInProduction } = config.storage;
+    // A relative folder would sit inside the container and be lost at the next release.
+    const keptDisk = driver === 'local' && allowLocalInProduction && localDir.startsWith('/');
+    if (driver !== 's3' && !keptDisk) {
+        throw new Error('STORAGE_DRIVER must be s3 in production, or local with STORAGE_LOCAL_IN_PRODUCTION=true and an absolute STORAGE_LOCAL_DIR on a kept volume');
+    }
 }
 
 module.exports = config;
