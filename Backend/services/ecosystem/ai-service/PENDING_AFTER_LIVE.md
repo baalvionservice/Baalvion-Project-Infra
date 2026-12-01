@@ -82,10 +82,15 @@ Soon after going live:
 - On phones, the squares graphic on the home page runs behind the headline and paragraph and makes
   them harder to read.
 - The home page is large (about 700 KB, 96 KB compressed) and has not had a speed test.
-- Push this work and open pull requests. **It exists only on this laptop** (more than 60 commits on
-  local branches ending at `feat/ai-go-live`) and in the server's images. Needs your go-ahead.
-- Merge before anyone rebuilds the shared backend image from `main`, or the rebuild drops the AI
-  sign-in route.
+- **Tenant separation in the database is missing on 16 tables** (CI job "Tenant RLS Coverage
+  Audit" fails on `main` until fixed): `organization_members`, `workspace_invites`,
+  `content_folders`, `brands`, `brand_snippets`, `social_profiles`, `hashtag_sets`,
+  `publishing_queues`, `posts`, `workflows`, `workflow_runs`, `social_oauth_states`,
+  `social_connections`, `publish_events`, `workflow_schedules`, `media_tasks`. They need
+  `ENABLE` and `FORCE ROW LEVEL SECURITY` with a tenant policy. Run
+  `node Backend/scripts/tenant-isolation-audit.mjs`. Whether the application queries already
+  filter every one of them by organisation has not been checked as part of this note.
+- The `ai.baalvion.com` Docker check fails in CI because `SITE_URL` is not passed to the build.
 - Schedule `scripts/check.js` as monitoring, and `scripts/backup.sh` when you want backups. The
   database tables and the uploaded files are not on any backup schedule.
 - Check in Admin → System health that the visitor address shown is right (rate limits use it).
