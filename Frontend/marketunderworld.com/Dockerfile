@@ -25,7 +25,7 @@ RUN pnpm install --no-frozen-lockfile --filter marketunderworld.com...
 COPY --from=pruner /repo/out/full/ ./
 RUN pnpm --filter marketunderworld.com build
 
-FROM nginx:1.29-alpine AS final
+FROM nginx:1.31-alpine AS final
 # SPA fallback: every directory route is client-rendered, so an unmatched path must return
 # index.html rather than nginx's 404. Assets keep a long immutable cache (Vite content-hashes
 # their filenames); index.html must not, or a deploy would not be picked up.
