@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const page = (path: string, priority: number, changeFrequency: 'daily' | 'weekly' | 'monthly' | 'yearly') => ({ url: `${site.url}${path}`, lastModified: now, changeFrequency, priority });
   return [
     page('/', 1, 'weekly'),
+    page('/outliers', 0.6, 'daily'),
     page('/pricing', 0.7, 'monthly'),
     page('/methodology', 0.6, 'monthly'),
     page('/faq', 0.6, 'monthly'),

@@ -18,6 +18,49 @@ const seconds = (iso) => { const m = String(iso).match(/PT(?:(\d+)H)?(?:(\d+)M)?
 const hashtagsOf = (text) => [...String(text ?? '').matchAll(/#([\p{L}\p{N}_]{2,40})/gu)].map((m) => m[1].toLowerCase());
 const isSmallWin = (r) => r.seconds > SHORT_SECONDS && r.subs !== null && r.subs < SMALL_CHANNEL && r.views >= 10_000;
 
+const STOP = new Set(('a an the and or but of to in on at for with from by is are was were be been it its this that these those you your we our i my me they them he she his her '
+    + 'not no yes do does did done how what why when where who which will can could should would just about into out up down over after before than then so as if more most very '
+    + 'new video videos part episode full official shorts short vs ep').split(/\s+/));
+const words = (text) => String(text).toLowerCase().replace(/['’]/g, '').split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2 && !STOP.has(w) && !/^\d+$/.test(w));
+
+/**
+ * Keywords that keep appearing, together with the searched phrase, in the titles and tags of the videos that rank for it.
+ * Built only from this snapshot's real videos: a phrase must be used by at least two of them, and a phrase made only of the
+ * searched words is left out. Nothing here is search volume; it shows how the winners word the same topic.
+ */
+const relatedPhrases = (rows, q, limit = 12) => {
+    const asked = new Set(words(q));
+    const found = new Map();
+    for (const r of rows) {
+        const seen = new Set();
+        for (const text of [r.title, ...(r.tags ?? [])]) {
+            const w = words(text);
+            for (let n = 2; n <= 3; n++) {
+                for (let i = 0; i + n <= w.length; i++) {
+                    const gram = w.slice(i, i + n);
+                    if (gram.every((x) => asked.has(x))) continue;
+                    seen.add(gram.join(' '));
+                }
+            }
+        }
+        for (const phrase of seen) {
+            const e = found.get(phrase) ?? { phrase, videos: 0, views: 0 };
+            e.videos += 1;
+            e.views += r.views;
+            found.set(phrase, e);
+        }
+    }
+    const ranked = [...found.values()].filter((e) => e.videos >= 2).sort((a, b) => b.videos - a.videos || b.views - a.views || b.phrase.length - a.phrase.length);
+    const out = [];
+    // A shorter phrase that sits inside a chosen longer one with the same count adds nothing.
+    for (const e of ranked) {
+        if (out.some((o) => o.phrase.includes(e.phrase) && o.videos >= e.videos)) continue;
+        out.push({ phrase: e.phrase, videos: e.videos, avg_views: Math.round(e.views / e.videos) });
+        if (out.length === limit) break;
+    }
+    return out;
+};
+
 /** Tags and hashtags that recur across videos, with how well those videos did. A term used by only one video is left out. */
 const tagUse = (rows) => {
     const found = new Map();
@@ -111,7 +154,7 @@ const exploreKeyword = async (api, { q, region = 'US', language = 'en', days = 9
         shorts_share: rows.length ? Math.round((rows.filter((r) => r.seconds <= SHORT_SECONDS).length / rows.length) * 100) : 0,
         fresh_share: rows.length ? Math.round((rows.filter((r) => r.fresh).length / rows.length) * 100) : 0,
         typical_minutes: Math.round(median(long.map((r) => r.seconds)) / 6) / 10,
-        tags: tagUse(rows), times: postingTimes(rows, region),
+        tags: tagUse(rows), related: relatedPhrases(rows, q), times: postingTimes(rows, region),
         ranking: rows.slice(0, 15).map(({ tags, hashtags, ...rest }) => ({ ...rest, times_channel_size: rest.subs ? Math.round((rest.views / Math.max(rest.subs, 1000)) * 10) / 10 : null })),
         note: 'A snapshot: what YouTube shows differs by viewer, place and time, so no rank is guaranteed.',
     };
@@ -129,4 +172,4 @@ const trending = async (api, { region = 'US', category = '', now = Date.now() })
     };
 };
 
-module.exports = { REGION_OFFSET, tagUse, postingTimes, opportunityScore, exploreKeyword, trending };
+module.exports = { REGION_OFFSET, relatedPhrases, tagUse, postingTimes, opportunityScore, exploreKeyword, trending };

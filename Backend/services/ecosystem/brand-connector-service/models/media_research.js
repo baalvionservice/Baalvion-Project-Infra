@@ -38,6 +38,9 @@ module.exports = (sequelize) => ({
     MediaResearchSavedCheck: sequelize.define('media_research_saved_checks', {
         id, saved_id: need(T.INTEGER), checked_at: need(T.DATE), score: need(T.INTEGER), small_wins: need(T.INTEGER), median_views: need(T.BIGINT),
     }, options('media_research_saved_checks', [{ fields: ['saved_id', 'checked_at'] }])),
+    MediaResearchUserTrack: sequelize.define('media_research_user_tracks', {
+        id, user_id: need(T.STRING(64)), channel_id: need(T.INTEGER),
+    }, options('media_research_user_tracks', [{ fields: ['user_id'] }, { unique: true, fields: ['user_id', 'channel_id'] }])),
     // One row per day (Pacific time, when YouTube resets its allowance): how many units were used.
     MediaResearchQuota: sequelize.define('media_research_quota', {
         day: { type: T.DATEONLY, primaryKey: true }, used: { type: T.INTEGER, allowNull: false, defaultValue: 0 },

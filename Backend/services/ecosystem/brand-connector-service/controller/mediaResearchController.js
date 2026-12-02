@@ -38,8 +38,8 @@ const nicheSchema = z.object({
 });
 
 /** Each tracked channel with its latest numbers and a revenue range. */
-const overview = async () => {
-    const channels = await db.MediaResearchChannel.findAll({ order: [['title', 'ASC']] });
+const overview = async (onlyIds) => {
+    const channels = await db.MediaResearchChannel.findAll({ ...(onlyIds ? { where: { id: onlyIds } } : {}), order: [['title', 'ASC']] });
     if (!channels.length) return [];
     const ids = channels.map((c) => c.id);
     const [latest] = await db.sequelize.query(
@@ -273,3 +273,4 @@ exports.exploreOne = handler(async (req, res) => {
 exports.purgeOld = (now = Date.now()) => db.MediaResearchExplore.destroy({ where: { explored_at: { [Op.lt]: new Date(now - 30 * DAY) } } });
 
 exports.scanSome = scanSome;
+exports.overview = overview;

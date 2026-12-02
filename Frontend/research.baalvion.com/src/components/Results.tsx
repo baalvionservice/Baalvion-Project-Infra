@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ApiProblem, explore, type Exploration } from '@/lib/api';
 import { countryByCode } from '@/lib/countries';
@@ -85,6 +86,18 @@ export function ResultView({ r, as: Heading = 'h1', sample = false, actions }: {
             {!sample && <CopyButton text={hashtags} label="Copy top hashtags" icon="copy" />}
             <span className="note">{hashtags}</span>
           </p>
+        </>
+      )}
+
+      {r.related && r.related.length > 0 && (
+        <>
+          <h2 className="h4">Related keywords</h2>
+          <div className="chips">
+            {r.related.map((x) => (
+              <Link key={x.phrase} className="chip" href={`/explore?${new URLSearchParams({ q: x.phrase, country: r.region, lang: r.language })}`}>{x.phrase}<small>{plural(x.videos, 'video')}</small></Link>
+            ))}
+          </div>
+          <p className="note" style={{ marginTop: 10 }}>Phrases that keep appearing in the titles and tags of these videos. This shows how the winners word the topic; it is not search volume.</p>
         </>
       )}
 

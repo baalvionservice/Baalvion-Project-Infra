@@ -6,6 +6,7 @@ import { Icon, LogoMark } from './Icon';
 const NAV = [
   { href: '/explore', label: 'Explore' },
   { href: '/trending/united-states', label: 'Trending' },
+  { href: '/outliers', label: 'Outliers' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/faq', label: 'FAQ' },
 ];

@@ -2,6 +2,7 @@
 const { Router } = require('express');
 const rateLimit = require('express-rate-limit');
 const ctrl = require('../controller/mediaResearchAccountController');
+const track = require('../controller/mediaResearchTrackController');
 const { authMiddleware } = require('../middleware/authMiddleware');
 
 const router = Router();
@@ -21,5 +22,9 @@ router.get('/saved/:id', ctrl.history);
 router.post('/saved/:id/check', ctrl.check);
 router.post('/saved/:id/remove', ctrl.remove);
 router.post('/erase', ctrl.erase);
+router.get('/tracked', track.list);
+router.post('/tracked', track.add);
+router.get('/tracked/:id', track.detail);
+router.post('/tracked/:id/remove', track.remove);
 
 module.exports = router;

@@ -33,6 +33,8 @@ export interface Exploration {
   fresh_share: number;
   typical_minutes: number;
   tags: TagUse[];
+  /** Phrases the winners also use for this topic, from their own titles and tags. Absent on results saved before this existed. */
+  related?: { phrase: string; videos: number; avg_views: number }[];
   times: Times;
   ranking: RankedVideo[];
   note: string;

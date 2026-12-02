@@ -9,6 +9,7 @@ import { short } from '@/lib/format';
 import { useAuth } from './Auth';
 import { Icon } from './Icon';
 import { VerifyNotice } from './VerifyNotice';
+import { Competitors } from './Competitors';
 
 export interface Saved {
   id: number;
@@ -22,6 +23,36 @@ export interface Saved {
   change: number | null;
 }
 interface List { limit: number; items: Saved[] }
+interface Point { at: string; score: number; small_wins: number; median_views: number }
+
+/** The score of one saved keyword over time, from its own checks. With one check there is nothing to compare yet. */
+function TrendPanel({ id, q, close }: { id: number; q: string; close: () => void }) {
+  const [points, setPoints] = useState<Point[] | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    authed<{ history: Point[] }>(`/api/account/saved/${id}`).then((d) => setPoints(d.history), () => setError('Could not load the history.'));
+  }, [id]);
+  const w = 560; const h = 120; const pad = 8;
+  const line = points && points.length > 1
+    ? points.map((p, i) => `${pad + (i / (points.length - 1)) * (w - 2 * pad)},${h - pad - (p.score / 100) * (h - 2 * pad)}`).join(' ')
+    : '';
+  return (
+    <section className="card" style={{ marginTop: 20 }}>
+      <h3 style={{ marginTop: 0 }}>{q}: opportunity over time <button className="btn btn-quiet" onClick={close}>Close</button></h3>
+      {error && <p role="alert" className="note">{error}</p>}
+      {!points && !error && <div className="skeleton" style={{ height: 80 }} />}
+      {points && points.length < 2 && <p className="note">Only one check so far. Re-check on another day to see whether the opening is growing or closing.</p>}
+      {points && points.length > 1 && (
+        <>
+          <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`Opportunity score from ${points[0].score} to ${points[points.length - 1].score} over ${points.length} checks`} style={{ width: '100%', maxWidth: w }}>
+            <polyline points={line} fill="none" stroke="var(--brand)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+          </svg>
+          <p className="note">{points.length} checks, {new Date(points[0].at).toLocaleDateString()} to {new Date(points[points.length - 1].at).toLocaleDateString()}. Score {points[0].score} to {points[points.length - 1].score}.</p>
+        </>
+      )}
+    </section>
+  );
+}
 
 const ago = (at: string | null) => {
   if (!at) return 'not checked yet';
@@ -60,6 +91,7 @@ export function Account() {
   const [list, setList] = useState<List | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState<number | 'all' | null>(null);
+  const [trend, setTrend] = useState<Saved | null>(null);
 
   const load = useCallback(async () => {
     try { setList(await authed<List>('/api/account/saved')); setError(''); }
@@ -119,6 +151,7 @@ export function Account() {
                   <td>{ago(s.checked_at)}</td>
                   <td style={{ whiteSpace: 'nowrap' }}>
                     <button className="btn" disabled={busy === s.id} onClick={() => recheck(s)}>{busy === s.id ? 'Checking…' : s.score === null ? 'Check' : 'Re-check'}</button>{' '}
+                    <button className="btn btn-quiet" onClick={() => setTrend(trend?.id === s.id ? null : s)}>Trend</button>{' '}
                     <button className="btn btn-quiet" disabled={busy === s.id} onClick={() => remove(s)} aria-label={`Remove ${s.q}`}>Remove</button>
                   </td>
                 </tr>
@@ -127,6 +160,10 @@ export function Account() {
           </table>
         </div>
       )}
+
+      <Competitors />
+
+      {trend && <TrendPanel key={trend.id} id={trend.id} q={trend.q} close={() => setTrend(null)} />}
 
       <div style={{ marginTop: 64, paddingTop: 24, borderTop: '1px solid var(--line)', display: 'flex', gap: 12, flexWrap: 'wrap' }}>
         <button className="btn" onClick={signOut}>Log out</button>

@@ -98,3 +98,18 @@ test('the same tag written three ways is counted once', () => {
     assert.strictEqual(tags[0].videos, 3);
     assert.strictEqual(tags[0].avg_views, 200);
 });
+
+test('related keywords come only from the real videos, need two videos, and leave out the searched words themselves', () => {
+    const v = (title, tags = [], views = 1000) => ({ title, tags, views });
+    const rows = [
+        v('Budget tips for students on a tight budget', ['student budget']),
+        v('Student budget hacks that work', ['student budget']),
+        v('Budget tips for families', ['family savings']),
+        v('One off topic about cats', []),
+    ];
+    const related = x.relatedPhrases(rows, 'budget tips').map((r) => r.phrase);
+    assert.ok(related.includes('student budget'), related.join(', '));
+    assert.ok(!related.some((p) => p === 'budget tips'), 'the searched phrase is not its own related keyword');
+    assert.ok(!related.some((p) => p.includes('cats')), 'a phrase used by one video is left out');
+    assert.deepStrictEqual(x.relatedPhrases([], 'budget tips'), []);
+});
