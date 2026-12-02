@@ -36,6 +36,9 @@ const alertsFor = async (can, now) => {
 
     await add(reads, 'publish_unapproved', 'bad', 'Due to publish within 3 days without approval', 'production', 'MediaProduction',
         { ...open, company_channel_id: { [Op.ne]: null }, approved_at: null, publish_at: { [Op.lte]: soon } }, [['publish_at', 'ASC']], production);
+    // In Review and approved (or not a company video): nothing but a publish date is missing.
+    await add(reads, 'ready_to_schedule', 'warn', 'Videos ready to be scheduled', 'schedule', 'MediaProduction',
+        { status: 'review', [Op.or]: [{ company_channel_id: null }, { approved_at: { [Op.ne]: null } }] }, [['due_date', 'ASC NULLS LAST'], ['id', 'ASC']], production);
     await add(reads, 'publish_passed', 'warn', 'Publish time has passed but not marked published', 'production', 'MediaProduction',
         { status: 'scheduled', publish_at: { [Op.lt]: now } }, [['publish_at', 'ASC']], production);
     await add(reads, 'production_late', 'warn', 'Productions past their deadline', 'production', 'MediaProduction',

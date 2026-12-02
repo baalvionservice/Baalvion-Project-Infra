@@ -438,3 +438,9 @@ p.login { color: #fff; }
 .daygroup li small { display: block; color: var(--text-3); font-size: .78rem; }
 .alertbell { position: relative; }
 .alertbell .count { position: absolute; top: -.35rem; right: -.35rem; background: var(--bad); color: #fff; }
+
+/* To schedule */
+.channelweek { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .5rem; }
+.channelweek li { display: flex; flex-direction: column; gap: .15rem; padding: .7rem .85rem; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
+.channelweek li.gap { border-color: var(--hot); }
+.channelweek span, .channelweek small { color: var(--text-3); font-size: .82rem; }

@@ -24,7 +24,14 @@ const { token, call, expect, check, done } = require('./lib');
   const mineByHead = expect('head video', await call(token('md2'), 'POST', base, { title: 'Head video', kind: 'video', company_channel_id: channel.id }), 201);
   expect('head to review', await call(token('md2'), 'PATCH', `${base}/${mineByHead.id}`, { status: 'review' }), 200);
 
+  // An unapproved company video is not ready; a plain one in Review is.
+  check('unapproved video is not ready to schedule', !group((await day('md1')).alerts, 'ready_to_schedule'));
+  const plain = expect('plain video', await call(token('md1'), 'POST', base, { title: 'Plain video', kind: 'video' }), 201);
+  expect('plain to review', await call(token('md1'), 'PATCH', `${base}/${plain.id}`, { status: 'review' }), 200);
+
   const producer = await day('md1');
+  const ready = group(producer.alerts, 'ready_to_schedule');
+  check('ready to schedule alert', ready?.count === 1 && ready.view === 'schedule' && ready.items[0].title === 'Plain video');
   check('own productions', group(producer.mine, 'my_productions')?.count === 1);
   check('own tasks', group(producer.mine, 'my_tasks')?.items[0].title === 'Cut the intro');
   check('producer has no approvals', !group(producer.mine, 'my_approvals'));

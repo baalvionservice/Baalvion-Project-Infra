@@ -190,7 +190,7 @@ exports.toSchedule = handler(async (req, res) => {
                 name: c.name,
                 next_publish_at: next[0]?.publish_at ?? null,
                 booked_this_week: next.filter((p) => new Date(p.publish_at).getTime() < gapEnd).length,
-                waiting: review.filter((p) => p.company_channel_id === c.id).length,
+                waiting: review.filter((p) => p.company_channel_id === c.id && !needsApproval(p)).length,
             };
         }),
     });
