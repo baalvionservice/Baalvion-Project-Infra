@@ -27,6 +27,19 @@ test('/forums redirects to /forum', async ({ page }) => {
   await expect(page).toHaveURL(/\/forum$/);
 });
 
+const SECTION_REDIRECTS: Array<[string, RegExp]> = [
+  ['/seller', /\/seller-dashboard/], ['/nightlife', /\/nightlife\/gigs/], ['/classroom', /\/education/],
+  ['/creator', /\/shop\/investments/], ['/investor', /\/shop\/investments/],
+  ['/escrow', /\/escrow\/my-trades/], ['/settings', /\/settings\/notifications/],
+];
+
+for (const [from, to] of SECTION_REDIRECTS) {
+  test(`${from} index redirects instead of 404`, async ({ page }) => {
+    await page.goto(from);
+    await expect(page).toHaveURL(to);
+  });
+}
+
 test('unknown route shows the not-found page', async ({ page }) => {
   const res = await page.goto('/this-page-does-not-exist-xyz');
   expect(res?.status()).toBe(404);
