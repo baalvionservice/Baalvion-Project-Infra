@@ -32,6 +32,12 @@ module.exports = (sequelize) => ({
     MediaResearchWaitlist: sequelize.define('media_research_waitlist', {
         id, email: { type: T.STRING(254), allowNull: false, unique: true }, plan: need(T.STRING(20)),
     }, options('media_research_waitlist')),
+    MediaResearchSaved: sequelize.define('media_research_saved', {
+        id, user_id: need(T.STRING(64)), q: need(T.STRING(80)), region: need(T.STRING(2)), language: need(T.STRING(5)),
+    }, options('media_research_saved', [{ fields: ['user_id'] }, { unique: true, fields: ['user_id', 'q', 'region', 'language'] }])),
+    MediaResearchSavedCheck: sequelize.define('media_research_saved_checks', {
+        id, saved_id: need(T.INTEGER), checked_at: need(T.DATE), score: need(T.INTEGER), small_wins: need(T.INTEGER), median_views: need(T.BIGINT),
+    }, options('media_research_saved_checks', [{ fields: ['saved_id', 'checked_at'] }])),
     // One row per day (Pacific time, when YouTube resets its allowance): how many units were used.
     MediaResearchQuota: sequelize.define('media_research_quota', {
         day: { type: T.DATEONLY, primaryKey: true }, used: { type: T.INTEGER, allowNull: false, defaultValue: 0 },

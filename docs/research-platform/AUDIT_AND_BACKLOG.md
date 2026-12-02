@@ -1,0 +1,97 @@
+# Baalvion Research: system audit, vidIQ gap analysis and master backlog
+
+Written 1 December 2026. Everything below was checked against the code and real runs, not recalled. "Verified" means run against real YouTube data
+or a real browser; "tested (stand-in)" means automated tests with a pretend YouTube; "not run" means coded or planned but never exercised.
+
+## 1. What exists today (audit)
+
+| System | Where | Status |
+|---|---|---|
+| Keyword explorer (ranking, opportunity score, tags, hashtags, posting times, country, language) | `brand-connector-service` `service/researchExplorer.js` | Complete. **Verified** with real YouTube data. Score is our own heuristic: **not validated against outcomes** |
+| Trending by country and category | same | Complete. **Verified** |
+| Quota guard, saved answers (24 h / 1 h), per-address limits, 30-day deletion | `service/research.js`, `mediaPublicResearchController` | Complete, tested (stand-in) |
+| Public website (home, explorer, trending, pricing, FAQ, methodology, terms, privacy) | `Frontend/research.baalvion.com` | Complete and **verified** on real data, desktop and phone. Legal text needs a lawyer; not deployed |
+| Waiting list | public API + table | Complete, tested (stand-in) |
+| Browser extension (panel on YouTube and Studio, search chip, Studio title prefill) | `Frontend/research-extension` | MVP complete. **Verified** on a real YouTube search page; Studio only on a stand-in page. Not published; no sign-in |
+| Tracked channels, snapshots, content map, revenue *estimates*, niche scans, phrase suggestions | admin panel "Channel research" + backend | Complete for **staff only**. Tested (stand-in) and one real run. Not offered to customers |
+| Own-channel analytics (views, watch time, revenue) | `06_Tools/youtube/analytics.mjs` (local dashboard) | Coded, tested (stand-in), **never run live**: needs Google sign-in verification. Local tool only |
+| Script / idea agents (research, fact check, write, package, suggest ideas, story pipeline) | `06_Tools/youtube/agents` | Coded, tested with **simulated answers only**. No live AI call has ever run. Local tool only |
+| Sign-in and accounts | `identity/auth-service` (shared; also used by ai.baalvion.com) | Exists: register, login, refresh, email verification, MFA, Google sign-in (stand-in). Research site did not use it yet |
+| Credits wallet, ledger, teams, projects, history | `ecosystem/ai-service` (live at ai.baalvion.com since 1 Dec) | Exists. **Reuse it; do not build another.** Not connected to research features |
+| Payments | `ai-service/billing` (Razorpay, PayPal); `brand-connector` `billingController` (plans, subscribe, invoices, **no payment gateway**) | Coded, **never called, not even in test mode** |
+| AI gateway | `ai-service` (fal, Replicate, Runware: image and video) | No text model connected. **No AI provider has ever been called with real credentials** |
+| Staff administration, roles, audit log, backups, restore test | admin panel | Complete for the media business; research roles added |
+| Production calendar and board | admin panel production module | Complete for the company's own videos; not a customer planner |
+
+### Technical debt and scale risks
+- **YouTube allowance** (10,000 units/day free): about 98 brand-new keywords a day for everyone. The biggest launch risk. Needs a Google quota extension or a data provider.
+- **Single-process in-memory limiter** for fresh searches: fine for one instance, approximate with several. Needs Redis when scaled.
+- **Background jobs** are one hourly timer with a database lock. Fine now; needs a real queue before AI jobs and many users.
+- **Studio selectors** will break when YouTube changes Studio: needs monitoring and a quick-release path.
+- **Score never validated.** Until tested on real outcomes it is a rule of thumb.
+- **History retention vs YouTube terms:** tracked-channel snapshots keep history beyond 30 days; review before showing it to customers.
+- **No metrics, alerts or uptime monitoring** for the research service yet.
+
+## 2. Gap against vidIQ
+
+| # | Capability | Status now | Remaining | Depends on |
+|---|---|---|---|---|
+| 1 | Keyword research and intelligence | **Partial.** Ranking, tags, hashtags, times, trending done | Related keywords; demand over time from our own saved history. **YouTube gives no search volume: we will never show a made-up one** | Accounts (history) |
+| 2 | Opportunity score | **Built, not validated** | Backtest against real outcomes; publish the result | Own channels data, OAuth |
+| 3 | Competitor tracking | **Staff-only** | Customer-facing tracked channels, limits per plan | Accounts |
+| 4 | Outlier / viral discovery | **Partial.** "Views vs channel size" exists | A feed of outliers per niche and country | Accounts, scans |
+| 5 | Channel analytics | **Local tool only, never live** | Google OAuth, verified app, per-user storage, dashboards | Google verification |
+| 6 | AI Creator Coach | **Missing** | Coach over real channel data, with credit accounting | #5, a text model, credits |
+| 7 | Channel audit | **Missing** | Audit rules over real channel data | #5 |
+| 8 | Video SEO optimisation | **Partial.** Tags/hashtags for a keyword | Per-video SEO check inside Studio | #5, extension sign-in |
+| 9 | Title and description generation | **Missing** (agents exist locally, simulated only) | Production text generation | A text model, credits |
+| 10 | Thumbnail analysis and generation | **Missing** | Analysis; generation via the existing image gateway | Provider keys, credits |
+| 11 | Daily video ideas | **Partial.** Idea agent exists locally, simulated | Personalised ideas from saved keywords and channel data | Accounts, #5, a text model |
+| 12 | Content planning and calendar | **Staff-only** | Customer planner | Accounts |
+| 13 | Browser extension | **MVP** | Sign-in, saved keywords, store publishing, more panels | Accounts, store account |
+| 14 | Studio integration | **Panel only; real Studio untested** | Real-Studio testing, per-video panels | Real Studio access |
+| 15 | AI scripts and production | **Local tool, simulated** | Productise through the AI gateway | A text model, credits |
+| 16 | Multi-channel management | **Staff-only** | Customer channel list | Accounts, OAuth |
+| 17 | Agency and teams | **Staff roles; AI platform teams exist** | Teams in research | Accounts, ai-service teams |
+| 18 | Subscriptions and billing | **Coded, never called** | Wire plans to research; live payment test | Payment credentials |
+| 19 | AI credits and usage | **Wallet exists (ai-service), unconnected** | Charge research AI features to it; show usage | #18 |
+| 20 | Scalability and security | **Partial** | Queue, Redis, monitoring, backups for research data, load tests | Hosting |
+
+## 3. Master backlog
+
+Priority: **L** = launch-critical, **E** = expansion. Status: Done, Partial, Open. "Ext" = external dependency.
+
+| ID | Module | Status | Pri | Needs (backend / frontend / DB / external) | Acceptance |
+|---|---|---|---|---|---|
+| RS-001 | Accounts for the research site | Open → built this milestone | L | Backend: use existing auth-service; site: sign-up, login, refresh, logout / DB: none (uses auth) / Ext: SMTP for verification emails | A visitor signs up, logs in, stays logged in after reload, logs out; protected routes refuse anonymous calls |
+| RS-002 | Saved keywords with history | Open → built this milestone | L | Backend: saved + checks endpoints, per-user limits / site: save, list, re-check, delete / DB: migration 014 | Save from a result, see it in the account, re-check adds a history point, other users cannot see it, erase removes everything |
+| RS-003 | Keyword intelligence v2: change over time, related keywords from our own data | Open | L | Backend: trend from saved history, related terms from tags/titles / site: trend badges / DB: uses RS-002 | A saved keyword shows score change; related list is built only from real result data |
+| RS-004 | Competitor tracking for customers | Open | L | Backend: per-user tracked channels, plan limits / site: tracker page / DB: per-user tables / reuse snapshot code | A user tracks N channels per plan; data refreshed by jobs within quota |
+| RS-005 | Outlier discovery feed | Open | L | Backend: scheduled niche scans, outlier ranking / site: feed / DB: outliers table | Feed per niche and country; every item links to the real video and shows views vs channel size |
+| RS-006 | Google OAuth and YouTube Analytics (own channels) | Partial (local tool, never live) | L | Backend: token vault (encrypted), refresh, scopes / site: connect channel / DB: channel connections / **Ext: Google app verification** | A user connects a channel and sees real analytics; revoking deletes tokens |
+| RS-007 | Channel analytics dashboards | Open | L | Backend: analytics storage and jobs / site: dashboards / DB: daily metrics / Ext: RS-006 | Real numbers only; unmonetised channels show no revenue, never an estimate |
+| RS-008 | Channel audit | Open | E→L | Backend: rules engine over RS-007 data / site: audit report | Each finding cites the data behind it |
+| RS-009 | AI gateway text model + credit metering | Open | L (for AI) | Backend: text provider in ai-service, per-call cost accounting against the wallet / DB: ai-service ledger / **Ext: an AI provider key** | Every AI call writes a ledger row with real token cost; calls refused when credits are out |
+| RS-010 | AI Creator Coach | Open | E | Backend: coach prompts over real channel data / site: chat / Ext: RS-006, RS-009 | Answers cite the user's own metrics; no invented numbers |
+| RS-011 | Video SEO optimiser (titles, descriptions, tags) | Open | L | Backend: generation + checks / site + extension panel / Ext: RS-009 | Suggestions tied to real keyword results |
+| RS-012 | Thumbnail intelligence | Open | E | Backend: analysis; generation via image gateway / Ext: provider keys | Analysis labelled as guidance, generation metered |
+| RS-013 | Personalised ideas and content calendar | Open | E | Backend: idea jobs from saved keywords and channel data / site: planner / DB: plans | Each idea cites its source data |
+| RS-014 | Extension v2: sign-in, saved keywords, per-video SEO, store release | Partial | L | Extension auth flow, panels / Ext: Chrome Web Store account | Published; works logged in; real-Studio tested |
+| RS-015 | Billing, subscriptions, plans (Free / Creator / Agency) | Open | L | Backend: plan enforcement using ai-service wallet and billing / site: checkout / Ext: **payment credentials; live test** | A real test payment upgrades a plan and a cancel downgrades it |
+| RS-016 | Administration (users, plans, usage, abuse) | Partial (staff panel exists) | L | Admin screens for research users, limits, bans | Staff can see usage and suspend an account; actions audited |
+| RS-017 | Multi-channel and agency/team features | Open | E | Teams reuse ai-service teams / site: team pages | Invite, roles, shared lists |
+| RS-018 | Validation of the opportunity score | Open | L (for trust) | Experiment on own channels, published method | A written result, whatever it shows |
+| RS-019 | Quota extension / data provider | Open | **L, blocker for scale** | Ext: Google quota audit or provider contract | Daily capacity agreed in writing |
+| RS-020 | Scale and operations: queue, Redis, monitoring, alerts, backups, load test | Partial | L | Hosting | Alerts fire in a drill; restore from backup tested; load test passes target |
+| RS-021 | Privacy and compliance: deletion, export, retention, legal review | Partial | L | Erase endpoints, export, lawyer | Deletion verified end to end; legal pages signed off |
+| RS-022 | Legal pages and company details | Partial | L | Registered address and governing law, lawyer | Pages final |
+
+## 4. Launch-critical vs later
+**Before a public launch:** RS-001, 002, 003, 004, 005, 006/007 (analytics for own channels), 011, 014, 015, 016, 018, 019, 020, 021, 022 and the AI pieces (RS-009) if any AI feature is sold.
+**Later:** RS-008 audit depth, RS-010 coach, RS-012 thumbnails, RS-013 planner, RS-017 agency.
+
+## 5. External dependencies (cannot be done locally)
+Google OAuth app verification and a quota extension; a Chrome Web Store developer account; an AI provider key; payment credentials (Razorpay/PayPal live and test); an email provider for verification mail; a lawyer; the server release decision.
+
+## 6. Rules followed
+No duplicate features; the shared auth-service and the ai-service wallet are reused; nothing estimated is shown as verified YouTube data; nothing is deployed or pushed without authorization.

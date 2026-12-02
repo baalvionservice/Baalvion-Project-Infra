@@ -27,9 +27,9 @@ const parse = (schema, value) => {
 };
 
 /** True and counted if this address may start another fresh exploration this hour. */
-const allowFresh = (ip, now = Date.now()) => {
+const allowFresh = (ip, now = Date.now(), limit = FRESH_PER_HOUR) => {
     const recent = (fresh.get(ip) ?? []).filter((t) => now - t < 3_600_000);
-    if (recent.length >= FRESH_PER_HOUR) { fresh.set(ip, recent); return false; }
+    if (recent.length >= limit) { fresh.set(ip, recent); return false; }
     fresh.set(ip, [...recent, now]);
     // Keeps the map from growing without end.
     if (fresh.size > 20_000) for (const [k, v] of fresh) if (!v.some((t) => now - t < 3_600_000)) fresh.delete(k);
@@ -51,13 +51,17 @@ const trendingSchema = z.object({
 
 const busy = () => new AppError('BUSY', 'We are at capacity for new keywords right now. Keywords other people searched are still instant; please try again later.', 503);
 
-/** The saved answer if there is a recent one, otherwise a fresh one from YouTube. Never sends internal fields. */
-const answer = async (req, res, { kind, q, region, language, run }) => {
+/**
+ * The saved answer if there is a recent one, otherwise a fresh one from YouTube using the public share of the daily allowance.
+ * `limitKey` is who is counted for the per-hour limit on fresh searches (an address, or a signed-in user with a higher limit).
+ * Shared by the public website and by signed-in accounts. Returns { cached, age_minutes, result }.
+ */
+const obtain = async ({ kind, q, region, language, run, limitKey, limit, createdBy = 'public' }) => {
     const since = new Date(Date.now() - CACHE_HOURS[kind] * 3_600_000);
     const kept = await db.MediaResearchExplore.findOne({ where: { kind, q, region, language, explored_at: { [Op.gte]: since } }, order: [['explored_at', 'DESC']] });
-    if (kept) return sendSuccess(req, res, { cached: true, age_minutes: Math.round((Date.now() - kept.explored_at.getTime()) / 60_000), ...kept.result });
+    if (kept) return { cached: true, age_minutes: Math.round((Date.now() - kept.explored_at.getTime()) / 60_000), result: kept.result };
     if (!research.enabled()) throw new AppError('UNAVAILABLE', 'Research is not switched on yet', 503);
-    if (!allowFresh(req.ip)) throw new AppError('RATE_LIMITED', 'You have searched a lot of new keywords this hour. Please try again a little later.', 429);
+    if (!allowFresh(limitKey, Date.now(), limit)) throw new AppError('RATE_LIMITED', 'You have searched a lot of new keywords this hour. Please try again a little later.', 429);
     let result;
     try {
         result = await run(research.makeApi(db, { scope: 'public' }));
@@ -65,8 +69,26 @@ const answer = async (req, res, { kind, q, region, language, run }) => {
         if (err.code === 'QUOTA') throw busy();
         throw err;
     }
-    await db.MediaResearchExplore.create({ kind, q, region, language, explored_at: new Date(result.taken_at), score: result.score ?? null, result, created_by: 'public' });
-    return sendSuccess(req, res, { cached: false, age_minutes: 0, ...result });
+    await db.MediaResearchExplore.create({ kind, q, region, language, explored_at: new Date(result.taken_at), score: result.score ?? null, result, created_by: createdBy });
+    return { cached: false, age_minutes: 0, result };
+};
+
+const answer = async (req, res, { kind, q, region, language, run }) => {
+    const { cached, age_minutes: age, result } = await obtain({ kind, q, region, language, run, limitKey: req.ip });
+    return sendSuccess(req, res, { cached, age_minutes: age, ...result });
+};
+
+/** A keyword exploration for a signed-in user: same saved answers, a higher limit on fresh searches. */
+exports.exploreKeywordFor = ({ q, region, language, userId }) => obtain({
+    kind: 'keyword', q: normalise(q), region, language, limitKey: `user:${userId}`, limit: 20, createdBy: `user:${userId}`,
+    run: (api) => explorer.exploreKeyword(api, { q: normalise(q), region, language }),
+});
+/** The saved keyword answer without ever spending YouTube units (used when saving). Null if none is saved. */
+exports.savedAnswerFor = async ({ q, region, language }) => {
+    const kept = await db.MediaResearchExplore.findOne({
+        where: { kind: 'keyword', q: normalise(q), region, language, explored_at: { [Op.gte]: new Date(Date.now() - CACHE_HOURS.keyword * 3_600_000) } }, order: [['explored_at', 'DESC']],
+    });
+    return kept ? { cached: true, age_minutes: Math.round((Date.now() - kept.explored_at.getTime()) / 60_000), result: kept.result } : null;
 };
 
 exports.explore = handler(async (req, res) => {
