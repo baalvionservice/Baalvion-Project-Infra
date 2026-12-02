@@ -1,8 +1,36 @@
 'use strict';
 const crypto = require('node:crypto');
 const config = require('../config/appConfig');
+const vault = require('./vault');
 
-const cfg = config.razorpay;
+// The keys in use. They start from the server's settings and are replaced by the central vault
+// (admin.baalvion.com, Integrations & Keys) when it has an enabled Razorpay entry for this site.
+const fromEnv = { ...config.razorpay };
+const cfg = { ...fromEnv };
+let source = 'env';
+
+/** Reads the vault now. A vault that is down or has no entry leaves the current keys alone (settings are the fallback). */
+async function refreshFromVault(fetcher) {
+    if (!vault.configured()) return source;
+    const v = await vault.paymentCreds('razorpay', fetcher ? { fetcher } : undefined);
+    if (v && v.secrets.keyId && v.secrets.keySecret) {
+        Object.assign(cfg, { keyId: v.secrets.keyId, keySecret: v.secrets.keySecret, webhookSecret: v.secrets.webhookSecret || fromEnv.webhookSecret });
+        source = 'vault';
+    } else if (v === null && source === 'vault') {
+        // Unknown whether the vault is down or the entry was removed: keep the last good keys rather than stop payments.
+    } else {
+        Object.assign(cfg, fromEnv);
+        source = 'env';
+    }
+    return source;
+}
+
+/** Loads the vault keys now and again every minute, so a rotation in the console takes effect without a redeploy. */
+function startVaultRefresh(intervalMs = 60_000) {
+    const first = refreshFromVault().catch(() => source);
+    if (vault.configured()) setInterval(() => refreshFromVault().catch(() => {}), intervalMs).unref();
+    return first;
+}
 const isConfigured = () => Boolean(cfg.keyId && cfg.keySecret);
 const webhooksConfigured = () => Boolean(cfg.webhookSecret);
 
@@ -38,6 +66,9 @@ const safeEqualHex = (a, b) => {
 const hmac = (secret, data) => crypto.createHmac('sha256', secret).update(data).digest('hex');
 
 module.exports = {
+    refreshFromVault,
+    startVaultRefresh,
+    keySource: () => source,
     isConfigured,
     webhooksConfigured,
     keyId: () => cfg.keyId,

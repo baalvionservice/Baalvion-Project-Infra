@@ -54,9 +54,13 @@ module.exports = app;
 if (require.main === module) {
     const { initGracefulShutdown, registerShutdown } = require('@baalvion/graceful-shutdown');
     const server = app.listen(config.port, () => {
-        const missing = [!razorpay.isConfigured() && 'RAZORPAY_KEY_ID/SECRET'].filter(Boolean);
         console.log(`[ai] listening on :${config.port} (${config.env}), schema ${config.db.schema}, storage ${config.storage.driver}`);
-        if (missing.length) console.warn(`[ai] not configured: ${missing.join(', ')} — those features report themselves unavailable`);
+        // Payment keys come from the central vault (admin.baalvion.com) when it has them, otherwise from the server's settings.
+        razorpay.startVaultRefresh().then((source) => {
+            const missing = [!razorpay.isConfigured() && 'Razorpay keys (set them in the admin console, or RAZORPAY_KEY_ID/SECRET)'].filter(Boolean);
+            if (razorpay.isConfigured()) console.log(`[ai] Razorpay keys loaded from ${source === 'vault' ? 'the central vault' : 'server settings'}`);
+            if (missing.length) console.warn(`[ai] not configured: ${missing.join(', ')} — those features report themselves unavailable`);
+        });
     });
     registerShutdown(() => db.pool.end());
     initGracefulShutdown(server);

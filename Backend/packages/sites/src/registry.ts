@@ -183,6 +183,20 @@ export const SITES: readonly Site[] = Object.freeze([
     legalEntity: null,
   },
   {
+    id: 'research',
+    name: 'Baalvion Research',
+    domains: ['research.baalvion.com'],
+    apexOwnsSubdomains: false,
+    // Built and tested locally, not deployed yet. Flip to 'live' only when the address answers.
+    status: 'not_live',
+    // No payment rail until the owner confirms one for this site (Razorpay test keys exist, but the
+    // paid plans are still a waiting list). Add the rail here, with basis 'confirmed', when they are sold.
+    rails: [],
+    railsBasis: 'none',
+    services: ['brand-connector-service'],
+    legalEntity: null,
+  },
+  {
     id: 'jobs',
     name: 'TalentOS',
     domains: ['jobs.baalvion.com'],
