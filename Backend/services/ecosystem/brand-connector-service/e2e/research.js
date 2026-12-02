@@ -102,9 +102,9 @@ const fake = http.createServer((req, res) => {
   const quotaBlocked = await call(manager, 'POST', `${base}/channels/refresh`, {});
   check('refresh also respects it', quotaBlocked.status === 200 ? quotaBlocked.data.checked <= 1 : true);
 
-  expect('remove channel', await call(manager, 'DELETE', `${base}/channels/${added.id}`), 200);
+  expect('remove channel', await call(manager, 'POST', `${base}/channels/${added.id}/remove`, {}), 200);
   expect('removed is gone', await call(viewer, 'GET', `${base}/channels/${added.id}`), 404);
-  expect('remove phrase', await call(manager, 'DELETE', `${base}/niches/${niche.id}`), 200);
+  expect('remove phrase', await call(manager, 'POST', `${base}/niches/${niche.id}/remove`, {}), 200);
   const audit = expect('audit', await call(boss, 'GET', '/staff/audit?target_type=research_channel'), 200);
   check('adds and removals are logged', audit.length >= 2);
   fake.close();

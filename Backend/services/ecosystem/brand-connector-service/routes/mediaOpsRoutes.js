@@ -131,11 +131,11 @@ router.get('/staff/research/channels', staff('research.read'), researchTools.cha
 router.post('/staff/research/channels', staff('research.manage'), researchTools.addChannel);
 router.post('/staff/research/channels/refresh', staff('research.manage'), researchTools.refresh);
 router.get('/staff/research/channels/:id', staff('research.read'), researchTools.channel);
-router.delete('/staff/research/channels/:id', staff('research.manage'), researchTools.removeChannel);
+router.post('/staff/research/channels/:id/remove', staff('research.manage'), researchTools.removeChannel);
 router.get('/staff/research/niches', staff('research.read'), researchTools.niches);
 router.post('/staff/research/niches', staff('research.manage'), researchTools.addNiche);
 router.post('/staff/research/niches/scan', staff('research.manage'), researchTools.scan);
-router.delete('/staff/research/niches/:id', staff('research.manage'), researchTools.removeNiche);
+router.post('/staff/research/niches/:id/remove', staff('research.manage'), researchTools.removeNiche);
 router.get('/staff/reports', staff('report.read'), reports.summary);
 router.get('/staff/health', staff('health.read'), reports.health);
 

@@ -59,3 +59,10 @@ test('the content map finds topics and series without any AI', () => {
 test('opening for a small channel depends on how many small channels already win', () => {
     assert.deepStrictEqual([0, 1, 2, 3, 9].map(r.opening), ['hard', 'possible', 'possible', 'good', 'good']);
 });
+
+test('a word that only appears inside a longer topic is not listed again', () => {
+    const v = (id, title) => ({ id, title, published: '2026-11-01T00:00:00Z', seconds: 600, views: 1000, tags: ['credit cards'] });
+    const terms = r.contentMap([v('1', 'Credit Cards: How Interest Works'), v('2', 'Credit Cards: Why Your Balance Stays')]).topics.map((t) => t.term);
+    assert.ok(terms.includes('credit cards'));
+    assert.ok(!terms.includes('credit') && !terms.includes('cards'), terms.join(', '));
+});

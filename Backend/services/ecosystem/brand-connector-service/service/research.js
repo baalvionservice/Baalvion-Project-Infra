@@ -185,7 +185,7 @@ const contentMap = (recent) => {
     const topics = [];
     for (const e of ranked) {
         // A single word that always appears inside a chosen pair adds nothing.
-        if (topics.some((t) => t.term.includes(e.term) && t.count >= e.count)) continue;
+        if (topics.some((t) => t.term.includes(e.term) && t.videos >= e.count)) continue;
         topics.push({ term: e.term, videos: e.count, avg_views: Math.round(e.views / e.count), view_share: Math.round((e.views / total) * 100) / 100, examples: e.examples });
         if (topics.length === 12) break;
     }

@@ -14,6 +14,7 @@ import { Contracts, Finance, Network, Privacy, ReferralList, Reports, Retention,
 import { Overview, type Totals } from './Overview';
 import { Production } from './Production';
 import { ScheduleQueue } from './ScheduleQueue';
+import { ChannelResearch } from './ChannelResearch';
 import { CompanyChannels } from './CompanyChannels';
 import { Documents, Security } from './Security';
 import { Outbox, Support } from './Support';
@@ -196,6 +197,7 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
             {current.view === 'overview' && <Overview me={me} totals={totals} open={navigate} day={day} dayFailed={dayFailed} />}
             {current.view === 'production' && <Production {...props} />}
             {current.view === 'schedule' && <ScheduleQueue {...props} />}
+            {current.view === 'research' && <ChannelResearch me={me} />}
           {current.view === 'ourchannels' && <CompanyChannels me={me} />}
             {current.view === 'inbox' && <Inbox {...props} />}
             {current.view === 'creators' && <Creators {...props} />}
