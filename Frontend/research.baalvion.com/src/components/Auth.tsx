@@ -38,6 +38,8 @@ export function HeaderAuth() {
     return (
       <span style={{ display: 'inline-flex', gap: 8 }}>
         <Link href="/account" className="btn btn-quiet">My keywords</Link>
+        <Link href="/channels" className="btn btn-quiet">My channels</Link>
+        <Link href="/ai" className="btn btn-quiet">AI help</Link>
         <button className="btn" onClick={signOut}>Log out</button>
       </span>
     );

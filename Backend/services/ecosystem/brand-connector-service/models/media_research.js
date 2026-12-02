@@ -41,6 +41,21 @@ module.exports = (sequelize) => ({
     MediaResearchUserTrack: sequelize.define('media_research_user_tracks', {
         id, user_id: need(T.STRING(64)), channel_id: need(T.INTEGER),
     }, options('media_research_user_tracks', [{ fields: ['user_id'] }, { unique: true, fields: ['user_id', 'channel_id'] }])),
+    MediaResearchConnection: sequelize.define('media_research_connections', {
+        id, user_id: need(T.STRING(64)), youtube_channel_id: need(T.STRING(30)), title: need(T.STRING(200)), token_enc: need(T.TEXT),
+        scopes: { type: T.STRING(600), allowNull: false, defaultValue: '' }, monetary: { type: T.BOOLEAN, allowNull: false, defaultValue: false },
+        last_synced_at: may(T.DATE), last_sync_note: may(T.STRING(300)),
+    }, options('media_research_connections', [{ fields: ['user_id'] }, { unique: true, fields: ['user_id', 'youtube_channel_id'] }])),
+    MediaResearchConnectionDay: sequelize.define('media_research_connection_days', {
+        id, connection_id: need(T.INTEGER), day: need(T.DATEONLY), views: { type: T.BIGINT, allowNull: false, defaultValue: 0 },
+        watch_minutes: { type: T.BIGINT, allowNull: false, defaultValue: 0 }, subs_gained: { type: T.INTEGER, allowNull: false, defaultValue: 0 },
+        subs_lost: { type: T.INTEGER, allowNull: false, defaultValue: 0 }, revenue: may(T.DECIMAL(12, 2)),
+    }, options('media_research_connection_days', [{ unique: true, fields: ['connection_id', 'day'] }])),
+    MediaResearchAiUsage: sequelize.define('media_research_ai_usage', {
+        id, user_id: need(T.STRING(64)), feature: need(T.STRING(20)), model: need(T.STRING(60)),
+        input_tokens: { type: T.INTEGER, allowNull: false, defaultValue: 0 }, output_tokens: { type: T.INTEGER, allowNull: false, defaultValue: 0 },
+        cost_usd: may(T.DECIMAL(10, 5)), credits: { type: T.INTEGER, allowNull: false, defaultValue: 0 }, ok: need(T.BOOLEAN), note: may(T.STRING(200)),
+    }, options('media_research_ai_usage', [{ fields: ['user_id', 'created_at'] }])),
     // One row per day (Pacific time, when YouTube resets its allowance): how many units were used.
     MediaResearchQuota: sequelize.define('media_research_quota', {
         day: { type: T.DATEONLY, primaryKey: true }, used: { type: T.INTEGER, allowNull: false, defaultValue: 0 },

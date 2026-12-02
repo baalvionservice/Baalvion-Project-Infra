@@ -3,6 +3,8 @@ const { Router } = require('express');
 const rateLimit = require('express-rate-limit');
 const ctrl = require('../controller/mediaResearchAccountController');
 const track = require('../controller/mediaResearchTrackController');
+const channels = require('../controller/mediaResearchChannelsController');
+const aiHelp = require('../controller/mediaResearchAiController');
 const { authMiddleware } = require('../middleware/authMiddleware');
 
 const router = Router();
@@ -26,5 +28,14 @@ router.get('/tracked', track.list);
 router.post('/tracked', track.add);
 router.get('/tracked/:id', track.detail);
 router.post('/tracked/:id/remove', track.remove);
+router.get('/channels', channels.list);
+router.post('/channels/connect', channels.start);
+router.get('/channels/:id', channels.detail);
+router.post('/channels/:id/sync', channels.sync);
+router.post('/channels/:id/disconnect', channels.disconnect);
+router.get('/ai/usage', aiHelp.usage);
+router.post('/ai/titles', aiHelp.titles);
+router.post('/ai/coach', aiHelp.coach);
+router.get('/channels/:id/audit', aiHelp.audit);
 
 module.exports = router;

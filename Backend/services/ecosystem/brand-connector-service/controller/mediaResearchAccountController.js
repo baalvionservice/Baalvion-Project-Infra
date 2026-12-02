@@ -4,6 +4,8 @@ const { z } = require('zod');
 const db = require('../models');
 const pub = require('./mediaPublicResearchController');
 const tracking = require('./mediaResearchTrackController');
+const channels = require('./mediaResearchChannelsController');
+const aiHelp = require('./mediaResearchAiController');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
 const { handler, invalid, notFound, idOf } = require('../utils/handler');
@@ -114,6 +116,8 @@ exports.remove = handler(async (req, res) => {
 exports.erase = handler(async (req, res) => {
     const removed = await db.MediaResearchSaved.destroy({ where: { user_id: me(req) } });
     await tracking.erase(me(req));
+    await channels.disconnectAll(me(req));
+    await aiHelp.eraseUsage(me(req));
     return sendSuccess(req, res, { removed });
 });
 
