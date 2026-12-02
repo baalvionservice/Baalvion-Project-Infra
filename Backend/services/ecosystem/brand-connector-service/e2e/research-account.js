@@ -20,6 +20,8 @@ const fake = http.createServer((req, res) => {
 });
 
 (async () => {
+  // These checks are about the Free plan limit; the new-account trial (research-growth.js) would lift it.
+  await require('../models').MediaResearchSetting.upsert({ key: 'trial_days', value: 0 });
   await new Promise((ok) => fake.listen(3993, '127.0.0.1', ok));
   const base = '/media/me/research';
   const anna = token('anna'); const ben = token('ben');
@@ -57,6 +59,7 @@ const fake = http.createServer((req, res) => {
   const moved = expect('check after the answer changed', await call(anna, 'POST', `${base}/saved/${saved.id}/check`, {}), 200);
   check('a change is reported', typeof moved.change === 'number' && moved.change !== 0);
   const detail = expect('history', await call(anna, 'GET', `${base}/saved/${saved.id}`), 200);
+  check('the saved keyword carries the date it was saved', !Number.isNaN(Date.parse(detail.created_at)));
   check('two history points, oldest first', detail.history.length === 2 && new Date(detail.history[0].at) < new Date(detail.history[1].at));
 
   // Privacy between users.

@@ -32,6 +32,9 @@ const runOnce = async ({ now = Date.now(), fetcher } = {}) => {
                 if (err.code === 'QUOTA') break;
             }
         }
+        // Customers' rank tracking comes before staff niche scans: it is what they pay for.
+        let ranked = 0;
+        try { ranked = await require('./researchRank').runDue({ api, now, spare }); } catch (err) { console.error('[BaalvionMedia] rank job:', err.message); }
         let scanned = 0;
         const stale = new Date(now - 6 * 24 * HOUR);
         const niches = await db.MediaResearchNiche.findAll({ where: { active: true }, order: [['id', 'ASC']] });
@@ -47,7 +50,7 @@ const runOnce = async ({ now = Date.now(), fetcher } = {}) => {
                 if (err.code === 'QUOTA') break;
             }
         }
-        return { checked, scanned };
+        return { checked, scanned, ranked };
     });
 };
 

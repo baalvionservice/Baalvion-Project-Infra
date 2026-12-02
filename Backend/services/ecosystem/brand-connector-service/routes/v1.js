@@ -4,8 +4,11 @@ const router = require('express').Router();
 router.use('/enquiries', require('./enquiryRoutes'));
 router.use('/staff', require('./staffRoutes'));
 router.use('/media-creators', require('./mediaCreatorRoutes'));
+// Counts request outcomes on the research routes for the staff health page (service/researchMetrics.js).
+router.use(['/media/me/research', '/media/ext/research', '/media/public/research'], require('../service/researchMetrics').middleware);
 // Signed-in users of the research website: their own saved keywords. Authentication is applied inside.
 router.use('/media/me/research', require('./mediaResearchAccountRoutes'));
+router.use('/media/ext/research', require('./mediaExtensionRoutes'));
 // Anonymous visitors of the public research website. Mounted first so no sign-in wall in the routers below applies.
 router.use('/media/public/research', require('./mediaPublicResearchRoutes'));
 router.use('/media', require('./mediaBrandRoutes'));

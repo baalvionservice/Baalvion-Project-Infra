@@ -146,7 +146,7 @@ exports.usage = handler(async (req, res) => {
     const used = await creditsUsed(me(req));
     return sendSuccess(req, res, {
         enabled: await ai.enabled(), monthly_credits: await monthly(me(req)), used, remaining: Math.max(0, (await monthly(me(req))) - used),
-        recent: rows.map((r) => ({ feature: r.feature, credits: r.credits, ok: r.ok, at: r.created_at })),
+        recent: rows.map((r) => ({ feature: r.feature, credits: r.credits, ok: r.ok, at: r.created_at ?? r.createdAt })),
     });
 });
 

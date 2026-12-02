@@ -46,6 +46,7 @@ const stateFrom = (url) => new URL(url).searchParams.get('state');
 (async () => {
   await new Promise((ok) => fake.listen(3995, '127.0.0.1', ok));
   const db = require('../models');
+  await db.MediaResearchSetting.upsert({ key: 'trial_days', value: 0 }); // the Free plan's limits are what these checks are about
   const google = require('../service/googleChannels');
   const base = '/media/me/research';
   const anna = token('anna'); const ben = token('ben'); const carl = token('carl', ['member'], { email_verified: false });

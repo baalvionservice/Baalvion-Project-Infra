@@ -33,6 +33,7 @@ const fake = http.createServer((req, res) => {
 (async () => {
   await new Promise((ok) => fake.listen(3996, '127.0.0.1', ok));
   const db = require('../models');
+  await db.MediaResearchSetting.upsert({ key: 'trial_days', value: 0 }); // the Free plan's limits are what these checks are about
   const base = '/media/me/research';
   const anna = token('anna'); const ben = token('ben'); const dora = token('dora'); const carl = token('carl', ['member'], { email_verified: false });
   const ask = { q: 'stop overspending', region: 'US', language: 'en' };
