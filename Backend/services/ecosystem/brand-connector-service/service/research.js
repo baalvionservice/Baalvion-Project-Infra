@@ -36,6 +36,8 @@ const config = (env = process.env) => ({
     key: env.YOUTUBE_API_KEY || null,
     base: env.YOUTUBE_API_BASE || 'https://www.googleapis.com/youtube/v3',
     budget: Number(env.RESEARCH_DAILY_QUOTA) || 8000,
+    // What the public website may use of the day's budget, so visitors can never use up what the team needs.
+    publicBudget: Math.min(Number(env.RESEARCH_PUBLIC_DAILY_QUOTA) || 3000, Number(env.RESEARCH_DAILY_QUOTA) || 8000),
 });
 const enabled = () => Boolean(config().key);
 
@@ -58,13 +60,16 @@ const parseChannelRef = (input) => {
 };
 
 /** Counts units against today's budget before anything is spent. Throws when there is not enough left. */
-const spend = async (db, units, { budget = config().budget, now = Date.now() } = {}) => {
-    if (units > budget) throw new AppError('QUOTA', 'The daily research allowance is smaller than this one request.', 429);
+const spend = async (db, units, { budget = config().budget, publicBudget = null, now = Date.now() } = {}) => {
+    if (units > budget || (publicBudget !== null && units > publicBudget)) throw new AppError('QUOTA', 'The daily research allowance is smaller than this one request.', 429);
+    // Public visitors draw on a smaller share of the same day's budget.
+    const pub = publicBudget === null ? 0 : units;
     const [rows] = await db.sequelize.query(
-        `INSERT INTO brand.media_research_quota (day, used) VALUES (:day, :units)
-         ON CONFLICT (day) DO UPDATE SET used = media_research_quota.used + :units
-         WHERE media_research_quota.used + :units <= :budget RETURNING used`,
-        { replacements: { day: quotaDay(now), units, budget } },
+        `INSERT INTO brand.media_research_quota (day, used, public_used) VALUES (:day, :units, :pub)
+         ON CONFLICT (day) DO UPDATE SET used = media_research_quota.used + :units, public_used = media_research_quota.public_used + :pub
+         WHERE media_research_quota.used + :units <= :budget AND (:pub = 0 OR media_research_quota.public_used + :pub <= :publicBudget)
+         RETURNING used`,
+        { replacements: { day: quotaDay(now), units, budget, pub, publicBudget: publicBudget ?? 0 } },
     );
     if (!rows.length) throw new AppError('QUOTA', "Today's research allowance is used up. It resets at midnight Pacific time.", 429);
     return rows[0].used;
@@ -72,16 +77,19 @@ const spend = async (db, units, { budget = config().budget, now = Date.now() } =
 
 const quotaStatus = async (db, now = Date.now()) => {
     const row = await db.MediaResearchQuota.findByPk(quotaDay(now));
-    const { budget } = config();
-    return { day: quotaDay(now), used: row?.used ?? 0, budget, left: Math.max(0, budget - (row?.used ?? 0)) };
+    const { budget, publicBudget } = config();
+    return { day: quotaDay(now), used: row?.used ?? 0, budget, left: Math.max(0, budget - (row?.used ?? 0)), public_used: row?.public_used ?? 0, public_budget: publicBudget };
 };
 
-/** Returns api(path, query): counts the units, calls YouTube, and never lets the key into an error message. */
-const makeApi = (db, { fetcher = fetch, now = () => Date.now() } = {}) => {
+/**
+ * Returns api(path, query): counts the units, calls YouTube, and never lets the key into an error message.
+ * With scope "public" the units also count against the public website's smaller share.
+ */
+const makeApi = (db, { fetcher = fetch, now = () => Date.now(), scope = 'internal' } = {}) => {
     const c = config();
     if (!c.key) throw new AppError('UNAVAILABLE', 'YouTube research is not switched on yet (no API key on the server)', 503);
     return async (endpoint, params) => {
-        await spend(db, endpoint === 'search' ? SEARCH_UNITS : 1, { budget: c.budget, now: now() });
+        await spend(db, endpoint === 'search' ? SEARCH_UNITS : 1, { budget: c.budget, publicBudget: scope === 'public' ? c.publicBudget : null, now: now() });
         const url = `${c.base}/${endpoint}?${new URLSearchParams({ ...params, key: c.key })}`;
         let res;
         try { res = await fetcher(url); } catch { throw new AppError('BAD_GATEWAY', 'Could not reach YouTube', 502); }

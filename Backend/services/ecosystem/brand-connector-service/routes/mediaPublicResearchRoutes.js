@@ -1,0 +1,20 @@
+'use strict';
+const { Router } = require('express');
+const rateLimit = require('express-rate-limit');
+const ctrl = require('../controller/mediaPublicResearchController');
+
+const router = Router();
+const limited = (max, message) => rateLimit({
+    windowMs: 60_000,
+    max,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, error: { code: 'RATE_LIMITED', message } },
+});
+
+// Searches are cheap when saved, so they get a generous limit; joining a list is tight.
+router.get('/explore', limited(30, 'Too many searches, try again in a minute'), ctrl.explore);
+router.get('/trending', limited(30, 'Too many requests, try again in a minute'), ctrl.trending);
+router.post('/waitlist', limited(5, 'Too many attempts, try again in a minute'), ctrl.waitlist);
+
+module.exports = router;

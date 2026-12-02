@@ -29,8 +29,12 @@ module.exports = (sequelize) => ({
         id, kind: need(T.STRING(10)), q: need(T.STRING(100)), language: need(T.STRING(5)), region: need(T.STRING(2)),
         explored_at: need(T.DATE), score: may(T.INTEGER), result: need(T.JSONB), created_by: need(T.STRING(64)),
     }, options('media_research_explores', [{ fields: ['kind', 'q', 'region', 'language', 'explored_at'] }])),
+    MediaResearchWaitlist: sequelize.define('media_research_waitlist', {
+        id, email: { type: T.STRING(254), allowNull: false, unique: true }, plan: need(T.STRING(20)),
+    }, options('media_research_waitlist')),
     // One row per day (Pacific time, when YouTube resets its allowance): how many units were used.
     MediaResearchQuota: sequelize.define('media_research_quota', {
         day: { type: T.DATEONLY, primaryKey: true }, used: { type: T.INTEGER, allowNull: false, defaultValue: 0 },
+        public_used: { type: T.INTEGER, allowNull: false, defaultValue: 0 },
     }, { schema: 'brand', tableName: 'media_research_quota', timestamps: false }),
 });

@@ -4,6 +4,8 @@ const router = require('express').Router();
 router.use('/enquiries', require('./enquiryRoutes'));
 router.use('/staff', require('./staffRoutes'));
 router.use('/media-creators', require('./mediaCreatorRoutes'));
+// Anonymous visitors of the public research website. Mounted first so no sign-in wall in the routers below applies.
+router.use('/media/public/research', require('./mediaPublicResearchRoutes'));
 router.use('/media', require('./mediaBrandRoutes'));
 router.use('/media', require('./mediaOpsRoutes'));
 
