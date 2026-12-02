@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useState, type DragEvent } from 'react';
 import { fetchData, sendData, type Me } from '@/lib/api';
 import type { Focus } from '@/lib/nav';
-import { dayOf, isLate, KINDS, OPEN_STAGES, shortDate, STAGES, type Production as Item } from '@/lib/production';
+import { dayOf, isLate, KINDS, OPEN_STAGES, shortDate, STAGES, type CompanyChannel, type Person, type Production as Item } from '@/lib/production';
 import { Pager, usePaged } from '@/lib/usePaged';
 import { ExportButton } from './ExportButton';
+import { query, SavedViews, SortHeader } from './ListTools';
 import { ProductionDrawer } from './ProductionDrawer';
-import { toast } from './ui/feedback';
+import { confirmAction, toast } from './ui/feedback';
 import { Icon } from './ui/icons';
 import { Alert, Badge, Empty, label, Loading, PageHeader, SearchField, Segmented } from './ui/kit';
 
@@ -25,7 +26,8 @@ function Card({ item, draggable, open }: { item: Item; draggable: boolean; open:
       >
         <span className="kind">{item.kind}{item.priority === 'high' && <em> · high</em>}</span>
         <b>{item.title}</b>
-        <small>{[item.creator_name, item.owner_name ?? 'Unassigned'].filter(Boolean).join(' · ')}</small>
+        <small>{[item.channel_name ?? item.creator_name, item.owner_name ?? 'Unassigned'].filter(Boolean).join(' · ')}</small>
+        {item.company_channel_id && !item.approved_at && ['review', 'editing'].includes(item.status) && <small>Needs approval</small>}
         {(item.due_date || item.tasks_total > 0) && (
           <small className="meta">
             {item.due_date && <span className={isLate(item) ? 'late' : undefined}>{isLate(item) ? 'Late · ' : 'Due '}{shortDate(item.due_date)}</span>}
@@ -148,12 +150,37 @@ function Calendar({ version, open }: { version: number; open: (id: number) => vo
   );
 }
 
-function Everything({ version, open, search: initial }: { version: number; open: (id: number) => void; search?: string }) {
+function Everything({ version, open, me, changed }: { version: number; open: (id: number) => void; me: Me; changed: () => void }) {
   const [status, setStatus] = useState('');
   const [kind, setKind] = useState('');
-  const { rows, total, page, setPage, search, setSearch, error, run } = usePaged<Item>(`productions?status=${status}&kind=${kind}`, initial);
+  const [channel, setChannel] = useState('');
+  const [sort, setSort] = useState('');
+  const [channels, setChannels] = useState<CompanyChannel[]>([]);
+  const [people, setPeople] = useState<Person[]>([]);
+  const [ticked, setTicked] = useState<number[]>([]);
+  const { rows, total, page, setPage, search, setSearch, error, run } = usePaged<Item>(`productions?${query({ status, kind, company_channel_id: channel, sort })}`);
+  const canManage = me.permissions.includes('production.manage');
 
   useEffect(() => { if (version) run(); }, [version, run]);
+  useEffect(() => setTicked([]), [status, kind, channel, sort, search, page]);
+  useEffect(() => {
+    fetchData<CompanyChannel[]>('company-channels').then(setChannels, () => setChannels([]));
+    fetchData<Person[]>('productions/people').then(setPeople, () => setPeople([]));
+  }, []);
+
+  const movable = (rows ?? []).filter((r) => !['published', 'cancelled'].includes(r.status));
+
+  async function change(changes: Record<string, string>, what: string) {
+    if (!(await confirmAction(`${what} for ${ticked.length} productions?`, 'Change'))) return;
+    const done = await run(async () => {
+      const result = await sendData<{ changed: number; skipped: number }>('POST', 'productions/bulk', { ids: ticked, ...changes });
+      toast(`${result.changed} changed${result.skipped ? `, ${result.skipped} skipped` : ''}`);
+    });
+    if (done) {
+      setTicked([]);
+      changed();
+    }
+  }
 
   return (
     <>
@@ -163,8 +190,37 @@ function Everything({ version, open, search: initial }: { version: number; open:
           <option value="">Every type</option>
           {KINDS.map((k) => <option key={k} value={k}>{label(k)}</option>)}
         </select>
+        <select aria-label="Our channel" value={channel} onChange={(e) => setChannel(e.target.value)}>
+          <option value="">Every channel</option>
+          {channels.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
         <SearchField value={search} onChange={setSearch} placeholder="Search titles" />
+        <SavedViews
+          screen="productions"
+          userId={String(me.user_id)}
+          current={{ status, kind, channel, sort, search }}
+          apply={(v) => { setStatus(v.status ?? ''); setKind(v.kind ?? ''); setChannel(v.channel ?? ''); setSort(v.sort ?? ''); setSearch(v.search ?? ''); }}
+        />
+        {canManage && <ExportButton kind="productions" filters={query({ status, kind, company_channel_id: channel, q: search.trim() })} />}
       </div>
+      {canManage && ticked.length > 0 && (
+        <div className="bulk">
+          <b>{ticked.length} selected</b>
+          <select aria-label="Assign owner" value="" onChange={(e) => e.target.value && change({ owner_staff_id: e.target.value }, 'Change the owner')}>
+            <option value="">Assign owner…</option>
+            {people.map((p) => <option key={p.id} value={p.id}>{p.display_name}</option>)}
+          </select>
+          <select aria-label="Set priority" value="" onChange={(e) => e.target.value && change({ priority: e.target.value }, `Set priority to ${e.target.value}`)}>
+            <option value="">Set priority…</option>
+            {['low', 'normal', 'high'].map((p) => <option key={p} value={p}>{label(p)}</option>)}
+          </select>
+          <label className="check">
+            Deadline
+            <input type="date" value="" onChange={(e) => e.target.value && change({ due_date: e.target.value }, `Set the deadline to ${e.target.value}`)} />
+          </label>
+          <button type="button" onClick={() => setTicked([])}>Clear</button>
+        </div>
+      )}
       {error && <Alert>{error}</Alert>}
       {!rows && !error && <Loading />}
       {rows?.length === 0 && <Empty icon="film" title="Nothing matches" />}
@@ -172,11 +228,34 @@ function Everything({ version, open, search: initial }: { version: number; open:
       {rows && rows.length > 0 && (
         <div className="tablecard">
           <table>
-            <thead><tr><th>Title</th><th>Type</th><th>Stage</th><th>Owner</th><th>Deadline</th><th>Publishes</th></tr></thead>
+            <thead>
+              <tr>
+                {canManage && (
+                  <th className="tick">
+                    <input type="checkbox" aria-label="Select all on this page" checked={movable.length > 0 && ticked.length === movable.length} onChange={(e) => setTicked(e.target.checked ? movable.map((r) => r.id) : [])} />
+                  </th>
+                )}
+                <SortHeader field="title" sort={sort} setSort={setSort}>Title</SortHeader>
+                <th>Our channel</th>
+                <SortHeader field="kind" sort={sort} setSort={setSort}>Type</SortHeader>
+                <SortHeader field="status" sort={sort} setSort={setSort}>Stage</SortHeader>
+                <th>Owner</th>
+                <SortHeader field="due_date" sort={sort} setSort={setSort}>Deadline</SortHeader>
+                <SortHeader field="publish_at" sort={sort} setSort={setSort}>Publishes</SortHeader>
+              </tr>
+            </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
+                  {canManage && (
+                    <td className="tick">
+                      {movable.includes(r) && (
+                        <input type="checkbox" aria-label={`Select ${r.title}`} checked={ticked.includes(r.id)} onChange={(e) => setTicked(e.target.checked ? [...ticked, r.id] : ticked.filter((t) => t !== r.id))} />
+                      )}
+                    </td>
+                  )}
                   <td><button className="link" onClick={() => open(r.id)}>{r.title}</button></td>
+                  <td>{r.channel_name ?? '—'}</td>
                   <td>{label(r.kind)}</td>
                   <td><Badge value={r.status} /></td>
                   <td>{r.owner_name ?? '—'}</td>
@@ -202,7 +281,7 @@ export function Production({ me, focus }: { me: Me; focus?: Focus }) {
   return (
     <>
       <PageHeader title="Production" description="Every piece of content, from first idea to published.">
-        {canManage && <ExportButton kind="productions" />}
+        {canManage && mode !== 'list' && <ExportButton kind="productions" />}
         {canManage && (
           <button className="primary" onClick={() => setOpenId(null)}><Icon name="plus" /> New production</button>
         )}
@@ -212,12 +291,14 @@ export function Production({ me, focus }: { me: Me; focus?: Focus }) {
       </div>
       {mode === 'board' && <Board version={version} canManage={canManage} open={setOpenId} changed={changed} />}
       {mode === 'calendar' && <Calendar version={version} open={setOpenId} />}
-      {mode === 'list' && <Everything version={version} open={setOpenId} />}
+      {mode === 'list' && <Everything version={version} open={setOpenId} me={me} changed={changed} />}
       {openId !== undefined && (
         <ProductionDrawer
           id={openId}
           canManage={canManage}
           canLinkCreators={me.permissions.includes('directory.read')}
+          canApprove={me.permissions.includes('production.approve')}
+          userId={String(me.user_id)}
           close={() => setOpenId(undefined)}
           changed={changed}
         />

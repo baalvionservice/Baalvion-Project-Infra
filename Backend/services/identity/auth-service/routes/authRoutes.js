@@ -49,6 +49,16 @@ const acceptInviteLimiter = rateLimit({
     skipFailedRequests: false,
 });
 
+// POST /auth/resend-verification — 5 per hour per IP, so it cannot be used to flood someone's inbox.
+const resendVerificationLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    max: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, error: { code: 'RATE_LIMITED', message: 'Too many requests. Please try again in an hour.' } },
+    skipFailedRequests: false,
+});
+
 const router = express.Router();
 
 // Social login (Google / Facebook) — public; the browser is redirected to the provider
@@ -74,6 +84,8 @@ router.post('/forgot-password', forgotPwLimiter,    ctrl.forgotPassword);
 router.post('/reset-password',                      ctrl.resetPassword);
 router.get('/verify-email',    verifyEmailLimiter,  ctrl.verifyEmail);
 router.post('/verify-email',   verifyEmailLimiter,  ctrl.verifyEmail);
+// Sends a new verification link. The answer never says whether the address has an account.
+router.post('/resend-verification', resendVerificationLimiter, ctrl.resendVerification);
 router.post('/verify-token',   verifyTokenLimiter,  ctrl.verifyToken);
 
 // Internal S2S (dual-issue window): an island service mints a canonical token for a user it has

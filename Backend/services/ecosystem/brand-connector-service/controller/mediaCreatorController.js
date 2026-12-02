@@ -87,7 +87,7 @@ exports.saveMine = async (req, res, next) => {
 // ── Staff ──
 exports.list = async (req, res, next) => {
     try {
-        const rows = await findPage(req, res, db.MediaCreator, { search: ['display_name', 'email', 'channel_url', 'niche'] });
+        const rows = await findPage(req, res, db.MediaCreator, { search: ['display_name', 'email', 'channel_url', 'niche'], sortable: ['display_name', 'status', 'country', 'niche'] });
         return sendSuccess(req, res, rows.map(withNext));
     } catch (err) { return next(err); }
 };

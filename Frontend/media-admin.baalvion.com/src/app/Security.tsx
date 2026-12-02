@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import { confirmMfa, enableMfa, openDocument, type Enrolment, type Row } from '@/lib/api';
+import { useEffect, useState, type FormEvent } from 'react';
+import { confirmMfa, enableMfa, getAccount, openDocument, type Enrolment, type Row } from '@/lib/api';
 import { Records } from './Records';
+import { Sessions } from './Sessions';
 import { Alert, Badge, PageHeader } from './ui/kit';
 
 const codeInput = <input name="code" inputMode="numeric" pattern="\d{6}" maxLength={6} required autoComplete="one-time-code" />;
@@ -25,9 +26,11 @@ export function AuthenticatorSetup({ enrolment }: { enrolment: Enrolment }) {
   );
 }
 
-export function Security() {
+export function Security({ onChanged }: { onChanged?: () => void }) {
   const [enrolment, setEnrolment] = useState<Enrolment | null>(null);
   const [message, setMessage] = useState('');
+  const [mfaOn, setMfaOn] = useState<boolean | null>(null);
+  useEffect(() => { getAccount().then((a) => setMfaOn(a.mfaEnabled === true), () => undefined); }, []);
 
   const fail = (err: unknown) => setMessage(err instanceof Error ? err.message : 'Something went wrong');
 
@@ -36,7 +39,9 @@ export function Security() {
     try {
       await confirmMfa(String(new FormData(event.currentTarget).get('code')));
       setEnrolment(null);
+      setMfaOn(true);
       setMessage('Two-factor sign-in is on. You will be asked for a code next time.');
+      onChanged?.();
     } catch (err) {
       fail(err);
     }
@@ -45,7 +50,9 @@ export function Security() {
   return (
     <>
       <PageHeader title="My security" description="Everyone with admin access should use two-factor sign-in." />
-      {enrolment ? (
+      {mfaOn ? (
+        <p><span className="badge good">Two-factor sign-in is on</span></p>
+      ) : enrolment ? (
         <form onSubmit={onSubmit} className="card" style={{ maxWidth: '28rem' }}>
           <AuthenticatorSetup enrolment={enrolment} />
           <button className="primary">Turn on</button>
@@ -56,6 +63,7 @@ export function Security() {
         </button>
       )}
       <p role="status">{message}</p>
+      <Sessions />
     </>
   );
 }

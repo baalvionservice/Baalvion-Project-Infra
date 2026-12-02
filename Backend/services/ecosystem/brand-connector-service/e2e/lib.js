@@ -3,7 +3,7 @@ const fs = require('fs');
 const jwt = require(require.resolve('jsonwebtoken', { paths: [process.cwd()] }));
 const key = fs.readFileSync(process.env.E2E_KEY || path.join(__dirname, 'test.key'));
 const BASE = process.env.BASE || 'http://localhost:3106/api/v1';
-const token = (sub, roles = ['member']) => jwt.sign({ sub: String(sub), sid: 'test-session-' + sub, jti: require('crypto').randomUUID(), roles, org_id: '00000000-0000-0000-0000-000000000001', email_verified: true },
+const token = (sub, roles = ['member'], claims = {}) => jwt.sign({ sub: String(sub), sid: 'test-session-' + sub, jti: require('crypto').randomUUID(), roles, org_id: '00000000-0000-0000-0000-000000000001', email_verified: true, ...claims },
   key, { algorithm: 'RS256', issuer: 'baalvion-auth', audience: 'baalvion-platform', expiresIn: '1h', keyid: 'test' });
 let failures = 0;
 async function call(who, method, url, body, headers = {}) {

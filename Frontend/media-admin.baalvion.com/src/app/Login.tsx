@@ -5,7 +5,7 @@ import { EnrolmentRequired, finishEnrolment, login, startEnrolment, verifyCode, 
 import { AuthenticatorSetup } from './Security';
 import { Alert } from './ui/kit';
 
-export function Login({ onSignedIn }: { onSignedIn: () => void }) {
+export function Login({ onSignedIn, notice }: { onSignedIn: () => void; notice?: string }) {
   const [challenge, setChallenge] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [enrolment, setEnrolment] = useState<(Enrolment & { token: string }) | null>(null);
@@ -48,6 +48,7 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
     <main className="login">
       <form method="post" onSubmit={onSubmit} className="card">
         <p className="wordmark">baalvion<span>media</span></p>
+        {notice && !error && <Alert tone="warn">{notice}</Alert>}
         <h1 style={{ marginBottom: '1.25rem' }}>{enrolment ? 'Set up two-factor sign-in' : challenge ? 'Enter your code' : 'Sign in'}</h1>
         {enrolment ? (
           <AuthenticatorSetup enrolment={enrolment} />

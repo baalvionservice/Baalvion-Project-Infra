@@ -12,6 +12,7 @@ const v1Routes = require('./routes/v1');
 const { errorHandler, notFoundHandler } = require('./middleware/errorMiddleware');
 const db = require('./models');
 const { startMailer } = require('./service/mailer');
+const { startResearchJobs } = require('./service/researchJobs');
 const { initGracefulShutdown, registerShutdown } = require('@baalvion/graceful-shutdown');
 
 const app = express();
@@ -23,7 +24,7 @@ app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || 1));
 app.use(helmet());
 app.use(cors({ origin: config.corsOrigins, credentials: true }));
 app.use(express.urlencoded({ extended: true }));
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '1mb', verify: (req, res, buf) => { req.rawBody = buf; } }));
 app.use(cookieParser());
 app.use(requestContext);
 app.use(rateLimit());
@@ -51,6 +52,7 @@ const start = async () => {
         process.exit(1);
     }
     startMailer();
+    startResearchJobs();
     server.listen(config.port, () => console.log(`[BaalvionMedia] Service running on port ${config.port}`));
     registerShutdown('db', async () => { if (db.sequelize && db.sequelize.close) await db.sequelize.close(); });
     initGracefulShutdown(server);
