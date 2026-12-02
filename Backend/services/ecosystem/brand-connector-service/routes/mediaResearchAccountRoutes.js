@@ -28,6 +28,7 @@ router.get('/saved/:id', ctrl.history);
 router.post('/saved/:id/check', ctrl.check);
 router.post('/saved/:id/remove', ctrl.remove);
 router.post('/erase', ctrl.erase);
+router.get('/export', require('../controller/mediaResearchPrivacyController').exportMine);
 router.get('/tracked', track.list);
 router.post('/tracked', track.add);
 router.get('/tracked/:id', track.detail);

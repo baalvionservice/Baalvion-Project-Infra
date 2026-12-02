@@ -135,6 +135,7 @@ router.get('/staff/research/channels/:id', staff('research.read'), researchTools
 router.post('/staff/research/channels/:id/remove', staff('research.manage'), researchTools.removeChannel);
 router.get('/staff/research/niches', staff('research.read'), researchTools.niches);
 router.get('/staff/research/niches/suggestions', staff('research.read'), researchTools.suggestions);
+router.get('/staff/research/health', staff('research.read'), researchPlans.health);
 router.get('/staff/research/users', staff('research.manage'), researchPlans.users);
 router.post('/staff/research/users/:userId/plan', staff('research.manage'), researchPlans.setPlan);
 router.post('/staff/research/users/:userId/block', staff('research.manage'), researchPlans.block);

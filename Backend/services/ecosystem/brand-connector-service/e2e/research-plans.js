@@ -104,5 +104,14 @@ const hook = async (event, id, secret = 'whsec') => {
   const actions = (audit.items || audit).map((a) => a.action);
   check('plan changes and suspensions are on the audit trail', ['research.plan_set', 'research.user_suspended', 'research.user_reinstated'].every((a) => actions.includes(a)));
 
+  // Export and health.
+  expect('export needs sign-in', await call(null, 'GET', `${me}/export`), 401);
+  const mine = expect('export', await call(token('ben'), 'GET', `${me}/export`), 200);
+  check('the export has the person own keywords and plan, and no tokens', mine.saved_keywords.length === 3 && mine.plan.id === 'agency' && !JSON.stringify(mine).includes('token_enc'));
+  check('and nobody else keywords', !JSON.stringify(mine).includes('anna'));
+  expect('a member cannot see health', await call(anna, 'GET', `${staff}/health`), 403);
+  const h = expect('health', await call(manager, 'GET', `${staff}/health`), 200);
+  check('health shows counts and which services are on', h.people.saved_keywords >= 6 && h.services.payments === true && h.services.ai === false && typeof h.quota === 'object' && Array.isArray(h.paid_plans));
+
   fake.close(); done(); process.exit(process.exitCode || 0);
 })().catch((e) => { console.error(e); process.exit(1); });

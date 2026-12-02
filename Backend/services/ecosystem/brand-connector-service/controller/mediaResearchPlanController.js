@@ -103,6 +103,23 @@ exports.users = handler(async (req, res) => {
     return sendSuccess(req, res, out);
 });
 
+/** One screen for the team: is it healthy, who is using it, what is it costing. Counts only; no personal details. */
+exports.health = handler(async (req, res) => {
+    const since = new Date(Date.now() - 86_400_000);
+    const count = (m, where) => db[m].count(where ? { where } : undefined);
+    const sum = async (field, where) => Number((await db.MediaResearchAiUsage.sum(field, { where })) || 0);
+    const month = { created_at: { [Op.gte]: monthStart() } };
+    const [subs] = await db.sequelize.query("SELECT plan, count(*)::int AS n FROM brand.media_research_subscriptions WHERE status = 'active' GROUP BY plan");
+    return sendSuccess(req, res, {
+        quota: await require('../service/research').quotaStatus(db),
+        people: { saved_keywords: await count('MediaResearchSaved'), tracked_links: await count('MediaResearchUserTrack'), connected_channels: await count('MediaResearchConnection'), suspended: await count('MediaResearchBlock') },
+        last_24h: { fresh_searches: await count('MediaResearchExplore', { explored_at: { [Op.gte]: since } }), ai_calls: await count('MediaResearchAiUsage', { created_at: { [Op.gte]: since } }), ai_failures: await count('MediaResearchAiUsage', { created_at: { [Op.gte]: since }, ok: false }) },
+        ai_this_month: { credits: await sum('credits', { ...month, ok: true }), cost_usd: Math.round((await sum('cost_usd', { ...month, ok: true })) * 10000) / 10000 },
+        paid_plans: subs, waitlist: await count('MediaResearchWaitlist'),
+        services: { youtube: require('../service/research').enabled(), payments: await billing.enabled(), ai: await require('../service/aiText').enabled(), google_connect: require('../service/googleChannels').enabled() },
+    });
+});
+
 const userParam = z.string().trim().min(1).max(64).regex(/^[\w.@-]+$/);
 exports.setPlan = handler(async (req, res) => {
     const userId = parse(userParam, req.params.userId);

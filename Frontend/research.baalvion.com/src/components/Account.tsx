@@ -118,6 +118,15 @@ export function Account() {
   }
   const recheck = (s: Saved) => act(s.id, () => authed(`/api/account/saved/${s.id}/check`, { method: 'POST', body: '{}' }));
   const remove = (s: Saved) => act(s.id, () => authed(`/api/account/saved/${s.id}/remove`, { method: 'POST', body: '{}' }));
+  async function download() {
+    setError('');
+    try {
+      const data = await authed('/api/account/export');
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+      const a = document.createElement('a'); a.href = url; a.download = 'baalvion-research-my-data.json'; a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not prepare your data.'); }
+  }
   async function eraseAll() {
     if (!window.confirm('Delete all your saved keywords and their history? This cannot be undone.')) return;
     setBusy('all'); setError('');
@@ -176,6 +185,7 @@ export function Account() {
 
       <div style={{ marginTop: 64, paddingTop: 24, borderTop: '1px solid var(--line)', display: 'flex', gap: 12, flexWrap: 'wrap' }}>
         <button className="btn" onClick={signOut}>Log out</button>
+        <button className="btn" onClick={download}>Download my data</button>{' '}
         <button className="btn" onClick={eraseAll} disabled={busy === 'all' || !list?.items.length}>Delete all my saved keywords</button>
       </div>
       <p className="note" style={{ marginTop: 14 }}>A check can use a little of the daily YouTube allowance when nobody has searched that keyword recently.</p>
