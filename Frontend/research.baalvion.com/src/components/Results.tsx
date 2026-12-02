@@ -1,0 +1,150 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { ApiProblem, explore, type Exploration } from '@/lib/api';
+import { countryByCode } from '@/lib/countries';
+import { ageText, hourText, plural, short } from '@/lib/format';
+import { Icon } from './Icon';
+import { CopyButton } from './CopyButton';
+
+const OPENING = { good: ['Good opening', 'good'], possible: ['Possible opening', 'warn'], hard: ['Hard to break into', 'bad'] } as const;
+const RING = { good: 'var(--good)', possible: 'var(--warn)', hard: 'var(--bad)' } as const;
+
+export function Ring({ score, tone }: { score: number; tone: keyof typeof RING }) {
+  const r = 42;
+  const c = 2 * Math.PI * r;
+  return (
+    <div className="ring" role="img" aria-label={`Opportunity score ${score} out of 100`}>
+      <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
+        <circle cx="48" cy="48" r={r} fill="none" stroke="var(--line)" strokeWidth="9" />
+        <circle cx="48" cy="48" r={r} fill="none" stroke={RING[tone]} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${(score / 100) * c} ${c}`} />
+      </svg>
+      <b aria-hidden="true"><span>{score}<small>of 100</small></span></b>
+    </div>
+  );
+}
+
+/** `sample` is the labelled example on the home page: no links to videos, no copy buttons. */
+export function ResultView({ r, as: Heading = 'h1', sample = false }: { r: Exploration; as?: 'h1' | 'h2'; sample?: boolean }) {
+  const [label, tone] = OPENING[r.opening];
+  const hashtags = [...new Set(r.tags.map((t) => t.tag.replace(/\s+/g, '')))].slice(0, 10).map((t) => `#${t}`).join(' ');
+  const country = countryByCode(r.region)?.name ?? r.region;
+  return (
+    <article>
+      <div className="result-head">
+        <Ring score={r.score} tone={r.opening} />
+        <div style={{ flex: 1, minWidth: 260 }}>
+          <Heading className="result-title">{r.q}</Heading>
+          <p style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+            <span className={`pill ${tone}`}>{label}</span>
+            <span className="pill">{country}</span>
+            <span className="note">{sample ? `Checked ${new Date(r.taken_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : r.cached ? `Saved result from ${ageText(r.age_minutes)}` : 'Checked just now'}</span>
+          </p>
+        </div>
+        {!sample && <CopyButton text="" label="Copy link to this result" icon="link" />}
+      </div>
+      <p className="note" style={{ marginTop: 14 }}>
+        The score is our own rule of thumb from 0 to 100, not a YouTube number. It rises when small channels already win this keyword and falls when large channels own the top.
+      </p>
+
+      <div className="tiles">
+        <div className="tile"><small>Small-channel wins</small><b>{r.small_wins}</b></div>
+        <div className="tile"><small>Typical views</small><b>{short(r.median_views)}</b></div>
+        <div className="tile"><small>Typical length</small><b>{r.typical_minutes ? `${r.typical_minutes} min` : '—'}</b></div>
+        <div className="tile"><small>Shorts in results</small><b>{r.shorts_share}%</b></div>
+        <div className="tile"><small>Posted last 30 days</small><b>{r.fresh_share}%</b></div>
+      </div>
+
+      <h2 className="h4">What ranks, in the order YouTube showed it</h2>
+      {r.ranking.length === 0 ? <p className="note">YouTube returned no videos for this keyword in this country.</p> : (
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Video</th><th>Channel</th><th className="num">Subscribers</th><th className="num">Views</th><th className="num">Views vs channel size</th></tr></thead>
+            <tbody>
+              {r.ranking.map((v) => (
+                <tr key={v.id}>
+                  <td>{v.rank}</td>
+                  <td>{sample ? v.title : <a href={`https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`} target="_blank" rel="noopener noreferrer">{v.title}</a>}</td>
+                  <td>{v.channel}</td>
+                  <td className="num">{short(v.subs)}</td>
+                  <td className="num">{short(v.views)}</td>
+                  <td className="num">{v.times_channel_size ? `${v.times_channel_size}×` : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <h2 className="h4">Tags and hashtags the videos share</h2>
+      {r.tags.length === 0 ? <p className="note">No tag or hashtag is used by two or more of these videos.</p> : (
+        <>
+          <div className="chips">{r.tags.map((t) => <span key={t.tag} className="chip">{t.tag}<small>{plural(t.videos, 'video')}</small></span>)}</div>
+          <p style={{ marginTop: 16, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+            {!sample && <CopyButton text={hashtags} label="Copy top hashtags" icon="copy" />}
+            <span className="note">{hashtags}</span>
+          </p>
+        </>
+      )}
+
+      <h2 className="h4">When the winning videos were posted</h2>
+      {r.times.enough ? (
+        <>
+          <div className="grid g2" style={{ marginTop: 0 }}>
+            <div className="card" style={{ padding: 22 }}><small className="note">Most common days</small><p style={{ color: 'var(--ink)', fontSize: 20, fontWeight: 650, marginTop: 6 }}>{r.times.days?.map((d) => d.day).join(' · ')}</p></div>
+            <div className="card" style={{ padding: 22 }}><small className="note">Most common hours</small><p style={{ color: 'var(--ink)', fontSize: 20, fontWeight: 650, marginTop: 6 }}>{r.times.hours?.map((h) => hourText(h.hour)).join(' · ')}</p></div>
+          </div>
+          <p className="note" style={{ marginTop: 10 }}>From {r.times.sample} videos that beat their own channel’s size. {r.times.note}</p>
+        </>
+      ) : <p className="note">{r.times.note} ({plural(r.times.sample, 'winning video')} found.)</p>}
+
+      <p className="note" style={{ marginTop: 36, paddingTop: 20, borderTop: '1px solid var(--line)' }}>
+        {r.note} Data from the YouTube API, checked {new Date(r.taken_at).toLocaleString()}.
+      </p>
+    </article>
+  );
+}
+
+function Loading() {
+  return (
+    <div aria-live="polite" aria-busy="true">
+      <p className="sr-only">Looking up what ranks on YouTube. This can take a few seconds.</p>
+      <div className="skeleton" style={{ height: 96, width: 380, maxWidth: '100%' }} />
+      <div className="tiles">{Array.from({ length: 5 }, (_, i) => <div key={i} className="skeleton" style={{ height: 78 }} />)}</div>
+      <div className="skeleton" style={{ height: 320 }} />
+    </div>
+  );
+}
+
+function Problem({ error, retry }: { error: ApiProblem | Error; retry: () => void }) {
+  const busy = error instanceof ApiProblem && (error.code === 'BUSY' || error.status === 429 || error.status === 503);
+  return (
+    <div className={`alert ${busy ? 'warn' : 'bad'}`} role="alert">
+      <Icon name="alert" />
+      <div>
+        <b>{busy ? 'Please try again in a little while' : 'We could not get that result'}</b>
+        <p>{error.message}</p>
+        <button className="btn" style={{ marginTop: 14, color: 'var(--ink)' }} onClick={retry}>Try again</button>
+      </div>
+    </div>
+  );
+}
+
+export function Results({ q, region, language }: { q: string; region: string; language: string }) {
+  const [state, setState] = useState<{ status: 'loading' } | { status: 'ok'; data: Exploration } | { status: 'error'; error: Error }>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setState({ status: 'loading' });
+    explore(q, region, language, controller.signal).then(
+      (data) => setState({ status: 'ok', data }),
+      (error: Error) => { if (error.name !== 'AbortError') setState({ status: 'error', error }); },
+    );
+    return () => controller.abort();
+  }, [q, region, language, attempt]);
+
+  if (state.status === 'loading') return <Loading />;
+  if (state.status === 'error') return <Problem error={state.error} retry={() => setAttempt((n) => n + 1)} />;
+  return <ResultView r={state.data} />;
+}
