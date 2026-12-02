@@ -24,6 +24,9 @@ export default function Privacy() {
         <li>We do not ask you to create an account.</li>
       </ul>
 
+      <h2>Browser extension</h2>
+      <p>If you install the {site.name} browser extension, it adds a small panel to YouTube and YouTube Studio. It sends a keyword and a country to {site.name} only when you press Check. In YouTube Studio it may read the title you are typing, on your computer, to suggest a keyword; the title itself is not sent, and nothing else from your channel, account or videos is read or sent. The extension keeps your chosen country in your browser’s own settings storage and has no other storage, tracking or advertising.</p>
+
       <h2>YouTube</h2>
       <p>The Service uses YouTube API Services. Information about public videos and channels comes from YouTube. Google’s handling of data is described in the <a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">Google Privacy Policy</a>. You can find out about, and revoke, any access you have given Google through your <a href="https://security.google.com/settings/security/permissions" rel="noopener noreferrer" target="_blank">Google security settings</a>. This Service does not ask you to sign in to Google.</p>
 
