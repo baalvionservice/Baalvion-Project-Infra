@@ -43,8 +43,35 @@ services:
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
       MEDIA_STATE_SECRET: ${MEDIA_STATE_SECRET:-}
       MEDIA_YOUTUBE_API_KEY: ${MEDIA_YOUTUBE_API_KEY:-}
+      # research.baalvion.com (all optional: each feature stays off until its setting is filled in)
+      YOUTUBE_API_KEY: ${RESEARCH_YOUTUBE_API_KEY:-}
+      RESEARCH_DAILY_QUOTA: ${RESEARCH_DAILY_QUOTA:-10000}
+      RESEARCH_PUBLIC_DAILY_QUOTA: ${RESEARCH_PUBLIC_DAILY_QUOTA:-6000}
+      RESEARCH_AUTO: ${RESEARCH_AUTO:-false}
+      RESEARCH_SITE_URL: ${RESEARCH_SITE_URL:-https://research.baalvion.com}
+      RESEARCH_TOKEN_KEY: ${RESEARCH_TOKEN_KEY:-}
+      GOOGLE_OAUTH_CLIENT_ID: ${RESEARCH_GOOGLE_CLIENT_ID:-}
+      GOOGLE_OAUTH_CLIENT_SECRET: ${RESEARCH_GOOGLE_CLIENT_SECRET:-}
+      RESEARCH_CONNECT_REDIRECT_URI: ${RESEARCH_CONNECT_REDIRECT_URI:-https://research.baalvion.com/api/connect/google/callback}
+      RESEARCH_RAZORPAY_PLAN_CREATOR: ${RESEARCH_RAZORPAY_PLAN_CREATOR:-}
+      RESEARCH_RAZORPAY_PLAN_AGENCY: ${RESEARCH_RAZORPAY_PLAN_AGENCY:-}
+      CMS_INTERNAL_URL: ${CMS_INTERNAL_URL:-}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-}
     volumes:
       - uploads:/data/uploads
+    networks: [internal, platform]
+
+  research:
+    build:
+      context: ../..
+      dockerfile: Frontend/research.baalvion.com/Dockerfile
+      args:
+        BRAND_API_URL: http://service:3006
+        SITE_URL: ${RESEARCH_SITE_URL:-https://research.baalvion.com}
+        AUTH_PROXY_TARGET: ${AUTH_PROXY_TARGET:?}
+    restart: unless-stopped
+    ports: ["127.0.0.1:3045:3045"]
+    depends_on: [service]
     networks: [internal, platform]
 
   clamav:
