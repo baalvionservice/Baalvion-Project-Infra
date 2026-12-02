@@ -196,9 +196,11 @@ function Niches({ me, status, reload }: { me: Me; status: Status; reload: () => 
   const [language, setLanguage] = useState('en');
   const [region, setRegion] = useState('US');
   const [busy, setBusy] = useState(false);
+  const [ideas, setIdeas] = useState<{ phrase: string; videos: number; example: string }[]>([]);
   const canManage = me.permissions.includes('research.manage');
 
   const load = useCallback(() => {
+    fetchData<{ phrase: string; videos: number; example: string }[]>('research/niches/suggestions').then(setIdeas, () => setIdeas([]));
     fetchData<Niche[]>('research/niches').then((r) => { setRows(r); setError(''); }, () => setError('Could not load the search phrases.'));
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -239,6 +241,22 @@ function Niches({ me, status, reload }: { me: Me; status: Status; reload: () => 
       {error && <Alert>{error}</Alert>}
       {!rows && !error && <Loading />}
       {rows?.length === 0 && <Empty icon="chart" title="No search phrases yet">Add what people search for in a niche, for example &quot;budget tips&quot;.</Empty>}
+      {ideas.length > 0 && (
+        <section className="block">
+          <h3>Phrases worth scanning next</h3>
+          <p className="muted">Word pairs that keep appearing in titles of small channels&apos; videos that did well. They cost nothing to suggest; scanning one costs about 105 units.</p>
+          <ul className="channelweek">
+            {ideas.map((i) => (
+              <li key={i.phrase}>
+                <b>{i.phrase}</b>
+                <span>in {i.videos} winning {i.videos === 1 ? 'title' : 'titles'}</span>
+                <small>{i.example}</small>
+                {canManage && <button disabled={busy} onClick={() => run(async () => { await sendData('POST', 'research/niches', { phrase: i.phrase, language, region }); toast('Phrase added'); })}>Add phrase</button>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {ordered.length > 0 && (
         <div className="tablecard">
           <table>

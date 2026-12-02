@@ -150,6 +150,14 @@ const nicheRows = async () => {
 
 exports.niches = handler(async (req, res) => sendSuccess(req, res, await nicheRows()));
 
+exports.suggestions = handler(async (req, res) => {
+    const [niches, [latest]] = await Promise.all([
+        db.MediaResearchNiche.findAll({ attributes: ['phrase'] }),
+        db.sequelize.query('SELECT DISTINCT ON (niche_id) top FROM brand.media_research_scans ORDER BY niche_id, scanned_at DESC'),
+    ]);
+    return sendSuccess(req, res, research.suggestPhrases(latest, niches.map((n) => n.phrase)));
+});
+
 exports.addNiche = handler(async (req, res) => {
     const data = parse(nicheSchema, req.body);
     if (await db.MediaResearchNiche.count() >= research.MAX_NICHES) throw conflict(`You can keep up to ${research.MAX_NICHES} search phrases`);

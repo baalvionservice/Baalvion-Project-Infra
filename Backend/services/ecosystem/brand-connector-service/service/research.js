@@ -241,9 +241,34 @@ const scanPhrase = async (api, niche, { days = 120, now = Date.now() } = {}) => 
     };
 };
 
+/**
+ * New phrases worth scanning: word pairs that recur in the titles of videos from small channels that did well
+ * in earlier scans, leaving out anything a current phrase already covers. Needs no extra YouTube units.
+ */
+const suggestPhrases = (scans, existing) => {
+    const have = existing.map((p) => words(p).join(' ')).filter(Boolean);
+    const found = new Map();
+    for (const scan of scans) {
+        for (const t of scan.top ?? []) {
+            // A small channel's video that beat its own size is the sign worth following.
+            if (t.subs === null || t.subs === undefined || t.subs >= 100_000 || t.views < 10_000) continue;
+            const w = words(t.title);
+            const seen = new Set();
+            for (let i = 0; i + 1 < w.length; i++) seen.add(`${w[i]} ${w[i + 1]}`);
+            for (const phrase of seen) {
+                if (have.some((h) => h.includes(phrase) || phrase.includes(h))) continue;
+                const e = found.get(phrase) ?? { phrase, videos: 0, example: t.title };
+                e.videos += 1;
+                found.set(phrase, e);
+            }
+        }
+    }
+    return [...found.values()].sort((x, y) => y.videos - x.videos || x.phrase.localeCompare(y.phrase)).slice(0, 12);
+};
+
 const opening = (smallWins) => (smallWins >= 3 ? 'good' : smallWins >= 1 ? 'possible' : 'hard');
 
 module.exports = {
     DEFAULT_RPM, NICHES, MAX_TRACKED, MAX_NICHES, SEARCH_UNITS, config, enabled, quotaDay, parseChannelRef, spend, quotaStatus, makeApi,
-    resolve, takeSnapshot, metrics, estimateRevenue, contentMap, scanPhrase, opening,
+    resolve, takeSnapshot, metrics, estimateRevenue, contentMap, scanPhrase, opening, suggestPhrases,
 };

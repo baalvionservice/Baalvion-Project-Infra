@@ -93,6 +93,10 @@ const fake = http.createServer((req, res) => {
   check('one small channel won', rows[0].small_wins === 1 && rows[0].opening === 'possible' && rows[0].top.some((t) => t.title === 'Small win' && t.times_channel_size === 10));
   check('a big channel is not counted as small', rows[0].top.some((t) => t.channel === 'Giant') && rows[0].small_wins === 1);
 
+  const ideas = expect('phrase suggestions', await call(viewer, 'GET', `${base}/niches/suggestions`), 200);
+  check('suggestions are a list', Array.isArray(ideas));
+  expect('viewer cannot add a suggested phrase', await call(viewer, 'POST', `${base}/niches`, { phrase: 'another phrase' }), 403);
+
   // The daily allowance: 3 + 3 + 102 + so far; a second scan fits, a third does not.
   expect('second scan', await call(manager, 'POST', `${base}/niches/scan`, { id: niche.id }), 200);
   const third = expect('third scan reports the limit', await call(manager, 'POST', `${base}/niches/scan`, { id: niche.id }), 200);

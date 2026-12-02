@@ -66,3 +66,18 @@ test('a word that only appears inside a longer topic is not listed again', () =>
     assert.ok(terms.includes('credit cards'));
     assert.ok(!terms.includes('credit') && !terms.includes('cards'), terms.join(', '));
 });
+
+test('suggested phrases come from small channels that did well, not from phrases already tracked', () => {
+    const top = (title, subs, views) => ({ title, subs, views });
+    const scans = [{ top: [
+        top('Sinking funds explained simply', 5000, 50000),
+        top('Sinking funds for irregular bills', 9000, 30000),
+        top('Budget tips from a giant', 3_000_000, 900000),
+        top('Budget tips from a tiny channel', 4000, 100),
+    ] }];
+    const found = r.suggestPhrases(scans, ['budget tips']);
+    assert.strictEqual(found[0].phrase, 'sinking funds');
+    assert.strictEqual(found[0].videos, 2);
+    assert.ok(!found.some((f) => f.phrase.includes('budget')), 'covered by an existing phrase, or from a big channel');
+    assert.deepStrictEqual(r.suggestPhrases([], []), []);
+});
