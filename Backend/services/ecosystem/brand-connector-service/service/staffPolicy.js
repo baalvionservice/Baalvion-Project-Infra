@@ -88,6 +88,18 @@ for (const [role, extra] of Object.entries(PRODUCTION_ACCESS)) ROLES[role].permi
 // Releasing a video on our own channels, and managing those channels, is a manager's decision.
 for (const role of ['super_admin', 'operations_head']) ROLES[role].permissions = [...ROLES[role].permissions, 'production.approve'];
 
+// Channel research (public YouTube data): many may look, a few may add channels and spend the daily quota.
+const RESEARCH_ACCESS = {
+    super_admin: [...rw('research')],
+    operations_head: [...rw('research')],
+    creator_manager: [...rw('research')],
+    production_team: ['research.read'],
+    campaign_manager: ['research.read'],
+    analyst: ['research.read'],
+    auditor: ['research.read'],
+};
+for (const [role, extra] of Object.entries(RESEARCH_ACCESS)) ROLES[role].permissions = [...ROLES[role].permissions, ...extra];
+
 const permissionsFor = (role) => (ROLES[role] ? ROLES[role].permissions : []);
 const readableTypes = (permissions) => TYPES.filter((t) => permissions.includes(`enquiry.${t}.read`));
 

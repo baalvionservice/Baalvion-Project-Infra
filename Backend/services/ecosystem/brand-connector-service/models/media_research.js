@@ -1,0 +1,32 @@
+'use strict';
+const { DataTypes: T } = require('sequelize');
+
+const options = (tableName, indexes = []) => ({ schema: 'brand', tableName, timestamps: true, underscored: true, indexes });
+const id = { type: T.INTEGER, autoIncrement: true, primaryKey: true };
+const need = (type) => ({ type, allowNull: false });
+const may = (type) => ({ type, allowNull: true });
+
+module.exports = (sequelize) => ({
+    MediaResearchChannel: sequelize.define('media_research_channels', {
+        id, youtube_id: { type: T.STRING(30), allowNull: false, unique: true }, title: need(T.STRING(200)),
+        handle: may(T.STRING(100)), country: may(T.STRING(5)),
+        niche: { type: T.STRING(20), allowNull: false, defaultValue: 'other' }, added_by: need(T.STRING(64)),
+    }, options('media_research_channels')),
+    MediaResearchSnapshot: sequelize.define('media_research_snapshots', {
+        id, channel_id: need(T.INTEGER), taken_at: need(T.DATE), subs: may(T.BIGINT), views: need(T.BIGINT), videos: need(T.INTEGER),
+        recent: { type: T.JSONB, allowNull: false, defaultValue: [] },
+    }, options('media_research_snapshots', [{ fields: ['channel_id', 'taken_at'] }])),
+    MediaResearchNiche: sequelize.define('media_research_niches', {
+        id, phrase: need(T.STRING(80)), language: { type: T.STRING(5), allowNull: false, defaultValue: 'en' },
+        region: { type: T.STRING(2), allowNull: false, defaultValue: 'US' },
+        active: { type: T.BOOLEAN, allowNull: false, defaultValue: true }, added_by: need(T.STRING(64)),
+    }, options('media_research_niches')),
+    MediaResearchScan: sequelize.define('media_research_scans', {
+        id, niche_id: need(T.INTEGER), scanned_at: need(T.DATE), results: need(T.INTEGER), median_views: need(T.BIGINT),
+        small_wins: need(T.INTEGER), top: { type: T.JSONB, allowNull: false, defaultValue: [] },
+    }, options('media_research_scans', [{ fields: ['niche_id', 'scanned_at'] }])),
+    // One row per day (Pacific time, when YouTube resets its allowance): how many units were used.
+    MediaResearchQuota: sequelize.define('media_research_quota', {
+        day: { type: T.DATEONLY, primaryKey: true }, used: { type: T.INTEGER, allowNull: false, defaultValue: 0 },
+    }, { schema: 'brand', tableName: 'media_research_quota', timestamps: false }),
+});

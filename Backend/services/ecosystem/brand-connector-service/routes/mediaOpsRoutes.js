@@ -11,6 +11,7 @@ const ops = require('../controller/mediaOpsController');
 const finance = require('../controller/mediaFinanceController');
 const reports = require('../controller/mediaReportController');
 const production = require('../controller/mediaProductionController');
+const researchTools = require('../controller/mediaResearchController');
 const myDay = require('../controller/mediaMyDayController');
 const network = require('../controller/mediaNetworkController');
 const portal = require('../controller/mediaPortalController');
@@ -125,6 +126,16 @@ router.get('/staff/company-channels', staff('production.read'), production.chann
 router.post('/staff/company-channels', staff('production.approve'), production.addChannel);
 router.patch('/staff/company-channels/:id', staff('production.approve'), production.updateChannel);
 router.get('/staff/my-day', staff(), myDay.myDay);
+router.get('/staff/research/status', staff('research.read'), researchTools.status);
+router.get('/staff/research/channels', staff('research.read'), researchTools.channels);
+router.post('/staff/research/channels', staff('research.manage'), researchTools.addChannel);
+router.post('/staff/research/channels/refresh', staff('research.manage'), researchTools.refresh);
+router.get('/staff/research/channels/:id', staff('research.read'), researchTools.channel);
+router.delete('/staff/research/channels/:id', staff('research.manage'), researchTools.removeChannel);
+router.get('/staff/research/niches', staff('research.read'), researchTools.niches);
+router.post('/staff/research/niches', staff('research.manage'), researchTools.addNiche);
+router.post('/staff/research/niches/scan', staff('research.manage'), researchTools.scan);
+router.delete('/staff/research/niches/:id', staff('research.manage'), researchTools.removeNiche);
 router.get('/staff/reports', staff('report.read'), reports.summary);
 router.get('/staff/health', staff('health.read'), reports.health);
 
