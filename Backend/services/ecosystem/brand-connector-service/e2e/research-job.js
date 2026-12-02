@@ -46,6 +46,14 @@ const fetcher = async (url) => {
   check('a channel is checked again after 20 hours', later.checked === 1 && later.scanned === 0);
   check('a phrase is scanned again only after 6 days', (await runOnce({ now: now + 7 * 86_400_000, fetcher })).scanned === 1);
 
+  // Saved results are deleted after 30 days, and newer ones stay.
+  const { purgeOld } = require('../controller/mediaResearchController');
+  const row = (days) => ({ kind: 'keyword', q: 'k' + days, language: 'en', region: 'US', explored_at: new Date(now - days * 86_400_000), score: 1, result: {}, created_by: 'test' });
+  await db.MediaResearchExplore.bulkCreate([row(31), row(5)]);
+  await purgeOld(now);
+  const left = (await db.MediaResearchExplore.findAll({ attributes: ['q'], raw: true })).map((r) => r.q);
+  check('a result older than 30 days is deleted and a newer one is kept', left.includes('k5') && !left.includes('k31'));
+
   delete process.env.YOUTUBE_API_KEY;
   check('without a key nothing runs', (await runOnce({ now, fetcher })).skipped === 'no API key');
   await db.sequelize.close();
