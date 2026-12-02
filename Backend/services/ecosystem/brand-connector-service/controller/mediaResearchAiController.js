@@ -91,11 +91,11 @@ const daysFor = (id) => db.MediaResearchConnectionDay.findAll({ where: { connect
 exports.coach = handler(async (req, res) => {
     const { question, channel_id: channelId } = parse(coachSchema, req.body);
     verified(req);
-    const grounding = {};
+    const grounding = {}; // Revenue is deliberately never sent to the AI provider (Google Limited Use: data minimisation for monetary data).
     if (channelId) {
         const conn = await db.MediaResearchConnection.findOne({ where: { id: channelId, user_id: me(req) } });
         if (!conn) throw notFound('Channel');
-        grounding.channel = { title: conn.title, revenue_available: conn.monetary, last_28_days: (await daysFor(conn.id)).reverse().map((d) => ({ day: d.day, views: Number(d.views), watch_minutes: Number(d.watch_minutes), subs_net: d.subs_gained - d.subs_lost, revenue: d.revenue === null ? null : Number(d.revenue) })) };
+        grounding.channel = { title: conn.title, last_28_days: (await daysFor(conn.id)).reverse().map((d) => ({ day: d.day, views: Number(d.views), watch_minutes: Number(d.watch_minutes), subs_net: d.subs_gained - d.subs_lost })) };
     }
     const saved = await db.MediaResearchSaved.findAll({ where: { user_id: me(req) }, limit: 10, raw: true });
     if (saved.length) {

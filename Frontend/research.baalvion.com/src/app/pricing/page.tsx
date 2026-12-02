@@ -22,7 +22,7 @@ export default async function Pricing() {
     <div className="wrap section">
       <div className="head-center">
         <span className="kicker"><T k="pricing.kicker" /></span>
-        <h2><T k="pricing.title" /></h2>
+        <h1 style={{ fontSize: "clamp(30px, 4vw, 46px)", marginTop: 12, letterSpacing: "-0.035em" }}><T k="pricing.title" /></h1>
         <p className="lede"><T k={live.length ? 'pricing.ledeLive' : 'pricing.ledeSoon'} /></p>
         {live.length > 0 && <CurrencyPick currencies={currencies} />}
       </div>
@@ -30,7 +30,7 @@ export default async function Pricing() {
         {(live.length ? plans.filter((p) => p.live) : plans).map((p) => (
           <div key={p.id} className={`card price-card${p.live ? ' live' : ''}`}>
             {p.live && <span className="tag"><T k="pricing.available" /></span>}
-            <h3 style={{ marginTop: 0 }}>{p.name}</h3>
+            <h2 style={{ marginTop: 0, fontSize: 24 }}>{p.name}</h2>
             <p style={{ marginTop: 6 }}>{p.blurb}</p>
             <div className="price">{p.price ?? <T k="pricing.soon" />}{p.price && <small><T k="pricing.forever" /></small>}</div>
             <ul className="checks">
@@ -45,7 +45,7 @@ export default async function Pricing() {
         ))}
         {live.map((p) => (
           <div key={p.id} className="card price-card">
-            <h3 style={{ marginTop: 0 }}>{p.name}</h3>
+            <h2 style={{ marginTop: 0, fontSize: 24 }}>{p.name}</h2>
             <PriceLines prices={p.prices.filter((x) => x.buyable)} />
             <ul className="checks">
               <li><Icon name="check" size={18} /><T k="pricing.saved" vars={{ n: p.limits.saved }} /></li>

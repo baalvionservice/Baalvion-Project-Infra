@@ -25,7 +25,7 @@ exports.tracking = handler(async (req, res) => {
         const first = points[0]?.score ?? null; const last = points.length ? points[points.length - 1].score : null;
         return { id: s.id, q: s.q, region: s.region, language: s.language, points, latest: last, change: first != null && last != null && points.length > 1 ? last - first : null };
     });
-    return sendSuccess(req, res, { days, keywords, regions: [...new Set((await db.MediaResearchSaved.findAll({ where: { user_id: me(req) }, attributes: ['region'], raw: true })).map((r) => r.region))] });
+    return sendSuccess(req, res, { days, retention_days: require('../service/researchRetention').policy().stats_days, keywords, regions: [...new Set((await db.MediaResearchSaved.findAll({ where: { user_id: me(req) }, attributes: ['region'], raw: true })).map((r) => r.region))] });
 });
 
 const clean = (t) => String(t).toLowerCase().replace(/\s+/g, ' ').trim();

@@ -41,6 +41,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => { try { setCollapsed(localStorage.getItem('bv-rail') === 'collapsed'); } catch { /* storage blocked: keep expanded */ } }, []);
   const toggleRail = () => setCollapsed((v) => { try { localStorage.setItem('bv-rail', v ? 'open' : 'collapsed'); } catch { /* ignore */ } return !v; });
   useEffect(() => { setOpenArea(null); }, [path]);
+  // When a flyout opens, move focus to its first link so keyboard users can reach it with the next Tab.
+  useEffect(() => { if (openArea) requestAnimationFrame(() => railRef.current?.querySelector<HTMLElement>('.rail-fly a')?.focus()); }, [openArea]);
   useEffect(() => {
     if (!openArea) return;
     const away = (e: MouseEvent) => { if (!railRef.current?.contains(e.target as Node)) setOpenArea(null); };

@@ -101,6 +101,7 @@ export function PlanPicker({ current, billing, onChanged }: { current: string; b
           );
         })}
       </div>
+      {(() => { const missing = data.plans.filter((p) => p.prices.some((x) => x.buyable) && !p.prices.some((x) => x.interval === interval && x.currency === chosen && x.buyable)).map((p) => p.name); return missing.length ? <p className="note" role="status">Not offered in {chosen} {interval === 'year' ? 'yearly' : 'monthly'} yet: {missing.join(', ')}. Pick another currency or billing period to see {missing.length === 1 ? 'its price' : 'their prices'}. We do not convert prices.</p> : null; })()}
       <p className="note">Prices are shown in {chosen || 'the chosen currency'} and taxes may be added at payment. Payments are taken by Razorpay on its own page. Limits are fair-use allowances, not unlimited use.</p>
     </section>
   );

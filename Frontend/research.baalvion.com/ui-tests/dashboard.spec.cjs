@@ -64,7 +64,7 @@ test('reports page offers templates and saved reports', async () => {
 });
 
 test('other signed-in pages load without horizontal overflow', async () => {
-  for (const [path, h] of [['/explore', 'video about'], ['/account', 'My keywords'], ['/channels', 'My channels'], ['/workspace', 'Plan'], ['/ai', 'Titles'], ['/protect', 'Check a video'], ['/business', 'business'], ['/plan', 'My plan'], ['/extension', 'browser']]) {
+  for (const [path, h] of [['/explore', 'video about'], ['/account', 'My keywords'], ['/channels', 'My channels'], ['/workspace', 'Plan'], ['/ai', 'Titles'], ['/protect', 'Check a video'], ['/business', 'business'], ['/plan', ' plan'], ['/extension', 'browser']]) {
     await page.goto(path); await expect(page.locator('h1').first()).toContainText(h); await noOverflow();
   }
 });

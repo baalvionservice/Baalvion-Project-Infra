@@ -290,8 +290,9 @@ td a { font-weight: 560; }
 
 /* Printing an invoice from the Business page prints only the invoice. */
 @media print {
-  body * { visibility: hidden; }
-  section[aria-label^="Invoice "], section[aria-label^="Invoice "] * { visibility: visible; }
+  /* Only when an invoice is on the page: print just the invoice. Every other page prints normally. */
+  body:has(section[aria-label^="Invoice "]) * { visibility: hidden; }
+  section[aria-label^="Invoice "], section[aria-label^="Invoice "] * { visibility: visible !important; }
   section[aria-label^="Invoice "] { position: absolute; left: 0; top: 0; width: 100%; border: 0; background: #fff; }
   .no-print { display: none !important; }
 }
@@ -516,7 +517,7 @@ body.in-app .header, body.in-app .footer { display: none; }
 .app .btn-primary, .ob .btn-primary { background: #151c19; border-color: #151c19; color: #fff; box-shadow: none; }
 .app .btn-primary:hover:not(:disabled), .ob .btn-primary:hover:not(:disabled) { background: #000; }
 .app .btn-primary:disabled, .ob .btn-primary:disabled { background: #151c19; opacity: .35; }
-.app .btn-sm.btn-primary.upgrade, .app-top .btn-primary { background: #14a46b; border-color: #14a46b; }
+.app .btn-sm.btn-primary.upgrade, .app-top .btn-primary { background: #0b7a4f; border-color: #0b7a4f; } /* j-a11y: #14a46b with white text was 3.2:1; this is above 4.5:1 */
 .app-top .btn-primary:hover { background: #0e8a59 !important; }
 .app-nav { border-right-color: var(--edge); }
 .app-nav a[aria-current="page"] { background: #eceef1; color: var(--ink); font-weight: 700; }
@@ -657,3 +658,25 @@ body.in-app .header, body.in-app .footer { display: none; }
 .rep-cards .dcard h3 { margin: 10px 0 4px; font-size: 14px; }
 .rep-cards .dcard ul { margin: 0; padding-left: 18px; }
 .app-mod { display: flex; flex-direction: column; gap: 8px; } .app-mod h2 { margin: 0; } .app-mod p { margin: 0; } .app-mod .btn { margin-top: auto; align-self: flex-start; }
+
+/* g-oauth: connect consent box on My channels */
+.consent-box ul { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 8px; }
+.consent-box li { line-height: 1.5; }
+
+/* j-a11y: agent J fixes from the browser pass. Form fields must shrink inside grids, tap targets reach 24px, checkboxes are larger. */
+.rankform > label { min-width: 0; }
+.rankform input, .rankform select { width: 100%; box-sizing: border-box; min-height: 38px; font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+.rankform .btn { min-height: 40px; }
+.linklike { min-height: 24px; padding-block: 2px; }
+.ktable th button { min-height: 24px; }
+.ktools select, .dhero-actions select, .ktools input { min-height: 34px; }
+input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--brand); }
+.dash a.btn, .dash button.btn { min-height: 34px; }
+.footer .foot-h { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 14px; }
+.note a, .prose a, .lede a { text-decoration: underline; text-underline-offset: 2px; }
+/* j-a11y 2: more tap-target room on phones and tablets. */
+.dash a:not(.btn), .twrap a { padding-block: 3px; }
+.dcard label > input:not([type="checkbox"]):not([type="radio"]), .dcard label > textarea { min-height: 38px; box-sizing: border-box; }
+/* j-a11y 3: the public header (8 links, language switch, log in, sign up) was 48px wider than a 1300px screen. Tighten it first, then use the menu button below 1100px. */
+@media (max-width: 1400px) { .header .wrap { gap: 12px; } .nav { gap: 2px; margin-left: 4px; } .nav a { padding: 8px 9px; font-size: 14.5px; } }
+@media (max-width: 1200px) { .nav, .header .cta-desktop { display: none; } .menu { display: block; } }

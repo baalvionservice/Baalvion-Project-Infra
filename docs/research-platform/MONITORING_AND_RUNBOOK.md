@@ -81,3 +81,10 @@ Down migrations drop tables with data. They are for development and for rolling 
 | Connected channels show "reconnect" | Refresh token revoked, or `RESEARCH_TOKEN_KEY` changed | Reconnect; restore the key from the secure copy |
 | Plan did not change after payment | Webhook not delivered or signature mismatch | Check `errors.webhook_server_errors`, the webhook secret, and Razorpay's delivery log; plans change only on a signed webhook |
 | Dashboard empty after a restore | Sealed tokens unreadable or analytics never synced | Run a manual sync from My channels |
+
+## 7. External probe and alert rules (prepared 2026-12-02, not running anywhere)
+
+- **Probe:** `Backend/services/ecosystem/brand-connector-service/scripts/research-health-probe.cjs`. Read-only. Checks the site home and pricing pages, the public plans API through the site proxy, the service `/health`, and (with a staff token) the staff health page. Prints one line per problem; exit code 0 ok, 1 warnings, 2 critical, 3 nothing to probe; `--json` for tools. Alerts on: site down, monitoring blind (token refused), webhook errors, server error rate, failed payments and past due, stalled refresh, stalled channel syncs, quota at 80% or exhausted, AI failures, integrations not configured, slow pages. Settings are `PROBE_*` variables (see the top of the script).
+- **Tests:** `test/researchHealthProbe.test.js` (15 unit tests). Also run on 2026-12-02 against a local instance and a local web server: healthy, missing token, bad token and service down gave the expected exit codes. It has **not** run against staging or production.
+- **Alert rules as data:** `docs/research-platform/alerts/research-alert-rules.yml`. Thresholds match this document and the probe defaults. **Owners and the delivery channel are OWNER_INPUT**; nothing pages anyone yet.
+- **Honest limits:** the error counts come from the health page and are per process, so they reset on restart; run the probe every one to five minutes. A staff access token expires, and when it does the probe says so (`monitoring_blind`) instead of passing. Disk, memory, certificates and backups are not covered by the probe (listed in the rules file).

@@ -4,13 +4,14 @@
 const crypto = require('crypto');
 const { AppError } = require('../utils/errors');
 
-const SCOPES = [
-    'https://www.googleapis.com/auth/youtube.readonly',
-    'https://www.googleapis.com/auth/yt-analytics.readonly',
-    'https://www.googleapis.com/auth/yt-analytics-monetary.readonly',
-];
+const CHANNEL_SCOPE = 'https://www.googleapis.com/auth/youtube.readonly';
 const READ_SCOPE = 'https://www.googleapis.com/auth/yt-analytics.readonly';
 const MONEY_SCOPE = 'https://www.googleapis.com/auth/yt-analytics-monetary.readonly';
+// Connecting asks only for the first two. Revenue is a separate, explicit second step ("Also show my revenue").
+const BASE_SCOPES = [CHANNEL_SCOPE, READ_SCOPE];
+const SCOPES = [...BASE_SCOPES, MONEY_SCOPE]; // everything the product can ever ask for
+const NONCE_COOKIE = 'rc_nonce';
+const NONCE_MS = 600_000;
 const DAY = 86_400_000;
 
 const config = (env = process.env) => ({
@@ -42,26 +43,53 @@ const unseal = (sealed) => {
     return Buffer.concat([decipher.update(body), decipher.final()]).toString('utf8');
 };
 
-// ---- the signed "state" ties Google's answer to the user who started it, for ten minutes ----
-const sign = (value) => crypto.createHmac('sha256', config().tokenKey).update(value).digest('base64url');
-const makeState = (userId, now = Date.now()) => { const payload = `${Buffer.from(String(userId)).toString('base64url')}.${now + 600_000}.${crypto.randomBytes(8).toString('hex')}`; return `${payload}.${sign(payload)}`; };
-const readState = (state, now = Date.now()) => {
+// ---- the signed "state" ties Google's answer to the user AND the browser that started it, for ten minutes ----
+// Signing uses its own key, derived (HKDF) from RESEARCH_TOKEN_KEY, or RESEARCH_STATE_KEY if set, so one key does not both sign and encrypt.
+// The token-encryption key itself is unchanged, so refresh tokens that are already stored still decrypt.
+const stateKey = () => {
+    if (process.env.RESEARCH_STATE_KEY && process.env.RESEARCH_STATE_KEY.length >= 32) return Buffer.from(process.env.RESEARCH_STATE_KEY);
+    return Buffer.from(crypto.hkdfSync('sha256', Buffer.from(config().tokenKey, 'hex'), Buffer.alloc(0), 'baalvion-research-oauth-state-v1', 32));
+};
+const sign = (value) => crypto.createHmac('sha256', stateKey()).update(value).digest('base64url');
+const nonceHash = (nonce) => crypto.createHash('sha256').update(String(nonce)).digest('base64url');
+const newNonce = () => crypto.randomBytes(24).toString('base64url');
+const MODES = ['base', 'revenue'];
+const same = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
+/** state = user . expiry . random . hash(browser nonce) . mode . signature */
+const makeState = (userId, now = Date.now(), { nonce = '', mode = 'base' } = {}) => {
+    const payload = [Buffer.from(String(userId)).toString('base64url'), now + NONCE_MS, crypto.randomBytes(8).toString('hex'), nonceHash(nonce), MODES.includes(mode) ? mode : 'base'].join('.');
+    return payload + '.' + sign(payload);
+};
+/** Returns { userId, mode } only if the signature is valid, it has not expired, and `nonce` (the browser's cookie) matches. */
+const readState = (state, nonce, now = Date.now()) => {
     const parts = String(state || '').split('.');
-    if (parts.length !== 4) return null;
-    const payload = parts.slice(0, 3).join('.');
-    const expected = sign(payload);
-    const ok = parts[3].length === expected.length && crypto.timingSafeEqual(Buffer.from(parts[3]), Buffer.from(expected));
-    if (!ok || Number(parts[1]) <= now) return null;
-    return Buffer.from(parts[0], 'base64url').toString('utf8');
+    if (parts.length !== 6) return null;
+    const payload = parts.slice(0, 5).join('.');
+    if (!same(parts[5], sign(payload)) || !(Number(parts[1]) > now)) return null;
+    if (!nonce || !same(parts[3], nonceHash(nonce))) return null;
+    if (!MODES.includes(parts[4])) return null;
+    return { userId: Buffer.from(parts[0], 'base64url').toString('utf8'), mode: parts[4] };
+};
+const cookieOf = (header, name = NONCE_COOKIE) => {
+    const hit = String(header || '').split(';').map((p) => p.trim()).find((p) => p.startsWith(name + '='));
+    return hit ? decodeURIComponent(hit.slice(name.length + 1)) : '';
+};
+const nonceCookie = (nonce, { clear = false } = {}) => {
+    const secure = config().siteUrl.startsWith('https://') ? '; Secure' : '';
+    return NONCE_COOKIE + '=' + (clear ? '' : encodeURIComponent(nonce)) + '; Path=/api/connect; HttpOnly; SameSite=Lax; Max-Age=' + (clear ? 0 : NONCE_MS / 1000) + secure;
 };
 
-const authorizeUrl = (userId) => {
+/** { url, nonce }: send the url to the browser and set `nonce` as the short-lived cookie. mode 'revenue' also asks for the revenue scope. */
+const authorizeUrl = (userId, { mode = 'base', now = Date.now() } = {}) => {
     need();
     const c = config();
-    return `${c.authUrl}?${new URLSearchParams({
-        client_id: c.clientId, redirect_uri: c.redirectUri, response_type: 'code', scope: SCOPES.join(' '),
-        access_type: 'offline', prompt: 'consent', include_granted_scopes: 'true', state: makeState(userId),
-    })}`;
+    const nonce = newNonce();
+    const scope = (mode === 'revenue' ? SCOPES : BASE_SCOPES).join(' ');
+    const url = c.authUrl + '?' + new URLSearchParams({
+        client_id: c.clientId, redirect_uri: c.redirectUri, response_type: 'code', scope,
+        access_type: 'offline', prompt: 'consent', include_granted_scopes: 'false', state: makeState(userId, now, { nonce, mode }),
+    });
+    return { url, nonce };
 };
 
 const post = async (url, form, fetcher = fetch) => {
@@ -108,4 +136,4 @@ const dailyReport = async (accessToken, { days = 28, monetary = false, now = Dat
     return { rows: await ask(basic), revenue: false };
 };
 
-module.exports = { SCOPES, READ_SCOPE, MONEY_SCOPE, config, enabled, seal, unseal, makeState, readState, authorizeUrl, exchange, accessTokenFor, revoke, ownChannel, dailyReport };
+module.exports = { SCOPES, BASE_SCOPES, CHANNEL_SCOPE, READ_SCOPE, MONEY_SCOPE, NONCE_COOKIE, config, enabled, seal, unseal, makeState, readState, cookieOf, nonceCookie, authorizeUrl, exchange, accessTokenFor, revoke, ownChannel, dailyReport };

@@ -66,7 +66,7 @@ function Deals({ onChange }: { onChange: () => void }) {
             <button className="btn btn-quiet" onClick={async () => { if (window.confirm('Delete this deal?') && (await run(`/business/deals/${d.id}/remove`))) load(); }}>Delete</button>
           </li>))}</ul>
       )}
-      <h3 style={{ fontSize: 17, marginTop: 22 }}>From the Baalvion Media marketplace</h3>
+      <h2 style={{ fontSize: 17, marginTop: 22 }}>From the Baalvion Media marketplace</h2>
       {media && !media.linked && <p className="note">{media.note} <a href="https://media.baalvion.com/marketplace">Open the marketplace</a>.</p>}
       {media?.linked && (media.items.length === 0 ? <p className="note">No accepted collaborations yet.</p> : <ul style={{ paddingLeft: 0 }}>{media.items.map((m) => (
         <li key={m.invite_id} style={{ listStyle: 'none', padding: '6px 0', borderBottom: '1px solid var(--line)' }}>{m.brand}: {m.title} ({m.fee} {m.currency}) {m.imported ? <small className="note">already in your deals</small> : <button className="btn" onClick={async () => { if (await run('/business/deals/import', { invite_id: m.invite_id })) { load(); onChange(); } }}>Add to my deals</button>}</li>))}</ul>)}

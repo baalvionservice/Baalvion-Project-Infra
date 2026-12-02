@@ -12,8 +12,10 @@ export const site = {
   // Must be a mailbox that is read. Set SITE_CONTACT_EMAIL when building.
   contactEmail: process.env.SITE_CONTACT_EMAIL || 'careers@baalvion.com',
   // The mailbox that answers help requests. Left empty on purpose: the help center says plainly that support is not set up until SITE_SUPPORT_EMAIL is set when building.
+  // Grievance officer mailbox (India). Shown on the privacy page only when set at build time.
+  grievanceEmail: process.env.SITE_GRIEVANCE_EMAIL || '',
   supportEmail: process.env.SITE_SUPPORT_EMAIL || '',
-  lastUpdated: '1 December 2026',
+  lastUpdated: '2 December 2026',
 } as const;
 
 // "free" is live. The paid plans take names for a waiting list until payments are switched on, so prices stay null.

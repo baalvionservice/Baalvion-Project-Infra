@@ -37,11 +37,23 @@ const fake = http.createServer((req, res) => {
   });
 });
 
-const callback = async (query) => {
-  const res = await fetch(`${process.env.BASE}/media/public/research/connect/google/callback?${new URLSearchParams(query)}`, { redirect: 'manual' });
-  return { status: res.status, location: res.headers.get('location') || '' };
+// The browser that starts a connection gets a short-lived cookie; Google's answer is only accepted from that same browser.
+const nonces = new Map(); // state -> cookie value that browser received
+const callback = async (query, { cookie } = {}) => {
+  const value = cookie === undefined ? nonces.get(query.state) : cookie;
+  const res = await fetch(`${process.env.BASE}/media/public/research/connect/google/callback?${new URLSearchParams(query)}`, { redirect: 'manual', headers: value ? { Cookie: `rc_nonce=${value}` } : {} });
+  return { status: res.status, location: res.headers.get('location') || '', setCookie: res.headers.get('set-cookie') || '' };
 };
 const stateFrom = (url) => new URL(url).searchParams.get('state');
+const nonceOf = (setCookie) => (/rc_nonce=([^;]*)/.exec(setCookie || '') || [])[1] || '';
+let startCookie = '';
+const begin = async (who, label, body = {}) => {
+  const res = await call(who, 'POST', '/media/me/research/channels/connect', body);
+  const data = expect(label, res, 200);
+  startCookie = res.headers.get('set-cookie') || '';
+  nonces.set(stateFrom(data.url), nonceOf(startCookie));
+  return data;
+};
 
 (async () => {
   await new Promise((ok) => fake.listen(3995, '127.0.0.1', ok));
@@ -56,9 +68,11 @@ const stateFrom = (url) => new URL(url).searchParams.get('state');
   expect('unverified cannot connect', await call(carl, 'POST', `${base}/channels/connect`, {}), 403);
 
   // Starting: the address goes to Google asking for read-only access, offline, with a signed state.
-  const started = expect('start', await call(anna, 'POST', `${base}/channels/connect`, {}), 200);
+  const started = await begin(anna, 'start');
   const asked = new URL(started.url);
-  check('asks for read-only YouTube and analytics access', ALL.every((s) => asked.searchParams.get('scope').includes(s)) && asked.searchParams.get('access_type') === 'offline' && asked.searchParams.get('prompt') === 'consent');
+  check('connecting asks for read-only channel and analytics access, offline', ALL.slice(0, 2).every((s) => asked.searchParams.get('scope').includes(s)) && asked.searchParams.get('access_type') === 'offline' && asked.searchParams.get('prompt') === 'consent');
+  check('connecting does NOT ask for the revenue permission', !asked.searchParams.get('scope').includes(ALL[2]) && asked.searchParams.get('include_granted_scopes') === 'false');
+  check('the browser gets a short-lived HttpOnly SameSite cookie limited to the connect path', /rc_nonce=[\w-]{20,}/.test(startCookie) && /HttpOnly/i.test(startCookie) && /SameSite=Lax/i.test(startCookie) && /Path=\/api\/connect/.test(startCookie) && /Max-Age=600/.test(startCookie));
   check('the redirect address is the site\'s callback', asked.searchParams.get('redirect_uri') === 'http://site.test/api/connect/google/callback' && asked.searchParams.get('client_id') === 'cid');
 
   // The way back: a bad state, a refusal and incomplete grants are all explained.
@@ -67,6 +81,19 @@ const stateFrom = (url) => new URL(url).searchParams.get('state');
   check('no long-lived token is explained', (await callback({ code: 'norefresh', state: stateFrom(started.url) })).location === `${site}?error=no_refresh`);
   check('analytics access not granted is explained', (await callback({ code: 'noanalytics', state: stateFrom(started.url) })).location === `${site}?error=no_analytics`);
   check('an expired state is refused', (await callback({ code: 'goodcode', state: google.makeState('anna', Date.now() - 3_600_000) })).location === `${site}?error=expired`);
+
+  // The state is bound to the browser that started the flow, is single use, and expires.
+  const sFresh = await begin(anna, 'start for binding checks');
+  const freshState = stateFrom(sFresh.url); const freshCookie = nonces.get(freshState);
+  check('another browser (no cookie) is refused', (await callback({ code: 'goodcode', state: freshState }, { cookie: '' })).location === `${site}?error=expired`);
+  check('another browser (someone else\'s cookie) is refused', (await callback({ code: 'goodcode', state: freshState }, { cookie: nonceOf(startCookie) === freshCookie ? 'forged-nonce-value-0000000000' : nonceOf(startCookie) })).location === `${site}?error=expired`);
+  const wrongBrowser = await callback({ code: 'goodcode', state: freshState }, { cookie: 'another-browsers-nonce-000000' });
+  check('a refused answer still clears the cookie', /rc_nonce=;/.test(wrongBrowser.setCookie) && /Max-Age=0/.test(wrongBrowser.setCookie));
+  check('an expired state with the right cookie is refused', (await callback({ code: 'goodcode', state: google.makeState('anna', Date.now() - 3_600_000, { nonce: freshCookie }) }, { cookie: freshCookie })).location === `${site}?error=expired`);
+  check('a state signed with the token-encryption key is refused (separate keys)', (() => { const p = google.makeState('anna', Date.now(), { nonce: freshCookie }).split('.').slice(0, 5).join('.'); const sig = require('crypto').createHmac('sha256', google.config().tokenKey).update(p).digest('base64url'); return google.readState(p + '.' + sig, freshCookie) === null; })());
+  check('the genuine state and cookie are accepted', google.readState(freshState, freshCookie)?.userId === 'anna' && google.readState(freshState, freshCookie)?.mode === 'base');
+  check('a state is for the user who started it', google.readState(google.makeState('ben', Date.now(), { nonce: 'n1' }), 'n1')?.userId === 'ben');
+  check('tampering with the mode breaks the signature', google.readState(freshState.replace(/\.base\./, '.revenue.'), freshCookie) === null);
 
   // A real connection.
   const ok = await callback({ code: 'goodcode', state: stateFrom(started.url) });
@@ -82,12 +109,12 @@ const stateFrom = (url) => new URL(url).searchParams.get('state');
   check('the daily numbers were stored', (await db.MediaResearchConnectionDay.count({ where: { connection_id: row.id } })) === 2);
 
   // The same channel again updates it instead of duplicating it.
-  const again = expect('start again', await call(anna, 'POST', `${base}/channels/connect`, {}), 200);
+  const again = await begin(anna, 'start again');
   await callback({ code: 'goodcode', state: stateFrom(again.url) });
   check('no duplicate for the same channel', (await db.MediaResearchConnection.count({ where: { user_id: 'anna' } })) === 1);
 
   // A second channel, then the limit of 2.
-  const s2 = expect('start for a second channel', await call(anna, 'POST', `${base}/channels/connect`, {}), 200);
+  const s2 = await begin(anna, 'start for a second channel');
   await callback({ code: 'second', state: stateFrom(s2.url) });
   const over = await call(anna, 'POST', `${base}/channels/connect`, {});
   expect('over the limit', over, 409);
@@ -99,10 +126,24 @@ const stateFrom = (url) => new URL(url).searchParams.get('state');
   check('the daily job refreshes due channels', (await require('../controller/mediaResearchChannelsController').syncDue()) >= 1);
   const unmonetised = expect('list after', await call(anna, 'GET', `${base}/channels`), 200).items.find((c) => c.title === 'My Channel');
   check('no revenue and a plain reason when YouTube gives none', unmonetised.revenue === null && unmonetised.rpm === null && /Partner Programme/.test(unmonetised.note));
-  const sb = expect('ben starts', await call(ben, 'POST', `${base}/channels/connect`, {}), 200);
+  const sb = await begin(ben, 'ben starts');
   await callback({ code: 'nomoney', state: stateFrom(sb.url) });
   const benChannel = expect('ben list', await call(ben, 'GET', `${base}/channels`), 200).items[0];
   check('without the revenue permission there is no revenue and the reason is clear', benChannel.revenue === null && benChannel.revenue_allowed === false && /permission was not granted/.test(benChannel.note));
+
+  // The separate "Also show my revenue" step asks for the extra permission; declining it keeps the connection without revenue.
+  const rev = await begin(ben, 'ben asks to add revenue', { revenue: true });
+  const revUrl = new URL(rev.url);
+  check('the revenue step asks for the revenue permission too', ALL.every((x) => revUrl.searchParams.get('scope').includes(x)));
+  check('revenue declined at Google leaves the channel connected without it and says so', (await callback({ code: 'nomoney', state: stateFrom(rev.url) })).location === `${site}?connected=1&revenue=declined`);
+  const afterDecline = expect('ben list after declining', await call(ben, 'GET', `${base}/channels`), 200).items[0];
+  check('still no revenue after declining', afterDecline.revenue === null && afterDecline.revenue_allowed === false);
+  monetised = true;
+  const revOk = await begin(ben, 'ben asks again', { revenue: true });
+  check('revenue accepted is reported and turns revenue on', (await callback({ code: 'goodcode', state: stateFrom(revOk.url) })).location === `${site}?connected=1&revenue=on`);
+  const afterRev = expect('ben list after revenue', await call(ben, 'GET', `${base}/channels`), 200).items;
+  check('the same channel was upgraded, not duplicated, and revenue now shows', afterRev.length === 1 && afterRev[0].revenue_allowed === true && afterRev[0].revenue === 20);
+  monetised = false;
 
   // Privacy between users, and the hourly limit on manual refresh.
   expect('ben cannot read anna\'s channel', await call(ben, 'GET', `${base}/channels/${mine.id}`), 404);

@@ -137,6 +137,7 @@ const build = async (user, query) => {
 
     return {
         range: span,
+        retention_days: require('../service/researchRetention').policy().stats_days,
         keywords: { total: keywords.length, average: avgNow, average_change: avgNow != null && avgPrev != null ? avgNow - avgPrev : null, small_wins: scored.reduce((a, k) => a + (k.small_wins ?? 0), 0), trend: scoreTrend, items: keywords },
         filters: { region, channel: conns.length === 1 && channelId ? channelId : null, regions: Object.entries(regionCounts).map(([code, count]) => ({ code, count })).sort((a, b) => b.count - a.count) },
         channels: { connected: conns.length, list: allConns.map((c) => ({ id: c.id, title: c.title, last_synced_at: c.last_synced_at })), synced_days: synced, watch: { series: watch }, tracked, views: { total: viewsNow, change: pct(viewsNow, viewsBefore), series: views }, subs: { total: subsNow, change: pct(subsNow, subsBefore), series: subs }, watch_hours: Math.round(minutesNow / 60) },

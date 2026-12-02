@@ -21,7 +21,7 @@ function useLoad<T>(path: string) {
 const short = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : String(n));
 
 interface TrackKw { id: number; q: string; region: string; language: string; points: { day: string; score: number }[]; latest: number | null; change: number | null }
-interface Tracking { days: number; keywords: TrackKw[]; regions: string[] }
+interface Tracking { days: number; retention_days?: number; keywords: TrackKw[]; regions: string[] }
 
 /** Keyword tracking: how each saved keyword's opportunity score moved between checks. Not search rank, and not search volume. */
 export function KeywordTracking() {
@@ -46,10 +46,11 @@ export function KeywordTracking() {
             </select>
           )}
           <div className="seg" role="group" aria-label="Date range">
-            {[30, 90, 180, 365].map((r) => <button key={r} aria-pressed={days === r} onClick={() => setDays(r)}>{r} days</button>)}
+            {[30, 90, 180, 365].filter((r) => r <= Math.max(30, data?.retention_days ?? 365)).map((r) => <button key={r} aria-pressed={days === r} onClick={() => setDays(r)}>{r} days</button>)}
           </div>
         </div>
       </header>
+      {data?.retention_days != null && data.retention_days < 365 && <p className="muted">We keep these scores for {data.retention_days} days, because YouTube’s developer rules limit how long data from YouTube can be stored. Download a CSV from Reports if you want to keep your own copy.</p>}
       {error && <p className="dempty" role="alert">Could not load your keywords. Try again in a moment.</p>}
       {!data && !error && <div className="skeleton" style={{ height: 220 }} />}
       {data && items.length === 0 && (

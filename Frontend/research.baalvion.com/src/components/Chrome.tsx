@@ -51,7 +51,7 @@ export function Footer() {
             <p className="note" style={{ marginTop: 14, maxWidth: 320 }}>{site.tagline}. Built by <a href={site.companyUrl}>{site.company}</a>.</p>
           </div>
           <div>
-            <h4><T k="footer.product" /></h4>
+            <h2 className="foot-h"><T k="footer.product" /></h2>
             <ul>
               <li><Link href="/explore"><T k="footer.explorer" /></Link></li>
               <li><Link href="/trending/united-states"><T k="footer.trending" /></Link></li>
@@ -59,7 +59,7 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <h4><T k="footer.company" /></h4>
+            <h2 className="foot-h"><T k="footer.company" /></h2>
             <ul>
               <li><Link href="/about"><T k="footer.about" /></Link></li>
               <li><a href="https://jobs.baalvion.com" rel="noopener noreferrer"><T k="footer.careers" /></a></li>
@@ -70,7 +70,7 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <h4><T k="footer.legal" /></h4>
+            <h2 className="foot-h"><T k="footer.legal" /></h2>
             <ul>
               <li><Link href="/terms"><T k="footer.terms" /></Link></li>
               <li><Link href="/privacy"><T k="footer.privacy" /></Link></li>

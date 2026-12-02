@@ -25,6 +25,7 @@ interface PlanInfo {
 interface Kw { id: number; q: string; region: string; language: string; score: number | null; previous: number | null; small_wins: number | null; median_views: number | null; checked_at: string | null; history: number[] }
 interface Dash {
   range: number;
+  retention_days?: number;
   filters: { region: string | null; channel: number | null; regions: { code: string; count: number }[] };
   keywords: { total: number; average: number | null; average_change: number | null; small_wins: number; trend: Point[]; items: Kw[] };
   channels: { connected: number; list: { id: number; title: string; last_synced_at: string | null }[]; synced_days: number; watch: { series: Point[] }; tracked: number; views: { total: number; change: number | null; series: Point[] }; subs: { total: number; change: number | null; series: Point[] }; watch_hours: number };
@@ -223,12 +224,12 @@ export function Dashboard() {
         <div>
           <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true"> › </span><span>{tr('dash.title')}</span></nav>
           <h1>{tr('dash.title')}{d && d.channels.list.length > 0 ? <>: <select className="h1-pick" aria-label="Channel" value={channel} onChange={(e) => setChannel(e.target.value)}><option value="">{tr('dash.allChannels')}</option>{d.channels.list.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select></> : null}</h1>
-          <p className="muted">{hello}, {name} · {profile.data?.channel_name ? <>{profile.data.channel_name} · </> : null}{p ? <>{p.name}{p.access ? ' · free access' : ''}</> : null}</p>
+          <p className="muted">{hello}, {name} · {profile.data?.channel_name ? <>{profile.data.channel_name} · </> : null}{p ? <>{p.name}{p.access ? ' · free access' : ''}</> : null}{d?.retention_days != null && d.retention_days < 90 ? <> · Charts cover the last {d.retention_days} days: YouTube’s rules limit how long its data can be stored.</> : null}</p>
         </div>
         <div className="dhero-actions">
           {d && connected === 0 && <Link href="/channels" className="btn btn-primary">▶ {tr('dash.connect')}</Link>}
           <div className="seg" role="group" aria-label={tr('dash.range')}>
-            {([7, 30, 90] as const).map((r) => <button key={r} aria-pressed={range === r} onClick={() => setRange(r)}>{tr('dash.days', { n: r })}</button>)}
+            {([7, 30, 90] as const).filter((r) => r <= Math.max(30, d?.retention_days ?? 90)).map((r) => <button key={r} aria-pressed={range === r} onClick={() => setRange(r)}>{tr('dash.days', { n: r })}</button>)}
           </div>
           <button className="btn" onClick={() => setDialog('share')}>{tr('dash.share')}</button>
           <button className="btn btn-quiet" onClick={() => setDialog('feedback')}>{tr('dash.feedback')}</button>

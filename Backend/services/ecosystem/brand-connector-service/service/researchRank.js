@@ -45,6 +45,10 @@ const checkKey = async (api, tracks, now = Date.now()) => {
     const day = dayOf(now);
     for (const t of tracks) {
         const rank = locate(found, t);
+        const hit = rank ? found.filter((i) => i?.id?.videoId)[rank - 1] : null;
+        const label = hit && (t.kind === 'video' ? hit.snippet?.title : hit.snippet?.channelTitle);
+        // The label is YouTube text: refresh it whenever we see the target so it never goes stale past the storage window.
+        if (label) await db.sequelize.query('UPDATE brand.media_research_rank_tracks SET target_label = :l, updated_at = :n WHERE id = :id', { replacements: { l: String(label).slice(0, 200), n: new Date(now).toISOString(), id: t.id } });
         const row = await db.MediaResearchRankCheck.findOne({ where: { track_id: t.id, day } });
         if (row) await row.update({ rank, checked_at: new Date(now) });
         else await db.MediaResearchRankCheck.create({ track_id: t.id, day, rank, checked_at: new Date(now) });
