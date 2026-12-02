@@ -3,6 +3,7 @@ const { Op } = require('sequelize');
 const { z } = require('zod');
 const db = require('../models');
 const research = require('../service/research');
+const explorer = require('../service/researchExplorer');
 const audit = require('../service/audit');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
@@ -216,5 +217,59 @@ exports.scan = handler(async (req, res) => {
     const result = await scanSome(api, niches);
     return sendSuccess(req, res, { ...result, quota: await research.quotaStatus(db) });
 });
+
+// ---- keyword explorer and trending ----
+
+const CACHE_HOURS = { keyword: 24, trending: 1 };
+const exploreSchema = z.object({
+    q: z.string().trim().min(2).max(100).regex(/^[^<>]*$/, 'Remove the < and > characters'),
+    region: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/).default('US'),
+    language: z.string().trim().toLowerCase().regex(/^[a-z]{2,3}$/).default('en'),
+    fresh: z.boolean().optional(),
+});
+const trendingSchema = z.object({
+    region: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/).default('US'),
+    category: z.string().trim().regex(/^\d{1,3}$/).optional().or(z.literal('').transform(() => undefined)),
+    fresh: z.boolean().optional(),
+});
+
+/** The same question asked again within the window is answered from what is saved, so it costs nothing. */
+const answer = async (req, res, { kind, q, region, language, fresh, run }) => {
+    const since = new Date(Date.now() - CACHE_HOURS[kind] * 3_600_000);
+    if (!fresh) {
+        const kept = await db.MediaResearchExplore.findOne({ where: { kind, q, region, language, explored_at: { [Op.gte]: since } }, order: [['explored_at', 'DESC']] });
+        if (kept) return sendSuccess(req, res, { id: kept.id, cached: true, ...kept.result });
+    }
+    const result = await run(research.makeApi(db));
+    const row = await db.MediaResearchExplore.create({
+        kind, q, region, language, explored_at: new Date(result.taken_at), score: result.score ?? null, result, created_by: String(req.auth.userId),
+    });
+    return sendSuccess(req, res, { id: row.id, cached: false, ...result, quota: await research.quotaStatus(db) });
+};
+
+exports.explore = handler(async (req, res) => {
+    const { q, region, language, fresh } = parse(exploreSchema, req.body);
+    return answer(req, res, { kind: 'keyword', q: q.toLowerCase(), region, language, fresh, run: (api) => explorer.exploreKeyword(api, { q, region, language }) });
+});
+
+exports.trending = handler(async (req, res) => {
+    const { region, category, fresh } = parse(trendingSchema, req.body ?? {});
+    return answer(req, res, { kind: 'trending', q: category ? `trending:${category}` : 'trending', region, language: '--', fresh, run: (api) => explorer.trending(api, { region, category }) });
+});
+
+/** Recent explorations, newest first, without the full result. */
+exports.explores = handler(async (req, res) => {
+    const rows = await db.MediaResearchExplore.findAll({ where: { kind: 'keyword' }, order: [['explored_at', 'DESC']], limit: 30, attributes: ['id', 'q', 'region', 'language', 'explored_at', 'score'] });
+    return sendSuccess(req, res, rows);
+});
+
+exports.exploreOne = handler(async (req, res) => {
+    const row = await db.MediaResearchExplore.findByPk(idOf(req));
+    if (!row) throw notFound('Exploration');
+    return sendSuccess(req, res, { id: row.id, cached: true, ...row.result });
+});
+
+/** Public YouTube data is not kept past 30 days. */
+exports.purgeOld = (now = Date.now()) => db.MediaResearchExplore.destroy({ where: { explored_at: { [Op.lt]: new Date(now - 30 * DAY) } } });
 
 exports.scanSome = scanSome;

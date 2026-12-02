@@ -134,6 +134,10 @@ router.get('/staff/research/channels/:id', staff('research.read'), researchTools
 router.post('/staff/research/channels/:id/remove', staff('research.manage'), researchTools.removeChannel);
 router.get('/staff/research/niches', staff('research.read'), researchTools.niches);
 router.get('/staff/research/niches/suggestions', staff('research.read'), researchTools.suggestions);
+router.post('/staff/research/explore', staff('research.manage'), researchTools.explore);
+router.post('/staff/research/trending', staff('research.manage'), researchTools.trending);
+router.get('/staff/research/explores', staff('research.read'), researchTools.explores);
+router.get('/staff/research/explores/:id', staff('research.read'), researchTools.exploreOne);
 router.post('/staff/research/niches', staff('research.manage'), researchTools.addNiche);
 router.post('/staff/research/niches/scan', staff('research.manage'), researchTools.scan);
 router.post('/staff/research/niches/:id/remove', staff('research.manage'), researchTools.removeNiche);

@@ -25,6 +25,10 @@ module.exports = (sequelize) => ({
         id, niche_id: need(T.INTEGER), scanned_at: need(T.DATE), results: need(T.INTEGER), median_views: need(T.BIGINT),
         small_wins: need(T.INTEGER), top: { type: T.JSONB, allowNull: false, defaultValue: [] },
     }, options('media_research_scans', [{ fields: ['niche_id', 'scanned_at'] }])),
+    MediaResearchExplore: sequelize.define('media_research_explores', {
+        id, kind: need(T.STRING(10)), q: need(T.STRING(100)), language: need(T.STRING(5)), region: need(T.STRING(2)),
+        explored_at: need(T.DATE), score: may(T.INTEGER), result: need(T.JSONB), created_by: need(T.STRING(64)),
+    }, options('media_research_explores', [{ fields: ['kind', 'q', 'region', 'language', 'explored_at'] }])),
     // One row per day (Pacific time, when YouTube resets its allowance): how many units were used.
     MediaResearchQuota: sequelize.define('media_research_quota', {
         day: { type: T.DATEONLY, primaryKey: true }, used: { type: T.INTEGER, allowNull: false, defaultValue: 0 },

@@ -12,6 +12,8 @@ const RESERVE = 500;
 
 const runOnce = async ({ now = Date.now(), fetcher } = {}) => {
     if (!research.enabled()) return { skipped: 'no API key' };
+    // Public YouTube data is not kept past 30 days.
+    await require('../controller/mediaResearchController').purgeOld(now);
     return db.sequelize.transaction(async (t) => {
         const [[{ locked }]] = await db.sequelize.query('SELECT pg_try_advisory_xact_lock(:lock) AS locked', { replacements: { lock: LOCK }, transaction: t });
         if (!locked) return { skipped: 'another copy is running' };

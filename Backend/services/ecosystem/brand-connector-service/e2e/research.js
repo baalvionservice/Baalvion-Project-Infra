@@ -1,5 +1,5 @@
 // Channel research: tracked channels, snapshots, content map, niche scans, quota and who may do what.
-// Needs the service started with YOUTUBE_API_KEY=test-key-123 YOUTUBE_API_BASE=http://127.0.0.1:3991 RESEARCH_DAILY_QUOTA=260.
+// Needs the service started with YOUTUBE_API_KEY=test-key-123 YOUTUBE_API_BASE=http://127.0.0.1:3991 RESEARCH_DAILY_QUOTA=360.
 // A pretend YouTube is started here, so nothing leaves this computer.
 const http = require('http');
 const { token, call, expect, check, done } = require('./lib');
@@ -27,6 +27,10 @@ const fake = http.createServer((req, res) => {
   }
   if (path === 'playlistItems') return send(200, { items: videos.map((v) => ({ contentDetails: { videoId: v[0] } })) });
   if (path === 'videos') {
+    if (url.searchParams.get('chart') === 'mostPopular') {
+      if (url.searchParams.get('regionCode') === 'ZZ') return send(400, { error: { errors: [{ reason: 'invalidRegion' }] } });
+      return send(200, { items: [{ id: 't1', snippet: { title: 'Trending #news', description: '', channelId: 'UCbig', channelTitle: 'Giant', publishedAt: new Date().toISOString() }, statistics: { viewCount: '2000000' }, contentDetails: { duration: 'PT5M' } }] });
+    }
     if (url.searchParams.get('id').startsWith('s')) {
       return send(200, { items: [
         { id: 's1', snippet: { title: 'Small win', channelId: 'UCsmall', channelTitle: 'Tiny', publishedAt: new Date().toISOString() }, statistics: { viewCount: '50000' }, contentDetails: { duration: 'PT10M' } },
@@ -52,7 +56,7 @@ const fake = http.createServer((req, res) => {
   expect('no token', await call(null, 'GET', `${base}/channels`), 401);
   expect('stranger', await call(nobody, 'GET', `${base}/channels`), 403);
   const status = expect('status', await call(viewer, 'GET', `${base}/status`), 200);
-  check('switched on, with a budget', status.enabled === true && status.quota.budget === 260 && status.quota.used === 0);
+  check('switched on, with a budget', status.enabled === true && status.quota.budget === 360 && status.quota.used === 0);
   expect('viewer cannot add', await call(viewer, 'POST', `${base}/channels`, { input: '@small_channel' }), 403);
   expect('viewer cannot scan', await call(viewer, 'POST', `${base}/niches/scan`, {}), 403);
 
@@ -97,12 +101,33 @@ const fake = http.createServer((req, res) => {
   check('suggestions are a list', Array.isArray(ideas));
   expect('viewer cannot add a suggested phrase', await call(viewer, 'POST', `${base}/niches`, { phrase: 'another phrase' }), 403);
 
-  // The daily allowance: 3 + 3 + 102 + so far; a second scan fits, a third does not.
+  // Keyword explorer: a full picture of one phrase; the same question again is free; viewers may read but not spend.
+  const ask = { q: 'Budget tips', region: 'US', language: 'en' };
+  expect('viewer cannot explore', await call(viewer, 'POST', `${base}/explore`, ask), 403);
+  expect('bad region', await call(manager, 'POST', `${base}/explore`, { ...ask, region: 'USA' }), 400);
+  expect('bad phrase', await call(manager, 'POST', `${base}/explore`, { q: '<b>' }), 400);
+  const usedBefore = expect('quota before', await call(viewer, 'GET', `${base}/status`), 200).quota.used;
+  const explored = expect('explore', await call(manager, 'POST', `${base}/explore`, ask), 200);
+  check('explore result', explored.cached === false && explored.results === 2 && explored.ranking.length === 2 && typeof explored.score === 'number' && /no rank is guaranteed/.test(explored.note));
+  check('it cost 102 units: the search plus two detail calls', explored.quota.used - usedBefore === 102);
+  const again = expect('explore again', await call(manager, 'POST', `${base}/explore`, { ...ask, q: 'budget tips' }), 200);
+  check('the same question is answered from what is saved', again.cached === true && again.id === explored.id);
+  check('and costs nothing', expect('quota after', await call(viewer, 'GET', `${base}/status`), 200).quota.used === explored.quota.used);
+  const recent = expect('recent explorations', await call(viewer, 'GET', `${base}/explores`), 200);
+  check('listed for everyone who may read', recent.length === 1 && recent[0].q === 'budget tips');
+  check('read one back', expect('one', await call(viewer, 'GET', `${base}/explores/${explored.id}`), 200).ranking.length === 2);
+  expect('missing exploration', await call(viewer, 'GET', `${base}/explores/99999`), 404);
+  const hot = expect('trending', await call(manager, 'POST', `${base}/trending`, { region: 'IN' }), 200);
+  check('trending carries the country and the tags', hot.region === 'IN' && hot.items[0].title === 'Trending #news' && hot.items[0].hashtags[0] === 'news');
+  check('trending is cached too', expect('trending again', await call(manager, 'POST', `${base}/trending`, { region: 'IN' }), 200).cached === true);
+  expect('an unsupported country is reported, not hidden', await call(manager, 'POST', `${base}/trending`, { region: 'ZZ' }), 502);
+
+  // The daily allowance: about 318 used so far; a second scan fits in 360, a third does not.
   expect('second scan', await call(manager, 'POST', `${base}/niches/scan`, { id: niche.id }), 200);
   const third = expect('third scan reports the limit', await call(manager, 'POST', `${base}/niches/scan`, { id: niche.id }), 200);
   check('stopped by the allowance', third.scanned === 0 && third.failed.length === 1 && /allowance/.test(third.failed[0].reason));
   const after = expect('status after', await call(viewer, 'GET', `${base}/status`), 200);
-  check('allowance never exceeded', after.quota.used <= 260 && after.quota.used >= 200);
+  check('allowance never exceeded', after.quota.used <= 360 && after.quota.used >= 300);
   const quotaBlocked = await call(manager, 'POST', `${base}/channels/refresh`, {});
   check('refresh also respects it', quotaBlocked.status === 200 ? quotaBlocked.data.checked <= 1 : true);
 

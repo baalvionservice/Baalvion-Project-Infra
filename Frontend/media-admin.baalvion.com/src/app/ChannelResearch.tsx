@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { fetchData, sendData, type Me } from '@/lib/api';
 import { confirmAction, toast } from './ui/feedback';
+import { KeywordExplorer } from './KeywordExplorer';
 import { Alert, Empty, Loading, PageHeader, RefreshButton, label } from './ui/kit';
 
 interface Revenue { low: number; high: number; niche: string }
@@ -46,7 +47,7 @@ interface Niche {
   top?: { id: string; title: string; channel: string; subs: number | null; views: number; times_channel_size: number | null }[];
 }
 
-type Tab = 'channels' | 'niches';
+type Tab = 'channels' | 'niches' | 'explore';
 
 const short = (n: number | null | undefined) => (n === null || n === undefined ? '—' : n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : String(n));
 const money = (n: number) => `$${n.toLocaleString('en-US')}`;
@@ -306,8 +307,11 @@ export function ChannelResearch({ me }: { me: Me }) {
           <div className="segmented" role="group" aria-label="View">
             <button aria-pressed={tab === 'channels'} onClick={() => setTab('channels')}>Tracked channels</button>
             <button aria-pressed={tab === 'niches'} onClick={() => setTab('niches')}>Niche finder</button>
+            <button aria-pressed={tab === 'explore'} onClick={() => setTab('explore')}>Keyword explorer</button>
           </div>
-          {tab === 'channels' ? <Channels me={me} status={status} reload={load} /> : <Niches me={me} status={status} reload={load} />}
+          {tab === 'channels' && <Channels me={me} status={status} reload={load} />}
+          {tab === 'niches' && <Niches me={me} status={status} reload={load} />}
+          {tab === 'explore' && <KeywordExplorer me={me} enabled={status.enabled} reload={load} />}
         </>
       )}
     </>
