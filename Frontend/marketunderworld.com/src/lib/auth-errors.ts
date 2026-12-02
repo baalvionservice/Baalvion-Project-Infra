@@ -1,13 +1,14 @@
 // Centralized auth error formatter for UI
 
-export function friendlyAuthError(error: any): string {
-  if (!error) return "Something went wrong";
+// `fallback` is shown when the error carries no message of its own.
+export function friendlyAuthError(error: any, fallback = "Something went wrong"): string {
+  if (!error) return fallback;
 
   const message =
     error?.response?.data?.message ||
     error?.message ||
     error?.error ||
-    "Unknown error";
+    fallback;
 
   // Map common backend errors to clean UI messages
   const map: Record<string, string> = {
