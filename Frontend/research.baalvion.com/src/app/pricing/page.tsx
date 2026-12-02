@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { CurrencyPick, PriceLines, T } from '@/components/I18n';
 import { Icon } from '@/components/Icon';
 import { Waitlist } from '@/components/Waitlist';
 import { plans } from '@/config/site';
+import { offersOnServer } from '@/lib/api';
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Pricing',
@@ -10,32 +14,51 @@ export const metadata: Metadata = {
   alternates: { canonical: '/pricing' },
 };
 
-export default function Pricing() {
+export default async function Pricing() {
+  const offered = await offersOnServer();
+  const live = offered?.payments_on ? offered.plans.filter((p) => p.prices.some((x) => x.buyable)) : [];
+  const currencies = [...new Set(live.flatMap((p) => p.prices.filter((x) => x.buyable).map((x) => x.currency)))].sort();
   return (
     <div className="wrap section">
       <div className="head-center">
-        <span className="kicker">Pricing</span>
-        <h2>Free today. More when you need it.</h2>
-        <p className="lede">The explorer is free to use right now, with no sign-up. Paid plans will add saving, alerts and tracking. Join a list and we will email you once when it opens.</p>
+        <span className="kicker"><T k="pricing.kicker" /></span>
+        <h2><T k="pricing.title" /></h2>
+        <p className="lede"><T k={live.length ? 'pricing.ledeLive' : 'pricing.ledeSoon'} /></p>
+        {live.length > 0 && <CurrencyPick currencies={currencies} />}
       </div>
       <div className="grid g3" style={{ alignItems: 'stretch' }}>
-        {plans.map((p) => (
+        {(live.length ? plans.filter((p) => p.live) : plans).map((p) => (
           <div key={p.id} className={`card price-card${p.live ? ' live' : ''}`}>
-            {p.live && <span className="tag">Available now</span>}
+            {p.live && <span className="tag"><T k="pricing.available" /></span>}
             <h3 style={{ marginTop: 0 }}>{p.name}</h3>
             <p style={{ marginTop: 6 }}>{p.blurb}</p>
-            <div className="price">{p.price ?? 'Soon'}{p.price && <small> forever</small>}</div>
+            <div className="price">{p.price ?? <T k="pricing.soon" />}{p.price && <small><T k="pricing.forever" /></small>}</div>
             <ul className="checks">
               {p.features.map((f) => <li key={f}><Icon name="check" size={18} />{f}</li>)}
             </ul>
             {p.live ? (
-              <Link href="/explore" className="btn btn-primary btn-lg">Start exploring</Link>
+              <Link href="/explore" className="btn btn-primary btn-lg"><T k="pricing.start" /></Link>
             ) : (
               <Waitlist plan={p.id as 'creator' | 'agency'} label={`Join the ${p.name} list`} />
             )}
           </div>
         ))}
+        {live.map((p) => (
+          <div key={p.id} className="card price-card">
+            <h3 style={{ marginTop: 0 }}>{p.name}</h3>
+            <PriceLines prices={p.prices.filter((x) => x.buyable)} />
+            <ul className="checks">
+              <li><Icon name="check" size={18} /><T k="pricing.saved" vars={{ n: p.limits.saved }} /></li>
+              <li><Icon name="check" size={18} /><T k="pricing.tracked" vars={{ n: p.limits.tracked }} /></li>
+              <li><Icon name="check" size={18} /><T k="pricing.ai" vars={{ n: p.limits.aiCredits }} /></li>
+              <li><Icon name="check" size={18} /><T k="pricing.checks" vars={{ n: p.limits.riskChecks }} /></li>
+              {p.highlights.map((h) => <li key={h}><Icon name="check" size={18} />{h}</li>)}
+            </ul>
+            <Link href="/plan" className="btn btn-primary btn-lg"><T k="pricing.choose" vars={{ plan: p.name }} /></Link>
+          </div>
+        ))}
       </div>
+      {live.length > 0 && <p className="note" style={{ textAlign: 'center', marginTop: 18 }}><T k="pricing.note" /></p>}
     </div>
   );
 }

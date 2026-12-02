@@ -11,6 +11,8 @@ export const site = {
   companyUrl: 'https://baalvion.com',
   // Must be a mailbox that is read. Set SITE_CONTACT_EMAIL when building.
   contactEmail: process.env.SITE_CONTACT_EMAIL || 'careers@baalvion.com',
+  // The mailbox that answers help requests. Left empty on purpose: the help center says plainly that support is not set up until SITE_SUPPORT_EMAIL is set when building.
+  supportEmail: process.env.SITE_SUPPORT_EMAIL || '',
   lastUpdated: '1 December 2026',
 } as const;
 

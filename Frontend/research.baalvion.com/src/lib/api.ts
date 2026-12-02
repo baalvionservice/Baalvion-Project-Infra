@@ -85,3 +85,37 @@ export async function trendingOnServer(region: string, category = ''): Promise<T
     return null;
   }
 }
+
+export interface PublicKit {
+  handle: string; display_name: string; tagline: string | null; bio: string | null; country: string | null; languages: string[]; categories: string[];
+  availability: 'open' | 'limited' | 'closed'; links: { label: string; url: string }[]; rates: { label: string; amount_minor: number; currency: string }[];
+  past_work: { brand: string; note?: string; url?: string }[];
+  stats: { channel: string; views_last_28_days: number; days_with_data: number; as_of: string | null; source: string }[]; notes: string[];
+}
+/** A creator's public media kit, or null when it does not exist or is not published. */
+export async function kitOnServer(handle: string): Promise<PublicKit | null> {
+  const base = process.env.BRAND_API_URL || 'http://localhost:3006';
+  try {
+    const res = await fetch(`${base}/api/v1/media/public/research/kits/${encodeURIComponent(handle)}`, { next: { revalidate: 60 }, signal: AbortSignal.timeout(15_000) });
+    return await unwrap<PublicKit>(res);
+  } catch { return null; }
+}
+export const sendKitEnquiry = (handle: string, body: Record<string, string>) =>
+  fetch(`/api/research/kits/${encodeURIComponent(handle)}/enquiries`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .then((r) => unwrap<{ sent: boolean; note: string }>(r));
+
+export interface Offer {
+  id: string; name: string; rank: number; highlights: string[];
+  limits: { saved: number; tracked: number; connect: number; aiCredits: number; riskChecks: number; workspaces: number; seats: number; plannerItems: number; businessDeals: number };
+  prices: { id: number; interval: 'month' | 'year'; currency: string; amount_minor: number; buyable: boolean }[];
+}
+export interface Offers { plans: Offer[]; payments_on: boolean }
+/** What can be bought, with prices staff have set. Null if the service is not reachable. */
+export async function offersOnServer(): Promise<Offers | null> {
+  const base = process.env.BRAND_API_URL || 'http://localhost:3006';
+  try {
+    const res = await fetch(`${base}/api/v1/media/public/research/plans`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(10_000) });
+    return await unwrap<Offers>(res);
+  } catch { return null; }
+}
+export const offers = () => fetch('/api/research/plans').then((r) => unwrap<Offers>(r));

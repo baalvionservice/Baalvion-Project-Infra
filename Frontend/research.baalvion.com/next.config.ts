@@ -40,6 +40,7 @@ const nextConfig: NextConfig = {
     // The browser only ever talks to this site; the service address stays on the server.
     return [
       { source: '/api/research/:path*', destination: `${brandTarget}/api/v1/media/public/research/:path*` },
+      { source: '/api/ext/:path*', destination: `${brandTarget}/api/v1/media/ext/research/:path*` },
       { source: '/api/connect/:path*', destination: `${brandTarget}/api/v1/media/public/research/connect/:path*` },
       { source: '/api/account/:path*', destination: `${brandTarget}/api/v1/media/me/research/:path*` },
       { source: '/auth-bff/auth/:path*', destination: `${authTarget}/:path*` },

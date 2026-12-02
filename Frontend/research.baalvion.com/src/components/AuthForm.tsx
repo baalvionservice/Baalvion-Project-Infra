@@ -2,17 +2,21 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { login, register, safeNext } from '@/lib/auth';
 import { useAuth } from './Auth';
 import { GoogleButton } from './GoogleButton';
+import { useI18n } from './I18n';
+import { rememberReferral } from './Growth';
 
 export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
   const router = useRouter();
   const { reload } = useAuth();
+  const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const signup = mode === 'signup';
+  useEffect(() => { if (signup) rememberReferral(window.location.search); }, [signup]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -21,9 +25,9 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
     const password = String(form.get('password') ?? '');
     setError('');
     if (signup) {
-      if (password.length < 12) return setError('Use at least 12 characters for your password.');
-      if (password !== String(form.get('confirm') ?? '')) return setError('Those passwords do not match.');
-      if (!form.get('terms')) return setError('Please confirm you are 18 or older and accept the terms and privacy policy.');
+      if (password.length < 12) return setError(t('auth.errPwShort'));
+      if (password !== String(form.get('confirm') ?? '')) return setError(t('auth.errPwMismatch'));
+      if (!form.get('terms')) return setError(t('auth.errTerms'));
     }
     setBusy(true);
     try {
@@ -35,32 +39,32 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
       const next = safeNext(new URLSearchParams(window.location.search).get('next'));
       router.push(signup ? `/account?${new URLSearchParams({ welcome: '1', next })}` : next);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Please try again.');
+      setError(err instanceof Error ? err.message : t('auth.errGeneric'));
       setBusy(false);
     }
   }
 
   return (
     <form className="card auth-card" onSubmit={submit} noValidate>
-      <h1 style={{ fontSize: 30 }}>{signup ? 'Create your free account' : 'Welcome back'}</h1>
-      <p style={{ marginTop: 8 }}>{signup ? 'Save keywords, see how they change, and pick up where you left off.' : 'Log in to see your saved keywords.'}</p>
+      <h1 style={{ fontSize: 30 }}>{signup ? t('auth.signupTitle') : t('auth.loginTitle')}</h1>
+      <p style={{ marginTop: 8 }}>{signup ? t('auth.signupLead') : t('auth.loginLead')}</p>
       <GoogleButton />
       <div className="form-grid">
-        {signup && <label>Name (optional)<input className="input" name="name" autoComplete="name" maxLength={120} /></label>}
-        <label>Email<input className="input" name="email" type="email" autoComplete="email" required /></label>
-        <label>Password<input className="input" name="password" type="password" autoComplete={signup ? 'new-password' : 'current-password'} required /></label>
-        {signup && <label>Confirm password<input className="input" name="confirm" type="password" autoComplete="new-password" required /></label>}
+        {signup && <label>{t('auth.name')}<input className="input" name="name" autoComplete="name" maxLength={120} /></label>}
+        <label>{t('auth.email')}<input className="input" name="email" type="email" autoComplete="email" required /></label>
+        <label>{t('auth.password')}<input className="input" name="password" type="password" autoComplete={signup ? 'new-password' : 'current-password'} required /></label>
+        {signup && <label>{t('auth.confirm')}<input className="input" name="confirm" type="password" autoComplete="new-password" required /></label>}
         {signup && (
           <label className="check">
             <input type="checkbox" name="terms" />
-            <span>I am 18 or older and agree to the <Link href="/terms">terms</Link> and <Link href="/privacy">privacy policy</Link>.</span>
+            <span>{t('auth.agree')}<Link href="/terms">{t('auth.terms')}</Link>{t('auth.and')}<Link href="/privacy">{t('auth.privacy')}</Link>.</span>
           </label>
         )}
       </div>
       {error && <p role="alert" style={{ color: 'var(--bad)', marginTop: 14, fontSize: 15 }}>{error}</p>}
-      <button className="btn btn-primary btn-lg" style={{ width: '100%', marginTop: 20 }} disabled={busy}>{busy ? 'Please wait…' : signup ? 'Create account' : 'Log in'}</button>
+      <button className="btn btn-primary btn-lg" style={{ width: '100%', marginTop: 20 }} disabled={busy}>{busy ? t('common.wait') : signup ? t('auth.create') : t('auth.login')}</button>
       <p className="note" style={{ marginTop: 18, textAlign: 'center' }}>
-        {signup ? <>Already have an account? <Link href="/login">Log in</Link></> : <>New here? <Link href="/signup">Create a free account</Link></>}
+        {signup ? <>{t('auth.haveAccount')}<Link href="/login">{t('auth.login')}</Link></> : <>{t('auth.new')}<Link href="/signup">{t('auth.createFree')}</Link></>}
       </p>
     </form>
   );

@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { AuthProvider } from '@/components/Auth';
+import { ReferralClaim } from '@/components/Growth';
 import { Footer, Header } from '@/components/Chrome';
+import { I18nProvider } from '@/components/I18n';
 import { JsonLd } from '@/components/JsonLd';
 import { site } from '@/config/site';
 import './globals.css';
@@ -40,11 +42,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             },
           ],
         }} />
-        <AuthProvider>
-          <Header />
-          <main id="main">{children}</main>
-          <Footer />
-        </AuthProvider>
+        <I18nProvider>
+          <AuthProvider>
+            <ReferralClaim />
+            <Header />
+            <main id="main">{children}</main>
+            <Footer />
+          </AuthProvider>
+        </I18nProvider>
       </body>
     </html>
   );

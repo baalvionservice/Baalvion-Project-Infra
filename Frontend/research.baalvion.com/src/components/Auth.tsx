@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { currentUser, logout, onAuthChange, restoreSession } from '@/lib/auth';
+import { useI18n } from './I18n';
 
 type State = { status: 'loading' | 'out' | 'in'; email: string | null; verified: boolean; signOut: () => Promise<void>; reload: () => Promise<void> };
 const Ctx = createContext<State>({ status: 'loading', email: null, verified: false, signOut: async () => {}, reload: async () => {} });
@@ -33,22 +34,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function HeaderAuth() {
   const { status, signOut } = useAuth();
+  const { t } = useI18n();
   if (status === 'loading') return <span style={{ width: 150 }} aria-hidden="true" />;
   if (status === 'in') {
     return (
       <span style={{ display: 'inline-flex', gap: 8 }}>
-        <Link href="/account" className="btn btn-quiet">My keywords</Link>
-        <Link href="/channels" className="btn btn-quiet">My channels</Link>
-        <Link href="/ai" className="btn btn-quiet">AI help</Link>
-        <Link href="/plan" className="btn btn-quiet">My plan</Link>
-        <button className="btn" onClick={signOut}>Log out</button>
+        <Link href="/dashboard" className="btn btn-primary">{t('dash.title')}</Link>
+        <button className="btn" onClick={signOut}>{t('app.logout')}</button>
       </span>
     );
   }
   return (
     <span style={{ display: 'inline-flex', gap: 8 }}>
-      <Link href="/login" className="btn btn-quiet">Log in</Link>
-      <Link href="/signup" className="btn btn-primary">Sign up free</Link>
+      <Link href="/login" className="btn btn-quiet">{t('nav.login')}</Link>
+      <Link href="/signup" className="btn btn-primary">{t('nav.signup')}</Link>
     </span>
   );
 }
