@@ -6,7 +6,8 @@ const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
 const { handler, notFound, idOf } = require('../utils/handler');
 
-const CONNECT_LIMIT = Number(process.env.RESEARCH_CONNECT_LIMIT) || 3;
+const plans = require('../service/researchPlans');
+const connectLimit = async (userId) => (await plans.planFor(userId)).connect;
 const SYNC_DAYS = 28;
 const me = (req) => String(req.auth.userId);
 const verified = (req) => {
@@ -57,12 +58,13 @@ exports.list = handler(async (req, res) => {
     const conns = await db.MediaResearchConnection.findAll({ where: { user_id: me(req) }, order: [['title', 'ASC']] });
     const items = [];
     for (const c of conns) items.push(present(c, await daysOf(c.id)));
-    return sendSuccess(req, res, { enabled: google.enabled(), limit: CONNECT_LIMIT, items });
+    return sendSuccess(req, res, { enabled: google.enabled(), limit: await connectLimit(me(req)), items });
 });
 
 exports.start = handler(async (req, res) => {
     verified(req);
-    if ((await db.MediaResearchConnection.count({ where: { user_id: me(req) } })) >= CONNECT_LIMIT) throw new AppError('LIMIT', `You can connect up to ${CONNECT_LIMIT} channels. Disconnect one to add another.`, 409);
+    const limit = await connectLimit(me(req));
+    if ((await db.MediaResearchConnection.count({ where: { user_id: me(req) } })) >= limit) throw new AppError('LIMIT', `You can connect up to ${limit} channels on your plan. Disconnect one to add another.`, 409);
     return sendSuccess(req, res, { url: google.authorizeUrl(me(req)) });
 });
 
@@ -78,7 +80,7 @@ exports.callback = async (req, res) => {
         const userId = google.readState(req.query.state);
         if (!userId) return back({ error: 'expired' });
         if (req.query.error || !req.query.code) return back({ error: 'denied' });
-        if ((await db.MediaResearchConnection.count({ where: { user_id: userId } })) >= CONNECT_LIMIT) return back({ error: 'limit' });
+        if ((await db.MediaResearchConnection.count({ where: { user_id: userId } })) >= (await connectLimit(userId))) return back({ error: 'limit' });
         const tokens = await google.exchange(String(req.query.code));
         if (!tokens.refresh_token) return back({ error: 'no_refresh' });
         const granted = String(tokens.scope || '');

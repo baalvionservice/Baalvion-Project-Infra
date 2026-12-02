@@ -9,7 +9,7 @@ const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
 const { handler, invalid, notFound, idOf } = require('../utils/handler');
 
-const TRACK_LIMIT = Number(process.env.RESEARCH_TRACK_LIMIT) || 5;
+const plans = require('../service/researchPlans');
 const me = (req) => String(req.auth.userId);
 const parse = (schema, value) => {
     const parsed = schema.safeParse(value);
@@ -26,7 +26,7 @@ const publicView = ({ revenue, ...rest }) => rest;
 exports.list = handler(async (req, res) => {
     const links = await db.MediaResearchUserTrack.findAll({ where: { user_id: me(req) }, attributes: ['channel_id'], raw: true });
     const all = links.length ? await staff.overview(links.map((l) => l.channel_id)) : [];
-    return sendSuccess(req, res, { limit: TRACK_LIMIT, items: all.map(publicView) });
+    return sendSuccess(req, res, { limit: (await plans.planFor(me(req))).tracked, items: all.map(publicView) });
 });
 
 exports.add = handler(async (req, res) => {
@@ -34,6 +34,7 @@ exports.add = handler(async (req, res) => {
     const { input } = parse(z.object({ input: z.string().trim().min(3).max(200) }), req.body);
     const ref = research.parseChannelRef(input);
     const mine = await db.MediaResearchUserTrack.count({ where: { user_id: me(req) } });
+    const trackLimit = (await plans.planFor(me(req))).tracked;
     const api = research.makeApi(db, { scope: 'public' });
     let item;
     try { item = await research.resolve(api, ref); } catch (err) {
@@ -42,7 +43,7 @@ exports.add = handler(async (req, res) => {
     }
     let channel = await db.MediaResearchChannel.findOne({ where: { youtube_id: item.id } });
     const already = channel && await db.MediaResearchUserTrack.findOne({ where: { user_id: me(req), channel_id: channel.id } });
-    if (!already && mine >= TRACK_LIMIT) throw new AppError('LIMIT', `You can track up to ${TRACK_LIMIT} channels. Remove one to add another.`, 409);
+    if (!already && mine >= trackLimit) throw new AppError('LIMIT', `You can track up to ${trackLimit} channels on your plan. Remove one to add another.`, 409);
     if (!channel) {
         channel = await db.MediaResearchChannel.create({
             youtube_id: item.id, title: item.snippet.title.slice(0, 200), handle: item.snippet.customUrl?.slice(0, 100) ?? null,
@@ -100,4 +101,3 @@ exports.outliers = handler(async (req, res) => {
     return sendSuccess(req, res, { region, days: OUTLIER_DAYS, items, note: 'Found in searches people made in the last two weeks. A snapshot, not a ranking.' });
 });
 
-exports.TRACK_LIMIT = TRACK_LIMIT;

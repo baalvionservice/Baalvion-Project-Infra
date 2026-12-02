@@ -12,6 +12,7 @@ const finance = require('../controller/mediaFinanceController');
 const reports = require('../controller/mediaReportController');
 const production = require('../controller/mediaProductionController');
 const researchTools = require('../controller/mediaResearchController');
+const researchPlans = require('../controller/mediaResearchPlanController');
 const myDay = require('../controller/mediaMyDayController');
 const network = require('../controller/mediaNetworkController');
 const portal = require('../controller/mediaPortalController');
@@ -134,6 +135,10 @@ router.get('/staff/research/channels/:id', staff('research.read'), researchTools
 router.post('/staff/research/channels/:id/remove', staff('research.manage'), researchTools.removeChannel);
 router.get('/staff/research/niches', staff('research.read'), researchTools.niches);
 router.get('/staff/research/niches/suggestions', staff('research.read'), researchTools.suggestions);
+router.get('/staff/research/users', staff('research.manage'), researchPlans.users);
+router.post('/staff/research/users/:userId/plan', staff('research.manage'), researchPlans.setPlan);
+router.post('/staff/research/users/:userId/block', staff('research.manage'), researchPlans.block);
+router.post('/staff/research/users/:userId/unblock', staff('research.manage'), researchPlans.unblock);
 router.post('/staff/research/explore', staff('research.manage'), researchTools.explore);
 router.post('/staff/research/trending', staff('research.manage'), researchTools.trending);
 router.get('/staff/research/explores', staff('research.read'), researchTools.explores);

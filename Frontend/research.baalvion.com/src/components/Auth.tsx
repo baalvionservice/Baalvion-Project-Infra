@@ -40,6 +40,7 @@ export function HeaderAuth() {
         <Link href="/account" className="btn btn-quiet">My keywords</Link>
         <Link href="/channels" className="btn btn-quiet">My channels</Link>
         <Link href="/ai" className="btn btn-quiet">AI help</Link>
+        <Link href="/plan" className="btn btn-quiet">My plan</Link>
         <button className="btn" onClick={signOut}>Log out</button>
       </span>
     );

@@ -96,8 +96,8 @@ const answer = async (req, res, { kind, q, region, language, run }) => {
 };
 
 /** A keyword exploration for a signed-in user: same saved answers, a higher limit on fresh searches. */
-exports.exploreKeywordFor = ({ q, region, language, userId }) => obtain({
-    kind: 'keyword', q: normalise(q), region, language, limitKey: `user:${userId}`, limit: 20, createdBy: `user:${userId}`,
+exports.exploreKeywordFor = async ({ q, region, language, userId }) => obtain({
+    kind: 'keyword', q: normalise(q), region, language, limitKey: `user:${userId}`, limit: (await require('../service/researchPlans').planFor(userId)).freshPerHour, createdBy: `user:${userId}`,
     run: (api) => explorer.exploreKeyword(api, { q: normalise(q), region, language }),
 });
 /** The saved keyword answer without ever spending YouTube units (used when saving). Null if none is saved. */

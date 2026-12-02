@@ -5,6 +5,7 @@ const ctrl = require('../controller/mediaResearchAccountController');
 const track = require('../controller/mediaResearchTrackController');
 const channels = require('../controller/mediaResearchChannelsController');
 const aiHelp = require('../controller/mediaResearchAiController');
+const planCtl = require('../controller/mediaResearchPlanController');
 const { authMiddleware } = require('../middleware/authMiddleware');
 
 const router = Router();
@@ -17,7 +18,10 @@ const limit = rateLimit({
 });
 
 // Every route needs a signed-in user, and works only on that user's own rows.
-router.use(limit, authMiddleware);
+router.use(limit, authMiddleware, planCtl.suspendedCheck);
+router.get('/plan', planCtl.plan);
+router.post('/billing/checkout', planCtl.checkout);
+router.post('/billing/cancel', planCtl.cancel);
 router.get('/saved', ctrl.list);
 router.post('/saved', ctrl.save);
 router.get('/saved/:id', ctrl.history);

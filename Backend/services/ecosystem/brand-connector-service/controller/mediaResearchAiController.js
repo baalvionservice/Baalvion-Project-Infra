@@ -10,7 +10,8 @@ const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
 const { handler, invalid, notFound, idOf } = require('../utils/handler');
 
-const MONTHLY_CREDITS = Number(process.env.RESEARCH_AI_MONTHLY_CREDITS) || 50;
+const plans = require('../service/researchPlans');
+const monthly = async (userId) => (await plans.planFor(userId)).aiCredits;
 const me = (req) => String(req.auth.userId);
 const parse = (schema, value) => { const p = schema.safeParse(value); if (!p.success) throw invalid(p); return p.data; };
 const verified = (req) => { if (req.auth.emailVerified !== true) throw new AppError('EMAIL_NOT_VERIFIED', 'Please verify your email address first. We sent you a link when you signed up.', 403); };
@@ -23,7 +24,8 @@ const run = async (req, feature, { system, user, check }) => {
     verified(req);
     const userId = me(req);
     if (!(await ai.enabled())) throw new AppError('UNAVAILABLE', 'The AI features are not switched on yet', 503);
-    if ((await creditsUsed(userId)) >= MONTHLY_CREDITS) throw new AppError('LIMIT', `You have used this month's ${MONTHLY_CREDITS} AI credits. They renew on the 1st.`, 403);
+    const allowance = await monthly(userId);
+    if ((await creditsUsed(userId)) >= allowance) throw new AppError('LIMIT', `You have used this month's ${allowance} AI credits. They renew on the 1st.`, 403);
     let answer;
     try { answer = await ai.complete({ system, user }); } catch (err) {
         await db.MediaResearchAiUsage.create({ user_id: userId, feature, model: ai.config().model, ok: false, credits: 0, note: String(err.message).slice(0, 200) });
@@ -37,7 +39,7 @@ const run = async (req, feature, { system, user, check }) => {
         throw new AppError('BAD_GATEWAY', 'The AI answer was not usable. Nothing was charged. Please try again.', 502);
     }
     await db.MediaResearchAiUsage.create({ user_id: userId, feature, model: answer.model, input_tokens: answer.usage.input_tokens, output_tokens: answer.usage.output_tokens, cost_usd: cost, ok: true, credits });
-    return { parsed, credits, remaining: Math.max(0, MONTHLY_CREDITS - (await creditsUsed(userId))) };
+    return { parsed, credits, remaining: Math.max(0, allowance - (await creditsUsed(userId))) };
 };
 
 const clean = (s, max) => String(s ?? '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -143,7 +145,7 @@ exports.usage = handler(async (req, res) => {
     const rows = await db.MediaResearchAiUsage.findAll({ where: { user_id: me(req) }, order: [['created_at', 'DESC']], limit: 20, raw: true });
     const used = await creditsUsed(me(req));
     return sendSuccess(req, res, {
-        enabled: await ai.enabled(), monthly_credits: MONTHLY_CREDITS, used, remaining: Math.max(0, MONTHLY_CREDITS - used),
+        enabled: await ai.enabled(), monthly_credits: await monthly(me(req)), used, remaining: Math.max(0, (await monthly(me(req))) - used),
         recent: rows.map((r) => ({ feature: r.feature, credits: r.credits, ok: r.ok, at: r.created_at })),
     });
 });

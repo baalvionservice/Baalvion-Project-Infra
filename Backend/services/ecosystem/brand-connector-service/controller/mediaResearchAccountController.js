@@ -10,7 +10,7 @@ const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
 const { handler, invalid, notFound, idOf } = require('../utils/handler');
 
-const SAVED_LIMIT = Number(process.env.RESEARCH_SAVED_LIMIT) || 50;
+const plans = require('../service/researchPlans');
 const HISTORY = 30;
 
 const me = (req) => String(req.auth.userId);
@@ -69,7 +69,7 @@ const record = async (row, answer) => {
 exports.list = handler(async (req, res) => {
     const rows = await db.MediaResearchSaved.findAll({ where: { user_id: me(req) }, order: [['created_at', 'DESC']] });
     const checks = await checksFor(rows.map((r) => r.id));
-    return sendSuccess(req, res, { limit: SAVED_LIMIT, items: rows.map((r) => present(r, checks.get(r.id) ?? [])) });
+    return sendSuccess(req, res, { limit: (await plans.planFor(me(req))).saved, items: rows.map((r) => present(r, checks.get(r.id) ?? [])) });
 });
 
 /** Saving never spends YouTube units: a saved answer is attached if there is one, otherwise the first check happens when the user asks. */
@@ -78,8 +78,9 @@ exports.save = handler(async (req, res) => {
     const { q, region, language } = parse(saveSchema, req.body);
     const key = { user_id: me(req), q: q.toLowerCase().replace(/\s+/g, ' ').trim(), region, language };
     const existing = await db.MediaResearchSaved.findOne({ where: key });
-    if (!existing && (await db.MediaResearchSaved.count({ where: { user_id: me(req) } })) >= SAVED_LIMIT) {
-        throw new AppError('LIMIT', `You can keep up to ${SAVED_LIMIT} saved keywords. Remove one to save another.`, 409);
+    const savedLimit = (await plans.planFor(me(req))).saved;
+    if (!existing && (await db.MediaResearchSaved.count({ where: { user_id: me(req) } })) >= savedLimit) {
+        throw new AppError('LIMIT', `You can keep up to ${savedLimit} saved keywords on your plan. Remove one to save another.`, 409);
     }
     const [row] = existing ? [existing] : await db.MediaResearchSaved.findOrCreate({ where: key, defaults: key });
     const answer = await pub.savedAnswerFor(key);
@@ -121,4 +122,3 @@ exports.erase = handler(async (req, res) => {
     return sendSuccess(req, res, { removed });
 });
 
-exports.SAVED_LIMIT = SAVED_LIMIT;
