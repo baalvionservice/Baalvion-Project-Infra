@@ -83,7 +83,17 @@
   /** The address that opens the person's account on the site and saves this keyword there (the site asks them to sign in first). */
   const saveLink = (base, q, region, language) => `${String(base).replace(/[/]$/, '')}/account?${new URLSearchParams({ save: normalise(q), country: region, lang: language })}`;
 
-  const api = { titleChecks, saveLink, COUNTRIES, normalise, languageFor, queryFromUrl, studioTitle, watchTitle, keywordFromTitle, short, hashtagLine, OPENING };
+  /** A connection code as typed (any case, with or without the dash), or '' if it cannot be one. Same alphabet as the server's. */
+  const cleanCode = (raw) => {
+    const c = String(raw ?? '').toUpperCase().replace(/[\s-]/g, '');
+    return /^[A-HJ-NP-Z2-9]{8}$/.test(c) ? c : '';
+  };
+  /** One line about the connected account, for the panel. */
+  const accountLine = (me) => (me ? `${me.name} · saved ${me.saved_used} of ${me.saved_limit}` : '');
+  /** True when the account is within 10% of, or at, its saved-keyword limit: the moment to mention upgrading. */
+  const nearLimit = (me) => Boolean(me) && me.saved_limit > 0 && me.saved_used >= Math.floor(me.saved_limit * 0.9);
+
+  const api = { cleanCode, accountLine, nearLimit, titleChecks, saveLink, COUNTRIES, normalise, languageFor, queryFromUrl, studioTitle, watchTitle, keywordFromTitle, short, hashtagLine, OPENING };
   root.BaalvionShared = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -55,3 +55,20 @@ test('the save link goes to the account page with the keyword, and is encoded', 
   assert.equal(url.searchParams.get('country'), 'IN');
   assert.equal(url.origin, 'https://research.baalvion.com');
 });
+
+test('connection codes are read the way the server reads them', () => {
+  assert.equal(S.cleanCode('abcd-2345'), 'ABCD2345');
+  assert.equal(S.cleanCode(' ABCD 2345 '), 'ABCD2345');
+  for (const bad of ['', 'hello', 'ABCD-234', 'ABCD-23456', 'ABCD-O123', 'ABCD-1234', null, undefined]) assert.equal(S.cleanCode(bad), '', String(bad));
+});
+
+test('the account line and the near-limit prompt use only what the server said', () => {
+  const me = { name: 'Creator Pro', saved_used: 3, saved_limit: 200 };
+  assert.equal(S.accountLine(me), 'Creator Pro · saved 3 of 200');
+  assert.equal(S.accountLine(null), '');
+  assert.equal(S.nearLimit({ saved_used: 179, saved_limit: 200 }), false);
+  assert.equal(S.nearLimit({ saved_used: 180, saved_limit: 200 }), true);
+  assert.equal(S.nearLimit({ saved_used: 2, saved_limit: 2 }), true);
+  assert.equal(S.nearLimit(null), false);
+  assert.equal(S.nearLimit({ saved_used: 0, saved_limit: 0 }), false);
+});

@@ -37,9 +37,14 @@
     .err { background: #fdf0d5; color: #8f5200; padding: 10px 12px; border-radius: 10px; }
     .link { color: #3d24c7; font-weight: 650; text-decoration: none; }
     .link:hover { text-decoration: underline; }
+    .acct { background: #f6f6fb; border: 1px solid #ececf4; border-radius: 10px; padding: 8px 10px; display: grid; gap: 6px; }
+    .acct .row { align-items: center; }
+    .acct b { flex: 1; font-size: 12.5px; }
+    .ok { color: #0b7a54; font-weight: 600; font-size: 12.5px; }
+    .btn.small { padding: 4px 9px; font-size: 12px; }
     .skeleton { height: 74px; border-radius: 12px; background: linear-gradient(90deg, #f1f1f8 25%, #e6e6f2 37%, #f1f1f8 63%); background-size: 400% 100%; animation: sh 1.4s ease infinite; }
     @keyframes sh { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
-    @media (prefers-color-scheme: dark) { .panel, .head { background: #15151f; color: #f4f4fb; border-color: #2a2a3d; } input, select, .btn { background: #1c1c2a; color: #f4f4fb; border-color: #33334f; } .tile { background: #1c1c2a; border-color: #2a2a3d; } .tile small, h4, .muted { color: #9a9ab2; } .chip { background: #231f46; color: #b6a9ff; } .pill { background: #23233a; } .x:hover { background: #23233a; } .link { color: #b6a9ff; } }
+    @media (prefers-color-scheme: dark) { .acct { background: #1c1c2a; border-color: #2a2a3d; } .ok { color: #5fd3a6; } .panel, .head { background: #15151f; color: #f4f4fb; border-color: #2a2a3d; } input, select, .btn { background: #1c1c2a; color: #f4f4fb; border-color: #33334f; } .tile { background: #1c1c2a; border-color: #2a2a3d; } .tile small, h4, .muted { color: #9a9ab2; } .chip { background: #231f46; color: #b6a9ff; } .pill { background: #23233a; } .x:hover { background: #23233a; } .link { color: #b6a9ff; } }
   `;
 
   const el = (tag, props, ...kids) => {
@@ -69,7 +74,7 @@
     const host = el('div', { id: 'baalvion-research-root' });
     const root = host.attachShadow({ mode: 'open' });
     root.append(el('style', { textContent: CSS }));
-    const state = { open: false, region: 'US', q: '', status: 'idle', data: null, message: '' };
+    const state = { open: false, region: 'US', q: '', status: 'idle', data: null, message: '', acct: { status: 'idle', me: null, ideas: null, notice: '', entering: false, busy: false, error: '' }, saved: { status: 'idle', message: '' } };
 
     const stored = chrome.storage && chrome.storage.sync ? chrome.storage.sync.get('region') : Promise.resolve({});
     Promise.resolve(stored).then((v) => { if (v && S.COUNTRIES.some((c) => c[0] === v.region)) { state.region = v.region; render(); } }).catch(() => {});
@@ -77,11 +82,96 @@
     async function check() {
       const q = S.normalise(state.q);
       if (q.length < 2) { state.status = 'error'; state.message = 'Type a keyword of at least two letters.'; render(); return; }
-      state.status = 'loading'; render();
+      state.status = 'loading'; state.saved = { status: 'idle', message: '' }; render();
       const answer = await chrome.runtime.sendMessage({ type: 'explore', q, region: state.region, language: S.languageFor(state.region) });
       if (!answer || !answer.ok) { state.status = 'error'; state.message = (answer && answer.message) || 'Something went wrong.'; }
       else { state.status = 'done'; state.data = answer.data; }
       render();
+    }
+
+    /** Asks the background for the connected account. With no connection nothing is sent anywhere. */
+    async function loadAccount() {
+      state.acct.status = 'loading'; render();
+      const answer = await chrome.runtime.sendMessage({ type: 'account' }).catch(() => null);
+      if (answer && answer.ok && answer.data) { state.acct.me = answer.data.me; state.acct.ideas = answer.data.suggestions; state.acct.notice = ''; }
+      else { state.acct.me = null; state.acct.ideas = null; state.acct.notice = (answer && (answer.notice || (!answer.ok && answer.message))) || ''; }
+      state.acct.status = 'ready'; render();
+    }
+    async function connect(code) {
+      state.acct.busy = true; state.acct.error = ''; render();
+      const answer = await chrome.runtime.sendMessage({ type: 'connect', code }).catch(() => null);
+      state.acct.busy = false;
+      if (answer && answer.ok && answer.data) { state.acct.me = answer.data.me; state.acct.ideas = answer.data.suggestions; state.acct.entering = false; state.acct.notice = ''; }
+      else state.acct.error = (answer && answer.message) || 'Could not connect. Please try again.';
+      render();
+    }
+    async function disconnect() {
+      await chrome.runtime.sendMessage({ type: 'disconnect' }).catch(() => null);
+      state.acct = { status: 'ready', me: null, ideas: null, notice: 'Disconnected. This browser can no longer reach your account.', entering: false, busy: false, error: '' };
+      state.saved = { status: 'idle', message: '' }; render();
+    }
+    async function saveToAccount(d) {
+      state.saved = { status: 'busy', message: '' }; render();
+      const answer = await chrome.runtime.sendMessage({ type: 'save', q: d.q, region: d.region, language: d.language }).catch(() => null);
+      if (answer && answer.ok) {
+        state.saved = { status: 'done', message: 'Saved to your account.' };
+        loadAccount();
+      } else if (answer && answer.signedOut) { state.saved = { status: 'error', message: 'This browser is disconnected. Connect it again.' }; state.acct.me = null; render(); }
+      else state.saved = { status: answer && answer.limit ? 'limit' : 'error', message: (answer && answer.message) || 'Could not save.' };
+      render();
+    }
+
+    /** Connect box, or the connected account with its plan and what is left. Everything is set as text. */
+    function accountBlock() {
+      const a = state.acct;
+      if (a.status === 'loading' && !a.me) return el('div', { className: 'muted', textContent: 'Checking your account…' });
+      if (a.me) {
+        const near = S.nearLimit(a.me);
+        const out = el('div', { className: 'acct' },
+          el('div', { className: 'row' }, el('b', { textContent: S.accountLine(a.me) }), (() => { const b = el('button', { className: 'btn small', type: 'button', textContent: 'Disconnect' }); b.addEventListener('click', disconnect); return b; })()),
+          a.me.verified ? null : el('div', { className: 'muted', textContent: 'Verify your email on the site to save keywords.' }),
+          near ? el('a', { className: 'link', href: a.me.upgrade_url, target: '_blank', rel: 'noopener noreferrer', textContent: a.me.plan === 'free' ? 'Almost full: see paid plans ↗' : 'Almost full: change plan ↗' }) : null);
+        return out;
+      }
+      if (a.entering) {
+        const input = el('input', { type: 'text', placeholder: 'ABCD-2345', maxLength: 12, ariaLabel: 'Connection code', autocomplete: 'off' });
+        const go = el('button', { className: 'btn primary', type: 'button', textContent: a.busy ? 'Connecting…' : 'Connect', disabled: a.busy });
+        const submit = () => connect(S.cleanCode(input.value) || input.value);
+        go.addEventListener('click', submit);
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+        return el('div', { className: 'acct' },
+          el('div', { className: 'row' }, input, go),
+          a.error ? el('div', { className: 'err', role: 'alert', textContent: a.error }) : null,
+          el('a', { className: 'link', href: `${BAALVION_CONFIG.siteBase}/extension`, target: '_blank', rel: 'noopener noreferrer', textContent: 'Get a code from your account ↗' }));
+      }
+      const open = el('button', { className: 'btn small', type: 'button', textContent: 'Connect account' });
+      open.addEventListener('click', () => { state.acct.entering = true; render(); });
+      return el('div', { className: 'acct' }, el('div', { className: 'row' }, el('b', { textContent: 'Save keywords to your account' }), open), a.notice ? el('div', { className: 'muted', textContent: a.notice }) : null);
+    }
+
+    /** Ideas from the person's own saved keywords. Choosing one only fills the box; nothing is sent until Check. */
+    function ideasBlock() {
+      const ideas = state.acct.ideas;
+      if (!ideas || !ideas.best_openings || !ideas.best_openings.length) return null;
+      return el('div', {}, el('h4', { textContent: 'Your best openings (from your saved keywords)' }),
+        el('div', { className: 'chips' }, ...ideas.best_openings.map((i) => {
+          const chip = el('button', { className: 'chip', type: 'button', textContent: `${i.q} · ${i.score}${i.change > 0 ? ' ↑' : ''}`, style: 'border:0;cursor:pointer' });
+          chip.addEventListener('click', () => { state.q = i.q; state.region = i.region; render(); });
+          return chip;
+        })),
+        ideas.needing_a_fresh_check > 0 ? el('div', { className: 'muted', textContent: `${ideas.needing_a_fresh_check} saved ${ideas.needing_a_fresh_check === 1 ? 'keyword has' : 'keywords have'} not been checked this week.` }) : null,
+        el('div', { className: 'muted', textContent: ideas.note }));
+    }
+
+    function saveBlock(d) {
+      const a = state.acct;
+      if (!a.me) return el('a', { className: 'link', href: S.saveLink(BAALVION_CONFIG.siteBase, d.q, d.region, d.language), target: '_blank', rel: 'noopener noreferrer', textContent: 'Save this keyword to my account ↗' });
+      const btn = el('button', { className: 'btn', type: 'button', textContent: state.saved.status === 'busy' ? 'Saving…' : 'Save to my account', disabled: state.saved.status === 'busy' || state.saved.status === 'done' });
+      btn.addEventListener('click', () => saveToAccount(d));
+      return el('div', {}, btn,
+        state.saved.status === 'done' ? el('div', { className: 'ok', textContent: state.saved.message }) : null,
+        state.saved.status === 'error' ? el('div', { className: 'err', role: 'alert', textContent: state.saved.message }) : null,
+        state.saved.status === 'limit' ? el('div', { className: 'err', role: 'alert' }, state.saved.message, ' ', el('a', { className: 'link', href: a.me.upgrade_url, target: '_blank', rel: 'noopener noreferrer', textContent: 'See plans ↗' })) : null);
     }
 
     function copyButton(label, text) {
@@ -107,7 +197,7 @@
           ? el('div', {}, el('h4', { textContent: 'When winners posted' }), el('div', { textContent: `${d.times.days.map((x) => x.day).join(' · ')} — ${d.times.hours.map((h) => `${String(h.hour).padStart(2, '0')}:00`).join(' · ')}` }), el('div', { className: 'muted', textContent: d.times.note }))
           : el('div', { className: 'muted', textContent: (d.times && d.times.note) || '' }),
         el('div', { className: 'muted', textContent: d.note }),
-        el('a', { className: 'link', href: S.saveLink(BAALVION_CONFIG.siteBase, d.q, d.region, d.language), target: '_blank', rel: 'noopener noreferrer', textContent: 'Save this keyword to my account ↗' }),
+        saveBlock(d),
         el('a', { className: 'link', href: link, target: '_blank', rel: 'noopener noreferrer', textContent: 'Open the full report ↗' }),
       ];
     }
@@ -141,8 +231,10 @@
       close.addEventListener('click', () => api.close());
 
       const body = [
+        accountBlock(),
         el('div', { className: 'row' }, input, go),
         select,
+        state.status === 'idle' ? ideasBlock() : null,
         state.status === 'loading' ? el('div', { className: 'skeleton' }) : null,
         state.status === 'error' ? el('div', { className: 'err', role: 'alert', textContent: state.message }) : null,
         state.status === 'done' && state.data ? result(state.data) : null,
@@ -158,12 +250,13 @@
       open(q) {
         if (typeof q === 'string' && q) state.q = q; else if (!state.q) state.q = (prefill && prefill()) || '';
         state.open = true; render();
+        if (state.acct.status === 'idle') loadAccount();
       },
       close() { state.open = false; render(); },
       toggle() { state.open ? api.close() : api.open(); },
       setSuggestion(q) { if (!state.open) state.q = q; },
       /** Opens with a keyword and checks it straight away. */
-      check(q) { state.q = q; state.open = true; check(); },
+      check(q) { state.q = q; state.open = true; check(); if (state.acct.status === 'idle') loadAccount(); },
     };
     render();
     return api;

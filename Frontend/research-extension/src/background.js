@@ -27,9 +27,66 @@ async function explore({ q, region, language }) {
   }
 }
 
+// ---- the connected account ----
+// The device token lives only in this worker's storage; page scripts never see it. It is sent only to the Baalvion Research address,
+// only when the person presses something (open the panel while connected, save, connect, disconnect). Nothing runs in the background.
+const TOKEN_KEY = 'deviceToken';
+const getToken = async () => (await chrome.storage.local.get(TOKEN_KEY))[TOKEN_KEY] || '';
+const setToken = (token) => (token ? chrome.storage.local.set({ [TOKEN_KEY]: token }) : chrome.storage.local.remove(TOKEN_KEY));
+
+async function account(method, path, body, { auth = true } = {}) {
+  const token = auth ? await getToken() : '';
+  if (auth && !token) return { ok: false, signedOut: true };
+  try {
+    const res = await fetch(`${BAALVION_CONFIG.apiBase}${path}`, {
+      method, credentials: 'omit',
+      headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const json = await res.json().catch(() => null);
+    if (res.status === 401 && auth) { await setToken(''); return { ok: false, signedOut: true, message: 'This browser was disconnected. Connect it again.' }; }
+    if (!res.ok || !json || !json.success) {
+      const error = (json && json.error) || {};
+      return { ok: false, message: error.message || 'Something went wrong. Please try again.', code: error.code, limit: error.code === 'LIMIT' };
+    }
+    return { ok: true, data: json.data };
+  } catch {
+    return { ok: false, message: 'Could not reach Baalvion Research. Check your connection and try again.' };
+  }
+}
+
+const handlers = {
+  explore,
+  // The summary shown when the panel opens. Without a token nothing is sent anywhere.
+  async account() {
+    if (!(await getToken())) return { ok: true, data: null };
+    const [me, ideas] = await Promise.all([account('GET', '/api/ext/me'), account('GET', '/api/ext/suggestions')]);
+    if (!me.ok) return me.signedOut ? { ok: true, data: null, notice: me.message } : me;
+    return { ok: true, data: { me: me.data, suggestions: ideas.ok ? ideas.data : null } };
+  },
+  async connect({ code }) {
+    const clean = String(code || '').toUpperCase().replace(/[\s-]/g, '');
+    if (!/^[A-HJ-NP-Z2-9]{8}$/.test(clean)) return { ok: false, message: 'That does not look like a code. It has 8 letters and numbers, like ABCD-2345.' };
+    const got = await account('POST', '/api/research/extension/redeem', { code: clean, label: 'Browser extension' }, { auth: false });
+    if (!got.ok) return got;
+    await setToken(got.data.token);
+    return handlers.account();
+  },
+  async save({ q, region, language }) {
+    if (!valid({ q, region, language })) return { ok: false, message: 'Type a keyword of at least two letters.' };
+    const got = await account('POST', '/api/ext/saved', { q, region, language });
+    return got.ok ? { ok: true, data: got.data } : got;
+  },
+  async disconnect() {
+    await account('POST', '/api/ext/disconnect', {}); // tell the server; the token is forgotten here either way
+    await setToken('');
+    return { ok: true };
+  },
+};
+
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  if (sender.id !== chrome.runtime.id || !message || message.type !== 'explore') return false;
-  explore(message).then(reply);
+  if (sender.id !== chrome.runtime.id || !message || !Object.prototype.hasOwnProperty.call(handlers, message.type)) return false;
+  handlers[message.type](message).then(reply);
   return true;
 });
 
