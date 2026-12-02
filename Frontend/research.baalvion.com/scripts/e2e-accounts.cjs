@@ -39,9 +39,9 @@ function latestLink(email) {
     await page.waitForURL(/\/login/, { timeout: 20000 });
     check('a signed-out visitor is sent to log in', true);
 
-    // Without Google keys on the service, no Google button is offered.
-    await page.waitForTimeout(800);
-    check('no Google button while Google is not set up', (await page.getByText('Continue with Google').count()) === 0);
+    // The button follows what the sign-in service says. With the Google keys loaded it is offered.
+    await page.getByRole('link', { name: 'Continue with Google' }).waitFor({ timeout: 20000 });
+    check('the Google button is offered because the sign-in service has Google keys', true);
 
     // Sign up.
     await page.goto(`${base}/signup?next=%2Fexplore%3Fq%3Dhow%2Bto%2Bstop%2Boverspending%26country%3DUS%26lang%3Den`);
@@ -132,17 +132,17 @@ function latestLink(email) {
 
     // Google: the button follows what the service says, points at the right place, and failures are explained.
     const google = await context.newPage();
-    await google.route('**/auth-bff/oauth-providers', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, data: { google: true } }) }));
     await google.goto(`${base}/login?next=%2Faccount`);
     const button = google.getByRole('link', { name: 'Continue with Google' });
     await button.waitFor({ timeout: 20000 });
     const href = await button.getAttribute('href');
     check('the Google button goes to the sign-in start with this site as the return address', href.startsWith('/auth-bff/auth/oauth/google/start?') && href.includes('app=http%3A%2F%2Flocalhost%3A3045') && href.includes('returnTo=%2Faccount'));
     await google.screenshot({ path: path.join(out, 'acct-3-google-button.png') });
-    // The start address works through the site and the sign-in service refuses cleanly while Google is not configured.
+    // The start address works through the site and sends the browser to Google's own sign-in with PKCE and state.
     const start = await context.request.get(`${base}${href}`, { maxRedirects: 0 });
     const where = start.headers().location || '';
-    check('the start address reaches the sign-in service and reports "not configured" cleanly', start.status() === 302 && where.includes('oauth_error=provider_not_configured') && where.startsWith(base));
+    const asked = where ? new URL(where) : null;
+    check('the start address sends the browser to Google with the right client and PKCE', start.status() === 302 && asked && asked.origin === 'https://accounts.google.com' && asked.searchParams.get('scope') === 'openid email profile' && Boolean(asked.searchParams.get('code_challenge')) && Boolean(asked.searchParams.get('state')));
     await google.goto(`${base}/login?oauth_error=provider_not_configured`);
     await google.getByText('Google sign-in is not set up yet.').waitFor({ timeout: 20000 });
     check('a Google problem is explained on the login page', true);
