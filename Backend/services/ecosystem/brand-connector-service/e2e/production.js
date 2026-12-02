@@ -37,6 +37,21 @@ const { token, call, expect, check, done } = require('./lib');
   const june = expect('other month', await call(reader, 'GET', `${base}/calendar?month=2027-06`), 200);
   check('not in June', !june.some((p) => p.id === made.id));
   expect('bad month', await call(reader, 'GET', `${base}/calendar?month=2027-13`), 400);
+
+  // What needs scheduling: a video in Review is ready; one booked within two weeks is upcoming.
+  const toSchedule = `${base}/to-schedule`;
+  expect('schedule list needs a login', await call(null, 'GET', toSchedule), 401);
+  expect('schedule list needs access', await call(nobody, 'GET', toSchedule), 403);
+  const waiting = expect('video in review', await call(crew, 'POST', base, { title: 'Waiting to be scheduled', kind: 'video', priority: 'high' }), 201);
+  expect('move to review', await call(crew, 'PATCH', `${base}/${waiting.id}`, { status: 'review' }), 200);
+  const soon = expect('video booked soon', await call(crew, 'POST', base, { title: 'Booked this week', kind: 'video' }), 201);
+  expect('book it', await call(crew, 'PATCH', `${base}/${soon.id}`, { status: 'scheduled', publish_at: new Date(Date.now() + 2 * 86_400_000).toISOString() }), 200);
+  const queue = expect('schedule list', await call(reader, 'GET', toSchedule), 200);
+  check('review video is ready', queue.ready.some((p) => p.id === waiting.id));
+  check('booked video is upcoming', queue.upcoming.some((p) => p.id === soon.id));
+  check('booked video is not ready', !queue.ready.some((p) => p.id === soon.id));
+  check('far-off video is not upcoming', !queue.upcoming.some((p) => p.id === made.id));
+  check('lists are arrays', Array.isArray(queue.awaiting_approval) && Array.isArray(queue.channels));
   check('people list', expect('people', await call(crew, 'GET', `${base}/people`), 200).some((p) => p.id === member.id));
 
   expect('publish', await call(crew, 'PATCH', `${base}/${made.id}`, { status: 'published', published_url: 'https://example.com/v' }), 200);

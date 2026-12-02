@@ -151,6 +151,51 @@ exports.calendar = handler(async (req, res) => {
     return sendSuccess(req, res, await describe(rows));
 });
 
+const UPCOMING_DAYS = 14;
+const GAP_DAYS = 7;
+const DAY_MS = 86_400_000;
+const PRIORITY = { high: 0, normal: 1, low: 2 };
+
+/**
+ * What the team needs to schedule: videos in Review that can be scheduled now, company videos
+ * still waiting for approval, what is already booked, and which channels have nothing booked soon.
+ * Read-only, so anyone who may see production may see it.
+ */
+exports.toSchedule = handler(async (req, res) => {
+    const now = new Date();
+    const horizon = new Date(now.getTime() + UPCOMING_DAYS * DAY_MS);
+    const [inReview, booked, channels] = await Promise.all([
+        db.MediaProduction.findAll({ where: { status: 'review' }, order: [['due_date', 'ASC NULLS LAST'], ['id', 'ASC']], limit: BOARD_LIMIT }),
+        db.MediaProduction.findAll({
+            where: { status: 'scheduled', publish_at: { [Op.gte]: now, [Op.lt]: horizon } },
+            order: [['publish_at', 'ASC'], ['id', 'ASC']],
+            limit: BOARD_LIMIT,
+        }),
+        db.MediaCompanyChannel.findAll({ where: { active: true }, order: [['name', 'ASC']] }),
+    ]);
+    // High priority first, then the nearest deadline (already the database order).
+    const review = (await describe(inReview)).sort((a, b) => (PRIORITY[a.priority] ?? 1) - (PRIORITY[b.priority] ?? 1));
+    const upcoming = await describe(booked);
+    // Only company videos need an approval; a creator's video is ready as soon as it is in Review.
+    const needsApproval = (p) => p.company_channel_id && !p.approved_at;
+    const gapEnd = now.getTime() + GAP_DAYS * DAY_MS;
+    return sendSuccess(req, res, {
+        ready: review.filter((p) => !needsApproval(p)),
+        awaiting_approval: review.filter(needsApproval),
+        upcoming,
+        channels: channels.map((c) => {
+            const next = upcoming.filter((p) => p.company_channel_id === c.id);
+            return {
+                id: c.id,
+                name: c.name,
+                next_publish_at: next[0]?.publish_at ?? null,
+                booked_this_week: next.filter((p) => new Date(p.publish_at).getTime() < gapEnd).length,
+                waiting: review.filter((p) => p.company_channel_id === c.id).length,
+            };
+        }),
+    });
+});
+
 exports.people = handler(async (req, res) => {
     const rows = await db.StaffMember.findAll({ where: { active: true }, attributes: ['id', 'display_name'], order: [['display_name', 'ASC']] });
     return sendSuccess(req, res, rows);

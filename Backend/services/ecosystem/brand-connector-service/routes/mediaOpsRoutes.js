@@ -114,7 +114,8 @@ router.post('/staff/productions', staff('production.manage'), production.create)
 router.post('/staff/productions/bulk', staff('production.manage'), production.bulk);
 router.get('/staff/productions/board', staff('production.read'), production.board);
 router.get('/staff/productions/calendar', staff('production.read'), production.calendar);
-router.get('/staff/productions/people', staff('production.read'), production.people);
+router.get('/staff/productions/to-schedule', staff('production.read'), production.toSchedule);
+router.get('/staff/productions/people',staff('production.read'), production.people);
 router.patch('/staff/production-tasks/:id', staff('production.manage'), production.updateTask);
 router.get('/staff/productions/:id', staff('production.read'), production.read);
 router.patch('/staff/productions/:id', staff('production.manage'), production.update);
