@@ -107,8 +107,19 @@
           ? el('div', {}, el('h4', { textContent: 'When winners posted' }), el('div', { textContent: `${d.times.days.map((x) => x.day).join(' · ')} — ${d.times.hours.map((h) => `${String(h.hour).padStart(2, '0')}:00`).join(' · ')}` }), el('div', { className: 'muted', textContent: d.times.note }))
           : el('div', { className: 'muted', textContent: (d.times && d.times.note) || '' }),
         el('div', { className: 'muted', textContent: d.note }),
+        el('a', { className: 'link', href: S.saveLink(BAALVION_CONFIG.siteBase, d.q, d.region, d.language), target: '_blank', rel: 'noopener noreferrer', textContent: 'Save this keyword to my account ↗' }),
         el('a', { className: 'link', href: link, target: '_blank', rel: 'noopener noreferrer', textContent: 'Open the full report ↗' }),
       ];
+    }
+
+    /** In Studio: checks on the title currently typed. Read and judged on this computer; nothing is sent. */
+    function titleBlock() {
+      const title = S.studioTitle(document);
+      const checks = S.titleChecks(title, state.q);
+      if (!checks.length) return null;
+      return el('div', {}, el('h4', { textContent: 'Title check (on your computer)' }),
+        ...checks.map((c) => el('div', { style: 'margin:4px 0' }, el('b', { textContent: `${c.ok ? '✓' : '!'} ${c.label}`, style: `color:${c.ok ? '#0b7a54' : '#8f5200'}` }), el('div', { className: 'muted', textContent: c.detail }))),
+        el('div', { className: 'muted', textContent: 'Good habits, not ranking rules. Nobody outside YouTube knows exactly how it ranks.' }));
     }
 
     function render() {
@@ -135,6 +146,7 @@
         state.status === 'loading' ? el('div', { className: 'skeleton' }) : null,
         state.status === 'error' ? el('div', { className: 'err', role: 'alert', textContent: state.message }) : null,
         state.status === 'done' && state.data ? result(state.data) : null,
+        context === 'studio' ? titleBlock() : null,
         state.status === 'idle' ? el('div', { className: 'muted', textContent: context === 'studio' ? 'The title you type is read on your computer only to suggest a keyword. Only the keyword you press Check on is sent.' : 'Only the keyword you press Check on is sent to Baalvion Research.' }) : null,
       ];
       root.append(el('div', { className: 'panel', role: 'dialog', ariaLabel: 'Baalvion Research' }, el('div', { className: 'head' }, el('b', { textContent: 'Baalvion Research' }), close), el('div', { className: 'body' }, ...body)));

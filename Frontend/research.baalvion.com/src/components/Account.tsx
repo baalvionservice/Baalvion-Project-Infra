@@ -100,7 +100,16 @@ export function Account() {
 
   useEffect(() => {
     if (status === 'out') router.replace('/login?next=%2Faccount');
-    if (status === 'in') load();
+    if (status === 'in') {
+      // The browser extension sends people here with ?save=keyword to add it to their list.
+      const p = new URLSearchParams(window.location.search);
+      const q = p.get('save');
+      if (q) {
+        window.history.replaceState(null, '', '/account');
+        authed('/api/account/saved', { method: 'POST', body: JSON.stringify({ q, region: p.get('country') ?? 'US', language: p.get('lang') ?? 'en' }) })
+          .catch((err) => setError(err instanceof Error ? err.message : 'Could not save that keyword.')).finally(load);
+      } else load();
+    }
   }, [status, router, load]);
 
   async function act(id: number, work: () => Promise<unknown>) {

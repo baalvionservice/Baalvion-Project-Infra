@@ -36,3 +36,22 @@ test('countries give their search language, and hashtags are tidy', () => {
   assert.equal(S.short(1500000), '1.5M');
   assert.equal(S.short(null), '—');
 });
+
+test('title checks say what was seen, and stay quiet on an empty title', () => {
+  assert.deepEqual(S.titleChecks('', 'x'), []);
+  const good = S.titleChecks('How to stop overspending without a strict budget', 'stop overspending');
+  assert.ok(good.every((c) => c.ok), JSON.stringify(good));
+  const bad = S.titleChecks('BUY THIS NOW!!! THE BEST EVER THING YOU WILL SEE TODAY IN YOUR WHOLE LIFE, GUARANTEED OR YOUR MONEY BACK AND MORE, NO QUESTIONS ASKED AT ALL, EVER, PROMISE!!!', 'budget');
+  const labels = bad.filter((c) => !c.ok).map((c) => c.label);
+  assert.ok(labels.includes('Too long') && labels.includes('Keyword missing') && labels.includes('Mostly capitals') && labels.includes('Many ! or ?'), labels.join());
+  assert.ok(S.titleChecks('Short', 'short').some((c) => c.label === 'Short title'));
+  assert.ok(S.titleChecks('A rather long opening before we reach the budget topic itself', 'budget').some((c) => c.label === 'Keyword late in the title'));
+});
+
+test('the save link goes to the account page with the keyword, and is encoded', () => {
+  const url = new URL(S.saveLink('https://research.baalvion.com/', 'a&b=c d', 'IN', 'en'));
+  assert.equal(url.pathname, '/account');
+  assert.equal(url.searchParams.get('save'), 'a&b=c d');
+  assert.equal(url.searchParams.get('country'), 'IN');
+  assert.equal(url.origin, 'https://research.baalvion.com');
+});

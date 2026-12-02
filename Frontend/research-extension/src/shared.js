@@ -47,7 +47,43 @@
   const hashtagLine = (tags, max = 10) => [...new Set((tags || []).map((t) => String(t.tag).replace(/\s+/g, '')))].slice(0, max).map((t) => `#${t}`).join(' ');
   const OPENING = { good: ['Good opening', '#0b7a54'], possible: ['Possible opening', '#8f5200'], hard: ['Hard to break into', '#b02a22'] };
 
-  const api = { COUNTRIES, normalise, languageFor, queryFromUrl, studioTitle, watchTitle, keywordFromTitle, short, hashtagLine, OPENING };
+  /**
+   * Plain checks on a title, computed on the person's computer only. These are well-known good habits, not ranking rules:
+   * nobody outside YouTube knows how it ranks, so each line says what was seen and why it can help.
+   */
+  function titleChecks(title, keyword) {
+    // Titles may be up to 100 characters, longer than a keyword, so they are not cut to keyword length here.
+    const t = String(title ?? '').replace(/\s+/g, ' ').trim();
+    if (t.length < 2) return [];
+    const kw = normalise(keyword).toLowerCase();
+    const lower = t.toLowerCase();
+    const letters = t.replace(/[^A-Za-z]/g, '');
+    const upper = letters.length >= 8 && letters.replace(/[^A-Z]/g, '').length / letters.length > 0.6;
+    const at = kw ? lower.indexOf(kw) : -1;
+    const out = [];
+    out.push(t.length > 100
+      ? { ok: false, label: 'Too long', detail: `${t.length} characters; YouTube allows 100 at most.` }
+      : t.length > 70
+        ? { ok: false, label: 'Long title', detail: `${t.length} characters. Long titles are often cut off in search and on phones; around 40–70 reads fully.` }
+        : t.length < 25
+          ? { ok: false, label: 'Short title', detail: `${t.length} characters. There is room to say more about what the viewer gets.` }
+          : { ok: true, label: 'Good length', detail: `${t.length} characters.` });
+    if (kw) {
+      out.push(at === -1
+        ? { ok: false, label: 'Keyword missing', detail: `"${kw}" does not appear in the title. Viewers searching for it look for those words.` }
+        : at <= Math.max(20, Math.floor(t.length / 2))
+          ? { ok: true, label: 'Keyword near the start', detail: 'Words at the front are the most likely to be seen if the title is cut off.' }
+          : { ok: false, label: 'Keyword late in the title', detail: 'It may be cut off in search. Consider moving it nearer the start.' });
+    }
+    out.push(upper ? { ok: false, label: 'Mostly capitals', detail: 'Long runs of capitals are harder to read and can look like spam.' } : { ok: true, label: 'Normal capitals', detail: 'Easy to read.' });
+    out.push((t.match(/[!?]/g) || []).length > 2 ? { ok: false, label: 'Many ! or ?', detail: 'More than two can look like clickbait.' } : { ok: true, label: 'Calm punctuation', detail: 'Nothing that looks like clickbait.' });
+    return out;
+  }
+
+  /** The address that opens the person's account on the site and saves this keyword there (the site asks them to sign in first). */
+  const saveLink = (base, q, region, language) => `${String(base).replace(/[/]$/, '')}/account?${new URLSearchParams({ save: normalise(q), country: region, lang: language })}`;
+
+  const api = { titleChecks, saveLink, COUNTRIES, normalise, languageFor, queryFromUrl, studioTitle, watchTitle, keywordFromTitle, short, hashtagLine, OPENING };
   root.BaalvionShared = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
