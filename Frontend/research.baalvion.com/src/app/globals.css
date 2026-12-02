@@ -280,3 +280,10 @@ td a { font-weight: 560; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Accounts */
+.auth-card { width: min(460px, 100%); padding: 36px; }
+.form-grid { display: grid; gap: 16px; margin-top: 24px; }
+.form-grid label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.form-grid label.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; color: var(--muted); }
+.form-grid label.check input { margin-top: 4px; }

@@ -16,8 +16,10 @@ RUN pnpm install --no-frozen-lockfile
 # next.config bakes rewrite targets and NEXT_PUBLIC_* at build time, so they are build arguments.
 ARG BRAND_API_URL
 ARG SITE_URL
+ARG AUTH_PROXY_TARGET
 ENV BRAND_API_URL=$BRAND_API_URL \
-    SITE_URL=$SITE_URL
+    SITE_URL=$SITE_URL \
+    AUTH_PROXY_TARGET=$AUTH_PROXY_TARGET
 ENV NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production
 COPY --from=pruner /app/out/full/ ./
 COPY tsconfig.base.json ./tsconfig.base.json

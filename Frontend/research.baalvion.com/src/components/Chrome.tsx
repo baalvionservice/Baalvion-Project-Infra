@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { site } from '@/config/site';
+import { HeaderAuth } from './Auth';
 import { Icon, LogoMark } from './Icon';
 
 const NAV = [
@@ -18,12 +19,13 @@ export function Header() {
           {NAV.map((n) => <Link key={n.href} href={n.href}>{n.label}</Link>)}
         </nav>
         <span className="grow" />
-        <Link href="/explore" className="btn btn-primary cta-desktop">Try it free</Link>
+        <span className="cta-desktop"><HeaderAuth /></span>
         <details className="menu">
           <summary aria-label="Open menu"><Icon name="menu" /></summary>
           <div className="menu-panel">
             {NAV.map((n) => <Link key={n.href} href={n.href}>{n.label}</Link>)}
-            <Link href="/explore" className="btn btn-primary" style={{ marginTop: 6 }}>Try it free</Link>
+            <Link href="/signup" className="btn btn-primary" style={{ marginTop: 6 }}>Sign up free</Link>
+            <Link href="/login">Log in</Link>
           </div>
         </details>
       </div>

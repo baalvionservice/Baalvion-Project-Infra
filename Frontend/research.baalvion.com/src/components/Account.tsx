@@ -1,0 +1,135 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
+import { authed } from '@/lib/auth';
+import { countryByCode } from '@/lib/countries';
+import { short } from '@/lib/format';
+import { useAuth } from './Auth';
+import { Icon } from './Icon';
+
+export interface Saved {
+  id: number;
+  q: string;
+  region: string;
+  language: string;
+  checked_at: string | null;
+  score: number | null;
+  small_wins: number | null;
+  median_views: number | null;
+  change: number | null;
+}
+interface List { limit: number; items: Saved[] }
+
+const ago = (at: string | null) => {
+  if (!at) return 'not checked yet';
+  const days = Math.floor((Date.now() - new Date(at).getTime()) / 86_400_000);
+  return days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`;
+};
+
+export function SaveButton({ q, region, language }: { q: string; region: string; language: string }) {
+  const { status } = useAuth();
+  const [state, setState] = useState<'idle' | 'busy' | 'saved'>('idle');
+  const [error, setError] = useState('');
+  if (status === 'loading') return null;
+  if (status === 'out') {
+    const next = typeof window === 'undefined' ? '/account' : window.location.pathname + window.location.search;
+    return <Link href={`/signup?next=${encodeURIComponent(next)}`} className="btn">Sign up free to save</Link>;
+  }
+  async function save() {
+    setState('busy'); setError('');
+    try { await authed('/api/account/saved', { method: 'POST', body: JSON.stringify({ q, region, language }) }); setState('saved'); }
+    catch (err) { setError(err instanceof Error ? err.message : 'Could not save'); setState('idle'); }
+  }
+  return (
+    <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+      {state === 'saved'
+        ? <><span className="ok"><Icon name="check" size={18} />Saved</span><Link href="/account" className="btn btn-quiet">View my keywords</Link></>
+        : <button className="btn" onClick={save} disabled={state === 'busy'}>{state === 'busy' ? 'Saving…' : 'Save this keyword'}</button>}
+      {error && <span role="alert" className="note" style={{ color: 'var(--bad)' }}>{error}</span>}
+    </span>
+  );
+}
+
+export function Account() {
+  const router = useRouter();
+  const { status, email, signOut } = useAuth();
+  const [list, setList] = useState<List | null>(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState<number | 'all' | null>(null);
+
+  const load = useCallback(async () => {
+    try { setList(await authed<List>('/api/account/saved')); setError(''); }
+    catch (err) { setError(err instanceof Error ? err.message : 'Could not load your keywords.'); }
+  }, []);
+
+  useEffect(() => {
+    if (status === 'out') router.replace('/login?next=%2Faccount');
+    if (status === 'in') load();
+  }, [status, router, load]);
+
+  async function act(id: number, work: () => Promise<unknown>) {
+    setBusy(id); setError('');
+    try { await work(); await load(); } catch (err) { setError(err instanceof Error ? err.message : 'That did not work.'); } finally { setBusy(null); }
+  }
+  const recheck = (s: Saved) => act(s.id, () => authed(`/api/account/saved/${s.id}/check`, { method: 'POST', body: '{}' }));
+  const remove = (s: Saved) => act(s.id, () => authed(`/api/account/saved/${s.id}/remove`, { method: 'POST', body: '{}' }));
+  async function eraseAll() {
+    if (!window.confirm('Delete all your saved keywords and their history? This cannot be undone.')) return;
+    setBusy('all'); setError('');
+    try { await authed('/api/account/erase', { method: 'POST', body: '{}' }); await load(); } catch (err) { setError(err instanceof Error ? err.message : 'That did not work.'); } finally { setBusy(null); }
+  }
+
+  if (status !== 'in') return <div className="wrap page-top" style={{ minHeight: '60vh' }}><div className="skeleton" style={{ height: 120, marginTop: 40 }} /></div>;
+
+  return (
+    <div className="wrap page-top" style={{ paddingBottom: 96, minHeight: '65vh' }}>
+      <span className="kicker">Your account</span>
+      <h1 style={{ fontSize: 'clamp(30px, 4.5vw, 46px)', marginTop: 10, letterSpacing: '-0.04em' }}>My keywords</h1>
+      <p style={{ marginTop: 12, color: 'var(--muted)' }}>Signed in as {email ?? 'your account'}. {list ? `${list.items.length} of ${list.limit} saved.` : ''}</p>
+      <p style={{ marginTop: 18 }}><Link href="/explore" className="btn btn-primary">Explore a new keyword</Link></p>
+
+      {error && <p role="alert" className="alert bad" style={{ marginTop: 20 }}>{error}</p>}
+
+      {list && list.items.length === 0 && (
+        <div className="card" style={{ marginTop: 32, textAlign: 'center', padding: 48 }}>
+          <h2 style={{ fontSize: 24 }}>No saved keywords yet</h2>
+          <p style={{ marginTop: 10 }}>Search a keyword and press “Save this keyword”. Re-check it later to see whether the opening is growing or closing.</p>
+        </div>
+      )}
+
+      {list && list.items.length > 0 && (
+        <div className="table-wrap" style={{ marginTop: 28 }}>
+          <table>
+            <thead><tr><th>Keyword</th><th>Country</th><th className="num">Opportunity</th><th className="num">Change</th><th className="num">Typical views</th><th>Last checked</th><th /></tr></thead>
+            <tbody>
+              {list.items.map((s) => (
+                <tr key={s.id}>
+                  <td><Link href={`/explore?${new URLSearchParams({ q: s.q, country: s.region, lang: s.language })}`}>{s.q}</Link></td>
+                  <td>{countryByCode(s.region)?.name ?? s.region}</td>
+                  <td className="num">{s.score === null ? '—' : `${s.score}/100`}</td>
+                  <td className="num" style={{ color: s.change === null || s.change === 0 ? 'var(--muted)' : s.change > 0 ? 'var(--good)' : 'var(--bad)' }}>
+                    {s.change === null ? '—' : s.change === 0 ? 'no change' : `${s.change > 0 ? '▲' : '▼'} ${Math.abs(s.change)}`}
+                  </td>
+                  <td className="num">{short(s.median_views)}</td>
+                  <td>{ago(s.checked_at)}</td>
+                  <td style={{ whiteSpace: 'nowrap' }}>
+                    <button className="btn" disabled={busy === s.id} onClick={() => recheck(s)}>{busy === s.id ? 'Checking…' : s.score === null ? 'Check' : 'Re-check'}</button>{' '}
+                    <button className="btn btn-quiet" disabled={busy === s.id} onClick={() => remove(s)} aria-label={`Remove ${s.q}`}>Remove</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <div style={{ marginTop: 64, paddingTop: 24, borderTop: '1px solid var(--line)', display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+        <button className="btn" onClick={signOut}>Log out</button>
+        <button className="btn" onClick={eraseAll} disabled={busy === 'all' || !list?.items.length}>Delete all my saved keywords</button>
+      </div>
+      <p className="note" style={{ marginTop: 14 }}>A check can use a little of the daily YouTube allowance when nobody has searched that keyword recently.</p>
+    </div>
+  );
+}

@@ -63,8 +63,8 @@ Priority: **L** = launch-critical, **E** = expansion. Status: Done, Partial, Ope
 
 | ID | Module | Status | Pri | Needs (backend / frontend / DB / external) | Acceptance |
 |---|---|---|---|---|---|
-| RS-001 | Accounts for the research site | Open → built this milestone | L | Backend: use existing auth-service; site: sign-up, login, refresh, logout / DB: none (uses auth) / Ext: SMTP for verification emails | A visitor signs up, logs in, stays logged in after reload, logs out; protected routes refuse anonymous calls |
-| RS-002 | Saved keywords with history | Open → built this milestone | L | Backend: saved + checks endpoints, per-user limits / site: save, list, re-check, delete / DB: migration 014 | Save from a result, see it in the account, re-check adds a history point, other users cannot see it, erase removes everything |
+| RS-001 | Accounts for the research site | **Done (milestone 1)**, see caveats below | L | Backend: use existing auth-service; site: sign-up, login, refresh, logout / DB: none (uses auth) / Ext: SMTP for verification emails | A visitor signs up, logs in, stays logged in after reload, logs out; protected routes refuse anonymous calls |
+| RS-002 | Saved keywords with history | **Done (milestone 1)** | L | Backend: saved + checks endpoints, per-user limits / site: save, list, re-check, delete / DB: migration 014 | Save from a result, see it in the account, re-check adds a history point, other users cannot see it, erase removes everything |
 | RS-003 | Keyword intelligence v2: change over time, related keywords from our own data | Open | L | Backend: trend from saved history, related terms from tags/titles / site: trend badges / DB: uses RS-002 | A saved keyword shows score change; related list is built only from real result data |
 | RS-004 | Competitor tracking for customers | Open | L | Backend: per-user tracked channels, plan limits / site: tracker page / DB: per-user tables / reuse snapshot code | A user tracks N channels per plan; data refreshed by jobs within quota |
 | RS-005 | Outlier discovery feed | Open | L | Backend: scheduled niche scans, outlier ranking / site: feed / DB: outliers table | Feed per niche and country; every item links to the real video and shows views vs channel size |
@@ -95,3 +95,7 @@ Google OAuth app verification and a quota extension; a Chrome Web Store develope
 
 ## 6. Rules followed
 No duplicate features; the shared auth-service and the ai-service wallet are reused; nothing estimated is shown as verified YouTube data; nothing is deployed or pushed without authorization.
+
+## 7. Milestone 1 result (accounts and saved keywords)
+Done and verified in a real browser against the real shared sign-in service: sign-up (with password and terms checks), log-in, session surviving a reload, log-out, a closed account page for visitors, saving from a result, the account list with score and change, re-check, remove, delete-all, wrong-password refusal. Backend tests prove users cannot see each other's keywords and that a limit and deletion work.
+**Caveats / still open:** (1) email verification and the sign-up policy of the *live* sign-in service must be checked; locally sign-up logs in at once. (2) Accounts with two-step sign-in are refused on this site for now. (3) Google sign-in is not wired on this site. (4) The only plan limit so far is 50 saved keywords; real plan limits come with RS-015. (5) Not deployed; needs migrations 011 to 014 and the sign-in forwarding address () at build time.

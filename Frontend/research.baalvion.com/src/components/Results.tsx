@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ApiProblem, explore, type Exploration } from '@/lib/api';
 import { countryByCode } from '@/lib/countries';
 import { ageText, hourText, plural, short } from '@/lib/format';
 import { Icon } from './Icon';
 import { CopyButton } from './CopyButton';
+import { SaveButton } from './Account';
 
 const OPENING = { good: ['Good opening', 'good'], possible: ['Possible opening', 'warn'], hard: ['Hard to break into', 'bad'] } as const;
 const RING = { good: 'var(--good)', possible: 'var(--warn)', hard: 'var(--bad)' } as const;
@@ -25,7 +26,7 @@ export function Ring({ score, tone }: { score: number; tone: keyof typeof RING }
 }
 
 /** `sample` is the labelled example on the home page: no links to videos, no copy buttons. */
-export function ResultView({ r, as: Heading = 'h1', sample = false }: { r: Exploration; as?: 'h1' | 'h2'; sample?: boolean }) {
+export function ResultView({ r, as: Heading = 'h1', sample = false, actions }: { r: Exploration; as?: 'h1' | 'h2'; sample?: boolean; actions?: ReactNode }) {
   const [label, tone] = OPENING[r.opening];
   const hashtags = [...new Set(r.tags.map((t) => t.tag.replace(/\s+/g, '')))].slice(0, 10).map((t) => `#${t}`).join(' ');
   const country = countryByCode(r.region)?.name ?? r.region;
@@ -41,7 +42,7 @@ export function ResultView({ r, as: Heading = 'h1', sample = false }: { r: Explo
             <span className="note">{sample ? `Checked ${new Date(r.taken_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : r.cached ? `Saved result from ${ageText(r.age_minutes)}` : 'Checked just now'}</span>
           </p>
         </div>
-        {!sample && <CopyButton text="" label="Copy link to this result" icon="link" />}
+        {!sample && <span style={{ display: 'inline-flex', gap: 10, flexWrap: 'wrap' }}>{actions}<CopyButton text="" label="Copy link to this result" icon="link" /></span>}
       </div>
       <p className="note" style={{ marginTop: 14 }}>
         The score is our own rule of thumb from 0 to 100, not a YouTube number. It rises when small channels already win this keyword and falls when large channels own the top.
@@ -146,5 +147,5 @@ export function Results({ q, region, language }: { q: string; region: string; la
 
   if (state.status === 'loading') return <Loading />;
   if (state.status === 'error') return <Problem error={state.error} retry={() => setAttempt((n) => n + 1)} />;
-  return <ResultView r={state.data} />;
+  return <ResultView r={state.data} actions={<SaveButton q={q} region={region} language={language} />} />;
 }

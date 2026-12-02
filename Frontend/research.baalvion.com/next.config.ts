@@ -5,6 +5,7 @@ const isDev = process.env.NODE_ENV !== 'production';
 
 // Local service by default, so a developer machine can never reach production by accident.
 const brandTarget = process.env.BRAND_API_URL || 'http://localhost:3006';
+const authTarget = process.env.AUTH_PROXY_TARGET || 'http://localhost:3001/v1/auth';
 
 const securityHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },
@@ -37,7 +38,11 @@ const nextConfig: NextConfig = {
   compress: true,
   async rewrites() {
     // The browser only ever talks to this site; the service address stays on the server.
-    return [{ source: '/api/research/:path*', destination: `${brandTarget}/api/v1/media/public/research/:path*` }];
+    return [
+      { source: '/api/research/:path*', destination: `${brandTarget}/api/v1/media/public/research/:path*` },
+      { source: '/api/account/:path*', destination: `${brandTarget}/api/v1/media/me/research/:path*` },
+      { source: '/auth-bff/:path*', destination: `${authTarget}/:path*` },
+    ];
   },
   async headers() {
     return [
