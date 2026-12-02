@@ -23,7 +23,7 @@ const MAX_IP_ATTEMPTS    = config.security.ipRateLimit    || 20;
 const MAX_EMAIL_ATTEMPTS = config.security.emailRateLimit || 10;
 
 // Sites that want their own name in account emails. Everyone else keeps the group name.
-const ACCOUNT_NAMES = { 'brand-connector': 'Baalvion Media' };
+const ACCOUNT_NAMES = { 'brand-connector': 'Baalvion Media', research: 'Baalvion Research' };
 const accountName = (brand) => ACCOUNT_NAMES[brand] || 'Baalvion';
 
 // ── Session enrichment (Phase 2) ────────────────────────────────────────────────

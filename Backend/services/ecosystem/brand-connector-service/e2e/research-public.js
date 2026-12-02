@@ -37,6 +37,15 @@ const fake = http.createServer((req, res) => {
   check('and says why in plain words', /capacity/.test(third.error?.message ?? ''));
   check('saved answers still work when the share is used up', expect('saved again', await explore('budget tips'), 200).cached === true);
 
+  // With no quota extension, new lookups run out on busy days. An older saved answer is then served, clearly labelled, instead of an error.
+  const db = require('../models');
+  await db.MediaResearchExplore.update({ explored_at: new Date(Date.now() - 3 * 86_400_000) }, { where: { q: 'budget tips' } });
+  const older = expect('an older saved answer while new lookups are paused', await explore('budget tips'), 200);
+  check('it is labelled as older', older.stale === true && older.cached === true && older.age_minutes > 24 * 60);
+  check('a normal saved answer is not labelled older', expect('a recent one', await explore('saving money'), 200).stale === false);
+  await db.MediaResearchExplore.update({ explored_at: new Date(Date.now() - 9 * 86_400_000) }, { where: { q: 'budget tips' } });
+  expect('a week-old answer is too old to serve', await explore('budget tips'), 503);
+
   // The team's own allowance is untouched by the public share running out.
   const boss = token('boss', ['super_admin']);
   expect('add manager', await call(boss, 'POST', '/staff', { user_id: 'pb1', display_name: 'Manager', role: 'creator_manager' }), 201);
@@ -63,5 +72,6 @@ const fake = http.createServer((req, res) => {
   check('a known address gets the same answer', joined.joined === true && known.joined === true && Object.keys(joined).join() === Object.keys(known).join());
 
   fake.close();
+  await db.sequelize.close();
   done();
 })();

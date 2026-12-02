@@ -98,7 +98,7 @@ export default function CreatorDashboard() {
           </h1>
           <p className="text-slate-500 mt-1 flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-            Your profile is visible to 1,500+ brands.
+            Your creator dashboard.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">

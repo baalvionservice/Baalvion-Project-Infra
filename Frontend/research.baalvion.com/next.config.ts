@@ -41,6 +41,7 @@ const nextConfig: NextConfig = {
     return [
       { source: '/api/research/:path*', destination: `${brandTarget}/api/v1/media/public/research/:path*` },
       { source: '/api/account/:path*', destination: `${brandTarget}/api/v1/media/me/research/:path*` },
+      { source: '/auth-bff/auth/:path*', destination: `${authTarget}/:path*` },
       { source: '/auth-bff/:path*', destination: `${authTarget}/:path*` },
     ];
   },

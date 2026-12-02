@@ -8,6 +8,7 @@ import { countryByCode } from '@/lib/countries';
 import { short } from '@/lib/format';
 import { useAuth } from './Auth';
 import { Icon } from './Icon';
+import { VerifyNotice } from './VerifyNotice';
 
 export interface Saved {
   id: number;
@@ -29,7 +30,7 @@ const ago = (at: string | null) => {
 };
 
 export function SaveButton({ q, region, language }: { q: string; region: string; language: string }) {
-  const { status } = useAuth();
+  const { status, verified } = useAuth();
   const [state, setState] = useState<'idle' | 'busy' | 'saved'>('idle');
   const [error, setError] = useState('');
   if (status === 'loading') return null;
@@ -37,6 +38,7 @@ export function SaveButton({ q, region, language }: { q: string; region: string;
     const next = typeof window === 'undefined' ? '/account' : window.location.pathname + window.location.search;
     return <Link href={`/signup?next=${encodeURIComponent(next)}`} className="btn">Sign up free to save</Link>;
   }
+  if (!verified) return <span className="note">Verify your email to save keywords. <Link href="/account">How</Link></span>;
   async function save() {
     setState('busy'); setError('');
     try { await authed('/api/account/saved', { method: 'POST', body: JSON.stringify({ q, region, language }) }); setState('saved'); }
@@ -90,6 +92,7 @@ export function Account() {
       <p style={{ marginTop: 12, color: 'var(--muted)' }}>Signed in as {email ?? 'your account'}. {list ? `${list.items.length} of ${list.limit} saved.` : ''}</p>
       <p style={{ marginTop: 18 }}><Link href="/explore" className="btn btn-primary">Explore a new keyword</Link></p>
 
+      <VerifyNotice />
       {error && <p role="alert" className="alert bad" style={{ marginTop: 20 }}>{error}</p>}
 
       {list && list.items.length === 0 && (

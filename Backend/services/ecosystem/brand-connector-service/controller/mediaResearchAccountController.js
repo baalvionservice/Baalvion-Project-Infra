@@ -11,6 +11,10 @@ const SAVED_LIMIT = Number(process.env.RESEARCH_SAVED_LIMIT) || 50;
 const HISTORY = 30;
 
 const me = (req) => String(req.auth.userId);
+// Saving and checking use the shared YouTube allowance, so they need a verified email. Reading and removing do not.
+const verified = (req) => {
+    if (req.auth.emailVerified !== true) throw new AppError('EMAIL_NOT_VERIFIED', 'Please verify your email address first. We sent you a link when you signed up.', 403);
+};
 const parse = (schema, value) => {
     const parsed = schema.safeParse(value);
     if (!parsed.success) throw invalid(parsed);
@@ -67,6 +71,7 @@ exports.list = handler(async (req, res) => {
 
 /** Saving never spends YouTube units: a saved answer is attached if there is one, otherwise the first check happens when the user asks. */
 exports.save = handler(async (req, res) => {
+    verified(req);
     const { q, region, language } = parse(saveSchema, req.body);
     const key = { user_id: me(req), q: q.toLowerCase().replace(/\s+/g, ' ').trim(), region, language };
     const existing = await db.MediaResearchSaved.findOne({ where: key });
@@ -81,6 +86,7 @@ exports.save = handler(async (req, res) => {
 });
 
 exports.check = handler(async (req, res) => {
+    verified(req);
     const row = await find(req);
     const answer = await pub.exploreKeywordFor({ q: row.q, region: row.region, language: row.language, userId: me(req) });
     await record(row, answer);

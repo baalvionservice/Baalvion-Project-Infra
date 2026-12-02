@@ -20,6 +20,10 @@ export default function Privacy() {
       <h2>If you create an account</h2>
       <p>An account is optional. We store your email address, an optional name, and your password in a protected (hashed) form, in Baalvion’s shared sign-in service, which also serves other Baalvion products. We also store the keywords you save, the country and language you chose, and the score and typical views each time you re-check one, so we can show how it changes. To stay signed in we set a sign-in cookie that is necessary for the account to work; it is not used for advertising or tracking. You can delete every saved keyword and its history yourself from the My keywords page. To close the account itself, write to <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> from the address you signed up with.</p>
 
+      <h2>Sign in with Google</h2>
+      <p>If you choose “Continue with Google”, Google tells us your name and verified email address, and nothing else. We use them only to create or open your account. Google does not tell us your password, and we do not read your YouTube account or channel through sign-in. If we ever ask to connect a YouTube channel (for example to show your own analytics), that is a separate request with its own screen, and we will explain what we read and why before you agree.</p>
+      <p>{site.name}’s use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener noreferrer" target="_blank">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+
       <h2>What we do not do</h2>
       <ul>
         <li>We do not set advertising or analytics cookies, and we do not track you across other sites. The only cookie is the sign-in cookie, and only if you log in.</li>

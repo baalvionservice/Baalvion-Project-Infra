@@ -51,6 +51,15 @@ const trendingSchema = z.object({
 
 const busy = () => new AppError('BUSY', 'We are at capacity for new keywords right now. Keywords other people searched are still instant; please try again later.', 503);
 
+// With no quota extension, new lookups run out on busy days. An older saved answer, clearly labelled, is better than an error.
+const STALE_DAYS = 7;
+const staleFor = async ({ kind, q, region, language }) => {
+    const kept = await db.MediaResearchExplore.findOne({
+        where: { kind, q, region, language, explored_at: { [Op.gte]: new Date(Date.now() - STALE_DAYS * 86_400_000) } }, order: [['explored_at', 'DESC']],
+    });
+    return kept ? { cached: true, stale: true, age_minutes: Math.round((Date.now() - kept.explored_at.getTime()) / 60_000), result: kept.result } : null;
+};
+
 /**
  * The saved answer if there is a recent one, otherwise a fresh one from YouTube using the public share of the daily allowance.
  * `limitKey` is who is counted for the per-hour limit on fresh searches (an address, or a signed-in user with a higher limit).
@@ -61,21 +70,29 @@ const obtain = async ({ kind, q, region, language, run, limitKey, limit, created
     const kept = await db.MediaResearchExplore.findOne({ where: { kind, q, region, language, explored_at: { [Op.gte]: since } }, order: [['explored_at', 'DESC']] });
     if (kept) return { cached: true, age_minutes: Math.round((Date.now() - kept.explored_at.getTime()) / 60_000), result: kept.result };
     if (!research.enabled()) throw new AppError('UNAVAILABLE', 'Research is not switched on yet', 503);
-    if (!allowFresh(limitKey, Date.now(), limit)) throw new AppError('RATE_LIMITED', 'You have searched a lot of new keywords this hour. Please try again a little later.', 429);
+    if (!allowFresh(limitKey, Date.now(), limit)) {
+        const older = await staleFor({ kind, q, region, language });
+        if (older) return older;
+        throw new AppError('RATE_LIMITED', 'You have searched a lot of new keywords this hour. Please try again a little later.', 429);
+    }
     let result;
     try {
         result = await run(research.makeApi(db, { scope: 'public' }));
     } catch (err) {
-        if (err.code === 'QUOTA') throw busy();
+        if (err.code === 'QUOTA') {
+            const older = await staleFor({ kind, q, region, language });
+            if (older) return older;
+            throw busy();
+        }
         throw err;
     }
     await db.MediaResearchExplore.create({ kind, q, region, language, explored_at: new Date(result.taken_at), score: result.score ?? null, result, created_by: createdBy });
-    return { cached: false, age_minutes: 0, result };
+    return { cached: false, stale: false, age_minutes: 0, result };
 };
 
 const answer = async (req, res, { kind, q, region, language, run }) => {
-    const { cached, age_minutes: age, result } = await obtain({ kind, q, region, language, run, limitKey: req.ip });
-    return sendSuccess(req, res, { cached, age_minutes: age, ...result });
+    const { cached, stale = false, age_minutes: age, result } = await obtain({ kind, q, region, language, run, limitKey: req.ip });
+    return sendSuccess(req, res, { cached, stale, age_minutes: age, ...result });
 };
 
 /** A keyword exploration for a signed-in user: same saved answers, a higher limit on fresh searches. */

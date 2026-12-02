@@ -4,9 +4,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { login, register, safeNext } from '@/lib/auth';
+import { useAuth } from './Auth';
+import { GoogleButton } from './GoogleButton';
 
 export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
   const router = useRouter();
+  const { reload } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const signup = mode === 'signup';
@@ -26,7 +29,11 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
     try {
       if (signup) await register(email, password, String(form.get('name') ?? '').trim() || undefined);
       else await login(email, password);
-      router.push(safeNext(new URLSearchParams(window.location.search).get('next')));
+      // The page we go to may need the session at once, so wait until the header and pages know about it.
+      await reload();
+      // A new account goes to its own page first, where the "check your email" notice is, then on to where they were going.
+      const next = safeNext(new URLSearchParams(window.location.search).get('next'));
+      router.push(signup ? `/account?${new URLSearchParams({ welcome: '1', next })}` : next);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Please try again.');
       setBusy(false);
@@ -37,6 +44,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
     <form className="card auth-card" onSubmit={submit} noValidate>
       <h1 style={{ fontSize: 30 }}>{signup ? 'Create your free account' : 'Welcome back'}</h1>
       <p style={{ marginTop: 8 }}>{signup ? 'Save keywords, see how they change, and pick up where you left off.' : 'Log in to see your saved keywords.'}</p>
+      <GoogleButton />
       <div className="form-grid">
         {signup && <label>Name (optional)<input className="input" name="name" autoComplete="name" maxLength={120} /></label>}
         <label>Email<input className="input" name="email" type="email" autoComplete="email" required /></label>

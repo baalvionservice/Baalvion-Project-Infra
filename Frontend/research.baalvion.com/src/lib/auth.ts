@@ -66,13 +66,22 @@ export async function authed<T = unknown>(path: string, init?: RequestInit): Pro
   }
 }
 
-export async function currentEmail(): Promise<string | null> {
+export interface Me { email: string | null; verified: boolean }
+
+export async function currentUser(): Promise<Me> {
   try {
-    const me = await authed<{ email?: string; user?: { email?: string } }>('/auth-bff/me');
-    return me.email ?? me.user?.email ?? null;
+    const me = await authed<{ email?: string; emailVerified?: boolean; user?: { email?: string; emailVerified?: boolean } }>('/auth-bff/me');
+    const u = me.user ?? me;
+    return { email: u.email ?? null, verified: u.emailVerified === true };
   } catch {
-    return null;
+    return { email: null, verified: false };
   }
 }
+
+/** Confirms the link from the verification email. */
+export const verifyEmail = (token: string) => raw('/auth-bff/verify-email', { method: 'POST', body: JSON.stringify({ token }) });
+
+/** Asks for a new verification link. The answer is the same whether or not the address has an account. */
+export const resendVerification = (email: string) => raw('/auth-bff/resend-verification', { method: 'POST', body: JSON.stringify({ email }) });
 
 export { safeNext } from './safe-next';

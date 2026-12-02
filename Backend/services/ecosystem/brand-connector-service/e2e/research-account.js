@@ -28,6 +28,14 @@ const fake = http.createServer((req, res) => {
   expect('no sign-in', await call(null, 'GET', `${base}/saved`), 401);
   expect('no sign-in to save', await call(null, 'POST', `${base}/saved`, keyword), 401);
 
+  // An account whose email is not verified yet may look but not spend the shared allowance.
+  const carl = token('carl', ['member'], { email_verified: false });
+  expect('unverified may list', await call(carl, 'GET', `${base}/saved`), 200);
+  const unverified = await call(carl, 'POST', `${base}/saved`, keyword);
+  expect('unverified cannot save', unverified, 403);
+  check('and is told to verify', /verify your email/i.test(unverified.error?.message ?? '') && unverified.error?.code === 'EMAIL_NOT_VERIFIED');
+  expect('unverified cannot check', await call(carl, 'POST', `${base}/saved/1/check`, {}), 403);
+
   // Saving never spends YouTube units, and says nothing about a score until a check has happened.
   const saved = expect('save', await call(anna, 'POST', `${base}/saved`, keyword), 201);
   check('saved without a score yet', saved.q === 'budget tips' && saved.score === null && saved.change === null);
