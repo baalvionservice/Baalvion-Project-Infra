@@ -31,8 +31,13 @@ Frontend/*
 !Frontend/marketunderworld.com
 !Frontend/media.baalvion.com
 !Frontend/media-admin.baalvion.com
+!Frontend/research.baalvion.com
 !Frontend/newaiskillsteam.baalvion.com
 !Frontend/proxy.baalvionstack.com
+Frontend/research.baalvion.com/node_modules
+Frontend/research.baalvion.com/.next
+Frontend/research.baalvion.com/.turbo
+Frontend/research.baalvion.com/shots
 Frontend/about.baalvion.com/node_modules
 Frontend/about.baalvion.com/.next
 Frontend/about.baalvion.com/.turbo
