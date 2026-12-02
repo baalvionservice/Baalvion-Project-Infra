@@ -52,6 +52,8 @@ export function Footer() {
             <h4>Company</h4>
             <ul>
               <li><Link href="/about">About</Link></li>
+              <li><a href="https://jobs.baalvion.com" rel="noopener noreferrer">Careers</a></li>
+              <li><Link href="/methodology">Methodology</Link></li>
               <li><Link href="/faq">FAQ</Link></li>
               <li><a href={`mailto:${site.contactEmail}`}>Contact</a></li>
             </ul>

@@ -7,10 +7,10 @@ export const site = {
     'Find what to make next. See who ranks for any keyword in any country, which hashtags the winners use, when they posted, and whether a small channel has a real chance. Free, with official YouTube data.',
   // Set SITE_URL when building. The default is only for local work.
   url: (process.env.SITE_URL || 'http://localhost:3045').replace(/\/$/, ''),
-  company: 'Baalvion',
+  company: 'Baalvion Industries Private Limited',
   companyUrl: 'https://baalvion.com',
   // Must be a mailbox that is read. Set SITE_CONTACT_EMAIL when building.
-  contactEmail: process.env.SITE_CONTACT_EMAIL || 'contact@baalvion.com',
+  contactEmail: process.env.SITE_CONTACT_EMAIL || 'careers@baalvion.com',
   lastUpdated: '1 December 2026',
 } as const;
 
