@@ -71,3 +71,20 @@ research.baalvion.com, www.research.baalvion.com {
 2. SSH access for me, or you run the commands.
 3. Is the login service deployed from a compose file in this repo, or elsewhere? (I need its location to roll it.)
 4. Keep `www.research.baalvion.com` (redirect) or drop it.
+
+---
+
+## 7. Release record (2026-12-02): DONE
+
+| Step | Result |
+|---|---|
+| Backup | One `pg_dump -n brand` (12 KB, 53 tables) at `/opt/baalvion/backups/` and a copy in `Credentials/../Backups/`. No scheduled backups were added. |
+| Migrations | 010–018 tested on a throwaway copy, then applied to live: `brand` tables 53 → 70 (16 research tables). |
+| Login service | Overlay image `baalvion-backend:identity-research1` (6 files from main on top of the running image; rollback tag `baalvion-backend:rollback-before-research-20261202`). Only `app-identity` was recreated. Healthy in 20 s; SES configured; `FRONTEND_URL_RESEARCH` and `OAUTH_GATEWAY_APP_ORIGINS` added to `/opt/baalvion/stack/.env`. |
+| Media service / admin | Rolled to `release-5e17dfcff` (rollback tags `rollback-before-research-20261202`). |
+| Research site | New container `baalvion-media-research-1` on port 3045. |
+| Proxy | `research.baalvion.com` block added to `/opt/baalvion/stack/caddy/Caddyfile` (`Caddyfile.before-research` kept); certificate issued; `www.research` redirects. |
+| Settings | `/opt/baalvion/stack/media.env` (previous copy `media.env.before-research`): YouTube key, `RESEARCH_TOKEN_KEY` (copy in Credentials/Server), quotas, vault URL. |
+| Smoke test | Site and 11 pages answer; real YouTube search works and repeats come from the saved answer; sign-up returns 201, account tagged `research`, SES reports the verification email sent; all 36 hosts on the server still answer. |
+
+Still off (safe): paid plans (no Razorpay plan ids / live keys), AI help (no Anthropic key), Google channel connection (no client id on the server yet; verification pending), scheduled refresh (`RESEARCH_AUTO=false`), the Chrome extension (store review).
