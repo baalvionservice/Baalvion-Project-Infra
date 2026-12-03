@@ -45,6 +45,12 @@ const SOURCE_ROOTS = ['Backend', 'Frontend', 'deploy', 'docker'];
 const dockerfiles = SOURCE_ROOTS.flatMap((r) => findDockerfiles(join(ROOT, r)));
 const findings = [];
 
+// Third-party applications built here that require their own Node line. Keyed by repo path, so
+// `--fix` cannot silently move them onto ours. Their turbo pins are still checked.
+const OWN_NODE_IMAGE = new Set([
+  'deploy/consolidated/nodebb/Dockerfile', // NodeBB v3 forum, pinned upstream release on Node 20
+]);
+
 for (const path of dockerfiles) {
   const rel = relative(ROOT, path);
   let text = readFileSync(path, 'utf8');
@@ -60,7 +66,7 @@ for (const path of dockerfiles) {
 
   for (const match of nodeMatches) {
     const tag = match[1];
-    if (tag !== canonicalNode) {
+    if (tag !== canonicalNode && !OWN_NODE_IMAGE.has(rel.replaceAll('\\', '/'))) {
       findings.push({ file: rel, kind: 'node-base-image', found: tag, expected: canonicalNode });
       if (FIX) {
         text = text.replace(`FROM node:${tag}${match[2]}`, `FROM node:${canonicalNode}${match[2]}`);
