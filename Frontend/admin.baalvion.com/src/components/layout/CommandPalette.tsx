@@ -148,10 +148,13 @@ export default function CommandPalette() {
       <DialogContent className="p-0 max-w-2xl overflow-hidden gap-0">
         <Command
           shouldFilter={true}
+          // Every typed word has to appear. Matching scattered letters offered unrelated pages.
+          filter={(value, typed) => (typed.toLowerCase().split(' ').every((word) => value.toLowerCase().includes(word)) ? 1 : 0)}
           className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input]]:h-13 [&_[cmdk-item]]:px-3 [&_[cmdk-item]]:py-2.5 [&_[cmdk-item]_svg]:h-4 [&_[cmdk-item]_svg]:w-4"
         >
           {/* Search bar */}
-          <div className="flex items-center border-b px-3 gap-2">
+          {/* The right-hand space is for the dialog's own close button. */}
+          <div className="flex items-center border-b pl-3 pr-12 gap-2">
             <Search className="h-4 w-4 shrink-0 opacity-50" />
             <Command.Input
               value={search}
@@ -165,9 +168,6 @@ export default function CommandPalette() {
                   {downServices} down
                 </Badge>
               )}
-              <kbd className="hidden sm:inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground">
-                ESC
-              </kbd>
             </div>
           </div>
 
