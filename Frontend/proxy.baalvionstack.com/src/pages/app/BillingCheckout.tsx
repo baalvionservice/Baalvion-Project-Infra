@@ -64,7 +64,7 @@ const typeIcon = (slug: string) => {
   return <Globe className="w-5 h-5" />;
 };
 
-type ResultType = "success" | "failure" | "error" | "bank_pending" | "wire_submitted";
+type ResultType = "success" | "failure" | "error" | "confirming" | "bank_pending" | "wire_submitted";
 
 export default function BillingCheckout() {
   const navigate = useNavigate();
@@ -148,39 +148,26 @@ export default function BillingCheckout() {
     } catch { /* download will fall back to the client-side summary */ }
   };
 
-  // Activate the subscription server-side (trial → active) and refresh entitlements.
-  // We only show "Payment Successful" when the backend confirms an ACTIVE
-  // subscription — never on a swallowed error (a customer must not see success
-  // while getting nothing).
-  const activateAndFinish = async (paymentRef?: string) => {
-    if (!selectedPlan) return;
-    try {
-      if (isPayg) {
-        // PAYG: add the prepaid credit, keyed to the settled payment id so the server can't
-        // double-credit (this client call + the provider webhook net exactly one top-up).
-        const res = await billingApi.buyCredit(creditAmount, paymentRef);
-        queryClient.invalidateQueries({ queryKey: ["billing"] });
-        if (res && typeof res.balanceUsd === "number") {
-          setResult("success");
-        } else {
-          setErrorMessage("Your payment was captured but credit could not be added. Please contact support.");
-          setResult("failure");
-        }
-        return;
-      }
-      const sub = await billingApi.activate(selectedPlan.slug, total, interval);
-      queryClient.invalidateQueries({ queryKey: ["billing"] });
-      if ((sub as { status?: string } | null)?.status === "active") {
-        await captureLatestInvoice();
-        setResult("success");
-      } else {
-        setErrorMessage("Your payment was captured but the plan could not be activated. Please contact support — you have not been charged twice.");
-        setResult("failure");
-      }
-    } catch (e: unknown) {
-      setErrorMessage(e instanceof Error ? e.message : "Could not complete your purchase. Please contact support.");
-      setResult("failure");
+  // The server activates the plan or adds credit only when the payment company confirms the payment,
+  // so wait for that. Success is never shown before the server reports the payment as applied.
+  const confirmAndFinish = async (paymentRef?: string) => {
+    if (!paymentRef) {
+      setResult("confirming");
+      return;
     }
+    for (let attempt = 0; attempt < 30; attempt++) {
+      try {
+        if ((await billingApi.getPaymentStatus(paymentRef)).applied) {
+          queryClient.invalidateQueries({ queryKey: ["billing"] });
+          if (!isPayg) await captureLatestInvoice();
+          setResult("success");
+          return;
+        }
+      } catch { /* a passing network error: try again */ }
+      await new Promise((resolve) => window.setTimeout(resolve, 2000));
+    }
+    setErrorMessage(paymentRef);
+    setResult("confirming");
   };
 
   const handlePay = async () => {
@@ -248,7 +235,7 @@ export default function BillingCheckout() {
         if (import.meta.env.DEV) paid = true;
         else throw e;
       }
-      if (paid) await activateAndFinish(paymentRef);
+      if (paid) await confirmAndFinish(paymentRef);
     } catch (e: unknown) {
       setErrorMessage(e instanceof Error ? e.message : "Could not start checkout");
       setResult("failure");
@@ -322,6 +309,20 @@ Thank you for your business!
                   <div className="flex gap-3 justify-center pt-2">
                     <Button variant="outline" onClick={handleDownloadInvoice}>Download Invoice</Button>
                     <Button onClick={() => navigate("/app")}>Go to Dashboard</Button>
+                  </div>
+                </>
+              )}
+              {result === "confirming" && (
+                <>
+                  <Clock className="w-16 h-16 text-primary mx-auto" />
+                  <h2 className="text-2xl font-bold">Waiting for confirmation</h2>
+                  <p className="text-muted-foreground">
+                    Your account updates as soon as the payment company confirms this payment. Please do not pay again.
+                    If nothing changes within an hour, contact support{errorMessage ? ` and quote ${errorMessage}` : ""}.
+                  </p>
+                  <div className="flex gap-3 justify-center pt-2">
+                    <Button onClick={() => navigate("/app/billing")}>View Billing</Button>
+                    <Button variant="outline" onClick={() => navigate("/app")}>Go to Dashboard</Button>
                   </div>
                 </>
               )}

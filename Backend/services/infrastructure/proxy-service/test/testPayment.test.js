@@ -28,6 +28,7 @@ test('the signed webhook for a test payment is recorded and grants nothing', asy
         '../service/billingService': forbidden,
         '../service/logger': { info() {}, warn() {}, error() {} },
         '../service/cmsVault': { getSecret: async () => 'unit-secret' },
+        '../service/razorpayOrder': { fetchOrder: async () => ({ amount: 100, currency: 'INR', notes: { websiteSlug: 'proxy-baalvionstack', kind: 'test', testOrgId: 'o1' } }) },
         '../service/webhookDedup': {
             claimEvent: async (...a) => { recorded.push(a); return { fresh: true }; },
             markApplied: async (...a) => { recorded.push(a); },
@@ -39,7 +40,7 @@ test('the signed webhook for a test payment is recorded and grants nothing', asy
     let razorpayWebhook;
     try { ({ razorpayWebhook } = require('../controller/billingWebhookController')); } finally { Module._load = load; }
 
-    const body = Buffer.from(JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: 'pay_unit000001', amount: 100, currency: 'INR', notes: { kind: 'test', testOrgId: 'o1' } } } } }));
+    const body = Buffer.from(JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: 'pay_unit000001', order_id: 'order_unit000001', amount: 100, currency: 'INR', notes: [] } } } }));
     const send = async (signature) => {
         const res = { code: 0, body: null, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } };
         await razorpayWebhook({ body, headers: { 'x-razorpay-signature': signature } }, res);

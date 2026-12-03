@@ -87,6 +87,18 @@ router.get('/test-payment/:paymentId', authMiddleware, async (req, res) => {
     }
 });
 
+// GET /v1/billing/payment-status/:paymentId — has this payment been applied to the caller's account?
+router.get('/payment-status/:paymentId', authMiddleware, async (req, res) => {
+    const paymentId = String(req.params.paymentId);
+    if (!/^pay_[A-Za-z0-9]{6,40}$/.test(paymentId)) return res.status(400).json({ error: { code: 'VALIDATION', message: 'invalid payment id' } });
+    try {
+        return res.json({ applied: await webhookDedup.isPaymentApplied('razorpay', paymentId, req.auth.orgId) });
+    } catch (e) {
+        logger.error('[billing] payment status failed:', e.message);
+        return res.status(500).json({ error: { code: 'INTERNAL', message: 'could not read status' } });
+    }
+});
+
 // POST /v1/billing/checkout — create a gateway payment intent for an authenticated user.
 // The shopper picks the gateway + method in the UI; we forward them to the SDK-native payment-service
 // (which holds the keys + resolves the per-tenant vault). Contract (payment-service /v1/gateway/payments):

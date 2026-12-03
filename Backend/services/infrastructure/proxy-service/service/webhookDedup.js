@@ -108,4 +108,15 @@ async function isTestConfirmed(provider, eventId, orgId) {
   return Array.isArray(rows) && rows.length > 0;
 }
 
-module.exports = { claimEvent, markApplied, releaseEvent, isTestConfirmed };
+/** True once this organization's payment has been applied (plan activated or credit added). */
+async function isPaymentApplied(provider, eventId, orgId) {
+  const [rows] = await db.sequelize.query(
+    `SELECT 1 FROM public.payment_webhook_events
+      WHERE provider = :provider AND provider_event_id = :eventId AND org_id = :orgId
+        AND status = 'applied' AND applied = TRUE LIMIT 1`,
+    { replacements: { provider, eventId: String(eventId), orgId } },
+  );
+  return Array.isArray(rows) && rows.length > 0;
+}
+
+module.exports = { claimEvent, markApplied, releaseEvent, isTestConfirmed, isPaymentApplied };

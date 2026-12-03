@@ -195,7 +195,6 @@ module.exports = {
     addPaymentMethod: wrap(async (req, res) => sendSuccess(req, res, await billingService.addPaymentMethod(req.auth, req.body), 201)),
     deletePaymentMethod: wrap(async (req, res) => { await billingService.removePaymentMethod(req.auth, req.params.id); sendSuccess(req, res, null, 200); }),
     getUsageForecast: wrap(async (req, res) => sendSuccess(req, res, await billingService.getUsageForecast(req.auth))),
-    billingWebhook: wrap(async (req, res) => sendSuccess(req, res, await billingService.handleWebhook(req.body))),
 
     getOrganization: wrap(async (req, res) => sendSuccess(req, res, await store.getById('organizations', orgId(req)))),
     updateOrganization: wrap(async (req, res) => sendSuccess(req, res, await store.update('organizations', orgId(req), req.body))),

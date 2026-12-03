@@ -1,13 +1,12 @@
-import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SEOHead } from "@/components/SEOHead";
-import { CreditCard, FileText, Zap, CheckCircle, Loader2, ArrowRight, RefreshCw, Wallet } from "lucide-react";
-import { useSubscription, usePlans, useInvoices, useUsageForecast, useChangePlan, useCredit } from "@/hooks/usePlatform";
+import { CreditCard, FileText, Zap, CheckCircle, ArrowRight, RefreshCw, Wallet } from "lucide-react";
+import { useSubscription, usePlans, useInvoices, useUsageForecast, useCredit } from "@/hooks/usePlatform";
 import { format } from "date-fns";
 
 const PLAN_COLORS: Record<string, string> = {
@@ -22,18 +21,14 @@ export default function Billing() {
   const { data: invoicesPage, isLoading: loadingInvoices } = useInvoices({ pageSize: 5 });
   const { data: forecast } = useUsageForecast();
   const { data: credit } = useCredit();
-  const changePlan = useChangePlan();
-  const [upgrading, setUpgrading] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   const recentInvoices = invoicesPage?.data ?? [];
   const currentPlan = plans?.find(p => p.slug === subscription?.planSlug);
   const isPayg = subscription?.planSlug === "pay-as-you-go";
 
-  const handleChangePlan = async (slug: string) => {
-    setUpgrading(slug);
-    await changePlan.mutateAsync(slug);
-    setUpgrading(null);
-  };
+  // Changing plan goes through checkout: the plan switches once the payment is confirmed.
+  const handleChangePlan = (slug: string) => navigate(`/app/billing/checkout?plan=${encodeURIComponent(slug)}`);
 
   return (
     <div className="space-y-6">
@@ -161,9 +156,8 @@ export default function Billing() {
                       ))}
                     </ul>
                     <Button className="w-full" variant={isCurrent ? "outline" : "default"}
-                      disabled={isCurrent || changePlan.isPending}
+                      disabled={isCurrent}
                       onClick={() => handleChangePlan(plan.slug)}>
-                      {upgrading === plan.slug ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
                       {isCurrent ? "Current Plan" : "Switch to " + plan.name}
                     </Button>
                   </CardContent>
