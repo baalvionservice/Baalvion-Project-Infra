@@ -26,12 +26,41 @@ async function callApi(path: string, params: Record<string, string | number | un
     if (value !== undefined) url.searchParams.set(key, String(value));
   }
 
-  const response = await fetch(url, { headers: { Authorization: `Bearer ${API_KEY}` } });
-  const body = (await response.json()) as ApiEnvelope<unknown>;
-  if (!response.ok || !body.success) {
-    throw new Error(body.error?.message ?? `Request to ${path} failed (HTTP ${response.status})`);
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${API_KEY}` },
+    signal: AbortSignal.timeout(20_000),
+  });
+  // A proxy error page is not JSON; report the status instead of a parse error.
+  const body = (await response.json().catch(() => null)) as ApiEnvelope<unknown> | null;
+  if (!response.ok || !body?.success) {
+    throw new Error(body?.error?.message ?? `Request to ${path} failed (HTTP ${response.status})`);
   }
   return body.data;
+}
+
+interface Article {
+  id: string;
+  title: string;
+  url: string;
+  summary_raw: string | null;
+  source?: { name: string };
+  category: string | null;
+  country: string | null;
+  published_at: string;
+}
+
+// The API also returns ingestion bookkeeping, which only costs an agent context.
+function compactArticle(a: Article) {
+  return {
+    id: a.id,
+    title: a.title,
+    url: a.url,
+    summary: a.summary_raw,
+    source: a.source?.name,
+    category: a.category,
+    country: a.country,
+    published_at: a.published_at,
+  };
 }
 
 function textResult(data: unknown) {
@@ -41,23 +70,24 @@ function textResult(data: unknown) {
 const server = new McpServer({ name: "baalvion-news-mcp", version: "1.0.0" });
 
 const CATEGORIES = ["AI", "Technology", "Business", "Finance", "Startups", "Cybersecurity", "World", "Science"] as const;
-const SENTIMENTS = ["positive", "neutral", "negative"] as const;
 
 server.tool(
   "search_news",
-  "Search real-time global news articles by keyword, country, category, sentiment, source, or date range. " +
-    "Use this to answer questions about what's currently being reported on a company, person, or topic.",
+  "Search recent news from US and UK publishers by headline keyword, country, category, source, or date range. " +
+    "Returns headlines, links and the publisher's own summary, newest first.",
   {
-    keyword: z.string().min(1).max(200).optional().describe("Free-text keyword, e.g. a company or person name"),
-    country: z.string().length(2).optional().describe("ISO 3166-1 alpha-2 country code, e.g. US"),
+    keyword: z.string().min(1).max(200).optional().describe("Text to find in headlines, e.g. a company or person name"),
+    country: z.string().length(2).optional().describe("Publisher country: US or UK"),
     category: z.enum(CATEGORIES).optional(),
-    sentiment: z.enum(SENTIMENTS).optional(),
     source: z.string().max(200).optional().describe("Filter by publisher name"),
     from: z.string().optional().describe("ISO 8601 date — only articles published on or after this date"),
     to: z.string().optional().describe("ISO 8601 date — only articles published on or before this date"),
     limit: z.number().int().min(1).max(100).default(20),
   },
-  async (input) => textResult(await callApi("/v1/news", { ...input }))
+  async (input) => {
+    const page = (await callApi("/v1/news", { ...input })) as { items: Article[]; total: number };
+    return textResult({ total: page.total, items: page.items.map(compactArticle) });
+  }
 );
 
 server.tool(
@@ -75,7 +105,8 @@ server.tool(
   "get_article",
   "Fetch a single article's full detail by its Baalvion Intelligence article ID (as returned by search_news).",
   { id: z.string().min(1).describe("Article ID") },
-  async ({ id }) => textResult(await callApi(`/v1/news/${encodeURIComponent(id)}`, {}))
+  async ({ id }) =>
+    textResult(compactArticle((await callApi(`/v1/news/${encodeURIComponent(id)}`, {})) as Article))
 );
 
 async function main(): Promise<void> {

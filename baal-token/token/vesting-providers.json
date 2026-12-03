@@ -1,0 +1,1406 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-10-04",
+  "decision": {
+    "status": "open",
+    "selectedProvider": null,
+    "note": "Phase 6 (2026-10-04): the founder approved Option A (ADR-013) as the founder vesting schedule: 1-second constant rate r = floor(A/D) with the remainder released at e. Provider selection stays OPEN and no provider is selected. Re-evaluated against Option A: no candidate passes every mandatory gate. Bonfida fails G7 (cannot express a 1-second schedule); Jupiter Lock and Streamflow are UNKNOWN on G7 (expressible on paper, not demonstrated on the deployed programs) and fail or cannot pass G2, G3 and G6. UNKNOWN is not PASS. Because no existing provider qualifies, Option B (a purpose-built, independently audited vesting program) is required before production unless a provider is later verified against every gate. Production deployment remains blocked until all release gates are satisfied."
+  },
+  "candidates": [
+    {
+      "id": "jupiter-lock",
+      "name": "Jupiter Lock",
+      "howFound": "Named in the Phase 3 and Phase 4 founder instructions as the primary candidate. Verified online on 2026-10-04.",
+      "researchStatus": "verified-online",
+      "facts": {
+        "solana-compatibility": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://developers.jup.ag/docs/lock",
+              "title": "Jupiter Lock Overview - Jupiter Developers",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Official docs state program ID LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn and link the Jupiter Lock UI; the program account is executable and owned by BPFLoaderUpgradeab1e11111111111111111111111 (getAccountInfo, https://api.mainnet-beta.solana.com).",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "classic-spl-compatibility": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/LordGenry/jup-lock",
+              "title": "GitHub - LordGenry/jup-lock (unofficial mirror of the audited-era source)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Audited-era source (commit history to 692ddfa, 2024-08-23) uses anchor_spl::token::Token, i.e. the classic SPL Token program.",
+              "sufficientForPass": true
+            },
+            {
+              "source": "https://github.com/jup-ag/lock-sdk",
+              "title": "GitHub - jup-ag/lock-sdk",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Official lock-sdk IDL v0.4.0 (src/locker/idl.ts) documents create/cancel/close as 'supports both splToken and token2022', so classic SPL is supported.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "deployed-program": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://api.mainnet-beta.solana.com",
+              "title": "[descriptive] Solana mainnet-beta public JSON-RPC (read-only getAccountInfo / getSignaturesForAddress / getBlockTime); serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Program LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn -> ProgramData 7yXf8ZG1qdc6GdRUc6LxmwUJuUDUAqta84oPU7fsJ6Yy, last-deployed slot 368684289 = 2025-09-23T07:15:15Z, ELF (zero-trimmed) sha256 c0c7851d48c05abbd74e129e349e83f9343e52ef789cf9ea451575c07515b160. 13 transactions touch ProgramData between 2024-08-05 and 2025-09-23.",
+              "sufficientForPass": false
+            },
+            {
+              "source": "https://github.com/jup-ag/lock-sdk",
+              "title": "GitHub - jup-ag/lock-sdk",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "The only public interface description of the deployed program is lock-sdk's IDL (metadata.version 0.4.0, last SDK commit e8a407a on 2025-04-04), which predates the 2025-09-23 redeploy, so the exact deployed version cannot be tied to a source revision.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "audit-report": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://developers.jup.ag/docs/resources/audits",
+              "title": "Audits - Jupiter Developers",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Jupiter's audit index lists exactly two Lock reports: OtterSec and Sec3.",
+              "sufficientForPass": true
+            },
+            {
+              "source": "https://github.com/jup-ag/docs/blob/main/static/files/audits/lock-sec3.pdf",
+              "title": "[descriptive] Sec3 audit report for Jupiter Lock (lock-sec3.pdf)",
+              "published": "2024-08-05",
+              "retrievedOn": "2026-10-04",
+              "fact": "Sec3 report obtained and read in full (11 pages).",
+              "sufficientForPass": true
+            },
+            {
+              "source": "https://github.com/jup-ag/docs/blob/main/static/files/audits/lock-ottersec.pdf",
+              "title": "[descriptive] OtterSec audit report for Jupiter Lock (lock-ottersec.pdf)",
+              "published": "2024-08-15",
+              "retrievedOn": "2026-10-04",
+              "fact": "OtterSec report obtained and read in full (9 pages).",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "audit-date": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/jup-ag/docs/blob/main/static/files/audits/lock-sec3.pdf",
+              "title": "[descriptive] Sec3 audit report for Jupiter Lock (lock-sec3.pdf)",
+              "published": "2024-08-05",
+              "retrievedOn": "2026-10-04",
+              "fact": "Sec3 report dated August 05, 2024.",
+              "sufficientForPass": true
+            },
+            {
+              "source": "https://github.com/jup-ag/docs/blob/main/static/files/audits/lock-ottersec.pdf",
+              "title": "[descriptive] OtterSec audit report for Jupiter Lock (lock-ottersec.pdf)",
+              "published": "2024-08-15",
+              "retrievedOn": "2026-10-04",
+              "fact": "OtterSec report dated August 15th, 2024; engagement 2024-08-02 to 2024-08-09.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "auditor-identity": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/jup-ag/docs/blob/main/static/files/audits/lock-sec3.pdf",
+              "title": "[descriptive] Sec3 audit report for Jupiter Lock (lock-sec3.pdf)",
+              "published": "2024-08-05",
+              "retrievedOn": "2026-10-04",
+              "fact": "Auditor Sec3 (Coderrect Inc. d/b/a Sec3, formerly Soteria), engaged by Raccoon Labs Pte. Ltd.",
+              "sufficientForPass": true
+            },
+            {
+              "source": "https://github.com/jup-ag/docs/blob/main/static/files/audits/lock-ottersec.pdf",
+              "title": "[descriptive] OtterSec audit report for Jupiter Lock (lock-ottersec.pdf)",
+              "published": "2024-08-15",
+              "retrievedOn": "2026-10-04",
+              "fact": "Auditor OtterSec (Otter Audits LLC); authors Nicola Vella and Robert Chen.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "audit-covers-deployed": {
+          "status": "FAIL",
+          "evidence": [
+            {
+              "source": "https://github.com/jup-ag/docs/blob/main/static/files/audits/lock-ottersec.pdf",
+              "title": "[descriptive] OtterSec audit report for Jupiter Lock (lock-ottersec.pdf)",
+              "published": "2024-08-15",
+              "retrievedOn": "2026-10-04",
+              "fact": "Both reports audited commit 4560ddc (2024-07-26, 'escrow metadata'), which exposes four instructions: create_vesting_escrow, claim, create_vesting_escrow_metadata, update_vesting_escrow_recipient (source read in https://github.com/LordGenry/jup-lock).",
+              "sufficientForPass": false
+            },
+            {
+              "source": "https://api.mainnet-beta.solana.com",
+              "title": "[descriptive] Solana mainnet-beta public JSON-RPC (read-only getAccountInfo / getSignaturesForAddress / getBlockTime); serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "The deployed ELF contains Instruction: CancelVestingEscrow, CreateVestingEscrowV2, ClaimV2, CloseVestingEscrow, CreateRootEscrow, FundRootEscrow, CreateVestingEscrowFromRoot plus Token-2022 and transfer-fee/transfer-hook code paths (strings of the downloaded binary). None existed in the audited commit.",
+              "sufficientForPass": false
+            },
+            {
+              "source": "https://developers.jup.ag/docs/resources/audits",
+              "title": "Audits - Jupiter Developers",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "No audit of Lock v2 / cancel / Token-2022 / root escrow is listed; only the two August 2024 reports. A later unpublished audit cannot be excluded.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "upgrade-authority": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://api.mainnet-beta.solana.com",
+              "title": "[descriptive] Solana mainnet-beta public JSON-RPC (read-only getAccountInfo / getSignaturesForAddress / getBlockTime); serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "ProgramData upgrade authority is CvQZZ23qYDWF2RUpxYJ8y9K4skmuvYEEjH7fK58jtipQ, a system-program-owned account (335,497,444 lamports). The program is NOT frozen (https://verify.osec.io/status/LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn reports is_frozen false). Whether the account is a single keypair or a multisig vault PDA cannot be determined from account data.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "admin-authority": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://api.mainnet-beta.solana.com",
+              "title": "[descriptive] Solana mainnet-beta public JSON-RPC (read-only getAccountInfo / getSignaturesForAddress / getBlockTime); serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "The deployed binary's instruction inventory has no admin, pause or force-transfer instruction by name, but the deployed source is not available, so absence cannot be proven.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "emergency-authority": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://api.mainnet-beta.solana.com",
+              "title": "[descriptive] Solana mainnet-beta public JSON-RPC (read-only getAccountInfo / getSignaturesForAddress / getBlockTime); serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "No pause/freeze instruction name appears in the deployed binary; unverifiable without source. The upgrade authority could in any case replace the code.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "cancellation-rights": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/jup-ag/lock-sdk",
+              "title": "GitHub - jup-ag/lock-sdk",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Official lock-sdk defines CancelMode NONE(0), CREATOR_ONLY(1), RECIPIENT_ONLY(2), CREATOR_RECIPIENT(3), chosen by the creator at creation (createVestingEscrowV2 'cancel_mode - Decide who can cancel the escrow'). Mode NONE removes cancellation. Enforcement in the deployed code has not been read.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "seizure-force-transfer": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://api.mainnet-beta.solana.com",
+              "title": "[descriptive] Solana mainnet-beta public JSON-RPC (read-only getAccountInfo / getSignaturesForAddress / getBlockTime); serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "No admin force-transfer instruction by name in the binary, but code is unverifiable and the upgrade authority is unresolved. Cancel (when enabled) sends vested-unclaimed to the recipient and the rest to the creator, per the IDL docs in https://github.com/jup-ag/lock-sdk.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "recipient-change-rights": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/LordGenry/jup-lock",
+              "title": "GitHub - LordGenry/jup-lock (unofficial mirror of the audited-era source)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Audited source: update_recipient_mode 0..3 (neither / creator / recipient / either), fixed at creation; mode 0 makes the recipient immutable.",
+              "sufficientForPass": true
+            },
+            {
+              "source": "https://github.com/jup-ag/lock-sdk",
+              "title": "GitHub - jup-ag/lock-sdk",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Official SDK exposes the same four UpdateRecipientMode values for the deployed program.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "schedule-precision": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/LordGenry/jup-lock",
+              "title": "GitHub - LordGenry/jup-lock (unofficial mirror of the audited-era source)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "All schedule fields are u64 UNIX seconds or u64 base-unit amounts: vesting_start_time, cliff_time, frequency, cliff_unlock_amount, amount_per_period, number_of_period; frequency must be non-zero.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "cliff-behavior": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/LordGenry/jup-lock",
+              "title": "GitHub - LordGenry/jup-lock (unofficial mirror of the audited-era source)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "get_max_unlocked_amount returns 0 for now < cliff_time, and cliff_unlock_amount + min(floor((now - cliff_time)/frequency), number_of_period) * amount_per_period for now >= cliff_time. With cliff_unlock_amount = 0 nothing is released at the cliff instant itself.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "linear-vesting-behavior": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://github.com/LordGenry/jup-lock",
+              "title": "GitHub - LordGenry/jup-lock (unofficial mirror of the audited-era source)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Option A needs a 1-second period. The audited-era formula is cliff_unlock_amount + min(floor((now - cliff_time)/frequency), number_of_period) x amount_per_period with a non-zero u64 frequency, so frequency = 1, amount_per_period = r and number_of_period = D (about 9.47 x 10^7) is expressible on paper. Read only in audited-era source (commit 4560ddc era); the deployed program (redeployed 2025-09-23) was not shown to behave the same, so this is not demonstrated.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "time-calculation": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/LordGenry/jup-lock",
+              "title": "GitHub - LordGenry/jup-lock (unofficial mirror of the audited-era source)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Time comes from Clock::get().unix_timestamp; cliff_time and frequency are arbitrary u64 values, so calendar-derived absolute timestamps can be supplied.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "rounding-calculation": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://github.com/LordGenry/jup-lock",
+              "title": "GitHub - LordGenry/jup-lock (unofficial mirror of the audited-era source)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Integer floor of elapsed periods. The Option A remainder R = A - r x D cannot sit in the same schedule (cliff_unlock_amount releases at the cliff, i.e. at c, which would be a lump at the cliff). It would need a second escrow with cliff_time = e and cliff_unlock_amount = R. On the audited-era formula that releases at now >= cliff_time, i.e. at exactly e, but this was not demonstrated against the deployed program.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "calendar-month-support": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/LordGenry/jup-lock",
+              "title": "GitHub - LordGenry/jup-lock (unofficial mirror of the audited-era source)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "No month concept in the program; absolute UNIX timestamps are used, so the offline-computed calendar boundaries c and e can be encoded exactly (this alone does not make the whole schedule exact).",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "exact-option-a-schedule": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://github.com/LordGenry/jup-lock",
+              "title": "GitHub - LordGenry/jup-lock (unofficial mirror of the audited-era source)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Under the audited-era formula, two escrows (r per 1-second period for D periods from c; a lump R at cliff_time = e) reproduce W(t) at every oracle checkpoint (token/src/schedule-compat.ts constantStepModel second-escrow). That is a model of documented source, not a demonstrated behaviour of the deployed program, and it needs two schedules.",
+              "sufficientForPass": false
+            },
+            {
+              "source": "https://github.com/jup-ag/lock-sdk",
+              "title": "GitHub - jup-ag/lock-sdk",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "createVestingEscrowV2 parameters in the deployed IDL are the same constant-step fields; whether deployed claim math matches the audited source is not established.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "public-verification": {
+          "status": "FAIL",
+          "evidence": [
+            {
+              "source": "https://github.com/jup-ag/jup-lock",
+              "title": "Page not found · GitHub (HTTP 404 on 2026-10-04)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "The repository linked from the official docs (https://developers.jup.ag/docs/lock) returns HTTP 404 on 2026-10-04 (gh api and curl).",
+              "sufficientForPass": false
+            },
+            {
+              "source": "https://verify.osec.io/status/LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn",
+              "title": "[descriptive] OtterSec verified-build status API response for the Jupiter Lock program; serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "OtterSec verified-build service: 'On chain program not verified', no repo_url or commit recorded.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "historical-incidents": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://developers.jup.ag/docs/resources/audits",
+              "title": "Audits - Jupiter Developers",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "No security incident was found in the sources read, but no dedicated incident search of the deployed program's history was completed, so absence is not established.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "operational-status": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://developers.jup.ag/docs/lock",
+              "title": "Jupiter Lock Overview - Jupiter Developers",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Docs page live and still lists Jupiter Lock with the audits note.",
+              "sufficientForPass": false
+            },
+            {
+              "source": "https://api.mainnet-beta.solana.com",
+              "title": "[descriptive] Solana mainnet-beta public JSON-RPC (read-only getAccountInfo / getSignaturesForAddress / getBlockTime); serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Program redeployed 2025-09-23; official source repo unreachable; lock-sdk last pushed 2026-04-02. Active maintenance cannot be confirmed without the source repository.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "fees": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "custody-model": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/LordGenry/jup-lock",
+              "title": "GitHub - LordGenry/jup-lock (unofficial mirror of the audited-era source)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Tokens move into an escrow ATA owned by the escrow PDA (seeds 'escrow', base); claim transfers from it to the recipient's token account with the escrow PDA signing. No other path moves tokens in the audited source.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "upgradeability": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://api.mainnet-beta.solana.com",
+              "title": "[descriptive] Solana mainnet-beta public JSON-RPC (read-only getAccountInfo / getSignaturesForAddress / getBlockTime); serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Upgradeable program, last upgraded 2025-09-23, at least six ProgramData transactions after the August 2024 audits (2024-10-17, 2024-10-30, 2024-11-15, 2025-01-29, 2025-06-17, 2025-09-23). Acceptability depends on the unresolved authority holder.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "failure-recovery-behavior": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://github.com/jup-ag/docs/blob/main/static/files/audits/lock-sec3.pdf",
+              "title": "[descriptive] Sec3 audit report for Jupiter Lock (lock-sec3.pdf)",
+              "published": "2024-08-05",
+              "retrievedOn": "2026-10-04",
+              "fact": "Sec3 I-01: a mistaken recipient_token equal to the escrow token account would strand a claim (fixed in e1f9e33). Recovery behaviour of the deployed program for a lost recipient key (mode NONE) is not documented in sources read.",
+              "sufficientForPass": false
+            }
+          ]
+        }
+      },
+      "auditReports": [
+        {
+          "auditor": "Sec3 (Coderrect Inc.)",
+          "reportUrl": "https://github.com/jup-ag/docs/blob/main/static/files/audits/lock-sec3.pdf",
+          "auditDate": "2024-08-05",
+          "auditedVersion": "jup-lock commit 4560ddc52077673f80ee9af0542a3747fcf899c9; findings I-01..I-04 (all Info): 3 resolved in e1f9e33, 1 acknowledged; private repository per report",
+          "scopeBasis": "Report text names the reviewed revision recorded in auditedVersion; the report itself does not establish that this is the deployed version.",
+          "scopeCoversDeployedProgram": "no",
+          "unresolvedFindings": "none above Info; I-04 acknowledged (caller must create the escrow ATA)"
+        },
+        {
+          "auditor": "OtterSec (Otter Audits LLC)",
+          "reportUrl": "https://github.com/jup-ag/docs/blob/main/static/files/audits/lock-ottersec.pdf",
+          "auditDate": "2024-08-15",
+          "auditedVersion": "jup-lock commit 4560ddc, engagement 2024-08-02..2024-08-09; findings OS-JPL-SUG-00/01 (Info), patched in af9f413",
+          "scopeBasis": "Report text names the reviewed revision recorded in auditedVersion; the report itself does not establish that this is the deployed version.",
+          "scopeCoversDeployedProgram": "no",
+          "unresolvedFindings": "none (0 critical/high/medium/low, 2 informational, both patched)"
+        }
+      ],
+      "scheduleComparison": {
+        "monthModel": "absolute-timestamps",
+        "checkpoints": {
+          "tge": "match",
+          "one-second-before-cliff": "match",
+          "exact-cliff": "match",
+          "one-second-after-cliff": "match",
+          "leap-day-29-feb": "match",
+          "thirty-day-month": "match",
+          "thirty-one-day-month": "match",
+          "thirtieth-august": "match",
+          "month-24": "match",
+          "month-36": "match",
+          "month-47": "match",
+          "final-vesting-timestamp": "match"
+        }
+      },
+      "gates": {
+        "G1": "PASS",
+        "G2": "UNKNOWN",
+        "G3": "FAIL",
+        "G4": "UNKNOWN",
+        "G5": "UNKNOWN",
+        "G6": "FAIL",
+        "G7": "UNKNOWN",
+        "G8": "UNKNOWN"
+      },
+      "recommendation": "NOT_RECOMMENDED"
+    },
+    {
+      "id": "streamflow",
+      "name": "Streamflow",
+      "howFound": "Named in the Phase 3 and Phase 4 founder instructions. Verified online on 2026-10-04.",
+      "researchStatus": "verified-online",
+      "facts": {
+        "solana-compatibility": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk",
+              "title": "GitHub - streamflow-finance/rust-sdk: SDK for Rust on-chain solana programs to interact with streamflow protocol",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Official rust-sdk README (commit 63df7d7, 2026-08-31) lists program_id strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m; the account is an executable upgradeable-loader program (getAccountInfo, https://api.mainnet-beta.solana.com).",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "classic-spl-compatibility": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk/blob/main/protocol_audit.pdf",
+              "title": "[descriptive] OPCODES protocol audit report for Streamflow (protocol_audit.pdf)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "OPCODES report: Streamflow 'provides all the logic necessary to lock SPL tokens and distribute them to a specific recipient'; SDK accounts use token_program / associated_token_program.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "deployed-program": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://api.mainnet-beta.solana.com",
+              "title": "[descriptive] Solana mainnet-beta public JSON-RPC (read-only getAccountInfo / getSignaturesForAddress / getBlockTime); serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Program strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m -> ProgramData 796tZf2QrH1ebZTQC1mDHYP6weDqSKuqbeyaXd64Prs, last-deployed slot 449063805 = 2026-09-21T13:05:38Z, ELF sha256 fa7644fadb76fb3dc02a32982e2410fe263e052cae9dbd222fcbac2a667531c6; 30 ProgramData transactions 2022-01-30..2026-09-21. Binary instructions: Create, CreateV2, CreateUnchecked(V2), CreateUncheckedWithPayer(V2), Withdraw, Cancel, TransferRecipient, Topup, Pause, Unpause, Update, ClaimFee, ClaimRoutedFee, TransferSender.",
+              "sufficientForPass": false
+            },
+            {
+              "source": "https://verify.osec.io/status/strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m",
+              "title": "[descriptive] OtterSec verified-build status API response for the Streamflow program; serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Not verified against any source.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "audit-report": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk/blob/main/audit_reports/protocol_audit_001.pdf",
+              "title": "[descriptive] OPCODES protocol audit report for Streamflow (audit_reports/protocol_audit_001.pdf)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "OPCODES protocol audit (Feb 2022) obtained and read.",
+              "sufficientForPass": true
+            },
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk/blob/main/protocol_audit.pdf",
+              "title": "[descriptive] OPCODES protocol audit report for Streamflow (protocol_audit.pdf)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "OPCODES v2 protocol audit (Jun 2022) obtained and read.",
+              "sufficientForPass": true
+            },
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk/blob/main/partner_oracle_audit.pdf",
+              "title": "[descriptive] OPCODES partner oracle audit report for Streamflow (partner_oracle_audit.pdf)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "OPCODES partner-oracle audit obtained.",
+              "sufficientForPass": true
+            },
+            {
+              "source": "https://docs.streamflow.finance/en/articles/9338573-has-streamflow-been-audited",
+              "title": "[descriptive] Streamflow help article: Has Streamflow been audited? (title from URL slug; none served to a non-browser fetch)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Docs also name FYEO as an auditor but link no report; that report was not obtained.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "audit-date": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk/blob/main/audit_reports/protocol_audit_001.pdf",
+              "title": "[descriptive] OPCODES protocol audit report for Streamflow (audit_reports/protocol_audit_001.pdf)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Engagement 2022-02-08 to 2022-02-23, public version 2022-03-02.",
+              "sufficientForPass": true
+            },
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk/blob/main/protocol_audit.pdf",
+              "title": "[descriptive] OPCODES protocol audit report for Streamflow (protocol_audit.pdf)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Engagement 2022-06-20 to 2022-06-29, revision 2.1 dated 2022-07-13.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "auditor-identity": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk/blob/main/protocol_audit.pdf",
+              "title": "[descriptive] OPCODES protocol audit report for Streamflow (protocol_audit.pdf)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "OPCODES (Paris), authors Thibault Marboud, Xavier Bruni, Baptiste Oueriagli.",
+              "sufficientForPass": true
+            },
+            {
+              "source": "https://docs.streamflow.finance/en/articles/9338573-has-streamflow-been-audited",
+              "title": "[descriptive] Streamflow help article: Has Streamflow been audited? (title from URL slug; none served to a non-browser fetch)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Docs: 'Streamflow has been audited by OPCODES and FYEO for Solana' (no dates or links given).",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "audit-covers-deployed": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk/blob/main/protocol_audit.pdf",
+              "title": "[descriptive] OPCODES protocol audit report for Streamflow (protocol_audit.pdf)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Audited protocol repo streamflow-finance/protocol at commit 51e6312 (release/v2); report summary: 10 findings (0 critical, 0 major, 1 medium fixed, 3 minor, 6 informational).",
+              "sufficientForPass": false
+            },
+            {
+              "source": "https://api.mainnet-beta.solana.com",
+              "title": "[descriptive] Solana mainnet-beta public JSON-RPC (read-only getAccountInfo / getSignaturesForAddress / getBlockTime); serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "The program has been upgraded about 22 times since that audit (to 2026-09-21) and adds instructions such as TransferSender and ClaimRoutedFee; the source repo is private so audited and deployed code cannot be compared.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "upgrade-authority": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://api.mainnet-beta.solana.com",
+              "title": "[descriptive] Solana mainnet-beta public JSON-RPC (read-only getAccountInfo / getSignaturesForAddress / getBlockTime); serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Upgrade authority 5u7o2WGgHckh18opTfPsqKb8E3nhDKcReBrbzUeXg2n7, system-program-owned, 1,654,459,120 lamports; keypair versus multisig vault undeterminable. Program is not frozen.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "admin-authority": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk",
+              "title": "GitHub - streamflow-finance/rust-sdk: SDK for Rust on-chain solana programs to interact with streamflow protocol",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "README lists streamflow_treasury, fees_oracle and withdrawor accounts that receive fees / execute auto-withdrawals; their governance was not established.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "emergency-authority": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk",
+              "title": "GitHub - streamflow-finance/rust-sdk: SDK for Rust on-chain solana programs to interact with streamflow protocol",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Contract supports Pause/Unpause instructions at the contract level (flags 'pausable', 'can_update_rate'); protocol-level emergency controls are not documented.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "cancellation-rights": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk",
+              "title": "GitHub - streamflow-finance/rust-sdk: SDK for Rust on-chain solana programs to interact with streamflow protocol",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "create takes cancelable_by_sender and cancelable_by_recipient booleans fixed at creation, so both can be false.",
+              "sufficientForPass": true
+            },
+            {
+              "source": "https://docs.streamflow.finance/en/articles/9670413-create-a-vesting-contract",
+              "title": "[descriptive] Streamflow help article: Create a vesting contract (title from URL slug; none served to a non-browser fetch)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Docs: if cancelled all unlocked tokens go to the recipient and remaining locked tokens return to the sender.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "seizure-force-transfer": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk",
+              "title": "GitHub - streamflow-finance/rust-sdk: SDK for Rust on-chain solana programs to interact with streamflow protocol",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "transferable_by_sender / transferable_by_recipient flags and TransferSender exist; with flags false no transfer is intended, but closed-source enforcement and the unresolved upgrade authority prevent a PASS.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "recipient-change-rights": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://docs.streamflow.finance/en/articles/9670413-create-a-vesting-contract",
+              "title": "[descriptive] Streamflow help article: Create a vesting contract (title from URL slug; none served to a non-browser fetch)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Docs: recipient-change permission is chosen at creation: Only Recipient, Only Sender, Both, Neither.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "schedule-precision": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk",
+              "title": "GitHub - streamflow-finance/rust-sdk: SDK for Rust on-chain solana programs to interact with streamflow protocol",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "state.rs: period is 'Time step (period) in seconds', start_time, cliff, cliff_amount, amount_per_period are u64; protocol takes seconds, not months.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "cliff-behavior": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk",
+              "title": "GitHub - streamflow-finance/rust-sdk: SDK for Rust on-chain solana programs to interact with streamflow protocol",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "state.rs: cliff timestamp releases cliff_amount at/after the cliff; when cliff > 0 the start of period accrual is the cliff; vesting before cliff is zero.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "linear-vesting-behavior": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk",
+              "title": "GitHub - streamflow-finance/rust-sdk: SDK for Rust on-chain solana programs to interact with streamflow protocol",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "state.rs: vested_available = floor(elapsed/period) x amount_per_period, a staircase of whole periods. Option A needs period = 1 second and amount_per_period = r, which the SDK parameters (u64 seconds) allow. Read only in the SDK mirror of the closed-source program, so deployed behaviour is not demonstrated.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "time-calculation": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://docs.streamflow.finance/en/articles/9670413-create-a-vesting-contract",
+              "title": "[descriptive] Streamflow help article: Create a vesting contract (title from URL slug; none served to a non-browser fetch)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Docs: \"Monthly duration on Streamflow is fixed to 30.4 days.\" This only constrains the UI. Option A uses absolute timestamps c and e computed offline, which would need direct second-level parameters; those were read only in the SDK mirror, not shown to work on the deployed program.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "rounding-calculation": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk",
+              "title": "GitHub - streamflow-finance/rust-sdk: SDK for Rust on-chain solana programs to interact with streamflow protocol",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Integer floor per period. Documented rule: after end_time everything remaining is claimable, i.e. a remainder lump at e; whether it is claimable at exactly e or only strictly after is not established. calculate_fee_from_amount uses f32 arithmetic and OPCODES recorded \"Usage and storage of float\" as an accepted risk (https://github.com/streamflow-finance/rust-sdk/blob/main/protocol_audit.pdf).",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "calendar-month-support": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://docs.streamflow.finance/en/articles/9670413-create-a-vesting-contract",
+              "title": "[descriptive] Streamflow help article: Create a vesting contract (title from URL slug; none served to a non-browser fetch)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Months are fixed at 30.4 days in the UI. Option A needs no calendar logic in the provider (c and e are absolute timestamps), but absolute timestamps were not shown to be usable on the deployed program.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "exact-option-a-schedule": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk",
+              "title": "GitHub - streamflow-finance/rust-sdk: SDK for Rust on-chain solana programs to interact with streamflow protocol",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "A single stream with period = 1 s, amount_per_period = r, start = c and end_time = e would, on the documented rules, reproduce W(t) except possibly at exactly e (remainder claimable at or only after end_time is not established). Not demonstrated on the deployed, closed-source program.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "public-verification": {
+          "status": "FAIL",
+          "evidence": [
+            {
+              "source": "https://github.com/streamflow-finance/protocol",
+              "title": "Page not found · GitHub (HTTP 404 on 2026-10-04)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Protocol program repository is not publicly accessible (HTTP 404 on 2026-10-04); the audit reports describe it as the audited repository. Only the SDK, not the program, is public.",
+              "sufficientForPass": false
+            },
+            {
+              "source": "https://verify.osec.io/status/strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m",
+              "title": "[descriptive] OtterSec verified-build status API response for the Streamflow program; serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "OtterSec verified-build service: 'On chain program not verified'.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "historical-incidents": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk/blob/main/protocol_audit.pdf",
+              "title": "[descriptive] OPCODES protocol audit report for Streamflow (protocol_audit.pdf)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "The 2022 audits found a medium issue (anyone could override closed/cancelled streams) and a major one in Feb 2022 (missing sender validation on cancel), both fixed before the reports' final versions. No dedicated incident search of production history was completed.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "operational-status": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk",
+              "title": "GitHub - streamflow-finance/rust-sdk: SDK for Rust on-chain solana programs to interact with streamflow protocol",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "rust-sdk last pushed 2026-08-31; docs audit article dated 2026-08-06.",
+              "sufficientForPass": true
+            },
+            {
+              "source": "https://api.mainnet-beta.solana.com",
+              "title": "[descriptive] Solana mainnet-beta public JSON-RPC (read-only getAccountInfo / getSignaturesForAddress / getBlockTime); serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Program upgraded 2026-09-21, i.e. actively maintained.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "fees": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://docs.streamflow.finance/en/articles/9670413-create-a-vesting-contract",
+              "title": "[descriptive] Streamflow help article: Create a vesting contract (title from URL slug; none served to a non-browser fetch)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Docs state only the Auto-Claim fee (0.19 SOL activation + 0.000005 SOL per automatic withdrawal); the protocol fee percentage via the fee oracle was not established.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "custody-model": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk",
+              "title": "GitHub - streamflow-finance/rust-sdk: SDK for Rust on-chain solana programs to interact with streamflow protocol",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Create accounts include escrow_tokens, metadata, streamflow_treasury and withdrawor; tokens are held in escrow accounts and released by Withdraw.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "upgradeability": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://api.mainnet-beta.solana.com",
+              "title": "[descriptive] Solana mainnet-beta public JSON-RPC (read-only getAccountInfo / getSignaturesForAddress / getBlockTime); serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Upgradeable and upgraded about 22 times after the last published audit; acceptability depends on the unresolved authority holder.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "failure-recovery-behavior": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://github.com/streamflow-finance/rust-sdk/blob/main/protocol_audit.pdf",
+              "title": "[descriptive] OPCODES protocol audit report for Streamflow (protocol_audit.pdf)",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "2022 audit notes users who lose ATA ownership cannot use Streamflow (accepted risk); recovery for BAAL's configuration is not established.",
+              "sufficientForPass": false
+            }
+          ]
+        }
+      },
+      "auditReports": [
+        {
+          "auditor": "OPCODES",
+          "reportUrl": "https://github.com/streamflow-finance/rust-sdk/blob/main/audit_reports/protocol_audit_001.pdf",
+          "auditDate": "2022-02-23",
+          "auditedVersion": "streamflow-finance/protocol 7fc6d89 (main); patches reviewed up to cf12851; 9 findings: 1 major fixed, 3 minor, 5 informational",
+          "scopeBasis": "Report text names the reviewed revision recorded in auditedVersion; the report itself does not establish that this is the deployed version.",
+          "scopeCoversDeployedProgram": "unknown",
+          "unresolvedFindings": "accepted risks: ATA owner validation, fee precision, ATA ownership loss, unsafe arithmetic/float, outdated dependencies"
+        },
+        {
+          "auditor": "OPCODES",
+          "reportUrl": "https://github.com/streamflow-finance/rust-sdk/blob/main/protocol_audit.pdf",
+          "auditDate": "2022-07-13",
+          "auditedVersion": "streamflow-finance/protocol 51e6312 (release/v2), engagement 2022-06-20..2022-06-29; 10 findings: 1 medium fixed, 3 minor, 6 informational",
+          "scopeBasis": "Report text names the reviewed revision recorded in auditedVersion; the report itself does not establish that this is the deployed version.",
+          "scopeCoversDeployedProgram": "unknown",
+          "unresolvedFindings": "accepted risks: ATA ownership check, fee precision, float usage, outdated dependencies"
+        },
+        {
+          "auditor": "OPCODES (partner oracle program)",
+          "reportUrl": "https://github.com/streamflow-finance/rust-sdk/blob/main/partner_oracle_audit.pdf",
+          "auditDate": "2022-03-02",
+          "auditedVersion": "streamflow-finance/partner-oracle 50a145e; reviewed to 06484cc",
+          "scopeBasis": "Report text names the reviewed revision recorded in auditedVersion; the report itself does not establish that this is the deployed version.",
+          "scopeCoversDeployedProgram": "unknown",
+          "unresolvedFindings": "not reviewed in detail; separate program from the protocol"
+        }
+      ],
+      "scheduleComparison": {
+        "monthModel": "absolute-timestamps",
+        "checkpoints": {
+          "tge": "match",
+          "one-second-before-cliff": "match",
+          "exact-cliff": "match",
+          "one-second-after-cliff": "match",
+          "leap-day-29-feb": "match",
+          "thirty-day-month": "match",
+          "thirty-one-day-month": "match",
+          "thirtieth-august": "match",
+          "month-24": "match",
+          "month-36": "match",
+          "month-47": "match",
+          "final-vesting-timestamp": "unknown"
+        }
+      },
+      "gates": {
+        "G1": "PASS",
+        "G2": "UNKNOWN",
+        "G3": "UNKNOWN",
+        "G4": "UNKNOWN",
+        "G5": "UNKNOWN",
+        "G6": "FAIL",
+        "G7": "UNKNOWN",
+        "G8": "UNKNOWN"
+      },
+      "recommendation": "NOT_RECOMMENDED"
+    },
+    {
+      "id": "bonfida-token-vesting",
+      "name": "Bonfida Token Vesting",
+      "howFound": "Independent search for open-source Solana vesting programs (gh search, then repo inspection). The only additional candidate with public source, a published audit and a live mainnet program. Verified online on 2026-10-04.",
+      "researchStatus": "verified-online",
+      "facts": {
+        "solana-compatibility": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting",
+              "title": "GitHub - Bonfida/token-vesting: A Vesting Contract for the Solana Blockchain",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "README lists mainnet program CChTq6PthWU82YZkbveA3WDf7s97BWhBK4Vx9bmsT743; account is an executable upgradeable-loader program (https://api.mainnet-beta.solana.com).",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "classic-spl-compatibility": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting",
+              "title": "GitHub - Bonfida/token-vesting: A Vesting Contract for the Solana Blockchain",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "program/src/processor.rs rejects any token program other than spl_token::id(): classic SPL only, no Token-2022.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "deployed-program": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://api.mainnet-beta.solana.com",
+              "title": "[descriptive] Solana mainnet-beta public JSON-RPC (read-only getAccountInfo / getSignaturesForAddress / getBlockTime); serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "ProgramData C6WyZiPmCcfyskRRmVbrErZKyuvuK7hh6NvViiV6FSfc, last-deployed slot 78198329 = 2021-05-13T14:22:33Z. Repo commits touching program/ after the audited commit: d4a7f59 and 0f655ef (2021-05-12/13), 458564e (2022-01-04), 299498f (2023-02-19); no build was reproduced to match the on-chain bytes.",
+              "sufficientForPass": false
+            },
+            {
+              "source": "https://verify.osec.io/status/CChTq6PthWU82YZkbveA3WDf7s97BWhBK4Vx9bmsT743",
+              "title": "[descriptive] OtterSec verified-build status API response for the Bonfida Token Vesting program; serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Not verified.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "audit-report": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting/blob/main/audit/Bonfida_SecurityAssessment_Vesting_Final050521.pdf",
+              "title": "[descriptive] Kudelski Security assessment of Bonfida Token Vesting (Bonfida_SecurityAssessment_Vesting_Final050521.pdf)",
+              "published": "2021-05-05",
+              "retrievedOn": "2026-10-04",
+              "fact": "Kudelski Security report obtained and read (16 pages).",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "audit-date": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting/blob/main/audit/Bonfida_SecurityAssessment_Vesting_Final050521.pdf",
+              "title": "[descriptive] Kudelski Security assessment of Bonfida Token Vesting (Bonfida_SecurityAssessment_Vesting_Final050521.pdf)",
+              "published": "2021-05-05",
+              "retrievedOn": "2026-10-04",
+              "fact": "Report dated 05 May 2021; engagement 2021-03-15 to 2021-04-30.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "auditor-identity": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting/blob/main/audit/Bonfida_SecurityAssessment_Vesting_Final050521.pdf",
+              "title": "[descriptive] Kudelski Security assessment of Bonfida Token Vesting (Bonfida_SecurityAssessment_Vesting_Final050521.pdf)",
+              "published": "2021-05-05",
+              "retrievedOn": "2026-10-04",
+              "fact": "Kudelski Security Research Team (Nagravision SA), recipient Bonfida Project / Solana Foundation.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "audit-covers-deployed": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting/blob/main/audit/Bonfida_SecurityAssessment_Vesting_Final050521.pdf",
+              "title": "[descriptive] Kudelski Security assessment of Bonfida Token Vesting (Bonfida_SecurityAssessment_Vesting_Final050521.pdf)",
+              "published": "2021-05-05",
+              "retrievedOn": "2026-10-04",
+              "fact": "Audited commit 7195b1f4fbb5dcb8508d31db9f5a700156ac3459 (exists in the public repo); 0 high/medium/low, 4 informational.",
+              "sufficientForPass": false
+            },
+            {
+              "source": "https://api.mainnet-beta.solana.com",
+              "title": "[descriptive] Solana mainnet-beta public JSON-RPC (read-only getAccountInfo / getSignaturesForAddress / getBlockTime); serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Deployed 2021-05-13, eight days after the report and after two further program/ commits; the deployed bytes were not matched to either commit.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "upgrade-authority": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://api.mainnet-beta.solana.com",
+              "title": "[descriptive] Solana mainnet-beta public JSON-RPC (read-only getAccountInfo / getSignaturesForAddress / getBlockTime); serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Upgrade authority 5vmML6p6EsYNBigDCb75jRMUTqc1LivPDHdFsUFNPxGt, system-program-owned (101,100,001 lamports); the program is not frozen; keypair versus multisig undeterminable.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "admin-authority": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting",
+              "title": "GitHub - Bonfida/token-vesting: A Vesting Contract for the Solana Blockchain",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "instruction.rs defines only Init, Create, Unlock, ChangeDestination; there is no admin, pause or fee instruction. Remains subject to the upgrade authority (G4).",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "emergency-authority": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting",
+              "title": "GitHub - Bonfida/token-vesting: A Vesting Contract for the Solana Blockchain",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "No emergency instruction exists in the source; deployed bytes unverified, upgrade authority unresolved.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "cancellation-rights": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting",
+              "title": "GitHub - Bonfida/token-vesting: A Vesting Contract for the Solana Blockchain",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "There is no cancel instruction in the program source: a created schedule cannot be revoked by anyone.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "seizure-force-transfer": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting",
+              "title": "GitHub - Bonfida/token-vesting: A Vesting Contract for the Solana Blockchain",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Source has no force-transfer path; unverified against deployed bytes and the upgrade authority is unresolved.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "recipient-change-rights": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting",
+              "title": "GitHub - Bonfida/token-vesting: A Vesting Contract for the Solana Blockchain",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "ChangeDestination requires the current destination token account's owner to sign; the creator cannot redirect. Unlock is callable by anyone and pays only the stored destination.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "schedule-precision": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting",
+              "title": "GitHub - Bonfida/token-vesting: A Vesting Contract for the Solana Blockchain",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "VestingSchedule {release_time: u64, amount: u64}, 16 bytes each; release when Clock unix_timestamp >= release_time.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "cliff-behavior": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting",
+              "title": "GitHub - Bonfida/token-vesting: A Vesting Contract for the Solana Blockchain",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "No cliff concept; a cliff is simply the first schedule entry's release_time.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "linear-vesting-behavior": {
+          "status": "FAIL",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting",
+              "title": "GitHub - Bonfida/token-vesting: A Vesting Contract for the Solana Blockchain",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Discrete lump unlocks at explicit timestamps only. A 1-second schedule over D = 94.6 to 94.7 million seconds would need that many 16-byte entries, above the 10 MiB account limit (655,360 entries).",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "time-calculation": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting",
+              "title": "GitHub - Bonfida/token-vesting: A Vesting Contract for the Solana Blockchain",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Arbitrary UNIX timestamps per entry, so calendar-derived instants are expressible.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "rounding-calculation": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting",
+              "title": "GitHub - Bonfida/token-vesting: A Vesting Contract for the Solana Blockchain",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "No program rounding: amounts are explicit per entry and must sum to the deposit.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "calendar-month-support": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting",
+              "title": "GitHub - Bonfida/token-vesting: A Vesting Contract for the Solana Blockchain",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Absolute timestamps; no month model.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "exact-option-a-schedule": {
+          "status": "FAIL",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting",
+              "title": "GitHub - Bonfida/token-vesting: A Vesting Contract for the Solana Blockchain",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Cannot represent a 1-second constant rate: a daily table (the practical maximum) releases nothing one second after c while W(c + 1) = r (token/src/schedule-compat.ts periodic model: mismatch at one-second-after-cliff and one second before e; it matches only at whole-day boundaries and at e).",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "public-verification": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting",
+              "title": "GitHub - Bonfida/token-vesting: A Vesting Contract for the Solana Blockchain",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Source is public with the audited commit, but https://verify.osec.io/status/CChTq6PthWU82YZkbveA3WDf7s97BWhBK4Vx9bmsT743 reports 'On chain program not verified' and no reproducible build was performed.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "historical-incidents": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting/blob/main/audit/Bonfida_SecurityAssessment_Vesting_Final050521.pdf",
+              "title": "[descriptive] Kudelski Security assessment of Bonfida Token Vesting (Bonfida_SecurityAssessment_Vesting_Final050521.pdf)",
+              "published": "2021-05-05",
+              "retrievedOn": "2026-10-04",
+              "fact": "The audit found no high/medium/low issues; no production incident search was completed.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "operational-status": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting",
+              "title": "GitHub - Bonfida/token-vesting: A Vesting Contract for the Solana Blockchain",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Last repository commit 2024-04-03 (UI link fix); program unchanged since 2021-05-13. Stable but not demonstrably maintained.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "fees": {
+          "status": "UNKNOWN",
+          "evidence": []
+        },
+        "custody-model": {
+          "status": "PASS",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting",
+              "title": "GitHub - Bonfida/token-vesting: A Vesting Contract for the Solana Blockchain",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Tokens are held in a vesting token account whose authority is a program-derived address; Unlock transfers from it to the destination.",
+              "sufficientForPass": true
+            }
+          ]
+        },
+        "upgradeability": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://api.mainnet-beta.solana.com",
+              "title": "[descriptive] Solana mainnet-beta public JSON-RPC (read-only getAccountInfo / getSignaturesForAddress / getBlockTime); serves no HTML title",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "Upgradeable (authority present, not frozen); acceptability depends on the unresolved authority holder.",
+              "sufficientForPass": false
+            }
+          ]
+        },
+        "failure-recovery-behavior": {
+          "status": "UNKNOWN",
+          "evidence": [
+            {
+              "source": "https://github.com/Bonfida/token-vesting",
+              "title": "GitHub - Bonfida/token-vesting: A Vesting Contract for the Solana Blockchain",
+              "published": null,
+              "retrievedOn": "2026-10-04",
+              "fact": "No recovery path exists in source for a lost destination key other than ChangeDestination by the owner.",
+              "sufficientForPass": false
+            }
+          ]
+        }
+      },
+      "auditReports": [
+        {
+          "auditor": "Kudelski Security",
+          "reportUrl": "https://github.com/Bonfida/token-vesting/blob/main/audit/Bonfida_SecurityAssessment_Vesting_Final050521.pdf",
+          "auditDate": "2021-05-05",
+          "auditedVersion": "Bonfida/token-vesting commit 7195b1f4fbb5dcb8508d31db9f5a700156ac3459",
+          "scopeBasis": "Report text names the reviewed revision recorded in auditedVersion; the report itself does not establish that this is the deployed version.",
+          "scopeCoversDeployedProgram": "unknown",
+          "unresolvedFindings": "none above informational (4 informational)"
+        }
+      ],
+      "scheduleComparison": {
+        "monthModel": "absolute-timestamps",
+        "checkpoints": {
+          "tge": "match",
+          "one-second-before-cliff": "match",
+          "exact-cliff": "match",
+          "one-second-after-cliff": "mismatch",
+          "leap-day-29-feb": "match",
+          "thirty-day-month": "match",
+          "thirty-one-day-month": "match",
+          "thirtieth-august": "match",
+          "month-24": "match",
+          "month-36": "match",
+          "month-47": "match",
+          "final-vesting-timestamp": "match"
+        }
+      },
+      "gates": {
+        "G1": "PASS",
+        "G2": "UNKNOWN",
+        "G3": "UNKNOWN",
+        "G4": "UNKNOWN",
+        "G5": "UNKNOWN",
+        "G6": "UNKNOWN",
+        "G7": "FAIL",
+        "G8": "UNKNOWN"
+      },
+      "recommendation": "NOT_RECOMMENDED"
+    }
+  ]
+}

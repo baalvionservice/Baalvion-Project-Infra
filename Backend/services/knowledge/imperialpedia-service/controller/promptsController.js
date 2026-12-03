@@ -5,7 +5,7 @@ const { sendSuccess, sendPaginated } = require('../utils/response');
 const { AppError } = require('../utils/errors');
 const { createPromptSchema, updatePromptSchema } = require('../validators/schemas');
 
-const PRIVILEGED_ROLES = ['admin', 'owner', 'super_admin'];
+const PRIVILEGED_ROLES = ['super_admin', 'platform_admin'];
 const isPrivilegedCaller = (req) => ((req.auth && req.auth.roles) || []).some((r) => PRIVILEGED_ROLES.includes(r));
 
 const buildPagination = (total, page, limit) => ({ total, page, limit, totalPages: Math.ceil(total / limit) });

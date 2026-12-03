@@ -43,7 +43,8 @@ export const SECTION_GATES: Record<string, SectionGate> = {
   '/billing': { gate: 'admin', service: 'admin-service', source: 'routes/paymentsRoutes.js' },
   '/revenue': { gate: 'admin', service: 'admin-service', source: 'routes/paymentsRoutes.js' },
   '/staff': { gate: 'admin', service: 'admin-service', source: 'routes/staffRoutes.js:15' },
-  '/support': { gate: 'admin', service: 'admin-service', source: 'routes/supportRoutes.js:15' },
+  // Per-route requireSupport(permission): platform admins, or an active admin.support_agents row.
+  '/support': { gate: 'authenticated', service: 'admin-service', source: 'routes/supportRoutes.js (requireSupport)' },
   '/developers': { gate: 'admin', service: 'admin-service', source: 'routes/developerRoutes.js:10' },
   '/feature-flags': { gate: 'admin', service: 'admin-service', source: 'routes/featureFlagsRoutes.js:11' },
   '/ai': { gate: 'admin', service: 'admin-service', source: 'routes/aiRoutes.js:13' },

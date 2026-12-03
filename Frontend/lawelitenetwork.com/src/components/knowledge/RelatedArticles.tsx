@@ -103,7 +103,7 @@ export function RelatedArticles({ articles }: RelatedArticlesProps) {
           {articles.map((art) => (
             <Link key={art.id} href={articleUrl({ slug: art.slug, category: { slug: art.categorySlug } })} className="group block h-full">
               <div className="bg-white border border-slate-200 overflow-hidden shadow-sm group-hover:shadow-md transition-all duration-300 flex flex-col h-full">
-                <div className="relative aspect-[3/2] overflow-hidden bg-slate-100">
+                <div className="relative aspect-video overflow-hidden bg-slate-100">
                   <Image
                     src={resolveArticleImage({ featuredImage: art.featuredImage, title: art.title, category: { name: art.category }, id: art.id, slug: art.slug })}
                     alt={art.title}

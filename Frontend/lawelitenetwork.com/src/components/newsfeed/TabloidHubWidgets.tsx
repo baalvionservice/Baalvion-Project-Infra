@@ -25,7 +25,7 @@ export function dateVal(a: any): number {
 
 export function Photo({ a, sizes, priority }: { a: any; sizes: string; priority?: boolean }) {
   return (
-    <div className="relative aspect-[3/2] w-full overflow-hidden bg-neutral-200">
+    <div className="relative aspect-video w-full overflow-hidden bg-neutral-200">
       <Image src={resolveArticleImage(a)} alt={a.title} fill sizes={sizes} priority={priority} className="object-cover" />
     </div>
   );
@@ -188,7 +188,7 @@ export function TrendingNow({ articles, siteName }: { articles: any[]; siteName:
       </h2>
       <p className="mt-2 text-[11px] font-black uppercase tracking-[0.12em] text-neutral-500">On {siteName}</p>
 
-      <Link href={articleUrl(lead)} className="relative mt-4 block aspect-[16/10] w-full overflow-hidden bg-neutral-200">
+      <Link href={articleUrl(lead)} className="relative mt-4 block aspect-video w-full overflow-hidden bg-neutral-200">
         <Image src={resolveArticleImage(lead)} alt={lead.title} fill sizes="300px" className="object-cover" />
         {typeof lead.views === 'number' && lead.views > 0 && (
           <span className="absolute right-2 top-2 rounded-sm px-2 py-0.5 text-[13px] font-black text-black" style={{ background: YELLOW }}>
@@ -229,7 +229,7 @@ export function MostRead({ articles }: { articles: any[] }) {
       <ul className="mt-5">
         {articles.map((a, i) => (
           <li key={a.slug} className={`flex gap-3 py-4 ${i ? 'border-t border-neutral-300' : ''}`}>
-            <Link href={articleUrl(a)} className="relative block h-[62px] w-[93px] shrink-0 overflow-hidden bg-neutral-200">
+            <Link href={articleUrl(a)} className="relative block w-[112px] aspect-video shrink-0 overflow-hidden bg-neutral-200">
               <Image src={resolveArticleImage(a)} alt="" fill sizes="93px" className="object-cover" />
             </Link>
             <Link href={articleUrl(a)} className="block font-headline font-extrabold tracking-[-0.03em] text-[15px] leading-[1.2] text-black line-clamp-3 hover:underline">

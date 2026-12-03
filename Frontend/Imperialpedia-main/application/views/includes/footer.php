@@ -156,6 +156,20 @@
       font-size: 0.8rem;
       color: #64748b;
    }
+   .p6-legal-links a {
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      margin-left: 20px;
+   }
+   .p6-legal-links a:hover {
+      color: #00cdac;
+      text-decoration: underline;
+   }
+   @media (max-width: 767px) {
+      .p6-legal-links a { margin: 0 10px; display: inline-block; padding: 6px 0; }
+   }
 </style>
 
 <footer class="p6-footer-wrap">
@@ -165,8 +179,8 @@
       <div class="container-fluid px-lg-5">
          <div class="row align-items-center">
             <div class="col-lg-6 col-md-12 mb-3 mb-lg-0">
-               <h2 class="p6-news-heading"><i class="fa-solid fa-paper-plane text-danger me-2"></i> Get the Imperialpedia newsletter</h2>
-               <p class="p6-news-sub mb-0">New articles from the Imperialpedia editorial desk, sent to your inbox.</p>
+               <h2 class="p6-news-heading"><i class="fa-solid fa-paper-plane text-danger me-2"></i> <?php echo focus_on() ? 'New guides by email' : 'Get the Imperialpedia newsletter'; ?></h2>
+               <p class="p6-news-sub mb-0"><?php echo focus_on() ? 'Get each new article when we publish it.' : 'New articles from the Imperialpedia editorial desk, sent to your inbox.'; ?></p>
             </div>
             <div class="col-lg-6 col-md-12">
                <?php echo form_open('subscribe', array('class' => 'row g-0')); ?>
@@ -181,7 +195,7 @@
                <div class="form-check mt-2">
                   <input class="form-check-input" type="checkbox" name="newsletter" id="newsletter_consent" checked style="cursor:pointer;">
                   <label class="form-check-label text-muted" for="newsletter_consent" style="font-size: 0.75rem;">
-                     I agree to receive Imperialpedia digital briefing updates. Read our <a href="<?php echo base_url();?>privacy-policy" class="text-danger">Privacy Policy</a>.
+                     <?php echo focus_on() ? 'Email me new Imperialpedia articles. Read our' : 'I agree to receive Imperialpedia digital briefing updates. Read our'; ?> <a href="<?php echo base_url();?>privacy-policy" class="text-danger">Privacy Policy</a>.
                   </label>
                </div>
             </div>
@@ -203,63 +217,74 @@
                </a>
             </div>
             <p style="font-size:0.85rem; line-height:1.6; color:#94a3b8;">
-               Imperialpedia covers SEO updates, digital marketing, health insurance, web hosting, and immigration topics &mdash; written by researchers and industry professionals, not automated tools.
+               <?php echo focus_on() ? 'Clear, practical guides to getting found, understanding markets and selling online.' : 'Imperialpedia covers SEO updates, digital marketing, health insurance, web hosting, and immigration topics &mdash; written by researchers and industry professionals, not automated tools.'; ?>
             </p>
          </div>
-         <!-- Column 2: Vertical Channels -->
+         <!-- Column 2: Topics -->
          <div class="col-lg-2 col-md-6 col-6">
-            <h4 class="p6-foot-col-title">Channels</h4>
+            <h4 class="p6-foot-col-title">Topics</h4>
+            <?php if(focus_on()): $topic_ci =& get_instance(); $shown_topics = array(); ?>
             <ul class="p6-foot-links">
-               <li><a href="<?php echo base_url(); ?>seo/web-seo"><i class="fa-solid fa-angle-right text-danger"></i> SEO & Algorithms</a></li>
-               <li><a href="<?php echo base_url(); ?>insurance/india"><i class="fa-solid fa-angle-right text-danger"></i> Insurance Guides</a></li>
-               <li><a href="<?php echo base_url(); ?>marketing/content-marketing"><i class="fa-solid fa-angle-right text-danger"></i> Marketing Guides</a></li>
-               <li><a href="<?php echo base_url(); ?>internet/surface-web"><i class="fa-solid fa-angle-right text-danger"></i> Web & Hosting</a></li>
+               <?php foreach($topic_ci->db->query("SELECT c.cat_name, s.sub_cat_name FROM post p JOIN category c ON c.cat_id = p.cat_id JOIN sub_category s ON s.sub_cat_id = p.sub_cat_id WHERE p.status = 'published' AND c.cat_name <> 'cookies' GROUP BY c.cat_name, s.sub_cat_name ORDER BY COUNT(*) DESC, s.sub_cat_name")->result_array() as $topic){
+                  if(isset($shown_topics[$topic['cat_name']])){ continue; }
+                  $shown_topics[$topic['cat_name']] = true; ?>
+               <li><a href="<?php echo base_url(str_replace(' ', '-', $topic['cat_name'].'/'.$topic['sub_cat_name'])); ?>"><i class="fa-solid fa-angle-right text-danger"></i> <?php echo $topic['cat_name'] === 'seo' ? 'SEO' : htmlspecialchars(ucwords($topic['cat_name'])); ?></a></li>
+               <?php } ?>
             </ul>
+            <?php else: ?>
+            <ul class="p6-foot-links">
+               <li><a href="<?php echo base_url(); ?>seo/web-seo"><i class="fa-solid fa-angle-right text-danger"></i> SEO</a></li>
+               <li><a href="<?php echo base_url(); ?>insurance/india"><i class="fa-solid fa-angle-right text-danger"></i> Insurance</a></li>
+               <li><a href="<?php echo base_url(); ?>marketing/content-marketing"><i class="fa-solid fa-angle-right text-danger"></i> Marketing</a></li>
+               <li><a href="<?php echo base_url(); ?>internet/surface-web"><i class="fa-solid fa-angle-right text-danger"></i> Internet</a></li>
+            </ul>
+            <?php endif; ?>
          </div>
 
-         <!-- Column 3: Corporate Trust -->
+         <!-- Column 3: About -->
          <div class="col-lg-2 col-md-6 col-6">
-            <h4 class="p6-foot-col-title">Corporate</h4>
+            <h4 class="p6-foot-col-title">About</h4>
             <ul class="p6-foot-links">
                <li><a href="<?php echo base_url(); ?>about">About Us</a></li>
                <li><a href="<?php echo base_url(); ?>editorial-policy">Editorial Policy</a></li>
                <li><a href="<?php echo base_url(); ?>author">Authors</a></li>
+               <li><a href="<?php echo base_url(); ?>contact">Contact</a></li>
                <li><a href="<?php echo base_url(); ?>terms-use">Terms of Use</a></li>
                <li><a href="<?php echo base_url(); ?>privacy-policy">Privacy Policy</a></li>
                <li><a href="<?php echo base_url(); ?>disclaimer">Disclaimer</a></li>
-               <li><a href="<?php echo base_url(); ?>careers">Careers & Hiring</a></li>
             </ul>
          </div>
 
-         <!-- Column 5: Social Media & Channels -->
+         <!-- Column 4: Social -->
          <div class="col-lg-2 col-md-6">
-            <h4 class="p6-foot-col-title">Community</h4>
+            <h4 class="p6-foot-col-title">Follow</h4>
             <ul class="p6-foot-links">
-               <li><a href="https://twitter.com/ImperialPedia" target="_blank" rel="noopener noreferrer" aria-label="Imperialpedia Twitter/X Desk"><span class="text-info"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true" style="vertical-align:-.125em"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span> Twitter / X</a></li>
-               <li><a href="https://discord.gg/Qf2spryUbJ" target="_blank" rel="noopener noreferrer" aria-label="Imperialpedia Discord Hub"><i class="fa-brands fa-discord" style="color:#5865F2;"></i> Discord Hub</a></li>
-               <li><a href="https://www.youtube.com/channel/UCSh8QP5s7VFiExTK9sYZdEQ" target="_blank" rel="noopener noreferrer" aria-label="Imperialpedia YouTube Channel"><i class="fa-brands fa-youtube text-danger"></i> YouTube Press</a></li>
-               <li><a href="https://www.reddit.com/user/imperialpedia" target="_blank" rel="noopener noreferrer" aria-label="Imperialpedia Reddit Desk"><i class="fa-brands fa-reddit" style="color:#FF4500;"></i> Reddit Desk</a></li>
-               <li><a href="<?php echo base_url(); ?>contact"><i class="fa-solid fa-envelope text-warning"></i> Contact Editors</a></li>
+               <li><a href="https://twitter.com/ImperialPedia" target="_blank" rel="noopener noreferrer" aria-label="Imperialpedia on X"><span class="text-info"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true" style="vertical-align:-.125em"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span> Twitter / X</a></li>
+               <li><a href="https://discord.gg/Qf2spryUbJ" target="_blank" rel="noopener noreferrer" aria-label="Imperialpedia on Discord"><i class="fa-brands fa-discord" style="color:#5865F2;"></i> Discord</a></li>
+               <li><a href="https://www.youtube.com/channel/UCSh8QP5s7VFiExTK9sYZdEQ" target="_blank" rel="noopener noreferrer" aria-label="Imperialpedia on YouTube"><i class="fa-brands fa-youtube text-danger"></i> YouTube</a></li>
+               <li><a href="https://www.reddit.com/user/imperialpedia" target="_blank" rel="noopener noreferrer" aria-label="Imperialpedia on Reddit"><i class="fa-brands fa-reddit" style="color:#FF4500;"></i> Reddit</a></li>
             </ul>
          </div>
 
       </div>
 
       <!-- A-Z Topic Directory Mesh -->
+      <?php if(!focus_on()){ ?>
       <div class="p6-az-container">
-         <div class="p6-az-title"><i class="fa-solid fa-font me-1"></i> Imperialpedia Glossary &mdash; Browse Every Topic A-Z</div>
+         <div class="p6-az-title"><i class="fa-solid fa-font me-1"></i> Glossary A-Z</div>
          <ul class="p6-az-list">
             <?php
                $CI =& get_instance();
                $CI->load->model('Term_model');
                $live_letters = $CI->Term_model->letters_with_terms();
                for($i = 'a'; $i != 'aa'; $i++){
-                  $has_terms = in_array($i, $live_letters);
+                  if(!in_array($i, $live_letters)){ continue; }
             ?>
-               <li><a href="<?php echo $has_terms ? base_url().'terms/'.$i : '#'; ?>"<?php echo $has_terms ? '' : ' aria-disabled="true" tabindex="-1" style="pointer-events:none;opacity:.4;cursor:default"'; ?>><?php echo strtoupper($i);?></a></li>
+               <li><a href="<?php echo base_url().'terms/'.$i; ?>"><?php echo strtoupper($i);?></a></li>
             <?php } ?>
          </ul>
       </div>
+      <?php } ?>
 
    </div>
 
@@ -273,8 +298,10 @@
                   Content on Imperialpedia is for educational and informational purposes only. Terms and conditions apply.
                </div>
             </div>
-            <div class="col-md-5 text-center text-md-end">
-               
+            <div class="col-md-5 text-center text-md-end p6-legal-links">
+               <a href="<?php echo base_url(); ?>terms-use">Terms of Use</a>
+               <a href="<?php echo base_url(); ?>privacy-policy">Privacy Policy</a>
+               <a href="<?php echo base_url(); ?>disclaimer">Disclaimer</a>
             </div>
          </div>
       </div>
@@ -464,7 +491,14 @@ img.rounded-circle[width="56"]{width:56px !important;height:56px !important}
 @media (max-width:575.98px){.imp-embed--ig iframe{height:640px}.imp-embed--fb iframe{height:560px}}
 /* Phones: short table of contents and tighter reading text on every section page */
 .p6-toc-toggle{display:none}
+/* Community box sits at the bottom of its column, and on tablets/phones that column drops below the article */
+.p6-sticky-col:has(.p6-community-box){display:flex;flex-direction:column}
+.p6-community-box{order:99}
+@media (max-width: 991.98px){
+.row > [class*="col-"]:has(.p6-community-box){order:99}
+}
 @media (max-width: 767.98px){
+.p6-widget-box:has(.p6-toc-list){display:none}
 .p6-toc-list.p6-toc-collapsed > a:nth-of-type(n+6){display:none !important}
 .p6-toc-toggle{display:block;width:100%;margin-top:10px;padding:10px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;color:#d00000;font-weight:700;font-size:.9rem;cursor:pointer}
 .p6-content-box{padding:20px 16px !important;line-height:1.7 !important;font-size:1rem !important}
@@ -504,7 +538,7 @@ document.addEventListener('DOMContentLoaded', function(){
    var subUrl = '/' + parts.slice(0, 2).join('/');
    var crumb = title.parentNode.querySelector('.p6-breadcrumb');
    var subName = (crumb && crumb.lastElementChild ? crumb.lastElementChild.textContent.trim() : parts[1].replace(/-/g, ' '));
-   subName = subName.toLowerCase().replace(/\b\w/g, function(c){ return c.toUpperCase(); });
+   subName = subName.toLowerCase().replace(/\b\w/g, function(c){ return c.toUpperCase(); }).replace(/\bSeo\b/g, 'SEO').replace(/\bYoutube\b/g, 'YouTube');
 
    // 1. back link above the headline
    var back = document.createElement('a');

@@ -3,7 +3,7 @@ const { z } = require('zod');
 const apiKeyService = require('../services/apiKeyService');
 const { sendSuccess } = require('../utils/response');
 const { AppError } = require('../utils/errors');
-const { orgScope } = require('../middleware/guards');
+const { orgScope, isPlatform } = require('../middleware/guards');
 
 function parse(schema, body) {
     const r = schema.safeParse(body);
@@ -22,7 +22,15 @@ const issueSchema = z.object({
 
 exports.issue = async (req, res) => {
     const b = parse(issueSchema, req.body || {});
-    const out = await apiKeyService.issue({ ...b, orgId: b.orgId ?? orgScope(req) ?? req.auth?.orgId, actorId: req.auth?.userId });
+    const platform = isPlatform(req);
+    const out = await apiKeyService.issue({
+        ...b,
+        orgId: platform ? (b.orgId ?? req.auth?.orgId) : orgScope(req),
+        // Request quotas and rate limits come from the plan, never from the customer.
+        scopes: platform ? b.scopes : (b.scopes || []).filter((s) => !s.startsWith('quota:')),
+        rateLimitPerMin: platform ? b.rateLimitPerMin : undefined,
+        actorId: req.auth?.userId,
+    });
     sendSuccess(req, res, out, 201);
 };
 exports.list   = async (req, res) => sendSuccess(req, res, await apiKeyService.list(orgScope(req), req.query));

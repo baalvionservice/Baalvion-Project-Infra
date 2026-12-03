@@ -20,7 +20,7 @@ function tag_contents($string, $tag_open, $tag_close){
 }
 ?>
 
-<!-- Page Six & NY Post Design System for SEO Master Category View (All Features Edition) -->
+<!-- Imperialpedia Design System for SEO Master Category View (All Features Edition) -->
 <style>
 :root {
    --p6-red: #e50914;
@@ -676,7 +676,7 @@ body {
 
          </div>
 
-         <!-- Right Sidebar: Page Six Widgets -->
+         <!-- Right Sidebar: Widgets -->
          <div class="col-lg-3 col-md-12 mb-4">
             <div class="p6-sticky-col">
 

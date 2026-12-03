@@ -43,7 +43,7 @@
 | 11 | founders.baalvion.com | `For Invstors and Founders` | `Baalvion-Insiders` | insiders-service:3050 + auth-gateway:3099 | none configured | active app, no deploy |
 | 12 | insiders.baalvion.com | `insiders-seo` | `Baalvion-Insiders-SEO` | insiders-service:3050 | none configured | active app, no deploy |
 | 13 | dashboard.baalvion.com | `company-unified-Dashboard-main` | `Baalvion-Dashboard` | dashboard-service:3009 + realtime:3040 | Firebase + PM2 | active |
-| 14 | connect.baalvion.com | `brand-connector-main` | `Baalvion-Connect` | brand-connector-service:3006 | Firebase + PM2 | active |
+| 14 | media.baalvion.com | `brand-connector-main` | `Baalvion-Connect` | brand-connector-service:3006 | Firebase + PM2 | active |
 | 15 | about.baalvion.com | `about-baalvion-main` | `Baalvion-About` | about-service:3010 + cms:3011 | PM2 (`next start`) | active |
 | 16 | baalviongroup.com | — (none) | `Baalvion-Group` (proposed) | cms-service:3011 (proposed) | — | ON HOLD |
 

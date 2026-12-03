@@ -68,7 +68,9 @@ if (!function_exists('render_related_reading_cards')) {
     function render_related_reading_cards($html) {
         if (strpos((string)$html, 'imp-related-reading') === false) return $html;
         return preg_replace_callback('#<p class="imp-related-reading">(.*?)</p>#s', function ($m) {
-            if (!preg_match_all('#<a [^>]*href="([^"]+)"#i', $m[1], $links)) return $m[0];
+            // With no published article to point at, the sentence would only name set-aside ones.
+            $plain = focus_on() ? '' : $m[0];
+            if (!preg_match_all('#<a [^>]*href="([^"]+)"#i', $m[1], $links)) return $plain;
             $CI =& get_instance();
             $CI->load->database();
             $cards = '';
@@ -93,7 +95,7 @@ if (!function_exists('render_related_reading_cards')) {
                     . '<span class="imp-rel-title">' . htmlspecialchars(ucfirst($row['post_title'])) . '</span>'
                     . '<span class="imp-rel-meta">' . post_read_minutes($row['post_desc']) . ' min read</span></span></a>';
             }
-            if ($cards === '') return $m[0];
+            if ($cards === '') return $plain;
             return '<aside class="imp-related" aria-label="Related reading"><h3 class="imp-related-head">Related reading</h3><div class="imp-rel-grid">' . $cards . '</div></aside>';
         }, $html);
     }
@@ -127,7 +129,8 @@ if (!function_exists('brand_name')) {
     function brand_name($name) {
         static $map = array('envanto' => 'Envato', 'grammerly' => 'Grammarly', 'quillbot' => 'QuillBot', 'amazon prime' => 'Amazon Prime Video', 'hotstar' => 'Disney+ Hotstar');
         $key = strtolower(trim((string)$name));
-        return isset($map[$key]) ? $map[$key] : ucwords($name);
+        $shown = isset($map[$key]) ? $map[$key] : ucwords($name);
+        return preg_replace(array('/\bSeo\b/i', '/\bYoutube\b/i'), array('SEO', 'YouTube'), $shown);
     }
 }
 
@@ -256,6 +259,8 @@ if (!function_exists('news_feed')) {
             FROM sub_category s JOIN category c ON c.cat_id = s.cat_id
             LEFT JOIN meta m ON m.page_url = CONCAT(REPLACE(c.cat_name, ' ', '-'), '/', REPLACE(s.sub_cat_name, ' ', '-'))
             WHERE c.cat_name = 'news' AND CHAR_LENGTH(s.sub_cat_desc) > 200")->result_array();
+        $CI->load->model('Setting_model');
+        if ($CI->Setting_model->focus_mode_enabled()) { $subs = array(); }
         foreach ($subs as $r) {
             if ((int)$r['n'] > 0) { continue; }
             $items[] = array('title' => !empty($r['meta_title']) ? $r['meta_title'] : ucwords($r['sub_cat_name']),
@@ -319,3 +324,26 @@ if (!function_exists('sentence_excerpt')) {
     }
 }
 
+if (!function_exists('focus_on')) {
+    // True while the site shows only its published articles and the pages around them.
+    function focus_on() {
+        static $on = null;
+        if ($on === null) {
+            $CI =& get_instance();
+            $CI->load->model('Setting_model');
+            $on = $CI->Setting_model->focus_mode_enabled();
+        }
+        return $on;
+    }
+}
+
+if (!function_exists('gone_page')) {
+    // 410 tells search engines the page has been removed.
+    function gone_page() {
+        http_response_code(410);
+        header('X-Robots-Tag: noindex');
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Page removed - Imperialpedia</title></head><body style="font-family:sans-serif;max-width:560px;margin:15vh auto;padding:0 20px"><h1>This page has been removed</h1><p>The page you are looking for no longer exists. <a href="' . htmlspecialchars(base_url()) . '">Go to the Imperialpedia homepage</a>.</p></body></html>';
+        exit;
+    }
+}

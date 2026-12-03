@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
  *   change this default) once React component tests are added.
  */
 export default defineConfig({
+  // tsconfig keeps `jsx: preserve` for Next.js; tests that import a component need it compiled.
+  oxc: { jsx: { runtime: 'automatic' } },
   test: {
     globals: true,
     environment: 'node',

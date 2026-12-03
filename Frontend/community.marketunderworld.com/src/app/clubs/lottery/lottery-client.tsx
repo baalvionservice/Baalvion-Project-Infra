@@ -1,5 +1,6 @@
 "use client"
 
+import { useAuth } from "@/context/auth-context"
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { Navbar } from "@/components/layout/navbar"
@@ -16,8 +17,11 @@ export function LotteryClient() {
   const [balance, setBalance] = useState<number | null>(null)
   const [signedIn, setSignedIn] = useState(true)
   const [busy, setBusy] = useState<string | null>(null)
+  const [adult, setAdult] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [error, setError] = useState("")
+
+  const { user, isLoading: authLoading } = useAuth()
 
   const load = useCallback(async () => {
     try {
@@ -26,6 +30,8 @@ export function LotteryClient() {
       setError(e instanceof Error ? e.message : "Could not load draws")
       setDraws([])
     }
+    if (authLoading) return
+    if (!user) { setSignedIn(false); return }
     try {
       const m = await myEntries()
       setMine(m.items)
@@ -34,7 +40,7 @@ export function LotteryClient() {
     } catch {
       setSignedIn(false)
     }
-  }, [])
+  }, [user, authLoading])
   useEffect(() => { load() }, [load])
 
   const enter = async (d: Draw, count: number) => {
@@ -57,13 +63,17 @@ export function LotteryClient() {
       <main className="container max-w-[900px] mx-auto px-4 py-8 mt-20">
         <div className="mb-6"><Breadcrumbs items={[{ label: "Clubs", href: "/clubs" }, { label: "Ticket draw" }]} /></div>
         <h1 className="text-3xl font-bold mb-2">Club ticket draw</h1>
-        <p className="text-gray-600 mb-6">Pay for an entry with wallet points. When a draw closes, the winners are picked by a random draw and listed here by member number. If a draw is cancelled, every entry is refunded.</p>
+        <p className="text-gray-600 mb-6">Pay for an entry and you are in the monthly draw for your state or city. Each draw shows its own price, number of winners and closing time. When a draw closes, its winners are picked at random and win a free VIP club ticket. Winners are listed by member number. You pay with wallet points (100 points = $1), and if a draw is cancelled every entry is refunded. 18 and over only.</p>
 
         {signedIn ? (
           <p className="mb-6 text-sm text-gray-700">Your wallet: <b>{(balance ?? 0).toLocaleString()} points</b> · <Link className="underline" href="/payments">Load wallet</Link></p>
         ) : (
           <p className="mb-6 text-sm text-gray-700"><Link className="underline" href="/auth/signin">Sign in</Link> to enter a draw.</p>
         )}
+        <label className="mb-6 flex items-start gap-3 text-sm text-gray-800">
+          <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-1" />
+          <span>I confirm I am 18 or older. Entry is for adults only.</span>
+        </label>
         {msg && <div className={`mb-6 p-3 text-sm rounded border ${msg.ok ? "bg-green-50 border-green-200 text-green-800" : "bg-red-50 border-red-200 text-red-800"}`}>{msg.text}</div>}
         {error && <div className="mb-6 p-3 text-sm rounded border bg-red-50 border-red-200 text-red-800">{error}</div>}
 
@@ -80,7 +90,7 @@ export function LotteryClient() {
                 <section key={d.id} className="bg-white border border-gray-200 p-6">
                   <div className="flex flex-wrap justify-between gap-3">
                     <div>
-                      <h2 className="text-xl font-bold">{d.title}</h2>
+                      <h2 className="text-xl font-bold"><Link href={`/clubs/lottery/${d.id}`} className="hover:underline">{d.title}</Link>{d.state ? <span className="ml-2 text-xs font-bold uppercase align-middle px-2 py-0.5 border border-gray-300">{d.state}</span> : null}</h2>
                       <p className="text-gray-700 mt-1">Prize: {d.prize}</p>
                       <p className="text-sm text-gray-500 mt-1">{d.winnersCount} winner{d.winnersCount > 1 ? "s" : ""} · {d.entries} entr{d.entries === 1 ? "y" : "ies"} from {d.members} member{d.members === 1 ? "" : "s"}</p>
                     </div>
@@ -89,9 +99,9 @@ export function LotteryClient() {
 
                   {d.status === "open" && (
                     <div className="mt-5 flex flex-wrap items-center gap-3">
-                      <span className="text-sm">{d.entryPoints === 0 ? "Free entry" : `${d.entryPoints.toLocaleString()} points per entry`} · closes {when(d.closesAt)}</span>
+                      <span className="text-sm">{d.entryPoints === 0 ? "Free entry" : `$${(d.entryPoints / 100).toFixed(2).replace(/\.00$/, "")} per entry (${d.entryPoints.toLocaleString()} points)`} · closes {when(d.closesAt)}</span>
                       {signedIn && left > 0 && (
-                        <button disabled={busy === d.id} onClick={() => enter(d, 1)} className="inline-flex items-center gap-2 bg-black text-white text-sm font-bold px-5 py-2.5 disabled:opacity-50">
+                        <button disabled={busy === d.id || !adult} onClick={() => enter(d, 1)} className="inline-flex items-center gap-2 bg-black text-white text-sm font-bold px-5 py-2.5 disabled:opacity-50">
                           {busy === d.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Ticket className="w-4 h-4" />} Enter once
                         </button>
                       )}

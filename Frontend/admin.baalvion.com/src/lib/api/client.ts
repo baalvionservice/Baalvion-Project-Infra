@@ -236,6 +236,10 @@ const serviceClients = {
   // uses the internal `/v1/admin/*` surface, RS256-verified like every other service here (requireRole
   // admin/super_admin), forwarded by the shared attachToken interceptor.
   news: makeServiceClient('news', 3045, '/v1/admin'),
+  // ai-service is Baalvion AI (ai.baalvion.com). The console reads only its staff summary
+  // (/v1/admin/overview, /health, /revenue, /costs); ai-service authorises the caller from the
+  // `ai` business grant in their token. Full operations live in Baalvion AI's own admin.
+  baalvionAi: makeServiceClient('baalvionAi', 3112, '/v1/admin'),
 };
 
 Object.values(serviceClients).forEach((client) => {

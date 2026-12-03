@@ -14,6 +14,7 @@
 // prompts and inference jobs are fully DB-backed. No fake/mock rows are seeded:
 // empty tables yield honest empty responses.
 
+const { selfProvisionEnabled } = require('../utils/selfProvision');
 const { AppError } = require('../utils/errors');
 const eventBus     = require('../utils/eventBus');
 const logger       = require('../utils/logger');
@@ -27,6 +28,7 @@ function getDb() {
 // ── Self-provisioning schema (idempotent + memoized) ──────────────────────────
 let _schemaReady = null;
 function ensureSchema() {
+    if (!selfProvisionEnabled()) return Promise.resolve(); // restricted role: provisioned by the owner
     if (_schemaReady) return _schemaReady;
     const db = getDb();
     _schemaReady = db.sequelize

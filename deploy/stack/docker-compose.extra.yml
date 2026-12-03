@@ -1,0 +1,58 @@
+name: baalvion
+services:
+  app-proxy-web:
+    image: baalvion-proxy-web:local
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      AUTH_PROXY_TARGET: http://app-identity:3001/v1/auth
+      AUTH_PROXY_HOST: api.baalvion.com
+    mem_limit: 128m
+  app-jobs-portal:
+    ports: !reset []
+    environment:
+      AUTH_SERVICE_URL: http://app-identity:3001/v1/auth
+      NEXT_PUBLIC_APP_URL: https://jobs.baalvion.com
+  app-about-web:
+    image: baalvion-about-web:local
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: 640m
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      CMS_PUBLIC_URL: http://app-platform:3018/api/v1/public
+      CMS_WEBSITE_SLUG: about-baalvion
+      NEXT_PUBLIC_APP_URL: https://about.baalvion.com
+  app-ir-web:
+    image: baalvion-ir-web:local
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: 640m
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      CMS_PUBLIC_URL: http://app-platform:3018/api/v1/public
+      CMS_WEBSITE_SLUG: baalvion-ir
+      IR_SERVICE_URL: http://app-ecosystem:3008
+      MARKETPLACE_SERVICE_URL: http://app-commerce:3060
+      NEXT_PUBLIC_BASE_URL: https://ir.baalvion.com
+  app-law-web:
+    image: baalvion-law-web:local
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: 640m
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      CMS_PUBLIC_URL: http://app-platform:3018/api/v1/public
+      CMS_WEBSITE_SLUG: law-elite-network
+  app-platform:
+    volumes:
+      - ./platform.config.js:/app/pm2/platform.config.js:ro
+  app-ecosystem:
+    volumes:
+      - ./ecosystem.config.js:/app/pm2/ecosystem.config.js:ro

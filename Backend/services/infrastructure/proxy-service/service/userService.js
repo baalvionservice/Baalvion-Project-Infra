@@ -1,3 +1,5 @@
+const crypto = require('crypto');
+const { isPlatformRole } = require('./platformRole');
 const bcrypt = require('bcrypt');
 const config = require('../config/appConfig');
 const store = require('./platformStore');
@@ -76,7 +78,7 @@ const listUsers = async (auth, query) => {
 };
 
 const inviteUser = async (auth, payload) => {
-    const user = await createUser({ ...payload, orgId: auth.orgId, password: payload.password || 'InviteOnly123!' });
+    const user = await createUser({ ...payload, orgId: auth.orgId, password: payload.password || crypto.randomBytes(24).toString('base64url') });
     await store.insert('orgMemberships', {
         orgId: auth.orgId,
         userId: user.id,
@@ -88,8 +90,18 @@ const inviteUser = async (auth, payload) => {
     return authService.sanitizeUser(user);
 };
 
+// Fields an organization may change on its members. Organization, email and password are not among them.
+const MEMBER_FIELDS = ['fullName', 'company', 'timezone', 'role', 'status'];
+
 const updateUser = async (auth, id, payload) => {
-    const user = await store.update('users', id, payload, auth.orgId);
+    const update = {};
+    for (const field of MEMBER_FIELDS) {
+        if (payload[field] !== undefined) update[field] = payload[field];
+    }
+    if (update.role !== undefined && isPlatformRole(update.role)) {
+        throw new AppError('FORBIDDEN', 'This role cannot be assigned', 403);
+    }
+    const user = await store.update('users', id, update, auth.orgId);
     if (!user) {
         throw new AppError('USER_NOT_FOUND', 'User not found', 404);
     }

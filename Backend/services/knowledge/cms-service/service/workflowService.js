@@ -35,7 +35,9 @@ const TRANSITIONS = {
 
 const CMS_ROLE_LEVEL = { cms_admin: 100, cms_editor: 80, cms_publisher: 70, cms_compliance: 65, cms_reviewer: 60, cms_seo_manager: 50, cms_author: 40, cms_contributor: 20, cms_viewer: 10 };
 
-const PLATFORM_BYPASS_ROLES = ['super_admin', 'owner', 'admin'];
+// Staff only. `owner` and `admin` are roles inside a customer's own organization — every
+// sign-up is `owner` of theirs — so they give no authority over the platform.
+const PLATFORM_BYPASS_ROLES = ['super_admin', 'platform_admin'];
 
 function resolveLevel(req) {
     // Platform admins bypass — assigned max level. Reads roles[] because authMiddleware sets

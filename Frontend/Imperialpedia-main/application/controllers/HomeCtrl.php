@@ -35,10 +35,11 @@ class HomeCtrl extends CI_Controller{
              WHERE p.status = 'published' AND c.cat_name <> 'cookies'
              ORDER BY p.posted_date DESC"
         )->result_array();
+        if(focus_on()){ $this->db->where("id IN (SELECT author_id FROM post WHERE status = 'published')", null, false); }
         $data['home_authors'] = $this->db->table_exists('author') ? $this->db->get('author')->result_array() : array();
         // echo'<pre/>'; print_r($data['unique_latest_posts']);die;  
 		$this->load->view('includes/header', $data); 
-		$this->load->view('home_view'); 
+		$this->load->view(focus_on() ? 'home_clean_view' : 'home_view'); 
 		$this->load->view('includes/footer'); 
 	}
 

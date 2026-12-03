@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { PaginatedArticles } from "@/lib/types";
+import { useAuthedFetch } from "@/lib/auth/use-authed-fetch";
 
 const ALL = "all";
 const CATEGORIES = ["AI", "Technology", "Business", "Finance", "Startups", "Cybersecurity", "World", "Science"];
@@ -21,6 +22,7 @@ interface Filters {
 }
 
 export function ExplorerView() {
+  const authedFetch = useAuthedFetch();
   const [filters, setFilters] = useState<Filters>({ keyword: "", country: ALL, category: ALL, sentiment: ALL });
   const [debouncedKeyword, setDebouncedKeyword] = useState("");
   const [result, setResult] = useState<PaginatedArticles | null>(null);
@@ -43,12 +45,9 @@ export function ExplorerView() {
     let cancelled = false;
     setIsLoading(true);
     setError(null);
-    fetch(`/api/news?${params.toString()}`)
-      .then((res) => res.json())
-      .then((body) => {
-        if (cancelled) return;
-        if (!body.success) throw new Error(body.error ?? "Failed to load articles");
-        setResult(body.data as PaginatedArticles);
+    authedFetch<PaginatedArticles>(`/api/news?${params.toString()}`)
+      .then((data) => {
+        if (!cancelled) setResult(data);
       })
       .catch((err: Error) => {
         if (!cancelled) setError(err.message);
@@ -60,7 +59,7 @@ export function ExplorerView() {
     return () => {
       cancelled = true;
     };
-  }, [debouncedKeyword, filters.country, filters.category, filters.sentiment]);
+  }, [authedFetch, debouncedKeyword, filters.country, filters.category, filters.sentiment]);
 
   function updateFilter<K extends keyof Filters>(key: K, value: Filters[K]) {
     setFilters((prev) => ({ ...prev, [key]: value }));

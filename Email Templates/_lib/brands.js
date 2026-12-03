@@ -117,7 +117,7 @@ const BRANDS = {
     folder: 'connect',
     brandName: 'Baalvion Connect',
     tagline: 'The brand network',
-    domain: 'https://connect.baalvion.com',
+    domain: 'https://media.baalvion.com',
     mode: 'light',
     accent: '#9d6bff',
     accentSoft: '#f2ecff',

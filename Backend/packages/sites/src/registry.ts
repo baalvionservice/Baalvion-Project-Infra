@@ -170,6 +170,33 @@ export const SITES: readonly Site[] = Object.freeze([
     legalEntity: null,
   },
   {
+    id: 'ai',
+    name: 'Baalvion AI',
+    domains: ['ai.baalvion.com'],
+    apexOwnsSubdomains: false,
+    status: 'not_live',
+    // Razorpay is named in the owner's product brief (2026-11-29). An international rail is
+    // planned but not chosen; add it here only once it is.
+    rails: ['razorpay'],
+    railsBasis: 'confirmed',
+    services: ['ai-service'],
+    legalEntity: null,
+  },
+  {
+    id: 'research',
+    name: 'Baalvion Research',
+    domains: ['research.baalvion.com'],
+    apexOwnsSubdomains: false,
+    // Live since 2026-12-02 (https answers, search and sign-up verified).
+    status: 'live',
+    // No payment rail until the owner confirms one for this site (Razorpay test keys exist, but the
+    // paid plans are still a waiting list). Add the rail here, with basis 'confirmed', when they are sold.
+    rails: [],
+    railsBasis: 'none',
+    services: ['brand-connector-service'],
+    legalEntity: null,
+  },
+  {
     id: 'jobs',
     name: 'TalentOS',
     domains: ['jobs.baalvion.com'],
@@ -248,7 +275,7 @@ export const SITES: readonly Site[] = Object.freeze([
   {
     id: 'connect',
     name: 'Baalvion Connect',
-    domains: ['connect.baalvion.com'],
+    domains: ['media.baalvion.com'],
     apexOwnsSubdomains: false,
     status: 'not_live',
     rails: [],

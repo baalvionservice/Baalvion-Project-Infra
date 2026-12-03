@@ -5,26 +5,38 @@ import { ArrowRight } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 export const metadata: Metadata = {
-  title: "We're Hiring the Engineers Behind the Next Layer of the Internet",
-  description: "Open roles at Baalvion Intelligence — remote-first, high-ownership, building real-time news infrastructure at scale.",
+  title: "Careers",
+  description: "Careers at Baalvion Intelligence.",
   alternates: { canonical: "/company/careers" },
 };
 
-const openRoles = [
-  { title: "Founding Backend Engineer", location: "Remote", team: "Platform" },
-  { title: "ML Engineer, Entity Resolution", location: "Remote", team: "Intelligence" },
-  { title: "Developer Relations Engineer", location: "Remote", team: "Growth" },
+// A role is shown only while `open` is true: set it when the position can really be applied for.
+const roles = [
+  { title: "Founding Backend Engineer", location: "Remote", team: "Platform", open: false },
+  { title: "ML Engineer, Entity Resolution", location: "Remote", team: "Intelligence", open: false },
+  { title: "Developer Relations Engineer", location: "Remote", team: "Growth", open: false },
 ];
+
+const openRoles = roles.filter((role) => role.open);
 
 export default function CareersPage() {
   return (
     <div className="section-container section-y">
       <div className="mx-auto max-w-2xl text-center">
         <span className="eyebrow mx-auto w-fit justify-center">Careers</span>
-        <h1>Help us build the intelligence layer for the open web</h1>
+        <h1>Help us build a news API for developers and AI agents</h1>
       </div>
 
       <div className="mx-auto mt-14 max-w-2xl space-y-4">
+        {openRoles.length === 0 && (
+          <p className="text-center text-muted-foreground">
+            We are not listing any open roles right now.{" "}
+            <Link href="/company/contact" className="text-primary hover:underline">
+              Get in touch
+            </Link>{" "}
+            if you would like to work with us.
+          </p>
+        )}
         {openRoles.map((role) => (
           <Card key={role.title} className="glow-card">
             <CardHeader className="flex-row items-center justify-between space-y-0">

@@ -372,10 +372,12 @@ export const NAVIGATION: NavGroup[] = [
         title: 'Support',
         href: '/support',
         iconName: 'Headphones',
-        roles: ['super_admin', 'admin', 'support'],
+        // No role filter: dedicated support staff hold no console role. The desk itself decides.
         children: [
-          { title: 'Tickets',  href: '/support',            iconName: 'MessageSquare' },
-          { title: 'Macros',   href: '/support?tab=macros', iconName: 'Tag'           },
+          { title: 'Tickets',  href: '/support',              iconName: 'MessageSquare' },
+          { title: 'Reports',  href: '/support?tab=reports',  iconName: 'BarChart3'    },
+          { title: 'Team',     href: '/support?tab=team',     iconName: 'Users'        },
+          { title: 'Macros',   href: '/support?tab=macros',   iconName: 'Tag'           },
         ],
       },
     ],
@@ -383,6 +385,9 @@ export const NAVIGATION: NavGroup[] = [
   {
     label: 'AI & Data',
     items: [
+      // Baalvion AI (ai.baalvion.com) — a product, not the console's own AI tooling below. The
+      // summary lives here; operations run in its own admin (docs/adr/0007).
+      { title: 'Baalvion AI', href: '/baalvion-ai', iconName: 'Sparkles' },
       {
         title: 'AI Operations',
         href: '/ai',

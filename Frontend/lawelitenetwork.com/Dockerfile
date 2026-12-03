@@ -12,8 +12,9 @@
 #     --build-arg NEXT_PUBLIC_API_BASE_URL=https://api.yourdomain.com/v1 \
 #     --build-arg NEXT_PUBLIC_APP_URL=https://yourdomain.com \
 #     .
-FROM node:26.9-alpine AS base
-RUN apk add --no-cache libc6-compat && npm install -g corepack && corepack enable
+FROM node:26.13-alpine AS base
+# The fonts are for scripts/generate-article-art.ts: without any, the captions render as empty boxes.
+RUN apk add --no-cache libc6-compat fontconfig ttf-dejavu && npm install -g corepack && corepack enable
 WORKDIR /app
 
 # 1) Prune the monorepo to just this app + its workspace deps.

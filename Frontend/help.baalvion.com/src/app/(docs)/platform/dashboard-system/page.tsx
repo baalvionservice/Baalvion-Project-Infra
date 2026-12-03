@@ -48,7 +48,7 @@ export default function Page() {
 
       <Callout type="note" title="Same system, different content">
         The dashboard layout is consistent across roles, but the data and actions available inside it are entirely
-        scoped to your role's permissions. See <Link href="/platform/permissions">Permissions</Link>.
+        scoped to your role&apos;s permissions. See <Link href="/platform/permissions">Permissions</Link>.
       </Callout>
 
       <h2 id="what-differs">What Differs by Role</h2>

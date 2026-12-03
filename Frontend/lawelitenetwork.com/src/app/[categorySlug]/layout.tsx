@@ -77,12 +77,7 @@ export async function generateMetadata(
       ? `${name} coverage on Law Elite Network.`
       : `Plain-language ${name} guides on Law Elite Network.`);
   const url = `${SITE}/${categorySlug}`;
-  // "{name} lawyer"/"{name} attorney"/"find a lawyer" only make sense for the
-  // legal pillar (see cms-only-categories.ts's `pillar` field) -- an
-  // Entertainment hub gets its own, non-legal keyword set instead.
-  const keywords = isEntertainment
-    ? [name, `${name} news`, 'entertainment news', 'law elite network']
-    : [name, `${name} guide`, 'law elite network'];
+  const keywords = [name, `${name} guide`, 'law elite network'];
   return {
     title,
     description,

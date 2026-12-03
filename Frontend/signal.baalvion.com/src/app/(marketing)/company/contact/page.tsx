@@ -15,7 +15,7 @@ export default function ContactPage() {
       <div className="mx-auto max-w-lg text-center">
         <span className="eyebrow mx-auto w-fit justify-center">Contact</span>
         <h1>Talk to the team</h1>
-        <p>Sales, partnerships, enterprise SLAs, or just questions — we read every message.</p>
+        <p>Sales, partnerships, or just questions — we read every message.</p>
       </div>
       <div className="mx-auto mt-10 max-w-lg space-y-6">
         <ContactForm />
@@ -33,7 +33,7 @@ export default function ContactPage() {
             </a>
           </p>
           <p className="mt-1">
-            We serve customers worldwide and respond to every message within one business day.
+            We serve customers worldwide.
           </p>
         </div>
 

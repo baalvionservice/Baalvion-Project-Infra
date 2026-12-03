@@ -85,7 +85,7 @@ export function StoryCard({ article, variant = 'default', priority = false }: St
   if (variant === 'horizontal') {
     return (
       <Link href={href} className="group flex gap-4 items-start py-3 border-b border-slate-100 hover:bg-slate-50/80 p-2 rounded-sm transition-colors">
-        <div className="relative w-28 h-20 sm:w-36 sm:h-24 shrink-0 overflow-hidden rounded-sm bg-slate-900 ring-1 ring-slate-200">
+        <div className="relative w-28 sm:w-36 aspect-video shrink-0 overflow-hidden rounded-sm bg-slate-900 ring-1 ring-slate-200">
           <Image
             src={resolveArticleImage(article)}
             alt={article.title}
@@ -110,7 +110,7 @@ export function StoryCard({ article, variant = 'default', priority = false }: St
   // default — stacked card (tabloid grid style)
   return (
     <Link href={href} className="group flex flex-col h-full border border-slate-200 rounded-sm p-3 bg-white hover:border-[#E13131] hover:shadow-md transition-all">
-      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-sm bg-slate-900">
+      <div className="relative aspect-video w-full overflow-hidden rounded-sm bg-slate-900">
         <Image
           src={resolveArticleImage(article)}
           alt={article.title}

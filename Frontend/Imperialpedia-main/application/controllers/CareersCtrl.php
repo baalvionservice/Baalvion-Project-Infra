@@ -97,7 +97,7 @@ class CareersCtrl extends CI_Controller{
             $this->email->cc($list);
             $this->email->subject($subject);
             $this->email->message($message);
-			$this->email->attach(base_url('uploads/resume/').$cv_name);
+			$this->email->attach(FCPATH.'uploads/resume/'.$cv_name);
             $this->email->send();
 
 				// send response

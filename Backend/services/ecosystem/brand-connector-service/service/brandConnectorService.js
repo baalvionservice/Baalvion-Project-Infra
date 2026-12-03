@@ -84,9 +84,8 @@ const updateInfluencer = async (id, data, userId) => {
 // ─── Campaigns ────────────────────────────────────────────────────────────────
 
 const listCampaigns = async ({ page, limit, status, platform, category }) => {
-    const where = {};
-    if (status) where.status = status;
-    else where.status = 'open';
+    // This list needs no login, so it shows open campaigns only, whatever the caller asks for.
+    const where = { status: 'open' };
 
     const { count, rows } = await db.Campaign.findAndCountAll({
         where,

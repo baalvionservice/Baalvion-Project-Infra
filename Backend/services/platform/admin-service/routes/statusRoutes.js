@@ -7,11 +7,10 @@
  * status-page material.
  */
 const router = require('express').Router();
-const { requireRole } = require('../middleware/authMiddleware');
+const { requireStaffAdmin: staffAdmin } = require('../middleware/authMiddleware');
 // Reading the board is ordinary operations work, so it sits at staff-admin rather than the
 // super_admin gate the rest of /v1/admin inherits — an operator who cannot see what is broken
 // cannot act on it.
-const staffAdmin = requireRole('super_admin', 'admin');
 const { sequelize } = require('../models');
 const { buildRollup } = require('../service/statusProbe');
 const logger = require('../utils/logger');

@@ -419,20 +419,29 @@ export function createGatewaySession(opts: GatewaySessionOptions) {
   let cache: CanonicalSession | null = null;
   let refreshing: Promise<boolean> | null = null;
 
+  async function rotate(): Promise<boolean> {
+    if (typeof fetch === 'undefined') return false;
+    try {
+      const r = await fetch(`${base}/auth/refresh`, {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrf() },
+      });
+      return r.ok;
+    } catch { return false; }
+  }
+
+  // Tabs share the cookies and the refresh token is replaced on every use, so two tabs renewing at
+  // once would send the same token twice. auth-service reads that as theft and ends the session.
+  // A cross-tab lock makes the second wait, and it then renews with the new token.
+  function acrossTabs(run: () => Promise<boolean>): Promise<boolean> {
+    const locks = (globalThis as any).navigator?.locks;
+    return locks ? locks.request(`baalvion-auth-refresh:${base}`, run) : run();
+  }
+
   // Single-flight refresh — concurrent 401s share one /auth/refresh round-trip.
   function doRefresh(): Promise<boolean> {
     if (refreshing) return refreshing;
-    refreshing = (async () => {
-      if (typeof fetch === 'undefined') return false;
-      try {
-        const r = await fetch(`${base}/auth/refresh`, {
-          method: 'POST', credentials: 'include',
-          headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrf() },
-        });
-        return r.ok;
-      } catch { return false; }
-      finally { refreshing = null; }
-    })();
+    refreshing = acrossTabs(rotate).finally(() => { refreshing = null; });
     return refreshing;
   }
 

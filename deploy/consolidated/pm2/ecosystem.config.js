@@ -40,7 +40,6 @@ module.exports = {
     svc('ctm-service',             'ecosystem/ctm-service',             3017, 128, 192),
     svc('mining-service',          'ecosystem/mining-service',          3003, 128, 192),
     svc('real-estate-service',     'ecosystem/real-estate-service',     3005, 128, 192),
-    svc('brand-connector-service', 'ecosystem/brand-connector-service', 3006, 128, 192),
     svc('about-service',           'ecosystem/about-service',           3010, 128, 192),
   ],
 };

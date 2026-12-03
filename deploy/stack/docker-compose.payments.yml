@@ -1,0 +1,17 @@
+# Settings app-payments needs on the single-host stack. Use with --profile payments, and keep
+# "-f docker-compose.payments.yml" in compose commands that recreate it.
+services:
+  app-payments:
+    environment:
+      # The Java service appends /internal/integrations/... so the base must include /api/v1.
+      CMS_BASE_URL: http://app-platform:3018/api/v1
+      # The stack's own Postgres container does not use TLS.
+      DB_JDBC_PARAMS: "?sslmode=disable"
+      APP_KAFKA_ENABLED: "false"
+    # The runtime image has no wget/curl, so probe with bash.
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/3015 && printf 'GET /actuator/health HTTP/1.0\r\n\r\n' >&3 && grep -q '\"status\":\"UP\"' <&3"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s

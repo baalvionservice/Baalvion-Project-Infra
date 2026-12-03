@@ -137,7 +137,6 @@ export const articleHollywoodLawyers: LawArticle[] = [
     author: 'Law Elite Editorial Team',
     updatedAt: '2026-09-10T20:05:00.000Z',
     readingTime: 8,
-    views: 1420,
     featured: true,
     imageSeed: 'why-do-movie-lawyers-look-nothing-like-real-lawyers',
     primarySources: [

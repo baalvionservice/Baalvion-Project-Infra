@@ -29,7 +29,7 @@ app.post('/v1/webhooks/kyc', rateLimit(), express.raw({ type: '*/*' }), require(
 // Razorpay billing webhook (authoritative subscription activation) — also needs the RAW body for
 // HMAC verification, so mount before the json parser. No JWT; authenticity is the provider signature.
 app.post(
-    ['/v1/billing/webhook/razorpay', '/api/v1/billing/webhook/razorpay'],
+    ['/v1/billing/webhook/razorpay', '/api/v1/billing/webhook/razorpay', '/v1/payment/webhook/razorpay', '/api/v1/payment/webhook/razorpay'],
     rateLimit(),
     express.raw({ type: '*/*' }),
     require('./controller/billingWebhookController').razorpayWebhook,

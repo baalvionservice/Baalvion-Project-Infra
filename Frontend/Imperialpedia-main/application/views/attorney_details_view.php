@@ -1,4 +1,4 @@
-<!-- Page Six & NY Post Design System for Attorney Details View -->
+<!-- Imperialpedia Design System for Attorney Details View -->
 <style>
 :root {
    --p6-gold: #d97706;

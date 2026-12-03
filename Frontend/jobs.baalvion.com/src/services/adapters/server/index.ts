@@ -541,7 +541,11 @@ const rawServerAdapter = ({
   },
   getTalentJobById: async (id) => {
     const res = await apiClient.get(`/jobs/${id}`);
-    if (!res.success || !res.data) return undefined;
+    if (!res.success) {
+      if ((res.error ?? '').toLowerCase().includes('not found')) return undefined;
+      throw new Error(res.error || 'Failed to fetch job');
+    }
+    if (!res.data) return undefined;
     return mapBackendJob(res.data as any);
   },
   getTalentCountries:         (filters?) => talentServerService.getCountries(filters),

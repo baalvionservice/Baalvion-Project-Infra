@@ -102,7 +102,7 @@ const getCreatorArticles = async (req, res, next) => {
 
 // ── Creator verification (admin workflow) ─────────────────────────────────────
 // Verification state lives in creator_profiles.meta.verification (no schema change).
-const ADMIN_ROLES = ['admin', 'owner', 'super_admin'];
+const ADMIN_ROLES = ['super_admin', 'platform_admin'];
 const isAdmin = (req) => (req.auth?.roles || []).some((r) => ADMIN_ROLES.includes(r));
 
 const toVerification = (c) => {

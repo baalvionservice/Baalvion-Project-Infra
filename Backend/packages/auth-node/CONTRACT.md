@@ -110,6 +110,8 @@ app.use(createAuthMiddleware({
   "sessionId":   "<sid>",
   "roles":       ["admin"],     // ALWAYS array
   "permissions": ["read:org"],  // ALWAYS array
+  "emailVerified": true,        // true | false | undefined (claim absent)
+  "businesses":  { "ai": "finance" }, // ALWAYS object; central business grants, business -> role
   "jti":         "<jti>",
   "issuer":      "<iss>",
   "audience":    "<aud>"

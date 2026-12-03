@@ -1,0 +1,121 @@
+// What the research service sends back. The browser talks only to this site (/api/research/…), which forwards to the service.
+export interface RankedVideo {
+  rank: number;
+  id: string;
+  title: string;
+  channel: string;
+  subs: number | null;
+  views: number;
+  seconds: number;
+  times_channel_size: number | null;
+}
+export interface TagUse { tag: string; videos: number; avg_views: number }
+export interface Times {
+  enough: boolean;
+  sample: number;
+  note: string;
+  days?: { day: string; videos: number }[];
+  hours?: { hour: number; videos: number }[];
+}
+export interface Exploration {
+  cached: boolean;
+  age_minutes: number;
+  q: string;
+  region: string;
+  language: string;
+  taken_at: string;
+  results: number;
+  score: number;
+  opening: 'good' | 'possible' | 'hard';
+  small_wins: number;
+  median_views: number;
+  shorts_share: number;
+  fresh_share: number;
+  typical_minutes: number;
+  tags: TagUse[];
+  /** Phrases the winners also use for this topic, from their own titles and tags. Absent on results saved before this existed. */
+  related?: { phrase: string; videos: number; avg_views: number }[];
+  times: Times;
+  ranking: RankedVideo[];
+  note: string;
+}
+export interface TrendItem { rank: number; id: string; title: string; channel: string; views: number; hashtags: string[] }
+export interface Trending {
+  cached: boolean;
+  region: string;
+  taken_at: string;
+  tags: TagUse[];
+  items: TrendItem[];
+  note: string;
+}
+
+export class ApiProblem extends Error {
+  constructor(message: string, readonly status: number, readonly code: string) {
+    super(message);
+  }
+}
+
+async function unwrap<T>(res: Response): Promise<T> {
+  let body: { success?: boolean; data?: T; error?: { code?: string; message?: string } } | null = null;
+  try { body = await res.json(); } catch { /* not JSON */ }
+  if (!res.ok || !body?.success) {
+    throw new ApiProblem(body?.error?.message ?? 'Something went wrong. Please try again.', res.status, body?.error?.code ?? 'ERROR');
+  }
+  return body.data as T;
+}
+
+/** From the browser. */
+export const explore = (q: string, region: string, language: string, signal?: AbortSignal) =>
+  fetch(`/api/research/explore?${new URLSearchParams({ q, region, language })}`, { signal }).then((r) => unwrap<Exploration>(r));
+
+export const joinWaitlist = (email: string, plan: string) =>
+  fetch('/api/research/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, plan, consent: true }) })
+    .then((r) => unwrap<{ joined: boolean }>(r));
+
+/** From the server, for pages that are built ahead and refreshed hourly. Returns null if the service is not reachable. */
+export async function trendingOnServer(region: string, category = ''): Promise<Trending | null> {
+  const base = process.env.BRAND_API_URL || 'http://localhost:3006';
+  try {
+    const res = await fetch(`${base}/api/v1/media/public/research/trending?${new URLSearchParams({ region, ...(category ? { category } : {}) })}`, {
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(15_000),
+    });
+    return await unwrap<Trending>(res);
+  } catch {
+    return null;
+  }
+}
+
+export interface PublicKit {
+  handle: string; display_name: string; tagline: string | null; bio: string | null; country: string | null; languages: string[]; categories: string[];
+  availability: 'open' | 'limited' | 'closed'; links: { label: string; url: string }[]; rates: { label: string; amount_minor: number; currency: string }[];
+  past_work: { brand: string; note?: string; url?: string }[];
+  stats: { channel: string; views_last_28_days: number; days_with_data: number; as_of: string | null; source: string }[]; notes: string[];
+}
+/** A creator's public media kit, or null when it does not exist or is not published. */
+export async function kitOnServer(handle: string): Promise<PublicKit | null> {
+  const base = process.env.BRAND_API_URL || 'http://localhost:3006';
+  try {
+    const res = await fetch(`${base}/api/v1/media/public/research/kits/${encodeURIComponent(handle)}`, { next: { revalidate: 60 }, signal: AbortSignal.timeout(15_000) });
+    return await unwrap<PublicKit>(res);
+  } catch { return null; }
+}
+export const sendKitEnquiry = (handle: string, body: Record<string, string>) =>
+  fetch(`/api/research/kits/${encodeURIComponent(handle)}/enquiries`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .then((r) => unwrap<{ sent: boolean; note: string }>(r));
+
+export interface Offer {
+  id: string; name: string; rank: number; highlights: string[];
+  limits: { saved: number; tracked: number; connect: number; aiCredits: number; riskChecks: number; workspaces: number; seats: number; plannerItems: number; businessDeals: number };
+  prices: { id: number; interval: 'month' | 'year'; currency: string; amount_minor: number; buyable: boolean }[];
+}
+export interface Offers { plans: Offer[]; payments_on: boolean }
+/** What can be bought, with prices staff have set. Null if the service is not reachable. */
+export async function offersOnServer(): Promise<Offers | null> {
+  const base = process.env.BRAND_API_URL || 'http://localhost:3006';
+  try {
+    const res = await fetch(`${base}/api/v1/media/public/research/plans`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(10_000) });
+    return await unwrap<Offers>(res);
+  } catch { return null; }
+}
+export const offers = () => fetch('/api/research/plans').then((r) => unwrap<Offers>(r));

@@ -7,7 +7,15 @@ class SubCategory_model extends CI_Model{
 		parent::__construct(); 
 	}
 
+	private function only_live($column){
+		$this->load->model('Setting_model');
+		if($this->Setting_model->focus_mode_enabled()){
+			$this->db->where_in($column, $this->Setting_model->live_sub_cat_ids() ?: array(0));
+		}
+	}
+
 	public function subcat_list(){ 
+		$this->only_live('sub_cat_id');
 		$query = $this->db->get('sub_category');
  		return $query->result_array();
 	} 
@@ -23,6 +31,7 @@ class SubCategory_model extends CI_Model{
 
 	// all subcategory of given "category" 
 	public function get_subcat_list($pg_url){ 
+		$this->only_live('s.sub_cat_id');
 		$this->db->select('*');
         $this->db->from('sub_category s'); 
         $this->db->join('category c', 's.cat_id=c.cat_id');
@@ -34,6 +43,7 @@ class SubCategory_model extends CI_Model{
 
 	// all info about given "subcategory" 
 	public function get_subcat_details($title){ 
+		$this->only_live('s.sub_cat_id');
 		$this->db->select('*');
         $this->db->from('sub_category s'); 
         $this->db->join('category c', 's.cat_id=c.cat_id');

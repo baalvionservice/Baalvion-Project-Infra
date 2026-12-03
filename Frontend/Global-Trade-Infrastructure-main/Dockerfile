@@ -2,16 +2,15 @@
 # (pnpm + Turborepo monorepo, Prisma).
 #
 # GTI is a pnpm workspace member (no package-lock.json) depending on @baalvion/auth-sdk
-# (workspace:*) plus Prisma. Its nested pnpm-workspace.yaml (apps/services/packages) is
-# governed by the ROOT workspace when built from the repo root, so a repo-root `turbo prune`
-# is the correct build path. NEXT_PUBLIC_* are inlined at BUILD time — pass as --build-arg.
+# (workspace:*) plus Prisma. It belongs to the ROOT workspace (it has no workspace file of
+# its own), so a repo-root `turbo prune` is the correct build path. NEXT_PUBLIC_* are inlined at BUILD time — pass as --build-arg.
 #
 # Build context = REPO ROOT:
 #   docker build -f Frontend/Global-Trade-Infrastructure-main/Dockerfile -t gti-web \
 #     --build-arg NEXT_PUBLIC_API_BASE_URL=https://api.baalvion.com/api/v1/commerce/trade/v1 \
 #     --build-arg NEXT_PUBLIC_APP_URL=https://trade.baalvion.com \
 #     .
-FROM node:26.9-alpine AS base
+FROM node:26.13-alpine AS base
 RUN apk add --no-cache libc6-compat openssl && npm install -g corepack && corepack enable
 WORKDIR /app
 
@@ -60,9 +59,14 @@ COPY --from=installer --chown=nextjs:nodejs /app/Frontend/Global-Trade-Infrastru
 # Reference-data loader and a read-only status check, run by hand with `docker exec`:
 #   node Frontend/Global-Trade-Infrastructure-main/scripts/gckb-status.cjs
 #   SEED_SKIP_POLICIES=1 node Frontend/Global-Trade-Infrastructure-main/scripts/seed-countries.cjs
+#   node Frontend/Global-Trade-Infrastructure-main/scripts/seed-restricted-goods.cjs
+#   node Frontend/Global-Trade-Infrastructure-main/scripts/seed-rules.cjs
 COPY --from=installer --chown=nextjs:nodejs /app/Frontend/Global-Trade-Infrastructure-main/scripts/seed-countries.cjs ./Frontend/Global-Trade-Infrastructure-main/scripts/seed-countries.cjs
 COPY --from=installer --chown=nextjs:nodejs /app/Frontend/Global-Trade-Infrastructure-main/scripts/gckb-status.cjs ./Frontend/Global-Trade-Infrastructure-main/scripts/gckb-status.cjs
 COPY --from=installer --chown=nextjs:nodejs /app/Frontend/Global-Trade-Infrastructure-main/src/server/gckb/seed-data.json ./Frontend/Global-Trade-Infrastructure-main/src/server/gckb/seed-data.json
+COPY --from=installer --chown=nextjs:nodejs /app/Frontend/Global-Trade-Infrastructure-main/scripts/seed-restricted-goods.cjs ./Frontend/Global-Trade-Infrastructure-main/scripts/seed-restricted-goods.cjs
+COPY --from=installer --chown=nextjs:nodejs /app/Frontend/Global-Trade-Infrastructure-main/src/server/rules/restricted-goods.json ./Frontend/Global-Trade-Infrastructure-main/src/server/rules/restricted-goods.json
+COPY --from=installer --chown=nextjs:nodejs /app/Frontend/Global-Trade-Infrastructure-main/scripts/seed-rules.cjs ./Frontend/Global-Trade-Infrastructure-main/scripts/seed-rules.cjs
 # Prisma schema + migrations for any runtime `prisma migrate deploy` sidecar.
 COPY --from=installer --chown=nextjs:nodejs /app/Frontend/Global-Trade-Infrastructure-main/prisma ./Frontend/Global-Trade-Infrastructure-main/prisma
 USER nextjs

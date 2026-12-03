@@ -17,8 +17,12 @@ const requireTenantAdmin = (req, res, next) => {
 const orgScope = (req) => {
     const roles = req.auth?.roles || [];
     const perms = req.auth?.permissions || [];
-    const isPlatform = req.internal || roles.includes('super_admin') || roles.includes('owner') || perms.includes('*');
-    return isPlatform ? null : (req.auth?.orgId ?? null);
+    // `owner` is every sign-up's role in its own organization, not a platform role.
+    const isPlatform = req.internal || roles.includes('super_admin') || roles.includes('platform_admin') || perms.includes('*');
+    if (isPlatform) return null;
+    // null means "every organization", so a caller without one gets nothing instead.
+    if (!req.auth?.orgId) throw Errors.forbidden('Account has no organization');
+    return req.auth.orgId;
 };
 
 module.exports = { requireTenantAdmin, orgScope };

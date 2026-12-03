@@ -14,14 +14,13 @@ const responseExample = `{
   "data": {
     "items": [
       {
-        "title": "OpenAI ships GPT Enterprise with
-          agentic workflow tools",
+        "title": "<headline>",
+        "url": "<link to the publisher>",
+        "summary_raw": "<publisher's summary>",
         "source": { "name": "TechCrunch", "type": "rss" },
         "category": "AI",
         "country": "US",
-        "sentiment": "positive",
-        "entities": [{ "name": "OpenAI", "count": 4 }],
-        "published_at": "2026-07-10T08:12:00Z"
+        "published_at": "<timestamp>"
       }
     ],
     "page": 1,
@@ -38,7 +37,7 @@ export default function GettingStartedPage() {
       <p>
         Every request to the Baalvion Intelligence API is authenticated with a bearer token tied
         to your account&apos;s API key. Create a free account to get a key, then filter articles by
-        keyword, category, country, source, or sentiment.
+        headline keyword, category, country, source, or date.
       </p>
 
       <h2 className="mt-10 text-2xl">1. Get an API key</h2>
@@ -53,7 +52,7 @@ export default function GettingStartedPage() {
       </pre>
 
       <h2 className="mt-10 text-2xl">3. Read the response</h2>
-      <p>Every response returns structured intelligence, not just raw article text.</p>
+      <p>Each article comes with its source, category, country, and the publisher&apos;s summary.</p>
       <pre className="overflow-x-auto rounded-md border border-border bg-background p-4 font-mono text-sm text-foreground/90">
         <code>{responseExample}</code>
       </pre>

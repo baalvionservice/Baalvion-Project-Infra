@@ -1,4 +1,4 @@
-FROM node:26.9-alpine AS base
+FROM node:26.13-alpine AS base
 RUN apk add --no-cache libc6-compat && npm install -g corepack && corepack enable
 WORKDIR /app
 FROM base AS pruner
@@ -20,7 +20,7 @@ ARG AUTH_PROXY_TARGET
 ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL NEXT_PUBLIC_MINING_API_URL=$NEXT_PUBLIC_MINING_API_URL NEXT_PUBLIC_AUTH_URL=$NEXT_PUBLIC_AUTH_URL AUTH_PROXY_TARGET=$AUTH_PROXY_TARGET
 RUN pnpm dlx turbo@2.10.4 run build --filter=mining.baalvion.com --env-mode=loose
 # A fresh base for the runtime, so the package manager and its bundled libraries are not shipped.
-FROM node:26.9-alpine AS runner
+FROM node:26.13-alpine AS runner
 RUN apk add --no-cache libc6-compat
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
 COPY --from=app /app /app

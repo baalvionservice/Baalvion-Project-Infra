@@ -460,6 +460,16 @@ function createJwksVerifier(opts = {}) {
  * @param {number}   [opts.jwksTtlMs]
  * @param {string}   [opts.staticPublicKey] [opts.staticPublicKeyB64]
  */
+const BUSINESS_KEY = /^[a-z][a-z0-9_-]{0,39}$/;
+function sanitizeBusinesses(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const [k, v] of Object.entries(raw)) {
+    if (BUSINESS_KEY.test(k) && typeof v === 'string' && BUSINESS_KEY.test(v)) out[k] = v;
+  }
+  return out;
+}
+
 function createAuthMiddleware(opts = {}) {
   const {
     jwksUri, issuer, audience,
@@ -497,6 +507,10 @@ function createAuthMiddleware(opts = {}) {
         // must be able to distinguish "the issuer says no" from "the issuer did not say",
         // and defaulting would silently turn every legacy token into an unverified one.
         emailVerified:  typeof c.email_verified === 'boolean' ? c.email_verified : undefined,
+        // Central business grants (admin.baalvion.com People): business -> role. Always an
+        // object; anything that is not a short lowercase key mapped to a short role string is
+        // dropped, so a malformed claim can never widen access.
+        businesses:     sanitizeBusinesses(c.businesses),
         jti:            c.jti,
         issuer:         c.iss,
         audience:       c.aud,
@@ -516,6 +530,7 @@ function createAuthMiddleware(opts = {}) {
 }
 
 module.exports = {
+  sanitizeBusinesses,
   createAuthServer, createJwksVerifier, createAuthMiddleware, requireEnv, VerifyError,
   // Canonical shared JTI revocation (Phase 9): auth:blacklist:<jti>
   ...blacklist,

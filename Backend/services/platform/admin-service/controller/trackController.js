@@ -1,4 +1,5 @@
 'use strict';
+const { selfProvisionEnabled } = require('../utils/selfProvision');
 const { sendSuccess } = require('../utils/response');
 const logger = require('../utils/logger');
 
@@ -12,7 +13,7 @@ function getDb() {
 // Ensure the visitors table exists (idempotent, non-fatal)
 let _schemaReady;
 async function ensureSchema() {
-    if (_schemaReady) return;
+    if (_schemaReady || !selfProvisionEnabled()) return;
     try {
         const { sequelize } = getDb();
         await sequelize.query(`
@@ -250,3 +251,5 @@ exports.getVisitors = async (req, res, next) => {
         next(err);
     }
 };
+
+exports.ensureSchema = ensureSchema;

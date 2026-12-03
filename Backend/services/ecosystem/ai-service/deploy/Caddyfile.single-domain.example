@@ -1,0 +1,25 @@
+ai.baalvion.com {
+	# Works behind Cloudflare's proxy too: same certificate setting as community.marketunderworld.com.
+	tls {
+		issuer acme
+		issuer internal
+	}
+	encode gzip zstd
+
+	# Developer API, provider and payment notifications, and signed file links.
+	@service path /api/v1 /api/v1/* /v1/webhooks/* /v1/files/*
+	handle @service {
+		reverse_proxy ai-service:3112
+	}
+
+	# Everything else is the website. Signed-in calls go from it to the auth-gateway.
+	handle {
+		reverse_proxy ai-web:3113
+	}
+}
+
+# www opens too, and lands on the bare name. Both names need their own DNS record, "DNS only" in
+# Cloudflare: its free certificate does not cover a name two levels down.
+www.ai.baalvion.com {
+	redir https://ai.baalvion.com{uri} permanent
+}

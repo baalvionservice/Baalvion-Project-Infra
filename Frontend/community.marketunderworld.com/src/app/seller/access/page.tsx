@@ -102,7 +102,7 @@ export default function SellerAccessPage() {
   }
 
   return (
-    <div className="max-w-[1000px] mx-auto px-10 py-10 space-y-10">
+    <div className="w-full max-w-[1000px] mx-auto px-4 sm:px-10 py-6 sm:py-10 space-y-10">
       <header>
         <h1 className="text-3xl font-bold text-white mb-2">Access &amp; Tokens</h1>
         <p className="text-text-muted text-sm max-w-2xl">
@@ -136,7 +136,7 @@ export default function SellerAccessPage() {
                 {n.label}
               </button>
             ))}
-            <span className="text-[11px] text-text-ghost">Pick the network you will send on. Sending on a different one loses the funds.</span>
+            <span className="text-[11px] text-text-ghost">Pick the network you will send on, then press Unlock. This only applies to a payment you have not started yet. Once a payment is open, change its network inside that payment's box, where the address changes with it. Sending on a different network loses the funds.</span>
           </div>
         )}
 

@@ -22,7 +22,7 @@ function getDb() {
  * Businesses are open-ended on purpose: adding one is a row, not a deploy. The list below is
  * only what the console offers in its picker.
  */
-const KNOWN_BUSINESSES = ['trade', 'jobs', 'ir', 'ctm', 'mining', 'marketplace', 'law', 'brand'];
+const KNOWN_BUSINESSES = ['trade', 'jobs', 'ir', 'ctm', 'mining', 'marketplace', 'law', 'brand', 'ai'];
 
 /** Each product keeps its OWN role vocabulary — forcing one across three domains fits none. */
 const BUSINESS_ROLES = {
@@ -34,6 +34,9 @@ const BUSINESS_ROLES = {
     marketplace: ['viewer', 'analyst', 'admin'],
     law:         ['viewer', 'editor', 'admin'],
     brand:       ['viewer', 'editor', 'admin'],
+    // Baalvion AI (ai-service). viewer sees the overview only; support reads users and jobs;
+    // moderator removes content; finance runs plans, payments, refunds and credits.
+    ai:          ['viewer', 'support', 'moderator', 'finance', 'admin'],
 };
 
 const MAX_EXPIRY_MS = 2 * 365 * 24 * 60 * 60 * 1000;

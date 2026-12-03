@@ -18,6 +18,14 @@ $blurbs = array(
    'attorney' => 'Immigration and legal topics, in plain language.',
    'online-education' => 'Courses, degrees and learning online.',
 );
+// In focus mode only a few articles are up, so describe what is actually there.
+$ci_focus =& get_instance();
+$ci_focus->load->model('Setting_model');
+if($ci_focus->Setting_model->focus_mode_enabled()){
+   $blurbs['marketing'] = 'How pricing and competition work in different kinds of markets.';
+   $blurbs['seo'] = 'How search ranking works on Google, YouTube and Instagram.';
+   $blurbs['news'] = 'Choosing what to sell in an online business.';
+}
 $accents = array(
    'insurance' => '#16a34a', 'marketing' => '#8b5cf6', 'internet' => '#0ea5e9', 'seo' => '#10b981',
    'editor' => '#ec4899', 'news' => '#f59e0b', 'attorney' => '#3b82f6', 'online-education' => '#f97316',
@@ -286,14 +294,14 @@ body { background:#fff; }
             <div class="mg-cat-bar"></div>
             <h2><?php echo htmlspecialchars($label_of($c)); ?></h2>
             <?php if (isset($blurbs[$c])) { ?><p><?php echo htmlspecialchars($blurbs[$c]); ?></p><?php } ?>
-            <a class="mg-all" href="<?php echo htmlspecialchars($all); ?>">All <?php echo count($by_cat[$c]); ?> guides <span aria-hidden="true">&rarr;</span></a>
+            <a class="mg-all" href="<?php echo htmlspecialchars($all); ?>"><?php echo count($by_cat[$c]) === 1 ? 'View the guide' : 'All ' . count($by_cat[$c]) . ' guides'; ?> <span aria-hidden="true">&rarr;</span></a>
          </div>
          <div class="mg-cards">
             <?php foreach ($items as $p) { $im = $img_of($p); ?>
             <a class="mg-card mg-rise" href="<?php echo htmlspecialchars($url_of($p)); ?>">
                <span class="mg-card-img"><?php if ($im !== '') { ?><img src="<?php echo htmlspecialchars($im); ?>" alt="" loading="lazy" width="640" height="480" onerror="this.parentNode.style.display='none'"><?php } ?></span>
                <span>
-                  <span class="mg-t"><?php echo htmlspecialchars(ucwords($p['sub_cat_name'])); ?></span>
+                  <span class="mg-t"><?php echo htmlspecialchars(brand_name($p['sub_cat_name'])); ?></span>
                   <h3><?php echo htmlspecialchars(ucfirst($p['post_title'])); ?></h3>
                   <span class="mg-m"><?php echo date('M j, Y', strtotime($p['posted_date'])); ?> &middot; <?php echo $mins_of($p); ?> min read</span>
                </span>

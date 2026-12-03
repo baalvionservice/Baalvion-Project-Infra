@@ -3,6 +3,8 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
 $route['default_controller'] = 'HomeCtrl';
 $route['search'] = 'SearchCtrl';
+$route['uploads/(.+)'] = 'MediaCtrl/set_aside_file';
+$route['cli/setaside/(preview|run|restore)'] = 'cli/Setaside/$1';
 $route['sitemap.xml'] = 'SitemapCtrl';
 $route['news-sitemap.xml'] = 'SitemapCtrl/news';
 $route['news'] = 'NewsCtrl';

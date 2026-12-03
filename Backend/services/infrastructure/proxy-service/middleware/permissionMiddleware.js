@@ -23,7 +23,18 @@ const requirePlatformAdmin = (req, res, next) => {
     return next();
 };
 
+// Plans and credit follow verified payments. Only platform staff may set them by hand.
+const requireStaffForUnpaidGrant = (req, res, next) => {
+    const roles = [req.auth?.role, ...(req.auth?.roles || [])].filter(Boolean);
+    if (!roles.some((r) => PLATFORM_ADMIN_ROLES.has(r))) {
+        return next(new AppError('PAYMENT_REQUIRED', 'Plans and credit are applied automatically after a confirmed payment', 402));
+    }
+
+    return next();
+};
+
 module.exports = {
     requirePermission,
     requirePlatformAdmin,
+    requireStaffForUnpaidGrant,
 };

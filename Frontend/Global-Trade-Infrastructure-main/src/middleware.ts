@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminPath, needsAuth } from '@/lib/route-access';
+import { isHiddenAtLaunch } from '@/lib/launch-scope';
 import { safeInternalPath } from '@/lib/safe-redirect';
 
 /**
@@ -117,6 +118,13 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
     pathname.match(/\.(ico|png|jpg|jpeg|svg|webp|woff|woff2|ttf|css|js)$/)
   ) {
     return NextResponse.next();
+  }
+
+  // Surfaces switched off for the launch (src/lib/launch-scope.ts) answer 404 for everyone,
+  // signed in or not, so a typed URL cannot reach them. Rewriting to a path no page owns
+  // renders the app's own not-found page with a 404 status.
+  if (isHiddenAtLaunch(pathname)) {
+    return secureHeaders(NextResponse.rewrite(new URL('/launch-hidden-not-found', request.url)), request);
   }
 
   const isAuthenticated = Boolean(request.cookies.get(AUTH_COOKIE)?.value);

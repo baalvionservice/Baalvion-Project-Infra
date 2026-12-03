@@ -1,5 +1,6 @@
 "use client"
 
+import { useAuth } from "@/context/auth-context"
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { Navbar } from "@/components/layout/navbar"
@@ -22,6 +23,8 @@ export function DjDemandClient() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [form, setForm] = useState({ djName: "", genre: "", clubName: "", city: "", state: "", note: "" })
 
+  const { user, isLoading: authLoading } = useAuth()
+
   const load = useCallback(async () => {
     try {
       const r = await listDemands()
@@ -31,6 +34,8 @@ export function DjDemandClient() {
       setItems([])
       setMsg({ ok: false, text: e instanceof Error ? e.message : "Could not load demands" })
     }
+    if (authLoading) return
+    if (!user) { setSignedIn(false); return }
     try {
       const m = await myDemandActivity()
       setPledges(m.pledges)
@@ -40,7 +45,7 @@ export function DjDemandClient() {
     } catch {
       setSignedIn(false)
     }
-  }, [])
+  }, [user, authLoading])
   useEffect(() => { load() }, [load])
 
   const act = async (key: string, fn: () => Promise<unknown>, okText: string) => {

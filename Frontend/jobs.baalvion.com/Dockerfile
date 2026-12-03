@@ -6,14 +6,14 @@
 #
 # Build context = REPO ROOT:
 #   docker build -f Frontend/jobs.baalvion.com/Dockerfile -t baalvion-jobs-portal-web \
-#     --build-arg NEXT_PUBLIC_JOBS_SERVICE_URL=https://api.baalvion.com/api/v1/ecosystem/jobs \
+#     --build-arg NEXT_PUBLIC_JOBS_SERVICE_URL=https://admin.baalvion.com/api-bff/ecosystem/jobs/api/v1 \
 #     --build-arg NEXT_PUBLIC_GATEWAY_URL=https://api.baalvion.com \
 #     --build-arg NEXT_PUBLIC_AUTH_URL=https://api.baalvion.com/api/v1/identity/auth/v1/auth \
 #     --build-arg NEXT_PUBLIC_SHARED_AUTH_URL=https://auth.baalvion.com \
 #     --build-arg NEXT_PUBLIC_BASE_URL=https://jobs.baalvion.com \
 #     --build-arg NEXT_PUBLIC_APP_URL=https://jobs.baalvion.com \
 #     .
-FROM node:26.9-alpine AS base
+FROM node:26.13-alpine AS base
 RUN apk add --no-cache libc6-compat && npm install -g corepack && corepack enable
 WORKDIR /app
 

@@ -111,11 +111,11 @@ body {
 <div class="author-hero">
   <div class="container">
     <div class="text-uppercase fw-bold text-danger mb-2 small letter-spacing-2">
-      Our Editorial Team
+      <?php echo focus_on() ? 'Imperialpedia' : 'Our Editorial Team'; ?>
     </div>
-    <h1 class="author-main-title">Meet Our Writers</h1>
+    <h1 class="author-main-title"><?php echo focus_on() ? 'Our writers' : 'Meet Our Writers'; ?></h1>
     <p class="lead text-white-50 max-w-700">
-      The people who write and edit Imperialpedia.
+      <?php echo focus_on() ? 'The people whose names appear on our guides.' : 'The people who write and edit Imperialpedia.'; ?>
     </p>
   </div>
 </div>
@@ -124,12 +124,14 @@ body {
   
   <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
     <div>
-      <h3 class="fw-bold text-dark m-0"><i class="bi bi-people-fill text-danger me-2"></i> Featured Writers & Experts</h3>
-      <small class="text-muted">Click any author profile to view their full bio and complete list of authored articles</small>
+      <h3 class="fw-bold text-dark m-0"><i class="bi bi-people-fill text-danger me-2"></i> <?php echo focus_on() ? 'Writers' : 'Featured Writers & Experts'; ?></h3>
+      <small class="text-muted"><?php echo focus_on() ? 'Choose a name to read about them and see their articles.' : 'Click any author profile to view their full bio and complete list of authored articles'; ?></small>
     </div>
+    <?php if(!focus_on()){ ?>
     <a href="<?php echo base_url('submit-job-application'); ?>" class="btn btn-outline-dark btn-sm fw-bold">
       <i class="bi bi-pencil-square me-1"></i> Apply as a Writer / Contributor
     </a>
+    <?php } ?>
   </div>
 
   <!-- AUTHORS GRID -->
@@ -162,10 +164,10 @@ body {
 
             <div class="pt-3 border-top d-flex align-items-center justify-content-between">
               <span class="fw-bold text-dark small">
-                <i class="bi bi-journal-text me-1"></i> <?php echo count($author['articles']); ?> Published Articles
+                <i class="bi bi-journal-text me-1"></i> <?php echo count($author['articles']); ?> <?php echo focus_on() ? 'articles' : 'Published Articles'; ?>
               </span>
               <a href="<?php echo base_url('author/' . $author['slug']); ?>" class="btn btn-sm btn-danger fw-bold">
-                View Profile & Articles <i class="bi bi-arrow-right me-1"></i>
+                <?php echo focus_on() ? 'See articles' : 'View Profile & Articles'; ?> <i class="bi bi-arrow-right me-1"></i>
               </a>
             </div>
 
@@ -176,6 +178,7 @@ body {
   </div>
 
   <!-- JOIN AS A WRITER CTA BOX -->
+  <?php if(!focus_on()){ ?>
   <div class="join-author-box shadow">
     <div class="row align-items-center">
       <div class="col-lg-8">
@@ -189,5 +192,6 @@ body {
       </div>
     </div>
   </div>
+  <?php } ?>
 
 </div>

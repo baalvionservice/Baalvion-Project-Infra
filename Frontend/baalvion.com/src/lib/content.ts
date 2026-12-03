@@ -393,8 +393,8 @@ export const NETWORK: {
         {
           node: 'P-05',
           name: 'Connect',
-          href: 'https://connect.baalvion.com',
-          domain: 'connect.baalvion.com',
+          href: 'https://media.baalvion.com',
+          domain: 'media.baalvion.com',
           live: false,
           description: 'Infrastructure for institutions and counterparties to find and transact with one another.',
         },

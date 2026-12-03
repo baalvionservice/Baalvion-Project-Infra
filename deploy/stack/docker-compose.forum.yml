@@ -1,0 +1,38 @@
+name: baalvion
+services:
+  nodebb-postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    mem_limit: 384m
+    environment:
+      POSTGRES_USER: nodebb
+      POSTGRES_PASSWORD: ${NODEBB_DB_PASSWORD}
+      POSTGRES_DB: nodebb
+    volumes:
+      - nodebb_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nodebb"]
+      interval: 10s
+      retries: 10
+  nodebb:
+    image: baalvion-nodebb:local
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: 1536m
+    command: ["sh", "-c", "./nodebb reset -p nodebb-plugin-sso-oauth2-multiple; ./nodebb build && exec node app.js"]
+    environment:
+      url: https://forum.marketunderworld.com
+      secret: ${NODEBB_SESSION_SECRET}
+      database: postgres
+      postgres__host: nodebb-postgres
+      postgres__port: "5432"
+      postgres__username: nodebb
+      postgres__password: ${NODEBB_DB_PASSWORD}
+      postgres__database: nodebb
+    volumes:
+      - nodebb_uploads:/usr/src/app/public/uploads
+    depends_on:
+      nodebb-postgres: { condition: service_healthy }
+volumes:
+  nodebb_pgdata:
+  nodebb_uploads:

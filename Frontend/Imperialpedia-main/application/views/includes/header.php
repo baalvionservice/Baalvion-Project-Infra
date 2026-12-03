@@ -18,13 +18,23 @@
             }
          }
 
+         // The stored text for these pages still describes subjects that are set aside.
+         if(focus_on()){
+            $focus_meta = array(
+               '' => array('SEO, Marketing and Online Business Guides - Imperialpedia', 'Practical guides to Google, YouTube and Instagram SEO, how markets compete, and how to choose a product to sell online.'),
+               'about' => array('About Imperialpedia', 'Who we are, what we publish and how we write about SEO, market competition and online business.'),
+               'author' => array('Our Writers - Imperialpedia', 'The people who write Imperialpedia guides on SEO, market competition and online business.'),
+            );
+            if(isset($focus_meta[uri_string()])){ list($meta_title, $meta_desc) = $focus_meta[uri_string()]; }
+         }
+
          // Google cuts descriptions at about 160 characters; keep stored ones to a clean sentence length.
          if(mb_strlen($meta_desc) > 160){ $meta_desc = seo_excerpt($meta_desc, 157); }
          $page_uri = uri_string();
          if($meta_title === 'Imperialpedia Editorial & Tech Archive' && $page_uri !== ''){
             $label = brand_name(str_replace(array('-', '_'), ' ', basename($page_uri)));
             $meta_title = $label . ' - Imperialpedia';
-            $meta_desc = $label . ' on Imperialpedia: independent guides and analysis on marketing, SEO, insurance and technology.';
+            $meta_desc = $label . ' on Imperialpedia: independent guides and analysis on ' . (focus_on() ? 'SEO, marketing and online business.' : 'marketing, SEO, insurance and technology.');
          }
 
          if(!empty($post_details) && is_array($post_details)){
@@ -34,7 +44,11 @@
                if(mb_strlen($meta_title) <= 45){ $meta_title .= ' - Imperialpedia'; }
             }
             if(!empty($pd['meta_desc'])){ $meta_desc = $pd['meta_desc']; }
-            else if(!empty($pd['post_desc'])){ $meta_desc = seo_excerpt($pd['post_desc'], 155); }
+            else if(!empty($pd['post_desc'])){
+               // Describe the page with its opening sentences, not whatever follows the first heading.
+               if(focus_on() && preg_match('/<p[^>]*>(.*?)<\/p>/is', $pd['post_desc'], $first_p)){ $meta_desc = sentence_excerpt($first_p[1], 160); }
+               else { $meta_desc = seo_excerpt($pd['post_desc'], 155); }
+            }
             if(!empty($pd['post_img'])){ $meta_image = base_url() . 'uploads/post/' . $pd['post_img']; }
             if(!empty($pd['posted_date'])){ $pub_date = date('c', strtotime($pd['posted_date'])); }
             if(!empty($pd['post_updated'])){ $mod_date = date('c', strtotime($pd['post_updated'])); }
@@ -213,7 +227,7 @@
             text-transform: uppercase;
             line-height: 1;
          }
-         .p6-brand-logo img { display:block; height:34px; width:auto; max-width:100%; }
+         .p6-brand-logo img { display:block; height:auto; max-height:34px; width:auto; max-width:100%; }
          .p6-brand-logo span {
             color: var(--p6-red);
          }
@@ -317,7 +331,7 @@
             .p6-hsearch-panel{position:static;width:100%;margin-top:8px;max-height:50vh}
          }
 
-         /* Ultra-Clean Lightweight Editorial Layout (Page Six / NY Post Style) */
+         /* Ultra-Clean Lightweight Editorial Layout (Editorial Style) */
          html, body { max-width: 100%; overflow-x: hidden; background-color: #ffffff !important; }
          img, video, iframe, svg { max-width: 100%; height: auto; }
          .table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -355,7 +369,7 @@
          .p6-mob-whatsapp { background: #25d366; }
          .p6-mob-copy { background: #e11d48; }
 
-         /* Master Editorial Typography & Article Design System (Page Six / NY Post) */
+         /* Master Editorial Typography & Article Design System */
          .p6-detail-header {
             background: #ffffff !important;
             border-bottom: 1px solid #e2e8f0 !important;
@@ -524,7 +538,7 @@
             display: block !important;
          }
 
-         /* Signature Page Six & NY Post Inline Recommendation ("SEE ALSO") */
+         /* Inline Recommendation ("SEE ALSO") */
          .p6-see-also-box {
             border-top: 2px solid #0f172a !important;
             border-bottom: 1px solid #e2e8f0 !important;
@@ -584,7 +598,7 @@
       </style>
 
       <!-- Adsense -->
-      <meta name="google-adsense-account" content="ca-pub-8170643011469769">
+      <meta name="google-adsense-account" content="ca-pub-8968452296456450">
       <script>
       (function(){
          var done = false, evs = ['scroll', 'mousemove', 'touchstart', 'keydown', 'click'];
@@ -593,32 +607,35 @@
             evs.forEach(function(e){ removeEventListener(e, load); });
             var s = document.createElement('script');
             s.async = true; s.crossOrigin = 'anonymous';
-            s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8170643011469769';
+            s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8968452296456450';
             document.head.appendChild(s);
          }
          evs.forEach(function(e){ addEventListener(e, load, {once: true, passive: true}); });
          setTimeout(load, 12000);
       })();
       </script>
+      <?php if(focus_on()){ ?><link rel="stylesheet" href="<?php echo base_url('assets/css/clean.css?v=4'); ?>"><?php } ?>
    </head>
-   <body>
+   <body<?php echo focus_on() ? ' class="imp-clean"' : ''; ?>>
       <!-- Main Masthead -->
       <div class="p6-masthead">
          <div class="container-fluid px-lg-5">
             <div class="row align-items-center">
-               <div class="col-md-4 col-6">
+               <div class="col-md-4 col-9">
                   <a href="<?php echo base_url(); ?>" class="p6-brand-logo" aria-label="Imperialpedia home">
                      <img src="<?php echo base_url(); ?>assets/img/imperialpedia-logo.svg" alt="Imperialpedia" width="302" height="34" decoding="async" fetchpriority="high">
                   </a>
                </div>
-               <div class="col-md-8 col-6 text-end">
+               <div class="col-md-8 col-3 text-end">
                   <div class="d-inline-flex align-items-center gap-3">
+                     <?php if(!focus_on()){ ?>
                      <a href="<?php echo base_url(); ?>seo/web-seo/high-traffic-low-competition-website-niches" class="btn btn-outline-danger btn-sm fw-bold d-none d-lg-inline-block" style="font-family:'Oswald',sans-serif; letter-spacing:0.5px;">
                         <i class="fa-solid fa-fire me-1"></i> HOT MASTERCLASS
                      </a>
-                     <a href="<?php if(isset($this->session->userid)){ echo base_url().'logout'; }else{echo base_url().'login';} ?>" class="btn log-btn">
-                        <?php if(isset($this->session->userid)){ echo '<i class="fa-solid fa-right-from-bracket me-1"></i> Logout'; }else{echo '<i class="fa-solid fa-user me-1"></i> Login';} ?>
-                     </a>
+                     <?php } ?>
+                     <?php if(isset($this->session->userid)){ ?>
+                     <a href="<?php echo base_url(); ?>logout" class="btn log-btn"><i class="fa-solid fa-right-from-bracket me-1"></i> Logout</a>
+                     <?php } ?>
                   </div>
                </div>
             </div>
@@ -640,7 +657,7 @@
                   <?php if(!empty($cat_list)){ foreach($cat_list as $cat_res){ ?>
                   <li class="nav-item dropdown has-megamenu me-1">
                      <a class="nav-link dropdown-toggle text-uppercase font-monospace fw-bold" href="javaScript:void(0);" data-bs-toggle="dropdown">
-                        <?php echo ucfirst($cat_res['cat_name']);?>
+                        <?php echo brand_name($cat_res['cat_name']);?>
                      </a>
                      <div class="dropdown-menu megamenu lod-bg shadow-lg" role="menu" style="border-radius: 0px">
                         <div class="row g-3">
@@ -666,6 +683,7 @@
                </ul>
 
                <!-- Global search: inline field with a dropdown of instant matches -->
+               <?php if(!focus_on()){ ?>
                <div class="p6-hsearch" id="p6HSearch">
                   <form action="<?php echo base_url(); ?>search" method="GET" id="p6HeaderSearchForm" role="search">
                      <i class="fa-solid fa-magnifying-glass p6-hsearch-icon" aria-hidden="true"></i>
@@ -673,6 +691,7 @@
                   </form>
                   <div id="p6LiveSearchResults" class="p6-hsearch-panel" hidden></div>
                </div>
+               <?php } ?>
             </div>
          </div>
       </nav> 
@@ -719,7 +738,8 @@
 })();
 </script>
 
-<!-- Sticky Mobile Social Action Bar (Page Six & NY Post Engagement System) -->
+<?php if(!focus_on()){ ?>
+<!-- Sticky Mobile Social Action Bar (Engagement System) -->
 <div class="p6-mobile-share-bar d-md-none">
    <div class="d-flex justify-content-around align-items-center h-100 px-3">
       <a href="https://twitter.com/intent/tweet?text=<?php echo urlencode($meta_title); ?>&url=<?php echo urlencode(base_url().uri_string()); ?>" target="_blank" class="p6-mob-share-btn p6-mob-twitter" title="Share on Twitter/X" aria-label="Share on Twitter/X">
@@ -735,4 +755,5 @@
          <i class="fa-solid fa-share-nodes"></i>
       </button>
    </div>
+<?php } ?>
 </div> 

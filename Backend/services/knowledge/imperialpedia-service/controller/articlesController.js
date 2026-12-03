@@ -7,7 +7,7 @@ const { decideAccess, loadSubscriptionForUser, resolveArticleAccess } = require(
 const { contentFingerprint } = require('../service/editorialAuditService');
 const reviewService = require('../service/editorialReviewService');
 
-const PRIVILEGED_ROLES = ['admin', 'owner', 'super_admin'];
+const PRIVILEGED_ROLES = ['super_admin', 'platform_admin'];
 const isPrivilegedCaller = (req) => ((req.auth && req.auth.roles) || []).some((r) => PRIVILEGED_ROLES.includes(r));
 // Access an author/admin always has, independent of any subscription — used to bypass the
 // paywall for the article's own author and for editorial review.
@@ -187,7 +187,7 @@ const updateArticle = async (req, res, next) => {
         const article = await db.Article.findByPk(parseInt(req.params.id));
         if (!article) return next(new AppError('NOT_FOUND', 'Article not found', 404));
 
-        if (article.author_id !== req.user.id && !(req.auth.roles || []).some((r) => ['admin', 'owner', 'super_admin'].includes(r))) {
+        if (article.author_id !== req.user.id && !(req.auth.roles || []).some((r) => ['super_admin', 'platform_admin'].includes(r))) {
             return next(new AppError('FORBIDDEN', 'Not authorized to update this article', 403));
         }
 
@@ -210,7 +210,7 @@ const deleteArticle = async (req, res, next) => {
         const article = await db.Article.findByPk(parseInt(req.params.id));
         if (!article) return next(new AppError('NOT_FOUND', 'Article not found', 404));
 
-        if (article.author_id !== req.user.id && !(req.auth.roles || []).some((r) => ['admin', 'owner', 'super_admin'].includes(r))) {
+        if (article.author_id !== req.user.id && !(req.auth.roles || []).some((r) => ['super_admin', 'platform_admin'].includes(r))) {
             return next(new AppError('FORBIDDEN', 'Not authorized', 403));
         }
 
@@ -225,7 +225,7 @@ const publishArticle = async (req, res, next) => {
         const article = await db.Article.findByPk(parseInt(req.params.id));
         if (!article) return next(new AppError('NOT_FOUND', 'Article not found', 404));
 
-        if (article.author_id !== req.user.id && !(req.auth.roles || []).some((r) => ['admin', 'owner', 'super_admin'].includes(r))) {
+        if (article.author_id !== req.user.id && !(req.auth.roles || []).some((r) => ['super_admin', 'platform_admin'].includes(r))) {
             return next(new AppError('FORBIDDEN', 'Not authorized', 403));
         }
 

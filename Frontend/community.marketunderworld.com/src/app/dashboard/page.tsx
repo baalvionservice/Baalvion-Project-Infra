@@ -29,10 +29,17 @@ import { getMyMember, type MyMember } from "@/lib/api/members"
 import { getBuyerAccess, type BuyerAccessStatus } from "@/lib/api/buyer-access"
 import { getPointsWallet, type PointsWallet } from "@/lib/api/points"
 import { MemberIdCard } from "@/components/dashboard/member-id-card"
+import { SellerNotice } from "@/components/seller/SellerNotice"
+import { ProfilePanel } from "@/components/dashboard/profile-panel"
+import { ForumPanel } from "@/components/dashboard/forum-panel"
+import { NextSteps } from "@/components/dashboard/next-steps"
+import { useSetup } from "@/lib/setup"
+import { MySpaces } from "@/components/dashboard/my-spaces"
+import { MoreAccess } from "@/components/dashboard/more-access"
+import { AccessRequestsPanel } from "@/components/dashboard/access-requests-panel"
 import { SellerOverviewPanel } from "@/components/dashboard/seller-overview"
 import { MARKET_UNDERWORLD_STORE_ID } from "@/lib/api/commerce"
 import { getMyOrders as getMyGiftCardOrders, type GiftCardOrder } from "@/lib/api/giftcards"
-import { getMyWallet, usdAvailable, type Wallet as WalletAccount } from "@/lib/api/wallet"
 import { DashboardGiftCardGrid } from "@/components/marketplace/dashboard-giftcard-grid"
 
 const STATUS_VARIANT: Record<Order["paymentStatus"], "success" | "warning" | "default"> = {
@@ -65,12 +72,12 @@ const SELLER_LINKS = [
 ]
 
 export default function DashboardPage() {
+  const { setup } = useSetup()
   const router = useRouter()
   const { user, isAuthenticated, isLoading: authLoading } = useAuth()
   const [orders, setOrders] = useState<Order[]>([])
   const [wishlistCount, setWishlistCount] = useState(0)
   const [giftCardOrders, setGiftCardOrders] = useState<GiftCardOrder[]>([])
-  const [wallet, setWallet] = useState<WalletAccount | null>(null)
   const [loading, setLoading] = useState(true)
   const [member, setMember] = useState<MyMember | null>(null)
   const [access, setAccess] = useState<BuyerAccessStatus | null>(null)
@@ -88,17 +95,15 @@ export default function DashboardPage() {
       listMyOrders(MARKET_UNDERWORLD_STORE_ID).catch(() => []),
       getMyWishlist(MARKET_UNDERWORLD_STORE_ID).catch(() => ({ items: [] as { id: string }[] })),
       getMyGiftCardOrders().catch(() => []),
-      getMyWallet(),
       getMyMember().catch(() => null),
       getBuyerAccess().catch(() => null),
       getPointsWallet().catch(() => null),
-    ]).then(async ([o, w, g, wal, m, acc, pts]) => {
+    ]).then(async ([o, w, g, m, acc, pts]) => {
       setAccess(acc)
       setPoints(pts)
       setOrders(o)
       setWishlistCount(w.items.length)
       setGiftCardOrders(g)
-      setWallet(wal)
       setMember(m)
       if (m?.seller) {
         setTab("selling")
@@ -126,6 +131,9 @@ export default function DashboardPage() {
   )
 
   // Their chosen/derived name when they have one; otherwise their sign-in name (private page, so fine).
+  // Money and order panels lead only for people who shop, sell, trade or already have orders; others see their own spaces first.
+  const picked = setup?.interests ?? []
+  const showShop = picked.length === 0 || orders.length > 0 || !!member?.seller || picked.some((i) => ["buy", "sell", "wallet", "trade", "agent"].includes(i))
   const greetingName = member && !member.displayName.startsWith("Member HR-") ? member.displayName : user?.email ? user.email.split("@")[0] : ""
 
   if (authLoading || loading) {
@@ -145,7 +153,12 @@ export default function DashboardPage() {
           <p className="text-gray-500 font-medium text-lg">{member?.seller ? "Your store, your orders and your purchases in one place." : "Your orders, wishlist, and gift cards in one place."}</p>
         </header>
 
+        <NextSteps />
+        <MySpaces />
+        {member?.isSeller && <SellerNotice bare />}
         {member && <MemberIdCard member={member} onChange={setMember} />}
+        {member && <div id="profile" className="scroll-mt-32"><ProfilePanel displayName={member.displayName} memberNumber={member.memberNumber} /></div>}
+        {member && <div id="forum" className="scroll-mt-32"><ForumPanel /></div>}
 
         {member?.seller ? (
           <div className="inline-flex p-1 rounded-xl bg-white/5 border border-white/5" role="tablist">
@@ -166,6 +179,9 @@ export default function DashboardPage() {
           </NexusCard>
         ) : null}
 
+        {member && <MoreAccess />}
+        {member && <AccessRequestsPanel />}
+
         {member?.seller && tab === "selling" && <SellerOverviewPanel seller={member.seller} sales={sales} />}
 
         {(!member?.seller || tab === "buying") && (<>
@@ -181,6 +197,7 @@ export default function DashboardPage() {
         {access?.hasAccess && access.reason === "paid" && (
           <p className="text-xs text-emerald-400 font-bold uppercase tracking-widest">Marketplace access pass: active</p>
         )}
+        {showShop && (<>
         <Link href="/wallet" className="block max-w-sm">
           <NexusCard className="p-6 bg-white/[0.02] border-white/5 hover:border-amber-400/30 transition-colors space-y-3">
             <div className="flex items-center justify-between">
@@ -210,6 +227,8 @@ export default function DashboardPage() {
             </NexusCard>
           ))}
         </div>
+
+        </>)}
 
         {/* ── Seller Hub — only visible to approved sellers ────────────── */}
         {member?.isSeller && (
@@ -265,7 +284,7 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        <DashboardGiftCardGrid walletBalance={usdAvailable(wallet)} />
+        <DashboardGiftCardGrid walletBalance={points?.usdValue ?? 0} />
 
         <section className="space-y-6">
           <div className="flex items-center justify-between">

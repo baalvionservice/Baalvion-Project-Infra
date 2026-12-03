@@ -111,14 +111,34 @@ describe('generateJobPostingStructuredData', () => {
     expect(result.hiringOrganization.logo).toContain(customBaseUrl);
   });
 
-  test('hybrid roles set TELECOMMUTE plus a physical location', () => {
+  test('hybrid roles declare a physical location and no TELECOMMUTE', () => {
     // mockJob is Hybrid
     const result = generateJobPostingStructuredData(mockJob);
 
-    expect(result.jobLocationType).toBe('TELECOMMUTE');
-    expect(result.applicantLocationRequirements['@type']).toBe('Country');
-    expect(result.applicantLocationRequirements.name).toBe('India');
+    expect(result.jobLocationType).toBeUndefined();
+    expect(result.applicantLocationRequirements).toBeUndefined();
     expect(result.jobLocation).toBeDefined();
+  });
+
+  test('a live role whose town is "Remote" is fully remote', () => {
+    const result = generateJobPostingStructuredData({
+      ...mockJob,
+      workforceType: 'Employee' as any,
+      city: 'Remote',
+    });
+
+    expect(result.jobLocationType).toBe('TELECOMMUTE');
+    expect(result.jobLocation).toBeUndefined();
+  });
+
+  test('a remote role names the supplied country as where applicants may be', () => {
+    const result = generateJobPostingStructuredData(
+      { ...mockJob, workforceType: 'Remote' as const },
+      undefined,
+      { country: { isoCode: 'AE', slug: 'united-arab-emirates', name: 'United Arab Emirates' } },
+    );
+
+    expect(result.applicantLocationRequirements.name).toBe('United Arab Emirates');
   });
 
   test('fully remote roles set TELECOMMUTE and omit jobLocation', () => {
@@ -140,7 +160,7 @@ describe('generateJobPostingStructuredData', () => {
   });
 
   test('jobLocationType is a string, never a URL array (Google requirement)', () => {
-    const result = generateJobPostingStructuredData(mockJob);
+    const result = generateJobPostingStructuredData({ ...mockJob, workforceType: 'Remote' as const });
     expect(typeof result.jobLocationType).toBe('string');
     expect(Array.isArray(result.jobLocationType)).toBe(false);
   });
@@ -165,13 +185,10 @@ describe('generateJobPostingStructuredData', () => {
   });
 
   test('country context overrides the fallback country map', () => {
-    const result = generateJobPostingStructuredData(mockJob, undefined, {
+    const result = generateJobPostingStructuredData({ ...mockJob, workforceType: 'Onsite' as const }, undefined, {
       country: { isoCode: 'AE', slug: 'uae', name: 'United Arab Emirates' },
     });
     expect(result.jobLocation.address.addressCountry).toBe('AE');
-    expect(result.applicantLocationRequirements.name).toBe(
-      'United Arab Emirates',
-    );
     // Canonical shape is /careers/jobs/<place>/<role-slug>-<id> (src/lib/job-url.ts) —
     // no placeSlug on mockJob, so it falls back to the resolved country slug.
     expect(result.url).toContain('/careers/jobs/uae/senior-frontend-engineer-job-1');
@@ -218,14 +235,13 @@ describe('generateJobPostingStructuredData', () => {
     expect(result.jobLocation).toBeDefined();
   });
 
-  test('live "Employee" with remoteAllowed is treated as hybrid', () => {
+  test('remoteAllowed alone does not make a role remote', () => {
     const result = generateJobPostingStructuredData({
       ...liveJob,
       remoteAllowed: true,
     });
-    expect(result.jobLocationType).toBe('TELECOMMUTE');
-    expect(result.applicantLocationRequirements).toBeDefined();
-    expect(result.jobLocation).toBeDefined(); // hybrid keeps the physical location
+    expect(result.jobLocationType).toBeUndefined();
+    expect(result.jobLocation).toBeDefined();
   });
 });
 

@@ -61,7 +61,7 @@ const getAsset = async (req, res, next) => {
 // POST /assets — auth (admin/system) — upsert by symbol
 const upsertAsset = async (req, res, next) => {
     try {
-        if (!(req.auth.roles || []).some((r) => ['admin', 'owner', 'super_admin', 'system'].includes(r))) {
+        if (!(req.auth.roles || []).some((r) => ['super_admin', 'platform_admin', 'system'].includes(r))) {
             return next(new AppError('FORBIDDEN', 'Admin access required', 403));
         }
 

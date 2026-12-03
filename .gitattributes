@@ -43,3 +43,7 @@ docs/**          linguist-documentation
 e2e/            export-ignore
 docs/           export-ignore
 *.test.ts       export-ignore
+
+# A website route called /docs is a page, not repository documentation: without this the page is
+# missing from any image built out of `git archive`.
+Frontend/**/app/docs/ -export-ignore

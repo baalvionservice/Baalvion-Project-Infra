@@ -1,4 +1,4 @@
-<!-- Page Six & NY Post Design System — Reader Discussion & Comment Engine -->
+<!-- Imperialpedia Design System — Reader Discussion & Comment Engine -->
 <style>
 .p6-comments-container {
    background: transparent;
@@ -99,7 +99,9 @@
       <h3 class="p6-comments-title">
          <i class="fa-solid fa-comments text-danger me-2"></i> Reader Discussion (<?php echo !empty($comments) ? count($comments) : 0; ?>)
       </h3>
+<?php if(!focus_on()){ ?>
       <span class="badge bg-dark font-monospace">VERIFIED READERS</span>
+<?php } ?>
    </div>
 
    <?php if($this->session->flashdata('comment_success')): ?>

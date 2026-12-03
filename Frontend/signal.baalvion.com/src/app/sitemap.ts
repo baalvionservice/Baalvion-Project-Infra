@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 
+import { publishedPosts } from "@/lib/blog-posts";
+
 const baseUrl = "https://signal.baalvion.com";
 
 const routes: Array<{ path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }> = [
@@ -24,10 +26,17 @@ const routes: Array<{ path: string; priority: number; changeFrequency: MetadataR
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return routes.map(({ path, priority, changeFrequency }) => ({
+  const pages: MetadataRoute.Sitemap = routes.map(({ path, priority, changeFrequency }) => ({
     url: `${baseUrl}${path}`,
     lastModified: new Date(),
     changeFrequency,
     priority,
   }));
+  const posts: MetadataRoute.Sitemap = publishedPosts.map((post) => ({
+    url: `${baseUrl}/blog/${post.slug}`,
+    lastModified: new Date(post.date),
+    changeFrequency: "yearly",
+    priority: 0.5,
+  }));
+  return [...pages, ...posts];
 }

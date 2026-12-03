@@ -66,7 +66,6 @@ export const articleLegalResearchBeginners: LawArticle[] = [
     updatedAt: '2026-09-11T16:25:00.000Z',
     modifiedAt: '2026-09-21',
     readingTime: 7,
-    views: 0,
     featured: false,
     imageSeed: 'legal-research-for-beginners-free-tools',
     primarySources: [

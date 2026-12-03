@@ -19,7 +19,6 @@ export const sportsNewsArticles: LawArticle[] = [
     author: 'Marcus Vance',
     updatedAt: 'September 15, 2026',
     readingTime: 6,
-    views: 0,
     featured: true,
     imageSeed: 'nba-cba-sports-law',
   },
@@ -52,7 +51,6 @@ export const sportsNewsArticles: LawArticle[] = [
     updatedAt: 'September 14, 2026',
     modifiedAt: '2026-09-21',
     readingTime: 7,
-    views: 0,
     featured: true,
     imageSeed: 'cas-olympic-arbitration',
     primarySources: [

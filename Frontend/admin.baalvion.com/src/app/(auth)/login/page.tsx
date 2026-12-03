@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -19,7 +18,6 @@ type LoginForm = z.infer<typeof loginSchema>;
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const { loginAsync, isLoggingIn } = useAuth();
-  const router = useRouter();
 
   const {
     register,
@@ -29,11 +27,8 @@ export default function LoginPage() {
 
   const onSubmit = async (data: LoginForm) => {
     try {
-      const result = await loginAsync(data);
-      if (result?.data?.data?.mfaRequired) {
-        router.push(`/mfa?token=${result.data.data.tempToken}`);
-      }
-      // success → useAuth routes to /welcome
+      // useAuth routes onwards: /welcome, or /mfa when a second step is needed.
+      await loginAsync(data);
     } catch {
       // surfaced via toast in useAuth
     }

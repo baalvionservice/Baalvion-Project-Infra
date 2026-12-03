@@ -6,9 +6,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { comparisonFeatures, plans } from "@/lib/plans";
 
 export const metadata: Metadata = {
-  title: "Pricing That Starts at $0 — See What You're Missing",
+  title: "Pricing — Free to Start",
   description:
-    "Free tier, real API key, no credit card required. Compare Free vs Starter vs Growth vs Pro vs Enterprise and find the plan that actually fits your build.",
+    "Free tier with a real API key, no credit card required. Paid plans with higher limits are coming soon.",
   alternates: { canonical: "/pricing" },
 };
 
@@ -18,7 +18,7 @@ export default function PricingPage() {
       <div className="mx-auto mb-14 max-w-2xl text-center">
         <span className="eyebrow mx-auto w-fit justify-center">Pricing</span>
         <h1>Simple pricing that scales with you</h1>
-        <p>Start free. Upgrade when your agents, dashboards, or analysts need more signal.</p>
+        <p>Start free. Paid plans with higher request limits are coming soon.</p>
       </div>
 
       <PricingCards />

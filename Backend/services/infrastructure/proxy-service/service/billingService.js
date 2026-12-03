@@ -211,8 +211,10 @@ const createPendingOrder = async (auth, { planSlug, method, interval = 'monthly'
         });
     }
 
-    const computed = amount != null
-        ? Number(amount)
+    // Plans are priced from the catalogue, never from the browser. A prepaid top-up has no list price,
+    // so there the pending invoice records the amount the customer says they will send.
+    const computed = planSlug === 'pay-as-you-go'
+        ? Number(amount) || 0
         : (interval === 'yearly' ? (targetPlan.monthlyPrice || 0) * 10 : (targetPlan.monthlyPrice || 0));
     const dueInDays = method === 'wire' ? 30 : 7; // wire ~ Net 30; bank transfer ~ 7 days
 
@@ -293,21 +295,6 @@ const getUsageForecast = async (auth) => {
     };
 };
 
-const handleWebhook = async (payload) => {
-    const orgId = payload.data?.object?.metadata?.orgId || 'org_demo';
-    const eventType = payload.type || 'invoice.paid';
-
-    if (eventType === 'customer.subscription.deleted') {
-        const subscription = await getSubscription({ orgId });
-        if (subscription) {
-            await store.update('subscriptions', subscription.id, { status: 'cancelled' }, orgId);
-        }
-        authService.issueEvent('plan.cancelled', orgId, { eventType });
-    }
-
-    return { received: true };
-};
-
 module.exports = {
     getSubscription,
     getInvoices,
@@ -324,5 +311,4 @@ module.exports = {
     addPaymentMethod,
     removePaymentMethod,
     getUsageForecast,
-    handleWebhook,
 };

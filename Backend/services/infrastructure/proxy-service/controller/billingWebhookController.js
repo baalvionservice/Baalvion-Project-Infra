@@ -4,8 +4,8 @@
  *
  * Razorpay POSTs `payment.captured` / `order.paid` to this endpoint (configured in the Razorpay
  * dashboard → the public URL of this service). We verify the HMAC signature over the RAW body, then
- * activate the tenant's subscription from the order `notes` we set at checkout (orgId/userId/planSlug
- * — all server-trusted, never browser-supplied). This makes the provider the source of truth: even
+ * read the order back from Razorpay and activate the tenant's subscription from the order `notes` we
+ * set at checkout (orgId/userId/planSlug). Notes on the payment itself are never trusted. This makes the provider the source of truth: even
  * if the browser never calls /billing/activate (closed tab, network drop), the paid subscription
  * still activates.
  *
@@ -24,6 +24,9 @@ const logger = require('../service/logger');
 
 const cmsVault = require('../service/cmsVault');
 const dedup = require('../service/webhookDedup');
+const { TEST_KIND } = require('../service/testPayment');
+const razorpayOrder = require('../service/razorpayOrder');
+const SITE_SLUG = process.env.PAYMENT_SITE_SLUG || 'proxy-baalvionstack';
 // Secret comes from the CMS vault (the central admin panel) first; env is a local/dev fallback.
 const WEBHOOK_SECRET_ENV = process.env.PROXY_RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_WEBHOOK_SECRET || '';
 
@@ -77,7 +80,28 @@ async function razorpayWebhook(req, res) {
 
         const paymentId = payment.id || null;
 
-        const notes = payment.notes || {};
+        const order = await razorpayOrder.fetchOrder(payment.order_id);
+        if (!order) {
+            return res.status(200).json({ received: true, ignored: 'no-order' });
+        }
+        if (Number(payment.amount) !== Number(order.amount) || payment.currency !== order.currency) {
+            logger.warn(`[billing-webhook] payment=${paymentId} does not match its order amount`);
+            return res.status(200).json({ received: true, ignored: 'amount-mismatch' });
+        }
+        const notes = order.notes || {};
+        if (notes.websiteSlug !== SITE_SLUG) {
+            return res.status(200).json({ received: true, ignored: 'other-site' });
+        }
+        // ₹1 live test: record that the signed webhook arrived; grant nothing.
+        if (notes.kind === TEST_KIND) {
+            if (payment.id && notes.testOrgId) {
+                const meta = { eventType: type, orgId: notes.testOrgId, amount: Number(payment.amount) / 100, currency: payment.currency };
+                await dedup.claimEvent('razorpay', payment.id, meta);
+                await dedup.markApplied('razorpay', payment.id, { status: 'test' });
+            }
+            return res.status(200).json({ received: true, test: true });
+        }
+
         const orgId = notes.orgId;
         const planSlug = notes.planSlug;
         const userId = notes.userId || null;

@@ -35,6 +35,23 @@ The consequence of the split is real: CanWeMarry served traffic for two days whi
 service catalog reported it `not-deployed`, because the deriver reads a directory that does
 not mention it.
 
+## Add-on compose files
+
+Some services need one more file on top of the set above. Keep it in any command that
+recreates them.
+
+```bash
+# payment-service
+docker compose -f docker-compose.data.yml -f docker-compose.app.yml -f docker-compose.extra.yml \
+  -f docker-compose.payments.yml --profile payments up -d --no-deps app-payments
+
+# mining web
+docker compose -f docker-compose.data.yml -f docker-compose.mining.yml up -d --no-deps app-mining-web
+```
+
+On the box, a local image-pin file may also be in use; read the set off the running
+container as shown above.
+
 ## Files
 
 | File | What it is |
@@ -43,6 +60,8 @@ not mention it.
 | `docker-compose.data.yml` | Postgres, Redis, Neo4j |
 | `docker-compose.caddytest.yml` | The Caddy edge |
 | `caddy/Caddyfile` | Every route, every host, every BFF carve-out |
+| `docker-compose.payments.yml` | Host settings for `app-payments` |
+| `ecosystem.config.js` | Process list mounted into `app-ecosystem` |
 | `.env.example` | **Key names only.** The live `.env` holds 119 values and is not in this repo |
 
 ## Secrets

@@ -9,6 +9,9 @@ router.use('/staff', require('./staffPublicRoutes'));
 // Public tracking: the landing page posts here with no token; reading the list is staff-only (see trackRoutes).
 router.use('/track', require('./trackRoutes'));
 
+// Support desk: inbound customer email (server-to-server, shared-secret auth, no user token).
+router.use('/support/inbound', require('./supportInboundRoutes'));
+
 router.use(authMiddleware);
 // Phase 2 modules. The specific /admin/* prefixes MUST be registered BEFORE the generic
 // /admin mount, otherwise Express routes /admin/feature-flags|analytics into adminRoutes

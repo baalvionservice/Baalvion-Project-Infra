@@ -37,6 +37,8 @@ choice was made.
 | 0004 | [API gateway: Kong](0004-api-gateway-kong.md)                  |
 | 0005 | [Service communication](0005-service-communication.md)         |
 | 0006 | [Strangler-fig migration](0006-strangler-fig-migration.md)     |
+| 0007 | [Baalvion AI admin split](0007-baalvion-ai-admin-split.md)     |
+| 0008 | [Baalvion AI provider gateway](0008-baalvion-ai-provider-gateway.md) |
 
 ## Authoring a new ADR
 

@@ -80,7 +80,10 @@ export const ROUTE_POLICIES: RoutePolicy[] = [
   { path: '/staff', minRole: 'admin', label: 'Administrators' },
   // Joins the staff directory with CMS access — reveals more than either alone.
   { path: '/people', minRole: 'admin', label: 'Administrators' },
-  { path: '/support', minRole: 'admin', anyPlatformRole: ['platform_support_admin'], label: 'Administrators and platform support' },
+  // Open to any signed-in user, like /cms: the support desk keeps its own staff list and brand
+  // scope (admin.support_agents) and answers 403 to anyone not on it, so a blanket console gate
+  // would lock out exactly the dedicated support employees it was built for.
+  { path: '/support', label: 'Signed-in staff (the desk enforces its own staff list)' },
   { path: '/operations', minRole: 'admin', label: 'Administrators' },
   { path: '/platform-management', minRole: 'admin', label: 'Administrators' },
   { path: '/research', minRole: 'super_admin', label: 'Super administrators' },

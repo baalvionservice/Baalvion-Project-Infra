@@ -18,6 +18,7 @@ if (!function_exists('render_website_schema')) {
                 'query-input' => 'required name=search_term_string'
             ]
         ];
+        if (focus_on()) { unset($schema['potentialAction']); }
         return '<script type="application/ld+json">' . json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>';
     }
 }

@@ -1,4 +1,4 @@
-<!-- Page Six & NY Post Design System for Online Education Details View -->
+<!-- Imperialpedia Design System for Online Education Details View -->
 <style>
 :root {
    --p6-amber: #d97706;

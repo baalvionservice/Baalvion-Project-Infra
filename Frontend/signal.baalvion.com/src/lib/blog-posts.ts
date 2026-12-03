@@ -6,13 +6,13 @@ export interface BlogPost {
   date: string;
   readTime: string;
   body: string[];
+  /** Why a post is kept out of the site. A post with this set is not listed or routed. */
+  onHold?: string;
 }
 
-// Every claim below is grounded in the actual news-service / developer-service code, not
-// invented metrics. No LLM, no fabricated scale numbers — see the source comments this content
-// is drawn from (service/enrichmentService.js, workers/ingestionWorker.js, services/apiKeyService.js,
-// controllers/billingController.js).
-export const blogPosts: BlogPost[] = [
+// A post is published only when what it says matches both the service code and what is running
+// in production. Set onHold on any that does not, and remove it once it is true again.
+const blogPosts: BlogPost[] = [
   {
     slug: "why-we-poll-instead-of-pretending-to-stream",
     title: "Why We Poll Instead of Pretending to Stream",
@@ -22,13 +22,14 @@ export const blogPosts: BlogPost[] = [
     date: "2026-09-22",
     readTime: "5 min",
     body: [
-      "A lot of news APIs market themselves as \"real-time\" without saying what that actually means under the hood. Ours works like this: every source in our registry (RSS feeds, government press releases, industry feeds) has its own poll_interval_minutes, defaulting to 15 minutes for new sources. A scheduler checks every 5 minutes for any source that's due, fetches it, and parses new items.",
-      "That means the freshest an article can appear is bounded by how often we check that specific source, not some fixed sub-minute guarantee. High-priority sources can be configured to poll as often as once a minute; most run on the 15-minute default because that's a sane balance between freshness and not hammering a publisher's feed.",
+      "A lot of news APIs market themselves as \"real-time\" without saying what that actually means under the hood. Ours works like this: every source in our registry (RSS and industry feeds) has its own poll_interval_minutes, defaulting to 15 minutes for new sources. A scheduler checks every 5 minutes for any source that's due, fetches it, and parses new items.",
+      "That means the freshest an article can appear is bounded by how often we check that specific source, not some fixed sub-minute guarantee. A source's interval can be changed, but the scheduler only looks every 5 minutes, so that is the shortest gap it can deliver. Our sources run on the 15-minute default because that's a sane balance between freshness and not hammering a publisher's feed.",
       "We'd rather tell you the real number than round it down to sound impressive. If you're building an alerting product on top of this API, design for \"minutes,\" not \"seconds\" — and if you need faster coverage on a specific source, that's a config change we can make, not a marketing promise we can't keep.",
     ],
   },
   {
     slug: "how-our-sentiment-engine-works",
+    onHold: "Enrichment only runs when started by hand; no live article has a sentiment label.",
     title: "How Our Sentiment Engine Actually Works (No LLM, On Purpose)",
     excerpt:
       "Sentiment scoring on every article isn't an LLM call — it's a deterministic lexicon scorer. Here's why we built it that way and what it can and can't tell you.",
@@ -43,6 +44,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: "entity-extraction-without-a-black-box",
+    onHold: "Enrichment only runs when started by hand; no live article has entities.",
     title: "Entity Extraction Without a Black Box",
     excerpt:
       "How we tag companies, people, and products in every article — proper-noun-phrase detection and frequency ranking, not a mystery model you have to trust blindly.",
@@ -65,12 +67,13 @@ export const blogPosts: BlogPost[] = [
     readTime: "3 min",
     body: [
       "When you generate an API key, we show it to you exactly once, in full. After that, we store only a SHA-256 hash of it, plus a public prefix and the last 4 characters — enough for you to recognize which key is which in your dashboard, not enough for anyone (including us) to reconstruct the original token.",
-      "Verification on every request is a prefix lookup followed by a constant-time hash comparison, which avoids timing side-channels. Keys carry their own scopes, an optional expiry, and a per-key rate limit, so you can issue narrower keys for different parts of your system instead of sharing one god-key across your whole stack.",
+      "Verification is a prefix lookup followed by a constant-time hash comparison, which avoids timing side-channels, and a successful check is cached for a short time. Keys have an optional expiry and their own daily request quota, so you can give different parts of your system separate keys instead of sharing one across your whole stack.",
       "If you lose a key, there's no \"recover it\" flow — because we genuinely don't have it. You rotate it and update your integration. That's the same standard we'd want from any vendor handling our own credentials.",
     ],
   },
   {
     slug: "inside-our-billing-pipeline",
+    onHold: "No payment provider is configured in production.",
     title: "Inside Our Billing Pipeline: Signed Webhooks, No Guesswork",
     excerpt:
       "Checkout runs through Razorpay with HMAC-verified webhooks. Here's what happens between clicking \"Upgrade\" and your plan actually changing.",
@@ -85,6 +88,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: "what-our-news-feed-actually-covers-today",
+    onHold: "Production has 12 sources and none of the government or legal feeds listed.",
     title: "What Our News Feed Actually Covers Today",
     excerpt:
       "No inflated source counts. Here's the honest, current breakdown of what we ingest — tech, business, legal, finance, and government feeds across the US, UK, and EU.",
@@ -98,3 +102,5 @@ export const blogPosts: BlogPost[] = [
     ],
   },
 ];
+
+export const publishedPosts = blogPosts.filter((post) => !post.onHold);

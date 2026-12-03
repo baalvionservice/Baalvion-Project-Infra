@@ -220,7 +220,9 @@ export async function awaitMembership(tier: MembershipTier, timeoutMs = 30_000):
   const deadline = Date.now() + timeoutMs;
   let delay = 1_000;
   while (Date.now() < deadline) {
-    await new Promise((r) => setTimeout(r, delay));
+    await new Promise<void>((r) => {
+      setTimeout(r, delay);
+    });
     try {
       const { membership } = await fetchTiers();
       if (membership?.status === "active" && membership.plan === tier) return true;

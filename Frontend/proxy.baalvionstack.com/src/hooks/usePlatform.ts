@@ -145,19 +145,6 @@ export const usePaymentMethods = () =>
 export const useUsageForecast = () =>
   useQuery({ queryKey: ["billing", "forecast"], queryFn: billingApi.getUsageForecast, staleTime: 60_000 });
 
-export const useChangePlan = () => {
-  const qc = useQueryClient();
-  const { toast } = useToast();
-  return useMutation({
-    mutationFn: (planSlug: string) => billingApi.changePlan(planSlug),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["billing"] });
-      toast({ title: "Plan updated successfully" });
-    },
-    onError: (e: Error) => toast({ title: "Error", description: e.message, variant: "destructive" }),
-  });
-};
-
 export const useAddPaymentMethod = () => {
   const qc = useQueryClient();
   const { toast } = useToast();

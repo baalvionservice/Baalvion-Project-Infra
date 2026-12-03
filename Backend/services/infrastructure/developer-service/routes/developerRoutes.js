@@ -9,7 +9,7 @@ const usage = require('../controllers/usageController');
 const alerts = require('../controllers/alertController');
 const asyncHandler = require('../utils/asyncHandler');
 const { internalOrUser, requireInternal } = require('../middleware/authMiddleware');
-const { requireDeveloper } = require('../middleware/guards');
+const { requireDeveloper, requirePlatform } = require('../middleware/guards');
 
 const router = express.Router();
 
@@ -49,7 +49,7 @@ router.get('/keys',             asyncHandler(keys.list));
 router.get('/keys/:id',         asyncHandler(keys.get));
 router.post('/keys/:id/rotate', asyncHandler(keys.rotate));
 router.post('/keys/:id/revoke', asyncHandler(keys.revoke));
-router.patch('/keys/:id/scopes', asyncHandler(keys.updateScopes));
+router.patch('/keys/:id/scopes', requirePlatform, asyncHandler(keys.updateScopes));
 
 // Self-serve billing (baalvion-intelligence): create a Razorpay order for the caller's own org.
 router.post('/billing/checkout/:plan', asyncHandler(billing.createCheckoutOrder));
@@ -81,17 +81,17 @@ router.post('/deliveries/:deliveryId/redeliver', asyncHandler(hooks.redeliver));
 
 // Event dispatch (service-to-service: emit an event → fan out to subscribers)
 // Per-org rate limit applied before the handler.
-router.post('/events/dispatch', dispatchRateLimit, asyncHandler(hooks.dispatch));
+router.post('/events/dispatch', requirePlatform, dispatchRateLimit, asyncHandler(hooks.dispatch));
 
 // OpenAPI specs
-router.post('/specs',           asyncHandler(catalog.upsertSpec));
+router.post('/specs',           requirePlatform, asyncHandler(catalog.upsertSpec));
 router.get('/specs',            asyncHandler(catalog.listSpecs));
 router.get('/specs/:service',   asyncHandler(catalog.getSpec));
-router.delete('/specs/:service', asyncHandler(catalog.removeSpec));
+router.delete('/specs/:service', requirePlatform, asyncHandler(catalog.removeSpec));
 
 // Event types
 router.get('/event-types',  asyncHandler(catalog.listEventTypes));
-router.post('/event-types', asyncHandler(catalog.registerEventType));
+router.post('/event-types', requirePlatform, asyncHandler(catalog.registerEventType));
 
 // Sandbox echo (test-mode integration check)
 router.all('/sandbox/echo', asyncHandler(catalog.sandboxEcho));

@@ -105,11 +105,8 @@ export const billingApi = {
   getInvoices: (params?: { page?: number; pageSize?: number }) =>
     get<Paginated<Invoice>>("/billing/invoices", params as Record<string, number | undefined>),
   getInvoice: (id: string) => get<Invoice>(`/billing/invoices/${id}`),
-  changePlan: (planSlug: string) => post<Subscription>("/billing/change-plan", { planSlug }),
-  // Activate the org's subscription for a plan AFTER a successful payment (trial → active).
-  // Optional amount/interval let the backend record an invoice with the exact charged total.
-  activate: (planSlug: string, amount?: number, interval?: "monthly" | "yearly") =>
-    post<Subscription>("/billing/activate", { planSlug, amount, interval }),
+  // True once the server has applied a payment (confirmed by the payment company) to this account.
+  getPaymentStatus: (paymentId: string) => get<{ applied: boolean }>(`/billing/payment-status/${encodeURIComponent(paymentId)}`),
   // Bank/wire: create a PENDING order (settled offline) — returns the pending invoice plus
   // remittance instructions (our Razorpay international receiving account for that currency)
   // so the customer knows where to actually send the money.
@@ -123,10 +120,6 @@ export const billingApi = {
     get<{ filename: string; contentType: string; content: string }>(`/billing/invoices/${id}/document`),
   // Pay-As-You-Go prepaid credit wallet.
   getCredit: () => get<{ balanceUsd: number; gbRemaining: number; usdPerGb: number }>("/billing/credit"),
-  // paymentRef = the settled gateway payment id → the server keys the top-up to it so it can't be
-  // double-credited (client call + provider webhook net one top-up).
-  buyCredit: (amountUsd: number, paymentRef?: string) =>
-    post<{ balanceUsd: number; gbRemaining: number; usdPerGb: number; planSlug: string }>("/billing/credit", { amountUsd, paymentRef }),
   getPaymentMethods: () => get<PaymentMethod[]>("/billing/payment-methods"),
   addPaymentMethod: (data: Partial<PaymentMethod>) => post<PaymentMethod>("/billing/payment-methods", data),
   deletePaymentMethod: (id: string) => del<void>(`/billing/payment-methods/${id}`),

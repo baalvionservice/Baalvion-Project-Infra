@@ -13,7 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { usePaymentRecords, usePaymentRecordsSummary } from '@/lib/queries/payment-records.queries';
 import { useUIStore } from '@/lib/store/uiStore';
 import { formatDate } from '@/lib/utils/format';
-import type { PaymentRecordRow, SiteSummary, PaymentState, MoneyJSON } from '@/lib/api/payment-records';
+import type { PaymentRecordRow, SiteSummary, PaymentState } from '@/lib/api/payment-records';
+import { formatMinor } from '@/lib/utils/money';
 
 const STATES: PaymentState[] = ['INITIATED', 'AUTHORIZED', 'CAPTURED', 'SETTLED', 'FAILED'];
 const PAGE_SIZE = 25;
@@ -25,25 +26,6 @@ const PAGE_SIZE = 25;
  * blank card and the total quietly loses a property. This page reads one derived table instead,
  * which is why it can show history, and why the numbers do not depend on anyone else's uptime.
  */
-/**
- * Format an integer minor-unit amount without going through a float.
- *
- * `Number(amount) / 10 ** exponent` is the exact conversion this whole platform removed from
- * the backend; reintroducing it in the UI would put the drift back at the last hop.
- */
-function formatMinor({ amount, currency, exponent }: MoneyJSON): string {
-  const negative = amount.startsWith('-');
-  const digits = (negative ? amount.slice(1) : amount).padStart(exponent + 1, '0');
-  const whole = digits.slice(0, digits.length - exponent) || '0';
-  const fraction = exponent > 0 ? `.${digits.slice(digits.length - exponent)}` : '';
-  const grouped = currency === 'INR'
-    ? (whole.length > 3
-        ? `${whole.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',')},${whole.slice(-3)}`
-        : whole)
-    : whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return `${negative ? '-' : ''}${currency} ${grouped}${fraction}`;
-}
-
 function SiteCard({ site }: { site: SiteSummary }) {
   return (
     <Card>

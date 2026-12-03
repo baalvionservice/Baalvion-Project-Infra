@@ -52,6 +52,8 @@ module.exports = {
         refreshSecret:     process.env.JWT_REFRESH_SECRET || null,
         accessExpiresIn:   process.env.JWT_ACCESS_EXPIRES_IN  || '15m',
         refreshExpiresIn:  process.env.JWT_REFRESH_EXPIRES_IN || '7d',
+        // Staff accounts stay signed in until they sign out themselves; the lifetime is long, not unlimited, so a lost laptop is not a permanent key.
+        adminRefreshExpiresIn: process.env.ADMIN_REFRESH_EXPIRES_IN || '365d',
         issuer:            process.env.JWT_ISSUER   || 'baalvion-auth',
         audience:          process.env.JWT_AUDIENCE || 'baalvion-platform',
     },
@@ -157,6 +159,15 @@ module.exports = {
         siteSlug: process.env.AUTH_SITE_SLUG || process.env.CMS_WEBSITE_SLUG || '',
         cmsBaseUrl: process.env.CMS_BASE_URL || process.env.CMS_INTERNAL_URL || 'http://localhost:3011/api/v1',
         stateTtlMs: Number(process.env.OAUTH_STATE_TTL_MS || 10 * 60 * 1000),
+        // Further sites that sign in through the auth-gateway, as exact origins, e.g.
+        // https://ai.baalvion.com. A site not listed here cannot be returned to.
+        gatewayAppOrigins: String(process.env.OAUTH_GATEWAY_APP_ORIGINS || '').split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean),
+        // Sites with their OWN provider keys, as "origin=website-slug" pairs. Their keys come only
+        // from that website's entry in the admin panel, and are never lent to another site.
+        siteApps: new Map(String(process.env.OAUTH_SITE_APPS
+            || 'https://proxy.baalvionstack.com=proxy-baalvionstack,https://research.baalvion.com=research')
+            .split(',').map((pair) => pair.split('=').map((s) => s.trim().replace(/\/$/, '')))
+            .filter(([origin, slug]) => origin && slug)),
         google: {
             clientId: process.env.GOOGLE_OAUTH_CLIENT_ID || '',
             clientSecret: process.env.GOOGLE_OAUTH_CLIENT_SECRET || '',

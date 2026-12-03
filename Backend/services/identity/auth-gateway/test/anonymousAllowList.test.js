@@ -38,6 +38,12 @@ const SERVICES = [
     demandsAuth: ['authMiddleware', 'requireRole', 'requireAuth', 'requireAdmin'],
     mustMention: ['authMiddleware', 'requireRole', 'optionalAuth'],
   },
+  {
+    prefix: '/ai/v1',
+    routeFile: svcPath('ecosystem', 'ai-service', 'routes', 'v1.js'),
+    demandsAuth: ['requireAuth', 'requireVerifiedEmail', 'requireRole'],
+    mustMention: ['requireAuth', 'requireRole'],
+  },
 ];
 
 test('public reads are allowed without a session', () => {
@@ -46,6 +52,15 @@ test('public reads are allowed without a session', () => {
   }
   assert.equal(isAnonymousAllowed('GET', '/canwemarry/v1/cases/7f3a1c2e-0000-4000-8000-00000000abcd'), true);
   assert.equal(isAnonymousAllowed('GET', '/canwemarry/v1/invitations/example-invite-token'), true);
+});
+
+test('Baalvion AI publishes its catalogue and nothing tied to a user', () => {
+  assert.equal(isAnonymousAllowed('GET', '/ai/v1/catalog/models'), true);
+  assert.equal(isAnonymousAllowed('GET', '/ai/v1/catalog/models/flux-schnell'), true);
+  assert.equal(isAnonymousAllowed('GET', '/ai/v1/billing/catalogue'), true);
+  for (const p of ['/ai/v1/me', '/ai/v1/generations', '/ai/v1/credits', '/ai/v1/admin/overview', '/ai/v1/billing/history']) {
+    assert.equal(isAnonymousAllowed('GET', p), false, p);
+  }
 });
 
 test('a query string cannot smuggle a different path past the match', () => {

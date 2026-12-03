@@ -27,8 +27,7 @@ export interface JobPostingOptions {
  *  - `jobLocationType` is the literal string "TELECOMMUTE" for remote work
  *    (NOT a schema.org URL array — Google rejects that).
  *  - Fully remote roles omit `jobLocation` and declare
- *    `applicantLocationRequirements`; hybrid roles declare BOTH; onsite roles
- *    declare only `jobLocation`.
+ *    `applicantLocationRequirements`; all other roles declare only `jobLocation`.
  *  - `validThrough` is only emitted when a real end date exists.
  */
 export function generateJobPostingStructuredData(
@@ -68,14 +67,10 @@ export function generateJobPostingStructuredData(
 
   const country = resolveCountry(job.countryId, options.country);
 
-  // Work arrangement. The canonical seed data uses workforceType
-  // (Onsite/Hybrid/Remote); live backend data hardcodes workforceType to
-  // "Employee" and instead carries a `remoteAllowed` flag — so fall back to it.
-  const isRemote = job.workforceType === 'Remote';
-  const isHybrid =
-    job.workforceType === 'Hybrid' ||
-    (job.workforceType !== 'Onsite' && !isRemote && job.remoteAllowed === true);
-  const allowsTelecommute = isRemote || isHybrid;
+  // Google allows TELECOMMUTE only for fully remote roles. `remoteAllowed` means some
+  // remote work is possible, so it doesn't count. Live data has no usable
+  // workforceType, and records a remote role as the town "Remote".
+  const isRemote = job.workforceType === 'Remote' || /^remote\b/i.test(job.city ?? '');
 
   const structuredData: any = {
     '@context': 'https://schema.org',
@@ -131,8 +126,8 @@ export function generateJobPostingStructuredData(
     };
   }
 
-  // Remote / hybrid → TELECOMMUTE + where applicants may be located.
-  if (allowsTelecommute) {
+  // Fully remote → TELECOMMUTE + where applicants may be located.
+  if (isRemote) {
     structuredData['jobLocationType'] = 'TELECOMMUTE';
     structuredData['applicantLocationRequirements'] = {
       '@type': 'Country',

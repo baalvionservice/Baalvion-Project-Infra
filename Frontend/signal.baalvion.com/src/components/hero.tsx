@@ -4,11 +4,12 @@ import { ArrowRight, PlayCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatBar } from "@/components/stat-bar";
 
+// Keep these in step with what production actually runs.
 const trustMetrics = [
-  { value: "15M+", label: "Articles processed daily" },
-  { value: "200+", label: "Countries covered" },
-  { value: "50,000+", label: "News sources" },
-  { value: "<60s", label: "Alert delivery" },
+  { value: "12", label: "US and UK news sources" },
+  { value: "8", label: "Topic categories" },
+  { value: "15 min", label: "How often sources are checked" },
+  { value: "100", label: "Free requests per day" },
 ];
 
 export function Hero() {
@@ -24,14 +25,14 @@ export function Hero() {
       />
       <div className="section-container section-y">
         <div className="mx-auto max-w-3xl text-center">
-          <span className="eyebrow mx-auto w-fit justify-center">Real-Time Global News Intelligence</span>
+          <span className="eyebrow mx-auto w-fit justify-center">News API for developers and AI agents</span>
           <h1 className="mt-6">
-            Turn Global News Into Actionable Intelligence in Seconds
+            Search US and UK news through one API
           </h1>
           <p className="mx-auto max-w-2xl text-lg">
-            Monitor companies, industries, competitors, and world events across millions of news
-            articles. Get AI summaries, sentiment, trends, and real-time alerts through one simple
-            API — or plug it straight into Claude and other AI agents with our MCP server.
+            Headlines and publisher summaries across technology, business, cybersecurity, science
+            and world news. Query them through one simple API — or plug it into Claude and other AI
+            agents with our MCP server.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Button size="lg" asChild>
@@ -43,7 +44,7 @@ export function Hero() {
             <Button size="lg" variant="outline" asChild>
               <Link href="/docs">
                 <PlayCircle className="h-4 w-4" aria-hidden />
-                Watch 2-Minute Demo
+                Read the docs
               </Link>
             </Button>
           </div>

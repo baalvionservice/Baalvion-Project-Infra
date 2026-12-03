@@ -30,7 +30,6 @@ export const propertyRealEstateJurisdictionArticles: LawArticle[] = [
     updatedAt: 'August 9, 2026',
     modifiedAt: '2026-09-21',
     readingTime: 9,
-    views: 0,
     featured: false,
     imageSeed: 'tenancy-deposit-protection-scheme-uk',
     country: 'United Kingdom',
