@@ -34,6 +34,8 @@ export function EmailOtpLogin() {
 
   const [step, setStep] = useState<Step>("trigger");
   const [email, setEmail] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [code, setCode] = useState("");
   const [sentTo, setSentTo] = useState("");
   const [isBusy, setIsBusy] = useState(false);
@@ -46,10 +48,13 @@ export function EmailOtpLogin() {
     return () => clearInterval(id);
   }, [resendIn]);
 
+  // The auth service requires all three; the name is used to greet the user and create new accounts.
+  const canSend = Boolean(email.trim() && firstName.trim() && lastName.trim());
+
   const sendCode = async () => {
     setIsBusy(true);
     try {
-      const res = await authClient.emailOtpRequest(email.trim());
+      const res = await authClient.emailOtpRequest(email.trim(), firstName.trim(), lastName.trim());
       setSentTo(res.sentTo);
       setResendIn(res.resendAvailableInSeconds || 60);
       setStep("code");
@@ -103,8 +108,28 @@ export function EmailOtpLogin() {
       {step === "email" ? (
         <>
           <p className="text-sm text-muted-foreground">
-            Enter your email and we'll send you a one-time login code — no password needed.
+            Enter your name and email and we'll send you a one-time login code — no password needed.
           </p>
+          <div className="grid grid-cols-2 gap-2">
+            <Input
+              autoComplete="given-name"
+              aria-label="First name"
+              placeholder="First name"
+              maxLength={80}
+              className="bg-background border-border/50 focus:border-primary"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+            />
+            <Input
+              autoComplete="family-name"
+              aria-label="Last name"
+              placeholder="Last name"
+              maxLength={80}
+              className="bg-background border-border/50 focus:border-primary"
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+            />
+          </div>
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
@@ -114,11 +139,11 @@ export function EmailOtpLogin() {
               className="pl-10 bg-background border-border/50 focus:border-primary"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter" && email.trim()) sendCode(); }}
+              onKeyDown={(e) => { if (e.key === "Enter" && canSend) sendCode(); }}
             />
           </div>
           <div className="flex items-center gap-2">
-            <Button type="button" className="flex-1" disabled={isBusy || !email.trim()} onClick={sendCode}>
+            <Button type="button" className="flex-1" disabled={isBusy || !canSend} onClick={sendCode}>
               {isBusy ? <Spinner /> : <span className="flex items-center gap-2">Send code <ArrowRight className="w-4 h-4" /></span>}
             </Button>
             <Button type="button" variant="ghost" onClick={() => setStep("trigger")}>

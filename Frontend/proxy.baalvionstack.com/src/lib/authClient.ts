@@ -99,8 +99,10 @@ export const authClient = {
   // Passwordless email-OTP login — step 1: email a one-time code.
   emailOtpRequest: async (
     email: string,
+    firstName: string,
+    lastName: string,
   ): Promise<{ sentTo: string; expiresAt: string; resendAvailableInSeconds: number }> => {
-    return post('/email/otp/request', { email });
+    return post('/email/otp/request', { email, firstName, lastName });
   },
 
   // Step 2: exchange the code for a session (sets the httpOnly refresh cookie + returns tokens).
