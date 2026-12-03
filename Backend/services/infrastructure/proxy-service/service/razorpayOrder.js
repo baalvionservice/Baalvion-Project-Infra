@@ -10,7 +10,7 @@ async function fetchOrder(orderId) {
   const keyId = (await cmsVault.getSecret('razorpay', 'keyId')) || process.env.RAZORPAY_KEY_ID;
   const keySecret = (await cmsVault.getSecret('razorpay', 'keySecret')) || process.env.RAZORPAY_KEY_SECRET;
   if (!keyId || !keySecret) throw new Error('Razorpay keys are not configured');
-  const res = await fetch(`https://api.razorpay.com/v1/orders/${orderId}`, {
+  const res = await fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(orderId)}`, {
     headers: { authorization: `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString('base64')}` },
     signal: AbortSignal.timeout(8000),
   });
