@@ -215,7 +215,7 @@ const getRevenueByCustomer = async () => {
         } catch (_) { return {}; }
     };
     const creditByOrg = await sumByOrg(
-        `SELECT org_id, COALESCE(SUM(amount), 0) AS amt FROM credit_ledger WHERE entry_type = 'credit' GROUP BY org_id`);
+        `SELECT org_id, COALESCE(SUM(amount), 0) AS amt FROM credit_ledger WHERE entry_type = 'credit' AND currency = 'USD' GROUP BY org_id`);
     const paidByOrg = await sumByOrg(
         `SELECT org_id, COALESCE(SUM(COALESCE(total, amount)), 0) AS amt FROM invoices WHERE status = 'paid' GROUP BY org_id`);
 

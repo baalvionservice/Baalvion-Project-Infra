@@ -187,13 +187,16 @@ const remittanceInstructionsFor = (currency) => {
 // Create a PENDING order for offline settlement (bank transfer / wire). Does NOT
 // activate the plan — records a pending subscription (only if none exists) + a pending
 // invoice. The subscription flips to active when the payment is later confirmed.
-const createPendingOrder = async (auth, { planSlug, method, interval = 'monthly', amount, currency = 'USD' } = {}) => {
+const createPendingOrder = async (auth, { planSlug, method, interval = 'monthly', currency = 'USD' } = {}) => {
     if (method !== 'bank' && method !== 'wire') {
         throw new AppError('INVALID_METHOD', 'method must be "bank" or "wire"', 400);
     }
     const targetPlan = await getPlan(planSlug);
     if (!targetPlan) {
         throw new AppError('PLAN_NOT_FOUND', 'Requested plan does not exist', 404);
+    }
+    if (planSlug === 'pay-as-you-go') {
+        throw new AppError('INVALID_METHOD', 'Pay As You Go credit is bought online', 400);
     }
 
     // Reuse an existing subscription; only create one if the org has none (never downgrade
@@ -211,11 +214,8 @@ const createPendingOrder = async (auth, { planSlug, method, interval = 'monthly'
         });
     }
 
-    // Plans are priced from the catalogue, never from the browser. A prepaid top-up has no list price,
-    // so there the pending invoice records the amount the customer says they will send.
-    const computed = planSlug === 'pay-as-you-go'
-        ? Number(amount) || 0
-        : (interval === 'yearly' ? (targetPlan.monthlyPrice || 0) * 10 : (targetPlan.monthlyPrice || 0));
+    // Priced from the catalogue, never from the browser.
+    const computed = interval === 'yearly' ? (targetPlan.monthlyPrice || 0) * 10 : (targetPlan.monthlyPrice || 0);
     const dueInDays = method === 'wire' ? 30 : 7; // wire ~ Net 30; bank transfer ~ 7 days
 
     const invoice = await createInvoiceRecord(auth, {
@@ -264,10 +264,10 @@ const getInvoiceDocument = async (auth, id) => {
 
 // PAYG prepaid top-up: credit the wallet (after a settled payment) and ensure the
 // org is on the Pay-As-You-Go plan. Returns the new balance + GB remaining.
-const purchaseCredit = async (auth, amountUsd, opts = {}) => {
+const purchaseCredit = async (auth, amountInr, opts = {}) => {
     // opts.ref = the settled gateway payment id. Keying the credit to it makes the top-up idempotent
     // so the client convenience call AND the authoritative provider webhook can't double-credit.
-    const balance = await creditService.addCredit(auth.orgId, amountUsd, 'prepaid-topup', { ref: opts.ref });
+    const balance = await creditService.addCredit(auth.orgId, amountInr, 'prepaid-topup', { ref: opts.ref, currency: opts.currency });
     const payg = await getPlan('pay-as-you-go');
     if (payg) {
         try { await activateSubscription(auth, 'pay-as-you-go'); } catch (_) { /* non-fatal: balance still added */ }

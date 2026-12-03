@@ -8,6 +8,7 @@ import { SEOHead } from "@/components/SEOHead";
 import { CreditCard, FileText, Zap, CheckCircle, ArrowRight, RefreshCw, Wallet } from "lucide-react";
 import { useSubscription, usePlans, useInvoices, useUsageForecast, useCredit } from "@/hooks/usePlatform";
 import { format } from "date-fns";
+import { DEFAULT_INR_PER_GB, bandwidthFor, rupees } from "@/lib/payg";
 
 const PLAN_COLORS: Record<string, string> = {
   starter: "bg-muted text-muted-foreground",
@@ -50,25 +51,25 @@ export default function Billing() {
         <Card className="border-primary/30">
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><Wallet className="w-5 h-5 text-primary" />Prepaid Credit</CardTitle>
-            <CardDescription>Pay As You Go · billed at ${credit?.usdPerGb ?? 3}/GB</CardDescription>
+            <CardDescription>Pay As You Go · billed at {rupees(credit?.inrPerGb ?? DEFAULT_INR_PER_GB)}/GB</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
               <div className="flex gap-8">
                 <div>
                   <p className="text-sm text-muted-foreground">Balance</p>
-                  <p className="text-3xl font-bold">${(credit?.balanceUsd ?? 0).toFixed(2)}</p>
+                  <p className="text-3xl font-bold">{rupees(credit?.balanceInr ?? 0)}</p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Bandwidth remaining</p>
-                  <p className="text-3xl font-bold">{(credit?.gbRemaining ?? 0).toFixed(1)} <span className="text-base font-normal text-muted-foreground">GB</span></p>
+                  <p className="text-3xl font-bold">{bandwidthFor(credit?.gbRemaining ?? 0)}</p>
                 </div>
               </div>
               <Button asChild>
                 <Link to="/app/billing/checkout?plan=pay-as-you-go"><Wallet className="w-4 h-4 mr-2" />Top up credit</Link>
               </Button>
             </div>
-            {(credit?.balanceUsd ?? 0) <= 0 && (
+            {(credit?.balanceInr ?? 0) <= 0 && (
               <p className="text-sm text-warning mt-4">Your balance is empty — top up to keep using bandwidth.</p>
             )}
           </CardContent>

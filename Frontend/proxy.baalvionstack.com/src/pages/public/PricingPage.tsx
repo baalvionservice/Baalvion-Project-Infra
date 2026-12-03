@@ -7,6 +7,7 @@ import { CheckCircle2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { publicApi } from "@/lib/platformClient";
 import { pricingPlans as fallbackPlans } from "@/data/mockData";
+import { DEFAULT_INR_PER_GB } from "@/lib/payg";
 
 const additionalPlans = [
   {
@@ -100,7 +101,7 @@ export default function PricingPage() {
             </div>
             <div className="text-center md:text-right">
               <div className="mb-2">
-                <span className="text-4xl font-bold">$3</span>
+                <span className="text-4xl font-bold">₹{DEFAULT_INR_PER_GB}</span>
                 <span className="text-muted-foreground">/GB</span>
               </div>
               <Button variant="outline" asChild>

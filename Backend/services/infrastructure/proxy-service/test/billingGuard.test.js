@@ -17,7 +17,7 @@ const { razorpayWebhook } = require('../controller/billingWebhookController');
 
 const SECRET = 'unit-test-webhook-secret';
 
-async function deliver({ paymentNotes, order }) {
+async function deliver({ paymentNotes, order, currency = 'USD' }) {
   const granted = [];
   cmsVault.getSecret = async () => SECRET;
   razorpayOrder.fetchOrder = async () => order;
@@ -25,7 +25,7 @@ async function deliver({ paymentNotes, order }) {
   dedup.markApplied = async () => {};
   billingService.activateSubscription = async (auth, planSlug) => { granted.push({ orgId: auth.orgId, planSlug }); return { status: 'active' }; };
   billingService.purchaseCredit = async (auth, amount) => { granted.push({ orgId: auth.orgId, amount }); return { balanceUsd: amount }; };
-  const raw = Buffer.from(JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: 'pay_unit000001', order_id: 'order_unit000001', amount: 100, currency: 'USD', notes: paymentNotes } } } }));
+  const raw = Buffer.from(JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: 'pay_unit000001', order_id: 'order_unit000001', amount: 100, currency, notes: paymentNotes } } } }));
   const res = { code: 0, body: null, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } };
   await razorpayWebhook({ body: raw, headers: { 'x-razorpay-signature': crypto.createHmac('sha256', SECRET).update(raw).digest('hex') } }, res);
   return { res, granted };
@@ -50,6 +50,15 @@ test('a payment that does not match its order grants nothing', async () => {
 test('a payment without a readable order, or for another site, grants nothing', async () => {
   assert.deepStrictEqual((await deliver({ paymentNotes: { ...site, planSlug: 'growth' }, order: null })).granted, []);
   assert.deepStrictEqual((await deliver({ paymentNotes: {}, order: { amount: 100, currency: 'USD', notes: { orgId: 'org-a', planSlug: 'growth' } } })).granted, []);
+});
+
+test('prepaid credit is only added for rupee payments', async () => {
+  const { granted, res } = await deliver({ paymentNotes: {}, order: { amount: 100, currency: 'USD', notes: { ...site, planSlug: 'pay-as-you-go', kind: 'credit' } } });
+  assert.deepStrictEqual(granted, []);
+  assert.strictEqual(res.body.ignored, 'currency');
+  const inr = await deliver({ paymentNotes: {}, currency: 'INR', order: { amount: 100, currency: 'INR', notes: { ...site, planSlug: 'pay-as-you-go', kind: 'credit' } } });
+  assert.deepStrictEqual(inr.granted, [{ orgId: 'org-a', amount: 1 }]);
+  await assert.rejects(require('../service/creditService').addCredit('org-a', 5, 'x', { currency: 'USD' }), /INR/);
 });
 
 test('only platform staff may set plans or credit by hand', () => {

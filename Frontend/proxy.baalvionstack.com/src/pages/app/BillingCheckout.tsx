@@ -13,7 +13,8 @@ import {
   CreditCard, ShieldCheck, CheckCircle2, ArrowRight, ArrowLeft,
   Loader2, Ban, Tag, Globe, Smartphone, Server, Landmark, Clock, Building2,
 } from "lucide-react";
-import { usePlans } from "@/hooks/usePlatform";
+import { usePlans, useCredit } from "@/hooks/usePlatform";
+import { DEFAULT_INR_PER_GB, MAX_TOPUP_INR, MIN_TOPUP_INR, bandwidthFor, rupees } from "@/lib/payg";
 import { Plan, billingApi } from "@/lib/platformClient";
 import { startGatewayCheckout, fetchConfiguredGateways, type GatewayProvider } from "@/lib/gatewayCheckout";
 import { PaymentForms, emptyPayment, type PaymentState } from "@/components/billing/PaymentForms";
@@ -74,7 +75,7 @@ export default function BillingCheckout() {
   const [step, setStep] = useState(0);
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [interval, setInterval] = useState<"monthly" | "yearly">("monthly");
-  const [creditAmount, setCreditAmount] = useState(30); // PAYG prepaid top-up (USD)
+  const [creditAmount, setCreditAmount] = useState(5); // PAYG prepaid top-up (INR)
   const [payment, setPayment] = useState<PaymentState>(emptyPayment);
   // Settlement gateway for card/wallet payments — the shopper's choice, forwarded to the PSP.
   const [gateway, setGateway] = useState<GatewayProvider>("razorpay");
@@ -120,20 +121,25 @@ export default function BillingCheckout() {
     }
   }, [planParam, plans, selectedPlan]);
 
-  // Pay-As-You-Go is metered: the customer buys prepaid credit (drawn down at $3/GB)
-  // instead of a fixed monthly subscription.
+  // Pay-As-You-Go is metered: the customer buys prepaid rupee credit instead of a monthly subscription.
   const isPayg = selectedPlan?.slug === "pay-as-you-go";
-  const USD_PER_GB = 3;
-  const creditPresets = [15, 30, 60, 150];
+  const { data: credit } = useCredit();
+  const inrPerGb = credit?.inrPerGb ?? DEFAULT_INR_PER_GB;
+  const creditPresets = [1, 5, 100, 500];
+  const creditBandwidth = bandwidthFor(creditAmount / inrPerGb);
 
   const basePrice = selectedPlan ? (interval === "yearly" ? selectedPlan.monthlyPrice * 10 : selectedPlan.monthlyPrice) : 0;
   const discount = !isPayg && couponApplied ? basePrice * 0.1 : 0;
   const total = isPayg ? creditAmount : basePrice - discount;
+  const totalLabel = isPayg ? rupees(total) : `$${total.toFixed(2)}`;
 
   const orderId = `ORD-${Date.now().toString(36).toUpperCase()}`;
 
   const payErrors = useMemo(() => validatePayment(payment), [payment]);
-  const payValid = Object.keys(payErrors).length === 0;
+  // A rupee top-up is paid entirely on Razorpay's own page, so there is no form to validate here.
+  const payValid = isPayg
+    ? creditAmount >= MIN_TOPUP_INR && creditAmount <= MAX_TOPUP_INR
+    : Object.keys(payErrors).length === 0;
 
   // Capture the newest invoice (created by activation / the pending order) so the
   // "Download Invoice" button fetches the REAL server-generated document instead of a
@@ -175,7 +181,7 @@ export default function BillingCheckout() {
 
     // Bank transfer and wire/invoice are NOT charged here — they are recorded as
     // pending orders and settled offline. No gateway call, no plan activation yet.
-    if (payment.method === "bank" || payment.method === "wire") {
+    if (!isPayg && (payment.method === "bank" || payment.method === "wire")) {
       setProcessing(true);
       try {
         const order = await billingApi.createOrder({
@@ -211,10 +217,10 @@ export default function BillingCheckout() {
       let paymentRef: string | undefined;
       try {
         const res = await startGatewayCheckout({
-          provider: gateway,
+          provider: isPayg ? "razorpay" : gateway,
           method: "CARD",
           amount: Math.round(total * 100), // display only — the BFF recomputes the real charge server-side
-          currency: "USD",
+          currency: isPayg ? "INR" : "USD",
           planSlug: selectedPlan.slug,
           interval,
           promoCode: couponApplied && coupon.trim() ? coupon.trim() : undefined,
@@ -295,14 +301,14 @@ Thank you for your business!
                   <h2 className="text-2xl font-bold">Payment Successful!</h2>
                   <p className="text-muted-foreground">
                     {isPayg
-                      ? `$${creditAmount.toFixed(2)} credit added — ${(creditAmount / USD_PER_GB).toFixed(1)} GB at $${USD_PER_GB}/GB.`
+                      ? `${rupees(creditAmount)} credit added — ${creditBandwidth} at ${rupees(inrPerGb)}/GB.`
                       : `Your subscription to ${selectedPlan?.name} is now active.`}
                   </p>
                   <div className="border border-border rounded-lg p-4 text-left space-y-2 mt-4">
                     <div className="flex justify-between text-sm"><span className="text-muted-foreground">Order ID</span><span className="font-mono text-xs">{orderId}</span></div>
                     <div className="flex justify-between text-sm"><span className="text-muted-foreground">Plan</span><span className="font-medium">{isPayg ? "Pay As You Go" : selectedPlan?.name}</span></div>
-                    <div className="flex justify-between text-sm"><span className="text-muted-foreground">Amount</span><span className="font-medium">${total.toFixed(2)}</span></div>
-                    <div className="flex justify-between text-sm"><span className="text-muted-foreground">{isPayg ? "Credit / GB" : "Billing"}</span><span className="capitalize">{isPayg ? `${(creditAmount / USD_PER_GB).toFixed(1)} GB` : interval}</span></div>
+                    <div className="flex justify-between text-sm"><span className="text-muted-foreground">Amount</span><span className="font-medium">{totalLabel}</span></div>
+                    <div className="flex justify-between text-sm"><span className="text-muted-foreground">{isPayg ? "Credit / GB" : "Billing"}</span><span className="capitalize">{isPayg ? creditBandwidth : interval}</span></div>
                     <div className="flex justify-between text-sm"><span className="text-muted-foreground">Date</span><span>{new Date().toLocaleDateString()}</span></div>
                     <div className="flex justify-between text-sm"><span className="text-muted-foreground">Status</span><Badge variant="success">Paid</Badge></div>
                   </div>
@@ -517,7 +523,7 @@ Thank you for your business!
                   <div className="mb-6 space-y-3">
                     <div>
                       <p className="font-medium">Choose your prepaid credit</p>
-                      <p className="text-sm text-muted-foreground">Billed at ${USD_PER_GB}/GB · no monthly fee · drawn down as you use bandwidth.</p>
+                      <p className="text-sm text-muted-foreground">Billed at {rupees(inrPerGb)}/GB · paid in rupees by UPI, card or netbanking · no monthly fee · drawn down as you use bandwidth.</p>
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       {creditPresets.map((amt) => (
@@ -530,26 +536,27 @@ Thank you for your business!
                             creditAmount === amt ? "border-primary bg-primary/10" : "border-border hover:border-primary/50"
                           )}
                         >
-                          <div className="text-xl font-bold">${amt}</div>
-                          <div className="text-xs text-muted-foreground">{Math.round(amt / USD_PER_GB)} GB</div>
+                          <div className="text-xl font-bold">{rupees(amt)}</div>
+                          <div className="text-xs text-muted-foreground">{bandwidthFor(amt / inrPerGb)}</div>
                         </button>
                       ))}
                     </div>
                     <div className="flex items-center gap-2">
-                      <Label className="text-sm whitespace-nowrap">Custom $</Label>
+                      <Label className="text-sm whitespace-nowrap">Custom ₹</Label>
                       <Input
                         type="number"
-                        min={5}
+                        min={MIN_TOPUP_INR}
+                        max={MAX_TOPUP_INR}
                         value={creditAmount}
-                        onChange={(e) => setCreditAmount(Math.max(5, Number(e.target.value) || 0))}
+                        onChange={(e) => setCreditAmount(Math.min(MAX_TOPUP_INR, Math.max(MIN_TOPUP_INR, Math.floor(Number(e.target.value) || 0))))}
                         className="w-32"
                       />
-                      <span className="text-sm text-muted-foreground">= {(creditAmount / USD_PER_GB).toFixed(1)} GB</span>
+                      <span className="text-sm text-muted-foreground">= {creditBandwidth}</span>
                     </div>
                   </div>
                 )}
-                <PaymentForms value={payment} onChange={setPayment} errors={payErrors} />
-                {(payment.method === "card" || payment.method === "wallet") && (
+                {!isPayg && <PaymentForms value={payment} onChange={setPayment} errors={payErrors} />}
+                {!isPayg && (payment.method === "card" || payment.method === "wallet") && (
                   <div className="mt-6 space-y-2">
                     <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                       Payment gateway
@@ -597,9 +604,9 @@ Thank you for your business!
                 {isPayg ? (
                   <div className="rounded-lg border border-border p-4 space-y-3">
                     <div className="flex justify-between text-sm"><span className="text-muted-foreground">Plan</span><span className="font-medium">Pay As You Go</span></div>
-                    <div className="flex justify-between text-sm"><span className="text-muted-foreground">Prepaid credit</span><span className="font-medium">${creditAmount.toFixed(2)}</span></div>
-                    <div className="flex justify-between text-sm"><span className="text-muted-foreground">Bandwidth</span><span>{(creditAmount / USD_PER_GB).toFixed(1)} GB @ ${USD_PER_GB}/GB</span></div>
-                    <div className="flex justify-between text-sm"><span className="text-muted-foreground">Payment</span><span>{PAYMENT_LABEL[payment.method]}</span></div>
+                    <div className="flex justify-between text-sm"><span className="text-muted-foreground">Prepaid credit</span><span className="font-medium">{rupees(creditAmount)}</span></div>
+                    <div className="flex justify-between text-sm"><span className="text-muted-foreground">Bandwidth</span><span>{creditBandwidth} @ {rupees(inrPerGb)}/GB</span></div>
+                    <div className="flex justify-between text-sm"><span className="text-muted-foreground">Payment</span><span>Razorpay</span></div>
                   </div>
                 ) : (
                   <>
@@ -638,11 +645,11 @@ Thank you for your business!
               <Button variant="hero" onClick={handlePay} disabled={processing || !payValid}>
                 {processing
                   ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing...</>
-                  : payment.method === "bank"
+                  : !isPayg && payment.method === "bank"
                     ? <>Submit Order <ArrowRight className="w-4 h-4 ml-1" /></>
-                    : payment.method === "wire"
+                    : !isPayg && payment.method === "wire"
                       ? <>Request Invoice <ArrowRight className="w-4 h-4 ml-1" /></>
-                      : <>Pay ${total.toFixed(2)} <ArrowRight className="w-4 h-4 ml-1" /></>}
+                      : <>Pay {totalLabel} <ArrowRight className="w-4 h-4 ml-1" /></>}
               </Button>
             )}
           </div>
@@ -657,17 +664,17 @@ Thank you for your business!
                 <>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Prepaid credit</span>
-                    <span>${creditAmount.toFixed(2)}</span>
+                    <span>{rupees(creditAmount)}</span>
                   </div>
                   <div className="flex justify-between text-muted-foreground">
                     <span>Bandwidth</span>
-                    <span>{(creditAmount / USD_PER_GB).toFixed(1)} GB</span>
+                    <span>{creditBandwidth}</span>
                   </div>
                   <div className="border-t border-border pt-2 flex justify-between font-bold">
                     <span>Total</span>
-                    <span>${total.toFixed(2)}</span>
+                    <span>{totalLabel}</span>
                   </div>
-                  <p className="text-xs text-muted-foreground">${USD_PER_GB}/GB · no monthly fee · USD</p>
+                  <p className="text-xs text-muted-foreground">{rupees(inrPerGb)}/GB · no monthly fee · INR</p>
                 </>
               ) : selectedPlan ? (
                 <>

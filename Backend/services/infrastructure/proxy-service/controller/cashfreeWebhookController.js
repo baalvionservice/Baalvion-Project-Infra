@@ -112,10 +112,10 @@ async function cashfreeWebhook(req, res) {
         }
 
         if (planSlug === 'pay-as-you-go') {
-            const bal = await billingService.purchaseCredit(auth, amountMajor, { ref });
+            const bal = await billingService.purchaseCredit(auth, amountMajor, { ref, currency });
             if (eventId) await dedup.markApplied('cashfree', eventId, { status: 'applied', orgId: auth.orgId, amount: amountMajor, currency });
             logger.info(`[cashfree-webhook] credited org=${auth.orgId} amount=${amountMajor} event=${eventId}`);
-            return res.status(200).json({ received: true, credited: true, balanceUsd: bal && bal.balanceUsd });
+            return res.status(200).json({ received: true, credited: true, balanceInr: bal && bal.balanceInr });
         }
         if (!planSlug) {
             logger.warn('[cashfree-webhook] payer has no subscription to activate');
