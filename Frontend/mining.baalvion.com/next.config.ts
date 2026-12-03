@@ -73,13 +73,14 @@ const nextConfig: NextConfig = {
     const isDev = process.env.NODE_ENV !== 'production';
     const cspHeader = `
       default-src 'self';
-      script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://www.googletagmanager.com https://www.google-analytics.com;
+      script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://www.googletagmanager.com https://www.google-analytics.com https://checkout.razorpay.com;
       style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
       img-src 'self' blob: data: https://images.unsplash.com https://placehold.co https://www.google-analytics.com https://www.googletagmanager.com;
       font-src 'self' data: https://fonts.gstatic.com;
       object-src 'none';
       base-uri 'self';
-      connect-src 'self' https://api.baalvion.com https://*.firebaseio.com https://*.googleapis.com https://*.firebase.com https://www.google-analytics.com https://stats.g.doubleclick.net;
+      frame-src https://api.razorpay.com https://checkout.razorpay.com;
+      connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://api.baalvion.com https://*.firebaseio.com https://*.googleapis.com https://*.firebase.com https://www.google-analytics.com https://stats.g.doubleclick.net;
       form-action 'self';
       frame-ancestors 'none';
       upgrade-insecure-requests;

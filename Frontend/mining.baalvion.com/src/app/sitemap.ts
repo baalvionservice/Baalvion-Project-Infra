@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/about', priority: 0.8, freq: 'monthly' },
     { path: '/careers', priority: 0.6, freq: 'weekly' },
     { path: '/contact', priority: 0.7, freq: 'monthly' },
+    { path: '/pay', priority: 0.5, freq: 'monthly' },
     // Operations & responsibility
     // Quarry operations
     { path: '/quarry', priority: 0.8, freq: 'monthly' },
