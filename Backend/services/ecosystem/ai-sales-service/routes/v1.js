@@ -1,0 +1,108 @@
+'use strict';
+const express = require('express');
+const { z } = require('zod');
+const config = require('../config/appConfig');
+const { requireAuth, requireOperator, inRole, ownerOrOperator, UUID } = require('../middleware/auth');
+const { CHANNELS } = require('../domain/consent');
+const { FIELDS } = require('../domain/leadRow');
+const workspaces = require('../service/workspaces');
+const projects = require('../service/projects');
+const leads = require('../service/leads');
+const imports = require('../service/imports');
+const { badRequest, notFound } = require('../utils/errors');
+
+const router = express.Router();
+const smallBody = express.json({ limit: '32kb' });
+// A CSV travels inside JSON, where escaping makes it somewhat larger than the file.
+const fileBody = express.json({ limit: config.limits.importMaxBytes * 2 });
+
+// Postgres cannot store a null character. A UTF-16 spreadsheet export is full of them.
+const hasNull = (value) => (typeof value === 'string'
+    ? value.includes('\u0000')
+    : value !== null && typeof value === 'object' && Object.values(value).some(hasNull));
+
+function parse(schema, value) {
+    if (hasNull(value)) throw badRequest('The text contains null characters. If this is a file, save it as "CSV UTF-8" and upload it again.');
+    const result = schema.safeParse(value);
+    if (result.success) return result.data;
+    throw badRequest('Check the highlighted fields.', result.error.issues.map((i) => ({ field: i.path.join('.'), message: i.message })));
+}
+
+const handle = (fn, status = 200) => async (req, res, next) => {
+    try {
+        res.status(status).json({ success: true, data: await fn(req) });
+    } catch (err) {
+        next(err);
+    }
+};
+
+const uuidParam = (what) => (req, res, next, value) => (UUID.test(value) ? next() : next(notFound(what)));
+router.param('leadId', uuidParam('Lead'));
+router.param('importId', uuidParam('Import'));
+
+const userId = z.string().trim().min(1).max(128);
+const name = z.string().trim().min(2).max(120);
+
+const schemas = {
+    workspace: z.object({
+        name, ownerUserId: userId,
+        defaultCallingCode: z.string().regex(/^[1-9]\d{0,2}$/).optional(),
+        isDemo: z.boolean().optional(),
+    }).strict(),
+    member: z.object({ userId, role: z.enum(['owner', 'manager', 'sales']) }).strict(),
+    project: z.object({ name: z.string().trim().min(2).max(160) }).strict(),
+    importFile: z.object({
+        filename: z.string().trim().min(1).max(200),
+        csv: z.string().min(1),
+        projectId: z.string().regex(UUID).nullish(),
+        mapping: z.object(Object.fromEntries(FIELDS.map((f) => [f, z.string().max(120).optional()]))).strict().optional(),
+        dryRun: z.boolean().optional(),
+    }).strict(),
+    consent: z.object({
+        channel: z.enum(CHANNELS),
+        action: z.enum(['granted', 'withdrawn']),
+        source: z.string().trim().min(2).max(200),
+        evidence: z.string().trim().max(1000).optional(),
+        capturedAt: z.string().datetime({ offset: true }).optional(),
+    }).strict(),
+    leadQuery: z.object({
+        search: z.string().trim().max(120).optional(),
+        projectId: z.string().regex(UUID).optional(),
+        page: z.coerce.number().int().min(1).max(100000).default(1),
+        pageSize: z.coerce.number().int().min(1).max(config.limits.maxPageSize).default(config.limits.pageSize),
+    }),
+};
+
+router.use(requireAuth);
+
+const me = (req) => String(req.auth.userId);
+
+router.get('/workspaces', handle((req) => workspaces.listFor(me(req))));
+router.post('/workspaces', requireOperator, smallBody,
+    handle((req) => workspaces.create(me(req), parse(schemas.workspace, req.body)), 201));
+
+const ws = '/workspaces/:workspaceId';
+
+router.put(`${ws}/members`, ownerOrOperator, smallBody,
+    handle((req) => workspaces.setMember(req.workspace.id, me(req), parse(schemas.member, req.body))));
+
+router.get(`${ws}/projects`, inRole(), handle((req) => projects.list(req.workspace.id)));
+router.post(`${ws}/projects`, inRole('owner', 'manager'), smallBody,
+    handle((req) => projects.create(req.workspace.id, me(req), parse(schemas.project, req.body)), 201));
+
+router.get(`${ws}/imports`, inRole('owner', 'manager'), handle((req) => imports.list(req.workspace.id)));
+router.get(`${ws}/imports/:importId`, inRole('owner', 'manager'),
+    handle((req) => imports.get(req.workspace.id, req.params.importId)));
+// Membership is checked before the large body is read.
+router.post(`${ws}/imports`, inRole('owner', 'manager'), fileBody,
+    handle((req) => imports.run(req.workspace, me(req), parse(schemas.importFile, req.body))));
+
+router.get(`${ws}/leads`, inRole(), handle((req) => leads.list(req.workspace.id, parse(schemas.leadQuery, req.query))));
+router.get(`${ws}/leads/:leadId`, inRole(), handle((req) => leads.get(req.workspace.id, req.params.leadId)));
+router.post(`${ws}/leads/:leadId/consents`, inRole(), smallBody, (req, res, next) => {
+    // Anyone on the team can record an opt-out; recording agreement needs a manager.
+    if (req.body?.action !== 'withdrawn' && req.workspace.role === 'sales') return inRole('owner', 'manager')(req, res, next);
+    return next();
+}, handle((req) => leads.recordConsent(req.workspace.id, me(req), req.params.leadId, parse(schemas.consent, req.body)), 201));
+
+module.exports = router;

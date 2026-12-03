@@ -1,0 +1,29 @@
+apiVersion: baalvion.io/v1
+kind: Service
+metadata:
+  name: ai-sales-service
+  description: >-
+    AI sales and operations platform (working name). Owns customer workspaces, lead intake
+    from CSV, duplicate handling and append-only consent records. Identity stays with
+    auth-service: the schema holds no credential. It contacts nobody yet.
+  domain: ecosystem
+  division: ai
+  context: ai-sales
+  owner: "@baalvion/ecosystem"
+  tier: tier-2
+  repo: baalvion-platform
+  path: Backend/services/ecosystem/ai-sales-service
+spec:
+  lifecycle: experimental
+  language: node
+  datastores: [postgres]
+  dependsOn: [auth-service]
+  consumesEvents: []
+  producesEvents: []
+  apis: ["/v1/workspaces"]
+  slo: { availability: 0.99, latencyP95Ms: 500 }
+  deploy: { chart: baalvion-service, namespace: baalvion-ecosystem, minReplicas: 1, maxReplicas: 4 }
+  runtime:
+    deployment: not-deployed
+    port: 3120
+    healthPath: /health
