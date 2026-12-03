@@ -3,6 +3,7 @@
 // history, the Razorpay webhook, and the staff controls for the catalog and prices. The plan itself only ever changes when Razorpay's
 // signed webhook says a payment happened; the browser coming back from the payment page changes nothing.
 const { Op } = require('sequelize');
+const crypto = require('crypto');
 const { z } = require('zod');
 const db = require('../models');
 const plans = require('../service/researchPlans');
@@ -198,14 +199,16 @@ exports.webhook = async (req, res) => {
         const raw = req.rawBody;
         if (!raw || !(await billing.verifyWebhook(raw, req.headers['x-razorpay-signature']))) return res.status(400).json({ success: false, error: { code: 'BAD_SIGNATURE', message: 'Signature not valid' } });
         const event = JSON.parse(raw.toString('utf8'));
-        const eventId = String(req.headers['x-razorpay-event-id'] || '').slice(0, 80);
-        let marker = null;
-        if (eventId) {
+        // The event-id header is not covered by the signature, so the signed bytes are remembered too: a captured body sent again under a new id is still a duplicate.
+        const ids = [`body:${crypto.createHash('sha256').update(raw).digest('hex')}`, String(req.headers['x-razorpay-event-id'] || '').slice(0, 80)].filter(Boolean);
+        const markers = [];
+        const forget = () => Promise.all(markers.map((m) => m.destroy().catch(() => null)));
+        for (const eventId of ids) {
             const [row, fresh] = await db.MediaResearchBillingEvent.findOrCreate({ where: { event_id: eventId }, defaults: { event_id: eventId, type: String(event.event).slice(0, 60) } });
-            if (!fresh) return res.json({ success: true, duplicate: true });
-            marker = row;
+            if (!fresh) { await forget(); return res.json({ success: true, duplicate: true }); }
+            markers.push(row);
         }
-        try { await applyEvent(event); } catch (err) { if (marker) await marker.destroy().catch(() => null); throw err; } // so Razorpay's retry is not mistaken for a duplicate
+        try { await applyEvent(event); } catch (err) { await forget(); throw err; } // so Razorpay's retry is not mistaken for a duplicate
         return res.json({ success: true });
     } catch (err) {
         console.error('[BaalvionMedia] billing webhook:', err.message);

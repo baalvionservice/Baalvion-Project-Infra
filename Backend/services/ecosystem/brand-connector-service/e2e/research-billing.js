@@ -105,6 +105,7 @@ const pay = (id, amount, currency, extra = {}) => ({ id, amount, currency, creat
   p = await planOf(anna);
   check('Creator Pro with its limits, yearly, in INR at the price paid', p.plan === 'creator' && p.limits.saved === 200 && p.billing.status === 'active' && p.billing.interval === 'year' && p.billing.currency === 'INR' && p.billing.amount_minor === 499000);
   check('the same event again is ignored', (await hook(charged, 'c1')).data.duplicate === true);
+  check('the same signed body under a new event id is a duplicate', (await hook(charged, 'c1-replayed')).data.duplicate === true);
   check('the same payment sent under another event id is not double-counted', (await hook(charged, 'c1b')).status === 200 && (await db.MediaResearchSubPayment.count({ where: { provider_payment_id: 'pay_1' } })) === 1);
   const hist = expect('history', await call(anna, 'GET', `${me}/billing/history`), 200);
   check('one captured payment with its receipt', hist.length === 1 && hist[0].status === 'captured' && hist[0].amount_minor === 499000 && hist[0].currency === 'INR' && hist[0].interval === 'year' && hist[0].receipt === 'inv_pay_1');

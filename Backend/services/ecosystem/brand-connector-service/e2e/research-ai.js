@@ -64,6 +64,13 @@ const fake = http.createServer((req, res) => {
   check('both are recorded and neither is charged', benRows.length === 2 && benRows.every((r) => r.ok === false && r.credits === 0));
   check('so ben still has all his credits', expect('ben usage', await call(ben, 'GET', `${base}/ai/usage`), 200).remaining === 3);
 
+  // Requests sent at the same moment cannot all spend the same balance.
+  const eve = token('eve');
+  const burst = await Promise.all([1, 2, 3, 4, 5].map((i) => call(eve, 'POST', `${base}/ai/titles`, { ...ask, q: `parallel topic ${i}` })));
+  check('of five parallel requests exactly one is served', burst.filter((r) => r.status === 200).length === 1 && burst.every((r) => [200, 403, 429].includes(r.status)));
+  const eveRows = await db.MediaResearchAiUsage.findAll({ where: { user_id: 'eve' }, raw: true });
+  check('and only that one is charged, with nothing left in progress', eveRows.reduce((n, r) => n + r.credits, 0) === 3 && eveRows.every((r) => r.note !== 'in progress'));
+
   // A connected channel with real daily numbers (stored as the sync would): views falling.
   const conn = await db.MediaResearchConnection.create({ user_id: 'dora', youtube_channel_id: `UC${'d'.repeat(22)}`, title: 'Dora Channel', token_enc: 'x', scopes: '', monetary: false });
   const day = (i) => new Date(Date.UTC(2026, 10, 1 + i)).toISOString().slice(0, 10);
