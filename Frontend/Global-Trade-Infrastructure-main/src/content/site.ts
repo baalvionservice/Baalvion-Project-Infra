@@ -14,7 +14,7 @@ export const PRODUCT_NAME = 'Baalvion Trade';
 
 /** One sentence that answers "what is this website?" — reused verbatim everywhere. */
 export const ONE_LINER =
-  'Baalvion Trade is an export compliance and paperwork platform for Indian exporters and customs brokers: find the right HS code, screen buyers against sanctions lists, prepare export documents and track every shipment in one place.';
+  'Baalvion Trade is an export compliance and paperwork platform for Indian exporters and customs brokers: find the right HS code, screen buyers against sanctions lists, keep every export document with its shipment and follow each shipment in one place.';
 
 /** A longer plain-language explanation for the home page, About, llms.txt and Organization schema. */
 export const SUMMARY =
