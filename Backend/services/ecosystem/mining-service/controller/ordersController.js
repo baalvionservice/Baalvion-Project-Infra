@@ -4,6 +4,8 @@ const db = require('../models');
 const { sendSuccess, sendPaginated } = require('../utils/response');
 const { AppError } = require('../utils/errors');
 
+const PAYMENT_STATUSES = ['unpaid', 'partial', 'paid'];
+
 const listOrders = async (req, res, next) => {
     try {
         const page = Math.max(1, parseInt(req.query.page) || 1);
@@ -81,14 +83,16 @@ const updatePayment = async (req, res, next) => {
     try {
         const order = await db.Order.findByPk(req.params.id);
         if (!order) return next(new AppError('NOT_FOUND', 'Order not found', 404));
-        // IDOR: only the buyer (who pays) or admin may update payment status
+        // Payment status records money received, so only the receiving side (seller) or an admin sets it.
         const roles = req.auth.roles || [];
         const isAdmin = roles.some((r) => ['admin', 'owner', 'super_admin'].includes(r));
-        if (!isAdmin && order.buyer_id !== req.user.id) {
+        if (!isAdmin && !(order.seller_id != null && order.seller_id === req.user.id)) {
             return next(new AppError('FORBIDDEN', 'Not authorized to update payment on this order', 403));
         }
         const { payment_status } = req.body;
-        if (!payment_status) return next(new AppError('VALIDATION_ERROR', 'payment_status is required', 422));
+        if (!PAYMENT_STATUSES.includes(payment_status)) {
+            return next(new AppError('VALIDATION_ERROR', 'payment_status must be unpaid, partial or paid', 422));
+        }
         await order.update({ payment_status });
         return sendSuccess(req, res, order);
     } catch (err) { return next(err); }
