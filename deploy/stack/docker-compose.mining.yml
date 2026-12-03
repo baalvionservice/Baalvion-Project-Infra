@@ -9,3 +9,5 @@ services:
       NODE_ENV: production
       CMS_PUBLIC_URL: http://app-platform:3018/api/v1/public
       AUTH_PROXY_TARGET: http://app-identity:3001/v1/auth
+      PAYMENT_SERVICE_URL: http://app-payments:3015
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET}
