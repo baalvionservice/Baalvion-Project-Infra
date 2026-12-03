@@ -13,6 +13,7 @@ import { useWorkspaceStore } from '@/modules/workspace/store/workspace-store';
 import { ROUTE_REGISTRY, RouteMetadata, RouteCategory, CATEGORY_ORDER } from '@/core/routes';
 import { getPersona, personaAllowsPath } from '@/core/personas';
 import { orgTypeAllowsPath } from '@/core/organizations';
+import { isHiddenAtLaunch } from '@/lib/launch-scope';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 // Sections expanded by default — the high-traffic operational + governance ones. The rest stay
@@ -32,12 +33,16 @@ export function SidebarNav({ collapsed }: SidebarNavProps) {
   // its surface. Platform-level authorities (super_admin / platform_owner) see the full registry.
   // Legacy sessions with no org type fall back to the persona allowlist.
   const persona = getPersona(role);
+  // Surfaces hidden for the launch are left out for everyone, platform admins included
+  // (the edge answers 404 for them anyway).
   const visibleRoutes = ROUTE_REGISTRY.filter((route) =>
-    isPlatformAdmin
-      ? true
-      : orgType
-        ? orgTypeAllowsPath(orgType, route.path)
-        : personaAllowsPath(persona, route.path)
+    isHiddenAtLaunch(route.path)
+      ? false
+      : isPlatformAdmin
+        ? true
+        : orgType
+          ? orgTypeAllowsPath(orgType, route.path)
+          : personaAllowsPath(persona, route.path)
   );
 
   const byCategory = (cat: RouteCategory): RouteMetadata[] =>

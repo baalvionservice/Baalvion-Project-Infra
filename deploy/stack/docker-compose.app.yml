@@ -595,12 +595,12 @@ services:
       retries: 5
       start_period: 40s
 
-  # ── World Shipping Directory (ships.baalvion.com) ────────────────────────────
-  # The Global-Trade-Infrastructure Next app. It serves BOTH trade.baalvion.com and
-  # ships.baalvion.com from one process via host-based rewriting in src/middleware.ts, but
-  # only ships is routed here for now: the rest of the trade app needs its own Prisma
-  # database (57 models) which does not exist on this box yet, while the directory needs
-  # none — it reads everything over HTTP from trade-service.
+  # ── Global Trade Infrastructure (trade.baalvion.com + ships.baalvion.com) ───
+  # One Next process serves both hosts; src/middleware.ts picks the site by Host header.
+  # The trade app keeps its orchestration data (Prisma) in its own "gti" schema of the
+  # shared database. Create and migrate that schema with scripts/gti-db-setup.sh BEFORE
+  # this service is started with DATABASE_URL, or /api/health reports unhealthy.
+  # The shipping directory needs no database; it reads trade-service over HTTP.
   app-gti-web:
     image: baalvion-gti-web:local
     pull_policy: never
@@ -612,6 +612,9 @@ services:
       NODE_ENV: production
       PORT: "9003"
       HOSTNAME: 0.0.0.0
+      # Built from the shared DB_* settings in .env. The password must stay URL-safe
+      # (letters, digits, . _ ~ -) or it has to be percent-encoded here.
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT:-5432}/${DB_NAME}?schema=gti
       # Server-side fetches stay inside the docker network — no TLS handshake, no trip out
       # to Caddy and back for data the box already has locally.
       SHIPPING_DIRECTORY_API_URL: http://app-commerce:3025
@@ -655,7 +658,7 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
-    mem_limit: 96m
+    mem_limit: 256m
     mem_reservation: 32m
     ports: ["80:80","443:443"]
     volumes:
