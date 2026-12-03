@@ -27,6 +27,17 @@ export function oauthErrorMessage(code: string | null): string {
   return OAUTH_ERROR_MESSAGES[code.toLowerCase()] || "Social sign-in failed. Please try again.";
 }
 
+/** Which social providers the auth service has keys for. Empty if that cannot be read. */
+export async function fetchOAuthProviders(): Promise<Partial<Record<OAuthProvider, boolean>>> {
+  try {
+    const res = await fetch(`${BASE}/oauth-providers`);
+    const body = await res.json();
+    return res.ok ? (body.data ?? body) : {};
+  } catch {
+    return {};
+  }
+}
+
 export function startOAuthLogin(provider: OAuthProvider): void {
   window.location.assign(`${BASE}/oauth/${provider}/start`);
 }
