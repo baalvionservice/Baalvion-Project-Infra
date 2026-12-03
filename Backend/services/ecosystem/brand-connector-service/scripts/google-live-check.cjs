@@ -56,7 +56,7 @@ async function login() {
       const q = new URL(req.url, redirect).searchParams;
       if (!req.url.startsWith('/callback')) { res.writeHead(404); return res.end(); }
       res.writeHead(200, { 'Content-Type': 'text/plain' });
-      if (q.get('state') !== 'live-check' || !q.get('code')) { res.end('Not allowed or wrong state. You can close this tab.'); console.log('FAIL login: Google did not return a code (' + String(q.get('error') || 'no code').replace(/[^A-Za-z0-9_ .-]/g, '').slice(0, 80) + ')'); server.close(); return done(); }
+      if (q.get('state') !== 'live-check' || !q.get('code')) { res.end('Not allowed or wrong state. You can close this tab.'); console.log('FAIL login: Google did not return a code' + (q.get('error') === 'access_denied' ? ' (access denied)' : '')); server.close(); return done(); }
       try {
         const body = new URLSearchParams({ code: q.get('code'), client_id: c.clientId, client_secret: c.clientSecret, redirect_uri: redirect, grant_type: 'authorization_code' });
         const r = await fetch(c.tokenUrl, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
