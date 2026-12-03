@@ -161,7 +161,13 @@ export const cmsApiClient = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
-[adminApiClient, sessionApiClient, oauthApiClient, cmsApiClient].forEach((c) => {
+// research.baalvion.com application counts. The edge forwards only that one read to the media service.
+export const mediaResearchClient = axios.create({
+  baseURL: '/api-bff/media/research',
+  timeout: 8_000,
+});
+
+[adminApiClient, sessionApiClient, oauthApiClient, cmsApiClient, mediaResearchClient].forEach((c) => {
   c.interceptors.request.use(attachToken, Promise.reject);
   attachAuthRetry(c);
 });

@@ -83,6 +83,7 @@ export const ROUTE_POLICIES: RoutePolicy[] = [
   { path: '/support', minRole: 'admin', anyPlatformRole: ['platform_support_admin'], label: 'Administrators and platform support' },
   { path: '/operations', minRole: 'admin', label: 'Administrators' },
   { path: '/platform-management', minRole: 'admin', label: 'Administrators' },
+  { path: '/research', minRole: 'super_admin', label: 'Super administrators' },
 
   // ── Engineering ───────────────────────────────────────────────────────────────
   { path: '/ai', minRole: 'admin', label: 'Administrators' },

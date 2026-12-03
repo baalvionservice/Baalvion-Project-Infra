@@ -15,6 +15,10 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { useUIStore } from '@/lib/store/uiStore';
 import { useRealtimeStore } from '@/lib/store/realtimeStore';
+import { useQuery } from '@tanstack/react-query';
+import { usersApi } from '@/lib/api/users';
+import { useAccess } from '@/lib/authz/useAccess';
+import { useResearchWaiting } from '@/lib/queries/research.queries';
 
 interface Cmd {
   id:       string;
@@ -33,6 +37,8 @@ const NAV_COMMANDS: Cmd[] = [
   // Overview
   { id: 'dashboard',    label: 'Command Center',         desc: 'Platform overview & live metrics',       href: '/dashboard',         icon: LayoutDashboard, group: 'Overview', keywords: ['home','kpi','metrics'] },
   { id: 'analytics',   label: 'Analytics Platform',      desc: 'Funnels, cohorts, BI dashboards',        href: '/analytics',         icon: BarChart3,       group: 'Overview' },
+
+  { id: 'research',    label: 'Baalvion Research',        desc: 'Applications waiting for approval',      href: '/research',          icon: UserCheck,       group: 'Overview', keywords: ['applications','waitlist','waiting list','creator','youtube','influencer','followers','approve'] },
 
   // Identity
   { id: 'identity',    label: 'Identity Center',          desc: 'Users, sessions, RBAC, OAuth',           href: '/identity',          icon: UserCheck,       group: 'Identity' },
@@ -88,9 +94,26 @@ const ALL_COMMANDS = [...NAV_COMMANDS, ...ACTION_COMMANDS];
 export default function CommandPalette() {
   const router   = useRouter();
   const { commandPaletteOpen, setCommandPaletteOpen } = useUIStore();
-  const wsState  = useRealtimeStore((s) => s.wsState);
   const services = useRealtimeStore((s) => s.services);
   const [search, setSearch] = useState('');
+  const { checkRoute } = useAccess();
+  const waiting = useResearchWaiting();
+
+  // People are looked up on the server, shortly after typing stops.
+  const [term, setTerm] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => setTerm(search.trim()), 250);
+    return () => clearTimeout(t);
+  }, [search]);
+  const canFindPeople = checkRoute('/users').allowed;
+  const lookingUp = commandPaletteOpen && canFindPeople && term.length >= 2;
+  const people = useQuery({
+    queryKey: ['command-palette', 'people', term],
+    queryFn: () => usersApi.list({ page: 1, limit: 5, search: term }).then((r) => r.data.data),
+    enabled: lookingUp,
+    retry: false,
+  });
+  const found = lookingUp && term === search.trim() ? people.data ?? [] : [];
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
@@ -112,7 +135,11 @@ export default function CommandPalette() {
     else if (cmd.href) router.push(cmd.href);
   };
 
-  const groups = [...new Set(ALL_COMMANDS.map((c) => c.group))];
+  // Only what this person may open is offered.
+  const commands = ALL_COMMANDS.filter((c) => !c.href || checkRoute(c.href.split('?')[0]).allowed).map((c) =>
+    c.id === 'research' && waiting ? { ...c, badge: `${waiting} waiting` } : c,
+  );
+  const groups = [...new Set(commands.map((c) => c.group))];
 
   const downServices = services.filter((s) => s.status === 'down').length;
 
@@ -129,18 +156,10 @@ export default function CommandPalette() {
             <Command.Input
               value={search}
               onValueChange={setSearch}
-              placeholder="Search pages, actions, users..."
+              placeholder={canFindPeople ? 'Search pages, actions and people…' : 'Search pages and actions…'}
               className="flex h-13 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground"
             />
             <div className="flex items-center gap-2 shrink-0">
-              {wsState === 'connected' ? (
-                <span className="flex items-center gap-1 text-xs text-green-500">
-                  <span className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
-                  Live
-                </span>
-              ) : (
-                <span className="text-xs text-muted-foreground">Offline</span>
-              )}
               {downServices > 0 && (
                 <Badge variant="destructive" className="text-xs h-5 px-1.5">
                   {downServices} down
@@ -155,11 +174,33 @@ export default function CommandPalette() {
           {/* Results */}
           <Command.List className="max-h-[500px] overflow-y-auto p-2">
             <Command.Empty className="py-8 text-center text-sm text-muted-foreground">
-              No results for &ldquo;{search}&rdquo;
+              {people.isFetching ? 'Searching people…' : people.isError && lookingUp ? 'People could not be searched. Try again.' : <>No results for &ldquo;{search}&rdquo;</>}
             </Command.Empty>
 
+            {found.length > 0 && (
+              <Command.Group heading="People">
+                {found.map((u) => (
+                  <Command.Item
+                    key={u.id}
+                    // The typed text is part of the value, so the local filter keeps what the server matched.
+                    value={`${search} ${u.email} ${u.fullName} ${u.id}`}
+                    onSelect={() => runCommand({ id: `user-${u.id}`, label: u.email, href: `/users/${u.id}`, icon: Users, group: 'People' })}
+                    className="flex items-center gap-3 rounded-md cursor-pointer aria-selected:bg-accent"
+                  >
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border bg-background">
+                      <Users className="h-4 w-4 text-muted-foreground" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium leading-none mb-0.5">{u.fullName || u.email}</p>
+                      <p className="text-xs text-muted-foreground truncate">{u.email}</p>
+                    </div>
+                  </Command.Item>
+                ))}
+              </Command.Group>
+            )}
+
             {groups.map((group) => {
-              const cmds = ALL_COMMANDS.filter((c) => c.group === group);
+              const cmds = commands.filter((c) => c.group === group);
               return (
                 <Command.Group key={group} heading={group}>
                   {cmds.map((cmd) => (

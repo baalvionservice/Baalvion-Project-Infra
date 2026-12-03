@@ -49,6 +49,7 @@ export const SECTION_GATES: Record<string, SectionGate> = {
   '/ai': { gate: 'admin', service: 'admin-service', source: 'routes/aiRoutes.js:13' },
   '/identity': { gate: 'admin', service: 'admin-service', source: 'routes/identityRoutes.js' },
   '/platform-management': { gate: 'admin', service: 'admin-service', source: 'routes/platformRoutes.js' },
+  '/research': { gate: 'super_admin', service: 'brand-connector-service', source: 'routes/mediaOpsRoutes.js (research.manage)' },
 
   // These two are shown to every signed-in user but draw from admin-service, so anyone below
   // the admin tier still sees empty widgets rather than a usable page. /dashboard is the

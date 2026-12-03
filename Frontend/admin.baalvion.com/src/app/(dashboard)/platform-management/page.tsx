@@ -12,6 +12,7 @@ import { useUIStore } from '@/lib/store/uiStore';
 import { platformRegistryApi } from '@/lib/api/platform-registry';
 import type { PlatformEntry, PlatformStatus } from '@/lib/api/platform-registry';
 import { cn } from '@/lib/utils/cn';
+import ResearchSummaryCard from '@/components/research/ResearchSummaryCard';
 
 // The raw bearer token never leaves this app — only a one-time, 60s-TTL, single-use code minted
 // by auth-gateway's POST /sso/code. It's inert without the matching server-side exchange, so it's
@@ -115,6 +116,9 @@ export default function PlatformManagementPage() {
         title="Platform Management"
         description="Status, health, and quick access across every Baalvion ecosystem property"
       />
+      <div className="mb-3 max-w-3xl empty:hidden">
+        <ResearchSummaryCard />
+      </div>
       {isLoading ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-40 w-full" />)}
