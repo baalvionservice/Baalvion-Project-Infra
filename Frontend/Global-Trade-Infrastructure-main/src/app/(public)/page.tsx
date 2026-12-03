@@ -25,18 +25,20 @@ import {
 import { BrowserFrame, PeekBadge, PeekRow } from './_components/peek';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Export compliance and paperwork for Indian exporters',
+  title: 'Trade compliance and paperwork for any trade route',
   description:
-    'Find the right HS code, screen buyers against OFAC, UN and EU sanctions lists, keep every export document with its shipment and share it all with your customs broker. Free during beta.',
+    'For exporters, importers and customs brokers in any country: find the right HS code, screen buyers and suppliers against OFAC, UN and EU sanctions lists and keep every trade document with its shipment. Free during beta.',
   path: '/',
   keywords: [
-    'export compliance software India',
+    'trade compliance software',
+    'export compliance software',
+    'import compliance software',
     'HS code finder',
-    'ITC HS code lookup',
-    'sanctions screening for exporters',
+    'HS code lookup',
+    'sanctions screening for SMEs',
     'export documentation software',
     'customs broker software',
-    'CHA software India',
+    'freight forwarder software',
     'Baalvion Trade',
   ],
 });
@@ -48,17 +50,17 @@ const PROBLEMS = [
   {
     icon: Hash,
     title: 'The wrong HS code',
-    body: 'A wrong code can mean the wrong duty for your buyer, a lost RoDTEP or drawback claim, or cargo held for inspection.',
+    body: 'A wrong code can mean overpaid or underpaid duty, a lost trade-agreement saving or export incentive, or cargo held for inspection.',
   },
   {
     icon: ShieldCheck,
-    title: 'An unchecked buyer',
-    body: 'Shipping to a sanctioned party can freeze payments and put your bank relationship at risk. Most small exporters never check.',
+    title: 'An unchecked counterparty',
+    body: 'Trading with a sanctioned buyer or supplier can freeze payments and put your bank relationship at risk. Most small businesses never check.',
   },
   {
     icon: FileCheck2,
     title: 'Documents in ten places',
-    body: 'Invoices, packing lists and certificates live in email, WhatsApp and spreadsheets, and your customs broker keeps asking for them again.',
+    body: 'Invoices, packing lists and certificates live in email, chat and spreadsheets, and your customs broker keeps asking for them again.',
   },
 ];
 
@@ -103,10 +105,10 @@ export default function HomePage() {
           <div className="relative z-10 max-w-6xl mx-auto grid lg:grid-cols-12 gap-14 items-center">
             <div className="lg:col-span-7 space-y-7">
               <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-semibold text-primary">
-                For Indian exporters and customs brokers · {STAGE.label}
+                For exporters, importers and customs brokers worldwide · {STAGE.label}
               </p>
               <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-[1.05] text-white">
-                Get your export paperwork and compliance right before the cargo moves.
+                Get your trade paperwork and compliance right before the cargo moves.
               </h1>
               <p className="text-lg md:text-xl text-slate-300 leading-relaxed max-w-2xl">{ONE_LINER}</p>
               <CtaButtons
@@ -130,8 +132,8 @@ export default function HomePage() {
         <Section tone="muted">
           <SectionHeading
             eyebrow="The problem"
-            title="Small mistakes on an export are expensive"
-            lede="Most export problems are not caused by the ship or the buyer. They start with a code, a check or a document that was missed before anyone filed anything."
+            title="Small mistakes on a shipment are expensive"
+            lede="Most shipment problems are not caused by the ship or the buyer. They start with a code, a check or a document that was missed before anyone filed anything."
           />
           <ul className="grid gap-5 md:grid-cols-3">
             {PROBLEMS.map((p) => (
@@ -171,7 +173,7 @@ export default function HomePage() {
 
         {/* AUDIENCES */}
         <Section>
-          <SectionHeading eyebrow="Who it is for" title="Built for the people who move Indian exports" />
+          <SectionHeading eyebrow="Who it is for" title="Built for the people who move goods across borders" />
           <AudienceCards audiences={AUDIENCES} />
         </Section>
 
@@ -212,7 +214,7 @@ export default function HomePage() {
 
         <CtaBand
           title="Start with your next shipment"
-          body="Create a free account, add one shipment and invite your customs broker. It is free while we are in beta."
+          body="Create a free account, add one shipment and invite your customs broker. Everything is free while we are in beta."
           primary={{ label: 'Create a free account', href: PATHS.GET_STARTED }}
           secondary={{ label: 'Talk to us', href: PATHS.CONTACT }}
         />

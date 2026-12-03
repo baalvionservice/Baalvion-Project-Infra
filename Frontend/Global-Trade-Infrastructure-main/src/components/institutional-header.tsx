@@ -28,7 +28,7 @@ const navLinks = [
   {
     label: "Who it's for",
     subLinks: [
-      { href: PATHS.EXPORTERS, label: 'Exporters' },
+      { href: PATHS.EXPORTERS, label: 'Exporters and importers' },
       { href: PATHS.CUSTOMS_BROKERS, label: 'Customs brokers' },
       { href: PATHS.DEVELOPERS, label: 'Developers (API)' },
     ]

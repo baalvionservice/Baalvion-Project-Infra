@@ -7,14 +7,14 @@ import { PATHS } from '@/lib/paths';
 export const metadata: Metadata = pageMetadata({
   title: 'Get started',
   description:
-    'Create a free Baalvion Trade account as an exporter or customs broker, register for API early access, or sign in. Free during beta.',
+    'Create a free Baalvion Trade account as an exporter, importer or customs broker, register for API early access, or sign in. Free during beta.',
   path: PATHS.GET_STARTED,
 });
 
 const CHOICES = [
   {
     icon: PackageCheck,
-    title: 'I export goods from India',
+    title: 'I export or import goods',
     body: 'Create a free account for your company. It takes a few minutes, and you can invite your team and customs broker afterwards.',
     action: 'Create account',
     href: PATHS.REGISTER,

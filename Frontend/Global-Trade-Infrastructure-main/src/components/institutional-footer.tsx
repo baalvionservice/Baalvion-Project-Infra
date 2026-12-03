@@ -42,7 +42,7 @@ export function InstitutionalFooter() {
                     <div>
                         <h4 className="font-semibold text-foreground mb-4">Who it&apos;s for</h4>
                         <ul className="space-y-2 text-sm">
-                            <li><Link href={PATHS.EXPORTERS} className="hover:text-foreground">Exporters</Link></li>
+                            <li><Link href={PATHS.EXPORTERS} className="hover:text-foreground">Exporters and importers</Link></li>
                             <li><Link href={PATHS.CUSTOMS_BROKERS} className="hover:text-foreground">Customs brokers and forwarders</Link></li>
                             <li><Link href={PATHS.DEVELOPERS} className="hover:text-foreground">Developers (API)</Link></li>
                         </ul>

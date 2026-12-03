@@ -17,7 +17,7 @@ const PRINCIPLES = [
   },
   {
     title: 'Built for the people doing the work',
-    body: 'We design for the export manager and the customs broker filing at 11 pm, not for a slide deck. If a screen needs a training session, we have not finished it.',
+    body: 'We design for the trade manager and the customs broker filing at 11 pm, not for a slide deck. If a screen needs a training session, we have not finished it.',
   },
   {
     title: 'Your data is yours',
@@ -31,8 +31,8 @@ const PRINCIPLES = [
 
 const ROADMAP = [
   { when: 'Now (beta)', what: 'HS code search and classification, OFAC, UN and EU party screening, the shipment workspace with document storage, and free trade-data guides.' },
-  { when: 'Before full launch, early 2027', what: 'IEC, GSTIN and PAN verification, duty and RoDTEP estimates, document generation and e-sign, live container tracking, alerts, a multi-client workspace for brokers and the public API.' },
-  { when: 'After launch', what: 'Export finance with lending partners and support for more trade routes, starting with India to the UAE and India to the United States.' },
+  { when: 'Before full launch, early 2027', what: 'One-search trade answers, duty and landed-cost estimates, document generation and e-sign, live container tracking, alerts, company verification, a multi-client workspace for brokers and the public API.' },
+  { when: 'After launch', what: 'Trade finance with lending partners and country packs with local rules and incentives for more countries, starting from India, where the company is based.' },
 ];
 
 function formatDate(iso: string) {
@@ -47,7 +47,7 @@ export default function AboutPage() {
           as="h1"
           eyebrow="About us"
           title={`Why we are building ${PRODUCT_NAME}`}
-          lede="India wants to grow its exports, and thousands of small manufacturers are ready to sell abroad. What slows them down is rarely the product. It is codes, checks and paperwork spread across people and inboxes. We are building the tool we wish those exporters and their customs brokers already had."
+          lede="Millions of small and mid-sized businesses buy and sell across borders. What slows them down is rarely the product. It is codes, checks and paperwork spread across government websites, people and inboxes. We are building the tool we wish every trader and their customs broker already had: the whole trade desk at their fingertips."
         />
         <p className="max-w-3xl text-slate-300 leading-relaxed">{SUMMARY}</p>
       </Section>
