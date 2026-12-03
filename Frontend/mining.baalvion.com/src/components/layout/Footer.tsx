@@ -19,6 +19,7 @@ const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] =
       { label: "Stone products", href: "/products" },
       { label: "Services", href: "/services" },
       { label: "Send an enquiry", href: "/contact" },
+      { label: "Pay a quotation", href: "/pay" },
     ],
   },
   {
