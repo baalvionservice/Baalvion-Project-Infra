@@ -47,7 +47,7 @@ export function Login({ onSignedIn, notice }: { onSignedIn: () => void; notice?:
   return (
     <main className="login">
       <form method="post" onSubmit={onSubmit} className="card">
-        <p className="wordmark">baalvion<span>media</span></p>
+        <p className="wordmark">Baalvion <span>Media Network</span></p>
         {notice && !error && <Alert tone="warn">{notice}</Alert>}
         <h1 style={{ marginBottom: '1.25rem' }}>{enrolment ? 'Set up two-factor sign-in' : challenge ? 'Enter your code' : 'Sign in'}</h1>
         {enrolment ? (

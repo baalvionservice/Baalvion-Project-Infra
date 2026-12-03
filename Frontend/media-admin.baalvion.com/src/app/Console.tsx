@@ -146,7 +146,7 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
     <div className={`shell${collapsed ? ' collapsed' : ''}${menuOpen ? ' menuopen' : ''}`}>
       <aside className="sidebar">
         <button className="wordmark" onClick={() => navigate(screens[0].view)}>
-          <b>b</b><span className="name">baalvion<span>media</span></span>
+          <b>b</b><span className="name">Baalvion <span>Media Network</span></span>
         </button>
         <nav aria-label="Main">
           {sections.map((section) => (
