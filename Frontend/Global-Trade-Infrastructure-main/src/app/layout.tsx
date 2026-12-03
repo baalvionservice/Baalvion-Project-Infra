@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { AppProvider } from "./(dashboard)/_components/app-state";
 import { RouteGuard } from "./(dashboard)/_components/route-guard";
 import { TourOverlay } from '@/components/tour-overlay';
+import { ONE_LINER } from '@/content/site';
 
 // NOTE: `force-dynamic` is intentionally NOT set here. The public marketing routes
 // under (public) are designed for static/ISR rendering (see their `revalidate`
@@ -19,28 +20,28 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   icons: { icon: '/icon.svg' },
   title: {
-    default: 'Baalvion | The Global Trade Operating System',
-    template: '%s | Baalvion OS',
+    default: 'Baalvion Trade | Export compliance and paperwork for Indian exporters',
+    template: '%s | Baalvion Trade',
   },
-  description: 'Baalvion is the neutral institutional infrastructure layer for global trade — connecting execution, finance, compliance, and logistics in one governed platform.',
-  keywords: ['global trade', 'trade finance', 'supply chain', 'escrow', 'logistics', 'compliance', 'baalvion', 'trade OS'],
+  description: ONE_LINER,
+  keywords: ['export compliance software India', 'HS code finder', 'sanctions screening', 'export documentation', 'customs broker software', 'CHA software', 'Baalvion Trade'],
   authors: [{ name: 'Baalvion', url: SITE_URL }],
   creator: 'Baalvion',
   publisher: 'Baalvion',
   openGraph: {
     type: 'website',
-    locale: 'en_US',
+    locale: 'en_IN',
     url: SITE_URL,
-    siteName: 'Baalvion',
-    title: 'Baalvion | The Global Trade Operating System',
-    description: 'The neutral institutional infrastructure layer for global trade.',
-    // og:image is supplied automatically by app/opengraph-image.tsx (generated card).
+    siteName: 'Baalvion Trade',
+    title: 'Baalvion Trade | Export compliance and paperwork for Indian exporters',
+    description: ONE_LINER,
+    // og:image is supplied automatically by app/opengraph-image.png (+ .alt.txt).
   },
   twitter: {
     card: 'summary_large_image',
     site: '@baalvion',
-    title: 'Baalvion | The Global Trade Operating System',
-    description: 'The neutral institutional infrastructure layer for global trade.',
+    title: 'Baalvion Trade | Export compliance and paperwork for Indian exporters',
+    description: ONE_LINER,
   },
   robots: {
     index: true,

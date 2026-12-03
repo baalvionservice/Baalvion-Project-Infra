@@ -20,32 +20,32 @@ import { PATHS } from '@/lib/paths';
 
 /**
  * @file institutional-header.tsx
- * @description FEDERAL-GRADE NAVIGATION for the public institutional OS landing.
- * Hardened: Standardized Link href validation and safe iteration.
+ * @description Public site navigation: product, audiences, free trade data,
+ * pricing, FAQ and about.
  */
 const navLinks = [
-  { href: PATHS.PLATFORM, label: 'Platform' },
+  { href: PATHS.PLATFORM, label: 'Product' },
   {
-    label: 'Solutions',
+    label: "Who it's for",
     subLinks: [
-      { href: PATHS.SOLUTIONS_BANKS, label: 'For Banks' },
-      { href: PATHS.SOLUTIONS_GOV, label: 'For Governments' },
-      { href: PATHS.SOLUTIONS_ENTERPRISES, label: 'For Enterprises' },
-      { href: PATHS.SOLUTIONS_LOGISTICS, label: 'For Logistics' },
+      { href: PATHS.EXPORTERS, label: 'Exporters' },
+      { href: PATHS.CUSTOMS_BROKERS, label: 'Customs brokers' },
+      { href: PATHS.DEVELOPERS, label: 'Developers (API)' },
     ]
   },
   {
-    label: 'Trade Data',
+    label: 'Free trade data',
     subLinks: [
       { href: PATHS.COUNTRIES, label: 'Countries' },
       { href: PATHS.PORTS, label: 'Ports' },
       { href: PATHS.TARIFFS, label: 'Tariffs' },
-      { href: PATHS.FTA, label: 'Trade Agreements' },
-      { href: PATHS.AUTHORITIES, label: 'Authorities' },
-      { href: PATHS.COMPARE, label: 'Compare Countries' },
+      { href: PATHS.FTA, label: 'Trade agreements' },
+      { href: PATHS.AUTHORITIES, label: 'Customs authorities' },
+      { href: PATHS.COMPARE, label: 'Compare countries' },
     ]
   },
   { href: PATHS.PRICING, label: 'Pricing' },
+  { href: PATHS.FAQ, label: 'FAQ' },
   { href: PATHS.ABOUT, label: 'About' },
 ];
 
@@ -57,7 +57,7 @@ export function InstitutionalHeader() {
           <div className="p-1.5 bg-primary/5 border border-primary/20 transition-all group-hover:border-primary/50">
              <BaalvionLogo className="h-8 w-8 text-primary" />
           </div>
-          <span className="font-black text-2xl uppercase tracking-tighter text-white">Baalvion</span>
+          <span className="font-black text-2xl uppercase tracking-tighter text-white">Baalvion <span className="text-primary">Trade</span></span>
         </Link>
         
         <nav className="hidden md:flex items-center gap-2 text-xs font-black uppercase tracking-[0.12em] text-slate-400">
