@@ -4,7 +4,6 @@ import { KitEnquiry } from '@/components/KitEnquiry';
 import { kitOnServer } from '@/lib/api';
 import { money, short } from '@/lib/format';
 
-export const revalidate = 60;
 type Params = { handle: string };
 
 // Creator-written pages: not indexed, so the site cannot be used to push spam into search results.

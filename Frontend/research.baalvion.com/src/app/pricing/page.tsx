@@ -6,7 +6,6 @@ import { Waitlist } from '@/components/Waitlist';
 import { plans } from '@/config/site';
 import { offersOnServer } from '@/lib/api';
 
-export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Pricing',

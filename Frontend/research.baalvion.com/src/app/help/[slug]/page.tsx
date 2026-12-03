@@ -3,10 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AppShell } from '@/components/AppShell';
 import { T } from '@/components/I18n';
-import { articles, bySlug } from '@/content/help';
-
-export const dynamicParams = false;
-export const generateStaticParams = () => articles.map((a) => ({ slug: a.slug }));
+import { bySlug } from '@/content/help';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const a = bySlug((await params).slug);
