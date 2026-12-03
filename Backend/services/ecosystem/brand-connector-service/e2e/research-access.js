@@ -45,6 +45,7 @@ const fake = http.createServer((req, res) => {
   expect('a negative figure', await call(nia, 'POST', `${base}/access`, form([profile('instagram', 'https://instagram.com/nia', -1)])), 400);
   expect('the same profile twice', await call(nia, 'POST', `${base}/access`, form([good[1], good[1]])), 400);
   expect('a channel YouTube does not have', await call(nia, 'POST', `${base}/access`, form([profile('youtube', 'https://youtube.com/@nobody', 5)])), 400);
+  expect('the same profile with trailing slashes', await call(nia, 'POST', `${base}/access`, form([good[1], { ...good[1], url: `${good[1].url}///` }])), 400);
   expect('they cannot approve themselves', await call(nia, 'POST', `${base}/access`, { ...form(good), status: 'approved' }), 400);
 
   const sent = expect('apply', await call(nia, 'POST', `${base}/access`, form(good)), 201);

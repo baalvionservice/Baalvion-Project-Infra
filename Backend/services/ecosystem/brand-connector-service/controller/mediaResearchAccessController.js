@@ -31,6 +31,9 @@ const onPlatform = (platform, address) => {
     return !hosts.length || hosts.some((h) => host === h || host.endsWith(`.${h}`));
 };
 
+// A loop, not a pattern: the text is the applicant's.
+const trimSlashes = (text) => { let end = text.length; while (end > 0 && text[end - 1] === '/') end -= 1; return text.slice(0, end); };
+
 const count = z.number().int().min(0).max(2_000_000_000);
 const social = z.object({ platform: z.enum(Object.keys(PLATFORMS)), url: z.string().trim().max(300), followers: count, avg_views: count.nullish() }).strict()
     .refine((s) => onPlatform(s.platform, s.url), { message: 'Use the full https:// link to your profile on that platform', path: ['url'] });
@@ -84,7 +87,7 @@ exports.mine = handler(async (req, res) => sendSuccess(req, res, await answer(re
 exports.apply = handler(async (req, res) => {
     if (req.auth.emailVerified !== true) throw new AppError('EMAIL_NOT_VERIFIED', 'Please verify your email address first. We sent you a link when you signed up.', 403);
     const { consent, socials, ...fields } = parse(applicationSchema, req.body);
-    if (new Set(socials.map((s) => s.url.toLowerCase().replace(/\/+$/, ''))).size !== socials.length) throw new AppError('VALIDATION_ERROR', 'The same profile is listed twice.', 400);
+    if (new Set(socials.map((s) => trimSlashes(s.url.toLowerCase()))).size !== socials.length) throw new AppError('VALIDATION_ERROR', 'The same profile is listed twice.', 400);
     const checked = [];
     for (const entry of socials) checked.push(await checkYouTube(entry));
     const email = (await accountOf(req, '').catch(() => ({ email: null }))).email || null;

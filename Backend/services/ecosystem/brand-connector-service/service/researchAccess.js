@@ -30,7 +30,7 @@ const stateOf = async (auth) => {
 // What someone who is not approved may still do: apply, prove their YouTube channel, and take or delete their data.
 const OPEN = [/^\/access$/, /^\/export$/, /^\/erase$/, /^\/channels$/, /^\/channels\/connect$/, /^\/channels\/\d+(\/(sync|disconnect))?$/, /^\/billing\/(cancel|history)$/];
 /** Pure. */
-const alwaysAllowed = (path) => { const p = String(path).split('?')[0].replace(/(.)\/+$/, '$1'); return OPEN.some((re) => re.test(p)); };
+const alwaysAllowed = (path) => { let p = String(path).split('?')[0]; while (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1); return OPEN.some((re) => re.test(p)); };
 
 const gate = async (req, res, next) => {
     try {
