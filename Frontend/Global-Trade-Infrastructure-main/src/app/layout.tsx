@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     siteName: 'Baalvion Trade',
     title: 'Baalvion Trade | Export compliance and paperwork for Indian exporters',
     description: ONE_LINER,
-    // og:image is supplied automatically by app/opengraph-image.tsx (generated card).
+    // og:image is supplied automatically by app/opengraph-image.png (+ .alt.txt).
   },
   twitter: {
     card: 'summary_large_image',
