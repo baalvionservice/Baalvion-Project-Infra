@@ -366,10 +366,12 @@ export const NAVIGATION: NavGroup[] = [
         title: 'Support',
         href: '/support',
         iconName: 'Headphones',
-        roles: ['super_admin', 'admin', 'support'],
+        // No role filter: dedicated support staff hold no console role. The desk itself decides.
         children: [
-          { title: 'Tickets',  href: '/support',            iconName: 'MessageSquare' },
-          { title: 'Macros',   href: '/support?tab=macros', iconName: 'Tag'           },
+          { title: 'Tickets',  href: '/support',              iconName: 'MessageSquare' },
+          { title: 'Reports',  href: '/support?tab=reports',  iconName: 'BarChart3'    },
+          { title: 'Team',     href: '/support?tab=team',     iconName: 'Users'        },
+          { title: 'Macros',   href: '/support?tab=macros',   iconName: 'Tag'           },
         ],
       },
     ],

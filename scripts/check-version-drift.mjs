@@ -14,7 +14,7 @@
 // with no diff to review, which is the actual danger this script exists to catch.
 
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 
 const FIX = process.argv.includes('--fix');
 const STRICT = process.argv.includes('--strict');
@@ -45,8 +45,13 @@ const SOURCE_ROOTS = ['Backend', 'Frontend', 'deploy', 'docker'];
 const dockerfiles = SOURCE_ROOTS.flatMap((r) => findDockerfiles(join(ROOT, r)));
 const findings = [];
 
+// Third-party applications that ship pinned to their own Node release line; upgrading them is a
+// deliberate change to that application, not part of the shared runtime layer.
+const THIRD_PARTY_NODE = new Set(['deploy/consolidated/nodebb/Dockerfile']);
+
 for (const path of dockerfiles) {
   const rel = relative(ROOT, path);
+  if (THIRD_PARTY_NODE.has(rel.split(sep).join('/'))) continue;
   let text = readFileSync(path, 'utf8');
   let changed = false;
 

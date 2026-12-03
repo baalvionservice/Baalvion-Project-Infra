@@ -13,6 +13,7 @@
 // available, else honest zeros. The changelog and SDK registry are a STATIC real
 // catalog returned from code (NOT fabricated per-call metrics, NOT seeded rows).
 
+const { selfProvisionEnabled } = require('../utils/selfProvision');
 const crypto       = require('crypto');
 const { AppError } = require('../utils/errors');
 const eventBus     = require('../utils/eventBus');
@@ -27,6 +28,7 @@ function getDb() {
 // ── Self-provisioning schema (idempotent + memoized) ──────────────────────────
 let _schemaReady = null;
 function ensureSchema() {
+    if (!selfProvisionEnabled()) return Promise.resolve(); // restricted role: provisioned by the owner
     if (_schemaReady) return _schemaReady;
     const db = getDb();
     _schemaReady = db.sequelize

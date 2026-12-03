@@ -8,6 +8,8 @@ import type {
   LoginResponse,
   AuthUser,
   MfaVerifyPayload,
+  MfaEnrollmentSetup,
+  LoginOutcome,
   RefreshResponse,
   ForgotPasswordPayload,
   ResetPasswordPayload,
@@ -34,6 +36,10 @@ interface BackendUser {
 }
 
 interface BackendLoginData {
+  // Second-step replies carry these instead of a session.
+  mfa_required?: boolean;
+  mfa_enrollment_required?: boolean;
+  challengeToken?: string;
   // auth-service returns `accessToken`; tolerate legacy `token` too.
   accessToken?: string;
   token?: string;
@@ -112,18 +118,33 @@ const enrichFromToken = (user: AuthUser): AuthUser => {
   };
 };
 
+/** A finished sign-in. Refuses a reply with no session rather than storing an empty one. */
+const toSession = (raw: BackendLoginData): LoginResponse => {
+  const accessToken = raw.accessToken ?? raw.token ?? '';
+  if (!accessToken || !raw.user) throw new Error('Sign-in failed: the server returned no session. Please try again.');
+  return { user: toAuthUser(raw.user), accessToken, expiresIn: toExpiresIn(raw.expiresAt), org: null };
+};
+
+const toLoginOutcome = (raw: BackendLoginData): LoginOutcome => {
+  if (raw.mfa_required || raw.mfa_enrollment_required) {
+    if (!raw.challengeToken) throw new Error('Sign-in needs a second step, but the server did not start one. Please try again.');
+    return { mfaStep: raw.mfa_required ? 'verify' : 'enroll', challengeToken: raw.challengeToken };
+  }
+  return toSession(raw);
+};
+
+const sessionResponse = async (path: string, body: unknown) => {
+  const res = await authClient.post<ApiResponse<BackendLoginData>>(path, body);
+  return { ...res, data: { ...res.data, data: toSession(res.data.data) } } as typeof res & {
+    data: ApiResponse<LoginResponse>;
+  };
+};
+
 export const authApi = {
   login: async (payload: LoginPayload) => {
     const res = await authClient.post<ApiResponse<BackendLoginData>>('/login', payload);
-    const raw = res.data.data;
-    const normalized: LoginResponse = {
-      user: toAuthUser(raw.user),
-      accessToken: raw.accessToken ?? raw.token ?? '',
-      expiresIn: toExpiresIn(raw.expiresAt),
-      org: null,
-    };
-    return { ...res, data: { ...res.data, data: normalized } } as typeof res & {
-      data: ApiResponse<LoginResponse>;
+    return { ...res, data: { ...res.data, data: toLoginOutcome(res.data.data) } } as typeof res & {
+      data: ApiResponse<LoginOutcome>;
     };
   },
 
@@ -166,14 +187,21 @@ export const authApi = {
   updateMe: (payload: Partial<Pick<AuthUser, 'fullName' | 'avatarUrl'>>) =>
     authClient.patch<ApiResponse<AuthUser>>('/me', payload),
 
-  mfaVerify: (payload: MfaVerifyPayload) =>
-    authClient.post<ApiResponse<LoginResponse>>('/mfa/verify', payload),
+  /** Second step of sign-in for an account that already has an authenticator. */
+  mfaChallenge: ({ challengeToken, code }: MfaVerifyPayload) =>
+    sessionResponse('/mfa/challenge', { challengeToken, code }),
 
-  mfaEnable: () => authClient.post<ApiResponse<{ qrCode: string; secret: string }>>('/mfa/enable'),
+  /** First-time setup demanded at sign-in: fetch the QR code. Nothing is enabled yet. */
+  mfaEnrollStart: (challengeToken: string) =>
+    authClient.post<ApiResponse<MfaEnrollmentSetup>>('/mfa/enroll/start', { challengeToken }),
+
+  /** Prove the authenticator works; the server then switches MFA on and signs the user in. */
+  mfaEnroll: ({ challengeToken, code }: MfaVerifyPayload) =>
+    sessionResponse('/mfa/enroll', { challengeToken, code }),
 
   /** Start authenticator-app setup. Nothing is enabled until `mfaConfirm` succeeds with a real code. */
   mfaSetupStart: () =>
-    authClient.post<ApiResponse<{ qrCodeUrl: string; secret: string; recoveryCodes: string[] }>>('/mfa/enable'),
+    authClient.post<ApiResponse<MfaEnrollmentSetup>>('/mfa/enable'),
 
   /** Finish setup by proving the authenticator works. Only then is two-step sign-in switched on. */
   mfaConfirm: (code: string) => authClient.post<ApiResponse<{ message: string }>>('/mfa/verify', { code }),

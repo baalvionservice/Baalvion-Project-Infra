@@ -94,13 +94,26 @@ export interface LoginResponse {
   org: Organization | null;
   accessToken: string;
   expiresIn: number;
-  mfaRequired?: boolean;
-  tempToken?: string;
 }
+
+/** The password was right but sign-in is not finished: enter a code, or set up an authenticator first. */
+export interface MfaChallenge {
+  mfaStep: 'verify' | 'enroll';
+  challengeToken: string;
+}
+
+export type LoginOutcome = LoginResponse | MfaChallenge;
+
+export const isMfaChallenge = (o: LoginOutcome): o is MfaChallenge => 'mfaStep' in o;
 
 export interface MfaVerifyPayload {
   code: string;
-  tempToken: string;
+  challengeToken: string;
+}
+
+export interface MfaEnrollmentSetup {
+  qrCodeUrl: string;
+  secret: string;
 }
 
 export interface RefreshResponse {

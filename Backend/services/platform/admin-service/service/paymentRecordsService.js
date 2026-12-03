@@ -13,6 +13,7 @@
  *
  * Mirrors adminService.js conventions: raw Sequelize via db.sequelize.query with bind params.
  */
+const { selfProvisionEnabled } = require('../utils/selfProvision');
 const { Money } = require('@baalvion/money');
 const { siteById } = require('@baalvion/sites');
 const parties = require('./partyService');
@@ -136,6 +137,7 @@ CREATE TABLE IF NOT EXISTS admin.payment_stream_offsets (
 let schemaReady = null;
 /** Idempotent, memoized provisioning — matches analyticsService's self-provisioning convention. */
 function ensureSchema() {
+    if (!selfProvisionEnabled()) return Promise.resolve(); // restricted role: provisioned by the owner
     if (!schemaReady) {
         schemaReady = db().sequelize.query(DDL).catch((err) => {
             schemaReady = null; // let a later call retry rather than caching the failure

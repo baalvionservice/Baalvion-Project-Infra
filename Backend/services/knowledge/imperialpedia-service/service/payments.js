@@ -12,7 +12,8 @@ const db = require('../models');
 const { Money } = require('@baalvion/money');
 
 const SITE_SLUG = process.env.PAYMENT_SITE_SLUG || 'imperialpedia';
-const CMS_BASE_URL = process.env.CMS_BASE_URL || '';
+// Accepts the CMS address with or without the /api/v1 suffix (deployments set it both ways).
+const CMS_BASE_URL = (process.env.CMS_BASE_URL || '').replace(/\/+$/, '').replace(/(\/api\/v1)?$/, process.env.CMS_BASE_URL ? '/api/v1' : '');
 const INTERNAL_SECRET = process.env.INTERNAL_SERVICE_SECRET || '';
 const VAULT_TTL_MS = 60_000;
 

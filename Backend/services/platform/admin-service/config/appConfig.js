@@ -1,6 +1,8 @@
 'use strict';
 require('dotenv').config();
 
+const own = require('../utils/dbCredentials').dbCredentials(); // restricted role, if configured
+
 const config = {
     env:         process.env.NODE_ENV || 'development',
     port:        parseInt(process.env.PORT || '3021', 10),
@@ -11,8 +13,8 @@ const config = {
         host:     process.env.DB_HOST     || 'localhost',
         port:     parseInt(process.env.DB_PORT || '5432', 10),
         name:     process.env.DB_NAME     || 'baalvion_db',
-        user:     process.env.DB_USER     || 'baalvion',
-        password: require('@baalvion/auth-node').requireEnv('DB_PASSWORD'), // fail-closed: no dev-default password
+        user:     own ? own.user : process.env.DB_USER || 'baalvion',
+        password: own ? own.password : require('@baalvion/auth-node').requireEnv('DB_PASSWORD'), // fail-closed: no dev-default password
     },
 
     redis: {
