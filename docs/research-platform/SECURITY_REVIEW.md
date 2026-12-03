@@ -1,8 +1,4 @@
-# Research platform: security and performance review (Phase 11)
-
-Scope: the research routes of `brand-connector-service` (account, public, extension, staff, billing webhook) and the `research.baalvion.com` site. Reviewed locally on the code as of this commit, against a throwaway Postgres. **Not** a penetration test, and nothing here was run against production. The auth service, the gateway and the shared packages are out of scope except where noted.
-
-## What was tested, and how
+**Mostly fixed 2026-12-03:** central pins and `@baalvion/telemetry` moved to current patch releases. ||||how
 
 | Area | Method | Result |
 |---|---|---|
@@ -81,6 +77,6 @@ The old `scripts/research-load-check.cjs` only exercises the public search, whic
 ## Still to do before launch (not done here)
 
 1. Decide and write finding 2 into the privacy policy.
-2. Findings 3, 7 and 8 (state binding, express and zod upgrades) with a test run each.
+2. Finding 8 (zod 4 migration) with a full test run.
 3. Penetration test or at least an independent review of the auth service and gateway; this review did not cover them.
 4. Re-run both security scripts and the load script on the staging copy with the production configuration (`TRUST_PROXY_HOPS`, CORS origins, `RESEARCH_AUTO`).
