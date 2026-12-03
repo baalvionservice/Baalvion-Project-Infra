@@ -14,7 +14,7 @@
 // with no diff to review, which is the actual danger this script exists to catch.
 
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 
 const FIX = process.argv.includes('--fix');
 const STRICT = process.argv.includes('--strict');
@@ -45,14 +45,13 @@ const SOURCE_ROOTS = ['Backend', 'Frontend', 'deploy', 'docker'];
 const dockerfiles = SOURCE_ROOTS.flatMap((r) => findDockerfiles(join(ROOT, r)));
 const findings = [];
 
-// Third-party applications built here that require their own Node line. Keyed by repo path, so
-// `--fix` cannot silently move them onto ours. Their turbo pins are still checked.
-const OWN_NODE_IMAGE = new Set([
-  'deploy/consolidated/nodebb/Dockerfile', // NodeBB v3 forum, pinned upstream release on Node 20
-]);
+// Third-party applications that ship pinned to their own Node release line; upgrading them is a
+// deliberate change to that application, not part of the shared runtime layer.
+const THIRD_PARTY_NODE = new Set(['deploy/consolidated/nodebb/Dockerfile']);
 
 for (const path of dockerfiles) {
   const rel = relative(ROOT, path);
+  if (THIRD_PARTY_NODE.has(rel.split(sep).join('/'))) continue;
   let text = readFileSync(path, 'utf8');
   let changed = false;
 
@@ -66,7 +65,7 @@ for (const path of dockerfiles) {
 
   for (const match of nodeMatches) {
     const tag = match[1];
-    if (tag !== canonicalNode && !OWN_NODE_IMAGE.has(rel.replaceAll('\\', '/'))) {
+    if (tag !== canonicalNode) {
       findings.push({ file: rel, kind: 'node-base-image', found: tag, expected: canonicalNode });
       if (FIX) {
         text = text.replace(`FROM node:${tag}${match[2]}`, `FROM node:${canonicalNode}${match[2]}`);

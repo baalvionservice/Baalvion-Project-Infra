@@ -28,7 +28,7 @@ test('/forums redirects to /forum', async ({ page }) => {
 });
 
 const SECTION_REDIRECTS: Array<[string, RegExp]> = [
-  ['/seller', /\/seller-dashboard/], ['/nightlife', /\/nightlife\/gigs/], ['/classroom', /\/education/],
+  ['/seller', /\/seller-dashboard/], ['/nightlife', /\/nightlife\/join/], ['/classroom', /\/education/],
   ['/creator', /\/shop\/investments/], ['/investor', /\/shop\/investments/],
   ['/escrow', /\/escrow\/my-trades/], ['/settings', /\/settings\/notifications/],
 ];
@@ -37,6 +37,8 @@ for (const [from, to] of SECTION_REDIRECTS) {
   test(`${from} index redirects instead of 404`, async ({ page }) => {
     await page.goto(from);
     await expect(page).toHaveURL(to);
+    const landed = await page.request.get(page.url());
+    expect(landed.status(), `${from} destination`).toBeLessThan(400);
   });
 }
 

@@ -2,22 +2,43 @@ const Razorpay = require('razorpay');
 const crypto = require('crypto');
 require('dotenv').config({ path: require('path').resolve(__dirname, '../../.env') });
 
-// PROXY_-prefixed names take priority: this shared .env is also read by ctm/law/signal/order/
-// order-execution-service, so bare RAZORPAY_KEY_ID resolves identically for all of them.
-const keyId = process.env.PROXY_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID;
-const keySecret = process.env.PROXY_RAZORPAY_KEY_SECRET || process.env.RAZORPAY_KEY_SECRET;
+const cmsVault = require('../cmsVault');
 
-const razorpay = (keyId && keySecret)
-    ? new Razorpay({ key_id: keyId, key_secret: keySecret })
-    : null;
+let cached = { key: '', client: null };
 
-function assertClient() {
-    if (!razorpay) throw new Error('Razorpay credentials are not configured');
+// Keys come from the admin console ("Integrations & Keys") first, then the server settings.
+// A key ID and secret are only ever taken together from one source, never mixed.
+async function resolveCreds() {
+    const entry = await cmsVault.getProvider('razorpay').catch(() => null);
+    const usable = entry && entry.enabled !== false && (!entry.status || entry.status === 'configured');
+    const secrets = (usable && entry.secrets) || {};
+    const webhookSecret = secrets.webhookSecret || process.env.RAZORPAY_WEBHOOK_SECRET || '';
+    if (secrets.keyId && secrets.keySecret) {
+        return { source: 'vault', keyId: secrets.keyId, keySecret: secrets.keySecret, webhookSecret };
+    }
+    // PROXY_-prefixed names take priority: this shared .env is also read by ctm/law/signal/order/
+    // order-execution-service, so bare RAZORPAY_KEY_ID resolves identically for all of them.
+    const keyId = process.env.PROXY_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID || '';
+    const keySecret = process.env.PROXY_RAZORPAY_KEY_SECRET || process.env.RAZORPAY_KEY_SECRET || '';
+    return { source: 'env', keyId, keySecret, webhookSecret };
+}
+
+function clientFor({ keyId, keySecret }) {
+    if (!keyId || !keySecret) return null;
+    const key = keyId + ':' + keySecret;
+    if (cached.key !== key) cached = { key, client: new Razorpay({ key_id: keyId, key_secret: keySecret }) };
+    return cached.client;
+}
+
+async function getClient() {
+    const client = clientFor(await resolveCreds());
+    if (!client) throw new Error('Razorpay credentials are not configured');
+    return client;
 }
 
 // ─── Orders ──────────────────────────────────────────────────────────────────
 async function createOrder(amount, currency, receipt) {
-    assertClient();
+    const razorpay = await getClient();
     try {
         return await razorpay.orders.create({ amount, currency, receipt, payment_capture: 1 });
     } catch (err) {
@@ -26,33 +47,33 @@ async function createOrder(amount, currency, receipt) {
 }
 
 async function fetchOrder(orderId) {
-    assertClient();
+    const razorpay = await getClient();
     try { return await razorpay.orders.fetch(orderId); }
     catch (err) { throw new Error(err.error?.description || err.message); }
 }
 
 // ─── Payments ─────────────────────────────────────────────────────────────────
 async function fetchPayment(paymentId) {
-    assertClient();
+    const razorpay = await getClient();
     try { return await razorpay.payments.fetch(paymentId); }
     catch (err) { throw new Error(err.error?.description || err.message); }
 }
 
 async function capturePayment(paymentId, amount, currency = 'INR') {
-    assertClient();
+    const razorpay = await getClient();
     try { return await razorpay.payments.capture(paymentId, amount, currency); }
     catch (err) { throw new Error(err.error?.description || err.message); }
 }
 
 async function listPayments(options = {}) {
-    assertClient();
+    const razorpay = await getClient();
     try { return await razorpay.payments.all(options); }
     catch (err) { throw new Error(err.error?.description || err.message); }
 }
 
 // ─── Refunds ──────────────────────────────────────────────────────────────────
 async function createRefund(paymentId, amount, notes = {}) {
-    assertClient();
+    const razorpay = await getClient();
     try {
         const body = { speed: 'normal', notes };
         if (amount) body.amount = amount; // partial refund if provided
@@ -63,14 +84,14 @@ async function createRefund(paymentId, amount, notes = {}) {
 }
 
 async function fetchRefund(paymentId, refundId) {
-    assertClient();
+    const razorpay = await getClient();
     try { return await razorpay.payments.fetchRefund(paymentId, refundId); }
     catch (err) { throw new Error(err.error?.description || err.message); }
 }
 
 // ─── Subscriptions ────────────────────────────────────────────────────────────
 async function createSubscription({ planId, totalCount = 12, customerId, quantity = 1, addons = [], notes = {} }) {
-    assertClient();
+    const razorpay = await getClient();
     try {
         const body = { plan_id: planId, total_count: totalCount, quantity, addons, notes };
         if (customerId) body.customer_id = customerId;
@@ -81,13 +102,13 @@ async function createSubscription({ planId, totalCount = 12, customerId, quantit
 }
 
 async function fetchSubscription(subscriptionId) {
-    assertClient();
+    const razorpay = await getClient();
     try { return await razorpay.subscriptions.fetch(subscriptionId); }
     catch (err) { throw new Error(err.error?.description || err.message); }
 }
 
 async function cancelSubscription(subscriptionId, cancelAtCycleEnd = true) {
-    assertClient();
+    const razorpay = await getClient();
     try {
         return await razorpay.subscriptions.cancel(subscriptionId, cancelAtCycleEnd);
     } catch (err) {
@@ -96,15 +117,16 @@ async function cancelSubscription(subscriptionId, cancelAtCycleEnd = true) {
 }
 
 // ─── Verification ─────────────────────────────────────────────────────────────
-function verifyPayment({ razorpay_order_id, razorpay_payment_id, razorpay_signature }) {
+async function verifyPayment({ razorpay_order_id, razorpay_payment_id, razorpay_signature }) {
+    const { keySecret } = await resolveCreds();
     if (!keySecret) throw new Error('Razorpay credentials are not configured');
     const body = razorpay_order_id + '|' + razorpay_payment_id;
     const expected = crypto.createHmac('sha256', keySecret).update(body).digest('hex');
     return expected === razorpay_signature;
 }
 
-function verifyWebhookSignature(rawBody, signature) {
-    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+async function verifyWebhookSignature(rawBody, signature) {
+    const { webhookSecret } = await resolveCreds();
     if (!webhookSecret || !signature) return false;
     const expected = crypto.createHmac('sha256', webhookSecret).update(rawBody).digest('hex');
     // Constant-time compare: `expected === signature` short-circuits on the first differing
@@ -196,6 +218,7 @@ async function handleWebhookEvent(event, payload) {
 
 // ─── Health Check ──────────────────────────────────────────────────────────────
 async function healthCheck() {
+    const razorpay = clientFor(await resolveCreds());
     if (!razorpay) return { status: 'inactive', latency: 0, message: 'Razorpay credentials are not configured' };
     const start = Date.now();
     try {
@@ -216,5 +239,5 @@ module.exports = {
     createRefund, fetchRefund,
     createSubscription, fetchSubscription, cancelSubscription,
     verifyPayment, verifyWebhookSignature, handleWebhookEvent,
-    healthCheck,
+    healthCheck, resolveCreds, getClient,
 };

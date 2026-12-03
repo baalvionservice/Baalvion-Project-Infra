@@ -1,5 +1,6 @@
 "use client"
 
+import { useAuth } from "@/context/auth-context"
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { Navbar } from "@/components/layout/navbar"
@@ -20,6 +21,8 @@ export function LotteryClient() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [error, setError] = useState("")
 
+  const { user, isLoading: authLoading } = useAuth()
+
   const load = useCallback(async () => {
     try {
       setDraws((await listDraws()).items)
@@ -27,6 +30,8 @@ export function LotteryClient() {
       setError(e instanceof Error ? e.message : "Could not load draws")
       setDraws([])
     }
+    if (authLoading) return
+    if (!user) { setSignedIn(false); return }
     try {
       const m = await myEntries()
       setMine(m.items)
@@ -35,7 +40,7 @@ export function LotteryClient() {
     } catch {
       setSignedIn(false)
     }
-  }, [])
+  }, [user, authLoading])
   useEffect(() => { load() }, [load])
 
   const enter = async (d: Draw, count: number) => {

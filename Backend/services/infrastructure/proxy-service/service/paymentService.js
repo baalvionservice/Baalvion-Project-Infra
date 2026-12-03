@@ -1,4 +1,3 @@
-const Razorpay = require('razorpay');
 const crypto = require('crypto');
 const store = require('./platformStore');
 
@@ -11,25 +10,17 @@ try {
 }
 
 const LOG_API_CALLS = process.env.LOG_API_CALLS === 'true';
-// PROXY_-prefixed names take priority: this shared .env is also read by ctm/law/signal/order/
-// order-execution-service, so bare RAZORPAY_KEY_ID resolves identically for all of them.
-const RAZORPAY_KEY_ID = process.env.PROXY_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID;
-const RAZORPAY_KEY_SECRET = process.env.PROXY_RAZORPAY_KEY_SECRET || process.env.RAZORPAY_KEY_SECRET;
-let razorpay = null;
-if (RAZORPAY_KEY_ID && RAZORPAY_KEY_SECRET) {
-    razorpay = new Razorpay({
-        key_id: RAZORPAY_KEY_ID,
-        key_secret: RAZORPAY_KEY_SECRET,
-    });
-}
+const razorpayService = require('./providers/razorpayService');
 
 
 // Create a new Razorpay order (legacy, kept for backward compat)
 const createOrder = async (userId, planId) => {
   try {
-    if (!razorpay) {
+    const creds = await razorpayService.resolveCreds();
+    if (!creds.keyId || !creds.keySecret) {
       return { success: false, message: 'Razorpay not configured' };
     }
+    const razorpay = await razorpayService.getClient();
 
     const plans = await store.getCollection('plans');
     const plan = plans.find((item) => item.id === planId || item.slug === planId);
@@ -47,7 +38,7 @@ const createOrder = async (userId, planId) => {
     return {
       success: true,
       order,
-      key_id: process.env.RAZORPAY_KEY_ID,
+      key_id: creds.keyId,
       plan,
     };
   } catch (error) {
@@ -66,13 +57,14 @@ const verifyPayment = async (
   planId
 ) => {
   try {
-    if (!razorpay) {
+    const { keySecret } = await razorpayService.resolveCreds();
+    if (!keySecret) {
       return { success: false, message: 'Razorpay not configured' };
     }
 
     const body = `${razorpay_order_id}|${razorpay_payment_id}`;
     const expectedSignature = crypto
-      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
+      .createHmac('sha256', keySecret)
       .update(body)
       .digest('hex');
 
