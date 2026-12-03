@@ -56,9 +56,15 @@ const SCRIPT = 'Today I show how I rebuilt my studio desk from scrap wood. First
   check('own reports listed', (await call(ann, 'GET', `${me}/risk/reports`)).data.length === 3);
   expect('own report readable', await call(ann, 'GET', `${me}/risk/reports/${r1.id}`), 200);
 
+  // Words that are also object property names count like any other word.
+  const odd = require('../service/researchRisk');
+  const analyze = odd.analyze || odd;
+  const repeated = analyze({ title: 'Notes', description: 'constructor __proto__ toString '.repeat(20), script: '' });
+  check('property-like words are counted, not mistaken for object members', repeated.findings.some((f) => f.title === 'One word dominates the description' && /[0-9]+%/.test(f.evidence[0]) && !/NaN/.test(f.evidence[0])));
+
   // Disclosure assistant (nothing stored).
   const dis = expect('disclosure', await call(ann, 'POST', `${me}/risk/disclosure`, { real_person_likeness: true }), 200);
-  check('says disclosure is likely needed, with the official page', dis.outcome === 'required' && dis.policy.url.includes('support.google.com'));
+  check('says disclosure is likely needed, with the official page', dis.outcome === 'required' && new URL(dis.policy.url).hostname === 'support.google.com');
   const dis2 = (await call(ann, 'POST', `${me}/risk/disclosure`, { uses_ai_assistance: true })).data;
   check('AI use alone is not a violation', dis2.outcome === 'not_needed' && /does not on its own need/.test(dis2.explanation));
 

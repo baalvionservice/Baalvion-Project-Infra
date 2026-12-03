@@ -17,7 +17,8 @@ const content = (t) => words(t).filter((w) => !STOP.has(w) && w.length > 2);
 const sentences = (t) => String(t || '').split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter((s) => words(s).length >= 4);
 
 // FNV-1a with a seed, for a small min-hash fingerprint of a script (so scripts can be compared without being stored).
-const fnv = (str, seed) => { let h = (2166136261 ^ seed) >>> 0; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; };
+const MAX_HASHED = 10000; // three words; nothing real is longer
+const fnv = (str, seed) => { let h = (2166136261 ^ seed) >>> 0; const n = Math.min(str.length, MAX_HASHED); for (let i = 0; i < n; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; };
 const FP_SIZE = 64;
 const fingerprint = (text) => {
     const w = words(text);
@@ -28,6 +29,9 @@ const fingerprint = (text) => {
 };
 const similarity = (a, b) => (a && b && a.length === b.length ? a.filter((v, i) => v === b[i]).length / a.length : null);
 const tokenJaccard = (a, b) => { const A = new Set(content(a)); const B = new Set(content(b)); if (!A.size || !B.size) return 0; let n = 0; for (const x of A) if (B.has(x)) n++; return n / (A.size + B.size - n); };
+
+// A Map, not an object: the keys are words from the submitted text, and "constructor" or "__proto__" must count like any other.
+const tally = (list) => list.reduce((m, k) => m.set(k, (m.get(k) || 0) + 1), new Map());
 
 const SENSITIVE = {
     'violence or graphic content': ['murder', 'gore', 'beheading', 'massacre', 'shooting', 'torture', 'corpse'],
@@ -87,9 +91,8 @@ const analyze = (input, context = {}) => {
     const links = (description.match(/https?:\/\//g) || []).length;
     if (links > 10) add({ category: 'metadata_spam', severity: sev(1), classification: 'potential', title: 'Many links in the description', evidence: [`${links} links`], explanation: 'A description that is mostly links looks like link spam.', action: 'Keep the links viewers actually need.', confidence: 'low', policy: 'spam' });
     if (tags.length > 30) add({ category: 'metadata_spam', severity: sev(1), classification: 'potential', title: 'Very many tags', evidence: [`${tags.length} tags`], explanation: 'Tag stuffing with unrelated terms is listed as deceptive metadata. Tags matter little for discovery.', action: 'Keep a handful of tags that describe the video.', confidence: 'low', policy: 'spam' });
-    const dw = content(description); const dc = {};
-    for (const w of dw) dc[w] = (dc[w] || 0) + 1;
-    const top = Object.entries(dc).sort((a, b) => b[1] - a[1])[0];
+    const dw = content(description);
+    const top = [...tally(dw)].sort((a, b) => b[1] - a[1])[0];
     if (dw.length >= 40 && top && top[1] / dw.length > 0.15) add({ category: 'metadata_spam', severity: sev(1), classification: 'potential', title: 'One word dominates the description', evidence: [`"${top[0]}" is ${Math.round((top[1] / dw.length) * 100)}% of the meaningful words`], explanation: 'Repeating a keyword to rank is keyword stuffing.', action: 'Rewrite the description in normal sentences for a viewer.', confidence: 'medium', policy: 'spam' });
 
     // ---- scams, engagement bait, sensitive topics ----
@@ -104,13 +107,12 @@ const analyze = (input, context = {}) => {
     const sw = words(script);
     const sents = sentences(script);
     if (sents.length >= 8) {
-        const seen = {}; for (const s of sents.map((x) => x.toLowerCase())) seen[s] = (seen[s] || 0) + 1;
-        const dup = Object.values(seen).filter((n) => n > 1).reduce((a, n) => a + n, 0);
+        const dup = [...tally(sents.map((x) => x.toLowerCase())).values()].filter((n) => n > 1).reduce((a, n) => a + n, 0);
         if (dup / sents.length >= 0.2) add({ category: 'repetitive_content', severity: sev(2), classification: 'potential', title: 'Many sentences in the script repeat', evidence: [`${dup} of ${sents.length} sentences are repeated word for word`], explanation: 'Heavy repetition inside a video is one of the signs YouTube describes for repetitive, mass-produced content.', action: 'Cut repeated lines or say each thing once.', confidence: 'medium', policy: 'monetization' });
     }
     if (sw.length >= 150) {
-        const tri = {}; for (let i = 0; i + 3 <= sw.length; i++) { const k = sw.slice(i, i + 3).join(' '); tri[k] = (tri[k] || 0) + 1; }
-        const rep = Object.values(tri).filter((n) => n >= 4).reduce((a, n) => a + n, 0);
+        const runs = []; for (let i = 0; i + 3 <= sw.length; i++) runs.push(sw.slice(i, i + 3).join(' '));
+        const rep = [...tally(runs).values()].filter((n) => n >= 4).reduce((a, n) => a + n, 0);
         if (rep / Math.max(1, sw.length - 2) >= 0.15) add({ category: 'repetitive_content', severity: sev(1), classification: 'potential', title: 'The script leans on repeated phrases', evidence: [`${Math.round((rep / (sw.length - 2)) * 100)}% of three-word runs occur four or more times`], explanation: 'A script padded with repeated phrases reads as filler.', action: 'Vary the wording and remove padding.', confidence: 'low', policy: 'monetization' });
     }
     const fp = fingerprint(script);

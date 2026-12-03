@@ -56,12 +56,12 @@ async function login() {
       const q = new URL(req.url, redirect).searchParams;
       if (!req.url.startsWith('/callback')) { res.writeHead(404); return res.end(); }
       res.writeHead(200, { 'Content-Type': 'text/plain' });
-      if (q.get('state') !== 'live-check' || !q.get('code')) { res.end('Not allowed or wrong state. You can close this tab.'); console.log('FAIL login: Google did not return a code (' + (q.get('error') || 'no code') + ')'); server.close(); return done(); }
+      if (q.get('state') !== 'live-check' || !q.get('code')) { res.end('Not allowed or wrong state. You can close this tab.'); console.log('FAIL login: Google did not return a code (' + String(q.get('error') || 'no code').replace(/[^A-Za-z0-9_ .-]/g, '').slice(0, 80) + ')'); server.close(); return done(); }
       try {
         const body = new URLSearchParams({ code: q.get('code'), client_id: c.clientId, client_secret: c.clientSecret, redirect_uri: redirect, grant_type: 'authorization_code' });
         const r = await fetch(c.tokenUrl, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
         const t = await r.json();
-        if (!r.ok || !t.refresh_token) throw new Error('Google refused the code (' + (t.error || r.status) + ')');
+        if (!r.ok || typeof t.refresh_token !== 'string' || !/^[A-Za-z0-9_./~+-]{10,2048}$/.test(t.refresh_token)) throw new Error('Google refused the code (' + (t.error || r.status) + ')');
         fs.mkdirSync(dir, { recursive: true });
         fs.writeFileSync(tokenFile, JSON.stringify({ refresh_token: t.refresh_token, scope: t.scope, saved: new Date().toISOString() }));
         console.log('PASS login - refresh token saved to ' + tokenFile + ' (not printed). Scopes granted: ' + t.scope);
