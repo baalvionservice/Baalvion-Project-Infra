@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 import { pageMetadata, breadcrumbJsonLd, jsonLdScriptProps } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Pricing',
+  title: 'Pricing in rupees',
   description:
-    'Transparent plans for the Baalvion Global Trade OS — from SME Starter to sovereign-grade enterprise infrastructure. Escrow-secured payments, trade finance, compliance, and logistics, priced to scale.',
+    'Baalvion Trade is free during beta. Planned plans after launch: Free, Exporter ₹2,999, Exporter Pro ₹9,999 and Broker ₹14,999 a month, plus API plans from ₹0. Prices exclude GST.',
   path: '/pricing',
-  keywords: ['Baalvion pricing', 'trade platform pricing', 'trade finance cost', 'escrow pricing', 'enterprise trade plans'],
+  keywords: ['Baalvion Trade pricing', 'export compliance software price India', 'CHA software price', 'HS code API price', 'sanctions screening API price'],
 });
 
 export default function PricingLayout({ children }: { children: React.ReactNode }) {
