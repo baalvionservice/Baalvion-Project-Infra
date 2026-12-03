@@ -58,6 +58,21 @@ The rest of this file is the first-time setup of a server.
        }
    }
    ```
+   `research.baalvion.com` needs one rule more. Google sign-in starts and returns under `/auth-bff/auth/`,
+   and without it the proxy asks the login service for `/v1/auth/auth/…`, which is refused:
+   ```
+   research.baalvion.com {
+       handle_path /auth-bff/auth/* {
+           rewrite * /v1/auth{uri}
+           reverse_proxy AUTH_HOST:3001
+       }
+       handle_path /auth-bff/* {
+           rewrite * /v1/auth{uri}
+           reverse_proxy AUTH_HOST:3001
+       }
+       handle { reverse_proxy 127.0.0.1:3045 }
+   }
+   ```
    After release, sign up six test accounts from two different networks and confirm both can.
    Also set the login service's `FRONTEND_URL` as you intend for reset emails: it is shared by the
    whole platform.
