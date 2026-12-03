@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { pageMetadata, breadcrumbJsonLd, jsonLdScriptProps } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
@@ -13,7 +14,8 @@ export default function ContactLayout({ children }: { children: React.ReactNode 
   return (
     <>
       <script {...jsonLdScriptProps(breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }]))} />
-      {children}
+      {/* The form reads ?topic= with useSearchParams, which needs a Suspense boundary. */}
+      <Suspense>{children}</Suspense>
     </>
   );
 }
