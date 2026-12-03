@@ -3,7 +3,7 @@ const rateLimit = require('../middleware/rateLimit');
 const authMiddleware = require('../middleware/authMiddleware');
 const requireOrganizationAccess = require('../middleware/requireOrganizationAccess');
 const validate = require('../middleware/validate');
-const { requirePermission } = require('../middleware/permissionMiddleware');
+const { requirePermission, requireStaffForUnpaidGrant } = require('../middleware/permissionMiddleware');
 const controller = require('../controller/platformController');
 const privacy = require('../controller/privacyController');
 const enterprise = require('../controller/enterpriseController');
@@ -14,9 +14,6 @@ const schemas = require('../validators/schemas');
 const router = express.Router();
 
 // ─── Public (unauthenticated) endpoints ───────────────────────────────────────
-// Billing webhook authenticity is established by gateway signature verification,
-// NOT by a user session — it must bypass auth. Registered before the guard.
-router.route('/billing/webhook').post(controller.billingWebhook);
 // Internal fulfillment callback from the JVM PSP gateway (server-to-server). Bypasses
 // the user-session guard; authenticity is the shared internal secret (checked inside).
 // A strict per-IP limiter sits in front so a leaked-secret holder can't hammer activations
@@ -127,12 +124,12 @@ router.route('/billing/plans').get(requirePermission('billing:view'), controller
 router.route('/billing/invoices').get(requirePermission('billing:view'), controller.getInvoices);
 router.route('/billing/invoices/:id').get(requirePermission('billing:view'), controller.getInvoice);
 router.route('/billing/invoices/:id/document').get(requirePermission('billing:view'), controller.getInvoiceDocument);
-router.route('/billing/change-plan').post(requirePermission('billing:update'), validate(schemas.planChangeSchema), controller.changePlan);
-router.route('/billing/activate').post(requirePermission('billing:update'), validate(schemas.activateSchema), controller.activatePlan);
+router.route('/billing/change-plan').post(requirePermission('billing:update'), requireStaffForUnpaidGrant, validate(schemas.planChangeSchema), controller.changePlan);
+router.route('/billing/activate').post(requirePermission('billing:update'), requireStaffForUnpaidGrant, validate(schemas.activateSchema), controller.activatePlan);
 router.route('/billing/orders').post(requirePermission('billing:update'), validate(schemas.orderSchema), controller.createOrder);
 router.route('/billing/credit')
     .get(requirePermission('billing:view'), controller.getCredit)
-    .post(requirePermission('billing:update'), validate(schemas.creditPurchaseSchema), controller.buyCredit);
+    .post(requirePermission('billing:update'), requireStaffForUnpaidGrant, validate(schemas.creditPurchaseSchema), controller.buyCredit);
 router.route('/billing/payment-methods')
     .get(requirePermission('billing:view'), controller.getPaymentMethods)
     .post(requirePermission('billing:update'), validate(schemas.paymentMethodSchema), controller.addPaymentMethod);
