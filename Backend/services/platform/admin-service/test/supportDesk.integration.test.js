@@ -145,6 +145,15 @@ T('identity: account ids are what auth-service issues (integers), end to end', a
     await rejects(svc.getCustomerTimeline(admin, 'abc'), 'NOT_FOUND', 404);
 });
 
+T('input: address checks accept real shapes and stay fast on hostile ones', async () => {
+    const { looksLikeEmail } = require('../utils/emailShape');
+    for (const ok of ['a@b.co', 'first.last+tag@sub.example.org', "o'neil@x.io"]) assert.equal(looksLikeEmail(ok), true, ok);
+    for (const bad of ['', 'a@b', 'a b@c.de', 'a@@b.co', 'a@b..co', 'a@.co', '<a@b.co>', null]) assert.equal(looksLikeEmail(bad), false, String(bad));
+    const t0 = Date.now();
+    looksLikeEmail('a@' + '!.'.repeat(100000));
+    assert.ok(Date.now() - t0 < 200);
+});
+
 // ─────────────────────────────── domain identification ───────────────────────────────
 T('domain: ticket is filed under the brand of the request ORIGIN, never a body field', async () => {
     const r = await intake.createPublicTicket(req('a.test', { name: 'x', email: newEmail(), subject: 's', message: 'm', siteHost: 'b.test', siteId: 'site-b' }));

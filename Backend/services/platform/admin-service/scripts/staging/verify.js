@@ -28,6 +28,7 @@ const APPDIR = '/app/Backend/services/platform/admin-service';
 const NET = 'bvstg-net';
 const NAMES = ['bvstg-client', 'bvstg-caddy', 'bvstg-app', 'bvstg-fake', 'bvstg-redis', 'bvstg-pg'];
 const PORT = 15443;
+let CA = null; // the rig proxy's own root certificate, read from its container once it has started
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'bvstg-'));
 const rand = () => crypto.randomBytes(24).toString('hex');
 const SECRET = { su: rand(), owner: rand(), runtime: rand(), app: rand(), token: rand(), inbound: rand() };
@@ -95,7 +96,7 @@ function jwt(claims = {}, { alg = 'RS256', key = keys.privateKey } = {}) {
 function http(method, host, p, { headers = {}, body, raw } = {}) {
     return new Promise((resolve, reject) => {
         const data = raw !== undefined ? raw : body === undefined ? null : JSON.stringify(body);
-        const r = https.request({ host: '127.0.0.1', port: PORT, servername: host, method, path: p, rejectUnauthorized: false, // local rig: Caddy's own throwaway CA
+        const r = https.request({ host: '127.0.0.1', port: PORT, servername: host, method, path: p, ca: CA || undefined,
             headers: { Host: host, ...(data !== null ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data) } : {}), ...headers } }, (res) => {
             let text = '';
             res.setEncoding('utf8');
@@ -125,7 +126,7 @@ const https=require('https');
 const one=(i)=>new Promise((res)=>{const body=JSON.stringify({name:'n',email:'rl'+i+'-'+Date.now()+'@customer.invalid',subject:'s',message:'m'});
 const h={Host:'admin.baalvion.com',Origin:'https://${domain}','Content-Type':'application/json','Content-Length':Buffer.byteLength(body)};
 ${spoof ? "h['X-Forwarded-For']='203.0.113.'+i;h['X-Real-IP']='203.0.113.'+i;" : ''}
-const r=https.request({host:'bvstg-caddy',port:443,servername:'admin.baalvion.com',method:'POST',path:'${BFF}/support/public/tickets',rejectUnauthorized:false,headers:h},(s)=>{s.resume();s.on('end',()=>res(s.statusCode))});r.on('error',(e)=>res(e.message));r.end(body);});
+const r=https.request({host:'bvstg-caddy',port:443,servername:'admin.baalvion.com',method:'POST',path:'${BFF}/support/public/tickets',ca:${JSON.stringify(CA)},headers:h},(s)=>{s.resume();s.on('end',()=>res(s.statusCode))});r.on('error',(e)=>res(e.message));r.end(body);});
 (async()=>{const out=[];for(let i=1;i<=${count};i++)out.push(await one(i));console.log(JSON.stringify(out));})();`;
     return JSON.parse(docker(['run', '--rm', '--network', NET, '--entrypoint', 'node', IMAGE, '-e', code]).trim());
 }
@@ -278,7 +279,13 @@ INSERT INTO admin.support_messages (ticket_id, author_type, body) SELECT id, 'cu
     docker(['create', '--name', 'bvstg-caddy', '--network', NET, '-p', `127.0.0.1:${PORT}:443`, 'caddy:2-alpine']);
     docker(['cp', path.join(TMP, 'Caddyfile'), 'bvstg-caddy:/etc/caddy/Caddyfile']);
     docker(['start', 'bvstg-caddy']);
-    for (let i = 0; i < 60; i++) { try { if ((await staff('GET', '/support/me')).status === 401) break; } catch { /* starting */ } await sleep(500); }
+    for (let i = 0; i < 60; i++) {
+        try {
+            CA = CA || docker(['exec', 'bvstg-caddy', 'cat', '/data/caddy/pki/authorities/local/root.crt']);
+            if ((await staff('GET', '/support/me')).status === 401) break;
+        } catch { /* starting */ }
+        await sleep(500);
+    }
 
     head('API authentication (through the repository Caddy route)');
     const ids = { platform: '101', agentA: '102', agentB: '103', readonly: '104', nobody: '105' }; // integer account ids, as auth-service issues

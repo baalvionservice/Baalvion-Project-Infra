@@ -14,12 +14,12 @@ const { AppError } = require('../utils/errors');
 const svc = require('./supportService');
 const access = require('./supportAccess');
 
-const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+const { looksLikeEmail } = require('../utils/emailShape');
 const hash = (e) => crypto.createHash('sha256').update(String(e)).digest('hex').slice(0, 16);
 
 function normalise(email) {
     const e = svc.normEmail(email);
-    if (!EMAIL_RE.test(e)) throw new AppError('VALIDATION_ERROR', 'A valid customer email is required', 400);
+    if (!looksLikeEmail(e)) throw new AppError('VALIDATION_ERROR', 'A valid customer email is required', 400);
     return e;
 }
 

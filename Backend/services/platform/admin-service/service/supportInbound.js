@@ -33,9 +33,11 @@ function checkSecret(header) {
 }
 
 const addr = (v) => {
-    const raw = typeof v === 'string' ? v : (v && v.email) || '';
-    const m = String(raw).match(/<([^>]+)>/);
-    return String(m ? m[1] : raw).trim().toLowerCase();
+    const raw = String(typeof v === 'string' ? v : (v && v.email) || '').slice(0, 1000);
+    // "Name <a@b>" -> a@b. Plain index search: a pattern here backtracks on a run of "<".
+    const open = raw.indexOf('<');
+    const close = open < 0 ? -1 : raw.indexOf('>', open + 1);
+    return (close > open + 1 ? raw.slice(open + 1, close) : raw).trim().toLowerCase();
 };
 const cleanId = (v) => String(v || '').trim().replace(/^<|>$/g, '');
 // Outbound ids are stored by their local part: SES returns the bare id, while the Message-ID

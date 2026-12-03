@@ -115,7 +115,7 @@ function normalizeSla(input) {
     return Object.keys(out).length ? out : null;
 }
 
-const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+const { looksLikeEmail } = require('../utils/emailShape');
 
 async function updateSettings(siteId, patch, actorId) {
     const s = sites().siteById(siteId);
@@ -130,7 +130,7 @@ async function updateSettings(siteId, patch, actorId) {
     };
     if (patch.supportEmail !== undefined) {
         const e = patch.supportEmail == null ? '' : String(patch.supportEmail).trim().toLowerCase();
-        if (e && !EMAIL_RE.test(e)) throw new AppError('VALIDATION_ERROR', 'supportEmail is not a valid address', 400);
+        if (e && !looksLikeEmail(e)) throw new AppError('VALIDATION_ERROR', 'supportEmail is not a valid address', 400);
         next.supportEmail = e || null;
     }
     if (patch.slaHours !== undefined) next.slaHours = normalizeSla(patch.slaHours);

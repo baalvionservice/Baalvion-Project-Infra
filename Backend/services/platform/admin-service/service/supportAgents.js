@@ -17,7 +17,7 @@ const svc = require('./supportService');
 const access = require('./supportAccess');
 const sitesSvc = require('./supportSites');
 
-const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+const { looksLikeEmail } = require('../utils/emailShape');
 
 function serialize(a) {
     return {
@@ -77,7 +77,7 @@ async function upsertAgent(acc, input, ipAddress) {
             [user] = await q('SELECT id, email, full_name FROM auth.users WHERE id::text = $1', [String(input.userId)]);
         } else {
             const email = String(input.email || '').trim().toLowerCase();
-            if (!EMAIL_RE.test(email)) throw new AppError('VALIDATION_ERROR', 'A valid email or userId is required', 400);
+            if (!looksLikeEmail(email)) throw new AppError('VALIDATION_ERROR', 'A valid email or userId is required', 400);
             [user] = await q('SELECT id, email, full_name FROM auth.users WHERE lower(email) = $1', [email]);
         }
         if (!user) throw new AppError('NOT_FOUND', 'No account exists for that person. Invite them first (see docs/support/FIRST_SUPPORT_EMPLOYEE.md), then grant support access.', 404);

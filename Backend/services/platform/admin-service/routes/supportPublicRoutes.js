@@ -27,9 +27,9 @@ const limiter = (max) => rateLimit({
     message: { success: false, error: { code: 'RATE_LIMITED', message: 'Too many requests — please try again shortly' } },
 });
 
-// The embeddable form. A plain <script> tag is a no-cors load, so helmet's default
+// The embeddable form (rate limited: it reads from disk). A plain <script> tag is a no-cors load, so helmet's default
 // Cross-Origin-Resource-Policy: same-origin would block it on every other site.
-router.get('/widget.js', (req, res) => {
+router.get('/widget.js', limiter(300), (req, res) => {
     res.set('Cross-Origin-Resource-Policy', 'cross-origin').set('Cache-Control', 'public, max-age=300');
     res.type('application/javascript').sendFile(path.join(__dirname, '..', 'public', 'support-widget.js'));
 });
