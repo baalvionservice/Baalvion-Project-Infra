@@ -14,7 +14,8 @@ const crypto = require('crypto');
 const { Money } = require('@baalvion/money');
 
 const SITE_SLUG = process.env.PAYMENT_SITE_SLUG || 'control-the-market';
-const CMS_BASE_URL = process.env.CMS_BASE_URL || '';            // e.g. http://cms-service:3011/api/v1
+// Accepts the CMS address with or without the /api/v1 suffix (deployments set it both ways).
+const CMS_BASE_URL = (process.env.CMS_BASE_URL || '').replace(/\/+$/, '').replace(/(\/api\/v1)?$/, process.env.CMS_BASE_URL ? '/api/v1' : '');
 const INTERNAL_SECRET = process.env.INTERNAL_SERVICE_SECRET || '';
 const VAULT_TTL_MS = 60_000;
 const CASHFREE_API_VERSION = '2023-08-01';
