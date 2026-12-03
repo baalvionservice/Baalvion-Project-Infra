@@ -9,7 +9,11 @@ const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
 const { handler, invalid, notFound, idOf } = require('../utils/handler');
 
-const currency = z.enum(['INR', 'USD', 'EUR', 'GBP']);
+const { CURRENCIES, digitsOf } = require('../service/currencies');
+
+const currency = z.enum(CURRENCIES);
+/** "with at most 2 decimals", or "in whole numbers" for currencies such as JPY. */
+const decimalsRule = (code) => (digitsOf(code) === 0 ? `in whole numbers for ${code}` : `with at most ${digitsOf(code)} decimals for ${code}`);
 const conflict = (message) => new AppError('CONFLICT', message, 409);
 const bad = (message) => new AppError('VALIDATION_ERROR', message, 400);
 const parse = (schema, value) => {
@@ -33,8 +37,8 @@ const entrySchema = z.object({
 });
 
 const buildEntry = (data, userId) => {
-    const gross = toMinor(data.gross);
-    if (!gross) throw bad('Amount must be a non-zero number with at most two decimals');
+    const gross = toMinor(data.gross, data.currency);
+    if (!gross) throw bad(`Amount must be a non-zero number ${decimalsRule(data.currency)}`);
     // Only a correction may take money away.
     if (gross < 0 && data.source !== 'adjustment') throw bad('Use an adjustment for a negative amount');
     const bps = Math.round(data.commission_percent * 100);
@@ -112,8 +116,8 @@ exports.importRevenue = handler(async (req, res) => {
     lines.forEach((line, index) => {
         const [externalId, amount, extra] = line.split(',').map((s) => s.trim());
         const channel = byId.get(externalId);
-        const gross = toMinor(amount);
-        if (extra !== undefined || !gross || gross < 0) problems.push(`Line ${index + 1}: expected "channel id,amount"`);
+        const gross = toMinor(amount, data.currency);
+        if (extra !== undefined || !gross || gross < 0) problems.push(`Line ${index + 1}: expected "channel id,amount" ${decimalsRule(data.currency)}`);
         else if (!channel) problems.push(`Line ${index + 1}: ${externalId} is not a linked channel`);
         else if (seen.has(externalId)) problems.push(`Line ${index + 1}: ${externalId} appears twice`);
         else {
@@ -166,17 +170,24 @@ const receiptSchema = z.object({
 exports.reconcile = reconcile;
 exports.CURRENCIES = currency.options;
 
+/** Currencies that have any earnings or receipts. With dozens supported, screens only look at the ones in use. */
+const currenciesInUse = async () => {
+    const [rows] = await db.sequelize.query('SELECT currency FROM brand.media_earnings GROUP BY currency UNION SELECT currency FROM brand.media_receipts GROUP BY currency');
+    return rows.map((r) => r.currency).filter((c) => currency.options.includes(c)).sort();
+};
+exports.currenciesInUse = currenciesInUse;
+
 exports.receipts = handler(async (req, res) => {
-    const all = await Promise.all(currency.options.map((c) => reconcile(c)));
+    const all = await Promise.all((await currenciesInUse()).map((c) => reconcile(c)));
     const rows = all.flat().sort((a, b) => b.period.localeCompare(a.period));
     return sendSuccess(req, res, rows.map((r, index) => ({ id: index + 1, ...r })));
 });
 
 exports.addReceipt = handler(async (req, res) => {
     const data = parse(receiptSchema, req.body);
-    const amount = toMinor(data.amount);
-    if (!amount || amount < 0) throw bad('Enter the amount received, with at most two decimals');
-    const bankAmount = data.bank_amount ? toMinor(data.bank_amount) : null;
+    const amount = toMinor(data.amount, data.currency);
+    if (!amount || amount < 0) throw bad(`Enter the amount received, ${decimalsRule(data.currency)}`);
+    const bankAmount = data.bank_amount && data.bank_currency ? toMinor(data.bank_amount, data.bank_currency) : null;
     if (data.bank_amount && (!bankAmount || bankAmount < 0 || !data.bank_currency)) throw bad('Give the bank amount together with its currency');
     if (await db.MediaReceipt.findOne({ where: { bank_reference: data.bank_reference } })) throw conflict('That bank reference is already recorded');
     const row = await db.sequelize.transaction(async (t) => {

@@ -82,3 +82,39 @@ test('the summary only groups by known columns', async () => {
     const { body } = await run(creators.summary, { auth: { userId: '1' }, query: { by: 'country' } });
     assert.deepStrictEqual(body.data, [{ key: 'IN', count: 1200 }, { key: 'US', count: 40 }]);
 });
+
+test('amounts follow each currency\'s decimal places', () => {
+    const { toMinor, fitsCurrency } = require('../service/money');
+    assert.strictEqual(toMinor('1234.5', 'USD'), 123450);
+    assert.strictEqual(toMinor('1234', 'JPY'), 1234);
+    assert.strictEqual(toMinor('1234.5', 'JPY'), null);
+    assert.strictEqual(toMinor('1234.', 'JPY'), null);
+    assert.strictEqual(toMinor('25000000', 'VND'), 25000000);
+    assert.strictEqual(toMinor('1.234', 'EUR'), null);
+    assert.strictEqual(toMinor('0.29'), 29);
+    assert.strictEqual(toMinor('99999999999999.99', 'USD'), null, 'too large to stay exact');
+    assert.ok(fitsCurrency(1500, 'JPY') && !fitsCurrency(1500.5, 'JPY') && fitsCurrency(19.99, 'USD') && !fitsCurrency(19.999, 'USD'));
+});
+
+// We store ISO 4217 minor units. Browsers show a few currencies without decimals even though ISO
+// gives them two, so screens must take decimals from GET /media/currencies, never from the browser.
+// This test notices if that list of differences changes.
+test('only the known currencies differ from how browsers show decimals', () => {
+    const { DIGITS } = require('../service/currencies');
+    const differ = Object.entries(DIGITS).filter(([code, digits]) =>
+        new Intl.NumberFormat('en', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits !== digits).map(([code]) => code);
+    assert.deepStrictEqual(differ.sort(), ['COP', 'HUF', 'IDR', 'PKR']);
+});
+
+test('the admin panel and creator studio use the same currency list as the server', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const { DIGITS } = require('../service/currencies');
+    const root = path.join(__dirname, '../../../../../Frontend');
+    for (const file of ['media-admin.baalvion.com/src/lib/currencies.ts', 'media.baalvion.com/src/components/media/currencies.ts']) {
+        const text = fs.readFileSync(path.join(root, file), 'utf8');
+        const block = text.match(/CURRENCY_DIGITS[^{]*\{([^}]*)\}/)[1];
+        const copy = Object.fromEntries([...block.matchAll(/([A-Z]{3}):\s*(\d)/g)].map((m) => [m[1], Number(m[2])]));
+        assert.deepStrictEqual(copy, DIGITS, file);
+    }
+});

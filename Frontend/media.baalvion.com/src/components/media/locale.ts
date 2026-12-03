@@ -1,3 +1,5 @@
+import { CURRENCIES, formatMinor } from './currencies';
+
 // Countries, time zones, languages and money for creators in every country. Names come from the
 // browser's own Intl data, so each creator reads them in their own language.
 
@@ -18,8 +20,8 @@ export const LANGUAGES = [
   'ru', 'uk', 'ar', 'fa', 'he', 'id', 'ms', 'fil', 'th', 'vi', 'zh-Hans', 'zh-Hant', 'ja', 'ko', 'sw', 'yo', 'ha', 'am',
 ];
 
-/** Currencies we can record earnings and pay out in today (the server's list). */
-export const PAYOUT_CURRENCIES = ['INR', 'USD', 'EUR', 'GBP'];
+/** Currencies we can record earnings and pay out in (the server's list, with decimal places). */
+export const PAYOUT_CURRENCIES = CURRENCIES;
 
 const displayNames = (type: 'region' | 'language' | 'currency', locale?: string) => {
   try {
@@ -78,14 +80,9 @@ export function guessLanguage() {
   return LANGUAGES.includes(base) ? base : 'en';
 }
 
-/** "1234.5 USD" written the way the reader expects: "$1,234.50", "₹1,234.50", "1.234,50 €". */
+/** Minor units written the way the reader expects: "$1,234.50", "₹1,234.50", "¥1,234". Decimals follow the currency. */
 export function formatMoney(minor: number | string, currency: string, locale?: string) {
-  const amount = Number(minor) / 100;
-  try {
-    return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(amount);
-  } catch {
-    return `${currency} ${amount.toFixed(2)}`;
-  }
+  return formatMinor(minor, currency, { locale });
 }
 
 /** A moment shown in the creator's own time zone, with the zone named so nobody guesses. */

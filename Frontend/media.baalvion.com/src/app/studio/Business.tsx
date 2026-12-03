@@ -4,13 +4,14 @@ import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from
 import { action, apiMessage, card, downloadCsv, field, money, words } from '@/components/media/dashboard';
 import { baalvion } from '@/lib/baalvion';
 import { formatWhen } from '@/components/media/locale';
+import { minorToPlain } from '@/components/media/currencies';
 
 type Row = Record<string, any> & { id: number };
 
 const downloadStatement = (rows: Row[]) =>
   downloadCsv('baalvion-media-statement.csv', [
     ['Reference', 'Source', 'Currency', 'Gross', 'Commission', 'Net', 'Paid'],
-    ...rows.map((e) => [e.reference, e.source, e.currency, (e.gross_minor / 100).toFixed(2), (e.commission_minor / 100).toFixed(2), (e.net_minor / 100).toFixed(2), e.paid ? 'yes' : 'no']),
+    ...rows.map((e) => [e.reference, e.source, e.currency, minorToPlain(e.gross_minor, e.currency), minorToPlain(e.commission_minor, e.currency), minorToPlain(e.net_minor, e.currency), e.paid ? 'yes' : 'no']),
   ]);
 
 function Section({ title, path, empty, children }: { title: string; path: string; empty: string; children: (rows: Row[], run: (request: () => Promise<unknown>) => Promise<boolean>) => ReactNode }) {

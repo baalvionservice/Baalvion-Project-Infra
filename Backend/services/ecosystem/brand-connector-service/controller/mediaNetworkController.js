@@ -3,7 +3,7 @@
 // only if the role may already see those records elsewhere.
 const { Op, fn, col, literal } = require('sequelize');
 const db = require('../models');
-const { reconcile, CURRENCIES } = require('./mediaFinanceController');
+const { reconcile, currenciesInUse } = require('./mediaFinanceController');
 const { sendSuccess } = require('../utils/response');
 const { handler } = require('../utils/handler');
 
@@ -79,7 +79,7 @@ exports.overview = handler(async (req, res) => {
     const can = (permission) => req.staff.permissions.includes(permission);
     const data = {};
     if (can('finance.read')) {
-        data.money = (await Promise.all(CURRENCIES.map(money))).filter(Boolean);
+        data.money = (await Promise.all((await currenciesInUse()).map(money))).filter(Boolean);
         data.batches_to_approve = await db.MediaPayoutBatch.count({ where: { status: 'prepared' } });
     }
     if (can('network.read')) data.channels = await channelCounts();

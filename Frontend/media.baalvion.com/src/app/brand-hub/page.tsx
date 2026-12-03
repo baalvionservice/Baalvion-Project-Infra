@@ -1,5 +1,6 @@
 'use client';
 
+import { CURRENCIES } from '@/components/media/currencies';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Deliverables } from '@/components/media/Deliverables';
 import { Messages } from '@/components/media/Messages';
@@ -146,7 +147,7 @@ export default function BrandHubPage() {
                 ))}
                 <div className="grid gap-4 sm:grid-cols-3">
                   <label>Total budget<input name="budget" type="number" required min="1" step="0.01" className={field} /></label>
-                  <label>Currency<select name="currency" className={field}>{['INR', 'USD', 'EUR', 'GBP'].map((c) => <option key={c}>{c}</option>)}</select></label>
+                  <label>Currency<select name="currency" className={field}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select></label>
                   <label>Deadline<input name="deadline" type="date" required min={new Date().toISOString().slice(0, 10)} className={field} /></label>
                 </div>
                 <button className={action}>Send for review</button>

@@ -1,3 +1,4 @@
+import { digitsOf } from './currencies';
 export interface Enquiry {
   id: number;
   type: 'membership' | 'contact' | 'service';
@@ -331,5 +332,6 @@ export const fetchData = <T = any>(path: string): Promise<T> => authorised(`/bra
 export const sendData = <T = any>(method: 'POST' | 'PATCH', path: string, body: object): Promise<T> =>
   authorised(`/brand-bff/media/staff/${path}`, { method, body: JSON.stringify(body) });
 
+/** Minor units with the currency code first: "USD 1,234.50", "JPY 1,234". Decimals follow the currency. */
 export const money = (minor: number | string, currency: string) =>
-  `${currency} ${(Number(minor) / 100).toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
+  `${currency} ${(Number(minor) / 10 ** digitsOf(currency)).toLocaleString(undefined, { minimumFractionDigits: digitsOf(currency), maximumFractionDigits: digitsOf(currency) })}`;

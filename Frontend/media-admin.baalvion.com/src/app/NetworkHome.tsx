@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { fetchData, type Me } from '@/lib/api';
+import { formatMinor } from '@/lib/currencies';
 import type { View } from '@/lib/nav';
 import { Icon } from './ui/icons';
 import { Alert, Badge, Empty, Loading, PageHeader, Segmented, title } from './ui/kit';
@@ -23,8 +24,7 @@ interface Network {
   creators_in_screening?: number;
 }
 
-const amount = (minor: number, currency: string, compact = false) =>
-  new Intl.NumberFormat(undefined, { style: 'currency', currency, ...(compact ? { notation: 'compact', maximumFractionDigits: 1 } : {}) }).format(minor / 100);
+const amount = (minor: number, currency: string, compact = false) => formatMinor(minor, currency, { compact });
 const monthName = (period: string, long = false) =>
   new Date(`${period}-15T00:00:00`).toLocaleDateString(undefined, long ? { month: 'long', year: 'numeric' } : { month: 'short' });
 
