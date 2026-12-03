@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
@@ -10,14 +10,24 @@ import { Breadcrumbs } from "@/components/ui/breadcrumb";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+const noSubscribe = () => () => {};
+
+// Dates here are plain calendar days, so they are read and printed in UTC: otherwise the server and
+// the visitor's timezone disagree about which day it is.
+const formatDay = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-US', { month: 'long', day: '2-digit', year: 'numeric', timeZone: 'UTC' });
+
 const shiftMonth = (iso: string, delta: number) => {
-  const d = new Date(`${iso}T00:00:00`);
-  d.setMonth(d.getMonth() + delta);
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCMonth(d.getUTCMonth() + delta);
   return d.toISOString().slice(0, 10);
 };
 
 export function CalendarClient({ events }: { events: ClubEvent[] }) {
-  const [selectedDate, setSelectedDate] = useState<string>(today());
+  // Empty on the server and during hydration; the visitor's real "today" is applied right after.
+  const todayIso = useSyncExternalStore(noSubscribe, today, () => "");
+  const [pickedDate, setSelectedDate] = useState<string | null>(null);
+  const selectedDate = pickedDate ?? todayIso;
   const [selectedVenue, setSelectedVenue] = useState<string>("ALL");
 
   // Get unique venues for the dropdown
@@ -92,7 +102,7 @@ export function CalendarClient({ events }: { events: ClubEvent[] }) {
               <ChevronLeft className="w-8 h-8" />
             </button>
             <h2 className="text-xl font-bold text-[#111]">
-              {new Date(selectedDate).toLocaleDateString('en-US', { month: 'long', day: '2-digit', year: 'numeric' })}
+              {selectedDate ? formatDay(selectedDate) : "Upcoming events"}
             </h2>
             <button onClick={() => setSelectedDate(shiftMonth(selectedDate, 1))} aria-label="Next month" className="text-[#555] hover:text-[#ed6c2a] transition-colors">
               <ChevronRight className="w-8 h-8" />
@@ -129,7 +139,7 @@ export function CalendarClient({ events }: { events: ClubEvent[] }) {
 
                   {/* Date */}
                   <div className="text-[12px] text-gray-500 mb-4 font-semibold">
-                    {new Date(event.date).toLocaleDateString('en-US', { month: 'long', day: '2-digit', year: 'numeric' })}
+                    {formatDay(event.date)}
                   </div>
 
                   {/* CTA Button */}

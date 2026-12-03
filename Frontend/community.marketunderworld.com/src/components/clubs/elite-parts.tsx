@@ -1,5 +1,6 @@
 "use client"
 
+import { useAuth } from "@/context/auth-context"
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { useToast } from "@/hooks/use-toast"
@@ -63,7 +64,11 @@ export function JoinDialog({ party, onClose, onDone }: { party: { id: string; ho
 
 export function MyJoins({ refreshKey }: { refreshKey: number }) {
   const [items, setItems] = useState<EliteJoin[]>([])
-  const load = useCallback(() => { elite.myJoins().then((r) => setItems(r.items)).catch(() => setItems([])) }, [])
+  const { user } = useAuth()
+  const load = useCallback(() => {
+    if (!user) return
+    elite.myJoins().then((r) => setItems(r.items)).catch(() => setItems([]))
+  }, [user])
   useEffect(load, [load, refreshKey])
   if (items.length === 0) return null
   return (
