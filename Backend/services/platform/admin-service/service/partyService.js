@@ -14,6 +14,7 @@
  * Ambiguous cases are never guessed. They go to a review queue, because a wrong merge joins two
  * people's payment history and entitlements and is very hard to unpick.
  */
+const { selfProvisionEnabled } = require('../utils/selfProvision');
 const crypto = require('crypto');
 const { resolveParty, normalizeEmail } = require('@baalvion/party');
 
@@ -56,6 +57,7 @@ CREATE INDEX IF NOT EXISTS idx_party_review_open ON admin.party_review_queue (cr
 
 let schemaReady = null;
 function ensureSchema() {
+    if (!selfProvisionEnabled()) return Promise.resolve(); // restricted role: provisioned by the owner
     if (!schemaReady) {
         schemaReady = db().sequelize.query(DDL).catch((err) => { schemaReady = null; throw err; });
     }

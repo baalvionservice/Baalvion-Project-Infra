@@ -22,6 +22,7 @@
 // Mirrors adminService.js conventions: raw Sequelize via db.sequelize.query, bind
 // params only, AppError + logger from utils. No mutations, so no audit writes.
 
+const { selfProvisionEnabled } = require('../utils/selfProvision');
 const { AppError } = require('../utils/errors');
 const logger       = require('../utils/logger');
 
@@ -39,6 +40,7 @@ function getDb() {
 // (the live query result is authoritative; the cache is a best-effort accelerator).
 let _schemaReady;
 function ensureSchema() {
+    if (!selfProvisionEnabled()) return Promise.resolve(); // restricted role: provisioned by the owner
     if (_schemaReady) return _schemaReady;
     const db = getDb();
     _schemaReady = db.sequelize
