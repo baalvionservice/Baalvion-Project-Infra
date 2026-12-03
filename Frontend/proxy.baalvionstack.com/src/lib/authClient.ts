@@ -37,6 +37,13 @@ export interface RegisterResult extends AuthTokens {
   requiresPayment: boolean;
 }
 
+/** Runs `work` in one tab at a time. A refresh token is single-use: two tabs renewing at the same
+ *  moment would look like theft to the auth service, which then signs every tab out. */
+function oneTabAtATime<T>(work: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
+  return locks ? (locks.request('baalvion-session-refresh', work) as Promise<T>) : work();
+}
+
 async function post<T>(path: string, body: object, token?: string): Promise<T> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (token) headers['Authorization'] = `Bearer ${token}`;
@@ -138,7 +145,7 @@ export const authClient = {
 
   // Cookie-based refresh (no body): the httpOnly refresh cookie is presented automatically.
   refresh: async (): Promise<{ accessToken: string }> => {
-    const data = await post<Record<string, unknown>>('/refresh', {});
+    const data = await oneTabAtATime(() => post<Record<string, unknown>>('/refresh', {}));
     return { accessToken: String(data.accessToken ?? data.token ?? '') };
   },
 
