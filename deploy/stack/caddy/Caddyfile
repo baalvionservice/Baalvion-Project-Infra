@@ -546,3 +546,7 @@ mining.baalvion.com {
 		reverse_proxy app-mining-web:3028
 	}
 }
+
+www.proxy.baalvionstack.com {
+	redir https://proxy.baalvionstack.com{uri} permanent
+}
