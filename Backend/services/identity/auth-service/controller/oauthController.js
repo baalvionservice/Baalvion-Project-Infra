@@ -52,19 +52,21 @@ function succeed(res, returnTo, base = APP_URL) {
 
 module.exports = {
   // Which sign-in buttons a site should show.
-  providers: async (_req, res) => {
-    res.json({ success: true, data: { google: await oauth.isConfigured('google').catch(() => false) } });
+  providers: async (req, res) => {
+    const app = oauth.knownApp(req.query && req.query.app);
+    const has = (p) => oauth.isConfigured(p, app).catch(() => false);
+    res.json({ success: true, data: { google: await has('google'), facebook: await has('facebook') } });
   },
 
   start: async (req, res) => {
     const returnTo = safePath(req.query.returnTo);
     // Only a listed site is ever returned to; anything else falls back to the default one.
-    const app = oauth.gatewayApp(req.query.app);
+    const app = oauth.knownApp(req.query.app);
     const base = app || APP_URL;
     try {
       const provider = String(req.params.provider || '').toLowerCase();
       if (!oauth.isSupportedProvider(provider)) return fail(res, returnTo, 'unsupported_provider', base);
-      if (!(await oauth.isConfigured(provider))) return fail(res, returnTo, 'provider_not_configured', base);
+      if (!(await oauth.isConfigured(provider, app))) return fail(res, returnTo, 'provider_not_configured', base);
 
       const nonce = crypto.randomBytes(24).toString('hex');
       const pkce = oauth.createPkce();
@@ -99,7 +101,7 @@ module.exports = {
       res.clearCookie(TX_COOKIE, { path: '/' });
       if (tx && tx.returnTo) returnTo = safePath(tx.returnTo);
       // Checked again: the cookie came back from the browser.
-      const app = oauth.gatewayApp(tx && tx.app);
+      const app = oauth.knownApp(tx && tx.app);
       base = app || APP_URL;
 
       if (req.query.error) return fail(res, returnTo, 'provider_denied', base);

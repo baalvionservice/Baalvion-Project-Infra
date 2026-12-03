@@ -162,6 +162,12 @@ module.exports = {
         // Further sites that sign in through the auth-gateway, as exact origins, e.g.
         // https://ai.baalvion.com. A site not listed here cannot be returned to.
         gatewayAppOrigins: String(process.env.OAUTH_GATEWAY_APP_ORIGINS || '').split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean),
+        // Sites with their OWN provider keys, as "origin=website-slug" pairs. Their keys come only
+        // from that website's entry in the admin panel, and are never lent to another site.
+        siteApps: new Map(String(process.env.OAUTH_SITE_APPS
+            || 'https://proxy.baalvionstack.com=proxy-baalvionstack,https://research.baalvion.com=research')
+            .split(',').map((pair) => pair.split('=').map((s) => s.trim().replace(/\/$/, '')))
+            .filter(([origin, slug]) => origin && slug)),
         google: {
             clientId: process.env.GOOGLE_OAUTH_CLIENT_ID || '',
             clientSecret: process.env.GOOGLE_OAUTH_CLIENT_SECRET || '',

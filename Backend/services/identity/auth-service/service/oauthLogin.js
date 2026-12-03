@@ -29,9 +29,12 @@ const envClientFor = (p) =>
   : p === 'discord' ? config.oauth.discord
   : null;
 
-async function resolveClient(provider) {
+const siteSlugFor = (app) => (typeof app === 'string' ? config.oauth.siteApps.get(app) || null : null);
+
+async function resolveClient(provider, app) {
+  const slug = siteSlugFor(app);
   try {
-    const entry = await vault.getProvider(VAULT_PROVIDER[provider]);
+    const entry = slug ? await vault.getProvider(VAULT_PROVIDER[provider], slug) : await vault.getProvider(VAULT_PROVIDER[provider]);
     if (entry && entry.enabled !== false) {
       const clientId = (entry.config && entry.config.clientId) || (entry.secrets && entry.secrets.clientId);
       const clientSecret = entry.secrets && entry.secrets.clientSecret;
@@ -40,28 +43,34 @@ async function resolveClient(provider) {
   } catch {
     /* vault unavailable → env fallback */
   }
+  // A site with its own keys never borrows the shared ones.
+  if (slug) return null;
   const c = envClientFor(provider);
   return c && c.clientId && c.clientSecret ? { clientId: c.clientId, clientSecret: c.clientSecret } : null;
 }
 
-async function isConfigured(provider) {
-  return !!(await resolveClient(provider));
+async function isConfigured(provider, app) {
+  return !!(await resolveClient(provider, app));
 }
 
 // `app` is a gateway site from the allow-list; its callback goes through the gateway's /auth routes.
 const gatewayApp = (app) => (typeof app === 'string' && config.oauth.gatewayAppOrigins.includes(app) ? app : null);
-const redirectUri = (provider, app) => (gatewayApp(app)
-  ? `${app}/auth-bff/auth/oauth/${provider}/callback`
-  : `${String(config.oauth.publicBaseUrl).replace(/\/$/, '')}/auth-bff/oauth/${provider}/callback`);
+// A site that may be named in ?app= and returned to.
+const knownApp = (app) => gatewayApp(app) || (siteSlugFor(app) ? app : null);
+const redirectUri = (provider, app) => {
+  if (gatewayApp(app)) return `${app}/auth-bff/auth/oauth/${provider}/callback`;
+  const base = siteSlugFor(app) ? app : String(config.oauth.publicBaseUrl).replace(/\/$/, '');
+  return `${base}/auth-bff/oauth/${provider}/callback`;
+};
 
 async function authorizeUrl(provider, { state, codeChallenge, app } = {}) {
-  const c = await resolveClient(provider);
+  const c = await resolveClient(provider, app);
   if (!c) throw new AppError('OAUTH_NOT_CONFIGURED', 'Provider is not configured', 400);
   return providers.buildAuthorizeUrl(provider, { clientId: c.clientId, redirectUri: redirectUri(provider, app), state, codeChallenge });
 }
 
 async function exchangeCode(provider, { code, codeVerifier, app } = {}) {
-  const c = await resolveClient(provider);
+  const c = await resolveClient(provider, app);
   if (!c) throw new AppError('OAUTH_NOT_CONFIGURED', 'Provider is not configured', 400);
   const ep = providers.ENDPOINTS[provider];
   const body = new URLSearchParams({
@@ -216,7 +225,7 @@ module.exports = {
   decodeTx: providers.decodeTx,
   isConfigured,
   redirectUri,
-  gatewayApp,
+  gatewayApp, knownApp,
   authorizeUrl,
   exchangeAndFetchProfile,
   loginWithProfile,

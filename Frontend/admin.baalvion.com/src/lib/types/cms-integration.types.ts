@@ -82,7 +82,7 @@ export const CATEGORY_LABELS: Record<IntegrationCategory, string> = {
 
 // Sites allowed to use social login (Google / GitHub). Keyed by CMS website slug.
 // Scoped deliberately — these cards only appear on these two websites' integration pages.
-export const OAUTH_WEBSITE_SLUGS = ['amarise-maison-avenue', 'proxy-baalvionstack'];
+export const OAUTH_WEBSITE_SLUGS = ['amarise-maison-avenue', 'proxy-baalvionstack', 'research'];
 
 export const PROVIDER_CATALOG: ProviderDef[] = [
   {
