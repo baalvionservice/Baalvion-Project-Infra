@@ -1,36 +1,45 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, Building2, LogIn, ShoppingCart } from 'lucide-react';
+import { ArrowRight, Code2, LogIn, PackageCheck, Users } from 'lucide-react';
+import { pageMetadata } from '@/lib/seo';
 import { PATHS } from '@/lib/paths';
 
-export const metadata: Metadata = {
-  title: 'Get started | Baalvion',
+export const metadata: Metadata = pageMetadata({
+  title: 'Get started',
   description:
-    'Create a buyer or seller account, request institutional access, or sign in. Pick the option that describes you.',
-  alternates: { canonical: PATHS.GET_STARTED },
-};
+    'Create a free Baalvion Trade account as an exporter or customs broker, register for API early access, or sign in. Free during beta.',
+  path: PATHS.GET_STARTED,
+});
 
 const CHOICES = [
   {
-    icon: ShoppingCart,
-    title: 'I want to buy or sell goods',
-    body: 'Create your account. It takes a few minutes.',
+    icon: PackageCheck,
+    title: 'I export goods from India',
+    body: 'Create a free account for your company. It takes a few minutes, and you can invite your team and customs broker afterwards.',
     action: 'Create account',
     href: PATHS.REGISTER,
     primary: true,
   },
   {
-    icon: Building2,
-    title: 'I represent a bank, insurer, customs body, logistics company or regulator',
-    body: 'Institutions are verified before access is granted.',
-    action: 'Request access',
-    href: PATHS.ACCESS_REQUEST,
+    icon: Users,
+    title: 'I am a customs broker or freight forwarder',
+    body: 'Create a free account for your firm, then join the exporter clients who invite you.',
+    action: 'Create account',
+    href: PATHS.REGISTER,
+    primary: false,
+  },
+  {
+    icon: Code2,
+    title: 'I want to use the API',
+    body: 'The API is coming soon. Register for early access and we will invite you to the sandbox first.',
+    action: 'Register interest',
+    href: `${PATHS.CONTACT}?topic=api`,
     primary: false,
   },
   {
     icon: LogIn,
     title: 'I already have an account',
-    body: 'Sign in and go straight to your console.',
+    body: 'Sign in and go straight to your shipments.',
     action: 'Sign in',
     href: PATHS.LOGIN,
     primary: false,
@@ -42,9 +51,9 @@ export default function GetStartedPage() {
     <div className="container max-w-3xl py-16 md:py-24 space-y-10">
       <div className="space-y-3 text-center">
         <h1 className="text-3xl md:text-5xl font-black tracking-tighter uppercase leading-[0.95]">
-          How will you use Baalvion?
+          How will you use Baalvion Trade?
         </h1>
-        <p className="text-muted-foreground font-medium">Pick one.</p>
+        <p className="text-muted-foreground font-medium">Pick the one that describes you. Free during beta.</p>
       </div>
 
       <div className="grid gap-4">
@@ -71,7 +80,7 @@ export default function GetStartedPage() {
       </div>
 
       <p className="text-center text-sm text-muted-foreground">
-        Not sure yet? <Link href={PATHS.PLATFORM} className="font-bold text-primary hover:underline">See how the platform works</Link>.
+        Not sure yet? <Link href={PATHS.PLATFORM} className="font-bold text-primary hover:underline">See what Baalvion Trade does</Link>.
       </p>
     </div>
   );
