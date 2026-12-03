@@ -8,7 +8,7 @@ describe('llms.txt', () => {
   it('starts with the product name and one-line summary, as the format requires', () => {
     const lines = txt.split('\n');
     expect(lines[0]).toBe('# Baalvion Trade');
-    expect(lines[2]).toMatch(/^> Baalvion Trade is an export compliance/);
+    expect(lines[2]).toMatch(/^> Baalvion Trade is a trade compliance/);
   });
 
   it('separates what is available from what is coming', () => {
@@ -18,10 +18,11 @@ describe('llms.txt', () => {
     }
   });
 
-  it('carries every FAQ answer and rupee prices', () => {
+  it('carries every FAQ answer and the launch prices', () => {
     for (const f of FAQ) expect(txt).toContain(f.question);
-    expect(txt).toContain('₹2,999 a month');
-    expect(txt).not.toContain('$');
+    expect(txt).toContain('Starter: $2,500 a year');
+    expect(txt).toContain('Enterprise: From $15,000 a year');
+    expect(txt).not.toContain('₹');
   });
 
   it('links to absolute URLs on the public site only', () => {

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { APP_PLANS, API_PLANS, AUDIENCES, FAQ, FEATURES, ONE_LINER, formatInr } from './site';
+import { APP_PLANS, API_PLANS, AUDIENCES, FAQ, FEATURES, ONE_LINER, formatPrice } from './site';
 import { faqPageJsonLd, organizationJsonLd, softwareApplicationJsonLd, webSiteJsonLd } from '@/lib/seo';
 
 describe('site content', () => {
   it('describes the product in one plain sentence', () => {
-    expect(ONE_LINER).toMatch(/Indian exporters/);
+    expect(ONE_LINER).toMatch(/exporters, importers and customs brokers in any country/);
     expect(ONE_LINER.length).toBeLessThan(300);
   });
 
@@ -20,17 +20,24 @@ describe('site content', () => {
 
   it('does not claim unreleased capabilities are available', () => {
     const live = FEATURES.filter((f) => f.status === 'available').map((f) => f.id);
-    for (const unreleased of ['kyc', 'duty', 'doc-generation', 'tracking', 'broker-workspace', 'api']) {
+    for (const unreleased of ['one-search', 'kyc', 'duty', 'doc-generation', 'tracking', 'broker-workspace', 'api']) {
       expect(live).not.toContain(unreleased);
     }
   });
 
-  it('prices plans in rupees', () => {
-    expect(formatInr(2999)).toBe('₹2,999');
-    expect(formatInr(19999)).toBe('₹19,999');
-    expect(formatInr(0)).toBe('₹0');
-    expect(formatInr(null)).toBe('Custom');
-    expect([...APP_PLANS, ...API_PLANS].every((p) => p.priceInr === null || p.priceInr >= 0)).toBe(true);
+  it('prices plans per company in US dollars, starting at $2,500 a year', () => {
+    expect(formatPrice({ priceUsd: 2500 })).toBe('$2,500');
+    expect(formatPrice({ priceUsd: 15000 })).toBe('$15,000');
+    expect(formatPrice({ priceUsd: 0 })).toBe('$0');
+    expect(formatPrice({ priceUsd: null })).toBe('Custom');
+    const starter = APP_PLANS.find((p) => p.name === 'Starter');
+    expect(starter).toMatchObject({ priceUsd: 2500, period: 'year' });
+    expect([...APP_PLANS, ...API_PLANS].every((p) => p.priceUsd === null || p.priceUsd >= 0)).toBe(true);
+  });
+
+  it('keeps the FAQ price answer in step with the plans', () => {
+    const priceAnswer = FAQ.find((f) => f.question === 'How much does Baalvion Trade cost?')?.answer ?? '';
+    for (const p of APP_PLANS.filter((x) => x.priceUsd)) expect(priceAnswer).toContain(formatPrice(p));
   });
 
   it('routes each audience to its own page', () => {
@@ -46,11 +53,11 @@ describe('structured data', () => {
     expect(ld.mainEntity[0].acceptedAnswer.text).toBe(FAQ[0].answer);
   });
 
-  it('offers the app in INR, never the old USD price', () => {
+  it('offers the app in USD from free up to the Enterprise starting price', () => {
     const app = softwareApplicationJsonLd();
-    expect(app.offers.priceCurrency).toBe('INR');
+    expect(app.offers.priceCurrency).toBe('USD');
     expect(app.offers.lowPrice).toBe('0');
-    expect(JSON.stringify(app)).not.toContain('USD');
+    expect(app.offers.highPrice).toBe('15000');
   });
 
   it('describes the organisation with the product summary and no fake search box', () => {
