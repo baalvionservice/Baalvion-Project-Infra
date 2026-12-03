@@ -93,10 +93,10 @@ export const PUBLIC_EXACT: ReadonlySet<string> = new Set([
   '/platform',
   '/platform/map',
   '/trust',
-  '/banks',
-  '/governments',
-  '/enterprises',
-  '/logistics',
+  '/exporters',
+  '/customs-brokers',
+  '/developers',
+  '/faq',
   '/access/request',
   '/access/pending',
   '/onboard',
@@ -145,8 +145,8 @@ export function isAnonymousProperty(pathname: string): boolean {
  * an area that needs it instead.
  */
 const PUBLIC_MARKETING_PREFIXES: readonly string[] = [
-  '/about', '/authorities', '/banks', '/compare', '/contact', '/countries', '/enterprises',
-  '/fta', '/governments', '/logistics', '/platform', '/ports', '/pricing', '/privacy',
+  '/about', '/authorities', '/compare', '/contact', '/countries', '/customs-brokers',
+  '/developers', '/exporters', '/faq', '/fta', '/platform', '/ports', '/pricing', '/privacy',
   '/tariffs', '/terms', '/trust', '/refund-policy', '/shipping-policy', '/grievance',
   '/payment-terms',
   // Public application forms: they submit to an anonymous intake and grant no access.
