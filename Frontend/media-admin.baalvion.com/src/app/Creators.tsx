@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { bulkCreators, listAudit, updateCreator, when, type AuditEvent, type Creator, type Me } from '@/lib/api';
+import { bulkCreators, creatorSummary, listAudit, updateCreator, when, type AuditEvent, type Creator, type Me } from '@/lib/api';
 import type { Focus } from '@/lib/nav';
 import { Pager, usePaged } from '@/lib/usePaged';
 import { ExportButton } from './ExportButton';
@@ -13,6 +13,16 @@ const STATUSES = ['applied', 'screening', 'approved', 'onboarding', 'active', 'p
 const JOURNEY = ['applied', 'screening', 'approved', 'onboarding', 'active'];
 // The next step every creator at this status can take.
 const NEXT: Record<string, string> = { applied: 'screening', screening: 'approved', approved: 'onboarding', onboarding: 'active' };
+
+// Country and language names in the reader's own language, from the browser.
+const names = (type: 'region' | 'language') => { try { return new Intl.DisplayNames(undefined, { type }); } catch { return null; } };
+const countryName = (code: string | null) => (code ? names('region')?.of(code) ?? code : 'No country given');
+const languageName = (tag: string | null) => (tag ? names('language')?.of(tag) ?? tag : '—');
+/** The creator's clock right now, so staff in another country know whether it is a good time to call. */
+function localTime(zone: string | null) {
+  if (!zone) return '—';
+  try { return `${new Intl.DateTimeFormat(undefined, { timeZone: zone, hour: 'numeric', minute: '2-digit', weekday: 'short' }).format(new Date())} (${zone.replaceAll('_', ' ')})`; } catch { return zone; }
+}
 
 function Journey({ status }: { status: string }) {
   const reached = JOURNEY.indexOf(status);
@@ -29,14 +39,23 @@ function Journey({ status }: { status: string }) {
 export function Creators({ me, focus }: { me: Me; focus?: Focus }) {
   const [status, setStatus] = useState(focus ? '' : 'applied');
   const [sort, setSort] = useState('');
-  const { rows, total, page, setPage, search, setSearch, error, setError, run } = usePaged<Creator>(`/brand-bff/media-creators?${query({ status, sort })}`, focus?.q);
+  const [country, setCountry] = useState('');
+  const [relationship, setRelationship] = useState('');
+  const [mine, setMine] = useState(false);
+  const filters = { status, sort, country, relationship, manager: mine ? 'me' : '' };
+  const { rows, total, capped, page, setPage, search, setSearch, error, setError, run } = usePaged<Creator>(`/brand-bff/media-creators?${query(filters)}`, focus?.q);
+  // Creators per country for the current status and filters (not the country itself), largest first.
+  const [byCountry, setByCountry] = useState<{ key: string | null; count: number }[]>([]);
+  useEffect(() => {
+    creatorSummary(query({ by: 'country', status, relationship, manager: mine ? 'me' : '' })).then(setByCountry, () => setByCountry([]));
+  }, [status, relationship, mine, rows]);
   const [selectedId, setSelectedId] = useState<number | null>(focus?.id ?? null);
   const [ticked, setTicked] = useState<number[]>([]);
   const [history, setHistory] = useState<AuditEvent[]>([]);
   const canManage = me.permissions.includes('creator.manage');
   const canSeeHistory = me.permissions.includes('audit.read');
 
-  useEffect(() => setTicked([]), [status, page, sort, search]);
+  useEffect(() => setTicked([]), [status, page, sort, search, country, relationship, mine]);
 
   useEffect(() => {
     setHistory([]);
@@ -76,19 +95,46 @@ export function Creators({ me, focus }: { me: Me; focus?: Focus }) {
   return (
     <>
       <PageHeader title="Creators" description="Review applications and move each creator through onboarding.">
-        {canManage && <ExportButton kind="creators" filters={query({ status, q: search.trim() })} />}
+        {canManage && <ExportButton kind="creators" filters={query({ status, country, relationship, manager: mine ? 'me' : '', q: search.trim() })} />}
         <RefreshButton onClick={() => run()} />
       </PageHeader>
       <Segmented value={status} options={STATUSES} onChange={setStatus} />
       <div className="toolbar">
         <SearchField value={search} onChange={setSearch} placeholder="Search name, email, channel, niche" />
         <SortSelect sort={sort} setSort={setSort} options={[['display_name', 'Name, A to Z'], ['-display_name', 'Name, Z to A'], ['country', 'Country'], ['niche', 'Niche'], ['status', 'Status']]} />
-        <SavedViews screen="creators" userId={String(me.user_id)} current={{ status, sort, search }} apply={(v) => { setStatus(v.status ?? ''); setSort(v.sort ?? ''); setSearch(v.search ?? ''); }} />
+        <SavedViews screen="creators" userId={String(me.user_id)} current={{ status, sort, search, country, relationship, mine: mine ? '1' : '' }} apply={(v) => { setStatus(v.status ?? ''); setSort(v.sort ?? ''); setSearch(v.search ?? ''); setCountry(v.country ?? ''); setRelationship(v.relationship ?? ''); setMine(v.mine === '1'); }} />
       </div>
+      <div className="toolbar">
+        <label>
+          Country
+          <select value={country} onChange={(e) => setCountry(e.target.value)}>
+            <option value="">All countries</option>
+            {country && !byCountry.some((c) => c.key === country) && <option value={country}>{countryName(country)}</option>}
+            {byCountry.filter((c) => c.key).map((c) => <option key={c.key} value={c.key!}>{countryName(c.key)} ({c.count.toLocaleString()})</option>)}
+          </select>
+        </label>
+        <label>
+          Relationship
+          <select value={relationship} onChange={(e) => setRelationship(e.target.value)}>
+            <option value="">All</option>
+            <option value="managed">Managed by us</option>
+            <option value="independent">Independent</option>
+          </select>
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} />
+          Only creators I manage
+        </label>
+      </div>
+      {byCountry.length > 1 && !country && (
+        <p className="muted">
+          Top countries: {byCountry.slice(0, 8).map((c) => `${countryName(c.key)} ${c.count.toLocaleString()}`).join(' · ')}
+        </p>
+      )}
       {error && <Alert>{error}</Alert>}
       {!rows && !error && <Loading />}
       {rows?.length === 0 && <Empty icon="users" title="No creators here">Try another status or search.</Empty>}
-      {rows && <Pager page={page} total={total} setPage={setPage} />}
+      {rows && <Pager page={page} total={total} capped={capped} setPage={setPage} />}
 
       {bulk && visible.length > 0 && (
         <div className="bulk">
@@ -112,7 +158,7 @@ export function Creators({ me, focus }: { me: Me; focus?: Focus }) {
                   <Avatar name={c.display_name} />
                   <span className="who">
                     <b>{c.display_name}</b>
-                    <small>{[c.relationship, c.niche, c.country].filter(Boolean).join(' · ')}</small>
+                    <small>{[c.relationship, c.niche, c.country && countryName(c.country)].filter(Boolean).join(' · ')}</small>
                   </span>
                   <Badge value={c.status} />
                 </button>
@@ -141,6 +187,14 @@ export function Creators({ me, focus }: { me: Me; focus?: Focus }) {
               <dl>
                 <dt>Channel (not verified)</dt>
                 <dd><a href={selected.channel_url} target="_blank" rel="noopener noreferrer">{selected.channel_url}</a></dd>
+                <dt>Country</dt>
+                <dd>{countryName(selected.country)}</dd>
+                <dt>Their local time</dt>
+                <dd>{localTime(selected.timezone)}</dd>
+                <dt>Main language</dt>
+                <dd>{languageName(selected.language)}</dd>
+                <dt>Paid in</dt>
+                <dd>{selected.payout_currency ?? 'Not chosen yet'}</dd>
                 <dt>About</dt>
                 <dd className="message">{selected.bio || '—'}</dd>
                 <dt>Agreed to be listed to brands</dt>

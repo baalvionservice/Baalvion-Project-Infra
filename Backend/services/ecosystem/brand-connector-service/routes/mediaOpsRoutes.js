@@ -34,6 +34,7 @@ router.post('/creator/cases', ops.openCase);
 router.get('/creator/channels', ops.myChannels);
 router.post('/creator/channels', ops.addChannel);
 router.get('/creator/earnings', finance.myEarnings);
+router.get('/creator/earnings/summary', finance.myEarningsSummary);
 router.get('/creator/productions', portal.creatorProductions);
 router.get('/creator/youtube', portal.youtubeStatus);
 router.get('/creator/channel-stats', portal.creatorChannelStats);

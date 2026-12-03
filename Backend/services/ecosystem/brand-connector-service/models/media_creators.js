@@ -11,6 +11,10 @@ module.exports = (sequelize) => sequelize.define('media_creators', {
     channel_url: { type: DataTypes.STRING(500), allowNull: false },
     niche: { type: DataTypes.STRING(60), allowNull: true },
     country: { type: DataTypes.STRING(2), allowNull: true },
+    // The creator's own settings, so dates, numbers and money show the way they expect (migration 032).
+    timezone: { type: DataTypes.STRING(64), allowNull: true },
+    language: { type: DataTypes.STRING(12), allowNull: true },
+    payout_currency: { type: DataTypes.STRING(3), allowNull: true },
     bio: { type: DataTypes.STRING(1000), allowNull: true },
     relationship: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'independent' },
     status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'applied' },

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { action, apiMessage, card, downloadCsv, field, money, words } from '@/components/media/dashboard';
 import { baalvion } from '@/lib/baalvion';
+import { formatWhen } from '@/components/media/locale';
 
 type Row = Record<string, any> & { id: number };
 
@@ -133,19 +134,43 @@ export function Agreements() {
   );
 }
 
-export function Earnings() {
+interface Totals { currency: string; entries: number; earned_minor: number; paid_minor: number; waiting_minor: number }
+
+/** Totals for every entry ever recorded, one line per currency: amounts in different currencies are never added together. */
+function EarningTotals() {
+  const [totals, setTotals] = useState<Totals[] | null>(null);
+  useEffect(() => {
+    baalvion.get('/media/creator/earnings/summary').then((res) => setTotals(res.data.data), () => setTotals([]));
+  }, []);
+  if (!totals?.length) return null;
+  return (
+    <div className="mt-4 grid gap-3 sm:grid-cols-3">
+      {totals.map((t) => (
+        <div key={t.currency} className="contents">
+          <p className="border border-slate-200 p-4"><span className="block text-xs uppercase tracking-wide text-slate-500">Earned · {t.currency}</span><span className="text-2xl font-bold">{money(t.earned_minor, t.currency)}</span></p>
+          <p className="border border-slate-200 p-4"><span className="block text-xs uppercase tracking-wide text-slate-500">Paid to you</span><span className="text-2xl font-bold">{money(t.paid_minor, t.currency)}</span></p>
+          <p className="border border-slate-200 p-4"><span className="block text-xs uppercase tracking-wide text-slate-500">Waiting for payout</span><span className="text-2xl font-bold">{money(t.waiting_minor, t.currency)}</span></p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function Earnings({ timeZone }: { timeZone?: string | null }) {
   return (
       <Section title="Earnings" path="earnings" empty="Nothing recorded yet.">
         {(rows) => (
           <>
-          {rows.length > 0 && <button type="button" className="mt-2 font-semibold text-primary underline" onClick={() => downloadStatement(rows)}>Download statement (CSV)</button>}
+          <EarningTotals />
+          {rows.length > 0 && <button type="button" className="mt-4 font-semibold text-primary underline" onClick={() => downloadStatement(rows)}>Download statement (CSV)</button>}
           <ul className="mt-3 divide-y text-sm">
             {rows.map((e) => (
               <li key={e.id} className="py-2">
-                {e.reference}: {money(e.net_minor, e.currency)} <span className="text-slate-500">(gross {money(e.gross_minor, e.currency)}, commission {money(e.commission_minor, e.currency)}) · {e.paid ? 'paid' : 'not paid yet'}</span>
+                {e.reference}: {money(e.net_minor, e.currency)} <span className="text-slate-500">(gross {money(e.gross_minor, e.currency)}, commission {money(e.commission_minor, e.currency)}) · {e.paid ? 'paid' : 'not paid yet'}{e.created_at ? ` · ${formatWhen(e.created_at, timeZone)}` : ''}</span>
               </li>
             ))}
           </ul>
+          {rows.length >= 500 && <p className="mt-2 text-slate-500">Showing the latest 500 entries. The totals above cover everything recorded; ask support for a full statement.</p>}
           </>
         )}
       </Section>

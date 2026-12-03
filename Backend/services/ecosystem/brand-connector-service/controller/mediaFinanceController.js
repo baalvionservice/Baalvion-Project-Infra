@@ -64,8 +64,33 @@ exports.myEarnings = handler(async (req, res) => {
     const state = new Map(batches.map((b) => [b.id, b.status]));
     return sendSuccess(req, res, rows.map((r) => ({
         id: r.id, source: r.source, reference: r.reference, currency: r.currency, gross_minor: r.gross_minor,
-        commission_minor: r.commission_minor, net_minor: r.net_minor, paid: state.get(r.batch_id) === 'paid',
+        commission_minor: r.commission_minor, net_minor: r.net_minor, paid: state.get(r.batch_id) === 'paid', created_at: r.created_at,
     })));
+});
+
+// A creator's totals per currency, added up by the database over every entry, not only the latest 500.
+// Money in different currencies is never added together.
+exports.myEarningsSummary = handler(async (req, res) => {
+    const creator = await db.MediaCreator.findOne({ where: { user_id: String(req.auth.userId) } });
+    if (!creator) return sendSuccess(req, res, []);
+    const [rows] = await db.sequelize.query(
+        `SELECT e.currency,
+                COUNT(*)::int AS entries,
+                COALESCE(SUM(e.net_minor), 0)::bigint AS earned_minor,
+                COALESCE(SUM(CASE WHEN b.status = 'paid' THEN e.net_minor ELSE 0 END), 0)::bigint AS paid_minor,
+                MAX(e.created_at) AS last_entry_at
+           FROM brand.media_earnings e
+           LEFT JOIN brand.media_payout_batches b ON b.id = e.batch_id
+          WHERE e.creator_id = :creator
+          GROUP BY e.currency
+          ORDER BY e.currency`,
+        { replacements: { creator: creator.id } },
+    );
+    return sendSuccess(req, res, rows.map((r) => {
+        const earned = Number(r.earned_minor);
+        const paid = Number(r.paid_minor);
+        return { currency: r.currency, entries: r.entries, earned_minor: earned, paid_minor: paid, waiting_minor: earned - paid, last_entry_at: r.last_entry_at };
+    }));
 });
 
 exports.addEarning = handler(async (req, res) => {

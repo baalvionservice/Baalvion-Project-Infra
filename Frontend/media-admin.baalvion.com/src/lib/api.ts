@@ -34,7 +34,7 @@ async function request(path: string, init: RequestInit = {}) {
   });
   const body = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(body?.error?.message || `Request failed (${res.status})`, res.status);
-  return { data: body?.data ?? body, total: Number(res.headers.get('x-total-count') ?? NaN) };
+  return { data: body?.data ?? body, total: Number(res.headers.get('x-total-count') ?? NaN), capped: res.headers.get('x-total-capped') === 'true' };
 }
 
 const send = async (path: string, init?: RequestInit) => (await request(path, init)).data;
@@ -101,7 +101,8 @@ export async function openDocument(id: number, filename: string) {
 }
 
 /** One page of a staff list and how many records match in total. */
-export async function fetchPage<T>(path: string): Promise<{ rows: T[]; total: number }> {
+/** capped: there are more matches than the server counted (it stops at 10,000 on very large lists). */
+export async function fetchPage<T>(path: string): Promise<{ rows: T[]; total: number; capped: boolean }> {
   const url = path.startsWith('/') ? path : `/brand-bff/media/staff/${path}`;
   const call = () => request(url);
   let result;
@@ -111,7 +112,7 @@ export async function fetchPage<T>(path: string): Promise<{ rows: T[]; total: nu
     if (!(err instanceof ApiError && err.status === 401 && (await restoreSession()))) throw err;
     result = await call();
   }
-  return { rows: result.data, total: Number.isNaN(result.total) ? result.data.length : result.total };
+  return { rows: result.data, total: Number.isNaN(result.total) ? result.data.length : result.total, capped: result.capped };
 }
 
 /** Returns a challenge token when a two-factor code is still needed. */
@@ -220,6 +221,9 @@ export interface Creator {
   channel_url: string;
   niche: string | null;
   country: string | null;
+  timezone: string | null;
+  language: string | null;
+  payout_currency: string | null;
   bio: string | null;
   relationship: 'independent' | 'managed';
   status: string;
@@ -229,6 +233,9 @@ export interface Creator {
 }
 
 export const listCreators = (): Promise<Creator[]> => authorised('/brand-bff/media-creators');
+/** How many creators per country (or status, niche, relationship); counted by the database. */
+export const creatorSummary = (params: string): Promise<{ key: string | null; count: number }[]> =>
+  authorised(`/brand-bff/media-creators/summary?${params}`);
 export const createCreator = (enquiryId: number): Promise<Creator> =>
   authorised(`/brand-bff/media-creators/from-enquiry/${enquiryId}`, { method: 'POST' });
 export const updateCreator = (id: number, changes: Record<string, string>): Promise<Creator> =>

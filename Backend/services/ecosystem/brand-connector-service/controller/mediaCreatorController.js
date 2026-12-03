@@ -10,17 +10,31 @@ const audit = require('../service/audit');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
 const { TRANSITIONS, nextStatuses } = require('../service/creatorLifecycle');
+const { isCountry, isTimeZone, canonicalLanguage } = require('../service/regions');
+const { CURRENCIES } = require('./mediaFinanceController');
 
 const empty = (v) => (v === '' ? null : v);
+const blankOr = (schema) => z.union([z.literal(''), schema]).transform(empty).nullish();
 const profileSchema = z.object({
     display_name: z.string().trim().min(2).max(120),
     email: z.string().trim().email().max(255),
     channel_url: z.string().trim().url().max(500).regex(/^https?:\/\//i),
     niche: z.string().trim().max(60).transform(empty).nullish(),
-    country: z.union([z.literal(''), z.string().trim().length(2).toUpperCase()]).transform(empty).nullish(),
+    country: blankOr(z.string().trim().toUpperCase().refine(isCountry, 'Choose a country from the list')),
+    timezone: blankOr(z.string().trim().max(64).refine(isTimeZone, 'Choose a time zone from the list')),
+    language: blankOr(z.string().trim().max(35).transform((v, ctx) => canonicalLanguage(v) ?? (ctx.addIssue({ code: 'custom', message: 'Choose a language from the list' }), z.NEVER))),
+    payout_currency: blankOr(z.string().trim().toUpperCase().refine((v) => CURRENCIES.includes(v), 'Choose a supported currency')),
     bio: z.string().trim().max(1000).transform(empty).nullish(),
     listed_consent: z.boolean().optional(),
 });
+// Filters staff can combine on the creator list. manager=me shows the signed-in staff member's own creators.
+const listFilters = z.object({
+    country: z.string().trim().toUpperCase().refine(isCountry).optional().catch(undefined),
+    niche: z.string().trim().min(1).max(60).optional().catch(undefined),
+    relationship: z.enum(['independent', 'managed']).optional().catch(undefined),
+    manager: z.string().trim().min(1).max(64).optional().catch(undefined),
+});
+const SUMMARY_BY = { country: 'country', status: 'status', niche: 'niche', relationship: 'relationship' };
 const staffSchema = z.object({
     status: z.enum(Object.keys(TRANSITIONS)).optional(),
     relationship: z.enum(['independent', 'managed']).optional(),
@@ -72,6 +86,8 @@ exports.saveMine = async (req, res, next) => {
         if (!parsed.success) return next(invalid(parsed));
         const account = await accountOf(req, parsed.data.email);
         parsed.data.email = account.email;
+        // A field the form did not send is left as it is, so an older page cannot wipe newer settings.
+        for (const key of Object.keys(parsed.data)) if (parsed.data[key] === undefined) delete parsed.data[key];
         let row = (await mine(req)) || (await claim(req, account));
         // A different channel is a different claim: an approved creator is checked again.
         const recheck = row && !['applied', 'screening', 'archived'].includes(row.status) && parsed.data.channel_url !== row.channel_url;
@@ -87,8 +103,44 @@ exports.saveMine = async (req, res, next) => {
 // ── Staff ──
 exports.list = async (req, res, next) => {
     try {
-        const rows = await findPage(req, res, db.MediaCreator, { search: ['display_name', 'email', 'channel_url', 'niche'], sortable: ['display_name', 'status', 'country', 'niche'] });
+        const where = creatorWhere(req);
+        const rows = await findPage(req, res, db.MediaCreator, {
+            where, search: ['display_name', 'email', 'channel_url', 'niche'], sortable: ['display_name', 'status', 'country', 'niche', 'created_at'], countCap: 10_000,
+        });
         return sendSuccess(req, res, rows.map(withNext));
+    } catch (err) { return next(err); }
+};
+
+/** The list filters from the address: ?country=IN&niche=&relationship=&manager=me|none|<id>. Bad values are ignored. */
+function creatorWhere(req) {
+    const f = listFilters.parse(req.query || {});
+    const where = {};
+    if (f.country) where.country = f.country;
+    if (f.niche) where.niche = f.niche;
+    if (f.relationship) where.relationship = f.relationship;
+    if (f.manager === 'me') where.manager_user_id = String(req.auth.userId);
+    else if (f.manager === 'none') where.manager_user_id = null;
+    else if (f.manager) where.manager_user_id = f.manager;
+    return where;
+}
+
+// How many creators per country (or status, niche, relationship), for the staff overview and to
+// split work between regional teams. Counted by the database, never by loading the rows.
+exports.summary = async (req, res, next) => {
+    try {
+        const column = SUMMARY_BY[String((req.query || {}).by || 'country')];
+        if (!column) return next(new AppError('VALIDATION_ERROR', 'by must be country, status, niche or relationship', 400));
+        const { status } = req.query || {};
+        const where = { ...creatorWhere(req), ...(status ? { status: String(status).slice(0, 20) } : {}) };
+        const rows = await db.MediaCreator.findAll({
+            where,
+            attributes: [[db.sequelize.col(column), 'key'], [db.sequelize.fn('count', db.sequelize.col('id')), 'count']],
+            group: [column],
+            order: [[db.sequelize.literal('count'), 'DESC']],
+            limit: 300,
+            raw: true,
+        });
+        return sendSuccess(req, res, rows.map((r) => ({ key: r.key, count: Number(r.count) })));
     } catch (err) { return next(err); }
 };
 
@@ -149,3 +201,5 @@ exports.update = async (req, res, next) => {
         return sendSuccess(req, res, withNext(row));
     } catch (err) { return next(err); }
 };
+
+exports.creatorWhere = creatorWhere;
