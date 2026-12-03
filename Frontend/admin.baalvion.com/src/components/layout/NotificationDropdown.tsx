@@ -15,6 +15,8 @@ import { Badge } from '@/components/ui/badge';
 import { useNotificationStore, type AppNotification } from '@/lib/store/notificationStore';
 import { formatRelative } from '@/lib/utils/format';
 import { cn } from '@/lib/utils/cn';
+import Link from 'next/link';
+import { useResearchWaiting } from '@/lib/queries/research.queries';
 
 const typeIcons = {
   info: Info,
@@ -54,15 +56,18 @@ function NotificationItem({ n }: { n: AppNotification }) {
 
 export default function NotificationDropdown() {
   const { notifications, unreadCount, markAllRead } = useNotificationStore();
+  // Work that is waiting stays in the bell until it is done; it cannot be marked as read.
+  const waiting = useResearchWaiting();
+  const total = unreadCount + waiting;
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative" aria-label="Notifications">
+        <Button variant="ghost" size="icon" className="relative" aria-label={total ? `Notifications, ${total} new` : 'Notifications'}>
           <Bell className="h-4 w-4" />
-          {unreadCount > 0 && (
+          {total > 0 && (
             <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold">
-              {unreadCount > 9 ? '9+' : unreadCount}
+              {total > 9 ? '9+' : total}
             </span>
           )}
         </Button>
@@ -78,13 +83,23 @@ export default function NotificationDropdown() {
           )}
         </div>
         <DropdownMenuSeparator />
+        {waiting > 0 && (
+          <DropdownMenuItem asChild className="m-1 cursor-pointer items-start gap-3 p-3">
+            <Link href="/research">
+              <Info className="h-4 w-4 mt-0.5 shrink-0 text-blue-500" />
+              <span className="text-sm font-medium">
+                {waiting === 1 ? '1 research application is' : `${waiting} research applications are`} waiting for you
+              </span>
+            </Link>
+          </DropdownMenuItem>
+        )}
         <ScrollArea className="max-h-80">
-          {notifications.length === 0 ? (
+          {notifications.length === 0 ? (waiting > 0 ? null : (
             <div className="p-6 text-center">
               <Bell className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
               <p className="text-sm text-muted-foreground">No notifications</p>
             </div>
-          ) : (
+          )) : (
             <div className="p-1">
               {notifications.map((n) => (
                 <NotificationItem key={n.id} n={n} />

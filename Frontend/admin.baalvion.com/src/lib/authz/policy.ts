@@ -86,6 +86,7 @@ export const ROUTE_POLICIES: RoutePolicy[] = [
   { path: '/support', label: 'Signed-in staff (the desk enforces its own staff list)' },
   { path: '/operations', minRole: 'admin', label: 'Administrators' },
   { path: '/platform-management', minRole: 'admin', label: 'Administrators' },
+  { path: '/research', minRole: 'super_admin', label: 'Super administrators' },
 
   // ── Engineering ───────────────────────────────────────────────────────────────
   { path: '/ai', minRole: 'admin', label: 'Administrators' },

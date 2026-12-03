@@ -55,6 +55,12 @@ admin.baalvion.com {
 	handle_path /api-bff/knowledge/cms/* {
 		reverse_proxy app-platform:3018
 	}
+	# Waiting research applications: the console shows the count. Only this one read of the media service is forwarded;
+	# the media service checks the bearer token and staff permission itself.
+	handle /api-bff/media/research/access-summary {
+		rewrite * /api/v1/media/staff/research/access-summary
+		reverse_proxy baalvion-media-service-1:3006
+	}
 	# Platform admin API BFF: the admin image calls /api-bff/platform/admin/v1/* (dashboard
 	# stats, users, orgs, sessions, audit-logs). handle_path strips the prefix → admin-service
 	# receives /v1/* (it mounts at /v1). Without this the console fell back to the public

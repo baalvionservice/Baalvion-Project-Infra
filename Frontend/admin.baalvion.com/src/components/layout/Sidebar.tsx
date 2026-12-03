@@ -8,6 +8,7 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
+import { useResearchWaiting } from '@/lib/queries/research.queries';
 import { useUIStore } from '@/lib/store/uiStore';
 import { useAuthStore } from '@/lib/store/authStore';
 import { NAVIGATION, type NavItem } from '@/lib/constants/navigation';
@@ -99,6 +100,16 @@ function LockedItem({ item, collapsed, reason }: { item: NavItem; collapsed: boo
   );
 }
 
+function ResearchWaitingBadge() {
+  const waiting = useResearchWaiting();
+  if (!waiting) return null;
+  return (
+    <Badge variant="destructive" className="text-xs h-5 px-1.5" aria-label={`${waiting} waiting`}>
+      {waiting}
+    </Badge>
+  );
+}
+
 function SidebarLink({ item, collapsed, depth = 0 }: SidebarLinkProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(() => item.children?.some((c) => pathname.startsWith(c.href)) ?? false);
@@ -158,6 +169,7 @@ function SidebarLink({ item, collapsed, depth = 0 }: SidebarLinkProps) {
       {!collapsed && (
         <>
           <span className="flex-1">{item.title}</span>
+          {item.href === '/research' && <ResearchWaitingBadge />}
           {item.badge && (
             <Badge variant="secondary" className="text-xs h-5 px-1.5">
               {item.badge}
