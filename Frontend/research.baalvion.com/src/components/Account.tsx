@@ -128,7 +128,7 @@ export function Account() {
     } catch (err) { setError(err instanceof Error ? err.message : 'Could not prepare your data.'); }
   }
   async function eraseAll() {
-    if (!window.confirm('Delete all your saved keywords and their history? This cannot be undone.')) return;
+    if (!window.confirm('Delete all your research data? This removes saved keywords and history, followed and connected channels (and their numbers), AI usage, reports, workspaces, business records, linked browsers, set-up answers and share links. It does not close your sign-in account or remove payment records we must keep by law. This cannot be undone.')) return;
     setBusy('all'); setError('');
     try { await authed('/api/account/erase', { method: 'POST', body: '{}' }); await load(); } catch (err) { setError(err instanceof Error ? err.message : 'That did not work.'); } finally { setBusy(null); }
   }
@@ -155,7 +155,7 @@ export function Account() {
       {list && list.items.length > 0 && (
         <div className="table-wrap" style={{ marginTop: 28 }}>
           <table>
-            <thead><tr><th>Keyword</th><th>Country</th><th className="num">Opportunity</th><th className="num">Change</th><th className="num">Typical views</th><th>Last checked</th><th /></tr></thead>
+            <thead><tr><th>Keyword</th><th>Country</th><th className="num">Opportunity</th><th className="num">Change</th><th className="num">Typical views</th><th>Last checked</th><th><span className="sr">Actions</span></th></tr></thead>
             <tbody>
               {list.items.map((s) => (
                 <tr key={s.id}>
@@ -186,7 +186,7 @@ export function Account() {
       <div style={{ marginTop: 64, paddingTop: 24, borderTop: '1px solid var(--line)', display: 'flex', gap: 12, flexWrap: 'wrap' }}>
         <button className="btn" onClick={signOut}>Log out</button>
         <button className="btn" onClick={download}>Download my data</button>{' '}
-        <button className="btn" onClick={eraseAll} disabled={busy === 'all' || !list?.items.length}>Delete all my saved keywords</button>
+        <button className="btn" onClick={eraseAll} disabled={busy === 'all'}>Delete all my research data</button>
       </div>
       <p className="note" style={{ marginTop: 14 }}>A check can use a little of the daily YouTube allowance when nobody has searched that keyword recently.</p>
     </div>

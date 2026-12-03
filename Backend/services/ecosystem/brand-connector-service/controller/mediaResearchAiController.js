@@ -19,26 +19,43 @@ const verified = (req) => { if (req.auth.emailVerified !== true) throw new AppEr
 const monthStart = (now = Date.now()) => { const d = new Date(now); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)); };
 const creditsUsed = async (userId) => Number((await db.MediaResearchAiUsage.sum('credits', { where: { user_id: userId, ok: true, created_at: { [Op.gte]: monthStart() } } })) || 0);
 
+const IN_FLIGHT_MS = 120_000; // longer than the provider timeout, so an older "in progress" row means the process died mid-call
+
+/**
+ * Takes the person's AI slot before any money is spent. The lock makes "check the balance, then record" one step, and only one call per
+ * person can be in flight, so parallel requests cannot all pass the same balance check.
+ */
+const reserve = (userId, feature, allowance) => db.sequelize.transaction(async (transaction) => {
+    await db.sequelize.query('SELECT pg_advisory_xact_lock(hashtext(:k))', { replacements: { k: `research-ai:${userId}` }, transaction });
+    const pending = { user_id: userId, ok: true, note: 'in progress' };
+    await db.MediaResearchAiUsage.update({ ok: false, credits: 0, note: 'interrupted' }, { where: { ...pending, created_at: { [Op.lt]: new Date(Date.now() - IN_FLIGHT_MS) } }, transaction });
+    if (await db.MediaResearchAiUsage.findOne({ where: pending, transaction })) throw new AppError('BUSY', 'Your previous AI request is still running. Please wait for it to finish.', 429);
+    const used = Number((await db.MediaResearchAiUsage.sum('credits', { where: { user_id: userId, ok: true, created_at: { [Op.gte]: monthStart() } }, transaction })) || 0);
+    if (used >= allowance) throw new AppError('LIMIT', `You have used this month's ${allowance} AI credits. They renew on the 1st.`, 403);
+    return db.MediaResearchAiUsage.create({ ...pending, feature, model: ai.config().model, credits: 1 }, { transaction });
+});
+
 /** Runs one AI call: refuses when the month's credits are used up, records every attempt, and charges only a usable answer. */
 const run = async (req, feature, { system, user, check }) => {
     verified(req);
     const userId = me(req);
     if (!(await ai.enabled())) throw new AppError('UNAVAILABLE', 'The AI features are not switched on yet', 503);
     const allowance = await monthly(userId);
-    if ((await creditsUsed(userId)) >= allowance) throw new AppError('LIMIT', `You have used this month's ${allowance} AI credits. They renew on the 1st.`, 403);
+    const slot = await reserve(userId, feature, allowance);
     let answer;
     try { answer = await ai.complete({ system, user }); } catch (err) {
-        await db.MediaResearchAiUsage.create({ user_id: userId, feature, model: ai.config().model, ok: false, credits: 0, note: String(err.message).slice(0, 200) });
+        await slot.update({ ok: false, credits: 0, note: String(err.message).slice(0, 200) });
         throw err;
     }
     const { cost_usd: cost, credits } = ai.price(answer.usage);
+    const spent = { model: answer.model, input_tokens: answer.usage.input_tokens, output_tokens: answer.usage.output_tokens, cost_usd: cost };
     let parsed;
     try { parsed = check(answer.text); } catch (err) {
         // The tokens were used but the person got nothing usable: recorded, not charged.
-        await db.MediaResearchAiUsage.create({ user_id: userId, feature, model: answer.model, input_tokens: answer.usage.input_tokens, output_tokens: answer.usage.output_tokens, cost_usd: cost, ok: false, credits: 0, note: 'unusable answer' });
+        await slot.update({ ...spent, ok: false, credits: 0, note: 'unusable answer' });
         throw new AppError('BAD_GATEWAY', 'The AI answer was not usable. Nothing was charged. Please try again.', 502);
     }
-    await db.MediaResearchAiUsage.create({ user_id: userId, feature, model: answer.model, input_tokens: answer.usage.input_tokens, output_tokens: answer.usage.output_tokens, cost_usd: cost, ok: true, credits });
+    await slot.update({ ...spent, ok: true, credits, note: null });
     return { parsed, credits, remaining: Math.max(0, allowance - (await creditsUsed(userId))) };
 };
 
@@ -91,11 +108,11 @@ const daysFor = (id) => db.MediaResearchConnectionDay.findAll({ where: { connect
 exports.coach = handler(async (req, res) => {
     const { question, channel_id: channelId } = parse(coachSchema, req.body);
     verified(req);
-    const grounding = {};
+    const grounding = {}; // Revenue is deliberately never sent to the AI provider (Google Limited Use: data minimisation for monetary data).
     if (channelId) {
         const conn = await db.MediaResearchConnection.findOne({ where: { id: channelId, user_id: me(req) } });
         if (!conn) throw notFound('Channel');
-        grounding.channel = { title: conn.title, revenue_available: conn.monetary, last_28_days: (await daysFor(conn.id)).reverse().map((d) => ({ day: d.day, views: Number(d.views), watch_minutes: Number(d.watch_minutes), subs_net: d.subs_gained - d.subs_lost, revenue: d.revenue === null ? null : Number(d.revenue) })) };
+        grounding.channel = { title: conn.title, last_28_days: (await daysFor(conn.id)).reverse().map((d) => ({ day: d.day, views: Number(d.views), watch_minutes: Number(d.watch_minutes), subs_net: d.subs_gained - d.subs_lost })) };
     }
     const saved = await db.MediaResearchSaved.findAll({ where: { user_id: me(req) }, limit: 10, raw: true });
     if (saved.length) {
@@ -146,7 +163,7 @@ exports.usage = handler(async (req, res) => {
     const used = await creditsUsed(me(req));
     return sendSuccess(req, res, {
         enabled: await ai.enabled(), monthly_credits: await monthly(me(req)), used, remaining: Math.max(0, (await monthly(me(req))) - used),
-        recent: rows.map((r) => ({ feature: r.feature, credits: r.credits, ok: r.ok, at: r.created_at })),
+        recent: rows.map((r) => ({ feature: r.feature, credits: r.credits, ok: r.ok, at: r.created_at ?? r.createdAt })),
     });
 });
 

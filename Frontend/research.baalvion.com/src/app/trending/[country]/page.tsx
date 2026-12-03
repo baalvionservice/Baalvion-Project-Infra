@@ -7,11 +7,6 @@ import { trendingOnServer } from '@/lib/api';
 import { COUNTRIES, countryBySlug } from '@/lib/countries';
 import { plural, short } from '@/lib/format';
 
-// Built the first time someone asks, then refreshed at most once an hour (the service saves it for an hour too).
-export const revalidate = 3600;
-export const dynamicParams = true;
-export const generateStaticParams = () => [];
-
 type Params = { country: string };
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {

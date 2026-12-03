@@ -78,7 +78,7 @@ export function Competitors() {
       {list && list.items.length > 0 && (
         <div className="table-wrap" style={{ marginTop: 20 }}>
           <table>
-            <thead><tr><th>Channel</th><th className="num">Subscribers</th><th className="num">Views a month</th><th className="num">Uploads (30 days)</th><th className="num">Typical views</th><th>Checked</th><th /></tr></thead>
+            <thead><tr><th>Channel</th><th className="num">Subscribers</th><th className="num">Views a month</th><th className="num">Uploads (30 days)</th><th className="num">Typical views</th><th>Checked</th><th><span className="sr">Actions</span></th></tr></thead>
             <tbody>
               {list.items.map((c) => (
                 <tr key={c.id}>

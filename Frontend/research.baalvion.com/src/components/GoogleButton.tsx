@@ -24,7 +24,7 @@ export function GoogleButton() {
     const query = new URLSearchParams(window.location.search);
     const code = query.get('oauth_error');
     if (code) setProblem(PROBLEMS[code] ?? 'Google sign-in did not finish. Please try again.');
-    const returnTo = safeNext(query.get('next') ?? '/account');
+    const returnTo = safeNext(query.get('next') ?? '/dashboard');
     setHref(`/auth-bff/auth/oauth/google/start?${new URLSearchParams({ app: window.location.origin, returnTo })}`);
     fetch('/auth-bff/oauth-providers', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))

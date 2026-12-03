@@ -1,14 +1,19 @@
 import Link from 'next/link';
 import { site } from '@/config/site';
 import { HeaderAuth } from './Auth';
+import { LocaleSwitcher, T } from './I18n';
+import type { Key } from '@/i18n';
 import { Icon, LogoMark } from './Icon';
 
-const NAV = [
-  { href: '/explore', label: 'Explore' },
-  { href: '/trending/united-states', label: 'Trending' },
-  { href: '/outliers', label: 'Outliers' },
-  { href: '/pricing', label: 'Pricing' },
-  { href: '/faq', label: 'FAQ' },
+const NAV: { href: string; key: Key }[] = [
+  { href: '/explore', key: 'nav.explore' },
+  { href: '/trending/united-states', key: 'nav.trending' },
+  { href: '/outliers', key: 'nav.outliers' },
+  { href: '/workspace', key: 'nav.workspace' },
+  { href: '/business', key: 'nav.business' },
+  { href: '/protect', key: 'nav.protect' },
+  { href: '/pricing', key: 'nav.pricing' },
+  { href: '/help', key: 'nav.help' },
 ];
 
 export function Header() {
@@ -17,16 +22,18 @@ export function Header() {
       <div className="wrap">
         <Link href="/" className="logo" aria-label={`${site.name}, home`}><LogoMark />{site.name}</Link>
         <nav className="nav" aria-label="Main">
-          {NAV.map((n) => <Link key={n.href} href={n.href}>{n.label}</Link>)}
+          {NAV.map((n) => <Link key={n.href} href={n.href}><T k={n.key} /></Link>)}
         </nav>
         <span className="grow" />
+        <LocaleSwitcher />
         <span className="cta-desktop"><HeaderAuth /></span>
         <details className="menu">
           <summary aria-label="Open menu"><Icon name="menu" /></summary>
           <div className="menu-panel">
-            {NAV.map((n) => <Link key={n.href} href={n.href}>{n.label}</Link>)}
-            <Link href="/signup" className="btn btn-primary" style={{ marginTop: 6 }}>Sign up free</Link>
-            <Link href="/login">Log in</Link>
+            {NAV.map((n) => <Link key={n.href} href={n.href}><T k={n.key} /></Link>)}
+            <Link href="/signup" className="btn btn-primary" style={{ marginTop: 6 }}><T k="nav.signup" /></Link>
+            <Link href="/login"><T k="nav.login" /></Link>
+            <LocaleSwitcher />
           </div>
         </details>
       </div>
@@ -44,28 +51,29 @@ export function Footer() {
             <p className="note" style={{ marginTop: 14, maxWidth: 320 }}>{site.tagline}. Built by <a href={site.companyUrl}>{site.company}</a>.</p>
           </div>
           <div>
-            <h4>Product</h4>
+            <h2 className="foot-h"><T k="footer.product" /></h2>
             <ul>
-              <li><Link href="/explore">Keyword explorer</Link></li>
-              <li><Link href="/trending/united-states">Trending by country</Link></li>
-              <li><Link href="/pricing">Pricing</Link></li>
+              <li><Link href="/explore"><T k="footer.explorer" /></Link></li>
+              <li><Link href="/trending/united-states"><T k="footer.trending" /></Link></li>
+              <li><Link href="/pricing"><T k="footer.pricing" /></Link></li>
             </ul>
           </div>
           <div>
-            <h4>Company</h4>
+            <h2 className="foot-h"><T k="footer.company" /></h2>
             <ul>
-              <li><Link href="/about">About</Link></li>
-              <li><a href="https://jobs.baalvion.com" rel="noopener noreferrer">Careers</a></li>
-              <li><Link href="/methodology">Methodology</Link></li>
-              <li><Link href="/faq">FAQ</Link></li>
-              <li><a href={`mailto:${site.contactEmail}`}>Contact</a></li>
+              <li><Link href="/about"><T k="footer.about" /></Link></li>
+              <li><a href="https://jobs.baalvion.com" rel="noopener noreferrer"><T k="footer.careers" /></a></li>
+              <li><Link href="/methodology"><T k="footer.methodology" /></Link></li>
+              <li><Link href="/faq"><T k="footer.faq" /></Link></li>
+              <li><Link href="/help"><T k="footer.help" /></Link></li>
+              <li><Link href="/help/contact"><T k="footer.contact" /></Link></li>
             </ul>
           </div>
           <div>
-            <h4>Legal</h4>
+            <h2 className="foot-h"><T k="footer.legal" /></h2>
             <ul>
-              <li><Link href="/terms">Terms of service</Link></li>
-              <li><Link href="/privacy">Privacy policy</Link></li>
+              <li><Link href="/terms"><T k="footer.terms" /></Link></li>
+              <li><Link href="/privacy"><T k="footer.privacy" /></Link></li>
               <li><a href="https://www.youtube.com/t/terms" rel="noopener noreferrer" target="_blank">YouTube Terms of Service</a></li>
               <li><a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">Google Privacy Policy</a></li>
             </ul>

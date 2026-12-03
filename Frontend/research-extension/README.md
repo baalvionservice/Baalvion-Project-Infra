@@ -39,3 +39,16 @@ Unit tests: `node --test test/`.
 - Permission justification: `storage` remembers the chosen country; host access to research.baalvion.com sends only the keyword the person presses Check on.
 - Data: no personal data collected by the extension; no remote code; see https://research.baalvion.com/privacy.
 - Reviewers' note: the extension runs on youtube.com and studio.youtube.com to show a button; it does not read video or account data.
+
+## Version 0.3: connect to your account (optional)
+
+The extension still works with no account. Connecting adds: saving a keyword straight to your account, your plan and how many saved keywords you have left, "your best openings" from the keywords you saved, and an upgrade link when you are near or at your plan's limit.
+
+- **How it connects.** On the site, **Connect your browser** (`/extension`) shows a short code that works once for 10 minutes. Type it into the panel. The extension swaps it for a device token. This is not a login: it is a random token (only its hash is stored on the server) that can reach just four things: your plan summary, your saved keywords, saving a keyword, and suggestions from them. It cannot see your channel analytics, files, projects or billing, expires after 90 days, and can be removed from the site at any time (up to 5 browsers).
+- **Where the token lives.** `chrome.storage.local`, read only by the background worker. Page scripts on YouTube never see it. It is sent only to the Baalvion Research address, never with cookies.
+- **When anything is sent.** Opening the panel while connected asks for the plan summary and suggestions; Save and Connect and Disconnect send what they say. Nothing runs on a timer, there is no background sync, and checking a keyword is still anonymous and still happens only when you press Check.
+- **New permissions: none.** `storage` already covers `storage.local`; the only host is research.baalvion.com.
+- **Limits are the account's.** Saving past the plan limit is refused by the server with the same message as the site; the panel shows it with a link to the plans.
+- **Not included:** suggestions are drawn only from keywords you saved (no guessing about your channel, no other people's data). Channel-specific opportunities that use your channel's analytics need the Google channel connection on the site and are not in the extension.
+
+Tests: `node --test test/` (helpers) and `scripts/e2e-account.cjs` (runs the real background worker against a running service; instructions at the top of the file). The panel's on-page look was not exercised in a real browser for this version: load `dist-dev` and click through connect, save and disconnect once.

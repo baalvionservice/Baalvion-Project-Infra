@@ -119,6 +119,15 @@ exports.erase = handler(async (req, res) => {
     await tracking.erase(me(req));
     await channels.disconnectAll(me(req));
     await aiHelp.eraseUsage(me(req));
+    await require('./mediaResearchProtectController').erase(me(req));
+    await require('./mediaResearchPlannerController').erase(me(req));
+    await require('./mediaResearchBusinessController').erase(me(req));
+    await require('./mediaResearchExtensionController').erase(me(req));
+    await require('./mediaResearchProfileController').erase(me(req));
+    await require('./mediaResearchShareController').erase(me(req));
+    await require('./mediaResearchRankController').erase(me(req));
+    await require('./mediaResearchProjectController').erase(me(req));
+    await require('./mediaResearchReportController').erase(me(req));
     return sendSuccess(req, res, { removed });
 });
 

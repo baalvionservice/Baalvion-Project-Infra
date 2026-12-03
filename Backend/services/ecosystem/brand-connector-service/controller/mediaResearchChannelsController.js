@@ -61,11 +61,16 @@ exports.list = handler(async (req, res) => {
     return sendSuccess(req, res, { enabled: google.enabled(), limit: await connectLimit(me(req)), items });
 });
 
+/** body { revenue: true } is the separate "Also show my revenue" step: it asks Google for the extra revenue permission. */
 exports.start = handler(async (req, res) => {
     verified(req);
+    const revenue = req.body?.revenue === true;
     const limit = await connectLimit(me(req));
-    if ((await db.MediaResearchConnection.count({ where: { user_id: me(req) } })) >= limit) throw new AppError('LIMIT', `You can connect up to ${limit} channels on your plan. Disconnect one to add another.`, 409);
-    return sendSuccess(req, res, { url: google.authorizeUrl(me(req)) });
+    // Adding revenue to a channel that is already connected is an upgrade, not a new connection, so it is allowed at the limit.
+    if (!revenue && (await db.MediaResearchConnection.count({ where: { user_id: me(req) } })) >= limit) throw new AppError('LIMIT', `You can connect up to ${limit} channels on your plan. Disconnect one to add another.`, 409);
+    const { url, nonce } = google.authorizeUrl(me(req), { mode: revenue ? 'revenue' : 'base' });
+    res.append('Set-Cookie', google.nonceCookie(nonce)); // binds Google's answer to this browser
+    return sendSuccess(req, res, { url });
 });
 
 /**
@@ -77,20 +82,26 @@ exports.callback = async (req, res) => {
     const back = (query) => res.redirect(`${site}/channels?${new URLSearchParams(query)}`);
     try {
         google.enabled() || (() => { throw new AppError('UNAVAILABLE', 'off', 503); })();
-        const userId = google.readState(req.query.state);
-        if (!userId) return back({ error: 'expired' });
+        // The state must be signed, unexpired AND match the cookie this browser got when it started the flow; the cookie is cleared at once.
+        res.append('Set-Cookie', google.nonceCookie('', { clear: true }));
+        const state = google.readState(req.query.state, google.cookieOf(req.headers.cookie));
+        if (!state) return back({ error: 'expired' });
+        const { userId, mode } = state;
         if (req.query.error || !req.query.code) return back({ error: 'denied' });
-        if ((await db.MediaResearchConnection.count({ where: { user_id: userId } })) >= (await connectLimit(userId))) return back({ error: 'limit' });
         const tokens = await google.exchange(String(req.query.code));
         if (!tokens.refresh_token) return back({ error: 'no_refresh' });
         const granted = String(tokens.scope || '');
-        if (!granted.includes(google.READ_SCOPE)) return back({ error: 'no_analytics' });
+        if (!granted.includes(google.READ_SCOPE)) { await google.revoke(tokens.refresh_token); return back({ error: 'no_analytics' }); }
         const channel = await google.ownChannel(tokens.access_token);
-        const values = { user_id: userId, youtube_channel_id: channel.id, title: channel.title, token_enc: google.seal(tokens.refresh_token), scopes: granted.slice(0, 600), monetary: granted.includes(google.MONEY_SCOPE) };
+        const existing = await db.MediaResearchConnection.findOne({ where: { user_id: userId, youtube_channel_id: channel.id } });
+        if (!existing && (await db.MediaResearchConnection.count({ where: { user_id: userId } })) >= (await connectLimit(userId))) { await google.revoke(tokens.refresh_token); return back({ error: 'limit' }); }
+        const monetary = granted.includes(google.MONEY_SCOPE);
+        const values = { user_id: userId, youtube_channel_id: channel.id, title: channel.title, token_enc: google.seal(tokens.refresh_token), scopes: granted.slice(0, 600), monetary };
         const [conn] = await db.MediaResearchConnection.findOrCreate({ where: { user_id: userId, youtube_channel_id: channel.id }, defaults: values });
         await conn.update(values);
         await syncOne(conn).catch((e) => console.error('[BaalvionMedia] first sync:', e.message));
-        return back({ connected: '1' });
+        // Asked for revenue but the person did not tick it: the channel is connected without it, and the page says so.
+        return back({ connected: '1', ...(mode === 'revenue' ? { revenue: monetary ? 'on' : 'declined' } : {}) });
     } catch (err) {
         console.error('[BaalvionMedia] channel connect:', err.code || '', err.message);
         return back({ error: err.code === 'NO_CHANNEL' ? 'no_channel' : 'failed' });

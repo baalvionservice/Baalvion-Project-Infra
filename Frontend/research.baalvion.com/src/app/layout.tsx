@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from 'next';
+import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import { AuthProvider } from '@/components/Auth';
+import { ReferralClaim } from '@/components/Growth';
 import { Footer, Header } from '@/components/Chrome';
+import { I18nProvider } from '@/components/I18n';
 import { JsonLd } from '@/components/JsonLd';
 import { site } from '@/config/site';
 import './globals.css';
@@ -25,7 +28,9 @@ export const viewport: Viewport = {
   themeColor: [{ media: '(prefers-color-scheme: light)', color: '#ffffff' }, { media: '(prefers-color-scheme: dark)', color: '#0b0b14' }],
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Render per request, so Next can put this request's CSP nonce on its scripts (see src/middleware.ts).
+  await connection();
   return (
     <html lang="en">
       <body>
@@ -40,11 +45,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             },
           ],
         }} />
-        <AuthProvider>
-          <Header />
-          <main id="main">{children}</main>
-          <Footer />
-        </AuthProvider>
+        <I18nProvider>
+          <AuthProvider>
+            <ReferralClaim />
+            <Header />
+            <main id="main">{children}</main>
+            <Footer />
+          </AuthProvider>
+        </I18nProvider>
       </body>
     </html>
   );

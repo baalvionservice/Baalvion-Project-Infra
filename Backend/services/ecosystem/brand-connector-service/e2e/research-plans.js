@@ -28,8 +28,9 @@ const hook = async (event, id, secret = 'whsec') => {
 };
 
 (async () => {
-  await new Promise((ok) => fake.listen(3997, '127.0.0.1', ok));
+  await new Promise((ok) => fake.listen(Number(process.env.FAKE_RZP_PORT || 3997), '127.0.0.1', ok));
   const db = require('../models');
+  await db.MediaResearchSetting.upsert({ key: 'trial_days', value: 0 }); // these checks are about paid plans; the free trial has its own e2e (research-growth.js)
   const boss = token('boss', ['super_admin']);
   expect('add staff', await call(boss, 'POST', '/staff', { user_id: 'pm1', display_name: 'Manager', role: 'creator_manager' }), 201);
   const manager = token('pm1'); const anna = token('anna'); const ben = token('ben'); const carl = token('carl', ['member'], { email_verified: false });
@@ -39,7 +40,7 @@ const hook = async (event, id, secret = 'whsec') => {
 
   // Free plan.
   const p0 = expect('plan', await call(anna, 'GET', `${me}/plan`), 200);
-  check('free plan with the configured limits', p0.plan === 'free' && p0.limits.saved === 2 && p0.limits.tracked === 1 && p0.can_upgrade === true);
+  check('free plan with the configured limits', p0.plan === 'free' && p0.limits.saved === 2 && p0.limits.tracked === 1 && p0.limits.rank_tracks === 3 && p0.can_upgrade === true);
   expect('no sign-in for plan', await call(null, 'GET', `${me}/plan`), 401);
 
   // Upgrade: checkout makes a subscription at Razorpay with the right key, plan and notes, but does NOT change the plan yet.
@@ -59,7 +60,7 @@ const hook = async (event, id, secret = 'whsec') => {
   check('no signature at all is refused', bare.status === 400);
   check('a valid event is accepted', (await hook(activated, 'ev2')).status === 200);
   const p1 = (await call(anna, 'GET', `${me}/plan`)).data;
-  check('the plan is now Creator with its limits', p1.plan === 'creator' && p1.limits.saved === 200 && p1.limits.ai_credits === 500 && Boolean(p1.period_end));
+  check('the plan is now Creator with its limits', p1.plan === 'creator' && p1.limits.saved === 200 && p1.limits.ai_credits === 500 && p1.limits.rank_tracks === 20 && Boolean(p1.period_end));
   const again = await hook(activated, 'ev2');
   check('the same event again is ignored', again.status === 200 && again.data.duplicate === true);
   check('someone else is unaffected', (await call(ben, 'GET', `${me}/plan`)).data.plan === 'free');
@@ -112,6 +113,9 @@ const hook = async (event, id, secret = 'whsec') => {
   expect('a member cannot see health', await call(anna, 'GET', `${staff}/health`), 403);
   const h = expect('health', await call(manager, 'GET', `${staff}/health`), 200);
   check('health shows counts and which services are on', h.people.saved_keywords >= 6 && h.services.payments === true && h.services.ai === false && typeof h.quota === 'object' && Array.isArray(h.paid_plans));
+  check('health covers job health, payment outcomes and request errors', typeof h.jobs.auto_refresh_on === 'boolean' && Number.isInteger(h.jobs.channels_overdue) && Number.isInteger(h.jobs.connections_overdue)
+    && typeof h.payments_24h.by_status === 'object' && Number.isInteger(h.payments_24h.past_due_subscriptions) && h.errors.last_15_min.requests > 0 && h.errors.last_15_min.server_error_rate >= 0 && h.errors.scope.includes('process'));
+  check('health leaks no personal details', !JSON.stringify(h).match(/@|user_id|token/i));
 
   fake.close(); done(); process.exit(process.exitCode || 0);
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -24,7 +24,10 @@ const runOnce = async ({ now = Date.now(), fetcher } = {}) => {
             const last = await db.MediaResearchSnapshot.findOne({ where: { channel_id: channel.id }, order: [['taken_at', 'DESC']], attributes: ['taken_at'] });
             if (last && now - new Date(last.taken_at).getTime() < 20 * HOUR) continue;
             try {
-                const snap = await research.takeSnapshot(api, await research.resolve(api, { id: channel.youtube_id }), now);
+                const item = await research.resolve(api, { id: channel.youtube_id });
+                const snap = await research.takeSnapshot(api, item, now);
+                // The name, handle and country are YouTube data too: refresh them so they never go stale past the storage window.
+                await db.sequelize.query('UPDATE brand.media_research_channels SET title = :t, handle = :h, country = :c, updated_at = :n WHERE id = :id', { replacements: { t: String(item.snippet.title).slice(0, 200), h: item.snippet.customUrl ? String(item.snippet.customUrl).slice(0, 100) : null, c: item.snippet.country ?? null, n: new Date(now).toISOString(), id: channel.id } });
                 await db.MediaResearchSnapshot.create({ channel_id: channel.id, ...snap });
                 checked += 1;
             } catch (err) {
@@ -32,6 +35,9 @@ const runOnce = async ({ now = Date.now(), fetcher } = {}) => {
                 if (err.code === 'QUOTA') break;
             }
         }
+        // Customers' rank tracking comes before staff niche scans: it is what they pay for.
+        let ranked = 0;
+        try { ranked = await require('./researchRank').runDue({ api, now, spare }); } catch (err) { console.error('[BaalvionMedia] rank job:', err.message); }
         let scanned = 0;
         const stale = new Date(now - 6 * 24 * HOUR);
         const niches = await db.MediaResearchNiche.findAll({ where: { active: true }, order: [['id', 'ASC']] });
@@ -47,7 +53,7 @@ const runOnce = async ({ now = Date.now(), fetcher } = {}) => {
                 if (err.code === 'QUOTA') break;
             }
         }
-        return { checked, scanned };
+        return { checked, scanned, ranked };
     });
 };
 
@@ -59,6 +65,9 @@ const startResearchJobs = () => {
     purge();
     setInterval(purge, 6 * HOUR).unref();
     if (process.env.RESEARCH_AUTO !== 'true') return null;
+    // Stored YouTube data is trimmed to what YouTube's policies allow. Only with RESEARCH_AUTO, since that is also what refreshes it.
+    setTimeout(() => require('./researchRetention').runLogged(), 60_000).unref();
+    setInterval(() => require('./researchRetention').runLogged(), 6 * HOUR).unref();
     const timer = setInterval(() => runOnce().catch((err) => console.error('[BaalvionMedia] research job:', err.message)), HOUR);
     timer.unref();
     return timer;

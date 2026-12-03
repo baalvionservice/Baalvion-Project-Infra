@@ -10,7 +10,8 @@
     "dev": "next dev -p 3045",
     "build": "next build",
     "start": "next start -p 3045",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "test:ui": "playwright test --config ui-tests/playwright.config.cjs"
   },
   "dependencies": {
     "next": "15.5.29",

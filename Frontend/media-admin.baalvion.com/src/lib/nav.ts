@@ -2,7 +2,7 @@ import type { IconName } from '@/app/ui/icons';
 import type { Me, Row } from './api';
 
 export type View =
-  | 'home' | 'overview' | 'production' | 'schedule' | 'research' | 'ourchannels' | 'inbox' | 'creators' | 'brands' | 'briefs' | 'support' | 'outbox' | 'contracts' | 'rights' | 'network'
+  | 'home' | 'overview' | 'production' | 'schedule' | 'research' | 'platform' | 'ourchannels' | 'inbox' | 'creators' | 'brands' | 'briefs' | 'support' | 'outbox' | 'contracts' | 'rights' | 'network'
   | 'finance' | 'reports' | 'documents' | 'security' | 'privacy' | 'referrals' | 'retention' | 'team' | 'audit';
 
 /** A record to open when a screen is reached from search. */
@@ -27,6 +27,7 @@ export const SCREENS: Screen[] = [
   { view: 'production', label: 'Production', icon: 'film', group: 'Content', show: needs('production.read') },
   { view: 'schedule', label: 'To schedule', icon: 'clock', group: 'Content', show: needs('production.read') },
   { view: 'research', label: 'Channel research', icon: 'chart', group: 'Content', show: needs('research.read') },
+  { view: 'platform', label: 'Research platform', icon: 'chart', group: 'Administration', show: needs('research.read') },
   { view: 'ourchannels', label: 'Our channels', icon: 'network', group: 'Content', show: needs('production.read') },
   { view: 'inbox', label: 'Applications', icon: 'inbox', group: 'Creators', show: (_, me) => me.permissions.some((p) => p.startsWith('enquiry.')) },
   { view: 'creators', label: 'Creators', icon: 'users', group: 'Creators', show: needs('creator.read') },

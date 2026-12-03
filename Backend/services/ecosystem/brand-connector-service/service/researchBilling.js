@@ -27,7 +27,15 @@ const keys = async (fetcher = fetch) => {
     return { keyId: c.keyId, keySecret: c.keySecret, webhookSecret: c.webhookSecret };
 };
 
-const enabled = async () => { const k = await keys(); const c = cfg(); return Boolean(k.keyId && k.keySecret && c.planIds.creator && c.planIds.agency); };
+/** Keys are present (the vault or settings). Says nothing about whether any plan is for sale. */
+const configured = async () => { const k = await keys(); return Boolean(k.keyId && k.keySecret); };
+/** Payments are on when keys exist and at least one plan can be bought: a price synced to Razorpay, or the older fixed plan ids. */
+const enabled = async () => {
+    if (!(await configured())) return false;
+    const c = cfg();
+    if (c.planIds.creator && c.planIds.agency) return true;
+    return (await require('../models').MediaResearchPlanPrice.count({ where: { active: true, provider_plan_id: { [require('sequelize').Op.ne]: null } } })) > 0;
+};
 
 const call = async (method, path, body) => {
     const k = await keys();
@@ -41,11 +49,22 @@ const call = async (method, path, body) => {
     return json;
 };
 
-const createSubscription = ({ planKey, userId }) => {
-    const planId = cfg().planIds[planKey];
-    if (!planId) throw new AppError('UNAVAILABLE', 'That plan is not available yet', 503);
-    return call('POST', '/subscriptions', { plan_id: planId, total_count: 120, customer_notify: 1, notes: { user_id: String(userId), plan: planKey, site: 'research' } });
+/** Subscription on a provider plan. An offer id applies a discount code; notes carry who it is for, but the webhook trusts our own row first. */
+const createSubscription = ({ providerPlanId, userId, planKey, interval = 'month', offerId = null }) => {
+    if (!providerPlanId) throw new AppError('UNAVAILABLE', 'That plan is not available yet', 503);
+    return call('POST', '/subscriptions', {
+        plan_id: providerPlanId, total_count: interval === 'year' ? 10 : 120, customer_notify: 1,
+        ...(offerId ? { offer_id: offerId } : {}), notes: { user_id: String(userId), plan: planKey, interval, site: 'research' },
+    });
 };
+/** Razorpay plans cannot be edited, so each (plan, interval, currency, amount) is its own provider plan. */
+const createProviderPlan = ({ name, interval, currency, amountMinor }) => call('POST', '/plans', {
+    period: interval === 'year' ? 'yearly' : 'monthly', interval: 1, item: { name: String(name).slice(0, 100), amount: amountMinor, currency, description: 'Baalvion research plan' },
+});
+/** Move a live subscription to another provider plan: now (upgrade) or at the end of the paid period (downgrade). */
+const changePlan = (subscriptionId, providerPlanId, when) => call('PATCH', `/subscriptions/${encodeURIComponent(subscriptionId)}`, { plan_id: providerPlanId, schedule_change_at: when === 'now' ? 'now' : 'cycle_end', customer_notify: 1 });
+/** The fixed plan ids older deployments were set up with (monthly, INR as set at Razorpay). */
+const legacyPlanId = (planKey) => cfg().planIds[planKey] || '';
 const cancelAtPeriodEnd = (subscriptionId) => call('POST', `/subscriptions/${encodeURIComponent(subscriptionId)}/cancel`, { cancel_at_cycle_end: 1 });
 
 const verifyWebhook = async (raw, signature) => {
@@ -56,4 +75,4 @@ const verifyWebhook = async (raw, signature) => {
     return a.length === b.length && crypto.timingSafeEqual(a, b);
 };
 
-module.exports = { enabled, createSubscription, cancelAtPeriodEnd, verifyWebhook, cfg };
+module.exports = { enabled, configured, createSubscription, createProviderPlan, changePlan, legacyPlanId, cancelAtPeriodEnd, verifyWebhook, cfg };
