@@ -24,6 +24,7 @@ const logger = require('../service/logger');
 
 const cmsVault = require('../service/cmsVault');
 const dedup = require('../service/webhookDedup');
+const { TEST_KIND } = require('../service/testPayment');
 // Secret comes from the CMS vault (the central admin panel) first; env is a local/dev fallback.
 const WEBHOOK_SECRET_ENV = process.env.PROXY_RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_WEBHOOK_SECRET || '';
 
@@ -78,6 +79,16 @@ async function razorpayWebhook(req, res) {
         const paymentId = payment.id || null;
 
         const notes = payment.notes || {};
+        // ₹1 live test: record that the signed webhook arrived; grant nothing.
+        if (notes.kind === TEST_KIND) {
+            if (payment.id && notes.testOrgId) {
+                const meta = { eventType: type, orgId: notes.testOrgId, amount: Number(payment.amount) / 100, currency: payment.currency };
+                await dedup.claimEvent('razorpay', payment.id, meta);
+                await dedup.markApplied('razorpay', payment.id, { status: 'test' });
+            }
+            return res.status(200).json({ received: true, test: true });
+        }
+
         const orgId = notes.orgId;
         const planSlug = notes.planSlug;
         const userId = notes.userId || null;

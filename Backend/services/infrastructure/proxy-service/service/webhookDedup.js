@@ -97,4 +97,15 @@ async function releaseEvent(provider, eventId) {
   }
 }
 
-module.exports = { claimEvent, markApplied, releaseEvent };
+/** True once the signed webhook for this organization's ₹1 test payment has been recorded. */
+async function isTestConfirmed(provider, eventId, orgId) {
+  const [rows] = await db.sequelize.query(
+    `SELECT 1 FROM public.payment_webhook_events
+      WHERE provider = :provider AND provider_event_id = :eventId AND org_id = :orgId
+        AND status = 'test' AND applied = TRUE LIMIT 1`,
+    { replacements: { provider, eventId: String(eventId), orgId } },
+  );
+  return Array.isArray(rows) && rows.length > 0;
+}
+
+module.exports = { claimEvent, markApplied, releaseEvent, isTestConfirmed };

@@ -8,6 +8,7 @@
  * params. This replaces the legacy per-app payment code (paymentController +
  * env-based Razorpay/PayU keys), which is slated for retirement.
  */
+const crypto = require('crypto');
 const express = require('express');
 const router = express.Router();
 const authMiddleware = require('../middleware/authMiddleware');
@@ -15,6 +16,8 @@ const rateLimit = require('../middleware/rateLimit');
 const billingService = require('../service/billingService');
 const cmsVault = require('../service/cmsVault');
 const logger = require('../service/logger');
+const testPayment = require('../service/testPayment');
+const webhookDedup = require('../service/webhookDedup');
 
 // Tight limiter for the money path — far below the coarse global IP ceiling. Keyed by org (set by
 // authMiddleware) so a shared egress IP isn't throttled for everyone. Stops promo brute-force / checkout
@@ -43,6 +46,46 @@ const PAYMENT_SERVICE_URL = process.env.PAYMENT_SERVICE_URL || 'http://app-payme
 const { SECRET: INTERNAL_SECRET } = require('../service/internalSecret');
 // This backend serves the Proxy site → its vault tenant slug is constant.
 const SITE_SLUG = process.env.PAYMENT_SITE_SLUG || 'proxy-baalvionstack';
+
+// POST /v1/billing/test-payment — ₹1 live payment test (see service/testPayment.js).
+router.post('/test-payment', authMiddleware, checkoutLimiter, async (req, res) => {
+    if (!testPayment.isOpen()) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'the payment test is closed' } });
+    try {
+        const r = await fetch(`${PAYMENT_SERVICE_URL}/v1/gateway/payments?site=${encodeURIComponent(SITE_SLUG)}`, {
+            method: 'POST',
+            headers: {
+                'content-type': 'application/json',
+                'x-internal-secret': INTERNAL_SECRET,
+                'x-internal-service': 'proxy-service',
+                'Idempotency-Key': crypto.randomUUID(),
+            },
+            body: JSON.stringify(testPayment.buildOrder(req.auth, SITE_SLUG)),
+        });
+        const d = await r.json().catch(() => ({}));
+        const data = d.data || d;
+        const key = (data.clientParams || {}).key;
+        if (!r.ok || !key || /mock/i.test(String(data.providerRef || ''))) {
+            logger.warn(`[billing] test payment not created status=${r.status}`);
+            return res.status(502).json({ error: { code: 'TEST_UNAVAILABLE', message: 'Razorpay did not create the order. Check the Proxy key in Integrations & Keys.' } });
+        }
+        return res.json({ orderId: data.providerRef, key, amount: testPayment.TEST_AMOUNT_MINOR, currency: testPayment.TEST_CURRENCY, live: String(key).startsWith('rzp_live_') });
+    } catch (e) {
+        logger.error('[billing] test payment failed:', e.message);
+        return res.status(502).json({ error: { code: 'TEST_UNAVAILABLE', message: 'payment service unavailable' } });
+    }
+});
+
+// GET /v1/billing/test-payment/:paymentId — has the signed Razorpay webhook for this test arrived?
+router.get('/test-payment/:paymentId', authMiddleware, async (req, res) => {
+    const paymentId = String(req.params.paymentId);
+    if (!/^pay_[A-Za-z0-9]{6,40}$/.test(paymentId)) return res.status(400).json({ error: { code: 'VALIDATION', message: 'invalid payment id' } });
+    try {
+        return res.json({ confirmed: await webhookDedup.isTestConfirmed('razorpay', paymentId, req.auth.orgId) });
+    } catch (e) {
+        logger.error('[billing] test payment status failed:', e.message);
+        return res.status(500).json({ error: { code: 'INTERNAL', message: 'could not read status' } });
+    }
+});
 
 // POST /v1/billing/checkout — create a gateway payment intent for an authenticated user.
 // The shopper picks the gateway + method in the UI; we forward them to the SDK-native payment-service
