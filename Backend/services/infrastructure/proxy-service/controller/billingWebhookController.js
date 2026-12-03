@@ -128,16 +128,21 @@ async function razorpayWebhook(req, res) {
             claimedId = paymentId;
         }
 
+        if (kind === 'credit' && currency !== 'INR') {
+            logger.error(`[billing-webhook] credit payment=${paymentId} is not in INR; not applied, needs a manual refund`);
+            if (claimedId) await dedup.markApplied('razorpay', claimedId, { status: 'rejected-currency' });
+            return res.status(200).json({ received: true, ignored: 'currency' });
+        }
         if (kind === 'credit') {
             // PAYG: add prepaid credit, keyed to this payment id (idempotent — the client convenience
             // call and this webhook net exactly one top-up).
             if (!(amountMajor > 0)) {
                 return res.status(200).json({ received: true, ignored: 'no-amount' });
             }
-            const bal = await billingService.purchaseCredit(auth, amountMajor, { ref: paymentId });
+            const bal = await billingService.purchaseCredit(auth, amountMajor, { ref: paymentId, currency });
             if (paymentId) await dedup.markApplied('razorpay', paymentId, { status: 'applied', orgId, amount: amountMajor, currency });
-            logger.info(`[billing-webhook] credited org=${orgId} amount=${amountMajor} via payment=${paymentId} balance=${bal && bal.balanceUsd}`);
-            return res.status(200).json({ received: true, credited: true, balanceUsd: bal && bal.balanceUsd });
+            logger.info(`[billing-webhook] credited org=${orgId} amount=${amountMajor} via payment=${paymentId} balance=${bal && bal.balanceInr}`);
+            return res.status(200).json({ received: true, credited: true, balanceInr: bal && bal.balanceInr });
         }
 
         // Subscription activation.

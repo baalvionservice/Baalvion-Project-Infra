@@ -116,7 +116,7 @@ async function payuWebhook(req, res) {
         }
 
         if (planSlug === 'pay-as-you-go') {
-            await billingService.purchaseCredit(auth, amountMajor, { ref });
+            await billingService.purchaseCredit(auth, amountMajor, { ref, currency });
             if (txnid) await dedup.markApplied('payu', txnid, { status: 'applied', orgId: auth.orgId, amount: amountMajor, currency });
             logger.info(`[payu-webhook] credited org=${auth.orgId} amount=${amountMajor} txnid=${txnid}`);
             return res.redirect(302, landing('success'));

@@ -14,6 +14,7 @@ const router = express.Router();
 const authMiddleware = require('../middleware/authMiddleware');
 const rateLimit = require('../middleware/rateLimit');
 const billingService = require('../service/billingService');
+const creditService = require('../service/creditService');
 const cmsVault = require('../service/cmsVault');
 const logger = require('../service/logger');
 const testPayment = require('../service/testPayment');
@@ -108,7 +109,7 @@ const GATEWAY_PROVIDERS = ['razorpay', 'stripe', 'payu', 'cashfree'];
 const GATEWAY_METHODS = ['CARD', 'UPI', 'NETBANKING', 'BANK'];
 // Public app origin — Cashfree orders carry return_url (SPA landing) + notify_url (our webhook).
 const PUBLIC_APP_URL = (process.env.PUBLIC_APP_URL || 'http://localhost:8080').replace(/\/$/, '');
-// All plans are priced in USD, so the charge currency is pinned SERVER-SIDE — the browser's currency
+// Subscription plans are priced in USD (Pay As You Go credit is sold in INR), so the charge currency is pinned SERVER-SIDE — the browser's currency
 // is ignored. This guarantees the amount (computed from the USD plan price) is always charged in the
 // right currency regardless of gateway (e.g. an INR-defaulting account can't turn $199 into ₹199).
 // International cards are accepted; the card network/bank performs any FX. Override via BILLING_CURRENCY.
@@ -152,15 +153,15 @@ router.post('/checkout', authMiddleware, checkoutLimiter, async (req, res) => {
         // Pay-As-You-Go is a prepaid CREDIT top-up: the charge is the shopper's chosen amount
         // (range-checked), NOT a fixed monthly price — so we accept the client amount here. Every
         // other plan is a subscription priced SERVER-SIDE from the plan (browser amount ignored).
-        const isPayg = String(plan.slug) === 'pay-as-you-go' || Number(plan.monthlyPrice || 0) === 0;
+        const isPayg = String(plan.slug) === 'pay-as-you-go';
         let serverAmount;
         let expectedMajor;
         if (isPayg) {
             const reqAmount = Number(amount);
-            const MIN_TOPUP = 500;       // $5.00 — matches creditService MIN_TOPUP (never charge what the ledger rejects)
-            const MAX_TOPUP = 1000000;   // $10,000.00 — matches creditService MAX_TOPUP
+            const MIN_TOPUP = creditService.MIN_TOPUP * 100; // paise; never charge what the ledger rejects
+            const MAX_TOPUP = creditService.MAX_TOPUP * 100;
             if (!Number.isInteger(reqAmount) || reqAmount < MIN_TOPUP || reqAmount > MAX_TOPUP) {
-                return res.status(400).json({ error: { code: 'INVALID_TOPUP', message: 'top-up must be a whole number of minor units between 500 ($5) and 1000000 ($10,000)' } });
+                return res.status(400).json({ error: { code: 'INVALID_TOPUP', message: `top-up must be a whole number of paise between ${MIN_TOPUP} (₹${creditService.MIN_TOPUP}) and ${MAX_TOPUP} (₹${creditService.MAX_TOPUP})` } });
             }
             serverAmount = reqAmount;
             expectedMajor = reqAmount / 100;
@@ -191,7 +192,7 @@ router.post('/checkout', authMiddleware, checkoutLimiter, async (req, res) => {
                 provider,
                 method,
                 amount: serverAmount, // server-computed, not the browser's claim
-                currency: CHARGE_CURRENCY, // pinned server-side (USD); browser currency ignored
+                currency: isPayg ? 'INR' : CHARGE_CURRENCY, // pinned server-side; browser currency ignored
                 ...(receipt ? { orderRef: String(receipt) } : {}),
                 // Stamp the VERIFIED user email (never the browser's) onto the order. PayU echoes it
                 // back in its (hash-signed) callback, which is how that redirect flow maps the payment

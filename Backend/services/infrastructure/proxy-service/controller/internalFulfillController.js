@@ -77,12 +77,12 @@ async function fulfill(req, res) {
 
     if (kind === 'credit') {
       if (!(amountMajor > 0)) { if (claimed) await dedup.releaseEvent(provider, eventId); return res.status(200).json({ ok: true, skipped: 'no-amount' }); }
-      const bal = await billingService.purchaseCredit(auth, amountMajor, { ref: providerRef });
+      const bal = await billingService.purchaseCredit(auth, amountMajor, { ref: providerRef, currency });
       if (eventId) await dedup.markApplied(provider, eventId, { status: 'applied', orgId, amount: amountMajor, currency });
       // Immutable money-event trail (best-effort; the dedup row is the integrity guarantee, this is the audit).
       try { await store.createAuditLog({ orgId, actorUserId: userId, action: 'billing.credit.purchased', entityType: 'credit', entityId: orgId, details: { provider, providerRef, amountMajor, currency, eventId } }); } catch (_) { /* best-effort */ }
       logger.info(`[billing-fulfill] credited org=${orgId} amount=${amountMajor} ref=${providerRef}`);
-      return res.status(200).json({ ok: true, credited: true, balanceUsd: bal && bal.balanceUsd });
+      return res.status(200).json({ ok: true, credited: true, balanceInr: bal && bal.balanceInr });
     }
 
     if (!planSlug) { if (claimed) await dedup.releaseEvent(provider, eventId); return res.status(200).json({ ok: true, skipped: 'no-plan' }); }

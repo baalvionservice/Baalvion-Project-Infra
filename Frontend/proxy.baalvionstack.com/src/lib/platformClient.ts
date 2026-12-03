@@ -119,7 +119,7 @@ export const billingApi = {
   getInvoiceDocument: (id: string) =>
     get<{ filename: string; contentType: string; content: string }>(`/billing/invoices/${id}/document`),
   // Pay-As-You-Go prepaid credit wallet.
-  getCredit: () => get<{ balanceUsd: number; gbRemaining: number; usdPerGb: number }>("/billing/credit"),
+  getCredit: () => get<{ balanceInr: number; gbRemaining: number; inrPerGb: number }>("/billing/credit"),
   getPaymentMethods: () => get<PaymentMethod[]>("/billing/payment-methods"),
   addPaymentMethod: (data: Partial<PaymentMethod>) => post<PaymentMethod>("/billing/payment-methods", data),
   deletePaymentMethod: (id: string) => del<void>(`/billing/payment-methods/${id}`),
