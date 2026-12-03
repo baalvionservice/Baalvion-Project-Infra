@@ -20,7 +20,7 @@ const UNAVAILABLE = "Online payment is not available right now. Please email tra
 
 const schema = z.object({
   quoteRef: z.string().trim().min(3, "Enter your quotation number").max(60).regex(/^[A-Za-z0-9/_.-]+$/, "Use letters, numbers, / _ . or -"),
-  amount: z.number({ invalid_type_error: "Enter the amount" }).min(100, "Minimum is ₹100").max(500000, "For more than ₹5,00,000, pay by bank transfer").multipleOf(0.01),
+  amount: z.number({ invalid_type_error: "Enter the amount" }).min(1, "Minimum is ₹1").max(500000, "For more than ₹5,00,000, pay by bank transfer").multipleOf(0.01),
   name: z.string().trim().min(2, "Enter your name").max(80),
   email: z.string().trim().email("Enter a valid email").max(120),
   phone: z.string().trim().min(7, "Enter your phone number").max(20).regex(/^[0-9+ ()-]+$/, "Enter a valid phone number"),

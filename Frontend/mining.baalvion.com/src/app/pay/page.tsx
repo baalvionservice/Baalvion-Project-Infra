@@ -96,7 +96,7 @@ export default function PayPage() {
               <label key={f.name} className="block text-sm font-bold text-slate-700">
                 {f.label}
                 <Input name={f.name} type={f.type} autoComplete={f.autoComplete} required className="mt-2"
-                  {...(f.type === "number" ? { min: 100, max: 500000, step: "0.01", inputMode: "decimal" as const } : {})}
+                  {...(f.type === "number" ? { min: 1, max: 500000, step: "0.01", inputMode: "decimal" as const } : {})}
                   aria-invalid={Boolean(fieldErrors[f.name])} />
                 {fieldErrors[f.name] && <span className="mt-1 block text-xs font-medium text-red-700">{fieldErrors[f.name][0]}</span>}
               </label>
