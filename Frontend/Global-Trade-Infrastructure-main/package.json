@@ -23,9 +23,9 @@
     "prisma:deploy": "prisma migrate deploy",
     "prisma:status": "prisma migrate status",
     "prisma:studio": "prisma studio",
-    "db:backfill": "node scripts/run-backfill.cjs",
     "seed:restricted-goods": "node scripts/seed-restricted-goods.cjs",
-    "seed:countries": "node scripts/seed-countries.cjs"
+    "seed:countries": "node scripts/seed-countries.cjs",
+    "seed:rules": "node scripts/seed-rules.cjs"
   },
   "dependencies": {
     "@baalvion/eslint-config": "workspace:*",
