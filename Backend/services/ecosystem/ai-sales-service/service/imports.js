@@ -7,6 +7,8 @@ const { currentConsent } = require('../domain/consent');
 const { badRequest, notFound } = require('../utils/errors');
 const config = require('../config/appConfig');
 const leads = require('./leads');
+const lifecycle = require('./lifecycle');
+const { lockWorkspace } = require('./lock');
 const audit = require('./audit');
 
 // Thrown to roll a preview back after it has run through the real code path.
@@ -79,9 +81,10 @@ async function saveRow(client, { tenantId, actorId, projectId }, row) {
         );
     } else {
         const { rows } = await client.query(
-            `INSERT INTO leads (tenant_id, full_name, phone_e164, email, source, notes, possible_duplicate_of, created_by)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-            [tenantId, lead.fullName, lead.phone, lead.email, lead.source, lead.notes, found.possibleDuplicateOf || null, actorId],
+            `INSERT INTO leads (tenant_id, full_name, phone_e164, email, source, notes, possible_duplicate_of, duplicate_review, created_by)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+            [tenantId, lead.fullName, lead.phone, lead.email, lead.source, lead.notes,
+                found.possibleDuplicateOf || null, found.possibleDuplicateOf ? 'pending' : null, actorId],
         );
         id = rows[0].id;
         if (found.possibleDuplicateOf) warnings.push('possible_duplicate_same_email');
@@ -96,7 +99,8 @@ async function saveRow(client, { tenantId, actorId, projectId }, row) {
 
     let consentAdded = 0;
     if (row.consents.length) {
-        const state = currentConsent(await leads.consentHistory(client, tenantId, id));
+        // A lead created a moment ago has no history to read.
+        const state = currentConsent(found.merge ? await lifecycle.consentHistory(client, tenantId, id) : []);
         for (const consent of row.consents) {
             // A spreadsheet cannot undo an opt-out: that needs a person and evidence.
             if (consent.action === 'granted' && state[consent.channel].status === 'withdrawn') {
@@ -107,6 +111,9 @@ async function saveRow(client, { tenantId, actorId, projectId }, row) {
             if (consent.action === 'withdrawn') state[consent.channel] = { status: 'withdrawn' };
         }
     }
+
+    const settled = await lifecycle.settle(client, tenantId, id, { actorId, reason: 'imported' });
+    if (settled.suppressed) warnings.push('on_do_not_contact_list');
 
     return { outcome: found.merge ? 'merged' : 'created', leadId: id, errors: [], warnings, consentAdded };
 }
@@ -140,8 +147,8 @@ async function run(workspace, actorId, { filename, csv, projectId = null, mappin
 
     try {
         return await inWorkspace(tenantId, async (client) => {
-            // One import at a time per workspace, so two uploads cannot both create a lead.
-            await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`ai-sales:import:${tenantId}`]);
+            // One change at a time per workspace, so two uploads cannot both create a lead.
+            await lockWorkspace(client, tenantId);
 
             if (projectId) {
                 const project = await client.query('SELECT 1 FROM projects WHERE tenant_id = $1 AND id = $2', [tenantId, projectId]);
@@ -172,13 +179,13 @@ async function run(workspace, actorId, { filename, csv, projectId = null, mappin
                 [tenantId, filename, fingerprint, projectId, summary, actorId],
             );
             const importId = saved.rows[0].id;
-            for (const r of results) {
-                await client.query(
-                    `INSERT INTO import_rows (tenant_id, import_id, row_number, outcome, lead_id, errors, warnings)
-                     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-                    [tenantId, importId, r.rowNumber, r.outcome, r.leadId || null, r.errors, r.warnings],
-                );
-            }
+            await client.query(
+                `INSERT INTO import_rows (tenant_id, import_id, row_number, outcome, lead_id, errors, warnings)
+                 SELECT $1, $2, r."rowNumber", r.outcome, r."leadId", r.errors, r.warnings
+                 FROM jsonb_to_recordset($3::jsonb)
+                   AS r("rowNumber" int, outcome text, "leadId" uuid, errors text[], warnings text[])`,
+                [tenantId, importId, JSON.stringify(results.map(publicRow))],
+            );
             await audit.record(client, {
                 tenantId, actorId, action: 'import.committed', entityType: 'import', entityId: importId, detail: summary,
             });

@@ -1,27 +1,17 @@
 'use strict';
 const { inWorkspace } = require('../db');
-const { currentConsent, isFuture } = require('../domain/consent');
-const { notFound, badRequest, conflict } = require('../utils/errors');
+const { isFuture } = require('../domain/consent');
+const { isTimeZone } = require('../domain/contactWindow');
+const { badRequest, conflict } = require('../utils/errors');
+const { lockWorkspace } = require('./lock');
+const lifecycle = require('./lifecycle');
 const audit = require('./audit');
 
-const COLUMNS = 'id, full_name, phone_e164, email, source, notes, status, possible_duplicate_of, created_at, updated_at';
-
-const shape = (r) => ({
-    id: r.id,
-    fullName: r.full_name,
-    phone: r.phone_e164,
-    email: r.email,
-    source: r.source,
-    notes: r.notes,
-    status: r.status,
-    possibleDuplicateOf: r.possible_duplicate_of,
-    createdAt: r.created_at,
-    updatedAt: r.updated_at,
-});
+const { LEAD_COLUMNS, shapeLead } = lifecycle;
 
 const escapeLike = (s) => s.replace(/[\\%_]/g, '\\$&');
 
-const list = (tenantId, { search, projectId, page, pageSize }) => inWorkspace(tenantId, async (client) => {
+const list = (tenantId, { search, projectId, stage, page, pageSize }) => inWorkspace(tenantId, async (client) => {
     const params = [tenantId];
     const where = ['l.tenant_id = $1'];
     if (search) {
@@ -32,35 +22,40 @@ const list = (tenantId, { search, projectId, page, pageSize }) => inWorkspace(te
         params.push(projectId);
         where.push(`EXISTS (SELECT 1 FROM lead_projects p WHERE p.tenant_id = l.tenant_id AND p.lead_id = l.id AND p.project_id = $${params.length})`);
     }
+    if (stage) {
+        params.push(stage);
+        where.push(`l.status = $${params.length}`);
+    }
     const filter = where.join(' AND ');
     const total = await client.query(`SELECT count(*)::int AS n FROM leads l WHERE ${filter}`, params);
     const { rows } = await client.query(
-        `SELECT ${COLUMNS} FROM leads l WHERE ${filter}
+        `SELECT ${LEAD_COLUMNS} FROM leads l WHERE ${filter}
          ORDER BY created_at DESC, id LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
         [...params, pageSize, (page - 1) * pageSize],
     );
-    return { items: rows.map(shape), total: total.rows[0].n, page, pageSize };
+    return { items: rows.map(shapeLead), total: total.rows[0].n, page, pageSize };
 });
 
-async function consentHistory(client, tenantId, leadId) {
-    const { rows } = await client.query(
-        `SELECT channel, action, source, evidence, captured_at, recorded_by, recorded_at
-         FROM consent_records WHERE tenant_id = $1 AND lead_id = $2 ORDER BY captured_at, id`,
-        [tenantId, leadId],
-    );
-    return rows;
-}
-
 async function load(client, tenantId, leadId) {
-    const { rows } = await client.query(`SELECT ${COLUMNS} FROM leads WHERE tenant_id = $1 AND id = $2`, [tenantId, leadId]);
-    if (!rows[0]) throw notFound('Lead');
+    const lead = await lifecycle.findLead(client, tenantId, leadId);
     const projects = await client.query(
         `SELECT p.id, p.name FROM lead_projects lp JOIN projects p ON p.tenant_id = lp.tenant_id AND p.id = lp.project_id
          WHERE lp.tenant_id = $1 AND lp.lead_id = $2 ORDER BY lower(p.name)`,
         [tenantId, leadId],
     );
-    const history = await consentHistory(client, tenantId, leadId);
-    return { ...shape(rows[0]), projects: projects.rows, consent: currentConsent(history), consentHistory: history };
+    const stages = await client.query(
+        `SELECT from_stage AS "from", to_stage AS "to", reason, actor_id AS "actorId", created_at AS "at"
+         FROM lead_events WHERE tenant_id = $1 AND lead_id = $2 ORDER BY id`,
+        [tenantId, leadId],
+    );
+    return {
+        ...lead,
+        projects: projects.rows,
+        consent: await lifecycle.effectiveConsent(client, tenantId, lead),
+        consentHistory: await lifecycle.consentHistory(client, tenantId, leadId),
+        stageHistory: stages.rows,
+        openTask: await lifecycle.openTask(client, tenantId, leadId),
+    };
 }
 
 const get = (tenantId, leadId) => inWorkspace(tenantId, (client) => load(client, tenantId, leadId));
@@ -76,7 +71,8 @@ async function addConsent(client, tenantId, leadId, actorId, { channel, action, 
 }
 
 const recordConsent = (tenantId, actorId, leadId, input) => inWorkspace(tenantId, async (client) => {
-    await load(client, tenantId, leadId);
+    await lockWorkspace(client, tenantId);
+    const lead = await lifecycle.findLead(client, tenantId, leadId);
     const capturedAt = input.capturedAt ? new Date(input.capturedAt) : new Date();
     if (isFuture(capturedAt)) throw badRequest('Consent cannot be dated in the future.');
     if (input.action === 'granted' && !input.evidence) {
@@ -88,7 +84,27 @@ const recordConsent = (tenantId, actorId, leadId, input) => inWorkspace(tenantId
         tenantId, actorId, action: 'consent.recorded', entityType: 'lead', entityId: leadId,
         detail: { channel: input.channel, action: input.action },
     });
+    const context = { actorId, reason: `${input.channel} consent ${input.action}` };
+    await lifecycle.settle(client, tenantId, leadId, context);
+    // An email opt-out follows the address, so other records sharing it must settle too.
+    if (input.channel === 'email' && lead.email) {
+        const others = await client.query(
+            'SELECT id FROM leads WHERE tenant_id = $1 AND email = $2 AND id <> $3', [tenantId, lead.email, leadId],
+        );
+        for (const other of others.rows) await lifecycle.settle(client, tenantId, other.id, context);
+    }
     return load(client, tenantId, leadId);
 });
 
-module.exports = { list, get, recordConsent, addConsent, consentHistory };
+const update = (tenantId, actorId, leadId, { timezone }) => inWorkspace(tenantId, async (client) => {
+    await lockWorkspace(client, tenantId);
+    await lifecycle.findLead(client, tenantId, leadId);
+    if (timezone && !isTimeZone(timezone)) throw badRequest('That is not a known time zone.');
+    await client.query(
+        'UPDATE leads SET timezone = $3, updated_at = now() WHERE tenant_id = $1 AND id = $2', [tenantId, leadId, timezone],
+    );
+    await audit.record(client, { tenantId, actorId, action: 'lead.updated', entityType: 'lead', entityId: leadId });
+    return load(client, tenantId, leadId);
+});
+
+module.exports = { list, get, update, recordConsent, addConsent };

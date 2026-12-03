@@ -4,8 +4,9 @@ metadata:
   name: ai-sales-service
   description: >-
     AI sales and operations platform (working name). Owns customer workspaces, lead intake
-    from CSV, duplicate handling and append-only consent records. Identity stays with
-    auth-service: the schema holds no credential. It contacts nobody yet.
+    from CSV, duplicate handling, append-only consent records, lead stages, do-not-contact
+    lists and the outreach queue. Identity stays with auth-service: the schema holds no
+    credential. It dials and sends nothing yet.
   domain: ecosystem
   division: ai
   context: ai-sales
@@ -20,7 +21,7 @@ spec:
   dependsOn: [auth-service]
   consumesEvents: []
   producesEvents: []
-  apis: ["/v1/workspaces"]
+  apis: ["/v1/workspaces", "/v1/platform/suppressions"]
   slo: { availability: 0.99, latencyP95Ms: 500 }
   deploy: { chart: baalvion-service, namespace: baalvion-ecosystem, minReplicas: 1, maxReplicas: 4 }
   runtime:

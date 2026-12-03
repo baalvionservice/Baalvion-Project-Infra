@@ -38,4 +38,4 @@ const inWorkspace = (tenantId, fn) => transaction({ 'app.current_tenant': tenant
 /** For the one question asked before a workspace is chosen: which ones am I in? */
 const asUser = (userId, fn) => transaction({ 'app.current_user': userId }, fn);
 
-module.exports = { pool, inWorkspace, asUser };
+module.exports = { pool, transaction, inWorkspace, asUser };

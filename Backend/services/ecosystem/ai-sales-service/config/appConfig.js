@@ -32,7 +32,8 @@ module.exports = {
     // `owner` is handed to everyone who signs up.
     operatorRoles: ['super_admin', 'platform_admin'],
     limits: {
-        importMaxRows: Number(process.env.IMPORT_MAX_ROWS || 5000),
+        // Each row costs several database round trips; this keeps an upload well inside a web request.
+        importMaxRows: Number(process.env.IMPORT_MAX_ROWS || 2000),
         importMaxBytes: Number(process.env.IMPORT_MAX_BYTES || 2 * 1024 * 1024),
         pageSize: 25,
         maxPageSize: 100,

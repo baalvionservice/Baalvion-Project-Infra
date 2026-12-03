@@ -9,9 +9,12 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
 - Projects
 - CSV lead import with preview, duplicate handling and a per-row report
 - Consent records per channel (voice, WhatsApp, email, SMS), append-only
+- Lead stages with a full history
+- Do-not-contact lists, per customer and platform-wide
+- Calling hours, retry limits and a queue that hands out the next lead that may be contacted
 
-Not built yet: lead stages and do-not-contact lists, the sales screen, AI calling.
-**Nothing here contacts anybody.**
+Not built yet: the sales screen, AI calling.
+**Nothing here dials or sends anything.** The queue only says who may be contacted next.
 
 ## Run it locally
 
@@ -39,7 +42,18 @@ pnpm --filter ai-sales-service run test:integration # needs the compose Postgres
 | GET | `/workspaces/:id/leads`, `/leads/:leadId` | members |
 | POST | `/workspaces/:id/leads/:leadId/consents` | opt-out: any member; grant: owner, manager |
 
-Import body: `{ "filename", "csv", "projectId"?, "mapping"?, "dryRun"? }`.
+| PATCH | `/workspaces/:id/settings` | owner |
+| PATCH | `/workspaces/:id/leads/:leadId` (time zone) | members |
+| GET | `/workspaces/:id/leads/:leadId/contactability?channel=` | members |
+| POST | `/workspaces/:id/leads/:leadId/stage`, `/queue` | members; reopening a lost lead: owner, manager |
+| POST | `/workspaces/:id/leads/:leadId/duplicate-review`, `/recheck` | owner, manager |
+| GET, POST | `/workspaces/:id/outreach/tasks`, `/outreach/claim` | members |
+| POST | `/workspaces/:id/outreach/attempts/:attemptId/result` | members |
+| GET, POST | `/workspaces/:id/suppressions` | members |
+| POST | `/workspaces/:id/suppressions/:id/remove` | owner, manager |
+| GET, POST | `/platform/suppressions`, `/platform/suppressions/:id/remove` | platform staff |
+
+Import body: `{ "filename", "csv", "projectId"?, "mapping"?, "dryRun"? }`. Up to 2,000 rows per file.
 
 ## Import rules
 
@@ -51,6 +65,26 @@ Import body: `{ "filename", "csv", "projectId"?, "mapping"?, "dryRun"? }`.
 - Consent columns: `consent_voice|whatsapp|email|sms` (yes/no), `consent_date`, `consent_source`.
   A "yes" counts only with both date and source. A "no" always counts.
 - An import cannot opt someone back in after a withdrawal.
+
+## Contact rules
+
+Anything that dials or sends must take its work from `/outreach/claim`, which re-checks every rule
+at that moment. A lead is blocked by any of: demo workspace, either do-not-contact list, no consent
+or an opt-out for that channel, a duplicate not yet reviewed, a closed lead, a missing phone or email,
+an unknown time zone, or being outside calling hours.
+
+- **Stages:** `new → consent_pending → eligible → queued → contacting → connected → qualified →
+  follow_up → visit_booked → visit_completed → won | lost`, plus `do_not_contact`.
+- **Added to the plan's diagram:** `follow_up → queued` (call again), `qualified → visit_booked`,
+  `visit_booked → follow_up` (visit missed), a manager reopening `lost`, and `lost` from
+  `connected`, `qualified` or `follow_up`.
+- **Calling hours:** default 10:00–19:00 Monday to Saturday on the person's clock; a workspace may set
+  anything between 09:00 and 21:00. These defaults are product choices, not legal advice.
+- **Retries:** default 4 attempts, waiting 1, 2 then 4 hours; after the last one the lead goes to
+  `follow_up`. A claim that reports nothing within 15 minutes counts as an attempt.
+- **Never twice:** one open task per lead; repeating a result is harmless; a stage change must name
+  the stage it starts from.
+- **Stop requests** (`opted_out`, `invalid_contact`) take effect even if they arrive late.
 
 ## Isolation
 

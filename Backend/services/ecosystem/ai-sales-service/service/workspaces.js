@@ -1,12 +1,33 @@
 'use strict';
 const { randomUUID } = require('node:crypto');
 const { inWorkspace, asUser } = require('../db');
-const { conflict, notFound } = require('../utils/errors');
+const { isTimeZone } = require('../domain/contactWindow');
+const { conflict, notFound, badRequest } = require('../utils/errors');
+const { lockWorkspace } = require('./lock');
 const audit = require('./audit');
 
 const shape = (w, role) => ({
-    id: w.id, name: w.name, defaultCallingCode: w.default_calling_code, isDemo: w.is_demo, role,
+    id: w.id,
+    name: w.name,
+    defaultCallingCode: w.default_calling_code,
+    isDemo: w.is_demo,
+    timezone: w.timezone,
+    contactStartMinute: w.contact_start_minute,
+    contactEndMinute: w.contact_end_minute,
+    contactDays: w.contact_days,
+    maxAttempts: w.max_attempts,
+    retryBaseMinutes: w.retry_base_minutes,
+    role,
 });
+
+const SETTINGS = {
+    timezone: 'timezone',
+    contactStartMinute: 'contact_start_minute',
+    contactEndMinute: 'contact_end_minute',
+    contactDays: 'contact_days',
+    maxAttempts: 'max_attempts',
+    retryBaseMinutes: 'retry_base_minutes',
+};
 
 async function create(actorId, { name, ownerUserId, defaultCallingCode = '91', isDemo = false }) {
     const id = randomUUID();
@@ -65,4 +86,22 @@ const setMember = (tenantId, actorId, { userId, role }) => inWorkspace(tenantId,
     return { userId, role };
 });
 
-module.exports = { create, listFor, membership, setMember };
+const updateSettings = (workspace, actorId, changes) => inWorkspace(workspace.id, async (client) => {
+    await lockWorkspace(client, workspace.id);
+    if (changes.timezone && !isTimeZone(changes.timezone)) throw badRequest('That is not a known time zone.');
+    const next = { ...workspace, ...changes };
+    if (next.contactEndMinute - next.contactStartMinute < 60) {
+        throw badRequest('Calling hours must be at least one hour long.');
+    }
+    const keys = Object.keys(changes);
+    const { rows } = await client.query(
+        `UPDATE workspaces SET ${keys.map((k, i) => `${SETTINGS[k]} = $${i + 2}`).join(', ')} WHERE id = $1 RETURNING *`,
+        [workspace.id, ...keys.map((k) => changes[k])],
+    );
+    await audit.record(client, {
+        tenantId: workspace.id, actorId, action: 'workspace.settings', entityType: 'workspace', entityId: workspace.id, detail: changes,
+    });
+    return shape(rows[0], workspace.role);
+});
+
+module.exports = { create, listFor, membership, setMember, updateSettings };
