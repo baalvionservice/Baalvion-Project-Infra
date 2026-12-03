@@ -33,11 +33,12 @@ const q = async (sql, p) => (await c.query(sql, p)).rows;
 const exists = async (rel) => (await q('SELECT to_regclass($1) IS NOT NULL AS ok', [rel]))[0].ok;
 const hasColumn = async (table, col) => (await q("SELECT 1 FROM information_schema.columns WHERE table_schema='admin' AND table_name=$1 AND column_name=$2", [table, col])).length > 0;
 
+const LEGACY_ASSIGNEE = '00000000-0000-4000-8000-000000000009';
 async function freshLegacyDatabase() {
     await c.query('DROP SCHEMA IF EXISTS admin CASCADE');
     await c.query(fs.readFileSync(path.join(__dirname, '..', 'migrations', '003_support.sql'), 'utf8'));
-    await c.query(`INSERT INTO admin.support_tickets (ticket_number, subject, requester_email, requester_name)
-                   VALUES ('T-LEGACY-1', 'Old ticket', 'Legacy@Example.TEST', 'Old Customer')`);
+    await c.query(`INSERT INTO admin.support_tickets (ticket_number, subject, requester_email, requester_name, assignee_id)
+                   VALUES ('T-LEGACY-1', 'Old ticket', 'Legacy@Example.TEST', 'Old Customer', '${LEGACY_ASSIGNEE}')`);
     await c.query(`INSERT INTO admin.support_messages (ticket_id, author_type, body)
                    SELECT id, 'customer', 'old message' FROM admin.support_tickets WHERE ticket_number = 'T-LEGACY-1'`);
 }
@@ -136,6 +137,11 @@ T('apply (the real command) migrates an OLD-FORMAT database and keeps the legacy
     assert.equal(t.requester_email_norm, 'legacy@example.test', 'normalised email was backfilled');
     assert.equal(t.escalation_level, 0); assert.equal(t.access_epoch, 0); assert.equal(t.anonymized_at, null);
     assert.equal((await q("SELECT COUNT(*)::int AS n FROM admin.support_messages"))[0].n, 1, 'message kept');
+    // the 003 user-id columns were UUID; auth.users.id is BIGINT
+    const types = await q("SELECT DISTINCT data_type FROM information_schema.columns WHERE table_schema = 'admin' AND column_name IN ('requester_user_id','assignee_id','author_id')");
+    assert.deepEqual(types.map((r) => r.data_type), ['text']);
+    assert.equal((await q("SELECT assignee_id FROM admin.support_tickets WHERE ticket_number = 'T-LEGACY-1'"))[0].assignee_id, LEGACY_ASSIGNEE, 'old value kept exactly');
+    await q("UPDATE admin.support_tickets SET assignee_id = '42', requester_user_id = '7' WHERE ticket_number = 'T-LEGACY-1'");
     await svc.ensureSchema(); // the service is satisfied now, with no change by it
 });
 

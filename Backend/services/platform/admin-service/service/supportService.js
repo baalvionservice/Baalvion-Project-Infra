@@ -164,6 +164,8 @@ function serializeMacro(r) {
 }
 
 const isUuid = (v) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v));
+/** An account id: auth-service issues positive integers; UUIDs are accepted too. */
+const isUserId = (v) => /^[1-9]\d{0,17}$/.test(String(v)) || isUuid(v);
 const normEmail = (e) => String(e || '').trim().toLowerCase();
 const MSG_COUNT = '(SELECT COUNT(*)::int FROM admin.support_messages m WHERE m.ticket_id = t.id) AS message_count';
 
@@ -567,6 +569,7 @@ async function runSlaSweep() {
 async function getCustomerTimeline(acc, userId) {
     await ensureSchema();
     access.assertCan(acc, 'customer.timeline');
+    if (!isUserId(userId)) throw new AppError('NOT_FOUND', 'User not found', 404);
     const db = getDb();
     const where = ['t.requester_user_id = $1']; const bind = [userId];
     access.scopeWhere(acc, where, bind);
@@ -576,7 +579,7 @@ async function getCustomerTimeline(acc, userId) {
     const [user] = await db.sequelize.query(
         `SELECT u.id, u.email, u.full_name, u.created_at,
                 (SELECT MAX(s.last_seen_at) FROM auth.sessions s WHERE s.user_id = u.id) AS last_active_at
-           FROM auth.users u WHERE u.id = $1`, { type: db.Sequelize.QueryTypes.SELECT, bind: [userId] });
+           FROM auth.users u WHERE u.id::text = $1`, { type: db.Sequelize.QueryTypes.SELECT, bind: [userId] });
     if (!user) throw new AppError('NOT_FOUND', 'User not found', 404);
 
     const TYPE = { 'user.login': 'auth', 'user.login_failed': 'security', 'user.logout': 'auth', 'session.revoked': 'security',
@@ -672,7 +675,7 @@ async function deleteMacro(acc, macroId, ipAddress) {
 
 module.exports = {
     revokeCustomerAccess, ensureSchema, tx, record, createTicketTx, serializeTicket, serializeMessage, normEmail, writeAudit, emit, loadTicket,
-    TICKET_STATUSES, TICKET_PRIORITIES, TICKET_CATEGORIES, MAX_BODY_LEN, MAX_SUBJECT_LEN, FINAL, ESCALATION_ROLES, isUuid,
+    TICKET_STATUSES, TICKET_PRIORITIES, TICKET_CATEGORIES, MAX_BODY_LEN, MAX_SUBJECT_LEN, FINAL, ESCALATION_ROLES, isUuid, isUserId,
     getStats, listTickets, getTicket, listMessages, listActivity,
     addMessage, updateTicket, assignTicket, escalateTicket, closeTicket, runSlaSweep,
     getCustomerTimeline,

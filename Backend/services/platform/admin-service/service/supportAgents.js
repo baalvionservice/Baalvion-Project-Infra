@@ -73,8 +73,8 @@ async function upsertAgent(acc, input, ipAddress) {
     const out = await svc.tx(async (q) => {
         let user;
         if (input.userId) {
-            if (!svc.isUuid(input.userId)) throw new AppError('VALIDATION_ERROR', 'userId is not valid', 400);
-            [user] = await q('SELECT id, email, full_name FROM auth.users WHERE id = $1', [input.userId]);
+            if (!svc.isUserId(input.userId)) throw new AppError('VALIDATION_ERROR', 'userId is not valid', 400);
+            [user] = await q('SELECT id, email, full_name FROM auth.users WHERE id::text = $1', [String(input.userId)]);
         } else {
             const email = String(input.email || '').trim().toLowerCase();
             if (!EMAIL_RE.test(email)) throw new AppError('VALIDATION_ERROR', 'A valid email or userId is required', 400);
@@ -109,7 +109,7 @@ async function setAgentStatus(acc, userId, status, ipAddress) {
     await svc.ensureSchema();
     access.assertCan(acc, 'agent.manage');
     if (!['active', 'suspended'].includes(status)) throw new AppError('VALIDATION_ERROR', 'status must be active or suspended', 400);
-    if (!svc.isUuid(userId)) throw new AppError('NOT_FOUND', 'Agent not found', 404);
+    if (!svc.isUserId(userId)) throw new AppError('NOT_FOUND', 'Agent not found', 404);
     if (String(userId) === String(acc.userId)) throw new AppError('FORBIDDEN', 'You cannot change your own support access', 403);
     const out = await svc.tx(async (q) => {
         const [t] = await q(`${SELECT} WHERE a.user_id = $1`, [userId]);

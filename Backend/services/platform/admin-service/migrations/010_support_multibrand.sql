@@ -14,6 +14,20 @@
 
 CREATE SCHEMA IF NOT EXISTS admin;
 
+-- ── User ids are TEXT ───────────────────────────────────────────────────────
+-- auth.users.id is BIGINT (auth-service migration 001) and tokens carry it as a string. The 003
+-- columns were UUID, which refuses every real account. TEXT holds either form, and the old values
+-- convert without loss. These columns are soft references (no foreign key into auth).
+DO $$
+DECLARE c record;
+BEGIN
+    FOR c IN SELECT table_name, column_name FROM information_schema.columns
+              WHERE table_schema = 'admin' AND data_type = 'uuid'
+                AND (table_name, column_name) IN (('support_tickets', 'requester_user_id'), ('support_tickets', 'assignee_id'), ('support_messages', 'author_id')) LOOP
+        EXECUTE format('ALTER TABLE admin.%I ALTER COLUMN %I TYPE TEXT', c.table_name, c.column_name);
+    END LOOP;
+END $$;
+
 -- Human-readable ticket numbers (BV-000001). A sequence, not MAX()+1, so concurrent
 -- intake cannot collide.
 CREATE SEQUENCE IF NOT EXISTS admin.support_ticket_seq START 1;
@@ -77,21 +91,21 @@ CREATE INDEX IF NOT EXISTS idx_support_macros_site ON admin.support_macros (site
 -- access never touches the shared auth issuer. Identity (login, MFA, sessions) is still
 -- 100% auth-service; this table only says what that identity may do on the desk.
 CREATE TABLE IF NOT EXISTS admin.support_agents (
-    user_id        UUID         PRIMARY KEY,
+    user_id        TEXT         PRIMARY KEY,
     email          TEXT         NOT NULL,
     display_name   TEXT         NOT NULL DEFAULT '',
     role           TEXT         NOT NULL
         CHECK (role IN ('support_readonly', 'support_agent', 'support_lead', 'support_manager')),
     all_sites      BOOLEAN      NOT NULL DEFAULT FALSE,
     status         TEXT         NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'suspended')),
-    created_by     UUID,
+    created_by     TEXT,
     created_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     updated_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 
 -- A non-all-sites agent with zero rows here can see nothing (fail closed).
 CREATE TABLE IF NOT EXISTS admin.support_agent_sites (
-    user_id  UUID NOT NULL REFERENCES admin.support_agents(user_id) ON DELETE CASCADE,
+    user_id  TEXT NOT NULL REFERENCES admin.support_agents(user_id) ON DELETE CASCADE,
     site_id  TEXT NOT NULL,
     PRIMARY KEY (user_id, site_id)
 );
@@ -105,7 +119,7 @@ CREATE TABLE IF NOT EXISTS admin.support_site_settings (
     support_email  TEXT,
     sla_hours      JSONB,
     auto_ack       BOOLEAN      NOT NULL DEFAULT TRUE,
-    updated_by     UUID,
+    updated_by     TEXT,
     updated_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 CREATE UNIQUE INDEX IF NOT EXISTS uq_support_site_settings_email

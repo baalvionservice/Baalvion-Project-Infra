@@ -10,7 +10,8 @@ database.** Every step below is yours to run, deliberately.
   API call after a deploy created and altered tables by itself. Now, if the schema is missing,
   every desk call answers **HTTP 503 `SUPPORT_SCHEMA_NOT_MIGRATED`** and logs
   `support.schema_not_migrated`. Nothing is created. (Other admin-service modules — feature flags,
-  analytics, developer, AI — still self-provision as before; that is outside this change.)
+  analytics, developer, AI and others — still self-provision unless `DB_SELF_PROVISION=false`;
+  [DATABASE_LEAST_PRIVILEGE.md](DATABASE_LEAST_PRIVILEGE.md).)
 * The only thing that changes the schema is the command below. It never runs by itself, not on
   start-up, not from a timer, not from the API.
 
@@ -42,19 +43,23 @@ they exist) and then `migrations/010_support_multibrand.sql`, in **one transacti
 * creates `support_agents`, `support_agent_sites`, `support_site_settings`, `support_activity`
   (with its UPDATE/DELETE/TRUNCATE-blocking triggers), `support_feedback`,
   `support_inbound_emails`, and the sequence `support_ticket_seq`;
-* back-fills `requester_email_norm` from the existing address.
+* back-fills `requester_email_norm` from the existing address;
+* changes three account-id columns of the old tables (`support_tickets.requester_user_id`,
+  `support_tickets.assignee_id`, `support_messages.author_id`) from `UUID` to `TEXT`, because
+  `auth.users.id` is a `BIGINT`. Existing values are kept exactly. PostgreSQL rewrites those two
+  tables to do it, under an exclusive lock for the duration.
 
 Properties (each verified by `test/supportMigration.test.js` on an old-format database):
 
 | Property | Meaning |
 |---|---|
-| **Additive** | No column or table is dropped or rewritten. Existing tickets and messages are kept as they are. |
+| **No data removed** | No column or table is dropped. Existing tickets and messages are kept; only the type of the three id columns changes. |
 | **Old tickets stay safe** | They get no website (`site_id` NULL) and are visible only to *all-websites* staff — never to a website-scoped agent. |
 | **Idempotent** | Running it twice is harmless; the second run changes nothing. |
 | **All-or-nothing** | A failure part-way rolls everything back. The test forces a failure after the first columns were added and shows the database is unchanged. |
 | **Does not queue behind traffic** | `lock_timeout` is 5 s. If a table is busy the command fails (and rolls back) after about five seconds instead of blocking readers. Re-run at a quieter moment. |
 | **Cannot hit the wrong database** | `--apply` requires `--confirm-database <name>` to equal the database it connected to. |
-| **Compatible both ways** | The new columns have defaults, so the *previous* version of the code keeps working on the migrated schema. Order of deploy is therefore not critical (see §4). |
+| **Previous code keeps working** | The new columns have defaults and the old code reads and writes the text columns as before. Order of deploy is therefore not critical (see §4). This was checked by reading the old queries and by the rig's rollback section, not by running the old build. |
 
 Rehearsed locally on test data with the production image (TEST_REPORT.md §3): fresh and existing
 database, dry run, apply, backup, restore, rollback. **Not** rehearsed on a copy of your data.
@@ -65,9 +70,8 @@ database, dry run, apply, backup, restore, rollback. **Not** rehearsed on a copy
 2. **Check the database role.** `--status` prints it. A non-superuser `baalvion_app` cannot use the
    desk (exit code 3; `--apply` refuses; the service answers 503). A superuser works but is not
    restrained by row-level security or the history protection (`SECURITY_REVIEW.md` R-1). For a
-   separate runtime role, apply as the owner and then use `--grant-to`; that grants the desk's
-   tables only — the role also needs read on `auth.users` and `auth.sessions` and read/insert on
-   `auth.audit_logs`.
+   separate runtime role covering all of `admin-service`, follow
+   [DATABASE_LEAST_PRIVILEGE.md](DATABASE_LEAST_PRIVILEGE.md) (`--grant-to` covers the desk's tables only).
 3. **Pick a quiet time.** The locks are brief (milliseconds for a table of normal size), but there
    is no reason to take them at peak.
 4. **Tell the support staff** the desk may be unavailable for a few minutes.
@@ -141,7 +145,7 @@ and the new columns have defaults. **No data is lost.** Choose this first.
 **Level B — remove the multi-brand schema.** Only if you must return to the exact old structure.
 This **permanently deletes** the staff roster, per-website settings, the activity history, ratings,
 the inbound-mail ledger, and which website each ticket belongs to. Tickets and messages themselves
-are kept. Redeploy the previous code first, **export what you need to keep** (for example the
+are kept (their id columns stay `TEXT`). Redeploy the previous code first, **export what you need to keep** (for example the
 history: `\copy admin.support_activity TO 'support_activity.csv' CSV HEADER`), confirm the backup
 from §3, then:
 
@@ -154,7 +158,7 @@ It is transactional too (a failure leaves the schema unchanged). The migration c
 afterwards, but the deleted data cannot be recovered except from the backup.
 
 **Level C — restore from backup.** For a failure that corrupted data (not expected: the migration
-only adds and back-fills one column). Stop `admin-service`; restore the `admin` schema dump
+removes no data). Stop `admin-service`; restore the `admin` schema dump
 (`pg_restore --clean --if-exists --schema=admin --dbname=<db> admin-schema-….dump`) or the
 provider snapshot; redeploy the previous code. **Everything written after the backup is lost**,
 including tickets customers filed in the meantime — compare timestamps and tell the support team.

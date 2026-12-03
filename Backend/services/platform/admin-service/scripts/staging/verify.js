@@ -69,9 +69,9 @@ const migrate = (db, user, ...args) => dockerTry(['run', '--rm', '--network', NE
     '--entrypoint', 'node', '-w', APPDIR, IMAGE, 'scripts/migrateSupport.js', ...args]);
 const BYPASS = "SELECT set_config('app.tenant_bypass','on',false) \\g /dev/null\n";
 const AUTH_STUB = `CREATE SCHEMA auth;
-CREATE TABLE auth.users (id uuid PRIMARY KEY, email text UNIQUE NOT NULL, full_name text, created_at timestamptz DEFAULT now());
-CREATE TABLE auth.sessions (user_id uuid, last_seen_at timestamptz);
-CREATE TABLE auth.audit_logs (id bigserial PRIMARY KEY, user_id uuid, action text, resource_type text, resource_id text, metadata jsonb, ip_address text, created_at timestamptz DEFAULT now());`;
+CREATE TABLE auth.users (id bigint PRIMARY KEY, email text UNIQUE NOT NULL, full_name text, created_at timestamptz DEFAULT now());
+CREATE TABLE auth.sessions (user_id bigint, last_seen_at timestamptz);
+CREATE TABLE auth.audit_logs (id bigserial PRIMARY KEY, user_id bigint, action text, resource_type text, resource_id text, metadata jsonb, ip_address text, created_at timestamptz DEFAULT now());`;
 const sqlFile = (f) => fs.readFileSync(path.join(SERVICE, 'migrations', f), 'utf8');
 const BASE_CHAIN = ['001_feature_flags.sql', '002_analytics.sql', '003_support.sql', '004_developer.sql', '005_ai.sql',
     '006_rls_tenant_isolation.sql', '007_payment_records.sql', '008_status_monitoring.sql', '009_status_seo_kind.sql'];
@@ -281,7 +281,7 @@ INSERT INTO admin.support_messages (ticket_id, author_type, body) SELECT id, 'cu
     for (let i = 0; i < 60; i++) { try { if ((await staff('GET', '/support/me')).status === 401) break; } catch { /* starting */ } await sleep(500); }
 
     head('API authentication (through the repository Caddy route)');
-    const ids = { platform: crypto.randomUUID(), agentA: crypto.randomUUID(), agentB: crypto.randomUUID(), readonly: crypto.randomUUID(), nobody: crypto.randomUUID() };
+    const ids = { platform: '101', agentA: '102', agentB: '103', readonly: '104', nobody: '105' }; // integer account ids, as auth-service issues
     psql('stg', Object.entries(ids).map(([k, v]) => `INSERT INTO auth.users (id,email,full_name) VALUES ('${v}','${k.toLowerCase()}@staff.invalid','${k}');`).join('\n'), 'desk_owner');
     const T = (who, claims) => jwt({ sub: ids[who], ...claims });
     const admin = () => T('platform', { roles: ['platform_admin'] });
@@ -466,6 +466,40 @@ INSERT INTO admin.support_messages (ticket_id, author_type, body) SELECT id, 'cu
         expect(await staff('PATCH', `/support/agents/${ids.agentA}/status`, admin(), { body: { status: 'active' } }), 200);
     });
 
+    head('OPEN risks, demonstrated (PASS = the weakness exists today; these are NOT fixed)');
+    await restartApp();
+    await check('OPEN MFA: a platform_admin token with no evidence of a second factor has the whole desk', async () => {
+        expect(await staff('GET', '/support/tickets', admin()), 200);
+        expect(await staff('GET', '/support/agents', admin()), 200);
+    });
+    await check('OPEN revocation: admin-service ignores the session-level revocation marker (auth:session_revoked:<sid>)', async () => {
+        const sid = crypto.randomUUID();
+        const t = T('platform', { roles: ['platform_admin'], sid });
+        docker(['exec', 'bvstg-redis', 'redis-cli', 'set', `auth:session_revoked:${sid}`, '1', 'EX', '600']);
+        expect(await staff('GET', '/support/me', t), 200);
+    });
+    await check('OPEN revocation: with Redis down, a token on the revocation list is accepted again', async () => {
+        const jti = crypto.randomUUID();
+        const t = T('platform', { roles: ['platform_admin'], jti });
+        docker(['exec', 'bvstg-redis', 'redis-cli', 'set', `auth:blacklist:${jti}`, '1', 'EX', '600']);
+        expect(await staff('GET', '/support/me', t), 401);
+        docker(['stop', '-t', '1', 'bvstg-redis']);
+        try {
+            await sleep(1500);
+            expect(await staff('GET', '/support/me', t), 200);
+        } finally { docker(['start', 'bvstg-redis']); await sleep(1500); }
+    });
+    await restartApp();
+    await check('OPEN bots: a script that sets the Origin header files tickets with no challenge', async () => {
+        expect(await cust('POST', A.domain, '/tickets', { body: { email: 'script@customer.invalid', subject: 's', message: 'm' } }), 201);
+    });
+    await check('OPEN webhook: the shared secret alone lets its holder assert a DMARC pass and speak as a customer', async () => {
+        const made = expect(await cust('POST', A.domain, '/tickets', { body: { email: 'victim@customer.invalid', subject: 's', message: 'm' } }), 201);
+        const r = expect(await inbound({ messageId: 'made-up@attacker.invalid', from: 'victim@customer.invalid', to: ['brand-a@staging.invalid'], subject: `Re: [${made.ticketNumber}]`, text: 'ASSERTED', authVerdict: { dmarc: 'PASS' } }), 200);
+        eq(r.status, 'linked', JSON.stringify(r)); eq(String(r.ticketId), String(made.ticketId));
+    });
+    await restartApp();
+
     await browserChecks({ A, mailTo, admin, staff, restartApp });
 
     head('SLA sweep timer');
@@ -615,6 +649,10 @@ async function browserChecks({ A, mailTo: waitMail, admin, staff: api, restartAp
             await fresh.page.click('text=Send reply');
             await fresh.page.waitForSelector('.bvs-m >> text=BROWSER-CUSTOMER-REPLY', { timeout: 10000 });
             await fresh.ctx.close();
+        });
+        await check('OPEN browser tokens: any script on the brand site can read the stored ticket token', async () => {
+            const stored = await page.evaluate(() => Object.values(window.localStorage).join(' '));
+            must(/\d{10}\.\d+\.[A-Za-z0-9_-]{40,}/.test(stored), `no token found: ${stored.slice(0, 80)}`);
         });
         await check('on a phone-sized screen the panel stays inside the viewport', async () => {
             const m = await open({ width: 360, height: 640 });

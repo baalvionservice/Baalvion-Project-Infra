@@ -3,7 +3,8 @@
 -- DESTRUCTIVE. This permanently deletes everything the multi-brand desk stored: staff roster,
 -- per-site settings, the activity history, customer feedback, the inbound-email ledger, and
 -- the new ticket/message/macro columns (including which website each ticket belongs to).
--- Tickets and messages themselves (the 003 tables) are kept.
+-- Tickets and messages themselves (the 003 tables) are kept. Their user-id columns stay TEXT: they may
+-- now hold integer account ids, which cannot be converted back to UUID.
 --
 -- Run it ONLY after a verified backup (docs/support/MIGRATION_RUNBOOK.md) and only through
 --   node scripts/migrateSupport.js --rollback --confirm-database <name> --i-have-a-backup

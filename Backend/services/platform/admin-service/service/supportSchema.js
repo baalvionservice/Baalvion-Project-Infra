@@ -25,6 +25,12 @@ const REQUIRED_COLUMNS = {
     support_inbound_emails: ['message_id', 'status', 'ticket_id', 'site_id'],
 };
 
+// Columns holding an account id. auth.users.id is BIGINT, so a UUID column refuses real accounts.
+const USER_ID_COLUMNS = {
+    support_tickets: ['requester_user_id', 'assignee_id'], support_messages: ['author_id'],
+    support_agents: ['user_id', 'created_by'], support_agent_sites: ['user_id'], support_site_settings: ['updated_by'],
+};
+
 /**
  * @param {(sql: string, params?: any[]) => Promise<any[]>} query  runs a read-only SELECT, returns rows
  * @returns {Promise<string[]>} human-readable list of what is missing (empty = ready)
@@ -32,11 +38,14 @@ const REQUIRED_COLUMNS = {
 async function missing(query) {
     const tables = Object.keys(REQUIRED_COLUMNS);
     const cols = await query(
-        `SELECT table_name, column_name FROM information_schema.columns
+        `SELECT table_name, column_name, data_type FROM information_schema.columns
           WHERE table_schema = 'admin' AND table_name = ANY($1::text[])`, [tables]);
     const have = {};
     for (const r of cols) (have[r.table_name] = have[r.table_name] || new Set()).add(r.column_name);
     const out = [];
+    for (const r of cols) {
+        if ((USER_ID_COLUMNS[r.table_name] || []).includes(r.column_name) && r.data_type !== 'text') out.push(`column admin.${r.table_name}.${r.column_name} as text (is ${r.data_type})`);
+    }
     for (const t of tables) {
         if (!have[t]) { out.push(`table admin.${t}`); continue; }
         for (const c of REQUIRED_COLUMNS[t]) if (!have[t].has(c)) out.push(`column admin.${t}.${c}`);

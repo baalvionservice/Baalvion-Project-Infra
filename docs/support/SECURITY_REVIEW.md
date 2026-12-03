@@ -13,6 +13,12 @@ Severity is the author's judgement of the effect if it had shipped.
 
 ## 1. Found and fixed
 
+### Third pass (database privilege investigation)
+
+| ID | Area | Severity | Finding | Fix | Proved by |
+|---|---|---|---|---|---|
+| B-1 | Account ids | **High (release blocker)** | The desk stored account ids in UUID columns, but `auth.users.id` is a `BIGINT`. With real accounts a website could not be enabled, staff could not be added, and several staff actions answered 500. Earlier tests missed it because their stand-in `auth.users` table used UUIDs | Columns are text; the migration converts the three old ones; integer ids accepted | test `identity: account ids…` (fails if auth-service's id type changes); migration test; both local rigs now use integer ids; the least-privilege rig builds from auth-service's migrations |
+
 ### Second pass
 
 | ID | Area | Severity | Finding | Fix | Proved by |
@@ -75,10 +81,10 @@ Severity is the author's judgement of the effect if it had shipped.
 
 | ID | Severity | Risk | Recommendation |
 |---|---|---|---|
-| R-1 | **High if confirmed** | The repository's server compose file creates `baalvion_app` as the PostgreSQL **superuser** (`POSTGRES_USER`). If the live server matches, services connect as superuser: row-level security and the append-only history do not restrain them, and any injection anywhere would reach everything. Platform-wide, older than this desk; the live role was **not** inspected | Run `migrateSupport.js --status` (read-only) to see the role. Plan a non-superuser runtime role per service; `--grant-to` and the rig show the desk working that way |
+| R-1 | **High if confirmed — not yet determined for the live server** | The repository's server compose file creates `baalvion_app` as the PostgreSQL bootstrap **superuser** and shares it between services. If the server matches, row-level security and the append-only history do not restrain them, and an SQL injection anywhere reaches everything. Locally verified: that role cannot be demoted | Run the read-only check, then the plan in [DATABASE_LEAST_PRIVILEGE.md](DATABASE_LEAST_PRIVILEGE.md). A restricted role for `admin-service` is prepared and tested locally; **nothing is applied** |
 | R-2 | Medium | `admin-service` is already reachable from the internet through `admin.baalvion.com/api-bff/platform/admin/*`; after release the public support routes and the inbound webhook are too | Intended for the public routes. If no inbound forwarder, leave its secret unset; otherwise restrict that path to the forwarder at Caddy |
-| R-3 | Medium | Session revocation is skipped when Redis is unavailable (platform behaviour) | Accept or change platform-wide |
-| R-4 | Medium | The desk does not require MFA; a `platform_admin` token alone is full access to every brand | Enforce MFA for staff in auth-service |
+| R-3 | Medium | Session revocation is weaker than it looks — see §3.1 | Fix in `admin-service` or accept |
+| R-4 | Medium | The desk does not require MFA — see §3.1 | Enforce MFA for staff before the pilot |
 
 ### Residual, by design or untested
 
@@ -103,10 +109,23 @@ names, addresses or text; erasure is irreversible but **not total** (other detai
 the platform account, email-provider records, logs and backups remain), with no legal hold and no
 second approver (`LEGAL_EVIDENCE_PACK.md` F.1).
 
+### 3.1 The five risks to track — **all OPEN**
+
+"Demonstrated" means a local check **passes because the weakness exists**
+(`scripts/staging/verify.js`, section "OPEN risks"). None was tested on the live server.
+
+| Risk | What is true today | Evidence | Until fixed | Closes when |
+|---|---|---|---|---|
+| **MFA** | auth-service challenges accounts that have MFA enabled, and can require it per account (`mfa_required`). No rule found that requires it for `platform_admin` or support staff, and the desk checks no proof of a second factor. A password alone may open every brand | Demonstrated at the desk: a token with no second-factor claim has full access. The auth-service part is from reading its login code | Before the pilot set the MFA requirement on every `platform_admin` and desk account and confirm each has enrolled | A rule makes MFA mandatory for these roles, with a test |
+| **Redis session revocation** | (a) `admin-service` skips the token revocation list while Redis is not connected. (b) It never reads the session-level marker (`auth:session_revoked:<sid>`) that `@baalvion/auth-node` provides. (c) Revoking a session from this console updates the database only. A revoked person can keep acting until the access token expires (15 minutes unless configured otherwise) | (a) and (b) demonstrated; (c) from reading the code | To cut someone off at once, **suspend them in Support → Team** (read from the database on every request) | `admin-service` checks both markers, writes them when it revokes, and the team has decided what a Redis outage should do |
+| **Browser token exposure** | Customer side: ticket tokens sit in the brand site's `localStorage`, readable by any script on that site, and a script running before the widget sees an emailed token in the address. Staff side: the console keeps the access token in memory with an httpOnly refresh cookie; injected script in an open console could still act as that person | `localStorage` read demonstrated in Chromium. The console part is from reading its code and was **not** tested | Choose a pilot site with few third-party scripts; load the widget first; keep link lifetime short | Review of the pilot site's scripts and CSP, and of the console; or tokens moved out of reach of page script |
+| **Bot protection** | No challenge on public intake. `Origin` can be set by any program. Only per-address and per-IP limits, held in memory | Demonstrated: a script files a ticket | Watch volume; switch the site off if abused | A server-verified challenge (provider is your choice) or an equivalent control, tested |
+| **Shared inbound webhook secret** | One long-lived secret is the whole authentication of the mail forwarder. No signature over the body, no timestamp. Its holder can assert "DMARC pass" and write into a customer's thread | Demonstrated | **Pilot decision: no inbound email.** Leave `SUPPORT_INBOUND_SECRET` unset; the endpoint then answers 503 | Before enabling inbound: signed and time-stamped requests or network restriction, a rotation procedure, and review of the forwarder |
+
 ## 4. What an external reviewer should be asked to do
 
 1. Penetration test of the deployed public routes and the console, with tenant-isolation focus.
-2. Review R-1 to R-4 and the platform's token issuance and revocation.
+2. Review R-1 to R-4, §3.1 and the platform's token issuance and revocation; review the restricted database role and its grant script.
 3. The chosen inbound forwarder, once it exists: authenticity of the DMARC verdict and the secret.
 4. The pilot site's CSP, third-party scripts and `localStorage` exposure (L-5).
 5. SES account configuration and domain authentication.

@@ -46,7 +46,7 @@ const registry = {
     allSites: () => Object.values(SITES),
 };
 
-const uid = (() => { let n = 0; return () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`; })();
+const uid = (() => { let n = 1000; return () => String(++n); })(); // account ids as auth-service issues them
 const req = (host, body = {}, extra = {}) => ({ headers: { origin: `https://${host}`, ...(extra.headers || {}) }, body, params: extra.params || {}, query: {} });
 const raw = (sql, bind = []) => svc.tx((q) => q(sql, bind));
 let emailSeq = 0;
@@ -82,9 +82,9 @@ test.before(async () => {
     stub('../models', { sequelize, Sequelize });
     await sequelize.query('DROP SCHEMA IF EXISTS admin CASCADE; DROP SCHEMA IF EXISTS auth CASCADE; CREATE SCHEMA auth;');
     await sequelize.query(`
-        CREATE TABLE auth.users (id uuid PRIMARY KEY, email text UNIQUE NOT NULL, full_name text, created_at timestamptz DEFAULT now());
-        CREATE TABLE auth.sessions (user_id uuid, last_seen_at timestamptz);
-        CREATE TABLE auth.audit_logs (id bigserial PRIMARY KEY, user_id uuid, action text, resource_type text, resource_id text, metadata jsonb, ip_address text, created_at timestamptz DEFAULT now());`);
+        CREATE TABLE auth.users (id bigint PRIMARY KEY, email text UNIQUE NOT NULL, full_name text, created_at timestamptz DEFAULT now());
+        CREATE TABLE auth.sessions (user_id bigint, last_seen_at timestamptz);
+        CREATE TABLE auth.audit_logs (id bigserial PRIMARY KEY, user_id bigint, action text, resource_type text, resource_id text, metadata jsonb, ip_address text, created_at timestamptz DEFAULT now());`);
     svc = require('../service/supportService');
     access = require('../service/supportAccess');
     sitesSvc = require('../service/supportSites');
@@ -129,6 +129,20 @@ T('the test role is not a superuser and RLS on support_tickets really is enforce
     assert.equal(n, 0, 'a bare query (no tenant scope) must see nothing');
     const [{ n: n2 }] = await raw('SELECT COUNT(*)::int AS n FROM admin.support_tickets');
     assert.ok(n2 >= 1);
+});
+
+T('identity: account ids are what auth-service issues (integers), end to end', async () => {
+    const auth = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'identity', 'auth-service', 'migrations', '001_auth_schema.sql'), 'utf8');
+    assert.match(auth, /CREATE TABLE IF NOT EXISTS auth\.users \(\s+id\s+BIGSERIAL/, 'the stand-in auth tables in this file assume integer ids');
+    const admin = platform();
+    await sitesSvc.updateSettings('site-a', { enabled: true, supportEmail: 'help@a.test' }, admin.userId);
+    const id = uid(); const email = `by-id-${id}@staff.test`;
+    await sequelize.query('INSERT INTO auth.users (id, email, full_name) VALUES ($1,$2,$3)', { bind: [id, email, 'By Id'] });
+    const granted = await agents.upsertAgent(admin, { userId: id, role: 'support_agent', siteIds: ['site-a'] }, '1.1.1.1');
+    assert.equal(granted.userId, id);
+    await rejects(agents.upsertAgent(admin, { userId: "1 OR 1=1", role: 'support_agent', siteIds: ['site-a'] }, '1.1.1.1'), 'VALIDATION_ERROR', 400);
+    await rejects(agents.setAgentStatus(admin, 'abc', 'suspended'), 'NOT_FOUND', 404);
+    await rejects(svc.getCustomerTimeline(admin, 'abc'), 'NOT_FOUND', 404);
 });
 
 // ─────────────────────────────── domain identification ───────────────────────────────

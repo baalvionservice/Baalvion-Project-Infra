@@ -14,6 +14,7 @@ is no second ticketing system.
 | [MIGRATION_RUNBOOK.md](MIGRATION_RUNBOOK.md) | Operator: backup, apply, verify and roll back the database change |
 | [LINK_EXPIRY.md](LINK_EXPIRY.md) | Owner and lawyer: how customer links expire and are revoked, and what needs approval |
 | [SECURITY_REVIEW.md](SECURITY_REVIEW.md) | What the security review found and fixed, and what risk remains |
+| [DATABASE_LEAST_PRIVILEGE.md](DATABASE_LEAST_PRIVILEGE.md) | The live database role question: how to check it, the restricted role, the migration plan |
 | [PILOT_LAUNCH.md](PILOT_LAUNCH.md) | Launching on one website: your decisions, checklists, backup and rollback, monitoring, incidents, acceptance tests |
 
 ## What was already there, and what was added
@@ -144,7 +145,7 @@ any shared or production database.**
 | 2 | **Inbound email**: MX for each support address and a forwarder that POSTs to the webhook **including the DMARC result** (e.g. SES receiving → function). **This adapter does not exist yet** | Customers writing by email. Without a DMARC pass, replies by email open new tickets instead of joining threads and get no auto-reply. Outbound works without any of this | You / infra |
 | 3 | **Support email address per brand** | Replies carry it as Reply-To; inbound routes by it. Not invented here | You |
 | 4 | **SES**: production access, verified `support` sender, region | Real delivery. Without it, dev falls back to SMTP/Mailpit | You |
-| 5 | **Production database role**: it must not be a non-superuser `baalvion_app` (the desk refuses with 503). The repository's compose file suggests it is a superuser, which is its own risk (SECURITY_REVIEW R-1) | `migrateSupport.js --status` shows it | You / DBA |
+| 5 | **Production database role**: **not yet inspected**. The repository suggests a superuser (SECURITY_REVIEW R-1); a non-superuser `baalvion_app` cannot use the desk (503) | Read-only check and plan in [DATABASE_LEAST_PRIVILEGE.md](DATABASE_LEAST_PRIVILEGE.md) | You / DBA |
 | 6 | **Legal decisions**, including the link lifetime — LEGAL_EVIDENCE_PACK.md Part F and LINK_EXPIRY.md §5 | Retention, notice text, lawful basis, processors | Your lawyer |
 | 7 | **SLA targets** and **support hours** | Business promise; not defaulted | You |
 | 8 | Each site's **Content-Security-Policy** must allow the widget script and API host; load the widget before analytics scripts | Otherwise the browser blocks the widget, or link tokens are captured | Each site's owner |

@@ -13,21 +13,26 @@ release rules in `docs/TEAM_WORKFLOW.md` and
 
 ## 0. Decisions and actions only you can take
 
+**Decided by the owner on 2 December 2026:** one Baalvion website first; no inbound email in the
+first pilot; a monitored support mailbox with a named support operator; customer links stay at 7 days
+**provisionally**; `platform_admin` held by as few people as possible; **approved:** customers must
+open the emailed link before they can read staff replies or the conversation history.
+
 | # | What | Needed for | Your answer |
 |---|---|---|---|
-| O-1 | Which **one** website is the pilot | everything | [ ] |
-| O-2 | That brand's **support address**, and who reads that mailbox | replies by email | [ ] |
+| O-1 | Decided: one Baalvion website. **Which one** | everything | [ ] |
+| O-2 | Decided: monitored mailbox, named operator. **The address and the person** | replies by email | [ ] |
 | O-3 | Approve pushing the branch, opening and merging the pull request | release | [ ] |
 | O-4 | Approve the release to the server, and the production migration (two separate approvals) | release | [ ] |
 | O-5 | **SES**: confirm production access and a verified sending identity; provide or authorise use of the credentials from the Credentials folder | real email | [ ] |
 | O-6 | Generate `SUPPORT_TOKEN_SECRET` and `SUPPORT_INBOUND_SECRET`; save both in the Credentials folder | intake, inbound | [ ] |
-| O-7 | Name who gets the **`platform_admin`** platform role (a database grant) | switching the site on | [ ] |
-| O-8 | Link lifetime: approve 7 days or give another ([LINK_EXPIRY.md](LINK_EXPIRY.md)) | legal | [ ] |
+| O-7 | Decided: as few as possible. **Who**, with MFA confirmed for each | switching the site on | [ ] |
+| O-8 | Link lifetime: 7 days **provisionally**. Final value, with the lawyer ([LINK_EXPIRY.md](LINK_EXPIRY.md)) | legal | provisional: 7 days |
 | O-9 | Privacy notice wording, retention, lawful basis ([LEGAL_EVIDENCE_PACK.md](LEGAL_EVIDENCE_PACK.md) F.2) | legal | [ ] |
 | O-10 | Support hours, response targets (optional; none are applied unless you set them) | service promise | [ ] |
 | O-11 | Handbook blanks: identity check, prohibited data, escalation contacts | staff | [ ] |
-| O-12 | Inbound email: pilot **without** it (recommended, see §3) or build the forwarder first | scope | [ ] |
-| O-13 | Database role: accept the current role for the pilot, or create a restricted one ([SECURITY_REVIEW.md](SECURITY_REVIEW.md) R-1) | security | [ ] |
+| O-12 | Inbound email in the first pilot | scope | **No** (decided) |
+| O-13 | Approve the **read-only** live database check; then approve the restricted role, or accept the current one in writing ([DATABASE_LEAST_PRIVILEGE.md](DATABASE_LEAST_PRIVILEGE.md)) | security | [ ] |
 | O-14 | Commission an independent security review, and decide whether it must finish before the pilot | security | [ ] |
 | O-15 | Fix the two DMARC records on `baalvion.com` (§3) | deliverability | [ ] |
 
@@ -60,9 +65,10 @@ On the server's stack `.env`, which `app-platform` loads.
 | Variable | Pilot value | Check |
 |---|---|---|
 | `SUPPORT_TOKEN_SECRET` | new random, ≥ 32 characters (O-6) | [ ] |
-| `SUPPORT_INBOUND_SECRET` | new random, ≥ 32 characters — leave **unset** if there is no inbound forwarder (the endpoint then refuses) | [ ] |
+| `SUPPORT_INBOUND_SECRET` | **leave unset** for the first pilot (the endpoint then refuses) | [ ] |
 | `TRUST_PROXY_HOPS` | `1` while Caddy is the only proxy (live DNS pointed straight at the server on 2 December 2026). If a CDN is put in front, this and Caddy's `trusted_proxies` must both change | [ ] |
-| `SUPPORT_LINK_TTL_HOURS` | your answer to O-8 (unset = 168) | [ ] |
+| `SUPPORT_LINK_TTL_HOURS` | unset = 168 (7 days, provisional) | [ ] |
+| `ADMIN_DB_USER`, `ADMIN_DB_PASSWORD`, `DB_SELF_PROVISION` | only when moving to the restricted role, after the first release ([DATABASE_LEAST_PRIVILEGE.md](DATABASE_LEAST_PRIVILEGE.md) §4) | [ ] |
 | `SUPPORT_SLA_HOURS_JSON`, `SUPPORT_SLA_SWEEP_MS`, `SUPPORT_SLA_AUTO_ESCALATE` | only if O-10 sets targets; sweep ≥ 60000 | [ ] |
 | `SUPPORT_INTAKE_PER_EMAIL_HOURLY` | unset (5) | [ ] |
 | `AWS_REGION`, and `AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY` (or `SES_USE_INSTANCE_ROLE=true`) | SES (O-5). Without them mail goes to a local SMTP port and **fails** | [ ] |
@@ -105,13 +111,14 @@ A forwarder must report a **DMARC** result; SPF and DKIM results alone are not a
 
 ## 5. Database migration
 
+- [ ] *(live, read-only, needs your approval)* Run the database privilege check ([DATABASE_LEAST_PRIVILEGE.md](DATABASE_LEAST_PRIVILEGE.md) §2) **before** anything else here. It also confirms that `auth.users.id` is `bigint`.
 - [ ] *(live, read-only)* `docker compose … exec -w /app/Backend/services/platform/admin-service app-platform node scripts/migrateSupport.js --status` (with the new image). Note the **Role** line.
   * `superuser=true`: the desk works, but row-level security and the history protection do not restrain the service itself (SECURITY_REVIEW R-1).
   * Exit code 3 / `Role PROBLEM`: stop. The desk cannot run as this role.
 - [ ] Rehearse on a restored copy: `--dry-run`, `--apply`, `--status`.
 - [ ] *(live)* `--dry-run`, then, with your approval (O-4), `--apply --confirm-database <name>`.
 - [ ] Verify as in MIGRATION_RUNBOOK §4.
-- [ ] Only for a restricted runtime role (O-13): run `--grant-to <role> --confirm-database <name>` as the table owner. That covers the desk's own tables; the same role also needs read on `auth.users` and `auth.sessions`, read and insert on `auth.audit_logs`, and whatever the other `admin-service` modules use — **that wider set has not been worked out**.
+- [ ] Restricted role (O-13): follow [DATABASE_LEAST_PRIVILEGE.md](DATABASE_LEAST_PRIVILEGE.md) §4, which covers all of `admin-service`.
 
 ## 6. Rollback
 
@@ -145,7 +152,8 @@ Note: the previous code admitted `admin` and `super_admin` to the old desk; roll
 ## 8. Support team onboarding
 
 - [ ] Handbook blanks filled (O-11); each person has read it.
-- [ ] Accounts and roles created ([FIRST_SUPPORT_EMPLOYEE.md](FIRST_SUPPORT_EMPLOYEE.md)); MFA enrolled (the desk itself does not enforce it).
+- [ ] Accounts and roles created ([FIRST_SUPPORT_EMPLOYEE.md](FIRST_SUPPORT_EMPLOYEE.md)); MFA **required and enrolled** for every desk and `platform_admin` account (the desk itself does not enforce it, SECURITY_REVIEW §3.1).
+- [ ] They know that to cut off a colleague at once they **suspend** them in Support → Team; revoking sessions alone leaves up to about 15 minutes.
 - [ ] Each is granted **only** the pilot website.
 - [ ] Each practises on staging or with their own address: reply, internal note, escalate, close, revoke links.
 - [ ] They know the **Unverified sender** label: do not disclose account details or act on an account request on the strength of it.
@@ -165,7 +173,7 @@ Note: the previous code admitted `admin` and `super_admin` to the old desk; roll
 | P-7 | Agent replies; open the emailed link | reply visible; token gone from the address bar | [ ] |
 | P-8 | Reply online; then resolve; rate from the feedback email; rate again | reopens; one rating accepted | [ ] |
 | P-9 | **Revoke links**, then open the old link | "no longer valid" | [ ] |
-| P-10 | Reply to the email | reaches the monitored mailbox (or, with a forwarder, joins the ticket) | [ ] |
+| P-10 | Reply to the email | reaches the monitored mailbox; the named operator sees it | [ ] |
 | P-11 | Agent of no other brand; try the pilot ticket as a differently scoped user | not visible | [ ] |
 | P-12 | Submit 11 times in a minute from one network; submit from a second network | first is limited, second is not | [ ] |
 | P-13 | Search `app-platform` logs for your test address and message text | not present | [ ] |
