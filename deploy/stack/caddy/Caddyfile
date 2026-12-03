@@ -317,6 +317,13 @@ api.baalvion.com {
 		reverse_proxy app-identity:3023
 	}
 
+	# newaiskillsteam.baalvion.com calls ctm-service here (its built-in API address).
+	@ctm_api path /api/v1/ecosystem/ctm/api/v1 /api/v1/ecosystem/ctm/api/v1/*
+	handle @ctm_api {
+		uri strip_prefix /api/v1/ecosystem/ctm
+		reverse_proxy app-ecosystem:3017
+	}
+
 	# CTM (controlthemarket.com) login BFF. The Vercel FE proxies /auth-bff/* to the code-default
 	# AUTH_PROXY_TARGET = api.baalvion.com/api/v1/identity/auth/v1/auth, which otherwise falls into
 	# the proxy-service BFF below and 401s ("No bearer token"). Route it to the identity auth-gateway
