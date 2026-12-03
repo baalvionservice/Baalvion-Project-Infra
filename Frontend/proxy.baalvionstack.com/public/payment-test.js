@@ -5,8 +5,13 @@
   function say(text) { out.textContent = text; }
 
   async function accessToken() {
-    var res = await fetch('/auth-bff/refresh', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-    var body = await res.json().catch(function () { return {}; });
+    var renew = async function () {
+      var r = await fetch('/auth-bff/refresh', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      return { ok: r.ok, body: await r.json().catch(function () { return {}; }) };
+    };
+    // Same lock as the main site: the session token is single-use, so only one tab may renew at a time.
+    var res = await (navigator.locks ? navigator.locks.request('baalvion-session-refresh', renew) : renew());
+    var body = res.body;
     var data = body.data || body;
     var token = data.accessToken || data.token;
     if (!res.ok || !token) throw new Error('Please sign in first, then come back to this page.');

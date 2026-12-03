@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { useAuth } from "@/contexts/AuthContext";
 import { startOAuthLogin, oauthErrorMessage, fetchOAuthProviders, type OAuthProvider } from "@/lib/oauth";
@@ -44,7 +44,7 @@ const AuthPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { login, register } = useAuth();
+  const { login, register, user, isInitialized } = useAuth();
   const isLogin = location.pathname === "/login";
   // Plan chosen on /pricing is carried as ?plan=<slug> and provisioned at signup.
   const selectedPlan = searchParams.get("plan") || undefined;
@@ -101,6 +101,15 @@ const AuthPage = () => {
     rawRedirect && rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
       ? rawRedirect
       : null;
+
+  // Someone who is already signed in (for example in another tab) goes straight in. Decided once,
+  // when the session is first known, so it never overrides where a sign-in or sign-up sends them.
+  const sessionChecked = useRef(false);
+  useEffect(() => {
+    if (!isInitialized || sessionChecked.current) return;
+    sessionChecked.current = true;
+    if (user) navigate(safeRedirect ?? (isPlatformAdmin(user.role) ? "/admin" : "/app/dashboard"), { replace: true });
+  }, [isInitialized, user, safeRedirect, navigate]);
 
   const onLoginSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
