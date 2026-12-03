@@ -26,7 +26,8 @@ export function GoogleButton({ onAvailability }: { onAvailability?: (available: 
     if (code) setProblem(PROBLEMS[code] ?? 'Google sign-in did not finish. Please try again.');
     const returnTo = safeNext(query.get('next') ?? '/dashboard');
     setHref(`/auth-bff/auth/oauth/google/start?${new URLSearchParams({ app: window.location.origin, returnTo })}`);
-    fetch('/auth-bff/oauth-providers', { cache: 'no-store' })
+    // The sign-in service holds keys per site, so it has to be told which site is asking.
+    fetch(`/auth-bff/oauth-providers?${new URLSearchParams({ app: window.location.origin })}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((body) => Boolean(body?.data?.google ?? body?.google), () => false)
       .then((yes) => { setAvailable(yes); onAvailability?.(yes); });
