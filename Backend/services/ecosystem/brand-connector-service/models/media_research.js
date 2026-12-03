@@ -95,6 +95,11 @@ module.exports = (sequelize) => ({
         id, user_id: need(T.STRING(64)), token_hash: { type: T.STRING(64), allowNull: false, unique: true }, label: need(T.STRING(60)), expires_at: need(T.DATE), revoked_at: may(T.DATE),
         views: { type: T.INTEGER, allowNull: false, defaultValue: 0 }, last_viewed_at: may(T.DATE),
     }, options('media_research_shares', [{ fields: ['user_id'] }])),
+    MediaResearchAccess: sequelize.define('media_research_access', {
+        id, user_id: { type: T.STRING(64), allowNull: false, unique: true }, email: may(T.STRING(254)), name: may(T.STRING(120)), country: may(T.STRING(2)), niche: may(T.STRING(60)), about: may(T.STRING(1000)),
+        socials: { type: T.JSONB, allowNull: false, defaultValue: [] }, total_followers: { type: T.BIGINT, allowNull: false, defaultValue: 0 },
+        status: { type: T.STRING(10), allowNull: false, defaultValue: 'waiting' }, staff_note: may(T.STRING(500)), decided_by: may(T.STRING(64)), decided_at: may(T.DATE), submitted_at: need(T.DATE),
+    }, options('media_research_access', [{ unique: true, fields: ['user_id'] }, { fields: ['status', 'submitted_at'] }])),
     MediaResearchFeedback: sequelize.define('media_research_feedback', { id, user_id: need(T.STRING(64)), message: need(T.STRING(1000)), page: may(T.STRING(120)) }, options('media_research_feedback', [{ fields: ['created_at'] }])),
     MediaResearchProject: sequelize.define('media_research_projects', {
         id, user_id: need(T.STRING(64)), name: need(T.STRING(80)), connection_id: may(T.INTEGER), channel_id: may(T.INTEGER), workspace_id: may(T.INTEGER),

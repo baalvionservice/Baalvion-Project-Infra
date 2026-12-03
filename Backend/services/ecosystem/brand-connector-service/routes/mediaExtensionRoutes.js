@@ -11,6 +11,7 @@ router.use(
     rateLimit({ windowMs: 60_000, max: 90, standardHeaders: true, legacyHeaders: false, message: { success: false, error: { code: 'RATE_LIMITED', message: 'Too many requests, try again in a minute' } } }),
     ext.extAuth,
     planCtl.suspendedCheck,
+    require('../service/researchAccess').gate,
 );
 router.get('/me', ext.me);
 router.get('/saved', account.list);

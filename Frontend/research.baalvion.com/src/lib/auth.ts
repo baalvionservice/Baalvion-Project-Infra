@@ -3,7 +3,7 @@
 // Sign-in for the research site uses the shared Baalvion identity service, through this site's own address (/auth-bff/…).
 // The access token lives in memory only; a refresh cookie that scripts cannot read restores it after a reload.
 export class AuthError extends Error {
-  constructor(message: string, readonly status: number) {
+  constructor(message: string, readonly status: number, readonly code?: string) {
     super(message);
   }
 }
@@ -19,7 +19,7 @@ async function raw(path: string, init: RequestInit = {}) {
     headers: { 'Content-Type': 'application/json', ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
   });
   const body = await res.json().catch(() => null);
-  if (!res.ok) throw new AuthError(body?.error?.message || body?.message || 'Something went wrong. Please try again.', res.status);
+  if (!res.ok) throw new AuthError(body?.error?.message || body?.message || 'Something went wrong. Please try again.', res.status, body?.error?.code);
   return body?.data ?? body;
 }
 

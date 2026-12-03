@@ -22,6 +22,7 @@ export default function Privacy() {
       <ul>
         <li><b>Account details:</b> your email address, an optional name and your password in hashed form, held in Baalvion’s shared sign-in service, which also serves other Baalvion products. If you use “Continue with Google”, Google gives us your name and verified email address only (see section 3).</li>
         <li><b>Your research:</b> saved keywords with country, language and the score and typical views from each re-check; channels you follow; rank-tracking follows and the daily positions we record; projects, saved reports and workspace items you create.</li>
+        <li><b>Access application:</b> while new accounts are opened by approval, your name or creator name, country, subject, a short description, links to your social profiles and your follower and view figures. We read the public subscriber count of a YouTube channel you list from YouTube. Our team reviews the application and keeps its decision and any note.</li>
         <li><b>Set-up answers</b> you give after signing up (role, experience, focus, channel name). You may skip them.</li>
         <li><b>Business records you enter:</b> deals, invoices, payments and rights you choose to record, and the enquiries sent to your public media kit.</li>
         <li><b>Content checks:</b> when you run a risk check, we store the title you give, the word count, a fingerprint, and the findings. The text itself is checked and not kept.</li>
@@ -74,7 +75,7 @@ export default function Privacy() {
       </ul>
 
       <h2>7. Your choices and rights</h2>
-      <p>From your account page you can download a copy of your data and delete your research data (saved keywords, followed channels, connected channels and their numbers, AI usage, reports, workspaces, business records, linked browsers, set-up answers and share links). Deleting your research data does not remove the sign-in account, your payment and subscription records, or records we must keep by law. To close the account, or to ask what we hold, correct it or remove it, write to {mail} from the address you signed up with. We will act on it promptly, and delete data we received from YouTube within 7 days of your request. You may also withdraw any consent you gave.</p>
+      <p>From your account page you can download a copy of your data and delete your research data (saved keywords, followed channels, connected channels and their numbers, AI usage, reports, workspaces, business records, linked browsers, set-up answers, your access application and share links). Deleting your research data does not remove the sign-in account, your payment and subscription records, or records we must keep by law. To close the account, or to ask what we hold, correct it or remove it, write to {mail} from the address you signed up with. We will act on it promptly, and delete data we received from YouTube within 7 days of your request. You may also withdraw any consent you gave.</p>
       {site.grievanceEmail ? <p><b>Grievance officer.</b> For complaints about how we handle your personal data, write to <a href={`mailto:${site.grievanceEmail}`}>{site.grievanceEmail}</a>.</p> : null}
 
       <h2>8. Security</h2>
