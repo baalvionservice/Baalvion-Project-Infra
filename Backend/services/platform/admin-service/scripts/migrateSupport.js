@@ -16,6 +16,10 @@
  *       Applies in ONE transaction (all or nothing). <name> must equal the database you are
  *       connected to, so a wrong DATABASE_URL in your shell cannot hit the wrong database.
  *
+ *   node scripts/migrateSupport.js --grant-to <role> --confirm-database <name>
+ *       For a service that connects as a role that does NOT own the tables: grants that role what
+ *       the desk needs and nothing more (history is insert and read only). Run as the owner.
+ *
  *   node scripts/migrateSupport.js --rollback --confirm-database <name> --i-have-a-backup
  *       DESTRUCTIVE undo of 010 (see migrations/010_support_multibrand.down.sql).
  *
@@ -27,7 +31,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { missing } = require('../service/supportSchema');
+const { missing, roleReport, REQUIRED_COLUMNS } = require('../service/supportSchema');
 
 const MIG = path.join(__dirname, '..', 'migrations');
 const FILES_UP = ['003_support.sql', '010_support_multibrand.sql'];
@@ -43,6 +47,9 @@ async function status(client) {
 /** Apply the migration on `client` (a connected pg Client). All-or-nothing. */
 async function apply(client, { dryRun = false } = {}) {
     const before = await status(client);
+    const role = await roleReport(q(client));
+    // As a blocked role the data back-fill would see no rows and the "success" would be false.
+    if (role.problem) throw new Error(`Refusing to migrate: ${role.problem}. Run the migration as the table owner or a superuser.`);
     await client.query('BEGIN');
     try {
         await client.query("SET LOCAL lock_timeout = '5s'");
@@ -69,6 +76,26 @@ async function rollback(client) {
     }
 }
 
+/** Least-privilege grants for a runtime role that is not the table owner. All-or-nothing. */
+async function grant(client, roleName) {
+    if (!/^[a-z_][a-z0-9_]{0,62}$/.test(String(roleName || ''))) throw new Error('--grant-to needs a plain lower-case role name');
+    const [found] = (await client.query('SELECT rolsuper FROM pg_roles WHERE rolname = $1', [roleName])).rows;
+    if (!found) throw new Error(`Role "${roleName}" does not exist`);
+    const tables = Object.keys(REQUIRED_COLUMNS).filter((t) => t !== 'support_activity').map((t) => `admin.${t}`).join(', ');
+    await client.query('BEGIN');
+    try {
+        await client.query(`GRANT USAGE ON SCHEMA admin TO ${roleName}`);
+        await client.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON ${tables} TO ${roleName}`);
+        await client.query(`REVOKE ALL ON admin.support_activity FROM ${roleName}`);
+        await client.query(`GRANT SELECT, INSERT ON admin.support_activity TO ${roleName}`);
+        await client.query(`GRANT USAGE, SELECT ON SEQUENCE admin.support_ticket_seq, admin.support_activity_id_seq TO ${roleName}`);
+        await client.query('COMMIT');
+    } catch (err) {
+        await client.query('ROLLBACK').catch(() => {});
+        throw err;
+    }
+}
+
 function connectionConfig(env = process.env) {
     if (env.DATABASE_URL) return { connectionString: env.DATABASE_URL };
     if (!env.DB_PASSWORD) throw new Error('Set DATABASE_URL, or DB_HOST/DB_NAME/DB_USER with DB_PASSWORD (there is no default password)');
@@ -86,11 +113,12 @@ function parseArgs(argv) {
         else if (k === '--dry-run') a.mode = 'dry-run';
         else if (k === '--apply') a.mode = 'apply';
         else if (k === '--rollback') a.mode = 'rollback';
+        else if (k === '--grant-to') { a.mode = 'grant'; a.role = argv[++i]; }
         else if (k === '--confirm-database') a.confirm = argv[++i];
         else if (k === '--i-have-a-backup') a.backup = true;
         else throw new Error(`Unknown argument: ${k}`);
     }
-    if (!a.mode) throw new Error('Choose one of: --status | --dry-run | --apply | --rollback');
+    if (!a.mode) throw new Error('Choose one of: --status | --dry-run | --apply | --grant-to <role> | --rollback');
     return a;
 }
 
@@ -106,7 +134,10 @@ async function main() {
 
         if (args.mode === 'status') {
             const absent = await status(client);
-            if (!absent.length) { console.log('Support schema: READY'); return 0; }
+            const role = await roleReport(q(client));
+            console.log(`Role: superuser=${role.superuser} bypassrls=${role.bypassRls} row-level-security=${role.rls} can-alter-history=${role.superuser || role.ownsHistory}`);
+            if (role.problem) console.log(`Role PROBLEM: ${role.problem}`);
+            if (!absent.length) { console.log('Support schema: READY'); return role.problem ? 3 : 0; }
             console.log('Support schema: NOT MIGRATED. Missing:\n  - ' + absent.join('\n  - '));
             return 2;
         }
@@ -121,6 +152,11 @@ async function main() {
         if (args.mode === 'apply') {
             const { before } = await apply(client);
             console.log(before.length ? `Applied. Previously missing: ${before.length} object(s).` : 'Applied (schema was already complete; nothing to change).');
+            return 0;
+        }
+        if (args.mode === 'grant') {
+            await grant(client, args.role);
+            console.log(`Granted desk privileges to "${args.role}" (history: read and insert only).`);
             return 0;
         }
         if (args.mode === 'rollback') {
@@ -139,4 +175,4 @@ if (require.main === module) {
     main().then((code) => process.exit(code), (err) => { console.error(`ERROR: ${err.message}`); process.exit(1); });
 }
 
-module.exports = { apply, rollback, status, parseArgs, connectionConfig, FILES_UP };
+module.exports = { apply, rollback, status, grant, parseArgs, connectionConfig, FILES_UP };

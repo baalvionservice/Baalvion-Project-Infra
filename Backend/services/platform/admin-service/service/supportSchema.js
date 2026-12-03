@@ -52,4 +52,26 @@ async function missing(query) {
     return out;
 }
 
-module.exports = { REQUIRED_COLUMNS, missing };
+/**
+ * Can the connected role actually use the desk? Migration 006 puts forced row-level security on
+ * support_tickets and refuses the desk's all-brands scope to the role named "baalvion_app". For
+ * that role (unless it is a superuser or has BYPASSRLS) the desk would not error: it would look
+ * EMPTY and refuse new tickets. Say so loudly instead.
+ * @returns {Promise<{user:string, superuser:boolean, bypassRls:boolean, ownsHistory:boolean, rls:boolean, problem:string|null}>}
+ */
+async function roleReport(query) {
+    const [r] = await query(
+        `SELECT current_user::text AS "user", r.rolsuper AS superuser, r.rolbypassrls AS "bypassRls",
+                COALESCE((SELECT c.relrowsecurity FROM pg_class c WHERE c.oid = to_regclass('admin.support_tickets')), FALSE) AS rls,
+                COALESCE((SELECT pg_has_role(c.relowner, 'MEMBER') FROM pg_class c WHERE c.oid = to_regclass('admin.support_activity')), FALSE) AS "ownsHistory"
+           FROM pg_roles r WHERE r.rolname = current_user`);
+    const blocked = r.rls && r.user === 'baalvion_app' && !r.superuser && !r.bypassRls;
+    return {
+        ...r,
+        problem: blocked
+            ? 'role "baalvion_app" is refused the desk scope by the row-level-security policy of migration 006: the desk would appear empty and reject new tickets'
+            : null,
+    };
+}
+
+module.exports = { REQUIRED_COLUMNS, missing, roleReport };

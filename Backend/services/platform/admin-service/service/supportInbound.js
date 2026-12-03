@@ -79,10 +79,11 @@ function isAutomated(p, fromAddr) {
     return null;
 }
 
+// Only DMARC. SPF and DKIM passes on their own say nothing about the From: address: anyone can
+// pass both for a domain they own while writing someone else's address in From:. DMARC is the
+// check that requires the passing domain to be aligned with From:.
 function senderVerified(v) {
-    if (!v || typeof v !== 'object') return false;
-    const ok = (x) => String(x || '').toUpperCase() === 'PASS';
-    return ok(v.dmarc) || (ok(v.spf) && ok(v.dkim));
+    return !!v && typeof v === 'object' && String(v.dmarc || '').toUpperCase() === 'PASS';
 }
 function authFailed(v) {
     return !!v && typeof v === 'object' && String(v.dmarc || '').toUpperCase() === 'FAIL';
@@ -102,9 +103,9 @@ async function findTicketToJoin(q, p, siteId, fromAddr, verified) {
     if (!t) return { ticket: null, why: 'no ticket reference' };
     if (t.site_id !== siteId) return { ticket: null, why: 'ticket belongs to a different site' };
     if (t.requester_email_norm !== fromAddr) return { ticket: null, why: 'sender is not the ticket requester' };
-    // From: is trivially forged. Without a passing DMARC (or SPF+DKIM) verdict from the mail
+    // From: is trivially forged. Without a passing DMARC verdict from the mail
     // provider we will not let a message into an existing customer's thread.
-    if (!verified) return { ticket: null, why: 'sender not authenticated (no DMARC or SPF+DKIM pass)' };
+    if (!verified) return { ticket: null, why: 'sender not authenticated (no DMARC pass)' };
     if (t.status === 'closed' || t.anonymized_at) return { ticket: null, why: 'ticket is closed' };
     return { ticket: t };
 }
@@ -167,6 +168,7 @@ async function ingest(authHeader, p) {
         const created = await svc.createTicketTx(q, {
             siteId, sourceHost: null, settings, name: mail.oneLine((p.from && p.from.name) || '').slice(0, 200), email: fromAddr,
             subject, body: text, category: 'other', channel: 'email', emailMessageId: messageId,
+            messageMeta: { senderVerified: verified, attachmentsDropped },
         });
         await svc.record(q, { ticketId: created.id, siteId, actorType: 'email', action: 'email.routed', details: { senderVerified: verified, notLinkedBecause: why || null, attachmentsDropped } });
         // Never auto-reply to an unauthenticated sender: a forged From would turn us into a

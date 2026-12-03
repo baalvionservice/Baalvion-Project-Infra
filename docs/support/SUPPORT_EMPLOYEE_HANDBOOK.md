@@ -84,7 +84,10 @@ note. **[Management/legal: add any other prohibited data — fill in]**
 * **The web form does not check that the email address belongs to the person.** Never reveal
   account details, order history, or anything private just because a ticket shows a customer's
   address. Verify identity first: **[Management/legal: the identity check to use — fill in]**
-* An emailed message marked unverified may be forged. It opens its own ticket.
+* A message labelled **Unverified sender** — typed into the web form, or an email that failed the
+  sender check — may not be from that person at all. Do not act on account requests in it.
+* On the website a customer sees our replies only through the **link we email them**. If they say
+  they cannot see a reply, ask them to open that link.
 * **Files do not reach us.** Attachments are discarded. Ask the customer to describe the content;
   do not ask them to send documents another way unless an approved method exists:
   **[Management: approved method, or none]**

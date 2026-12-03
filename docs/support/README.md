@@ -14,6 +14,7 @@ is no second ticketing system.
 | [MIGRATION_RUNBOOK.md](MIGRATION_RUNBOOK.md) | Operator: backup, apply, verify and roll back the database change |
 | [LINK_EXPIRY.md](LINK_EXPIRY.md) | Owner and lawyer: how customer links expire and are revoked, and what needs approval |
 | [SECURITY_REVIEW.md](SECURITY_REVIEW.md) | What the security review found and fixed, and what risk remains |
+| [PILOT_LAUNCH.md](PILOT_LAUNCH.md) | Launching on one website: your decisions, checklists, backup and rollback, monitoring, incidents, acceptance tests |
 
 ## What was already there, and what was added
 
@@ -42,6 +43,7 @@ Found by reading the code before writing any:
  admin-service  /v1/support/public/*      no login; CORS = registered sites only
    │  brand = Origin → @baalvion/sites → site id          (never from the form)
    │  customer access = expiring, revocable link, ONE ticket
+   │  (full conversation only through the link we EMAIL; the web form's own token is limited)
    ▼
  Postgres schema "admin"   support_tickets (site_id) · messages · activity (append-only)
                            feedback · agents · agent_sites · site_settings · inbound_emails
@@ -138,23 +140,18 @@ any shared or production database.**
 
 | # | Dependency | Why | Owner |
 |---|---|---|---|
-| 1 | A **public hostname / gateway route** exposing `/v1/support/public/*` of admin-service, and `TRUST_PROXY_HOPS` set to match it | The widget on other sites must reach it. The console reaches admin-service through a private BFF today, which is not usable for this | You / infra |
-| 2 | **Inbound email**: MX for each support address and a forwarder that POSTs to the webhook **including SPF/DKIM/DMARC results** (e.g. SES receiving → function) | Customers writing by email. Without the results, replies by email open new tickets instead of joining threads and get no auto-reply. Outbound works without any of this | You / infra |
+| 1 | `TRUST_PROXY_HOPS=1` on the server. **No new gateway route is needed**: the existing Caddy route `admin.baalvion.com/api-bff/platform/admin/*` already reaches admin-service, so the public base after release is `…/api-bff/platform/admin/v1/support/public` | Per-IP limits must see the customer. A dedicated public hostname is optional | You / infra |
+| 2 | **Inbound email**: MX for each support address and a forwarder that POSTs to the webhook **including the DMARC result** (e.g. SES receiving → function). **This adapter does not exist yet** | Customers writing by email. Without a DMARC pass, replies by email open new tickets instead of joining threads and get no auto-reply. Outbound works without any of this | You / infra |
 | 3 | **Support email address per brand** | Replies carry it as Reply-To; inbound routes by it. Not invented here | You |
 | 4 | **SES**: production access, verified `support` sender, region | Real delivery. Without it, dev falls back to SMTP/Mailpit | You |
-| 5 | **Production database role** that is not `baalvion_app` for admin-service, or an RLS decision; ideally not the owner of the history table | Migration 006's tenant policy hides rows from `baalvion_app`; the desk would look empty | You / DBA |
+| 5 | **Production database role**: it must not be a non-superuser `baalvion_app` (the desk refuses with 503). The repository's compose file suggests it is a superuser, which is its own risk (SECURITY_REVIEW R-1) | `migrateSupport.js --status` shows it | You / DBA |
 | 6 | **Legal decisions**, including the link lifetime — LEGAL_EVIDENCE_PACK.md Part F and LINK_EXPIRY.md §5 | Retention, notice text, lawful basis, processors | Your lawyer |
 | 7 | **SLA targets** and **support hours** | Business promise; not defaulted | You |
-| 8 | Each site's **Content-Security-Policy** must allow the widget script and API host; analytics and access logs should drop `bv_token` | Otherwise the browser blocks the widget, or link tokens are captured | Each site's owner |
+| 8 | Each site's **Content-Security-Policy** must allow the widget script and API host; load the widget before analytics scripts | Otherwise the browser blocks the widget, or link tokens are captured | Each site's owner |
 | 9 | At least one account with **platform role `platform_admin`** | Only that role can switch sites on and create managers. `super_admin` alone is no longer enough | You / DBA |
 | 10 | The two **secrets** generated, kept in the Credentials folder, and set on the server | Not generated or stored by this change | You |
 
-## Before go-live (checklist; nothing here has been done)
+## Before go-live
 
-1. Decide dependencies #1–#6 above.
-2. Review the commit and merge through a pull request.
-3. Generate the two secrets, save them in the Credentials folder, set them on the server.
-4. On **staging**: back up, then run the migration ([runbook](MIGRATION_RUNBOOK.md)); run the tests there.
-5. Create the first support account ([guide](FIRST_SUPPORT_EMPLOYEE.md)).
-6. Enable **one** pilot site ([guide](SETUP_NEW_SITE.md)) and test end to end, including real email.
-7. Get an independent security review. Only then repeat on production and enable other sites.
+Nothing has been released. Follow [PILOT_LAUNCH.md](PILOT_LAUNCH.md): one website first.
+Test evidence and what is still untested: [TEST_REPORT.md](TEST_REPORT.md).

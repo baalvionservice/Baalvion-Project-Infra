@@ -169,6 +169,7 @@ function TicketDetail({ ticket, me, onChanged }: { ticket: SupportTicket; me: Su
             <div className="flex items-center justify-between mb-1">
               <span className="font-medium">{msg.authorName}</span>
               {msg.isInternal && <Badge variant="outline" className="text-[10px] h-4 px-1 text-yellow-500 border-yellow-500/50">Internal</Badge>}
+              {msg.senderVerified === false && <Badge variant="outline" className="text-[10px] h-4 px-1 text-orange-500 border-orange-500/50" title="Not proven to come from this email address. Do not disclose account details on the strength of it.">Unverified sender</Badge>}
               <span className="text-muted-foreground">{formatDateTime(msg.createdAt)}</span>
             </div>
             <p className="leading-relaxed whitespace-pre-wrap">{msg.body}</p>

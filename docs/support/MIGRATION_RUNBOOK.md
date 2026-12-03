@@ -19,6 +19,7 @@ cd Backend/services/platform/admin-service
 node scripts/migrateSupport.js --status                                  # read-only
 node scripts/migrateSupport.js --dry-run                                 # runs it, then rolls back
 node scripts/migrateSupport.js --apply --confirm-database <db name>      # applies, all-or-nothing
+node scripts/migrateSupport.js --grant-to <role> --confirm-database <db name>  # only for a runtime role that does not own the tables
 node scripts/migrateSupport.js --rollback --confirm-database <db name> --i-have-a-backup   # destructive
 # same thing through pnpm:  pnpm --filter admin-service run migrate:support --status
 ```
@@ -55,12 +56,18 @@ Properties (each verified by `test/supportMigration.test.js` on an old-format da
 | **Cannot hit the wrong database** | `--apply` requires `--confirm-database <name>` to equal the database it connected to. |
 | **Compatible both ways** | The new columns have defaults, so the *previous* version of the code keeps working on the migrated schema. Order of deploy is therefore not critical (see §4). |
 
+Rehearsed locally on test data with the production image (TEST_REPORT.md §3): fresh and existing
+database, dry run, apply, backup, restore, rollback. **Not** rehearsed on a copy of your data.
+
 ## 2. Before you start
 
 1. **Decide the target.** Do **staging first**, with a copy of production data if you can.
-2. **Check the database role question** (`README.md`, external dependency #5). If `admin-service`
-   connects as `baalvion_app`, migration 006's row-level security hides `support_tickets` from it
-   and the desk will look empty even though the migration succeeded. Resolve that before go-live.
+2. **Check the database role.** `--status` prints it. A non-superuser `baalvion_app` cannot use the
+   desk (exit code 3; `--apply` refuses; the service answers 503). A superuser works but is not
+   restrained by row-level security or the history protection (`SECURITY_REVIEW.md` R-1). For a
+   separate runtime role, apply as the owner and then use `--grant-to`; that grants the desk's
+   tables only — the role also needs read on `auth.users` and `auth.sessions` and read/insert on
+   `auth.audit_logs`.
 3. **Pick a quiet time.** The locks are brief (milliseconds for a table of normal size), but there
    is no reason to take them at peak.
 4. **Tell the support staff** the desk may be unavailable for a few minutes.
@@ -160,7 +167,8 @@ including tickets customers filed in the meantime — compare timestamps and tel
 | `lock timeout` / `canceling statement` | A table was busy for more than 5 s | Nothing changed; retry later |
 | `permission denied` / `must be owner` | The account cannot change schema `admin` | Use the table owner; nothing changed |
 | Desk answers 503 `SUPPORT_SCHEMA_NOT_MIGRATED` | The command has not been run (or was run on another database) | `--status` against the database the service uses |
-| Desk loads but is empty | Not a migration problem: see "role question" in §2 | `README.md` #5 |
+| Desk loads but is empty | The signed-in person has no website granted | Support → Team |
+| Desk answers 503 `SUPPORT_DB_ROLE_UNUSABLE` | Blocked database role | §2 |
 
 ## 7. Record it
 

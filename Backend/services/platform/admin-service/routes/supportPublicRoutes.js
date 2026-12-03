@@ -18,7 +18,7 @@ const corsPolicy = cors({
     origin: (origin, cb) => cb(null, !origin || isRegisteredOrigin(origin)),
     credentials: false,
     methods: ['GET', 'POST', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'X-Support-Token'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
     maxAge: 600,
 });
 
@@ -35,7 +35,7 @@ router.get('/widget.js', (req, res) => {
 });
 
 router.use(corsPolicy);
-router.use(express.json({ limit: '64kb' }));
+router.use(require('../middleware/safeJson')({ limit: '64kb' }));
 router.use((req, _res, next) => { req.requestId = require('crypto').randomUUID(); next(); });
 
 router.get('/config', limiter(60), ctrl.publicConfig);

@@ -3,9 +3,10 @@
 The same steps work for each of the sites already registered and for any future site. No code
 change and no deploy is needed for a site that is already in the registry.
 
-`<SUPPORT_API_BASE>` below means the public URL where admin-service's `/v1/support/public` is
-published. **That URL does not exist yet** — see README, external dependency #1. Do not
-guess it; use whatever hostname/route you decide on.
+`<SUPPORT_API_BASE>` below means the public URL of admin-service's `/v1/support/public`. With the
+existing gateway route that is
+`https://admin.baalvion.com/api-bff/platform/admin/v1/support/public` **once this code is released**
+(or a dedicated hostname, if you decide to create one).
 
 Prerequisite, once for the whole platform (not per site): the database is migrated
 ([runbook](MIGRATION_RUNBOOK.md)).
@@ -66,7 +67,7 @@ That is deliberate: the same tag works on every site and cannot be edited to fil
 under another brand.
 
 If the site sets a **Content-Security-Policy**, allow the script host in `script-src` and the
-same host in `connect-src`. If it sets `Cross-Origin-Embedder-Policy: require-corp`, the widget
+same host in `connect-src`, and `'unsafe-inline'` in `style-src` (the widget adds one style block). If it sets `Cross-Origin-Embedder-Policy: require-corp`, the widget
 response already sends `Cross-Origin-Resource-Policy: cross-origin`.
 
 The widget stores the customer's ticket reference and access token in the browser's
@@ -74,9 +75,14 @@ The widget stores the customer's ticket reference and access token in the browse
 be told this** (LEGAL_EVIDENCE_PACK.md Part F). The widget currently shows no privacy notice;
 the notice text and link are a legal decision and are not invented here.
 
-Because emailed links open on the site as `?bv_ticket=…&bv_token=…`, exclude `bv_token` from the
-site's analytics and access logs, and send `Referrer-Policy: strict-origin-when-cross-origin` or
-stricter. Links expire and can be revoked ([LINK_EXPIRY.md](LINK_EXPIRY.md)).
+Emailed links open on the site as `/#bv_ticket=…&bv_token=…`. The part after `#` is never sent to
+the site's server or in a `Referer`, and the widget removes it as soon as it runs. **Load the
+widget before analytics scripts**, which could otherwise read the address first. A site that routes
+on the URL fragment should check the widget still opens. Links expire and can be revoked
+([LINK_EXPIRY.md](LINK_EXPIRY.md)).
+
+What the customer sees: right after submitting, only their own message; staff replies appear only
+through the link in our email, because the form cannot prove who typed the address.
 
 ## 4. (Optional) Inbound email for the site
 
@@ -98,7 +104,7 @@ Content-Type: application/json
   "references":["<References headers>"],
   "autoSubmitted": "<Auto-Submitted header, if any>",
   "precedence":    "<Precedence header, if any>",
-  "authVerdict":   { "spf": "PASS", "dkim": "PASS", "dmarc": "PASS" }
+  "authVerdict":   { "dmarc": "PASS" }
 }
 ```
 
@@ -110,7 +116,8 @@ choice — the desk deliberately holds no mailbox credentials. Behaviour you can
   for all-sites staff). It is never guessed into a brand.
 * A reply joins an existing ticket only if it names the ticket number (`[BV-000123]` is in every
   subject we send) **or** answers a message we sent, **and** it is from the same sender, to the
-  same brand, **and the sender is authenticated** (DMARC pass, or SPF and DKIM pass). Otherwise it
+  same brand, **and the sender is authenticated** (a **DMARC** pass; SPF and DKIM passes alone are not enough,
+  because neither is tied to the From address). Otherwise it
   opens a new ticket.
 * Auto-replies, bulk mail, bounces and `no-reply` senders are ignored; the same Message-ID is
   processed once; mail failing DMARC is rejected; empty mail is ignored.
@@ -138,7 +145,7 @@ curl -s <SUPPORT_API_BASE>/config -H "Origin: https://not-a-baalvion-site.exampl
 
 Then in a browser on the site: open the widget → submit a request with your own address →
 check it appears in Support → Tickets under the right site badge → reply → confirm the email
-arrives → resolve it → open the link in the feedback email → rate it → see it in Reports.
+arrives and the reply shows through its link → resolve it → open the link in the feedback email → rate it → see it in Reports.
 
 ## Troubleshooting
 
@@ -149,7 +156,9 @@ arrives → resolve it → open the link in the feedback email → rate it → s
 | `403 SUPPORT_DISABLED` | Registered but **Accepting tickets** is off |
 | `503 SUPPORT_UNCONFIGURED` | `SUPPORT_TOKEN_SECRET` (or `SUPPORT_INBOUND_SECRET`) not set |
 | Staff sees "You are not on the support desk" | No active row in Support → Team (or suspended) |
-| Staff sees the desk but no tickets | Not granted this site, or production DB role is `baalvion_app` (README #5) |
+| Staff sees the desk but no tickets | Not granted this site |
+| `503 SUPPORT_DB_ROLE_UNUSABLE` | The service connects as a database role the desk cannot use (README #5) |
+| Customer says they cannot see our reply on the website | Expected until they open the link in our email |
 | Customer email says "could not be sent" in the console | SES not configured / sender not verified |
 | Inbound mail never creates tickets | Check Support held list: address not set on an enabled site |
 | `429` on submit | Per-address hourly ceiling (default 5, all sites together), or the per-IP limit — check `TRUST_PROXY_HOPS` |

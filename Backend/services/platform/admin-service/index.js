@@ -26,14 +26,16 @@ app.use(helmet());
 // Behind a gateway/BFF every request otherwise appears to come from that proxy's address, so the
 // per-IP limits on the public support endpoints would be shared by all customers. Set
 // TRUST_PROXY_HOPS to the exact number of proxies in front of this service (never "true").
-if (/^[1-9]d?$/.test(process.env.TRUST_PROXY_HOPS || '')) app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS));
+const proxyHops = require('./utils/trustProxy').trustProxyHops(process.env.TRUST_PROXY_HOPS);
+if (proxyHops) app.set('trust proxy', proxyHops);
+else if (process.env.TRUST_PROXY_HOPS) logger.warn('TRUST_PROXY_HOPS ignored: it must be a whole number from 1 to 99');
 // Customer-facing support endpoints: own CORS (registered Baalvion sites only), own body parser
 // and rate limits. MUST precede the global cors() below, which would otherwise answer the
 // preflight for every site except this console's own origin.
 app.use('/v1/support/public', require('./routes/supportPublicRoutes'));
 app.use(cors({ origin: config.corsOrigins, credentials: true }));
 app.use(globalLimiter);
-app.use(express.json({ limit: '1mb' }));
+app.use(require('./middleware/safeJson')({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 
 // Request ID

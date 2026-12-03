@@ -45,6 +45,8 @@ export interface TicketMessage {
   channel?:    string;
   body:        string;
   isInternal:  boolean;
+  /** Customer messages only: false = we cannot show it came from the requester's mailbox. */
+  senderVerified?: boolean | null;
   attachments: Array<{ name: string; url: string; size: number }>;
   createdAt:   string;
 }

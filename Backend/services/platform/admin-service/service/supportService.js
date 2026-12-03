@@ -34,12 +34,18 @@ let _schemaOk = false;
 async function assertSchemaReady() {
     if (_schemaOk) return;
     const db = getDb();
-    const absent = await require('./supportSchema').missing(
-        (sql, bind = []) => db.sequelize.query(sql, { type: db.Sequelize.QueryTypes.SELECT, bind }));
+    const schema = require('./supportSchema');
+    const run = (sql, bind = []) => db.sequelize.query(sql, { type: db.Sequelize.QueryTypes.SELECT, bind });
+    const absent = await schema.missing(run);
     if (absent.length) {
         logger.error({ missing: absent.slice(0, 10), event: 'support.schema_not_migrated' }, 'support schema not migrated');
         throw new AppError('SUPPORT_SCHEMA_NOT_MIGRATED',
             'The support desk database has not been migrated. An administrator must run the support migration (docs/support/MIGRATION_RUNBOOK.md).', 503);
+    }
+    const role = await schema.roleReport(run);
+    if (role.problem) {
+        logger.error({ dbUser: role.user, event: 'support.db_role_unusable' }, role.problem);
+        throw new AppError('SUPPORT_DB_ROLE_UNUSABLE', 'The support desk database role is not usable. An administrator must follow docs/support/MIGRATION_RUNBOOK.md.', 503);
     }
     _schemaOk = true;
 }
@@ -144,6 +150,11 @@ function serializeMessage(r) {
         body: r.body, isInternal: !!r.internal,
         channel: r.channel || 'web',
         attachments: Array.isArray(r.attachments) ? r.attachments : [],
+        // Customer messages only: did it demonstrably come from the requester's mailbox? true for a
+        // mailbox link or authenticated email; false for the web form and unauthenticated email.
+        senderVerified: r.author_type === 'customer'
+            ? !!(r.meta && (r.meta.via === 'mailbox_link' || r.meta.senderVerified === true))
+            : null,
         createdAt: r.created_at,
     };
 }
@@ -174,7 +185,7 @@ function slaDeadline(settings, priority, from = new Date()) {
  * Create a ticket and its first customer message, with history. Runs inside the caller's
  * transaction. `site` must already be a registered, enabled site.
  */
-async function createTicketTx(q, { siteId, sourceHost, settings, name, email, subject, body, category, channel, userId, emailMessageId, priority = 'medium' }) {
+async function createTicketTx(q, { siteId, sourceHost, settings, name, email, subject, body, category, channel, userId, emailMessageId, priority = 'medium', messageMeta = {} }) {
     const cat = TICKET_CATEGORIES.includes(category) ? category : 'other';
     const deadline = slaDeadline(settings, priority);
     const [ticket] = await q(
@@ -187,9 +198,9 @@ async function createTicketTx(q, { siteId, sourceHost, settings, name, email, su
         [subject, body, priority, cat, siteId, sourceHost || null, channel, userId || null, email, normEmail(email), name || '', deadline],
     );
     await q(
-        `INSERT INTO admin.support_messages (ticket_id, author_type, author_name, body, channel, email_message_id)
-         VALUES ($1, 'customer', $2, $3, $4, $5)`,
-        [ticket.id, name || '', body, channel, emailMessageId || null],
+        `INSERT INTO admin.support_messages (ticket_id, author_type, author_name, body, channel, email_message_id, meta)
+         VALUES ($1, 'customer', $2, $3, $4, $5, $6::jsonb)`,
+        [ticket.id, name || '', body, channel, emailMessageId || null, JSON.stringify(messageMeta)],
     );
     await record(q, {
         ticketId: ticket.id, siteId, actorType: channel === 'email' ? 'email' : 'customer',
@@ -309,7 +320,7 @@ async function listMessages(acc, ticketId) {
     return tx(async (q) => {
         await loadTicket(q, acc, ticketId);
         const rows = await q(
-            `SELECT id, ticket_id, author_type, author_id, author_name, body, internal, channel, attachments, created_at
+            `SELECT id, ticket_id, author_type, author_id, author_name, body, internal, channel, attachments, meta, created_at
                FROM admin.support_messages WHERE ticket_id = $1 ORDER BY created_at ASC`, [ticketId]);
         return rows.map(serializeMessage);
     });

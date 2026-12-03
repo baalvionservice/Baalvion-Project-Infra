@@ -42,13 +42,15 @@
 
   function call(method, path, body, token) {
     var headers = { 'Content-Type': 'application/json' };
-    if (token) headers['X-Support-Token'] = token;
+    // Authorization, not a custom header: proxies, CDNs and error reporters redact it by default.
+    if (token) headers.Authorization = 'SupportToken ' + token;
     return fetch(API + path, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.success) throw new Error((j.error && j.error.message) || 'Something went wrong'); return j.data; }); });
   }
 
   var css = '.bvs-b{position:fixed;right:20px;bottom:20px;z-index:2147483000;font:600 14px system-ui,sans-serif;padding:12px 18px;border:0;border-radius:999px;background:#111;color:#fff;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)}' +
     '.bvs-p{position:fixed;right:20px;bottom:76px;z-index:2147483000;width:min(380px,calc(100vw - 40px));max-height:min(620px,calc(100vh - 100px));overflow:auto;background:#fff;color:#111;border:1px solid #ddd;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.25);font:14px/1.45 system-ui,sans-serif;padding:16px}' +
+    '.bvs-p,.bvs-p *{box-sizing:border-box}' +
     '.bvs-p h2{margin:0 0 8px;font-size:16px}.bvs-p label{display:block;margin:10px 0 4px;font-weight:600;font-size:12px}' +
     '.bvs-p input,.bvs-p textarea,.bvs-p select{width:100%;box-sizing:border-box;padding:8px;border:1px solid #bbb;border-radius:6px;font:inherit;background:#fff;color:#111}' +
     '.bvs-p textarea{min-height:90px;resize:vertical}.bvs-p button.bvs-go{margin-top:12px;padding:9px 14px;border:0;border-radius:6px;background:#111;color:#fff;font-weight:600;cursor:pointer}' +
@@ -119,6 +121,7 @@
       root.textContent = '';
       root.appendChild(el('h2', { text: t.ticketNumber + ' · ' + t.status }));
       root.appendChild(el('p', { class: 'bvs-s', text: t.subject }));
+      if (t.repliesByEmail) root.appendChild(el('p', { class: 'bvs-s', text: 'To keep your request private, our replies are shown only through the link we email to you.' }));
       t.messages.forEach(function (m) {
         root.appendChild(el('div', { class: 'bvs-m' + (m.from === 'you' ? ' you' : '') }, [
           el('div', { class: 'bvs-s', text: (m.from === 'you' ? 'You' : 'Support') + ' · ' + new Date(m.createdAt).toLocaleString() }),
@@ -157,6 +160,26 @@
       root.appendChild(el('button', { class: 'bvs-l', text: 'New request', onclick: function () { viewForm(root); } })); });
   }
 
+  // Deep link from a support email: https://site/#bv_ticket=BV-000123&bv_token=...
+  // The token is in the fragment, so it was never sent to the site's server.
+  function takeDeepLink() {
+    var h = new URLSearchParams(String(location.hash || '').replace(/^#/, ''));
+    var n = h.get('bv_ticket'), t = h.get('bv_token');
+    if (!n || !t) return null;
+    // Remove it from the address bar and history at once, keeping the page's own query string.
+    if (history.replaceState) history.replaceState(history.state, '', location.pathname + location.search);
+    return { n: n, t: t };
+  }
+  var pending = takeDeepLink(); // taken as soon as this script runs, before the config request returns
+
+  function openDeepLink() {
+    var d = pending || takeDeepLink();
+    pending = null;
+    if (!d) return;
+    var l = load().filter(function (x) { return x.n !== d.n; }); l.unshift({ n: d.n, t: d.t }); save(l);
+    open(function (root) { viewTicket(root, d.n, d.t); });
+  }
+
   function mount() {
     document.head.appendChild(el('style', { text: css }));
     btn = el('button', { class: 'bvs-b', type: 'button', text: 'Support', 'aria-haspopup': 'dialog', onclick: function () {
@@ -164,15 +187,8 @@
       open(viewForm);
     } });
     document.body.appendChild(btn);
-    // Deep link from a support email: ?bv_ticket=BV-000123&bv_token=...
-    var q = new URLSearchParams(location.search);
-    var n = q.get('bv_ticket'), t = q.get('bv_token');
-    if (n && t) {
-      var l = load().filter(function (x) { return x.n !== n; }); l.unshift({ n: n, t: t }); save(l);
-      open(function (root) { viewTicket(root, n, t); });
-      // Keep the capability token out of the address bar, history and any later referrer.
-      if (history.replaceState) history.replaceState(null, '', location.pathname + location.hash);
-    }
+    openDeepLink();
+    window.addEventListener('hashchange', openDeepLink);
   }
 
   call('GET', '/config').then(function (c) {

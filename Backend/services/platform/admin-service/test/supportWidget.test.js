@@ -71,7 +71,7 @@ T('widget: the honeypot field is hidden from people and assistive tech', async (
 
 T('widget: server-supplied text is shown as text, never as HTML (XSS)', async () => {
   const evil = '<img src=x onerror="window.__pwned=1"><script>window.__pwned=1</script>';
-  const { window, doc } = await load('https://a.test/?bv_ticket=BV-000009&bv_token=tok-xyz', {
+  const { window, doc } = await load('https://a.test/#bv_ticket=BV-000009&bv_token=tok-xyz', {
     'GET /config': { enabled: true, brand: 'A' },
     'GET /tickets/:n': { ticketNumber: 'BV-000009', subject: evil, status: 'open', canReply: true, canRate: false, rated: false,
       messages: [{ id: '1', from: 'support', body: evil, createdAt: new Date().toISOString() }] },
@@ -84,22 +84,21 @@ T('widget: server-supplied text is shown as text, never as HTML (XSS)', async ()
 });
 
 T('widget: an email deep link sends the token as a header and is then removed from the address bar', async () => {
-  const { window, calls } = await load('https://a.test/pricing?bv_ticket=BV-000009&bv_token=tok-xyz#top', {
+  const { window, calls } = await load('https://a.test/pricing?utm=x#bv_ticket=BV-000009&bv_token=tok-xyz', {
     'GET /config': { enabled: true, brand: 'A' },
     'GET /tickets/:n': { ticketNumber: 'BV-000009', subject: 's', status: 'open', canReply: false, canRate: false, rated: false, messages: [] },
   });
   const get = calls.find((c) => c.key === 'GET /tickets/:n');
-  assert.equal(get.headers['X-Support-Token'], 'tok-xyz');
+  assert.equal(get.headers.Authorization, 'SupportToken tok-xyz');
   assert.ok(!get.url.includes('tok-xyz'), 'token is not put in the request URL');
-  assert.equal(window.location.search, '', 'token no longer in the address bar');
-  assert.equal(window.location.pathname + window.location.hash, '/pricing#top');
+  assert.equal(window.location.href, 'https://a.test/pricing?utm=x', 'token gone from the address bar, the page\'s own query kept');
 });
 
 T('widget: shows a rating control only when the server says the ticket can be rated', async () => {
   const route = (canRate) => ({ 'GET /config': { enabled: true, brand: 'A' }, 'GET /tickets/:n': { ticketNumber: 'BV-000010', subject: 's', status: 'resolved', canReply: true, canRate, rated: false, messages: [] } });
-  const yes = await load('https://a.test/?bv_ticket=BV-000010&bv_token=t', route(true));
+  const yes = await load('https://a.test/#bv_ticket=BV-000010&bv_token=t', route(true));
   assert.equal(panel(yes.doc).querySelectorAll('.bvs-r button').length, 5);
-  const no = await load('https://a.test/?bv_ticket=BV-000010&bv_token=t', route(false));
+  const no = await load('https://a.test/#bv_ticket=BV-000010&bv_token=t', route(false));
   assert.equal(panel(no.doc).querySelectorAll('.bvs-r button').length, 0);
 });
 
@@ -120,11 +119,26 @@ T('widget: loading it twice does not mount two buttons', async () => {
 });
 
 T('widget: an expired or revoked link is forgotten by the browser and explained to the customer', async () => {
-  const { window, doc } = await load('https://a.test/?bv_ticket=BV-000011&bv_token=old-token-value-123', {
+  const { window, doc } = await load('https://a.test/#bv_ticket=BV-000011&bv_token=old-token-value-123', {
     'GET /config': { enabled: true, brand: 'A' },
     'GET /tickets/:n': { error: 'Ticket not found' },
   });
   assert.match(panel(doc).textContent, /no longer valid/);
   assert.match(panel(doc).textContent, /most recent email/);
   assert.deepEqual(JSON.parse(window.localStorage.getItem('bv_support_tickets_v1')), [], 'the dead token is not kept');
+});
+
+T('widget: a limited (web form) view says replies come through the emailed link', async () => {
+  const { doc } = await load('https://a.test/#bv_ticket=BV-000012&bv_token=t', { 'GET /config': { enabled: true, brand: 'A' },
+    'GET /tickets/:n': { ticketNumber: 'BV-000012', subject: 's', status: 'open', canReply: true, canRate: false, rated: false, repliesByEmail: true, messages: [] } });
+  assert.match(panel(doc).textContent, /only through the link we email to you/);
+});
+
+T('widget: a link opened while the page is already loaded is picked up and removed', async () => {
+  const { window, calls } = await load('https://a.test/app', { 'GET /config': { enabled: true, brand: 'A' },
+    'GET /tickets/:n': { ticketNumber: 'BV-000013', subject: 's', status: 'open', canReply: false, canRate: false, rated: false, messages: [] } });
+  window.location.hash = 'bv_ticket=BV-000013&bv_token=later-token';
+  await settle(); await settle();
+  assert.equal(calls.find((c) => c.key === 'GET /tickets/:n').headers.Authorization, 'SupportToken later-token');
+  assert.equal(window.location.href, 'https://a.test/app');
 });

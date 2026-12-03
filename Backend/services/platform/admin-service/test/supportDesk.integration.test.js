@@ -69,6 +69,8 @@ async function newTicket(host, over = {}) {
     const r = await intake.createPublicTicket(req(host, { name: 'Cust', email, subject: over.subject || 'Help', message: over.message || 'Please help', category: over.category || 'technical' }));
     return { ...r, email };
 }
+/** The token a customer only gets by opening the link we email to their address. */
+const mailboxToken = (id, epoch = 0) => require('../service/supportMail').ticketToken(id, epoch, Date.now(), 'mailbox');
 const rejects = async (p, code, status) => {
     await assert.rejects(p, (e) => { if (code) assert.equal(e.code, code); if (status) assert.equal(e.statusCode, status); return true; });
 };
@@ -175,7 +177,7 @@ T('customer: token + own brand reads the ticket; staff identity and internal not
     const row = (await raw('SELECT id FROM admin.support_tickets WHERE ticket_number = $1', [t.ticketNumber]))[0];
     await svc.addMessage(acc, row.id, { body: 'INTERNAL-SECRET-NOTE', isInternal: true });
     await svc.addMessage(acc, row.id, { body: 'public reply' }, '1.1.1.1');
-    const view = await intake.getPublicTicket(req('a.test', {}, { params: { number: t.ticketNumber }, headers: { 'x-support-token': t.accessToken } }));
+    const view = await intake.getPublicTicket(req('a.test', {}, { params: { number: t.ticketNumber }, headers: { authorization: 'SupportToken ' + mailboxToken(t.ticketId) } }));
     const blob = JSON.stringify(view);
     assert.ok(!blob.includes('INTERNAL-SECRET-NOTE'));
     assert.ok(!blob.includes(acc.email) && !blob.includes(acc.userId), 'agent identity must not reach the customer');
@@ -183,7 +185,7 @@ T('customer: token + own brand reads the ticket; staff identity and internal not
 });
 T('customer: wrong token, other brand and unknown number are indistinguishable 404s', async () => {
     const t = await newTicket('a.test');
-    const get = (host, number, token) => intake.getPublicTicket(req(host, {}, { params: { number }, headers: { 'x-support-token': token } }));
+    const get = (host, number, token) => intake.getPublicTicket(req(host, {}, { params: { number }, headers: { authorization: 'SupportToken ' + token } }));
     await rejects(get('a.test', t.ticketNumber, 'x'.repeat(43)), 'NOT_FOUND', 404);
     await rejects(get('a.test', t.ticketNumber, ''), 'NOT_FOUND', 404);
     await rejects(get('b.test', t.ticketNumber, t.accessToken), 'NOT_FOUND', 404);   // valid token, WRONG brand
@@ -198,7 +200,7 @@ T('customer: reply reopens a pending ticket; closed tickets cannot be replied to
     const id = (await raw('SELECT id FROM admin.support_tickets WHERE ticket_number = $1', [t.ticketNumber]))[0].id;
     await svc.addMessage(acc, id, { body: 'hello' });
     assert.equal((await svc.getTicket(acc, id, { recordView: false })).status, 'pending');
-    const r = (m) => req('a.test', { message: m }, { params: { number: t.ticketNumber }, headers: { 'x-support-token': t.accessToken } });
+    const r = (m) => req('a.test', { message: m }, { params: { number: t.ticketNumber }, headers: { authorization: 'SupportToken ' + t.accessToken } });
     await intake.customerReply(r('thanks'));
     assert.equal((await svc.getTicket(acc, id, { recordView: false })).status, 'open');
     await svc.closeTicket(acc, id, 'done');
@@ -208,7 +210,7 @@ T('customer: feedback only after resolution, once, 1-5, and it feeds CSAT', asyn
     const t = await newTicket('a.test');
     const acc = await makeStaff('support_agent', { siteIds: ['site-a'] });
     const id = (await raw('SELECT id FROM admin.support_tickets WHERE ticket_number = $1', [t.ticketNumber]))[0].id;
-    const fb = (rating, host = 'a.test') => intake.submitFeedback(req(host, { rating, comment: 'ok' }, { params: { number: t.ticketNumber }, headers: { 'x-support-token': t.accessToken } }));
+    const fb = (rating, host = 'a.test') => intake.submitFeedback(req(host, { rating, comment: 'ok' }, { params: { number: t.ticketNumber }, headers: { authorization: 'SupportToken ' + t.accessToken } }));
     await rejects(fb(5), 'CONFLICT', 409);                    // not resolved yet
     await svc.updateTicket(acc, id, { status: 'resolved' });
     await rejects(fb(6), 'VALIDATION_ERROR', 400);
@@ -584,7 +586,7 @@ T('privacy: erase is limited to the manager\'s brands, keeps history, and leaves
     assert.equal(leaked[0].n, 0, 'history must not contain the customer address');
     const dead = (await raw('SELECT id FROM admin.support_tickets WHERE ticket_number = $1', [ta.ticketNumber]))[0].id;
     await rejects(svc.addMessage(mgrA, dead, { body: 'x' }), 'CONFLICT', 409);
-    await rejects(intake.customerReply(req('a.test', { message: 'hi' }, { params: { number: ta.ticketNumber }, headers: { 'x-support-token': ta.accessToken } })), 'NOT_FOUND', 404); // erasure also revokes the access link
+    await rejects(intake.customerReply(req('a.test', { message: 'hi' }, { params: { number: ta.ticketNumber }, headers: { authorization: 'SupportToken ' + ta.accessToken } })), 'NOT_FOUND', 404); // erasure also revokes the access link
 });
 T('privacy: export omits internal staff notes', async () => {
     const em = newEmail(); const t = await newTicket('a.test', { email: em });
@@ -711,7 +713,7 @@ T('links: expired and revoked links are a plain 404; revocation is staff-only, b
     const m = require('../service/supportMail');
     const t = await newTicket('a.test');
     const id = (await raw('SELECT id FROM admin.support_tickets WHERE ticket_number = $1', [t.ticketNumber]))[0].id;
-    const get = (tok, host = 'a.test') => intake.getPublicTicket(req(host, {}, { params: { number: t.ticketNumber }, headers: { 'x-support-token': tok } }));
+    const get = (tok, host = 'a.test') => intake.getPublicTicket(req(host, {}, { params: { number: t.ticketNumber }, headers: { authorization: 'SupportToken ' + tok } }));
     await get(t.accessToken);
     assert.ok(t.accessExpiresAt && Date.parse(t.accessExpiresAt) > Date.now(), 'the response tells the widget when the link ends');
     await rejects(get(m.ticketToken(id, 0, Date.now() - 30 * 86400 * 1000)), 'NOT_FOUND', 404);
@@ -724,7 +726,7 @@ T('links: expired and revoked links are a plain 404; revocation is staff-only, b
     await get(t.accessToken); // failed attempts changed nothing
     await svc.revokeCustomerAccess(agA, id);
     await rejects(get(t.accessToken), 'NOT_FOUND', 404);
-    const h = { 'x-support-token': t.accessToken };
+    const h = { authorization: 'SupportToken ' + t.accessToken };
     await rejects(intake.customerReply(req('a.test', { message: 'x' }, { params: { number: t.ticketNumber }, headers: h })), 'NOT_FOUND', 404);
     await rejects(intake.submitFeedback(req('a.test', { rating: 5 }, { params: { number: t.ticketNumber }, headers: h })), 'NOT_FOUND', 404);
 
@@ -776,17 +778,19 @@ T('inbound: mail without a passing sender-authentication verdict cannot join a t
     const first = await inbound.ingest(AUTH, mail({ from: em, to: 'help@a.test' }));
     const number = (await raw('SELECT ticket_number FROM admin.support_tickets WHERE id = $1', [first.ticketId]))[0].ticket_number;
     await settle(); mails.length = 0;
-    for (const verdict of [undefined, {}, { spf: 'PASS' }, { dkim: 'PASS' }, { dmarc: 'NONE' }]) {
+    for (const verdict of [undefined, {}, { spf: 'PASS' }, { dkim: 'PASS' }, { dmarc: 'NONE' }, { spf: 'PASS', dkim: 'PASS' }, { spf: 'PASS', dkim: 'PASS', dmarc: 'GRAY' }]) {
         const r = await inbound.ingest(AUTH, mail({ from: em, to: 'help@a.test', subject: `Re: [${number}] x`, extra: { authVerdict: verdict } }));
         assert.equal(r.status, 'ticket_created', `verdict ${JSON.stringify(verdict)} must not link`);
         assert.notEqual(r.ticketId, first.ticketId);
     }
     await settle();
     assert.ok(!mails.some((x) => x.to === em), 'no automatic reply to an unauthenticated sender');
-    const ok = await inbound.ingest(AUTH, mail({ from: em, to: 'help@a.test', subject: `Re: [${number}] x`, extra: { authVerdict: { spf: 'PASS', dkim: 'PASS' } } }));
+    const ok = await inbound.ingest(AUTH, mail({ from: em, to: 'help@a.test', subject: `Re: [${number}] x`, extra: { authVerdict: { dmarc: 'PASS' } } }));
     assert.equal(ok.status, 'linked');
     const [act] = await raw("SELECT details FROM admin.support_activity WHERE action = 'email.routed' ORDER BY id DESC LIMIT 1");
     assert.equal(act.details.senderVerified, false);
+    const [rcv] = await raw("SELECT details FROM admin.support_activity WHERE ticket_id = $1 AND action = 'message.received' ORDER BY id DESC LIMIT 1", [first.ticketId]);
+    assert.equal(rcv.details.senderVerified, true);
 });
 T('inbound and public: attachments are dropped and counted, never stored', async () => {
     const r = await inbound.ingest(AUTH, mail({ from: newEmail(), to: 'help@a.test', extra: { attachments: [{ filename: 'invoice.exe', content: 'AAAA' }, { filename: 'y.pdf' }] } }));
@@ -833,4 +837,101 @@ T('privacy: erasure clears tags and the audit mirror carries no free text', asyn
     assert.deepEqual((await raw('SELECT tags FROM admin.support_tickets WHERE id = $1', [id]))[0].tags, []);
     const audit = await sequelize.query("SELECT metadata::text AS m FROM auth.audit_logs WHERE action = 'support.customer_erased' ORDER BY id DESC LIMIT 1", { type: 'SELECT' });
     assert.ok(!audit[0].m.includes('SECRET-REF') && !audit[0].m.includes('john@'));
+});
+
+// ─────────────────────────────── proof of mailbox ───────────────────────────────
+const view = (t, token) => intake.getPublicTicket(req('a.test', {}, { params: { number: t.ticketNumber }, headers: { authorization: 'SupportToken ' + token } }));
+const reply = (t, token, message) => intake.customerReply(req('a.test', { message }, { params: { number: t.ticketNumber }, headers: { authorization: 'SupportToken ' + token } }));
+const linkFrom = (m) => decodeURIComponent(m.text.match(/bv_token=([^\s&]+)/)[1]);
+
+T('identity: typing someone else\'s address into the web form never exposes staff replies or that person\'s messages', async () => {
+    mails.length = 0;
+    const victim = newEmail();
+    const t = await newTicket('a.test', { email: victim, message: 'typed by whoever filled the form' }); // t.accessToken = what the submitter holds
+    const acc = await makeStaff('support_agent', { siteIds: ['site-a'] });
+    await svc.addMessage(acc, t.ticketId, { body: 'STAFF-REPLY-WITH-ACCOUNT-DETAIL' });
+    const emailed = linkFrom(mails.filter((m) => m.to === victim).pop());
+    // The real owner of the mailbox answers, once online through the link and once by email.
+    await reply(t, emailed, 'OWNER-ANSWER-ONLINE');
+    const r = await inbound.ingest(`Bearer ${process.env.SUPPORT_INBOUND_SECRET}`, {
+        messageId: `owner-${t.ticketId}@mail.test`, from: victim, to: ['help@a.test'], subject: `Re: [${t.ticketNumber}] x`, text: 'OWNER-ANSWER-BY-EMAIL', authVerdict: { dmarc: 'PASS' },
+    });
+    assert.equal(r.status, 'linked');
+
+    const outsider = await view(t, t.accessToken);
+    assert.equal(outsider.repliesByEmail, true);
+    assert.deepEqual(outsider.messages.map((m) => m.body), ['typed by whoever filled the form']);
+    assert.ok(!/STAFF-REPLY|OWNER-ANSWER/.test(JSON.stringify(outsider)));
+    // Writing with the form token adds only to what the form token can already see.
+    await reply(t, t.accessToken, 'SECOND-FORM-MESSAGE');
+    assert.deepEqual((await view(t, t.accessToken)).messages.map((m) => m.body), ['typed by whoever filled the form', 'SECOND-FORM-MESSAGE']);
+
+    const owner = await view(t, emailed);
+    assert.equal(owner.repliesByEmail, false);
+    for (const x of ['STAFF-REPLY-WITH-ACCOUNT-DETAIL', 'OWNER-ANSWER-ONLINE', 'OWNER-ANSWER-BY-EMAIL', 'SECOND-FORM-MESSAGE']) assert.ok(owner.messages.some((m) => m.body === x), x);
+
+    // Staff can tell which customer messages came from the mailbox.
+    const seen = Object.fromEntries((await svc.listMessages(acc, t.ticketId)).map((m) => [m.body, m.senderVerified]));
+    assert.equal(seen['typed by whoever filled the form'], false);
+    assert.equal(seen['SECOND-FORM-MESSAGE'], false);
+    assert.equal(seen['OWNER-ANSWER-ONLINE'], true);
+    assert.equal(seen['OWNER-ANSWER-BY-EMAIL'], true);
+    assert.equal(seen['STAFF-REPLY-WITH-ACCOUNT-DETAIL'], null);
+});
+
+T('identity: a form token cannot be turned into a mailbox token', async () => {
+    const m = require('../service/supportMail');
+    const t = await newTicket('a.test');
+    assert.equal(m.verifyTicketToken(t.ticketId, t.accessToken, 0), 'form');
+    assert.equal(m.verifyTicketToken(t.ticketId, mailboxToken(t.ticketId), 0), 'mailbox');
+    assert.throws(() => m.ticketToken(t.ticketId, 0, Date.now(), 'admin'));
+});
+
+T('abuse: automatic email repeats nothing the submitter typed and keeps the token out of the URL query', async () => {
+    mails.length = 0;
+    const evil = 'Your account is locked, sign in at http://phish.example/x';
+    const t = await intake.createPublicTicket(req('a.test', { name: evil, email: newEmail(), subject: evil, message: evil }));
+    for (let i = 0; i < 50 && !mails.length; i++) await new Promise((res) => setTimeout(res, 20));
+    const acc = await makeStaff('support_agent', { siteIds: ['site-a'] });
+    await svc.closeTicket(acc, t.ticketId, '');
+    for (let i = 0; i < 50 && mails.length < 2; i++) await new Promise((res) => setTimeout(res, 20));
+    assert.equal(mails.length, 2);
+    for (const m of mails) {
+        assert.ok(!/phish|locked/.test(m.subject + m.text + m.html), m.subject);
+        const url = new URL(m.text.match(/https:\/\/\S+/)[0]);
+        assert.equal(url.search, '', 'nothing in the query string');
+        assert.match(url.hash, /^#bv_ticket=BV-\d+&bv_token=/);
+    }
+});
+
+// ─────────────────────────────── logs ───────────────────────────────
+T('logs: a database error is logged without the bound customer data', async () => {
+    const { safeError } = require('../utils/safeError');
+    let err;
+    try {
+        await sequelize.query('INSERT INTO admin.support_tickets (ticket_number, subject, requester_email, status) VALUES ($1,$2,$3,$4)',
+            { bind: ['BV-CANARY', 'CANARY-SUBJECT', 'canary-person@customer.test', 'CANARY-BAD-STATUS'] });
+    } catch (e) { err = e; }
+    assert.ok(err, 'the insert must fail');
+    assert.match(JSON.stringify({ ...err, parent: err.parent && { ...err.parent } }), /canary-person/, 'precondition: the raw error does carry the data');
+    const out = JSON.stringify(safeError(err));
+    assert.ok(!/canary|CANARY-SUBJECT/i.test(out), out);
+    assert.ok(safeError(err).message && safeError(err).stack && safeError(err).code);
+});
+
+test('config: only a plain hop count is accepted for proxy trust', () => {
+    const { trustProxyHops } = require('../utils/trustProxy');
+    assert.equal(trustProxyHops('1'), 1);
+    assert.equal(trustProxyHops('2'), 2);
+    assert.equal(trustProxyHops('10'), 10);
+    for (const bad of [undefined, '', '0', 'true', '1d', 'loopback', '-1', '100', '1,2']) assert.equal(trustProxyHops(bad), null, String(bad));
+});
+
+test('logs: recipient addresses are not written to the application log', () => {
+    const { spawnSync } = require('node:child_process');
+    const r = spawnSync(process.execPath, ['-e', "const l=require('./utils/logger'); l.info({ to: 'canary-person@customer.test' }, 'sent'); l.info({ email: { recipient: 'canary-person@customer.test' } }, '[email] log')"],
+        { cwd: path.join(__dirname, '..'), env: { ...process.env, NODE_ENV: 'production' }, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /REDACTED/);
+    assert.ok(!r.stdout.includes('canary-person'));
 });

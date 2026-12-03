@@ -39,9 +39,16 @@ DO $$ BEGIN
     END IF;
 END $$;
 
-UPDATE admin.support_tickets
-   SET requester_email_norm = lower(btrim(requester_email))
- WHERE requester_email_norm IS NULL;
+-- Migration 006 may already have FORCED row-level security on this table: without the desk's
+-- scope the UPDATE would silently match no rows. One DO block, so the transaction-local scope
+-- covers the statement however this file is run.
+DO $$ BEGIN
+    PERFORM set_config('app.tenant_bypass', 'on', true);
+    UPDATE admin.support_tickets
+       SET requester_email_norm = lower(btrim(requester_email))
+     WHERE requester_email_norm IS NULL;
+    PERFORM set_config('app.tenant_bypass', '', true);
+END $$;
 
 CREATE INDEX IF NOT EXISTS idx_support_tickets_site_status
     ON admin.support_tickets (site_id, status, updated_at DESC);

@@ -71,21 +71,26 @@ async function loadForCustomer(q, req, ticketNumber, token) {
     const { site } = sitesSvc.resolveSite(req);
     const [t] = await q('SELECT * FROM admin.support_tickets WHERE ticket_number = $1 FOR UPDATE', [String(ticketNumber || '').toUpperCase()]);
     // Same answer for "no such ticket", "other brand", "bad token": nothing to enumerate.
-    if (!t || t.site_id !== site.id || !mail.verifyTicketToken(t.id, token, t.access_epoch)) throw new AppError('NOT_FOUND', 'Ticket not found', 404);
-    return t;
+    const kind = t && t.site_id === site.id ? mail.verifyTicketToken(t.id, token, t.access_epoch) : false;
+    if (!kind) throw new AppError('NOT_FOUND', 'Ticket not found', 404);
+    return { ticket: t, mailbox: kind === 'mailbox' };
 }
 
 function tokenOf(req) {
-    return String(req.headers['x-support-token'] || (req.body && req.body.token) || '');
+    const m = /^SupportToken\s+(\S{1,200})$/.exec(String(req.headers.authorization || ''));
+    return m ? m[1] : '';
 }
 
 async function getPublicTicket(req) {
     await svc.ensureSchema();
     return svc.tx(async (q) => {
-        const t = await loadForCustomer(q, req, req.params.number, tokenOf(req));
+        const { ticket: t, mailbox } = await loadForCustomer(q, req, req.params.number, tokenOf(req));
+        // A form token (email address never proved) sees only what was typed into the web form or
+        // with a form token. Staff replies and anything from the real mailbox need the emailed link.
+        const visible = mailbox ? '' : ` AND author_type = 'customer' AND channel = 'web' AND (meta->>'via') IS DISTINCT FROM 'mailbox_link'`;
         const msgs = await q(
             `SELECT id, author_type, body, created_at FROM admin.support_messages
-              WHERE ticket_id = $1 AND internal = FALSE AND author_type <> 'system' ORDER BY created_at ASC`, [t.id]);
+              WHERE ticket_id = $1 AND internal = FALSE AND author_type <> 'system'${visible} ORDER BY created_at ASC`, [t.id]);
         const [fb] = await q('SELECT rating FROM admin.support_feedback WHERE ticket_id = $1', [t.id]);
         const meta = sitesSvc.siteMeta(t.site_id);
         return {
@@ -96,6 +101,8 @@ async function getPublicTicket(req) {
             canReply: t.status !== 'closed' && !t.anonymized_at,
             canRate: svc.FINAL.has(t.status) && !fb,
             rated: !!fb,
+            // True when the view is limited: the customer must open the link in our email to read replies.
+            repliesByEmail: !mailbox,
         };
     });
 }
@@ -106,17 +113,17 @@ async function customerReply(req) {
     if (!text) throw new AppError('VALIDATION_ERROR', 'A message is required', 400);
     if (text.length > svc.MAX_BODY_LEN) throw new AppError('VALIDATION_ERROR', `Message must be at most ${svc.MAX_BODY_LEN} characters`, 400);
     return svc.tx(async (q) => {
-        const t = await loadForCustomer(q, req, req.params.number, tokenOf(req));
+        const { ticket: t, mailbox } = await loadForCustomer(q, req, req.params.number, tokenOf(req));
         if (t.status === 'closed' || t.anonymized_at) throw new AppError('CONFLICT', 'This request is closed. Please open a new request.', 409);
-        await q(`INSERT INTO admin.support_messages (ticket_id, author_type, author_name, body, channel)
-                 VALUES ($1, 'customer', $2, $3, 'web')`, [t.id, t.requester_name || '', text]);
+        await q(`INSERT INTO admin.support_messages (ticket_id, author_type, author_name, body, channel, meta)
+                 VALUES ($1, 'customer', $2, $3, 'web', $4::jsonb)`, [t.id, t.requester_name || '', text, JSON.stringify({ via: mailbox ? 'mailbox_link' : 'form_link' })]);
         // A customer reply puts the ticket back in the queue (it was waiting on them, or resolved).
         const reopened = svc.FINAL.has(t.status) || t.status === 'pending';
         await q(`UPDATE admin.support_tickets SET updated_at = NOW(), last_customer_message_at = NOW(),
                         status = CASE WHEN status IN ('pending','resolved') THEN 'open' ELSE status END,
                         resolved_at = CASE WHEN status = 'resolved' THEN NULL ELSE resolved_at END
                   WHERE id = $1`, [t.id]);
-        await svc.record(q, { ticketId: t.id, siteId: t.site_id, actorType: 'customer', action: 'message.received', details: { channel: 'web', reopened } });
+        await svc.record(q, { ticketId: t.id, siteId: t.site_id, actorType: 'customer', action: 'message.received', details: { channel: 'web', reopened, senderVerified: mailbox } });
         return { ok: true };
     });
 }
@@ -127,7 +134,7 @@ async function submitFeedback(req) {
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new AppError('VALIDATION_ERROR', 'rating must be a whole number from 1 to 5', 400);
     const comment = str(req.body && req.body.comment).slice(0, 2000);
     return svc.tx(async (q) => {
-        const t = await loadForCustomer(q, req, req.params.number, tokenOf(req));
+        const { ticket: t } = await loadForCustomer(q, req, req.params.number, tokenOf(req));
         if (!svc.FINAL.has(t.status)) throw new AppError('CONFLICT', 'Feedback can be left once the request is resolved', 409);
         const ins = await q(
             `INSERT INTO admin.support_feedback (ticket_id, site_id, rating, comment) VALUES ($1,$2,$3,$4)

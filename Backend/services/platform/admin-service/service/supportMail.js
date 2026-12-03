@@ -2,8 +2,13 @@
 // admin-service :: support desk — customer access tokens and customer-facing email.
 //
 // Access token (customer access link): "<expiry>.<epoch>.<signature>" where
-//   signature = HMAC-SHA256(SUPPORT_TOKEN_SECRET, ticketId | expiry | epoch).
-// A customer who holds a live token can read and reply to THAT ticket and nothing else.
+//   signature = HMAC-SHA256(SUPPORT_TOKEN_SECRET, kind | ticketId | expiry | epoch).
+// A token only ever works for THAT ticket. There are two kinds, told apart by the signature:
+//   * "mailbox": only ever sent by email to the requester's address. Holding it shows the holder
+//     can read that mailbox. Full view of the conversation.
+//   * "form": handed straight back to whoever submitted the web form. Anyone can type anyone's
+//     address there, so it proves nothing: it shows only what was written with a form token, never
+//     staff replies or anything that arrived by email or through a mailbox link.
 //   * EXPIRES: every token carries an absolute expiry (SUPPORT_LINK_TTL_HOURS; default and
 //     ceiling below). No setting makes a link permanent: 0, negative, empty or non-numeric
 //     values fall back to the default and larger values are capped. Every email we send carries
@@ -38,26 +43,31 @@ function ttlSeconds() {
     return Math.floor(hours * 3600);
 }
 
-const sign = (ticketId, exp, epoch) =>
-    crypto.createHmac('sha256', secret()).update(`support-ticket:v2:${ticketId}:${exp}:${epoch}`).digest('base64url');
+const TOKEN_KINDS = ['mailbox', 'form'];
+const sign = (kind, ticketId, exp, epoch) =>
+    crypto.createHmac('sha256', secret()).update(`support-ticket:v3:${kind}:${ticketId}:${exp}:${epoch}`).digest('base64url');
 
-function ticketToken(ticketId, epoch = 0, nowMs = Date.now()) {
+function ticketToken(ticketId, epoch = 0, nowMs = Date.now(), kind = 'form') {
+    if (!TOKEN_KINDS.includes(kind)) throw new Error(`unknown token kind ${kind}`);
     const exp = Math.floor(nowMs / 1000) + ttlSeconds();
     const e = Number(epoch) || 0;
-    return `${exp}.${e}.${sign(ticketId, exp, e)}`;
+    return `${exp}.${e}.${sign(kind, ticketId, exp, e)}`;
 }
 
-/** True only for a well-formed, unexpired token for THIS ticket at its CURRENT revocation epoch. */
+/** The token's kind for a well-formed, unexpired token for THIS ticket at its CURRENT revocation epoch; otherwise false. */
 function verifyTicketToken(ticketId, token, epoch = 0, nowMs = Date.now()) {
     if (typeof token !== 'string' || token.length < 20 || token.length > 160) return false;
     const m = /^(\d{1,12})\.(\d{1,9})\.([A-Za-z0-9_-]{20,64})$/.exec(token);
     if (!m) return false;
     const exp = Number(m[1]);
     const e = Number(m[2]);
-    const want = Buffer.from(sign(ticketId, exp, e));
     const got = Buffer.from(m[3]);
-    if (want.length !== got.length || !crypto.timingSafeEqual(want, got)) return false;
-    return exp > Math.floor(nowMs / 1000) && e === (Number(epoch) || 0);
+    const kind = TOKEN_KINDS.find((k) => {
+        const want = Buffer.from(sign(k, ticketId, exp, e));
+        return want.length === got.length && crypto.timingSafeEqual(want, got);
+    });
+    if (!kind) return false;
+    return exp > Math.floor(nowMs / 1000) && e === (Number(epoch) || 0) ? kind : false;
 }
 
 // One plain mailbox only. Deliberately stricter than RFC 5322: no comma, semicolon, quotes,
@@ -72,12 +82,16 @@ const esc = (s) => String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const paragraphs = (s) => esc(s).replace(/\r?\n/g, '<br/>');
 
-/** Link back to the ticket on the brand's own site. The brand's support widget reads it. */
+/**
+ * Link back to the ticket on the brand's own site; the brand's support widget reads it. The token
+ * travels in the URL FRAGMENT, which browsers never send to a server or in a Referer header, so it
+ * stays out of the brand site's, CDN's and proxy's access logs.
+ */
 function ticketLink(siteId, ticketNumber, ticketId, epoch = 0) {
     const meta = sitesSvc.siteMeta(siteId);
     if (!meta || !meta.domain) return null;
-    const q = new URLSearchParams({ bv_ticket: ticketNumber, bv_token: ticketToken(ticketId, epoch) });
-    return `https://${meta.domain}/?${q.toString()}`;
+    const q = new URLSearchParams({ bv_ticket: ticketNumber, bv_token: ticketToken(ticketId, epoch, Date.now(), 'mailbox') });
+    return `https://${meta.domain}/#${q.toString()}`;
 }
 
 function wrap(brandName, bodyHtml, linkHtml) {
@@ -104,10 +118,13 @@ async function sendAcknowledgement(ticket) {
     if (!settings.autoAck) return { delivered: false, skipped: true };
     const brand = (meta && meta.name) || 'Support';
     const url = ticketLink(ticket.site_id, ticket.ticket_number, ticket.id, ticket.access_epoch);
-    const text = `We received your request (${ticket.ticket_number}): ${ticket.subject}\n\nReply to this email to add to it.${url ? `\nView it: ${url}` : ''}`;
+    // Automatic mail never repeats anything the submitter typed (name, subject, message): the web
+    // form accepts any address, so echoing it would let a stranger send their own text, links
+    // included, to someone else from our verified sender.
+    const text = `We received your request (${ticket.ticket_number}).\n\nReply to this email to add to it.${url ? `\nView it: ${url}` : ''}\n\nIf you did not contact us, you can ignore this message.`;
     return send({
-        ticket, settings, subject: `We received your request: ${ticket.subject}`, text,
-        html: wrap(brand, `<p>Hello${ticket.requester_name ? ` ${esc(ticket.requester_name)}` : ''},</p><p>We received your request <strong>${esc(ticket.ticket_number)}</strong>: ${esc(ticket.subject)}.</p><p>A member of our team will reply by email. You can add details by replying to this message.</p>`, linkBlock(url, 'View your request')),
+        ticket, settings, subject: 'We received your request', text,
+        html: wrap(brand, `<p>Hello,</p><p>We received your request <strong>${esc(ticket.ticket_number)}</strong>.</p><p>A member of our team will reply by email. You can add details by replying to this message.</p><p>If you did not contact us, you can ignore this message.</p>`, linkBlock(url, 'View your request')),
     });
 }
 
@@ -130,7 +147,7 @@ async function sendFeedbackRequest(ticket) {
     const url = ticketLink(ticket.site_id, ticket.ticket_number, ticket.id, ticket.access_epoch);
     if (!url) return { delivered: false, skipped: true };
     return send({
-        ticket, settings, subject: `How did we do? ${ticket.subject}`,
+        ticket, settings, subject: 'How did we do?',
         text: `Your request ${ticket.ticket_number} has been resolved. Tell us how we did: ${url}`,
         html: wrap(brand, `<p>Your request <strong>${esc(ticket.ticket_number)}</strong> has been marked resolved.</p><p>We would value your feedback on how we handled it.</p>`, linkBlock(url, 'Rate your support experience')),
     });

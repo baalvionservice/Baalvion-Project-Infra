@@ -136,7 +136,7 @@ find them in `Backend/services/platform/admin-service/test/`.
 | E-10 | Erasure replaces the customer's name, email, subject, and message text, clears their rating comment and the inbound-mail record of their address, marks the ticket read-only, and logs who did it with a one-way hash (not the address) | See `service/supportPrivacy.js` | same `privacy:` test |
 | E-11 | Hostile input is stored as inert text and cannot alter queries | All queries are parameterised; search wildcards escaped | `security: hostile input is stored inertly…` |
 | E-12 | The public web endpoints accept cross-site requests only from registered websites, without credentials | CORS allow-list from the site registry | `http: public endpoints allow only registered origins…` |
-| E-13 | Inbound email cannot be added to a customer's ticket without passing sender authentication; loops and duplicates are stopped | Needs shared secret; reply must match ticket number/thread **and** sender **and** website **and** carry a passing DMARC (or SPF + DKIM) result as reported by the mail forwarder; no auto-reply to unverified senders; auto-replies ignored; each Message-ID processed once | `inbound: …` tests |
+| E-13 | Inbound email cannot be added to a customer's ticket without passing sender authentication; loops and duplicates are stopped | Needs shared secret; reply must match ticket number/thread **and** sender **and** website **and** carry a passing DMARC result as reported by the mail forwarder; no auto-reply to unverified senders; auto-replies ignored; each Message-ID processed once | `inbound: …` tests |
 | E-14 | The database changes only when an operator runs the command; the upgrade is additive, all-or-nothing, repeatable and keeps existing tickets | `scripts/migrateSupport.js` | `supportMigration.test.js` (10 tests, on an old-format database) |
 | E-15 | Customer links always expire and can be cancelled; erasure cancels them | Signed expiry and per-ticket revocation counter | `links: …` (2 tests) |
 | E-16 | File attachments are never accepted or stored | No upload path; inbound files discarded | `inbound and public: attachments are dropped and counted, never stored` |
@@ -149,7 +149,7 @@ seconds against a throwaway database.
 | Flow | Provider | What is sent | Notes |
 |---|---|---|---|
 | Outbound replies, acknowledgements, rating requests | **Amazon SES** (via the company's existing email package); region taken from configuration, defaulting to `ap-south-1` (Mumbai) in the package | Customer's email address, the message, the ticket link | **[COUNSEL]** processor agreement, transfer basis |
-| Delivery log of outbound mail | Application log | The recipient's **email address** is written to the service's log by the email package's default store | Retention of application logs is set outside this code and is **not known** to the author |
+| Delivery log of outbound mail | Application log | The support service **redacts** recipient addresses from its log; other platform services using the same email package still record them | Retention of application logs is set outside this code and is **not known** to the author |
 | Inbound email | **A forwarder the company has not yet chosen** | Whole message as seen by the forwarder | Forwarder and where it runs are open dependencies (README #2) |
 | Staff access | The company's admin console, over whatever TLS and network controls the deployment provides | Everything staff are permitted to see | The author has not verified production TLS, network, or disk-encryption settings |
 | Hosting | The company's own server(s) (per repository documentation, a VPS) | All data at rest | Location/provider terms not assessed here |
@@ -198,9 +198,10 @@ No data is sent to any analytics, advertising, or AI service by the desk.
 13. **What "every view" means.** Opening a ticket is logged. A customer's name and email
     appearing in a *list or search result* is not logged per ticket, and neither is reading
     reports. Customer details shown in a list are visible to anyone with access to that website.
-14. **The web form does not verify email ownership.** Whoever submits it receives a working link to
-    the ticket they created, even if they typed another person's address; that address receives the
-    acknowledgement (limited per hour).
+14. **The web form does not verify email ownership.** Anyone can open a ticket under another
+    person's address; that address receives an acknowledgement (limited per hour, containing none
+    of the submitted text). The submitter sees only what they wrote themselves: staff replies and
+    the address owner's messages are available only through the link emailed to that address.
 15. **A website's identity is taken from the browser's `Origin` header.** Browsers enforce it; a
     custom program can imitate it and file tickets under any registered website. It grants no
     ability to read tickets.
