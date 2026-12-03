@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Nightly backup of the shared production database. Keeps the last $KEEP_DAYS days.
 #
-# Install once on the box (runs at 02:30 server time; adjust as needed):
-#   ( crontab -l 2>/dev/null; echo '30 2 * * * /opt/baalvion/stack/scripts/pg-backup.sh >> /opt/baalvion/backups/nightly/backup.log 2>&1' ) | crontab -
+# Install once on the box. The server clock is UTC; 21:30 UTC is 03:00 IST, the quietest hour:
+#   ( crontab -l 2>/dev/null; echo '30 21 * * */opt/baalvion/stack/scripts/pg-backup.sh >> /opt/baalvion/backups/nightly/backup.log 2>&1' ) | crontab -
 #
 # Restore test (into a scratch database, never over the live one):
 #   docker exec baalvion-postgres sh -c 'createdb -U "$POSTGRES_USER" restore_test'

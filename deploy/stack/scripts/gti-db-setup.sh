@@ -33,7 +33,14 @@ APP_DIR="Frontend/Global-Trade-Infrastructure-main"
 
 cd "$STACK_DIR"
 [ -f .env ] || { echo "No .env in $STACK_DIR" >&2; exit 1; }
-set -a; . ./.env; set +a
+# Read only the keys we need. The file is written for Docker Compose, not for a shell (it
+# holds multi-line PEM keys), so it must never be sourced.
+env_get() {
+  grep -m1 -E "^$1=" .env | cut -d= -f2- | sed -E "s/^\"(.*)\"\$/\\1/; s/^'(.*)'\$/\\1/" || true
+}
+for k in DB_USER DB_PASSWORD DB_HOST DB_NAME DB_PORT; do
+  printf -v "$k" '%s' "$(env_get "$k")"
+done
 for k in DB_USER DB_PASSWORD DB_HOST DB_NAME; do
   [ -n "${!k:-}" ] || { echo "$k is not set in .env" >&2; exit 1; }
 done
