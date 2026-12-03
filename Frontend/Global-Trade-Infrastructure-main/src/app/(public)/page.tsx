@@ -85,7 +85,7 @@ function ShipmentPeek() {
         <PeekRow icon={Hash} label="HS code 6302 confirmed" value="Checked" valueClass="text-emerald-400 text-xs" />
         <PeekRow icon={ShieldCheck} label="Buyer screened: OFAC, UN, EU" value="No match" valueClass="text-emerald-400 text-xs" />
         <PeekRow icon={FileCheck2} label="Documents attached" value="5 of 6" valueClass="text-amber-400 text-xs" />
-        <PeekRow icon={Users} label="Customs broker" value="Joined" valueClass="text-slate-200 text-xs" />
+        <PeekRow icon={Users} label="Customs broker" value="Invited" valueClass="text-slate-200 text-xs" />
       </div>
     </BrowserFrame>
   );

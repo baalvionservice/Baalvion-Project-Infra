@@ -73,7 +73,7 @@ export const FEATURES: Feature[] = [
     id: 'shipment-workspace',
     title: 'Shipment workspace',
     description:
-      'One record per shipment with its parties, goods, documents and status, shared between the exporter and their customs broker instead of being spread across email threads.',
+      'One record per shipment with its parties, goods, documents and status, visible to your team and the customs broker you invite to your account, instead of being spread across email threads.',
     status: 'available',
     audiences: ['exporters', 'brokers'],
   },
@@ -185,7 +185,7 @@ export const AUDIENCES: Audience[] = [
 export const HOW_IT_WORKS = [
   {
     title: 'Create the shipment',
-    description: 'Add the buyer, destination and products once. Your customs broker can join the same record.',
+    description: 'Add the buyer, destination and products once, and invite your team or customs broker to your company account.',
   },
   {
     title: 'Check it before it ships',
@@ -314,3 +314,185 @@ export const GLOSSARY: Faq[] = [
   { question: 'Duty drawback', answer: 'A refund of customs duty paid on imported inputs that were used in exported goods.' },
   { question: 'Certificate of origin', answer: 'A document that certifies where goods were made, often needed to claim lower duty under a trade agreement.' },
 ];
+
+export interface AudiencePage {
+  audience: Audience['id'];
+  title: string;
+  metaDescription: string;
+  keywords: string[];
+  headline: string;
+  intro: string;
+  beforeAfter: Array<{ before: string; after: string }>;
+  steps: ReadonlyArray<{ title: string; description: string }>;
+  faqs: Faq[];
+}
+
+export const AUDIENCE_PAGES: Record<Audience['id'], AudiencePage> = {
+  exporters: {
+    audience: 'exporters',
+    title: 'Export compliance software for Indian exporters',
+    metaDescription:
+      'Baalvion Trade helps Indian exporters confirm HS codes, screen buyers against OFAC, UN and EU sanctions lists and keep every export document with its shipment, shared with their customs broker. Free during beta.',
+    keywords: ['export compliance India', 'HS code for export', 'export documents checklist', 'screen buyer sanctions', 'export management software India', 'first time exporter India'],
+    headline: 'Export with the right code, a checked buyer and a complete file',
+    intro:
+      'Whether this is your first export or your five-hundredth, the same few things decide whether a shipment goes smoothly: the HS code, the buyer and the documents. Baalvion Trade gives you one place to get each of them right and keep a record your bank, your broker and any auditor can rely on.',
+    beforeAfter: [
+      {
+        before: 'You reuse the HS code from an old invoice or wait for your broker to tell you.',
+        after: 'Search and confirm the HS code for each product yourself, with the reasoning shown.',
+      },
+      {
+        before: 'New buyers are rarely checked against sanctions lists.',
+        after: 'Screen every buyer, consignee and bank against the OFAC, UN and EU lists and keep the result with the shipment.',
+      },
+      {
+        before: 'Invoices, packing lists and certificates sit in email and WhatsApp, and your broker asks for them again.',
+        after: 'Every document is attached to its shipment, and the customs broker you invite sees the same copies.',
+      },
+      {
+        before: 'Nobody can quickly say where a shipment is or what is still missing.',
+        after: 'One list of every shipment and its status for your whole team.',
+      },
+    ],
+    steps: [
+      { title: 'Create your free account', description: 'Sign up with your company details and invite your team.' },
+      { title: 'Add a shipment', description: 'Enter the buyer, destination and products for your next order.' },
+      { title: 'Run the checks', description: 'Confirm HS codes and screen the parties before you commit to the order.' },
+      { title: 'Share with your broker', description: 'Attach the documents and invite your customs broker to file.' },
+    ],
+    faqs: [
+      {
+        question: 'Do I need an IEC to use Baalvion Trade?',
+        answer:
+          'You need an Importer Exporter Code (IEC) from the DGFT to export goods from India, but not to create a Baalvion Trade account. You can research markets, look up HS codes and screen buyers while your IEC is being issued. Verifying your IEC, GSTIN and PAN inside the platform is coming soon.',
+      },
+      {
+        question: 'Is Baalvion Trade useful for a first-time exporter?',
+        answer:
+          'Yes. The free country, port, tariff and trade-agreement guides help you research a market, HS code search helps you describe your product the way customs does, and the shipment workspace shows which documents an export normally needs. Your customs broker still files the shipping bill.',
+      },
+      {
+        question: 'Can my customs broker see my shipments?',
+        answer:
+          'Yes, if you invite them to your company account. They then see the same shipments and documents as your team. A dedicated workspace where brokers manage many exporter clients from one login is coming soon.',
+      },
+      {
+        question: 'Will Baalvion Trade calculate RoDTEP and duty drawback?',
+        answer:
+          'Not yet. Estimates of destination import duty, RoDTEP and duty drawback for each product line are being built and will be released before the full launch in early 2027.',
+      },
+      {
+        question: 'Which documents can I keep for a shipment?',
+        answer:
+          'The commercial invoice, packing list, certificate of origin, bill of lading, shipping bill or customs declaration, insurance certificate, inspection certificate, letter of credit and purchase order.',
+      },
+    ],
+  },
+  brokers: {
+    audience: 'brokers',
+    title: 'Software for customs brokers (CHAs) and freight forwarders',
+    metaDescription:
+      'Baalvion Trade gives customs brokers and freight forwarders in India one shared, checked shipment record with each exporter client: confirmed HS codes, screened parties and every document in one place before filing.',
+    keywords: ['customs broker software India', 'CHA software', 'freight forwarder software India', 'export documentation for CHA', 'customs house agent software'],
+    headline: 'Stop chasing clients for the same documents on every shipment',
+    intro:
+      'Customs brokers carry the risk when an exporter’s HS code, party details or documents are wrong, yet most of the information still arrives by email and WhatsApp. Baalvion Trade gives you and each client one shared shipment record, checked before you file.',
+    beforeAfter: [
+      {
+        before: 'Each client sends documents in a different format, by email or WhatsApp, often incomplete.',
+        after: 'Clients attach documents to the shipment record you can both see.',
+      },
+      {
+        before: 'You find a wrong HS code or an unscreened party at the last minute.',
+        after: 'HS codes are confirmed and parties screened against OFAC, UN and EU lists before the file reaches you.',
+      },
+      {
+        before: 'You re-key client data from PDFs into your own systems.',
+        after: 'The data is structured once in the shipment record, ready to use.',
+      },
+      {
+        before: 'Each client has their own spreadsheet and status updates go by phone.',
+        after: 'Every client’s shipments in one view from one login (coming soon).',
+      },
+    ],
+    steps: [
+      { title: 'Create your account', description: 'Sign up as a broker or forwarder company.' },
+      { title: 'Join your client', description: 'Your exporter client invites you to their company account on Baalvion Trade.' },
+      { title: 'Review a checked file', description: 'See the HS codes, screening results and documents on each shipment.' },
+      { title: 'File as usual', description: 'File the shipping bill through your normal ICEGATE process.' },
+    ],
+    faqs: [
+      {
+        question: 'Does Baalvion Trade file shipping bills on ICEGATE?',
+        answer:
+          'No. You keep filing through your own ICEGATE process. Baalvion Trade makes sure the information you receive from the exporter is complete and checked before you file.',
+      },
+      {
+        question: 'Can I manage many exporter clients?',
+        answer:
+          'Today each exporter invites you to their own company account. A multi-client workspace, where you see every client’s shipments from one login with each client’s data kept separate, is coming soon and will be part of the Broker plan.',
+      },
+      {
+        question: 'What will the Broker plan cost?',
+        answer:
+          'Baalvion Trade is free during the beta. After launch we plan a Broker plan at ₹14,999 a month plus GST for up to 25 client companies and 300 shipments a month. Prices will be confirmed before anyone is charged.',
+      },
+      {
+        question: 'Can I recommend Baalvion Trade to my clients?',
+        answer: 'Yes. Your clients can create a free account and invite you. Contact us if you would like to bring several clients on board together.',
+      },
+    ],
+  },
+  developers: {
+    audience: 'developers',
+    title: 'Trade compliance API for HS codes, sanctions screening and duty',
+    metaDescription:
+      'The Baalvion Trade API will let fintechs, NBFCs, marketplaces and logistics software call HS classification, OFAC, UN and EU party screening, duty estimates and document data over REST. Register for early access.',
+    keywords: ['HS code API', 'sanctions screening API', 'trade compliance API', 'export compliance API India', 'duty calculation API', 'party screening API'],
+    headline: 'Trade compliance checks for your product, through one API',
+    intro:
+      'If you lend to exporters, run a B2B marketplace or build ERP or logistics software, your customers need HS codes, screening and duty answers inside your product. The Baalvion Trade API will provide the same checks our app uses, so you do not have to source and maintain official data yourself.',
+    beforeAfter: [
+      {
+        before: 'You license several data sets and write your own classification and matching logic.',
+        after: 'One API for HS classification, party screening and duty estimates.',
+      },
+      {
+        before: 'Sanctions lists change and someone has to refresh them.',
+        after: 'We import the OFAC, UN and EU lists from the official publishers so your checks use current data.',
+      },
+      {
+        before: 'Compliance results are hard to explain to customers or auditors.',
+        after: 'Each response includes the reasons and data behind the result.',
+      },
+    ],
+    steps: [
+      { title: 'Register interest', description: 'Tell us your use case and expected volume.' },
+      { title: 'Get sandbox keys', description: 'Build against test data at no cost.' },
+      { title: 'Go live', description: 'Switch to live keys on a monthly plan sized to your calls.' },
+      { title: 'Watch usage', description: 'See calls and limits per key in your dashboard.' },
+    ],
+    faqs: [
+      {
+        question: 'Is the Baalvion Trade API available now?',
+        answer:
+          'Not yet. The public API, with keys, a sandbox and usage-based plans, is being built for the full launch in early 2027. Register interest through the contact page and we will invite you to early access.',
+      },
+      {
+        question: 'What will the API cover?',
+        answer:
+          'HS code search and classification, party screening against the OFAC, UN and EU sanctions lists, destination duty estimates and structured document data.',
+      },
+      {
+        question: 'How much will the API cost?',
+        answer:
+          'We plan a free Developer plan with a sandbox and 500 live calls a month, Starter at ₹4,999 a month for 10,000 calls and Growth at ₹19,999 a month for 100,000 calls, plus GST. Prices will be confirmed before launch.',
+      },
+      {
+        question: 'How will authentication work?',
+        answer: 'With API keys issued per environment, sent over HTTPS, with rate limits and usage shown per key.',
+      },
+    ],
+  },
+};
