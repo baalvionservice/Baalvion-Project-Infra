@@ -21,9 +21,9 @@ export const SUMMARY =
   'Exporting from India means juggling HS codes, duty and incentive rules, buyer checks, a stack of documents and updates from forwarders and customs brokers, usually across spreadsheets, email and WhatsApp. Baalvion Trade puts that work in one shared workspace. Exporters and their customs brokers (CHAs) work on the same shipment record, the platform checks it against official data and sanctions lists, and every step is recorded. Developers will be able to use the same checks through an API.';
 
 export const STAGE = {
-  label: 'Private beta',
+  label: 'Beta',
   description:
-    'Baalvion Trade is in private beta. We are onboarding Indian exporters and customs brokers in small batches and plan to open public sign-up in early 2027. The public trade-data guides on this site are free for everyone today.',
+    'Baalvion Trade is in beta. You can create a free account today. Some features are still being built, and we are working closely with our first exporters and customs brokers before the full launch in early 2027. The trade-data guides on this site are free for everyone, no account needed.',
 } as const;
 
 export const COMPANY = {
@@ -256,17 +256,17 @@ export const FAQ: Faq[] = [
   {
     question: 'What can I do on Baalvion Trade today?',
     answer:
-      'In the private beta you can search and classify HS codes, screen buyers and other parties against the OFAC, UN and EU sanctions lists, keep each shipment’s parties, goods and documents in one shared record, and use the free country, port, customs-authority and trade-agreement guides. Duty and RoDTEP estimates, document generation, e-sign, live container tracking and the API are being built for public launch.',
+      'In the beta you can search and classify HS codes, screen buyers and other parties against the OFAC, UN and EU sanctions lists, keep each shipment’s parties, goods and documents in one shared record, and use the free country, port, customs-authority and trade-agreement guides. Duty and RoDTEP estimates, document generation, e-sign, live container tracking and the API are being built for public launch.',
   },
   {
     question: 'Is Baalvion Trade free?',
     answer:
-      'Yes, during the private beta. The public trade-data guides will stay free. After launch we plan a free plan with monthly limits and paid plans starting at ₹2,999 a month for exporters, plus GST. Final prices will be announced before anyone is charged.',
+      'Yes, during the beta. The public trade-data guides will stay free. After launch we plan a free plan with monthly limits and paid plans starting at ₹2,999 a month for exporters, plus GST. Final prices will be announced before anyone is charged.',
   },
   {
     question: 'How do I get access?',
     answer:
-      'Request access from the Get started page. We onboard exporters and customs brokers in small batches during the beta and will confirm by email when your account is ready.',
+      'Create a free account from the Get started page; it takes a few minutes. The country, port, tariff and trade-agreement guides need no account at all.',
   },
   {
     question: 'What is an HS code and why does it matter?',
