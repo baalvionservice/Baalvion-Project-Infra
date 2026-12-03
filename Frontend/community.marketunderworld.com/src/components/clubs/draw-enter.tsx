@@ -1,5 +1,6 @@
 "use client"
 
+import { useAuth } from "@/context/auth-context"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Loader2, Ticket } from "lucide-react"
@@ -14,8 +15,14 @@ export function DrawEnter({ drawId, maxEntries, entryPoints }: { drawId: string;
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
+  const { user, isLoading: authLoading } = useAuth()
+
   const load = () => myEntries().then((m) => { setMine(m.items.filter((e) => e.drawId === drawId && e.status === "active")); setBalance(m.balance); setSignedIn(true) }).catch(() => { setSignedIn(false); setMine([]) })
-  useEffect(() => { load() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (authLoading) return
+    if (!user) { setSignedIn(false); setMine([]); return }
+    load()
+  }, [user, authLoading]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (mine === null) return <div className="flex items-center gap-2 text-gray-500"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</div>
   if (!signedIn) return <p className="text-sm"><Link className="underline font-semibold" href={`/auth/signin?redirect=/clubs/lottery/${drawId}`}>Sign in</Link> to enter this draw.</p>

@@ -38,6 +38,15 @@ pnpm run generate:keys        # local RS256 keypair
   `feat/<scope>-<desc>` or `fix/<scope>-<desc>`.
 - **Never commit secrets.** `.env*`, keys, certs, and DB dumps are `.gitignore`d
   and injected at deploy time. Secret-scanning push protection is enabled.
+- **Credentials live outside the repo.** All keys, API credentials and passwords are
+  kept in `D:\Company Data\Baalvion Industries Pvt Ltd\Credentials` (the owner's
+  machine). When a task needs a key or credential (Reloadly, AWS SES, OpenAI,
+  payment providers, encryption keys, etc.), look for it there first and ask the
+  owner before opening a file. Never copy values into the repo, docs, commits,
+  logs, chat output or PR text. Refer to them by variable name only. To deploy
+  one, put it in the server's `.env` through a command the owner runs or approves.
+  Newly generated keys (e.g. `GIFTCARD_CODE_ENCRYPTION_KEY`) must be saved to that
+  folder too, because losing one can make stored data unreadable.
 - **Auth is centralized:** RS256 via `@baalvion/auth-node` — do not hand-roll
   JWT verification or introduce a second issuer.
 - **Frontend quality bar:** `@baalvion/design` supplies the shared type scale,
