@@ -152,3 +152,29 @@ test('the writer of an announcement cannot send it', async () => {
     const { error } = await run(teamsCtl.sendAnnouncement, { method: 'POST', params: { id: '5' }, auth: { userId: '7' } });
     assert.strictEqual(error.statusCode, 403);
 });
+
+test('whoever last changed a draft cannot approve sending it either', async () => {
+    const teamsCtl = require('../controller/mediaTeamController');
+    db.MediaAnnouncement.findByPk = async () => ({ id: 6, status: 'draft', created_by: '7', edited_by: '8' });
+    db.sequelize.transaction = async (fn) => fn({ LOCK: { UPDATE: 'UPDATE' } });
+    const { error } = await run(teamsCtl.sendAnnouncement, { method: 'POST', params: { id: '6' }, auth: { userId: '8' } });
+    assert.strictEqual(error.statusCode, 403);
+});
+
+test('a team that a draft announcement is aimed at cannot be deleted', async () => {
+    const teamsCtl = require('../controller/mediaTeamController');
+    let destroyed = false;
+    db.sequelize.query = async () => [[]];
+    db.sequelize.transaction = async (fn) => fn({ LOCK: { UPDATE: 'UPDATE' } });
+    db.MediaTeam.findByPk = async () => ({ id: 3, name: 'Latin America', countries: ['BR'], destroy: async () => { destroyed = true; } });
+    db.MediaAnnouncement.count = async () => 1;
+    const { error } = await run(teamsCtl.deleteTeam, { method: 'DELETE', params: { id: '3' }, auth: { userId: '1' }, staff: { role: 'super_admin', permissions: [] } });
+    assert.strictEqual(error.statusCode, 409);
+    assert.strictEqual(destroyed, false);
+});
+
+test('an announcement subject must be a single line', async () => {
+    const teamsCtl = require('../controller/mediaTeamController');
+    const { error } = await run(teamsCtl.createAnnouncement, { method: 'POST', auth: { userId: '1' }, body: { subject: 'Hello\r\nBcc: someone@example.com', body: 'A message long enough.' } });
+    assert.strictEqual(error.statusCode, 400);
+});

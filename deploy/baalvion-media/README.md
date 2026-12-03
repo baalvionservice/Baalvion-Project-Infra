@@ -28,9 +28,12 @@ The rest of this file is the first-time setup of a server.
 ## Steps
 
 1. `cp .env.example .env` and fill it in.
-2. Apply the database changes once, in order, as a database owner:
-   `for f in ../../Backend/services/ecosystem/brand-connector-service/migrations/*.sql; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"; done`
+2. Apply the database changes once, in order, as a database owner. Skip the `.down.sql` files:
+   they undo a migration and are only for rolling one back.
+   `for f in $(ls ../../Backend/services/ecosystem/brand-connector-service/migrations/*.sql | grep -v '\.down\.sql$' | sort); do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"; done`
    If the `brand` schema already holds these tables, stop and check before running.
+   Migration 032 needs the `pg_trgm` extension; it is created by the migration, which needs a
+   database owner (or a managed database that allows `CREATE EXTENSION pg_trgm`).
 3. Build on a machine with spare memory. Do not build on a small production server.
 4. `docker compose --env-file .env up -d --build`
 5. Reverse proxy (Caddy example). **The `/auth-bff` rule is required.** The login service limits

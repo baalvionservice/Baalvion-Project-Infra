@@ -24,6 +24,7 @@ module.exports = (sequelize) => {
         team_id: { type: DataTypes.INTEGER, allowNull: true },
         status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'draft' },
         created_by: { type: DataTypes.STRING(64), allowNull: false },
+        edited_by: { type: DataTypes.STRING(64), allowNull: true },
         approved_by: { type: DataTypes.STRING(64), allowNull: true },
         sent_at: { type: DataTypes.DATE, allowNull: true },
         audience_count: { type: DataTypes.INTEGER, allowNull: true },

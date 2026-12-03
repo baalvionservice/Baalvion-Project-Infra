@@ -23,10 +23,15 @@ const countries = z.array(z.string().trim().toUpperCase().refine(isCountry, 'Not
 
 const teamSchema = z.object({ name: z.string().trim().min(2).max(80), countries });
 
+// Team changes run one at a time (a transaction-level lock), so two people saving at once cannot
+// both claim a country or a name.
+const TEAM_LOCK = 73_310_033;
+const lockTeams = (t) => db.sequelize.query('SELECT pg_advisory_xact_lock(:key)', { replacements: { key: TEAM_LOCK }, transaction: t });
+
 /** A country may belong to one team only, so every creator has one owner or none. */
-const assertFree = async (list, exceptId = 0) => {
+const assertFree = async (list, exceptId, t) => {
     if (!list.length) return;
-    const clash = await db.MediaTeam.findOne({ where: { id: { [Op.ne]: exceptId }, countries: { [Op.overlap]: list } }, raw: true });
+    const clash = await db.MediaTeam.findOne({ where: { id: { [Op.ne]: exceptId || 0 }, countries: { [Op.overlap]: list } }, raw: true, transaction: t });
     if (clash) {
         const shared = clash.countries.filter((c) => list.includes(c));
         throw conflict(`${shared.join(', ')} already belong${shared.length === 1 ? 's' : ''} to ${clash.name}`);
@@ -61,9 +66,10 @@ exports.teams = handler(async (req, res) => {
 
 exports.createTeam = handler(async (req, res) => {
     const data = parse(teamSchema, req.body);
-    if (await db.MediaTeam.findOne({ where: { name: data.name } })) throw conflict('A team with that name already exists');
-    await assertFree(data.countries);
     const row = await db.sequelize.transaction(async (t) => {
+        await lockTeams(t);
+        if (await db.MediaTeam.findOne({ where: { name: data.name }, transaction: t })) throw conflict('A team with that name already exists');
+        await assertFree(data.countries, 0, t);
         const created = await db.MediaTeam.create(data, { transaction: t });
         await audit.record(req, { action: 'team.created', targetType: 'team', targetId: created.id, after: data }, t);
         return created;
@@ -72,23 +78,30 @@ exports.createTeam = handler(async (req, res) => {
 });
 
 exports.updateTeam = handler(async (req, res) => {
-    const row = await db.MediaTeam.findByPk(idOf(req));
-    if (!row) throw notFound('Team');
     const data = parse(teamSchema.partial(), req.body);
-    if (data.name && data.name !== row.name && (await db.MediaTeam.findOne({ where: { name: data.name } }))) throw conflict('A team with that name already exists');
-    if (data.countries) await assertFree(data.countries, row.id);
-    await db.sequelize.transaction(async (t) => {
-        const before = { name: row.name, countries: row.countries };
-        await row.update(data, { transaction: t });
-        await audit.record(req, { action: 'team.changed', targetType: 'team', targetId: row.id, before, after: data }, t);
+    for (const key of Object.keys(data)) if (data[key] === undefined) delete data[key];
+    const row = await db.sequelize.transaction(async (t) => {
+        await lockTeams(t);
+        const team = await db.MediaTeam.findByPk(idOf(req), { transaction: t });
+        if (!team) throw notFound('Team');
+        if (data.name && data.name !== team.name && (await db.MediaTeam.findOne({ where: { name: data.name }, transaction: t }))) throw conflict('A team with that name already exists');
+        if (data.countries) await assertFree(data.countries, team.id, t);
+        const before = { name: team.name, countries: team.countries };
+        await team.update(data, { transaction: t });
+        await audit.record(req, { action: 'team.changed', targetType: 'team', targetId: team.id, before, after: data }, t);
+        return team;
     });
     return sendSuccess(req, res, row);
 });
 
 exports.deleteTeam = handler(async (req, res) => {
-    const row = await db.MediaTeam.findByPk(idOf(req));
-    if (!row) throw notFound('Team');
     await db.sequelize.transaction(async (t) => {
+        await lockTeams(t);
+        const row = await db.MediaTeam.findByPk(idOf(req), { transaction: t });
+        if (!row) throw notFound('Team');
+        // A draft aimed at this team would otherwise lose its team and reach every country.
+        const drafts = await db.MediaAnnouncement.count({ where: { team_id: row.id, status: 'draft' }, transaction: t });
+        if (drafts) throw conflict(`${drafts} draft announcement${drafts === 1 ? ' is' : 's are'} aimed at this team. Send, change or cancel ${drafts === 1 ? 'it' : 'them'} first.`);
         await row.destroy({ transaction: t });
         await audit.record(req, { action: 'team.deleted', targetType: 'team', targetId: row.id, before: { name: row.name, countries: row.countries } }, t);
     });
@@ -123,7 +136,8 @@ exports.removeMember = handler(async (req, res) => {
 
 const STATUSES = ['applied', 'screening', 'approved', 'onboarding', 'active', 'paused', 'offboarding'];
 const announcementSchema = z.object({
-    subject: z.string().trim().min(5).max(160),
+    // One line: a line break in an email subject would be read as a new email header.
+    subject: z.string().trim().min(5).max(160).refine((v) => !/[\r\n]/.test(v), 'The subject must be one line'),
     body: z.string().trim().min(10).max(5000),
     send_email: z.boolean().default(false),
     statuses: z.array(z.enum(STATUSES)).min(1).max(STATUSES.length).default(['active']),
@@ -156,12 +170,17 @@ const audienceWhere = (row, list) => ({
 
 const view = (row) => (row.toJSON ? row.toJSON() : row);
 
+const assertTeamExists = async (teamId, t) => {
+    if (teamId && !(await db.MediaTeam.findByPk(teamId, { transaction: t, attributes: ['id'] }))) throw new AppError('VALIDATION_ERROR', 'That regional team does not exist', 400);
+};
+
 exports.announcements = handler(async (req, res) =>
     sendSuccess(req, res, (await findPage(req, res, db.MediaAnnouncement, { search: ['subject'] })).map(view)));
 
 exports.createAnnouncement = handler(async (req, res) => {
     const data = parse(announcementSchema, req.body);
     const row = await db.sequelize.transaction(async (t) => {
+        await assertTeamExists(data.team_id, t);
         const created = await db.MediaAnnouncement.create({ ...data, created_by: String(req.auth.userId) }, { transaction: t });
         await audit.record(req, { action: 'announcement.written', targetType: 'announcement', targetId: created.id, after: { subject: data.subject, send_email: data.send_email } }, t);
         return created;
@@ -170,11 +189,18 @@ exports.createAnnouncement = handler(async (req, res) => {
 });
 
 exports.updateAnnouncement = handler(async (req, res) => {
-    const row = await db.MediaAnnouncement.findByPk(idOf(req));
-    if (!row) throw notFound('Announcement');
-    if (row.status !== 'draft') throw conflict('Only a draft can be changed');
     const data = parse(announcementSchema.partial(), req.body);
-    await row.update(data);
+    for (const key of Object.keys(data)) if (data[key] === undefined) delete data[key];
+    const row = await db.sequelize.transaction(async (t) => {
+        const draft = await db.MediaAnnouncement.findByPk(idOf(req), { transaction: t, lock: t.LOCK.UPDATE });
+        if (!draft) throw notFound('Announcement');
+        if (draft.status !== 'draft') throw conflict('Only a draft can be changed');
+        await assertTeamExists(data.team_id, t);
+        // Whoever changes a draft also counts as its writer, so they cannot approve it afterwards.
+        await draft.update({ ...data, edited_by: String(req.auth.userId) }, { transaction: t });
+        await audit.record(req, { action: 'announcement.edited', targetType: 'announcement', targetId: draft.id, after: { fields: Object.keys(data) } }, t);
+        return draft;
+    });
     return sendSuccess(req, res, view(row));
 });
 
@@ -199,7 +225,8 @@ exports.sendAnnouncement = handler(async (req, res) => {
         const row = await db.MediaAnnouncement.findByPk(idOf(req), { transaction: t, lock: t.LOCK.UPDATE });
         if (!row) throw notFound('Announcement');
         if (row.status !== 'draft') throw conflict('This announcement has already been sent or cancelled');
-        if (row.created_by === String(req.auth.userId)) throw new AppError('FORBIDDEN', 'Someone other than the writer must approve sending', 403);
+        const me = String(req.auth.userId);
+        if (row.created_by === me || row.edited_by === me) throw new AppError('FORBIDDEN', 'Someone who did not write or change this announcement must approve sending', 403);
         const list = await audienceCountries(row);
         const where = audienceWhere(row, list);
         const audience = await db.MediaCreator.count({ where, transaction: t });

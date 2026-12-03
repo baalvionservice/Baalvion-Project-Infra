@@ -47,9 +47,11 @@ export function RegionalTeams({ me }: { me: Me }) {
     }
   }
 
-  async function editCountries(team: Team) {
-    const text = window.prompt(`Countries for ${team.name} (two-letter codes, separated by commas)`, team.countries.join(', '));
-    if (text !== null) await run(() => sendData('PATCH', `teams/${team.id}`, { countries: parseCountries(text) }), 'Countries saved');
+  // One team's countries being edited in place: its id and the text typed so far.
+  const [editing, setEditing] = useState<{ id: number; text: string } | null>(null);
+  async function saveCountries() {
+    if (!editing) return;
+    if (await run(() => sendData('PATCH', `teams/${editing.id}`, { countries: parseCountries(editing.text) }), 'Countries saved')) setEditing(null);
   }
 
   return (
@@ -72,7 +74,14 @@ export function RegionalTeams({ me }: { me: Me }) {
               {data.teams.map((team) => (
                 <tr key={team.id}>
                   <td><b>{team.name}</b>{data.mine.includes(team.id) && <> <Badge value="your team" /></>}</td>
-                  <td>{team.countries.map(countryName).join(', ') || '—'}</td>
+                  <td>
+                    {editing?.id === team.id ? (
+                      <>
+                        <input aria-label={`Countries for ${team.name}`} value={editing.text} onChange={(e) => setEditing({ id: team.id, text: e.target.value })} placeholder="BR, MX" autoFocus />
+                        <p className="muted">{parseCountries(editing.text).map(countryName).join(', ') || 'No country codes recognised yet'}</p>
+                      </>
+                    ) : (team.countries.map(countryName).join(', ') || '—')}
+                  </td>
                   <td>{team.creators.toLocaleString()}</td>
                   <td>
                     {team.members.map((m) => (
@@ -90,7 +99,14 @@ export function RegionalTeams({ me }: { me: Me }) {
                   </td>
                   {canManage && (
                     <td className="actions">
-                      <button type="button" onClick={() => editCountries(team)}>Countries</button>
+                      {editing?.id === team.id ? (
+                        <>
+                          <button type="button" className="primary" onClick={saveCountries}>Save</button>
+                          <button type="button" onClick={() => setEditing(null)}>Cancel</button>
+                        </>
+                      ) : (
+                        <button type="button" onClick={() => setEditing({ id: team.id, text: team.countries.join(', ') })}>Change countries</button>
+                      )}
                       <button type="button" onClick={async () => { if (await confirmAction(`Delete ${team.name}? Its creators will have no team.`, 'Delete')) run(() => removeData(`teams/${team.id}`), 'Team deleted'); }}>Delete</button>
                     </td>
                   )}
@@ -119,7 +135,7 @@ export function RegionalTeams({ me }: { me: Me }) {
 
 interface Announcement {
   id: number; subject: string; body: string; send_email: boolean; statuses: string[]; countries: string[]; relationship: string | null;
-  team_id: number | null; status: string; created_by: string; approved_by: string | null; sent_at: string | null; audience_count: number | null; emails_queued: number | null;
+  team_id: number | null; status: string; created_by: string; edited_by: string | null; approved_by: string | null; sent_at: string | null; audience_count: number | null; emails_queued: number | null;
 }
 const STATUSES = ['applied', 'screening', 'approved', 'onboarding', 'active', 'paused', 'offboarding'];
 
@@ -217,8 +233,8 @@ export function Announcements({ me }: { me: Me }) {
               {a.status === 'draft' && (
                 <div className="actions">
                   <button onClick={() => check(a)}>Check audience</button>
-                  {canSend && a.created_by !== myId && <button className="primary" onClick={() => send(a)}>Approve and send</button>}
-                  {canSend && a.created_by === myId && <span className="muted">Another person must approve sending</span>}
+                  {canSend && a.created_by !== myId && a.edited_by !== myId && <button className="primary" onClick={() => send(a)}>Approve and send</button>}
+                  {canSend && (a.created_by === myId || a.edited_by === myId) && <span className="muted">You wrote or changed this, so another person must approve sending</span>}
                   {canWrite && <button onClick={async () => { if (await confirmAction('Cancel this draft?', 'Cancel draft')) run(() => sendData('POST', `announcements/${a.id}/cancel`, {})); }}>Cancel</button>}
                 </div>
               )}

@@ -2,24 +2,24 @@
 BEGIN;
 
 -- A regional team covers a set of countries; its members look after the creators from those countries.
-CREATE TABLE brand.media_teams (
+CREATE TABLE IF NOT EXISTS brand.media_teams (
     id SERIAL PRIMARY KEY,
     name VARCHAR(80) NOT NULL UNIQUE,
     countries VARCHAR(2)[] NOT NULL DEFAULT '{}',
     created_at TIMESTAMPTZ NOT NULL,
     updated_at TIMESTAMPTZ NOT NULL
 );
-CREATE TABLE brand.media_team_members (
+CREATE TABLE IF NOT EXISTS brand.media_team_members (
     team_id INTEGER NOT NULL REFERENCES brand.media_teams (id) ON DELETE CASCADE,
     user_id VARCHAR(64) NOT NULL,
     created_at TIMESTAMPTZ NOT NULL,
     PRIMARY KEY (team_id, user_id)
 );
-CREATE INDEX media_team_members_user ON brand.media_team_members (user_id);
+CREATE INDEX IF NOT EXISTS media_team_members_user ON brand.media_team_members (user_id);
 
 -- One message to many creators. Written by one person, approved by another, then shown in each
 -- matching creator's studio and, if chosen, emailed. The audience is fixed when it is approved.
-CREATE TABLE brand.media_announcements (
+CREATE TABLE IF NOT EXISTS brand.media_announcements (
     id SERIAL PRIMARY KEY,
     subject VARCHAR(160) NOT NULL,
     body VARCHAR(5000) NOT NULL,
@@ -30,6 +30,8 @@ CREATE TABLE brand.media_announcements (
     team_id INTEGER REFERENCES brand.media_teams (id) ON DELETE SET NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'sent', 'cancelled')),
     created_by VARCHAR(64) NOT NULL,
+    -- The last person who changed the draft. Neither the writer nor the last editor may approve sending.
+    edited_by VARCHAR(64),
     approved_by VARCHAR(64),
     sent_at TIMESTAMPTZ,
     audience_count INTEGER,
@@ -37,7 +39,7 @@ CREATE TABLE brand.media_announcements (
     created_at TIMESTAMPTZ NOT NULL,
     updated_at TIMESTAMPTZ NOT NULL
 );
-CREATE INDEX media_announcements_status ON brand.media_announcements (status, sent_at DESC);
+CREATE INDEX IF NOT EXISTS media_announcements_status ON brand.media_announcements (status, sent_at DESC);
 
 -- Creators may turn off announcement emails; they still see announcements in their studio.
 ALTER TABLE brand.media_creators ADD COLUMN IF NOT EXISTS announcement_emails BOOLEAN NOT NULL DEFAULT true;

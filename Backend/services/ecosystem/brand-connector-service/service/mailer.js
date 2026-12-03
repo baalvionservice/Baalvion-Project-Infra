@@ -50,7 +50,14 @@ const sendQueued = async (transport) => {
 const startMailer = () => {
     if (!sendingEnabled()) return null;
     const transport = createTransport();
-    const timer = setInterval(() => sendQueued(transport).catch((err) => console.error('[BaalvionMedia] mailer:', err.message)), EVERY_MS());
+    // A large batch can take longer than the interval; the next round waits instead of piling up.
+    let running = false;
+    const tick = async () => {
+        if (running) return;
+        running = true;
+        try { await sendQueued(transport); } catch (err) { console.error('[BaalvionMedia] mailer:', err.message); } finally { running = false; }
+    };
+    const timer = setInterval(tick, EVERY_MS());
     timer.unref();
     return timer;
 };
