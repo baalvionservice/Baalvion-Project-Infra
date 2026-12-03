@@ -35,6 +35,7 @@ interface Profile {
   payout_currency: string | null;
   bio: string | null;
   listed_consent: boolean;
+  announcement_emails: boolean;
   relationship: string;
   status: string;
   has_manager: boolean;
@@ -72,6 +73,7 @@ export default function StudioPage() {
         payout_currency: text('payout_currency'),
         bio: text('bio'),
         listed_consent: form.get('listed_consent') === 'on',
+        announcement_emails: form.get('announcement_emails') === 'on',
       });
       const first = !data?.profile;
       setData((current) => current && { ...current, profile: res.data.data });
@@ -159,6 +161,10 @@ export default function StudioPage() {
       <label className="flex items-start gap-2 font-normal">
         <input name="listed_consent" type="checkbox" defaultChecked={profile?.listed_consent} className="mt-1" />
         <span>Brands may see my name, channel, niche and description. I can switch this off at any time.</span>
+      </label>
+      <label className="flex items-start gap-2 font-normal">
+        <input name="announcement_emails" type="checkbox" defaultChecked={profile?.announcement_emails ?? true} className="mt-1" />
+        <span>Email me announcements from Baalvion Media Network. They always appear on your dashboard either way.</span>
       </label>
       <button className={action}>{profile ? 'Save profile' : data.application ? 'Confirm profile' : 'Apply'}</button>
       <p role="status" className="font-normal text-slate-600">{message}</p>

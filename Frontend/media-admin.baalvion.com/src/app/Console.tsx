@@ -8,6 +8,7 @@ import { AuditLog } from './AuditLog';
 import { Brands, Briefs } from './Brands';
 import { CommandPalette } from './CommandPalette';
 import { Creators } from './Creators';
+import { Announcements, RegionalTeams } from './Regions';
 import { Inbox } from './Inbox';
 import { NetworkHome } from './NetworkHome';
 import { Contracts, Finance, Network, Privacy, ReferralList, Reports, Retention, Rights } from './Operations';
@@ -213,6 +214,8 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
             {current.view === 'finance' && <Finance me={me} />}
             {current.view === 'reports' && <Reports me={me} />}
             {current.view === 'referrals' && <ReferralList />}
+            {current.view === 'regions' && <RegionalTeams me={me} />}
+            {current.view === 'announcements' && <Announcements me={me} />}
             {current.view === 'retention' && <Retention />}
             {current.view === 'privacy' && <Privacy />}
             {current.view === 'documents' && <Documents />}

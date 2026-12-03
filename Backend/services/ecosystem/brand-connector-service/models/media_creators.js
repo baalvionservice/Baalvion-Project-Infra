@@ -20,4 +20,6 @@ module.exports = (sequelize) => sequelize.define('media_creators', {
     status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'applied' },
     manager_user_id: { type: DataTypes.STRING(64), allowNull: true },
     listed_consent: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+    // Off: announcements still show in the studio but are not emailed (migration 033).
+    announcement_emails: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
 }, { schema: 'brand', tableName: 'media_creators', timestamps: true, underscored: true });

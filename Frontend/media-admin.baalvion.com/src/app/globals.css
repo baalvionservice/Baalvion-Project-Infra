@@ -446,3 +446,11 @@ p.login { color: #fff; }
 .channelweek li { display: flex; flex-direction: column; gap: .15rem; padding: .7rem .85rem; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
 .channelweek li.gap { border-color: var(--hot); }
 .channelweek span, .channelweek small { color: var(--text-3); font-size: .82rem; }
+
+/* Regional teams and announcements */
+.chip { display: inline-flex; align-items: center; gap: .25rem; margin: 0 .35rem .35rem 0; padding: .15rem .55rem; border-radius: 999px; background: var(--border); font-size: .85rem; }
+.chip button { border: 0; background: none; padding: 0 .15rem; min-height: 0; cursor: pointer; font-size: 1rem; line-height: 1; }
+.announcelist { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; }
+.announcelist > li { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; padding: 1rem 1.25rem; }
+.announcelist .message { white-space: pre-wrap; margin: .5rem 0; }
+.announcelist .actions { flex: none; display: flex; flex-direction: column; gap: .5rem; align-items: stretch; }

@@ -331,6 +331,7 @@ export type Row = Record<string, any> & { id: number };
 export const fetchData = <T = any>(path: string): Promise<T> => authorised(`/brand-bff/media/staff/${path}`);
 export const sendData = <T = any>(method: 'POST' | 'PATCH', path: string, body: object): Promise<T> =>
   authorised(`/brand-bff/media/staff/${path}`, { method, body: JSON.stringify(body) });
+export const removeData = <T = any>(path: string): Promise<T> => authorised(`/brand-bff/media/staff/${path}`, { method: 'DELETE' });
 
 /** Minor units with the currency code first: "USD 1,234.50", "JPY 1,234". Decimals follow the currency. */
 export const money = (minor: number | string, currency: string) =>

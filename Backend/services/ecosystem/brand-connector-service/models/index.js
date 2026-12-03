@@ -61,6 +61,7 @@ Object.assign(db, require('./media_community')(sequelize));
 db.MediaConsent = require('./media_consents')(sequelize);
 Object.assign(db, require('./media_production')(sequelize));
 Object.assign(db, require('./media_research')(sequelize));
+Object.assign(db, require('./media_network')(sequelize));
 
 // ── Existing associations ──────────────────────────────────────────────────────
 db.BrandProfile.hasMany(db.Campaign, { foreignKey: 'brand_id', as: 'campaigns' });

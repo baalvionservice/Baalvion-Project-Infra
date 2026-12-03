@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { bulkCreators, creatorSummary, listAudit, updateCreator, when, type AuditEvent, type Creator, type Me } from '@/lib/api';
+import { bulkCreators, creatorSummary, fetchData, listAudit, updateCreator, when, type AuditEvent, type Creator, type Me } from '@/lib/api';
 import type { Focus } from '@/lib/nav';
 import { Pager, usePaged } from '@/lib/usePaged';
 import { ExportButton } from './ExportButton';
@@ -42,20 +42,23 @@ export function Creators({ me, focus }: { me: Me; focus?: Focus }) {
   const [country, setCountry] = useState('');
   const [relationship, setRelationship] = useState('');
   const [mine, setMine] = useState(false);
-  const filters = { status, sort, country, relationship, manager: mine ? 'me' : '' };
+  const [team, setTeam] = useState('');
+  const [teams, setTeams] = useState<{ id: number; name: string }[]>([]);
+  useEffect(() => { if (me.permissions.includes('region.read')) fetchData<{ teams: { id: number; name: string }[] }>('teams').then((d) => setTeams(d.teams), () => setTeams([])); }, [me]);
+  const filters = { status, sort, country, relationship, team, manager: mine ? 'me' : '' };
   const { rows, total, capped, page, setPage, search, setSearch, error, setError, run } = usePaged<Creator>(`/brand-bff/media-creators?${query(filters)}`, focus?.q);
   // Creators per country for the current status and filters (not the country itself), largest first.
   const [byCountry, setByCountry] = useState<{ key: string | null; count: number }[]>([]);
   useEffect(() => {
-    creatorSummary(query({ by: 'country', status, relationship, manager: mine ? 'me' : '' })).then(setByCountry, () => setByCountry([]));
-  }, [status, relationship, mine, rows]);
+    creatorSummary(query({ by: 'country', status, relationship, team, manager: mine ? 'me' : '' })).then(setByCountry, () => setByCountry([]));
+  }, [status, relationship, team, mine, rows]);
   const [selectedId, setSelectedId] = useState<number | null>(focus?.id ?? null);
   const [ticked, setTicked] = useState<number[]>([]);
   const [history, setHistory] = useState<AuditEvent[]>([]);
   const canManage = me.permissions.includes('creator.manage');
   const canSeeHistory = me.permissions.includes('audit.read');
 
-  useEffect(() => setTicked([]), [status, page, sort, search, country, relationship, mine]);
+  useEffect(() => setTicked([]), [status, page, sort, search, country, relationship, team, mine]);
 
   useEffect(() => {
     setHistory([]);
@@ -95,14 +98,14 @@ export function Creators({ me, focus }: { me: Me; focus?: Focus }) {
   return (
     <>
       <PageHeader title="Creators" description="Review applications and move each creator through onboarding.">
-        {canManage && <ExportButton kind="creators" filters={query({ status, country, relationship, manager: mine ? 'me' : '', q: search.trim() })} />}
+        {canManage && <ExportButton kind="creators" filters={query({ status, country, relationship, team, manager: mine ? 'me' : '', q: search.trim() })} />}
         <RefreshButton onClick={() => run()} />
       </PageHeader>
       <Segmented value={status} options={STATUSES} onChange={setStatus} />
       <div className="toolbar">
         <SearchField value={search} onChange={setSearch} placeholder="Search name, email, channel, niche" />
         <SortSelect sort={sort} setSort={setSort} options={[['display_name', 'Name, A to Z'], ['-display_name', 'Name, Z to A'], ['country', 'Country'], ['niche', 'Niche'], ['status', 'Status']]} />
-        <SavedViews screen="creators" userId={String(me.user_id)} current={{ status, sort, search, country, relationship, mine: mine ? '1' : '' }} apply={(v) => { setStatus(v.status ?? ''); setSort(v.sort ?? ''); setSearch(v.search ?? ''); setCountry(v.country ?? ''); setRelationship(v.relationship ?? ''); setMine(v.mine === '1'); }} />
+        <SavedViews screen="creators" userId={String(me.user_id)} current={{ status, sort, search, country, relationship, team, mine: mine ? '1' : '' }} apply={(v) => { setStatus(v.status ?? ''); setSort(v.sort ?? ''); setSearch(v.search ?? ''); setCountry(v.country ?? ''); setRelationship(v.relationship ?? ''); setTeam(v.team ?? ''); setMine(v.mine === '1'); }} />
       </div>
       <div className="toolbar">
         <label>
@@ -113,6 +116,17 @@ export function Creators({ me, focus }: { me: Me; focus?: Focus }) {
             {byCountry.filter((c) => c.key).map((c) => <option key={c.key} value={c.key!}>{countryName(c.key)} ({c.count.toLocaleString()})</option>)}
           </select>
         </label>
+        {teams.length > 0 && (
+          <label>
+            Regional team
+            <select value={team} onChange={(e) => setTeam(e.target.value)}>
+              <option value="">All teams</option>
+              <option value="mine">My region</option>
+              {teams.map((t) => <option key={t.id} value={String(t.id)}>{t.name}</option>)}
+              <option value="none">No team yet</option>
+            </select>
+          </label>
+        )}
         <label>
           Relationship
           <select value={relationship} onChange={(e) => setRelationship(e.target.value)}>

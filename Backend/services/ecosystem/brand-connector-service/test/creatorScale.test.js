@@ -118,3 +118,37 @@ test('the admin panel and creator studio use the same currency list as the serve
         assert.deepStrictEqual(copy, DIGITS, file);
     }
 });
+
+test('team filters: a team number, my teams, and the queue no team owns', async () => {
+    const teams = require('../service/regionTeams');
+    const original = teams.teamCondition;
+    const asked = [];
+    // creatorWhere reads the team filter through service/regionTeams; record what it is asked for.
+    require.cache[require.resolve('../service/regionTeams')].exports.teamCondition = async (team) => { asked.push(team); return team ? { country: 'X' } : null; };
+    delete require.cache[require.resolve('../controller/mediaCreatorController')];
+    const fresh = require('../controller/mediaCreatorController');
+    for (const team of ['12', 'mine', 'none', 'bogus', '']) await fresh.creatorWhere({ query: { team }, auth: { userId: '1' } });
+    assert.deepStrictEqual(asked, ['12', 'mine', 'none', undefined, undefined]);
+    require.cache[require.resolve('../service/regionTeams')].exports.teamCondition = original;
+});
+
+test('announcements reach the right countries, and an empty team reaches nobody', async () => {
+    const { audienceCountries, audienceWhere } = require('../controller/mediaTeamController')._test;
+    db.MediaTeam.findByPk = async () => ({ countries: ['BR', 'MX'] });
+    assert.deepStrictEqual(await audienceCountries({ team_id: 1, countries: [] }), ['BR', 'MX']);
+    assert.deepStrictEqual(await audienceCountries({ team_id: 1, countries: ['BR', 'IN'] }), ['BR']);
+    assert.deepStrictEqual(await audienceCountries({ team_id: 1, countries: ['IN'] }), ['--']);
+    db.MediaTeam.findByPk = async () => ({ countries: [] });
+    assert.deepStrictEqual(await audienceCountries({ team_id: 1, countries: [] }), ['--']);
+    assert.deepStrictEqual(await audienceCountries({ team_id: null, countries: [] }), [], 'no team and no countries: everyone');
+    assert.ok(!('country' in audienceWhere({ statuses: ['active'] }, [])));
+});
+
+test('the writer of an announcement cannot send it', async () => {
+    const teamsCtl = require('../controller/mediaTeamController');
+    const draft = { id: 5, status: 'draft', created_by: '7' };
+    db.MediaAnnouncement.findByPk = async () => draft;
+    db.sequelize.transaction = async (fn) => fn({ LOCK: { UPDATE: 'UPDATE' } });
+    const { error } = await run(teamsCtl.sendAnnouncement, { method: 'POST', params: { id: '5' }, auth: { userId: '7' } });
+    assert.strictEqual(error.statusCode, 403);
+});
