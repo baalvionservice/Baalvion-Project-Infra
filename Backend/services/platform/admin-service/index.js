@@ -23,6 +23,14 @@ const globalLimiter = rateLimit({
 });
 
 app.use(helmet());
+// Behind a gateway/BFF every request otherwise appears to come from that proxy's address, so the
+// per-IP limits on the public support endpoints would be shared by all customers. Set
+// TRUST_PROXY_HOPS to the exact number of proxies in front of this service (never "true").
+if (/^[1-9]d?$/.test(process.env.TRUST_PROXY_HOPS || '')) app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS));
+// Customer-facing support endpoints: own CORS (registered Baalvion sites only), own body parser
+// and rate limits. MUST precede the global cors() below, which would otherwise answer the
+// preflight for every site except this console's own origin.
+app.use('/v1/support/public', require('./routes/supportPublicRoutes'));
 app.use(cors({ origin: config.corsOrigins, credentials: true }));
 app.use(globalLimiter);
 app.use(express.json({ limit: '1mb' }));
@@ -62,6 +70,17 @@ async function start() {
     const { startRetentionSweep, stopRetentionSweep } = require('./service/paymentRecordsRetention');
     if (startRetentionSweep().started) {
         registerShutdown('payment-records-retention', async () => { stopRetentionSweep(); });
+    }
+
+    // Support SLA sweep: marks overdue first responses (and optionally auto-escalates). OFF unless
+    // SUPPORT_SLA_SWEEP_MS is set; with no SLA hours configured it finds nothing to do.
+    const sweepMs = parseInt(process.env.SUPPORT_SLA_SWEEP_MS || '0', 10);
+    if (sweepMs >= 60_000) {
+        const sweep = () => require('./service/supportService').runSlaSweep()
+            .then((r) => { if (r.breached) logger.warn({ ...r, event: 'support.sla_sweep' }, 'support SLA sweep'); })
+            .catch((err) => logger.error({ err: err.message }, 'support SLA sweep failed'));
+        const timer = setInterval(sweep, sweepMs); timer.unref();
+        registerShutdown('support-sla-sweep', async () => { clearInterval(timer); });
     }
 
     const server = app.listen(config.port, () => {

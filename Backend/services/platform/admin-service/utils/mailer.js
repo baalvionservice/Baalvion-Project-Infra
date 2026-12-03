@@ -120,4 +120,26 @@ async function sendMailSafe(opts) {
     }
 }
 
-module.exports = { sendMail, sendMailSafe };
+/**
+ * Customer-facing support mail. Goes out on the verified SES support sender (never a
+ * caller-chosen From). replyTo is the brand's own support address when the owner has set
+ * one. With SES unconfigured (dev) it falls back to the SMTP/Mailpit path, which cannot
+ * carry a message id, so threading then relies on the ticket number in the subject.
+ * Never throws. @returns {Promise<{delivered:boolean, messageId:string|null, error?:string}>}
+ */
+async function sendSupportMailSafe({ to, subject, html, text, replyTo, idempotencyKey }) {
+    try {
+        if (sesEnabled()) {
+            const r = await emailService().sendRaw({ to, subject, html, text, category: 'support', replyTo, idempotencyKey });
+            const ok = r && r.status === 'sent';
+            return { delivered: !!ok, messageId: (r && r.messageId) || null, ...(ok ? {} : { error: (r && r.error) || 'send failed' }) };
+        }
+        await sendViaSmtp({ to, subject, html, text });
+        return { delivered: true, messageId: null };
+    } catch (err) {
+        logger.warn({ to, err: err.message }, '[mailer] support mail failed (non-fatal)');
+        return { delivered: false, messageId: null, error: err.message };
+    }
+}
+
+module.exports = { sendMail, sendMailSafe, sendSupportMailSafe };
