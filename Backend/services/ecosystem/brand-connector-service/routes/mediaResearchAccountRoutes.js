@@ -21,7 +21,11 @@ const limit = rateLimit({
 });
 
 // Every route needs a signed-in user, and works only on that user's own rows.
-router.use(limit, authMiddleware, planCtl.suspendedCheck, growthCtl.trial, require('../service/researchFeatures').guard);
+const accessCtl = require('../controller/mediaResearchAccessController');
+const trial = (req, res, next) => (req.waiting ? next() : growthCtl.trial(req, res, next)); // the free trial starts when the account opens, not while it waits
+router.use(limit, authMiddleware, planCtl.suspendedCheck, require('../service/researchAccess').gate, trial, require('../service/researchFeatures').guard);
+router.get('/access', accessCtl.mine);
+router.post('/access', accessCtl.apply);
 router.get('/plan', planCtl.plan);
 router.get('/profile', require('../controller/mediaResearchProfileController').get);
 router.put('/profile', require('../controller/mediaResearchProfileController').save);

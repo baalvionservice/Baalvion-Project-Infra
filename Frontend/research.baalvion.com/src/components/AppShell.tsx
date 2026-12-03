@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { authed } from '@/lib/auth';
 import { useAuth } from './Auth';
+import { isClosedPage, isWaiting, type AccessState } from '@/lib/access';
 import { LocaleSwitcher, useI18n } from './I18n';
 import type { Key } from '@/i18n';
 import { ToolSearch } from './ToolSearch';
@@ -29,7 +30,18 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { status, email, signOut } = useAuth();
   const { t } = useI18n();
-  const on = status === 'in';
+  const signedIn = status === 'in';
+  // Whether this account is open. null while we are still asking.
+  const [access, setAccess] = useState<AccessState | null>(null);
+  const waiting = access !== null && isWaiting(access);
+  const on = signedIn && access !== null && !waiting;
+  useEffect(() => {
+    if (!signedIn) { setAccess(null); return; }
+    if (access !== null && !isWaiting(access)) return;
+    // If the question cannot be asked, the pages still open: the service itself refuses anyone who is not approved.
+    authed<{ state: AccessState }>('/api/account/access').then((a) => setAccess(a.state), () => setAccess('open'));
+  }, [signedIn, path]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (signedIn && waiting && isClosedPage(path)) router.replace('/waitlist'); }, [signedIn, waiting, path, router]);
   const [brief, setBrief] = useState<Brief | null>(null);
   const [menu, setMenu] = useState(false);
   const [q, setQ] = useState('');
@@ -77,6 +89,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); };
   }, [menu]);
 
+  if (signedIn && !on && isClosedPage(path)) return <div className="wrap section"><p className="note">Loading…</p></div>;
   if (!on) return <>{children}</>;
   const left = brief ? Math.max(0, brief.limits.ai_credits - brief.usage.ai_credits) : null;
   const initial = (email ?? '?').slice(0, 1).toUpperCase();

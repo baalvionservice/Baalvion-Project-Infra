@@ -15,7 +15,7 @@ const PROBLEMS: Record<string, string> = {
  * "Continue with Google". Shown only when the sign-in service has Google keys, so a site never offers a button that cannot work.
  * It is a full page load on purpose: the browser leaves for Google and comes back, and the service sets the session cookie on return.
  */
-export function GoogleButton() {
+export function GoogleButton({ onAvailability }: { onAvailability?: (available: boolean) => void }) {
   const [available, setAvailable] = useState(false);
   const [href, setHref] = useState('');
   const [problem, setProblem] = useState('');
@@ -28,9 +28,9 @@ export function GoogleButton() {
     setHref(`/auth-bff/auth/oauth/google/start?${new URLSearchParams({ app: window.location.origin, returnTo })}`);
     fetch('/auth-bff/oauth-providers', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((body) => setAvailable(Boolean(body?.data?.google ?? body?.google)))
-      .catch(() => setAvailable(false));
-  }, []);
+      .then((body) => Boolean(body?.data?.google ?? body?.google), () => false)
+      .then((yes) => { setAvailable(yes); onAvailability?.(yes); });
+  }, [onAvailability]);
 
   return (
     <>
@@ -38,7 +38,6 @@ export function GoogleButton() {
       {available && (
         <div style={{ marginTop: 22 }}>
           <a href={href} className="btn btn-lg" style={{ width: '100%' }}>Continue with Google</a>
-          <p className="note" style={{ textAlign: 'center', marginTop: 14 }}>or use your email</p>
         </div>
       )}
     </>

@@ -138,6 +138,11 @@ router.get('/staff/research/niches', staff('research.read'), researchTools.niche
 router.get('/staff/research/niches/suggestions', staff('research.read'), researchTools.suggestions);
 router.get('/staff/research/health', staff('research.read'), researchPlans.health);
 router.get('/staff/research/users', staff('research.manage'), researchPlans.users);
+const accessCtl = require('../controller/mediaResearchAccessController');
+router.get('/staff/research/access', staff('research.manage'), accessCtl.staffList);
+router.get('/staff/research/access-summary', staff('research.manage'), accessCtl.staffSummary);
+router.post('/staff/research/access/:id/decide', staff('research.manage'), accessCtl.decide);
+router.post('/staff/research/access-gate', staff('research.manage'), accessCtl.setGate);
 const adminCtl = require('../controller/mediaResearchAdminController');
 router.get('/staff/research/users/:userId', staff('research.manage'), adminCtl.user);
 router.get('/staff/research/admin/overview', staff('research.read'), adminCtl.overview);

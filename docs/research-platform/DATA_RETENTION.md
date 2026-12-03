@@ -49,3 +49,7 @@ Prepared 2026-12-02. Source column: **YT-public** = fetched from the YouTube Dat
 1. Retention periods for feedback, media-kit enquiries and billing records.
 2. Whether to apply to Google for the 36-month statistics exception (then set `RESEARCH_DERIVED_METRICS_APPROVED=true` **only after** written approval, and update the privacy page text).
 3. Confirm with Google, on the live policy pages, the deletion deadline after a user's own deletion request (7 or 30 days); we plan to 7.
+
+## Access applications (waiting list)
+
+`brand.media_research_access`: name, country, subject, short description, social profile links, follower and view figures, status and the team's note. Kept until the person uses "Delete my application" or "Delete everything", and included in "Download my data". YouTube subscriber counts in it are read from the YouTube Data API at the time of applying.

@@ -128,6 +128,7 @@ exports.erase = handler(async (req, res) => {
     await require('./mediaResearchRankController').erase(me(req));
     await require('./mediaResearchProjectController').erase(me(req));
     await require('./mediaResearchReportController').erase(me(req));
+    await require('./mediaResearchAccessController').erase(me(req));
     return sendSuccess(req, res, { removed });
 });
 

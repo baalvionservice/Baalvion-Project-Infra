@@ -48,6 +48,8 @@ services:
       RESEARCH_DAILY_QUOTA: ${RESEARCH_DAILY_QUOTA:-10000}
       RESEARCH_PUBLIC_DAILY_QUOTA: ${RESEARCH_PUBLIC_DAILY_QUOTA:-6000}
       RESEARCH_AUTO: ${RESEARCH_AUTO:-false}
+      # New research accounts wait for staff approval (the switch in the admin panel overrides this).
+      RESEARCH_WAITLIST: ${RESEARCH_WAITLIST:-true}
       RESEARCH_SITE_URL: ${RESEARCH_SITE_URL:-https://research.baalvion.com}
       RESEARCH_TOKEN_KEY: ${RESEARCH_TOKEN_KEY:-}
       GOOGLE_OAUTH_CLIENT_ID: ${RESEARCH_GOOGLE_CLIENT_ID:-}
