@@ -9,6 +9,9 @@ import { Icon } from './Icon';
 import { CopyButton } from './CopyButton';
 import { SaveButton } from './Account';
 
+// One fixed zone and language: the server and the visitor's browser must print the same text.
+const checkedAt = (iso: string) => `${new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} UTC`;
+
 const OPENING = { good: ['Good opening', 'good'], possible: ['Possible opening', 'warn'], hard: ['Hard to break into', 'bad'] } as const;
 const RING = { good: 'var(--good)', possible: 'var(--warn)', hard: 'var(--bad)' } as const;
 
@@ -40,7 +43,7 @@ export function ResultView({ r, as: Heading = 'h1', sample = false, actions }: {
           <p style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
             <span className={`pill ${tone}`}>{label}</span>
             <span className="pill">{country}</span>
-            <span className="note">{sample ? `Checked ${new Date(r.taken_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : r.cached ? `Saved result from ${ageText(r.age_minutes)}` : 'Checked just now'}</span>
+            <span className="note">{sample ? `Checked ${new Date(r.taken_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}` : r.cached ? `Saved result from ${ageText(r.age_minutes)}` : 'Checked just now'}</span>
           </p>
         </div>
         {!sample && <span style={{ display: 'inline-flex', gap: 10, flexWrap: 'wrap' }}>{actions}<CopyButton text="" label="Copy link to this result" icon="link" /></span>}
@@ -113,7 +116,7 @@ export function ResultView({ r, as: Heading = 'h1', sample = false, actions }: {
       ) : <p className="note">{r.times.note} ({plural(r.times.sample, 'winning video')} found.)</p>}
 
       <p className="note" style={{ marginTop: 36, paddingTop: 20, borderTop: '1px solid var(--line)' }}>
-        {r.note} Data from the YouTube API, checked {new Date(r.taken_at).toLocaleString()}.
+        {r.note} Data from the YouTube API, checked {checkedAt(r.taken_at)}.
       </p>
     </article>
   );
