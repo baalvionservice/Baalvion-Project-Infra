@@ -134,3 +134,10 @@ Frontend/media-admin.baalvion.com/.turbo
 Frontend/media-admin.baalvion.com/.env
 Frontend/media-admin.baalvion.com/.env.local
 Frontend/media-admin.baalvion.com/.env.*.local
+!Frontend/sales.baalvion.com
+Frontend/sales.baalvion.com/node_modules
+Frontend/sales.baalvion.com/.next
+Frontend/sales.baalvion.com/.turbo
+Frontend/sales.baalvion.com/.env
+Frontend/sales.baalvion.com/.env.local
+Frontend/sales.baalvion.com/.env.*.local

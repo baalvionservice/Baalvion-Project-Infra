@@ -1,0 +1,65 @@
+@import '@baalvion/design/base.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ground: 244 246 248;
+  --surface: 255 255 255;
+  --line: 214 221 229;
+  --ink: 11 21 38;
+  --body: 40 52 70;
+  --muted: 86 99 118;
+  --navy: 11 21 38;
+  --teal: 13 110 103;
+  --bright: 64 214 199;
+  --warn: 138 82 0;
+  --danger: 163 36 36;
+  --bv-shadow-rgb: 11 21 38;
+  --bv-accent-rgb: 13 110 103;
+}
+
+body {
+  @apply bg-ground font-sans text-[15px] text-body antialiased;
+}
+
+h1,
+h2,
+h3 {
+  @apply font-display text-ink;
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--teal));
+  outline-offset: 2px;
+}
+
+@layer components {
+  .control {
+    @apply min-h-10 w-full rounded-[3px] border border-line bg-surface px-3 text-ink placeholder:text-muted;
+  }
+
+  .panel {
+    @apply border border-line bg-surface;
+  }
+
+  .panel-title {
+    @apply border-b border-line px-4 py-3 font-display text-[15px] font-semibold text-ink;
+  }
+
+  .sheet {
+    @apply w-full border-collapse text-left;
+  }
+
+  .sheet th {
+    @apply border-b border-line px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted;
+  }
+
+  .sheet td {
+    @apply border-b border-line px-4 py-3 align-top;
+  }
+
+  .link {
+    @apply font-medium text-teal underline decoration-teal/30 underline-offset-4 hover:decoration-teal;
+  }
+}
