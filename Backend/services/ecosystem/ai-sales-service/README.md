@@ -15,6 +15,7 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
 - Phone-call compliance: company declaration, review and approval by platform staff,
   do-not-disturb register checks and a complaints register
 - Cost and margin calculator for platform staff, from provider rates that staff enter
+- Voice agent setup from templates, with published versions that never change
 
 The team screen is `Frontend/sales.baalvion.com`. Not built yet: AI calling.
 **Nothing here dials or sends anything.** The queue only says who may be contacted next.
@@ -63,6 +64,8 @@ pnpm --filter ai-sales-service run test:integration # needs the compose Postgres
 | POST | `/workspaces/:id/complaints/:id/resolve` | owner, manager |
 | GET, POST | `/platform/compliance`, `/platform/compliance/:id`, `/:id/decisions` | platform staff |
 | GET, POST | `/platform/costs/rates`, `/rates/:id/retire`, `/tiers`, `/tiers/:id/retire`, `/quote` | platform staff |
+| GET, POST | `/workspaces/:id/agent-templates`, `/agents` | owner, manager |
+| GET, PUT, POST | `/workspaces/:id/agents/:agentId`, `/publish`, `/archive`, `/restore` | owner, manager |
 
 Requests are limited to `RATE_LIMIT_MAX` a minute per signed-in person. Failed requests are also
 limited by address.
@@ -115,6 +118,20 @@ not cover SMS, WhatsApp or email.
 - The service records what an administrator checked. It does not decide what the law requires, and
   it does not yet tie each call to one of the approved kinds of call.
 - The company PAN is encrypted with `AI_SALES_DATA_KEY`. Losing the key makes it unreadable.
+
+## Voice agents
+
+An agent is a draft that owners and managers edit, plus numbered published copies. Calls must use a
+published copy, so each call can be traced to the exact wording it ran with.
+
+- Templates describe behaviour only. Greetings, business details and prices are left for the customer.
+- Publishing needs a greeting for every chosen language, business information, instructions and
+  handover rules; an agent that answers calls also needs an out-of-hours message.
+- The instructions are assembled from what was typed, followed by platform rules the customer cannot
+  edit: say it is an automated assistant, invent nothing, accept a request to stop, never ask for
+  passwords or card numbers, and hand over when asked.
+- No voice provider is connected, so nothing has been spoken by an agent. Quality in Hindi, Marathi
+  and Hinglish is untested.
 
 ## Costs
 

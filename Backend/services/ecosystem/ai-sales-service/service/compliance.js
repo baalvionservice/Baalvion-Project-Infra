@@ -122,6 +122,12 @@ async function phoneState(client, workspace, phone, now) {
 
 const callingAllowed = async (client, workspace, now) => rules.isLive(shape(await find(client, workspace.id)), workspace.timezone, now);
 
+/** The kinds of call a live approval covers; none without one. */
+async function approvedUseCases(client, workspace, now) {
+    const profile = shape(await find(client, workspace.id));
+    return rules.isLive(profile, workspace.timezone, now) ? profile.approvedUseCases : [];
+}
+
 const addChecks = (workspace, actorId, { numbers, result, source, checkedAt }, now = new Date()) => inWorkspace(workspace.id, async (client) => {
     const tenantId = workspace.id;
     const at = checkedAt ? new Date(checkedAt) : now;
@@ -226,4 +232,4 @@ const platform = {
     }),
 };
 
-module.exports = { get, save, submit, phoneState, callingAllowed, addChecks, listChecks, platform };
+module.exports = { get, save, submit, phoneState, callingAllowed, approvedUseCases, addChecks, listChecks, platform };
