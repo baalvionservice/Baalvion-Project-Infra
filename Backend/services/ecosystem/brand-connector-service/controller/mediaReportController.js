@@ -33,6 +33,7 @@ exports.health = handler(async (req, res) => {
         integrations: {
             email_sending: sendingEnabled() ? 'on' : 'off',
             document_uploads: vault.enabled() ? 'on' : 'off',
+            payout_details: require('../service/payoutDetails').enabled() ? 'on' : 'off',
             youtube_sign_in: youtube.enabled() ? 'configured' : 'not configured',
             youtube_public_figures: figures.enabled() ? 'configured' : 'not configured',
             youtube_cms: 'not granted',
