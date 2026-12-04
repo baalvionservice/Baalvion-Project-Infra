@@ -453,3 +453,41 @@ p.login { color: #fff; }
 .announcelist > li { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; padding: 1rem 1.25rem; }
 .announcelist .message { white-space: pre-wrap; margin: .5rem 0; }
 .announcelist .actions { flex: none; display: flex; flex-direction: column; gap: .5rem; align-items: stretch; }
+
+/* Page title with a one-line explanation of the screen (topbar). */
+.crumbwrap { min-width: 0; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.crumbwrap .crumbs { line-height: 1.25; }
+.crumbabout { margin: 0; color: var(--text-3); font-size: .74rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Search: hints explain each result; long ones are shortened. */
+.palette li small { max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palette li.hintline { padding: .35rem .75rem .5rem; font-size: .75rem; color: var(--text-3); }
+
+/* Guide */
+.guide { display: grid; gap: 1.25rem; }
+.guide .card h2 { display: flex; align-items: center; gap: .6rem; }
+.guide .card h2 small { font-size: .72rem; font-weight: 600; color: var(--warn); background: var(--warn-soft); border-radius: 999px; padding: .1rem .55rem; }
+.guide-setup ul { list-style: none; margin: 0; padding: 0; }
+.guide-setup li { display: flex; align-items: flex-start; gap: .8rem; padding: .8rem 0; border-top: 1px solid var(--border); }
+.guide-setup li:first-child { border-top: 0; }
+.guide-setup li > div { flex: 1; min-width: 0; }
+.guide-setup li p { margin: .2rem 0 0; color: var(--text-2); font-size: .85rem; }
+.guide-setup .mark { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .8rem; background: var(--surface-2); color: var(--text-3); }
+.guide-setup li.done .mark { background: var(--good-soft); color: var(--good); }
+.guide-setup li.todo .mark { background: var(--warn-soft); color: var(--warn); }
+.guide-setup .tag { font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); margin-left: .35rem; }
+.guide-setup .tag.done { color: var(--good); }
+.guide-setup .tag.todo { color: var(--warn); }
+.guide-tasks { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .6rem; }
+.guide-tasks button { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; text-align: left; padding: .8rem .9rem; border-radius: 6px; height: 100%; }
+.guide-tasks button span { font-weight: 400; color: var(--text-2); font-size: .8rem; line-height: 1.45; }
+.guide-group { margin-top: .25rem; }
+.guide-group h3 { margin-top: 1.1rem; }
+.guide-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
+.guide-group li { display: grid; grid-template-columns: 13rem 1fr; gap: 1rem; align-items: baseline; padding: .4rem 0; border-top: 1px solid var(--border); }
+.guide-group li button.link { display: inline-flex; justify-self: start; justify-content: flex-start; padding: 0; border: 0; background: none; gap: .45rem; align-items: center; text-decoration: none; font-weight: 600; color: var(--text); }
+.guide-group li span { color: var(--text-2); font-size: .85rem; }
+@media (max-width: 720px) {
+  .guide-group li { grid-template-columns: 1fr; gap: .15rem; }
+  .crumbabout { display: none; }
+}
