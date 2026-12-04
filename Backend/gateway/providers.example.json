@@ -1,5 +1,15 @@
 [
   {
+    "name": "dataimpulse",
+    "kind": "http",
+    "address": "gw.dataimpulse.com:823",
+    "usernameTemplate": "YOUR_DATAIMPULSE_LOGIN{dataimpulse}",
+    "password": "YOUR_DATAIMPULSE_PASSWORD",
+    "countries": ["*"],
+    "weight": 100,
+    "costPerGb": 1
+  },
+  {
     "name": "brightdata",
     "kind": "http",
     "address": "brd.superproxy.io:22225",
