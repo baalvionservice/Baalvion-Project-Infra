@@ -20,27 +20,27 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   icons: { icon: '/icon.svg' },
   title: {
-    default: 'Baalvion Trade | Export compliance and paperwork for Indian exporters',
+    default: 'Baalvion Trade | Trade compliance and paperwork for any trade route',
     template: '%s | Baalvion Trade',
   },
   description: ONE_LINER,
-  keywords: ['export compliance software India', 'HS code finder', 'sanctions screening', 'export documentation', 'customs broker software', 'CHA software', 'Baalvion Trade'],
+  keywords: ['trade compliance software', 'export compliance software', 'HS code finder', 'sanctions screening', 'trade documentation', 'customs broker software', 'Baalvion Trade'],
   authors: [{ name: 'Baalvion', url: SITE_URL }],
   creator: 'Baalvion',
   publisher: 'Baalvion',
   openGraph: {
     type: 'website',
-    locale: 'en_IN',
+    locale: 'en_US',
     url: SITE_URL,
     siteName: 'Baalvion Trade',
-    title: 'Baalvion Trade | Export compliance and paperwork for Indian exporters',
+    title: 'Baalvion Trade | Trade compliance and paperwork for any trade route',
     description: ONE_LINER,
     // og:image is supplied automatically by app/opengraph-image.png (+ .alt.txt).
   },
   twitter: {
     card: 'summary_large_image',
     site: '@baalvion',
-    title: 'Baalvion Trade | Export compliance and paperwork for Indian exporters',
+    title: 'Baalvion Trade | Trade compliance and paperwork for any trade route',
     description: ONE_LINER,
   },
   robots: {
