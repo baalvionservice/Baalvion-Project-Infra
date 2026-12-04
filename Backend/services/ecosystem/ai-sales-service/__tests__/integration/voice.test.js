@@ -14,6 +14,8 @@ const leads = require('../../service/leads');
 const agents = require('../../service/agents');
 const calls = require('../../service/calls');
 const voice = require('../../service/voice');
+const plans = require('../../service/plans');
+const subscriptions = require('../../service/subscriptions');
 const { attachVoice } = require('../../voice/server');
 const { createStandins } = require('../../testing/standins');
 const { approve } = require('../../testing/approve');
@@ -23,8 +25,8 @@ const issuer = createAuthServer({ claimStyle: 'canonical', keysDir: null });
 const as = (userId, roles = ['owner']) => {
     const header = { Authorization: `Bearer ${issuer.generateAccessToken({ userId, orgId: 'o', sessionId: userId, roles })}` };
     return {
-        get: (url) => request(app).get(`/v1${url}`).set(header),
-        post: (url, body) => request(app).post(`/v1${url}`).set(header).send(body),
+        get: (url) => request(server).get(`/v1${url}`).set(header),
+        post: (url, body) => request(server).post(`/v1${url}`).set(header).send(body),
     };
 };
 const operator = () => as('op', ['super_admin']);
@@ -62,6 +64,8 @@ beforeEach(async () => {
     const made = await workspaces.create('op', { name: `Voice ${counter}`, ownerUserId: 'alice' });
     ws = await workspaces.membership(made.id, 'alice');
     await approve(ws);
+    const plan = await plans.add('op', { name: 'Test plan', currency: 'USD', price: '100', billing: 'yearly', minutesPerYear: 100 });
+    await subscriptions.start('op', ws.id, { planId: plan.id, startsOn: '2026-01-01' });
 });
 
 afterAll(async () => {
@@ -152,9 +156,9 @@ describe('an outgoing agent call', () => {
         const placed = standins.seen.placed.at(-1);
         const path = new URL(placed.form.StatusCallback).pathname;
         const body = { CallSid: placed.sid, Status: 'no-answer' };
-        expect((await request(app).post(path.replace(/.$/, (c) => (c === '0' ? '1' : '0'))).send(body)).status).toBe(404);
-        expect((await request(app).post(path).send({ ...body, CallSid: 'someone-else' })).status).toBe(409);
-        expect((await request(app).post(path).send(body)).status).toBe(200);
+        expect((await request(server).post(path.replace(/.$/, (c) => (c === '0' ? '1' : '0'))).send(body)).status).toBe(404);
+        expect((await request(server).post(path).send({ ...body, CallSid: 'someone-else' })).status).toBe(409);
+        expect((await request(server).post(path).send(body)).status).toBe(200);
         expect((await calls.get(ws, call.id)).status).toBe('no_answer');
         expect((await leads.get(ws.id, lead)).stage).toBe('queued');
     });
@@ -249,10 +253,33 @@ describe('the report after a conversation', () => {
         });
         const t = Math.floor(Date.now() / 1000);
         const good = `t=${t},v0=${crypto.createHmac('sha256', 'hook-secret').update(`${t}.${body}`).digest('hex')}`;
-        const send = (signature) => request(app).post('/webhooks/elevenlabs').set('Content-Type', 'application/json').set('ElevenLabs-Signature', signature).send(body);
+        const send = (signature) => request(server).post('/webhooks/elevenlabs').set('Content-Type', 'application/json').set('ElevenLabs-Signature', signature).send(body);
         expect((await send(`t=${t},v0=${'0'.repeat(64)}`)).status).toBe(401);
         expect((await send(good)).status).toBe(200);
         expect((await send(good)).status).toBe(200);
         expect((await calls.get(ws, call.id)).summary).toBe('Wants a site visit.');
+    });
+});
+
+describe('plans and agent calling', () => {
+    test('a released call needs a current plan, and no lead is used up without one', async () => {
+        const lead = await queued();
+        const lakshmi = await agent();
+        await expect(voice.dialNext(ws, 'sam', { agentId: lakshmi.id }, new Date('2028-06-07T12:00:00+05:30')))
+            .rejects.toMatchObject({ status: 409 });
+        expect((await leads.get(ws.id, lead)).stage).toBe('queued');
+    });
+});
+
+describe('numbers on one business', () => {
+    test('platform staff see which agents can answer and which numbers they hold', async () => {
+        const answering = await agent('receptionist');
+        await agent('sales');
+        const phone = `+9180${String(40000000 + counter)}`;
+        await voice.platform.addLine('op', { phone, workspaceId: ws.id, agentId: answering.id });
+        const res = await operator().get(`/platform/voice/accounts/${ws.id}`);
+        expect(res.body.data.agents.map((a) => a.id)).toEqual([answering.id]);
+        expect(res.body.data.lines).toEqual([expect.objectContaining({ phone, agentId: answering.id })]);
+        expect((await as('alice').get(`/platform/voice/accounts/${ws.id}`)).status).toBe(403);
     });
 });

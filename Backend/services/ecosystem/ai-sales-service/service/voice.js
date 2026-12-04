@@ -9,6 +9,7 @@ const { UUID } = require('../middleware/auth');
 const workspaces = require('./workspaces');
 const outreach = require('./outreach');
 const calls = require('./calls');
+const subscriptions = require('./subscriptions');
 
 const unavailable = (message) => new AppError('VOICE_UNAVAILABLE', message, 503);
 
@@ -26,7 +27,13 @@ async function dialNext(workspace, actorId, { agentId }, now = new Date()) {
     if (!config.ready) throw unavailable('Agent calling is not switched on.');
     if (!config.released && !config.testNumbers.length) throw unavailable('No test numbers are set up, so nobody can be rung yet.');
     // Checked before a lead is taken, so a setup mistake does not use up an attempt.
-    await inWorkspace(workspace.id, (client) => calls.assertAgentReady(client, workspace, agentId, now));
+    await inWorkspace(workspace.id, async (client) => {
+        await calls.assertAgentReady(client, workspace, agentId, now);
+        // Test calls to our own numbers need no plan. Calls for a real business do.
+        if (config.released && !(await subscriptions.covered(client, workspace.id, now))) {
+            throw conflict('This account has no current plan, so agent calls are paused.');
+        }
+    });
 
     const claimed = await outreach.claim(workspace, actorId, { channel: 'voice', phones: config.released ? null : config.testNumbers }, now);
     if (!claimed) return null;
@@ -149,6 +156,13 @@ const platform = {
         `SELECT id, phone_e164 AS phone, tenant_id AS "workspaceId", agent_id AS "agentId", created_at AS "addedAt"
          FROM inbound_lines WHERE removed_at IS NULL ORDER BY created_at DESC`,
     )).rows),
+
+    /** One business: which of its agents could answer a number, and the numbers they answer. */
+    async account(tenantId) {
+        const workspace = await workspaces.load(tenantId);
+        const agents = await inWorkspace(workspace.id, (client) => calls.answeringAgents(client, workspace.id));
+        return { agents, lines: (await platform.lines()).filter((l) => l.workspaceId === workspace.id) };
+    },
 
     async addLine(actorId, { phone, workspaceId, agentId }) {
         const parsed = normalizePhone(phone);

@@ -8,6 +8,7 @@ const { smallBody, parse, handle, uuidParam, me } = require('./http');
 const router = express.Router();
 
 router.param('lineId', uuidParam('Number'));
+router.param('voiceAccountId', uuidParam('Workspace'));
 
 const schemas = {
     dial: z.object({ agentId: z.string().regex(UUID) }).strict(),
@@ -21,6 +22,7 @@ router.post(`${ws}/calls/dial`, inRole(), smallBody,
     handle((req) => voice.dialNext(req.workspace, me(req), parse(schemas.dial, req.body)), 201));
 
 router.get('/platform/voice', requireOperator, handle(() => voice.platform.status()));
+router.get('/platform/voice/accounts/:voiceAccountId', requireOperator, handle((req) => voice.platform.account(req.params.voiceAccountId)));
 router.get('/platform/voice/lines', requireOperator, handle(() => voice.platform.lines()));
 router.post('/platform/voice/lines', requireOperator, smallBody,
     handle((req) => voice.platform.addLine(me(req), parse(schemas.line, req.body)), 201));

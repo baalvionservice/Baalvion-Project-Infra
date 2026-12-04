@@ -78,6 +78,11 @@ async function callableAgents(client, workspace, now) {
         .map((a) => ({ id: a.id, name: a.name, version: a.version }));
 }
 
+async function answeringAgents(client, tenantId) {
+    const { rows } = await client.query(`${PUBLISHED} ORDER BY lower(a.name)`, [tenantId]);
+    return rows.filter((a) => a.config.direction !== 'outbound').map((a) => ({ id: a.id, name: a.name, version: a.version }));
+}
+
 /** An incoming call being answered by an agent. A repeated connection finds the same record. */
 const registerInbound = (workspace, { agentId, provider, providerCallId, phone }, now = new Date()) => inWorkspace(workspace.id, async (client) => {
     const tenantId = workspace.id;
@@ -204,5 +209,5 @@ async function applyEvent(workspace, callId, { eventId, status, at, durationSeco
 }
 
 module.exports = {
-    list, get, register, registerInbound, applyEvent, script, setProviderCallId, assertAgentReady, answeringAgent, callableAgents,
+    list, get, register, registerInbound, applyEvent, script, setProviderCallId, assertAgentReady, answeringAgent, answeringAgents, callableAgents,
 };

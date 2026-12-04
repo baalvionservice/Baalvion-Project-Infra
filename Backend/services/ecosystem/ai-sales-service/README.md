@@ -78,6 +78,10 @@ pnpm --filter ai-sales-service run test:integration # needs the compose Postgres
 | GET, POST, PATCH | `/sales/options`, `/sales/customers`, `/sales/customers/:id`, `/:id/invitation`, `/sales/demo` | sales team (own businesses), platform staff (all) |
 | GET, POST, PUT | `/platform/sales`, `/platform/sales/invitations`, `/platform/sales/people/:userId/areas`, `/remove` | platform staff |
 | GET, POST | `/workspaces/:id/invitations`, `/invitations/:id/revoke` | workspace owner |
+| GET | `/workspaces/:id/plan` | workspace owner |
+| GET, POST | `/platform/overview`, `/platform/plans`, `/platform/plans/:id/retire` | platform staff |
+| GET, POST | `/platform/accounts/:id`, `/subscriptions`, `/subscriptions/:sid/payments`, `/cancel` | platform staff |
+| GET | `/platform/voice/accounts/:id` | platform staff |
 
 Requests are limited to `RATE_LIMIT_MAX` a minute per signed-in person. Failed requests are also
 limited by address.
@@ -189,6 +193,20 @@ way.
 - A demo account holds a published assistant and invented contacts without phone numbers. Being a demo,
   it can contact nobody.
 - Listing a country lets a business be recorded there. It does not permit calling there.
+
+## Plans and payments
+
+Plans have a price, are paid yearly or once, and include a number of call minutes each plan year, also
+when permanent. No prices are built in. A subscription copies the plan's terms, so later changes do not
+reach it. **No money is collected:** platform staff record payments received another way, and a
+reference can be used once per business.
+
+- Minutes count finished agent calls with a measured length, each rounded up to a whole minute.
+  Hand-dialled, unanswered and failed calls do not count. Incoming agent calls do.
+- Extra minutes are shown and valued if a price is set, but nothing is charged or blocked.
+- Once calling is released (`VOICE_RELEASED=true`), agent calls to leads need a current plan.
+  Incoming calls are not blocked.
+- Cancelling keeps recorded payments. Refunds and taxes are not handled.
 
 ## Costs
 

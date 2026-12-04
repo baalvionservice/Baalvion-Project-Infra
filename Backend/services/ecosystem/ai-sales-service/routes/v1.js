@@ -161,5 +161,6 @@ router.use(require('./agents'));
 router.use(require('./calls'));
 router.use(require('./voice'));
 router.use(require('./team'));
+router.use(require('./plans'));
 
 module.exports = router;

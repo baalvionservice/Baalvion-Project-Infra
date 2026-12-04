@@ -1,7 +1,8 @@
 'use strict';
 const request = require('supertest');
+const { loopback } = require('../../testing/loopback');
 const { createAuthServer } = require('@baalvion/auth-node');
-const app = require('../../app');
+const app = loopback(require('../../app'));
 const { pool, inWorkspace } = require('../../db');
 const { migrate } = require('../../migrate');
 const workspaces = require('../../service/workspaces');

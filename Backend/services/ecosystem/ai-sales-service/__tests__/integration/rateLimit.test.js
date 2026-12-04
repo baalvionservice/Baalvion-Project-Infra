@@ -1,8 +1,9 @@
 'use strict';
 process.env.RATE_LIMIT_MAX = '3';
 const request = require('supertest');
+const { loopback } = require('../../testing/loopback');
 const { createAuthServer } = require('@baalvion/auth-node');
-const app = require('../../app');
+const app = loopback(require('../../app'));
 const { pool } = require('../../db');
 const { migrate } = require('../../migrate');
 
