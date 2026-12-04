@@ -32,11 +32,13 @@ interface Props {
   columns: [string, (row: Row) => ReactNode][];
   actions?: RowAction[];
   create?: { fields: Field[]; path: string; button: string; open: string; transform?: (values: Record<string, string>) => object };
+  /** Opens the list already searched, e.g. for a record chosen in the search box. */
+  initialSearch?: string;
 }
 
 /** A staff list with an optional create form and per-row actions. */
-export function Records({ title, description, section, path, columns, actions = [], create }: Props) {
-  const { rows, total, page, setPage, search, setSearch, error, setError, run } = usePaged(path);
+export function Records({ title, description, section, path, columns, actions = [], create, initialSearch }: Props) {
+  const { rows, total, page, setPage, search, setSearch, error, setError, run } = usePaged(path, initialSearch);
   const [creators, setCreators] = useState<Row[]>([]);
   const [creating, setCreating] = useState(false);
   const needsCreators = create?.fields.some((f) => f.type === 'creator');

@@ -1,7 +1,8 @@
 name: baalvion
 services:
   app-baal-web:
-    image: nginx:1.27-alpine
+    image: baalvion-baal-web:local
+    pull_policy: never
     restart: unless-stopped
     mem_limit: 64m
     volumes:

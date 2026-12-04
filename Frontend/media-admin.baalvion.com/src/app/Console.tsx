@@ -7,6 +7,7 @@ import { QUEUES, SCREENS, type Focus, type View } from '@/lib/nav';
 import { AuditLog } from './AuditLog';
 import { Brands, Briefs } from './Brands';
 import { CommandPalette } from './CommandPalette';
+import { Guide } from './Guide';
 import { Creators } from './Creators';
 import { Announcements, RegionalTeams } from './Regions';
 import { Inbox } from './Inbox';
@@ -154,7 +155,7 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
             <div key={section} className="navgroup">
               <h2>{section}</h2>
               {screens.filter((s) => s.group === section).map((s) => (
-                <button key={s.view} title={s.label} aria-current={current.view === s.view ? 'page' : undefined} onClick={() => navigate(s.view)}>
+                <button key={s.view} title={`${s.label}: ${s.about}`} aria-current={current.view === s.view ? 'page' : undefined} onClick={() => navigate(s.view)}>
                   <Icon name={s.icon} size={16} />
                   <span className="name">{s.label}</span>
                   {badge(waiting(s.view))}
@@ -172,7 +173,10 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
       <div className="workspace">
         <header className="topbar">
           <button className="icon menubutton" aria-label="Open menu" onClick={() => setMenuOpen(true)}><Icon name="menu" /></button>
-          <p className="crumbs">{current.group} <span>/</span> <b>{current.label}</b></p>
+          <div className="crumbwrap">
+            <p className="crumbs">{current.group} <span>/</span> <b>{current.label}</b></p>
+            <p className="crumbabout">{current.about}</p>
+          </div>
           <div className="tools">
             {!locked && day && (
               <button className="icon alertbell" aria-label={`${alerts} alerts`} title="Alerts" onClick={() => navigate('overview')}>
@@ -195,6 +199,7 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
         <main className={current.view === 'overview' ? 'content today' : 'content'}>
           {locked && <Alert tone="warn">Set up two-factor sign-in to use the admin panel.</Alert>}
           <div key={key}>
+            {current.view === 'guide' && <Guide me={me} screens={screens} open={navigate} />}
             {current.view === 'home' && <NetworkHome me={me} open={navigate} />}
             {current.view === 'overview' && <Overview me={me} totals={totals} open={navigate} day={day} dayFailed={dayFailed} />}
             {current.view === 'production' && <Production {...props} />}
@@ -208,17 +213,17 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
             {current.view === 'briefs' && <Briefs {...props} />}
             {current.view === 'support' && <Support {...props} />}
             {current.view === 'outbox' && <Outbox />}
-            {current.view === 'contracts' && <Contracts me={me} />}
-            {current.view === 'rights' && <Rights me={me} />}
-            {current.view === 'network' && <Network me={me} />}
+            {current.view === 'contracts' && <Contracts {...props} />}
+            {current.view === 'rights' && <Rights {...props} />}
+            {current.view === 'network' && <Network {...props} />}
             {current.view === 'finance' && <Finance me={me} />}
             {current.view === 'reports' && <Reports me={me} />}
             {current.view === 'referrals' && <ReferralList />}
             {current.view === 'regions' && <RegionalTeams me={me} />}
-            {current.view === 'announcements' && <Announcements me={me} />}
+            {current.view === 'announcements' && <Announcements {...props} />}
             {current.view === 'retention' && <Retention />}
             {current.view === 'privacy' && <Privacy />}
-            {current.view === 'documents' && <Documents />}
+            {current.view === 'documents' && <Documents focus={focus} />}
             {current.view === 'security' && <Security onChanged={checkMfa} />}
             {current.view === 'team' && <Team />}
             {current.view === 'audit' && <AuditLog />}
