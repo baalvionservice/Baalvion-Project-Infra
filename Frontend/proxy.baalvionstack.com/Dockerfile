@@ -45,6 +45,11 @@ RUN pnpm dlx turbo@2.10.4 run build --filter=proxy.baalvionstack.com
 
 # 4) Static runner — non-root nginx (uid 101), listens on 8080.
 FROM nginxinc/nginx-unprivileged:1.31-alpine AS runner
+# Pick up Alpine security fixes that are newer than the base image (the base is rebuilt
+# upstream less often than Alpine ships fixes), then drop back to the non-root nginx user.
+USER root
+RUN apk upgrade --no-cache
+USER 101
 ENV AUTH_PROXY_TARGET=https://api.baalvion.com/api/v1/identity/auth/v1/auth
 ENV AUTH_PROXY_HOST=api.baalvion.com
 COPY --chown=nginx:nginx Frontend/proxy.baalvionstack.com/nginx.conf.template /etc/nginx/templates/default.conf.template
