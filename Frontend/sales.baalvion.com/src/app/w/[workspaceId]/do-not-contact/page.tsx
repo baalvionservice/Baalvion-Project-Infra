@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import { Complaints } from '@/components/complaints';
 import { Loading } from '@/components/gate';
 import { Button, Field, Notice, PageHeader, Panel } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -85,6 +86,7 @@ export default function DoNotContact() {
             </table>
           </div>
         )}
+        <Complaints onChanged={reload} />
       </div>
     </>
   );

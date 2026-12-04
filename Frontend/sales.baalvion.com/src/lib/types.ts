@@ -98,3 +98,129 @@ export interface Member {
   userId: string;
   role: Role;
 }
+
+export type ComplianceStatus = 'not_submitted' | 'documents_pending' | 'under_review' | 'approved' | 'rejected' | 'suspended';
+export type UseCase = 'promotional' | 'service' | 'transactional';
+export type ScriptLanguage = 'hi' | 'mr' | 'en' | 'hinglish';
+
+export interface Script {
+  title: string;
+  useCase: UseCase;
+  language: ScriptLanguage;
+  text: string;
+}
+
+export interface ComplianceDetails {
+  [field: string]: unknown;
+  useCases?: UseCase[];
+  scripts?: Script[];
+  documents?: { title: string; reference: string }[];
+}
+
+export interface Approval {
+  useCases: UseCase[];
+  numbers: string;
+  validUntil: string | null;
+  requiresPreferenceCheck: boolean;
+  preferenceCheckDays: number | null;
+}
+
+export interface Decision {
+  revision: number;
+  decision: string;
+  to: ComplianceStatus;
+  note: string;
+  at: string;
+}
+
+export interface Compliance {
+  status: ComplianceStatus;
+  callingAllowed: boolean;
+  expired: boolean;
+  approval: Approval | null;
+  // Owners and managers only.
+  revision?: number;
+  details?: ComplianceDetails;
+  panLast4?: string | null;
+  missing?: string[];
+  decisions?: Decision[];
+}
+
+export interface QueueEntry {
+  workspaceId: string;
+  name: string;
+  status: ComplianceStatus;
+  revision: number;
+  submittedAt: string | null;
+}
+
+export interface Submission {
+  workspaceId: string;
+  name: string;
+  isDemo: boolean;
+  status: ComplianceStatus;
+  revision: number;
+  details: ComplianceDetails;
+  pan: string | null;
+  expired: boolean;
+  missing: string[];
+  approvedUseCases: UseCase[] | null;
+  approvedNumbers: string | null;
+  validUntil: string | null;
+  decisions: Decision[];
+}
+
+export interface PreferenceCheck {
+  id: string;
+  phone: string;
+  result: 'clear' | 'blocked';
+  source: string;
+  checkedAt: string;
+}
+
+export interface Complaint {
+  id: string;
+  leadId: string | null;
+  phone: string | null;
+  description: string;
+  status: 'open' | 'resolved';
+  resolution: string | null;
+  receivedAt: string;
+}
+
+export interface Rate {
+  id: string;
+  component: string;
+  provider: string;
+  label: string;
+  currency: 'INR' | 'USD';
+  amountPerMinute: string;
+  pulseSeconds: number;
+  source: string;
+  verified: boolean;
+  retired: boolean;
+}
+
+export interface Tier {
+  id: string;
+  name: string;
+  pricePerMinute: string;
+  pricePulseSeconds: number;
+  usdInr: string | null;
+  rateIds: string[];
+}
+
+export interface Quote {
+  durationSeconds: number;
+  billedSeconds: number;
+  components: { component: string; provider: string; label: string; billedSeconds: number; cost: string }[];
+  cost: string;
+  revenue: string;
+  margin: string;
+  marginPercent: string | null;
+  costPerMinute: string;
+  breakEvenPerMinute: string;
+  targetPerMinute: string;
+  timesTarget: string;
+  warnings: string[];
+}

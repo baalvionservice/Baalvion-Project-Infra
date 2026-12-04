@@ -1,4 +1,4 @@
-import type { Channel, Stage } from './types';
+import type { Channel, ComplianceStatus, ScriptLanguage, Stage, UseCase } from './types';
 
 export const PRODUCT = 'Baalvion Sales';
 
@@ -49,6 +49,65 @@ export const BLOCKER_LABEL: Record<string, string> = {
   no_email: 'No email address',
   time_zone_unknown: 'Set the time zone for this foreign number',
   quiet_hours: 'Outside calling hours',
+  compliance_not_approved: 'Phone calls are not approved yet',
+  on_preference_register: 'On the do-not-disturb register',
+  preference_check_missing: 'No recent do-not-disturb check',
+};
+
+/** These do not stop a lead waiting in the queue; they are checked again when it is taken. */
+export const WAITABLE = ['quiet_hours', 'demo_workspace', 'compliance_not_approved', 'preference_check_missing'];
+
+export const COMPLIANCE_LABEL: Record<ComplianceStatus, string> = {
+  not_submitted: 'Not submitted',
+  documents_pending: 'Documents pending',
+  under_review: 'Under review',
+  approved: 'Approved',
+  rejected: 'Rejected',
+  suspended: 'Suspended',
+};
+
+export const USE_CASE_LABEL: Record<UseCase, string> = {
+  promotional: 'Promotional (sales and offers)',
+  service: 'Service (about something they asked for)',
+  transactional: 'Transactional (about a payment or order)',
+};
+
+export const SCRIPT_LANGUAGE_LABEL: Record<ScriptLanguage, string> = { hi: 'Hindi', mr: 'Marathi', en: 'English', hinglish: 'Hinglish' };
+
+export const DECISION_LABEL: Record<string, string> = {
+  approve: 'Approve',
+  request_documents: 'Ask for more documents',
+  reject: 'Reject',
+  suspend: 'Suspend',
+  lift_suspension: 'Lift the suspension',
+};
+
+export const DECIDED_LABEL: Record<string, string> = {
+  approve: 'Approved',
+  request_documents: 'Documents requested',
+  reject: 'Rejected',
+  suspend: 'Suspended',
+  lift_suspension: 'Suspension lifted',
+};
+
+export const COMPONENT_LABEL: Record<string, string> = {
+  telephony: 'Telephony',
+  voice_agent: 'Voice agent',
+  speech_to_text: 'Speech recognition',
+  text_to_speech: 'Voice generation',
+  language_model: 'Language model',
+  infrastructure: 'Infrastructure',
+  other: 'Other',
+};
+
+export const QUOTE_WARNING: Record<string, string> = {
+  unverified_rates: 'Some rates are not from a signed quote or invoice, so treat this as an estimate.',
+  retired_rates: 'This tier still uses a retired rate.',
+  no_telephony_rate: 'No telephony rate is included.',
+  no_voice_rate: 'No voice rate is included: add a voice agent, or both speech recognition and voice generation.',
+  no_language_model_rate: 'No language model rate is included. Confirm your voice provider covers it.',
+  no_infrastructure_rate: 'No infrastructure share is included.',
+  loses_money: 'At this price the call loses money.',
 };
 
 const IMPORT_NOTES: Record<string, string> = {

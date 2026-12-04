@@ -6,13 +6,10 @@ import { useCallback } from 'react';
 import { Loading } from '@/components/gate';
 import { Button, Field, Notice, PageHeader, Panel, StageTag } from '@/components/ui';
 import { api } from '@/lib/api';
-import { BLOCKER_LABEL, CHANNEL_LABEL, CHANNELS, formatDay, formatWhen, leadName, MOVES, STAGE_LABEL, stageReason } from '@/lib/text';
+import { BLOCKER_LABEL, CHANNEL_LABEL, CHANNELS, formatDay, formatWhen, leadName, MOVES, STAGE_LABEL, stageReason, WAITABLE } from '@/lib/text';
 import type { Channel, LeadDetail, Verdict } from '@/lib/types';
 import { useAction, useLoad } from '@/lib/useLoad';
 import { useWorkspace } from '@/lib/workspace';
-
-// These do not stop a lead waiting in the queue; they are checked again when it is taken.
-const WAITABLE = ['quiet_hours', 'demo_workspace'];
 
 export default function LeadPage() {
   const { leadId } = useParams<{ leadId: string }>();

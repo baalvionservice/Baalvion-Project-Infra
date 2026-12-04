@@ -81,7 +81,15 @@ function Accounts() {
           ))}
         </ul>
       )}
-      {isOperator && <NewAccount onCreated={reload} />}
+      {isOperator && (
+        <>
+          <p className="mt-10 flex flex-wrap gap-6">
+            <Link href="/platform/compliance" className="link">Compliance review</Link>
+            <Link href="/platform/costs" className="link">Costs and prices</Link>
+          </p>
+          <NewAccount onCreated={reload} />
+        </>
+      )}
     </main>
   );
 }

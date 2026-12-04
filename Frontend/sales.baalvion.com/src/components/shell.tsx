@@ -18,6 +18,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     { href: `${path}/calls`, label: 'Call desk' },
     ...(canManage ? [{ href: `${path}/import`, label: 'Import' }] : []),
     { href: `${path}/do-not-contact`, label: 'Do not contact' },
+    ...(canManage ? [{ href: `${path}/compliance`, label: 'Compliance' }] : []),
     { href: `${path}/settings`, label: 'Settings' },
   ];
   const isHere = (href: string) => (href === path ? current === href : current.startsWith(href));

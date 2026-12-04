@@ -5,8 +5,8 @@ import { useCallback, useState } from 'react';
 import { Loading } from '@/components/gate';
 import { Button, Field, Notice, PageHeader, Panel } from '@/components/ui';
 import { api } from '@/lib/api';
-import { CHANNEL_LABEL, CHANNELS, formatWhen } from '@/lib/text';
-import type { Channel, Task } from '@/lib/types';
+import { CHANNEL_LABEL, CHANNELS, COMPLIANCE_LABEL, formatWhen } from '@/lib/text';
+import type { Channel, Compliance, Task } from '@/lib/types';
 import { useAction, useLoad } from '@/lib/useLoad';
 import { useWorkspace } from '@/lib/workspace';
 
@@ -82,9 +82,12 @@ export default function CallDesk() {
   const { workspace, base, path } = useWorkspace();
   const load = useCallback(() => api<Task[]>(`${base}/outreach/tasks`), [base]);
   const { data, error, reload } = useLoad(load);
+  const loadRules = useCallback(() => api<Compliance>(`${base}/compliance`), [base]);
+  const rules = useLoad(loadRules).data;
   const { busy, error: claimError, run } = useAction();
   const [channel, setChannel] = useState<Channel>('voice');
   const [nothingDue, setNothingDue] = useState(false);
+  const callsBlocked = !workspace.isDemo && channel === 'voice' && rules !== null && !rules.callingAllowed;
 
   const take = () =>
     run(async () => {
@@ -106,12 +109,21 @@ export default function CallDesk() {
             <select aria-label="Channel" className="control w-40" value={channel} onChange={(e) => setChannel(e.target.value as Channel)}>
               {CHANNELS.map((c) => <option key={c} value={c}>{CHANNEL_LABEL[c]}</option>)}
             </select>
-            <Button tone="primary" busy={busy} disabled={workspace.isDemo} onClick={() => void take()}>Take next lead</Button>
+            <Button tone="primary" busy={busy} disabled={workspace.isDemo || callsBlocked || (channel === 'voice' && !rules)} onClick={() => void take()}>Take next lead</Button>
           </div>
         }
       />
       <div className="space-y-6">
         {workspace.isDemo && <Notice>Taking leads is switched off in the demo account.</Notice>}
+        {callsBlocked && (
+          <Notice tone="warn">
+            Phone calls are switched off until compliance is approved ({COMPLIANCE_LABEL[rules.status].toLowerCase()}{rules.expired ? ', expired' : ''}).{' '}
+            {workspace.role === 'sales' ? 'Ask your account owner.' : <Link href={`${path}/compliance`} className="underline underline-offset-4">Open compliance</Link>}
+          </Notice>
+        )}
+        {rules?.approval && channel === 'voice' && (
+          <p className="text-[13px] text-muted">Approved for {rules.approval.useCases.join(' and ')} calls. Permitted caller numbers: {rules.approval.numbers}.</p>
+        )}
         {claimError && <Notice tone="error">{claimError}</Notice>}
         {nothingDue && <Notice>Nothing is due on this channel right now.</Notice>}
         {error && <Notice tone="error">{error}</Notice>}
