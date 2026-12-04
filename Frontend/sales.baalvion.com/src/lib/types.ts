@@ -300,3 +300,9 @@ export interface CallDetail extends CallRecord {
   transcript: { speaker: string; text: string }[] | null;
   summary: string | null;
 }
+
+export interface VoiceStatus {
+  ready: boolean;
+  testNumbersOnly: boolean;
+  agents: { id: string; name: string; version: number }[];
+}

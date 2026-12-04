@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useState } from 'react';
+import { AgentDial } from '@/components/agentDial';
 import { Loading } from '@/components/gate';
 import { Button, Field, Notice, PageHeader, Panel } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -124,6 +125,7 @@ export default function CallDesk() {
         {rules?.approval && channel === 'voice' && (
           <p className="text-[13px] text-muted">Approved for {rules.approval.useCases.join(' and ')} calls. Permitted caller numbers: {rules.approval.numbers}.</p>
         )}
+        {channel === 'voice' && !workspace.isDemo && <AgentDial onDialled={reload} />}
         {claimError && <Notice tone="error">{claimError}</Notice>}
         {nothingDue && <Notice>Nothing is due on this channel right now.</Notice>}
         {error && <Notice tone="error">{error}</Notice>}
