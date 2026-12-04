@@ -15,7 +15,7 @@ import { CtaBand, CtaButtons, FeatureGrid, Section, SectionHeading, Steps } from
 export const metadata: Metadata = pageMetadata({
   title: 'Product overview: HS codes, screening and export documents',
   description:
-    'What Baalvion Trade does, feature by feature: HS code search and classification, OFAC, UN and EU party screening, shipment workspace and document storage, plus one-search answers, duty and landed-cost estimates, tracking and an API coming soon.',
+    'What Baalvion Trade does, feature by feature: HS code search and classification, OFAC, UN and EU party screening, shipment workspace and document storage and one search across all of them, plus duty and landed-cost estimates, tracking and an API coming soon.',
   path: '/platform',
   keywords: ['export compliance platform', 'HS code classification tool', 'party screening tool', 'export document management', 'shipment management for exporters'],
 });

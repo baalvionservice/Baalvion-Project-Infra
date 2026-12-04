@@ -94,8 +94,8 @@ export const FEATURES: Feature[] = [
     id: 'one-search',
     title: 'One-search trade answers',
     description:
-      'Type a product, a route and a counterparty and get everything on one screen: the code, duty and taxes, documents needed, restrictions and licences, trade-agreement savings and a sanctions check.',
-    status: 'coming',
+      'Type a product, a route and a buyer or supplier and see it all on one screen: likely HS codes from the full HS 2022 list, a sanctions check, restricted-goods rules and licences, the trade agreements that cover the route and the destination customs authority. Duty rates and document lists are being added.',
+    status: 'available',
     audiences: ['traders', 'brokers'],
   },
   {
@@ -299,7 +299,7 @@ export const FAQ: Faq[] = [
   {
     question: 'What can I do on Baalvion Trade today?',
     answer:
-      'In the beta you can search and classify HS codes, screen buyers, suppliers and other parties against the OFAC, UN and EU sanctions lists, keep each shipment’s parties, goods and documents in one shared record, and use the free country, port, customs-authority and trade-agreement guides. One-search answers, duty and landed-cost estimates, document generation, e-sign, live tracking and the API are being built for the full launch.',
+      'In the beta you can search and classify HS codes, screen buyers, suppliers and other parties against the OFAC, UN and EU sanctions lists, keep each shipment’s parties, goods and documents in one shared record, use one search to see a product’s code, sanctions check, restrictions and trade agreements for a route on one screen, and use the free country, port, customs-authority and trade-agreement guides. Duty and landed-cost estimates, route document lists, document generation, e-sign, live tracking and the API are being built for the full launch.',
   },
   {
     question: 'How much does Baalvion Trade cost?',
