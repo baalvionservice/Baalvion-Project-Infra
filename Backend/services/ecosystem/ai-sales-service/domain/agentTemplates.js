@@ -1,6 +1,6 @@
 'use strict';
 // Starting points for new agents. They describe how to behave and deliberately contain no
-// facts about any business: greetings, business details and prices are the customer's to write.
+// facts about any business: business details and prices are the customer's to write.
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6];
 const office = { startMinute: 600, endMinute: 1140, days: WEEKDAYS };
@@ -99,12 +99,37 @@ const TEMPLATES = {
     },
 };
 
+const ASSISTANT = 'Lakshmi';
+
+// People we ring are asked for their time; people who ring us are offered help.
+const GREETINGS = {
+    outbound: (business) => ({
+        hi: `नमस्ते, मैं लक्ष्मी बोल रही हूँ, ${business} की असिस्टेंट। क्या अभी बात करने का सही समय है?`,
+        en: `Hello, this is Lakshmi, the assistant at ${business}. Is this a good time to talk?`,
+        hinglish: `Namaste, main Lakshmi bol rahi hoon, ${business} ki assistant. Kya abhi baat karne ka sahi time hai?`,
+    }),
+    inbound: (business) => ({
+        hi: `नमस्ते, मैं लक्ष्मी, ${business} की असिस्टेंट। मैं आपकी क्या मदद कर सकती हूँ?`,
+        en: `Hello, this is Lakshmi, the assistant at ${business}. How can I help you?`,
+        hinglish: `Namaste, main Lakshmi, ${business} ki assistant. Main aapki kya help kar sakti hoon?`,
+    }),
+    both: (business) => ({
+        hi: `नमस्ते, मैं लक्ष्मी बोल रही हूँ, ${business} की असिस्टेंट।`,
+        en: `Hello, this is Lakshmi, the assistant at ${business}.`,
+        hinglish: `Namaste, main Lakshmi bol rahi hoon, ${business} ki assistant.`,
+    }),
+};
+
 const BLANK = {
-    languages: ['en'], greetings: {}, voiceStyle: '', personality: '', businessInfo: '', products: [], instructions: '',
+    assistantName: ASSISTANT, languages: ['hi', 'en', 'hinglish'], voiceStyle: '', personality: '', businessInfo: '', products: [], instructions: '',
     faqs: [], objections: [], qualification: [], bookingRules: '', escalationRules: '', transferNumber: '',
     hours: office, afterHoursMessage: '', restrictions: [],
 };
 
-const fromTemplate = (id) => structuredClone({ ...BLANK, ...TEMPLATES[id].config });
+function fromTemplate(id, businessName) {
+    const config = structuredClone({ ...BLANK, ...TEMPLATES[id].config });
+    config.greetings = GREETINGS[config.direction](businessName);
+    return config;
+}
 
 module.exports = { TEMPLATES, fromTemplate };

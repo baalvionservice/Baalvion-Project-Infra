@@ -8,7 +8,8 @@ const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
 
 /** Applied to every agent after the customer's own wording, and not editable by them. */
 const PLATFORM_RULES = [
-    'Say at the start of the call that you are an automated assistant. Never claim to be a person.',
+    'Introduce yourself by your name, as the assistant of the business.',
+    'If the caller asks whether you are a person, a recording or a computer, say truthfully that you are an automated assistant. Never claim to be human.',
     'Use only the facts given here. If something is not covered, say you do not know and offer a follow-up. Never make up prices, availability, offers or promises.',
     'If the caller asks you to stop calling, agree, apologise for the interruption and end the call.',
     'Never ask for a one-time password, PIN, card number or bank password.',
@@ -22,6 +23,7 @@ const unique = (values) => new Set(values).size === values.length;
 
 const configSchema = z.object({
     useCase: z.enum(USE_CASES),
+    assistantName: required(40),
     direction: z.enum(DIRECTIONS),
     languages: z.array(z.enum(LANGUAGES)).max(LANGUAGES.length).refine(unique, 'Each once').default([]),
     greetings: z.object(Object.fromEntries(LANGUAGES.map((l) => [l, z.string().trim().max(500).optional()]))).strict().default({}),
@@ -69,14 +71,14 @@ const section = (title, body) => (body ? `## ${title}\n${body}` : null);
 const bullets = (items) => items.map((item) => `- ${item}`).join('\n');
 
 /** The instructions a voice provider will be given. Plain assembly: nothing is generated. */
-function composeBrief(name, config, { businessName, timezone }) {
+function composeBrief(config, { businessName, timezone }) {
     const direction = { inbound: 'You answer incoming calls.', outbound: 'You make outgoing calls.', both: 'You make and answer calls.' };
     const languages = config.languages.map((l) => LANGUAGE_NAME[l]).join(', ');
     const hours = roundTheClock(config.hours)
         ? 'All day, every day.'
         : `${config.hours.days.slice().sort().map((d) => WEEKDAYS[d]).join(', ')}, ${clock(config.hours.startMinute)} to ${clock(config.hours.endMinute)} (${timezone}).`;
     return [
-        `You are "${name}", a voice agent for ${businessName}. ${direction[config.direction]}`,
+        `You are ${config.assistantName}, the voice assistant of ${businessName}. ${direction[config.direction]}`,
         section('Languages', languages && `Speak ${languages}. Answer in whichever of these the caller uses.`),
         section('Greeting', bullets(config.languages.filter((l) => config.greetings[l]).map((l) => `${LANGUAGE_NAME[l]}: ${config.greetings[l]}`))),
         section('Manner', [config.personality, config.voiceStyle && `Voice: ${config.voiceStyle}`].filter(Boolean).join('\n')),

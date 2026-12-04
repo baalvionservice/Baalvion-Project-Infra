@@ -47,7 +47,7 @@ const create = async (name = 'Asha', template = 'sales') => (await alice().post(
 const fill = (agent, extra = {}) => alice().put(`${url}/agents/${agent.id}`, {
     revision: agent.revision,
     name: agent.name,
-    config: { ...agent.config, greetings: { en: 'Hello from the test.' }, businessInfo: 'Invented business.', ...extra },
+    config: { ...agent.config, businessInfo: 'Invented business.', ...extra },
 });
 const publish = (agent) => alice().post(`${url}/agents/${agent.id}/publish`, { revision: agent.revision });
 
@@ -57,7 +57,8 @@ describe('setting up an agent', () => {
         expect(templates).toHaveLength(7);
         const agent = await create();
         expect(agent).toMatchObject({ status: 'draft', revision: 1, publishedVersion: null, useCaseApproved: false });
-        expect(agent.missing).toEqual(['A greeting in English', 'Information about the business']);
+        expect(agent.missing).toEqual(['Information about the business']);
+        expect(agent.config.greetings.en).toContain('Lakshmi');
         const early = await publish(agent);
         expect(early.status).toBe(400);
         expect(early.body.error.details.missing).toEqual(agent.missing);

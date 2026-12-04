@@ -248,6 +248,7 @@ export interface AgentSummary {
 
 export interface AgentConfig {
   useCase: UseCase;
+  assistantName: string;
   direction: Direction;
   languages: ScriptLanguage[];
   greetings: Partial<Record<ScriptLanguage, string>>;

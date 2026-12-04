@@ -124,11 +124,13 @@ not cover SMS, WhatsApp or email.
 An agent is a draft that owners and managers edit, plus numbered published copies. Calls must use a
 published copy, so each call can be traced to the exact wording it ran with.
 
-- Templates describe behaviour only. Greetings, business details and prices are left for the customer.
+- New agents are named Lakshmi and greet in Hindi, English and Hinglish; the name and wording can be
+  changed. Business details and prices are left for the customer.
 - Publishing needs a greeting for every chosen language, business information, instructions and
   handover rules; an agent that answers calls also needs an out-of-hours message.
 - The instructions are assembled from what was typed, followed by platform rules the customer cannot
-  edit: say it is an automated assistant, invent nothing, accept a request to stop, never ask for
+  edit: introduce itself by name as the assistant, admit to being automated when asked, never claim to
+  be human, invent nothing, accept a request to stop, never ask for
   passwords or card numbers, and hand over when asked.
 - No voice provider is connected, so nothing has been spoken by an agent. Quality in Hindi, Marathi
   and Hinglish is untested.

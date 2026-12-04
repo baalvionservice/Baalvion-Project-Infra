@@ -60,6 +60,9 @@ function Editor({ agent, message, onSaved }: { agent: Agent; message: string; on
 
         <Panel title="Languages and greetings">
           <div className="space-y-4 p-4">
+            <Field label="Assistant’s name" hint="Callers hear this name. If you change it, change the greetings too.">
+              <input required maxLength={40} value={config.assistantName} onChange={(e) => set('assistantName', e.target.value)} className="control sm:max-w-xs" />
+            </Field>
             <div className="flex flex-wrap gap-5">
               {LANGUAGES.map((l) => (
                 <label key={l} className="flex items-center gap-2">

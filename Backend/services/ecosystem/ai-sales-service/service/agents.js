@@ -46,7 +46,7 @@ async function view(client, workspace, row) {
         revision: row.revision,
         config: row.config,
         missing: rules.missingForPublish(row.config),
-        brief: rules.composeBrief(row.name, row.config, { businessName: workspace.name, timezone: workspace.timezone }),
+        brief: rules.composeBrief(row.config, { businessName: workspace.name, timezone: workspace.timezone }),
         // Publishing is allowed before approval; calling is not.
         useCaseApproved: approved.includes(row.config.useCase),
         versions,
@@ -89,7 +89,7 @@ const create = (workspace, actorId, { template, name }) => uniqueName(() => inWo
     const { rows: [made] } = await client.query(
         `INSERT INTO agents (tenant_id, name, template, config, created_by, updated_by)
          VALUES ($1, $2, $3, $4, $5, $5) RETURNING ${COLUMNS}`,
-        [workspace.id, name, template, fromTemplate(template), actorId],
+        [workspace.id, name, template, fromTemplate(template, workspace.name), actorId],
     );
     await record(client, workspace, actorId, 'created', made.id, { template });
     return view(client, workspace, made);
@@ -124,7 +124,7 @@ const publish = (workspace, actorId, agentId, { revision }) => inWorkspace(works
     const missing = rules.missingForPublish(row.config);
     if (missing.length) throw badRequest('Some details are still missing.', { missing });
     const version = (row.published_version ?? 0) + 1;
-    const brief = rules.composeBrief(row.name, row.config, { businessName: workspace.name, timezone: workspace.timezone });
+    const brief = rules.composeBrief(row.config, { businessName: workspace.name, timezone: workspace.timezone });
     await client.query(
         `INSERT INTO agent_versions (tenant_id, agent_id, version, name, config, brief, published_by)
          VALUES ($1, $2, $3, $4, $5, $6, $7)`,
