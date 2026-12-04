@@ -125,6 +125,11 @@ export async function login(email: string, password: string): Promise<string | n
   return null;
 }
 
+/** Asks the login service to email a reset link. It answers the same whether or not the account exists. */
+export async function requestPasswordReset(email: string) {
+  await send('/auth-bff/forgot-password', { method: 'POST', body: JSON.stringify({ email }) });
+}
+
 export async function verifyCode(challengeToken: string, code: string) {
   const data = await send('/auth-bff/mfa/challenge', { method: 'POST', body: JSON.stringify({ challengeToken, code }) });
   accessToken = data.accessToken;
