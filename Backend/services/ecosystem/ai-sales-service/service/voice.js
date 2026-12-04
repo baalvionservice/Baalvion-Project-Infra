@@ -69,7 +69,7 @@ const findByProviderCall = (providerCallId) => transaction({ 'app.provider_call'
 async function inboundCall(start, now) {
     const to = normalizePhone(start.to);
     if (!to.ok) return null;
-    const { rows: [line] } = await transaction({}, (client) => client.query(
+    const { rows: [line] } = await transaction({ 'app.dialled_number': to.e164 }, (client) => client.query(
         'SELECT tenant_id, agent_id FROM inbound_lines WHERE phone_e164 = $1 AND removed_at IS NULL', [to.e164],
     ));
     if (!line) return null;
@@ -151,6 +151,9 @@ async function elevenLabsCallback(rawBody, signature, now = new Date()) {
     return { ignored: false };
 }
 
+/** Only for routes that have already required platform staff. */
+const numberOffice = (fn) => transaction({ 'app.number_office': 'on' }, fn);
+
 const platform = {
     status() {
         const config = readVoiceConfig();
@@ -160,7 +163,7 @@ const platform = {
         };
     },
 
-    lines: () => transaction({}, async (client) => (await client.query(
+    lines: () => numberOffice(async (client) => (await client.query(
         `SELECT id, phone_e164 AS phone, tenant_id AS "workspaceId", agent_id AS "agentId", created_at AS "addedAt"
          FROM inbound_lines WHERE removed_at IS NULL ORDER BY created_at DESC`,
     )).rows),
@@ -177,7 +180,7 @@ const platform = {
         if (!parsed.ok) throw badRequest('That is not a usable phone number.');
         const workspace = await workspaces.load(workspaceId);
         await inWorkspace(workspace.id, (client) => calls.answeringAgent(client, workspace.id, agentId));
-        const { rows } = await transaction({}, (client) => client.query(
+        const { rows } = await numberOffice((client) => client.query(
             `INSERT INTO inbound_lines (phone_e164, tenant_id, agent_id, created_by) VALUES ($1, $2, $3, $4)
              ON CONFLICT (phone_e164) WHERE removed_at IS NULL DO NOTHING
              RETURNING id, phone_e164 AS phone, tenant_id AS "workspaceId", agent_id AS "agentId"`,
@@ -188,7 +191,7 @@ const platform = {
     },
 
     async removeLine(actorId, id) {
-        const { rowCount } = await transaction({}, (client) => client.query(
+        const { rowCount } = await numberOffice((client) => client.query(
             'UPDATE inbound_lines SET removed_at = now(), removed_by = $2 WHERE id = $1 AND removed_at IS NULL', [id, actorId],
         ));
         if (!rowCount) throw notFound('Number');

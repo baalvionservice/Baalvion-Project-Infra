@@ -1,6 +1,6 @@
 'use strict';
 const { createHash, randomBytes, randomUUID } = require('node:crypto');
-const { transaction } = require('../db');
+const { inWorkspace, transaction } = require('../db');
 const { COUNTRIES } = require('../domain/market');
 const { conflict, notFound } = require('../utils/errors');
 const workspaces = require('./workspaces');
@@ -31,6 +31,7 @@ async function insert(client, actorId, fields) {
 const PENDING = 'accepted_at IS NULL AND revoked_at IS NULL AND expires_at > now()';
 
 async function open(client, token, { lock = false } = {}) {
+    await client.query('SELECT set_config($1, $2, true)', ['app.invite_token', hashOf(token)]);
     const { rows: [row] } = await client.query(
         `SELECT * FROM invitations WHERE token_hash = $1 AND ${PENDING}${lock ? ' FOR UPDATE' : ''}`,
         [hashOf(token)],
@@ -130,7 +131,7 @@ const accept = (token, person) => transaction({}, async (client) => {
 });
 
 const memberInvites = {
-    list: (tenantId) => transaction({}, async (client) => (await client.query(
+    list: (tenantId) => inWorkspace(tenantId, async (client) => (await client.query(
         `SELECT id, role, created_at AS "createdAt", expires_at AS "expiresAt" FROM invitations
          WHERE tenant_id = $1 AND kind = 'member' AND ${PENDING} ORDER BY created_at DESC`,
         [tenantId],
