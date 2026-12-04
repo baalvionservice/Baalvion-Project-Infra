@@ -9,7 +9,13 @@ import { useWorkspace } from '@/lib/workspace';
 import { addDays, longDay, todayIn } from './time';
 
 /** "I am not free that day", in one step, for one person's calendar or for everyone. */
-export function Away({ calendars, onDone }: { calendars: DayBook['calendars']; onDone: (day: string) => Promise<void> }) {
+interface Props {
+  calendars: DayBook['calendars'];
+  label: string;
+  onDone: (day: string) => Promise<void>;
+}
+
+export function Away({ calendars, label, onDone }: Props) {
   const { workspace, base } = useWorkspace();
   const { busy, error, run } = useAction();
   const today = todayIn(workspace.timezone);
@@ -37,7 +43,7 @@ export function Away({ calendars, onDone }: { calendars: DayBook['calendars']; o
   if (!open) {
     return (
       <div className="flex flex-wrap items-center gap-3">
-        <Button tone="primary" onClick={() => { setOpen(true); setDone(''); }}>I’m not free on a day</Button>
+        <Button tone="primary" onClick={() => { setOpen(true); setDone(''); }}>{label}</Button>
         {done && <Notice>{done}</Notice>}
       </div>
     );

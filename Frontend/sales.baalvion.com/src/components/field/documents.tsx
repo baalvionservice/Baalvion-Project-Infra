@@ -1,14 +1,14 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { CLINIC_OUTLINE, Editor, type Draft, type Fields } from '@/components/knowledge/editor';
+import { Editor, OUTLINES, type Draft, type Fields } from '@/components/knowledge/editor';
 import { Button, Notice, Panel } from '@/components/ui';
 import { api } from '@/lib/api';
+import { kindOf } from '@/lib/sector';
 import type { Customer, PreparedDocument, PreparedEntry } from '@/lib/types';
 import { useAction, useLoad } from '@/lib/useLoad';
 
 const NEW: Draft = { title: '', format: 'text', content: '' };
-const MEDICAL = ['dental', 'healthcare'];
 
 function Row({ entry, url, onEdit, onChanged }: { entry: PreparedEntry; url: string; onEdit: (draft: Draft) => void; onChanged: () => Promise<void> }) {
   const { busy, error, run } = useAction();
@@ -48,6 +48,7 @@ export function Documents({ customer }: { customer: Customer }) {
   const url = `/sales/customers/${customer.id}/documents`;
   const { data, error, reload } = useLoad(useCallback(() => api<PreparedEntry[]>(url), [url]));
   const [draft, setDraft] = useState<Draft | null>(null);
+  const outline = OUTLINES[kindOf(customer)];
 
   async function save(fields: Fields) {
     await api(`${url}${draft!.id ? `/${draft!.id}` : ''}`, { method: draft!.id ? 'PUT' : 'POST', body: fields });
@@ -66,9 +67,7 @@ export function Documents({ customer }: { customer: Customer }) {
         {data && !draft && (
           <div className="flex flex-wrap gap-2 p-5">
             <Button tone="primary" onClick={() => setDraft(NEW)}>Add text or a file</Button>
-            {MEDICAL.includes(customer.industry) && (
-              <Button onClick={() => setDraft({ ...NEW, title: 'About our clinic', content: CLINIC_OUTLINE })}>Start from a clinic outline</Button>
-            )}
+            {outline && <Button onClick={() => setDraft({ ...NEW, title: outline.title, content: outline.content })}>{outline.button}</Button>}
           </div>
         )}
       </Panel>

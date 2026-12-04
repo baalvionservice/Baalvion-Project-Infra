@@ -4,7 +4,7 @@ import { cx } from '@baalvion/design';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
-import { isClinic } from '@/lib/sector';
+import { kindOf } from '@/lib/sector';
 import { PRODUCT } from '@/lib/text';
 import { useWorkspace } from '@/lib/workspace';
 
@@ -14,18 +14,22 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const current = usePathname();
 
   const link = (part: string, label: string) => ({ href: part ? `${path}/${part}` : path, label });
-  const clinic = isClinic(workspace);
-  const daily = clinic
-    ? [link('', 'Today'), link('appointments', 'Appointments'), link('messages', 'Messages'), link('records', 'Calls'), link('knowledge', 'Clinic information'), link('report', 'Daily report')]
-    : [link('', 'Today'), link('report', 'Daily report'), link('appointments', 'Appointments'), link('messages', 'Messages'), link('knowledge', 'Knowledge'), link('leads', 'Leads'), link('calls', 'Call desk'), link('records', 'Call records')];
+  const kind = kindOf(workspace);
+  // The pages used every day, in the order that kind of business reaches for them.
+  const daily = {
+    clinic: [link('', 'Today'), link('appointments', 'Appointments'), link('messages', 'Messages'), link('records', 'Calls'), link('knowledge', 'Clinic information'), link('report', 'Daily report')],
+    property: [link('', 'Today'), link('leads', 'Leads'), link('appointments', 'Site visits'), link('calls', 'Call desk'), link('messages', 'Messages'), link('records', 'Calls'), link('knowledge', 'Project information'), link('report', 'Daily report')],
+    general: [link('', 'Today'), link('report', 'Daily report'), link('appointments', 'Appointments'), link('messages', 'Messages'), link('knowledge', 'Knowledge'), link('leads', 'Leads'), link('calls', 'Call desk'), link('records', 'Call records')],
+  }[kind];
   const rest = [
-    ...(clinic ? [link('leads', 'Leads'), link('calls', 'Call desk')] : []),
+    ...(kind === 'clinic' ? [link('leads', 'Leads'), link('calls', 'Call desk')] : []),
     ...(canManage ? [link('agents', 'Agents'), link('import', 'Import')] : []),
     link('do-not-contact', 'Do not contact'),
     ...(canManage ? [link('compliance', 'Compliance')] : []),
     link('settings', 'Settings'),
   ];
-  const links = clinic ? daily : [...daily, ...rest];
+  const tucked = kind !== 'general';
+  const links = tucked ? daily : [...daily, ...rest];
   const isHere = (href: string) => (href === path ? current === href : current.startsWith(href));
 
   const item = (entry: { href: string; label: string }) => (
@@ -51,7 +55,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
         <nav aria-label="Main" className="flex flex-wrap gap-1 px-2 pb-3 lg:block">
           {links.map(item)}
-          {clinic && (
+          {tucked && (
             // Opens by itself when the page being read is inside it.
             <details key={String(rest.some((l) => isHere(l.href)))} open={rest.some((l) => isHere(l.href))} className="w-full lg:mt-3 lg:border-t lg:border-line lg:pt-2">
               <summary className="cursor-pointer rounded-md px-3 py-2 text-muted hover:text-ink">Set-up and more</summary>

@@ -1,4 +1,15 @@
 import type { Workspace } from './types';
 
-/** Dentists, clinics and hospitals see their day in patients rather than in leads. */
-export const isClinic = (workspace: Workspace) => workspace.industry === 'dental' || workspace.industry === 'healthcare';
+export type Kind = 'clinic' | 'property' | 'general';
+
+/** Which first page and which words an account gets. */
+export function kindOf({ industry }: Pick<Workspace, 'industry'>): Kind {
+  if (industry === 'dental' || industry === 'healthcare') return 'clinic';
+  return industry === 'real_estate' ? 'property' : 'general';
+}
+
+export const AWAY: Record<Kind, string> = {
+  clinic: 'I’m not free on a day',
+  property: 'We can’t take visitors on a day',
+  general: 'I’m not free on a day',
+};

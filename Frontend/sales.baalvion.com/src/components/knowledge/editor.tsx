@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Button, Field, Notice, Panel } from '@/components/ui';
+import type { Kind } from '@/lib/sector';
 import type { KnowledgeDocument } from '@/lib/types';
 import { useAction } from '@/lib/useLoad';
 
@@ -29,6 +30,34 @@ export const CLINIC_OUTLINE = `# Timings
 # Before and after a visit
 
 `;
+
+export const PROPERTY_OUTLINE = `# Project and location
+
+
+# Flat types and sizes
+
+
+# Prices and payment plan
+
+
+# Registration number and possession
+
+
+# Amenities
+
+
+# Site visits: timings and how to reach
+
+
+# Home loans and documents
+
+`;
+
+/** A starting set of headings for the kinds of business that have one. */
+export const OUTLINES: Partial<Record<Kind, { button: string; title: string; content: string }>> = {
+  clinic: { button: 'Start from a clinic outline', title: 'About our clinic', content: CLINIC_OUTLINE },
+  property: { button: 'Start from a project outline', title: 'About our project', content: PROPERTY_OUTLINE },
+};
 
 export type Draft = Pick<KnowledgeDocument, 'title' | 'format' | 'content'> & { id?: string; revision?: number };
 

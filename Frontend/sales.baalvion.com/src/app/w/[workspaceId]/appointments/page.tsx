@@ -9,6 +9,7 @@ import { Waiting } from '@/components/book/waiting';
 import { Loading } from '@/components/gate';
 import { Button, Notice, PageHeader } from '@/components/ui';
 import { api } from '@/lib/api';
+import { AWAY, kindOf } from '@/lib/sector';
 import type { DayBook } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
 import { useWorkspace } from '@/lib/workspace';
@@ -16,6 +17,7 @@ import { useWorkspace } from '@/lib/workspace';
 export default function Appointments() {
   const { workspace, base, path, canManage } = useWorkspace();
   const today = todayIn(workspace.timezone);
+  const kind = kindOf(workspace);
   const [day, setDay] = useState(today);
   const { data, error, reload } = useLoad(useCallback(() => api<DayBook>(`${base}/appointments?day=${day}`), [base, day]));
   const shown = data?.day === day ? data : null;
@@ -23,7 +25,7 @@ export default function Appointments() {
   return (
     <>
       <PageHeader
-        title="Appointments"
+        title={kind === 'property' ? 'Site visits' : 'Appointments'}
         note={`${day === today ? 'Today, ' : ''}${longDay(day)}`}
         actions={canManage && <Link href={`${path}/appointments/calendars`} className="link">Calendars and working hours</Link>}
       />
@@ -38,7 +40,7 @@ export default function Appointments() {
       {shown && (
         <div className="space-y-6">
           {canManage && shown.calendars.length > 0 && (
-            <Away calendars={shown.calendars} onDone={async (closed) => { if (closed === day) await reload(); else setDay(closed); }} />
+            <Away label={AWAY[kind]} calendars={shown.calendars} onDone={async (closed) => { if (closed === day) await reload(); else setDay(closed); }} />
           )}
           {shown.needsNewTime.length > 0 && <Waiting appointments={shown.needsNewTime} day={day} onChanged={reload} />}
           {shown.calendars.length === 0 ? (

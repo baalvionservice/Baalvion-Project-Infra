@@ -3,9 +3,10 @@
 import { useCallback, useState } from 'react';
 import { Loading } from '@/components/gate';
 import { Ask } from '@/components/knowledge/ask';
-import { CLINIC_OUTLINE, Editor, type Draft as Written, type Fields } from '@/components/knowledge/editor';
+import { Editor, OUTLINES, type Draft as Written, type Fields } from '@/components/knowledge/editor';
 import { Button, Empty, Notice, PageHeader, Panel } from '@/components/ui';
 import { api } from '@/lib/api';
+import { kindOf } from '@/lib/sector';
 import { formatDay } from '@/lib/text';
 import type { KnowledgeDocument, KnowledgeEntry, Library } from '@/lib/types';
 import { useAction, useLoad } from '@/lib/useLoad';
@@ -62,7 +63,9 @@ function reach({ call, documents }: Library) {
 }
 
 export default function Knowledge() {
-  const { base, canManage } = useWorkspace();
+  const { workspace, base, canManage } = useWorkspace();
+  // Accounts with no sector recorded keep the clinic outline they have always had.
+  const outline = workspace.industry ? OUTLINES[kindOf(workspace)] : OUTLINES.clinic;
   const { data, error, reload } = useLoad(useCallback(() => api<Library>(`${base}/knowledge`), [base]));
   const [draft, setDraft] = useState<Draft | null>(null);
 
@@ -88,7 +91,7 @@ export default function Knowledge() {
             {canManage && !draft && (
               <div className="flex flex-wrap gap-2 border-t border-line p-5">
                 <Button tone="primary" onClick={() => setDraft(NEW)}>Add text or a file</Button>
-                <Button onClick={() => setDraft({ ...NEW, title: 'About our clinic', content: CLINIC_OUTLINE })}>Start from a clinic outline</Button>
+                {outline && <Button onClick={() => setDraft({ ...NEW, title: outline.title, content: outline.content })}>{outline.button}</Button>}
               </div>
             )}
           </Panel>

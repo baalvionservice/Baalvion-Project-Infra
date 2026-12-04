@@ -7,6 +7,7 @@ import { Loading } from '@/components/gate';
 import { NeedsYou } from '@/components/report/attention';
 import { Button, Empty, Figures, Notice, PageHeader, Panel } from '@/components/ui';
 import { api } from '@/lib/api';
+import { kindOf, type Kind } from '@/lib/sector';
 import { CALL_STATUS_LABEL } from '@/lib/text';
 import type { DayReport } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
@@ -14,11 +15,11 @@ import { useWorkspace } from '@/lib/workspace';
 
 const minutes = (seconds: number) => (seconds === 0 ? '0' : String(Math.ceil(seconds / 60)));
 
-function figures({ totals, booked, acted }: DayReport) {
+function figures({ totals, booked, acted }: DayReport, kind: Kind) {
   return [
     { label: 'Calls that came in', value: totals.incoming, note: `${totals.incomingAnswered} answered by the assistant` },
     { label: 'Calls the assistant made', value: totals.outgoing, note: `${totals.outgoingAnswered} answered` },
-    { label: 'Appointments booked', value: booked.byAssistant + booked.byStaff, note: `${booked.byAssistant} by the assistant, ${booked.byStaff} by staff` },
+    { label: kind === 'property' ? 'Site visits booked' : 'Appointments booked', value: booked.byAssistant + booked.byStaff, note: `${booked.byAssistant} by the assistant, ${booked.byStaff} by staff` },
     { label: 'Minutes talked', value: minutes(totals.talkSeconds), note: totals.unmeasured ? `${totals.unmeasured} calls had no measured length` : 'By the assistant' },
     { label: 'Moved on a call', value: acted.moved },
     { label: 'Cancelled on a call', value: acted.cancelled },
@@ -49,7 +50,7 @@ export default function Report() {
       {report && (
         <div className="space-y-6">
           <NeedsYou attention={report.attention} />
-          <Figures items={figures(report)} />
+          <Figures items={figures(report, kindOf(workspace))} />
           <div className="grid items-start gap-6 xl:grid-cols-2">
             <Panel title="Questions nobody had written an answer to" note={`Asked in the ${report.unansweredDays} days up to this one`}>
               {report.unanswered.length === 0 ? <Empty>None recorded.</Empty> : (
