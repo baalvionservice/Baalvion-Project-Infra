@@ -13,34 +13,12 @@ const imports = require('../service/imports');
 const outreach = require('../service/outreach');
 const suppressions = require('../service/suppressions');
 const { STAGES } = require('../domain/stages');
-const { badRequest, notFound } = require('../utils/errors');
+const { smallBody, parse, handle, uuidParam, me } = require('./http');
 
 const router = express.Router();
-const smallBody = express.json({ limit: '32kb' });
 // A CSV travels inside JSON, where escaping makes it somewhat larger than the file.
 const fileBody = express.json({ limit: config.limits.importMaxBytes * 2 });
 
-// Postgres cannot store a null character. A UTF-16 spreadsheet export is full of them.
-const hasNull = (value) => (typeof value === 'string'
-    ? value.includes('\u0000')
-    : value !== null && typeof value === 'object' && Object.values(value).some(hasNull));
-
-function parse(schema, value) {
-    if (hasNull(value)) throw badRequest('The text contains null characters. If this is a file, save it as "CSV UTF-8" and upload it again.');
-    const result = schema.safeParse(value);
-    if (result.success) return result.data;
-    throw badRequest('Check the highlighted fields.', result.error.issues.map((i) => ({ field: i.path.join('.'), message: i.message })));
-}
-
-const handle = (fn, status = 200) => async (req, res, next) => {
-    try {
-        res.status(status).json({ success: true, data: await fn(req) });
-    } catch (err) {
-        next(err);
-    }
-};
-
-const uuidParam = (what) => (req, res, next, value) => (UUID.test(value) ? next() : next(notFound(what)));
 router.param('leadId', uuidParam('Lead'));
 router.param('importId', uuidParam('Import'));
 router.param('attemptId', uuidParam('Contact attempt'));
@@ -112,8 +90,6 @@ router.use(limit({ limit: config.limits.requestsPerMinute * 20, skipSuccessfulRe
 router.use(requireAuth);
 router.use(limit({ limit: config.limits.requestsPerMinute, keyGenerator: (req) => `user:${req.auth.userId}` }));
 
-const me = (req) => String(req.auth.userId);
-
 router.get('/workspaces', handle((req) => workspaces.listFor(me(req))));
 router.post('/workspaces', requireOperator, smallBody,
     handle((req) => workspaces.create(me(req), parse(schemas.workspace, req.body)), 201));
@@ -178,5 +154,7 @@ router.post('/platform/suppressions', requireOperator, smallBody,
     handle((req) => suppressions.platform.add(me(req), parse(schemas.suppression, req.body)), 201));
 router.post('/platform/suppressions/:suppressionId/remove', requireOperator, smallBody,
     handle((req) => suppressions.platform.remove(me(req), req.params.suppressionId, parse(schemas.removal, req.body))));
+
+router.use(require('./compliance'));
 
 module.exports = router;

@@ -9,6 +9,7 @@ const outreach = require('../../service/outreach');
 const leads = require('../../service/leads');
 const suppressions = require('../../service/suppressions');
 const imports = require('../../service/imports');
+const { approve } = require('../../testing/approve');
 
 const SCHEMA = process.env.DB_SCHEMA;
 const issuer = createAuthServer({ claimStyle: 'canonical', keysDir: null });
@@ -37,6 +38,7 @@ beforeEach(async () => {
     counter += 1;
     const made = await workspaces.create('op', { name: `Developer ${counter}`, ownerUserId: 'alice' });
     ws = await workspaces.membership(made.id, 'alice');
+    await approve(ws);
 });
 
 afterAll(async () => {

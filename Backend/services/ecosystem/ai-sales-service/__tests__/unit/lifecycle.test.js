@@ -79,7 +79,8 @@ describe('contact gate', () => {
     };
     const lead = { stage: 'eligible', phone: '+919876543210', email: null };
     const ask = (over = {}) => evaluate({
-        workspace, lead, channel: 'voice', consent: consentOf(['voice', 'granted']), suppressed: false, now: at('12:00'), ...over,
+        workspace, lead, channel: 'voice', consent: consentOf(['voice', 'granted']), suppressed: false,
+        compliance: { approved: true, preference: 'ok' }, now: at('12:00'), ...over,
     });
 
     test('allows a consented lead in calling hours', () => {
@@ -93,6 +94,13 @@ describe('contact gate', () => {
         });
         expect(verdict.blockers).toEqual(['demo_workspace', 'on_do_not_contact_list', 'duplicate_not_reviewed', 'no_consent', 'quiet_hours']);
         expect(verdict.nextAllowedAt).toEqual(at('10:00', '10'));
+    });
+
+    test('refuses a phone call without compliance approval, including when nothing is known', () => {
+        expect(ask({ compliance: undefined }).blockers).toEqual(['compliance_not_approved']);
+        expect(ask({ compliance: { approved: false, preference: 'ok' } }).allowed).toBe(false);
+        expect(ask({ compliance: { approved: true, preference: 'blocked' } }).blockers).toEqual(['on_preference_register']);
+        expect(ask({ compliance: { approved: true, preference: 'missing' } }).blockers).toEqual(['preference_check_missing']);
     });
 
     test('consent for one channel is not consent for another', () => {

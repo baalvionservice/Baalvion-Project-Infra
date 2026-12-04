@@ -9,6 +9,7 @@ const { privateKey, publicKey } = generateKeyPairSync('rsa', {
 });
 
 process.env.NODE_ENV = 'test';
+process.env.AI_SALES_DATA_KEY = require('node:crypto').randomBytes(32).toString('hex');
 process.env.JWT_PRIVATE_KEY = privateKey;
 process.env.JWT_PUBLIC_KEY = publicKey;
 process.env.JWT_ISSUER = 'baalvion-auth';

@@ -8,11 +8,14 @@ const { lockWorkspace } = require('./lock');
 const lifecycle = require('./lifecycle');
 const suppressions = require('./suppressions');
 const leads = require('./leads');
+const compliance = require('./compliance');
 
 const LEASE_MINUTES = 15;
 const STOP_OUTCOMES = ['opted_out', 'invalid_contact'];
 // Blockers that do not stop a lead waiting in the queue; they are checked again at claim time.
-const WAITABLE = ['quiet_hours', 'demo_workspace'];
+const WAITABLE = ['quiet_hours', 'demo_workspace', 'compliance_not_approved', 'preference_check_missing'];
+// A due task blocked only by these is left in the queue rather than cancelled.
+const DEFERRABLE = ['quiet_hours', 'preference_check_missing'];
 
 const SYSTEM = 'system';
 const addMinutes = (date, minutes) => new Date(date.getTime() + minutes * 60_000);
@@ -30,6 +33,7 @@ async function check(client, workspace, lead, channel, now) {
         now,
         consent: await lifecycle.effectiveConsent(client, workspace.id, lead),
         suppressed: await lifecycle.isSuppressed(client, workspace.id, lead),
+        compliance: channel === 'voice' ? await compliance.phoneState(client, workspace, lead.phone, now) : null,
     });
 }
 
@@ -100,15 +104,20 @@ async function expireLeases(client, workspace, now) {
  * Hands out the next lead that may be contacted now. Every rule is checked again here,
  * because consent and the do-not-contact lists may have changed since it was queued.
  */
-const claim = (workspace, actorId, { channel = null } = {}, now = new Date()) => {
+const claim = async (workspace, actorId, { channel = null } = {}, now = new Date()) => {
     if (workspace.isDemo) throw conflict('This is a demo workspace with invented contacts. It never contacts anyone.');
-    return locked(workspace, async (client, tenantId) => {
+    const result = await locked(workspace, async (client, tenantId) => {
         await expireLeases(client, workspace, now);
+        const mayRing = await compliance.callingAllowed(client, workspace, now);
+        // Returned rather than thrown, so that expired claims above stay recorded.
+        if (!mayRing && channel === 'voice') return { refused: true };
+        const skipped = [];
         for (;;) {
             const { rows } = await client.query(
                 `SELECT * FROM outreach_tasks WHERE tenant_id = $1 AND status = 'waiting' AND not_before <= $2
-                   AND ($3::text IS NULL OR channel = $3) ORDER BY not_before, created_at, id LIMIT 1`,
-                [tenantId, now, channel],
+                   AND ($3::text IS NULL OR channel = $3) AND ($4::boolean OR channel <> 'voice')
+                   AND id <> ALL($5::uuid[]) ORDER BY not_before, created_at, id LIMIT 1`,
+                [tenantId, now, channel, mayRing, skipped],
             );
             const task = rows[0];
             if (!task) return null;
@@ -135,11 +144,14 @@ const claim = (workspace, actorId, { channel = null } = {}, now = new Date()) =>
                 };
             }
 
-            if (verdict.blockers.length === 1 && verdict.blockers[0] === 'quiet_hours') {
-                await client.query(
-                    'UPDATE outreach_tasks SET not_before = $3 WHERE tenant_id = $1 AND id = $2',
-                    [tenantId, task.id, verdict.nextAllowedAt],
-                );
+            if (verdict.blockers.every((b) => DEFERRABLE.includes(b))) {
+                if (verdict.blockers.includes('preference_check_missing')) skipped.push(task.id);
+                else {
+                    await client.query(
+                        'UPDATE outreach_tasks SET not_before = $3 WHERE tenant_id = $1 AND id = $2',
+                        [tenantId, task.id, verdict.nextAllowedAt],
+                    );
+                }
                 continue;
             }
             const reason = `blocked: ${verdict.blockers.filter((b) => b !== 'quiet_hours').join(', ')}`;
@@ -150,6 +162,10 @@ const claim = (workspace, actorId, { channel = null } = {}, now = new Date()) =>
             }
         }
     });
+    if (result?.refused) {
+        throw conflict('Phone calls are switched off until compliance is approved.', { blockers: ['compliance_not_approved'] });
+    }
+    return result;
 };
 
 /** "Stop" and "wrong number" take effect whenever they arrive. */

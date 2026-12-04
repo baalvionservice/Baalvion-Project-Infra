@@ -28,6 +28,8 @@ module.exports = {
         audience: process.env.JWT_AUDIENCE || 'baalvion-platform',
         jwksUri: process.env.BAALVION_JWKS_URI || process.env.JWKS_URI || undefined,
     },
+    // 64 hex characters. Encrypts sensitive company numbers; losing it makes them unreadable.
+    dataKey: isProd ? requireEnv('AI_SALES_DATA_KEY') : process.env.AI_SALES_DATA_KEY || '',
     // Platform staff who may open a new customer workspace. Deliberately an exact match:
     // `owner` is handed to everyone who signs up.
     operatorRoles: ['super_admin', 'platform_admin'],

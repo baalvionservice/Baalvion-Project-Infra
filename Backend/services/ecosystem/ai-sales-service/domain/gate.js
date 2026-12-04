@@ -18,7 +18,7 @@ function timeZoneFor(workspace, lead, channel) {
  * The single answer to "may this person be contacted on this channel right now?".
  * Anything that sends or dials must ask here first.
  */
-function evaluate({ workspace, lead, channel, consent, suppressed, now }) {
+function evaluate({ workspace, lead, channel, consent, suppressed, compliance, now }) {
     const blockers = [];
     if (workspace.isDemo) blockers.push('demo_workspace');
     if (suppressed) blockers.push('on_do_not_contact_list');
@@ -29,6 +29,13 @@ function evaluate({ workspace, lead, channel, consent, suppressed, now }) {
     if (consent[channel].status === 'withdrawn') blockers.push('opted_out');
     if (PHONE_CHANNELS.includes(channel) ? !lead.phone : !lead.email) {
         blockers.push(PHONE_CHANNELS.includes(channel) ? 'no_phone' : 'no_email');
+    }
+
+    // Missing information counts as not approved.
+    if (channel === 'voice' && !workspace.isDemo) {
+        if (!compliance?.approved) blockers.push('compliance_not_approved');
+        if (compliance?.preference === 'blocked') blockers.push('on_preference_register');
+        if (compliance?.preference === 'missing') blockers.push('preference_check_missing');
     }
 
     let nextAllowedAt = null;
