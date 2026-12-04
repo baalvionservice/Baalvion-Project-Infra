@@ -375,3 +375,29 @@ export interface DayBook {
   calendars: { id: string; name: string; dayOff: string | null; free: string[]; appointments: Appointment[] }[];
   needsNewTime: Appointment[];
 }
+
+export interface KnowledgeEntry {
+  id: string;
+  title: string;
+  format: 'text' | 'table';
+  inUse: boolean;
+  characters: number;
+  updatedAt: string;
+}
+
+export interface Library {
+  documents: KnowledgeEntry[];
+  call: { included: number; left: number };
+}
+
+export interface KnowledgeDocument extends Omit<KnowledgeEntry, 'characters'> {
+  content: string;
+  revision: number;
+}
+
+export interface Passage {
+  documentId: string;
+  title: string;
+  heading: string;
+  text: string;
+}

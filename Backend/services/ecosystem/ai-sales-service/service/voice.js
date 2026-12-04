@@ -9,6 +9,7 @@ const { UUID } = require('../middleware/auth');
 const workspaces = require('./workspaces');
 const outreach = require('./outreach');
 const calls = require('./calls');
+const knowledge = require('./knowledge');
 const subscriptions = require('./subscriptions');
 
 const unavailable = (message) => new AppError('VOICE_UNAVAILABLE', message, 503);
@@ -93,11 +94,13 @@ async function openStream(start, clock = () => new Date()) {
     const now = clock();
     const local = new Intl.DateTimeFormat('en-IN', { timeZone: workspace.timezone, dateStyle: 'full', timeStyle: 'short' }).format(now);
     const language = script.config.languages[0];
+    // Read now, so a price corrected this morning is what callers hear this morning.
+    const library = await knowledge.callSection(workspace);
     const apply = (suffix, event) => calls.applyEvent(workspace, callId, { eventId: `stream-${suffix}`, at: clock(), ...event }, clock());
 
     return {
         context: {
-            brief: `${script.brief}\n\n## Now\nIt is ${local} (${workspace.timezone}).`,
+            brief: [script.brief, library, `## Now\nIt is ${local} (${workspace.timezone}).`].filter(Boolean).join('\n\n'),
             greeting: script.config.greetings[language],
             language,
             variables: { workspace_id: workspace.id, call_id: callId },

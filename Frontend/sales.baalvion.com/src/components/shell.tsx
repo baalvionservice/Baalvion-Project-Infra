@@ -15,6 +15,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const links = [
     { href: path, label: 'Today' },
     { href: `${path}/appointments`, label: 'Appointments' },
+    { href: `${path}/knowledge`, label: 'Knowledge' },
     { href: `${path}/leads`, label: 'Leads' },
     { href: `${path}/calls`, label: 'Call desk' },
     { href: `${path}/records`, label: 'Call records' },

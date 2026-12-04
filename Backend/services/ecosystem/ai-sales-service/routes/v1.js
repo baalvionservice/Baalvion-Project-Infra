@@ -163,5 +163,6 @@ router.use(require('./voice'));
 router.use(require('./team'));
 router.use(require('./plans'));
 router.use(require('./appointments'));
+router.use(require('./knowledge'));
 
 module.exports = router;

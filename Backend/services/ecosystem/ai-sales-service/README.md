@@ -18,6 +18,7 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
 - Voice agent setup from templates, with published versions that never change
 - Call records: results from the call desk and from agent calls
 - Appointment calendars with working hours, free times, bookings and closed days
+- A knowledge library per business, searchable, and handed to the agent at the start of a call
 - Agent calls through Exotel and ElevenLabs, outgoing and incoming, switched off until configured.
   **Tested only against stand-ins; no real call has been made**
 
@@ -227,6 +228,20 @@ times already past.
 - Closing a day marks its bookings `needs_new_time`. **Nobody is told automatically.**
 - A calendar with coming bookings cannot be removed.
 - Agents cannot book yet.
+
+## Knowledge library
+
+Each workspace keeps documents (text, or a comma-separated table). Owners and managers change them; any
+member reads and searches. Documents are cut into passages under their headings and searched with
+PostgreSQL full-text search (`/knowledge/search?q=`).
+
+- At the start of an agent call, whole documents that are switched on are added to the brief, oldest
+  first, up to 12,000 characters. A document that does not fit is left out, never cut.
+- The search matches words, with a short list of Hindi, Marathi and Hinglish synonyms. It does not
+  understand meaning: a Hindi question will not find an English-only note unless a synonym covers it.
+  Meaning-based search needs an embeddings provider, which is not set up.
+- Agents cannot search the library in the middle of a call yet.
+- PDF and Word files are not read.
 
 ## Costs
 
