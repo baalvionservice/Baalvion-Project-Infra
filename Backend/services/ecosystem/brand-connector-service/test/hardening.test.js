@@ -75,3 +75,22 @@ test('SES sending escapes the text and reports a failed send', async () => {
     assert.strictEqual(sent.html, '<p>&lt;script&gt;</p>');
     await assert.rejects(mailer.sesTransport({ sendRaw: async () => ({ status: 'skipped' }) }).sendMail({ to: 'a', subject: 's', text: 't' }));
 });
+
+test('two-factor can be waived for chosen roles only', () => {
+    const before = { req: process.env.STAFF_REQUIRE_MFA, exempt: process.env.STAFF_MFA_EXEMPT_ROLES };
+    try {
+        process.env.STAFF_REQUIRE_MFA = 'true';
+        delete process.env.STAFF_MFA_EXEMPT_ROLES;
+        assert.strictEqual(mfa.required('super_admin'), true, 'required of everyone by default');
+        process.env.STAFF_MFA_EXEMPT_ROLES = ' super_admin ,';
+        assert.strictEqual(mfa.required('super_admin'), false, 'the owner may skip it');
+        for (const role of ['operations_head', 'creator_manager', 'creator_support', 'legal_compliance', 'auditor', undefined]) {
+            assert.strictEqual(mfa.required(role), true, `${role} still needs it`);
+        }
+        process.env.STAFF_REQUIRE_MFA = 'false';
+        assert.strictEqual(mfa.required('creator_manager'), false, 'the main switch still turns it off for all');
+    } finally {
+        if (before.req === undefined) delete process.env.STAFF_REQUIRE_MFA; else process.env.STAFF_REQUIRE_MFA = before.req;
+        if (before.exempt === undefined) delete process.env.STAFF_MFA_EXEMPT_ROLES; else process.env.STAFF_MFA_EXEMPT_ROLES = before.exempt;
+    }
+});
