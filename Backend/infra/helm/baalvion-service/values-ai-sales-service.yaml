@@ -1,0 +1,10 @@
+nameOverride: ai-sales-service
+namespace: baalvion-ecosystem
+division: ai
+tier: tier-2
+image:
+  repository: ghcr.io/baalvion/ai-sales-service
+  tag: latest
+command: ["node", "index.js"]
+containerPort: 3120
+replicas: { min: 1, max: 4, targetCPUUtilization: 70 }
