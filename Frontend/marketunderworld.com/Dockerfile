@@ -7,7 +7,7 @@
 # to same-origin paths (/insiders-api, /auth-bff) which Caddy resolves to app-insiders on this
 # box, so there is nothing to bake in — and nothing to get silently wrong the way a bare ARG
 # does when it has no matching ENV.
-FROM node:26.13-alpine AS base
+FROM node:26.14-alpine AS base
 RUN npm install -g corepack && corepack enable
 WORKDIR /repo
 
