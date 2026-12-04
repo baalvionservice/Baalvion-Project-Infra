@@ -99,7 +99,8 @@ describe('one-search API (PostgreSQL)', () => {
     const calls: string[] = [];
     vi.stubGlobal('fetch', async (url: string) => {
       calls.push(url);
-      const body = url.includes('hts.usitc.gov') ? usRows : url.includes('fuzzycompletions') ? gleifCompletions : gleifRecords;
+      const host = new globalThis.URL(url).hostname;
+      const body = host === 'hts.usitc.gov' ? usRows : url.includes('fuzzycompletions') ? gleifCompletions : gleifRecords;
       return new Response(JSON.stringify(body), { status: 200 });
     });
     const { status, data } = await call(org, {
@@ -109,7 +110,7 @@ describe('one-search API (PostgreSQL)', () => {
     expect(data.duty.result?.destination).toBe('US');
     expect(data.duty.result?.lines.map((l) => l.standard)).toEqual(['11.9%', '20.9%', '2.5%', '6.7%']);
     expect(data.company?.result?.matches[0]).toMatchObject({ name: 'TATA STEEL LIMITED', exactName: true });
-    expect(calls.some((u) => u.includes('api.gleif.org'))).toBe(true);
+    expect(calls.some((u) => new globalThis.URL(u).hostname === 'api.gleif.org')).toBe(true);
   });
 
   it('skips the company check when no party is given', async () => {

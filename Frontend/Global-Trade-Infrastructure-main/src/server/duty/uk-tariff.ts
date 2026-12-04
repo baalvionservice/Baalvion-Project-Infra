@@ -40,7 +40,8 @@ interface JsonApiDoc {
 
 const plain = (html: unknown) =>
   String(html ?? '')
-    .replace(/<[^>]+>/g, '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/[<>]/g, '')
     .replace(/&nbsp;/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();

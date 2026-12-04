@@ -53,7 +53,8 @@ export interface HtsRow {
 
 const clean = (s: unknown) =>
   String(s ?? '')
-    .replace(/<[^>]+>/g, '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/[<>]/g, '')
     .replace(/\s+/g, ' ')
     .replace(/:$/, '')
     .trim();
