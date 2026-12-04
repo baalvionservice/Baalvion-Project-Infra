@@ -17,6 +17,7 @@ process.env.JWT_ACCESS_SECRET = crypto.randomBytes(32).toString('hex');
 process.env.JWT_REFRESH_SECRET = crypto.randomBytes(32).toString('hex');
 process.env.BILLING_SIGNING_SECRET = crypto.randomBytes(32).toString('hex');
 process.env.JWT_PUBLIC_KEY = publicKey;
+process.env.JWT_PRIVATE_KEY = privateKey;
 process.env.JWT_ISSUER = 'baalvion-auth';
 process.env.JWT_AUDIENCE = 'baalvion-platform';
 
@@ -24,7 +25,7 @@ const reportPath = require.resolve('../service/salesReport');
 require.cache[reportPath] = { id: reportPath, filename: reportPath, loaded: true, exports: { getSalesReport: async () => ({ stub: true }) } };
 
 const express = require('express');
-const jwt = require('jsonwebtoken');
+const jwtServer = require('../utils/jwtserver');
 const publicPrefix = require('../middleware/publicPrefix');
 const v1Routes = require('../routes/v1');
 const { errorHandler, notFoundHandler } = require('../middleware/errorMiddleware');
@@ -45,11 +46,7 @@ before(async () => {
 });
 after(() => { server.closeAllConnections(); server.close(); });
 
-const tokenFor = (role) => jwt.sign(
-    { sub: '1', org_id: 'lab-org', roles: [role], role, email: 'lab@example.com' },
-    privateKey,
-    { algorithm: 'RS256', keyid: 'lab', expiresIn: '5m', issuer: 'baalvion-auth', audience: 'baalvion-platform' },
-);
+const tokenFor = (role) => jwtServer.generateAccessToken({ userId: '1', org_id: 'lab-org', roles: [role], role, email: 'lab@example.com' });
 const get = async (url, token) => {
     const res = await fetch(base + url, { headers: token ? { authorization: `Bearer ${token}` } : {} });
     return { status: res.status, body: await res.json() };
