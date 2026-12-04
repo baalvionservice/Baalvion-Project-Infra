@@ -105,7 +105,7 @@ const save = (workspace, actorId, agentId, { revision, name, config }) => unique
     assertCurrent(row, revision);
     if (config.transferNumber) {
         const parsed = normalizePhone(config.transferNumber, workspace.defaultCallingCode);
-        if (!parsed.ok) throw badRequest('Check the highlighted fields.', [{ field: 'config.transferNumber', message: 'Not a usable phone number' }]);
+        if (!parsed.ok) throw badRequest('The transfer number is not a usable phone number.');
         config.transferNumber = parsed.e164;
     }
     const { rows: [saved] } = await client.query(
