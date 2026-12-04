@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next';
 
 const isDev = process.env.NODE_ENV !== 'production';
+// The office lives under sales.baalvion.com/office. Fixed when the site is built; empty serves it from the root.
+const basePath = process.env.ADMIN_BASE_PATH ?? '';
 
 const securityHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },
@@ -30,6 +32,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  ...(basePath ? { basePath } : {}),
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
   ...(process.env.BUILD_STANDALONE === '1' ? { output: 'standalone' as const } : {}),
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];

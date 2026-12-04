@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { SIGNED_OUT } from './api';
-import { session } from './session';
+import { BASE_PATH, session } from './session';
 
 interface Auth {
   status: 'loading' | 'signed-out' | 'signed-in';
@@ -46,7 +46,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await session.logout();
     remember(false);
     // A full load drops everything held in memory, and the next person starts at the front.
-    window.location.assign('/login');
+    window.location.assign(`${BASE_PATH}/login`);
   }, []);
 
   useEffect(() => {
