@@ -7,7 +7,7 @@ import { ResearchApplications } from './ResearchApplications';
 import { Alert, Badge, Empty, Loading, PageHeader, RefreshButton, Segmented, title } from './ui/kit';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const TABS = ['applications', 'overview', 'people', 'plans', 'free access', 'coupons', 'risk signals', 'ai and providers', 'feedback', 'switches'] as const;
+const TABS = ['applications', 'overview', 'people', 'plans', 'countries', 'free access', 'coupons', 'risk signals', 'ai and providers', 'feedback', 'switches'] as const;
 type Tab = (typeof TABS)[number];
 
 const digits = (currency: string) => new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
@@ -351,6 +351,34 @@ function Switches({ canManage }: { canManage: boolean }) {
   );
 }
 
+function countryName(code: string | null) {
+  if (!code) return 'Unknown';
+  try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) ?? code; } catch { return code; }
+}
+
+function Countries() {
+  const [days, setDays] = useState('30');
+  const { data, error, load } = useLoad(`research/billing/countries?days=${days}`);
+  if (error) return <Alert>{error}</Alert>;
+  if (!data) return <Loading />;
+  return (
+    <>
+      {!data.lookup_ready && <Alert tone="warn">The country file is not set up on the server, so countries are not being detected and every currency is open to everyone.</Alert>}
+      <p className="inlineform"><label>Period
+        <select value={days} onChange={(e) => setDays(e.target.value)}><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last year</option></select>
+      </label><RefreshButton onClick={load} /></p>
+      <Grid head={['Country', 'Signed-in people', 'New', 'Applications', 'Started checkout', 'Paying now', 'Collected']}
+        rows={data.countries.map((c: any) => [countryName(c.country), c.people, c.new_people, c.applications, c.started_checkout, c.paying, c.revenue.map((r: any) => money(r.minor, r.currency)).join(' · ') || '—'])}
+        empty="No countries recorded yet." />
+      <p className="muted">People and paying subscribers are totals; new people, applications and money are for the period. Applications use the country the person typed; everything else uses the country detected from their connection, which a VPN can change. Currencies are never added together.</p>
+      <section className="block"><h3>Home-currency payments from foreign cards</h3>
+        <Grid head={['When', 'Account', 'Country seen', 'Amount', 'Payment']} rows={data.foreign_cards.map((x: any) => [when(x.occurred_at), x.user_id, countryName(x.country), money(x.amount_minor, x.currency), x.provider_payment_id])} empty="None in this period." />
+        <p className="muted">Nothing is cancelled automatically. Check these and decide.</p></section>
+      <p className="muted"><a href="https://db-ip.com" rel="noopener noreferrer" target="_blank">IP Geolocation by DB-IP</a></p>
+    </>
+  );
+}
+
 export function ResearchControl({ me }: { me: Me }) {
   const [tab, setTab] = useState<Tab>(me.permissions.includes('research.manage') ? 'applications' : 'overview');
   const canManage = me.permissions.includes('research.manage');
@@ -364,6 +392,7 @@ export function ResearchControl({ me }: { me: Me }) {
       {tab === 'overview' && <Overview />}
       {tab === 'people' && <People canManage={canManage} />}
       {tab === 'plans' && <Plans canManage={canManage} />}
+      {tab === 'countries' && <Countries />}
       {tab === 'free access' && <FreeAccess canManage={canManage} />}
       {tab === 'coupons' && <Coupons canManage={canManage} />}
       {tab === 'risk signals' && <Risk />}

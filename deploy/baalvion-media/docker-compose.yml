@@ -60,8 +60,12 @@ services:
       RESEARCH_RAZORPAY_PLAN_AGENCY: ${RESEARCH_RAZORPAY_PLAN_AGENCY:-}
       CMS_INTERNAL_URL: ${CMS_INTERNAL_URL:-}
       INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-}
+      # Country detection (see fetch-geoip.sh). Without the file nothing is restricted by country.
+      RESEARCH_GEOIP_FILE: /data/geoip/dbip-country-lite.csv.gz
+      RESEARCH_LOCAL_CURRENCIES: ${RESEARCH_LOCAL_CURRENCIES:-INR:IN}
     volumes:
       - uploads:/data/uploads
+      - ${RESEARCH_GEOIP_DIR:-./geoip}:/data/geoip:ro
     networks: [internal, platform]
 
   research:

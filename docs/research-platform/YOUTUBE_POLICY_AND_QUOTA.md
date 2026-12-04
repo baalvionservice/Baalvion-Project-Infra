@@ -84,6 +84,28 @@ The form covers organisation identity and contacts, business model and per-proje
 | Quota requested, `search.list` (separate line) | At 1,000 users before levers: rank tracking about 105,000, explorer searches about 30,000, staff scans about 1,700, so roughly 137,000 units a day. Show the levers in section 4 that reduce it. |
 | Evidence | Screencast of the product using the API, address bar visible, 720p or better. **Owner records** (see `OWNER_ACTIONS.md`). |
 
+### 5a. Paste-ready answers (global launch, prepared 2026-12-04)
+
+**Checked 2026-12-04** on https://developers.google.com/youtube/v3/determine_quota_cost: a project gets 100 `search.list` calls and 100 `videos.insert` calls a day in their own buckets, plus 10,000 units a day for all other methods. This settles the ambiguity in rule 11. Our budgeter still charges 100 units per search from one pool, which stays inside Google's limit today; **change it to count searches separately as soon as extra quota is granted**, or the new quota cannot be used.
+
+**What does your API client do?**
+> Baalvion Research (https://research.baalvion.com) is a web application for YouTube creators, offered worldwide. A creator types a keyword and picks a country, and sees how the current top results perform (views, channel sizes, titles and tags), what is trending, and which public channels they choose to follow. Signed-in creators can save keywords, follow rank positions and, if they connect their own channel through Google sign-in, see that channel's own analytics. Scores and estimates are calculated by us and labelled as our estimates.
+
+**How do you use YouTube API Services?**
+> search.list finds the current results for a keyword. videos.list and channels.list read public statistics for those results. channels.list and playlistItems.list take a daily snapshot of public channels a user follows. videos.list lists trending videos. For a creator's own connected channel, with their consent, we read analytics through the YouTube Analytics API. Results are cached and shared between users so the same question is not asked twice.
+
+**Why do you need more quota?**
+> The default allows 100 searches a day for all users together. Each fresh keyword check and each followed keyword in daily rank tracking needs one search. We estimate about 1,400 search.list calls a day at 1,000 registered users: about 1,050 for rank tracking, 300 for new keyword checks and fewer than 20 for scheduled research. We already reuse cached results, share one search between users who follow the same keyword, limit searches per visitor and per plan, and stop before the daily limit.
+
+**Quota requested**
+- `search.list`: **1,500 calls a day** (sized for 1,000 registered users).
+- All other methods: about 6,100 units a day at that size, which the default 10,000 covers. Ask for 20,000 only if the form asks for headroom.
+
+**Data handling**
+> YouTube data is refreshed or deleted within 30 days by an automatic job. Users can disconnect their channel at any time; we revoke access and delete its data straight away. Our privacy policy links the Google Privacy Policy and our terms link the YouTube Terms of Service. We use one Google Cloud project.
+
+The estimates rest on the assumptions in section 4, which are not measured. Say so if asked, and replace them with real figures when you have them. Confirm `RESEARCH_AUTO=true` in production before saying the 30-day job runs automatically. Do not claim anything the screencast cannot show.
+
 ## 6. What only the owner can do
 
 See `OWNER_ACTIONS.md`: the form itself, the screencast, the legal contact, the staging run for real figures, and the decision to apply for the 36-month statistics exception.

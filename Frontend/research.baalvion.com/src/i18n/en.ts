@@ -118,6 +118,7 @@ export const en = {
   'pricing.ledeListed': 'These are the prices of the paid plans. Online payment is not open yet.',
   'pricing.noteListed': 'Online payment is not open yet. Prices are shown per currency and may not include tax. Limits are fair-use allowances, not unlimited use.',
   'pricing.joinList': 'Join the waiting list',
+  'pricing.notInCountry': 'Not priced for your country yet.',
   'pricing.available': 'Available now',
   'pricing.forever': ' forever',
   'pricing.soon': 'Soon',
