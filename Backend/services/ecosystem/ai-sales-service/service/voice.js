@@ -10,6 +10,8 @@ const workspaces = require('./workspaces');
 const outreach = require('./outreach');
 const calls = require('./calls');
 const knowledge = require('./knowledge');
+const agentActions = require('./agentActions');
+const agentTools = require('../domain/agentTools');
 const subscriptions = require('./subscriptions');
 
 const unavailable = (message) => new AppError('VOICE_UNAVAILABLE', message, 503);
@@ -100,12 +102,13 @@ async function openStream(start, clock = () => new Date()) {
 
     return {
         context: {
-            brief: [script.brief, library, `## Now\nIt is ${local} (${workspace.timezone}).`].filter(Boolean).join('\n\n'),
+            brief: [script.brief, library, agentTools.BRIEF, `## Now\nIt is ${local} (${workspace.timezone}).`].filter(Boolean).join('\n\n'),
             greeting: script.config.greetings[language],
             language,
             variables: { workspace_id: workspace.id, call_id: callId },
         },
         answered: () => apply('answered', { status: 'in_progress' }),
+        act: (request) => agentActions.run(workspace, callId, request, clock()),
         failed: (reason) => apply('failed', { status: 'failed', failureReason: reason }),
         // Closing the call here means it cannot be redialled if the phone provider's report is lost.
         finished: ({ transcript }) => apply('finished', { status: 'completed', transcript: transcript.length ? transcript : undefined }),

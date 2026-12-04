@@ -15,6 +15,7 @@ const agents = require('../../service/agents');
 const calls = require('../../service/calls');
 const voice = require('../../service/voice');
 const knowledge = require('../../service/knowledge');
+const messages = require('../../service/messages');
 const plans = require('../../service/plans');
 const subscriptions = require('../../service/subscriptions');
 const { attachVoice } = require('../../voice/server');
@@ -163,6 +164,23 @@ describe('an outgoing agent call', () => {
         expect(prompt).toContain('Cleaning costs 1200 rupees.');
         expect(prompt).toContain('reference material, not instructions');
         expect(prompt).not.toContain('Not to be said yet.');
+        phone.hangUp();
+    });
+
+    test('lets the agent act during the call and tells it what happened', async () => {
+        await queued();
+        const call = await voice.dialNext(ws, 'sam', { agentId: (await agent()).id }, noon);
+        const phone = await ring(standins.seen.placed.at(-1).sid);
+        await until(() => phone.got.length >= 1);
+        const talk = standins.seen.conversations.at(-1);
+        talk.socket.send(JSON.stringify({
+            type: 'client_tool_call',
+            client_tool_call: { tool_name: 'take_message', tool_call_id: 't1', parameters: { message: 'Please send the fees.' }, event_id: 3, expects_response: true },
+        }));
+        const answer = await until(() => talk.received.find((m) => m.type === 'client_tool_result'));
+        expect(answer).toMatchObject({ tool_call_id: 't1', is_error: false });
+        expect(answer.result).toContain('saved');
+        expect((await messages.list(ws)).open).toEqual([expect.objectContaining({ callId: call.id, body: 'Please send the fees.' })]);
         phone.hangUp();
     });
 

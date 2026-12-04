@@ -10,7 +10,7 @@ const MAX_WAITING = 500;
 /**
  * `session` supplies what to say and takes the results:
  *   open(start) -> { brief, greeting, language, variables }, answered(), failed(reason),
- *   finished({ transcript })
+ *   act({ id, name, parameters }) -> { text, isError }, finished({ transcript })
  */
 function bridge(phone, { elevenlabs, session, log = console }) {
     let voice = null;
@@ -24,6 +24,7 @@ function bridge(phone, { elevenlabs, session, log = console }) {
     let timer = null;
     const waiting = [];
     const transcript = [];
+    const acting = new Set();
 
     const toPhone = (message) => {
         if (phone.readyState === phone.OPEN) phone.send(JSON.stringify(message));
@@ -47,12 +48,25 @@ function bridge(phone, { elevenlabs, session, log = console }) {
         voice?.close();
         phone.close();
         if (!context) return;
+        // Something the caller agreed to is finished and recorded before the call is closed.
+        await Promise.allSettled(acting);
         try {
             if (failure) await session.failed(failure);
             else await session.finished({ transcript });
         } catch (err) {
             log.error('[ai-sales] could not record the end of a call', { name: err.name, code: err.code });
         }
+    }
+
+    function act(request) {
+        const work = session.act({ id: request.tool_call_id, name: request.tool_name, parameters: request.parameters })
+            .catch((err) => {
+                log.error('[ai-sales] an assistant action failed', { name: err.name, code: err.code });
+                return { text: 'Not done. Something went wrong. Offer to have someone call back.', isError: true };
+            })
+            .then(({ text, isError }) => toVoice({ type: 'client_tool_result', tool_call_id: request.tool_call_id, result: text, is_error: isError }));
+        acting.add(work);
+        work.finally(() => acting.delete(work));
     }
 
     function fromVoice(raw) {
@@ -75,6 +89,8 @@ function bridge(phone, { elevenlabs, session, log = console }) {
             clearTimeout(timer);
             blocker.clear();
             toPhone({ event: 'clear', stream_sid: streamSid });
+        } else if (message.type === 'client_tool_call') {
+            act(message.client_tool_call);
         } else if (message.type === 'ping') {
             toVoice({ type: 'pong', event_id: message.ping_event.event_id });
         } else if (message.type === 'user_transcript') {

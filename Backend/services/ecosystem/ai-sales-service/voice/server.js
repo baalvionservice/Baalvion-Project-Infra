@@ -36,6 +36,7 @@ function attachVoice(server, { log = console } = {}) {
                         return session?.context ?? null;
                     },
                     answered: () => session.answered(),
+                    act: (request) => session.act(request),
                     failed: (reason) => session.failed(reason),
                     finished: (result) => session.finished(result),
                 },

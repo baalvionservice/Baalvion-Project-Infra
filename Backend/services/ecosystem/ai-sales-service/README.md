@@ -19,6 +19,7 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
 - Call records: results from the call desk and from agent calls
 - Appointment calendars with working hours, free times, bookings and closed days
 - A knowledge library per business, searchable, and handed to the agent at the start of a call
+- Actions during a call (look up, free times, book, move, cancel, message, stop calling) and a message list
 - Agent calls through Exotel and ElevenLabs, outgoing and incoming, switched off until configured.
   **Tested only against stand-ins; no real call has been made**
 
@@ -227,7 +228,7 @@ times already past.
 - Two bookings cannot take the same time: booking and moving hold a per-workspace lock.
 - Closing a day marks its bookings `needs_new_time`. **Nobody is told automatically.**
 - A calendar with coming bookings cannot be removed.
-- Agents cannot book yet.
+- An agent books, moves and cancels only in calendars that have `agentBooks` switched on.
 
 ## Knowledge library
 
@@ -240,8 +241,22 @@ PostgreSQL full-text search (`/knowledge/search?q=`).
 - The search matches words, with a short list of Hindi, Marathi and Hinglish synonyms. It does not
   understand meaning: a Hindi question will not find an English-only note unless a synonym covers it.
   Meaning-based search needs an embeddings provider, which is not set up.
-- Agents cannot search the library in the middle of a call yet.
 - PDF and Word files are not read.
+
+## Actions during a call
+
+The voice provider sends `client_tool_call` over the conversation socket and gets `client_tool_result`
+back. `node scripts/voice-tools.js` prints the eight tools, which **must be created on the ElevenLabs
+agent as client tools that wait for a response**, with the same names. This follows ElevenLabs'
+published message format and has been tested only against `testing/standins.js`.
+
+- A request is carried out once per `tool_call_id`, under the workspace lock, and recorded in
+  `agent_actions` with exactly what the agent was told.
+- Appointments can be seen or changed only under the number on the call. Caller numbers can be faked,
+  so treat that as weak proof of identity.
+- Limits per call: 60 actions, 3 bookings. A number can hold 6 coming appointments.
+- There is no live transfer. A request for a person becomes a message, and **nobody is alerted**; staff
+  see it on the Messages page.
 
 ## Costs
 

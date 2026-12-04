@@ -164,5 +164,6 @@ router.use(require('./team'));
 router.use(require('./plans'));
 router.use(require('./appointments'));
 router.use(require('./knowledge'));
+router.use(require('./actions'));
 
 module.exports = router;

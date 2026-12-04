@@ -22,6 +22,7 @@ const schemas = {
         name: z.string().trim().min(2).max(80),
         slotMinutes: z.number().int().min(5).max(240),
         hours: z.array(range).min(1).max(28),
+        agentBooks: z.boolean().optional(),
     }).strict(),
     dayOff: z.object({ day, reason: z.string().trim().max(200).optional() }).strict(),
     dayQuery: z.object({ day }),

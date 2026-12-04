@@ -65,7 +65,7 @@ function Editor({ calendar, onSaved, onClose }: { calendar: Calendar | null; onS
       if (!hours.length) throw new Error('Add working hours for at least one day.');
       await api(`${base}/calendars${calendar ? `/${calendar.id}` : ''}`, {
         method: calendar ? 'PUT' : 'POST',
-        body: { name: String(form.get('name')).trim(), slotMinutes: Number(form.get('slot')), hours },
+        body: { name: String(form.get('name')).trim(), slotMinutes: Number(form.get('slot')), hours, agentBooks: form.get('agentBooks') === 'on' },
       });
       await onSaved();
     });
@@ -77,6 +77,13 @@ function Editor({ calendar, onSaved, onClose }: { calendar: Calendar | null; onS
         <Field label="Doctor, room or person" hint="Whoever sees one visitor at a time"><input name="name" required minLength={2} maxLength={80} defaultValue={calendar?.name} className="control" /></Field>
         <Field label="Length of one appointment (minutes)"><input name="slot" type="number" required min={5} max={240} step={5} defaultValue={calendar?.slotMinutes ?? 30} className="control" /></Field>
         <Hours hours={calendar?.hours ?? blank()} />
+        <label className="flex items-start gap-2 sm:col-span-2">
+          <input type="checkbox" name="agentBooks" defaultChecked={calendar?.agentBooks ?? true} className="mt-1" />
+          <span>
+            <span className="block font-medium text-ink">The assistant may book into this calendar</span>
+            <span className="block text-[12.5px] text-muted">A caller can then book, move and cancel without anyone confirming. Switched off, the assistant only takes a message.</span>
+          </span>
+        </label>
         {error && <div className="sm:col-span-2"><Notice tone="error">{error}</Notice></div>}
         <div className="flex gap-2 sm:col-span-2">
           <Button type="submit" tone="primary" busy={busy}>Save calendar</Button>
@@ -100,7 +107,7 @@ function Card({ calendar, onEdit, onChanged }: { calendar: Calendar; onEdit: () 
   });
 
   return (
-    <Panel title={calendar.name} note={`${calendar.slotMinutes} minutes each`}>
+    <Panel title={calendar.name} note={`${calendar.slotMinutes} minutes each · ${calendar.agentBooks ? 'the assistant may book' : 'staff book only'}`}>
       <div className="space-y-3 p-5">
         <ul className="text-[13px]">{summary.map((line) => <li key={line}>{line}</li>)}</ul>
         {calendar.daysOff.length > 0 && (

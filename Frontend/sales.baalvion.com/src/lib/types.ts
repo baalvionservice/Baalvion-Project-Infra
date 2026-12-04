@@ -351,6 +351,7 @@ export interface Calendar {
   name: string;
   slotMinutes: number;
   hours: HourRange[];
+  agentBooks: boolean;
   daysOff: { day: string; reason: string }[];
 }
 
@@ -400,4 +401,29 @@ export interface Passage {
   title: string;
   heading: string;
   text: string;
+}
+
+export interface CallMessage {
+  id: string;
+  callId: string;
+  name: string;
+  phone: string | null;
+  body: string;
+  urgent: boolean;
+  takenAt: string;
+  doneAt: string | null;
+}
+
+export interface MessageBox {
+  open: CallMessage[];
+  done: CallMessage[];
+}
+
+export interface AgentAction {
+  tool: string;
+  ok: boolean;
+  summary: string | null;
+  unanswered: string | null;
+  outcome: string;
+  happenedAt: string;
 }

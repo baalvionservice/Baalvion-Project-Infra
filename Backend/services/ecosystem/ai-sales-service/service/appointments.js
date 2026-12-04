@@ -10,10 +10,10 @@ const audit = require('./audit');
 const HOLDS = ['booked'];
 const CLOSE = ['attended', 'missed', 'cancelled'];
 
-const CALENDAR = 'id, name, slot_minutes AS "slotMinutes", hours, archived_at IS NOT NULL AS archived';
+const CALENDAR = 'id, name, slot_minutes AS "slotMinutes", hours, agent_books AS "agentBooks", archived_at IS NOT NULL AS archived';
 const APPOINTMENT = `a.id, a.calendar_id AS "calendarId", c.name AS "calendarName", a.lead_id AS "leadId",
     a.person_name AS name, a.phone_e164 AS phone, a.starts_at AS "startsAt", a.ends_at AS "endsAt",
-    a.status, a.note, a.source, a.call_id AS "callId"`;
+    a.status, a.note, a.source, a.call_id AS "callId", a.may_call AS "mayCall"`;
 const FROM = 'FROM appointments a JOIN calendars c ON c.tenant_id = a.tenant_id AND c.id = a.calendar_id';
 
 const locked = (workspace, fn) => inWorkspace(workspace.id, async (client) => {
@@ -74,18 +74,20 @@ const calendars = {
         return rows.map((c) => ({ ...c, daysOff: off.filter((o) => o.calendarId === c.id).map(({ day, reason }) => ({ day, reason })) }));
     }),
 
-    save: (workspace, actorId, id, { name, slotMinutes, hours }) => locked(workspace, async (client, tenantId) => {
+    save: (workspace, actorId, id, { name, slotMinutes, hours, agentBooks }) => locked(workspace, async (client, tenantId) => {
         if (slots.rangesClash(hours)) throw badRequest('Two sets of hours on the same day overlap.');
         if (id) await calendar(client, tenantId, id, { open: true });
         try {
             const { rows: [row] } = id
                 ? await client.query(
-                    `UPDATE calendars SET name = $3, slot_minutes = $4, hours = $5 WHERE tenant_id = $1 AND id = $2 RETURNING ${CALENDAR}`,
-                    [tenantId, id, name, slotMinutes, JSON.stringify(hours)],
+                    `UPDATE calendars SET name = $3, slot_minutes = $4, hours = $5, agent_books = coalesce($6, agent_books)
+                     WHERE tenant_id = $1 AND id = $2 RETURNING ${CALENDAR}`,
+                    [tenantId, id, name, slotMinutes, JSON.stringify(hours), agentBooks ?? null],
                 )
                 : await client.query(
-                    `INSERT INTO calendars (tenant_id, name, slot_minutes, hours, created_by) VALUES ($1, $2, $3, $4, $5) RETURNING ${CALENDAR}`,
-                    [tenantId, name, slotMinutes, JSON.stringify(hours), actorId],
+                    `INSERT INTO calendars (tenant_id, name, slot_minutes, hours, created_by, agent_books) VALUES ($1, $2, $3, $4, $5, $6)
+                     RETURNING ${CALENDAR}`,
+                    [tenantId, name, slotMinutes, JSON.stringify(hours), actorId, agentBooks ?? false],
                 );
             await note(client, tenantId, actorId, id ? 'calendar.changed' : 'calendar.added', 'calendar', row.id, { name });
             return row;
@@ -177,7 +179,7 @@ const dayView = (workspace, day, now = new Date()) => inWorkspace(workspace.id, 
 });
 
 /** Books inside an open, locked transaction. */
-async function insert(client, workspace, actorId, { calendarId, startsAt, name, phone, note: text = '' }, { source, callId = null, now }) {
+async function insert(client, workspace, actorId, { calendarId, startsAt, name, phone, note: text = '', mayCall = null }, { source, callId = null, now }) {
     const tenantId = workspace.id;
     const entry = await calendar(client, tenantId, calendarId, { open: true });
     const parsed = normalizePhone(phone, workspace.defaultCallingCode);
@@ -190,9 +192,9 @@ async function insert(client, workspace, actorId, { calendarId, startsAt, name, 
     );
     if (twice.rowCount) throw conflict('This person already has an appointment at that time.');
     const { rows: [made] } = await client.query(
-        `INSERT INTO appointments (tenant_id, calendar_id, lead_id, person_name, phone_e164, starts_at, ends_at, note, source, call_id, created_by)
-         VALUES ($1, $2, (SELECT id FROM leads WHERE tenant_id = $1 AND phone_e164 = $4), $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
-        [tenantId, calendarId, name, parsed.e164, slot.startsAt, slot.endsAt, text, source, callId, actorId],
+        `INSERT INTO appointments (tenant_id, calendar_id, lead_id, person_name, phone_e164, starts_at, ends_at, note, source, call_id, created_by, may_call)
+         VALUES ($1, $2, (SELECT id FROM leads WHERE tenant_id = $1 AND phone_e164 = $4), $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+        [tenantId, calendarId, name, parsed.e164, slot.startsAt, slot.endsAt, text, source, callId, actorId, mayCall],
     );
     await note(client, tenantId, actorId, 'appointment.booked', 'appointment', made.id, { source });
     return find(client, tenantId, made.id);
@@ -201,16 +203,17 @@ async function insert(client, workspace, actorId, { calendarId, startsAt, name, 
 const book = (workspace, actorId, fields, now = new Date()) => locked(workspace,
     (client) => insert(client, workspace, actorId, fields, { source: 'desk', now }));
 
-async function moveTo(client, workspace, actorId, id, { startsAt, calendarId }, now) {
+async function moveTo(client, workspace, actorId, id, { startsAt, calendarId, mayCall = null }, now) {
     const tenantId = workspace.id;
     const current = await find(client, tenantId, id);
     if (CLOSE.includes(current.status)) throw conflict('This appointment is already closed.');
     const entry = await calendar(client, tenantId, calendarId ?? current.calendarId, { open: true });
     const slot = await assertFree(client, workspace, entry, new Date(startsAt), now, id);
     await client.query(
-        `UPDATE appointments SET calendar_id = $3, starts_at = $4, ends_at = $5, status = 'booked', updated_at = $6
+        `UPDATE appointments SET calendar_id = $3, starts_at = $4, ends_at = $5, status = 'booked', updated_at = $6,
+                may_call = coalesce($7, may_call)
          WHERE tenant_id = $1 AND id = $2`,
-        [tenantId, id, entry.id, slot.startsAt, slot.endsAt, now],
+        [tenantId, id, entry.id, slot.startsAt, slot.endsAt, now, mayCall],
     );
     await note(client, tenantId, actorId, 'appointment.moved', 'appointment', id, { from: current.startsAt, to: slot.startsAt });
     return find(client, tenantId, id);
