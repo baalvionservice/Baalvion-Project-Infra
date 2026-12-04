@@ -25,7 +25,7 @@ const LIMIT_LINES: [keyof Offer['limits'], string][] = [
 export function PlanPicker({ current, billing, onChanged }: { current: string; billing: BillingInfo; onChanged: () => void }) {
   const [data, setData] = useState<Offers | null>(null);
   const [interval, setIntervalChoice] = useState<'month' | 'year'>(billing.interval ?? 'month');
-  const { currency: preferred } = useI18n();
+  const { currency: preferred, closed } = useI18n();
   const [currency, setCurrency] = useState(billing.currency ?? '');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState('');
@@ -38,9 +38,9 @@ export function PlanPicker({ current, billing, onChanged }: { current: string; b
 
   const currencies = useMemo(() => {
     const all = new Set<string>();
-    for (const p of data?.plans ?? []) for (const x of p.prices) if (x.buyable && x.interval === interval) all.add(x.currency);
+    for (const p of data?.plans ?? []) for (const x of p.prices) if (x.buyable && x.interval === interval && !closed.includes(x.currency)) all.add(x.currency);
     return [...all].sort();
-  }, [data, interval]);
+  }, [data, interval, closed]);
   const chosen = subscribed && billing.currency ? billing.currency : currencies.includes(currency) ? currency : currencies.includes(preferred) ? preferred : currencies[0] ?? '';
   const periods = useMemo(() => new Set((data?.plans ?? []).flatMap((p) => p.prices.filter((x) => x.buyable).map((x) => x.interval))), [data]);
 
@@ -81,6 +81,7 @@ export function PlanPicker({ current, billing, onChanged }: { current: string; b
       {subscribed && <p className="note">You can change plan within your billing period ({billing.interval === 'year' ? 'yearly' : 'monthly'}) and currency ({billing.currency}). To switch period or currency, cancel and subscribe again after your current period ends. Upgrades start now; downgrades start at the end of the period you have paid for.</p>}
       {notice && <p role="status" className="alert" style={{ marginTop: 12 }}>{notice}</p>}
       {error && <p role="alert" className="alert bad" style={{ marginTop: 12 }}>{error}</p>}
+      {!chosen && <p className="note" role="status">No plan is priced for your country with this billing period yet.</p>}
       <div className="grid g3" style={{ marginTop: 16, alignItems: 'stretch' }}>
         {data.plans.map((p) => {
           const price = p.prices.find((x) => x.interval === interval && x.currency === chosen && x.buyable);
@@ -101,7 +102,7 @@ export function PlanPicker({ current, billing, onChanged }: { current: string; b
           );
         })}
       </div>
-      {(() => { const missing = data.plans.filter((p) => p.prices.some((x) => x.buyable) && !p.prices.some((x) => x.interval === interval && x.currency === chosen && x.buyable)).map((p) => p.name); return missing.length ? <p className="note" role="status">Not offered in {chosen} {interval === 'year' ? 'yearly' : 'monthly'} yet: {missing.join(', ')}. Pick another currency or billing period to see {missing.length === 1 ? 'its price' : 'their prices'}. We do not convert prices.</p> : null; })()}
+      {(() => { const missing = data.plans.filter((p) => p.prices.some((x) => x.buyable) && !p.prices.some((x) => x.interval === interval && x.currency === chosen && x.buyable)).map((p) => p.name); return missing.length && chosen ? <p className="note" role="status">Not offered in {chosen} {interval === 'year' ? 'yearly' : 'monthly'} yet: {missing.join(', ')}. Pick another currency or billing period to see {missing.length === 1 ? 'its price' : 'their prices'}. We do not convert prices.</p> : null; })()}
       <p className="note">Prices are shown in {chosen || 'the chosen currency'} and taxes may be added at payment. Payments are taken by Razorpay on its own page. Limits are fair-use allowances, not unlimited use.</p>
     </section>
   );

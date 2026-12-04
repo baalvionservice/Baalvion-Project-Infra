@@ -183,6 +183,7 @@ router.post('/staff/research/coupons/:id/offer', staff('research.manage'), billi
 router.get('/staff/research/billing/subscriptions', staff('research.read'), billingCtl.staffSubscriptions);
 router.get('/staff/research/billing/payments', staff('research.read'), billingCtl.staffPayments);
 router.get('/staff/research/billing/revenue', staff('research.read'), billingCtl.staffRevenue);
+router.get('/staff/research/billing/countries', staff('research.read'), billingCtl.staffCountries);
 router.post('/staff/research/users/:userId/plan', staff('research.manage'), researchPlans.setPlan);
 router.post('/staff/research/users/:userId/block', staff('research.manage'), researchPlans.block);
 router.post('/staff/research/users/:userId/unblock', staff('research.manage'), researchPlans.unblock);

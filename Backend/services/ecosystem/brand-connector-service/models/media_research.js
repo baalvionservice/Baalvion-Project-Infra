@@ -77,8 +77,12 @@ module.exports = (sequelize) => ({
     MediaResearchSubPayment: sequelize.define('media_research_subscription_payments', {
         id, user_id: need(T.STRING(64)), provider_payment_id: { type: T.STRING(80), allowNull: false, unique: true }, provider_ref: may(T.STRING(80)), invoice_ref: may(T.STRING(80)),
         status: need(T.STRING(12)), amount_minor: need(T.BIGINT), currency: need(T.STRING(3)), plan: may(T.STRING(20)), interval: may(T.STRING(5)),
-        failure_reason: may(T.STRING(200)), occurred_at: need(T.DATE),
+        failure_reason: may(T.STRING(200)), occurred_at: need(T.DATE), international: may(T.BOOLEAN),
     }, options('media_research_subscription_payments', [{ fields: ['user_id', 'occurred_at'] }])),
+    // The country a signed-in person was last seen in: two letters, never an address.
+    MediaResearchUserRegion: sequelize.define('media_research_user_regions', {
+        user_id: { type: T.STRING(64), primaryKey: true }, country: need(T.STRING(2)), first_seen_at: need(T.DATE), last_seen_at: need(T.DATE),
+    }, { schema: 'brand', tableName: 'media_research_user_regions', timestamps: false }),
     MediaResearchExtensionCode: sequelize.define('media_research_extension_codes', {
         code_hash: { type: T.STRING(64), primaryKey: true }, user_id: need(T.STRING(64)), email_verified: { type: T.BOOLEAN, allowNull: false, defaultValue: false },
         expires_at: need(T.DATE), used_at: may(T.DATE),

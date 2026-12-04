@@ -113,6 +113,7 @@ export const hi: Partial<Record<Key, string>> = {
   'pricing.ledeListed': 'ये सशुल्क प्लान के मूल्य हैं। ऑनलाइन भुगतान अभी शुरू नहीं हुआ है।',
   'pricing.noteListed': 'ऑनलाइन भुगतान अभी शुरू नहीं हुआ है। मूल्य हर मुद्रा में अलग दिखाए गए हैं और इनमें कर शामिल नहीं हो सकता। सीमाएँ उचित उपयोग की सीमाएँ हैं, असीमित उपयोग नहीं।',
   'pricing.joinList': 'प्रतीक्षा सूची में जुड़ें',
+  'pricing.notInCountry': 'आपके देश के लिए अभी कीमत तय नहीं है।',
   'pricing.available': 'अभी उपलब्ध',
   'pricing.forever': ' हमेशा',
   'pricing.soon': 'जल्द',

@@ -10,6 +10,7 @@ const plans = require('../service/researchPlans');
 const catalog = require('../service/researchCatalog');
 const billing = require('../service/researchBilling');
 const growth = require('../service/researchGrowth');
+const region = require('../service/researchRegion');
 const audit = require('../service/audit');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
@@ -25,12 +26,16 @@ const currencyCode = z.string().trim().toUpperCase().regex(catalog.CURRENCY);
 exports.offers = handler(async (req, res) => sendSuccess(req, res, { plans: await catalog.offers(), payments_on: await billing.enabled() }));
 
 /** The one price for a request, or a clear reason there is not one. Plan ids are the catalog's; legacy fixed plan ids are a fallback for older set-ups. */
-const pickPrice = async ({ plan, interval, currency }) => {
+const pickPrice = async ({ plan, interval, currency, country = null }) => {
     const { plans: all } = await catalog.load();
     const p = all[plan];
     if (!p || !p.active) throw new AppError('VALIDATION_ERROR', 'That plan is not available.', 400);
     const rows = await catalog.prices({ plan_id: plan, interval, active: true });
-    const usable = rows.filter((r) => r.provider_plan_id);
+    const sellable = rows.filter((r) => r.provider_plan_id);
+    // Some currencies are sold only in their own country (rupees in India).
+    const usable = sellable.filter((r) => region.allowed(r.currency, country));
+    if (currency && !region.allowed(currency, country)) throw new AppError('CURRENCY_NOT_AVAILABLE', `${currency} prices are not available in your country. Choose another currency.`, 400);
+    if (sellable.length && !usable.length) throw new AppError('CURRENCY_NOT_AVAILABLE', 'This plan is not priced for your country yet.', 400);
     if (!rows.length && interval === 'month' && billing.legacyPlanId(plan) && !currency) return { plan: p, legacy: true, providerPlanId: billing.legacyPlanId(plan) };
     if (!usable.length) throw new AppError('UNAVAILABLE', interval === 'year' ? 'Annual billing is not available for this plan yet.' : 'This plan is not available to buy yet.', 503);
     const row = currency ? usable.find((r) => r.currency === currency) : usable.length === 1 ? usable[0] : null;
@@ -51,7 +56,7 @@ exports.checkout = handler(async (req, res) => {
     if (!(await billing.enabled())) throw new AppError('UNAVAILABLE', 'Paid plans are not switched on yet', 503);
     const userId = me(req);
     if (await liveSub(userId)) throw new AppError('CONFLICT', 'You already have a paid plan. Use "change plan" to move between plans.', 409);
-    const target = await pickPrice(d);
+    const target = await pickPrice({ ...d, country: await region.countryOfRequest(req) });
     const coupon = d.coupon_code ? await growth.checkoutCoupon({ userId, rawCode: d.coupon_code }) : null;
     const sub = await billing.createSubscription({ providerPlanId: target.providerPlanId, userId, planKey: target.plan.id, interval: d.interval, offerId: coupon?.provider_offer_id || null });
     // The plan stays as it is until the webhook confirms payment; this row only links the new subscription to the person.
@@ -133,7 +138,7 @@ const recordPayment = async ({ userId, sub, payment, status, planKey, interval }
     const fields = {
         user_id: userId, provider_ref: sub?.provider_ref || null, invoice_ref: payment.invoice_id || null, status,
         amount_minor: Number(payment.amount) || 0, currency: String(payment.currency || sub?.currency || 'INR').toUpperCase(), plan: planKey || sub?.plan || null,
-        interval: interval || sub?.interval || null, failure_reason: status === 'failed' ? String(payment.error_description || payment.error_reason || 'The payment was declined').slice(0, 200) : null, occurred_at: when,
+        interval: interval || sub?.interval || null, international: typeof payment.international === 'boolean' ? payment.international : null, failure_reason: status === 'failed' ? String(payment.error_description || payment.error_reason || 'The payment was declined').slice(0, 200) : null, occurred_at: when,
     };
     const [row, fresh] = await db.MediaResearchSubPayment.findOrCreate({ where: { provider_payment_id: payment.id }, defaults: { provider_payment_id: payment.id, ...fields } });
     // A failed attempt can later be recorded as captured (same payment id); never the other way round.
@@ -326,4 +331,52 @@ exports.staffRevenue = handler(async (req, res) => {
            FROM brand.media_research_subscription_payments WHERE occurred_at >= :since GROUP BY currency, status ORDER BY currency, status`, { replacements: { since } });
     const [subs] = await db.sequelize.query("SELECT plan, status, count(*)::int AS n FROM brand.media_research_subscriptions WHERE provider = 'razorpay' AND status <> 'ended' GROUP BY plan, status ORDER BY plan");
     return sendSuccess(req, res, { last_30_days: rows.map((r) => ({ ...r, minor: Number(r.minor) })), subscriptions: subs, note: 'Amounts are in each currency\'s smallest unit and are never added across currencies.' });
+});
+
+// ---- countries ----
+
+/** Where the visitor appears to be, and which currencies are not sold there. Public: the pricing page asks before sign-in. */
+exports.region = handler(async (req, res) => {
+    const country = await region.countryOfRequest(req);
+    res.set('Cache-Control', 'no-store');
+    return sendSuccess(req, res, { country, closed: region.closedTo(country) });
+});
+
+/** People, applications and money by country, for deciding where to market. Money stays in its own currency. */
+exports.staffCountries = handler(async (req, res) => {
+    const d = parse(z.object({ days: z.coerce.number().int().min(1).max(365).default(30) }), req.query);
+    const since = new Date(Date.now() - d.days * 86_400_000);
+    const ask = async (sql) => (await db.sequelize.query(sql, { replacements: { since } }))[0];
+    const [people, applied, subs, money, abroad, lookupReady] = await Promise.all([
+        ask(`SELECT country, count(*)::int AS people, count(*) FILTER (WHERE first_seen_at >= :since)::int AS new_people
+               FROM brand.media_research_user_regions GROUP BY country`),
+        ask(`SELECT country, count(*)::int AS applications FROM brand.media_research_access WHERE country IS NOT NULL AND submitted_at >= :since GROUP BY country`),
+        ask(`SELECT r.country, count(*) FILTER (WHERE s.status = 'pending')::int AS started_checkout, count(*) FILTER (WHERE s.status IN ('active', 'past_due'))::int AS paying
+               FROM brand.media_research_subscriptions s LEFT JOIN brand.media_research_user_regions r ON r.user_id = s.user_id
+              WHERE s.provider = 'razorpay' GROUP BY r.country`),
+        ask(`SELECT r.country, p.currency, count(*)::int AS payments, sum(p.amount_minor)::bigint AS minor
+               FROM brand.media_research_subscription_payments p LEFT JOIN brand.media_research_user_regions r ON r.user_id = p.user_id
+              WHERE p.status = 'captured' AND p.occurred_at >= :since GROUP BY r.country, p.currency ORDER BY p.currency`),
+        ask(`SELECT p.user_id, p.provider_payment_id, p.currency, p.amount_minor, p.occurred_at, r.country
+               FROM brand.media_research_subscription_payments p LEFT JOIN brand.media_research_user_regions r ON r.user_id = p.user_id
+              WHERE p.international AND p.status = 'captured' AND p.occurred_at >= :since ORDER BY p.occurred_at DESC LIMIT 200`),
+        region.ready(),
+    ]);
+    const rows = new Map();
+    const at = (country) => {
+        const key = country || null;
+        if (!rows.has(key)) rows.set(key, { country: key, people: 0, new_people: 0, applications: 0, started_checkout: 0, paying: 0, revenue: [] });
+        return rows.get(key);
+    };
+    for (const x of people) Object.assign(at(x.country), { people: x.people, new_people: x.new_people });
+    for (const x of applied) at(x.country).applications = x.applications;
+    for (const x of subs) Object.assign(at(x.country), { started_checkout: x.started_checkout, paying: x.paying });
+    for (const x of money) at(x.country).revenue.push({ currency: x.currency, payments: x.payments, minor: Number(x.minor) });
+    const rules = region.rules();
+    return sendSuccess(req, res, {
+        days: d.days, lookup_ready: lookupReady,
+        countries: [...rows.values()].sort((a, b) => b.paying - a.paying || b.people - a.people || b.applications - a.applications),
+        // Rupee (and other home-country) money that came from a card issued elsewhere: worth a look, nothing is cancelled automatically.
+        foreign_cards: abroad.filter((x) => rules[x.currency]).map((x) => ({ ...x, amount_minor: Number(x.amount_minor) })),
+    });
 });

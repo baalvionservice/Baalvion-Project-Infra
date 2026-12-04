@@ -17,6 +17,7 @@ export default function Privacy() {
         <li><b>Keywords and countries you search.</b> We use them to fetch and show results. To make repeat searches instant, the result for a keyword is saved without any link to you, and is deleted within 30 days.</li>
         <li><b>Your email address, only if you join a waiting list.</b> We store the address, the plan you asked about and the date, and email you once when that plan opens. We ask for your consent when you join.</li>
         <li><b>Technical data.</b> Our hosting systems may record standard server logs (IP address, pages requested) for security and troubleshooting. We also use your IP address briefly, in memory, to limit how many new searches one visitor can start in an hour.</li>
+        <li><b>Your country.</b> We work out your country from your IP address, using a list kept on our own server, to show the right currencies. For signed-in accounts we keep the two-letter country and the dates it was seen, to understand where our users are. We do not store the IP address for this. (<a href="https://db-ip.com" rel="noopener noreferrer" target="_blank">IP Geolocation by DB-IP</a>)</li>
       </ul>
       <h3>With an account</h3>
       <ul>
