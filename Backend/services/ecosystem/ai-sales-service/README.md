@@ -17,6 +17,7 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
 - Cost and margin calculator for platform staff, from provider rates that staff enter
 - Voice agent setup from templates, with published versions that never change
 - Call records: results from the call desk and from agent calls
+- Appointment calendars with working hours, free times, bookings and closed days
 - Agent calls through Exotel and ElevenLabs, outgoing and incoming, switched off until configured.
   **Tested only against stand-ins; no real call has been made**
 
@@ -214,6 +215,18 @@ reference can be used once per business.
 - Once calling is released (`VOICE_RELEASED=true`), agent calls to leads need a current plan.
   Incoming calls are not blocked.
 - Cancelling keeps recorded payments. Refunds and taxes are not handled.
+
+## Appointments
+
+A calendar is one doctor, room or person who sees one visitor at a time, with an appointment length and
+weekly working hours in the workspace's timezone. Owners and managers change calendars; any member books,
+moves and closes appointments. Free times are worked out from the hours, minus bookings, closed days and
+times already past.
+
+- Two bookings cannot take the same time: booking and moving hold a per-workspace lock.
+- Closing a day marks its bookings `needs_new_time`. **Nobody is told automatically.**
+- A calendar with coming bookings cannot be removed.
+- Agents cannot book yet.
 
 ## Costs
 

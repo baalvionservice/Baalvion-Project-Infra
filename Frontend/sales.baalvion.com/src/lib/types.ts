@@ -339,3 +339,39 @@ export interface AccountUsage {
   extraValue: string | null;
   endingSoon: boolean | null;
 }
+
+export interface HourRange {
+  day: number;
+  start: number;
+  end: number;
+}
+
+export interface Calendar {
+  id: string;
+  name: string;
+  slotMinutes: number;
+  hours: HourRange[];
+  daysOff: { day: string; reason: string }[];
+}
+
+export type AppointmentStatus = 'booked' | 'needs_new_time' | 'attended' | 'missed' | 'cancelled';
+
+export interface Appointment {
+  id: string;
+  calendarId: string;
+  calendarName: string;
+  leadId: string | null;
+  name: string;
+  phone: string;
+  startsAt: string;
+  endsAt: string;
+  status: AppointmentStatus;
+  note: string;
+  source: 'desk' | 'agent';
+}
+
+export interface DayBook {
+  day: string;
+  calendars: { id: string; name: string; dayOff: string | null; free: string[]; appointments: Appointment[] }[];
+  needsNewTime: Appointment[];
+}
