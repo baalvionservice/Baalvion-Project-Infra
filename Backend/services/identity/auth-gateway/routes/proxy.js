@@ -37,6 +37,9 @@ const TARGETS = {
   // Baalvion AI (ai.baalvion.com) — generation, credits, billing, admin. Webhooks and the
   // API-key developer API do not come through here; see ai-service/README.md.
   ai:             process.env.SVC_AI           || 'http://localhost:3112',
+  // AI sales platform (sales.baalvion.com) — leads, consent and the outreach queue. Every
+  // route needs a session, so nothing of it is on the anonymous allow-list.
+  'ai-sales':     process.env.SVC_AI_SALES     || 'http://localhost:3120',
   // financial-services-java — system of record for money/KYC/risk (Spring resource servers,
   // base path /api/v1/...). RS256-verified against auth-service when APP_SECURITY_ENABLED=true,
   // gateway-trusted (X-Tenant-ID) in dev. risk moved 3025→3035 to free :3025 for trade.
