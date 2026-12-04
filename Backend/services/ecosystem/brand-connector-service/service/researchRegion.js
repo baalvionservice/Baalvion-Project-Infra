@@ -76,9 +76,14 @@ const refresh = async () => {
     const file = process.env.RESEARCH_GEOIP_FILE;
     if (!file) return;
     try {
-        const { mtimeMs } = await fs.promises.stat(file);
-        if (table && mtimeMs === stamp) return;
-        const raw = await fs.promises.readFile(file);
+        // One open handle, so the date checked and the bytes read belong to the same file even while the monthly update swaps it.
+        const handle = await fs.promises.open(file, 'r');
+        let raw; let mtimeMs;
+        try {
+            ({ mtimeMs } = await handle.stat());
+            if (table && mtimeMs === stamp) return;
+            raw = await handle.readFile();
+        } finally { await handle.close(); }
         const next = build((file.endsWith('.gz') ? await gunzip(raw) : raw).toString('utf8'));
         if (!next.size) throw new Error('no address ranges in the file');
         table = next; stamp = mtimeMs;
