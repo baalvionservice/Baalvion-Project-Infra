@@ -98,7 +98,7 @@ function Header({ name, areas }: { name: string; areas: string }) {
           <span className="block text-[13px] font-medium text-ink">{name}</span>
           <span className="block text-[12px] text-muted">{areas}</span>
         </span>
-        <Link href="/?choose=1" className="link hidden text-[13px] sm:inline">Accounts</Link>
+        <Link href="/accounts?choose=1" className="link hidden text-[13px] sm:inline">Accounts</Link>
         <Button className="min-h-9 px-4" onClick={() => void signOut()}>Sign out</Button>
       </div>
     </header>

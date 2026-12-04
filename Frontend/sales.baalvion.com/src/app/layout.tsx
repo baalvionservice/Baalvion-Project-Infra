@@ -6,7 +6,7 @@ import { PRODUCT } from '@/lib/text';
 
 export const metadata: Metadata = {
   title: { default: PRODUCT, template: `%s · ${PRODUCT}` },
-  description: 'Lead intake, consent and follow-up for sales teams.',
+  description: 'An assistant for businesses with many calls and enquiries: bookings, messages and follow-up.',
   robots: { index: false, follow: false },
 };
 

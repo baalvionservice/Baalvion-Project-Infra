@@ -29,6 +29,7 @@ app.get('/health/ready', readyLimit, async (req, res) => {
 });
 
 app.use('/webhooks', require('./routes/webhooks'));
+app.use('/public', require('./routes/public'));
 app.use('/v1', v1);
 
 app.use(notFoundHandler);
