@@ -22,7 +22,7 @@ const requireStaff = (permission) => async (req, res, next) => {
     if (!req.staff || (permission && !req.staff.permissions.includes(permission))) {
         return next(new AppError('FORBIDDEN', 'You do not have access to this', 403));
     }
-    if (mfa.required() && !(await mfa.hasMfa(req))) {
+    if (mfa.required(req.staff.role) && !(await mfa.hasMfa(req))) {
         return next(new AppError('MFA_REQUIRED', 'Set up two-factor sign-in under My security first', 403));
     }
     // Someone impersonating a staff member may look, never act.
