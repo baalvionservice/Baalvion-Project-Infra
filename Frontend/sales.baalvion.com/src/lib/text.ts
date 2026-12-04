@@ -2,6 +2,15 @@ import type { AgentStatus, CallStatus, Channel, ComplianceStatus, Direction, Scr
 
 export const PRODUCT = 'Baalvion Sales';
 
+/** Amounts arrive as exact text. Only the thousands separators are added here. */
+export const formatMoney = (currency: string, amount: string) => {
+  const [whole = '0', fraction = ''] = amount.split('.');
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${currency} ${grouped}${/[1-9]/.test(fraction) ? `.${fraction}` : ''}`;
+};
+
+export const BILLING_LABEL = { yearly: 'Every year', lifetime: 'Once, permanent' };
+
 export const CUSTOMER_STATUS_LABEL = { visited: 'Visited', interested: 'Interested', not_interested: 'Not interested', joined: 'Joined' };
 
 export const formatDate = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });

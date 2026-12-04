@@ -363,3 +363,85 @@ export interface SalesTeam {
   people: { userId: string; name: string; areas: string[]; businesses: number; joined: number }[];
   invitations: PendingInvite[];
 }
+
+export interface Plan {
+  id: string;
+  name: string;
+  currency: string;
+  price: string;
+  billing: 'yearly' | 'lifetime';
+  minutesPerYear: number;
+  extraMinutePrice: string | null;
+  retired: boolean;
+}
+
+export interface Subscription {
+  id: string;
+  planName: string;
+  currency: string;
+  price: string;
+  billing: 'yearly' | 'lifetime';
+  minutesPerYear: number;
+  startsOn: string;
+  endsOn: string | null;
+  cancelledAt: string | null;
+  cancelReason: string | null;
+  paid: string;
+}
+
+/** A business with the plan covering it today. The plan fields are empty when it has none. */
+export interface AccountUsage {
+  id: string;
+  name: string;
+  subscriptionId: string | null;
+  planName: string | null;
+  currency: string | null;
+  price: string | null;
+  billing: 'yearly' | 'lifetime' | null;
+  startsOn: string | null;
+  endsOn: string | null;
+  paid: string;
+  periodStart: string | null;
+  periodEnd: string | null;
+  minutesIncluded: number | null;
+  minutesUsed: number;
+  unmeasuredCalls: number;
+  extraMinutes: number | null;
+  extraValue: string | null;
+  endingSoon: boolean | null;
+}
+
+export interface Payment {
+  id: number;
+  subscriptionId: string;
+  amount: string;
+  receivedOn: string;
+  reference: string;
+}
+
+export interface PlatformAccount {
+  workspace: { id: string; name: string; isDemo: boolean };
+  current: AccountUsage | null;
+  subscriptions: Subscription[];
+  payments: Payment[];
+}
+
+export interface Overview {
+  accounts: AccountUsage[];
+  received: { currency: string; amount: string }[];
+  calls: { status: CallStatus; calls: number; minutes: number }[];
+  team: { salespeople: number; businesses: number; interested: number; joined: number };
+}
+
+export interface VoicePlatform {
+  enabled: boolean;
+  ready: boolean;
+  released: boolean;
+  testNumbers: number;
+  missing: string[];
+}
+
+export interface AccountNumbers {
+  agents: { id: string; name: string; version: number }[];
+  lines: { id: string; phone: string; agentId: string }[];
+}

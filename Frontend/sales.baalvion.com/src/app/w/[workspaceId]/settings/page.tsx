@@ -2,11 +2,12 @@
 
 import { useCallback, useState } from 'react';
 import { InviteLink } from '@/components/inviteLink';
+import { UsageFacts } from '@/components/usage';
 import { Button, Field, Notice, PageHeader, Panel } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { DAYS, formatDate, fromClock, toClock } from '@/lib/text';
-import type { Member, NewInvite, PendingInvite, Project, Role } from '@/lib/types';
+import type { AccountUsage, Member, NewInvite, PendingInvite, Project, Role } from '@/lib/types';
 import { useAction, useLoad } from '@/lib/useLoad';
 import { useWorkspace } from '@/lib/workspace';
 
@@ -154,6 +155,19 @@ function Team() {
   );
 }
 
+function YourPlan() {
+  const { base } = useWorkspace();
+  // Wrapped, because "no plan" is an answer and must not look like still loading.
+  const load = useCallback(async () => ({ usage: await api<AccountUsage | null>(`${base}/plan`) }), [base]);
+  const { data, error } = useLoad(load);
+  return (
+    <Panel title="Your plan">
+      {error && <div className="p-4"><Notice tone="error">{error}</Notice></div>}
+      {data && (data.usage ? <UsageFacts usage={data.usage} /> : <p className="p-4 text-muted">No plan yet. Ask Baalvion to set one up.</p>)}
+    </Panel>
+  );
+}
+
 function Projects() {
   const { base } = useWorkspace();
   const load = useCallback(() => api<Project[]>(`${base}/projects`), [base]);
@@ -175,6 +189,7 @@ export default function Settings() {
       <PageHeader title="Settings" note={<>Your account ID: <span className="break-all font-mono">{userId}</span></>} />
       <div className="space-y-6">
         <ContactRules />
+        {workspace.role === 'owner' && !workspace.isDemo && <YourPlan />}
         {workspace.role === 'owner' && !workspace.isDemo && <Invitations />}
         {workspace.role === 'owner' && <Team />}
         <Projects />

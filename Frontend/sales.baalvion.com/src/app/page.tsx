@@ -88,6 +88,8 @@ function Accounts() {
       {isOperator && (
         <>
           <p className="mt-10 flex flex-wrap gap-6">
+            <Link href="/platform/overview" className="link">Overview</Link>
+            <Link href="/platform/plans" className="link">Plans</Link>
             <Link href="/sales" className="link">Sales desk</Link>
             <Link href="/platform/team" className="link">Sales team</Link>
             <Link href="/platform/compliance" className="link">Compliance review</Link>

@@ -8,6 +8,8 @@ import { useAuth } from '@/lib/auth';
 import { PRODUCT } from '@/lib/text';
 
 const LINKS = [
+  { href: '/platform/overview', label: 'Overview' },
+  { href: '/platform/plans', label: 'Plans' },
   { href: '/platform/compliance', label: 'Compliance review' },
   { href: '/platform/costs', label: 'Costs and prices' },
   { href: '/platform/team', label: 'Sales team' },
