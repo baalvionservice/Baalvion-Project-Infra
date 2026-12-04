@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
+import { authClient } from "@/lib/authClient";
 
 const forgotPasswordSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -31,15 +32,15 @@ export default function ForgotPasswordPage() {
 
   const onSubmit = async (data: ForgotPasswordFormData) => {
     setIsLoading(true);
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    setIsLoading(false);
-    setSubmittedEmail(data.email);
-    setIsSubmitted(true);
-    toast({
-      title: "Reset Link Sent",
-      description: "Check your email for password reset instructions.",
-    });
+    try {
+      await authClient.forgotPassword(data.email);
+      setSubmittedEmail(data.email);
+      setIsSubmitted(true);
+    } catch (e) {
+      toast({ title: "Could not send the link", description: e instanceof Error ? e.message : "Please try again.", variant: "destructive" });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -65,7 +66,7 @@ export default function ForgotPasswordPage() {
             </CardTitle>
             <CardDescription className="text-muted-foreground">
               {isSubmitted
-                ? "We've sent a password reset link to your email"
+                ? "If that address has an account, a reset link is on its way"
                 : "Enter your email to receive a reset link"}
             </CardDescription>
           </CardHeader>
@@ -79,7 +80,7 @@ export default function ForgotPasswordPage() {
                 </div>
                 <div className="text-center space-y-2">
                   <p className="text-sm text-muted-foreground">
-                    We sent a password reset link to:
+                    Look for a message sent to:
                   </p>
                   <p className="font-medium">{submittedEmail}</p>
                 </div>
