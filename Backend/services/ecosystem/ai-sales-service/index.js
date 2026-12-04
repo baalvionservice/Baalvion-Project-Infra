@@ -4,6 +4,7 @@ const { initGracefulShutdown, registerShutdown } = require('@baalvion/graceful-s
 const app = require('./app');
 const config = require('./config/appConfig');
 const { attachVoice } = require('./voice/server');
+const { startDialler } = require('./voice/dialler');
 const { pool } = require('./db');
 
 const server = app.listen(config.port, () => {
@@ -11,5 +12,7 @@ const server = app.listen(config.port, () => {
 });
 const streams = attachVoice(server);
 registerShutdown('voice', () => streams.close());
+const dialler = startDialler();
+registerShutdown('dialler', () => dialler.close());
 registerShutdown('db', () => pool.end());
 initGracefulShutdown(server);

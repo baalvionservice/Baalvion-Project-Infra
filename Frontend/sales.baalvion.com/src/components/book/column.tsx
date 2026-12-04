@@ -21,7 +21,7 @@ function BookForm({ calendarId, startsAt, onDone, onClose }: { calendarId: strin
     const text = (key: string) => String(form.get(key) ?? '').trim();
     void run(async () => {
       await api(`${base}/appointments`, {
-        method: 'POST', body: { calendarId, startsAt, name: text('name'), phone: text('phone'), note: text('note') || undefined },
+        method: 'POST', body: { calendarId, startsAt, name: text('name'), phone: text('phone'), note: text('note') || undefined, mayCall: form.get('mayCall') === 'on' || undefined },
       });
       await onDone();
     });
@@ -33,6 +33,7 @@ function BookForm({ calendarId, startsAt, onDone, onClose }: { calendarId: strin
       <Field label="Name"><input name="name" autoFocus required minLength={2} maxLength={120} className="control" /></Field>
       <Field label="Phone"><input name="phone" type="tel" required minLength={6} maxLength={30} className="control" /></Field>
       <div className="sm:col-span-2"><Field label="What is it for?" hint="Optional"><input name="note" maxLength={500} className="control" /></Field></div>
+      <label className="flex items-start gap-2 sm:col-span-2"><input type="checkbox" name="mayCall" className="mt-1" />They agree to a call if the time has to change</label>
       {error && <div className="sm:col-span-2"><Notice tone="error">{error}</Notice></div>}
       <div className="flex gap-2 sm:col-span-2">
         <Button type="submit" tone="primary" busy={busy}>Book</Button>

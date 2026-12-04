@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import { useCallback, useState } from 'react';
+import { Away } from '@/components/book/away';
 import { CalendarColumn } from '@/components/book/column';
-import { Entry } from '@/components/book/entry';
 import { addDays, longDay, todayIn } from '@/components/book/time';
+import { Waiting } from '@/components/book/waiting';
 import { Loading } from '@/components/gate';
-import { Button, Notice, PageHeader, Panel } from '@/components/ui';
+import { Button, Notice, PageHeader } from '@/components/ui';
 import { api } from '@/lib/api';
 import type { DayBook } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
@@ -36,11 +37,10 @@ export default function Appointments() {
       {!shown && !error && <Loading />}
       {shown && (
         <div className="space-y-6">
-          {shown.needsNewTime.length > 0 && (
-            <Panel title="Needs a new time" note="These people were booked on a day that has since been closed. Tell them, then move them.">
-              <ul className="divide-y divide-line">{shown.needsNewTime.map((a) => <Entry key={a.id} appointment={a} day={day} showDay onChanged={reload} />)}</ul>
-            </Panel>
+          {canManage && shown.calendars.length > 0 && (
+            <Away calendars={shown.calendars} onDone={async (closed) => { if (closed === day) await reload(); else setDay(closed); }} />
           )}
+          {shown.needsNewTime.length > 0 && <Waiting appointments={shown.needsNewTime} day={day} onChanged={reload} />}
           {shown.calendars.length === 0 ? (
             <Notice>
               No calendar yet. {canManage ? <Link href={`${path}/appointments/calendars`} className="link">Add the first one</Link> : 'Ask your manager to add one.'}

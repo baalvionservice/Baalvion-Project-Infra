@@ -11,6 +11,7 @@ const outreach = require('./outreach');
 const calls = require('./calls');
 const knowledge = require('./knowledge');
 const agentActions = require('./agentActions');
+const reschedules = require('./reschedules');
 const agentTools = require('../domain/agentTools');
 const subscriptions = require('./subscriptions');
 
@@ -98,12 +99,13 @@ async function openStream(start, clock = () => new Date()) {
     const language = script.config.languages[0];
     // Read now, so a price corrected this morning is what callers hear this morning.
     const library = await knowledge.callSection(workspace);
+    const about = await reschedules.briefing(workspace, callId, script.config, language);
     const apply = (suffix, event) => calls.applyEvent(workspace, callId, { eventId: `stream-${suffix}`, at: clock(), ...event }, clock());
 
     return {
         context: {
-            brief: [script.brief, library, agentTools.BRIEF, `## Now\nIt is ${local} (${workspace.timezone}).`].filter(Boolean).join('\n\n'),
-            greeting: script.config.greetings[language],
+            brief: [script.brief, library, agentTools.BRIEF, about?.section, `## Now\nIt is ${local} (${workspace.timezone}).`].filter(Boolean).join('\n\n'),
+            greeting: about?.greeting ?? script.config.greetings[language],
             language,
             variables: { workspace_id: workspace.id, call_id: callId },
         },

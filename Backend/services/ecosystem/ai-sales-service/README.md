@@ -20,6 +20,7 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
 - Appointment calendars with working hours, free times, bookings and closed days
 - A knowledge library per business, searchable, and handed to the agent at the start of a call
 - Actions during a call (look up, free times, book, move, cancel, message, stop calling) and a message list
+- Calls to people whose appointment has to change, when the business asks for them
 - Agent calls through Exotel and ElevenLabs, outgoing and incoming, switched off until configured.
   **Tested only against stand-ins; no real call has been made**
 
@@ -226,7 +227,7 @@ moves and closes appointments. Free times are worked out from the hours, minus b
 times already past.
 
 - Two bookings cannot take the same time: booking and moving hold a per-workspace lock.
-- Closing a day marks its bookings `needs_new_time`. **Nobody is told automatically.**
+- Closing a day marks its bookings `needs_new_time`. Nobody is told until someone asks for calls (below).
 - A calendar with coming bookings cannot be removed.
 - An agent books, moves and cancels only in calendars that have `agentBooks` switched on.
 
@@ -257,6 +258,23 @@ published message format and has been tested only against `testing/standins.js`.
 - Limits per call: 60 actions, 3 bookings. A number can hold 6 coming appointments.
 - There is no live transfer. A request for a person becomes a message, and **nobody is alerted**; staff
   see it on the Messages page.
+
+## Calls about a changed appointment
+
+An owner or manager asks the assistant to ring the people waiting for a new time. A round every 20
+seconds (`voice/dialler.js`) places the calls that are due. The assistant is told who and which
+appointment, never the reason the day was closed.
+
+- The same rules as other calls, asked again just before dialling: recorded agreement (what was said
+  at booking; a later "stop" wins), do-not-contact lists, compliance approval for service calls,
+  register checks, calling hours, a current plan once released, test numbers only before that.
+- The assistant needs a published service or transactional agent that makes calls, and a calendar it
+  may book into.
+- Unanswered, busy and failed calls are retried by the workspace's retry settings. Someone who was
+  spoken to is not rung again; a person takes over. At most 3 such calls run at once per workspace.
+- The opening line is fixed per language. **The Hindi and Marathi lines need checking by native
+  speakers.**
+- Tested against stand-ins only.
 
 ## Costs
 

@@ -10,7 +10,15 @@ import { useWorkspace } from '@/lib/workspace';
 import { Move } from './move';
 import { dayAndTime, STATUS_LABEL, timeIn } from './time';
 
-export function Entry({ appointment, day, showDay, onChanged }: { appointment: Appointment; day: string; showDay?: boolean; onChanged: () => Promise<void> }) {
+interface Props {
+  appointment: Appointment;
+  day: string;
+  showDay?: boolean;
+  onChanged: () => Promise<void>;
+  children?: React.ReactNode;
+}
+
+export function Entry({ appointment, day, showDay, onChanged, children }: Props) {
   const { workspace, base } = useWorkspace();
   const { busy, error, run } = useAction();
   const [moving, setMoving] = useState(false);
@@ -53,6 +61,7 @@ export function Entry({ appointment, day, showDay, onChanged }: { appointment: A
           )}
         </div>
       </div>
+      {children && <div className="mt-2">{children}</div>}
       {moving && open && <Move appointment={appointment} startDay={day} onClose={() => setMoving(false)} onDone={async () => { setMoving(false); await onChanged(); }} />}
       {error && <div className="mt-2"><Notice tone="error">{error}</Notice></div>}
     </li>

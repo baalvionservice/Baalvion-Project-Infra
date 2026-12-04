@@ -16,12 +16,13 @@ const details = {
     complaintContact: 'complaints@example.com',
 };
 
-async function approve(workspace, { operator = 'op', ...overrides } = {}) {
-    await compliance.save(workspace, 'alice', { details, pan: 'ABCDE1234F', confirmReapproval: true });
-    const submitted = await compliance.submit(workspace, 'alice');
+async function approve(workspace, { operator = 'op', actor = 'alice', useCase = 'promotional', ...overrides } = {}) {
+    const declared = { ...details, useCases: [useCase], scripts: [{ ...details.scripts[0], useCase }] };
+    await compliance.save(workspace, actor, { details: declared, pan: 'ABCDE1234F', confirmReapproval: true });
+    const submitted = await compliance.submit(workspace, actor);
     await compliance.platform.decide(operator, workspace.id, {
         decision: 'approve', revision: submitted.revision, note: 'Approved for automated tests.',
-        approvedUseCases: ['promotional'], approvedNumbers: 'Test series', requiresPreferenceCheck: false,
+        approvedUseCases: [useCase], approvedNumbers: 'Test series', requiresPreferenceCheck: false,
         ...overrides,
     });
 }

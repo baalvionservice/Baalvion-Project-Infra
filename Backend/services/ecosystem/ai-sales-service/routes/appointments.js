@@ -28,7 +28,7 @@ const schemas = {
     dayQuery: z.object({ day }),
     book: z.object({
         calendarId: uuid, startsAt: instant, name: z.string().trim().min(2).max(120),
-        phone: z.string().trim().min(6).max(30), note: z.string().trim().max(500).optional(),
+        phone: z.string().trim().min(6).max(30), note: z.string().trim().max(500).optional(), mayCall: z.boolean().optional(),
     }).strict(),
     move: z.object({ startsAt: instant, calendarId: uuid.optional() }).strict(),
     close: z.object({ status: z.enum(['attended', 'missed', 'cancelled']) }).strict(),

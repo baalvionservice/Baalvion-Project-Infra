@@ -71,16 +71,31 @@ async function answeringAgent(client, tenantId, agentId) {
     return agent;
 }
 
-async function callableAgents(client, workspace, now) {
+async function callableAgents(client, workspace, now, useCases = null) {
     const approved = await compliance.approvedUseCases(client, workspace, now);
     const { rows } = await client.query(`${PUBLISHED} ORDER BY lower(a.name)`, [workspace.id]);
-    return rows.filter((a) => a.config.direction !== 'inbound' && approved.includes(a.config.useCase))
+    return rows.filter((a) => a.config.direction !== 'inbound' && approved.includes(a.config.useCase) && (!useCases || useCases.includes(a.config.useCase)))
         .map((a) => ({ id: a.id, name: a.name, version: a.version }));
 }
 
 async function answeringAgents(client, tenantId) {
     const { rows } = await client.query(`${PUBLISHED} ORDER BY lower(a.name)`, [tenantId]);
     return rows.filter((a) => a.config.direction !== 'outbound').map((a) => ({ id: a.id, name: a.name, version: a.version }));
+}
+
+/**
+ * A call to someone about their appointment, inside a locked transaction. The caller must have
+ * checked the contact rules for this person in the same transaction.
+ */
+async function insertAboutAppointment(client, workspace, { agent, appointment, provider }, now) {
+    const { rows: [made] } = await client.query(
+        `INSERT INTO calls (tenant_id, lead_id, appointment_id, agent_id, agent_version, direction, source, provider,
+             phone_e164, status, handled_by, started_at)
+         VALUES ($1, $2, $3, $4, $5, 'outbound', 'provider', $6, $7, 'queued', 'system', $8) RETURNING id`,
+        [workspace.id, appointment.leadId, appointment.id, agent.id, agent.version, provider, appointment.phone, now],
+    );
+    await audit.record(client, { tenantId: workspace.id, actorId: 'system', action: 'call.registered', entityType: 'call', entityId: made.id, detail: { provider } });
+    return made.id;
 }
 
 /** An incoming call being answered by an agent. A repeated connection finds the same record. */
@@ -209,5 +224,5 @@ async function applyEvent(workspace, callId, { eventId, status, at, durationSeco
 }
 
 module.exports = {
-    list, get, register, registerInbound, applyEvent, script, setProviderCallId, assertAgentReady, answeringAgent, answeringAgents, callableAgents,
+    list, get, register, registerInbound, insertAboutAppointment, applyEvent, script, setProviderCallId, assertAgentReady, answeringAgent, answeringAgents, callableAgents,
 };

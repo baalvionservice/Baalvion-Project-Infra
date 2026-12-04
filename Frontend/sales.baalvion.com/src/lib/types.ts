@@ -427,3 +427,26 @@ export interface AgentAction {
   outcome: string;
   happenedAt: string;
 }
+
+export interface Reschedule {
+  id: string;
+  status: 'waiting' | 'calling' | 'settled' | 'gave_up' | 'stopped';
+  attempts: number;
+  notBefore: string;
+  note: string;
+  callId: string | null;
+}
+
+export interface WaitingPerson {
+  id: string;
+  mayCall: boolean | null;
+  request: Reschedule | null;
+  cannot: string | null;
+}
+
+export interface Reschedules {
+  ready: boolean;
+  testNumbersOnly: boolean;
+  agents: { id: string; name: string }[];
+  people: WaitingPerson[];
+}
