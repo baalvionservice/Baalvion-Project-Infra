@@ -7,7 +7,7 @@ import { Loading, SignedIn } from '@/components/gate';
 import { Button, Field, Notice, PageHeader } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import type { Workspace } from '@/lib/types';
+import type { Me, Workspace } from '@/lib/types';
 import { useAction, useLoad } from '@/lib/useLoad';
 
 function NewAccount({ onCreated }: { onCreated: () => Promise<void> }) {
@@ -52,21 +52,25 @@ function Accounts() {
   const { userId, isOperator, signOut } = useAuth();
   const load = useCallback(() => api<Workspace[]>('/workspaces'), []);
   const { data, error, reload } = useLoad(load);
+  const loadMe = useCallback(() => api<Me>('/me'), []);
+  const me = useLoad(loadMe).data;
+  const sells = Boolean(me?.salesperson);
 
   useEffect(() => {
-    const choosing = new URLSearchParams(window.location.search).has('choose');
-    if (data?.length === 1 && !choosing && !isOperator) router.replace(`/w/${data[0]!.id}`);
-  }, [data, isOperator, router]);
+    if (!data || !me || isOperator || new URLSearchParams(window.location.search).has('choose')) return;
+    if (sells) router.replace('/sales');
+    else if (data.length === 1) router.replace(`/w/${data[0]!.id}`);
+  }, [data, me, sells, isOperator, router]);
 
   return (
     <main className="mx-auto max-w-2xl px-5 py-14">
       <PageHeader title="Your accounts" actions={<Button onClick={() => void signOut()}>Sign out</Button>} />
       {error && <Notice tone="error">{error}</Notice>}
       {!data && !error && <Loading />}
+      {sells && <p className="mb-6"><Link href="/sales" className="link">Sales desk</Link></p>}
       {data && data.length === 0 && (
         <Notice>
-          You are not part of any account yet. Send this ID to your account owner or to Baalvion:{' '}
-          <strong className="break-all font-mono">{userId}</strong>
+          You are not part of any account yet. Ask your account owner or Baalvion for an invitation link.
         </Notice>
       )}
       {data && data.length > 0 && (
@@ -84,6 +88,8 @@ function Accounts() {
       {isOperator && (
         <>
           <p className="mt-10 flex flex-wrap gap-6">
+            <Link href="/sales" className="link">Sales desk</Link>
+            <Link href="/platform/team" className="link">Sales team</Link>
             <Link href="/platform/compliance" className="link">Compliance review</Link>
             <Link href="/platform/costs" className="link">Costs and prices</Link>
           </p>

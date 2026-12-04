@@ -2,6 +2,13 @@ import type { AgentStatus, CallStatus, Channel, ComplianceStatus, Direction, Scr
 
 export const PRODUCT = 'Baalvion Sales';
 
+export const CUSTOMER_STATUS_LABEL = { visited: 'Visited', interested: 'Interested', not_interested: 'Not interested', joined: 'Joined' };
+
+export const formatDate = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+/** Areas typed as "Pune, Baner". */
+export const splitAreas = (value: string) => [...new Set(value.split(',').map((a) => a.trim()).filter(Boolean))];
+
 export const CHANNELS: Channel[] = ['voice', 'whatsapp', 'email', 'sms'];
 export const CHANNEL_LABEL: Record<Channel, string> = { voice: 'Phone call', whatsapp: 'WhatsApp', email: 'Email', sms: 'SMS' };
 

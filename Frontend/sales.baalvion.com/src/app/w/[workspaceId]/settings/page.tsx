@@ -1,11 +1,12 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import { InviteLink } from '@/components/inviteLink';
 import { Button, Field, Notice, PageHeader, Panel } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { DAYS, fromClock, toClock } from '@/lib/text';
-import type { Member, Project } from '@/lib/types';
+import { DAYS, formatDate, fromClock, toClock } from '@/lib/text';
+import type { Member, NewInvite, PendingInvite, Project, Role } from '@/lib/types';
 import { useAction, useLoad } from '@/lib/useLoad';
 import { useWorkspace } from '@/lib/workspace';
 
@@ -63,6 +64,54 @@ function ContactRules() {
   );
 }
 
+const ROLES: [Role, string][] = [['sales', 'Sales'], ['manager', 'Manager'], ['owner', 'Owner']];
+const roleOptions = ROLES.map(([value, label]) => <option key={value} value={value}>{label}</option>);
+
+function Invitations() {
+  const { base } = useWorkspace();
+  const load = useCallback(() => api<PendingInvite[]>(`${base}/invitations`), [base]);
+  const { data, error, reload } = useLoad(load);
+  const action = useAction();
+  const [made, setMade] = useState<NewInvite | null>(null);
+
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const role = new FormData(event.currentTarget).get('role');
+    setMade(null);
+    void action.run(async () => {
+      setMade(await api<NewInvite>(`${base}/invitations`, { method: 'POST', body: { role } }));
+      await reload();
+    });
+  }
+
+  const cancel = (id: string) => action.run(async () => {
+    await api(`${base}/invitations/${id}/revoke`, { method: 'POST' });
+    if (made?.id === id) setMade(null);
+    await reload();
+  });
+
+  return (
+    <Panel title="Invite a colleague">
+      <form onSubmit={submit} className="grid items-end gap-3 p-4 sm:grid-cols-[12rem_auto] sm:justify-start">
+        <Field label="Role"><select name="role" defaultValue="sales" className="control">{roleOptions}</select></Field>
+        <Button type="submit" tone="primary" busy={action.busy}>Make invitation link</Button>
+      </form>
+      {made && <div className="px-4 pb-4"><InviteLink invite={made} who="your colleague" /></div>}
+      {data && data.length > 0 && (
+        <ul className="border-t border-line">
+          {data.map((i) => (
+            <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-2.5 last:border-b-0">
+              <span><span className="capitalize">{i.role}</span> link <span className="text-[13px] text-muted">until {formatDate(i.expiresAt)}</span></span>
+              <Button busy={action.busy} onClick={() => void cancel(i.id)}>Cancel link</Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {(error || action.error) && <div className="px-4 pb-4"><Notice tone="error">{error ?? action.error}</Notice></div>}
+    </Panel>
+  );
+}
+
 function Team() {
   const { base } = useWorkspace();
   const load = useCallback(() => api<Member[]>(`${base}/members`), [base]);
@@ -86,15 +135,19 @@ function Team() {
         <ul>
           {data.map((m) => (
             <li key={m.userId} className="flex justify-between gap-4 border-b border-line px-4 py-2.5">
-              <span className="break-all font-mono text-[13px]">{m.userId}</span><span className="capitalize">{m.role}</span>
+              <span className="min-w-0">
+                {m.name && <span className="block text-ink">{m.name}</span>}
+                <span className="break-all font-mono text-[13px] text-muted">{m.userId}</span>
+              </span>
+              <span className="capitalize">{m.role}</span>
             </li>
           ))}
         </ul>
       )}
       <form onSubmit={submit} className="grid items-end gap-3 p-4 sm:grid-cols-[1fr_9rem_auto]">
-        <Field label="Account ID" hint="Shown to them after they sign in"><input name="userId" required maxLength={128} className="control font-mono" /></Field>
-        <Field label="Role"><select name="role" defaultValue="sales" className="control"><option value="sales">Sales</option><option value="manager">Manager</option><option value="owner">Owner</option></select></Field>
-        <Button type="submit" busy={action.busy} className="sm:mb-[22px]">Add or change</Button>
+        <Field label="Change a role" hint="Paste the account ID shown above"><input name="userId" required maxLength={128} className="control font-mono" /></Field>
+        <Field label="Role"><select name="role" defaultValue="sales" className="control">{roleOptions}</select></Field>
+        <Button type="submit" busy={action.busy} className="sm:mb-[22px]">Change role</Button>
       </form>
       {(error || action.error) && <div className="px-4 pb-4"><Notice tone="error">{error ?? action.error}</Notice></div>}
     </Panel>
@@ -122,6 +175,7 @@ export default function Settings() {
       <PageHeader title="Settings" note={<>Your account ID: <span className="break-all font-mono">{userId}</span></>} />
       <div className="space-y-6">
         <ContactRules />
+        {workspace.role === 'owner' && !workspace.isDemo && <Invitations />}
         {workspace.role === 'owner' && <Team />}
         <Projects />
       </div>

@@ -10,6 +10,8 @@ import { PRODUCT } from '@/lib/text';
 const LINKS = [
   { href: '/platform/compliance', label: 'Compliance review' },
   { href: '/platform/costs', label: 'Costs and prices' },
+  { href: '/platform/team', label: 'Sales team' },
+  { href: '/sales', label: 'Sales desk' },
   { href: '/?choose=1', label: 'Accounts' },
 ];
 

@@ -55,7 +55,7 @@ export default function AgentsPage() {
 
   return (
     <>
-      <PageHeader title="Agents" note="Write how each voice agent should behave. No voice provider is connected yet, so agents cannot call." />
+      <PageHeader title="Agents" note="Write how each voice agent should behave. Agents call only after compliance approval, once calling is switched on." />
       {error && <Notice tone="error">{error}</Notice>}
       {!data && !error && <Loading />}
       {data && (

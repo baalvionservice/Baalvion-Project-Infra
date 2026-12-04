@@ -96,6 +96,7 @@ export interface Suppression {
 
 export interface Member {
   userId: string;
+  name: string | null;
   role: Role;
 }
 
@@ -305,4 +306,60 @@ export interface VoiceStatus {
   ready: boolean;
   testNumbersOnly: boolean;
   agents: { id: string; name: string; version: number }[];
+}
+
+export interface Me {
+  isOperator: boolean;
+  salesperson: { userId: string; name: string; areas: string[] } | null;
+}
+
+export type CustomerStatus = 'visited' | 'interested' | 'not_interested' | 'joined';
+
+export interface Customer {
+  id: string;
+  businessName: string;
+  industry: string;
+  contactName: string;
+  contactPhone: string | null;
+  country: string;
+  area: string;
+  notes: string;
+  status: CustomerStatus;
+  salespersonId: string;
+  salespersonName: string | null;
+  invitationExpiresAt: string | null;
+  updatedAt: string;
+}
+
+export interface SalesOptions {
+  countries: { id: string; label: string; callingCode: string }[];
+  industries: { id: string; label: string }[];
+}
+
+export interface NewInvite {
+  id: string;
+  token: string;
+  expiresAt: string;
+}
+
+export interface InvitePreview {
+  kind: 'customer' | 'member' | 'salesperson';
+  expiresAt: string;
+  businessName?: string;
+  role?: Role;
+  name?: string;
+  areas?: string[];
+}
+
+export interface PendingInvite {
+  id: string;
+  role?: Role;
+  name?: string;
+  areas?: string[];
+  expiresAt: string;
+}
+
+export interface SalesTeam {
+  people: { userId: string; name: string; areas: string[]; businesses: number; joined: number }[];
+  invitations: PendingInvite[];
 }

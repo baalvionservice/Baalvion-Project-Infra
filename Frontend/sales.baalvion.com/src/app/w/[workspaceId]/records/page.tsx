@@ -28,7 +28,7 @@ export default function CallRecords() {
     <>
       <PageHeader
         title="Call records"
-        note="Results recorded on the call desk appear here. Agent calls will appear once a voice provider is connected."
+        note="Calls made by your team and by agents."
         actions={
           <select aria-label="Status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="control w-48">
             <option value="">All statuses</option>

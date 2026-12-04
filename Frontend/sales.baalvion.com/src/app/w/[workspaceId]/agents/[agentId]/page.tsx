@@ -82,7 +82,7 @@ function Editor({ agent, message, onSaved }: { agent: Agent; message: string; on
 
         <Panel title="Voice and manner">
           <div className="grid gap-4 p-4">
-            <Field label="How the voice should sound" hint="The actual voice is chosen once a voice provider is connected.">
+            <Field label="How the voice should sound" hint="The voice itself is set by Baalvion for now.">
               <input maxLength={200} value={config.voiceStyle} onChange={(e) => set('voiceStyle', e.target.value)} className="control" />
             </Field>
             {area('personality', 'Personality', 1000, 2)}
