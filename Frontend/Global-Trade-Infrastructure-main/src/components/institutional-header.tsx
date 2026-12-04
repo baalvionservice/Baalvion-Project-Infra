@@ -90,7 +90,7 @@ export function InstitutionalHeader() {
           <Link href={PATHS.LOGIN} className="hidden min-[420px]:inline text-xs font-black uppercase tracking-[0.1em] text-slate-300 hover:text-primary transition-colors">
             Sign in
           </Link>
-          <Button size="lg" className="font-black h-10 px-4 sm:h-11 sm:px-6 md:h-12 md:px-8 bg-white text-slate-950 rounded-none shadow-2xl hover:bg-slate-200" asChild>
+          <Button size="lg" className="hidden min-[420px]:inline-flex font-black h-10 px-4 sm:h-11 sm:px-6 md:h-12 md:px-8 bg-white text-slate-950 rounded-none shadow-2xl hover:bg-slate-200" asChild>
             <Link href={PATHS.GET_STARTED}>Get started</Link>
           </Button>
 
