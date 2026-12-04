@@ -19,7 +19,8 @@ export const LEGAL_PAGES: LegalPage[] = [
       ['What we collect', [
         'Forms: your name, email address, message, and, for membership applications, your channel link and follower number if you give it.',
         'Accounts: the details you enter when you sign up and sign in.',
-        'Verification documents you upload. They are stored encrypted and each staff opening is recorded.',
+        'Verification documents and insight screenshots you upload. They are stored encrypted and each staff opening is recorded.',
+        'Creator media kit: the profiles, follower and performance figures, audience description, prices and past brand work you enter, and your phone number if you give it. If you agree to be listed, verified brands on Baalvion Media see the media kit, but never your phone number, email address or screenshots.',
         'If you verify a YouTube channel with Google, we keep the channel ID and keep no access to your Google account.',
         'Technical data: your IP address is used to limit abuse, and server logs record requests.',
       ]],

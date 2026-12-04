@@ -9,11 +9,13 @@ import { DocumentUpload } from '@/components/media/DocumentUpload';
 import { action, apiMessage, card, field, words } from '@/components/media/dashboard';
 import { DashboardShell, SignInPrompt, useTab } from '@/components/media/DashboardShell';
 import { Report } from './Report';
+import { CreatorFacts, type Creator } from './CreatorFacts';
+import { platformName, short } from '@/lib/media/kit';
 import { useAuth } from '@/contexts/AuthContext';
 import { baalvion } from '@/lib/baalvion';
 
 interface Brand { company_name: string; website: string; contact_name: string; email: string; country: string | null; status: string }
-interface Creator { id: number; display_name: string; channel_url: string; niche: string | null; country: string | null; bio: string | null }
+const PLATFORMS = ['youtube', 'instagram', 'tiktok', 'facebook', 'x', 'linkedin', 'twitch', 'telegram', 'sharechat'];
 interface Brief {
   id: number; title: string; budget: string; currency: string; deadline: string; status: string; review_note: string | null;
   invites: { id: number; creator_name: string; fee: string; status: string }[];
@@ -34,7 +36,7 @@ export default function BrandHubPage() {
   const [creators, setCreators] = useState<Creator[]>([]);
   const [briefs, setBriefs] = useState<Brief[]>([]);
   const [message, setMessage] = useState('');
-  const [find, setFind] = useState({ q: '', page: 1 });
+  const [find, setFind] = useState({ q: '', page: 1, platform: '', min_followers: '', country: '', sort: 'followers' });
   const [matches, setMatches] = useState(0);
   const [role, setRole] = useState<string | null>(null);
   const [saved, setSaved] = useState<Creator[]>([]);
@@ -186,7 +188,7 @@ export default function BrandHubPage() {
                 <ul className="mt-2 divide-y text-sm">
                   {saved.map((c) => (
                     <li key={c.id} className="flex flex-wrap justify-between gap-2 py-2">
-                      <span><b>{c.display_name}</b> {[c.niche, c.country].filter(Boolean).join(' · ')}</span>
+                      <span><b>{c.display_name}</b> {[c.niche, c.country, c.total_followers ? `${short(c.total_followers)} followers` : ''].filter(Boolean).join(' · ')}</span>
                       {canWrite && <button type="button" className="underline" onClick={() => baalvion.delete(`/media/brand/shortlist/${c.id}`).then(load, (err) => setMessage(apiMessage(err)))}>Remove</button>}
                     </li>
                   ))}
@@ -197,8 +199,14 @@ export default function BrandHubPage() {
             {verified && (
               <section className={card}>
                 <h2 className="text-2xl">Creators</h2>
-                <p className="mt-1 text-sm text-slate-500">Only active creators who agreed to be listed. Channel links are not yet verified.</p>
-                <input type="search" value={find.q} onChange={(e) => setFind({ q: e.target.value, page: 1 })} placeholder="Search name, niche or description" aria-label="Search creators" className={field} />
+                <p className="mt-1 text-sm text-slate-500">Only creators our team approved and who agreed to be listed. Each shows whether we have checked their figures.</p>
+                <input type="search" value={find.q} onChange={(e) => setFind({ ...find, q: e.target.value, page: 1 })} placeholder="Search name, niche or description" aria-label="Search creators" className={field} />
+                <div className="mt-3 grid gap-3 text-sm sm:grid-cols-4">
+                  <label>Platform<select value={find.platform} onChange={(e) => setFind({ ...find, platform: e.target.value, page: 1 })} className={field}><option value="">Any</option>{PLATFORMS.map((p) => <option key={p} value={p}>{platformName(p)}</option>)}</select></label>
+                  <label>Followers at least<select value={find.min_followers} onChange={(e) => setFind({ ...find, min_followers: e.target.value, page: 1 })} className={field}>{[['', 'Any'], ['1000', '1K'], ['10000', '10K'], ['100000', '100K'], ['1000000', '1M']].map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></label>
+                  <label>Creator country<input value={find.country} onChange={(e) => setFind({ ...find, country: e.target.value, page: 1 })} maxLength={2} placeholder="IN" className={field} /></label>
+                  <label>Order<select value={find.sort} onChange={(e) => setFind({ ...find, sort: e.target.value, page: 1 })} className={field}><option value="followers">Most followers</option><option value="name">Name</option></select></label>
+                </div>
                 {creators.length === 0 && <p className="mt-3 text-slate-600">No creators match.</p>}
                 {matches > 24 && (
                   <p className="mt-3 flex items-center gap-3 text-sm">
@@ -213,7 +221,7 @@ export default function BrandHubPage() {
                       <p className="font-bold">{c.display_name}</p>
                       <p className="text-sm text-slate-600">{[c.niche, c.country].filter(Boolean).join(' · ')}</p>
                       <p className="text-sm">{c.bio}</p>
-                      <a href={c.channel_url} target="_blank" rel="noopener noreferrer" className="break-all text-sm text-primary underline">{c.channel_url}</a>
+                      <CreatorFacts creator={c} />
                       {canWrite && (saved.some((x) => x.id === c.id)
                         ? <p className="text-sm text-emerald-700">On your shortlist</p>
                         : <button type="button" className="block text-sm font-semibold underline" onClick={() => baalvion.put(`/media/brand/shortlist/${c.id}`).then(load, (err) => setMessage(apiMessage(err)))}>Save to shortlist</button>)}

@@ -10,6 +10,8 @@ const audit = require('../service/audit');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
 const { TRANSITIONS, nextStatuses } = require('../service/creatorLifecycle');
+const { kitSchema, withEngagement, CURRENCIES } = require('../service/creatorKit');
+const { PLATFORMS, listedTwice } = require('../service/socialProfiles');
 
 const empty = (v) => (v === '' ? null : v);
 const profileSchema = z.object({
@@ -30,11 +32,11 @@ const staffSchema = z.object({
 });
 
 const invalid = (parsed) => new AppError('VALIDATION_ERROR', 'Please check the fields', 400, parsed.error.flatten().fieldErrors);
-const withNext = (row) => ({ ...row.toJSON(), next_statuses: nextStatuses(row.status) });
+const withNext = (row) => { const r = row.toJSON(); return { ...r, platforms: withEngagement(r.platforms), total_followers: Number(r.total_followers || 0), next_statuses: nextStatuses(row.status) }; };
 // What a creator may see about their own record: no internal manager account.
 const own = (row) => {
-    const { manager_user_id, enquiry_id, ...rest } = row.toJSON();
-    return { ...rest, has_manager: Boolean(manager_user_id) };
+    const { manager_user_id, enquiry_id, kit_checked_by, ...rest } = row.toJSON();
+    return { ...rest, platforms: withEngagement(rest.platforms), total_followers: Number(rest.total_followers || 0), has_manager: Boolean(manager_user_id) };
 };
 const mine = (req) => db.MediaCreator.findOne({ where: { user_id: String(req.auth.userId) } });
 
@@ -84,10 +86,64 @@ exports.saveMine = async (req, res, next) => {
     } catch (err) { return next(err); }
 };
 
+// ── Media kit: the creator's own figures, which brands read before choosing ──
+const kitView = (row) => ({
+    kit: row ? { platforms: withEngagement(row.platforms), audience: row.audience, commercial: row.commercial, phone: row.phone, total_followers: Number(row.total_followers || 0), updated_at: row.kit_updated_at, checked_at: row.kit_checked_at } : null,
+    options: { platforms: Object.keys(PLATFORMS), currencies: CURRENCIES },
+});
+
+// The database does not keep the order of keys, so both sides are put in one order before comparing.
+const settled = (v) => (Array.isArray(v) ? v.map(settled) : v && typeof v === "object" ? Object.keys(v).sort().filter((k) => v[k] != null && k !== "checked_at").map((k) => [k, settled(v[k])]) : v);
+/** What the team looked at, apart from things that change by themselves. */
+const figures = (platforms, audience) => JSON.stringify(settled([platforms, audience ?? {}]));
+
+exports.getKit = async (req, res, next) => {
+    try { return sendSuccess(req, res, kitView(await mine(req))); } catch (err) { return next(err); }
+};
+
+exports.saveKit = async (req, res, next) => {
+    try {
+        if (req.auth.isImpersonation) return next(new AppError('FORBIDDEN', 'Changes are not allowed while impersonating', 403));
+        if (req.auth.emailVerified !== true) return next(new AppError('EMAIL_NOT_VERIFIED', 'Please confirm your email address first', 403));
+        const parsed = kitSchema.safeParse(req.body);
+        if (!parsed.success) return next(invalid(parsed));
+        const row = await mine(req);
+        if (!row) return next(new AppError('CONFLICT', 'Save your profile first', 409));
+        const { platforms, audience, commercial, phone } = parsed.data;
+        if (listedTwice(platforms)) return next(new AppError('VALIDATION_ERROR', 'The same profile is listed twice.', 400));
+        // Every figure is the creator's own until staff compare it with their screenshots. Nothing is read from a platform and stored.
+        const checked = platforms.map((p) => ({ ...p, source: 'self_reported' }));
+        const changed = figures(checked, audience) !== figures(row.platforms ?? [], row.audience);
+        await row.update({
+            platforms: checked, audience, commercial, ...(phone === undefined ? {} : { phone: phone || null }),
+            total_followers: checked.reduce((n, p) => n + p.followers, 0), kit_updated_at: new Date(),
+            // New figures have not been looked at by anyone.
+            ...(changed ? { kit_checked_at: null, kit_checked_by: null } : {}),
+        });
+        return sendSuccess(req, res, kitView(row));
+    } catch (err) { return next(err); }
+};
+
+// Staff say they compared the figures with the creator's screenshots. Brands see that, and when.
+exports.checkKit = async (req, res, next) => {
+    try {
+        const parsed = z.object({ checked: z.boolean(), note: z.string().trim().max(500).optional() }).strict().safeParse(req.body);
+        if (!parsed.success) return next(invalid(parsed));
+        const row = await db.MediaCreator.findByPk(Number(req.params.id) || 0);
+        if (!row) return next(new AppError('NOT_FOUND', 'Creator not found', 404));
+        if (!row.kit_updated_at) return next(new AppError('CONFLICT', 'This creator has not filled in a media kit', 409));
+        await db.sequelize.transaction(async (t) => {
+            await row.update({ kit_checked_at: parsed.data.checked ? new Date() : null, kit_checked_by: parsed.data.checked ? String(req.auth.userId) : null }, { transaction: t });
+            await audit.record(req, { action: 'creator.figures_checked', targetType: 'creator', targetId: row.id, after: { checked: parsed.data.checked }, note: parsed.data.note || null }, t);
+        });
+        return sendSuccess(req, res, withNext(row));
+    } catch (err) { return next(err); }
+};
+
 // ── Staff ──
 exports.list = async (req, res, next) => {
     try {
-        const rows = await findPage(req, res, db.MediaCreator, { search: ['display_name', 'email', 'channel_url', 'niche'], sortable: ['display_name', 'status', 'country', 'niche'] });
+        const rows = await findPage(req, res, db.MediaCreator, { search: ['display_name', 'email', 'channel_url', 'niche'], sortable: ['display_name', 'status', 'country', 'niche', 'total_followers'] });
         return sendSuccess(req, res, rows.map(withNext));
     } catch (err) { return next(err); }
 };
