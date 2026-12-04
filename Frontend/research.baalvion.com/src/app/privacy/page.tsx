@@ -52,7 +52,7 @@ export default function Privacy() {
       <h2>4. Who receives your information</h2>
       <ul>
         <li><b>Hosting providers</b> that run our servers, only to run the service.</li>
-        <li><b>Razorpay</b>, which takes payments on its own page and tells us whether a payment succeeded.</li>
+        <li><b>Our payment gateway</b> (currently Razorpay), which takes payments on its own page and tells us whether a payment succeeded.</li>
         <li><b>Our AI provider (Anthropic)</b>, only when you use an AI feature. We send what that feature needs: the text you type, and, if you pick a channel for the coach, that channel’s last 28 days of views, watch time and subscriber change plus your saved keywords and their scores. We do not send revenue, your email address or your name. We use the provider’s API under terms that do not allow it to train its models on what we send.</li>
         <li><b>YouTube / Google</b>, which supply the data described above. This service uses YouTube API Services. Google’s handling of data is described in the <a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">Google Privacy Policy</a>, and use of YouTube API Services is subject to the <a href="https://www.youtube.com/t/terms" rel="noopener noreferrer" target="_blank">YouTube Terms of Service</a>.</li>
         <li><b>Authorities</b>, only where the law requires it.</li>

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { site } from '@/config/site';
 
 export const metadata: Metadata = { title: 'Terms of service', description: `The terms for using ${site.name}.`, alternates: { canonical: '/terms' } };
@@ -28,8 +29,15 @@ export default function Terms() {
       </ul>
       <p>We may limit or block use that breaks these rules or puts the Service at risk. The Service has daily capacity limits, so at busy times a new search may ask you to try again later.</p>
 
-      <h2>5. Plans and waiting lists</h2>
-      <p>The explorer is free to use today. Paid plans are not yet available. If you join a waiting list we will email you once when that plan opens. Joining creates no obligation for you or for us, and we may change, add or remove plans.</p>
+      <h2>5. Plans, payments and waiting lists</h2>
+      <p>Some features are free. Paid plans can be bought only when a price is shown to you before you pay, and access to some features may first require an approved application from the waiting list. Joining a list creates no obligation for you or for us.</p>
+      <ul>
+        <li>A paid plan is a subscription that renews every month or year, as you chose, until you cancel it. The price and currency are shown before you pay; taxes may be added.</li>
+        <li>Payments are taken by our payment partner on its own page. We do not see or store your card, UPI or bank details.</li>
+        <li>You can cancel at any time. Upgrades start when confirmed; downgrades start at the end of the period you have paid for.</li>
+        <li>Each plan has fair-use allowances, shown with the plan. If we change a price, people already subscribed keep the price they agreed to for that subscription.</li>
+        <li>Cancellation and refunds follow our <Link href="/refund-policy">refund and cancellation policy</Link>, and access is delivered as described in our <Link href="/shipping-policy">delivery policy</Link>.</li>
+      </ul>
 
       <h2>6. Our content</h2>
       <p>The Service, its design and the way results are presented belong to {site.company}. YouTube video titles, channel names and similar data belong to their owners and are shown to inform your research.</p>
@@ -37,11 +45,14 @@ export default function Terms() {
       <h2>7. Availability and liability</h2>
       <p>The Service is provided “as is” and “as available”. To the fullest extent the law allows, {site.company} is not liable for any indirect or consequential loss, or for loss of revenue, views or opportunity, arising from use of the Service. Nothing in these terms limits liability that cannot be limited by law.</p>
 
-      <h2>8. Changes</h2>
+      <h2>8. Governing law</h2>
+      <p>These terms are governed by the laws of India. Courts at Virar, Maharashtra, India have exclusive jurisdiction, without limiting rights a consumer has by law.</p>
+
+      <h2>9. Changes</h2>
       <p>We may update these terms. The date at the top shows the latest version. If you keep using the Service after a change, you accept the new terms.</p>
 
-      <h2>9. Contact</h2>
-      <p>Questions about these terms: <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p>
+      <h2>10. Contact</h2>
+      <p>Questions about these terms: <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>. See also <Link href="/contact">Contact us</Link> and <Link href="/grievance">complaints</Link>.</p>
     </div>
   );
 }
