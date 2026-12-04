@@ -112,7 +112,7 @@ async function expireLeases(client, workspace, now) {
  * Hands out the next lead that may be contacted now. Every rule is checked again here,
  * because consent and the do-not-contact lists may have changed since it was queued.
  */
-const claim = async (workspace, actorId, { channel = null } = {}, now = new Date()) => {
+const claim = async (workspace, actorId, { channel = null, phones = null } = {}, now = new Date()) => {
     if (workspace.isDemo) throw conflict('This is a demo workspace with invented contacts. It never contacts anyone.');
     const result = await locked(workspace, async (client, tenantId) => {
         await expireLeases(client, workspace, now);
@@ -124,8 +124,10 @@ const claim = async (workspace, actorId, { channel = null } = {}, now = new Date
             const { rows } = await client.query(
                 `SELECT * FROM outreach_tasks WHERE tenant_id = $1 AND status = 'waiting' AND not_before <= $2
                    AND ($3::text IS NULL OR channel = $3) AND ($4::boolean OR channel <> 'voice')
-                   AND id <> ALL($5::uuid[]) ORDER BY not_before, created_at, id LIMIT 1`,
-                [tenantId, now, channel, mayRing, skipped],
+                   AND id <> ALL($5::uuid[])
+                   AND ($6::text[] IS NULL OR lead_id IN (SELECT id FROM leads WHERE tenant_id = $1 AND phone_e164 = ANY($6)))
+                 ORDER BY not_before, created_at, id LIMIT 1`,
+                [tenantId, now, channel, mayRing, skipped, phones],
             );
             const task = rows[0];
             if (!task) return null;

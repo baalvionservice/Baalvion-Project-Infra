@@ -1560,6 +1560,9 @@ importers:
       pg:
         specifier: ^8.20.0
         version: 8.22.0
+      ws:
+        specifier: 8.23.1
+        version: 8.23.1
       zod:
         specifier: ^3.24.2
         version: 3.25.76

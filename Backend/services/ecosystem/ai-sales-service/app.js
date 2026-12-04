@@ -25,6 +25,7 @@ app.get('/health/ready', async (req, res) => {
     }
 });
 
+app.use('/webhooks', require('./routes/webhooks'));
 app.use('/v1', v1);
 
 app.use(notFoundHandler);

@@ -159,5 +159,6 @@ router.use(require('./compliance'));
 router.use(require('./costs'));
 router.use(require('./agents'));
 router.use(require('./calls'));
+router.use(require('./voice'));
 
 module.exports = router;

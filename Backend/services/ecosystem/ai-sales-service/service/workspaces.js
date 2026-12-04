@@ -66,6 +66,13 @@ const membership = (tenantId, userId) => inWorkspace(tenantId, async (client) =>
     return rows[0] ? shape(rows[0], rows[0].role) : null;
 });
 
+/** For provider callbacks, which act for a workspace without being one of its members. */
+const load = (tenantId) => inWorkspace(tenantId, async (client) => {
+    const { rows } = await client.query('SELECT * FROM workspaces WHERE id = $1', [tenantId]);
+    if (!rows[0]) throw notFound('Workspace');
+    return shape(rows[0], null);
+});
+
 const setMember = (tenantId, actorId, { userId, role }) => inWorkspace(tenantId, async (client) => {
     // Locking the workspace row stops two owners demoting each other at the same moment.
     const { rowCount } = await client.query('SELECT 1 FROM workspaces WHERE id = $1 FOR UPDATE', [tenantId]);
@@ -110,4 +117,4 @@ const members = (tenantId) => inWorkspace(tenantId, async (client) => (await cli
     [tenantId],
 )).rows);
 
-module.exports = { create, listFor, membership, members, setMember, updateSettings };
+module.exports = { create, listFor, load, membership, members, setMember, updateSettings };
