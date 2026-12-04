@@ -35,6 +35,7 @@ export const AUTH_REQUIRED_PREFIXES: readonly string[] = [
   '/financials',
   '/compliance',
   '/compliance-regulatory', // distinct prefix — '/compliance' does NOT match '/compliance-regulatory'
+  '/one-search',
   '/sanctions-screening',
   '/documents',
   '/messages',

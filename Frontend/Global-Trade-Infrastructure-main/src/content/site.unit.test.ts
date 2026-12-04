@@ -20,7 +20,7 @@ describe('site content', () => {
 
   it('does not claim unreleased capabilities are available', () => {
     const live = FEATURES.filter((f) => f.status === 'available').map((f) => f.id);
-    for (const unreleased of ['one-search', 'kyc', 'duty', 'doc-generation', 'tracking', 'broker-workspace', 'api']) {
+    for (const unreleased of ['kyc', 'duty', 'doc-generation', 'tracking', 'broker-workspace', 'api']) {
       expect(live).not.toContain(unreleased);
     }
   });
