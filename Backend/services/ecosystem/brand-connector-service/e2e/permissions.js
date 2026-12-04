@@ -15,7 +15,7 @@ for (const [mount, file] of Object.entries(MOUNTS)) {
 const isStaff = ({ path }) => path.includes('/media/staff/')
   || (path.startsWith('/staff') && path !== '/staff/me')
   || (path.startsWith('/enquiries') && path !== '/enquiries/public')
-  || (path.startsWith('/media-creators') && path !== '/media-creators/me');
+  || (path.startsWith('/media-creators') && path !== '/media-creators/me' && !path.startsWith('/media-creators/me/'));
 const fill = (path) => path.replace(':kind', 'creators').replace(/:\w+/g, '1');
 
 (async () => {

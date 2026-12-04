@@ -9,7 +9,7 @@ const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
 const { handler, notFound, idOf } = require('../utils/handler');
 
-const KINDS = ['identity', 'business', 'ownership'];
+const KINDS = ['identity', 'business', 'ownership', 'insights'];
 const MAX_PER_ACCOUNT = 20;
 const query = z.object({ kind: z.enum(KINDS), name: z.string().trim().min(1).max(160) });
 const meta = ({ id, kind, filename, mime, size, scan: scanned }) => ({ id, kind, filename, mime, size, scan: scanned });
@@ -45,7 +45,9 @@ exports.mine = handler(async (req, res) => {
 });
 
 exports.list = handler(async (req, res) => {
-    const rows = await findPage(req, res, db.MediaDocument, { search: ['filename'], statuses: false });
+    // One account's files, for the screen where a person is being reviewed.
+    const owner = String(req.query.owner || '').slice(0, 64).replace(/\0/g, '');
+    const rows = await findPage(req, res, db.MediaDocument, { where: owner ? { owner_user_id: owner } : {}, search: ['filename'], statuses: false });
     const owners = rows.map((r) => r.owner_user_id);
     const creators = await db.MediaCreator.findAll({ where: { user_id: owners } });
     const brands = await db.MediaBrand.findAll({ where: { user_id: owners } });

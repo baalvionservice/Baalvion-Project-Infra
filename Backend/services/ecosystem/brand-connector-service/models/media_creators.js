@@ -16,4 +16,12 @@ module.exports = (sequelize) => sequelize.define('media_creators', {
     status: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'applied' },
     manager_user_id: { type: DataTypes.STRING(64), allowNull: true },
     listed_consent: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+    platforms: { type: DataTypes.JSONB, allowNull: false, defaultValue: [] },
+    audience: { type: DataTypes.JSONB, allowNull: false, defaultValue: {} },
+    commercial: { type: DataTypes.JSONB, allowNull: false, defaultValue: {} },
+    phone: { type: DataTypes.STRING(30), allowNull: true },
+    total_followers: { type: DataTypes.BIGINT, allowNull: false, defaultValue: 0 },
+    kit_updated_at: { type: DataTypes.DATE, allowNull: true },
+    kit_checked_at: { type: DataTypes.DATE, allowNull: true },
+    kit_checked_by: { type: DataTypes.STRING(64), allowNull: true },
 }, { schema: 'brand', tableName: 'media_creators', timestamps: true, underscored: true });

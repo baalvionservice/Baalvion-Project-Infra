@@ -71,7 +71,7 @@ exports.join = handler(async (req, res) => {
 
 // ── Shortlist ────────────────────────────────────────────────────────────────
 const LISTED = { status: 'active', listed_consent: true };
-const publicCreator = (c) => ({ id: c.id, display_name: c.display_name, channel_url: c.channel_url, niche: c.niche, country: c.country, bio: c.bio });
+const { publicCreator } = require('../service/creatorKit');
 
 exports.shortlist = handler(async (req, res) => {
     const brand = await requireVerified(req);
