@@ -156,5 +156,6 @@ router.post('/platform/suppressions/:suppressionId/remove', requireOperator, sma
     handle((req) => suppressions.platform.remove(me(req), req.params.suppressionId, parse(schemas.removal, req.body))));
 
 router.use(require('./compliance'));
+router.use(require('./costs'));
 
 module.exports = router;
