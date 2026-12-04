@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { fetchData, money, sendData, type Health, type Me, type Row, type Summary } from '@/lib/api';
+import { CURRENCIES } from '@/lib/currencies';
 import { Records, type RowAction } from './Records';
 import { askText, confirmAction, toast } from './ui/feedback';
 import { Breakdowns, SystemHealth } from './ui/Insights';
@@ -153,7 +154,7 @@ function RevenueImport() {
     <form onSubmit={onSubmit} className="card form">
       <h2 className="wide">Import a platform revenue report</h2>
       <label>Month<input name="period" type="month" required /></label>
-      <label>Currency<select name="currency">{['USD', 'INR', 'EUR', 'GBP'].map((c) => <option key={c}>{c}</option>)}</select></label>
+      <label>Currency<select name="currency">{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select></label>
       <label className="wide">One line per channel: channel id,amount<textarea name="csv" required rows={5} placeholder="UCxxxxxxxx,1250.40" /></label>
       <div className="wide actions">
         <button value="check">Check first</button>
@@ -168,6 +169,7 @@ export function Finance({ me }: { me: Me }) {
   const can = (p: string) => me.permissions.includes(`finance.${p}`);
   const [version, setVersion] = useState(0);
   const [error, setError] = useState('');
+  const [batchCurrency, setBatchCurrency] = useState('USD');
 
   async function prepare(currency: string) {
     try {
@@ -188,7 +190,8 @@ export function Finance({ me }: { me: Me }) {
           <div className="card section">
             <h2>Prepare a payout batch</h2>
             <div className="actions">
-              {['INR', 'USD', 'EUR', 'GBP'].map((c) => <button key={c} onClick={() => prepare(c)}>{c}</button>)}
+              <select aria-label="Currency" style={{ width: "auto" }} value={batchCurrency} onChange={(e) => setBatchCurrency(e.target.value)}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
+              <button onClick={() => prepare(batchCurrency)}>Prepare {batchCurrency} batch</button>
             </div>
           </div>
           {error && <Alert>{error}</Alert>}
@@ -213,10 +216,10 @@ export function Finance({ me }: { me: Me }) {
           transform: (v) => ({ ...v, bank_currency: v.bank_amount === '0' ? '' : v.bank_currency, bank_amount: v.bank_amount === '0' ? '' : v.bank_amount }),
           fields: [
             { name: 'period', label: 'Month (YYYY-MM)' },
-            { name: 'currency', label: 'Report currency', type: 'select', options: ['USD', 'INR', 'EUR', 'GBP'] },
+            { name: 'currency', label: 'Report currency', type: 'select', options: CURRENCIES },
             { name: 'amount', label: 'Amount received, in report currency' },
             { name: 'bank_reference', label: 'Bank reference' },
-            { name: 'bank_currency', label: 'Bank currency', type: 'select', options: ['INR', 'USD', 'EUR', 'GBP'] },
+            { name: 'bank_currency', label: 'Bank currency', type: 'select', options: CURRENCIES },
             { name: 'bank_amount', label: 'Amount credited by bank (0 if the same)' },
           ],
         } : undefined}
@@ -265,7 +268,7 @@ export function Finance({ me }: { me: Me }) {
             { name: 'creator_id', label: 'Creator', type: 'creator' },
             { name: 'source', label: 'Source', type: 'select', options: ['campaign', 'platform', 'adjustment'] },
             { name: 'reference', label: 'Unique reference' },
-            { name: 'currency', label: 'Currency', type: 'select', options: ['INR', 'USD', 'EUR', 'GBP'] },
+            { name: 'currency', label: 'Currency', type: 'select', options: CURRENCIES },
             { name: 'gross', label: 'Gross amount (negative only for adjustments)' },
             { name: 'commission_percent', label: 'Commission %', type: 'number' },
           ],

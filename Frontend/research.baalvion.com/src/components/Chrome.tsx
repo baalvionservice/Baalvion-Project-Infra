@@ -66,7 +66,7 @@ export function Footer() {
               <li><Link href="/methodology"><T k="footer.methodology" /></Link></li>
               <li><Link href="/faq"><T k="footer.faq" /></Link></li>
               <li><Link href="/help"><T k="footer.help" /></Link></li>
-              <li><Link href="/help/contact"><T k="footer.contact" /></Link></li>
+              <li><Link href="/contact"><T k="footer.contact" /></Link></li>
             </ul>
           </div>
           <div>
@@ -74,6 +74,9 @@ export function Footer() {
             <ul>
               <li><Link href="/terms"><T k="footer.terms" /></Link></li>
               <li><Link href="/privacy"><T k="footer.privacy" /></Link></li>
+              <li><Link href="/refund-policy"><T k="footer.refunds" /></Link></li>
+              <li><Link href="/shipping-policy"><T k="footer.delivery" /></Link></li>
+              <li><Link href="/grievance"><T k="footer.grievance" /></Link></li>
               <li><a href="https://www.youtube.com/t/terms" rel="noopener noreferrer" target="_blank">YouTube Terms of Service</a></li>
               <li><a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">Google Privacy Policy</a></li>
             </ul>
@@ -81,6 +84,7 @@ export function Footer() {
         </div>
         <div className="legal">
           <span>© {new Date().getFullYear()} {site.company}. All rights reserved.</span>
+          <span>CIN {site.cin} · GSTIN {site.gstin} · <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a> · {site.phone}</span>
           <span>Uses YouTube API Services. Not affiliated with or endorsed by YouTube or Google.</span>
         </div>
       </div>

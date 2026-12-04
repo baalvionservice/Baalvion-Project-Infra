@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { baalvion } from '@/lib/baalvion';
 import { NICHE_GROUPS } from '@/lib/media/content';
@@ -8,15 +8,17 @@ import { action, card, field, words } from '@/components/media/dashboard';
 import { DashboardShell, SignInPrompt, useTab } from '@/components/media/DashboardShell';
 import { DocumentUpload } from '@/components/media/DocumentUpload';
 import { TermsBanner } from '@/components/media/TermsBanner';
+import { LANGUAGES, PAYOUT_CURRENCIES, countryOptions, currencyLabel, guessLanguage, guessTimeZone, languageLabel, timeZones } from '@/components/media/locale';
 import { Agreements, Assets, Cases, Channels, Earnings } from './Business';
 import { Academy, Referrals } from './Growth';
 import { Home } from './Home';
 import { Invitations } from './Invitations';
+import { MediaKit } from './MediaKit';
 import { Schedule } from './Schedule';
 import { YouTubeConnect } from './YouTubeConnect';
 
 const TABS = [
-  ['home', 'Home'], ['profile', 'Profile'], ['channels', 'Channels'], ['invitations', 'Invitations'], ['schedule', 'Schedule'],
+  ['home', 'Home'], ['profile', 'Profile'], ['kit', 'Media kit'], ['channels', 'Channels'], ['invitations', 'Invitations'], ['schedule', 'Schedule'],
   ['earnings', 'Earnings'], ['agreements', 'Agreements'], ['rights', 'Rights'], ['documents', 'Documents'], ['learn', 'Learn and refer'],
 ].map(([key, label]) => ({ key, label }));
 
@@ -29,8 +31,12 @@ interface Profile {
   channel_url: string;
   niche: string | null;
   country: string | null;
+  timezone: string | null;
+  language: string | null;
+  payout_currency: string | null;
   bio: string | null;
   listed_consent: boolean;
+  announcement_emails: boolean;
   relationship: string;
   status: string;
   has_manager: boolean;
@@ -63,14 +69,18 @@ export default function StudioPage() {
         channel_url: text('channel_url'),
         niche: text('niche'),
         country: text('country'),
+        timezone: text('timezone'),
+        language: text('language'),
+        payout_currency: text('payout_currency'),
         bio: text('bio'),
         listed_consent: form.get('listed_consent') === 'on',
+        announcement_emails: form.get('announcement_emails') === 'on',
       });
       const first = !data?.profile;
       setData((current) => current && { ...current, profile: res.data.data });
       setMessage('Saved.');
       // The form is replaced by the dashboard on the first save, so say it there.
-      if (first) setNotice(res.data.data.status === 'applied' ? 'Application received. We will email you when it has been reviewed.' : 'Profile saved. Next, add your channel.');
+      if (first) setNotice(res.data.data.status === 'applied' ? 'Application received. Now fill in your Media kit: our team reads it when they review you.' : 'Profile saved. Next, fill in your Media kit.');
     } catch {
       setMessage('Could not save. Check the fields and try again.');
     }
@@ -78,6 +88,9 @@ export default function StudioPage() {
 
   const profile = data?.profile;
   const prefill = profile ?? data?.application;
+  // Built once: about 250 countries and 400 time zones, named in the reader's own language.
+  const countries = useMemo(() => countryOptions(), []);
+  const zones = useMemo(() => timeZones(), []);
   const [chosen, open] = useTab('home');
   // Google sends the creator back with a code in the address; show the screen that handles it.
   const [fromGoogle, setFromGoogle] = useState(false);
@@ -115,8 +128,31 @@ export default function StudioPage() {
           </select>
         </label>
         <label className="block">
-          Country (two letters)
-          <input name="country" maxLength={2} pattern="[A-Za-z]{2}" defaultValue={profile?.country ?? ''} className={field} />
+          Country
+          <select name="country" defaultValue={profile?.country ?? ''} className={field}>
+            <option value="">Choose</option>
+            {countries.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+          </select>
+        </label>
+        <label className="block">
+          Time zone
+          <select name="timezone" defaultValue={profile?.timezone ?? guessTimeZone()} className={field}>
+            {zones.map((zone) => <option key={zone} value={zone}>{zone.replaceAll('_', ' ')}</option>)}
+          </select>
+        </label>
+        <label className="block">
+          Main language of your videos
+          <select name="language" defaultValue={profile?.language ?? guessLanguage()} className={field}>
+            {[...new Set([...(profile?.language ? [profile.language] : []), ...LANGUAGES])].map((tag) => <option key={tag} value={tag}>{languageLabel(tag)}</option>)}
+          </select>
+        </label>
+        <label className="block">
+          Get paid in
+          <select name="payout_currency" defaultValue={profile?.payout_currency ?? ''} className={field}>
+            <option value="">Choose later</option>
+            {PAYOUT_CURRENCIES.map((code) => <option key={code} value={code}>{currencyLabel(code)}</option>)}
+          </select>
+          <span className="mt-1 block text-xs font-normal text-slate-500">We record earnings in the currency the money arrives in, and pay out in these currencies today.</span>
         </label>
       </div>
       <label className="block">
@@ -125,7 +161,11 @@ export default function StudioPage() {
       </label>
       <label className="flex items-start gap-2 font-normal">
         <input name="listed_consent" type="checkbox" defaultChecked={profile?.listed_consent} className="mt-1" />
-        <span>Brands may see my name, channel, niche and description. I can switch this off at any time.</span>
+        <span>Brands on Baalvion Media may see my name, channel, niche, description and media kit (platforms, figures, audience and prices), never my contact details. I can switch this off at any time.</span>
+      </label>
+      <label className="flex items-start gap-2 font-normal">
+        <input name="announcement_emails" type="checkbox" defaultChecked={profile?.announcement_emails ?? true} className="mt-1" />
+        <span>Email me announcements from Baalvion Media Network. They always appear on your dashboard either way.</span>
       </label>
       <button className={action}>{profile ? 'Save profile' : data.application ? 'Confirm profile' : 'Apply'}</button>
       <p role="status" className="font-normal text-slate-600">{message}</p>
@@ -158,10 +198,11 @@ export default function StudioPage() {
             <Home status={profile.status} managed={profile.relationship === 'managed'} hasManager={profile.has_manager} accountId={data.user_id} open={open} />
           )}
           {profile && tab === 'profile' && form}
+          {profile && tab === 'kit' && <MediaKit />}
           {profile && tab === 'channels' && (<><Channels /><YouTubeConnect /></>)}
           {profile && tab === 'invitations' && <Invitations />}
           {profile && tab === 'schedule' && <Schedule />}
-          {profile && tab === 'earnings' && <Earnings />}
+          {profile && tab === 'earnings' && <Earnings timeZone={profile.timezone} />}
           {profile && tab === 'agreements' && <Agreements />}
           {profile && tab === 'rights' && (<><Cases /><Assets /></>)}
           {profile && tab === 'documents' && <DocumentUpload kinds={['identity', 'ownership']} />}

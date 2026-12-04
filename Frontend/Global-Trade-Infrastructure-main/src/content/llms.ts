@@ -18,13 +18,13 @@ import {
   PRODUCT_NAME,
   STAGE,
   SUMMARY,
-  formatInr,
+  formatPrice,
 } from './site';
 import { absoluteUrl } from '@/lib/seo';
 
 function plans(list: typeof APP_PLANS): string {
   return list
-    .map((p) => `- ${p.name}: ${formatInr(p.priceInr)}${p.priceInr ? ' a month' : ''} (${p.for}). ${p.includes.join('; ')}.`)
+    .map((p) => `- ${p.name}: ${p.prefix ? `${p.prefix} ` : ''}${formatPrice(p)}${p.priceUsd ? ` a ${p.period}` : ''} (${p.for}). ${p.includes.join('; ')}.`)
     .join('\n');
 }
 
@@ -57,7 +57,7 @@ ${coming.map((f) => `- ${f.title}: ${f.description}`).join('\n')}
 
 ## What it does not do
 
-- It does not file shipping bills on ICEGATE; the exporter's licensed customs broker files them.
+- It does not file customs declarations; the trader's licensed customs broker or own customs system does.
 - It does not book freight, move goods, or hold or move money for trades.
 - Sanctions screening supports the user's own checks; it is not legal advice.
 
@@ -65,20 +65,20 @@ ${coming.map((f) => `- ${f.title}: ${f.description}`).join('\n')}
 
 ${PRICING_NOTE}
 
-App plans (planned, per month, excluding GST):
+App plans (launch prices per company, users included, excluding local taxes):
 ${plans(APP_PLANS)}
 
-API plans (planned, per month, excluding GST):
+API plans (launch prices, excluding local taxes):
 ${plans(API_PLANS)}
 
 ## Pages
 
 ${link('Home', '/', 'what Baalvion Trade is and how it works')}
 ${link('Product overview', '/platform', 'every feature with its status, security and limits')}
-${link('For exporters', '/exporters', 'Indian exporters and manufacturers')}
-${link('For customs brokers', '/customs-brokers', 'CHAs and freight forwarders')}
+${link('For exporters and importers', '/exporters', 'exporters, importers and manufacturers in any country')}
+${link('For customs brokers', '/customs-brokers', 'customs brokers and freight forwarders')}
 ${link('For developers', '/developers', 'the planned trade compliance API')}
-${link('Pricing', '/pricing', 'free during beta; planned rupee plans')}
+${link('Pricing', '/pricing', 'free during beta; launch prices per company in US dollars')}
 ${link('FAQ', '/faq', 'all common questions and a glossary of export terms')}
 ${link('About', '/about', 'the company, principles and roadmap')}
 ${link('Contact', '/contact', 'reach the team')}

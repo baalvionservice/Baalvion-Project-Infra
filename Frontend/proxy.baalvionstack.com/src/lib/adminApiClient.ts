@@ -43,7 +43,7 @@ async function request<T>(
   return (json.data ?? json) as T;
 }
 
-const get = <T>(path: string, params?: Record<string, string | number | undefined>) =>
+export const get = <T>(path: string, params?: Record<string, string | number | undefined>) =>
   request<T>("GET", path, undefined, params);
 const post = <T>(path: string, body?: object) => request<T>("POST", path, body);
 const put = <T>(path: string, body?: object) => request<T>("PUT", path, body);

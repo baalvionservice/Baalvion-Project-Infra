@@ -143,6 +143,11 @@ export const authClient = {
 
   logout: (token: string) => post<void>('/logout', {}, token),
 
+  // The server answers the same way whether or not the address has an account.
+  forgotPassword: (email: string) => post<void>('/forgot-password', { email }),
+
+  resetPassword: (token: string, newPassword: string) => post<void>('/reset-password', { token, newPassword }),
+
   // Cookie-based refresh (no body): the httpOnly refresh cookie is presented automatically.
   refresh: async (): Promise<{ accessToken: string }> => {
     const data = await oneTabAtATime(() => post<Record<string, unknown>>('/refresh', {}));

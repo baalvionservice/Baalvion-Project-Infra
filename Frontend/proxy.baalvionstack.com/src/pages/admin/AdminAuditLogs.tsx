@@ -2,19 +2,14 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ClipboardList, Loader2, FileDown } from "lucide-react";
+import { ClipboardList, Loader2 } from "lucide-react";
 import { SEOHead } from "@/components/SEOHead";
 import { useAdminAuditLogs } from "@/hooks/useAdmin";
-import { adminAuditApi } from "@/lib/adminApiClient";
 
 export default function AdminAuditLogs() {
   const [page, setPage] = useState(1);
   const { data, isLoading } = useAdminAuditLogs({ page, pageSize: 50 });
   const rows = data?.data ?? [];
-
-  const exportLogs = async () => {
-    try { const r = await adminAuditApi.export(); if (r?.downloadUrl) window.open(r.downloadUrl, "_blank"); } catch { /* toast handled elsewhere */ }
-  };
 
   return (
     <div className="space-y-6">
@@ -24,7 +19,6 @@ export default function AdminAuditLogs() {
           <h1 className="text-2xl font-bold flex items-center gap-2"><ClipboardList className="w-6 h-6 text-primary" /> Audit Logs</h1>
           <p className="text-muted-foreground">Immutable platform action trail — who did what, when.</p>
         </div>
-        <Button size="sm" variant="outline" onClick={exportLogs}><FileDown className="w-4 h-4 mr-1" /> Export</Button>
       </div>
 
       <Card>

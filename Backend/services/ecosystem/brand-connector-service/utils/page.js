@@ -30,14 +30,24 @@ const buildOrder = (query, sortable, fallback) => {
  * One page of a list: ?page=&limit=&q=&status=&sort=. The data stays a plain array and the
  * total number of matches is sent in the X-Total-Count header.
  */
-const findPage = async (req, res, model, { where = {}, search = [], statuses = true, sortable = [], order = [['id', 'DESC']] } = {}) => {
+const findPage = async (req, res, model, { where = {}, search = [], statuses = true, sortable = [], order = [['id', 'DESC']], countCap } = {}) => {
     const query = req.query || {};
     const limit = Math.min(Math.max(Math.floor(Number(query.limit)) || 50, 1), 100);
     // Capped so an absurd page number cannot produce an offset the database refuses.
     const page = Math.min(Math.max(Math.floor(Number(query.page)) || 1, 1), 1_000_000);
     const filter = buildFilter(query, model, { where, search, statuses });
     const rows = await model.findAll({ where: filter, order: buildOrder(query, sortable, order), limit, offset: (page - 1) * limit });
-    if (res.set) res.set('X-Total-Count', String(await model.count({ where: filter })));
+    if (res.set) {
+        if (countCap) {
+            // Counting every match in a table of millions is slow, and nobody pages that far. Count up
+            // to the cap; past it, say so with X-Total-Capped and let people narrow the search instead.
+            const found = await model.findAll({ where: filter, attributes: ['id'], limit: countCap + 1, raw: true });
+            res.set('X-Total-Count', String(Math.min(found.length, countCap)));
+            if (found.length > countCap) res.set('X-Total-Capped', 'true');
+        } else {
+            res.set('X-Total-Count', String(await model.count({ where: filter })));
+        }
+    }
     return rows;
 };
 

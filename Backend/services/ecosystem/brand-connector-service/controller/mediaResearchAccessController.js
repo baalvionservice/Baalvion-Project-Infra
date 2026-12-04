@@ -5,7 +5,7 @@ const { Op } = require('sequelize');
 const { z } = require('zod');
 const db = require('../models');
 const access = require('../service/researchAccess');
-const research = require('../service/research');
+const { PLATFORMS, onPlatform, listedTwice, profileShape, rightAddress, checkYouTube } = require('../service/socialProfiles');
 const audit = require('../service/audit');
 const { accountOf } = require('../service/accountEmail');
 const { teamNotice } = require('../service/teamNotice');
@@ -17,26 +17,7 @@ const { handler, invalid, notFound, idOf } = require('../utils/handler');
 const me = (req) => String(req.auth.userId);
 const parse = (schema, value) => { const p = schema.safeParse(value); if (!p.success) throw invalid(p); return p.data; };
 
-/** Platform -> the web addresses its profiles live on. An empty list accepts any https address. */
-const PLATFORMS = {
-    youtube: ['youtube.com'], instagram: ['instagram.com'], tiktok: ['tiktok.com'], facebook: ['facebook.com', 'fb.com'], x: ['x.com', 'twitter.com'],
-    linkedin: ['linkedin.com'], threads: ['threads.net', 'threads.com'], snapchat: ['snapchat.com'], twitch: ['twitch.tv'], telegram: ['t.me', 'telegram.me'],
-    whatsapp: ['whatsapp.com'], pinterest: ['pinterest.com', 'pin.it'], sharechat: ['sharechat.com'], other: [],
-};
-const onPlatform = (platform, address) => {
-    let url; try { url = new URL(address); } catch { return false; }
-    if (url.protocol !== 'https:' || url.username || url.password) return false;
-    const hosts = PLATFORMS[platform];
-    const host = url.hostname.toLowerCase();
-    return !hosts.length || hosts.some((h) => host === h || host.endsWith(`.${h}`));
-};
-
-// A loop, not a pattern: the text is the applicant's.
-const trimSlashes = (text) => { let end = text.length; while (end > 0 && text[end - 1] === '/') end -= 1; return text.slice(0, end); };
-
-const count = z.number().int().min(0).max(2_000_000_000);
-const social = z.object({ platform: z.enum(Object.keys(PLATFORMS)), url: z.string().trim().max(300), followers: count, avg_views: count.nullish() }).strict()
-    .refine((s) => onPlatform(s.platform, s.url), { message: 'Use the full https:// link to your profile on that platform', path: ['url'] });
+const social = z.object(profileShape).strict().refine(...rightAddress);
 const blank = (v) => (v === '' ? null : v);
 const applicationSchema = z.object({
     name: z.string().trim().min(2).max(120),
@@ -46,24 +27,6 @@ const applicationSchema = z.object({
     socials: z.array(social).min(1).max(15),
     consent: z.literal(true),
 }).strict();
-
-/** Replaces a YouTube figure with YouTube's own. If YouTube cannot be asked right now, the person's figure stays, marked as theirs. */
-const checkYouTube = async (entry) => {
-    const own = { ...entry, source: 'self_reported' };
-    if (entry.platform !== 'youtube' || !research.enabled()) return own;
-    const ref = research.parseChannelRef(entry.url);
-    let item;
-    try { item = await research.resolve(research.makeApi(db, { scope: 'public' }), ref); } catch (err) {
-        if (err.code === 'NOT_FOUND') throw new AppError('VALIDATION_ERROR', 'YouTube has no channel at that link.', 400);
-        console.error('[BaalvionMedia] access check:', err.message);
-        return own;
-    }
-    const hidden = item.statistics?.hiddenSubscriberCount;
-    return {
-        ...entry, channel_id: item.id, title: String(item.snippet?.title ?? '').slice(0, 200), checked_at: new Date().toISOString(),
-        ...(hidden ? { source: 'self_reported' } : { followers: Number(item.statistics?.subscriberCount ?? 0), source: 'youtube' }),
-    };
-};
 
 /** Marks the YouTube entries whose channel the person signed in to with Google, which proves it is theirs. */
 const withOwnership = async (rows) => {
@@ -87,7 +50,7 @@ exports.mine = handler(async (req, res) => sendSuccess(req, res, await answer(re
 exports.apply = handler(async (req, res) => {
     if (req.auth.emailVerified !== true) throw new AppError('EMAIL_NOT_VERIFIED', 'Please verify your email address first. We sent you a link when you signed up.', 403);
     const { consent, socials, ...fields } = parse(applicationSchema, req.body);
-    if (new Set(socials.map((s) => trimSlashes(s.url.toLowerCase()))).size !== socials.length) throw new AppError('VALIDATION_ERROR', 'The same profile is listed twice.', 400);
+    if (listedTwice(socials)) throw new AppError('VALIDATION_ERROR', 'The same profile is listed twice.', 400);
     const checked = [];
     for (const entry of socials) checked.push(await checkYouTube(entry));
     const email = (await accountOf(req, '').catch(() => ({ email: null }))).email || null;

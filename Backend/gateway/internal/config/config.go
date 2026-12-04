@@ -17,17 +17,17 @@ type ProviderConfig struct {
 	Address          string   `json:"address"`          // host:port of the upstream proxy
 	UsernameTemplate string   `json:"usernameTemplate"` // placeholders: {country} {state} {city} {asn} {zone} {session}
 	Password         string   `json:"password"`
-	Countries        []string `json:"countries"`        // supported ISO codes ("*" = any)
+	Countries        []string `json:"countries"` // supported ISO codes ("*" = any)
 	ASNs             []int    `json:"asns"`
 	Weight           int      `json:"weight"`
-	CostPerGB        float64  `json:"costPerGb"`        // upstream $/GB (for cost-aware routing + margin)
-	UsageAPIURL      string   `json:"usageApiUrl"`      // optional provider usage API (bearer-auth)
-	APIToken         string   `json:"apiToken"`         // optional provider mgmt token
+	CostPerGB        float64  `json:"costPerGb"`   // upstream $/GB (for cost-aware routing + margin)
+	UsageAPIURL      string   `json:"usageApiUrl"` // optional provider usage API (bearer-auth)
+	APIToken         string   `json:"apiToken"`    // optional provider mgmt token
 	// Dedicated owned-IP egress (kind == "dedicated"): IPs assigned to THIS edge
 	// node's interfaces; the gateway binds the source address per connection.
-	LocalIPs         []string `json:"localIps"`
-	Shared           bool     `json:"shared"`           // allow shared use when an org has no dedicated allocation
-	Region           string   `json:"region"`           // PoP region (e.g. us-east-1)
+	LocalIPs []string `json:"localIps"`
+	Shared   bool     `json:"shared"` // allow shared use when an org has no dedicated allocation
+	Region   string   `json:"region"` // PoP region (e.g. us-east-1)
 }
 
 type Config struct {
@@ -44,6 +44,10 @@ type Config struct {
 	SessionTTL  time.Duration
 	DialTimeout time.Duration
 	IdleTimeout time.Duration
+
+	MeterInterval  time.Duration // how often open tunnels report usage
+	CreditCacheTTL time.Duration // how long a balance answer is reused
+	OrgMaxMbps     int           // per-customer speed cap; 0 = unlimited
 
 	AllowDirect bool
 	Providers   []ProviderConfig
@@ -93,6 +97,9 @@ func Load() (*Config, error) {
 		DialTimeout:       time.Duration(envInt("DIAL_TIMEOUT_MS", 15000)) * time.Millisecond,
 		IdleTimeout:       time.Duration(envInt("IDLE_TIMEOUT_S", 120)) * time.Second,
 		AllowDirect:       envBool("ALLOW_DIRECT", false),
+		MeterInterval:     time.Duration(envInt("METER_INTERVAL_MS", 1000)) * time.Millisecond,
+		CreditCacheTTL:    time.Duration(envInt("CREDIT_CACHE_MS", 500)) * time.Millisecond,
+		OrgMaxMbps:        envInt("ORG_MAX_MBPS", 80),
 		AuthFailThreshold: envInt("AUTH_FAIL_THRESHOLD", 10),
 		AuthFailWindow:    time.Duration(envInt("AUTH_FAIL_WINDOW_S", 900)) * time.Second,
 		OTLPEndpoint:      env("OTEL_EXPORTER_OTLP_ENDPOINT", ""),

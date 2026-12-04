@@ -1,0 +1,61 @@
+/* Staff sign-in. Always dark, like the Baalvion admin console; every rule is scoped to al-. */
+.al-stage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: #eef1fb;
+  background-color: #04050b;
+  background-image:
+    radial-gradient(ellipse at 12% 8%, rgba(45, 80, 150, 0.18), transparent 45%),
+    radial-gradient(ellipse at 88% 30%, rgba(90, 50, 130, 0.14), transparent 45%),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: auto, auto, 56px 56px, 56px 56px;
+}
+
+.al-masthead { display: flex; align-items: center; gap: 12px; padding: 10px 24px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.al-mark { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #3a5a9c; border-radius: 8px; font-weight: 800; color: #a9c1f2; }
+.al-brand { display: flex; flex-direction: column; line-height: 1.2; text-transform: uppercase; }
+.al-brand strong { font-size: 13px; letter-spacing: 0.04em; }
+.al-brand small { font-size: 9px; letter-spacing: 0.24em; color: #8d97b5; }
+
+.al-shell { flex: 1; display: grid; grid-template-columns: 1fr; }
+.al-rail { display: none; flex-direction: column; justify-content: center; padding: 48px 64px; border-right: 1px solid rgba(255, 255, 255, 0.1); }
+.al-rail h2 { margin: 18px 0 0; max-width: 460px; font-size: 44px; line-height: 1.06; font-weight: 800; letter-spacing: -0.02em; }
+.al-rail em { font-style: normal; color: #b9c8ec; }
+.al-rail p { max-width: 450px; font-size: 15px; line-height: 1.65; color: #939dbb; }
+.al-divider { width: 52px; height: 2px; margin: 20px 0 6px; background: #d9142b; }
+.al-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.al-chips span { padding: 8px 12px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #a3acc7; }
+
+.al-main { display: flex; align-items: center; justify-content: center; padding: 32px 16px; }
+.al-card { width: 100%; max-width: 408px; padding: 30px; border: 1px solid rgba(255, 255, 255, 0.12); border-top-color: rgba(217, 20, 43, 0.75); border-radius: 10px; background: rgba(20, 21, 34, 0.85); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55); }
+.al-card h1 { margin: 16px 0 6px; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+.al-sub { margin: 0 0 24px; font-size: 13.5px; color: #939dbb; }
+.al-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.al-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #b7bfd6; }
+.al-eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: #d9142b; box-shadow: 0 0 8px #d9142b; }
+.al-eyebrow--red { color: #ff5a6c; }
+.al-eyebrow--muted { color: #747e9d; }
+
+.al-card label { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #939dbb; }
+.al-link { margin-bottom: 6px; font-size: 12px; color: #a9b3d1; }
+.al-link:hover { color: #fff; text-decoration: underline; }
+.al-input { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; background: rgba(6, 8, 18, 0.75); color: #939dbb; }
+.al-input:focus-within { border-color: #5b7fd1; }
+.al-input input { flex: 1; min-width: 0; height: 46px; border: 0; outline: 0; background: transparent; font-size: 14.5px; color: #eef1fb; }
+.al-input input::placeholder { color: #565f7c; }
+.al-input button { display: grid; place-items: center; border: 0; background: transparent; color: inherit; cursor: pointer; }
+
+.al-error { margin: 0 0 12px; font-size: 13px; color: #ff7886; }
+.al-submit { display: flex; width: 100%; height: 47px; margin-top: 6px; align-items: center; justify-content: center; gap: 8px; border: 1px solid rgba(255, 110, 125, 0.4); border-radius: 8px; background: linear-gradient(#e0152d, #9f0f22); font-size: 12.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #fff; cursor: pointer; }
+.al-submit:hover { filter: brightness(1.08); }
+.al-submit:disabled { opacity: 0.65; cursor: wait; }
+.al-trust { display: flex; justify-content: space-between; margin-top: 24px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.1); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #6f7896; }
+.al-footer { padding: 16px; border-top: 1px solid rgba(255, 255, 255, 0.1); text-align: center; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #5d6684; }
+
+@media (min-width: 960px) {
+  .al-shell { grid-template-columns: 54% 46%; }
+  .al-rail { display: flex; }
+}

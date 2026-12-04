@@ -17,6 +17,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('/about', 0.4, 'yearly'),
     page('/terms', 0.2, 'yearly'),
     page('/privacy', 0.2, 'yearly'),
+    page('/contact', 0.3, 'yearly'),
+    page('/refund-policy', 0.2, 'yearly'),
+    page('/shipping-policy', 0.2, 'yearly'),
+    page('/grievance', 0.2, 'yearly'),
     ...COUNTRIES.map((c) => page(`/trending/${c.slug}`, 0.6, 'daily')),
   ];
 }

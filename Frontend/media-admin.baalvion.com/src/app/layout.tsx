@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Baalvion Media Admin',
+  title: 'Baalvion Media Network',
   robots: { index: false, follow: false },
 };
 

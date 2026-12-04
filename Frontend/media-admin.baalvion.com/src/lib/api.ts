@@ -1,3 +1,4 @@
+import { digitsOf } from './currencies';
 export interface Enquiry {
   id: number;
   type: 'membership' | 'contact' | 'service';
@@ -34,7 +35,7 @@ async function request(path: string, init: RequestInit = {}) {
   });
   const body = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(body?.error?.message || `Request failed (${res.status})`, res.status);
-  return { data: body?.data ?? body, total: Number(res.headers.get('x-total-count') ?? NaN) };
+  return { data: body?.data ?? body, total: Number(res.headers.get('x-total-count') ?? NaN), capped: res.headers.get('x-total-capped') === 'true' };
 }
 
 const send = async (path: string, init?: RequestInit) => (await request(path, init)).data;
@@ -101,7 +102,8 @@ export async function openDocument(id: number, filename: string) {
 }
 
 /** One page of a staff list and how many records match in total. */
-export async function fetchPage<T>(path: string): Promise<{ rows: T[]; total: number }> {
+/** capped: there are more matches than the server counted (it stops at 10,000 on very large lists). */
+export async function fetchPage<T>(path: string): Promise<{ rows: T[]; total: number; capped: boolean }> {
   const url = path.startsWith('/') ? path : `/brand-bff/media/staff/${path}`;
   const call = () => request(url);
   let result;
@@ -111,7 +113,7 @@ export async function fetchPage<T>(path: string): Promise<{ rows: T[]; total: nu
     if (!(err instanceof ApiError && err.status === 401 && (await restoreSession()))) throw err;
     result = await call();
   }
-  return { rows: result.data, total: Number.isNaN(result.total) ? result.data.length : result.total };
+  return { rows: result.data, total: Number.isNaN(result.total) ? result.data.length : result.total, capped: result.capped };
 }
 
 /** Returns a challenge token when a two-factor code is still needed. */
@@ -121,6 +123,11 @@ export async function login(email: string, password: string): Promise<string | n
   if (data.mfa_enrollment_required) throw new EnrolmentRequired(data.challengeToken);
   accessToken = data.accessToken;
   return null;
+}
+
+/** Asks the login service to email a reset link. It answers the same whether or not the account exists. */
+export async function requestPasswordReset(email: string) {
+  await send('/auth-bff/forgot-password', { method: 'POST', body: JSON.stringify({ email }) });
 }
 
 export async function verifyCode(challengeToken: string, code: string) {
@@ -220,15 +227,31 @@ export interface Creator {
   channel_url: string;
   niche: string | null;
   country: string | null;
+  timezone: string | null;
+  language: string | null;
+  payout_currency: string | null;
   bio: string | null;
   relationship: 'independent' | 'managed';
   status: string;
   manager_user_id: string | null;
   listed_consent: boolean;
   next_statuses: string[];
+  phone: string | null;
+  total_followers: number;
+  platforms: { platform: string; url: string; handle?: string | null; followers: number; monthly_views?: number | null; posts_per_month?: number | null; engagement_rate?: number | null }[];
+  audience: { countries?: { code: string; percent: number }[]; languages?: string[]; ages?: Record<string, number | null>; genders?: Record<string, number | null> };
+  commercial: { currency?: string; rate_post?: number | null; rate_video?: number | null; rate_story?: number | null; brand_work?: string | null };
+  kit_updated_at: string | null;
+  kit_checked_at: string | null;
 }
 
+export const setFiguresChecked = (id: number, checked: boolean): Promise<Creator> =>
+  authorised(`/brand-bff/media-creators/${id}/kit-check`, { method: 'POST', body: JSON.stringify({ checked }) });
+
 export const listCreators = (): Promise<Creator[]> => authorised('/brand-bff/media-creators');
+/** How many creators per country (or status, niche, relationship); counted by the database. */
+export const creatorSummary = (params: string): Promise<{ key: string | null; count: number }[]> =>
+  authorised(`/brand-bff/media-creators/summary?${params}`);
 export const createCreator = (enquiryId: number): Promise<Creator> =>
   authorised(`/brand-bff/media-creators/from-enquiry/${enquiryId}`, { method: 'POST' });
 export const updateCreator = (id: number, changes: Record<string, string>): Promise<Creator> =>
@@ -323,6 +346,8 @@ export type Row = Record<string, any> & { id: number };
 export const fetchData = <T = any>(path: string): Promise<T> => authorised(`/brand-bff/media/staff/${path}`);
 export const sendData = <T = any>(method: 'POST' | 'PATCH', path: string, body: object): Promise<T> =>
   authorised(`/brand-bff/media/staff/${path}`, { method, body: JSON.stringify(body) });
+export const removeData = <T = any>(path: string): Promise<T> => authorised(`/brand-bff/media/staff/${path}`, { method: 'DELETE' });
 
+/** Minor units with the currency code first: "USD 1,234.50", "JPY 1,234". Decimals follow the currency. */
 export const money = (minor: number | string, currency: string) =>
-  `${currency} ${(Number(minor) / 100).toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
+  `${currency} ${(Number(minor) / 10 ** digitsOf(currency)).toLocaleString(undefined, { minimumFractionDigits: digitsOf(currency), maximumFractionDigits: digitsOf(currency) })}`;

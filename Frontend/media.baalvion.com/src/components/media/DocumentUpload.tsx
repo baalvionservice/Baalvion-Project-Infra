@@ -6,7 +6,7 @@ import { baalvion } from '@/lib/baalvion';
 
 interface Doc { id: number; kind: string; filename: string }
 
-export function DocumentUpload({ kinds }: { kinds: string[] }) {
+export function DocumentUpload({ kinds, title = 'Verification documents', note = 'PDF, JPG or PNG up to 5 MB. Send only what we ask for.' }: { kinds: string[]; title?: string; note?: string }) {
   const [rows, setRows] = useState<Doc[]>([]);
   const [message, setMessage] = useState('');
 
@@ -40,10 +40,10 @@ export function DocumentUpload({ kinds }: { kinds: string[] }) {
 
   return (
     <section className={card}>
-      <h2 className="text-2xl">Verification documents</h2>
-      <p className="mt-1 text-sm text-slate-500">PDF, JPG or PNG up to 5 MB. Send only what we ask for.</p>
+      <h2 className="text-2xl">{title}</h2>
+      <p className="mt-1 text-sm text-slate-500">{note}</p>
       <ul className="mt-3 text-sm">
-        {rows.map((d) => <li key={d.id}>{d.kind}: {d.filename}</li>)}
+        {rows.filter((d) => kinds.includes(d.kind)).map((d) => <li key={d.id}>{d.kind}: {d.filename}</li>)}
       </ul>
       <form onSubmit={onSubmit} className="mt-3 space-y-2">
         <select name="kind" aria-label="Document type" className={field}>

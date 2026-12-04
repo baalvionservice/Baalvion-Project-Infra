@@ -15,7 +15,7 @@ import { CtaBand, CtaButtons, FeatureGrid, Section, SectionHeading, Steps } from
 export const metadata: Metadata = pageMetadata({
   title: 'Product overview: HS codes, screening and export documents',
   description:
-    'What Baalvion Trade does, feature by feature: HS code search and classification, OFAC, UN and EU party screening, shipment workspace and document storage, plus duty and RoDTEP estimates, tracking and an API coming soon.',
+    'What Baalvion Trade does, feature by feature: HS code search and classification, OFAC, UN and EU party screening, shipment workspace and document storage and one search across all of them, plus duty and landed-cost estimates, tracking and an API coming soon.',
   path: '/platform',
   keywords: ['export compliance platform', 'HS code classification tool', 'party screening tool', 'export document management', 'shipment management for exporters'],
 });
@@ -30,7 +30,7 @@ const SECURITY = [
 ];
 
 const NOT_DOING = [
-  'It does not file shipping bills on ICEGATE. Your licensed customs broker still files them.',
+  'It does not file customs declarations. Your licensed customs broker or your own customs system still files them.',
   'It is not a freight booking marketplace and does not move goods.',
   'Sanctions screening supports your own checks; it is not legal advice or a guarantee.',
   'It does not hold or move money for your trades.',

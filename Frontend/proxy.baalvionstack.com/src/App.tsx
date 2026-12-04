@@ -2,13 +2,12 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { EnterpriseProvider } from "@/contexts/EnterpriseContext";
 import { OrgProvider } from "@/contexts/OrgContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { HelmetProvider } from "react-helmet-async";
-import { ChatWidget } from "@/components/layout/ChatWidget";
 
 // Layouts
 import { PublicLayout } from "@/components/layout/PublicLayout";
@@ -87,33 +86,8 @@ import Marketplace from "@/pages/app/Marketplace";
 
 // Admin Pages
 import AdminDashboard from "@/pages/admin/AdminDashboard";
-import AdminUsers from "@/pages/admin/AdminUsers";
-import AdminPlans from "@/pages/admin/AdminPlans";
-import AdminTickets from "@/pages/admin/AdminTickets";
-import AdminProviders from "@/pages/admin/AdminProviders";
-import AdminSupplierRouting from "@/pages/admin/AdminSupplierRouting";
-import AdminAbuseMonitoring from "@/pages/admin/AdminAbuseMonitoring";
-import AdminSystemHealth from "@/pages/admin/AdminSystemHealth";
-import AdminControlRoom from "@/pages/admin/AdminControlRoom";
-import AdminNetworkMap from "@/pages/admin/AdminNetworkMap";
-import AdminRiskCenter from "@/pages/admin/AdminRiskCenter";
-import AdminGrowth from "@/pages/admin/AdminGrowth";
-import AdminCustomerHealth from "@/pages/admin/AdminCustomerHealth";
-import AdminMiddleware from "@/pages/admin/AdminMiddleware";
-import AdminPricingSimulator from "@/pages/admin/AdminPricingSimulator";
-import AdminCohortRetention from "@/pages/admin/AdminCohortRetention";
-import AdminTenants from "@/pages/admin/AdminTenants";
-import AdminFeatureFlags from "@/pages/admin/AdminFeatureFlags";
-import AdminWhiteLabel from "@/pages/admin/AdminWhiteLabel";
-import AdminPayments from "@/pages/admin/AdminPayments";
-import AdminRevenue from "@/pages/admin/AdminRevenue";
-import AdminChargebacks from "@/pages/admin/AdminChargebacks";
-import AdminOrchestration from "@/pages/admin/AdminOrchestration";
-import AdminTrustSafety from "@/pages/admin/AdminTrustSafety";
-import AdminEdgeNetwork from "@/pages/admin/AdminEdgeNetwork";
-import AdminIntelligence from "@/pages/admin/AdminIntelligence";
-import AdminFinance from "@/pages/admin/AdminFinance";
-import AdminMarketplace from "@/pages/admin/AdminMarketplace";
+import AdminSales from "@/pages/admin/AdminSales";
+import AdminCustomers from "@/pages/admin/AdminCustomers";
 import AdminAuditLogs from "@/pages/admin/AdminAuditLogs";
 
 // Public extra pages
@@ -232,34 +206,10 @@ const App = () => (
                 <Route path="/admin" element={<AdminLayout />}>
                   <Route index element={<AdminDashboard />} />
                   <Route path="dashboard" element={<AdminDashboard />} />
-                  <Route path="control-room" element={<AdminControlRoom />} />
-                  <Route path="network-map" element={<AdminNetworkMap />} />
-                  <Route path="risk-center" element={<AdminRiskCenter />} />
-                  <Route path="growth" element={<AdminGrowth />} />
-                  <Route path="customer-health" element={<AdminCustomerHealth />} />
-                  <Route path="middleware" element={<AdminMiddleware />} />
-                  <Route path="pricing-sim" element={<AdminPricingSimulator />} />
-                  <Route path="cohort" element={<AdminCohortRetention />} />
-                  <Route path="users" element={<AdminUsers />} />
-                  <Route path="plans" element={<AdminPlans />} />
-                  <Route path="providers" element={<AdminProviders />} />
-                  <Route path="orchestration" element={<AdminOrchestration />} />
-                  <Route path="trust-safety" element={<AdminTrustSafety />} />
-                  <Route path="edge-network" element={<AdminEdgeNetwork />} />
-                  <Route path="intelligence" element={<AdminIntelligence />} />
-                  <Route path="finance" element={<AdminFinance />} />
-                  <Route path="marketplace" element={<AdminMarketplace />} />
+                  <Route path="sales" element={<AdminSales />} />
+                  <Route path="customers" element={<AdminCustomers />} />
                   <Route path="audit-logs" element={<AdminAuditLogs />} />
-                  <Route path="routing" element={<AdminSupplierRouting />} />
-                  <Route path="abuse" element={<AdminAbuseMonitoring />} />
-                  <Route path="health" element={<AdminSystemHealth />} />
-                  <Route path="tickets" element={<AdminTickets />} />
-                  <Route path="tenants" element={<AdminTenants />} />
-                  <Route path="feature-flags" element={<AdminFeatureFlags />} />
-                  <Route path="whitelabel" element={<AdminWhiteLabel />} />
-                  <Route path="payments" element={<AdminPayments />} />
-                  <Route path="revenue" element={<AdminRevenue />} />
-                  <Route path="chargebacks" element={<AdminChargebacks />} />
+                  <Route path="*" element={<Navigate to="/admin" replace />} />
                 </Route>
 
                 <Route path="/auth/sso-callback" element={<SsoCallback />} />
@@ -267,7 +217,6 @@ const App = () => (
                 <Route path="*" element={<NotFound />} />
               </Routes>
               <ReferralCapture />
-              <ChatWidget />
             </BrowserRouter>
             </ErrorBoundary>
           </TooltipProvider>

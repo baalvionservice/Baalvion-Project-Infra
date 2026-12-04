@@ -1,10 +1,6 @@
-import { Outlet, Link, useLocation, Navigate } from "react-router";
-import {
-  Users, CreditCard, MessageSquare, LayoutDashboard, ChevronLeft, Shield,
-  Server, Route, ShieldAlert, Activity, TrendingUp, Map, Heart, Rocket,
-  Layers, DollarSign, BarChart3, Building2, Flag, Paintbrush, ShieldCheck,
-  Globe, Brain, Store, ClipboardList
-} from "lucide-react";
+import { Outlet, Link, useLocation } from "react-router";
+import AdminLogin from "@/pages/admin/AdminLogin";
+import { LayoutDashboard, ChevronLeft, Shield, ShieldAlert, DollarSign, Users, ClipboardList } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { isPlatformAdmin } from "@/lib/roles";
@@ -14,35 +10,12 @@ import { CommandPalette } from "@/components/layout/CommandPalette";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
+// Only pages that show real data from the database are listed here.
 const adminNavItems = [
   { icon: LayoutDashboard, label: "Overview", path: "/admin" },
-  { icon: TrendingUp, label: "Control Room", path: "/admin/control-room" },
-  { icon: Map, label: "Network Map", path: "/admin/network-map" },
-  { icon: ShieldAlert, label: "Risk Center", path: "/admin/risk-center" },
-  { icon: ShieldCheck, label: "Trust & Safety", path: "/admin/trust-safety" },
-  { icon: Rocket, label: "Growth Engine", path: "/admin/growth" },
-  { icon: Heart, label: "Customer Health", path: "/admin/customer-health" },
-  { icon: Layers, label: "Middleware", path: "/admin/middleware" },
-  { icon: DollarSign, label: "Pricing Simulator", path: "/admin/pricing-sim" },
-  { icon: BarChart3, label: "Cohort Retention", path: "/admin/cohort" },
-  { icon: Building2, label: "Tenants", path: "/admin/tenants" },
-  { icon: Users, label: "User Management", path: "/admin/users" },
-  { icon: CreditCard, label: "Plans & Billing", path: "/admin/plans" },
-  { icon: CreditCard, label: "Payments", path: "/admin/payments" },
-  { icon: DollarSign, label: "Revenue", path: "/admin/revenue" },
-  { icon: DollarSign, label: "Financial Ops", path: "/admin/finance" },
-  { icon: Store, label: "Marketplace", path: "/admin/marketplace" },
-  { icon: ShieldAlert, label: "Chargebacks", path: "/admin/chargebacks" },
-  { icon: Server, label: "Providers", path: "/admin/providers" },
-  { icon: Map, label: "Orchestration", path: "/admin/orchestration" },
-  { icon: Globe, label: "Edge Network", path: "/admin/edge-network" },
-  { icon: Brain, label: "AI Intelligence", path: "/admin/intelligence" },
-  { icon: Route, label: "Supplier Routing", path: "/admin/routing" },
-  { icon: Activity, label: "System Health", path: "/admin/health" },
+  { icon: DollarSign, label: "Sales & Profit", path: "/admin/sales" },
+  { icon: Users, label: "Customers", path: "/admin/customers" },
   { icon: ClipboardList, label: "Audit Logs", path: "/admin/audit-logs" },
-  { icon: Flag, label: "Feature Flags", path: "/admin/feature-flags" },
-  { icon: Paintbrush, label: "White Label", path: "/admin/whitelabel" },
-  { icon: MessageSquare, label: "Support Tickets", path: "/admin/tickets" },
 ];
 
 function AdminAccessDenied({ email, onSignOut }: { email?: string; onSignOut: () => void }) {
@@ -82,10 +55,8 @@ export default function AdminLayout() {
   // the admin shell (or a premature redirect) before the session is known.
   if (!isInitialized) return null;
 
-  // Not signed in → send to login, remembering the intended admin destination.
-  if (!isAuthenticated) {
-    return <Navigate to={`/login?redirect=${encodeURIComponent(location.pathname)}`} replace />;
-  }
+  // Not signed in → the staff sign-in, on the same address so they land where they asked.
+  if (!isAuthenticated) return <AdminLogin />;
 
   // Signed in but not a platform admin → hard stop (the API enforces this too).
   if (!isPlatformAdmin(user?.role)) {

@@ -100,6 +100,18 @@ const RESEARCH_ACCESS = {
 };
 for (const [role, extra] of Object.entries(RESEARCH_ACCESS)) ROLES[role].permissions = [...ROLES[role].permissions, ...extra];
 
+// Regional teams and announcements to creators. Anyone who can see creators can see the teams.
+// Writing an announcement and sending it are separate, and the sender must not be the writer.
+const NETWORK_ACCESS = {
+    super_admin: ['region.read', 'region.manage', 'announcement.read', 'announcement.write', 'announcement.send'],
+    operations_head: ['region.read', 'region.manage', 'announcement.read', 'announcement.write', 'announcement.send'],
+    creator_manager: ['region.read', 'announcement.read', 'announcement.write'],
+    creator_support: ['region.read', 'announcement.read', 'announcement.write'],
+    legal_compliance: ['region.read', 'announcement.read'],
+    auditor: ['region.read', 'announcement.read'],
+};
+for (const [role, extra] of Object.entries(NETWORK_ACCESS)) ROLES[role].permissions = [...ROLES[role].permissions, ...extra];
+
 const permissionsFor = (role) => (ROLES[role] ? ROLES[role].permissions : []);
 const readableTypes = (permissions) => TYPES.filter((t) => permissions.includes(`enquiry.${t}.read`));
 

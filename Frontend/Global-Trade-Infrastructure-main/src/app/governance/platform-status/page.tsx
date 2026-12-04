@@ -39,6 +39,7 @@ const STATUS_OVERRIDES: Record<string, Status> = {
   '/orders': 'beta',
   '/trade-management': 'beta',
   '/trade-ops': 'beta',
+  '/one-search': 'beta',
   '/dashboard': 'beta',
   '/governance/platform-admin': 'beta',
   '/governance/organizations': 'beta',
