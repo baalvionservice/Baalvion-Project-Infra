@@ -16,7 +16,7 @@ export const SECTIONS: Section[] = [
   { id: 'home', label: 'Home', icon: 'M3 11l9-7 9 7M5 10v10h14V10', groups: [{ items: [{ href: '/', label: 'Today' }] }] },
   {
     id: 'businesses', label: 'Businesses', icon: 'M4 20V6l8-3 8 3v14M9 20v-5h6v5M8 9h1M15 9h1',
-    groups: [{ title: 'Customers', items: [{ href: '/businesses', label: 'All businesses' }, { href: '/businesses/health', label: 'Set-up and activity' }, { href: '/businesses/new', label: 'Add a business' }] }],
+    groups: [{ title: 'Customers', items: [{ href: '/businesses', label: 'All businesses' }, { href: '/businesses/health', label: 'Set-up and activity' }, { href: '/businesses/new', label: 'Add a business' }, { href: '/bookings', label: 'Bookings' }] }],
   },
   {
     id: 'money', label: 'Money', icon: 'M12 3v18M16.5 7c-1-1.3-2.6-2-4.5-2-2.4 0-4.2 1.3-4.2 3.3 0 4.6 9 2.6 9 7.2 0 2-1.9 3.5-4.7 3.5-2 0-3.8-.8-4.8-2.2',

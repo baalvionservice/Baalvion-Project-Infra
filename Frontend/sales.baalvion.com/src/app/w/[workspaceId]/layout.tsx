@@ -36,7 +36,7 @@ function Account({ children }: { children: React.ReactNode }) {
     return (
       <main className="mx-auto max-w-lg px-5 py-24">
         <h1 className="text-[26px] font-semibold">Account not found</h1>
-        <p className="mt-3"><Link href="/?choose=1" className="link">See your accounts</Link></p>
+        <p className="mt-3"><Link href="/accounts?choose=1" className="link">See your accounts</Link></p>
       </main>
     );
   }

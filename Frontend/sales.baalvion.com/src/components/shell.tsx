@@ -50,7 +50,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen lg:grid lg:grid-cols-[232px_1fr] print:block">
       <div className="border-line bg-sand print:hidden lg:border-r lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-y-auto">
         <div className="px-5 pb-3 pt-5">
-          <Link href="/" className="font-display text-[19px] text-ink">{PRODUCT}</Link>
+          <Link href="/accounts" className="font-display text-[19px] text-ink">{PRODUCT}</Link>
           <p className="mt-3 text-[13px] leading-snug text-muted">{workspace.name}</p>
         </div>
         <nav aria-label="Main" className="flex flex-wrap gap-1 px-2 pb-3 lg:block">
@@ -66,7 +66,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div className="hidden border-t border-line px-5 py-4 text-[13px] lg:mt-auto lg:block">
           <p className="truncate text-muted">{email}</p>
           <p className="mt-2 flex gap-4">
-            <Link href="/?choose=1" className="underline underline-offset-4">Switch account</Link>
+            <Link href="/accounts?choose=1" className="underline underline-offset-4">Switch account</Link>
             <button type="button" onClick={() => void signOut()} className="underline underline-offset-4">Sign out</button>
           </p>
         </div>

@@ -270,3 +270,17 @@ export interface Activity {
   businesses: BusinessActivity[];
   sectors: Sector[];
 }
+
+export interface Booking {
+  id: string;
+  businessName: string;
+  personName: string;
+  industry: string;
+  country: string;
+  phone: string;
+  email: string | null;
+  note: string;
+  status: 'new' | 'contacted' | 'closed';
+  bookedAt: string;
+  advance: { amount: string; currency: string; reference: string; receivedOn: string } | null;
+}

@@ -11,9 +11,9 @@ import { useAction } from '@/lib/useLoad';
 // Only ever returns a path on this site. Resolving first matters: browsers drop tabs and
 // newlines from an address, so a string check alone can be talked into leaving the site.
 function nextPath(): string {
-  const next = new URLSearchParams(window.location.search).get('next') ?? '/';
+  const next = new URLSearchParams(window.location.search).get('next') ?? '/accounts';
   const target = new URL(next, window.location.origin);
-  return target.origin === window.location.origin ? `${target.pathname}${target.search}` : '/';
+  return target.origin === window.location.origin ? `${target.pathname}${target.search}` : '/accounts';
 }
 
 async function sendCode(challengeToken: string, code: string) {

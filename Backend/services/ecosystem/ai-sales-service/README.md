@@ -22,6 +22,9 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
 - Actions during a call (look up, free times, book, move, cancel, message, stop calling) and a message list
 - Calls to people whose appointment has to change, when the business asks for them
 - A daily report: calls, bookings, messages, unanswered questions and who comes next
+- Booking requests from the public home page (`POST /public/bookings`, called only by the website's
+  server), with a list for Baalvion staff and a record of advances received by other means. No money is
+  collected online
 - Emails to a business about urgent messages, switched off until configured. **Tested only with a
   pretend mail sender; no real email has been sent**
 - Information a salesperson writes down during a visit, moved into the business's library when it joins,
