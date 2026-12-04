@@ -10,6 +10,7 @@ import { ukLeavesFor, ukLineFromCommodity } from '../uk-tariff';
 import { parseSpecial, usLinesFromRows, type HtsRow } from '../us-hts';
 import { officialDuty } from '..';
 import { clearSourceCache } from '../http-cache';
+import { stripTags } from '../text';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const doc = ukCommodity as any;
@@ -124,5 +125,13 @@ describe('officialDuty', () => {
       throw Object.assign(new Error('t'), { name: 'TimeoutError' });
     });
     await expect(officialDuty('630221', 'IN', 'GB')).rejects.toThrow(/did not answer \(timed out\)/);
+  });
+});
+
+describe('stripTags', () => {
+  it('leaves plain text with no angle brackets', () => {
+    expect(stripTags('Of <i>cotton</i>')).toBe('Of cotton');
+    expect(stripTags('<scr<script>ipt>x')).not.toMatch(/[<>]/);
+    expect(stripTags(null)).toBe('');
   });
 });

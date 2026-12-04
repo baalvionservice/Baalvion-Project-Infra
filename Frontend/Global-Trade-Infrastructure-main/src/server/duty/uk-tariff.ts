@@ -10,6 +10,7 @@
  * the origin, and VAT (305).
  */
 import { getJson } from './http-cache';
+import { stripTags } from './text';
 import type { DutyLine, DutyResult } from './types';
 
 const BASE = 'https://www.trade-tariff.service.gov.uk/api/v2';
@@ -39,9 +40,7 @@ interface JsonApiDoc {
 }
 
 const plain = (html: unknown) =>
-  String(html ?? '')
-    .replace(/<[^>]*>/g, '')
-    .replace(/[<>]/g, '')
+  stripTags(html)
     .replace(/&nbsp;/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -97,8 +96,14 @@ export function ukLineFromCommodity(doc: JsonApiDoc, origin: string): DutyLine {
     if (THIRD_COUNTRY.has(t.id) && g === ALL_COUNTRIES && standard === null) standard = rate;
     else if (t.id === VAT && vat === null) vat = rate;
     else if (PREFERENCE.has(t.id) && covers(g)) {
-      const scheme = g === origin ? plain(geo(g)?.attributes.description ?? origin) : plain(geo(g ?? '')?.attributes.description ?? g);
-      prefs.push({ rate, scheme: `${scheme}${t.id === '143' || t.id === '146' ? ' (within a tariff quota)' : ''}` });
+      const scheme =
+        g === origin
+          ? plain(geo(g)?.attributes.description ?? origin)
+          : plain(geo(g ?? '')?.attributes.description ?? g);
+      prefs.push({
+        rate,
+        scheme: `${scheme}${t.id === '143' || t.id === '146' ? ' (within a tariff quota)' : ''}`,
+      });
     } else if (ADDITIONAL.has(t.id) && covers(g)) {
       additional.push({ label: t.label, rate });
     }

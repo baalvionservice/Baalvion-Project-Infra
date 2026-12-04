@@ -10,6 +10,7 @@
  * every US result says so.
  */
 import { getJson } from './http-cache';
+import { stripTags } from './text';
 import type { DutyLine, DutyResult } from './types';
 
 const BASE = 'https://hts.usitc.gov/reststop';
@@ -51,13 +52,7 @@ export interface HtsRow {
   additionalDuties?: string | null;
 }
 
-const clean = (s: unknown) =>
-  String(s ?? '')
-    .replace(/<[^>]*>/g, '')
-    .replace(/[<>]/g, '')
-    .replace(/\s+/g, ' ')
-    .replace(/:$/, '')
-    .trim();
+const clean = (s: unknown) => stripTags(s).replace(/\s+/g, ' ').replace(/:$/, '').trim();
 
 /** Split "Free (AU,BH, CL) 5% (JP)" into [{rate:"Free", codes:[AU,BH,CL]}, {rate:"5%", codes:[JP]}]. */
 export function parseSpecial(special: string | null): { rate: string; codes: string[] }[] {
@@ -65,7 +60,13 @@ export function parseSpecial(special: string | null): { rate: string; codes: str
   const re = /([^()]+?)\s*\(([^)]*)\)/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(special ?? ''))) {
-    out.push({ rate: m[1].trim(), codes: m[2].split(',').map((c) => c.trim()).filter(Boolean) });
+    out.push({
+      rate: m[1].trim(),
+      codes: m[2]
+        .split(',')
+        .map((c) => c.trim())
+        .filter(Boolean),
+    });
   }
   return out;
 }
@@ -110,7 +111,9 @@ export function usLinesFromRows(rows: HtsRow[], hs6: string, origin: string): Du
       if (hit) preference = { rate: hit.rate, scheme: program.name };
     }
 
-    const additional = clean(row.additionalDuties) ? [{ label: 'Additional duties (HTS)', rate: clean(row.additionalDuties) }] : [];
+    const additional = clean(row.additionalDuties)
+      ? [{ label: 'Additional duties (HTS)', rate: clean(row.additionalDuties) }]
+      : [];
 
     lines.push({
       code: row.htsno,
@@ -140,7 +143,11 @@ export async function usDuty(hs6: string, origin: string): Promise<DutyResult> {
     hs6,
     lines,
     truncated: all.length > lines.length,
-    source: { name: SOURCE, url: `https://hts.usitc.gov/search?query=${encodeURIComponent(dotted)}`, licence: 'Public domain (US government work)' },
+    source: {
+      name: SOURCE,
+      url: `https://hts.usitc.gov/search?query=${encodeURIComponent(dotted)}`,
+      licence: 'Public domain (US government work)',
+    },
     notes: [
       'Not included: US additional duties in chapter 99 (for example Section 301 on goods from China, Section 232 on steel, aluminium and other products, and other country-specific measures). They can be large; check them before you quote.',
       'A trade-agreement rate applies only to goods that meet that agreement’s rules of origin.',
