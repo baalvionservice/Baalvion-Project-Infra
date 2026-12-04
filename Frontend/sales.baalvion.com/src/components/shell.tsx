@@ -16,6 +16,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     { href: path, label: 'Today' },
     { href: `${path}/leads`, label: 'Leads' },
     { href: `${path}/calls`, label: 'Call desk' },
+    { href: `${path}/records`, label: 'Call records' },
     ...(canManage ? [{ href: `${path}/agents`, label: 'Agents' }, { href: `${path}/import`, label: 'Import' }] : []),
     { href: `${path}/do-not-contact`, label: 'Do not contact' },
     ...(canManage ? [{ href: `${path}/compliance`, label: 'Compliance' }] : []),

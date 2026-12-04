@@ -276,3 +276,27 @@ export interface Agent extends AgentSummary {
   useCaseApproved: boolean;
   versions: { version: number; name: string; publishedAt: string }[];
 }
+
+export type CallStatus = 'queued' | 'ringing' | 'in_progress' | 'completed' | 'no_answer' | 'busy' | 'failed' | 'cancelled';
+
+export interface CallRecord {
+  id: string;
+  leadId: string | null;
+  leadName: string | null;
+  phone: string | null;
+  direction: 'outbound' | 'inbound';
+  source: 'manual' | 'provider';
+  agentId: string | null;
+  agentName: string | null;
+  agentVersion: number | null;
+  status: CallStatus;
+  note: string | null;
+  startedAt: string;
+  durationSeconds: number | null;
+  failureReason: string | null;
+}
+
+export interface CallDetail extends CallRecord {
+  transcript: { speaker: string; text: string }[] | null;
+  summary: string | null;
+}

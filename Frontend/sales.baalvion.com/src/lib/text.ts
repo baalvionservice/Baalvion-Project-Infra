@@ -1,4 +1,4 @@
-import type { AgentStatus, Channel, ComplianceStatus, Direction, ScriptLanguage, Stage, UseCase } from './types';
+import type { AgentStatus, CallStatus, Channel, ComplianceStatus, Direction, ScriptLanguage, Stage, UseCase } from './types';
 
 export const PRODUCT = 'Baalvion Sales';
 
@@ -98,6 +98,20 @@ export const AGENT_STATUS_LABEL: Record<AgentStatus, string> = {
 };
 
 export const DIRECTION_LABEL: Record<Direction, string> = { outbound: 'Makes calls', inbound: 'Answers calls', both: 'Makes and answers calls' };
+
+export const CALL_STATUS_LABEL: Record<CallStatus, string> = {
+  queued: 'Waiting to dial',
+  ringing: 'Ringing',
+  in_progress: 'In progress',
+  completed: 'Completed',
+  no_answer: 'No answer',
+  busy: 'Busy',
+  failed: 'Failed',
+  cancelled: 'Cancelled',
+};
+
+/** A dash when nobody measured the call. */
+export const formatDuration = (seconds: number | null) => (seconds === null ? '—' : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`);
 
 export const COMPONENT_LABEL: Record<string, string> = {
   telephony: 'Telephony',

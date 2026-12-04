@@ -171,7 +171,7 @@ export default function ComplianceQueue() {
         {!data && !error && <Loading />}
         {data && data.length === 0 && <Notice>Nothing with this status.</Notice>}
         {data && data.length > 0 && (
-          <div className="panel overflow-x-auto">
+          <div className="panel relative overflow-x-auto">
             <table className="sheet">
               <thead><tr><th>Customer</th><th>Status</th><th>Submitted</th><th><span className="sr-only">Open</span></th></tr></thead>
               <tbody>

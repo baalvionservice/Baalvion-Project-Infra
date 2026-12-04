@@ -110,7 +110,7 @@ export default function LeadPage() {
         )}
 
         <Panel title="Can we contact them?">
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="sheet">
               <thead><tr><th>Channel</th><th>Consent</th><th>Right now</th><th><span className="sr-only">Action</span></th></tr></thead>
               <tbody>
