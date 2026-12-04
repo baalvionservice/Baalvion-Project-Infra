@@ -8,6 +8,7 @@ const cookieParser = require('cookie-parser');
 const config = require('./config/appConfig');
 const requestContext = require('./middleware/requestContext');
 const rateLimit = require('./middleware/rateLimit');
+const publicPrefix = require('./middleware/publicPrefix');
 const v1Routes = require('./routes/v1');
 const { errorHandler, notFoundHandler } = require('./middleware/errorMiddleware');
 const { initializeSocketServer } = require('./service/socketService');
@@ -20,6 +21,7 @@ const app = express();
 const server = http.createServer(app);
 
 app.set('trust proxy', 1);
+app.use(publicPrefix);
 app.use(helmet());
 app.use(cors({ origin: config.corsOrigins, credentials: true }));
 
