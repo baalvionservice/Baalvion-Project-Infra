@@ -198,7 +198,11 @@ way.
 
 Plans have a price, are paid yearly or once, and include a number of call minutes each plan year, also
 when permanent. No prices are built in. A subscription copies the plan's terms, so later changes do not
-reach it. **No money is collected:** platform staff record payments received another way, and a
+reach it. `/platform/overview` also returns agent minutes for each of the last 30 days, every plan not paid
+in full with its totals per currency, and the 50 latest payments; the owner panel
+(`Frontend/sales-admin.baalvion.com`) is built on it.
+
+**No money is collected:** platform staff record payments received another way, and a
 reference can be used once per business.
 
 - Minutes count finished agent calls with a measured length, each rounded up to a whole minute.

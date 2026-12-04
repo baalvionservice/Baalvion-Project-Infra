@@ -9,14 +9,9 @@ export const formatMoney = (currency: string, amount: string) => {
   return `${currency} ${grouped}${/[1-9]/.test(fraction) ? `.${fraction}` : ''}`;
 };
 
-export const BILLING_LABEL = { yearly: 'Every year', lifetime: 'Once, permanent' };
-
 export const CUSTOMER_STATUS_LABEL = { visited: 'Visited', interested: 'Interested', not_interested: 'Not interested', joined: 'Joined' };
 
 export const formatDate = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-
-/** Areas typed as "Pune, Baner". */
-export const splitAreas = (value: string) => [...new Set(value.split(',').map((a) => a.trim()).filter(Boolean))];
 
 export const CHANNELS: Channel[] = ['voice', 'whatsapp', 'email', 'sms'];
 export const CHANNEL_LABEL: Record<Channel, string> = { voice: 'Phone call', whatsapp: 'WhatsApp', email: 'Email', sms: 'SMS' };
@@ -90,14 +85,6 @@ export const USE_CASE_LABEL: Record<UseCase, string> = {
 
 export const SCRIPT_LANGUAGE_LABEL: Record<ScriptLanguage, string> = { hi: 'Hindi', mr: 'Marathi', en: 'English', hinglish: 'Hinglish' };
 
-export const DECISION_LABEL: Record<string, string> = {
-  approve: 'Approve',
-  request_documents: 'Ask for more documents',
-  reject: 'Reject',
-  suspend: 'Suspend',
-  lift_suspension: 'Lift the suspension',
-};
-
 export const DECIDED_LABEL: Record<string, string> = {
   approve: 'Approved',
   request_documents: 'Documents requested',
@@ -128,26 +115,6 @@ export const CALL_STATUS_LABEL: Record<CallStatus, string> = {
 
 /** A dash when nobody measured the call. */
 export const formatDuration = (seconds: number | null) => (seconds === null ? '—' : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`);
-
-export const COMPONENT_LABEL: Record<string, string> = {
-  telephony: 'Telephony',
-  voice_agent: 'Voice agent',
-  speech_to_text: 'Speech recognition',
-  text_to_speech: 'Voice generation',
-  language_model: 'Language model',
-  infrastructure: 'Infrastructure',
-  other: 'Other',
-};
-
-export const QUOTE_WARNING: Record<string, string> = {
-  unverified_rates: 'Some rates are not from a signed quote or invoice, so treat this as an estimate.',
-  retired_rates: 'This tier still uses a retired rate.',
-  no_telephony_rate: 'No telephony rate is included.',
-  no_voice_rate: 'No voice rate is included: add a voice agent, or both speech recognition and voice generation.',
-  no_language_model_rate: 'No language model rate is included. Confirm your voice provider covers it.',
-  no_infrastructure_rate: 'No infrastructure share is included.',
-  loses_money: 'At this price the call loses money.',
-};
 
 const IMPORT_NOTES: Record<string, string> = {
   no_usable_phone_or_email: 'No usable phone or email',

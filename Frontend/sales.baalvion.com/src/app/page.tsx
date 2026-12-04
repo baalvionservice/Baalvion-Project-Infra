@@ -4,54 +4,17 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { Loading, SignedIn } from '@/components/gate';
-import { Button, Field, Notice, PageHeader } from '@/components/ui';
+import { Button, Notice, PageHeader } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import type { Me, Workspace } from '@/lib/types';
-import { useAction, useLoad } from '@/lib/useLoad';
-
-function NewAccount({ onCreated }: { onCreated: () => Promise<void> }) {
-  const { userId } = useAuth();
-  const { busy, error, run } = useAction();
-  const [created, setCreated] = useState('');
-
-  function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const element = event.currentTarget;
-    const form = new FormData(element);
-    const name = String(form.get('name')).trim();
-    setCreated('');
-    void run(async () => {
-      await api('/workspaces', {
-        method: 'POST',
-        body: { name, ownerUserId: String(form.get('owner')).trim(), isDemo: form.get('demo') === 'on' },
-      });
-      setCreated(name);
-      element.reset();
-      await onCreated();
-    });
-  }
-
-  return (
-    <section className="panel mt-10">
-      <h2 className="panel-title">New customer account (platform staff)</h2>
-      <form onSubmit={submit} className="grid gap-4 p-4 sm:grid-cols-2">
-        <Field label="Business name"><input name="name" required minLength={2} maxLength={120} className="control" /></Field>
-        <Field label="Owner’s account ID"><input name="owner" required defaultValue={userId} className="control font-mono" /></Field>
-        <label className="flex items-center gap-2"><input type="checkbox" name="demo" /> Demo account (never contacts anyone)</label>
-        <div className="sm:text-right"><Button type="submit" tone="primary" busy={busy}>Create account</Button></div>
-        {error && <div className="sm:col-span-2"><Notice tone="error">{error}</Notice></div>}
-        {created && <div className="sm:col-span-2"><Notice>Created “{created}”. Its owner sees it the next time they sign in.</Notice></div>}
-      </form>
-    </section>
-  );
-}
+import { useLoad } from '@/lib/useLoad';
 
 function Accounts() {
   const router = useRouter();
-  const { userId, isOperator, signOut } = useAuth();
+  const { isOperator, signOut } = useAuth();
   const load = useCallback(() => api<Workspace[]>('/workspaces'), []);
-  const { data, error, reload } = useLoad(load);
+  const { data, error } = useLoad(load);
   const loadMe = useCallback(() => api<Me>('/me'), []);
   const me = useLoad(loadMe).data;
   const sells = Boolean(me?.salesperson);
@@ -67,7 +30,7 @@ function Accounts() {
       <PageHeader title="Your accounts" actions={<Button onClick={() => void signOut()}>Sign out</Button>} />
       {error && <Notice tone="error">{error}</Notice>}
       {!data && !error && <Loading />}
-      {sells && <p className="mb-6"><Link href="/sales" className="link">Sales desk</Link></p>}
+      {sells && !isOperator && <p className="mb-6"><Link href="/sales" className="link">Sales desk</Link></p>}
       {data && data.length === 0 && (
         <Notice>
           You are not part of any account yet. Ask your account owner or Baalvion for an invitation link.
@@ -85,19 +48,7 @@ function Accounts() {
           ))}
         </ul>
       )}
-      {isOperator && (
-        <>
-          <p className="mt-10 flex flex-wrap gap-6">
-            <Link href="/platform/overview" className="link">Overview</Link>
-            <Link href="/platform/plans" className="link">Plans</Link>
-            <Link href="/sales" className="link">Sales desk</Link>
-            <Link href="/platform/team" className="link">Sales team</Link>
-            <Link href="/platform/compliance" className="link">Compliance review</Link>
-            <Link href="/platform/costs" className="link">Costs and prices</Link>
-          </p>
-          <NewAccount onCreated={reload} />
-        </>
-      )}
+      {isOperator && <p className="mt-10"><Link href="/sales" className="link">Sales desk</Link></p>}
     </main>
   );
 }

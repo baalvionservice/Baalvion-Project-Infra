@@ -22,6 +22,8 @@ The browser only talks to this site. `/auth-bff/*` is forwarded server-side to t
 
 Permissions are enforced by the service. Hiding a button here is only a convenience.
 
+Baalvion's own owner screens are not here: they are in `Frontend/sales-admin.baalvion.com`.
+
 The whole site is private: every response carries `noindex` and `robots.txt` disallows all.
 
 ## Image

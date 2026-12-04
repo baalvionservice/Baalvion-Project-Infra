@@ -183,7 +183,7 @@ function Desk({ me }: { me: Me }) {
 }
 
 function Sales() {
-  const { isOperator, signOut } = useAuth();
+  const { signOut } = useAuth();
   const load = useCallback(() => api<Me>('/me'), []);
   const { data, error } = useLoad(load);
 
@@ -194,7 +194,6 @@ function Sales() {
         note={data?.salesperson ? `${data.salesperson.name} · ${data.salesperson.areas.join(', ')}` : undefined}
         actions={
           <p className="flex items-center gap-5">
-            {isOperator && <Link href="/platform/team" className="link">Sales team</Link>}
             <Link href="/?choose=1" className="link">Accounts</Link>
             <Button onClick={() => void signOut()}>Sign out</Button>
           </p>

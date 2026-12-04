@@ -147,30 +147,6 @@ export interface Compliance {
   decisions?: Decision[];
 }
 
-export interface QueueEntry {
-  workspaceId: string;
-  name: string;
-  status: ComplianceStatus;
-  revision: number;
-  submittedAt: string | null;
-}
-
-export interface Submission {
-  workspaceId: string;
-  name: string;
-  isDemo: boolean;
-  status: ComplianceStatus;
-  revision: number;
-  details: ComplianceDetails;
-  pan: string | null;
-  expired: boolean;
-  missing: string[];
-  approvedUseCases: UseCase[] | null;
-  approvedNumbers: string | null;
-  validUntil: string | null;
-  decisions: Decision[];
-}
-
 export interface PreferenceCheck {
   id: string;
   phone: string;
@@ -187,43 +163,6 @@ export interface Complaint {
   status: 'open' | 'resolved';
   resolution: string | null;
   receivedAt: string;
-}
-
-export interface Rate {
-  id: string;
-  component: string;
-  provider: string;
-  label: string;
-  currency: 'INR' | 'USD';
-  amountPerMinute: string;
-  pulseSeconds: number;
-  source: string;
-  verified: boolean;
-  retired: boolean;
-}
-
-export interface Tier {
-  id: string;
-  name: string;
-  pricePerMinute: string;
-  pricePulseSeconds: number;
-  usdInr: string | null;
-  rateIds: string[];
-}
-
-export interface Quote {
-  durationSeconds: number;
-  billedSeconds: number;
-  components: { component: string; provider: string; label: string; billedSeconds: number; cost: string }[];
-  cost: string;
-  revenue: string;
-  margin: string;
-  marginPercent: string | null;
-  costPerMinute: string;
-  breakEvenPerMinute: string;
-  targetPerMinute: string;
-  timesTarget: string;
-  warnings: string[];
 }
 
 export type AgentStatus = 'draft' | 'published' | 'changed' | 'archived';
@@ -375,20 +314,6 @@ export interface Plan {
   retired: boolean;
 }
 
-export interface Subscription {
-  id: string;
-  planName: string;
-  currency: string;
-  price: string;
-  billing: 'yearly' | 'lifetime';
-  minutesPerYear: number;
-  startsOn: string;
-  endsOn: string | null;
-  cancelledAt: string | null;
-  cancelReason: string | null;
-  paid: string;
-}
-
 /** A business with the plan covering it today. The plan fields are empty when it has none. */
 export interface AccountUsage {
   id: string;
@@ -409,39 +334,4 @@ export interface AccountUsage {
   extraMinutes: number | null;
   extraValue: string | null;
   endingSoon: boolean | null;
-}
-
-export interface Payment {
-  id: number;
-  subscriptionId: string;
-  amount: string;
-  receivedOn: string;
-  reference: string;
-}
-
-export interface PlatformAccount {
-  workspace: { id: string; name: string; isDemo: boolean };
-  current: AccountUsage | null;
-  subscriptions: Subscription[];
-  payments: Payment[];
-}
-
-export interface Overview {
-  accounts: AccountUsage[];
-  received: { currency: string; amount: string }[];
-  calls: { status: CallStatus; calls: number; minutes: number }[];
-  team: { salespeople: number; businesses: number; interested: number; joined: number };
-}
-
-export interface VoicePlatform {
-  enabled: boolean;
-  ready: boolean;
-  released: boolean;
-  testNumbers: number;
-  missing: string[];
-}
-
-export interface AccountNumbers {
-  agents: { id: string; name: string; version: number }[];
-  lines: { id: string; phone: string; agentId: string }[];
 }

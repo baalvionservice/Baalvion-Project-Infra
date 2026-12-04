@@ -147,6 +147,43 @@ const cancel = (actorId, tenantId, id, { reason }) => inWorkspace(tenantId, asyn
     return { id };
 });
 
+/** Every plan, past or present, that has not been paid in full. Cancelled ones are not chased. */
+const OUTSTANDING = `
+  SELECT w.id AS "workspaceId", w.name, s.id AS "subscriptionId", s.plan_name AS "planName", s.currency,
+         s.starts_on::text AS "startsOn", (s.price - got.paid)::numeric(14,2)::text AS due
+  FROM subscriptions s
+  JOIN workspaces w ON w.id = s.tenant_id
+  CROSS JOIN LATERAL (SELECT COALESCE(sum(p.amount), 0) AS paid FROM subscription_payments p
+                       WHERE p.tenant_id = s.tenant_id AND p.subscription_id = s.id) got
+  WHERE s.cancelled_at IS NULL AND NOT w.is_demo AND s.price > got.paid
+  ORDER BY s.starts_on, lower(w.name) LIMIT 500`;
+
+const OUTSTANDING_TOTALS = `SELECT currency, sum(due::numeric)::numeric(14,2)::text AS amount FROM (${OUTSTANDING}) o
+  GROUP BY currency ORDER BY currency`;
+
+const RECENT_PAYMENTS = `
+  SELECT p.id::int AS id, w.id AS "workspaceId", w.name, s.plan_name AS "planName", s.currency,
+         p.amount::text AS amount, p.received_on::text AS "receivedOn", p.reference
+  FROM subscription_payments p
+  JOIN subscriptions s ON s.tenant_id = p.tenant_id AND s.id = p.subscription_id
+  JOIN workspaces w ON w.id = p.tenant_id
+  ORDER BY p.received_on DESC, p.id DESC LIMIT 50`;
+
+/** Agent minutes for each of the last 30 days, days without a call included. $1 is the moment asked about. */
+const DAILY = `
+  WITH days AS (
+    SELECT (($1::timestamptz AT TIME ZONE 'Asia/Kolkata')::date - n) AS day FROM generate_series(0, 29) n
+  )
+  SELECT days.day::text AS day, COALESCE(sum(ceil(c.duration_seconds / 60.0)), 0)::int AS minutes
+  FROM days
+  LEFT JOIN (
+    SELECT c.duration_seconds, (c.started_at AT TIME ZONE w.timezone)::date AS day
+    FROM calls c JOIN workspaces w ON w.id = c.tenant_id
+    WHERE c.source = 'provider' AND c.status = 'completed' AND NOT w.is_demo
+      AND c.started_at > $1::timestamptz - interval '32 days'
+  ) c ON c.day = days.day
+  GROUP BY days.day ORDER BY days.day`;
+
 const overview = (now = new Date()) => transaction({ 'app.platform_review': 'on' }, async (client) => {
     const accounts = (await client.query(ACCOUNTS, [now, null])).rows;
     const received = (await client.query(
@@ -170,7 +207,13 @@ const overview = (now = new Date()) => transaction({ 'app.platform_review': 'on'
                 count(*) FILTER (WHERE status = 'joined')::int AS joined
          FROM customers`,
     );
-    return { accounts, received, calls, team };
+    return {
+        accounts, received, calls, team,
+        daily: (await client.query(DAILY, [now])).rows,
+        outstanding: (await client.query(OUTSTANDING)).rows,
+        outstandingTotals: (await client.query(OUTSTANDING_TOTALS)).rows,
+        payments: (await client.query(RECENT_PAYMENTS)).rows,
+    };
 });
 
 module.exports = { current, covered, platformAccount, start, recordPayment, cancel, overview };

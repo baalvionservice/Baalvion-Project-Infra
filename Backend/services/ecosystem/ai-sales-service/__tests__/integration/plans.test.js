@@ -177,4 +177,33 @@ describe('the overview', () => {
         expect(seen.received).toEqual([{ currency: 'USD', amount: '1800.00' }]);
         expect(seen.team).toEqual({ salespeople: 0, businesses: 0, interested: 0, joined: 0 });
     });
+
+    test('shows what is still owed and what came in, leaving out cancelled plans', async () => {
+        const dirhams = await plan({ name: 'Dirham', currency: 'AED', price: '500' });
+        const owing = await business();
+        const dropped = await business();
+        const sub = (await subscribe(owing.id, dirhams.id)).body.data;
+        const other = (await subscribe(dropped.id, dirhams.id)).body.data;
+        await operator().post(`/platform/accounts/${owing.id}/subscriptions/${sub.id}/payments`,
+            { amount: '120.25', receivedOn: '2026-01-05', reference: 'AED-1' });
+        await operator().post(`/platform/accounts/${dropped.id}/subscriptions/${other.id}/cancel`, { reason: 'Changed their mind' });
+
+        const seen = (await operator().get('/platform/overview')).body.data;
+        expect(seen.outstanding.filter((o) => o.currency === 'AED')).toEqual([
+            expect.objectContaining({ workspaceId: owing.id, planName: 'Dirham', due: '379.75' }),
+        ]);
+        expect(seen.outstandingTotals).toContainEqual({ currency: 'AED', amount: '379.75' });
+        expect(seen.payments).toContainEqual(expect.objectContaining({ workspaceId: owing.id, amount: '120.25', reference: 'AED-1' }));
+    });
+
+    test('counts agent minutes day by day for the last thirty days', async () => {
+        const { id } = await business();
+        await call(id, { source: 'provider', at: '2026-12-08T23:50:00+05:30', seconds: 61 });
+        await call(id, { source: 'provider', at: '2026-12-09T00:10:00+05:30', seconds: 30 });
+        await call(id, { source: 'manual', at: '2026-12-09T09:00:00+05:30', seconds: 900 });
+        const { daily } = await subscriptions.overview(now);
+        expect(daily).toHaveLength(30);
+        expect(daily.slice(-2)).toEqual([{ day: '2026-12-08', minutes: 2 }, { day: '2026-12-09', minutes: 1 }]);
+        expect(daily[0]).toEqual({ day: '2026-11-10', minutes: 0 });
+    });
 });

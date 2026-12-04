@@ -141,3 +141,10 @@ Frontend/sales.baalvion.com/.turbo
 Frontend/sales.baalvion.com/.env
 Frontend/sales.baalvion.com/.env.local
 Frontend/sales.baalvion.com/.env.*.local
+!Frontend/sales-admin.baalvion.com
+Frontend/sales-admin.baalvion.com/node_modules
+Frontend/sales-admin.baalvion.com/.next
+Frontend/sales-admin.baalvion.com/.turbo
+Frontend/sales-admin.baalvion.com/.env
+Frontend/sales-admin.baalvion.com/.env.local
+Frontend/sales-admin.baalvion.com/.env.*.local
