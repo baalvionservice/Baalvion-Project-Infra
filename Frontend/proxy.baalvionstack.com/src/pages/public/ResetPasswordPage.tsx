@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
+import { authClient } from "@/lib/authClient";
 
 const resetPasswordSchema = z.object({
   password: z.string()
@@ -31,6 +32,7 @@ export default function ResetPasswordPage() {
   const [isSuccess, setIsSuccess] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
+  const token = useSearchParams()[0].get("token") ?? "";
 
   const form = useForm<ResetPasswordFormData>({
     resolver: zodResolver(resetPasswordSchema),
@@ -41,17 +43,21 @@ export default function ResetPasswordPage() {
   });
 
   const onSubmit = async (data: ResetPasswordFormData) => {
+    if (!token) {
+      toast({ title: "This link is incomplete", description: "Request a new reset link and open it from the email.", variant: "destructive" });
+      return;
+    }
     setIsLoading(true);
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    setIsLoading(false);
-    setIsSuccess(true);
-    toast({
-      title: "Password Reset Successfully",
-      description: "You can now sign in with your new password.",
-    });
-    // Redirect after showing success
-    setTimeout(() => navigate("/login"), 2000);
+    try {
+      await authClient.resetPassword(token, data.password);
+      setIsSuccess(true);
+      toast({ title: "Password changed", description: "You can now sign in with your new password." });
+      setTimeout(() => navigate("/login"), 2000);
+    } catch (e) {
+      toast({ title: "Password not changed", description: e instanceof Error ? e.message : "Please try again.", variant: "destructive" });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

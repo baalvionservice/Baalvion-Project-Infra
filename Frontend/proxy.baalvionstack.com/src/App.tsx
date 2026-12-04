@@ -8,7 +8,6 @@ import { EnterpriseProvider } from "@/contexts/EnterpriseContext";
 import { OrgProvider } from "@/contexts/OrgContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { HelmetProvider } from "react-helmet-async";
-import { ChatWidget } from "@/components/layout/ChatWidget";
 
 // Layouts
 import { PublicLayout } from "@/components/layout/PublicLayout";
@@ -218,7 +217,6 @@ const App = () => (
                 <Route path="*" element={<NotFound />} />
               </Routes>
               <ReferralCapture />
-              <ChatWidget />
             </BrowserRouter>
             </ErrorBoundary>
           </TooltipProvider>
