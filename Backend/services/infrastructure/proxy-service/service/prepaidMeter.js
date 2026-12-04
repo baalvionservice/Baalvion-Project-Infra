@@ -14,36 +14,13 @@ const { getRedis } = require('./redisClient');
 const { INR_PER_GB } = require('./creditService');
 const { BYTES_PER_GB } = require('./pricing');
 const logger = require('./logger');
+const { parseEntry } = require('./usageReport');
 
 const STREAM = process.env.USAGE_STREAM || 'usage:events';
 const GROUP = 'wallet';
 const CONSUMER = 'wallet-meter';
 const HEARTBEAT_KEY = 'meter:heartbeat';
 const HEARTBEAT_TTL_S = 15;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const byteCount = (v) => {
-    const n = Number(v || 0);
-    return Number.isSafeInteger(n) && n >= 0 ? n : null;
-};
-
-/** Turn a raw stream entry into a usage report, or null if it can never be charged. */
-function parseEntry(id, fieldList) {
-    const f = {};
-    for (let i = 0; i + 1 < (fieldList || []).length; i += 2) f[fieldList[i]] = fieldList[i + 1];
-    const bytesIn = byteCount(f.bytesIn);
-    const bytesOut = byteCount(f.bytesOut);
-    if (f.kind !== 'proxy.traffic' || !UUID.test(f.org || '') || bytesIn === null || bytesOut === null) return null;
-    return {
-        eventId: id,
-        orgId: f.org,
-        apiKeyId: UUID.test(f.apiKey || '') ? f.apiKey : null,
-        provider: f.provider || null,
-        bytesIn,
-        bytesOut,
-    };
-}
-
 /** Charge one report exactly once. Returns false if it had already been charged. */
 async function charge(report) {
     const total = report.bytesIn + report.bytesOut;
@@ -53,6 +30,7 @@ async function charge(report) {
             return rows || [];
         };
         const org = report.orgId;
+        await q(`SELECT set_config('app.current_tenant', :org, true)`, { org });
 
         const inserted = await q(
             `INSERT INTO payg_usage_events (event_id, org_id, api_key_id, bytes_in, bytes_out, price_inr_per_gb, provider)

@@ -28,6 +28,9 @@ REDIS_URL=redis://:PASSWORD@HOST:6379
 PROVIDERS_JSON=[{"name":"supplier","kind":"http","address":"HOST:PORT","usernameTemplate":"USERNAME","password":"PASSWORD","countries":["*"],"costPerGb":1}]
 ```
 
+The database user must be able to look up proxy keys across all tenants (it runs before any tenant
+is known), the same access proxy-service has today.
+
 Supplier-specific targeting syntax goes in `usernameTemplate`; see `providers.example.json`.
 Then run `docker compose -f docker-compose.gateway.yml up -d --build`.
 

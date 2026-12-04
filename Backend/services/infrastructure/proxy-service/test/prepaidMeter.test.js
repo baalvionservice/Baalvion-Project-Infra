@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { parseEntry } = require('../service/prepaidMeter');
+const { parseEntry } = require('../service/usageReport');
 
 const ORG = '11111111-2222-3333-4444-555555555555';
 const entry = (o) => Object.entries({ kind: 'proxy.traffic', org: ORG, bytesIn: '10', bytesOut: '5', ...o }).flat();

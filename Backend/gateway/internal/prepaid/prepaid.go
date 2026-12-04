@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 )
@@ -64,8 +65,14 @@ func New(pool *pgxpool.Pool, rdb *redis.Client, ttl time.Duration) *Gate {
 			return err == nil && n == 1
 		},
 		func(ctx context.Context, org string) (bool, error) {
+			// The usage table is tenant-isolated, so read it as this tenant.
 			var ok bool
-			err := pool.QueryRow(ctx, query, org).Scan(&ok)
+			err := pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
+				if _, err := tx.Exec(ctx, "SELECT set_config('app.current_tenant', $1, true)", org); err != nil {
+					return err
+				}
+				return tx.QueryRow(ctx, query, org).Scan(&ok)
+			})
 			return ok, err
 		})
 }

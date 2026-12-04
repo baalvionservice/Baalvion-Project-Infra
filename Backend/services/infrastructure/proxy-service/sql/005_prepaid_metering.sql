@@ -25,3 +25,19 @@ CREATE TABLE IF NOT EXISTS payg_meter (
     unbilled_paise  NUMERIC     NOT NULL DEFAULT 0,
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Fail-closed tenant isolation, same canonical policy as 002_rls_tenant_isolation.sql.
+
+ALTER TABLE "public"."payg_usage_events" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."payg_usage_events" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "tenant_isolation" ON "public"."payg_usage_events";
+CREATE POLICY "tenant_isolation" ON "public"."payg_usage_events"
+    USING ((current_setting('app.tenant_bypass', true) = 'on' AND current_user <> 'baalvion_app') OR (current_setting('app.current_tenant', true) IS NOT NULL AND current_setting('app.current_tenant', true) <> '' AND "org_id"::text = current_setting('app.current_tenant', true)))
+    WITH CHECK ((current_setting('app.tenant_bypass', true) = 'on' AND current_user <> 'baalvion_app') OR (current_setting('app.current_tenant', true) IS NOT NULL AND current_setting('app.current_tenant', true) <> '' AND "org_id"::text = current_setting('app.current_tenant', true)));
+
+ALTER TABLE "public"."payg_meter" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "public"."payg_meter" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "tenant_isolation" ON "public"."payg_meter";
+CREATE POLICY "tenant_isolation" ON "public"."payg_meter"
+    USING ((current_setting('app.tenant_bypass', true) = 'on' AND current_user <> 'baalvion_app') OR (current_setting('app.current_tenant', true) IS NOT NULL AND current_setting('app.current_tenant', true) <> '' AND "org_id"::text = current_setting('app.current_tenant', true)))
+    WITH CHECK ((current_setting('app.tenant_bypass', true) = 'on' AND current_user <> 'baalvion_app') OR (current_setting('app.current_tenant', true) IS NOT NULL AND current_setting('app.current_tenant', true) <> '' AND "org_id"::text = current_setting('app.current_tenant', true)));
