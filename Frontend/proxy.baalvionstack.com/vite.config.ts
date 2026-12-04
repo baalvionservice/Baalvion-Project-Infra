@@ -49,6 +49,9 @@ export default defineConfig(({ mode, command }) => {
   // Stripe: hosted Checkout redirect + Stripe.js / API.
   const STRIPE = "https://*.stripe.com";
 
+  // The support desk widget (index.html) loads from, and talks to, the admin gateway.
+  const SUPPORT_ORIGIN = "https://admin.baalvion.com";
+
   // Same-origin auth proxy — forward /auth-bff/* to the auth gateway so the httpOnly cookie is set
   // against localhost:8080 and flows on every request. No CORS, no cross-site cookies. Shared by the
   // dev server and the production `vite preview` server.
@@ -70,11 +73,11 @@ export default defineConfig(({ mode, command }) => {
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     "Content-Security-Policy": [
       "default-src 'self'",
-      `script-src 'self' 'unsafe-inline' ${RAZORPAY_SCRIPT} ${CASHFREE} ${STRIPE}`,
+      `script-src 'self' 'unsafe-inline' ${SUPPORT_ORIGIN} ${RAZORPAY_SCRIPT} ${CASHFREE} ${STRIPE}`,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       `img-src 'self' data: blob: https://placehold.co https://images.unsplash.com ${RAZORPAY_IMG} ${CASHFREE} ${STRIPE}`,
       "font-src 'self' data: https://fonts.gstatic.com",
-      `connect-src 'self' ${AUTH_ORIGIN} ${PLATFORM_ORIGIN} ${RAZORPAY_CONNECT} ${CASHFREE} ${STRIPE}`,
+      `connect-src 'self' ${AUTH_ORIGIN} ${PLATFORM_ORIGIN} ${SUPPORT_ORIGIN} ${RAZORPAY_CONNECT} ${CASHFREE} ${STRIPE}`,
       `frame-src ${RAZORPAY_FRAME} ${CASHFREE} ${STRIPE}`,
       "frame-ancestors 'none'",
       `form-action 'self' ${PAYU_FORM} ${CASHFREE} ${STRIPE}`,
