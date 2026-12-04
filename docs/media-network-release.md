@@ -1,6 +1,6 @@
 # Release: Baalvion Media Network creator management
 
-Branch `feat/media-network-name`. Covers the admin panel name, creator management at scale,
+Branch `feat/media-network-name` (PR #901). Covers the admin panel name, creator management at scale,
 54 currencies, regional staff teams and announcements. Follow `deploy/baalvion-media/README.md`
 ("Releasing a change"); this page lists what is specific to this release.
 
@@ -11,6 +11,9 @@ Branch `feat/media-network-name`. Covers the admin panel name, creator managemen
 | Staff (admin panel) | Name "Baalvion Media Network"; Creators filters for country, regional team, relationship and "only creators I manage"; each creator's local time, language and payout currency; new screens **Regional teams** and **Announcements**; currency pickers list 54 currencies |
 | Creators (media.baalvion.com/studio) | Country, time zone, language and payout currency chosen from lists; earnings totals per currency; announcements on the home tab; a switch for announcement emails |
 | Everyone | Old `/dashboard/creator` links open `/studio` |
+
+Releasing `main` also ships the creator media kit (PR #902, migration 032) if the server does
+not have it yet: creators list their platforms, audience and rates, and brands can choose from them.
 
 ## Services to release
 
@@ -29,21 +32,27 @@ Back up the `brand` schema, then confirm which migrations the server already has
 
 ```sql
 SELECT to_regclass('brand.media_research_access') IS NOT NULL AS has_031,
-       to_regclass('brand.media_teams') IS NOT NULL AS has_033;
+       EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'brand'
+               AND table_name = 'media_creators' AND column_name = 'platforms') AS has_032,
+       to_regclass('brand.media_teams') IS NOT NULL AS has_034;
 ```
 
-`has_031` must be true before going on. Then apply, as a database owner:
+`has_031` must be true before going on. Then apply, as a database owner, only the ones still
+missing, in this order (032 is the creator media kit from PR #902, already on `main`):
 
 ```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f Backend/services/ecosystem/brand-connector-service/migrations/032_creator_scale.sql
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f Backend/services/ecosystem/brand-connector-service/migrations/033_teams_announcements.sql
+M=Backend/services/ecosystem/brand-connector-service/migrations
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f $M/032_media_creator_kit.sql   # skip if has_032
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f $M/033_creator_scale.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f $M/034_teams_announcements.sql
 ```
 
-- 032 runs `CREATE EXTENSION IF NOT EXISTS pg_trgm` (needs an owner, or a managed database that
+- 032 is not safe to run twice: skip it when `has_032` is true.
+- 033 runs `CREATE EXTENSION IF NOT EXISTS pg_trgm` (needs an owner, or a managed database that
   allows it) and builds indexes. With a small `media_creators` table this takes seconds. If the
   table already holds hundreds of thousands of rows, create each index separately with
   `CREATE INDEX CONCURRENTLY` instead (see the comment in the file).
-- Both files are safe to run twice. Rollback: the matching `.down.sql` files, 033 first.
+- 033 and 034 are safe to run twice. Rollback: the matching `.down.sql` files, newest first.
 - Existing data is untouched: new columns are empty or default, and every currency recorded
   before (INR, USD, EUR, GBP) keeps two decimals.
 

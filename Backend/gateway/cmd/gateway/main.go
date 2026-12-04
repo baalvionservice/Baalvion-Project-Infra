@@ -23,6 +23,7 @@ import (
 	"github.com/baalvion/gateway/internal/metering"
 	"github.com/baalvion/gateway/internal/metrics"
 	"github.com/baalvion/gateway/internal/orchestrator"
+	"github.com/baalvion/gateway/internal/prepaid"
 	"github.com/baalvion/gateway/internal/provider"
 	"github.com/baalvion/gateway/internal/proxy"
 	"github.com/baalvion/gateway/internal/quota"
@@ -103,6 +104,10 @@ func main() {
 		Quota:        quota.New(rdb),
 		Enforce:      enforce.New(rdb),
 		Idle:         cfg.IdleTimeout,
+
+		Credit:        prepaid.New(pool, rdb, cfg.CreditCacheTTL),
+		MeterInterval: cfg.MeterInterval,
+		Pace:          proxy.NewPacer(int64(cfg.OrgMaxMbps) * 1_000_000 / 8),
 	}
 	go gw.Meter.Run(ctx)
 

@@ -13,11 +13,12 @@ import { Agreements, Assets, Cases, Channels, Earnings } from './Business';
 import { Academy, Referrals } from './Growth';
 import { Home } from './Home';
 import { Invitations } from './Invitations';
+import { MediaKit } from './MediaKit';
 import { Schedule } from './Schedule';
 import { YouTubeConnect } from './YouTubeConnect';
 
 const TABS = [
-  ['home', 'Home'], ['profile', 'Profile'], ['channels', 'Channels'], ['invitations', 'Invitations'], ['schedule', 'Schedule'],
+  ['home', 'Home'], ['profile', 'Profile'], ['kit', 'Media kit'], ['channels', 'Channels'], ['invitations', 'Invitations'], ['schedule', 'Schedule'],
   ['earnings', 'Earnings'], ['agreements', 'Agreements'], ['rights', 'Rights'], ['documents', 'Documents'], ['learn', 'Learn and refer'],
 ].map(([key, label]) => ({ key, label }));
 
@@ -79,7 +80,7 @@ export default function StudioPage() {
       setData((current) => current && { ...current, profile: res.data.data });
       setMessage('Saved.');
       // The form is replaced by the dashboard on the first save, so say it there.
-      if (first) setNotice(res.data.data.status === 'applied' ? 'Application received. We will email you when it has been reviewed.' : 'Profile saved. Next, add your channel.');
+      if (first) setNotice(res.data.data.status === 'applied' ? 'Application received. Now fill in your Media kit: our team reads it when they review you.' : 'Profile saved. Next, fill in your Media kit.');
     } catch {
       setMessage('Could not save. Check the fields and try again.');
     }
@@ -160,7 +161,7 @@ export default function StudioPage() {
       </label>
       <label className="flex items-start gap-2 font-normal">
         <input name="listed_consent" type="checkbox" defaultChecked={profile?.listed_consent} className="mt-1" />
-        <span>Brands may see my name, channel, niche and description. I can switch this off at any time.</span>
+        <span>Brands on Baalvion Media may see my name, channel, niche, description and media kit (platforms, figures, audience and prices), never my contact details. I can switch this off at any time.</span>
       </label>
       <label className="flex items-start gap-2 font-normal">
         <input name="announcement_emails" type="checkbox" defaultChecked={profile?.announcement_emails ?? true} className="mt-1" />
@@ -197,6 +198,7 @@ export default function StudioPage() {
             <Home status={profile.status} managed={profile.relationship === 'managed'} hasManager={profile.has_manager} accountId={data.user_id} open={open} />
           )}
           {profile && tab === 'profile' && form}
+          {profile && tab === 'kit' && <MediaKit />}
           {profile && tab === 'channels' && (<><Channels /><YouTubeConnect /></>)}
           {profile && tab === 'invitations' && <Invitations />}
           {profile && tab === 'schedule' && <Schedule />}

@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { bulkCreators, creatorSummary, fetchData, listAudit, updateCreator, when, type AuditEvent, type Creator, type Me } from '@/lib/api';
 import type { Focus } from '@/lib/nav';
 import { Pager, usePaged } from '@/lib/usePaged';
+import { CreatorKit } from './CreatorKit';
 import { ExportButton } from './ExportButton';
 import { query, SavedViews, SortSelect } from './ListTools';
 import { confirmAction, toast } from './ui/feedback';
@@ -104,7 +105,7 @@ export function Creators({ me, focus }: { me: Me; focus?: Focus }) {
       <Segmented value={status} options={STATUSES} onChange={setStatus} />
       <div className="toolbar">
         <SearchField value={search} onChange={setSearch} placeholder="Search name, email, channel, niche" />
-        <SortSelect sort={sort} setSort={setSort} options={[['display_name', 'Name, A to Z'], ['-display_name', 'Name, Z to A'], ['country', 'Country'], ['niche', 'Niche'], ['status', 'Status']]} />
+        <SortSelect sort={sort} setSort={setSort} options={[['-total_followers', 'Most followers'], ['display_name', 'Name, A to Z'], ['-display_name', 'Name, Z to A'], ['country', 'Country'], ['niche', 'Niche'], ['status', 'Status']]} />
         <SavedViews screen="creators" userId={String(me.user_id)} current={{ status, sort, search, country, relationship, team, mine: mine ? '1' : '' }} apply={(v) => { setStatus(v.status ?? ''); setSort(v.sort ?? ''); setSearch(v.search ?? ''); setCountry(v.country ?? ''); setRelationship(v.relationship ?? ''); setTeam(v.team ?? ''); setMine(v.mine === '1'); }} />
       </div>
       <div className="toolbar">
@@ -198,6 +199,7 @@ export function Creators({ me, focus }: { me: Me; focus?: Focus }) {
                   ))}
                 </div>
               )}
+              <CreatorKit creator={selected} me={me} saved={() => run()} />
               <dl>
                 <dt>Channel (not verified)</dt>
                 <dd><a href={selected.channel_url} target="_blank" rel="noopener noreferrer">{selected.channel_url}</a></dd>

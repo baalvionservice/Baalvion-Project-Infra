@@ -11,7 +11,7 @@ import { APP_PLANS, ONE_LINER, PRODUCT_NAME, SUMMARY, type Faq } from '@/content
 
 export const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://trade.baalvion.com';
 export const SITE_NAME = PRODUCT_NAME;
-export const SITE_TAGLINE = 'Export compliance and paperwork for Indian exporters';
+export const SITE_TAGLINE = 'Trade compliance and paperwork for any trade route';
 /** Shared social share card (static PNG generated at app/opengraph-image.png). */
 export const OG_IMAGE = `${SITE_URL}/opengraph-image.png`;
 
@@ -77,7 +77,7 @@ export function organizationJsonLd() {
     url: SITE_URL,
     logo: absoluteUrl('/icon.svg'),
     description: SUMMARY,
-    areaServed: 'IN',
+    areaServed: 'Worldwide',
     sameAs: [
       'https://baalvion.com',
       'https://about.baalvion.com',
@@ -105,7 +105,7 @@ export function webSiteJsonLd() {
     name: SITE_NAME,
     url: SITE_URL,
     description: ONE_LINER,
-    inLanguage: 'en-IN',
+    inLanguage: 'en',
     publisher: { '@type': 'Organization', name: 'Baalvion', url: SITE_URL },
   };
 }
@@ -130,9 +130,9 @@ export function softwareApplicationJsonLd() {
     // The free plan is real today; paid plans are announced prices, listed as the range.
     offers: {
       '@type': 'AggregateOffer',
-      priceCurrency: 'INR',
+      priceCurrency: 'USD',
       lowPrice: '0',
-      highPrice: String(Math.max(...APP_PLANS.map((p) => p.priceInr ?? 0))),
+      highPrice: String(Math.max(...APP_PLANS.map((p) => p.priceUsd ?? 0))),
       offerCount: APP_PLANS.length,
     },
     publisher: { '@type': 'Organization', name: 'Baalvion', url: SITE_URL },
@@ -167,7 +167,7 @@ export function serviceJsonLd({ name, description, path, audience }: ServiceJson
       name: SITE_NAME,
       url: SITE_URL,
     },
-    areaServed: 'IN',
+    areaServed: 'Worldwide',
     ...(audience
       ? { audience: { '@type': 'Audience', audienceType: audience } }
       : {}),

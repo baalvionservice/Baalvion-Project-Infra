@@ -1,4 +1,4 @@
--- Creators at scale: many countries, many staff, millions of rows. Run after 031.
+-- Creators at scale: many countries, many staff, millions of rows. Run after 032 (032_media_creator_kit).
 -- 1. Each creator's own time zone, language and payout currency, so dates, numbers and money show the way they expect.
 -- 2. Staff search uses trigram indexes, so "contains" search stays fast with millions of creators.
 -- 3. Indexes for the filters staff use most: country, manager, niche, relationship.

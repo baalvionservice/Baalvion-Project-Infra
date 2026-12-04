@@ -1,7 +1,7 @@
 'use strict';
 const { DataTypes } = require('sequelize');
 
-// Regional staff teams and announcements to creators (migration 033).
+// Regional staff teams and announcements to creators (migration 034).
 module.exports = (sequelize) => {
     const opts = (tableName, extra = {}) => ({ schema: 'brand', tableName, timestamps: true, underscored: true, ...extra });
     const MediaTeam = sequelize.define('media_teams', {

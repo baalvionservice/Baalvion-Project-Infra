@@ -1,10 +1,13 @@
 'use strict';
+const { Op } = require('sequelize');
 const { z } = require('zod');
 const db = require('../models');
 const { teamNotice } = require('../service/teamNotice');
 const { accountEmail } = require('../service/accountEmail');
 const { findPage } = require('../utils/page');
 const audit = require('../service/audit');
+const { publicCreator } = require('../service/creatorKit');
+const { PLATFORMS } = require('../service/socialProfiles');
 const { notify } = require('../service/notify');
 const { brandFor, requireVerified } = require('../service/brandAccess');
 const { AppError } = require('../utils/errors');
@@ -55,8 +58,6 @@ const myBrief = async (req, brand) => {
     if (!brief) throw notFound('Brief');
     return brief;
 };
-// Everything a brand is allowed to learn about a creator.
-const publicCreator = (c) => ({ id: c.id, display_name: c.display_name, channel_url: c.channel_url, niche: c.niche, country: c.country, bio: c.bio });
 const LISTED = { status: 'active', listed_consent: true };
 
 // ── Brand side ──
@@ -88,7 +89,14 @@ exports.discover = handler(async (req, res) => {
     await verifiedBrand(req);
     const where = { ...LISTED };
     if (req.query.niche) where.niche = String(req.query.niche).replace(/\0/g, '');
-    const rows = await findPage(req, res, db.MediaCreator, { where, search: ['display_name', 'niche', 'bio'], statuses: false, order: [['display_name', 'ASC'], ['id', 'ASC']] });
+    const country = String(req.query.country || '').toUpperCase();
+    if (/^[A-Z]{2}$/.test(country)) where.country = country;
+    const least = Math.floor(Number(req.query.min_followers));
+    if (least > 0 && Number.isSafeInteger(least)) where.total_followers = { [Op.gte]: least };
+    const platform = String(req.query.platform || '');
+    if (Object.hasOwn(PLATFORMS, platform)) where.platforms = { [Op.contains]: [{ platform }] };
+    const order = req.query.sort === 'followers' ? [['total_followers', 'DESC'], ['id', 'ASC']] : [['display_name', 'ASC'], ['id', 'ASC']];
+    const rows = await findPage(req, res, db.MediaCreator, { where, search: ['display_name', 'niche', 'bio'], statuses: false, order });
     return sendSuccess(req, res, rows.map(publicCreator));
 });
 

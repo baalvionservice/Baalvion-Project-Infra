@@ -1,4 +1,4 @@
--- Regional staff teams and announcements to creators. Run after 032.
+-- Regional staff teams and announcements to creators. Run after 033.
 BEGIN;
 
 -- A regional team covers a set of countries; its members look after the creators from those countries.

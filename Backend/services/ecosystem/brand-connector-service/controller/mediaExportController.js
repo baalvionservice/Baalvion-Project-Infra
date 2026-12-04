@@ -9,7 +9,7 @@ const { creatorWhere } = require('./mediaCreatorController');
 
 const MAX_ROWS = 20_000;
 const KINDS = {
-    creators: { model: 'MediaCreator', permission: 'creator.manage', search: ['display_name', 'email', 'channel_url', 'niche'], filters: creatorWhere, columns: ['id', 'display_name', 'email', 'channel_url', 'niche', 'country', 'timezone', 'language', 'payout_currency', 'relationship', 'status', 'created_at'] },
+    creators: { model: 'MediaCreator', permission: 'creator.manage', search: ['display_name', 'email', 'channel_url', 'niche'], filters: creatorWhere, columns: ['id', 'display_name', 'email', 'channel_url', 'niche', 'country', 'timezone', 'language', 'payout_currency', 'total_followers', 'relationship', 'status', 'created_at'] },
     brands: { model: 'MediaBrand', permission: 'brand.manage', search: ['company_name', 'email', 'website', 'contact_name'], columns: ['id', 'company_name', 'website', 'contact_name', 'email', 'country', 'status', 'created_at'] },
     applications: { model: 'Enquiry', permission: 'enquiry.membership.decide', where: { type: 'membership' }, search: ['name', 'email', 'topic', 'message', 'channel_url'], columns: ['id', 'name', 'email', 'channel_url', 'audience_size', 'status', 'created_at'] },
     productions: { model: 'MediaProduction', permission: 'production.manage', search: ['title'], exact: ['kind', 'company_channel_id'], columns: ['id', 'title', 'kind', 'status', 'priority', 'platform', 'due_date', 'publish_at', 'published_url', 'created_at'] },

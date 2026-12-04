@@ -231,7 +231,17 @@ export interface Creator {
   manager_user_id: string | null;
   listed_consent: boolean;
   next_statuses: string[];
+  phone: string | null;
+  total_followers: number;
+  platforms: { platform: string; url: string; handle?: string | null; followers: number; monthly_views?: number | null; posts_per_month?: number | null; engagement_rate?: number | null }[];
+  audience: { countries?: { code: string; percent: number }[]; languages?: string[]; ages?: Record<string, number | null>; genders?: Record<string, number | null> };
+  commercial: { currency?: string; rate_post?: number | null; rate_video?: number | null; rate_story?: number | null; brand_work?: string | null };
+  kit_updated_at: string | null;
+  kit_checked_at: string | null;
 }
+
+export const setFiguresChecked = (id: number, checked: boolean): Promise<Creator> =>
+  authorised(`/brand-bff/media-creators/${id}/kit-check`, { method: 'POST', body: JSON.stringify({ checked }) });
 
 export const listCreators = (): Promise<Creator[]> => authorised('/brand-bff/media-creators');
 /** How many creators per country (or status, niche, relationship); counted by the database. */
