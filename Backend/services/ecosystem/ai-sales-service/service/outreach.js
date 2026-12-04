@@ -9,6 +9,7 @@ const lifecycle = require('./lifecycle');
 const suppressions = require('./suppressions');
 const leads = require('./leads');
 const compliance = require('./compliance');
+const callLog = require('./callLog');
 
 const LEASE_MINUTES = 15;
 const STOP_OUTCOMES = ['opted_out', 'invalid_contact'];
@@ -83,6 +84,13 @@ async function retryOrGiveUp(client, workspace, task, now, actorId) {
     await lifecycle.setStage(client, workspace.id, lead, 'queued', { actorId, reason: 'waiting to retry' });
     return { retryAt };
 }
+
+const extendLease = (client, tenantId, attemptId, now) => client.query(
+    `UPDATE outreach_tasks t SET lease_expires_at = $3 FROM contact_attempts a
+     WHERE a.tenant_id = $1 AND a.id = $2 AND t.tenant_id = $1 AND t.id = a.task_id
+       AND t.status = 'claimed' AND t.attempts = a.attempt_number`,
+    [tenantId, attemptId, addMinutes(now, LEASE_MINUTES)],
+);
 
 /** A claim that never reported back still counts as an attempt: the call may have happened. */
 async function expireLeases(client, workspace, now) {
@@ -202,6 +210,7 @@ const report = (workspace, actorId, attemptId, { outcome, note = null }, now = n
         'UPDATE contact_attempts SET outcome = $3, note = $4, ended_at = $5 WHERE tenant_id = $1 AND id = $2',
         [tenantId, attemptId, outcome, note, now],
     );
+    if (attempt.channel === 'voice') await callLog.noteResult(client, tenantId, actorId, attempt, { outcome, note });
     if (stop) {
         await applyStop(client, workspace, actorId, attempt, outcome, now);
         return { attemptId, outcome, alreadyRecorded: false };
@@ -294,4 +303,4 @@ const summary = (tenantId, now = new Date()) => inWorkspace(tenantId, async (cli
     };
 });
 
-module.exports = { contactability, enqueue, claim, report, move, reviewDuplicate, recheck, tasks, summary };
+module.exports = { check, extendLease, contactability, enqueue, claim, report, move, reviewDuplicate, recheck, tasks, summary };

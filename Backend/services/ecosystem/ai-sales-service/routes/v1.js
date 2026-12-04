@@ -158,5 +158,6 @@ router.post('/platform/suppressions/:suppressionId/remove', requireOperator, sma
 router.use(require('./compliance'));
 router.use(require('./costs'));
 router.use(require('./agents'));
+router.use(require('./calls'));
 
 module.exports = router;

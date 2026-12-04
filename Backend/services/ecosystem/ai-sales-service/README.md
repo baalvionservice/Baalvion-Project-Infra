@@ -16,6 +16,7 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
   do-not-disturb register checks and a complaints register
 - Cost and margin calculator for platform staff, from provider rates that staff enter
 - Voice agent setup from templates, with published versions that never change
+- Call records: results from the call desk, and the storage a voice provider will write to
 
 The team screen is `Frontend/sales.baalvion.com`. Not built yet: AI calling.
 **Nothing here dials or sends anything.** The queue only says who may be contacted next.
@@ -66,6 +67,7 @@ pnpm --filter ai-sales-service run test:integration # needs the compose Postgres
 | GET, POST | `/platform/costs/rates`, `/rates/:id/retire`, `/tiers`, `/tiers/:id/retire`, `/quote` | platform staff |
 | GET, POST | `/workspaces/:id/agent-templates`, `/agents` | owner, manager |
 | GET, PUT, POST | `/workspaces/:id/agents/:agentId`, `/publish`, `/archive`, `/restore` | owner, manager |
+| GET | `/workspaces/:id/calls` (`status`, `page`), `/calls/:callId` | members |
 
 Requests are limited to `RATE_LIMIT_MAX` a minute per signed-in person. Failed requests are also
 limited by address.
@@ -134,6 +136,14 @@ published copy, so each call can be traced to the exact wording it ran with.
   passwords or card numbers, and hand over when asked.
 - No voice provider is connected, so nothing has been spoken by an agent. Quality in Hindi, Marathi
   and Hinglish is untested.
+
+## Call records
+
+Recording a result for a phone attempt creates a call record without a duration, since nobody timed
+it. A provider connection must call `register` before dialling, which re-checks the contact rules and
+that the published agent's kind of call is approved, then pass each verified callback to
+`applyEvent`. Repeated, late and out-of-order callbacks change nothing. Transcripts and summaries
+have storage; audio does not. No provider is connected, and no retention period has been decided.
 
 ## Costs
 
