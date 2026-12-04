@@ -21,6 +21,7 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
 - A knowledge library per business, searchable, and handed to the agent at the start of a call
 - Actions during a call (look up, free times, book, move, cancel, message, stop calling) and a message list
 - Calls to people whose appointment has to change, when the business asks for them
+- A daily report: calls, bookings, messages, unanswered questions and who comes next
 - Agent calls through Exotel and ElevenLabs, outgoing and incoming, switched off until configured.
   **Tested only against stand-ins; no real call has been made**
 
@@ -275,6 +276,12 @@ appointment, never the reason the day was closed.
 - The opening line is fixed per language. **The Hindi and Marathi lines need checking by native
   speakers.**
 - Tested against stand-ins only.
+
+## Daily report
+
+`/workspaces/:id/report?day=` counts one day on the workspace's clock from stored calls, appointments and
+assistant actions, with questions the library could not answer over the last 7 days, the next day's
+bookings and what still needs a person. Nothing is estimated, and nothing is emailed or messaged.
 
 ## Costs
 

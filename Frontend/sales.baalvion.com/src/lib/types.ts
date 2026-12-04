@@ -450,3 +450,23 @@ export interface Reschedules {
   agents: { id: string; name: string }[];
   people: WaitingPerson[];
 }
+
+export interface Attention {
+  messages: number;
+  urgent: number;
+  needNewTime: number;
+  toRingYourself: number;
+}
+
+export interface DayReport {
+  day: string;
+  totals: { incoming: number; incomingAnswered: number; outgoing: number; outgoingAnswered: number; byHand: number; talkSeconds: number; unmeasured: number };
+  booked: { byAssistant: number; byStaff: number };
+  acted: { moved: number; cancelled: number; messages: number; stopped: number };
+  calls: { id: string; startedAt: string; direction: 'inbound' | 'outbound'; source: 'manual' | 'provider'; status: CallStatus; phone: string | null; name: string | null; summary: string | null; did: string[] }[];
+  unanswered: { question: string; times: number; lastAsked: string }[];
+  unansweredDays: number;
+  nextDay: string;
+  coming: { id: string; name: string; calendarName: string; startsAt: string; source: 'desk' | 'agent' }[];
+  attention: Attention;
+}

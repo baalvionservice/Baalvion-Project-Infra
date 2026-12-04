@@ -3,7 +3,7 @@ const request = require('supertest');
 const { createAuthServer } = require('@baalvion/auth-node');
 const { loopback } = require('../../testing/loopback');
 const app = loopback(require('../../app'));
-const { pool } = require('../../db');
+const { pool, inWorkspace } = require('../../db');
 const { migrate } = require('../../migrate');
 const { createStandins } = require('../../testing/standins');
 const { approve } = require('../../testing/approve');
@@ -49,7 +49,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
     // Earlier tests' requests must not be dialled by this one.
-    await pool.query(`UPDATE reschedules SET status = 'stopped' WHERE status IN ('waiting','calling')`);
+    if (ws) await inWorkspace(ws.id, (c) => c.query(`UPDATE reschedules SET status = 'stopped' WHERE tenant_id = $1 AND status IN ('waiting','calling')`, [ws.id]));
     Object.assign(process.env, {
         VOICE_CALLS_ENABLED: 'true', VOICE_RELEASED: 'true', VOICE_TEST_NUMBERS: '', VOICE_PUBLIC_URL: 'https://sales.example.test',
         VOICE_CALLBACK_SECRET: 'callback-secret', EXOTEL_ACCOUNT_SID: 'acc', EXOTEL_API_KEY: 'key', EXOTEL_API_TOKEN: 'token',
@@ -115,7 +115,7 @@ describe('ringing people whose time has to change', () => {
         expect(moved.isError).toBe(false);
         await stream.finished({ transcript: [] });
         await reschedules.tick(later(2), quiet);
-        const { rows: [row] } = await pool.query('SELECT status, note FROM reschedules WHERE appointment_id = $1', [asha.id]);
+        const { rows: [row] } = await inWorkspace(ws.id, (c) => c.query('SELECT status, note FROM reschedules WHERE appointment_id = $1', [asha.id]));
         expect(row).toEqual({ status: 'settled', note: 'The appointment has a new time.' });
     });
 

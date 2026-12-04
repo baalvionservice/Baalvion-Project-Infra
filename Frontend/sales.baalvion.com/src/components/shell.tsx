@@ -14,6 +14,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   const links = [
     { href: path, label: 'Today' },
+    { href: `${path}/report`, label: 'Daily report' },
     { href: `${path}/appointments`, label: 'Appointments' },
     { href: `${path}/messages`, label: 'Messages' },
     { href: `${path}/knowledge`, label: 'Knowledge' },
@@ -28,8 +29,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const isHere = (href: string) => (href === path ? current === href : current.startsWith(href));
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[232px_1fr]">
-      <div className="border-line bg-sand lg:border-r lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+    <div className="min-h-screen lg:grid lg:grid-cols-[232px_1fr] print:block">
+      <div className="border-line bg-sand print:hidden lg:border-r lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
         <div className="px-5 pb-3 pt-5">
           <Link href="/" className="font-display text-[19px] text-ink">{PRODUCT}</Link>
           <p className="mt-3 text-[13px] leading-snug text-muted">{workspace.name}</p>

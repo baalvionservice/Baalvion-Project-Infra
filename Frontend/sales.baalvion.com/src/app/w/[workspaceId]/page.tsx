@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { useCallback } from 'react';
 import { Loading } from '@/components/gate';
+import { NeedsYou } from '@/components/report/attention';
 import { Notice, PageHeader, Panel } from '@/components/ui';
 import { api } from '@/lib/api';
 import { PIPELINE, STAGE_LABEL, toClock } from '@/lib/text';
-import type { Summary } from '@/lib/types';
+import type { Attention, Summary } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
 import { useWorkspace } from '@/lib/workspace';
 
@@ -23,6 +24,7 @@ export default function Today() {
   const { workspace, base, path, canManage } = useWorkspace();
   const load = useCallback(() => api<Summary>(`${base}/summary`), [base]);
   const { data, error } = useLoad(load);
+  const attention = useLoad(useCallback(() => api<Attention>(`${base}/attention`), [base]));
   const total = data ? Object.values(data.stages).reduce((sum, n) => sum + (n ?? 0), 0) : 0;
 
   return (
@@ -32,6 +34,7 @@ export default function Today() {
         note={`Calling hours ${toClock(workspace.contactStartMinute)} to ${toClock(workspace.contactEndMinute)}, ${workspace.timezone}`}
       />
       {error && <Notice tone="error">{error}</Notice>}
+      {attention.data && <div className="mb-6 empty:hidden"><NeedsYou attention={attention.data} /></div>}
       {!data && !error && <Loading />}
       {data && total === 0 && (
         <Notice>

@@ -166,5 +166,6 @@ router.use(require('./appointments'));
 router.use(require('./knowledge'));
 router.use(require('./actions'));
 router.use(require('./reschedules'));
+router.use(require('./report'));
 
 module.exports = router;
