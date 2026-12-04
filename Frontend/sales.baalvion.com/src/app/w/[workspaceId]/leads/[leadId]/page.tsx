@@ -126,7 +126,7 @@ export default function LeadPage() {
                         {consent.source && <span className="block text-[13px] text-muted">{consent.source} · {formatDay(consent.capturedAt, workspace.timezone)}</span>}
                       </td>
                       <td>
-                        {verdict.allowed ? <span className="font-medium text-teal">Yes</span> : (
+                        {verdict.allowed ? <span className="font-medium text-accent">Yes</span> : (
                           <ul className="text-[13px]">
                             {verdict.blockers.map((b) => <li key={b}>{BLOCKER_LABEL[b] ?? b}</li>)}
                             {verdict.nextAllowedAt && <li className="text-muted">Opens {when(verdict.nextAllowedAt)}</li>}

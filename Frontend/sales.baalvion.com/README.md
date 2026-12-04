@@ -4,6 +4,9 @@ The team screen for `Backend/services/ecosystem/ai-sales-service`: import leads,
 consent and history, take the next lead to call, record the outcome, and manage the
 do-not-contact list. "Baalvion Sales" is a working name (`src/lib/text.ts`).
 
+The sales team's own screens are under `/sales`: today's visits and follow-ups, their list of
+businesses by stage, demos and results. Staff screens are laid out to work on a phone.
+
 ## Run it locally
 
 Needs Postgres, Redis, auth-service (3001), auth-gateway (3099) and ai-sales-service (3120).

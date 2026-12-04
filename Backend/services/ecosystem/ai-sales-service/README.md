@@ -194,6 +194,9 @@ way.
   it can contact nobody.
 - Listing a country lets a business be recorded there. It does not permit calling there.
 
+A business can carry a planned next visit (`nextVisitAt`, cleared with `null`). The list also says
+when an unused sign-up link ran out (`linkLapsedAt`) and when a business joined (`joinedAt`).
+
 ## Plans and payments
 
 Plans have a price, are paid yearly or once, and include a number of call minutes each plan year, also

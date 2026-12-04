@@ -61,7 +61,7 @@ export default function Today() {
                     <Link href={`${path}/leads?stage=${stage}`} className="grid grid-cols-[minmax(0,12rem)_1fr_3rem] items-center gap-4 px-4 py-2.5 hover:bg-ground">
                       <span className="truncate">{STAGE_LABEL[stage]}</span>
                       <span aria-hidden className="h-2 bg-ground">
-                        <span className="block h-2 bg-teal" style={{ width: `${(count / total) * 100}%` }} />
+                        <span className="block h-2 bg-accent" style={{ width: `${(count / total) * 100}%` }} />
                       </span>
                       <span className="text-right font-mono text-ink">{count}</span>
                     </Link>

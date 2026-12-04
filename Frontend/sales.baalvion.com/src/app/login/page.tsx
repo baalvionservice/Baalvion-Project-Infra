@@ -85,9 +85,9 @@ export default function LoginPage() {
           </form>
         </div>
       </main>
-      <aside className="hidden bg-navy px-14 py-16 text-white lg:flex lg:flex-col lg:justify-end">
-        <p className="max-w-md font-display text-[40px] font-semibold leading-[1.1] tracking-[-0.02em]">Every lead moves, or stops, by clear rules.</p>
-        <ul className="mt-8 max-w-md divide-y divide-white/15 border-y border-white/15 text-white/80">
+      <aside className="hidden border-l border-line bg-sand px-14 py-16 lg:flex lg:flex-col lg:justify-end">
+        <p className="max-w-md font-display text-[40px] font-semibold leading-[1.1] tracking-[-0.02em] text-ink">Every lead moves, or stops, by clear rules.</p>
+        <ul className="mt-8 max-w-md divide-y divide-line border-y border-gold/50 text-body">
           <li className="py-3">Contact only with consent on record</li>
           <li className="py-3">Calling hours and retry limits applied automatically</li>
           <li className="py-3">One request to stop blocks further contact</li>

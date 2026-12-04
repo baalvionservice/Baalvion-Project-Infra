@@ -204,3 +204,30 @@ describe('demo accounts', () => {
         expect(res.status).toBe(201);
     });
 });
+
+describe('going back to a business', () => {
+    const at = '2026-12-10T10:30:00+05:30';
+
+    test('a visit can be planned, moved and cleared, and other changes keep it', async () => {
+        const made = (await ravi.post('/sales/customers', dentist({ businessName: 'Return Clinic', nextVisitAt: at }))).body.data;
+        expect(made.nextVisitAt).toBe('2026-12-10T05:00:00.000Z');
+        const url = `/sales/customers/${made.id}`;
+        expect((await ravi.patch(url, { notes: 'Bring the price sheet' })).body.data.nextVisitAt).toBe('2026-12-10T05:00:00.000Z');
+        expect((await ravi.patch(url, { nextVisitAt: null })).body.data.nextVisitAt).toBeNull();
+        expect((await ravi.patch(url, { nextVisitAt: 'tomorrow' })).status).toBe(400);
+        expect((await meena.patch(url, { nextVisitAt: at })).status).toBe(404);
+    });
+
+    test('an unused link that ran out is reported until a new one is made', async () => {
+        const made = (await ravi.post('/sales/customers', dentist({ businessName: 'Slow Clinic' }))).body.data;
+        await ravi.post(`/sales/customers/${made.id}/invitation`);
+        const find = async () => (await ravi.get('/sales/customers')).body.data.find((c) => c.id === made.id);
+        expect(await find()).toMatchObject({ linkLapsedAt: null, joinedAt: null });
+        await pool.query(`UPDATE ${SCHEMA}.invitations SET expires_at = now() - interval '1 hour' WHERE customer_id = $1`, [made.id]);
+        expect(await find()).toMatchObject({ invitationExpiresAt: null, linkLapsedAt: expect.any(String) });
+        const link = (await ravi.post(`/sales/customers/${made.id}/invitation`)).body.data;
+        expect(await find()).toMatchObject({ linkLapsedAt: null, invitationExpiresAt: expect.any(String) });
+        await join('slow-owner', link.token);
+        expect(await find()).toMatchObject({ status: 'joined', joinedAt: expect.any(String) });
+    });
+});

@@ -1,36 +1,36 @@
 import { cx } from '@baalvion/design';
+import Link from 'next/link';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import type { Stage } from '@/lib/types';
 import { STAGE_LABEL } from '@/lib/text';
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'primary' | 'plain' | 'danger'; busy?: boolean };
+const BUTTON = 'inline-flex min-h-11 items-center justify-center rounded-md border px-5 text-[13.5px] font-semibold transition-colors duration-bv-base disabled:cursor-not-allowed disabled:opacity-55';
+const TONE = {
+  primary: 'border-accent bg-accent text-white shadow-card hover:border-deep hover:bg-deep',
+  plain: 'border-line bg-surface text-ink hover:border-gold',
+  danger: 'border-danger/30 bg-surface text-danger hover:border-danger',
+};
+
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { tone?: keyof typeof TONE; busy?: boolean };
 
 export function Button({ tone = 'plain', busy, disabled, className, children, type = 'button', ...rest }: ButtonProps) {
   return (
-    <button
-      type={type}
-      disabled={disabled || busy}
-      aria-busy={busy || undefined}
-      className={cx(
-        'inline-flex min-h-10 items-center justify-center rounded-[3px] border px-4 font-medium transition-colors duration-bv-base disabled:cursor-not-allowed disabled:opacity-55',
-        tone === 'primary' && 'border-teal bg-teal text-white hover:bg-navy hover:border-navy',
-        tone === 'plain' && 'border-line bg-surface text-ink hover:border-ink',
-        tone === 'danger' && 'border-danger/40 bg-surface text-danger hover:border-danger',
-        className,
-      )}
-      {...rest}
-    >
+    <button type={type} disabled={disabled || busy} aria-busy={busy || undefined} className={cx(BUTTON, TONE[tone], className)} {...rest}>
       {busy ? 'Working…' : children}
     </button>
   );
 }
 
+export function ButtonLink({ href, tone = 'primary', children }: { href: string; tone?: keyof typeof TONE; children: ReactNode }) {
+  return <Link href={href} className={cx(BUTTON, TONE[tone])}>{children}</Link>;
+}
+
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[13px] font-medium text-ink">{label}</span>
+      <span className="mb-1.5 block text-[13px] font-medium text-ink">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-[13px] text-muted">{hint}</span>}
+      {hint && <span className="mt-1 block text-[12.5px] text-muted">{hint}</span>}
     </label>
   );
 }
@@ -40,10 +40,10 @@ export function Notice({ tone = 'info', children }: { tone?: 'info' | 'warn' | '
     <div
       role={tone === 'error' ? 'alert' : 'status'}
       className={cx(
-        'border-l-[3px] bg-surface px-4 py-3',
-        tone === 'info' && 'border-teal',
-        tone === 'warn' && 'border-warn text-warn',
-        tone === 'error' && 'border-danger text-danger',
+        'rounded-md border bg-surface px-4 py-3',
+        tone === 'info' && 'border-accent/25 bg-soft',
+        tone === 'warn' && 'border-gold/50 text-warn',
+        tone === 'error' && 'border-danger/40 text-danger',
       )}
     >
       {children}
@@ -56,7 +56,7 @@ export function StageTag({ stage }: { stage: Stage }) {
     <span
       className={cx(
         'inline-block whitespace-nowrap border-l-[3px] pl-2 text-[13px] font-medium text-ink',
-        stage === 'do_not_contact' ? 'border-danger' : stage === 'consent_pending' ? 'border-warn' : stage === 'lost' ? 'border-line' : 'border-teal',
+        stage === 'do_not_contact' ? 'border-danger' : stage === 'consent_pending' ? 'border-warn' : stage === 'lost' ? 'border-line' : 'border-accent',
       )}
     >
       {STAGE_LABEL[stage]}
@@ -66,21 +66,43 @@ export function StageTag({ stage }: { stage: Stage }) {
 
 export function PageHeader({ title, note, actions }: { title: ReactNode; note?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
+    <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.01em]">{title}</h1>
-        {note && <p className="mt-1 text-muted">{note}</p>}
+        <h1 className="text-[32px] leading-tight tracking-[-0.01em]">{title}</h1>
+        <span aria-hidden="true" className="mt-3 block h-[2px] w-12 bg-gold" />
+        {note && <p className="mt-3 max-w-2xl text-muted">{note}</p>}
       </div>
       {actions}
     </header>
   );
 }
 
-export function Panel({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
+export function Panel({ title, note, children, className }: { title: string; note?: string; children: ReactNode; className?: string }) {
   return (
     <section className={cx('panel', className)}>
-      <h2 className="panel-title">{title}</h2>
+      <h2 className="panel-title">
+        {title}
+        {note && <span className="block font-sans text-[12.5px] font-normal text-muted">{note}</span>}
+      </h2>
       {children}
     </section>
   );
+}
+
+export function Figures({ items }: { items: { label: string; value: ReactNode; note?: ReactNode }[] }) {
+  return (
+    <dl className="panel grid gap-px bg-line sm:grid-cols-2 xl:grid-cols-4">
+      {items.map((f) => (
+        <div key={f.label} className="bg-surface px-5 py-5">
+          <dt className="text-[12.5px] font-medium text-muted">{f.label}</dt>
+          <dd className="mt-1 font-display text-[30px] leading-tight text-ink">{f.value}</dd>
+          {f.note && <dd className="mt-1 text-[12.5px] text-muted">{f.note}</dd>}
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function Empty({ children }: { children: ReactNode }) {
+  return <p className="px-5 py-6 text-muted">{children}</p>;
 }

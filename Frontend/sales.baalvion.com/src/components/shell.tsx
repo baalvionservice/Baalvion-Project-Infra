@@ -26,10 +26,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[232px_1fr]">
-      <div className="bg-navy text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+      <div className="border-line bg-sand lg:border-r lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
         <div className="px-5 pb-3 pt-5">
-          <Link href="/" className="font-display text-[17px] font-semibold">{PRODUCT}</Link>
-          <p className="mt-3 text-[13px] leading-snug text-white/75">{workspace.name}</p>
+          <Link href="/" className="font-display text-[19px] text-ink">{PRODUCT}</Link>
+          <p className="mt-3 text-[13px] leading-snug text-muted">{workspace.name}</p>
         </div>
         <nav aria-label="Main" className="flex flex-wrap gap-1 px-2 pb-3 lg:block">
           {links.map((link) => (
@@ -38,16 +38,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
               href={link.href}
               aria-current={isHere(link.href) ? 'page' : undefined}
               className={cx(
-                'block whitespace-nowrap border-b-2 px-3 py-2 lg:border-b-0 lg:border-l-2',
-                isHere(link.href) ? 'border-bright bg-white/10 text-white' : 'border-transparent text-white/75 hover:text-white',
+                'block whitespace-nowrap rounded-md border-b-2 px-3 py-2 lg:border-b-0 lg:border-l-[3px]',
+                isHere(link.href) ? 'border-gold bg-surface font-semibold text-accent' : 'border-transparent text-body hover:text-ink',
               )}
             >
               {link.label}
             </Link>
           ))}
         </nav>
-        <div className="hidden border-t border-white/15 px-5 py-4 text-[13px] lg:mt-auto lg:block">
-          <p className="truncate text-white/75">{email}</p>
+        <div className="hidden border-t border-line px-5 py-4 text-[13px] lg:mt-auto lg:block">
+          <p className="truncate text-muted">{email}</p>
           <p className="mt-2 flex gap-4">
             <Link href="/?choose=1" className="underline underline-offset-4">Switch account</Link>
             <button type="button" onClick={() => void signOut()} className="underline underline-offset-4">Sign out</button>
@@ -56,7 +56,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </div>
       <div className="min-w-0">
         {workspace.isDemo && (
-          <p className="border-b border-warn/30 bg-[#fff6e5] px-5 py-2 text-[13px] text-warn">
+          <p className="border-b border-warn/30 bg-surface px-5 py-2 text-[13px] text-warn">
             Demo account. Every contact here is invented and nobody is ever contacted.
           </p>
         )}

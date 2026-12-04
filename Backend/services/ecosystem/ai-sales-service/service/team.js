@@ -34,13 +34,20 @@ const shape = (r) => ({
     salespersonId: r.salesperson_id,
     salespersonName: r.salesperson_name ?? null,
     invitationExpiresAt: r.invitation_expires_at ?? null,
+    // Set only when a link ran out unused and nothing newer is waiting.
+    linkLapsedAt: r.invitation_expires_at ? null : r.link_lapsed_at ?? null,
+    joinedAt: r.joined_at ?? null,
+    nextVisitAt: r.next_visit_at ?? null,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
 });
 
 const SELECT = `SELECT c.*, s.name AS salesperson_name,
     (SELECT max(i.expires_at) FROM invitations i
-      WHERE i.customer_id = c.id AND i.accepted_at IS NULL AND i.revoked_at IS NULL AND i.expires_at > now()) AS invitation_expires_at
+      WHERE i.customer_id = c.id AND i.accepted_at IS NULL AND i.revoked_at IS NULL AND i.expires_at > now()) AS invitation_expires_at,
+    (SELECT max(i.expires_at) FROM invitations i
+      WHERE i.customer_id = c.id AND i.accepted_at IS NULL AND i.revoked_at IS NULL AND i.expires_at <= now()) AS link_lapsed_at,
+    (SELECT max(i.accepted_at) FROM invitations i WHERE i.customer_id = c.id) AS joined_at
   FROM customers c LEFT JOIN salespeople s ON s.user_id = c.salesperson_id`;
 
 /** A salesperson sees their own businesses; platform staff see everyone's. */
@@ -86,10 +93,10 @@ const customers = {
     create: (seller, fields) => onePerPhone(() => plain(async (client) => {
         const phone = phoneFor(fields.country, fields.contactPhone);
         const { rows: [made] } = await client.query(
-            `INSERT INTO customers (business_name, industry, contact_name, contact_phone, country, area, notes, status, salesperson_id, created_by)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9) RETURNING id`,
+            `INSERT INTO customers (business_name, industry, contact_name, contact_phone, country, area, notes, status, salesperson_id, created_by, next_visit_at)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9, $10) RETURNING id`,
             [fields.businessName, fields.industry, fields.contactName, phone, fields.country, fields.area,
-                fields.notes ?? '', fields.status ?? 'visited', seller.userId],
+                fields.notes ?? '', fields.status ?? 'visited', seller.userId, fields.nextVisitAt ?? null],
         );
         await salesLog.record(client, seller.userId, 'customer.added', made.id);
         return read(client, made.id);
@@ -117,6 +124,7 @@ const customers = {
             contact_name: changes.contactName ?? row.contact_name,
             contact_phone: changes.contactPhone === undefined ? row.contact_phone : phoneFor(row.country, changes.contactPhone),
             salesperson_id: changes.salespersonId ?? row.salesperson_id,
+            next_visit_at: changes.nextVisitAt === undefined ? row.next_visit_at : changes.nextVisitAt,
         };
         const keys = Object.keys(next);
         await client.query(

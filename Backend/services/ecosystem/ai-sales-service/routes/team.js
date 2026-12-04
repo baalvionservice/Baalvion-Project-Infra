@@ -26,6 +26,8 @@ const customerFields = {
     area: text(2, 80),
     notes: z.string().trim().max(2000).optional(),
     status: status.optional(),
+    // An empty value clears the planned visit.
+    nextVisitAt: z.string().datetime({ offset: true }).nullable().optional(),
 };
 
 const schemas = {

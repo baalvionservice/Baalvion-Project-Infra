@@ -78,7 +78,7 @@ function Identify() {
       type="button"
       aria-pressed={isNew === value}
       onClick={() => setNew(value)}
-      className={`border-b-2 pb-1 font-medium ${isNew === value ? 'border-teal text-ink' : 'border-transparent text-muted'}`}
+      className={`border-b-2 pb-1 font-medium ${isNew === value ? 'border-accent text-ink' : 'border-transparent text-muted'}`}
     >
       {label}
     </button>

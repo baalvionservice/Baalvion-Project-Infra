@@ -267,6 +267,10 @@ export interface Customer {
   salespersonId: string;
   salespersonName: string | null;
   invitationExpiresAt: string | null;
+  linkLapsedAt: string | null;
+  joinedAt: string | null;
+  nextVisitAt: string | null;
+  createdAt: string;
   updatedAt: string;
 }
 
