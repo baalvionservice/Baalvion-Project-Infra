@@ -11,7 +11,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle, CheckCircle2, ExternalLink, FileText, Globe2, Hash, Landmark, Loader2,
-  Percent, Search, ShieldAlert, ShieldCheck, XCircle,
+  Building2, Percent, Search, ShieldAlert, ShieldCheck, XCircle,
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -23,6 +23,8 @@ import { fetchLocalApi } from '@/lib/local-api-client';
 import { screeningApi, errorMessage } from '@/api';
 import type { OneSearchResult } from '@/server/one-search/one-search';
 import type { HsMatch } from '@/server/hs/hs-search';
+import type { DutyResult } from '@/server/duty/types';
+import type { CompanyCheck } from '@/server/company/gleif';
 
 interface CountryOption {
   code: string;
@@ -51,7 +53,14 @@ async function runOneSearch(q: Query): Promise<OneSearchResult> {
   const res = await fetchLocalApi('/api/one-search', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ product: q.product, hsCode: q.hsCode, origin: q.origin, destination: q.destination }),
+    body: JSON.stringify({
+      product: q.product,
+      hsCode: q.hsCode,
+      origin: q.origin,
+      destination: q.destination,
+      party: q.party.trim() || undefined,
+      partyCountry: q.partyCountry || undefined,
+    }),
   });
   const payload = await res.json().catch(() => null);
   if (!res.ok || !payload?.data) {
@@ -293,7 +302,7 @@ function Results({
   onUseCode: (m: HsMatch) => void;
   busy: boolean;
 }) {
-  const { product, route, agreements, destination, restrictions, restrictionsError, duty } = result;
+  const { product, route, agreements, destination, restrictions, restrictionsError, duty, company } = result;
   const sel = product.selected;
   const routeLabel = `${route.origin?.name ?? '—'} → ${route.destination?.name ?? '—'}`;
 
@@ -357,6 +366,21 @@ function Results({
           <p className="text-destructive">The check could not run: {party.error}</p>
         ) : party.check ? (
           <PartyResult name={party.name} check={party.check} />
+        ) : null}
+      </Section>
+
+      {/* COMPANY REGISTER */}
+      <Section
+        icon={<Building2 className="h-4 w-4 text-primary" aria-hidden />}
+        title="Company register check"
+        description="Looks the buyer or supplier up in the Global LEI Index (GLEIF), the official register of legal entity identifiers."
+      >
+        {!company ? (
+          <p className="text-muted-foreground">Add a buyer or supplier name above to look them up.</p>
+        ) : company.error ? (
+          <p className="text-destructive">The register did not answer: {company.error} Try again in a minute.</p>
+        ) : company.result ? (
+          <CompanyResult check={company.result} />
         ) : null}
       </Section>
 
@@ -467,20 +491,22 @@ function Results({
       </Section>
 
       {/* DUTY */}
-      <Section icon={<Percent className="h-4 w-4 text-primary" aria-hidden />} title="Duty and taxes">
-        {duty.available ? (
-          <p>
-            <Link href="/tariffs" className="text-primary hover:underline">
-              Estimate duty and taxes for {sel?.display ?? 'this code'}
-            </Link>
-          </p>
-        ) : (
-          <p className="text-muted-foreground">
-            Coming soon. We are loading official duty and tax rates country by country and will not show an estimate
-            until the rates are real.
-          </p>
-        )}
-      </Section>
+      <div className="lg:col-span-2">
+        <Section icon={<Percent className="h-4 w-4 text-primary" aria-hidden />} title="Duty and taxes">
+          {!duty.available ? (
+            <p className="text-muted-foreground">
+              Available now for imports into the United Kingdom and the United States, read live from their official
+              tariffs. More destinations are being added; we will not show an estimate until the rates are real.
+            </p>
+          ) : duty.error ? (
+            <p className="text-destructive">The official tariff did not answer: {duty.error} Try again in a minute.</p>
+          ) : !duty.result ? (
+            <p className="text-muted-foreground">Pick a product code to see the duty.</p>
+          ) : (
+            <DutyTable duty={duty.result} originName={route.origin?.name ?? duty.result.origin} />
+          )}
+        </Section>
+      </div>
 
       {/* DOCUMENTS */}
       <Section icon={<FileText className="h-4 w-4 text-primary" aria-hidden />} title="Documents needed">
@@ -543,6 +569,110 @@ function PartyResult({ name, check }: { name: string; check: PartyCheck }) {
           ))}
         </ul>
       )}
+    </>
+  );
+}
+
+function DutyTable({ duty, originName }: { duty: DutyResult; originName: string }) {
+  const where = duty.destination === 'GB' ? 'the United Kingdom' : 'the United States';
+  if (duty.lines.length === 0) {
+    return (
+      <p className="text-muted-foreground">
+        {where} has no rate line under {duty.hs6.slice(0, 4)}.{duty.hs6.slice(4)} in its tariff. Check the code, or{' '}
+        <a href={duty.source.url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+          open the official tariff
+        </a>
+        .
+      </p>
+    );
+  }
+  return (
+    <>
+      <p>
+        Import into {where} from {originName}, from the {duty.source.name}. Rates are shown exactly as published.
+      </p>
+      <ul className="divide-y rounded-md border">
+        {duty.lines.map((l) => (
+          <li key={l.code} className="space-y-1 p-3">
+            <p>
+              <span className="font-mono font-semibold">{l.code}</span>{' '}
+              <span className="text-muted-foreground">{l.description}</span>
+            </p>
+            <div className="flex flex-wrap gap-x-6 gap-y-1">
+              <span>
+                Standard duty: <span className="font-semibold">{l.standard ?? 'not published'}</span>
+              </span>
+              {l.preference && (
+                <span className="text-emerald-500">
+                  With proof of origin: <span className="font-semibold">{l.preference.rate}</span> ({l.preference.scheme})
+                </span>
+              )}
+              {l.vat && (
+                <span>
+                  Import VAT: <span className="font-semibold">{l.vat}</span>
+                </span>
+              )}
+            </div>
+            {l.additional.map((a) => (
+              <p key={a.label + a.rate} className="text-destructive">
+                Extra duty for goods from {originName}: <span className="font-semibold">{a.rate}</span> ({a.label})
+              </p>
+            ))}
+          </li>
+        ))}
+      </ul>
+      {duty.truncated && <p className="text-xs text-muted-foreground">More lines exist under this code; see the official tariff.</p>}
+      <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
+        {duty.notes.map((n) => (
+          <li key={n}>{n}</li>
+        ))}
+      </ul>
+      <p className="text-xs">
+        <a href={duty.source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
+          Check it in the official tariff <ExternalLink className="h-3 w-3" aria-hidden />
+        </a>{' '}
+        <span className="text-muted-foreground">· {duty.source.licence}</span>
+      </p>
+    </>
+  );
+}
+
+function CompanyResult({ check }: { check: CompanyCheck }) {
+  const exact = check.matches.filter((m) => m.exactName);
+  if (check.matches.length === 0) {
+    return (
+      <p className="text-muted-foreground">
+        No entity with a similar name holds an LEI. Many small firms have none, so this is not a warning sign on its
+        own; ask for their company registration document.
+      </p>
+    );
+  }
+  return (
+    <>
+      {exact.length > 0 ? (
+        <Badge className="gap-1 bg-emerald-600 hover:bg-emerald-600">
+          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> Registered entity found
+        </Badge>
+      ) : (
+        <p className="text-muted-foreground">No exact name match. Similar registered names:</p>
+      )}
+      <ul className="space-y-2">
+        {check.matches.slice(0, exact.length > 0 ? 3 : 5).map((m) => (
+          <li key={m.lei} className="rounded-md border p-2">
+            <a href={m.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">
+              {m.name}
+            </a>
+            <p className="text-xs text-muted-foreground">
+              {[m.city, m.country].filter(Boolean).join(', ')} · LEI {m.lei}
+              {m.registeredAs ? ` · Reg. no. ${m.registeredAs}` : ''}
+            </p>
+            <p className="text-xs">
+              {m.entityStatus === 'ACTIVE' ? 'Active entity' : 'Entity no longer active'}
+              {m.leiStatus !== 'ISSUED' ? ` · LEI ${m.leiStatus.toLowerCase()} (not kept up to date)` : ''}
+            </p>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

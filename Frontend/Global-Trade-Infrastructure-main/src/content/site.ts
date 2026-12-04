@@ -94,7 +94,7 @@ export const FEATURES: Feature[] = [
     id: 'one-search',
     title: 'One-search trade answers',
     description:
-      'Type a product, a route and a buyer or supplier and see it all on one screen: likely HS codes from the full HS 2022 list, a sanctions check, restricted-goods rules and licences, the trade agreements that cover the route and the destination customs authority. Duty rates and document lists are being added.',
+      'Type a product, a route and a buyer or supplier and see it all on one screen: likely HS codes from the full HS 2022 list, a sanctions check, restricted-goods rules and licences, the trade agreements that cover the route, the destination customs authority, a company-register check of the buyer or supplier in the global LEI index, and import duty and VAT read live from the official UK and US tariffs. Duty for other destinations and document lists are being added.',
     status: 'available',
     audiences: ['traders', 'brokers'],
   },
@@ -102,7 +102,7 @@ export const FEATURES: Feature[] = [
     id: 'duty',
     title: 'Duty, tax and landed-cost estimates',
     description:
-      'Estimate import duty and taxes at the destination, the saving from a trade agreement and the full landed cost before you price an order, plus export incentives where a country offers them, such as India’s RoDTEP and duty drawback.',
+      'Estimate import duty and taxes at the destination, the saving from a trade agreement and the full landed cost before you price an order, plus export incentives where a country offers them, such as India’s RoDTEP and duty drawback. Duty rates for imports into the United Kingdom and the United States are already shown in one search, read live from the official tariffs.',
     status: 'coming',
     audiences: ['traders', 'brokers', 'developers'],
   },
@@ -126,7 +126,7 @@ export const FEATURES: Feature[] = [
     id: 'kyc',
     title: 'Company verification',
     description:
-      'Verify company registrations at sign-up, starting with India’s IEC, GSTIN and PAN, so buyers, suppliers and partners know who they are dealing with.',
+      'Verify company registrations at sign-up, starting with India’s IEC, GSTIN and PAN, so buyers, suppliers and partners know who they are dealing with. One search already looks a buyer or supplier up in the global LEI register.',
     status: 'coming',
     audiences: ['traders', 'brokers'],
   },
@@ -299,7 +299,7 @@ export const FAQ: Faq[] = [
   {
     question: 'What can I do on Baalvion Trade today?',
     answer:
-      'In the beta you can search and classify HS codes, screen buyers, suppliers and other parties against the OFAC, UN and EU sanctions lists, keep each shipment’s parties, goods and documents in one shared record, use one search to see a product’s code, sanctions check, restrictions and trade agreements for a route on one screen, and use the free country, port, customs-authority and trade-agreement guides. Duty and landed-cost estimates, route document lists, document generation, e-sign, live tracking and the API are being built for the full launch.',
+      'In the beta you can search and classify HS codes, screen buyers, suppliers and other parties against the OFAC, UN and EU sanctions lists, keep each shipment’s parties, goods and documents in one shared record, use one search to see a product’s code, sanctions check, restrictions, trade agreements and a buyer’s or supplier’s LEI register entry for a route on one screen, with import duty and VAT for the United Kingdom and the United States, and use the free country, port, customs-authority and trade-agreement guides. Duty for other destinations, landed-cost estimates, route document lists, document generation, e-sign, live tracking and the API are being built for the full launch.',
   },
   {
     question: 'How much does Baalvion Trade cost?',
@@ -412,7 +412,7 @@ export const AUDIENCE_PAGES: Record<AudienceId, AudiencePage> = {
       {
         question: 'Does it work for imports as well as exports?',
         answer:
-          'Yes. HS codes, sanctions screening, the shipment workspace and document storage work the same whichever direction the goods move. Duty and landed-cost estimates for the destination are coming soon.',
+          'Yes. HS codes, sanctions screening, the shipment workspace and document storage work the same whichever direction the goods move. Duty rates for imports into the United Kingdom and the United States are available now; other destinations and landed cost are coming soon.',
       },
       {
         question: 'Is Baalvion Trade useful for a first shipment?',
@@ -427,7 +427,7 @@ export const AUDIENCE_PAGES: Record<AudienceId, AudiencePage> = {
       {
         question: 'Will Baalvion Trade calculate duty and landed cost?',
         answer:
-          'Not yet. Destination duty and tax, trade-agreement savings, landed cost and export incentives where a country offers them (starting with India’s RoDTEP and duty drawback) are being built for the full launch in early 2027.',
+          'Partly. One search already shows the official duty and VAT for imports into the United Kingdom and the United States. Duty and tax for other destinations, trade-agreement savings, landed cost and export incentives where a country offers them (starting with India’s RoDTEP and duty drawback) are being built for the full launch in early 2027.',
       },
       {
         question: 'Which documents can I keep for a shipment?',

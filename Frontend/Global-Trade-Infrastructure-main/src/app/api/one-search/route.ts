@@ -18,6 +18,8 @@ const bodySchema = z.object({
   hsCode: z.string().trim().regex(/^[\d.\s]{6,12}$/).optional(),
   origin: countryCode,
   destination: countryCode,
+  party: z.string().trim().max(200).optional(),
+  partyCountry: countryCode.optional().or(z.literal('')),
 });
 
 export async function POST(req: Request) {
