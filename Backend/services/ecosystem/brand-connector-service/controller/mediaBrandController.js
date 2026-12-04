@@ -12,6 +12,8 @@ const { notify } = require('../service/notify');
 const { brandFor, requireVerified } = require('../service/brandAccess');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
+const { CURRENCIES } = require('../service/currencies');
+const { fitsCurrency } = require('../service/money');
 
 const text = (min, max) => z.string().trim().min(min).max(max);
 const money = z.coerce.number().positive().max(999_999_999).multipleOf(0.01);
@@ -30,9 +32,9 @@ const briefSchema = z.object({
     usage_rights: text(5, 1000),
     cancellation_terms: text(5, 1000),
     budget: money,
-    currency: z.enum(['INR', 'USD', 'EUR', 'GBP']),
+    currency: z.enum(CURRENCIES),
     deadline: z.string().date().refine((d) => d >= new Date().toISOString().slice(0, 10), 'The deadline is in the past'),
-});
+}).refine((b) => fitsCurrency(b.budget, b.currency), { path: ['budget'], message: 'Too many decimals for this currency' });
 const inviteSchema = z.object({ creator_id: z.coerce.number().int().positive(), fee: money });
 const brandReview = z.object({ status: z.enum(['pending', 'verified', 'rejected']), note: z.string().trim().max(500).optional() });
 const briefReview = z.object({ status: z.enum(['approved', 'rejected', 'closed']), note: z.string().trim().max(500).optional() });
@@ -124,6 +126,7 @@ exports.invite = handler(async (req, res) => {
     if (brief.status !== 'approved') throw new AppError('CONFLICT', 'The brief has not been approved', 409);
     const parsed = inviteSchema.safeParse(req.body);
     if (!parsed.success) throw invalid(parsed);
+    if (!fitsCurrency(parsed.data.fee, brief.currency)) throw new AppError('VALIDATION_ERROR', `Too many decimals for ${brief.currency}`, 400);
     const creator = await db.MediaCreator.findOne({ where: { id: parsed.data.creator_id, ...LISTED } });
     if (!creator) throw notFound('Creator');
     if (await db.MediaInvite.findOne({ where: { brief_id: brief.id, creator_id: creator.id } })) {

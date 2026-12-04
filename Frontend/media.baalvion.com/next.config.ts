@@ -95,6 +95,9 @@ const nextConfig: NextConfig = {
         // The login service emails these two paths; the query string is carried over.
         ['/reset-password', '/auth/reset-password'],
         ['/verify-email', '/auth/verify-email'],
+        // The earlier creator dashboard showed sample numbers; the real one is the studio.
+        ['/dashboard/creator', '/studio'],
+        ['/dashboard/creator/:path*', '/studio'],
         ['/dashboard/:path*', '/account'],
         ['/onboarding/:path*', '/account'],
         ['/admin/:path*', '/'],

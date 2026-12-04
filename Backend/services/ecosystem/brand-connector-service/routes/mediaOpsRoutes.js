@@ -17,6 +17,7 @@ const researchGrowth = require('../controller/mediaResearchGrowthController');
 const myDay = require('../controller/mediaMyDayController');
 const network = require('../controller/mediaNetworkController');
 const portal = require('../controller/mediaPortalController');
+const teams = require('../controller/mediaTeamController');
 const { authMiddleware } = require('../middleware/authMiddleware');
 const { loadStaff, requireStaff } = require('../middleware/staffMiddleware');
 const router = Router();
@@ -34,6 +35,24 @@ router.post('/creator/cases', ops.openCase);
 router.get('/creator/channels', ops.myChannels);
 router.post('/creator/channels', ops.addChannel);
 router.get('/creator/earnings', finance.myEarnings);
+router.get('/creator/earnings/summary', finance.myEarningsSummary);
+router.get('/creator/announcements', teams.myAnnouncements);
+
+// Regional staff teams
+router.get('/staff/teams', staff('region.read'), teams.teams);
+router.post('/staff/teams', staff('region.manage'), teams.createTeam);
+router.patch('/staff/teams/:id', staff('region.manage'), teams.updateTeam);
+router.delete('/staff/teams/:id', staff('region.manage'), teams.deleteTeam);
+router.post('/staff/teams/:id/members', staff('region.manage'), teams.addMember);
+router.delete('/staff/teams/:id/members/:userId', staff('region.manage'), teams.removeMember);
+
+// Announcements to creators: written by one person, sent by another
+router.get('/staff/announcements', staff('announcement.read'), teams.announcements);
+router.post('/staff/announcements', staff('announcement.write'), teams.createAnnouncement);
+router.patch('/staff/announcements/:id', staff('announcement.write'), teams.updateAnnouncement);
+router.get('/staff/announcements/:id/preview', staff('announcement.read'), teams.previewAnnouncement);
+router.post('/staff/announcements/:id/send', staff('announcement.send'), teams.sendAnnouncement);
+router.post('/staff/announcements/:id/cancel', staff('announcement.write'), teams.cancelAnnouncement);
 router.get('/creator/productions', portal.creatorProductions);
 router.get('/creator/youtube', portal.youtubeStatus);
 router.get('/creator/channel-stats', portal.creatorChannelStats);

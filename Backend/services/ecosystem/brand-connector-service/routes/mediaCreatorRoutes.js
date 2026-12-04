@@ -11,6 +11,7 @@ router.put('/me', ctrl.saveMine);
 router.get('/me/kit', ctrl.getKit);
 router.put('/me/kit', ctrl.saveKit);
 router.get('/', loadStaff, requireStaff('creator.read'), ctrl.list);
+router.get('/summary', loadStaff, requireStaff('creator.read'), ctrl.summary);
 router.post('/from-enquiry/:enquiryId', loadStaff, requireStaff('creator.manage'), ctrl.createFromEnquiry);
 router.post('/bulk', loadStaff, requireStaff('creator.manage'), ctrl.bulk);
 router.patch('/:id', loadStaff, requireStaff('creator.manage'), ctrl.update);

@@ -3,7 +3,7 @@ import type { Me, Row } from './api';
 
 export type View =
   | 'home' | 'overview' | 'production' | 'schedule' | 'research' | 'platform' | 'ourchannels' | 'inbox' | 'creators' | 'brands' | 'briefs' | 'support' | 'outbox' | 'contracts' | 'rights' | 'network'
-  | 'finance' | 'reports' | 'documents' | 'security' | 'privacy' | 'referrals' | 'retention' | 'team' | 'audit';
+  | 'finance' | 'reports' | 'documents' | 'security' | 'privacy' | 'referrals' | 'retention' | 'team' | 'audit' | 'regions' | 'announcements';
 
 /** A record to open when a screen is reached from search. */
 export interface Focus {
@@ -34,6 +34,8 @@ export const SCREENS: Screen[] = [
   { view: 'network', label: 'Channels', icon: 'network', group: 'Creators', show: needs('network.read') },
   { view: 'contracts', label: 'Contracts', icon: 'file', group: 'Creators', show: needs('contract.read') },
   { view: 'referrals', label: 'Referrals', icon: 'gift', group: 'Creators', show: needs('creator.read') },
+  { view: 'regions', label: 'Regional teams', icon: 'team', group: 'Creators', show: needs('region.read') },
+  { view: 'announcements', label: 'Announcements', icon: 'megaphone', group: 'Creators', show: needs('announcement.read') },
   { view: 'brands', label: 'Brands', icon: 'building', group: 'Brands', show: needs('brand.read') },
   { view: 'briefs', label: 'Campaign briefs', icon: 'megaphone', group: 'Brands', show: needs('brief.read') },
   { view: 'finance', label: 'Revenue and payouts', icon: 'wallet', group: 'Money and rights', show: needs('finance.read') },

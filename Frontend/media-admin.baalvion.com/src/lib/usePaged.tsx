@@ -9,6 +9,7 @@ export const PAGE_SIZE = 50;
 export function usePaged<T = Row>(path: string, initialSearch = '') {
   const [rows, setRows] = useState<T[] | null>(null);
   const [total, setTotal] = useState(0);
+  const [capped, setCapped] = useState(false);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState(initialSearch);
   const [query, setQuery] = useState(initialSearch);
@@ -45,6 +46,7 @@ export function usePaged<T = Row>(path: string, initialSearch = '') {
       if (ticket === latest.current) {
         setRows(result.rows);
         setTotal(result.total);
+        setCapped(result.capped);
         setError(failure);
       }
     } catch (err) {
@@ -57,18 +59,19 @@ export function usePaged<T = Row>(path: string, initialSearch = '') {
     run();
   }, [run, path, page, query]);
 
-  return { rows, total, page, setPage, search, setSearch, error, setError, run };
+  return { rows, total, capped, page, setPage, search, setSearch, error, setError, run };
 }
 
-export function Pager({ page, total, setPage }: { page: number; total: number; setPage: (page: number) => void }) {
+export function Pager({ page, total, setPage, capped = false }: { page: number; total: number; setPage: (page: number) => void; capped?: boolean }) {
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   if (total === 0) return null;
+  // On a very large list the server stops counting; past that, narrow the list with filters or search.
   return (
     <p className="pager">
-      <span className="muted">{total.toLocaleString()} in total</span>
+      <span className="muted">{total.toLocaleString()}{capped ? '+' : ''} in total{capped ? ' · use filters or search to narrow' : ''}</span>
       <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
-      <span>Page {page} of {pages}</span>
-      <button type="button" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button>
+      <span>Page {page} of {pages.toLocaleString()}{capped ? '+' : ''}</span>
+      <button type="button" disabled={page >= pages && !capped} onClick={() => setPage(page + 1)}>Next</button>
     </p>
   );
 }

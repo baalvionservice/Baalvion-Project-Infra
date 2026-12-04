@@ -26,8 +26,13 @@ const createTransport = () => (usesSes() ? sesTransport(require('@baalvion/email
     auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
 }));
 
+// How fast queued email goes out. Defaults send 20 every 30 seconds; raise them to match the
+// provider's sending limit (for SES, the account's maximum send rate) before large announcements.
+const BATCH = () => Math.min(Math.max(Number(process.env.MEDIA_EMAIL_BATCH) || 20, 1), 1000);
+const EVERY_MS = () => Math.max(Number(process.env.MEDIA_EMAIL_INTERVAL_MS) || 30_000, 1_000);
+
 const sendQueued = async (transport) => {
-    const rows = await db.MediaOutbox.findAll({ where: { status: 'queued' }, order: [['id', 'ASC']], limit: 20 });
+    const rows = await db.MediaOutbox.findAll({ where: { status: 'queued' }, order: [['id', 'ASC']], limit: BATCH() });
     for (const row of rows) {
         // Claim first, so two running copies cannot send the same notice.
         const [claimed] = await db.MediaOutbox.update({ status: 'sending' }, { where: { id: row.id, status: 'queued' } });
@@ -45,7 +50,14 @@ const sendQueued = async (transport) => {
 const startMailer = () => {
     if (!sendingEnabled()) return null;
     const transport = createTransport();
-    const timer = setInterval(() => sendQueued(transport).catch((err) => console.error('[BaalvionMedia] mailer:', err.message)), 30_000);
+    // A large batch can take longer than the interval; the next round waits instead of piling up.
+    let running = false;
+    const tick = async () => {
+        if (running) return;
+        running = true;
+        try { await sendQueued(transport); } catch (err) { console.error('[BaalvionMedia] mailer:', err.message); } finally { running = false; }
+    };
+    const timer = setInterval(tick, EVERY_MS());
     timer.unref();
     return timer;
 };

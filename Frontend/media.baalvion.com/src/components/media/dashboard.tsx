@@ -1,3 +1,5 @@
+import { formatMoney } from './locale';
+
 export const field = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900';
 /** A section of a signed-in page: a heavy rule and open space, no box. */
 export const card = 'border-t-2 border-slate-950 pt-5 text-slate-900';
@@ -13,7 +15,8 @@ export const apiMessage = (err: unknown) =>
 const NAMES: Record<string, string> = { youtube: 'YouTube', tiktok: 'TikTok' };
 export const words = (value: string) => NAMES[value] ?? value.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
 
-export const money = (minor: string | number, currency: string) => `${currency} ${(Number(minor) / 100).toFixed(2)}`;
+/** An amount in minor units, written the way the reader's browser expects ("₹1,234.50", "1.234,50 €"). */
+export const money = (minor: string | number, currency: string) => formatMoney(minor, currency);
 
 export function downloadCsv(name: string, lines: (string | number)[][]) {
   // A leading apostrophe stops spreadsheets treating text as a formula.
