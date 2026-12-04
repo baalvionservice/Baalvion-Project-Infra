@@ -36,6 +36,9 @@ export const en = {
   'footer.contact': 'Contact',
   'footer.terms': 'Terms of service',
   'footer.privacy': 'Privacy policy',
+  'footer.refunds': 'Refunds and cancellation',
+  'footer.delivery': 'Delivery policy',
+  'footer.grievance': 'Complaints',
   // signed-in app shell
   'app.dashboard': 'Dashboard',
   'app.group.research': 'Research',

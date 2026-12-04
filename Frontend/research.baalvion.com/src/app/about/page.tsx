@@ -23,6 +23,8 @@ export default function About() {
         <li><b>Use official sources.</b> Everything here comes from the YouTube Data API.</li>
         <li><b>Small channels deserve good research too.</b> That is who the score is built for.</li>
       </ul>
+      <h2>The company</h2>
+      <p>{site.company} is incorporated in India (CIN {site.cin}). Office addresses and phone are on the <Link href="/contact">contact page</Link>.</p>
       <h2>Get in touch</h2>
       <p>Questions, ideas or problems: <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>. Or <Link href="/explore">try the explorer</Link>.</p>
     </div>
