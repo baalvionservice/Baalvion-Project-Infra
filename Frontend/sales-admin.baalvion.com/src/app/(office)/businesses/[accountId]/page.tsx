@@ -3,13 +3,15 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback, useState } from 'react';
+import { SetupList, WeekFigures } from '@/components/activity';
 import { Loading } from '@/components/gate';
+import { SectorChoice } from '@/components/sectors';
 import { Button, Field, Notice, PageHeader, Panel } from '@/components/ui';
 import { UsageFacts } from '@/components/usage';
 import { api } from '@/lib/api';
 import { useDesk } from '@/lib/desk';
 import { formatDate, formatMoney } from '@/lib/text';
-import type { AccountNumbers, Plan, PlatformAccount, Subscription } from '@/lib/types';
+import type { AccountNumbers, BusinessActivity, Plan, PlatformAccount, Subscription } from '@/lib/types';
 import { useAction, useLoad } from '@/lib/useLoad';
 
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -122,6 +124,19 @@ function Sold({ base, subscription, data, onDone }: { base: string; subscription
   );
 }
 
+function Working({ accountId }: { accountId: string }) {
+  const { data, error, reload } = useLoad(useCallback(() => api<BusinessActivity>(`/platform/activity/${accountId}`), [accountId]));
+  if (error) return <Notice tone="error">{error}</Notice>;
+  if (!data) return <Loading />;
+  return (
+    <>
+      <WeekFigures business={data} />
+      <SetupList business={data} />
+      <SectorChoice business={data} onDone={reload} />
+    </>
+  );
+}
+
 function Numbers({ accountId }: { accountId: string }) {
   const load = useCallback(() => api<AccountNumbers>(`/platform/voice/accounts/${accountId}`), [accountId]);
   const { data, error, reload } = useLoad(load);
@@ -190,6 +205,7 @@ export default function Account() {
       {data && plans.data && (
         <div className="space-y-6">
           <Panel title="Today">{data.current ? <UsageFacts usage={data.current} /> : <p className="p-5 text-muted">No plan covers today. Agent calls for customers are paused.</p>}</Panel>
+          {!data.workspace.isDemo && <Working accountId={accountId} />}
           {data.subscriptions.map((s) => <Sold key={s.id} base={base} subscription={s} data={data} onDone={changed} />)}
           {!data.workspace.isDemo && <Numbers accountId={accountId} />}
           {data.workspace.isDemo ? (

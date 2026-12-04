@@ -11,6 +11,7 @@ const shape = (w, role) => ({
     name: w.name,
     defaultCallingCode: w.default_calling_code,
     isDemo: w.is_demo,
+    industry: w.industry,
     timezone: w.timezone,
     contactStartMinute: w.contact_start_minute,
     contactEndMinute: w.contact_end_minute,
@@ -30,11 +31,11 @@ const SETTINGS = {
 };
 
 /** Makes a workspace inside a transaction that is already scoped to its id. */
-async function insert(client, id, actorId, { name, ownerUserId, ownerName = null, defaultCallingCode = '91', timezone = 'Asia/Kolkata', isDemo = false }) {
+async function insert(client, id, actorId, { name, ownerUserId, ownerName = null, industry = null, defaultCallingCode = '91', timezone = 'Asia/Kolkata', isDemo = false }) {
     const { rows } = await client.query(
-        `INSERT INTO workspaces (id, name, default_calling_code, timezone, is_demo, created_by)
-         VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
-        [id, name, defaultCallingCode, timezone, isDemo, actorId],
+        `INSERT INTO workspaces (id, name, industry, default_calling_code, timezone, is_demo, created_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
+        [id, name, industry, defaultCallingCode, timezone, isDemo, actorId],
     );
     await client.query(
         `INSERT INTO workspace_members (tenant_id, user_id, role, added_by, display_name) VALUES ($1, $2, 'owner', $3, $4)`,
@@ -114,10 +115,19 @@ const updateSettings = (workspace, actorId, changes) => inWorkspace(workspace.id
     return shape(rows[0], workspace.role);
 });
 
+const setIndustry = (tenantId, actorId, industry) => inWorkspace(tenantId, async (client) => {
+    const { rowCount } = await client.query('UPDATE workspaces SET industry = $2 WHERE id = $1', [tenantId, industry]);
+    if (!rowCount) throw notFound('Workspace');
+    await audit.record(client, {
+        tenantId, actorId, action: 'workspace.industry', entityType: 'workspace', entityId: tenantId, detail: { industry },
+    });
+    return { industry };
+});
+
 const members = (tenantId) => inWorkspace(tenantId, async (client) => (await client.query(
     `SELECT user_id AS "userId", display_name AS name, role, created_at AS "addedAt" FROM workspace_members
      WHERE tenant_id = $1 ORDER BY created_at, user_id`,
     [tenantId],
 )).rows);
 
-module.exports = { create, insert, listFor, load, membership, members, setMember, updateSettings };
+module.exports = { create, insert, listFor, load, membership, members, setIndustry, setMember, updateSettings };

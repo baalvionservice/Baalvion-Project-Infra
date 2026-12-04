@@ -2,14 +2,16 @@
 
 import Link from 'next/link';
 import { useCallback } from 'react';
+import { missing, troubles } from '@/components/activity';
 import { BusinessTable, usedShare } from '@/components/businesses';
 import { MinutesChart } from '@/components/chart';
 import { Loading } from '@/components/gate';
+import { SectorTable } from '@/components/sectors';
 import { ButtonLink, Empty, Figures, Notice, PageHeader, Panel } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useDesk } from '@/lib/desk';
 import { count, formatDate, formatMoney, formatTotals } from '@/lib/text';
-import type { Overview, QueueEntry, SalesTeam } from '@/lib/types';
+import type { Activity, Overview, QueueEntry, SalesTeam } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
 
 interface Waiting {
@@ -20,8 +22,14 @@ interface Waiting {
   href: string;
 }
 
-function waitingOn(overview: Overview, approvals: QueueEntry[]): Waiting[] {
+function waitingOn(overview: Overview, approvals: QueueEntry[], activity: Activity): Waiting[] {
+  const paying = new Set(overview.accounts.filter((a) => a.subscriptionId).map((a) => a.id));
   return [
+    ...activity.businesses.flatMap((b) => troubles(b).map((what) => ({ key: `trouble-${b.id}-${what}`, what, who: b.name, action: 'Open', href: `/businesses/${b.id}` }))),
+    // Someone who is paying and cannot yet use what they bought.
+    ...activity.businesses.filter((b) => paying.has(b.id) && missing(b).length > 0).map((b) => ({
+      key: `setup-${b.id}`, what: `Paying, ${count(missing(b).length, 'set-up step')} left`, who: b.name, action: 'Help', href: `/businesses/${b.id}`,
+    })),
     ...approvals.map((a) => ({
       key: `approve-${a.workspaceId}`, what: 'Approve calling papers',
       who: a.submittedAt ? `${a.name}, sent ${formatDate(a.submittedAt)}` : a.name,
@@ -49,12 +57,13 @@ function heading(waiting: number) {
 export default function Today() {
   const { overview, approvals, error } = useDesk();
   const team = useLoad(useCallback(() => api<SalesTeam>('/platform/sales'), []));
-  const failed = error ?? team.error;
+  const activity = useLoad(useCallback(() => api<Activity>('/platform/activity'), []));
+  const failed = error ?? team.error ?? activity.error;
 
   if (failed) return <Notice tone="error">{failed}</Notice>;
-  if (!overview || !approvals || !team.data) return <Loading />;
+  if (!overview || !approvals || !team.data || !activity.data) return <Loading />;
 
-  const waiting = waitingOn(overview, approvals);
+  const waiting = waitingOn(overview, approvals, activity.data);
   const onPlan = overview.accounts.filter((a) => a.subscriptionId);
   const ending = onPlan.filter((a) => a.endingSoon).length;
   const minutes = overview.calls.reduce((n, c) => n + c.minutes, 0);
@@ -90,6 +99,8 @@ export default function Today() {
             {waiting.length > SHOWN && <p className="border-t border-line px-5 py-3 text-[12.5px] text-muted">And {waiting.length - SHOWN} more. The numbers in the menu show where.</p>}
           </Panel>
         </div>
+
+        <SectorTable activity={activity.data} paying={new Set(onPlan.map((a) => a.id))} />
 
         <div className="grid gap-8 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
           <Panel title="Businesses"><BusinessTable accounts={overview.accounts} empty="No business has joined yet." /></Panel>

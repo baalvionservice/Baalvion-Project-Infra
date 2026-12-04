@@ -248,3 +248,25 @@ export interface Suppression {
   removed_at: string | null;
   removal_reason: string | null;
 }
+
+export type SetupStep = 'plan' | 'agent' | 'knowledge' | 'calendar' | 'number' | 'approval';
+
+export interface Sector {
+  id: string;
+  label: string;
+}
+
+export interface BusinessActivity {
+  id: string;
+  name: string;
+  industry: string | null;
+  setup: Record<SetupStep, boolean>;
+  week: { incoming: number; outgoing: number; failed: number; booked: number; unanswered: number };
+  waiting: { messages: number; urgent: number; oldestUrgent: string | null; toRing: number };
+  live: { id: string; direction: 'inbound' | 'outbound'; status: CallStatus; startedAt: string }[];
+}
+
+export interface Activity {
+  businesses: BusinessActivity[];
+  sectors: Sector[];
+}

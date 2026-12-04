@@ -127,6 +127,9 @@ describe('a business joins', () => {
         })]);
         expect((await meena.get(`/workspaces/${accepted.workspaceId}/leads`)).status).toBe(404);
 
+        const sector = (await operator().get(`/platform/activity/${accepted.workspaceId}`)).body.data.industry;
+        expect(sector).toBe('dental');
+
         const listed = (await meena.get('/sales/customers?status=joined')).body.data;
         expect(listed.map((c) => c.id)).toContain(business.id);
         expect((await meena.post(`/sales/customers/${business.id}/invitation`)).status).toBe(409);

@@ -175,7 +175,7 @@ async function demo(seller, industry) {
 
     const id = randomUUID();
     await transaction({ 'app.current_tenant': id }, async (client) => {
-        await workspaces.insert(client, id, seller.userId, { name: `Demo: ${label}`, ownerUserId: seller.userId, isDemo: true });
+        await workspaces.insert(client, id, seller.userId, { name: `Demo: ${label}`, ownerUserId: seller.userId, industry, isDemo: true });
         const { rowCount } = await client.query(
             'INSERT INTO demo_accounts (user_id, industry, workspace_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING',
             [seller.userId, industry, id],

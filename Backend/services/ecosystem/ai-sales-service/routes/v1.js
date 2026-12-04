@@ -13,6 +13,7 @@ const imports = require('../service/imports');
 const outreach = require('../service/outreach');
 const suppressions = require('../service/suppressions');
 const { STAGES } = require('../domain/stages');
+const { INDUSTRIES } = require('../domain/market');
 const { smallBody, parse, handle, uuidParam, me } = require('./http');
 
 const router = express.Router();
@@ -32,6 +33,7 @@ const schemas = {
         name, ownerUserId: userId,
         defaultCallingCode: z.string().regex(/^[1-9]\d{0,2}$/).optional(),
         isDemo: z.boolean().optional(),
+        industry: z.enum(Object.keys(INDUSTRIES)).optional(),
     }).strict(),
     member: z.object({ userId, role: z.enum(['owner', 'manager', 'sales']) }).strict(),
     project: z.object({ name: z.string().trim().min(2).max(160) }).strict(),
@@ -167,5 +169,6 @@ router.use(require('./knowledge'));
 router.use(require('./actions'));
 router.use(require('./reschedules'));
 router.use(require('./report'));
+router.use(require('./activity'));
 
 module.exports = router;

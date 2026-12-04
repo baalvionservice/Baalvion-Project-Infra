@@ -62,7 +62,7 @@ const accepting = {
         await inWorkspaceScope(client, id);
         const country = COUNTRIES[customer.country];
         await workspaces.insert(client, id, person.userId, {
-            name: customer.business_name, ownerUserId: person.userId, ownerName: person.name,
+            name: customer.business_name, ownerUserId: person.userId, ownerName: person.name, industry: customer.industry,
             defaultCallingCode: country.callingCode, timezone: country.timezone,
         });
         await client.query(
