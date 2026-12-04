@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { fetchData, removeData, sendData, type Me } from '@/lib/api';
+import type { Focus } from '@/lib/nav';
 import { Pager, usePaged } from '@/lib/usePaged';
 import { confirmAction, toast } from './ui/feedback';
 import { Alert, Badge, Empty, Loading, PageHeader, RefreshButton, SearchField } from './ui/kit';
@@ -139,8 +140,8 @@ interface Announcement {
 }
 const STATUSES = ['applied', 'screening', 'approved', 'onboarding', 'active', 'paused', 'offboarding'];
 
-export function Announcements({ me }: { me: Me }) {
-  const { rows, total, page, setPage, search, setSearch, error, setError, run } = usePaged<Announcement>('announcements');
+export function Announcements({ me, focus }: { me: Me; focus?: Focus }) {
+  const { rows, total, page, setPage, search, setSearch, error, setError, run } = usePaged<Announcement>('announcements', focus?.q);
   const [teams, setTeams] = useState<Team[]>([]);
   const [writing, setWriting] = useState(false);
   const [preview, setPreview] = useState<Record<number, string>>({});

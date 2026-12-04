@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { fetchData, money, sendData, type Health, type Me, type Row, type Summary } from '@/lib/api';
+import type { Focus } from '@/lib/nav';
 import { CURRENCIES } from '@/lib/currencies';
 import { Records, type RowAction } from './Records';
 import { askText, confirmAction, toast } from './ui/feedback';
@@ -11,7 +12,7 @@ import { Alert, Badge, label, Loading, PageHeader } from './ui/kit';
 const link = (url: string) => <a href={url} target="_blank" rel="noopener noreferrer">{url}</a>;
 const confirmThen = (question: string, body: object) => async () => ((await confirmAction(question)) ? body : null);
 
-export function Contracts({ me }: { me: Me }) {
+export function Contracts({ me, focus }: { me: Me; focus?: Focus }) {
   const manage = me.permissions.includes('contract.manage');
   const move = (label: string, status: string, from: string[]): RowAction => ({
     label, method: 'PATCH', path: (r) => `contracts/${r.id}`, body: confirmThen(`${label}?`, { status }), show: (r) => from.includes(r.status),
@@ -21,6 +22,7 @@ export function Contracts({ me }: { me: Me }) {
       title="Contracts"
       description="Agreements with creators. Wording cannot be edited after saving."
       path="contracts"
+      initialSearch={focus?.q}
       columns={[
         ['Creator', (r) => r.creator_name],
         ['Title', (r) => <details><summary>{r.title}</summary><p className="message">{r.body}</p></details>],
@@ -42,7 +44,7 @@ export function Contracts({ me }: { me: Me }) {
   );
 }
 
-export function Rights({ me }: { me: Me }) {
+export function Rights({ me, focus }: { me: Me; focus?: Focus }) {
   const manage = me.permissions.includes('rights.manage');
   const asset = (label: string, status: string): RowAction => ({
     label, method: 'PATCH', path: (r) => `assets/${r.id}`, body: confirmThen(`${label} this record?`, { status }), show: (r) => r.status === 'declared',
@@ -62,6 +64,7 @@ export function Rights({ me }: { me: Me }) {
         section
         title="Copyright cases"
         path="cases"
+        initialSearch={focus?.q}
         columns={[
           ['Creator', (r) => r.creator_name],
           ['Type', (r) => label(r.kind)],
@@ -89,7 +92,7 @@ export function Rights({ me }: { me: Me }) {
 
 type ChannelStats = Record<string, { subscribers: number | null; views: number; videos: number }>;
 
-export function Network({ me }: { me: Me }) {
+export function Network({ me, focus }: { me: Me; focus?: Focus }) {
   const manage = me.permissions.includes('network.manage');
   const [stats, setStats] = useState<ChannelStats | null>(null);
 
@@ -105,6 +108,7 @@ export function Network({ me }: { me: Me }) {
       title="Channels"
       description="Channels in the CMS / MCN: ownership, link status and revenue share."
       path="channels"
+      initialSearch={focus?.q}
       columns={[
         ['Creator', (r) => r.creator_name],
         ['Channel', (r) => <>{r.platform}: {r.external_id}<br />{link(r.url)}</>],

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { confirmMfa, enableMfa, getAccount, openDocument, type Enrolment, type Row } from '@/lib/api';
+import type { Focus } from '@/lib/nav';
 import { Records } from './Records';
 import { Sessions } from './Sessions';
 import { Alert, Badge, PageHeader } from './ui/kit';
@@ -68,7 +69,7 @@ export function Security({ onChanged }: { onChanged?: () => void }) {
   );
 }
 
-export function Documents() {
+export function Documents({ focus }: { focus?: Focus }) {
   const [error, setError] = useState('');
   const open = (row: Row) => openDocument(row.id, row.filename).then(() => setError(''), (err) => setError(err.message));
   return (
@@ -78,6 +79,7 @@ export function Documents() {
         title="Documents"
         description="Private documents. Every opening is recorded. Open files marked “not scanned” with care."
         path="documents"
+        initialSearch={focus?.q}
         columns={[
           ['From', (r) => r.owner],
           ['Type', (r) => r.kind],
