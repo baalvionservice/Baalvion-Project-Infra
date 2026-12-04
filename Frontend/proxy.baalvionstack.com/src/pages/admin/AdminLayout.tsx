@@ -1,4 +1,5 @@
-import { Outlet, Link, useLocation, Navigate } from "react-router";
+import { Outlet, Link, useLocation } from "react-router";
+import AdminLogin from "@/pages/admin/AdminLogin";
 import { LayoutDashboard, ChevronLeft, Shield, ShieldAlert, DollarSign, Users, ClipboardList } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -54,10 +55,8 @@ export default function AdminLayout() {
   // the admin shell (or a premature redirect) before the session is known.
   if (!isInitialized) return null;
 
-  // Not signed in → send to login, remembering the intended admin destination.
-  if (!isAuthenticated) {
-    return <Navigate to={`/login?redirect=${encodeURIComponent(location.pathname)}`} replace />;
-  }
+  // Not signed in → the staff sign-in, on the same address so they land where they asked.
+  if (!isAuthenticated) return <AdminLogin />;
 
   // Signed in but not a platform admin → hard stop (the API enforces this too).
   if (!isPlatformAdmin(user?.role)) {
