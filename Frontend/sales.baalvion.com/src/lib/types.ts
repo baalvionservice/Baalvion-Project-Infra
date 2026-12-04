@@ -7,6 +7,7 @@ export type Stage =
 export interface Workspace {
   id: string;
   name: string;
+  industry: string | null;
   defaultCallingCode: string;
   isDemo: boolean;
   timezone: string;

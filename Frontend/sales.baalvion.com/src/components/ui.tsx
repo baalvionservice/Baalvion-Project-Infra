@@ -91,9 +91,9 @@ export function Panel({ title, note, children, className }: { title: string; not
 
 export function Figures({ items }: { items: { label: string; value: ReactNode; note?: ReactNode }[] }) {
   return (
-    <dl className="panel grid gap-px bg-line sm:grid-cols-2 xl:grid-cols-4">
+    <dl className="panel grid grid-cols-2 gap-px bg-line xl:grid-cols-4">
       {items.map((f) => (
-        <div key={f.label} className="bg-surface px-5 py-5">
+        <div key={f.label} className="bg-surface px-4 py-4 sm:px-5 sm:py-5">
           <dt className="text-[12.5px] font-medium text-muted">{f.label}</dt>
           <dd className="mt-1 font-display text-[30px] leading-tight text-ink">{f.value}</dd>
           {f.note && <dd className="mt-1 text-[12.5px] text-muted">{f.note}</dd>}
