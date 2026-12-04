@@ -73,6 +73,11 @@ pnpm --filter ai-sales-service run test:integration # needs the compose Postgres
 | GET | `/workspaces/:id/calls` (`status`, `page`), `/calls/:callId` | members |
 | GET, POST | `/workspaces/:id/voice`, `/calls/dial` | members |
 | GET, POST | `/platform/voice`, `/platform/voice/lines`, `/lines/:id/remove` | platform staff |
+| GET | `/me` | any signed-in user |
+| POST | `/invitations/preview`, `/invitations/accept` | any signed-in user holding a link |
+| GET, POST, PATCH | `/sales/options`, `/sales/customers`, `/sales/customers/:id`, `/:id/invitation`, `/sales/demo` | sales team (own businesses), platform staff (all) |
+| GET, POST, PUT | `/platform/sales`, `/platform/sales/invitations`, `/platform/sales/people/:userId/areas`, `/remove` | platform staff |
+| GET, POST | `/workspaces/:id/invitations`, `/invitations/:id/revoke` | workspace owner |
 
 Requests are limited to `RATE_LIMIT_MAX` a minute per signed-in person. Failed requests are also
 limited by address.
@@ -169,6 +174,21 @@ Exotel's connect address, 16-bit little-endian audio on both sides, the override
 ElevenLabs, and its webhook signature (taken from its SDK source).
 
 `testing/standins.js` imitates both providers for tests and local runs.
+
+## Sales team and invitations
+
+Platform staff invite salespeople and give them areas. A salesperson keeps the list of businesses they
+visit and sends a business a link; accepting it creates that business's account with the accepting
+person as owner. The salesperson gets no access to it. Workspace owners invite their own staff the same
+way.
+
+- A link works once, for seven days, and only its hash is stored. A newer link to the same business
+  replaces the older one. Whoever holds a link can use it, so it should be sent only to its recipient.
+- The name typed when accepting is a label for colleagues, not proof of identity.
+- A phone number can be on the sales list once.
+- A demo account holds a published assistant and invented contacts without phone numbers. Being a demo,
+  it can contact nobody.
+- Listing a country lets a business be recorded there. It does not permit calling there.
 
 ## Costs
 

@@ -48,4 +48,4 @@ const ownerOrOperator = (req, res, next) => {
     return next();
 };
 
-module.exports = { requireAuth, requireOperator, inRole, ownerOrOperator, UUID };
+module.exports = { requireAuth, requireOperator, isOperator, inRole, ownerOrOperator, UUID };

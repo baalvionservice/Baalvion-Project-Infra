@@ -29,23 +29,26 @@ const SETTINGS = {
     retryBaseMinutes: 'retry_base_minutes',
 };
 
-async function create(actorId, { name, ownerUserId, defaultCallingCode = '91', isDemo = false }) {
-    const id = randomUUID();
-    return inWorkspace(id, async (client) => {
-        const { rows } = await client.query(
-            `INSERT INTO workspaces (id, name, default_calling_code, is_demo, created_by)
-             VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-            [id, name, defaultCallingCode, isDemo, actorId],
-        );
-        await client.query(
-            `INSERT INTO workspace_members (tenant_id, user_id, role, added_by) VALUES ($1, $2, 'owner', $3)`,
-            [id, ownerUserId, actorId],
-        );
-        await audit.record(client, {
-            tenantId: id, actorId, action: 'workspace.created', entityType: 'workspace', entityId: id, detail: { ownerUserId },
-        });
-        return shape(rows[0], ownerUserId === actorId ? 'owner' : null);
+/** Makes a workspace inside a transaction that is already scoped to its id. */
+async function insert(client, id, actorId, { name, ownerUserId, ownerName = null, defaultCallingCode = '91', timezone = 'Asia/Kolkata', isDemo = false }) {
+    const { rows } = await client.query(
+        `INSERT INTO workspaces (id, name, default_calling_code, timezone, is_demo, created_by)
+         VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+        [id, name, defaultCallingCode, timezone, isDemo, actorId],
+    );
+    await client.query(
+        `INSERT INTO workspace_members (tenant_id, user_id, role, added_by, display_name) VALUES ($1, $2, 'owner', $3, $4)`,
+        [id, ownerUserId, actorId, ownerName],
+    );
+    await audit.record(client, {
+        tenantId: id, actorId, action: 'workspace.created', entityType: 'workspace', entityId: id, detail: { ownerUserId },
     });
+    return shape(rows[0], ownerUserId === actorId ? 'owner' : null);
+}
+
+async function create(actorId, fields) {
+    const id = randomUUID();
+    return inWorkspace(id, (client) => insert(client, id, actorId, fields));
 }
 
 const listFor = (userId) => asUser(userId, async (client) => {
@@ -112,9 +115,9 @@ const updateSettings = (workspace, actorId, changes) => inWorkspace(workspace.id
 });
 
 const members = (tenantId) => inWorkspace(tenantId, async (client) => (await client.query(
-    `SELECT user_id AS "userId", role, created_at AS "addedAt" FROM workspace_members
+    `SELECT user_id AS "userId", display_name AS name, role, created_at AS "addedAt" FROM workspace_members
      WHERE tenant_id = $1 ORDER BY created_at, user_id`,
     [tenantId],
 )).rows);
 
-module.exports = { create, listFor, load, membership, members, setMember, updateSettings };
+module.exports = { create, insert, listFor, load, membership, members, setMember, updateSettings };
