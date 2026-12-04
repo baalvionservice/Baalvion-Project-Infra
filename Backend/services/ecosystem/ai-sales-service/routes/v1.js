@@ -1,5 +1,6 @@
 'use strict';
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const { z } = require('zod');
 const config = require('../config/appConfig');
 const { requireAuth, requireOperator, inRole, ownerOrOperator, UUID } = require('../middleware/auth');
@@ -96,6 +97,7 @@ const schemas = {
     removal: z.object({ reason: z.string().trim().min(2).max(300) }).strict(),
     leadQuery: z.object({
         stage: z.enum(STAGES).optional(),
+        review: z.enum(['pending']).optional(),
         search: z.string().trim().max(120).optional(),
         projectId: z.string().regex(UUID).optional(),
         page: z.coerce.number().int().min(1).max(100000).default(1),
@@ -103,7 +105,12 @@ const schemas = {
     }),
 };
 
+// Browsers arrive through the gateway and share its address, so the limit is per signed-in
+// person. The address limit in front only counts failed requests, to slow token guessing.
+const limit = (options) => rateLimit({ windowMs: 60_000, standardHeaders: 'draft-7', legacyHeaders: false, ...options });
+router.use(limit({ limit: config.limits.requestsPerMinute * 20, skipSuccessfulRequests: true }));
 router.use(requireAuth);
+router.use(limit({ limit: config.limits.requestsPerMinute, keyGenerator: (req) => `user:${req.auth.userId}` }));
 
 const me = (req) => String(req.auth.userId);
 
@@ -113,6 +120,7 @@ router.post('/workspaces', requireOperator, smallBody,
 
 const ws = '/workspaces/:workspaceId';
 
+router.get(`${ws}/members`, inRole('owner'), handle((req) => workspaces.members(req.workspace.id)));
 router.put(`${ws}/members`, ownerOrOperator, smallBody,
     handle((req) => workspaces.setMember(req.workspace.id, me(req), parse(schemas.member, req.body))));
 
@@ -151,6 +159,7 @@ router.post(`${ws}/leads/:leadId/recheck`, inRole('owner', 'manager'),
 router.post(`${ws}/leads/:leadId/queue`, inRole(), smallBody,
     handle((req) => outreach.enqueue(req.workspace, me(req), req.params.leadId, parse(schemas.channel, req.body))));
 
+router.get(`${ws}/summary`, inRole(), handle((req) => outreach.summary(req.workspace.id)));
 router.get(`${ws}/outreach/tasks`, inRole(), handle((req) => outreach.tasks(req.workspace.id)));
 router.post(`${ws}/outreach/claim`, inRole(), smallBody,
     handle((req) => outreach.claim(req.workspace, me(req), parse(schemas.claim, req.body ?? {}))));

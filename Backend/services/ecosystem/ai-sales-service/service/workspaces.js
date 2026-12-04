@@ -104,4 +104,10 @@ const updateSettings = (workspace, actorId, changes) => inWorkspace(workspace.id
     return shape(rows[0], workspace.role);
 });
 
-module.exports = { create, listFor, membership, setMember, updateSettings };
+const members = (tenantId) => inWorkspace(tenantId, async (client) => (await client.query(
+    `SELECT user_id AS "userId", role, created_at AS "addedAt" FROM workspace_members
+     WHERE tenant_id = $1 ORDER BY created_at, user_id`,
+    [tenantId],
+)).rows);
+
+module.exports = { create, listFor, membership, members, setMember, updateSettings };

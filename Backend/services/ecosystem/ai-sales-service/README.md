@@ -13,7 +13,7 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
 - Do-not-contact lists, per customer and platform-wide
 - Calling hours, retry limits and a queue that hands out the next lead that may be contacted
 
-Not built yet: the sales screen, AI calling.
+The team screen is `Frontend/sales.baalvion.com`. Not built yet: AI calling.
 **Nothing here dials or sends anything.** The queue only says who may be contacted next.
 
 ## Run it locally
@@ -35,13 +35,14 @@ pnpm --filter ai-sales-service run test:integration # needs the compose Postgres
 | --- | --- | --- |
 | GET | `/workspaces` | any signed-in user (own workspaces) |
 | POST | `/workspaces` | platform staff |
+| GET | `/workspaces/:id/members` | workspace owner |
 | PUT | `/workspaces/:id/members` | workspace owner, platform staff |
 | GET, POST | `/workspaces/:id/projects` | members; owner/manager to add |
 | GET, POST | `/workspaces/:id/imports` | owner, manager |
 | GET | `/workspaces/:id/imports/:importId` | owner, manager |
-| GET | `/workspaces/:id/leads`, `/leads/:leadId` | members |
+| GET | `/workspaces/:id/leads` (`stage`, `review=pending`, `search`, `projectId`, `page`), `/leads/:leadId` | members |
+| GET | `/workspaces/:id/summary` | members |
 | POST | `/workspaces/:id/leads/:leadId/consents` | opt-out: any member; grant: owner, manager |
-
 | PATCH | `/workspaces/:id/settings` | owner |
 | PATCH | `/workspaces/:id/leads/:leadId` (time zone) | members |
 | GET | `/workspaces/:id/leads/:leadId/contactability?channel=` | members |
@@ -52,6 +53,9 @@ pnpm --filter ai-sales-service run test:integration # needs the compose Postgres
 | GET, POST | `/workspaces/:id/suppressions` | members |
 | POST | `/workspaces/:id/suppressions/:id/remove` | owner, manager |
 | GET, POST | `/platform/suppressions`, `/platform/suppressions/:id/remove` | platform staff |
+
+Requests are limited to `RATE_LIMIT_MAX` a minute per signed-in person. Failed requests are also
+limited by address.
 
 Import body: `{ "filename", "csv", "projectId"?, "mapping"?, "dryRun"? }`. Up to 2,000 rows per file.
 

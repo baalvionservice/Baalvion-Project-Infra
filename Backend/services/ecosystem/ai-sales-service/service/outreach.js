@@ -247,11 +247,35 @@ const recheck = (workspace, actorId, leadId) => locked(workspace, async (client,
 ));
 
 const tasks = (tenantId) => inWorkspace(tenantId, async (client) => (await client.query(
-    `SELECT t.id, t.lead_id AS "leadId", l.full_name AS "leadName", t.channel, t.status,
-            t.not_before AS "notBefore", t.attempts
+    `SELECT t.id, t.lead_id AS "leadId", l.full_name AS "leadName", l.phone_e164 AS phone, l.email,
+            t.channel, t.status, t.not_before AS "notBefore", t.attempts,
+            t.lease_expires_at AS "leaseExpiresAt", a.id AS "attemptId"
      FROM outreach_tasks t JOIN leads l ON l.tenant_id = t.tenant_id AND l.id = t.lead_id
+     LEFT JOIN contact_attempts a ON a.tenant_id = t.tenant_id AND a.task_id = t.id
+       AND a.attempt_number = t.attempts AND t.status = 'claimed'
      WHERE t.tenant_id = $1 AND t.status IN ('waiting','claimed') ORDER BY t.not_before, t.id LIMIT 200`,
     [tenantId],
 )).rows);
 
-module.exports = { contactability, enqueue, claim, report, move, reviewDuplicate, recheck, tasks };
+const summary = (tenantId, now = new Date()) => inWorkspace(tenantId, async (client) => {
+    const stages = await client.query(
+        'SELECT status AS stage, count(*)::int AS n FROM leads WHERE tenant_id = $1 GROUP BY status', [tenantId],
+    );
+    const queue = await client.query(
+        `SELECT count(*) FILTER (WHERE status = 'waiting' AND not_before <= $2)::int AS due,
+                count(*) FILTER (WHERE status = 'waiting' AND not_before > $2)::int AS later,
+                count(*) FILTER (WHERE status = 'claimed')::int AS "inProgress"
+         FROM outreach_tasks WHERE tenant_id = $1`,
+        [tenantId, now],
+    );
+    const review = await client.query(
+        `SELECT count(*)::int AS n FROM leads WHERE tenant_id = $1 AND duplicate_review = 'pending'`, [tenantId],
+    );
+    return {
+        stages: Object.fromEntries(stages.rows.map((r) => [r.stage, r.n])),
+        queue: queue.rows[0],
+        duplicatesToReview: review.rows[0].n,
+    };
+});
+
+module.exports = { contactability, enqueue, claim, report, move, reviewDuplicate, recheck, tasks, summary };

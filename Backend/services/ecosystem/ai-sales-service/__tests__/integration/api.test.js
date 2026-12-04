@@ -74,6 +74,14 @@ describe('who may do what', () => {
         expect((await sam().put(`/workspaces/${A}/members`, { userId: 'eve', role: 'owner' })).status).toBe(403);
     });
 
+    test('only the owner can list the team, and only their own', async () => {
+        const res = await alice().get(`/workspaces/${A}/members`);
+        expect(res.body.data.map((m) => [m.userId, m.role])).toEqual([['alice', 'owner'], ['sam', 'sales']]);
+        expect((await sam().get(`/workspaces/${A}/members`)).status).toBe(403);
+        expect((await bob().get(`/workspaces/${A}/members`)).status).toBe(404);
+        expect((await bob().get(`/workspaces/${B}/members`)).body.data.map((m) => m.userId)).toEqual(['bob']);
+    });
+
     test('the last owner cannot be demoted', async () => {
         const res = await alice().put(`/workspaces/${A}/members`, { userId: 'alice', role: 'sales' });
         expect(res.status).toBe(409);

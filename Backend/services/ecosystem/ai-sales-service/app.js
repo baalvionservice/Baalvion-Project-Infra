@@ -2,7 +2,6 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
 const config = require('./config/appConfig');
 const { pool } = require('./db');
 const v1 = require('./routes/v1');
@@ -26,9 +25,7 @@ app.get('/health/ready', async (req, res) => {
     }
 });
 
-app.use('/v1', rateLimit({
-    windowMs: 60_000, limit: config.limits.requestsPerMinute, standardHeaders: 'draft-7', legacyHeaders: false,
-}), v1);
+app.use('/v1', v1);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

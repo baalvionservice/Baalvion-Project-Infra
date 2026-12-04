@@ -264,6 +264,17 @@ describe('over the API', () => {
         expect((await as('mallory').get(`${base}/outreach/tasks`)).status).toBe(404);
     });
 
+    test('the summary counts stages and a claimed call can be picked up again', async () => {
+        await queue(await addLead());
+        const attempt = await claim();
+        expect(await outreach.summary(ws.id, noon)).toEqual({
+            stages: { contacting: 1 }, queue: { due: 0, later: 0, inProgress: 1 }, duplicatesToReview: 0,
+        });
+        const [task] = (await as('alice').get(`/workspaces/${ws.id}/outreach/tasks`)).body.data;
+        expect(task).toMatchObject({ attemptId: attempt.attemptId, phone: '+919876500001' });
+        expect((await as('alice').get(`/workspaces/${ws.id}/summary`)).status).toBe(200);
+    });
+
     test('only a manager reopens a lost lead', async () => {
         await workspaces.setMember(ws.id, 'alice', { userId: 'sam', role: 'sales' });
         const id = await addLead();

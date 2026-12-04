@@ -11,9 +11,13 @@ const { LEAD_COLUMNS, shapeLead } = lifecycle;
 
 const escapeLike = (s) => s.replace(/[\\%_]/g, '\\$&');
 
-const list = (tenantId, { search, projectId, stage, page, pageSize }) => inWorkspace(tenantId, async (client) => {
+const list = (tenantId, { search, projectId, stage, review, page, pageSize }) => inWorkspace(tenantId, async (client) => {
     const params = [tenantId];
     const where = ['l.tenant_id = $1'];
+    if (review) {
+        params.push(review);
+        where.push(`l.duplicate_review = $${params.length}`);
+    }
     if (search) {
         params.push(`%${escapeLike(search)}%`);
         where.push(`(l.full_name ILIKE $${params.length} OR l.phone_e164 ILIKE $${params.length} OR l.email ILIKE $${params.length})`);
