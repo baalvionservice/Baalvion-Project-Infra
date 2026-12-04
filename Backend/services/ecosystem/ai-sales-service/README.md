@@ -12,6 +12,9 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
 - Lead stages with a full history
 - Do-not-contact lists, per customer and platform-wide
 - Calling hours, retry limits and a queue that hands out the next lead that may be contacted
+- Phone-call compliance: company declaration, review and approval by platform staff,
+  do-not-disturb register checks and a complaints register
+- Cost and margin calculator for platform staff, from provider rates that staff enter
 
 The team screen is `Frontend/sales.baalvion.com`. Not built yet: AI calling.
 **Nothing here dials or sends anything.** The queue only says who may be contacted next.
@@ -21,7 +24,7 @@ The team screen is `Frontend/sales.baalvion.com`. Not built yet: AI calling.
 ```bash
 pnpm run infra:up
 cp Backend/services/ecosystem/ai-sales-service/.env.example Backend/services/ecosystem/ai-sales-service/.env
-# set DB_PASSWORD and JWT_PUBLIC_KEY (auth-service/keys/public.pem)
+# set DB_PASSWORD, JWT_PUBLIC_KEY (auth-service/keys/public.pem) and AI_SALES_DATA_KEY
 pnpm --filter ai-sales-service run migrate
 pnpm --filter ai-sales-service run seed:demo        # invented data, marked as demo
 pnpm --filter ai-sales-service run dev              # :3120
@@ -53,6 +56,13 @@ pnpm --filter ai-sales-service run test:integration # needs the compose Postgres
 | GET, POST | `/workspaces/:id/suppressions` | members |
 | POST | `/workspaces/:id/suppressions/:id/remove` | owner, manager |
 | GET, POST | `/platform/suppressions`, `/platform/suppressions/:id/remove` | platform staff |
+| GET | `/workspaces/:id/compliance` | members; sales staff see the status and approval only |
+| PUT, POST | `/workspaces/:id/compliance`, `/compliance/submit` | owner |
+| GET, POST | `/workspaces/:id/preference-checks` | owner, manager |
+| GET, POST | `/workspaces/:id/complaints` | members |
+| POST | `/workspaces/:id/complaints/:id/resolve` | owner, manager |
+| GET, POST | `/platform/compliance`, `/platform/compliance/:id`, `/:id/decisions` | platform staff |
+| GET, POST | `/platform/costs/rates`, `/rates/:id/retire`, `/tiers`, `/tiers/:id/retire`, `/quote` | platform staff |
 
 Requests are limited to `RATE_LIMIT_MAX` a minute per signed-in person. Failed requests are also
 limited by address.
@@ -89,6 +99,28 @@ an unknown time zone, or being outside calling hours.
 - **Never twice:** one open task per lead; repeating a result is harmless; a stage change must name
   the stage it starts from.
 - **Stop requests** (`opted_out`, `invalid_contact`) take effect even if they arrive late.
+
+## Phone-call compliance
+
+Phone calls, including calls dialled by hand from the call desk, are refused until platform staff
+have recorded an approval for the workspace. Demo workspaces never call at all. The approval does
+not cover SMS, WhatsApp or email.
+
+- **Statuses:** `not_submitted → under_review → approved`, with `documents_pending`, `rejected` and
+  `suspended`. Every decision is kept with its note and the revision that was read.
+- **Edits:** saving a change to approved details switches calling off until they are approved again.
+- **Register checks:** when the approval asks for them, each number needs a recent `clear` result.
+  A `blocked` result does not expire.
+- **Complaints:** recording one stops further contact unless the caller says otherwise.
+- The service records what an administrator checked. It does not decide what the law requires, and
+  it does not yet tie each call to one of the approved kinds of call.
+- The company PAN is encrypted with `AI_SALES_DATA_KEY`. Losing the key makes it unreadable.
+
+## Costs
+
+No provider rates are built in. Platform staff enter each rate with its source and whether it comes
+from a signed quote or invoice, group rates into price tiers, and price a call of a given length.
+Rates and tiers are retired, not edited.
 
 ## Isolation
 
