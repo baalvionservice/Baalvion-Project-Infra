@@ -1,0 +1,26 @@
+# Single-host deployment of the proxy gateway next to the existing compose stack.
+# Secrets live in gateway.env on the host (never in git). See README.md in this folder.
+services:
+  app-proxy-gateway:
+    build:
+      context: ${GATEWAY_SRC:?set GATEWAY_SRC to the Backend/gateway directory}
+    image: baalvion-proxy-gateway:local
+    restart: unless-stopped
+    env_file: ./gateway.env
+    environment:
+      ALLOW_DIRECT: "false"   # never carry customer traffic from the host's own IP
+      ORG_MAX_MBPS: "80"      # per-customer speed cap; bounds unpaid overrun at cutoff
+    ports:
+      - "10000:10000"         # HTTP / HTTPS proxy
+      - "1080:1080"           # SOCKS5
+    # 9090 (health and metrics) is deliberately not published.
+    mem_limit: 384m
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+    networks: [stack]
+
+networks:
+  stack:
+    external: true
+    name: ${STACK_NETWORK:?set STACK_NETWORK to the existing compose network}

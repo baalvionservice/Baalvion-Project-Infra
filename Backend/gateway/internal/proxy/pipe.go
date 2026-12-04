@@ -13,22 +13,28 @@ var bufPool = sync.Pool{New: func() any { b := make([]byte, 32*1024); return &b 
 
 type halfCloser interface{ CloseWrite() error }
 
+// Counters holds a tunnel's live byte totals: Up is client→upstream, Down is
+// upstream→client.
+type Counters struct{ Up, Down atomic.Int64 }
+
 // Tunnel streams bytes bidirectionally between client and upstream until either
-// side closes or goes idle. Returns (bytesOut, bytesIn) where bytesOut is
-// client→upstream (upload) and bytesIn is upstream→client (download).
-func Tunnel(client, upstream net.Conn, idle time.Duration) (bytesOut, bytesIn int64) {
-	var up, down int64
+// side closes or goes idle, counting into c as it goes.
+func Tunnel(client, upstream net.Conn, idle time.Duration, c *Counters, pace func(int)) {
 	var wg sync.WaitGroup
 	wg.Add(2)
 
-	go func() { defer wg.Done(); copyDir(upstream, client, idle, &up) }()   // client → upstream
-	go func() { defer wg.Done(); copyDir(client, upstream, idle, &down) }() // upstream → client
+	go func() { defer wg.Done(); copyDir(upstream, client, idle, &c.Up, pace) }()
+	go func() { defer wg.Done(); copyDir(client, upstream, idle, &c.Down, pace) }()
 
 	wg.Wait()
-	return atomic.LoadInt64(&up), atomic.LoadInt64(&down)
 }
 
-func copyDir(dst, src net.Conn, idle time.Duration, counter *int64) {
+// Download streams only upstream→client.
+func Download(client, upstream net.Conn, idle time.Duration, c *Counters, pace func(int)) {
+	copyDir(client, upstream, idle, &c.Down, pace)
+}
+
+func copyDir(dst, src net.Conn, idle time.Duration, counter *atomic.Int64, pace func(int)) {
 	bufp := bufPool.Get().(*[]byte)
 	buf := *bufp
 	defer bufPool.Put(bufp)
@@ -39,7 +45,10 @@ func copyDir(dst, src net.Conn, idle time.Duration, counter *int64) {
 		}
 		n, rerr := src.Read(buf)
 		if n > 0 {
-			atomic.AddInt64(counter, int64(n))
+			counter.Add(int64(n))
+			if pace != nil {
+				pace(n)
+			}
 			if _, werr := dst.Write(buf[:n]); werr != nil {
 				break
 			}

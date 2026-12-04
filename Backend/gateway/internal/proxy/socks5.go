@@ -108,7 +108,7 @@ func (g *Gateway) handleSOCKS(conn net.Conn) {
 	}
 
 	closed = true // finishTunnel owns conn lifecycle now
-	g.finishTunnel(conn, upstream, ac, dirs, host, "socks5", start, release)
+	g.finishTunnel(conn, upstream, ac, dirs, host, "socks5", start, release, nil, false)
 }
 
 func readUserPass(conn net.Conn) (string, string, error) {
