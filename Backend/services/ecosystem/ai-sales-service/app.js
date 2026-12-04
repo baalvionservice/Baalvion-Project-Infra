@@ -2,6 +2,7 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 const config = require('./config/appConfig');
 const { pool } = require('./db');
 const v1 = require('./routes/v1');
@@ -15,7 +16,9 @@ app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], 
 app.use(cors({ origin: config.corsOrigins, credentials: true }));
 
 app.get('/health', (req, res) => res.json({ status: 'ok', service: 'ai-sales-service' }));
-app.get('/health/ready', async (req, res) => {
+// This one asks the database, so it is not free to call.
+const readyLimit = rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: 'draft-7', legacyHeaders: false });
+app.get('/health/ready', readyLimit, async (req, res) => {
     try {
         await pool.query('SELECT 1 FROM workspaces LIMIT 1');
         return res.json({ status: 'ready' });

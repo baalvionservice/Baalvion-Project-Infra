@@ -17,7 +17,7 @@ function tableToText(content) {
 const readable = ({ format, content }) => (format === 'table' ? tableToText(content) : content);
 
 const headingOf = (line) => {
-    const marked = /^#{1,6}\s+(.+)$/.exec(line);
+    const marked = /^#{1,6}\s+(\S.*)$/.exec(line);
     if (marked) return marked[1].trim();
     return line.length <= 60 && /^[^.?!]+:$/.test(line) ? line.slice(0, -1).trim() : null;
 };
