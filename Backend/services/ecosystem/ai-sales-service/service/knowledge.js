@@ -10,7 +10,7 @@ const MAX_DOCUMENTS = 100;
 const MAX_CHARS = 1_000_000;
 const RESULTS = 4;
 
-const COLUMNS = `id, title, format, content, in_use AS "inUse", revision, updated_at AS "updatedAt"`;
+const COLUMNS = `id, title, format, content, in_use AS "inUse", to_check AS "toCheck", revision, updated_at AS "updatedAt"`;
 
 const record = (client, workspace, actorId, action, id, detail = {}) => audit.record(client, {
     tenantId: workspace.id, actorId, action: `knowledge.${action}`, entityType: 'knowledge_document', entityId: id, detail,
@@ -58,7 +58,7 @@ async function writePassages(client, tenantId, documentId, passages) {
 
 const list = (workspace) => inWorkspace(workspace.id, async (client) => {
     const { rows } = await client.query(
-        `SELECT id, title, format, in_use AS "inUse", char_length(content) AS characters, revision, updated_at AS "updatedAt"
+        `SELECT id, title, format, in_use AS "inUse", to_check AS "toCheck", char_length(content) AS characters, revision, updated_at AS "updatedAt"
          FROM knowledge_documents WHERE tenant_id = $1 AND removed_at IS NULL ORDER BY created_at, id`,
         [workspace.id],
     );
@@ -87,7 +87,7 @@ const save = (workspace, actorId, id, fields) => inWorkspace(workspace.id, async
     const { rows: [saved] } = id
         ? await client.query(
             `UPDATE knowledge_documents SET title = $2, format = $3, content = $4, in_use = $5, updated_by = $6,
-                    revision = revision + 1, updated_at = now()
+                    to_check = to_check AND NOT $5, revision = revision + 1, updated_at = now()
              WHERE tenant_id = $1 AND id = $7 RETURNING ${COLUMNS}`, [...values, id])
         : await client.query(
             `INSERT INTO knowledge_documents (tenant_id, title, format, content, in_use, created_by, updated_by)
@@ -100,7 +100,7 @@ const save = (workspace, actorId, id, fields) => inWorkspace(workspace.id, async
 const setInUse = (workspace, actorId, id, value) => inWorkspace(workspace.id, async (client) => {
     await live(client, workspace.id, id);
     const { rows: [changed] } = await client.query(
-        `UPDATE knowledge_documents SET in_use = $3, updated_by = $4, updated_at = now()
+        `UPDATE knowledge_documents SET in_use = $3, to_check = to_check AND NOT $3, updated_by = $4, updated_at = now()
          WHERE tenant_id = $1 AND id = $2 RETURNING ${COLUMNS}`,
         [workspace.id, id, value, actorId],
     );
@@ -116,6 +116,25 @@ const remove = (workspace, actorId, id) => inWorkspace(workspace.id, async (clie
     await record(client, workspace, actorId, 'removed', id);
     return { id };
 });
+
+/**
+ * Takes in documents somebody prepared for a new account, inside the transaction that creates it.
+ * They stay switched off until the business has read them.
+ */
+async function receive(client, workspaceId, actorId, documents) {
+    for (const d of documents) {
+        const { rows: [made] } = await client.query(
+            `INSERT INTO knowledge_documents (tenant_id, title, format, content, in_use, to_check, created_by, updated_by)
+             VALUES ($1, $2, $3, $4, false, true, $5, $6) RETURNING id`,
+            [workspaceId, d.title, d.format, d.content, d.created_by, actorId],
+        );
+        await writePassages(client, workspaceId, made.id, passagesOf(d));
+        await audit.record(client, {
+            tenantId: workspaceId, actorId, action: 'knowledge.received', entityType: 'knowledge_document', entityId: made.id,
+            detail: { preparedBy: d.created_by },
+        });
+    }
+}
 
 /** The passages that bear on a question. An empty list means the library does not answer it. */
 async function find(client, tenantId, question) {
@@ -144,4 +163,4 @@ const search = (workspace, question) => inWorkspace(workspace.id, async (client)
 /** What the assistant is told at the start of a call. Empty when the library is. */
 const callSection = (workspace) => inWorkspace(workspace.id, async (client) => rules.forCall(await inUse(client, workspace.id)).text);
 
-module.exports = { MAX_DOCUMENTS, list, get, save, setInUse, remove, find, search, callSection };
+module.exports = { MAX_DOCUMENTS, list, get, save, setInUse, remove, receive, passagesOf, find, search, callSection };

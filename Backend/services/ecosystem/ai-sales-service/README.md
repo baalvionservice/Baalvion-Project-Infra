@@ -22,6 +22,8 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
 - Actions during a call (look up, free times, book, move, cancel, message, stop calling) and a message list
 - Calls to people whose appointment has to change, when the business asks for them
 - A daily report: calls, bookings, messages, unanswered questions and who comes next
+- Information a salesperson writes down during a visit, moved into the business's library when it joins,
+  switched off until the business has read it
 - For Baalvion staff: each business’s sector, set-up and activity, as counts only (`/platform/activity`)
 - Agent calls through Exotel and ElevenLabs, outgoing and incoming, switched off until configured.
   **Tested only against stand-ins; no real call has been made**

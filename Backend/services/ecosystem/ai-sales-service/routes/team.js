@@ -7,12 +7,16 @@ const { COUNTRIES, INDUSTRIES } = require('../domain/market');
 const { forbidden } = require('../utils/errors');
 const team = require('../service/team');
 const invitations = require('../service/invitations');
+const documents = require('../service/customerDocuments');
 const { smallBody, parse, handle, uuidParam, me } = require('./http');
 
 const router = express.Router();
 
 router.param('customerId', uuidParam('Business'));
 router.param('invitationId', uuidParam('Invitation'));
+router.param('preparedId', uuidParam('Document'));
+// Room for 100,000 characters of any script once escaped inside JSON.
+const documentBody = express.json({ limit: '700kb' });
 
 const text = (min, max) => z.string().trim().min(min).max(max);
 const areas = z.array(text(2, 80)).min(1).max(30);
@@ -37,6 +41,10 @@ const schemas = {
     change: z.object({ ...customerFields, salespersonId: text(1, 128) }).partial().strict()
         .refine((c) => Object.keys(c).length > 0, 'Nothing to change'),
     query: z.object({ area: text(1, 80).optional(), status: z.enum(['visited', 'interested', 'not_interested', 'joined']).optional() }),
+    document: z.object({ title: text(2, 120), format: z.enum(['text', 'table']), content: text(1, 100000) }).strict(),
+    documentChange: z.object({
+        title: text(2, 120), format: z.enum(['text', 'table']), content: text(1, 100000), revision: z.number().int().min(1),
+    }).strict(),
     demo: z.object({ industry }).strict(),
     person: z.object({ name: text(2, 120), areas }).strict(),
     areas: z.object({ areas }).strict(),
@@ -77,6 +85,16 @@ router.patch('/sales/customers/:customerId', requireSeller, smallBody,
     handle((req) => team.customers.update(req.seller, req.params.customerId, parse(schemas.change, req.body))));
 router.post('/sales/customers/:customerId/invitation', requireSeller,
     handle((req) => team.customers.invite(req.seller, req.params.customerId), 201));
+const held = '/sales/customers/:customerId/documents';
+router.get(held, requireSeller, handle((req) => documents.list(req.seller, req.params.customerId)));
+router.get(`${held}/:preparedId`, requireSeller, handle((req) => documents.get(req.seller, req.params.customerId, req.params.preparedId)));
+// The seller is checked before the large body is read.
+router.post(held, requireSeller, documentBody,
+    handle((req) => documents.save(req.seller, req.params.customerId, null, parse(schemas.document, req.body)), 201));
+router.put(`${held}/:preparedId`, requireSeller, documentBody,
+    handle((req) => documents.save(req.seller, req.params.customerId, req.params.preparedId, parse(schemas.documentChange, req.body))));
+router.post(`${held}/:preparedId/remove`, requireSeller,
+    handle((req) => documents.remove(req.seller, req.params.customerId, req.params.preparedId)));
 router.post('/sales/demo', requireSeller, smallBody,
     handle((req) => team.demo(req.seller, parse(schemas.demo, req.body).industry), 201));
 

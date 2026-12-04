@@ -8,6 +8,7 @@ const GAP_DAYS = 7;
 async function attention(client, tenantId) {
     const { rows: [row] } = await client.query(
         `SELECT
+           (SELECT count(*)::int FROM knowledge_documents WHERE tenant_id = $1 AND removed_at IS NULL AND to_check) AS "toCheck",
            (SELECT count(*)::int FROM call_messages WHERE tenant_id = $1 AND done_at IS NULL) AS messages,
            (SELECT count(*)::int FROM call_messages WHERE tenant_id = $1 AND done_at IS NULL AND urgent) AS urgent,
            (SELECT count(*)::int FROM appointments WHERE tenant_id = $1 AND status = 'needs_new_time') AS "needNewTime",

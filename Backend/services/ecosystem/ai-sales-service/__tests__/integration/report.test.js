@@ -71,7 +71,7 @@ test('counts a day on the business’s own clock', async () => {
     expect(report.acted).toMatchObject({ messages: 1, moved: 0, stopped: 0 });
     expect(report.unanswered).toEqual([expect.objectContaining({ times: 2 })]);
     expect(report.coming).toEqual([expect.objectContaining({ name: 'Meena', source: 'agent' })]);
-    expect(report.attention).toEqual({ messages: 1, urgent: 1, needNewTime: 0, toRingYourself: 0 });
+    expect(report.attention).toEqual({ messages: 1, urgent: 1, needNewTime: 0, toRingYourself: 0, toCheck: 0 });
     expect(report.calls.find((c) => c.id === second)).toMatchObject({ summary: 'Booked a visit.', did: [expect.stringContaining('Booked Meena'), 'Urgent message'] });
 });
 

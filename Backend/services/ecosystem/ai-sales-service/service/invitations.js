@@ -4,6 +4,7 @@ const { transaction } = require('../db');
 const { COUNTRIES } = require('../domain/market');
 const { conflict, notFound } = require('../utils/errors');
 const workspaces = require('./workspaces');
+const knowledge = require('./knowledge');
 const audit = require('./audit');
 const salesLog = require('./salesLog');
 
@@ -65,6 +66,12 @@ const accepting = {
             name: customer.business_name, ownerUserId: person.userId, ownerName: person.name, industry: customer.industry,
             defaultCallingCode: country.callingCode, timezone: country.timezone,
         });
+        // Moved, not copied: from here on only the business holds it.
+        const { rows: prepared } = await client.query(
+            'DELETE FROM customer_documents WHERE customer_id = $1 RETURNING *', [customer.id],
+        );
+        prepared.sort((a, b) => a.created_at - b.created_at);
+        await knowledge.receive(client, id, person.userId, prepared);
         await client.query(
             `UPDATE customers SET status = 'joined', workspace_id = $2, updated_at = now() WHERE id = $1`,
             [customer.id, id],

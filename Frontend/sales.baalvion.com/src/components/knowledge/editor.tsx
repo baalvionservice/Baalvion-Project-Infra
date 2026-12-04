@@ -2,10 +2,8 @@
 
 import { useState } from 'react';
 import { Button, Field, Notice, Panel } from '@/components/ui';
-import { api } from '@/lib/api';
 import type { KnowledgeDocument } from '@/lib/types';
 import { useAction } from '@/lib/useLoad';
-import { useWorkspace } from '@/lib/workspace';
 
 const MAX = 100000;
 
@@ -32,10 +30,18 @@ export const CLINIC_OUTLINE = `# Timings
 
 `;
 
-export type Draft = Pick<KnowledgeDocument, 'title' | 'format' | 'content' | 'inUse'> & { id?: string; revision?: number };
+export type Draft = Pick<KnowledgeDocument, 'title' | 'format' | 'content'> & { id?: string; revision?: number };
 
-export function Editor({ draft, onSaved, onClose }: { draft: Draft; onSaved: () => Promise<void>; onClose: () => void }) {
-  const { base } = useWorkspace();
+export type Fields = Pick<Draft, 'title' | 'format' | 'content' | 'revision'>;
+
+interface Props {
+  draft: Draft;
+  heading: string;
+  save: (fields: Fields) => Promise<void>;
+  onClose: () => void;
+}
+
+export function Editor({ draft, heading, save, onClose }: Props) {
   const { busy, error, run } = useAction();
   const [title, setTitle] = useState(draft.title);
   const [content, setContent] = useState(draft.content);
@@ -55,15 +61,11 @@ export function Editor({ draft, onSaved, onClose }: { draft: Draft; onSaved: () 
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void run(async () => {
-      const body = { title: title.trim(), format, content, inUse: draft.inUse, ...(draft.id && { revision: draft.revision }) };
-      await api(`${base}/knowledge${draft.id ? `/${draft.id}` : ''}`, { method: draft.id ? 'PUT' : 'POST', body });
-      await onSaved();
-    });
+    void run(() => save({ title: title.trim(), format, content, ...(draft.id && { revision: draft.revision }) }));
   }
 
   return (
-    <Panel title={draft.id ? `Change “${draft.title}”` : 'Add to the library'} note="Do not put patients’ or customers’ names, numbers or records here.">
+    <Panel title={heading} note="Do not put patients’ or customers’ names, numbers or records here.">
       <form onSubmit={submit} className="grid gap-4 p-5">
         <Field label="Or bring a file" hint=".txt, .md or a .csv price list"><input type="file" accept=".txt,.md,.csv,text/plain,text/csv" onChange={(e) => void choose(e.target.files?.[0])} className="control py-1.5" /></Field>
         {fileProblem && <Notice tone="warn">{fileProblem}</Notice>}

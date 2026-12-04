@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { useField } from '@/components/field/data';
+import { Documents } from '@/components/field/documents';
 import { nameOf } from '@/components/field/list';
 import { day, fromInput, stepOf, STEP_LABEL, toInput, whenLabel } from '@/components/field/pipeline';
 import { InviteLink } from '@/components/inviteLink';
@@ -168,6 +169,7 @@ export default function Business() {
             <>
               <Standing customer={customer} />
               <NextVisit customer={customer} />
+              <Documents key={customer.id} customer={customer} />
               <SignUp customer={customer} />
             </>
           )}

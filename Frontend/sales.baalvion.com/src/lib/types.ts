@@ -382,8 +382,23 @@ export interface KnowledgeEntry {
   title: string;
   format: 'text' | 'table';
   inUse: boolean;
+  /** Prepared by somebody else and not yet read by the business. */
+  toCheck: boolean;
   characters: number;
   updatedAt: string;
+}
+
+export interface PreparedEntry {
+  id: string;
+  title: string;
+  format: 'text' | 'table';
+  characters: number;
+  updatedAt: string;
+}
+
+export interface PreparedDocument extends Omit<PreparedEntry, 'characters'> {
+  content: string;
+  revision: number;
 }
 
 export interface Library {
@@ -452,6 +467,7 @@ export interface Reschedules {
 }
 
 export interface Attention {
+  toCheck: number;
   messages: number;
   urgent: number;
   needNewTime: number;

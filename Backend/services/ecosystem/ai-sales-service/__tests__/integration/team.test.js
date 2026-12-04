@@ -150,6 +150,49 @@ describe('a business joins', () => {
     });
 });
 
+describe('information prepared during a visit', () => {
+    const fees = { title: 'Fees', format: 'text', content: '# Fees\n\nA check-up costs 500 rupees.' };
+    let business;
+    let url;
+
+    beforeAll(async () => {
+        business = (await ravi.post('/sales/customers', dentist({ businessName: 'Prepared Dental', contactPhone: '98111 22233' }))).body.data;
+        url = `/sales/customers/${business.id}/documents`;
+    });
+
+    test('only the salesperson handling the business can read or change it', async () => {
+        const made = (await ravi.post(url, fees)).body.data;
+        expect(made).toMatchObject({ title: 'Fees', revision: 1 });
+        expect((await meena.get(url)).status).toBe(404);
+        expect((await meena.get(`${url}/${made.id}`)).status).toBe(404);
+        expect((await as('stranger').get(url)).status).toBe(403);
+        expect((await ravi.put(`${url}/${made.id}`, { ...fees, revision: 7 })).status).toBe(409);
+        expect((await ravi.put(`${url}/${made.id}`, { ...fees, title: 'Our fees', revision: 1 })).body.data.revision).toBe(2);
+        const spare = (await ravi.post(url, { ...fees, title: 'Spare' })).body.data;
+        expect((await ravi.post(`${url}/${spare.id}/remove`)).status).toBe(200);
+        expect((await ravi.get(url)).body.data.map((d) => d.title)).toEqual(['Our fees']);
+        expect((await ravi.post(url, { title: 'Empty', format: 'table', content: 'Treatment,Fee' })).status).toBe(400);
+    });
+
+    test('it moves to the business when it joins, switched off until the business has read it', async () => {
+        const link = (await ravi.post(`/sales/customers/${business.id}/invitation`)).body.data;
+        const { workspaceId } = (await join('prepared-owner', link.token)).body.data;
+        const owner = as('prepared-owner');
+        const library = (await owner.get(`/workspaces/${workspaceId}/knowledge`)).body.data;
+        expect(library.documents).toEqual([expect.objectContaining({ title: 'Our fees', inUse: false, toCheck: true })]);
+        expect((await owner.get(`/workspaces/${workspaceId}/knowledge/search?q=check-up`)).body.data.passages).toEqual([]);
+        expect((await owner.get(`/workspaces/${workspaceId}/attention`)).body.data.toCheck).toBe(1);
+
+        const [{ id }] = library.documents;
+        expect((await owner.post(`/workspaces/${workspaceId}/knowledge/${id}/use`, { inUse: true })).body.data.toCheck).toBe(false);
+        expect((await owner.get(`/workspaces/${workspaceId}/knowledge/search?q=check-up`)).body.data.passages).toHaveLength(1);
+
+        expect((await ravi.get(url)).body.data).toEqual([]);
+        expect((await ravi.post(url, fees)).status).toBe(409);
+        expect((await ravi.get(`/workspaces/${workspaceId}/knowledge`)).status).toBe(404);
+    });
+});
+
 describe('an owner invites their staff', () => {
     let owner;
     let workspaceId;

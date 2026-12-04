@@ -11,6 +11,10 @@ const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`;
 export function NeedsYou({ attention }: { attention: Attention }) {
   const { path } = useWorkspace();
   const items = [
+    attention.toCheck > 0 && {
+      href: `${path}/knowledge`,
+      text: `${attention.toCheck} ${attention.toCheck === 1 ? 'document prepared at sign-up needs' : 'documents prepared at sign-up need'} your reading`,
+    },
     attention.urgent > 0 && { href: `${path}/messages`, text: `${attention.urgent} urgent ${attention.urgent === 1 ? 'message is' : 'messages are'} waiting` },
     attention.messages > attention.urgent && { href: `${path}/messages`, text: `${attention.messages - attention.urgent} other ${attention.messages - attention.urgent === 1 ? 'message is' : 'messages are'} waiting` },
     attention.needNewTime > 0 && {

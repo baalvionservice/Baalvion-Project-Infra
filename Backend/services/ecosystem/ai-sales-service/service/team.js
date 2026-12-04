@@ -259,4 +259,4 @@ const people = {
     }),
 };
 
-module.exports = { find, options, customers, demo, people };
+module.exports = { load, find, options, customers, demo, people };

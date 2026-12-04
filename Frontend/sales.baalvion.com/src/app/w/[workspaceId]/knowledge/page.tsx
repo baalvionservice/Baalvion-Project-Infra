@@ -3,13 +3,15 @@
 import { useCallback, useState } from 'react';
 import { Loading } from '@/components/gate';
 import { Ask } from '@/components/knowledge/ask';
-import { CLINIC_OUTLINE, Editor, type Draft } from '@/components/knowledge/editor';
+import { CLINIC_OUTLINE, Editor, type Draft as Written, type Fields } from '@/components/knowledge/editor';
 import { Button, Empty, Notice, PageHeader, Panel } from '@/components/ui';
 import { api } from '@/lib/api';
 import { formatDay } from '@/lib/text';
 import type { KnowledgeDocument, KnowledgeEntry, Library } from '@/lib/types';
 import { useAction, useLoad } from '@/lib/useLoad';
 import { useWorkspace } from '@/lib/workspace';
+
+type Draft = Written & { inUse: boolean };
 
 const NEW: Draft = { title: '', format: 'text', content: '', inUse: true };
 
@@ -30,7 +32,7 @@ function Row({ entry, onEdit, onChanged }: { entry: KnowledgeEntry; onEdit: (dra
         <div className="min-w-0">
           <p className="name break-words">{entry.title}</p>
           <p className="text-[12.5px] text-muted">
-            {entry.inUse ? 'In use' : <span className="text-warn">Switched off</span>}
+            {entry.inUse ? 'In use' : <span className="text-warn">{entry.toCheck ? 'Added at sign-up: read it, then switch it on' : 'Switched off'}</span>}
             {` · ${entry.format === 'table' ? 'Table' : 'Text'} · changed ${formatDay(entry.updatedAt, workspace.timezone)}`}
           </p>
         </div>
@@ -64,6 +66,12 @@ export default function Knowledge() {
   const { data, error, reload } = useLoad(useCallback(() => api<Library>(`${base}/knowledge`), [base]));
   const [draft, setDraft] = useState<Draft | null>(null);
 
+  async function save(fields: Fields) {
+    await api(`${base}/knowledge${draft!.id ? `/${draft!.id}` : ''}`, { method: draft!.id ? 'PUT' : 'POST', body: { ...fields, inUse: draft!.inUse } });
+    setDraft(null);
+    await reload();
+  }
+
   return (
     <>
       <PageHeader title="What your assistant knows" note="Timings, fees, directions and answers, in your own words. The assistant is told to say it does not know rather than guess." />
@@ -84,7 +92,12 @@ export default function Knowledge() {
               </div>
             )}
           </Panel>
-          {draft && <Editor key={`${draft.id ?? 'new'}-${draft.revision ?? draft.title}`} draft={draft} onClose={() => setDraft(null)} onSaved={async () => { setDraft(null); await reload(); }} />}
+          {draft && (
+            <Editor
+              key={`${draft.id ?? 'new'}-${draft.revision ?? draft.title}`} draft={draft} save={save} onClose={() => setDraft(null)}
+              heading={draft.id ? `Change “${draft.title}”` : 'Add to the library'}
+            />
+          )}
           {/* A new key clears earlier results, which may quote text that has since changed. */}
           {data.documents.length > 0 && <Ask key={data.documents.map((d) => `${d.id}${d.updatedAt}${d.inUse}`).join()} />}
         </div>
