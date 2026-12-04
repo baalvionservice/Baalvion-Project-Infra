@@ -428,6 +428,15 @@ export interface CallMessage {
   urgent: boolean;
   takenAt: string;
   doneAt: string | null;
+  alert: 'waiting' | 'sent' | 'failed' | null;
+}
+
+export interface AlertSettings {
+  sending: boolean;
+  isDemo: boolean;
+  count: number;
+  emails: string[];
+  remindAfterMinutes: number;
 }
 
 export interface MessageBox {

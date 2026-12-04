@@ -6,7 +6,8 @@ metadata:
     AI sales and operations platform (working name). Owns customer workspaces, lead intake
     from CSV, duplicate handling, append-only consent records, lead stages, do-not-contact
     lists and the outreach queue. Identity stays with auth-service: the schema holds no
-    credential. It dials and sends nothing yet.
+    credential. Phone calls and urgent-message emails (Amazon SES) are switched off until
+    configured.
   domain: ecosystem
   division: ai
   context: ai-sales

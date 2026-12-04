@@ -9,6 +9,7 @@ const { lockWorkspace } = require('./lock');
 const appointments = require('./appointments');
 const knowledge = require('./knowledge');
 const suppressions = require('./suppressions');
+const alerts = require('./alerts');
 const leads = require('./leads');
 const audit = require('./audit');
 
@@ -154,13 +155,16 @@ const HANDLERS = {
     },
 
     async take_message({ client, workspace, call, now }, { message, name = '', urgent = false }) {
-        await client.query(
+        const { rows: [saved] } = await client.query(
             `INSERT INTO call_messages (tenant_id, call_id, person_name, phone_e164, body, urgent, created_at)
-             VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+             VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
             [workspace.id, call.id, name, call.phone, message, urgent, now],
         );
+        const emailing = urgent && await alerts.queue(client, workspace, saved.id, now);
         return {
-            text: 'The message is saved where the staff will see it. Nobody is alerted at this moment, so do not promise how soon they will call.',
+            text: emailing
+                ? 'The message is saved and an email alert to the staff is being sent. Do not say they have read it, and do not promise how soon they will call.'
+                : 'The message is saved where the staff will see it. Nobody is alerted at this moment, so do not promise how soon they will call.',
             summary: `${urgent ? 'Urgent message' : 'Message'}${name ? ` from ${name}` : ''}`,
         };
     },

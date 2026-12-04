@@ -31,6 +31,7 @@
   },
   "dependencies": {
     "@baalvion/auth-node": "workspace:*",
+    "@baalvion/email": "workspace:*",
     "@baalvion/graceful-shutdown": "workspace:*",
     "@baalvion/telemetry": "workspace:*",
     "cors": "^2.8.6",

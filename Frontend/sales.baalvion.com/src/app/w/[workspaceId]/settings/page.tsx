@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import { InviteLink } from '@/components/inviteLink';
+import { UrgentEmails } from '@/components/urgentEmails';
 import { UsageFacts } from '@/components/usage';
 import { Button, Field, Notice, PageHeader, Panel } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -188,6 +189,7 @@ export default function Settings() {
     <>
       <PageHeader title="Settings" note={<>Your account ID: <span className="break-all font-mono">{userId}</span></>} />
       <div className="space-y-6">
+        {workspace.role === 'owner' && <UrgentEmails />}
         <ContactRules />
         {workspace.role === 'owner' && !workspace.isDemo && <YourPlan />}
         {workspace.role === 'owner' && !workspace.isDemo && <Invitations />}

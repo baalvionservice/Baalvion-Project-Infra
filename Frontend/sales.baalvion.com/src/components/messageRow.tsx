@@ -9,6 +9,8 @@ import type { CallMessage } from '@/lib/types';
 import { useAction } from '@/lib/useLoad';
 import { useWorkspace } from '@/lib/workspace';
 
+const ALERTS = { waiting: 'Email alert on its way', sent: 'Emailed to staff', failed: 'Email alert could not be sent' };
+
 export function MessageRow({ message, onChanged }: { message: CallMessage; onChanged: () => Promise<void> }) {
   const { workspace, base, path } = useWorkspace();
   const { busy, error, run } = useAction();
@@ -32,6 +34,7 @@ export function MessageRow({ message, onChanged }: { message: CallMessage; onCha
             {formatWhen(message.takenAt, workspace.timezone)}
             {message.phone && <> · <a href={`tel:${message.phone}`} className="underline underline-offset-2">{message.phone}</a></>}
             {' · '}<Link href={`${path}/records/${message.callId}`} className="underline underline-offset-2">The call</Link>
+            {message.alert && <> · <span className={cx(message.alert === 'failed' && 'font-medium text-danger')}>{ALERTS[message.alert]}</span></>}
           </p>
         </div>
         <Button busy={busy} tone={done ? 'plain' : 'primary'} onClick={() => void mark()}>{done ? 'Open again' : 'Done'}</Button>

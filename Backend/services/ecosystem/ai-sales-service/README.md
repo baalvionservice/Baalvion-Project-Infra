@@ -22,6 +22,8 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
 - Actions during a call (look up, free times, book, move, cancel, message, stop calling) and a message list
 - Calls to people whose appointment has to change, when the business asks for them
 - A daily report: calls, bookings, messages, unanswered questions and who comes next
+- Emails to a business about urgent messages, switched off until configured. **Tested only with a
+  pretend mail sender; no real email has been sent**
 - Information a salesperson writes down during a visit, moved into the business's library when it joins,
   switched off until the business has read it
 - For Baalvion staff: each business’s sector, set-up and activity, as counts only (`/platform/activity`)
@@ -29,8 +31,8 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
   **Tested only against stand-ins; no real call has been made**
 
 The team screen is `Frontend/sales.baalvion.com`. Not built yet: AI calling.
-Nothing is dialled unless voice calling is configured and switched on (see below). Nothing sends
-messages.
+Nothing is dialled unless voice calling is configured and switched on (see below). The only thing
+sent to anyone is the urgent-message email, which is off by default.
 
 ## Run it locally
 
@@ -90,6 +92,7 @@ pnpm --filter ai-sales-service run test:integration # needs the compose Postgres
 | GET, POST | `/platform/overview`, `/platform/plans`, `/platform/plans/:id/retire` | platform staff |
 | GET, POST | `/platform/accounts/:id`, `/subscriptions`, `/subscriptions/:sid/payments`, `/cancel` | platform staff |
 | GET | `/platform/voice/accounts/:id` | platform staff |
+| GET, PUT | `/workspaces/:id/alerts` | members read; owner sets the addresses |
 
 Requests are limited to `RATE_LIMIT_MAX` a minute per signed-in person. Failed requests are also
 limited by address.
@@ -260,8 +263,25 @@ published message format and has been tested only against `testing/standins.js`.
 - Appointments can be seen or changed only under the number on the call. Caller numbers can be faked,
   so treat that as weak proof of identity.
 - Limits per call: 60 actions, 3 bookings. A number can hold 6 coming appointments.
-- There is no live transfer. A request for a person becomes a message, and **nobody is alerted**; staff
-  see it on the Messages page.
+- There is no live transfer. A request for a person becomes a message on the Messages page. Only
+  urgent ones are emailed, and only when alerts are switched on (below).
+
+## Urgent message emails
+
+An owner gives up to three addresses in Settings. When the assistant takes a message marked urgent,
+a round every 20 seconds (`service/alerts.js`) emails them through `@baalvion/email` (Amazon SES).
+
+- Off unless `ALERT_EMAILS_ENABLED=true` and the SES account is configured (see `.env.example`).
+  While off, nothing is queued, the assistant tells the caller nobody is alerted, and the screens say so.
+- The email names only the business and links to the Messages page. It never carries the caller's
+  name, number or words.
+- One reminder after 30 minutes if the message is not marked done. One email covers everything due,
+  and emails to one business are at least 10 minutes apart.
+- Passing faults are retried (2, 4, 8 minutes); after four tries, or 24 hours, it is shown as not sent.
+  A sender that stops half way can cause one repeat email.
+- Sample accounts send nothing.
+- Addresses are not confirmed by their owners, so a mistyped one receives these emails.
+- SMS and WhatsApp alerts are not built.
 
 ## Calls about a changed appointment
 
@@ -284,7 +304,7 @@ appointment, never the reason the day was closed.
 
 `/workspaces/:id/report?day=` counts one day on the workspace's clock from stored calls, appointments and
 assistant actions, with questions the library could not answer over the last 7 days, the next day's
-bookings and what still needs a person. Nothing is estimated, and nothing is emailed or messaged.
+bookings and what still needs a person. Nothing is estimated, and the report is not emailed.
 
 ## Costs
 
