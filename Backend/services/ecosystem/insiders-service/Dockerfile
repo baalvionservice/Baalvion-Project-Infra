@@ -33,7 +33,8 @@ RUN pnpm -r --filter "./Backend/packages/*" run build
 RUN pnpm deploy --filter=insiders-service --prod /out
 
 FROM node:26.13-alpine AS final
-RUN apk add --no-cache dumb-init \
+# curl: the import scripts in scripts/ download the SEC Form D datasets with it.
+RUN apk add --no-cache dumb-init curl \
     && addgroup -S app && adduser -S app -G app
 ENV NODE_ENV=production
 WORKDIR /app

@@ -42,7 +42,12 @@ function fetchQuarter(qtr) {
         try {
             execFileSync('curl', ['-sSf', '-A', UA, '--max-time', '240', '-o', zip, `${BASE}/${p}/${qtr}_d.zip`], { stdio: 'pipe' });
             if (fs.statSync(zip).size > 100_000) { got = true; break; }
-        } catch { /* try the next path */ }
+        } catch (err) {
+            // A missing curl must stop the run: treating it as "not published" made a whole
+            // ingest silently load nothing.
+            if (err && err.code === 'ENOENT') throw new Error('curl is not installed; the SEC download cannot run');
+            /* otherwise try the next path */
+        }
     }
     if (!got) return null;
     fs.mkdirSync(dir, { recursive: true });
