@@ -2,101 +2,130 @@
 
 /**
  * @file trade-ops/_components/hs-panel.tsx
- * @description HS classification tab — AI product→HS-code suggestion with confidence, controls
- * flags, and duty estimation for the destination market.
+ * @description HS classification tab. Searches the full HS 2022 list (the trade app's own
+ * /api/hs/search) by product words or by code and shows each match with its heading and
+ * chapter. It shows no duty figures: those will come only from published tariff data.
  */
 import { useState } from 'react';
+import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
-import { Loader2, Sparkles } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import { useHsSuggest, errorMessage, type Shipment, type HsSuggestionReport } from '@/api';
+import { Loader2, Search } from 'lucide-react';
+import { fetchLocalApi } from '@/lib/local-api-client';
+import type { Shipment } from '@/api';
+import type { HsMatch } from '@/server/hs/hs-search';
 
-export function HsPanel({ shipment }: { shipment: Shipment | undefined }) {
-  const { toast } = useToast();
-  const suggest = useHsSuggest();
+interface SearchResult {
+  query: string;
+  version: string;
+  matches: HsMatch[];
+}
+
+async function searchCodes(q: string): Promise<SearchResult> {
+  const res = await fetchLocalApi(`/api/hs/search?q=${encodeURIComponent(q)}&limit=8`);
+  const payload = await res.json().catch(() => null);
+  if (!res.ok || !payload?.data) {
+    const msg = payload?.error?.message ?? payload?.error ?? `Search failed (${res.status}).`;
+    throw new Error(typeof msg === 'string' ? msg : `Search failed (${res.status}).`);
+  }
+  return payload.data as SearchResult;
+}
+
+// The shipment is passed for future use (pre-filling from its goods); search does not need it.
+export function HsPanel(_props: { shipment: Shipment | undefined }) {
   const [product, setProduct] = useState('');
-  const [report, setReport] = useState<HsSuggestionReport | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<SearchResult | null>(null);
 
   async function run() {
-    if (product.trim().length < 3) return;
+    const q = product.trim();
+    if (q.length < 2) return;
+    setLoading(true);
+    setError(null);
     try {
-      const res = await suggest.mutateAsync({
-        product_description: product.trim(),
-        destination_country: shipment?.destination ?? undefined,
-        origin_country: shipment?.origin ?? undefined,
-      });
-      setReport(res.suggestion_report);
+      setResult(await searchCodes(q));
     } catch (err) {
-      toast({ title: 'Suggestion failed', description: errorMessage(err), variant: 'destructive' });
+      setResult(null);
+      setError(err instanceof Error ? err.message : 'Search failed. Try again.');
+    } finally {
+      setLoading(false);
     }
   }
 
-  const candidates = report?.candidates ?? [];
-  const recommended = report?.recommended ?? null;
+  const matches = result?.matches ?? [];
 
   return (
     <div className="grid gap-4">
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">HS Code Classification</CardTitle>
-          <CardDescription>Describe the goods to get ranked HS-code candidates and an estimated duty for the destination.</CardDescription>
+          <CardTitle className="text-base">HS code</CardTitle>
+          <CardDescription>
+            Describe the goods (material and use work best) or type a code. Results come from the full HS 2022 list;
+            the first six digits are the same in every country. Confirm the code with your customs broker before you
+            file.
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="space-y-1.5">
-            <Label className="text-xs">Product description</Label>
+            <Label htmlFor="hs-product" className="text-xs">
+              Product or code
+            </Label>
             <div className="flex gap-2">
               <Input
+                id="hs-product"
                 value={product}
                 onChange={(e) => setProduct(e.target.value)}
-                placeholder="e.g. roasted arabica coffee beans, not decaffeinated"
-                onKeyDown={(e) => { if (e.key === 'Enter') void run(); }}
+                placeholder="e.g. roasted coffee, not decaffeinated, or 0901.21"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') void run();
+                }}
               />
-              <Button onClick={run} disabled={suggest.isPending || product.trim().length < 3}>
-                {suggest.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                Suggest
+              <Button onClick={run} disabled={loading || product.trim().length < 2}>
+                {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
+                Search
               </Button>
             </div>
           </div>
-          {recommended && (
-            <div className="rounded-lg border border-primary/40 bg-primary/5 p-3">
-              <p className="text-xs uppercase tracking-widest text-muted-foreground">Recommended</p>
-              <p className="font-mono text-lg font-bold">{recommended.hs_code}</p>
-              <p className="text-sm">{recommended.description}</p>
-              {report?.duty && (
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Est. duty {report.duty.effective_rate ?? report.duty.base_rate ?? '—'}%
-                  {report.duty.calculated_duty != null ? ` · ${report.duty.calculated_duty} ${report.duty.currency ?? ''}` : ''}
-                </p>
-              )}
-            </div>
+          {error && <p className="text-sm text-destructive">{error}</p>}
+          {result && matches.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              No code matched those words. Try the material and use, for example &quot;cotton knitted t-shirts&quot;.
+            </p>
           )}
         </CardContent>
       </Card>
 
-      {candidates.length > 0 && (
+      {matches.length > 0 && (
         <Card>
-          <CardHeader><CardTitle className="text-base">Candidates</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle className="text-base">Possible codes</CardTitle>
+            <CardDescription>
+              Best match first. Duty rates are not shown yet: they will appear once official rates are loaded.
+            </CardDescription>
+          </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow><TableHead>HS Code</TableHead><TableHead>Description</TableHead><TableHead>Method</TableHead><TableHead>Confidence</TableHead></TableRow>
-              </TableHeader>
-              <TableBody>
-                {candidates.map((c, i) => (
-                  <TableRow key={`${c.hs_code}-${i}`}>
-                    <TableCell className="font-mono text-xs font-medium">{c.hs_code}</TableCell>
-                    <TableCell className="text-xs">{c.description}</TableCell>
-                    <TableCell className="text-xs">{c.method ?? '—'}</TableCell>
-                    <TableCell>{c.confidence != null ? <Badge variant="outline">{c.confidence}%</Badge> : '—'}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <ul className="divide-y rounded-md border">
+              {matches.map((m, i) => (
+                <li key={m.code} className={`p-3 text-sm ${i === 0 ? 'bg-primary/5' : ''}`}>
+                  <p>
+                    <span className="font-mono font-semibold">{m.display}</span> {m.description}
+                  </p>
+                  <p className="mt-1 line-clamp-2 text-xs text-muted-foreground" title={`Chapter ${m.chapter.code}: ${m.chapter.description} · Heading ${m.heading.code}: ${m.heading.description}`}>
+                    Chapter {m.chapter.code}: {m.chapter.description} · Heading {m.heading.code}: {m.heading.description}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs text-muted-foreground">
+              To check restrictions, sanctions and trade agreements for this product and route, use{' '}
+              <Link href="/one-search" className="text-primary hover:underline">
+                One Search
+              </Link>
+              .
+            </p>
           </CardContent>
         </Card>
       )}
