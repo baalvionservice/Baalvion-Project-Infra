@@ -9,6 +9,7 @@ const { findPage } = require('../utils/page');
 const audit = require('../service/audit');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
+const definedOnly = require('../utils/defined');
 const { TRANSITIONS, nextStatuses } = require('../service/creatorLifecycle');
 const { isCountry, isTimeZone, canonicalLanguage } = require('../service/regions');
 const { teamCondition } = require('../service/regionTeams');
@@ -88,15 +89,14 @@ exports.saveMine = async (req, res, next) => {
         const parsed = profileSchema.safeParse(req.body);
         if (!parsed.success) return next(invalid(parsed));
         const account = await accountOf(req, parsed.data.email);
-        parsed.data.email = account.email;
         // A field the form did not send is left as it is, so an older page cannot wipe newer settings.
-        for (const key of Object.keys(parsed.data)) if (parsed.data[key] === undefined) delete parsed.data[key];
+        const fields = { ...definedOnly(parsed.data), email: account.email };
         let row = (await mine(req)) || (await claim(req, account));
         // A different channel is a different claim: an approved creator is checked again.
-        const recheck = row && !['applied', 'screening', 'archived'].includes(row.status) && parsed.data.channel_url !== row.channel_url;
-        if (row) await row.update({ ...parsed.data, user_id: String(req.auth.userId), ...(recheck ? { status: 'screening' } : {}) });
+        const recheck = row && !['applied', 'screening', 'archived'].includes(row.status) && fields.channel_url !== row.channel_url;
+        if (row) await row.update({ ...fields, user_id: String(req.auth.userId), ...(recheck ? { status: 'screening' } : {}) });
         else {
-            row = await db.MediaCreator.create({ ...parsed.data, user_id: String(req.auth.userId) });
+            row = await db.MediaCreator.create({ ...fields, user_id: String(req.auth.userId) });
             await teamNotice('creator waiting for approval');
         }
         return sendSuccess(req, res, own(row));
@@ -190,8 +190,8 @@ exports.update = async (req, res, next) => {
         if (!parsed.success) return next(invalid(parsed));
         const row = await db.MediaCreator.findByPk(Number(req.params.id) || 0);
         if (!row) return next(new AppError('NOT_FOUND', 'Creator not found', 404));
-        const { note, ...changes } = parsed.data;
-        for (const key of Object.keys(changes)) if (changes[key] === undefined) delete changes[key];
+        const { note, ...sent } = parsed.data;
+        const changes = definedOnly(sent);
         if (changes.status && !nextStatuses(row.status).includes(changes.status)) {
             return next(new AppError('CONFLICT', `A ${row.status} creator cannot move to ${changes.status}`, 409));
         }

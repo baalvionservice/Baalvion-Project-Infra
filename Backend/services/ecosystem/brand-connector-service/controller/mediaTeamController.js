@@ -9,6 +9,7 @@ const { sendingEnabled } = require('../service/mailer');
 const { findPage } = require('../utils/page');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
+const definedOnly = require('../utils/defined');
 const { handler, invalid, notFound, idOf } = require('../utils/handler');
 
 const parse = (schema, value) => {
@@ -78,8 +79,7 @@ exports.createTeam = handler(async (req, res) => {
 });
 
 exports.updateTeam = handler(async (req, res) => {
-    const data = parse(teamSchema.partial(), req.body);
-    for (const key of Object.keys(data)) if (data[key] === undefined) delete data[key];
+    const data = definedOnly(parse(teamSchema.partial(), req.body));
     const row = await db.sequelize.transaction(async (t) => {
         await lockTeams(t);
         const team = await db.MediaTeam.findByPk(idOf(req), { transaction: t });
@@ -189,8 +189,7 @@ exports.createAnnouncement = handler(async (req, res) => {
 });
 
 exports.updateAnnouncement = handler(async (req, res) => {
-    const data = parse(announcementSchema.partial(), req.body);
-    for (const key of Object.keys(data)) if (data[key] === undefined) delete data[key];
+    const data = definedOnly(parse(announcementSchema.partial(), req.body));
     const row = await db.sequelize.transaction(async (t) => {
         const draft = await db.MediaAnnouncement.findByPk(idOf(req), { transaction: t, lock: t.LOCK.UPDATE });
         if (!draft) throw notFound('Announcement');

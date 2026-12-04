@@ -178,3 +178,14 @@ test('an announcement subject must be a single line', async () => {
     const { error } = await run(teamsCtl.createAnnouncement, { method: 'POST', auth: { userId: '1' }, body: { subject: 'Hello\r\nBcc: someone@example.com', body: 'A message long enough.' } });
     assert.strictEqual(error.statusCode, 400);
 });
+
+test('definedOnly drops left-out fields without touching the input or the prototype', () => {
+    const definedOnly = require('../utils/defined');
+    const input = JSON.parse('{"a":1,"b":null,"__proto__":{"polluted":true}}');
+    input.c = undefined;
+    const out = definedOnly(input);
+    assert.deepEqual(Object.keys(out).sort(), ['__proto__', 'a', 'b'].sort());
+    assert.equal(out.c, undefined);
+    assert.equal({}.polluted, undefined);
+    assert.ok('c' in input);
+});
