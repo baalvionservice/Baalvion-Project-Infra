@@ -7,7 +7,7 @@
 import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import { resetDatabase, seedOrganization, disconnect } from '../test/db';
 import { tradeService } from '../services/trade-service';
-import { withTenant } from '../db/prisma';
+import { prisma, withTenant, TENANT_ROLE } from '../db/prisma';
 import { signIdentity } from '../http/identity';
 import { GET as getTrade } from '@/app/api/trades/[id]/route';
 import { GET as listTrades } from '@/app/api/trades/route';
@@ -82,5 +82,25 @@ describe('multi-tenant isolation (CR-2/CR-3/CR-7)', () => {
         tx.tradeTransaction.updateMany({ where: { id: tradeA.id }, data: { reference: 'HIJACKED' } }),
       ),
     ).resolves.toMatchObject({ count: 0 });
+  });
+
+  it('db layer: tenant work runs as a role that cannot bypass RLS, even from a superuser connection', async () => {
+    // The connection may log in as a superuser (the local test database does), and a
+    // superuser bypasses RLS on its own. Isolation therefore depends on withTenant
+    // switching to a restricted role; this pins down that it does.
+
+    const [inner] = await withTenant(orgA, (tx) =>
+      tx.$queryRaw<{ who: string; rolsuper: boolean; rolbypassrls: boolean; tenant: string }[]>`
+        SELECT current_user AS who, r.rolsuper, r.rolbypassrls, current_setting('app.current_tenant', true) AS tenant
+        FROM pg_roles r WHERE r.rolname = current_user`,
+    );
+    expect(inner).toEqual({ who: TENANT_ROLE, rolsuper: false, rolbypassrls: false, tenant: orgA });
+  });
+
+  it('db layer: the tenant role and setting do not leak onto the next query on the pool', async () => {
+    await withTenant(orgA, (tx) => tx.tradeTransaction.count());
+    const [after] = await prisma.$queryRaw<{ who: string; tenant: string | null }[]>`SELECT current_user AS who, current_setting('app.current_tenant', true) AS tenant`;
+    expect(after.who).not.toBe(TENANT_ROLE);
+    expect(after.tenant || null).toBeNull();
   });
 });

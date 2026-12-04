@@ -16,7 +16,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     'Answers about Baalvion Trade: what it is, who it is for, what works in the beta, pricing in rupees, HS codes, sanctions screening, customs brokers, data security and the API.',
   path: '/faq',
-  keywords: ['Baalvion Trade FAQ', 'what is Baalvion Trade', 'HS code meaning', 'export compliance questions', 'RoDTEP meaning', 'IEC meaning'],
+  keywords: ['Baalvion Trade FAQ', 'what is Baalvion Trade', 'HS code meaning', 'export compliance questions', 'landed cost meaning', 'Incoterms meaning'],
 });
 
 export default function FaqPage() {
@@ -44,7 +44,7 @@ export default function FaqPage() {
         ))}
 
         <Section id="glossary">
-          <SectionHeading eyebrow="Glossary" title="Export terms explained" lede="Words you will meet on an Indian export shipment, in one sentence each." />
+          <SectionHeading eyebrow="Glossary" title="Trade terms explained" lede="Words you will meet on an international shipment, in one sentence each. Country-specific terms are marked." />
           <dl className="grid gap-5 md:grid-cols-2">
             {GLOSSARY.map((g) => (
               <div key={g.question} className="rounded-2xl border border-white/10 bg-slate-900/50 p-6">

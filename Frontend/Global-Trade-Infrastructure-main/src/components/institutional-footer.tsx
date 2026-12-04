@@ -42,7 +42,7 @@ export function InstitutionalFooter() {
                     <div>
                         <h4 className="font-semibold text-foreground mb-4">Who it&apos;s for</h4>
                         <ul className="space-y-2 text-sm">
-                            <li><Link href={PATHS.EXPORTERS} className="hover:text-foreground">Exporters</Link></li>
+                            <li><Link href={PATHS.EXPORTERS} className="hover:text-foreground">Exporters and importers</Link></li>
                             <li><Link href={PATHS.CUSTOMS_BROKERS} className="hover:text-foreground">Customs brokers and forwarders</Link></li>
                             <li><Link href={PATHS.DEVELOPERS} className="hover:text-foreground">Developers (API)</Link></li>
                         </ul>
@@ -80,7 +80,7 @@ export function InstitutionalFooter() {
                         <p>{year ? copyrightLine(year) : ''}</p>
                         <p className='mt-1 text-xs'>{formatAddress(OPERATING_ADDRESS)} · +91 89512 84770 · support@baalvion.com · CIN {CIN} · GSTIN 21AANCB3490M1ZF</p>
                     </div>
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
                         <Link href={PATHS.PRIVACY_POLICY} className="hover:text-foreground">Privacy Policy</Link>
                         <Link href={PATHS.TERMS_OF_USE} className="hover:text-foreground">Terms of Use</Link>
                         <Link href={PATHS.REFUND_POLICY} className="hover:text-foreground">Refunds</Link>
