@@ -4,12 +4,10 @@ import { useCallback, useState } from 'react';
 import { Button, Field, Notice, PageHeader, Panel } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { fromClock, toClock } from '@/lib/text';
+import { DAYS, fromClock, toClock } from '@/lib/text';
 import type { Member, Project } from '@/lib/types';
 import { useAction, useLoad } from '@/lib/useLoad';
 import { useWorkspace } from '@/lib/workspace';
-
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 function ContactRules() {
   const { workspace, base, reload } = useWorkspace();

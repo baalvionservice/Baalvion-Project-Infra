@@ -1,4 +1,4 @@
-import type { Channel, ComplianceStatus, ScriptLanguage, Stage, UseCase } from './types';
+import type { AgentStatus, Channel, ComplianceStatus, Direction, ScriptLanguage, Stage, UseCase } from './types';
 
 export const PRODUCT = 'Baalvion Sales';
 
@@ -90,6 +90,15 @@ export const DECIDED_LABEL: Record<string, string> = {
   lift_suspension: 'Suspension lifted',
 };
 
+export const AGENT_STATUS_LABEL: Record<AgentStatus, string> = {
+  draft: 'Draft',
+  published: 'Published',
+  changed: 'Published, with newer changes',
+  archived: 'Archived',
+};
+
+export const DIRECTION_LABEL: Record<Direction, string> = { outbound: 'Makes calls', inbound: 'Answers calls', both: 'Makes and answers calls' };
+
 export const COMPONENT_LABEL: Record<string, string> = {
   telephony: 'Telephony',
   voice_agent: 'Voice agent',
@@ -156,6 +165,8 @@ export function stageReason(reason: string): string {
   if (blocked) return blocked[1]!.split(', ').map((b) => BLOCKER_LABEL[b] ?? b).join('; ');
   return reason.charAt(0).toUpperCase() + reason.slice(1);
 }
+
+export const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export const toClock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
 

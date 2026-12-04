@@ -224,3 +224,54 @@ export interface Quote {
   timesTarget: string;
   warnings: string[];
 }
+
+export type AgentStatus = 'draft' | 'published' | 'changed' | 'archived';
+export type Direction = 'inbound' | 'outbound' | 'both';
+
+export interface AgentTemplate {
+  id: string;
+  label: string;
+  summary: string;
+}
+
+export interface AgentSummary {
+  id: string;
+  name: string;
+  template: string;
+  useCase: UseCase;
+  direction: Direction;
+  languages: ScriptLanguage[];
+  status: AgentStatus;
+  publishedVersion: number | null;
+  updatedAt: string;
+}
+
+export interface AgentConfig {
+  useCase: UseCase;
+  direction: Direction;
+  languages: ScriptLanguage[];
+  greetings: Partial<Record<ScriptLanguage, string>>;
+  voiceStyle: string;
+  personality: string;
+  businessInfo: string;
+  products: { name: string; details: string; price: string }[];
+  instructions: string;
+  faqs: { question: string; answer: string }[];
+  objections: { objection: string; response: string }[];
+  qualification: { question: string; required: boolean }[];
+  bookingRules: string;
+  escalationRules: string;
+  transferNumber: string;
+  hours: { startMinute: number; endMinute: number; days: number[] };
+  afterHoursMessage: string;
+  restrictions: string[];
+}
+
+export interface Agent extends AgentSummary {
+  revision: number;
+  config: AgentConfig;
+  missing: string[];
+  brief: string;
+  useCaseApproved: boolean;
+  versions: { version: number; name: string; publishedAt: string }[];
+}
