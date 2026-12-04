@@ -134,6 +134,7 @@ router.route('/marketplace/channel/leaderboard').get(marketplace.adminLeaderboar
 router.route('/marketplace/channel/revenue').get(marketplace.adminChannelRevenue);
 
 router.route('/dashboard').get(adminController.dashboard);
+router.route('/sales').get(adminController.salesReport);
 router.route('/tenants').get(adminController.listTenants);
 router.route('/tenants/:orgId').get(adminController.getTenant);
 router.route('/tenants/:orgId/suspend').put(adminController.suspendTenant);
