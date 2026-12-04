@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Button, Field, Notice, Panel } from '@/components/ui';
+import { ACCEPTED, FileProblem, readDocument } from '@/lib/readDocument';
 import type { Kind } from '@/lib/sector';
 import type { KnowledgeDocument } from '@/lib/types';
 import { useAction } from '@/lib/useLoad';
@@ -76,16 +77,26 @@ export function Editor({ draft, heading, save, onClose }: Props) {
   const [content, setContent] = useState(draft.content);
   const [format, setFormat] = useState(draft.format);
   const [fileProblem, setFileProblem] = useState('');
+  const [reading, setReading] = useState(false);
+  const [converted, setConverted] = useState(false);
 
   async function choose(file: File | undefined) {
     setFileProblem('');
+    setConverted(false);
     if (!file) return;
-    if (!/\.(txt|md|csv)$/i.test(file.name)) return setFileProblem('Only .txt, .md and .csv files can be read. For Word or PDF, copy the text and paste it below.');
-    const text = await file.text();
-    if (text.length > MAX) return setFileProblem('That file is too long. Split it into smaller files.');
-    setContent(text);
-    setFormat(/\.csv$/i.test(file.name) ? 'table' : 'text');
-    if (!title) setTitle(file.name.replace(/\.[^.]+$/, '').slice(0, 120));
+    setReading(true);
+    try {
+      const read = await readDocument(file);
+      if (read.text.length > MAX) throw new FileProblem('That file holds too much text. Split it into smaller files.');
+      setContent(read.text);
+      setFormat(read.format);
+      setConverted(read.converted);
+      if (!title) setTitle(file.name.replace(/\.[^.]+$/, '').slice(0, 120));
+    } catch (problem) {
+      setFileProblem(problem instanceof FileProblem ? problem.message : 'The file could not be opened. Try again.');
+    } finally {
+      setReading(false);
+    }
   }
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -96,8 +107,10 @@ export function Editor({ draft, heading, save, onClose }: Props) {
   return (
     <Panel title={heading} note="Do not put patients’ or customers’ names, numbers or records here.">
       <form onSubmit={submit} className="grid gap-4 p-5">
-        <Field label="Or bring a file" hint=".txt, .md or a .csv price list"><input type="file" accept=".txt,.md,.csv,text/plain,text/csv" onChange={(e) => void choose(e.target.files?.[0])} className="control py-1.5" /></Field>
+        <Field label="Or bring a file" hint="PDF, Word (.docx), .txt, .md or a .csv price list"><input type="file" accept={ACCEPTED} disabled={reading} onChange={(e) => void choose(e.target.files?.[0])} className="control py-1.5" /></Field>
+        {reading && <Notice>Reading the file…</Notice>}
         {fileProblem && <Notice tone="warn">{fileProblem}</Notice>}
+        {converted && <Notice tone="warn">Read the text below before saving. Columns, tables and Indian-language text can come out wrong, and pictures are left out.</Notice>}
         <Field label="Title"><input autoFocus required minLength={2} maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} className="control" /></Field>
         <Field
           label={format === 'table' ? 'Table' : 'Text'}
@@ -108,7 +121,7 @@ export function Editor({ draft, heading, save, onClose }: Props) {
         <label className="flex items-center gap-2"><input type="checkbox" checked={format === 'table'} onChange={(e) => setFormat(e.target.checked ? 'table' : 'text')} />This is a table with commas between columns</label>
         {error && <Notice tone="error">{error}</Notice>}
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" tone="primary" busy={busy}>Save</Button>
+          <Button type="submit" tone="primary" busy={busy} disabled={reading}>Save</Button>
           <Button onClick={onClose}>Close without saving</Button>
         </div>
       </form>
