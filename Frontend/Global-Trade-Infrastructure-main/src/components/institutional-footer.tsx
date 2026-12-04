@@ -80,7 +80,7 @@ export function InstitutionalFooter() {
                         <p>{year ? copyrightLine(year) : ''}</p>
                         <p className='mt-1 text-xs'>{formatAddress(OPERATING_ADDRESS)} · +91 89512 84770 · support@baalvion.com · CIN {CIN} · GSTIN 21AANCB3490M1ZF</p>
                     </div>
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
                         <Link href={PATHS.PRIVACY_POLICY} className="hover:text-foreground">Privacy Policy</Link>
                         <Link href={PATHS.TERMS_OF_USE} className="hover:text-foreground">Terms of Use</Link>
                         <Link href={PATHS.REFUND_POLICY} className="hover:text-foreground">Refunds</Link>

@@ -52,12 +52,12 @@ const navLinks = [
 export function InstitutionalHeader() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-white/5 bg-slate-950 bg-opacity-95 backdrop-blur-xl">
-      <div className="container flex h-20 max-w-screen-2xl items-center justify-between mx-auto px-6 md:px-12">
-        <Link href={PATHS.HOME || '/'} className="flex items-center gap-4 group">
-          <div className="p-1.5 bg-primary/5 border border-primary/20 transition-all group-hover:border-primary/50">
+      <div className="container flex h-20 max-w-screen-2xl items-center justify-between mx-auto px-4 sm:px-6 md:px-12">
+        <Link href={PATHS.HOME || '/'} className="flex min-w-0 items-center gap-2 sm:gap-4 group">
+          <div className="shrink-0 p-1.5 bg-primary/5 border border-primary/20 transition-all group-hover:border-primary/50">
              <BaalvionLogo className="h-8 w-8 text-primary" />
           </div>
-          <span className="font-black text-2xl uppercase tracking-tighter text-white">Baalvion <span className="text-primary">Trade</span></span>
+          <span className="whitespace-nowrap font-black text-lg sm:text-2xl uppercase tracking-tighter text-white">Baalvion <span className="text-primary">Trade</span></span>
         </Link>
         
         <nav className="hidden md:flex items-center gap-2 text-xs font-black uppercase tracking-[0.12em] text-slate-400">
@@ -86,11 +86,11 @@ export function InstitutionalHeader() {
           )}
         </nav>
 
-        <div className="flex items-center gap-6">
+        <div className="flex shrink-0 items-center gap-3 sm:gap-6">
           <Link href={PATHS.LOGIN} className="hidden min-[420px]:inline text-xs font-black uppercase tracking-[0.1em] text-slate-300 hover:text-primary transition-colors">
             Sign in
           </Link>
-          <Button size="lg" className="font-black h-11 px-6 md:h-12 md:px-8 bg-white text-slate-950 rounded-none shadow-2xl hover:bg-slate-200" asChild>
+          <Button size="lg" className="font-black h-10 px-4 sm:h-11 sm:px-6 md:h-12 md:px-8 bg-white text-slate-950 rounded-none shadow-2xl hover:bg-slate-200" asChild>
             <Link href={PATHS.GET_STARTED}>Get started</Link>
           </Button>
 

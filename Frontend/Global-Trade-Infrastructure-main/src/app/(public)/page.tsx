@@ -100,7 +100,7 @@ export default function HomePage() {
       <script {...jsonLdScriptProps(faqPageJsonLd(HOME_FAQ))} />
       <div className="flex flex-col bg-slate-950 text-slate-100">
         {/* HERO */}
-        <section className="relative px-4 md:px-10 pt-20 pb-24 md:pt-28 border-b border-white/5">
+        <section className="relative overflow-hidden px-4 md:px-10 pt-20 pb-24 md:pt-28 border-b border-white/5">
           <div className="aurora-bg"><span /><span /><span /></div>
           <div className="relative z-10 max-w-6xl mx-auto grid lg:grid-cols-12 gap-14 items-center">
             <div className="lg:col-span-7 space-y-7">
