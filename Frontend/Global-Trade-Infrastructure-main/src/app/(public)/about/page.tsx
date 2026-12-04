@@ -31,7 +31,7 @@ const PRINCIPLES = [
 
 const ROADMAP = [
   { when: 'Now (beta)', what: 'HS code search and classification, OFAC, UN and EU party screening, the shipment workspace with document storage, and free trade-data guides.' },
-  { when: 'Before full launch, early 2027', what: 'One-search trade answers, duty and landed-cost estimates, document generation and e-sign, live container tracking, alerts, company verification, a multi-client workspace for brokers and the public API.' },
+  { when: 'Before full launch, early 2027', what: 'Duty and landed-cost estimates, route document lists, document generation and e-sign, live container tracking, alerts, company verification, a multi-client workspace for brokers and the public API.' },
   { when: 'After launch', what: 'Trade finance with lending partners and country packs with local rules and incentives for more countries, starting from India, where the company is based.' },
 ];
 

@@ -11,7 +11,7 @@ import {
   Landmark, LockKeyhole, BarChart3, Database, Radio, Gavel, Scale, Siren, Server,
   Workflow, Cpu, RefreshCw, Ship, Building2, Radar, Boxes, GitBranch, FileCheck,
   Network, Eye, BadgeCheck, Users, Inbox, ClipboardCheck, Bell, Plug, LifeBuoy, Package,
-  MapPinned, Gauge, Thermometer, FileDown, CalendarDays, Anchor,
+  MapPinned, Gauge, Thermometer, FileDown, CalendarDays, Anchor, Search,
 } from 'lucide-react';
 
 export type RouteCategory =
@@ -65,6 +65,7 @@ export const CATEGORY_ORDER: { key: RouteCategory; label: string }[] = [
 export const ROUTE_REGISTRY: RouteMetadata[] = [
   // ── COMMAND ──
   { path: '/dashboard', label: 'Global Observatory', icon: LayoutDashboard, roles: [...TRADE, ...ADMIN], category: 'COMMAND' },
+  { path: '/one-search', label: 'One Search', icon: Search, roles: [...TRADE, ...ADMIN], category: 'COMMAND' },
   { path: '/executive/command', label: 'Executive Command', icon: Crosshair, roles: ADMIN, category: 'COMMAND' },
   { path: '/buyer/dashboard', label: 'Buyer Overview', icon: LayoutDashboard, roles: [USER_ROLES.BUYER_NODE], category: 'COMMAND' },
   { path: '/seller/dashboard', label: 'Seller Console', icon: BarChart3, roles: [USER_ROLES.SELLER_NODE], category: 'COMMAND' },

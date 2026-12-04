@@ -103,6 +103,7 @@ function robotsRule() {
           '/settings/',
           '/trade-management/',
           '/trade-ops/',
+          '/one-search/',
           '/sanctions-screening/',
           '/crisis-center/',
           '/company/',
