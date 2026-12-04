@@ -5,21 +5,23 @@
  * ports, and the restricted-goods check. The counterparty sanctions check runs in
  * trade-service and is called by the page itself.
  *
- * Every section says what it is based on. Sections whose data is not loaded yet
- * (duty and tax rates, per-country document lists) come back as unavailable rather
- * than as a guess.
+ * Duty and import tax are read live from the destination's official tariff where one is
+ * wired in (United Kingdom, United States); a named party is looked up in the GLEIF LEI
+ * register. Every section says what it is based on. Sections without a source yet
+ * (duty elsewhere, per-country document lists) come back as unavailable, never a guess.
  */
 import { getHs, searchHs, HS_VERSION, type HsMatch } from '@/server/hs/hs-search';
 import {
   getCountryDetail,
   getCountryProfile,
-  hasPublishedTariffData,
   type AgreementView,
   type AuthorityView,
   type CountrySummary,
 } from '@/server/gckb/public-read';
 import { tryScreenGoods, type GoodsScreeningResult } from '@/server/rules/goods-screening';
 import type { ActorContext } from '@/server/services/rule-service';
+import { officialDuty, isDutyDestination, type DutyResult } from '@/server/duty';
+import { checkCompany, type CompanyCheck } from '@/server/company/gleif';
 
 export interface OneSearchInput {
   product: string;
@@ -29,6 +31,10 @@ export interface OneSearchInput {
   origin: string;
   /** ISO alpha-2. */
   destination: string;
+  /** Buyer or supplier name, for the company-register check. */
+  party?: string;
+  /** ISO alpha-2 of the party, to rank register matches. */
+  partyCountry?: string;
 }
 
 export interface OneSearchResult {
@@ -39,7 +45,10 @@ export interface OneSearchResult {
   /** null when there is no code to check or the rule set is not provisioned. */
   restrictions: GoodsScreeningResult | null;
   restrictionsError: string | null;
-  duty: { available: boolean };
+  /** available: we read this destination's official tariff (UK, US). */
+  duty: { available: boolean; result: DutyResult | null; error: string | null };
+  /** null when no party name was given. */
+  company: { result: CompanyCheck | null; error: string | null } | null;
   documents: { available: false };
 }
 
@@ -73,10 +82,22 @@ export async function oneSearch(ctx: ActorContext, input: OneSearchInput): Promi
   const picked = input.hsCode ? getHs(input.hsCode) : null;
   const selected = picked ?? matches[0] ?? null;
 
-  const [originDetail, destProfile, tariffs] = await Promise.all([
+  const party = input.party?.trim() || '';
+  const settle = async <T>(p: Promise<T>): Promise<{ result: T | null; error: string | null }> => {
+    try {
+      return { result: await p, error: null };
+    } catch (err) {
+      return { result: null, error: err instanceof Error ? err.message : 'The source did not answer.' };
+    }
+  };
+
+  const [originDetail, destProfile, duty, company] = await Promise.all([
     getCountryDetail(origin),
     getCountryProfile(destination),
-    hasPublishedTariffData(),
+    selected && isDutyDestination(destination)
+      ? settle(officialDuty(selected.code, origin, destination))
+      : Promise.resolve({ result: null, error: null }),
+    party ? settle(checkCompany(party, input.partyCountry || null)) : Promise.resolve(null),
   ]);
 
   const agreements =
@@ -107,7 +128,8 @@ export async function oneSearch(ctx: ActorContext, input: OneSearchInput): Promi
     },
     restrictions,
     restrictionsError,
-    duty: { available: tariffs },
+    duty: { available: isDutyDestination(destination), result: duty.result, error: duty.error },
+    company,
     documents: { available: false },
   };
 }

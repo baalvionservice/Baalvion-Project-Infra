@@ -2,9 +2,14 @@
  * @file server/one-search/one-search.integration.test.ts
  * @description The one-search API route end to end against real PostgreSQL: signed
  * identity, HS matching, trade agreements for the route, destination authorities and
- * the restricted-goods rule set.
+ * the restricted-goods rule set. Official tariff and GLEIF calls are stubbed with saved
+ * real responses, so the test never touches the network.
  */
-import { describe, it, expect, beforeEach, afterAll } from 'vitest';
+import { describe, it, expect, beforeEach, afterAll, afterEach, vi } from 'vitest';
+import usRows from '../duty/__fixtures__/us-6302.21.json';
+import gleifCompletions from '../duty/__fixtures__/gleif-completions-tata-steel.json';
+import gleifRecords from '../duty/__fixtures__/gleif-records-tata-steel.json';
+import { clearSourceCache } from '../duty/http-cache';
 import { resetDatabase, seedOrganization, disconnect } from '../test/db';
 import { gckbService, type KbActorContext } from '../services/gckb-service';
 import { seedRestrictedGoodsBaseline } from '../rules/baseline';
@@ -50,6 +55,10 @@ describe('one-search API (PostgreSQL)', () => {
     await seedWorld();
     await seedRestrictedGoodsBaseline();
   });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    clearSourceCache();
+  });
   afterAll(async () => {
     await disconnect();
   });
@@ -76,8 +85,36 @@ describe('one-search API (PostgreSQL)', () => {
   });
 
   it('shows no agreement for a route none of them covers', async () => {
+    vi.stubGlobal('fetch', async () => {
+      throw new Error('offline');
+    });
     const { data } = await call(org, { product: 'steel screws', origin: 'IN', destination: 'US' });
     expect(data.agreements).toEqual([]);
+    // The US tariff is wired in but unreachable here: say so, never guess a rate.
+    expect(data.duty).toMatchObject({ available: true, result: null });
+    expect(data.duty.error).toMatch(/did not answer/);
+  });
+
+  it('reads the official US tariff and checks the company register', async () => {
+    const calls: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      calls.push(url);
+      const body = url.includes('hts.usitc.gov') ? usRows : url.includes('fuzzycompletions') ? gleifCompletions : gleifRecords;
+      return new Response(JSON.stringify(body), { status: 200 });
+    });
+    const { status, data } = await call(org, {
+      product: 'cotton bed linen', hsCode: '6302.21', origin: 'IN', destination: 'US', party: 'Tata Steel Limited', partyCountry: 'IN',
+    });
+    expect(status).toBe(200);
+    expect(data.duty.result?.destination).toBe('US');
+    expect(data.duty.result?.lines.map((l) => l.standard)).toEqual(['11.9%', '20.9%', '2.5%', '6.7%']);
+    expect(data.company?.result?.matches[0]).toMatchObject({ name: 'TATA STEEL LIMITED', exactName: true });
+    expect(calls.some((u) => u.includes('api.gleif.org'))).toBe(true);
+  });
+
+  it('skips the company check when no party is given', async () => {
+    const { data } = await call(org, { product: 'rice', origin: 'IN', destination: 'AE' });
+    expect(data.company).toBeNull();
   });
 
   it('rejects anonymous calls and bad input', async () => {

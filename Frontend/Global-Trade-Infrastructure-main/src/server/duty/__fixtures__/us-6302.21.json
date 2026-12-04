@@ -1,0 +1,300 @@
+[
+ {
+  "htsno": "",
+  "indent": "1",
+  "description": "Other bed linen, printed:",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": null,
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21",
+  "indent": "2",
+  "description": "Of cotton:",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": ""
+ },
+ {
+  "htsno": "",
+  "indent": "3",
+  "description": "Containing any embroidery, lace, braid, edging, trimming, piping or applique work:",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": null,
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.30",
+  "indent": "4",
+  "description": "Napped",
+  "general": "11.9%",
+  "special": "Free (AU,BH, CL,CO,IL,JO,KR, MA,OM,P, PA,PE,S,SG)",
+  "other": "90%",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.30.10",
+  "indent": "5",
+  "description": "Pillowcases, other than bolster cases (360)",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.30.20",
+  "indent": "5",
+  "description": "Sheets (361)",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.30.30",
+  "indent": "5",
+  "description": "Bolster cases (360)",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.30.40",
+  "indent": "5",
+  "description": "Pillowcovers (369)",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.30.50",
+  "indent": "5",
+  "description": "Other (362)",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.50",
+  "indent": "4",
+  "description": "Not napped",
+  "general": "20.9%",
+  "special": "Free (AU,BH, CL,CO,IL,JO,KR, MA,OM,P, PA,PE,S,SG)",
+  "other": "90%",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.50.10",
+  "indent": "5",
+  "description": "Pillowcases, other than bolster cases (360)",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.50.20",
+  "indent": "5",
+  "description": "Sheets (361)",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.50.30",
+  "indent": "5",
+  "description": "Bolster cases (360)",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.50.40",
+  "indent": "5",
+  "description": "Pillowcovers (369)",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.50.50",
+  "indent": "5",
+  "description": "Other (362)",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "",
+  "indent": "3",
+  "description": "Other:",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": null,
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.70",
+  "indent": "4",
+  "description": "Napped",
+  "general": "2.5%",
+  "special": "Free (AU,BH, CL,CO,IL,JO,KR, MA,OM,P, PA,PE,S,SG)",
+  "other": "25%",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.70.10",
+  "indent": "5",
+  "description": "Pillowcases, other than bolster cases (360)",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.70.20",
+  "indent": "5",
+  "description": "Sheets (361)",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.70.30",
+  "indent": "5",
+  "description": "Bolster cases (360)",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.70.40",
+  "indent": "5",
+  "description": "Pillow covers (369)",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.70.50",
+  "indent": "5",
+  "description": "Other (362)",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.90",
+  "indent": "4",
+  "description": "Not napped",
+  "general": "6.7%",
+  "special": "Free (AU,BH, CL,CO,IL,JO,KR, MA,OM,P, PA,PE,S,SG)",
+  "other": "25%",
+  "footnotes": [
+   {
+    "columns": [
+     "other"
+    ],
+    "value": "See 9903.90.08. ",
+    "type": "endnote"
+   }
+  ],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.90.10",
+  "indent": "5",
+  "description": "Pillowcases, other than bolster cases (360)",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.90.20",
+  "indent": "5",
+  "description": "Sheets (361)",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.90.30",
+  "indent": "5",
+  "description": "Bolster cases (360)",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.90.40",
+  "indent": "5",
+  "description": "Pillow covers (369)",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.21.90.50",
+  "indent": "5",
+  "description": "Other (362)",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": null
+ },
+ {
+  "htsno": "6302.22",
+  "indent": "2",
+  "description": "Of man-made fibers:",
+  "general": "",
+  "special": "",
+  "other": "",
+  "footnotes": [],
+  "additionalDuties": ""
+ }
+]
