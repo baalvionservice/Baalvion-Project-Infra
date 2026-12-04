@@ -11,6 +11,7 @@ const wrap = (handler) => async (req, res, next) => {
 
 module.exports = {
     dashboard: wrap(async (req, res) => sendSuccess(req, res, await adminService.getDashboard())),
+    salesReport: wrap(async (req, res) => sendSuccess(req, res, await require('../service/salesReport').getSalesReport())),
     // ── Billing administration ──
     listSubscriptions: wrap(async (req, res) => sendPaginated(req, res, await adminService.listSubscriptions(req.query))),
     subscriptionSummary: wrap(async (req, res) => sendSuccess(req, res, await adminService.getSubscriptionSummary())),
