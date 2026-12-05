@@ -63,7 +63,7 @@ async function match(client, tenantId, { phone, email }) {
     return { possibleDuplicateOf: sameEmail[0].id };
 }
 
-async function saveRow(client, { tenantId, actorId, projectId }, row) {
+async function saveRow(client, { tenantId, actorId, projectId, reason = 'imported' }, row) {
     const { lead, warnings } = row;
     const found = await match(client, tenantId, lead);
     if (found.ambiguous) return { outcome: 'rejected', errors: ['email_matches_several_leads'], warnings };
@@ -112,7 +112,7 @@ async function saveRow(client, { tenantId, actorId, projectId }, row) {
         }
     }
 
-    const settled = await lifecycle.settle(client, tenantId, id, { actorId, reason: 'imported' });
+    const settled = await lifecycle.settle(client, tenantId, id, { actorId, reason });
     if (settled.suppressed) warnings.push('on_do_not_contact_list');
 
     return { outcome: found.merge ? 'merged' : 'created', leadId: id, errors: [], warnings, consentAdded };
@@ -220,4 +220,4 @@ const get = (tenantId, importId) => inWorkspace(tenantId, async (client) => {
     return { ...found.rows[0], rows };
 });
 
-module.exports = { run, list, get };
+module.exports = { run, list, get, saveRow };
