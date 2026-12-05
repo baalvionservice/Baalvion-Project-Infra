@@ -11,6 +11,10 @@ const knowledge = require('./knowledge');
 const suppressions = require('./suppressions');
 const alerts = require('./alerts');
 const leads = require('./leads');
+const lifecycle = require('./lifecycle');
+const buyers = require('./property/buyers');
+const { homesFor } = require('./property/matching');
+const property = require('../domain/property');
 const audit = require('./audit');
 
 const ACTOR = 'agent';
@@ -73,7 +77,90 @@ async function theirs(client, workspace, call, id) {
     if (!rows[0].agentBooks) refuse('You may not change this calendar. Take a message saying what the caller wants.');
 }
 
+/** The buyer on this call, added to the list if they were not on it. */
+async function buyerOn(client, workspace, call, name = null) {
+    if (call.leadId) return call.leadId;
+    if (!call.phone) refuse('The caller’s number is not known. Take a message with their number instead.');
+    const { rows: [made] } = await client.query(
+        `INSERT INTO leads (tenant_id, full_name, phone_e164, source, status, created_by) VALUES ($1, $2, $3, 'Phone call', 'new', $4)
+         ON CONFLICT (tenant_id, phone_e164) WHERE phone_e164 IS NOT NULL DO NOTHING RETURNING id`,
+        [workspace.id, name, call.phone, ACTOR],
+    );
+    const { rows: [lead] } = made ? { rows: [made] }
+        : await client.query('SELECT id FROM leads WHERE tenant_id = $1 AND phone_e164 = $2', [workspace.id, call.phone]);
+    await client.query('UPDATE calls SET lead_id = $3 WHERE tenant_id = $1 AND id = $2 AND lead_id IS NULL', [workspace.id, call.id, lead.id]);
+    if (made) await lifecycle.settle(client, workspace.id, lead.id, { actorId: ACTOR, reason: 'rang or was rung' });
+    call.leadId = lead.id;
+    return lead.id;
+}
+
+const priced = (home) => [
+    `${home.projectName}${home.locality || home.city ? ` (${[home.locality, home.city].filter(Boolean).join(', ')})` : ''}`,
+    `${property.CONFIGURATIONS[home.configuration]}, number ${home.code}${home.floor ? `, ${home.floor}` : ''}`,
+    home.areaSqft ? `${Number(home.areaSqft)} square feet` : null,
+    home.price ? `${home.currency} ${home.price.replace(/\.00$/, '')}` : 'no price listed, do not quote one',
+    home.registrationNumber ? `registration ${home.registrationNumber}` : null,
+    home.possessionNote ? `possession: ${home.possessionNote}` : null,
+    home.note || null,
+].filter(Boolean).join('; ');
+
 const HANDLERS = {
+    async find_homes({ client, workspace }, { configuration, max_budget: budgetMax, area }) {
+        const wishes = {
+            configurations: configuration ? [configuration] : [], budgetMax,
+            currency: workspace.defaultCallingCode === '91' ? 'INR' : undefined, area,
+        };
+        if (budgetMax && !wishes.currency) {
+            const { rows: [row] } = await client.query(
+                'SELECT currency FROM units WHERE tenant_id = $1 GROUP BY currency ORDER BY count(*) DESC LIMIT 1', [workspace.id],
+            );
+            wishes.currency = row?.currency;
+        }
+        const homes = await homesFor(client, workspace.id, wishes, { approvedOnly: true, limit: 6 });
+        if (!homes.length) {
+            return {
+                text: 'No approved home that is free fits this. Say so plainly, ask what could change, and offer that a salesperson will contact them.',
+                unanswered: `Home wanted: ${[configuration && property.CONFIGURATIONS[configuration], budgetMax && `up to ${budgetMax}`, area].filter(Boolean).join(', ') || 'any'}`,
+            };
+        }
+        const elsewhere = area && !homes.some((h) => h.inArea) ? 'None of these is in the area they named. Say that first.\n' : '';
+        return { text: `${elsewhere}${homes.map(priced).join('\n')}` };
+    },
+
+    async save_buyer_needs({ client, workspace, call, now }, input) {
+        const leadId = await buyerOn(client, workspace, call, input.name ?? null);
+        if (input.name) {
+            await client.query(
+                `UPDATE leads SET full_name = $3, updated_at = now() WHERE tenant_id = $1 AND id = $2 AND coalesce(full_name, '') = ''`,
+                [workspace.id, leadId, input.name],
+            );
+        }
+        const before = await buyers.profileOf(client, workspace.id, leadId);
+        const needs = {
+            configurations: input.configuration && [...new Set([...(before?.configurations ?? []), input.configuration])],
+            budgetMin: input.min_budget, budgetMax: input.max_budget, area: input.area, timeline: input.timeline,
+            financing: input.financing, purpose: input.purpose, callback: input.best_time_to_call,
+            nextStep: input.next_step, nextStepOn: input.next_step_date,
+        };
+        if (Object.values(needs).some((v) => v !== undefined)) await buyers.writeNeeds(client, workspace.id, ACTOR, leadId, needs);
+        if (input.may_call_back) {
+            await leads.addConsent(client, workspace.id, leadId, ACTOR, {
+                channel: 'voice', action: 'granted', source: 'asked during a call', evidence: `Said yes on call ${call.id}`, capturedAt: now,
+            });
+            await lifecycle.settle(client, workspace.id, leadId, { actorId: ACTOR, reason: 'agreed on a call' });
+        }
+        return { text: 'Written down for the sales team.', summary: 'Wrote down what the buyer is looking for' };
+    },
+
+    async hand_to_sales({ client, workspace, call }, { reason, name }) {
+        const leadId = await buyerOn(client, workspace, call, name || null);
+        const made = await buyers.openHandoff(client, workspace.id, ACTOR, leadId, { reason, callId: call.id });
+        return {
+            text: `${made ? 'The sales team will see this buyer in their list' : 'This buyer is already in the sales team’s list'}. Say a salesperson will contact them; do not promise when.`,
+            summary: 'Passed the buyer to the sales team',
+        };
+    },
+
     async search_knowledge({ client, workspace }, { question }) {
         const passages = await knowledge.find(client, workspace.id, question);
         if (!passages.length) {
@@ -115,6 +202,7 @@ const HANDLERS = {
             refuse('Too many appointments are already booked for this caller. Take a message for the staff.');
         }
         const calendar = await one(client, workspace.id, input.doctor);
+        if (workspace.industry === 'real_estate' && call.phone) await buyerOn(client, workspace, call, input.name);
         const made = await appointments.insert(client, workspace, ACTOR, {
             calendarId: calendar.id, startsAt: instantOf(workspace, input.date, input.time), name: input.name, phone,
             note: input.reason, mayCall: input.may_call_if_changed,
@@ -194,7 +282,7 @@ const record = (client, workspace, callId, { id, name, input, ok, text, summary 
 async function run(workspace, callId, request, now = new Date()) {
     const id = String(request.id ?? '').slice(0, 200);
     const name = String(request.name ?? '').slice(0, 80);
-    if (!id || !Object.hasOwn(TOOLS, name)) return { text: 'There is no such tool. Nothing was done.', isError: true };
+    if (!id || !Object.hasOwn(TOOLS, name) || (TOOLS[name].only && TOOLS[name].only !== workspace.industry)) return { text: 'There is no such tool. Nothing was done.', isError: true };
     const parsed = TOOLS[name].input.safeParse(request.parameters ?? {});
 
     return inWorkspace(workspace.id, async (client) => {

@@ -87,16 +87,27 @@ const TEMPLATES = {
     },
     real_estate: {
         label: 'Real estate agent',
-        summary: 'Follows up property enquiries and arranges site visits.',
+        summary: 'Follows up property enquiries, learns what the buyer needs and arranges site visits.',
         config: {
             useCase: 'promotional', direction: 'outbound',
             personality: 'Knowledgeable and low-pressure.',
-            instructions: 'Confirm the enquiry, ask what home they need, and describe only listed projects and prices. Invite them for a site visit if it fits.',
+            instructions: [
+                'Follow this order, one question at a time, and skip what the caller has already told you.',
+                'Say why you are calling. Check that you are speaking to the right person and that it is a good time.',
+                'Learn what home they need, their budget, the area they prefer, when they plan to move and whether a home loan is arranged.',
+                'Answer only from the listed projects, homes and prices.',
+                'If something fits, offer a site visit.',
+                'Ask whether you may call again and when suits them.',
+                'Before ending, repeat what happens next.',
+            ].join(' '),
             objections: [BUSY, SEND, reply('I am only looking for now.', 'Say that is fine, ask what would make it worth a visit, and offer to follow up later.')],
-            qualification: [ask('Which location do you prefer?'), ask('How many bedrooms do you need?'), ask('What budget do you have in mind?'), ask('When do you want to move in?'), ask('Will you need a home loan?', false)],
+            qualification: [
+                ask('What kind of home are you looking for, for example 1 BHK or 2 BHK?'), ask('What budget do you have in mind?'),
+                ask('Which area do you prefer?'), ask('When do you want to move in?'), ask('Is a home loan arranged, or will you need one?', false),
+            ],
             bookingRules: 'Offer a site visit inside working hours and repeat the day, date and time back. A visit is a request until a person confirms it.',
-            escalationRules: HANDOVER,
-            restrictions: ['Do not promise returns, appreciation or possession dates.', 'Do not give legal or loan advice.'],
+            escalationRules: 'Hand over to a salesperson when asked; for discounts, payment plans or anything outside what is listed; when the home asked for is not available; when an answer is unclear twice; and when the caller sounds annoyed. Try once to clear up a question before handing over.',
+            restrictions: ['Do not promise returns, appreciation or possession dates.', 'Do not give legal or loan advice.', 'Do not offer a discount.'],
         },
     },
     ecommerce: {
