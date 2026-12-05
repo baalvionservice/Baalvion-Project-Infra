@@ -30,6 +30,11 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
 - Information a salesperson writes down during a visit, moved into the business's library when it joins,
   switched off until the business has read it
 - For Baalvion staff: each business’s sector, set-up and activity, as counts only (`/platform/activity`)
+- Campaigns: a manager uploads a list, picks leads on file, or points a campaign at a lead source so
+  that each new enquiry is rung as it arrives. The dialler keeps up to the set number of calls going
+  (`VOICE_LINES` for the whole platform), applies every contact rule to each person at the moment of
+  dialling, retries, pauses itself if the phone provider keeps refusing, and reports each result
+  with a CSV download. **Tried only against pretend providers (300 people on 50 lines)**
 - Keys and switches for Exotel, ElevenLabs and email, entered in the owner panel, stored encrypted
   with `AI_SALES_DATA_KEY` and never sent back. They take precedence over the server's own
   settings. Provider web addresses and `VOICE_RELEASED` stay on the server. **The connection tests

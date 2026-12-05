@@ -171,6 +171,7 @@ router.use(require('./reschedules'));
 router.use(require('./report'));
 router.use(require('./activity'));
 router.use(require('./keys'));
+router.use(require('./campaigns'));
 router.use(require('./property'));
 router.use(require('./enquiries').office);
 router.use(require('./bookings').office);

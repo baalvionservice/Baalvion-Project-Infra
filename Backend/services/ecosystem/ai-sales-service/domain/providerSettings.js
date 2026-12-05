@@ -33,6 +33,7 @@ const GROUPS = [
             { name: 'VOICE_PUBLIC_URL', label: 'Address the providers send results to', kind: 'url' },
             { name: 'VOICE_CALLBACK_SECRET', label: 'Result signing secret', kind: 'secret', min: 24, help: 'Any long random text, at least 24 characters' },
             { name: 'VOICE_MAX_CALL_SECONDS', label: 'Longest call, in seconds', kind: 'seconds' },
+            { name: 'VOICE_LINES', label: 'Calls at the same time', kind: 'lines', help: 'What your Exotel and ElevenLabs plans allow together. 2 if empty' },
         ],
     },
     {
@@ -55,6 +56,7 @@ const CHECKS = {
     url: (v) => (URL.canParse(v) && new URL(v).protocol === 'https:' && v.length <= 500) || 'A full address starting https://',
     switch: (v) => ['true', 'false'].includes(v) || 'On or off',
     seconds: (v) => (/^\d{2,4}$/.test(v) && +v >= 30 && +v <= 1800) || 'A number from 30 to 1800',
+    lines: (v) => (/^\d{1,3}$/.test(v) && +v >= 1 && +v <= 200) || 'A number from 1 to 200',
     region: (v) => /^[a-z]{2}(-[a-z]+)+-\d$/.test(v) || 'A region such as ap-south-1',
     email: (v) => /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[a-z]{2,}$/i.test(v) || 'One email address',
     phones: (v) => {
