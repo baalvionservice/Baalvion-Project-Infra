@@ -1,25 +1,41 @@
 'use strict';
-const { pool, transaction } = require('../db');
+const { pool, query, transaction, inWorkspace } = require('../db');
 const config = require('../config/appConfig');
 const { runEngine } = require('./engine');
+const { score } = require('./score');
+const budget = require('./budget');
+const publicChecks = require('./publicChecks');
+const billing = require('./billing');
 const { conflict, notFound } = require('../utils/errors');
 
 const COLUMNS = `id, site_id AS "siteId", status, pages_checked AS "pagesChecked", clean_pages AS "cleanPages",
     complete, found, resolved, error, created_at AS "createdAt", finished_at AS "finishedAt"`;
 
+// After a plan ends the oldest websites stay active, up to the number the plan covers.
+const WITHIN_PLAN = `(SELECT count(*) FROM sites o WHERE o.workspace_id = s.workspace_id AND (o.created_at, o.id) <= (s.created_at, s.id)) <= w.max_sites`;
+
 async function request(siteId, userId) {
-    const { rows } = await pool.query(
-        `INSERT INTO audits (site_id, requested_by) SELECT id, $2 FROM sites WHERE id = $1
+    const site = (await query(
+        `SELECT s.verified_at, EXISTS (SELECT 1 FROM audits WHERE site_id = s.id AND status IN ('queued', 'running')) AS busy,
+                ${WITHIN_PLAN} AS covered
+         FROM sites s JOIN workspaces w ON w.id = s.workspace_id WHERE s.id = $1`, [siteId],
+    )).rows[0];
+    if (!site) throw notFound('Site');
+    if (!site.covered) throw conflict('Your plan does not cover this website. Upgrade, or remove an older website.');
+    if (!site.verified_at) throw conflict('Confirm that this website is yours before auditing it.');
+    const busy = () => conflict('An audit of this site is already waiting or running.');
+    if (site.busy) throw busy();
+    await budget.spendAudit();
+    const { rows } = await query(
+        `INSERT INTO audits (site_id, requested_by) VALUES ($1, $2)
          ON CONFLICT (site_id) WHERE status IN ('queued', 'running') DO NOTHING RETURNING ${COLUMNS}`,
         [siteId, userId],
     );
-    if (rows[0]) return rows[0];
-    const site = await pool.query('SELECT 1 FROM sites WHERE id = $1', [siteId]);
-    if (!site.rowCount) throw notFound('Site');
-    throw conflict('An audit of this site is already waiting or running.');
+    if (!rows[0]) throw busy();
+    return rows[0];
 }
 
-const list = async (siteId) => (await pool.query(
+const list = async (siteId) => (await query(
     `SELECT ${COLUMNS} FROM audits WHERE site_id = $1 ORDER BY created_at DESC LIMIT 30`, [siteId],
 )).rows;
 
@@ -50,25 +66,37 @@ async function record(audit, result) {
                AND url = ANY($3::text[]) AND ($4 OR check_id <> ALL($5::text[]))`,
             [audit.siteId, audit.id, result.checkedUrls, result.complete, wholeSite],
         );
+        const health = score(result.findings, result.checkedUrls);
         const clean = result.checkedUrls.filter((u) => !serious.has(u)).length;
         await db.query(
             `UPDATE audits SET status = 'done', finished_at = now(), pages_checked = $2, clean_pages = $3,
-                    complete = $4, found = $5, resolved = $6 WHERE id = $1`,
-            [audit.id, result.checkedUrls.length, clean, result.complete, result.findings.length, resolved.rowCount],
+                    complete = $4, found = $5, resolved = $6, score = $7, counts = $8 WHERE id = $1`,
+            [audit.id, result.checkedUrls.length, clean, result.complete, result.findings.length, resolved.rowCount,
+                health.score, JSON.stringify(health.counts)],
+        );
+        await db.query(
+            `INSERT INTO snapshots (site_id, kind, data) VALUES ($1, 'pages', $2)
+             ON CONFLICT (site_id, kind) DO UPDATE SET data = EXCLUDED.data, fetched_at = now()`,
+            [audit.siteId, JSON.stringify({ items: result.pages || [], statusCounts: result.statusCounts || {} })],
         );
     });
 }
 
-const fail = (id, message) => pool.query(
+const fail = (id, message) => query(
     `UPDATE audits SET status = 'failed', finished_at = now(), error = $2 WHERE id = $1`, [id, message.slice(0, 500)],
 );
 
 async function runNext({ engine = runEngine } = {}) {
     const { rows } = await pool.query(
-        `UPDATE audits a SET status = 'running', started_at = now() FROM sites s
-         WHERE s.id = a.site_id AND a.id = (SELECT id FROM audits WHERE status = 'queued'
-             ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED)
-         RETURNING a.id, a.site_id AS "siteId", s.url, s.max_pages AS "maxPages"`,
+        // Workspaces with nothing running go first, so one customer's long list cannot hold up the rest.
+        `UPDATE audits a SET status = 'running', started_at = now() FROM sites s, workspaces w
+         WHERE s.id = a.site_id AND w.id = s.workspace_id AND a.id = (
+             SELECT q.id FROM audits q JOIN sites qs ON qs.id = q.site_id WHERE q.status = 'queued'
+             ORDER BY EXISTS (SELECT 1 FROM audits r JOIN sites rs ON rs.id = r.site_id
+                 WHERE r.status = 'running' AND rs.workspace_id = qs.workspace_id), q.created_at
+             LIMIT 1 FOR UPDATE OF q SKIP LOCKED)
+         RETURNING a.id, a.site_id AS "siteId", s.url, LEAST(s.max_pages, w.max_pages) AS "maxPages",
+             json_build_object('id', w.id, 'internal', w.internal) AS workspace`,
     );
     const audit = rows[0];
     if (!audit) return false;
@@ -76,23 +104,25 @@ async function runNext({ engine = runEngine } = {}) {
         const result = await engine(audit.url, audit.maxPages);
         if (result.blockedReason) throw new Error(result.blockedReason);
         if (!result.checkedUrls.length) throw new Error('No page could be read. Check the address and that the site is up.');
-        await record(audit, result);
+        await inWorkspace(audit.workspace, () => record(audit, result));
     } catch (err) {
-        await fail(audit.id, err.message || 'The audit failed.');
+        await inWorkspace(audit.workspace, () => fail(audit.id, err.message || 'The audit failed.'));
     }
     return true;
 }
 
 /** Queues sites whose scheduled audit is due, and releases runs lost to a restart. */
 async function housekeeping() {
+    await billing.expire();
+    await publicChecks.prune();
     await pool.query(
         `UPDATE audits SET status = 'failed', finished_at = now(), error = 'The server restarted during this audit.'
          WHERE status = 'running' AND started_at < now() - make_interval(secs => $1)`,
         [Math.ceil(config.engine.timeoutMs / 1000) + 60],
     );
     await pool.query(
-        `INSERT INTO audits (site_id) SELECT s.id FROM sites s
-         WHERE s.audit_every_days IS NOT NULL AND NOT EXISTS (
+        `INSERT INTO audits (site_id) SELECT s.id FROM sites s JOIN workspaces w ON w.id = s.workspace_id
+         WHERE s.audit_every_days IS NOT NULL AND s.verified_at IS NOT NULL AND ${WITHIN_PLAN} AND NOT EXISTS (
              SELECT 1 FROM audits a WHERE a.site_id = s.id AND a.created_at > now() - make_interval(days => s.audit_every_days))
          ON CONFLICT (site_id) WHERE status IN ('queued', 'running') DO NOTHING`,
     );
@@ -106,6 +136,7 @@ function startWorker() {
         try {
             await housekeeping();
             await runNext();
+            await require('./autoSync').runOne();
         } catch (err) {
             console.error('[seo] worker error', err.code || err.name);
         }

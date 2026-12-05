@@ -1,5 +1,6 @@
 'use strict';
 const express = require('express');
+const { inWorkspace } = require('../db');
 const { badRequest, notFound } = require('../utils/errors');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -20,7 +21,9 @@ function parse(schema, value) {
 
 const handle = (fn, status = 200) => async (req, res, next) => {
     try {
-        res.status(status).json({ success: true, data: await fn(req) });
+        // Everything a signed-in member does is confined to the workspace they chose.
+        const data = await (req.me?.workspace ? inWorkspace(req.me.workspace, () => fn(req)) : fn(req));
+        res.status(status).json({ success: true, data });
     } catch (err) {
         next(err);
     }

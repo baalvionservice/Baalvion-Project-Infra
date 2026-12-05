@@ -3,7 +3,7 @@ const { spawn } = require('node:child_process');
 const config = require('../config/appConfig');
 
 /** Runs the Python audit. It gets no secrets: it reads pages written by strangers. */
-function runEngine(url, maxPages, { command = config.engine.python, args } = {}) {
+function runEngine(url, maxPages, { command = config.engine.python, args, timeoutMs = config.engine.timeoutMs } = {}) {
     return new Promise((resolve, reject) => {
         const child = spawn(command, args || [config.engine.runner, url, '--max-pages', String(maxPages)], {
             env: { PATH: process.env.PATH, LANG: 'C.UTF-8', PYTHONDONTWRITEBYTECODE: '1' },
@@ -14,7 +14,7 @@ function runEngine(url, maxPages, { command = config.engine.python, args } = {})
         let errors = '';
         let stopped = '';
         const stop = (why) => { stopped = why; child.kill('SIGKILL'); };
-        const timer = setTimeout(() => stop('The audit took too long and was stopped.'), config.engine.timeoutMs);
+        const timer = setTimeout(() => stop('The audit took too long and was stopped.'), timeoutMs);
         child.stdout.on('data', (chunk) => {
             size += chunk.length;
             if (size > config.engine.maxOutputBytes) stop('The audit produced too much data.');
@@ -37,4 +37,6 @@ function runEngine(url, maxPages, { command = config.engine.python, args } = {})
     });
 }
 
-module.exports = { runEngine };
+const runQuickCheck = (url) => runEngine(url, 1, { args: [config.engine.quickRunner, url], timeoutMs: config.publicCheck.timeoutMs });
+
+module.exports = { runEngine, runQuickCheck };

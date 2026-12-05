@@ -27,6 +27,15 @@ describe('engine process', () => {
     });
 });
 
+describe('site health', () => {
+    const { score } = require('../../service/score');
+    test('averages what each checked page keeps', () => {
+        const result = score([{ url: 'a', severity: 'high' }, { url: 'a', severity: 'medium' }], ['a', 'b']);
+        expect(result).toEqual({ score: 85, counts: { critical: 0, high: 1, medium: 1, low: 0 } });
+    });
+    test('has no score when nothing was checked', () => expect(score([], []).score).toBeNull());
+});
+
 describe('google', () => {
     const { privateKey, publicKey } = generateKeyPairSync('rsa', {
         modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' },

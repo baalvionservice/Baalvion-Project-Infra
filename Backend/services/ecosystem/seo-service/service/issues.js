@@ -1,5 +1,5 @@
 'use strict';
-const { pool, transaction } = require('../db');
+const { query, transaction } = require('../db');
 const { badRequest, notFound } = require('../utils/errors');
 
 const COLUMNS = `i.id, i.site_id AS "siteId", s.name AS "siteName", i.check_id AS "checkId", i.url, i.subject,
@@ -8,15 +8,15 @@ const COLUMNS = `i.id, i.site_id AS "siteId", s.name AS "siteName", i.check_id A
 const FROM = 'FROM issues i JOIN sites s ON s.id = i.site_id LEFT JOIN members m ON m.user_id = i.assignee_id';
 const PAGE = 50;
 
-async function list({ siteId, status = 'open', severity, assigneeId, page = 1 }) {
+async function list({ siteId, status = 'open', severity, checkId, assigneeId, page = 1 }) {
     const where = [];
     const values = [];
-    for (const [column, value] of [['i.site_id', siteId], ['i.status', status], ['i.severity', severity], ['i.assignee_id', assigneeId]]) {
+    for (const [column, value] of [['i.site_id', siteId], ['i.status', status], ['i.severity', severity], ['i.check_id', checkId], ['i.assignee_id', assigneeId]]) {
         if (value) { values.push(value); where.push(`${column} = $${values.length}`); }
     }
     const filter = where.length ? `WHERE ${where.join(' AND ')}` : '';
-    const total = (await pool.query(`SELECT count(*)::int AS n FROM issues i ${filter}`, values)).rows[0].n;
-    const { rows } = await pool.query(
+    const total = (await query(`SELECT count(*)::int AS n FROM issues i ${filter}`, values)).rows[0].n;
+    const { rows } = await query(
         `SELECT ${COLUMNS} ${FROM} ${filter}
          ORDER BY array_position(ARRAY['critical','high','medium','low'], i.severity), i.check_id, i.url
          LIMIT ${PAGE} OFFSET $${values.length + 1}`,
@@ -26,9 +26,9 @@ async function list({ siteId, status = 'open', severity, assigneeId, page = 1 })
 }
 
 async function get(id) {
-    const { rows } = await pool.query(`SELECT ${COLUMNS} ${FROM} WHERE i.id = $1`, [id]);
+    const { rows } = await query(`SELECT ${COLUMNS} ${FROM} WHERE i.id = $1`, [id]);
     if (!rows[0]) throw notFound('Issue');
-    const events = (await pool.query(
+    const events = (await query(
         `SELECT e.id, e.kind, e.body, e.created_at AS "createdAt", m.email AS "actorEmail", e.actor
          FROM issue_events e LEFT JOIN members m ON m.user_id = e.actor WHERE e.issue_id = $1 ORDER BY e.id`, [id],
     )).rows;

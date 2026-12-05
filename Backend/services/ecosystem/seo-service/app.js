@@ -27,6 +27,9 @@ app.get('/health/ready', readyLimit, async (req, res) => {
     }
 });
 
+// The payment service posts here with the shared internal secret.
+app.use('/v1/billing', require('./routes/internal'));
+app.use('/public', require('./routes/public'));
 app.use('/v1', require('./routes/v1'));
 
 app.use(notFoundHandler);

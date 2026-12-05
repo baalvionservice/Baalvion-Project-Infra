@@ -34,6 +34,7 @@ module.exports = {
     engine: {
         python: process.env.SEO_PYTHON || 'python3',
         runner: path.join(__dirname, '..', 'engine', 'runner.py'),
+        quickRunner: path.join(__dirname, '..', 'engine', 'quickcheck.py'),
         timeoutMs: Number(process.env.AUDIT_TIMEOUT_MS || 15 * 60_000),
         maxOutputBytes: 20 * 1024 * 1024,
         pollMs: Number(process.env.AUDIT_POLL_MS || 5000),
@@ -44,6 +45,50 @@ module.exports = {
         keyFile: process.env.GOOGLE_SERVICE_ACCOUNT_FILE || '',
         pageSpeedKey: process.env.PAGESPEED_API_KEY || '',
     },
+    // Beta: only admins get in, whatever the member list says.
+    adminOnly: process.env.SEO_ADMIN_ONLY === 'true',
+    // Letting strangers create a workspace is a launch decision, so it is off until switched on.
+    signup: {
+        open: process.env.SEO_SIGNUP_OPEN === 'true',
+        perPerson: 1,
+        sites: Number(process.env.SEO_FREE_SITES || 1),
+        pages: Number(process.env.SEO_FREE_PAGES || 50),
+        leadsPerMonth: Number(process.env.SEO_FREE_LEADS_MONTHLY || 10),
+        auditsPerDay: Number(process.env.SEO_FREE_AUDITS_DAILY || 3),
+    },
+    // false when audits run in their own process (worker.js).
+    runWorker: process.env.SEO_RUN_WORKER !== 'false',
+    // Plans are paid through the central payment service. Off until the secret is set and at least
+    // one provider is named here.
+    billing: {
+        serviceUrl: process.env.PAYMENT_SERVICE_URL || 'http://app-payments:3015',
+        siteSlug: process.env.PAYMENT_SITE_SLUG || 'rankdesk',
+        secret: process.env.INTERNAL_SERVICE_SECRET || '',
+        providers: parseList(process.env.SEO_PAYMENT_PROVIDERS, []).filter((p) => ['razorpay', 'payu', 'cashfree'].includes(p)),
+        // Providers that may only charge rupees, and the rate used for them. No rate, not offered.
+        inrProviders: parseList(process.env.SEO_INR_PROVIDERS, ['cashfree']),
+        usdInrRate: Number(process.env.SEO_USD_INR_RATE || 0),
+    },
+    // The free check for visitors. Off until a key shared with the web app is set.
+    publicCheck: {
+        key: process.env.SEO_PUBLIC_KEY || '',
+        perVisitor: Number(process.env.SEO_CHECKS_PER_VISITOR || 10),
+        perDay: Number(process.env.SEO_CHECKS_PER_DAY || 500),
+        concurrent: Number(process.env.SEO_CHECKS_AT_ONCE || 4),
+        reuseSeconds: Number(process.env.SEO_CHECK_REUSE_SECONDS || 600),
+        timeoutMs: 60_000,
+        keepDays: 90,
+    },
+    // Paid services. Each stays off until its credentials are set, and has a daily ceiling.
+    dataforseo: {
+        login: process.env.DATAFORSEO_LOGIN || '',
+        password: process.env.DATAFORSEO_PASSWORD || '',
+        locationCode: Number(process.env.DATAFORSEO_LOCATION_CODE || 2356),
+        languageCode: process.env.DATAFORSEO_LANGUAGE_CODE || 'en',
+        dailyLimit: Number(process.env.DATAFORSEO_DAILY_LIMIT || 20),
+    },
+    ai: { apiKey: process.env.ANTHROPIC_API_KEY || '', dailyLimit: Number(process.env.AI_DAILY_LIMIT || 30) },
+    bingKey: process.env.BING_WEBMASTER_API_KEY || '',
     inviteDays: 7,
     requestsPerMinute: Number(process.env.RATE_LIMIT_MAX || 240),
 };

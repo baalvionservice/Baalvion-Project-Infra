@@ -9,7 +9,11 @@ const { pool } = require('./db');
 const server = app.listen(config.port, () => {
     console.log(`[seo] listening on :${config.port} (${config.env}), schema '${config.db.schema}'`);
 });
-const worker = startWorker();
-registerShutdown('audits', () => worker.close());
+if (config.runWorker) {
+    const worker = startWorker();
+    registerShutdown('audits', () => worker.close());
+}
 registerShutdown('db', () => pool.end());
+const relay = require('./service/paymentSpine').startRelay();
+if (relay) registerShutdown('payments', () => relay.stop());
 initGracefulShutdown(server);
