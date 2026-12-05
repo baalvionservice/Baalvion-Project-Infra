@@ -27,7 +27,9 @@ export function parseCaptions(file: string): Cue[] {
     const [from, to] = lines[at].split('-->');
     const start = seconds(from);
     const end = seconds(to ?? '');
-    const text = lines.slice(at + 1).join(' ').replace(/<[^>]*>|\{\\[^}]*\}|[<>]/g, '').replace(/\s+/g, ' ').trim();
+    // Tags such as <i> and position codes such as {\an8} are cut out; any angle bracket left over is dropped too.
+    const words = lines.slice(at + 1).join(' ').replace(/\{\\[^}]*\}/g, '').split(/<[^<>]*>/).join('');
+    const text = words.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
     if (start === null || end === null || end <= start || !text) continue;
     cues.push({ start, end, text: text.slice(0, 300) });
   }
