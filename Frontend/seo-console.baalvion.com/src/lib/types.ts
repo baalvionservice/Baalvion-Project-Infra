@@ -168,3 +168,5 @@ export interface ClientReport {
   fixed: { checkId: string; severity: Severity; count: number }[];
   history: { finishedAt: string; score: number | null }[];
 }
+
+export interface ApiKeys { included: boolean; items: { id: string; name: string; starts: string; createdAt: string; lastUsedAt: string | null }[] }

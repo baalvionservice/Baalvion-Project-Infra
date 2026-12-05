@@ -99,5 +99,6 @@ module.exports = {
     ai: { apiKey: process.env.ANTHROPIC_API_KEY || '', dailyLimit: Number(process.env.AI_DAILY_LIMIT || 30) },
     bingKey: process.env.BING_WEBMASTER_API_KEY || '',
     inviteDays: 7,
+    apiPerMinute: Number(process.env.API_RATE_LIMIT || 60),
     requestsPerMinute: Number(process.env.RATE_LIMIT_MAX || 240),
 };

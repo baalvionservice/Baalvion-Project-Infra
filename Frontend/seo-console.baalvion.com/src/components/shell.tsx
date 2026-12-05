@@ -38,6 +38,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     { href: '/check', label: 'Check any page' },
     ...(me?.role && me.role !== 'viewer' ? [{ href: '/leads', label: 'Enquiries' }] : []),
     { href: '/team', label: 'Team' },
+    ...(me?.role === 'admin' ? [{ href: '/api-access', label: 'API access' }] : []),
     ...(me?.role === 'admin' && me.workspace?.internal ? [{ href: '/customers', label: 'Customers' }, { href: '/connections', label: 'Connections' }] : []),
   ];
 

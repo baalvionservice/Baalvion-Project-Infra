@@ -37,10 +37,11 @@ Internal SEO console. Working name chosen 5 December 2026; trademark and domain 
 | Email alerts, monthly summaries, renewal mail, personal email choices | Database tests with a stand-in notification service; choices checked in the browser. No email sent |
 | Link suggestions and the answer checklist | Python tests; browser runs on a real site |
 | Reading script-built pages in the free check, with the browser cut off from the network | Hostile-page test; real run on a public script-built test page; browser run |
+| Read-only API with keys | Database tests; browser run through the public address |
 | Audits in a separate process (`pnpm run worker`) | Written; not run on its own yet |
 | Docker images (built 5 December, before workspaces; rebuild before release) | Both built; backend migrated and answered, panel served the sign-in page |
 
-Totals: 24 JavaScript and 3 Python tests without a database, 34 with one, and 2 for the browser tools. Admin browser run after the workspace change: 17 of 17.
+Totals: 24 JavaScript and 3 Python tests without a database, 42 with one, and 2 for the browser tools. Admin browser run after the workspace change: 17 of 17.
 
 ## Not verified or not built
 
