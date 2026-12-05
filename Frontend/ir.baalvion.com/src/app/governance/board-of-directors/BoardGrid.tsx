@@ -10,11 +10,11 @@ export default function BoardGrid({ members }: { members: LeadershipMember[] }) 
 
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-8 gap-y-16 max-w-7xl mx-auto">
+      <div className="flex flex-wrap justify-center gap-x-16 gap-y-16 max-w-7xl mx-auto">
         {members.map((member) => (
           <div
             key={member.slug}
-            className="text-center flex flex-col items-center cursor-pointer group"
+            className="w-56 text-center flex flex-col items-center cursor-pointer group"
             onClick={() => setSelectedMember(member)}
             role="button"
             tabIndex={0}

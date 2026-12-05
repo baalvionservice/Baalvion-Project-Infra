@@ -14,7 +14,7 @@ export const leadershipTeam = [
   {
     name: "Dilip Kumar Kuldeep",
     title: "Director",
-    bio: "Prathamesh Pawer leads Baalvion's strategic execution and day-to-day operations. With a background in corporate strategy and finance, he is focused on scaling the company and delivering value to our stakeholders.",
+    bio: "Dilip Kumar Kuldeep serves as a Director of Baalvion Industries Private Limited.",
     imageId: "dilip-photo",
   },
   {
@@ -97,10 +97,14 @@ export const VicePersidents = [
  *
  * Board composition is a statutory fact about a company and a representation to investors;
  * independent-director claims carry governance meaning. This is not a place for
- * placeholders. Leave empty until the real directors are entered in the CMS — the page
- * says the roster is not published yet rather than showing invented names.
+ * placeholders. Only the directors confirmed by the company are listed.
  */
-export const boardOfDirectors: never[] = [];
+export const boardOfDirectors = [
+  { name: "Deepak Kumar Kuldeep", title: "Director", imageId: "founder-photo",
+    bio: "Deepak Kumar Kuldeep is a Director of Baalvion Industries Private Limited and the company's Founder." },
+  { name: "Dilip Kumar Kuldeep", title: "Director", imageId: "dilip-photo",
+    bio: "Dilip Kumar Kuldeep serves as a Director of Baalvion Industries Private Limited." },
+];
 
 /**
  * Everything below this point was invented and has been removed.
