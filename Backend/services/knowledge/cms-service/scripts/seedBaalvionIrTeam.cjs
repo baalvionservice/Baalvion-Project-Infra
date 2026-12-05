@@ -78,7 +78,7 @@ const leadershipTeam = [
   { name: 'Deepak Kumar Kuldeep', title: 'Founder & Chief Visionary Officer', imageId: 'founder-photo' },
   { name: 'Tamanna shaikh', title: 'Chief Executive Officer', imageId: 'tamanna-photo' },
   { name: 'Dilip Kumar Kuldeep', title: 'Director', imageId: 'dilip-photo' },
-  { name: 'Adarsh Patra', title: 'Chief Technology Officer', imageId: 'executive-1-photo' },
+  { name: 'Adarsh Patra', title: 'Chief Executive Officer', imageId: 'executive-1-photo' },
 ];
 const globalLeaders = [
   { name: 'Parthamesh Pawer', title: 'Co-Head of the Global Partners Office', imageId: 'prathamesh-photo' },

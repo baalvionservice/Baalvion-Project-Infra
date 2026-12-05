@@ -19,7 +19,7 @@ export const leadershipTeam = [
   },
   {
     name: "Adarsh Patra",
-    title: "Chief Technology Officer",
+    title: "Chief Executive Officer",
     bio: "Adarsh leads Baalvion's strategic execution and day-to-day operations. With a background in corporate strategy and finance, he is focused on scaling the company and delivering value to our stakeholders.",
     imageId: "executive-1-photo",
   },
@@ -52,15 +52,6 @@ export const globalLeaders = [
   { name: "Tushar Wade", title: "Local Partnerships — Mumbai",
     imageId: "tushar-photo",
     bio: "Tushar Wade looks after Baalvion's local partnerships in Mumbai, helping local businesses with government and business clearances through liaison with departments at Mantralaya and with public representatives.",
-   },
-  { name: "Daniel K. Mercer", title: "Global Head of Client Solutions",
-    bio: "Daniel K. Mercer leads the teams that help clients adopt, integrate and realise value from Baalvion's platform, strengthening trust and partnership across the company's global client base.",
-   },
-  { name: "Marcus T. Hale", title: "Global Head of Platform & Technology",
-    bio: "Marcus T. Hale leads Baalvion's engineering, data and platform organisation, ensuring the company's technology foundation is robust, secure and built to scale with the business.",
-   },
-  { name: "Olivia R. Bennett", title: "Global Head of Market Development",
-    bio: "Olivia R. Bennett leads Baalvion's market development initiatives, expanding the company's presence across markets and deepening relationships with clients and partners.",
    },
 ];
 export const VicePersidents = [
