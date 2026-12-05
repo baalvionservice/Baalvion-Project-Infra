@@ -49,7 +49,9 @@ function installQueryRouter(sequelize) {
     sequelize.query = function tenantRoutedQuery(sql, options) {
         if (bypassRouting.getStore()) return origQuery(sql, options);
         const slot = txAls.getStore();
-        const tx = slot && slot.transaction;
+        const tx = slot && !slot.settled && slot.transaction;
+        // Work started after the transaction ended (a write fired after the response) runs on its
+        // own instead of on a finished transaction, which Sequelize would refuse.
         if (tx && (!options || !options.transaction)) {
             return origQuery(sql, { ...(options || {}), transaction: tx });
         }
