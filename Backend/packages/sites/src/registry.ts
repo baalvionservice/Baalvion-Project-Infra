@@ -141,6 +141,19 @@ export const SITES: readonly Site[] = Object.freeze([
     legalEntity: null,
   },
   {
+    id: 'rankdesk',
+    name: 'Baalvion RankDesk',
+    // Proposed address; it does not answer yet, hence not_live.
+    domains: ['seo.baalvion.com'],
+    apexOwnsSubdomains: false,
+    status: 'not_live',
+    // seo-service holds no PSP keys and relays to payment-service.
+    rails: ['razorpay', 'payu', 'cashfree'],
+    railsBasis: 'code',
+    services: ['seo-service'],
+    legalEntity: null,
+  },
+  {
     id: 'insiders',
     name: 'Baalvion Insiders',
     domains: ['marketunderworld.com'],
