@@ -145,11 +145,24 @@ const fake = http.createServer((req, res) => {
   // Thumbnail backgrounds: bought through Baalvion AI, charged only when a real picture arrives.
   const make = (who, prompt) => call(who, 'POST', `${base}/ai/thumbnail-image`, { prompt });
   const gina = token('gina'); const hari = token('hari');
+  const pays = (user_id) => db.MediaResearchSubscription.upsert({ user_id, plan: 'creator', status: 'active', provider: 'razorpay', provider_ref: `sub_${user_id}`, current_period_end: new Date(Date.now() + 86_400_000 * 20) });
+  // Pictures are for paying members: not the Free plan, and not free days.
+  const fern = token('fern'); const tara = token('tara');
+  await db.MediaResearchGrant.create({ user_id: 'tara', source: 'trial', ref: 'trial', days: 1, requested_days: 1, starts_at: new Date(Date.now() - 1000), ends_at: new Date(Date.now() + 86_400_000) });
+  for (const [who, label] of [[fern, 'the Free plan'], [tara, 'a free trial']]) {
+    const r = await make(who, 'a calm desk');
+    check(`${label} cannot order pictures, and is told why`, r.status === 403 && r.error.code === 'PLAN_REQUIRED' && /paid plans/.test(r.error.message));
+    check(`${label} is shown as not a member for pictures`, (await call(who, 'GET', `${base}/ai/usage`)).data.pictures.member === false);
+  }
+  await pays('gina'); await pays('hari');
   expect('no sign-in for pictures', await make(null, 'a calm desk'), 401);
   expect('unverified cannot make pictures', await make(carl, 'a calm desk'), 403);
   expect('a description that is too short', await make(gina, 'ab'), 400);
   check('none of those bought anything', bought.length === 0);
-  check('usage says pictures are on and what one costs', (await call(gina, 'GET', `${base}/ai/usage`)).data.pictures.credits === 2);
+  const ginaUsage = (await call(gina, 'GET', `${base}/ai/usage`)).data;
+  check('usage says pictures are on, what one costs, and that a payer may order', ginaUsage.pictures.credits === 2 && ginaUsage.pictures.member === true);
+  // Hari has 3 credits left this month.
+  await db.MediaResearchAiUsage.create({ user_id: 'hari', feature: 'titles', model: 'x', ok: true, credits: ginaUsage.monthly_credits - 3 });
   for (const [words, status, code] of [['an empty account', 503, 'UNAVAILABLE'], ['a forbidden thing', 422, 'DECLINED'], ['a blocked scene', 422, 'DECLINED'], ['a broken scene', 502, 'BAD_GATEWAY'], ['an elsewhere scene', 502, 'BAD_GATEWAY'], ['a webpage scene', 502, 'BAD_GATEWAY'], ['a slow scene', 504, 'TIMEOUT']]) {
     const r = await make(gina, words);
     check(`${words} is refused plainly (${status})`, r.status === status && r.error.code === code && /Nothing was charged|not allowed|not available/.test(r.error.message));
@@ -161,7 +174,7 @@ const fake = http.createServer((req, res) => {
   const order = bought.filter((x) => x.body).at(-1);
   check('the order carries our key, a repeat guard, 16:9 and a no-words instruction', order.auth === 'Bearer test-image-key' && /^research-picture-/.test(order.idem) && order.body.model === 'flux-schnell' && order.body.parameters.aspect_ratio === '16:9' && /piggy bank/.test(order.body.prompt) && /No words/.test(order.body.prompt));
   check('the real picture bytes come back with their kind and cost', made.media_type === 'image/jpeg' && Buffer.from(made.image, 'base64').equals(PICTURE) && made.credits_charged === 2 && made.credits_remaining === 1);
-  const hariRow = await db.MediaResearchAiUsage.findOne({ where: { user_id: 'hari' }, raw: true });
+  const hariRow = await db.MediaResearchAiUsage.findOne({ where: { user_id: 'hari', feature: 'thumbnail-image' }, raw: true });
   check('the ledger records it without the picture', hariRow.feature === 'thumbnail-image' && hariRow.model === 'flux-schnell' && hariRow.credits === 2 && Number(hariRow.cost_usd) === 0.006);
   const short = await make(hari, 'another calm desk');
   check('too few credits left is said plainly and nothing is bought', short.status === 403 && /needs 2 AI credits and you have 1/.test(short.error.message) && bought.filter((x) => x.body).at(-1) === order);
