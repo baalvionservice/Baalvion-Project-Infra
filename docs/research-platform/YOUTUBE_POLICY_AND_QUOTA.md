@@ -28,7 +28,7 @@ Prepared 2026-12-02. **How the sources were read:** the text below was gathered 
 | 8 | **Terms:** users must agree to the YouTube Terms of Service. | Done: terms page links https://www.youtube.com/t/terms. |
 | 9 | Do not split work across projects or create several apps to get around quota. | We use one project. Keep it that way. |
 | 10 | Quota above the default needs a **compliance audit** via the Audit and Quota Extension Form; extra quota may be used only for the approved use case. | Not started. See section 5. |
-| 11 | From **1 June 2026**, calls to `search.list` and `videos.insert` are charged to their own quota buckets (per the audits page and revision history excerpts). | **Ambiguity.** Our budgeter (`service/research.js spend`) treats search as 100 units from one pool. Read the Quotas page in Cloud Console for the real bucket and its default size, then update `RESEARCH_DAILY_QUOTA` accounting to match. |
+| 11 | From **1 June 2026**, calls to `search.list` and `videos.insert` are charged to their own quota buckets (per the audits page and revision history excerpts). Done in code (see 5a): searches are counted in their own daily allowance. Confirm the project's real numbers on the Quotas page in Cloud Console. |
 
 ## 3. What changed in the product because of this
 
@@ -39,7 +39,7 @@ Prepared 2026-12-02. **How the sources were read:** the text below was gathered 
 
 ## 4. Quota model (from the code)
 
-Units per call: `search.list` 100 (`SEARCH_UNITS`), every other call 1 (`service/research.js`). Defaults: `RESEARCH_DAILY_QUOTA` 8,000 and `RESEARCH_PUBLIC_DAILY_QUOTA` 3,000, against Google's default 10,000 a day.
+Two separate daily allowances (`service/research.js`): each `search.list` call is one search (`RESEARCH_DAILY_SEARCHES`, default 100; public share `RESEARCH_PUBLIC_DAILY_SEARCHES`, default 60), and every other call is 1 unit (`RESEARCH_DAILY_QUOTA`, default 8,000; public share `RESEARCH_PUBLIC_DAILY_QUOTA`, default 3,000; Google gives 10,000). **The table and formula below were worked out under the old model of 100 units per search; divide a search figure by 100 to get searches.**
 
 | Feature | Calls | Units | Shared between users? |
 |---|---|---|---|
@@ -86,7 +86,7 @@ The form covers organisation identity and contacts, business model and per-proje
 
 ### 5a. Paste-ready answers (global launch, prepared 2026-12-04)
 
-**Checked 2026-12-04** on https://developers.google.com/youtube/v3/determine_quota_cost: a project gets 100 `search.list` calls and 100 `videos.insert` calls a day in their own buckets, plus 10,000 units a day for all other methods. This settles the ambiguity in rule 11. Our budgeter still charges 100 units per search from one pool, which stays inside Google's limit today; **change it to count searches separately as soon as extra quota is granted**, or the new quota cannot be used.
+**Checked 2026-12-04** on https://developers.google.com/youtube/v3/determine_quota_cost: a project gets 100 `search.list` calls and 100 `videos.insert` calls a day in their own buckets, plus 10,000 units a day for all other methods. This settles the ambiguity in rule 11. Our budgeter counts the two separately. **When Google grants more, raise `RESEARCH_DAILY_SEARCHES` (and the public share) to the granted number, not before.**
 
 **What does your API client do?**
 > Baalvion Research (https://research.baalvion.com) is a web application for YouTube creators, offered worldwide. A creator types a keyword and picks a country, and sees how the current top results perform (views, channel sizes, titles and tags), what is trending, and which public channels they choose to follow. Signed-in creators can save keywords, follow rank positions and, if they connect their own channel through Google sign-in, see that channel's own analytics. Scores and estimates are calculated by us and labelled as our estimates.

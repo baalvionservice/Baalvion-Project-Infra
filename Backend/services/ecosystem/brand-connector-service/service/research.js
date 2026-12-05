@@ -4,16 +4,15 @@
 // REVENUE: YouTube does not share other channels' earnings. Every revenue figure is an ESTIMATE:
 // public views times an assumed earning per 1,000 views (RPM) for the niche. Always shown as a range.
 //
-// QUOTA: YouTube allows a fixed number of units a day per Google Cloud project (10,000 by default;
-// a search costs 100, most other reads cost 1). Every call is counted here before it is made, so a
-// scan can never use more than the daily budget. Use a project of its own for research: uploads
-// (1,600 units each) draw on the same allowance as everything else in a project.
+// QUOTA: a Google Cloud project gets two separate daily allowances that matter here: searches (search.list,
+// 100 calls a day by default) and units for the other reads (10,000 a day, most reads cost 1). Every call is
+// counted here before it is made, so nothing can use more than the daily budgets. Raise a budget only after
+// Google has granted the same number to the project. Use a project of its own for research.
 const { AppError } = require('../utils/errors');
 
 const DAY = 86_400_000;
 const SHORT_SECONDS = 180;
 const RECENT_VIDEOS = 50;
-const SEARCH_UNITS = 100;
 const MAX_TRACKED = 200;
 const MAX_NICHES = 100;
 
@@ -38,6 +37,9 @@ const config = (env = process.env) => ({
     budget: Number(env.RESEARCH_DAILY_QUOTA) || 8000,
     // What the public website may use of the day's budget, so visitors can never use up what the team needs.
     publicBudget: Math.min(Number(env.RESEARCH_PUBLIC_DAILY_QUOTA) || 3000, Number(env.RESEARCH_DAILY_QUOTA) || 8000),
+    // Searches a day (search.list), and the public website's share of them.
+    searchBudget: Number(env.RESEARCH_DAILY_SEARCHES) || 100,
+    publicSearchBudget: Math.min(Number(env.RESEARCH_PUBLIC_DAILY_SEARCHES) || 60, Number(env.RESEARCH_DAILY_SEARCHES) || 100),
 });
 const enabled = () => Boolean(config().key);
 
@@ -59,26 +61,41 @@ const parseChannelRef = (input) => {
     throw bad('Use the channel page link (youtube.com/@name or youtube.com/channel/…), not a video link.');
 };
 
-/** Counts units against today's budget before anything is spent. Throws when there is not enough left. */
-const spend = async (db, units, { budget = config().budget, publicBudget = null, now = Date.now() } = {}) => {
-    if (units > budget || (publicBudget !== null && units > publicBudget)) throw new AppError('QUOTA', 'The daily research allowance is smaller than this one request.', 429);
+/** Counts against one of today's two allowances before anything is spent. Throws when there is not enough left. */
+const take = async (db, [column, publicColumn], amount, { budget, publicBudget, now, tooSmall, usedUp }) => {
+    if (amount > budget || (publicBudget !== null && amount > publicBudget)) throw new AppError('QUOTA', tooSmall, 429);
     // Public visitors draw on a smaller share of the same day's budget.
-    const pub = publicBudget === null ? 0 : units;
+    const pub = publicBudget === null ? 0 : amount;
+    // The column names are the two fixed pairs below, never input.
     const [rows] = await db.sequelize.query(
-        `INSERT INTO brand.media_research_quota (day, used, public_used) VALUES (:day, :units, :pub)
-         ON CONFLICT (day) DO UPDATE SET used = media_research_quota.used + :units, public_used = media_research_quota.public_used + :pub
-         WHERE media_research_quota.used + :units <= :budget AND (:pub = 0 OR media_research_quota.public_used + :pub <= :publicBudget)
-         RETURNING used`,
-        { replacements: { day: quotaDay(now), units, budget, pub, publicBudget: publicBudget ?? 0 } },
+        `INSERT INTO brand.media_research_quota (day, ${column}, ${publicColumn}) VALUES (:day, :amount, :pub)
+         ON CONFLICT (day) DO UPDATE SET ${column} = media_research_quota.${column} + :amount, ${publicColumn} = media_research_quota.${publicColumn} + :pub
+         WHERE media_research_quota.${column} + :amount <= :budget AND (:pub = 0 OR media_research_quota.${publicColumn} + :pub <= :publicBudget)
+         RETURNING ${column} AS total`,
+        { replacements: { day: quotaDay(now), amount, budget, pub, publicBudget: publicBudget ?? 0 } },
     );
-    if (!rows.length) throw new AppError('QUOTA', "Today's research allowance is used up. It resets at midnight Pacific time.", 429);
-    return rows[0].used;
+    if (!rows.length) throw new AppError('QUOTA', usedUp, 429);
+    return rows[0].total;
 };
+
+const spend = (db, units, { budget = config().budget, publicBudget = null, now = Date.now() } = {}) => take(db, ['used', 'public_used'], units, {
+    budget, publicBudget, now,
+    tooSmall: 'The daily research allowance is smaller than this one request.', usedUp: "Today's research allowance is used up. It resets at midnight Pacific time.",
+});
+
+const spendSearch = (db, { budget = config().searchBudget, publicBudget = null, now = Date.now() } = {}) => take(db, ['searches', 'public_searches'], 1, {
+    budget, publicBudget, now,
+    tooSmall: 'No searches are allowed today.', usedUp: "Today's searches are used up. They reset at midnight Pacific time.",
+});
 
 const quotaStatus = async (db, now = Date.now()) => {
     const row = await db.MediaResearchQuota.findByPk(quotaDay(now));
-    const { budget, publicBudget } = config();
-    return { day: quotaDay(now), used: row?.used ?? 0, budget, left: Math.max(0, budget - (row?.used ?? 0)), public_used: row?.public_used ?? 0, public_budget: publicBudget };
+    const { budget, publicBudget, searchBudget, publicSearchBudget } = config();
+    return {
+        day: quotaDay(now), used: row?.used ?? 0, budget, left: Math.max(0, budget - (row?.used ?? 0)), public_used: row?.public_used ?? 0, public_budget: publicBudget,
+        searches: row?.searches ?? 0, search_budget: searchBudget, searches_left: Math.max(0, searchBudget - (row?.searches ?? 0)),
+        public_searches: row?.public_searches ?? 0, public_search_budget: publicSearchBudget,
+    };
 };
 
 /**
@@ -89,7 +106,9 @@ const makeApi = (db, { fetcher = fetch, now = () => Date.now(), scope = 'interna
     const c = config();
     if (!c.key) throw new AppError('UNAVAILABLE', 'YouTube research is not switched on yet (no API key on the server)', 503);
     return async (endpoint, params) => {
-        await spend(db, endpoint === 'search' ? SEARCH_UNITS : 1, { budget: c.budget, publicBudget: scope === 'public' ? c.publicBudget : null, now: now() });
+        const isPublic = scope === 'public';
+        if (endpoint === 'search') await spendSearch(db, { budget: c.searchBudget, publicBudget: isPublic ? c.publicSearchBudget : null, now: now() });
+        else await spend(db, 1, { budget: c.budget, publicBudget: isPublic ? c.publicBudget : null, now: now() });
         const url = `${c.base}/${endpoint}?${new URLSearchParams({ ...params, key: c.key })}`;
         let res;
         try { res = await fetcher(url); } catch { throw new AppError('BAD_GATEWAY', 'Could not reach YouTube', 502); }
@@ -221,7 +240,7 @@ const contentMap = (recent) => {
     };
 };
 
-// ---- Niche scan: where do small channels already win for a search phrase? About 105 units each ----
+// ---- Niche scan: where do small channels already win for a search phrase? One search and a few units each ----
 
 const scanPhrase = async (api, niche, { days = 120, now = Date.now() } = {}) => {
     const found = (await api('search', {
@@ -277,6 +296,6 @@ const suggestPhrases = (scans, existing) => {
 const opening = (smallWins) => (smallWins >= 3 ? 'good' : smallWins >= 1 ? 'possible' : 'hard');
 
 module.exports = {
-    DEFAULT_RPM, NICHES, MAX_TRACKED, MAX_NICHES, SEARCH_UNITS, config, enabled, quotaDay, parseChannelRef, spend, quotaStatus, makeApi,
+    DEFAULT_RPM, NICHES, MAX_TRACKED, MAX_NICHES, config, enabled, quotaDay, parseChannelRef, spend, spendSearch, quotaStatus, makeApi,
     resolve, takeSnapshot, metrics, estimateRevenue, contentMap, scanPhrase, opening, suggestPhrases,
 };

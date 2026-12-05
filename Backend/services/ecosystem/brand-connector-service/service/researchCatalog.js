@@ -63,6 +63,9 @@ const load = async (now = Date.now()) => {
     const grace = await db.MediaResearchSetting.findByPk('billing_grace_days');
     const plans = {};
     for (const r of rows) plans[r.id] = { id: r.id, name: r.name, rank: r.rank, active: r.active, highlights: r.highlights || [], ...r.limits };
+    // The one plan staff mark as recommended on the pricing page, if any.
+    const pick = await db.MediaResearchSetting.findByPk('recommended_plan');
+    if (pick && plans[pick.value]) plans[pick.value].recommended = true;
     const data = { plans, graceDays: grace ? Number(grace.value) : 3 };
     cache = { at: now, data };
     return data;
@@ -75,7 +78,7 @@ const offers = async () => {
     const { plans } = await load();
     const list = await prices({ active: true });
     return Object.values(plans).filter((p) => p.active).map((p) => ({
-        id: p.id, name: p.name, rank: p.rank, highlights: p.highlights,
+        id: p.id, name: p.name, rank: p.rank, highlights: p.highlights, recommended: Boolean(p.recommended),
         limits: Object.fromEntries(LIMIT_KEYS.map((k) => [k, p[k]])),
         prices: list.filter((x) => x.plan_id === p.id).map((x) => ({ id: x.id, interval: x.interval, currency: x.currency, amount_minor: x.amount_minor, buyable: Boolean(x.provider_plan_id) })),
     }));

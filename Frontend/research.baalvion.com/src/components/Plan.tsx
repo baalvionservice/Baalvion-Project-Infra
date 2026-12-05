@@ -35,6 +35,7 @@ export function Plan() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [paying, setPaying] = useState('');
 
   const load = useCallback(async () => {
     try { setInfo(await authed('/api/account/plan')); } catch (err) { setError(err instanceof Error ? err.message : 'Could not load your plan.'); }
@@ -44,6 +45,27 @@ export function Plan() {
     if (status === 'out') { router.replace('/login?next=%2Fplan'); return; }
     if (status === 'in') load();
   }, [status, router, load]);
+
+  // Back from PayU or Cashfree: the service asks the payment service, for up to about a minute while the confirmation arrives.
+  useEffect(() => {
+    // Only a plain number is ever put into the address that is asked.
+    const order = Math.trunc(Number(new URLSearchParams(window.location.search).get('order')));
+    if (status !== 'in' || !(order > 0 && order < 1e10)) return;
+    let stop = false;
+    (async () => {
+      for (let i = 0; i < 12 && !stop; i += 1) {
+        const r = await authed<{ status: string }>(`/api/account/billing/pass/${order}`).catch(() => null);
+        if (stop) return;
+        if (r?.status === 'paid') { setPaying('Payment received. Your plan is active.'); await load(); return; }
+        if (r?.status === 'review') { setPaying('Payment received, but another plan is already running. Please contact support.'); return; }
+        if (r?.status === 'failed') { setPaying('That payment did not go through. If money left your account, it will be matched or returned; contact support if you are unsure.'); return; }
+        setPaying('Waiting for the payment company to confirm. Do not pay again.');
+        await new Promise((done) => setTimeout(done, 5000));
+      }
+      if (!stop) setPaying('Still waiting for confirmation. Your plan updates by itself once it arrives. Do not pay again; contact support if it takes more than an hour.');
+    })();
+    return () => { stop = true; };
+  }, [status, load]);
 
   async function cancel() {
     if (!window.confirm('Cancel your subscription? You keep your plan until the end of the period you already paid for.')) return;
@@ -61,6 +83,7 @@ export function Plan() {
       <VerifyNotice />
       {info?.access && <AccessBanner access={info.access} />}
       {notice && <p role="status" className="alert" style={{ marginTop: 18 }}>{notice}</p>}
+      {paying && <p role="status" className="alert" style={{ marginTop: 18 }}>{paying}</p>}
       {error && <p role="alert" className="alert bad" style={{ marginTop: 18 }}>{error}</p>}
       {info && (
         <>
@@ -74,7 +97,8 @@ export function Plan() {
           {info.billing.cancelling && <p className="note" style={{ marginTop: 14 }}>Your subscription is set to end at the close of this period. You keep your plan until then.</p>}
           {info.billing.next_plan && <p className="note" style={{ marginTop: 14 }}>Your plan changes to {info.billing.next_plan} at the end of this period.</p>}
           {info.billing.status === 'pending' && <p className="note" style={{ marginTop: 14 }}>Waiting for your payment to be confirmed. This page updates once it is.</p>}
-          {info.billing.status === 'active' && !info.billing.cancelling && <p style={{ marginTop: 18 }}><button className="btn btn-quiet" disabled={busy} onClick={cancel}>Cancel subscription</button></p>}
+          {info.billing.once && <p className="note" style={{ marginTop: 14 }}>You paid once for this period. It does not renew.</p>}
+          {info.billing.status === 'active' && !info.billing.cancelling && !info.billing.once && <p style={{ marginTop: 18 }}><button className="btn btn-quiet" disabled={busy} onClick={cancel}>Cancel subscription</button></p>}
           {verified && info.can_upgrade && <PlanPicker current={info.plan} billing={info.billing} onChanged={load} />}
           {!verified && info.can_upgrade && <p className="note" style={{ marginTop: 18 }}>Verify your email address to upgrade.</p>}
           {verified && <ReferralCard />}

@@ -9,6 +9,8 @@ interface PlanInfo { name: string; limits: Record<string, number>; usage: Record
 interface Mod { href: string; name: string; about: string; use?: { key: string; unit: string } }
 const MODULES: Mod[] = [
   { href: '/extension', name: 'Browser extension', about: 'See opportunity scores on YouTube itself, check a title in Studio, and save to your account. Works in Chrome.' },
+  { href: '/thumbnails', name: 'Thumbnails', about: 'Make a thumbnail, see it at phone size and check it against YouTube’s rules. The optional AI review uses monthly credits.', use: { key: 'ai_credits', unit: 'credits' } },
+  { href: '/clips', name: 'Short clips', about: 'Cut tall or square clips from your own video, with captions on the picture. Your video stays on your device. Finding moments with AI uses monthly credits.', use: { key: 'ai_credits', unit: 'credits' } },
   { href: '/ai', name: 'AI help', about: 'Ideas, titles, script outlines and a written review of your numbers. Uses monthly credits.', use: { key: 'ai_credits', unit: 'credits' } },
   { href: '/protect', name: 'Protect', about: 'Check a title, description or script for policy and copyright risks before you publish.', use: { key: 'risk_checks', unit: 'checks' } },
   { href: '/business', name: 'Business', about: 'Brand deals, deliverables, invoices and payments in your own currency.', use: { key: 'deals', unit: 'deals' } },

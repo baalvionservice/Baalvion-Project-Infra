@@ -105,11 +105,11 @@ export const sendKitEnquiry = (handle: string, body: Record<string, string>) =>
     .then((r) => unwrap<{ sent: boolean; note: string }>(r));
 
 export interface Offer {
-  id: string; name: string; rank: number; highlights: string[];
+  id: string; name: string; rank: number; highlights: string[]; recommended?: boolean;
   limits: { saved: number; tracked: number; connect: number; aiCredits: number; riskChecks: number; workspaces: number; seats: number; plannerItems: number; businessDeals: number };
   prices: { id: number; interval: 'month' | 'year'; currency: string; amount_minor: number; buyable: boolean }[];
 }
-export interface Offers { plans: Offer[]; payments_on: boolean }
+export interface Offers { plans: Offer[]; payments_on: boolean; pass_providers?: string[] }
 /** What can be bought, with prices staff have set. Null if the service is not reachable. */
 export async function offersOnServer(): Promise<Offers | null> {
   const base = process.env.BRAND_API_URL || 'http://localhost:3006';

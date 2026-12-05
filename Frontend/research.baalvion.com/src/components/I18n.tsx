@@ -2,7 +2,7 @@
 
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { fmtNumber, money, setFormatLocale } from '@/lib/format';
-import { LOCALES, isLocale, tagFor, translate, type Key, type Locale } from '@/i18n';
+import { LOCALES, isLocale, localeFor, tagFor, translate, type Key, type Locale } from '@/i18n';
 
 const LOCALE_COOKIE = 'bv_locale';
 const CURRENCY_COOKIE = 'bv_currency';
@@ -54,7 +54,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const stored = decodeURIComponent(readCookie(LOCALE_COOKIE));
-    const l: Locale = isLocale(stored) ? stored : (navigator.language || '').toLowerCase().startsWith('hi') ? 'hi' : 'en';
+    const l: Locale = isLocale(stored) ? stored : localeFor(navigator.language || '');
     apply(l, l !== 'en');
     const c = decodeURIComponent(readCookie(CURRENCY_COOKIE));
     setCurrencyState(/^[A-Z]{3}$/.test(c) ? c : guessCurrency(l));
@@ -118,24 +118,5 @@ export function CurrencyPick({ currencies: all }: { currencies: string[] }) {
         {currencies.map((c) => <option key={c} value={c}>{c}</option>)}
       </select>
     </label>
-  );
-}
-
-export interface PriceLike { id: number | string; currency: string; amount_minor: number; interval: string }
-
-/** One plan's prices in the visitor's currency. If the plan has none in that currency, the currency it does have is shown, with a plain note. */
-export function PriceLines({ prices: all }: { prices: PriceLike[] }) {
-  const { currency, closed, t } = useI18n();
-  const prices = all.filter((p) => !closed.includes(p.currency));
-  if (all.length > 0 && prices.length === 0) return <p className="note">{t('pricing.notInCountry')}</p>;
-  if (prices.length === 0) return null;
-  const shown = prices.some((p) => p.currency === currency) ? currency : prices[0].currency;
-  return (
-    <>
-      <ul style={{ listStyle: 'none', padding: 0, margin: '12px 0' }}>
-        {prices.filter((p) => p.currency === shown).map((p) => <li key={p.id}><b>{money(p.amount_minor, p.currency)}</b> / {t(p.interval === 'year' ? 'pricing.year' : 'pricing.month')}</li>)}
-      </ul>
-      {currency && shown !== currency && <p className="note">{t('pricing.otherCurrency', { wanted: currency, shown })}</p>}
-    </>
   );
 }

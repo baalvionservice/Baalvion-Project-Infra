@@ -32,7 +32,7 @@ exports.plan = handler(async (req, res) => {
     return sendSuccess(req, res, {
         plan: p.id, name: p.name, period_end: p.period_end, access: require('./mediaResearchGrowthController').accessInfo(p),
         limits: { saved: p.saved, deals: p.businessDeals, tracked: p.tracked, connected: p.connect, ai_credits: p.aiCredits, risk_checks: p.riskChecks, rank_tracks: require('../service/researchRank').limitFor(p) },
-        usage: await usageOf(userId), can_upgrade: await billing.enabled(), billing: await bill.summary(userId, p), features: await require('../service/researchFeatures').all(),
+        usage: await usageOf(userId), can_upgrade: (await billing.enabled()) || require('../service/researchPass').offered().length > 0, billing: await bill.summary(userId, p), features: await require('../service/researchFeatures').all(),
     });
 });
 

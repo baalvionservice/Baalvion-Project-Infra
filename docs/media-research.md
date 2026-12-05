@@ -21,19 +21,64 @@ channels already win. Public data only. Needs `research.read` (see) or `research
 4. Give people the roles: `super_admin`, `operations_head`, `creator_manager` may manage; `production_team`, `campaign_manager`, `analyst`, `auditor` may look.
 
 ## The daily allowance
-Every YouTube call is counted in the database before it is made, so the service can never go past `RESEARCH_DAILY_QUOTA`.
-The day resets at midnight Pacific time. A channel check costs about 3 units, a phrase scan about 105 (the search itself is 100).
+Every YouTube call is counted in the database before it is made. Searches have their own allowance (`RESEARCH_DAILY_SEARCHES`,
+default 100) and all other reads count in units (`RESEARCH_DAILY_QUOTA`). The day resets at midnight Pacific time. A channel check
+costs about 3 units; a phrase scan costs one search and a few units.
 The automatic check runs hourly, checks channels not seen for 20 hours, then scans the phrases scanned longest ago (phrases are rescanned after 6 days),
-and keeps 500 units spare for manual use.
+and keeps 500 units and 5 searches spare for manual use.
 
-At the limits the screen allows (200 channels, 100 phrases) the use is about 600 + 1,800 = 2,400 units a day, so the free allowance is enough.
+At the limits the screen allows (200 channels, 100 phrases) the use is about 700 units and 17 searches a day, so the free allowance is enough
+for the staff tools. Customers' searches and rank tracking share the same searches.
 
 ## When the free allowance is not enough (level 3)
 Only if you want to scan thousands of phrases or hundreds of niches. Then either:
 - apply to Google for a higher quota (the YouTube API Services quota extension request; approval is Google's decision and can take weeks), or
 - buy data from a provider that already collects channel statistics.
-Raise `RESEARCH_DAILY_QUOTA` only after Google has raised the project's allowance.
+Raise `RESEARCH_DAILY_QUOTA` or `RESEARCH_DAILY_SEARCHES` only after Google has raised that allowance for the project.
 "Phrases worth scanning next" suggests new phrases from titles of small channels' winning videos at no extra cost, so the list can grow with what is working.
+
+## AI features and their settings
+These are off until a key is set on the server (`deploy/baalvion-media/.env`).
+
+- **Writing and review (Anthropic):** `RESEARCH_ANTHROPIC_API_KEY`. Optional `RESEARCH_AI_MODEL`, `RESEARCH_AI_EFFORT`, `RESEARCH_AI_PRICE_IN`/`OUT`.
+- **Thumbnail pictures (Baalvion AI):** `RESEARCH_IMAGE_API_KEY`, a Baalvion API key with the "generate" permission. The service calls
+  `http://ai-service:3112` on the private network. Optional `RESEARCH_IMAGE_MODEL` (default `flux-schnell`), `RESEARCH_IMAGE_CREDITS`
+  (research credits per picture, default 3), `RESEARCH_IMAGE_COST_USD`.
+
+Before pictures work, in ai.baalvion.com: set the fal.ai key (Admin -> Providers), allow fal for the **developer API** with the written basis,
+mark the model's licence permitted and verified (Admin -> Models), create the account and API key that pay for the pictures, and give that
+account credits. The terms notes in `Backend/services/ecosystem/ai-service/PROVIDER_INTEGRATION_STATUS.md` apply: allowing the developer
+API opens it to every Baalvion AI API customer, not only to Research.
+
+## Short clips
+The page /clips cuts clips in the browser. The video file is never uploaded and there is no server or provider setting for cutting.
+It records while the part plays, so a clip takes as long as it runs and the tab has to stay in front. The output is MP4 where the
+browser can record it, otherwise WebM. "Find moments with AI" needs the Anthropic key above; it sends only the text and times of the
+captions file the person chooses (about the first hour of speech at most). It does not fetch videos or captions from YouTube.
+
+## One-time payments with PayU and Cashfree (India, rupees)
+One payment buys one month or one year. Nothing renews. Razorpay subscriptions are unchanged. Off until switched on.
+
+How it works: Research asks the central payment service to create the charge, the buyer pays on the gateway's page, and the plan changes
+only when the payment service reports that charge as captured, for the same amount and order reference. Coming back to the site proves
+nothing by itself. Unfinished orders from the last 3 days are checked again every 10 minutes.
+
+To switch it on:
+1. Apply `migrations/038_research_pass_orders.sql`.
+2. The central payment service (`app-payments`, compose profile `payments`) must be running and reachable from the research service
+   on the private network. `INTERNAL_SERVICE_SECRET` must be the same in both.
+3. In admin.baalvion.com, site "research", Integrations & Keys: add the PayU and/or Cashfree keys with mode **live**. In any other mode
+   the payment service only pretends, and Research refuses to send anyone to pay. For Cashfree set the base URL to
+   `https://api.cashfree.com`. To try PayU test credentials, keep mode live and set `RESEARCH_PAYU_URL=https://test.payu.in/_payment`.
+4. In the PayU dashboard add the webhook `https://api.baalvion.com/v1/gateway/webhooks/payu?site=research`. The Cashfree notification
+   address is sent with each order.
+5. In the server .env set `RESEARCH_PASS_PROVIDERS=payu,cashfree` (or one of them). Plans need a rupee price.
+6. Make one small real payment with each gateway and check that the plan turns on.
+
+Staff have to handle by hand:
+- A refund made in the PayU or Cashfree dashboard does not remove the plan.
+- An order marked `review` was paid while another plan was already running. It is in the table `media_research_pass_orders` and in the
+  service log; refund it or apply it. The admin screens have no list of these yet.
 
 ## Checks
 `node --test test/research.test.js`, `node e2e/research.js`, `node e2e/research-job.js` (see `e2e/README.md`).
