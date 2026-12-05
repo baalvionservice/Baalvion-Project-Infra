@@ -2,7 +2,7 @@ export const leadershipTeam = [
   {
     name: "Deepak Kumar Kuldeep",
     title: "Founder & Chief Visionary Officer",
-    bio: "Deepak is the driving force behind Baalvion, bringing over two decades of experience in global trade and technology. His vision is to build a transparent and efficient ecosystem for B2B commerce worldwide.",
+    bio: "Deepak Kumar Kuldeep is the Founder and Chief Visionary Officer of Baalvion Industries Private Limited, with a vision to build a transparent and efficient ecosystem for B2B commerce worldwide.",
     imageId: "founder-photo",
   },
   {
