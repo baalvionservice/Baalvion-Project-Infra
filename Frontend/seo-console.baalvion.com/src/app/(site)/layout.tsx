@@ -4,7 +4,7 @@ import { SupportWidget } from '@/components/supportWidget';
 import { ButtonLink } from '@/components/ui';
 import { PRODUCT } from '@/lib/text';
 
-const NAV = [['/features', 'Features'], ['/pricing', 'Pricing'], ['/check', 'Free check'], ['/contact', 'Contact']] as const;
+const NAV = [['/features', 'Features'], ['/pricing', 'Pricing'], ['/how-we-score', 'How we score'], ['/check', 'Free check'], ['/contact', 'Contact']] as const;
 const LEGAL = [['/about', 'About'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/refunds', 'Refunds']] as const;
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {

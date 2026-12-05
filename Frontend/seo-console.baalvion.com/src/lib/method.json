@@ -1,0 +1,326 @@
+[
+ {
+  "id": "noindex",
+  "severity": "critical",
+  "meaning": "A robots meta tag asks search engines not to index this page. Confirm this is intended.",
+  "audit": "page"
+ },
+ {
+  "id": "noindex-header",
+  "severity": "critical",
+  "meaning": "The X-Robots-Tag response header asks search engines not to index this page. Confirm this is intended.",
+  "audit": "page"
+ },
+ {
+  "id": "robots-blocks-search",
+  "severity": "critical",
+  "meaning": "robots.txt stops Google or Bing from reading the page.",
+  "audit": "page"
+ },
+ {
+  "id": "broken-internal-link",
+  "severity": "high",
+  "meaning": "A page links to a page on the same site that does not load.",
+  "audit": "site"
+ },
+ {
+  "id": "canonical-points-elsewhere",
+  "severity": "high",
+  "meaning": "The canonical names a different URL, so this page asks search engines to index that URL instead. Confirm this is intended.",
+  "audit": "page"
+ },
+ {
+  "id": "html-over-2mb",
+  "severity": "high",
+  "meaning": "The HTML is larger than 2 MB. Googlebot reads only the first 2 MB of an HTML file, measured before compression, so content after that point is not considered for indexing.",
+  "audit": "page"
+ },
+ {
+  "id": "missing-title",
+  "severity": "high",
+  "meaning": "The page has no title tag. Search engines then build the result title from other text, such as the main heading.",
+  "audit": "page"
+ },
+ {
+  "id": "mixed-content",
+  "severity": "high",
+  "meaning": "This HTTPS page loads resources over plain HTTP. Browsers block or warn about these.",
+  "audit": "page"
+ },
+ {
+  "id": "page-error",
+  "severity": "high",
+  "meaning": "The page does not load. Server errors count as critical.",
+  "audit": "site"
+ },
+ {
+  "id": "placeholder-text",
+  "severity": "high",
+  "meaning": "Placeholder text such as lorem ipsum was found in the visible content.",
+  "audit": "page"
+ },
+ {
+  "id": "uses-frames",
+  "severity": "high",
+  "meaning": "The page uses frames. Content inside frames is hard for search engines to attribute to this URL.",
+  "audit": "page"
+ },
+ {
+  "id": "charset-mismatch",
+  "severity": "medium",
+  "meaning": "The Content-Type response header and the meta tag declare different character encodings.",
+  "audit": "page"
+ },
+ {
+  "id": "description-not-reflected-in-content",
+  "severity": "medium",
+  "meaning": "Most significant words of the meta description do not appear in the visible page text.",
+  "audit": "page"
+ },
+ {
+  "id": "duplicate-description",
+  "severity": "medium",
+  "meaning": "Several pages share the same meta description.",
+  "audit": "site"
+ },
+ {
+  "id": "duplicate-meta-tags",
+  "severity": "medium",
+  "meaning": "The same title, meta tag or canonical appears more than once, so it is unclear which one search engines and social platforms read.",
+  "audit": "page"
+ },
+ {
+  "id": "duplicate-title",
+  "severity": "medium",
+  "meaning": "Several pages share the same title.",
+  "audit": "site"
+ },
+ {
+  "id": "first-image-lazy-loaded",
+  "severity": "medium",
+  "meaning": "The first image in the main content is lazy loaded. It is often the largest paint, and lazy loading delays it.",
+  "audit": "page"
+ },
+ {
+  "id": "hreflang-missing-self",
+  "severity": "medium",
+  "meaning": "The page has hreflang links but none of them points to the page itself. Hreflang sets should include a self reference.",
+  "audit": "page"
+ },
+ {
+  "id": "images-missing-alt",
+  "severity": "medium",
+  "meaning": "Some images have no alt attribute. Screen readers and image search rely on alt text. An empty alt is correct for decorative images.",
+  "audit": "page"
+ },
+ {
+  "id": "images-missing-dimensions",
+  "severity": "medium",
+  "meaning": "Some images have no width and height attributes, which lets the layout shift while they load.",
+  "audit": "page"
+ },
+ {
+  "id": "invalid-jsonld",
+  "severity": "medium",
+  "meaning": "A JSON-LD block is not valid JSON, so search engines cannot read any of it and the page loses the rich result that block was meant to support.",
+  "audit": "page"
+ },
+ {
+  "id": "links-without-text",
+  "severity": "medium",
+  "meaning": "Some links have no accessible text: no link text, no label and no image alt text.",
+  "audit": "page"
+ },
+ {
+  "id": "meta-description-too-long",
+  "severity": "medium",
+  "meaning": "The meta description is longer than 160 characters and may be truncated in results. This is a display heuristic, not a published search engine limit.",
+  "audit": "page"
+ },
+ {
+  "id": "meta-refresh-redirect",
+  "severity": "medium",
+  "meaning": "The page redirects with a meta refresh. Google follows it, but a server side 301 or 308 redirect is the more reliable choice.",
+  "audit": "page"
+ },
+ {
+  "id": "missing-canonical",
+  "severity": "medium",
+  "meaning": "The page has no canonical link. Search engines then choose the preferred URL themselves.",
+  "audit": "page"
+ },
+ {
+  "id": "missing-charset",
+  "severity": "medium",
+  "meaning": "No character encoding is declared for the document.",
+  "audit": "page"
+ },
+ {
+  "id": "missing-h1",
+  "severity": "medium",
+  "meaning": "No H1 heading was found on the page.",
+  "audit": "page"
+ },
+ {
+  "id": "missing-lang",
+  "severity": "medium",
+  "meaning": "The html element does not declare the page language with a lang attribute.",
+  "audit": "page"
+ },
+ {
+  "id": "missing-meta-description",
+  "severity": "medium",
+  "meaning": "The page has no meta description. Search engines write their own snippet when none is given.",
+  "audit": "page"
+ },
+ {
+  "id": "missing-open-graph",
+  "severity": "medium",
+  "meaning": "The page has neither og:title nor og:image, so shared links show no title or preview image.",
+  "audit": "page"
+ },
+ {
+  "id": "missing-viewport",
+  "severity": "medium",
+  "meaning": "The page has no viewport meta tag, so phones render it zoomed out.",
+  "audit": "page"
+ },
+ {
+  "id": "nofollow",
+  "severity": "medium",
+  "meaning": "The page asks search engines not to follow any of its links. Confirm this is intended.",
+  "audit": "page"
+ },
+ {
+  "id": "orphan-page",
+  "severity": "medium",
+  "meaning": "A page is in the sitemap but no crawled page links to it.",
+  "audit": "site"
+ },
+ {
+  "id": "robots-blocks-ai-search",
+  "severity": "medium",
+  "meaning": "robots.txt stops ChatGPT search, Claude search or Perplexity from reading the page.",
+  "audit": "page"
+ },
+ {
+  "id": "thin-content",
+  "severity": "medium",
+  "meaning": "The page has fewer than 200 words of visible body text. Google has no minimum word count, so this is not a ranking rule. Check that the page fully answers what a visitor came for.",
+  "audit": "page"
+ },
+ {
+  "id": "title-not-reflected-in-content",
+  "severity": "medium",
+  "meaning": "Most significant words of the title do not appear in the visible page text.",
+  "audit": "page"
+ },
+ {
+  "id": "title-too-long",
+  "severity": "medium",
+  "meaning": "The title is longer than 60 characters and may be truncated in results. This is a display heuristic, not a published search engine limit.",
+  "audit": "page"
+ },
+ {
+  "id": "title-too-short",
+  "severity": "medium",
+  "meaning": "The title is shorter than 30 characters. A very short title rarely describes the page well enough to earn a click. This is a heuristic, not a search engine rule.",
+  "audit": "page"
+ },
+ {
+  "id": "url-has-parameters",
+  "severity": "medium",
+  "meaning": "The URL has query parameters other than tracking parameters. Parameters can create duplicate versions of the same page.",
+  "audit": "page"
+ },
+ {
+  "id": "deep-dom",
+  "severity": "low",
+  "meaning": "The DOM is nested more than 32 levels deep, which slows rendering (Lighthouse guidance).",
+  "audit": "page"
+ },
+ {
+  "id": "deprecated-html-tags",
+  "severity": "low",
+  "meaning": "The page uses HTML tags that are obsolete, such as <center> or <font>.",
+  "audit": "page"
+ },
+ {
+  "id": "generic-anchor-text",
+  "severity": "low",
+  "meaning": "Some links in the content use generic text such as \"click here\", which says nothing about where they lead.",
+  "audit": "page"
+ },
+ {
+  "id": "heading-level-skip",
+  "severity": "low",
+  "meaning": "Heading levels skip inside the main content, for example from H2 to H4. Google Search does not mind heading order, but screen reader users move through a page by heading level.",
+  "audit": "page"
+ },
+ {
+  "id": "links-to-http",
+  "severity": "low",
+  "meaning": "This HTTPS page links to plain http:// addresses.",
+  "audit": "page"
+ },
+ {
+  "id": "missing-doctype",
+  "severity": "low",
+  "meaning": "The document does not start with <!doctype html>, so browsers fall back to quirks mode.",
+  "audit": "page"
+ },
+ {
+  "id": "missing-og-image",
+  "severity": "low",
+  "meaning": "The page has no og:image, so shared links show no preview image.",
+  "audit": "page"
+ },
+ {
+  "id": "multiple-h1",
+  "severity": "low",
+  "meaning": "The page has more than one H1. Google says there is no ideal number of headings, so this does not affect Search on its own. Check that the most prominent heading names the page.",
+  "audit": "page"
+ },
+ {
+  "id": "og-url-differs-from-canonical",
+  "severity": "low",
+  "meaning": "og:url differs from the canonical, so social shares may point at a different URL than search engines use.",
+  "audit": "page"
+ },
+ {
+  "id": "url-double-slash",
+  "severity": "low",
+  "meaning": "The URL path has a double slash, which often creates accidental duplicate URLs.",
+  "audit": "page"
+ },
+ {
+  "id": "url-non-ascii",
+  "severity": "low",
+  "meaning": "The URL has unencoded non-ASCII characters. Words in the audience's language are fine in URLs; links should use the percent encoded form so the address survives copying.",
+  "audit": "page"
+ },
+ {
+  "id": "url-too-long",
+  "severity": "low",
+  "meaning": "The URL is longer than 100 characters. Long URLs are harder to share and may be truncated in results. This is a heuristic, not a search engine limit.",
+  "audit": "page"
+ },
+ {
+  "id": "url-underscores",
+  "severity": "low",
+  "meaning": "The URL path uses underscores. Hyphens are the usual word separator in URLs.",
+  "audit": "page"
+ },
+ {
+  "id": "url-uppercase",
+  "severity": "low",
+  "meaning": "The URL path has uppercase letters. URLs are case sensitive, so mixed case invites duplicates and broken links.",
+  "audit": "page"
+ },
+ {
+  "id": "wide-dom-node",
+  "severity": "low",
+  "meaning": "One element has more than 60 direct children, which is slow to lay out (Lighthouse guidance).",
+  "audit": "page"
+ }
+]

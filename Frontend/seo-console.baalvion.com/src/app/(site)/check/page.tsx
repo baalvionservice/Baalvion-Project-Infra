@@ -15,7 +15,7 @@ export default function CheckPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="text-[34px] leading-tight">Check any website. Get the fixes.</h1>
-      <p className="mt-3 max-w-xl text-muted">Free, and no account needed. Enter a page address.</p>
+      <p className="mt-3 max-w-xl text-muted">Free, and no account needed. Enter a page address. <Link className="link" href="/how-we-score">See how we score</Link>.</p>
       <div className="panel mt-7 p-6"><CheckForm /></div>
       <dl className="mt-9 grid gap-6 sm:grid-cols-2">
         {POINTS.map(([title, text]) => (

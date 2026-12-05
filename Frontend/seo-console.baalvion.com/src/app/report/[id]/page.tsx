@@ -35,7 +35,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         <div className="min-w-0">
           <h1 className="text-[24px] leading-tight">{r.title || 'Page report'}</h1>
           <p className="mt-1 break-all text-muted">{r.url}</p>
-          <p className="mt-1 text-muted">{verdict(r.score).word} · checked {date(r.createdAt)} · one page · score is our own measure, not Google’s</p>
+          <p className="mt-1 text-muted">{verdict(r.score).word} · checked {date(r.createdAt)} · one page · <Link className="link" href="/how-we-score">our own score</Link>, not Google’s</p>
         </div>
       </header>
 

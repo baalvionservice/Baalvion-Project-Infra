@@ -12,6 +12,14 @@ const STEPS = [
   ['Prove', 'Check again. The report shows what is now fixed and what is new.'],
 ] as const;
 
+// Each line must stay true to the product. Remove it the day it stops being so.
+const TRUST = [
+  ['Nothing hidden in the score', 'Every check and what it costs is published.', '/how-we-score', 'How we score'],
+  ['No ranking promises', 'We report what we can see on your pages. Nobody can guarantee a position in search.', '/terms', 'Terms'],
+  ['No automatic renewal', 'You pay in advance. When the time ends you drop to the free plan and your data stays.', '/refunds', 'Refund rule'],
+  ['A named company', 'Registered in India, with its company number and address published.', '/about', 'Who we are'],
+] as const;
+
 const FOR = [
   ['Business owners', 'Keep an eye on your own website without learning a large tool. Scheduled audits keep the list current.', '/features', 'What it checks'],
   ['Agencies', 'Put the free check on your own website under your name, and receive the people who use it and agree to be contacted.', '/pricing', 'See plans'],
@@ -34,6 +42,12 @@ export default function WelcomePage() {
       </section>
       <section className="grid gap-4 sm:grid-cols-3">
         {STEPS.map(([title, text]) => <div key={title} className="panel p-5"><h2 className="text-[18px]">{title}</h2><p className="mt-2 text-muted">{text}</p></div>)}
+      </section>
+      <section>
+        <h2 className="text-[24px]">Why you can trust what you read here</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          {TRUST.map(([title, text, href, label]) => <div key={title} className="panel p-5"><h3 className="text-[16px]">{title}</h3><p className="mt-1.5 text-muted">{text}</p><p className="mt-3"><Link className="link" href={href}>{label}</Link></p></div>)}
+        </div>
       </section>
       <section className="grid gap-4 sm:grid-cols-2">
         {FOR.map(([title, text, href, label]) => <div key={title} className="panel p-6"><h2 className="text-[20px]">{title}</h2><p className="mt-2 text-muted">{text}</p><p className="mt-4"><Link className="link" href={href}>{label}</Link></p></div>)}
