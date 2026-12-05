@@ -249,23 +249,25 @@ async function flagServiceAddresses() {
         : recentQuarters(QUARTERS + 2).map((qtr) => ({ qtr }));
     for (const { qtr, ready } of sources) {
         if (!RECENT && loaded >= QUARTERS) break;
-        const dir = ready || fetchQuarter(qtr);
-        if (!dir) { console.log(`[formd] ${qtr}: not published yet, skipped`); continue; }
+        // Recent filings arrive as in-memory tables; a quarter is read from its dataset files.
+        const dir = ready ? null : fetchQuarter(qtr);
+        if (!ready && !dir) { console.log(`[formd] ${qtr}: not published yet, skipped`); continue; }
         loaded++;
+        const table = (t) => (ready ? ready[t] : readTsv(path.join(dir, `${t}.tsv`)));
 
-        const subs = new Map(readTsv(path.join(dir, 'FORMDSUBMISSION.tsv')).map((r) => [r.ACCESSIONNUMBER, r]));
+        const subs = new Map(table('FORMDSUBMISSION').map((r) => [r.ACCESSIONNUMBER, r]));
         const issuers = new Map();
-        for (const r of readTsv(path.join(dir, 'ISSUERS.tsv'))) {
+        for (const r of table('ISSUERS')) {
             if (r.IS_PRIMARYISSUER_FLAG === 'YES') issuers.set(r.ACCESSIONNUMBER, r);
         }
         const people = new Map();
-        for (const r of readTsv(path.join(dir, 'RELATEDPERSONS.tsv'))) {
+        for (const r of table('RELATEDPERSONS')) {
             if (!people.has(r.ACCESSIONNUMBER)) people.set(r.ACCESSIONNUMBER, []);
             people.get(r.ACCESSIONNUMBER).push(r);
         }
 
         let qCount = 0;
-        for (const off of readTsv(path.join(dir, 'OFFERING.tsv'))) {
+        for (const off of table('OFFERING')) {
             const meta = FUND_TYPE_LABEL[off.INVESTMENTFUNDTYPE];
             if (!meta || !TYPE_FILTER.includes(meta.key)) { skipped++; continue; }
             const acc = off.ACCESSIONNUMBER;

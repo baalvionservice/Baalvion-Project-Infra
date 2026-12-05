@@ -68,23 +68,25 @@ async function flagServiceAddresses() {
         : F.recentQuarters(QUARTERS + 2).map((qtr) => ({ qtr }));
     for (const { qtr, ready } of sources) {
         if (!RECENT && loaded >= QUARTERS) break;
-        const dir = ready || F.fetchQuarter(qtr);
-        if (!dir) { console.log(`[companies] ${qtr}: not published yet, skipped`); continue; }
+        // Recent filings arrive as in-memory tables; a quarter is read from its dataset files.
+        const dir = ready ? null : F.fetchQuarter(qtr);
+        if (!ready && !dir) { console.log(`[companies] ${qtr}: not published yet, skipped`); continue; }
         loaded++;
+        const table = (t) => (ready ? ready[t] : F.readTsv(path.join(dir, `${t}.tsv`)));
 
-        const subs = new Map(F.readTsv(path.join(dir, 'FORMDSUBMISSION.tsv')).map((r) => [r.ACCESSIONNUMBER, r]));
+        const subs = new Map(table('FORMDSUBMISSION').map((r) => [r.ACCESSIONNUMBER, r]));
         const issuers = new Map();
-        for (const r of F.readTsv(path.join(dir, 'ISSUERS.tsv'))) {
+        for (const r of table('ISSUERS')) {
             if (r.IS_PRIMARYISSUER_FLAG === 'YES') issuers.set(r.ACCESSIONNUMBER, r);
         }
         const people = new Map();
-        for (const r of F.readTsv(path.join(dir, 'RELATEDPERSONS.tsv'))) {
+        for (const r of table('RELATEDPERSONS')) {
             if (!people.has(r.ACCESSIONNUMBER)) people.set(r.ACCESSIONNUMBER, []);
             people.get(r.ACCESSIONNUMBER).push(r);
         }
 
         let qCount = 0;
-        for (const off of F.readTsv(path.join(dir, 'OFFERING.tsv'))) {
+        for (const off of table('OFFERING')) {
             // Funds are the investor side; everything else is a business raising money.
             const pooled = String(off.ISPOOLEDINVESTMENTFUNDTYPE).trim().toLowerCase() === 'true';
             if (pooled || off.INVESTMENTFUNDTYPE) { skipped++; continue; }
