@@ -1,6 +1,6 @@
 // The public research website's API: no sign-in, saved answers, its own daily share of YouTube units, and the waitlist.
 // Start the service with YOUTUBE_API_KEY=test-key-123 YOUTUBE_API_BASE=http://127.0.0.1:3992
-// RESEARCH_DAILY_QUOTA=1000 RESEARCH_PUBLIC_DAILY_QUOTA=250 on a fresh database. A pretend YouTube is started here.
+// RESEARCH_DAILY_QUOTA=1000 RESEARCH_PUBLIC_DAILY_QUOTA=250 RESEARCH_PUBLIC_DAILY_SEARCHES=2 on a fresh database. A pretend YouTube is started here.
 const http = require('http');
 const { token, call, expect, check, done } = require('./lib');
 
@@ -30,7 +30,7 @@ const fake = http.createServer((req, res) => {
   const again = expect('same question', await explore('  Budget   TIPS '), 200);
   check('the same words in any case or spacing share one answer', again.cached === true);
 
-  // The public share (250) allows two fresh searches at 102 units; the third is turned away politely.
+  // The public share allows two fresh searches; the third is turned away politely.
   expect('second keyword', await explore('saving money'), 200);
   const third = await explore('investing basics');
   expect('third keyword is refused', third, 503);

@@ -33,7 +33,7 @@ interface Detail extends Tracked {
   } | null;
   history: { at: string; subs: number | null; views: number }[];
 }
-interface Status { enabled: boolean; quota: { used: number; budget: number; left: number }; niches: string[] }
+interface Status { enabled: boolean; quota: { used: number; budget: number; left: number; searches: number; search_budget: number }; niches: string[] }
 interface Niche {
   id: number;
   phrase: string;
@@ -63,7 +63,7 @@ function QuotaLine({ status }: { status: Status }) {
   if (!status.enabled) {
     return <Alert tone="warn">YouTube research is not switched on: the server has no YouTube API key yet. Ask the person who runs the server to add YOUTUBE_API_KEY.</Alert>;
   }
-  return <p className="muted">Today&apos;s YouTube allowance: {status.quota.used.toLocaleString()} of {status.quota.budget.toLocaleString()} units used. A channel check costs about 3; a phrase scan about 105.</p>;
+  return <p className="muted">Today&apos;s YouTube allowance: {status.quota.searches.toLocaleString()} of {status.quota.search_budget.toLocaleString()} searches and {status.quota.used.toLocaleString()} of {status.quota.budget.toLocaleString()} units used. A channel check costs about 3 units; a phrase scan one search and a few units.</p>;
 }
 
 function ContentMap({ id, close }: { id: number; close: () => void }) {
@@ -245,7 +245,7 @@ function Niches({ me, status, reload }: { me: Me; status: Status; reload: () => 
       {ideas.length > 0 && (
         <section className="block">
           <h3>Phrases worth scanning next</h3>
-          <p className="muted">Word pairs that keep appearing in titles of small channels&apos; videos that did well. They cost nothing to suggest; scanning one costs about 105 units.</p>
+          <p className="muted">Word pairs that keep appearing in titles of small channels&apos; videos that did well. They cost nothing to suggest; scanning one uses one search.</p>
           <ul className="channelweek">
             {ideas.map((i) => (
               <li key={i.phrase}>

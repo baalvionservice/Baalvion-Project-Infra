@@ -206,7 +206,7 @@ export function KeywordExplorer({ me, enabled, reload }: { me: Me; enabled: bool
   useEffect(() => { loadRecent(); }, [loadRecent]);
 
   async function explore(fresh = false) {
-    if (!fresh && !(await confirmAction(`Explore "${q.trim()}"? A new search costs about 102 of YouTube's daily units. The same question is free for 24 hours.`, 'Explore'))) return;
+    if (!fresh && !(await confirmAction(`Explore "${q.trim()}"? A new search uses one of today's YouTube searches. The same question is free for 24 hours.`, 'Explore'))) return;
     setBusy(true);
     try { setResult(await sendData<Exploration>('POST', 'research/explore', { q, region, language, fresh })); setError(''); }
     catch (err) { setError(err instanceof Error ? err.message : 'That did not work'); }

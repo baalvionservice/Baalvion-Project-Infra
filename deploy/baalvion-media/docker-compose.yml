@@ -48,6 +48,29 @@ services:
       YOUTUBE_API_KEY: ${RESEARCH_YOUTUBE_API_KEY:-}
       RESEARCH_DAILY_QUOTA: ${RESEARCH_DAILY_QUOTA:-10000}
       RESEARCH_PUBLIC_DAILY_QUOTA: ${RESEARCH_PUBLIC_DAILY_QUOTA:-6000}
+      # Searches are a separate YouTube allowance (100 a day unless Google has granted more).
+      RESEARCH_DAILY_SEARCHES: ${RESEARCH_DAILY_SEARCHES:-100}
+      RESEARCH_PUBLIC_DAILY_SEARCHES: ${RESEARCH_PUBLIC_DAILY_SEARCHES:-60}
+      # AI features. The key is normally saved in the admin panel (Integrations & Keys); this setting is the other way in.
+      ANTHROPIC_API_KEY: ${RESEARCH_ANTHROPIC_API_KEY:-}
+      RESEARCH_AI_MODEL: ${RESEARCH_AI_MODEL:-}
+      RESEARCH_AI_EFFORT: ${RESEARCH_AI_EFFORT:-}
+      RESEARCH_AI_MAX_TOKENS: ${RESEARCH_AI_MAX_TOKENS:-}
+      RESEARCH_AI_TOKENS_PER_CREDIT: ${RESEARCH_AI_TOKENS_PER_CREDIT:-}
+      RESEARCH_AI_PRICE_IN: ${RESEARCH_AI_PRICE_IN:-}
+      RESEARCH_AI_PRICE_OUT: ${RESEARCH_AI_PRICE_OUT:-}
+      # Thumbnail pictures, bought through Baalvion AI's developer API. Off until the Baalvion API key is set.
+      # One-time PayU / Cashfree payments through the central payment service. Off until RESEARCH_PASS_PROVIDERS names a gateway
+      # whose keys are saved in admin.baalvion.com (site "research") in live mode.
+      RESEARCH_PASS_PROVIDERS: ${RESEARCH_PASS_PROVIDERS:-}
+      RESEARCH_PAYMENT_SERVICE_URL: ${RESEARCH_PAYMENT_SERVICE_URL:-http://app-payments:3015}
+      RESEARCH_PAYMENT_PUBLIC_URL: ${RESEARCH_PAYMENT_PUBLIC_URL:-}
+      RESEARCH_PAYU_URL: ${RESEARCH_PAYU_URL:-}
+      RESEARCH_IMAGE_API_URL: ${RESEARCH_IMAGE_API_URL:-}
+      RESEARCH_IMAGE_API_KEY: ${RESEARCH_IMAGE_API_KEY:-}
+      RESEARCH_IMAGE_MODEL: ${RESEARCH_IMAGE_MODEL:-}
+      RESEARCH_IMAGE_CREDITS: ${RESEARCH_IMAGE_CREDITS:-}
+      RESEARCH_IMAGE_COST_USD: ${RESEARCH_IMAGE_COST_USD:-}
       RESEARCH_AUTO: ${RESEARCH_AUTO:-false}
       # New research accounts wait for staff approval (the switch in the admin panel overrides this).
       RESEARCH_WAITLIST: ${RESEARCH_WAITLIST:-true}

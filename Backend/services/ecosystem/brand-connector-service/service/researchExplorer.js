@@ -134,7 +134,7 @@ const channelSubs = async (api, videos) => {
     return subs;
 };
 
-/** 102 units: one search, then details for up to 50 videos and their channels. */
+/** One search and 2 units: the search, then details for up to 50 videos and their channels. */
 const exploreKeyword = async (api, { q, region = 'US', language = 'en', days = 90, now = Date.now() }) => {
     const found = (await api('search', {
         part: 'snippet', type: 'video', q, maxResults: '50', publishedAfter: new Date(now - days * DAY).toISOString(), relevanceLanguage: language, regionCode: region,

@@ -205,6 +205,18 @@ const pay = (id, amount, currency, extra = {}) => ({ id, amount, currency, creat
   expect('no unlimited', await call(manager, 'POST', `${st}/billing/plans/creator`, { limits: { ...limits, saved: -1 } }), 400);
   expect('unknown plan', await call(manager, 'POST', `${st}/billing/plans/gold`, { name: 'Gold' }), 404);
   expect('staff raise Creator Pro to 300 saved keywords', await call(manager, 'POST', `${st}/billing/plans/creator`, { limits: { ...limits, saved: 300 }, highlights: ['300 saved keywords'] }), 200);
+  // One plan can be marked as recommended; marking another moves the mark.
+  const marked = async () => (await call(null, 'GET', `${pub}/plans`)).data.plans.filter((x) => x.recommended).map((x) => x.id);
+  check('nothing is recommended until staff say so', (await marked()).length === 0);
+  expect('a member cannot recommend a plan', await call(anna, 'POST', `${st}/billing/plans/creator`, { recommended: true }), 403);
+  check('staff recommend Creator Pro', expect('recommend', await call(manager, 'POST', `${st}/billing/plans/creator`, { recommended: true }), 200).recommended === true && (await marked()).join() === 'creator');
+  expect('moving the mark', await call(manager, 'POST', `${st}/billing/plans/starter`, { recommended: true }), 200);
+  check('only one plan carries it', (await marked()).join() === 'starter');
+  expect('unmarking a plan that is not marked changes nothing', await call(manager, 'POST', `${st}/billing/plans/creator`, { recommended: false }), 200);
+  check('the mark stays', (await marked()).join() === 'starter');
+  expect('removing it', await call(manager, 'POST', `${st}/billing/plans/starter`, { recommended: false }), 200);
+  check('and it is gone', (await marked()).length === 0);
+
   const cco = expect('dora buys again', await call(dora, 'POST', `${me}/billing/checkout`, { plan: 'creator', interval: 'month', currency: 'INR' }), 200);
   await hook(subEvent('subscription.charged', cco.subscription, cm.provider_plan_id, 'dora', {}, pay('pay_8', 49900, 'INR')));
   check('the new limit applies straight away', (await planOf(dora)).limits.saved === 300);

@@ -11,6 +11,8 @@ const catalog = require('../service/researchCatalog');
 const billing = require('../service/researchBilling');
 const growth = require('../service/researchGrowth');
 const region = require('../service/researchRegion');
+const pass = require('../service/researchPass');
+const { livePass } = require('./mediaResearchPassController');
 const audit = require('../service/audit');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
@@ -19,11 +21,13 @@ const { handler, invalid, notFound, idOf } = require('../utils/handler');
 const me = (req) => String(req.auth.userId);
 const parse = (schema, value) => { const p = schema.safeParse(value); if (!p.success) throw invalid(p); return p.data; };
 const LIVE = ['active', 'past_due'];
+// Everyone who has paid, whichever way: Razorpay subscriptions and one-time PayU or Cashfree passes.
+const PAYERS = ['razorpay', ...pass.PROVIDERS];
 const currencyCode = z.string().trim().toUpperCase().regex(catalog.CURRENCY);
 
 // ---- what can be bought ----
 
-exports.offers = handler(async (req, res) => sendSuccess(req, res, { plans: await catalog.offers(), payments_on: await billing.enabled() }));
+exports.offers = handler(async (req, res) => sendSuccess(req, res, { plans: await catalog.offers(), payments_on: await billing.enabled(), pass_providers: pass.offered() }));
 
 /** The one price for a request, or a clear reason there is not one. Plan ids are the catalog's; legacy fixed plan ids are a fallback for older set-ups. */
 const pickPrice = async ({ plan, interval, currency, country = null }) => {
@@ -56,6 +60,7 @@ exports.checkout = handler(async (req, res) => {
     if (!(await billing.enabled())) throw new AppError('UNAVAILABLE', 'Paid plans are not switched on yet', 503);
     const userId = me(req);
     if (await liveSub(userId)) throw new AppError('CONFLICT', 'You already have a paid plan. Use "change plan" to move between plans.', 409);
+    if (livePass(await db.MediaResearchSubscription.findByPk(userId))) throw new AppError('CONFLICT', 'You have already paid for a period. You can start a renewing subscription when it ends.', 409);
     const target = await pickPrice({ ...d, country: await region.countryOfRequest(req) });
     const coupon = d.coupon_code ? await growth.checkoutCoupon({ userId, rawCode: d.coupon_code }) : null;
     const sub = await billing.createSubscription({ providerPlanId: target.providerPlanId, userId, planKey: target.plan.id, interval: d.interval, offerId: coupon?.provider_offer_id || null });
@@ -110,8 +115,8 @@ exports.summary = async (userId, p) => {
     const paid = sub && LIVE.includes(sub.status) && p.via === null && p.id !== 'free';
     return {
         status: paid ? sub.status : (sub && sub.status === 'pending' ? 'pending' : 'none'),
-        interval: paid ? sub.interval : null, currency: paid ? sub.currency : null, amount_minor: paid ? sub.amount_minor : null,
-        cancelling: Boolean(paid && sub.cancel_at_period_end), past_due: Boolean(paid && sub.status === 'past_due'),
+        provider: paid ? sub.provider : null, once: Boolean(paid && pass.PROVIDERS.includes(sub.provider)), interval: paid ? sub.interval : null, currency: paid ? sub.currency : null, amount_minor: paid ? sub.amount_minor : null,
+        cancelling: Boolean(paid && sub.cancel_at_period_end && !pass.PROVIDERS.includes(sub.provider)), past_due: Boolean(paid && sub.status === 'past_due'),
         failure_reason: paid && sub.status === 'past_due' ? sub.failure_reason : null,
         next_plan: paid && sub.pending_plan && sub.pending_plan !== sub.plan ? (all[sub.pending_plan]?.name || sub.pending_plan) : null,
     };
@@ -223,26 +228,34 @@ exports.webhook = async (req, res) => {
 
 // ---- staff: catalog, prices, subscriptions, payments ----
 
-const planView = (p) => ({ id: p.id, name: p.name, rank: p.rank, active: p.active, highlights: p.highlights, limits: p.limits });
+const recommendedPlan = async () => (await db.MediaResearchSetting.findByPk('recommended_plan'))?.value ?? null;
+const planView = (p, recommended) => ({ id: p.id, name: p.name, rank: p.rank, active: p.active, highlights: p.highlights, limits: p.limits, recommended: p.id === recommended });
 const priceView = (x) => ({ id: x.id, plan_id: x.plan_id, interval: x.interval, currency: x.currency, amount_minor: x.amount_minor, active: x.active, synced: Boolean(x.provider_plan_id), provider_plan_id: x.provider_plan_id });
 
 exports.staffCatalog = handler(async (req, res) => {
     const rows = await db.MediaResearchPlan.findAll({ order: [['rank', 'ASC']] });
-    return sendSuccess(req, res, { plans: rows.map(planView), prices: (await catalog.prices()).map(priceView), payments_configured: await billing.configured() });
+    const recommended = await recommendedPlan();
+    return sendSuccess(req, res, { plans: rows.map((p) => planView(p, recommended)), prices: (await catalog.prices()).map(priceView), payments_configured: await billing.configured() });
 });
 
 exports.staffUpdatePlan = handler(async (req, res) => {
     const id = parse(z.string().trim().min(1).max(20), req.params.id);
-    const d = parse(z.object({ name: z.string().trim().min(2).max(40).optional(), active: z.boolean().optional(), highlights: z.array(z.string().trim().min(1).max(120)).max(10).optional(), limits: z.record(z.any()).optional() }).strict(), req.body);
+    const d = parse(z.object({ name: z.string().trim().min(2).max(40).optional(), active: z.boolean().optional(), highlights: z.array(z.string().trim().min(1).max(120)).max(10).optional(), limits: z.record(z.any()).optional(), recommended: z.boolean().optional() }).strict(), req.body);
     const plan = await db.MediaResearchPlan.findByPk(id);
     if (!plan) throw notFound('Plan');
     const patch = { ...d };
     if (d.limits) { const c = catalog.cleanLimits(d.limits); if (!c.ok) throw new AppError('VALIDATION_ERROR', c.error, 400); patch.limits = c.limits; }
-    const before = planView(plan);
-    await plan.update(patch);
+    const { recommended, ...fields } = patch;
+    const was = await recommendedPlan();
+    const before = planView(plan, was);
+    await plan.update(fields);
+    // Only one plan is recommended at a time: marking one moves the mark.
+    if (recommended === true) await db.MediaResearchSetting.upsert({ key: 'recommended_plan', value: id, updated_by: me(req) });
+    else if (recommended === false && was === id) await db.MediaResearchSetting.destroy({ where: { key: 'recommended_plan' } });
     catalog.invalidate();
-    await audit.record(req, { action: 'research.plan_catalog_changed', targetType: 'research_plan', targetId: id, before, after: planView(plan) });
-    return sendSuccess(req, res, planView(plan));
+    const after = planView(plan, await recommendedPlan());
+    await audit.record(req, { action: 'research.plan_catalog_changed', targetType: 'research_plan', targetId: id, before, after });
+    return sendSuccess(req, res, after);
 });
 
 /** Makes the provider plan for a price (they cannot be edited, so a new amount is a new provider plan). Returns an error text instead of throwing, so the price is still saved. */
@@ -308,9 +321,9 @@ exports.staffCouponOffer = handler(async (req, res) => {
 
 exports.staffSubscriptions = handler(async (req, res) => {
     const status = ['pending', 'active', 'past_due', 'ended'].includes(String(req.query.status)) ? String(req.query.status) : null;
-    const rows = await db.MediaResearchSubscription.findAll({ where: { provider: 'razorpay', ...(status ? { status } : {}) }, order: [['updated_at', 'DESC']], limit: 200 });
+    const rows = await db.MediaResearchSubscription.findAll({ where: { provider: PAYERS, ...(status ? { status } : {}) }, order: [['updated_at', 'DESC']], limit: 200 });
     return sendSuccess(req, res, rows.map((s) => ({
-        user_id: s.user_id, plan: s.plan, status: s.status, interval: s.interval, currency: s.currency, amount_minor: s.amount_minor, period_end: s.current_period_end,
+        user_id: s.user_id, plan: s.plan, status: s.status, provider: s.provider, interval: s.interval, currency: s.currency, amount_minor: s.amount_minor, period_end: s.current_period_end,
         cancelling: s.cancel_at_period_end, next_plan: s.pending_plan, last_failed_at: s.last_failed_at, failure_reason: s.failure_reason,
     })));
 });
@@ -329,7 +342,7 @@ exports.staffRevenue = handler(async (req, res) => {
     const [rows] = await db.sequelize.query(
         `SELECT currency, status, count(*)::int AS payments, COALESCE(sum(amount_minor), 0)::bigint AS minor
            FROM brand.media_research_subscription_payments WHERE occurred_at >= :since GROUP BY currency, status ORDER BY currency, status`, { replacements: { since } });
-    const [subs] = await db.sequelize.query("SELECT plan, status, count(*)::int AS n FROM brand.media_research_subscriptions WHERE provider = 'razorpay' AND status <> 'ended' GROUP BY plan, status ORDER BY plan");
+    const [subs] = await db.sequelize.query("SELECT plan, status, count(*)::int AS n FROM brand.media_research_subscriptions WHERE provider IN (:payers) AND status <> 'ended' GROUP BY plan, status ORDER BY plan", { replacements: { payers: PAYERS } });
     return sendSuccess(req, res, { last_30_days: rows.map((r) => ({ ...r, minor: Number(r.minor) })), subscriptions: subs, note: 'Amounts are in each currency\'s smallest unit and are never added across currencies.' });
 });
 
@@ -353,7 +366,7 @@ exports.staffCountries = handler(async (req, res) => {
         ask(`SELECT country, count(*)::int AS applications FROM brand.media_research_access WHERE country IS NOT NULL AND submitted_at >= :since GROUP BY country`),
         ask(`SELECT r.country, count(*) FILTER (WHERE s.status = 'pending')::int AS started_checkout, count(*) FILTER (WHERE s.status IN ('active', 'past_due'))::int AS paying
                FROM brand.media_research_subscriptions s LEFT JOIN brand.media_research_user_regions r ON r.user_id = s.user_id
-              WHERE s.provider = 'razorpay' GROUP BY r.country`),
+              WHERE s.provider IN ('razorpay', 'payu', 'cashfree') GROUP BY r.country`),
         ask(`SELECT r.country, p.currency, count(*)::int AS payments, sum(p.amount_minor)::bigint AS minor
                FROM brand.media_research_subscription_payments p LEFT JOIN brand.media_research_user_regions r ON r.user_id = p.user_id
               WHERE p.status = 'captured' AND p.occurred_at >= :since GROUP BY r.country, p.currency ORDER BY p.currency`),

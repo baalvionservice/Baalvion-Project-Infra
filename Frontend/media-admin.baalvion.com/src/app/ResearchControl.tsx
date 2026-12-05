@@ -128,7 +128,7 @@ function Plans({ canManage }: { canManage: boolean }) {
     const f = new FormData(e.currentTarget);
     const limits = Object.fromEntries(LIMITS.map((k) => [k, Number(f.get(k))]));
     const highlights = String(f.get('highlights') ?? '').split('\n').map((s) => s.trim()).filter(Boolean);
-    await run(() => sendData('POST', `research/billing/plans/${id}`, { name: String(f.get('name')), active: f.get('active') === 'on', limits, highlights }), 'Plan saved');
+    await run(() => sendData('POST', `research/billing/plans/${id}`, { name: String(f.get('name')), active: f.get('active') === 'on', recommended: f.get('recommended') === 'on', limits, highlights }), 'Plan saved');
   }
   async function addPrice(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -151,6 +151,7 @@ function Plans({ canManage }: { canManage: boolean }) {
           </div>
           <label>Highlights, one per line<textarea name="highlights" rows={3} defaultValue={(p.highlights ?? []).join('\n')} disabled={!canManage} /></label>
           <label><input type="checkbox" name="active" defaultChecked={p.active} disabled={!canManage} /> On sale</label>
+          <label><input key={String(p.recommended)} type="checkbox" name="recommended" defaultChecked={p.recommended} disabled={!canManage} /> Show as &quot;Recommended&quot; on the pricing page (one plan at a time)</label>
           {canManage && <p><button className="primary" disabled={busy}>Save {p.name}</button></p>}
         </form>
       ))}
@@ -292,7 +293,7 @@ function AiAndProviders() {
     <>
       <section className="block"><h3>Providers</h3>
         <Grid head={['Service', 'Status', 'Detail']} rows={[
-          ['YouTube data', onoff(p.youtube.configured), `Daily allowance: ${p.youtube.quota.used} used of ${p.youtube.quota.budget}`],
+          ['YouTube data', onoff(p.youtube.configured), `Today: ${p.youtube.quota.searches} of ${p.youtube.quota.search_budget} searches, ${p.youtube.quota.used} of ${p.youtube.quota.budget} units`],
           ['AI', onoff(p.ai.configured), `${p.ai.calls_24h} calls and ${p.ai.failures_24h} failures in 24 hours${p.ai.failure_rate != null ? ` (${p.ai.failure_rate}%)` : ''}`],
           ['Payments', onoff(p.payments.keys_present), `${p.payments.plans_for_sale ? 'Plans for sale' : 'No plans for sale'} · ${p.payments.failed_payments_7d} failed payments in 7 days · last webhook ${p.payments.last_webhook ? `${title(p.payments.last_webhook.type)} at ${when(p.payments.last_webhook.created_at)}` : 'never'}`],
           ['Channel connection (Google)', onoff(p.google_connect.configured), `${p.google_connect.channels_with_sync_notes} connected channels have a sync problem noted`],
