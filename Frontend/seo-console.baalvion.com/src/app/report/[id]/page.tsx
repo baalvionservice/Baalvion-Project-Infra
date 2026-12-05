@@ -113,6 +113,13 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
 
       {d && <div id="passed" className="scroll-mt-16"><Passed details={d} /></div>}
 
+      {r.rendered && (
+        <Notice tone={r.rendered.failed ? 'warn' : 'info'}>
+          {r.rendered.failed ? 'This page was not read with its scripts running this time.'
+            : `With scripts running: ${r.rendered.words} words, ${r.rendered.mainHeadings} main headings, ${r.rendered.links} internal links. Without them: ${r.words} words.`}
+        </Notice>
+      )}
+
       {r.words < 100 && <Notice tone="warn">Very little text is in the page itself. Crawlers that do not run scripts may see almost nothing.</Notice>}
 
       <Panel title="Made your changes?" note="A new reading is possible ten minutes after the last one.">

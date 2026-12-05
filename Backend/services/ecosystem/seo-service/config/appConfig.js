@@ -35,6 +35,8 @@ module.exports = {
         python: process.env.SEO_PYTHON || 'python3',
         runner: path.join(__dirname, '..', 'engine', 'runner.py'),
         quickRunner: path.join(__dirname, '..', 'engine', 'quickcheck.py'),
+        // Running a page's scripts needs the optional browser (engine/requirements-render.txt).
+        render: process.env.SEO_RENDER === 'true',
         timeoutMs: Number(process.env.AUDIT_TIMEOUT_MS || 15 * 60_000),
         maxOutputBytes: 20 * 1024 * 1024,
         pollMs: Number(process.env.AUDIT_POLL_MS || 5000),
@@ -83,7 +85,7 @@ module.exports = {
         perDay: Number(process.env.SEO_CHECKS_PER_DAY || 500),
         concurrent: Number(process.env.SEO_CHECKS_AT_ONCE || 4),
         reuseSeconds: Number(process.env.SEO_CHECK_REUSE_SECONDS || 600),
-        timeoutMs: 60_000,
+        timeoutMs: 90_000,
         keepDays: 90,
     },
     // Paid services. Each stays off until its credentials are set, and has a daily ceiling.

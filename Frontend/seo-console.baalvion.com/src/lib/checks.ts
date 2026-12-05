@@ -11,6 +11,7 @@ export function categoryOf(id: string): Category {
 }
 
 const FIX: Record<string, string> = {
+  'content-needs-scripts': 'Send the main text in the page itself, for example by rendering it on the server.',
   'og-url-differs-from-canonical': 'Make og:url the same address as the canonical link.',
   'nofollow': 'Remove nofollow from the page-level robots tag unless you really want no link on the page followed.',
   'meta-refresh-redirect': 'Replace the meta refresh with a permanent (301) redirect set on the server.',

@@ -36,6 +36,7 @@ Internal SEO console. Working name chosen 5 December 2026; trademark and domain 
 | Security fixes: free-check limits and per-account request limits | 4 tests, see SECURITY-REVIEW.md |
 | Email alerts, monthly summaries, renewal mail, personal email choices | Database tests with a stand-in notification service; choices checked in the browser. No email sent |
 | Link suggestions and the answer checklist | Python tests; browser runs on a real site |
+| Reading script-built pages in the free check, with the browser cut off from the network | Hostile-page test; real run on a public script-built test page; browser run |
 | Audits in a separate process (`pnpm run worker`) | Written; not run on its own yet |
 | Docker images (built 5 December, before workspaces; rebuild before release) | Both built; backend migrated and answered, panel served the sign-in page |
 
@@ -106,7 +107,10 @@ auth-service. The admin login is in `admin-login.txt` beside the script; optiona
     `NEXT_PUBLIC_SUPPORT_WIDGET_URL` pointing at the live widget.js.
 12. Opening to customers: `SEO_ADMIN_ONLY=false`, `SEO_SIGNUP_OPEN=true`, panel built with
     `NEXT_PUBLIC_SIGNUP_OPEN=true`. Only after privacy policy, terms and refund rule are published.
-Email: set `NOTIFICATION_SERVICE_URL`, `SEO_APP_URL` and `INTERNAL_SERVICE_SECRET` (the same one
+Script rendering: the server image is Alpine Linux, which the rendering library does not support.
+    It needs a Debian-based image with `engine/requirements-render.txt`, a working browser sandbox,
+    and `SEO_RENDER=true`. Until then leave it off; everything else works without it.
+    Email: set `NOTIFICATION_SERVICE_URL`, `SEO_APP_URL` and `INTERNAL_SERVICE_SECRET` (the same one
     notification-service holds). Send yourself one test alert before opening to customers.
 13. Public website: build the panel with `NEXT_PUBLIC_PUBLIC_SITE=true` and `NEXT_PUBLIC_SITE_URL`.
     After the owner and a lawyer approve the legal pages, also `NEXT_PUBLIC_LEGAL_APPROVED=true`.

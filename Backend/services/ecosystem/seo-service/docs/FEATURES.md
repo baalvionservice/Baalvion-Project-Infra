@@ -11,7 +11,7 @@ tests, not live.
 | 4 | Public website | Built |
 | 5 | RankDesk sign-up emails | Built; no email sent yet |
 | 6 | Refunds and renewal reminders | Built (in the console and by email) |
-| 7 | Reading pages that load content by script | Not started |
+| 7 | Reading pages that load content by script | Built for the single-page check; audits still read without scripts; not in the server image yet |
 | 8 | Security review | Done (own review, see SECURITY-REVIEW.md); not an outside audit |
 | 9 | Live server, address, monitoring, backups | Waits for the owner |
 | 14 | AI crawler visits, from the server log | Built |
@@ -28,4 +28,4 @@ tests, not live.
 
 ## Next
 
-7, 1, then 39, 41, and 10, 11, 15 once AI keys are given.
+1, 39, 41, and 10, 11, 15 once AI keys are given.

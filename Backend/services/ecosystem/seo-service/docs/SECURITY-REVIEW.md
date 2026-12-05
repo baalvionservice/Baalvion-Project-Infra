@@ -23,6 +23,10 @@ Cross-customer access, plan changes by customers and unsigned payment confirmati
 
 ## Remaining risks
 
+- Script rendering runs strangers' code in a headless browser. Its requests are answered by our
+  fetcher and it has no network of its own (`test_render.py`), but a flaw in the browser itself
+  would be exposed. Keep the sandbox on, update the browser, and run it away from other services.
+
 - `pnpm audit` reports advisories in shared packages the service pulls in: `zod` (high, through
   `@baalvion/payment-consistency`), `cross-spawn` (high) and others through `@baalvion/telemetry`.
   They belong to the whole platform and were not changed here.

@@ -3,10 +3,15 @@ const { spawn } = require('node:child_process');
 const config = require('../config/appConfig');
 
 /** Runs the Python audit. It gets no secrets: it reads pages written by strangers. */
+/** Only what the browser needs to be found, and only when it is switched on. */
+const renderEnv = () => (config.engine.render
+    ? Object.fromEntries(['SEO_RENDER', 'SEO_RENDER_SANDBOX', 'PLAYWRIGHT_BROWSERS_PATH', 'HOME'].flatMap((k) => (process.env[k] ? [[k, process.env[k]]] : [])))
+    : {});
+
 function runEngine(url, maxPages, { command = config.engine.python, args, timeoutMs = config.engine.timeoutMs } = {}) {
     return new Promise((resolve, reject) => {
         const child = spawn(command, args || [config.engine.runner, url, '--max-pages', String(maxPages)], {
-            env: { PATH: process.env.PATH, LANG: 'C.UTF-8', PYTHONDONTWRITEBYTECODE: '1' },
+            env: { PATH: process.env.PATH, LANG: 'C.UTF-8', PYTHONDONTWRITEBYTECODE: '1', ...renderEnv() },
             stdio: ['ignore', 'pipe', 'pipe'],
         });
         const out = [];

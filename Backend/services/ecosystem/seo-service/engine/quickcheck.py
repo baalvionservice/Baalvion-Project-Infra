@@ -137,6 +137,32 @@ def page_details(page, result, parsed, text):
     }
 
 
+SCRIPT_ONLY = 100  # fewer words than this without scripts, and many more with them
+
+
+def with_scripts(final, static_words, renderer=None):
+    """What the page says once its scripts have run. None when rendering is off or not needed."""
+    if os.environ.get("SEO_RENDER") != "true" or static_words >= answers.ENOUGH_WORDS:
+        return None, []
+    try:
+        if renderer is None:
+            from render import render as renderer
+        done = renderer(final)
+        parsed = parse_html(done["html"], final)
+    except Exception as exc:  # the check without scripts still stands
+        print(repr(exc), file=sys.stderr)
+        return {"failed": True}, []
+    words = int(parsed.get("word_count") or 0)
+    seen = {"failed": False, "words": words, "title": short(parsed.get("title")), "mainHeadings": len(parsed.get("h1") or []),
+            "links": len((parsed.get("links") or {}).get("internal") or []), "refused": done["refused"]}
+    finding = []
+    if static_words < SCRIPT_ONLY and words >= max(SCRIPT_ONLY, static_words * 3):
+        finding = [{"checkId": "content-needs-scripts", "severity": "medium", "url": final, "subject": "",
+                    "message": "Most of this page appears only after scripts run. Crawlers that do not run scripts see very little.",
+                    "evidence": f"{static_words} words without scripts, {words} with them"}]
+    return seen, finding
+
+
 def check(url):
     page = fetch_page(url, timeout=TIMEOUT, max_time=30, public_only=True)
     status = page.get("status_code")
@@ -160,7 +186,9 @@ def check(url):
     types = sorted({str(item.get("@type")) for item in parsed.get("schema", []) if isinstance(item, dict) and item.get("@type")})
     words = int(parsed.get("word_count") or 0)
     readiness, questions = answers.signals(page["content"], words, access)
-    return {"url": final, "title": (parsed.get("title") or "")[:300], "findings": findings, "access": access,
+    rendered, extra = with_scripts(final, words)
+    findings.extend(extra)
+    return {"rendered": rendered, "url": final, "title": (parsed.get("title") or "")[:300], "findings": findings, "access": access,
             "words": words, "schemaTypes": types[:30], "answers": {"signals": readiness, "questions": questions},
             "details": page_details(page, result, parsed, page_checks._visible_text(page["content"]))}
 

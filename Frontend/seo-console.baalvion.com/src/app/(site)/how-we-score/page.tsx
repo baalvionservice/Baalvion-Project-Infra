@@ -26,7 +26,7 @@ export default function MethodPage() {
           <li>It is our measure, not Google’s or any search engine’s.</li>
           <li>A high score does not promise a ranking or any number of visitors.</li>
           <li>It does not judge whether your writing is good or true.</li>
-          <li>Pages are read without running scripts, so content added by scripts is not seen.</li>
+          <li>The checks read the page without running scripts. Where switched on, the single-page check also reports what appears once scripts run; whole-site audits do not.</li>
           <li>The free check reads one page. Findings that need the whole website appear only in audits.</li>
         </ul>
       </section>

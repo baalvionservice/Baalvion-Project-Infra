@@ -72,6 +72,12 @@
   "audit": "page"
  },
  {
+  "id": "content-needs-scripts",
+  "severity": "medium",
+  "meaning": "Most of the page appears only after scripts run (single-page check, where rendering is switched on).",
+  "audit": "page"
+ },
+ {
   "id": "description-not-reflected-in-content",
   "severity": "medium",
   "meaning": "Most significant words of the meta description do not appear in the visible page text.",

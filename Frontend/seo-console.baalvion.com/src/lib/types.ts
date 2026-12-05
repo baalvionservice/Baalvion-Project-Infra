@@ -122,6 +122,8 @@ export interface PageDetails {
 }
 
 export interface Report {
+  /** Set when the page was also read with its scripts running. */
+  rendered?: { failed: boolean; words?: number; mainHeadings?: number; links?: number } | null;
   /** Missing on reports saved before this was measured. */
   answers?: { signals: { id: string; title: string; passed: boolean | null; found: string; advice: string }[]; questions: string[] };
   /** Missing on reports saved before details were collected. */

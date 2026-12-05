@@ -33,5 +33,22 @@ class Phrases(unittest.TestCase):
         self.assertNotIn("the", [r["phrase"] for r in rows["1"]])
 
 
+class Scripts(unittest.TestCase):
+    def test_a_page_that_is_empty_without_scripts_is_reported_only_when_rendering_is_on(self):
+        full = "<html><title>App</title><h1>Shop</h1><p>%s</p></html>" % ("word " * 200)
+        render = lambda url: {"html": full, "refused": 0}
+        self.assertEqual(quickcheck.with_scripts(PAGE, 5, render), (None, []))
+        os.environ["SEO_RENDER"] = "true"
+        try:
+            seen, found = quickcheck.with_scripts(PAGE, 5, render)
+            self.assertEqual((seen["words"] >= 200, found[0]["checkId"]), (True, "content-needs-scripts"))
+            self.assertEqual(quickcheck.with_scripts(PAGE, 900, render), (None, []))
+            def broken(url):
+                raise RuntimeError("no browser")
+            self.assertEqual(quickcheck.with_scripts(PAGE, 5, broken), ({"failed": True}, []))
+        finally:
+            del os.environ["SEO_RENDER"]
+
+
 if __name__ == "__main__":
     unittest.main()
