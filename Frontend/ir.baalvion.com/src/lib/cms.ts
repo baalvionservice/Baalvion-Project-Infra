@@ -154,6 +154,8 @@ export interface LeadershipMember {
   /** Optional VP function, e.g. "Marketing Communications" */
   position?: string;
   tier: LeadershipTier;
+  /** Set when someone listed under another tier also sits on the Board, e.g. "Director" */
+  boardRole?: string;
   slug: string;
   imageUrl?: string;
   imageId?: string;
@@ -234,6 +236,7 @@ function mapMember(c: CmsContent): LeadershipMember {
     title: cf.role || c.excerpt || '',
     position: cf.position || undefined,
     tier: (cf.tier as LeadershipTier) || 'functional-leadership',
+    boardRole: cf.boardRole || undefined,
     slug: c.slug,
     // editor-uploaded photo (image block) wins, then the seeded customField URL,
     // then the local placeholder map resolved by imageId
@@ -243,6 +246,11 @@ function mapMember(c: CmsContent): LeadershipMember {
     bodyHtml: renderBlocksToHtml(c) || undefined,
     order: typeof cf.order === 'number' ? cf.order : 999,
   };
+}
+
+/** Text of a profile's first paragraph, without the headings and lists that follow it. */
+function openingParagraph(m: LeadershipMember): string | undefined {
+  return stripTags(m.bodyHtml?.match(/<p>[\s\S]*?<\/p>/)?.[0]) || m.bio;
 }
 
 async function listLeadership(): Promise<LeadershipMember[]> {
@@ -294,8 +302,16 @@ export async function cmsGetLeadership(): Promise<{
 /** Board of Directors members. */
 export async function cmsGetBoard(): Promise<LeadershipMember[]> {
   const all = await listLeadership();
-  const board = all.filter((m) => m.tier === 'board-of-directors');
-  return board.length ? board : fbBoard();
+  // A director who also holds an executive role keeps a single profile: boardRole
+  // lists it on the Board too, under that role, with the opening paragraph as the bio.
+  const listed = all.filter((m) => m.tier === 'board-of-directors' || m.boardRole);
+  if (!listed.length) return fbBoard();
+  // The list feed carries no content blocks, so each director's biography comes from
+  // the single-profile feed.
+  return Promise.all(listed.map(async (m) => {
+    const full = (await cmsGetLeadershipMember(m.slug)) ?? m;
+    return m.boardRole ? { ...full, title: m.boardRole, bio: openingParagraph(full) } : full;
+  }));
 }
 
 /** A single leadership/board member by slug (with full bio from the content blocks). */
