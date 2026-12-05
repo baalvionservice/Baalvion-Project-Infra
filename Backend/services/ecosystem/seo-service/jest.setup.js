@@ -25,3 +25,5 @@ process.env.SEO_PUBLIC_KEY = 'test-public-key';
 process.env.INTERNAL_SERVICE_SECRET = 'test-internal-secret';
 process.env.SEO_PAYMENT_PROVIDERS = 'razorpay,cashfree';
 process.env.PAYMENT_SPINE = 'false';
+process.env.NOTIFICATION_SERVICE_URL = '';
+process.env.SEO_APP_URL = '';

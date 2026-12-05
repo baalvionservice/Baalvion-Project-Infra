@@ -17,6 +17,7 @@ const workspaces = require('../service/workspaces');
 const leads = require('../service/leads');
 const billing = require('../service/billing');
 const customers = require('../service/customers');
+const emails = require('../service/emails');
 const googleAuth = require('../google/auth');
 const { forbidden } = require('../utils/errors');
 
@@ -66,6 +67,7 @@ const schemas = {
         brandName: z.union([z.literal(''), text(2, 80)]).optional(),
         brandColor: z.union([z.literal(''), z.string().regex(/^#[0-9a-f]{6}$/, 'Use a colour such as #4f3fd6')]).optional(),
     }).strict(),
+    mail: z.object({ alerts: z.boolean().optional(), monthly: z.boolean().optional() }).strict().refine((c) => Object.keys(c).length > 0, 'Nothing to change'),
     checkout: z.object({ plan: z.string().max(20), period: z.enum(['month', 'year']), provider: z.string().max(20) }).strict(),
     workspace: z.object({ name: text(2, 80) }).strict(),
     keywords: z.object({ keywords: z.array(z.string().trim().min(1).max(80)).min(1).max(100) }).strict(),
@@ -93,6 +95,9 @@ router.patch('/team/members/:userId', admins, smallBody, handle((req) => team.ch
 router.get('/google', admins, company, handle(() => googleAuth.status()));
 
 const buying = rateLimit({ windowMs: 60_000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false, keyGenerator: (req) => `buy:${req.me.userId}` });
+router.get('/me/emails', everyone, handle(async (req) => ({ ...(await emails.preferences(req.me.userId)), sending: emails.ready() })));
+router.patch('/me/emails', everyone, smallBody, handle(async (req) => ({ ...(await emails.choose(req.me.userId, parse(schemas.mail, req.body))), sending: emails.ready() })));
+
 router.get('/billing', everyone, handle(() => billing.overview()));
 router.post('/billing/checkout', admins, buying, smallBody, handle((req) => billing.checkout(parse(schemas.checkout, req.body), req.me), 201));
 

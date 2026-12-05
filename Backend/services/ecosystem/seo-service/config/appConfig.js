@@ -69,6 +69,13 @@ module.exports = {
         inrProviders: parseList(process.env.SEO_INR_PROVIDERS, ['cashfree']),
         usdInrRate: Number(process.env.SEO_USD_INR_RATE || 0),
     },
+    // Emails are handed to the central notification service. Off until both addresses are set (it
+    // shares INTERNAL_SERVICE_SECRET with the payment connection).
+    email: {
+        serviceUrl: process.env.NOTIFICATION_SERVICE_URL || '',
+        // The web app's address, used in the links.
+        appUrl: (process.env.SEO_APP_URL || '').replace(/\/$/, ''),
+    },
     // The free check for visitors. Off until a key shared with the web app is set.
     publicCheck: {
         key: process.env.SEO_PUBLIC_KEY || '',

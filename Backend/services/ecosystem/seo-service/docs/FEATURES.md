@@ -10,7 +10,7 @@ tests, not live.
 | 3 | Privacy, terms and refund pages | Drafted; owner and lawyer to approve |
 | 4 | Public website | Built |
 | 5 | RankDesk sign-up emails | Built; no email sent yet |
-| 6 | Refunds and renewal reminders | Built (reminder in the console, not by email) |
+| 6 | Refunds and renewal reminders | Built (in the console and by email) |
 | 7 | Reading pages that load content by script | Not started |
 | 8 | Security review | Done (own review, see SECURITY-REVIEW.md); not an outside audit |
 | 9 | Live server, address, monitoring, backups | Waits for the owner |
@@ -22,8 +22,10 @@ tests, not live.
 | 33 | Local business structured data | Built |
 | 29-32 | Local: business profile, map ranking, reviews, name/address/phone | Not started |
 | 34 | Branded client reports, saved as PDF from the browser | Built |
-| 35-42 | Email alerts, monthly client reports, customers' own Google and Bing, automatic renewal, help guides, agency client login, API, languages | Not started |
+| 35 | Email alerts | Built; no real email sent yet |
+| 36 | Monthly summary of each website, to workspace members | Built; no real email sent yet |
+| 37-42 | Customers' own Google and Bing, automatic renewal, help guides, agency client login, API, languages | Not started |
 
 ## Next
 
-35, 36, then 7, 1, and 10, 11, 15 once AI keys are given.
+7, 1, then 39, 41, and 10, 11, 15 once AI keys are given.

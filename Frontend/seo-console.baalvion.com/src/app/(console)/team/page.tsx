@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import { EmailSettings } from '@/components/emailSettings';
 import { Loading } from '@/components/gate';
 import { useMe } from '@/components/me';
 import { Button, Field, Notice, PageHeader, Panel } from '@/components/ui';
@@ -36,6 +37,7 @@ export default function TeamPage() {
     <>
       <PageHeader title="Team" note="Everyone here sees all websites. Admins manage sites and people, members work on issues, viewers only read." />
       <div className="space-y-6">
+        <EmailSettings />
         {(error || action.error) && <Notice tone="error">{error ?? action.error}</Notice>}
         {me.isAdmin && (
           <Panel title="Invite someone" note="You get a link to send them. It works once, for seven days, and only for that email address.">

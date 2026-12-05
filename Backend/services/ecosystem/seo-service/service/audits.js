@@ -6,6 +6,7 @@ const { score } = require('./score');
 const budget = require('./budget');
 const publicChecks = require('./publicChecks');
 const billing = require('./billing');
+const emails = require('./emails');
 const { conflict, notFound } = require('../utils/errors');
 
 const COLUMNS = `id, site_id AS "siteId", status, pages_checked AS "pagesChecked", clean_pages AS "cleanPages",
@@ -108,6 +109,8 @@ async function runNext({ engine = runEngine } = {}) {
     } catch (err) {
         await inWorkspace(audit.workspace, () => fail(audit.id, err.message || 'The audit failed.'));
     }
+    // A fault here must not undo or repeat a finished audit.
+    if (emails.ready()) await emails.afterAudit(audit.id).catch((err) => console.error('[seo] alert not queued', err.code || err.name));
     return true;
 }
 
@@ -136,6 +139,7 @@ function startWorker() {
         try {
             await housekeeping();
             await runNext();
+            await emails.round();
             await require('./autoSync').runOne();
         } catch (err) {
             console.error('[seo] worker error', err.code || err.name);
