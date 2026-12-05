@@ -43,6 +43,15 @@
 		reverse_proxy app-insiders-web:8080
 	}
 }
+# Analytics: let each site's own Content-Security-Policy load and report Cloudflare Web
+# Analytics and the Google tag. Adds the hosts to script-src, connect-src and img-src when
+# the app sends those directives; a site without a CSP is unaffected. Not imported into the
+# admin consoles or the sign-in site, which are deliberately not tracked.
+(analytics_csp) {
+	header >Content-Security-Policy "script-src " "script-src https://www.googletagmanager.com https://static.cloudflareinsights.com "
+	header >Content-Security-Policy "connect-src " "connect-src https://cloudflareinsights.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.googletagmanager.com "
+	header >Content-Security-Policy "img-src " "img-src https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com "
+}
 admin.baalvion.com {
 	encode gzip zstd
 	# Auth BFF shim → identity app (matches the proven core-stack /auth-bff → /v1/auth rewrite).
@@ -55,16 +64,15 @@ admin.baalvion.com {
 	handle_path /api-bff/knowledge/cms/* {
 		reverse_proxy app-platform:3018
 	}
-	# Waiting research applications: the console shows the count. Only this one read of the media service is forwarded;
-	# the media service checks the bearer token and staff permission itself.
-	handle /api-bff/media/research/access-summary {
-		rewrite * /api/v1/media/staff/research/access-summary
-		reverse_proxy baalvion-media-service-1:3006
-	}
 	# Platform admin API BFF: the admin image calls /api-bff/platform/admin/v1/* (dashboard
 	# stats, users, orgs, sessions, audit-logs). handle_path strips the prefix → admin-service
 	# receives /v1/* (it mounts at /v1). Without this the console fell back to the public
 	# api.baalvion.com path, which the edge BFF does not route → 404 "Route not found".
+	# Waiting research applications: only this one read of the media service is forwarded; it checks the token itself.
+	handle /api-bff/media/research/access-summary {
+		rewrite * /api/v1/media/staff/research/access-summary
+		reverse_proxy baalvion-media-service-1:3006
+	}
 	handle_path /api-bff/platform/admin/* {
 		reverse_proxy app-platform:3021
 	}
@@ -249,6 +257,14 @@ api.baalvion.com {
 	handle @commerce_storefront {
 		reverse_proxy app-commerce:3012
 	}
+	# Public intermediary directory (read-only; commerce-service mounts it without auth).
+	@commerce_intermediaries {
+		method GET HEAD
+		path /api/v1/commerce/public/intermediaries /api/v1/commerce/public/intermediaries/*
+	}
+	handle @commerce_intermediaries {
+		reverse_proxy app-commerce:3012
+	}
 	@commerce_markets path /api/v1/commerce/markets
 	handle @commerce_markets {
 		reverse_proxy app-commerce:3012
@@ -323,6 +339,11 @@ api.baalvion.com {
 		reverse_proxy app-identity:3023
 	}
 
+	# CTM (controlthemarket.com) login BFF. The Vercel FE proxies /auth-bff/* to the code-default
+	# AUTH_PROXY_TARGET = api.baalvion.com/api/v1/identity/auth/v1/auth, which otherwise falls into
+	# the proxy-service BFF below and 401s ("No bearer token"). Route it to the identity auth-gateway
+	# (app-identity:3026) instead: strip the namespaced prefix, remap onto /auth/* (login|refresh|me|
+	# logout) — the gateway BFF that issues the session cookies the FE expects.
 	# newaiskillsteam.baalvion.com calls ctm-service here (its built-in API address).
 	@ctm_api path /api/v1/ecosystem/ctm/api/v1 /api/v1/ecosystem/ctm/api/v1/*
 	handle @ctm_api {
@@ -330,11 +351,6 @@ api.baalvion.com {
 		reverse_proxy app-ecosystem:3017
 	}
 
-	# CTM (controlthemarket.com) login BFF. The Vercel FE proxies /auth-bff/* to the code-default
-	# AUTH_PROXY_TARGET = api.baalvion.com/api/v1/identity/auth/v1/auth, which otherwise falls into
-	# the proxy-service BFF below and 401s ("No bearer token"). Route it to the identity auth-gateway
-	# (app-identity:3026) instead: strip the namespaced prefix, remap onto /auth/* (login|refresh|me|
-	# logout) — the gateway BFF that issues the session cookies the FE expects.
 	@identity_auth_bff path /api/v1/identity/auth/v1/auth /api/v1/identity/auth/v1/auth/*
 	handle @identity_auth_bff {
 		uri replace /api/v1/identity/auth/v1/auth /auth
@@ -452,14 +468,17 @@ baalvionstack.com, www.baalvionstack.com {
 	reverse_proxy app-stack-web:3072
 }
 proxy.baalvionstack.com {
+	import analytics_csp
 	encode gzip zstd
 	reverse_proxy app-proxy-web:8080
 }
 jobs.baalvion.com {
+	import analytics_csp
 	encode gzip zstd
 	reverse_proxy app-jobs-portal:3026
 }
 ships.baalvion.com {
+	import analytics_csp
 	encode gzip zstd
 
 	# Cloudflare only caches on `Vary: Accept-Encoding`. Next's App Router emits
@@ -485,6 +504,7 @@ ships.baalvion.com {
 	}
 }
 canwemarry.baalvion.com {
+	import analytics_csp
 	encode gzip zstd
 	reverse_proxy app-canwemarry-web:3071
 }
@@ -495,19 +515,36 @@ marketunderworld.com {
 	redir https://www.marketunderworld.com{uri} permanent
 }
 about.baalvion.com {
+	import analytics_csp
 	encode gzip zstd
 	reverse_proxy app-about-web:3020
 }
 ir.baalvion.com {
+	import analytics_csp
 	encode gzip zstd
 	reverse_proxy app-ir-web:3027
 }
 trade.baalvion.com {
+	import analytics_csp
 	encode gzip zstd
 	reverse_proxy app-gti-web:9003
 }
 forum.marketunderworld.com {
 	reverse_proxy nodebb:4567
+}
+community.marketunderworld.com {
+	# Let's Encrypt first (its HTTP-01 check follows Cloudflare's HTTPS redirect and is answered
+	# over the internal cert); internal stays as fallback so the site never loses TLS.
+	tls {
+		issuer acme
+		issuer internal
+	}
+	# Self-hosted Next standalone (moved off Cloudflare Workers) — docker-compose.community-web.yml
+	encode gzip zstd
+	reverse_proxy app-community-web:3000
+}
+www.community.marketunderworld.com {
+	redir https://community.marketunderworld.com{uri} permanent
 }
 www.lawelitenetwork.com {
 	encode gzip zstd
@@ -524,7 +561,8 @@ baal.baalvion.com {
 	encode zstd gzip
 	reverse_proxy app-baal-web:80
 	header {
-		Content-Security-Policy "default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		# The site has no scripts of its own; the only scripts are the analytics Cloudflare adds.
+		Content-Security-Policy "default-src 'none'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 		X-Content-Type-Options nosniff
 		Referrer-Policy no-referrer
 		X-Frame-Options DENY
@@ -533,6 +571,7 @@ baal.baalvion.com {
 	}
 }
 media.baalvion.com {
+	import analytics_csp
 	encode gzip zstd
 	handle_path /auth-bff/* {
 		rewrite * /v1/auth{uri}
@@ -543,6 +582,7 @@ media.baalvion.com {
 	}
 }
 mining.baalvion.com {
+	import analytics_csp
 	encode gzip zstd
 	@private path /admin /admin/* /dashboard /dashboard/*
 	handle @private {
@@ -553,6 +593,87 @@ mining.baalvion.com {
 	}
 }
 
+# Baalvion Media admin panel: team addresses only. "route" keeps the block rule ahead of the proxies.
+admin.media.baalvion.com {
+	encode gzip zstd
+	route {
+		@outside not remote_ip 157.20.87.159
+		respond @outside 403
+		handle_path /auth-bff/* {
+			rewrite * /v1/auth{uri}
+			reverse_proxy app-identity:3001
+		}
+		handle {
+			reverse_proxy baalvion-media-admin-1:3040
+		}
+	}
+}
+
+www.media.baalvion.com {
+	redir https://media.baalvion.com{uri} permanent
+}
+
+ai.baalvion.com {
+	import analytics_csp
+	# Works behind Cloudflare's proxy too: same certificate setting as community.marketunderworld.com.
+	tls {
+		issuer acme
+		issuer internal
+	}
+	encode gzip zstd
+
+	# Developer API, provider and payment notifications, and signed file links.
+	@service path /api/v1 /api/v1/* /v1/webhooks/* /v1/files/*
+	handle @service {
+		reverse_proxy ai-service:3112
+	}
+
+	# Everything else is the website. Signed-in calls go from it to the auth-gateway.
+	handle {
+		reverse_proxy ai-web:3113
+	}
+}
+
+# www opens too, and lands on the bare name. Both names need their own DNS record, "DNS only" in
+# Cloudflare: its free certificate does not cover a name two levels down.
+www.ai.baalvion.com {
+	redir https://ai.baalvion.com{uri} permanent
+}
+
+# research.baalvion.com: public keyword research for YouTube creators (container baalvion-media-research-1).
+research.baalvion.com {
+	import analytics_csp
+	encode gzip zstd
+	# Google sign-in starts and returns under /auth-bff/auth/.
+	handle_path /auth-bff/auth/* {
+		rewrite * /v1/auth{uri}
+		reverse_proxy app-identity:3001
+	}
+	handle_path /auth-bff/* {
+		rewrite * /v1/auth{uri}
+		reverse_proxy app-identity:3001
+	}
+	handle {
+		reverse_proxy baalvion-media-research-1:3045
+	}
+}
+
+www.research.baalvion.com {
+	redir https://research.baalvion.com{uri} permanent
+}
+
 www.proxy.baalvionstack.com {
 	redir https://proxy.baalvionstack.com{uri} permanent
+}
+
+sales.baalvion.com {
+	import analytics_csp
+	encode gzip zstd
+	@office path /office /office/*
+	handle @office {
+		reverse_proxy sales-admin-web:3122
+	}
+	handle {
+		reverse_proxy sales-web:3121
+	}
 }
