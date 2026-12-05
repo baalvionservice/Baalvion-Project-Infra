@@ -20,6 +20,7 @@
 const db = require('../models');
 const { resolvePlace } = require('../data/gazetteer');
 const { chunk, titleCase } = require('../lib/formd');
+const { splitDateRange } = require('../lib/dateWindows');
 
 const UA = process.env.SEC_USER_AGENT || 'Baalvion Directory mumbai.neverendservices@gmail.com';
 const arg = (k, d) => {
@@ -181,53 +182,81 @@ async function unitedKingdom(onRow) {
         return;
     }
     const auth = 'Basic ' + Buffer.from(`${key}:`).toString('base64');
-    const get = async (url) => {
-        const r = await fetch(url, { headers: { Accept: 'application/json', Authorization: auth, 'User-Agent': UA } });
-        if (r.status === 429) { await sleep(2000); return get(url); }   // documented rate limit
-        if (!r.ok) throw new Error(`${r.status} ${url}`);
-        return r.json();
+    // A stalled connection once froze a run for many minutes, so every request has a deadline and
+    // a timed-out or dropped request is retried a few times before the window is given up on.
+    const get = async (url, tries = 3) => {
+        let r;
+        try {
+            r = await fetch(url, { headers: { Accept: 'application/json', Authorization: auth, 'User-Agent': UA }, signal: AbortSignal.timeout(120000) });
+            if (r.status === 429) { await sleep(2000); return get(url, tries); }   // documented rate limit
+            if (!r.ok) throw Object.assign(new Error(`${r.status} ${url}`), { status: r.status });
+            return await r.json();
+        } catch (e) {
+            if (tries <= 1 || (e.status && e.status < 500)) throw e;
+            console.log(`[uk] retrying after: ${e.message}`);
+            await sleep(5000);
+            return get(url, tries - 1);
+        }
     };
+
+    // Advanced search pages through only the first 10,000 hits of a query (start_index 10000 is a
+    // 500), and one sector can hold ~100,000 companies since 2020. So each sector is split into
+    // incorporation-date windows of at most 10,000 hits, and every window is read in full.
+    const SEARCH = 'https://api.company-information.service.gov.uk/advanced-search/companies';
+    const PAGE = 5000;   // the largest page the search accepts
+    const query = (sic, from, to) => `${SEARCH}?sic_codes=${sic}&company_status=active`
+        + `&incorporated_from=${from}&incorporated_to=${to}`;
+    const pause = () => sleep(600);   // Companies House allows 600 requests / 5 minutes
+    const today = new Date().toISOString().slice(0, 10);
 
     let seen = 0;
     for (const sic of UK_SIC) {
-        let start = 0;
-        for (;;) {
-            if (seen >= LIMIT) return;
-            const url = 'https://api.company-information.service.gov.uk/advanced-search/companies'
-                + `?sic_codes=${sic}&incorporated_from=${FROM}&company_status=active&size=100&start_index=${start}`;
-            let d;
-            try { d = await get(url); } catch (e) { console.log(`[uk] ${sic} @${start}: ${e.message}`); break; }
-            const items = d?.items || [];
-            if (!items.length) break;
-            for (const c of items) {
-                const a = c.registered_office_address || {};
-                const city = titleCase(a.locality || a.region || '', a.locality || a.region || '');
-                onRow({
-                    source: 'companies_house',
-                    registry_name: 'Companies House (United Kingdom)',
-                    source_id: `GB-${c.company_number}`,
-                    registry_number: c.company_number,
-                    source_url: `https://find-and-update.company-information.service.gov.uk/company/${c.company_number}`,
-                    name: titleCase(c.company_name, c.company_name),
-                    legal_form: c.company_type || null,
-                    industry_code: (c.sic_codes || [])[0] || sic,
-                    industry_group: null,          // Companies House returns the code, not a label
-                    founded_on: c.date_of_creation || null,
-                    employees: null,
-                    website: null,
-                    status: c.company_status === 'active' ? 'Active' : titleCase(String(c.company_status || ''), ''),
-                    street: [a.address_line_1, a.address_line_2].filter(Boolean).join(', ') || null,
-                    postal_code: a.postal_code || null,
-                    location: [city, 'United Kingdom'].filter(Boolean).join(', '),
-                });
-                seen++;
-                if (seen >= LIMIT) return;
-            }
-            start += items.length;
-            if (start >= (d.hits ?? 0)) break;
-            await sleep(600);   // Companies House allows 600 requests / 5 minutes
+        if (seen >= LIMIT) return;
+        let windows;
+        try {
+            windows = await splitDateRange(FROM, today, async (a, b) => {
+                await pause();
+                return (await get(`${query(sic, a, b)}&size=1`))?.hits ?? 0;
+            });
+        } catch (e) { console.log(`[uk] SIC ${sic}: could not size the search — ${e.message}`); continue; }
+        for (const w of windows) {
+            if (w.truncated) console.log(`[uk] SIC ${sic} ${w.from}: ${w.hits} hits in one day, only the first 10000 can be read`);
         }
-        console.log(`[uk] SIC ${sic}: ${seen} so far`);
+        for (const w of windows) {
+            for (let start = 0; start < Math.min(w.hits, 10000); start += PAGE) {
+                if (seen >= LIMIT) return;
+                let d;
+                await pause();
+                try { d = await get(`${query(sic, w.from, w.to)}&size=${PAGE}&start_index=${start}`); } catch (e) { console.log(`[uk] ${sic} ${w.from}..${w.to} @${start}: ${e.message}`); break; }
+                const items = d?.items || [];
+                if (!items.length) break;
+                for (const c of items) {
+                    const a = c.registered_office_address || {};
+                    const city = titleCase(a.locality || a.region || '', a.locality || a.region || '');
+                    onRow({
+                        source: 'companies_house',
+                        registry_name: 'Companies House (United Kingdom)',
+                        source_id: `GB-${c.company_number}`,
+                        registry_number: c.company_number,
+                        source_url: `https://find-and-update.company-information.service.gov.uk/company/${c.company_number}`,
+                        name: titleCase(c.company_name, c.company_name),
+                        legal_form: c.company_type || null,
+                        industry_code: (c.sic_codes || [])[0] || sic,
+                        industry_group: null,          // Companies House returns the code, not a label
+                        founded_on: c.date_of_creation || null,
+                        employees: null,
+                        website: null,
+                        status: c.company_status === 'active' ? 'Active' : titleCase(String(c.company_status || ''), ''),
+                        street: [a.address_line_1, a.address_line_2].filter(Boolean).join(', ') || null,
+                        postal_code: a.postal_code || null,
+                        location: [city, 'United Kingdom'].filter(Boolean).join(', '),
+                    });
+                    seen++;
+                    if (seen >= LIMIT) return;
+                }
+            }
+        }
+        console.log(`[uk] SIC ${sic}: ${windows.length} date windows, ${seen} so far`);
     }
 }
 
