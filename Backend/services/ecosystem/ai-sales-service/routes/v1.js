@@ -170,6 +170,7 @@ router.use(require('./actions'));
 router.use(require('./reschedules'));
 router.use(require('./report'));
 router.use(require('./activity'));
+router.use(require('./property'));
 router.use(require('./bookings').office);
 
 module.exports = router;

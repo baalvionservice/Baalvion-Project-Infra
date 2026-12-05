@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useState } from 'react';
 import { addDays, longDay, timeIn, todayIn } from '@/components/book/time';
 import { Loading } from '@/components/gate';
+import { Sources } from '@/components/property/sources';
 import { NeedsYou } from '@/components/report/attention';
 import { Button, Empty, Figures, Notice, PageHeader, Panel } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -80,6 +81,7 @@ export default function Report() {
               )}
             </Panel>
           </div>
+          {kindOf(workspace) === 'property' && <Sources />}
           <Panel title="Calls">
             {report.calls.length === 0 ? <Empty>No calls on this day.</Empty> : (
               <ul className="divide-y divide-line">

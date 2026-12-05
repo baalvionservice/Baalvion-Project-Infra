@@ -249,6 +249,13 @@ describe('demo accounts', () => {
         const res = await ravi.post('/sales/demo', { industry });
         expect(res.status).toBe(201);
     });
+
+    test('for a developer shows invented homes the assistant may talk about', async () => {
+        const { workspaceId } = (await ravi.post('/sales/demo', { industry: 'real_estate' })).body.data;
+        const homes = (await ravi.get(`/workspaces/${workspaceId}/property/homes`)).body.data;
+        expect(homes).toHaveLength(5);
+        expect(homes.every((h) => h.approvedAt && h.projectName.includes('(invented)'))).toBe(true);
+    });
 });
 
 describe('going back to a business', () => {

@@ -30,10 +30,16 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
 - Information a salesperson writes down during a visit, moved into the business's library when it joins,
   switched off until the business has read it
 - For Baalvion staff: each business’s sector, set-up and activity, as counts only (`/platform/activity`)
+- Real estate: homes for sale with prices a manager approves before the assistant may quote them
+  (typed in or uploaded as CSV), what each buyer is looking for, a priority list that gives its
+  reasons, homes that suit a buyer, handover to a salesperson, holds and bookings with price, token
+  money and a paperwork list, after-sale requests, and results by lead source. Money is only written
+  down. API under `/workspaces/:id/property` (see `routes/property.js`)
 - Agent calls through Exotel and ElevenLabs, outgoing and incoming, switched off until configured.
   **Tested only against stand-ins; no real call has been made**
 
-The team screen is `Frontend/sales.baalvion.com`. Not built yet: AI calling.
+The team screen is `Frontend/sales.baalvion.com`. Not built yet: lead feeds from advertising
+sites and portals, live transfer of a call to a person, online payments.
 Nothing is dialled unless voice calling is configured and switched on (see below). The only thing
 sent to anyone is the urgent-message email, which is off by default.
 

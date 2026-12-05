@@ -7,6 +7,8 @@ const { fromTemplate } = require('../domain/agentTemplates');
 const { badRequest, conflict, forbidden, notFound } = require('../utils/errors');
 const workspaces = require('./workspaces');
 const agents = require('./agents');
+const projects = require('./projects');
+const inventory = require('./property/inventory');
 const invitations = require('./invitations');
 const salesLog = require('./salesLog');
 
@@ -154,6 +156,27 @@ const SAMPLE_LEADS = [
     ['Sample contact 1', 'new'], ['Sample contact 2', 'new'], ['Sample contact 3', 'new'],
 ];
 
+const SAMPLE_HOMES = [
+    ['A-101', '1bhk', '420.00', '3200000'], ['A-102', '2bhk', '640.00', '4800000'], ['A-201', '2bhk', '655.00', '5100000'],
+    ['B-301', '3bhk', '920.00', '7600000'], ['S-01', 'shop', '210.00', '2900000'],
+];
+
+/** An invented project so that a practice account has something to show and to quote. */
+async function sampleHomes(workspace, actorId) {
+    const project = await projects.create(workspace.id, actorId, { name: 'Sample Heights (invented)' });
+    await inventory.describe(workspace, actorId, project.id, {
+        city: 'Sample City', locality: 'Sample Road', registrationNumber: '', possessionNote: '',
+        description: 'An invented project for practice. These homes and prices are not real.',
+    });
+    const made = [];
+    for (const [code, configuration, areaSqft, price] of SAMPLE_HOMES) {
+        made.push(await inventory.add(workspace, actorId, project.id, {
+            code, configuration, areaSqft, price, currency: 'INR', floor: '', note: 'Invented sample',
+        }));
+    }
+    await inventory.approve(workspace, actorId, { unitIds: made.map((u) => u.id), approved: true });
+}
+
 const demoDetails = (config, label) => ({
     ...config,
     businessInfo: config.businessInfo || `This is a practice account for showing how an assistant serves a ${label.toLowerCase()}. It is not a real business.`,
@@ -199,6 +222,7 @@ async function demo(seller, industry) {
         revision: made.revision, name, config: demoDetails(fromTemplate(template, workspace.name), label),
     });
     await agents.publish(workspace, seller.userId, saved.id, { revision: saved.revision });
+    if (industry === 'real_estate') await sampleHomes(workspace, seller.userId);
     return { workspaceId: id, created: true };
 }
 
