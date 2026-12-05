@@ -104,7 +104,7 @@ async function openStream(start, clock = () => new Date()) {
 
     return {
         context: {
-            brief: [script.brief, library, agentTools.briefFor(workspace.industry), about?.section, `## Now\nIt is ${local} (${workspace.timezone}).`].filter(Boolean).join('\n\n'),
+            brief: [script.brief, library, agentTools.briefFor(workspace.industry, workspace.defaultCallingCode), about?.section, `## Now\nIt is ${local} (${workspace.timezone}).`].filter(Boolean).join('\n\n'),
             greeting: about?.greeting ?? script.config.greetings[language],
             language,
             variables: { workspace_id: workspace.id, call_id: callId },

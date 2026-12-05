@@ -14,7 +14,7 @@ const context = { businessName: 'Test Homes', timezone: 'Asia/Kolkata' };
 describe('agent templates', () => {
     test('cover the kinds of agent asked for and each is a valid draft', () => {
         expect(Object.keys(TEMPLATES).sort()).toEqual(
-            ['appointment', 'clinic', 'ecommerce', 'lead_qualification', 'real_estate', 'receptionist', 'sales', 'support']);
+            ['appointment', 'clinic', 'ecommerce', 'hospital', 'lead_qualification', 'real_estate', 'receptionist', 'sales', 'support', 'womens_clinic']);
         for (const id of Object.keys(TEMPLATES)) expect(configSchema.safeParse(fromTemplate(id, 'Test Homes')).error).toBeUndefined();
     });
 

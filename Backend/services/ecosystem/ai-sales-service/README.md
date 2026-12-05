@@ -30,6 +30,11 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
 - Information a salesperson writes down during a visit, moved into the business's library when it joins,
   switched off until the business has read it
 - For Baalvion staff: each business’s sector, set-up and activity, as counts only (`/platform/activity`)
+- Medical safety for dentists, clinics and hospitals, fixed in code (`domain/medical.js`): no medical
+  advice, emergency and self-harm handling with the country’s emergency number, privacy on shared
+  phones, an urgent message when warning words are heard in a request or the transcript, and no
+  booking in India or Nepal to learn an unborn baby’s sex. Word lists in English, Hindi and Hinglish;
+  **not yet reviewed by a doctor or native speakers**
 - Real estate: homes for sale with prices a manager approves before the assistant may quote them
   (typed in or uploaded as CSV), what each buyer is looking for, a priority list that gives its
   reasons, homes that suit a buyer, handover to a salesperson, holds and bookings with price, token

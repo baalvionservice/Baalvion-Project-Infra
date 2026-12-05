@@ -55,7 +55,7 @@ const publish = (agent) => alice().post(`${url}/agents/${agent.id}/publish`, { r
 describe('setting up an agent', () => {
     test('starts from a template as a draft that says what is missing', async () => {
         const templates = (await alice().get(`${url}/agent-templates`)).body.data;
-        expect(templates).toHaveLength(8);
+        expect(templates).toHaveLength(10);
         const agent = await create();
         expect(agent).toMatchObject({ status: 'draft', revision: 1, publishedVersion: null, useCaseApproved: false });
         expect(agent.missing).toEqual(['Information about the business']);
