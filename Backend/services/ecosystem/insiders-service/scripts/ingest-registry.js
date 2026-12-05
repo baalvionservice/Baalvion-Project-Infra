@@ -182,11 +182,21 @@ async function unitedKingdom(onRow) {
         return;
     }
     const auth = 'Basic ' + Buffer.from(`${key}:`).toString('base64');
-    const get = async (url) => {
-        const r = await fetch(url, { headers: { Accept: 'application/json', Authorization: auth, 'User-Agent': UA } });
-        if (r.status === 429) { await sleep(2000); return get(url); }   // documented rate limit
-        if (!r.ok) throw new Error(`${r.status} ${url}`);
-        return r.json();
+    // A stalled connection once froze a run for many minutes, so every request has a deadline and
+    // a timed-out or dropped request is retried a few times before the window is given up on.
+    const get = async (url, tries = 3) => {
+        let r;
+        try {
+            r = await fetch(url, { headers: { Accept: 'application/json', Authorization: auth, 'User-Agent': UA }, signal: AbortSignal.timeout(120000) });
+            if (r.status === 429) { await sleep(2000); return get(url, tries); }   // documented rate limit
+            if (!r.ok) throw Object.assign(new Error(`${r.status} ${url}`), { status: r.status });
+            return await r.json();
+        } catch (e) {
+            if (tries <= 1 || (e.status && e.status < 500)) throw e;
+            console.log(`[uk] retrying after: ${e.message}`);
+            await sleep(5000);
+            return get(url, tries - 1);
+        }
     };
 
     // Advanced search pages through only the first 10,000 hits of a query (start_index 10000 is a
