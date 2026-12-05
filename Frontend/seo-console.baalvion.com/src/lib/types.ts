@@ -93,7 +93,7 @@ export interface Overview {
   site: Site;
   history: { finishedAt: string; score: number | null; counts: Record<Severity, number> | null; pagesChecked: number; found: number; resolved: number; complete: boolean }[];
   groups: Group[];
-  pages: { items: PageRow[]; statusCounts: Record<string, number> } | null;
+  pages: { items: PageRow[]; statusCounts: Record<string, number>; linkIdeas?: { source: string; target: string; phrase: string; inlinks: number }[] } | null;
 }
 
 export interface Keyword {

@@ -10,10 +10,15 @@ import sys
 import time
 from urllib.parse import urlparse
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor"))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "vendor"))
+sys.path.insert(0, HERE)
 
 import crawl_site  # noqa: E402
+import fetch_page as fetching  # noqa: E402
+import linkideas  # noqa: E402
 import page_checks  # noqa: E402
+from parse_html import parse_html  # noqa: E402
 
 PAUSE_SECONDS = 0.3
 PAGE_FIELDS = ("url", "status", "depth", "title", "word_count", "inlinks", "outlinks", "images_total",
@@ -56,9 +61,37 @@ def site_findings(summary):
     return out
 
 
+def read_page(url):
+    """Runs the page checks and keeps what they fetched, so link ideas need no second request."""
+    original, seen = fetching.fetch_page, []
+
+    def keeping(address, *args, **kwargs):
+        page = original(address, *args, **kwargs)
+        if not seen:  # the page itself; a later call only probes its canonical address
+            seen.append(page)
+        return page
+
+    fetching.fetch_page = keeping
+    try:
+        result = page_checks._from_url(url, 20)
+    finally:
+        fetching.fetch_page = original
+    return result, seen[0] if seen else None
+
+
+def link_material(url, page):
+    if not page or not page.get("content"):
+        return None
+    html, final = page["content"], page.get("url") or url
+    links = (parse_html(html, final).get("links") or {}).get("internal") or []
+    return {"url": url, "text": page_checks._visible_text(html)[:60_000], "links": [a.get("href") for a in links]}
+
+
 def audit(start_url, max_pages):
     crawl = crawl_site.crawl_site(start_url, max_pages=max_pages)
     meta, findings, checked, unchecked = crawl["meta"], [], [], []
+    known = {page["url"]: page for page in crawl["pages"]}
+    material = []
     for page in crawl["pages"]:
         url, status = page["url"], page["status"]
         if is_edge_address(url):
@@ -69,7 +102,11 @@ def audit(start_url, max_pages):
             checked.append(url)
             continue
         try:
-            result = page_checks._from_url(url, 20)
+            result, page_read = read_page(url)
+            found = link_material(url, page_read)
+            if found:
+                row = known.get(url, {})
+                material.append({**found, "title": row.get("title"), "inlinks": row.get("inlinks")})
         except Exception as exc:  # one unreadable page must not lose the whole audit
             unchecked.append({"url": url, "reason": str(exc)[:200]})
             continue
@@ -80,7 +117,7 @@ def audit(start_url, max_pages):
     findings.extend(site_findings(crawl["summary"]))
     return {"startUrl": meta["start_url"], "blockedReason": meta["crawl_blocked_reason"],
             "complete": meta["crawl_complete"], "checkedUrls": checked, "unchecked": unchecked,
-            "findings": findings, "statusCounts": crawl["summary"]["status_counts"],
+            "findings": findings, "statusCounts": crawl["summary"]["status_counts"], "linkIdeas": linkideas.suggest(material),
             "pages": [{key: page.get(key) for key in PAGE_FIELDS} for page in crawl["pages"] if not is_edge_address(page["url"])]}
 
 

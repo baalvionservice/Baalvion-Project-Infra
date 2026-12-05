@@ -77,7 +77,7 @@ async function record(audit, result) {
         await db.query(
             `INSERT INTO snapshots (site_id, kind, data) VALUES ($1, 'pages', $2)
              ON CONFLICT (site_id, kind) DO UPDATE SET data = EXCLUDED.data, fetched_at = now()`,
-            [audit.siteId, JSON.stringify({ items: result.pages || [], statusCounts: result.statusCounts || {} })],
+            [audit.siteId, JSON.stringify({ items: result.pages || [], statusCounts: result.statusCounts || {}, linkIdeas: result.linkIdeas || [] })],
         );
     });
 }

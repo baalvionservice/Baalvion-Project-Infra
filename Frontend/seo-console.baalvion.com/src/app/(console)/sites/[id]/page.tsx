@@ -19,7 +19,7 @@ import { date } from '@/lib/text';
 import type { Audit, Overview, Site } from '@/lib/types';
 import { useAction, useLoad } from '@/lib/useLoad';
 
-const TABS = { overview: 'Overview', issues: 'Issues', keywords: 'Keywords', backlinks: 'Backlinks', competitors: 'Competitors', pages: 'Pages', audits: 'Audits', search: 'Search', traffic: 'Traffic', speed: 'Speed', settings: 'Settings' } as const;
+const TABS = { overview: 'Overview', issues: 'Issues', keywords: 'Keywords', backlinks: 'Backlinks', competitors: 'Competitors', pages: 'Pages', links: 'Link ideas', audits: 'Audits', search: 'Search', traffic: 'Traffic', speed: 'Speed', settings: 'Settings' } as const;
 type Tab = keyof typeof TABS;
 
 export default function SitePage() {
@@ -85,6 +85,14 @@ export default function SitePage() {
           <Panel title="Crawled pages" note="From the latest audit">
             <DataTable file={`${s.name}-crawl.csv`} head={['Address', 'Status', 'Title', 'Words', 'Links in', 'Links out', 'Depth', 'Images without alt']}
               rows={(overview.data?.pages?.items ?? []).map((p) => [p.url, p.status, p.title, p.word_count, p.inlinks, p.outlinks, p.depth, p.images_missing_alt])} />
+          </Panel>
+        )}
+        {tab === 'links' && (
+          <Panel title="Pages that could link to each other" note="A page few others link to, and a page that already mentions its subject. Add a link only where it helps the reader.">
+            {!overview.data?.pages?.linkIdeas ? <Empty>Run an audit to get suggestions.</Empty>
+              : overview.data.pages.linkIdeas.length === 0 ? <Empty>No suggestions from the latest audit.</Empty>
+                : <DataTable file={`${s.name}-link-ideas.csv`} head={['Add a link on this page', 'To this page', 'Where it says', 'Links to it now']}
+                    rows={overview.data.pages.linkIdeas.map((i) => [i.source, i.target, i.phrase, i.inlinks])} />}
           </Panel>
         )}
         {tab === 'audits' && (
