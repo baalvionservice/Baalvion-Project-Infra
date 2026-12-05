@@ -44,3 +44,28 @@ test('entities are decoded and tabs or line breaks never reach a TSV cell', () =
     assert.equal(p.issuer.ENTITYNAME, 'Smith & Jones Capital Fund — I');
     assert.deepEqual(p.people, []);
 });
+
+test('a document SEC keeps failing is skipped and reported; the rest of the day is still read', async () => {
+    const { buildRecent } = require('../lib/edgarDaily');
+    const idx = fixture('form.idx');
+    const doc = fixture('formd-primary-doc.xml');
+    const seen = [];
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async (url) => {
+        seen.push(url);
+        if (url.endsWith('form.20261204.idx')) return new Response(idx, { status: 200 });
+        if (url.endsWith('.idx')) return new Response('', { status: 404 });
+        if (url.includes('/2045935/')) return new Response('bad gateway', { status: 502 });
+        return new Response(doc, { status: 200 });
+    };
+    const lines = [];
+    try {
+        const t = await buildRecent(1, { now: new Date('2026-12-05T06:30:00Z'), log: (l) => lines.push(l), backoffMs: 1, pauseMs: 0 });
+        assert.equal(t.ISSUERS.length, 3);                       // 4 listed, 1 skipped
+        assert.equal(seen.filter((u) => u.includes('/2045935/')).length, 5);   // retried 5 times first
+        assert.match(lines.join('\n'), /skipped 0001239944-26-000093: 502/);
+        assert.match(lines.at(-1), /4 Form D filings listed .* 3 read, 0 without a readable document, 1 failed to download/);
+    } finally {
+        globalThis.fetch = realFetch;
+    }
+});
