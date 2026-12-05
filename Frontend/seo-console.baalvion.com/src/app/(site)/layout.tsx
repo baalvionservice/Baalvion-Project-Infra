@@ -5,6 +5,7 @@ import { ButtonLink } from '@/components/ui';
 import { PRODUCT } from '@/lib/text';
 
 const NAV = [['/features', 'Features'], ['/pricing', 'Pricing'], ['/how-we-score', 'How we score'], ['/check', 'Free check'], ['/contact', 'Contact']] as const;
+const TOOLS = [['/tools/ai-crawlers', 'AI crawler visits'], ['/tools/local-business-schema', 'Local business code']] as const;
 const LEGAL = [['/about', 'About'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/refunds', 'Refunds']] as const;
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -23,6 +24,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <footer className="border-t border-line bg-surface">
         <div className="mx-auto flex max-w-5xl flex-wrap justify-between gap-4 px-5 py-6 text-[12.5px] text-muted">
           <p>{copyrightLine(new Date().getFullYear())}<span className="block">{PRODUCT} is a product of {LEGAL_ENTITY_NAME}.</span></p>
+          <nav aria-label="Free tools" className="flex gap-4">{TOOLS.map(([href, label]) => <Link key={href} href={href} className="hover:text-ink">{label}</Link>)}</nav>
           <nav aria-label="Company" className="flex gap-4">{LEGAL.map(([href, label]) => <Link key={href} href={href} className="hover:text-ink">{label}</Link>)}</nav>
         </div>
       </footer>

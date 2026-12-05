@@ -78,3 +78,9 @@ h3 {
     @apply text-[15px] font-semibold text-ink;
   }
 }
+
+/* Reports are printed with their colours, on plain white. */
+@media print {
+  body { background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  [class^="bvs-"], nextjs-portal { display: none !important; }
+}

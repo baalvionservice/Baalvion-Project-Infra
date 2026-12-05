@@ -14,6 +14,7 @@ import { SiteOverview } from '@/components/siteOverview';
 import { VerifySite } from '@/components/verifySite';
 import { Button, Empty, Notice, PageHeader, Panel } from '@/components/ui';
 import { api } from '@/lib/api';
+import { BASE_PATH } from '@/lib/session';
 import { date } from '@/lib/text';
 import type { Audit, Overview, Site } from '@/lib/types';
 import { useAction, useLoad } from '@/lib/useLoad';
@@ -65,6 +66,7 @@ export default function SitePage() {
       <div className="space-y-6">
         {!s.verified && <VerifySite site={s} canCheck={isAdmin} onVerified={() => void reloadSite()} />}
         {action.error && <Notice tone="error">{action.error}</Notice>}
+        {s.result && <p><a className="link" href={`${BASE_PATH}/report-client/${id}`}>Client report (save as PDF)</a></p>}
         {latest?.status === 'failed' && <Notice tone="error">The last audit failed: {latest.error}</Notice>}
         <div role="tablist" className="flex flex-wrap gap-1 border-b border-line">
           {(Object.keys(TABS) as Tab[]).filter((t) => (t !== 'settings' || isAdmin) && (isCompany || (t !== 'search' && t !== 'traffic'))).map((t) => (

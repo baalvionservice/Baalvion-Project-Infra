@@ -154,3 +154,13 @@ export interface Customers {
   orders: { id: string; customer: string; plan: string; period: string; chargeMinor: string; currency: string; provider: string; status: 'created' | 'paid' | 'failed' | 'refunding' | 'refunded'; note: string | null; createdAt: string; refundable: boolean; withinRule: boolean }[];
   last30Days: { currency: string; payments: number; minor: string }[];
 }
+
+export interface ClientReport {
+  brand: { name: string; color: string | null };
+  site: { name: string; url: string };
+  latest: { score: number | null; counts: Record<Severity, number> | null; pagesChecked: number; complete: boolean; finishedAt: string };
+  previous: { score: number | null; finishedAt: string } | null;
+  open: { checkId: string; severity: Severity; message: string; count: number; examples: string[] }[];
+  fixed: { checkId: string; severity: Severity; count: number }[];
+  history: { finishedAt: string; score: number | null }[];
+}

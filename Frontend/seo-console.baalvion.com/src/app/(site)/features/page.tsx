@@ -10,7 +10,8 @@ const GROUPS = [
   ['Who can read your pages', ['What robots.txt allows for Google and Bing', 'The same for ChatGPT search, Claude search and Perplexity', 'AI training crawlers listed separately, since blocking them is your choice', 'How much text is visible without running scripts']],
   ['Whole-site audits', ['Crawl of up to 500 pages, by plan', 'Broken internal links, duplicate titles and descriptions, pages nothing links to', 'Repeat audits on a schedule', 'A health score and its history']],
   ['Working together', ['One list of issues with owners, notes and status', 'Fixed issues close themselves when a later audit confirms them', 'Invite your team with different levels of access', 'Every customer’s data kept in its own workspace']],
-  ['For agencies', ['The free check inside your own website', 'Your business name and button colour on it', 'Enquiries only from people who agreed to be contacted']],
+  ['For agencies', ['The free check inside your own website', 'Your business name and button colour on it', 'Enquiries only from people who agreed to be contacted', 'Client reports under your name, to save as PDF or print']],
+  ['Free tools', ['See which search and AI crawlers visit you, from your own server log', 'Make local business structured data']],
 ] as const;
 
 export default function FeaturesPage() {

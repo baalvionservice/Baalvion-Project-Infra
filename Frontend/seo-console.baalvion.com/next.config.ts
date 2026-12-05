@@ -6,7 +6,7 @@ const support = process.env.NEXT_PUBLIC_SUPPORT_WIDGET_URL ? new URL(process.env
 // Set only when the console is served under a path. Fixed when built.
 const basePath = process.env.ADMIN_BASE_PATH ?? '';
 
-const PUBLIC_PATHS = ['/welcome', '/features', '/pricing', '/about', '/contact', '/check', '/how-we-score'];
+const PUBLIC_PATHS = ['/welcome', '/features', '/pricing', '/about', '/contact', '/check', '/how-we-score', '/tools/ai-crawlers', '/tools/local-business-schema'];
 
 const securityHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },
