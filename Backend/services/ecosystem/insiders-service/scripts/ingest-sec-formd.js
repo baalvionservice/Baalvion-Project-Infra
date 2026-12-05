@@ -5,6 +5,11 @@
  * publishes it as quarterly structured datasets.
  *
  *   node scripts/ingest-sec-formd.js [--quarters=8] [--types=vc,pe,other] [--dry]
+ *   node scripts/ingest-sec-formd.js --recent=4      # the last 4 days, from EDGAR's daily index
+ *
+ * --recent is the daily update. The quarterly datasets lag a closed quarter, so new filings come
+ * from EDGAR directly; they are added to the firms already in the directory and every firm's
+ * totals are recounted from all of its stored filings, never from just the days read.
  *
  * What each Form D filing is: ONE fund vehicle ("Spark Capital IX, L.P."), not the firm. A firm
  * raises a new vehicle every few years, so the directory groups vehicles into a firm and keeps
@@ -22,6 +27,7 @@ const { execFileSync } = require('child_process');
 const db = require('../models');
 const { resolvePlace } = require('../data/gazetteer');
 const { normalizePersonName } = require('../lib/formd');
+const { buildRecent } = require('../lib/edgarDaily');
 
 const UA = process.env.SEC_USER_AGENT || 'Baalvion Directory mumbai.neverendservices@gmail.com';
 const BASE = 'https://www.sec.gov/files';
@@ -34,6 +40,7 @@ const arg = (k, d) => {
 };
 const DRY = process.argv.includes('--dry');
 const QUARTERS = Number(arg('quarters', 8));
+const RECENT = Number(arg('recent', 0)) || 0;
 // Default to funds that actually invest in companies. "Other Investment Fund" is mostly
 // liquidity vehicles, insurance separate accounts and portfolio sleeves — a founder cannot raise
 // from those, and padding the directory with them would make its size a lie about its usefulness.
@@ -199,6 +206,19 @@ const edgarUrl = (cik, accession) => {
 
 // ── main ───────────────────────────────────────────────────────────────────────────────────
 
+// Fold one firm accumulator into another: the same firm, filed under a longer name.
+function absorb(short, long) {
+    short.funds.push(...long.funds);
+    short.total += long.total;
+    for (const [n, p] of long.people) {
+        const prev = short.people.get(n);
+        if (prev) prev.filings_count += p.filings_count; else short.people.set(n, p);
+    }
+    if (long.first && (!short.first || long.first < short.first)) short.first = long.first;
+    if (long.last && (!short.last || long.last > short.last)) short.last = long.last;
+    for (const [t, c] of Object.entries(long.typeCounts)) short.typeCounts[t] = (short.typeCounts[t] || 0) + c;
+}
+
 // Administrator and registered-agent addresses are not locations. The upsert above writes city
 // straight from the filing, so this must run after every ingest or the false geography returns.
 async function flagServiceAddresses() {
@@ -224,25 +244,30 @@ async function flagServiceAddresses() {
     // The current quarter is not published until it closes, so ask for a few extra candidates and
     // stop once QUARTERS of them actually resolved — otherwise --quarters=1 silently fetches nothing.
     let loaded = 0;
-    for (const qtr of recentQuarters(QUARTERS + 2)) {
-        if (loaded >= QUARTERS) break;
-        const dir = fetchQuarter(qtr);
-        if (!dir) { console.log(`[formd] ${qtr}: not published yet, skipped`); continue; }
+    const sources = RECENT
+        ? [{ qtr: `last ${RECENT} days`, ready: await buildRecent(RECENT) }]
+        : recentQuarters(QUARTERS + 2).map((qtr) => ({ qtr }));
+    for (const { qtr, ready } of sources) {
+        if (!RECENT && loaded >= QUARTERS) break;
+        // Recent filings arrive as in-memory tables; a quarter is read from its dataset files.
+        const dir = ready ? null : fetchQuarter(qtr);
+        if (!ready && !dir) { console.log(`[formd] ${qtr}: not published yet, skipped`); continue; }
         loaded++;
+        const table = (t) => (ready ? ready[t] : readTsv(path.join(dir, `${t}.tsv`)));
 
-        const subs = new Map(readTsv(path.join(dir, 'FORMDSUBMISSION.tsv')).map((r) => [r.ACCESSIONNUMBER, r]));
+        const subs = new Map(table('FORMDSUBMISSION').map((r) => [r.ACCESSIONNUMBER, r]));
         const issuers = new Map();
-        for (const r of readTsv(path.join(dir, 'ISSUERS.tsv'))) {
+        for (const r of table('ISSUERS')) {
             if (r.IS_PRIMARYISSUER_FLAG === 'YES') issuers.set(r.ACCESSIONNUMBER, r);
         }
         const people = new Map();
-        for (const r of readTsv(path.join(dir, 'RELATEDPERSONS.tsv'))) {
+        for (const r of table('RELATEDPERSONS')) {
             if (!people.has(r.ACCESSIONNUMBER)) people.set(r.ACCESSIONNUMBER, []);
             people.get(r.ACCESSIONNUMBER).push(r);
         }
 
         let qCount = 0;
-        for (const off of readTsv(path.join(dir, 'OFFERING.tsv'))) {
+        for (const off of table('OFFERING')) {
             const meta = FUND_TYPE_LABEL[off.INVESTMENTFUNDTYPE];
             if (!meta || !TYPE_FILTER.includes(meta.key)) { skipped++; continue; }
             const acc = off.ACCESSIONNUMBER;
@@ -361,17 +386,53 @@ async function flagServiceAddresses() {
             if (!longKey.startsWith(shortKey + ' ')) continue;
             const short = firms.get(shortKey);
             if (!short || short.city !== long.city) continue;
-            short.funds.push(...long.funds);
-            short.total += long.total;
-            for (const [n, p] of long.people) {
-                const prev = short.people.get(n);
-                if (prev) prev.filings_count += p.filings_count; else short.people.set(n, p);
-            }
-            if (long.first && (!short.first || long.first < short.first)) short.first = long.first;
-            if (long.last && (!short.last || long.last > short.last)) short.last = long.last;
-            for (const [t, c] of Object.entries(long.typeCounts)) short.typeCounts[t] = (short.typeCounts[t] || 0) + c;
+            absorb(short, long);
             firms.delete(longKey);
             break;
+        }
+    }
+
+    // A run that reads fewer quarters than the directory holds (and every daily run) often lacks
+    // the firm a vehicle belongs to — it is already stored. Without this, each such vehicle became
+    // an empty duplicate firm: its filing already belonged to the real firm, so the duplicate got
+    // none. First, a filing already stored decides the firm outright; then the same rule as above
+    // (strict word prefix, same city) is applied against the stored firms, so "Spark Capital
+    // Growth VII" lands on Spark Capital.
+    {
+        const stored = new Map((await db.Investor.findAll({ where: { source: 'sec_form_d' }, attributes: ['source_id', 'city'], raw: true }))
+            .map((r) => [r.source_id, String(r.city || '').toLowerCase()]));
+        const schema = db.sequelize.options.define?.schema || 'insiders';
+        const owner = new Map();
+        const accessions = [...firms.values()].flatMap((f) => f.funds.map((x) => x.accession_number));
+        for (let i = 0; i < accessions.length; i += 5000) {
+            const [rows] = await db.sequelize.query(`
+                SELECT f.accession_number, i.source_id FROM "${schema}"."investor_funds" f
+                  JOIN "${schema}"."investors" i ON i.id = f.investor_id
+                 WHERE i.source = 'sec_form_d' AND f.accession_number IN (:acc)`, { replacements: { acc: accessions.slice(i, i + 5000) } });
+            for (const r of rows) owner.set(r.accession_number, r.source_id);
+        }
+        const moveTo = (key, f, target) => {
+            firms.delete(key);
+            const into = firms.get(target);
+            if (into) absorb(into, f);
+            else { f.key = target; f.adopted = true; firms.set(target, f); }   // stored firm keeps its identity
+        };
+        for (const [key, f] of [...firms]) {
+            if (stored.has(key)) continue;
+            const owners = new Map();
+            for (const x of f.funds) { const o = owner.get(x.accession_number); if (o) owners.set(o, (owners.get(o) || 0) + 1); }
+            const top = [...owners].sort((a, b) => b[1] - a[1])[0];
+            if (top) moveTo(key, f, top[0]);
+        }
+        for (const [key, f] of [...firms]) {
+            if (stored.has(key)) continue;
+            const words = key.split(' ');
+            for (let n = words.length - 1; n >= 1; n--) {
+                const shortKey = words.slice(0, n).join(' ');
+                if (!stored.has(shortKey) || stored.get(shortKey) !== String(f.city || '').toLowerCase()) continue;
+                moveTo(key, f, shortKey);
+                break;
+            }
         }
     }
 
@@ -435,10 +496,20 @@ async function flagServiceAddresses() {
         const made = await db.Investor.bulkCreate(part.map((x) => x.values), { hooks: false, returning: true });
         made.forEach((row, i) => { part[i].id = row.id; existing.set(part[i].values.source_id, row.id); });
     }
+    // An update never resets what an admin set (verification) and, on a daily run, never
+    // replaces the firm's identity or blanks a stored detail with a field this filing left empty:
+    // a few days of filings describe the latest vehicle, not the whole firm.
+    const KEEP_ON_RECENT = ['name', 'firm', 'firm_type', 'entity_type', 'year_founded'];
     for (const part of chunk(toUpdate, 100)) {
         await Promise.all(part.map((x) => {
             x.id = existing.get(x.values.source_id);
-            return db.Investor.update(x.values, { where: { id: x.id }, hooks: false });
+            const values = { ...x.values };
+            delete values.is_verified;
+            if (RECENT || x.f.adopted) {
+                for (const k of KEEP_ON_RECENT) delete values[k];
+                for (const k of Object.keys(values)) if (values[k] == null) delete values[k];
+            }
+            return db.Investor.update(values, { where: { id: x.id }, hooks: false });
         }));
     }
 
@@ -450,6 +521,32 @@ async function flagServiceAddresses() {
     }
     for (const part of chunk(peopleRows, 1000)) {
         peopleIn += (await db.InvestorPerson.bulkCreate(part, { ignoreDuplicates: true, hooks: false })).length;
+    }
+
+    // Totals come from every stored filing of the firm, not from the filings read this run —
+    // otherwise a daily run would shrink each firm to its last few days.
+    const schema = db.sequelize.options.define?.schema || 'insiders';
+    for (const ids of chunk(shaped.map((x) => x.id).filter(Boolean), 5000)) {
+        await db.sequelize.query(`
+            UPDATE "${schema}"."investors" i
+               SET fund_count = a.n, total_raised_usd = a.total, first_filing_date = a.f, last_filing_date = a.l
+              FROM (SELECT investor_id, COUNT(*) n, NULLIF(ROUND(SUM(COALESCE(total_sold_usd, 0))), 0) total,
+                           MIN(filing_date) f, MAX(filing_date) l
+                      FROM "${schema}"."investor_funds" WHERE investor_id IN (:ids) GROUP BY 1) a
+             WHERE i.id = a.investor_id`, { replacements: { ids } });
+        // The firm's type is the fund type it files most often across all stored filings. On a
+        // tie the stored type stays, so a run never flips a firm between two equal answers.
+        await db.sequelize.query(`
+            WITH t AS (
+              SELECT investor_id, CASE fund_type WHEN 'Venture Capital Fund' THEN 'Venture Capital'
+                       WHEN 'Private Equity Fund' THEN 'Private Equity' WHEN 'Hedge Fund' THEN 'Hedge Fund'
+                       WHEN 'Other Investment Fund' THEN 'Investment Fund' END ft, COUNT(*) n
+                FROM "${schema}"."investor_funds" WHERE investor_id IN (:ids) GROUP BY 1, 2),
+            r AS (SELECT investor_id, ft, n, ROW_NUMBER() OVER w rk, LEAD(n) OVER w next_n
+                    FROM t WINDOW w AS (PARTITION BY investor_id ORDER BY n DESC))
+            UPDATE "${schema}"."investors" i SET firm_type = r.ft
+              FROM r WHERE r.investor_id = i.id AND r.rk = 1 AND r.ft IS NOT NULL
+               AND (r.next_n IS NULL OR r.n > r.next_n) AND i.firm_type IS DISTINCT FROM r.ft`, { replacements: { ids } });
     }
 
     console.log(`[formd] firms: +${toCreate.length} new, ${toUpdate.length} updated | filings ${fundsIn}/${fundRows.length} | people ${peopleIn}/${peopleRows.length}`);
