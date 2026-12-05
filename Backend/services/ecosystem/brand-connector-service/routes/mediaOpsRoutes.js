@@ -9,6 +9,7 @@ const documents = require('../controller/mediaDocumentController');
 const youtube = require('../controller/mediaYoutubeController');
 const ops = require('../controller/mediaOpsController');
 const finance = require('../controller/mediaFinanceController');
+const payoutAccounts = require('../controller/mediaPayoutAccountController');
 const reports = require('../controller/mediaReportController');
 const production = require('../controller/mediaProductionController');
 const researchTools = require('../controller/mediaResearchController');
@@ -36,6 +37,8 @@ router.get('/creator/channels', ops.myChannels);
 router.post('/creator/channels', ops.addChannel);
 router.get('/creator/earnings', finance.myEarnings);
 router.get('/creator/earnings/summary', finance.myEarningsSummary);
+router.get('/creator/payout-account', payoutAccounts.mine);
+router.put('/creator/payout-account', payoutAccounts.saveMine);
 router.get('/creator/announcements', teams.myAnnouncements);
 
 // Regional staff teams
@@ -130,6 +133,9 @@ router.get('/staff/payouts', staff('finance.read'), finance.batches);
 router.post('/staff/payouts', staff('finance.prepare'), finance.prepareBatch);
 router.patch('/staff/payouts/:id', staff('finance.approve'), finance.decideBatch);
 router.post('/staff/payouts/:id/paid', staff('finance.approve'), finance.markPaid);
+router.get('/staff/payout-accounts', staff('finance.read'), payoutAccounts.list);
+router.post('/staff/payout-accounts/:id/reveal', staff('finance.approve'), payoutAccounts.reveal);
+router.patch('/staff/payout-accounts/:id', staff('finance.approve'), payoutAccounts.decide);
 router.get('/staff/network/overview', staff(), network.overview);
 router.get('/staff/productions', staff('production.read'), production.list);
 router.post('/staff/productions', staff('production.manage'), production.create);

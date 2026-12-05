@@ -20,6 +20,7 @@ import { ChannelResearch } from './ChannelResearch';
 import { ResearchControl } from './ResearchControl';
 import { CompanyChannels } from './CompanyChannels';
 import { Documents, Security } from './Security';
+import { PayoutAccounts } from './PayoutAccounts';
 import { Outbox, Support } from './Support';
 import { Team } from './Team';
 import { Alert, Avatar, title } from './ui/kit';
@@ -224,6 +225,7 @@ export function Console({ onSignOut }: { onSignOut: () => void }) {
             {current.view === 'retention' && <Retention />}
             {current.view === 'privacy' && <Privacy />}
             {current.view === 'documents' && <Documents focus={focus} />}
+            {current.view === 'payoutaccounts' && <PayoutAccounts me={me} focus={focus} />}
             {current.view === 'security' && <Security onChanged={checkMfa} />}
             {current.view === 'team' && <Team />}
             {current.view === 'audit' && <AuditLog />}
