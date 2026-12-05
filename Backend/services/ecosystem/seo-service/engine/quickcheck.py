@@ -13,8 +13,11 @@ import urllib.robotparser
 from collections import Counter
 from urllib.parse import urlparse
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor"))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "vendor"))
+sys.path.insert(0, HERE)
 
+import answers  # noqa: E402
 import page_checks  # noqa: E402
 from fetch_page import fetch_page  # noqa: E402  SSRF-safe: validates and pins DNS on every hop
 from parse_html import parse_html  # noqa: E402
@@ -155,8 +158,10 @@ def check(url):
     findings.extend(access_findings(final, access))
     parsed = parse_html(page["content"], final)
     types = sorted({str(item.get("@type")) for item in parsed.get("schema", []) if isinstance(item, dict) and item.get("@type")})
+    words = int(parsed.get("word_count") or 0)
+    readiness, questions = answers.signals(page["content"], words, access)
     return {"url": final, "title": (parsed.get("title") or "")[:300], "findings": findings, "access": access,
-            "words": int(parsed.get("word_count") or 0), "schemaTypes": types[:30],
+            "words": words, "schemaTypes": types[:30], "answers": {"signals": readiness, "questions": questions},
             "details": page_details(page, result, parsed, page_checks._visible_text(page["content"]))}
 
 

@@ -7,7 +7,7 @@ export const metadata = meta('/features', 'Features', `What ${PRODUCT} checks: t
 // Only what works today. A feature is added here when it ships.
 const GROUPS = [
   ['Page report', ['Problems ordered by seriousness, each with a fix', 'Preview of how the page may look in search results', 'Words and phrases the page uses most', 'Headings, links and images, with spreadsheet export', 'Server response, security headers and social sharing tags']],
-  ['Who can read your pages', ['What robots.txt allows for Google and Bing', 'The same for ChatGPT search, Claude search and Perplexity', 'AI training crawlers listed separately, since blocking them is your choice', 'How much text is visible without running scripts']],
+  ['Who can read your pages', ['What robots.txt allows for Google and Bing', 'The same for ChatGPT search, Claude search and Perplexity', 'AI training crawlers listed separately, since blocking them is your choice', 'How much text is visible without running scripts', 'A checklist for how easily a page can be quoted in an answer']],
   ['Whole-site audits', ['Crawl of up to 500 pages, by plan', 'Broken internal links, duplicate titles and descriptions, pages nothing links to', 'Repeat audits on a schedule', 'A health score and its history']],
   ['Working together', ['One list of issues with owners, notes and status', 'Fixed issues close themselves when a later audit confirms them', 'Invite your team with different levels of access', 'Every customer’s data kept in its own workspace']],
   ['For agencies', ['The free check inside your own website', 'Your business name and button colour on it', 'Enquiries only from people who agreed to be contacted', 'Client reports under your name, to save as PDF or print']],

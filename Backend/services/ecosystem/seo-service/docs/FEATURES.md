@@ -15,7 +15,8 @@ tests, not live.
 | 8 | Security review | Done (own review, see SECURITY-REVIEW.md); not an outside audit |
 | 9 | Live server, address, monitoring, backups | Waits for the owner |
 | 14 | AI crawler visits, from the server log | Built |
-| 10-13, 15-21 | AI-era: mentions in AI answers, competitors, cited pages, AI Overviews, AI fixes (partly started), content plans, drafts, chat assistant, AI-answer score, internal links, WordPress plugin | Not started except 15 |
+| 10-13, 15-18, 20, 21 | AI-era: mentions in AI answers, competitors, cited pages, AI Overviews, AI fixes (partly started), content plans, drafts, chat assistant, internal links, WordPress plugin | Not started except 15 |
+| 19 | How easily a page can be quoted in an answer (our own checklist, free report) | Built |
 | 22-28 | Research: any-site overview, keyword discovery, daily ranks, backlink alerts, competitor gap, falling pages, speed history | Not started |
 | 33 | Local business structured data | Built |
 | 29-32 | Local: business profile, map ranking, reviews, name/address/phone | Not started |

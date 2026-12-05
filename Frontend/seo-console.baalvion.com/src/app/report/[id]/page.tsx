@@ -5,7 +5,7 @@ import { SEVERITIES, Tag } from '@/components/badges';
 import { Ring } from '@/components/charts';
 import { CheckForm } from '@/components/checkForm';
 import { SupportWidget } from '@/components/supportWidget';
-import { Areas, Headline, Images, Links, Passed, SearchPreview, SECTIONS, Server, Social, Structure, Words } from '@/components/reportDetails';
+import { Answers, Areas, Headline, Images, Links, Passed, SearchPreview, SECTIONS, Server, Social, Structure, Words } from '@/components/reportDetails';
 import { Empty, Notice, Panel } from '@/components/ui';
 import { howToFix } from '@/lib/checks';
 import { publicData } from '@/lib/publicApi';
@@ -43,7 +43,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         <>
           <Headline report={r} details={d} />
           <nav aria-label="Report sections" className="sticky top-0 z-10 flex gap-1 overflow-x-auto border-b border-line bg-ground py-2">
-            {SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`} className="whitespace-nowrap rounded-md px-3 py-2 font-medium text-body hover:bg-soft hover:text-deep">{label}</a>)}
+            {SECTIONS.filter(([id]) => id !== 'answers' || r.answers).map(([id, label]) => <a key={id} href={`#${id}`} className="whitespace-nowrap rounded-md px-3 py-2 font-medium text-body hover:bg-soft hover:text-deep">{label}</a>)}
           </nav>
         </>
       )}
@@ -74,6 +74,8 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
       </Panel>
 
       </div>
+
+      {r.answers && <div id="answers" className="scroll-mt-16"><Answers answers={r.answers} /></div>}
 
       {d && (
         <>

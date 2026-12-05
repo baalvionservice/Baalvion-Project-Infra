@@ -5,7 +5,7 @@ import { checkName, number } from '@/lib/text';
 import type { PageDetails, Report } from '@/lib/types';
 
 export const SECTIONS = [
-  ['fixes', 'Fixes'], ['summary', 'Scores by area'], ['search', 'In search results'], ['words', 'Keywords on page'],
+  ['fixes', 'Fixes'], ['answers', 'AI answers'], ['summary', 'Scores by area'], ['search', 'In search results'], ['words', 'Keywords on page'],
   ['headings', 'Headings'], ['links', 'Links'], ['images', 'Images'], ['speed', 'Server'], ['social', 'Social'],
   ['access', 'Crawler access'], ['passed', 'Passed checks'],
 ] as const;
@@ -163,6 +163,24 @@ export function Passed({ details }: { details: PageDetails }) {
       <ul className="grid gap-x-6 gap-y-1.5 p-5 sm:grid-cols-2">
         {details.passed.map((id) => <li key={id}><span aria-hidden className="mr-2 text-[#0a7d0a]">✓</span>{checkName(id)}: no problem found</li>)}
       </ul>
+    </Panel>
+  );
+}
+
+export function Answers({ answers }: { answers: NonNullable<Report['answers']> }) {
+  const known = answers.signals.filter((s) => s.passed !== null);
+  return (
+    <Panel title={`Ready to be quoted in answers: ${known.filter((s) => s.passed).length} of ${known.length}`}
+      note="Our own checklist for answer engines. No AI company publishes such a score, and passing does not mean a page will be quoted. It does not change the score above.">
+      <ul className="divide-y divide-line">
+        {answers.signals.map((s) => (
+          <li key={s.id} className="grid gap-1 px-5 py-3 sm:grid-cols-[90px_1fr]">
+            <span className={s.passed ? 'font-semibold text-[#0a7d0a]' : s.passed === null ? 'text-muted' : 'font-semibold text-warn'}>{s.passed ? 'Yes' : s.passed === null ? 'Unknown' : 'Not yet'}</span>
+            <span><span className="font-medium text-ink">{s.title}</span><span className="block text-muted">{s.found}</span>{s.passed === false && <span className="block">{s.advice}</span>}</span>
+          </li>
+        ))}
+      </ul>
+      {answers.questions.length > 0 && <p className="border-t border-line px-5 py-3 text-muted">Questions found: {answers.questions.join(' · ')}</p>}
     </Panel>
   );
 }
