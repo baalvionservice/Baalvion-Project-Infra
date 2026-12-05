@@ -30,6 +30,10 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: false,
   },
+  async redirects() {
+    // This profile was renamed; keep links to the old address working.
+    return [{ source: '/governance/leadership/sophia-marchetti', destination: '/governance/leadership/tushar-wade', permanent: true }];
+  },
   async rewrites() {
     const authTarget =
       process.env.AUTH_PROXY_TARGET ||
