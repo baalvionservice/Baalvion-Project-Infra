@@ -222,6 +222,19 @@ const BRANDS = {
   },
   // community.marketunderworld.com — the site registry's `community` id, distinct from the
   // apex (Baalvion Insiders). Rendered by premium/ritual.js, not the white lifecycle shell.
+  rankdesk: {
+    folder: 'rankdesk',
+    brandName: 'Baalvion RankDesk',
+    tagline: 'Website checks and fixes',
+    domain: 'https://seo.baalvion.com',
+    mode: 'light',
+    accent: '#4f3fd6',
+    accentSoft: '#edebfd',
+    headerBg: '#181c28',
+    fontDisplay: SANS,
+    fontBody: SANS,
+    logoMark: `<rect x="1" y="9" width="3" height="6" fill="white" opacity="0.5"/><rect x="6" y="5" width="3" height="10" fill="white" opacity="0.75"/><rect x="11" y="1" width="3" height="14" fill="white"/>`,
+  },
   community: {
     folder: 'community',
     brandName: 'Market Underworld',

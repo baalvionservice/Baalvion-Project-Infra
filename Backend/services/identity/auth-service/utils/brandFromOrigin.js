@@ -22,6 +22,8 @@ const HOST_BRAND = {
     'media.baalvion.com': 'brand-connector',
     'ai.baalvion.com': 'ai',
     'research.baalvion.com': 'research',
+    // Proposed address of RankDesk (registry id `rankdesk`).
+    'seo.baalvion.com': 'rankdesk',
     // This app is its own site (registry id `community`), distinct from the apex, which is
     // Baalvion Insiders. Exact hosts are looked up before the apex suffix, so this wins.
     'community.marketunderworld.com': 'community',
