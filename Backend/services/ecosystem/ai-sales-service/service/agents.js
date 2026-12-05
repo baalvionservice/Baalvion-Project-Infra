@@ -11,6 +11,8 @@ const audit = require('./audit');
 const MAX_AGENTS = 50;
 const NAME_TAKEN = 'An agent with that name already exists.';
 
+const medical = require('../domain/medical');
+
 const COLUMNS = `id, name, template, config, revision, published_version, published_revision, archived_at, updated_at`;
 
 const find = async (client, tenantId, agentId, { forUpdate = false } = {}) => {
@@ -47,6 +49,8 @@ async function view(client, workspace, row) {
         config: row.config,
         missing: rules.missingForPublish(row.config),
         brief: rules.composeBrief(row.config, { businessName: workspace.name, timezone: workspace.timezone }),
+        // Added to every call of a medical business, whatever is written above.
+        safetyRules: medical.isMedical(workspace) ? medical.rulesFor(workspace).map((r) => r.replace(/^- /, '')) : [],
         // Publishing is allowed before approval; calling is not.
         useCaseApproved: approved.includes(row.config.useCase),
         versions,

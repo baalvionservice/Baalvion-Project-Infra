@@ -214,6 +214,7 @@ export interface Agent extends AgentSummary {
   config: AgentConfig;
   missing: string[];
   brief: string;
+  safetyRules: string[];
   useCaseApproved: boolean;
   versions: { version: number; name: string; publishedAt: string }[];
 }

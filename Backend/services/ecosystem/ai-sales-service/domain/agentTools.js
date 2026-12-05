@@ -2,6 +2,7 @@
 // The things an assistant may ask this service to do during a call.
 const { z } = require('zod');
 const property = require('./property');
+const medical = require('./medical');
 
 const day = z.string().regex(/^20\d{2}-\d{2}-\d{2}$/)
     .refine((d) => !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().startsWith(d), 'Not a real date');
@@ -48,9 +49,9 @@ const TOOLS = {
         required: ['date', 'time', 'name'],
     },
     find_my_appointments: {
-        description: 'List the coming appointments booked under the number on this call.',
-        input: z.object({}),
-        properties: {},
+        description: 'List the coming appointments booked under the number on this call. A medical business needs the patient’s name.',
+        input: z.object({ patient_name: z.string().trim().max(120).optional() }),
+        properties: { patient_name: text('The patient’s name, as the caller said it. Ask; never suggest one.') },
         required: [],
     },
     move_appointment: {
@@ -142,12 +143,14 @@ const SECTOR = {
 const offeredTo = (industry) => Object.entries(TOOLS).filter(([, t]) => !t.only || t.only === industry);
 
 /** What a call is told about the tools, which differ with the kind of business. */
-const briefFor = (industry) => {
+const briefFor = (industry, callingCode) => {
+    const workspace = { industry, defaultCallingCode: callingCode };
     const names = offeredTo(industry).map(([name]) => name);
     return [
         '## What you can do on this call',
         `You have these tools: ${names.slice(0, -1).join(', ')} and ${names.at(-1)}.`,
         ...SHARED,
+        ...(medical.isMedical(workspace) ? medical.rulesFor(workspace) : []),
         ...(SECTOR[industry] ?? []),
     ].join('\n');
 };

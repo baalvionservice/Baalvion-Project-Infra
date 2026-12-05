@@ -15,6 +15,8 @@ const lifecycle = require('./lifecycle');
 const buyers = require('./property/buyers');
 const { homesFor } = require('./property/matching');
 const property = require('../domain/property');
+const medical = require('../domain/medical');
+const safety = require('./safety');
 const audit = require('./audit');
 
 const ACTOR = 'agent';
@@ -201,6 +203,9 @@ const HANDLERS = {
         if (used.thisCall >= BOOKINGS_PER_CALL || used.ahead >= AHEAD_PER_PHONE) {
             refuse('Too many appointments are already booked for this caller. Take a message for the staff.');
         }
+        if (medical.isMedical(workspace) && medical.asksSex(workspace, [input.reason])) {
+            refuse('Finding out the sex of an unborn baby is not offered. Say so politely and do not book it.');
+        }
         const calendar = await one(client, workspace.id, input.doctor);
         if (workspace.industry === 'real_estate' && call.phone) await buyerOn(client, workspace, call, input.name);
         const made = await appointments.insert(client, workspace, ACTOR, {
@@ -211,16 +216,22 @@ const HANDLERS = {
         return { text: `Booked: ${made.name} with ${made.calendarName}, ${when}.`, summary: `Booked ${made.name} with ${made.calendarName}, ${when}` };
     },
 
-    async find_my_appointments({ client, workspace, call, now }) {
+    async find_my_appointments({ client, workspace, call, now }, { patient_name: patient }) {
         if (!call.phone) refuse('The caller’s number is not known, so appointments cannot be looked up. Take a message.');
-        const { rows } = await client.query(
+        const byName = medical.isMedical(workspace);
+        if (byName && !patient) refuse('Ask for the patient’s name first, then look again. Do not suggest a name.');
+        const found = await client.query(
             `SELECT a.id, a.person_name AS name, c.name AS calendar, a.starts_at AS "startsAt", a.status FROM appointments a
              JOIN calendars c ON c.tenant_id = a.tenant_id AND c.id = a.calendar_id
              WHERE a.tenant_id = $1 AND a.phone_e164 = $2 AND a.status IN ('booked','needs_new_time') AND (a.ends_at > $3 OR a.status = 'needs_new_time')
              ORDER BY a.starts_at LIMIT 10`,
             [workspace.id, call.phone, now],
         );
-        if (!rows.length) return { text: 'No coming appointment is booked under this number.' };
+        // One phone is often shared by a family; each hears only about the name they give.
+        const rows = byName ? found.rows.filter((a) => medical.sameName(patient, a.name)) : found.rows;
+        if (!rows.length) {
+            return { text: byName ? 'No coming appointment is booked under that name on this number. Do not say whose appointments there may be. Offer to take a message.' : 'No coming appointment is booked under this number.' };
+        }
         return {
             text: rows.map((a) => `Reference ${a.id}: ${a.name} with ${a.calendar}, ${spoken(a.startsAt, workspace.timezone)}${a.status === 'needs_new_time' ? ' (the business cannot keep this time; a new one is needed)' : ''}`).join('\n'),
         };
@@ -304,6 +315,10 @@ async function run(workspace, callId, request, now = new Date()) {
         if (n >= PER_CALL) return { text: 'No more actions can be taken on this call. Say someone will call back.', isError: true };
 
         const entry = { id, name, input: parsed.success ? parsed.data : {} };
+        // Read before anything can be refused: a warning counts even when the request fails.
+        const said = Object.values(request.parameters ?? {}).filter((v) => typeof v === 'string').map((v) => v.slice(0, 1000));
+        const warning = medical.isMedical(workspace) ? medical.warningIn(said) : null;
+        if (warning && name === 'take_message' && parsed.success) parsed.data.urgent = true;
         let result;
         await client.query('SAVEPOINT action');
         try {
@@ -315,6 +330,10 @@ async function run(workspace, callId, request, now = new Date()) {
             if (!(err instanceof Refused) && !(err instanceof AppError && err.status < 500)) throw err;
             await client.query('ROLLBACK TO SAVEPOINT action');
             result = { ok: false, text: `Not done. ${err.message}` };
+        }
+        if (warning) {
+            await safety.raise(client, workspace, call, said.join(' '), now);
+            result.text = `${medical.urgentAdvice(workspace, warning)}\n${result.text}`;
         }
         await record(client, workspace, callId, { ...entry, ...result }, now);
         if (result.summary) {
