@@ -41,6 +41,9 @@ Raise `RESEARCH_DAILY_QUOTA` or `RESEARCH_DAILY_SEARCHES` only after Google has 
 These are off until a key is set on the server (`deploy/baalvion-media/.env`).
 
 - **Writing and review (Anthropic):** `RESEARCH_ANTHROPIC_API_KEY`. Optional `RESEARCH_AI_MODEL`, `RESEARCH_AI_EFFORT`, `RESEARCH_AI_PRICE_IN`/`OUT`.
+- **Who gets pictures:** paying members only (a running paid plan or one-time pass). The Free plan and free days from a trial, referral or coupon are offered the plans instead.
+  On /thumbnails, "Make my thumbnail" does it in one press: a background for the title, the title on top, the checks, and (with the Anthropic key) suggestions.
+- **Selling price:** in ai.baalvion.com, Admin -> Models sets the credits one picture costs ("credit override"); `RESEARCH_IMAGE_CREDITS` is what it costs a Research member.
 - **Thumbnail pictures (Baalvion AI):** `RESEARCH_IMAGE_API_KEY`, a Baalvion API key with the "generate" permission. The service calls
   `http://ai-service:3112` on the private network. Optional `RESEARCH_IMAGE_MODEL` (default `flux-schnell`), `RESEARCH_IMAGE_CREDITS`
   (research credits per picture, default 3), `RESEARCH_IMAGE_COST_USD`.

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { authed } from '@/lib/auth';
@@ -13,7 +14,7 @@ const MAX_FILE = 60 * 1024 * 1024;
 const TONE = { good: 'good', watch: 'warn', info: '' } as const;
 
 interface Made { media_type: string; image: string; credits_charged: number; based_on: string }
-interface Usage { enabled: boolean; pictures?: { enabled: boolean; credits: number }; monthly_credits: number; used: number; remaining: number }
+interface Usage { enabled: boolean; pictures?: { enabled: boolean; credits: number; member: boolean }; monthly_credits: number; used: number; remaining: number }
 interface Review { summary: string; text_on_picture: string; strengths: string[]; problems: string[]; suggestions: string[]; credits_charged: number; credits_remaining: number; based_on: string }
 interface Picture { image: ImageBitmap | HTMLCanvasElement; width: number; height: number; bytes: number | null; type: string | null }
 interface Design { text: string; size: number; color: string; outline: string; from: string; to: string; across: 'left' | 'center' | 'right'; down: 'top' | 'middle' | 'bottom'; shade: number }
@@ -96,6 +97,8 @@ export function Thumbnails() {
   const [wanted, setWanted] = useState('');
   const [making, setMaking] = useState(false);
   const [made, setMade] = useState('');
+  const [video, setVideo] = useState('');
+  const [step, setStep] = useState('');
   const board = useRef<HTMLCanvasElement>(null);
 
   const loadUsage = useCallback(() => { authed<Usage>('/api/account/ai/usage').then(setUsage).catch(() => setUsage(null)); }, []);
@@ -140,33 +143,54 @@ export function Thumbnails() {
     }, type, 0.92);
   }
 
-  async function askAi() {
-    if (!picture) return;
+  async function reviewOf(p: Picture, about: string) {
     setBusy(true); setError(''); setReview(null);
     try {
       // Shrunk before it is sent: enough to judge, and quick to upload.
-      let width = Math.min(1280, picture.width); let quality = 0.85;
-      let image = resized(picture, width).toDataURL('image/jpeg', quality).split(',')[1] ?? '';
+      let width = Math.min(1280, p.width); let quality = 0.85;
+      let image = resized(p, width).toDataURL('image/jpeg', quality).split(',')[1] ?? '';
       while (image.length > 880_000 && width > 320) {
         width = Math.round(width * 0.8); quality = Math.max(0.55, quality - 0.1);
-        image = resized(picture, width).toDataURL('image/jpeg', quality).split(',')[1] ?? '';
+        image = resized(p, width).toDataURL('image/jpeg', quality).split(',')[1] ?? '';
       }
-      setReview(await authed<Review>('/api/account/ai/thumbnail', { method: 'POST', body: JSON.stringify({ media_type: 'image/jpeg', image, ...(title.trim() ? { title: title.trim() } : {}) }) }));
+      setReview(await authed<Review>('/api/account/ai/thumbnail', { method: 'POST', body: JSON.stringify({ media_type: 'image/jpeg', image, ...(about.trim() ? { title: about.trim() } : {}) }) }));
       loadUsage();
     } catch (err) { setError(err instanceof Error ? err.message : 'That did not work.'); }
     setBusy(false);
   }
 
+  /** Buys one AI background and puts it behind the headline. */
+  async function order(prompt: string) {
+    const out = await authed<Made>('/api/account/ai/thumbnail-image', { method: 'POST', body: JSON.stringify({ prompt }) });
+    const bytes = Uint8Array.from(atob(out.image), (c) => c.charCodeAt(0));
+    const image = await createImageBitmap(new Blob([bytes], { type: out.media_type }));
+    setBackground(image);
+    setMade(`${out.based_on} ${out.credits_charged} credits used.`);
+    loadUsage();
+    return image;
+  }
+
   async function makeBackground() {
     setMaking(true); setError(''); setMade('');
-    try {
-      const out = await authed<Made>('/api/account/ai/thumbnail-image', { method: 'POST', body: JSON.stringify({ prompt: wanted.trim() }) });
-      const bytes = Uint8Array.from(atob(out.image), (c) => c.charCodeAt(0));
-      setBackground(await createImageBitmap(new Blob([bytes], { type: out.media_type })));
-      setMade(`${out.based_on} ${out.credits_charged} credits used.`);
-      loadUsage();
-    } catch (err) { setError(err instanceof Error ? err.message : 'That did not work.'); }
+    try { await order(wanted.trim()); } catch (err) { setError(err instanceof Error ? err.message : 'That did not work.'); }
     setMaking(false);
+  }
+
+  /** One press: a background for this video, the title on top, the checks, and the AI's suggestions. */
+  async function makeAll() {
+    const about = video.trim();
+    setMaking(true); setError(''); setMade(''); setPicture(null); setReview(null); setStep('Making your picture…');
+    try {
+      const image = await order(wanted.trim().length >= 5 ? wanted.trim() : `An eye-catching scene for a YouTube video about: ${about}`);
+      const next = { ...design, text: about };
+      setDesign(next); setTitle(about);
+      const copy = document.createElement('canvas');
+      paint(copy, next, image, 1);
+      const done: Picture = { image: copy, width: W, height: H, bytes: null, type: null };
+      inspect(done);
+      if (usage?.enabled) { setStep('Looking at it for suggestions…'); await reviewOf(done, about); }
+    } catch (err) { setError(err instanceof Error ? err.message : 'That did not work.'); }
+    setStep(''); setMaking(false);
   }
 
   if (status !== 'in') return <div className="wrap page-top" style={{ minHeight: '60vh' }}><div className="skeleton" style={{ height: 120, marginTop: 40 }} /></div>;
@@ -176,18 +200,24 @@ export function Thumbnails() {
     <div className="wrap page-top" style={{ paddingBottom: 96, minHeight: '65vh' }}>
       <span className="kicker">Thumbnails</span>
       <h1 style={{ fontSize: 'clamp(30px, 4.5vw, 46px)', marginTop: 10, letterSpacing: '-0.04em' }}>Make a thumbnail and check it</h1>
-      <p style={{ marginTop: 12, color: 'var(--muted)', maxWidth: 720 }}>Making and checking happen on your own device: your pictures are not uploaded. Only the optional AI buttons send anything, and only when you press them.</p>
+      <p style={{ marginTop: 12, color: 'var(--muted)', maxWidth: 720 }}>Making and checking happen on your own device: your pictures are not uploaded. Only the AI buttons send anything, and only when you press them.</p>
       <VerifyNotice />
       {error && <p role="alert" className="alert bad" style={{ marginTop: 18 }}>{error}</p>}
 
       <section className="card" style={{ marginTop: 28 }} aria-labelledby="make-h">
         <h2 id="make-h" style={{ fontSize: 22, marginTop: 0 }}>Make</h2>
         <canvas ref={board} role="img" aria-label={`Your thumbnail design: ${design.text}`} style={{ width: '100%', maxWidth: 760, height: 'auto', borderRadius: 12, marginTop: 14, display: 'block' }} />
-        {usage?.pictures?.enabled && (
+        {usage?.pictures?.enabled && !usage.pictures.member && (
+          <p className="alert" style={{ marginTop: 18 }}>Paid members can make a finished thumbnail with AI in one press, with suggestions to improve it. <Link href="/plan">See plans</Link></p>
+        )}
+        {usage?.pictures?.enabled && usage.pictures.member && (
           <div className="form-grid" style={{ marginTop: 18 }}>
+            <label>What is your video called?<input className="input" maxLength={80} value={video} onChange={(e) => setVideo(e.target.value.replace(/[<>]/g, ''))} placeholder="Stop overspending in five steps" /></label>
+            <button className="btn btn-primary" disabled={!verified || making || busy || video.trim().length < 3} onClick={makeAll}>{making && step ? step : 'Make my thumbnail'}</button>
+            <p className="note">One press makes a background picture, puts your title on it, checks it{usage.enabled ? ' and suggests changes' : ''}. A picture uses {usage.pictures.credits} credits{usage.enabled ? ', and the suggestions use a few more' : ''}.</p>
             <label>Or describe a background and let AI make it<input className="input" maxLength={400} value={wanted} onChange={(e) => setWanted(e.target.value.replace(/[<>]/g, ''))} placeholder="A calm desk with a piggy bank, morning light" /></label>
-            <button className="btn" disabled={!verified || making || wanted.trim().length < 5} onClick={makeBackground}>{making ? 'Making your picture…' : `Make picture (${usage.pictures.credits} credits)`}</button>
-            <p className="note">Only your description is sent to our AI image service. You have {usage.remaining} of {usage.monthly_credits} credits left this month. Nothing is charged if no picture arrives.</p>
+            <button className="btn" disabled={!verified || making || wanted.trim().length < 5} onClick={makeBackground}>{making && !step ? 'Making your picture…' : `Make picture (${usage.pictures.credits} credits)`}</button>
+            <p className="note">Your title or description is sent to our AI image service{usage.enabled ? '; for suggestions, a smaller copy of the thumbnail goes to our AI provider' : ''}. You have {usage.remaining} of {usage.monthly_credits} credits left this month. Nothing is charged for a picture that does not arrive.</p>
             {made && <p className="note" role="status">{made}</p>}
           </div>
         )}
@@ -237,7 +267,7 @@ export function Thumbnails() {
                 <p className="note">Sends a smaller copy of this picture and the title to our AI provider. We do not keep the picture. It uses AI credits{usage ? ` (${usage.remaining} of ${usage.monthly_credits} left this month)` : ''}.</p>
                 <div className="form-grid" style={{ marginTop: 10 }}>
                   <label>Video title (optional)<input className="input" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value.replace(/[<>]/g, ''))} /></label>
-                  <button className="btn btn-primary" disabled={!verified || busy || !usage} onClick={askAi}>{busy ? 'Looking…' : 'Review with AI'}</button>
+                  <button className="btn btn-primary" disabled={!verified || busy || !usage} onClick={() => { if (picture) reviewOf(picture, title); }}>{busy ? 'Looking…' : 'Review with AI'}</button>
                 </div>
               </>
             )}
