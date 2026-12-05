@@ -133,20 +133,23 @@ function parseIndex(idx) {
     return out;
 }
 
-const fetchText = async (url) => {
+// SEC's archive returns the odd 502 or 503 under load; a few patient retries clear almost all.
+const ATTEMPTS = 5;
+const backoff = (attempt, baseMs) => sleep(Math.min(baseMs * 2 ** (attempt - 1), 8 * baseMs));
+const fetchText = async (url, baseMs = 5000) => {
     for (let attempt = 1; ; attempt++) {
         let r;
         try {
             r = await fetch(url, { headers: { 'User-Agent': UA, Accept: '*/*' }, signal: AbortSignal.timeout(60000) });
         } catch (e) {
-            if (attempt >= 3) throw e;
-            await sleep(3000 * attempt);
+            if (attempt >= ATTEMPTS) throw e;
+            await backoff(attempt, baseMs);
             continue;
         }
-        if (r.status === 404 || (r.status === 403 && attempt >= 3)) return { status: r.status, body: null };
+        if (r.status === 404) return { status: r.status, body: null };
         if (r.status === 429 || r.status >= 500 || r.status === 403) {
-            if (attempt >= 3) throw new Error(`${r.status} ${url}`);
-            await sleep(5000 * attempt);
+            if (attempt >= ATTEMPTS) throw new Error(`${r.status} ${url}`);
+            await backoff(attempt, baseMs);
             continue;
         }
         if (!r.ok) throw new Error(`${r.status} ${url}`);
@@ -163,22 +166,32 @@ const quarterOf = (d) => `QTR${Math.floor(d.getUTCMonth() / 3) + 1}`;
  * written to disk: a daily run reads a few hundred filings, so fetching them fresh is cheap and
  * leaves no cache to go stale or be tampered with.
  */
-async function buildRecent(days, { log = console.log, now = new Date() } = {}) {
+async function buildRecent(days, { log = console.log, now = new Date(), backoffMs = 5000, pauseMs = PAUSE_MS } = {}) {
     const entries = new Map();
     for (let back = days; back >= 1; back--) {
         const day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - back));
         const stamp = isoDay(day).replace(/-/g, '');
-        const got = await fetchText(`${ARCHIVE}/daily-index/${day.getUTCFullYear()}/${quarterOf(day)}/form.${stamp}.idx`);
-        await sleep(PAUSE_MS);
+        const got = await fetchText(`${ARCHIVE}/daily-index/${day.getUTCFullYear()}/${quarterOf(day)}/form.${stamp}.idx`, backoffMs);
+        await sleep(pauseMs);
         if (!got.body) continue;   // no filings that day
         for (const e of parseIndex(got.body)) entries.set(e.accession, e);
     }
 
     const tables = Object.fromEntries(Object.keys(COLUMNS).map((t) => [t, []]));
-    let read = 0, missing = 0, test = 0;
+    let read = 0, missing = 0, test = 0, failed = 0;
     for (const e of entries.values()) {
-        const got = await fetchText(`${ARCHIVE}/data/${e.cik}/${e.accession.replace(/-/g, '')}/primary_doc.xml`);
-        await sleep(PAUSE_MS);
+        // One document that keeps failing is skipped, not fatal: the next daily run reads these
+        // days again and picks it up. Many failures mean SEC itself is refusing us, so stop.
+        let got;
+        try {
+            got = await fetchText(`${ARCHIVE}/data/${e.cik}/${e.accession.replace(/-/g, '')}/primary_doc.xml`, backoffMs);
+        } catch (err) {
+            failed++;
+            log(`[edgar-daily] skipped ${e.accession}: ${err.message}`);
+            if (failed > Math.max(10, entries.size * 0.1)) throw new Error(`SEC refused ${failed} documents; stopping (last: ${err.message})`);
+            continue;
+        }
+        await sleep(pauseMs);
         if (!got.body || !got.body.includes('<edgarSubmission')) { missing++; continue; }
         const parsed = parseFormD(got.body, e.accession, e.filingDate);
         if (parsed.submission.TESTORLIVE && parsed.submission.TESTORLIVE.toUpperCase() !== 'LIVE') { test++; continue; }
@@ -189,7 +202,7 @@ async function buildRecent(days, { log = console.log, now = new Date() } = {}) {
         tables.RELATEDPERSONS.push(...parsed.people);
         read++;
     }
-    log(`[edgar-daily] ${entries.size} Form D filings listed in the last ${days} days: ${read} read, ${missing} without a readable document, ${test} test filings skipped`);
+    log(`[edgar-daily] ${entries.size} Form D filings listed in the last ${days} days: ${read} read, ${missing} without a readable document, ${failed} failed to download, ${test} test filings skipped`);
     return tables;
 }
 
