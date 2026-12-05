@@ -31,10 +31,13 @@ Internal SEO console. Working name chosen 5 December 2026; trademark and domain 
 | Public website (home, features, pricing, about, contact) and draft privacy, terms, refund pages | Browser run, 20 of 20 including the customer screen |
 | Refunds through the central service, customer and payments screen for the company, renewal reminder | Database tests with a stand-in; no real refund. Reminder not seen in a browser |
 | RankDesk brand for sign-up emails and its verification link | Templates rendered; sign-in mailer and notification tests pass; no email sent |
+| Branded client report, saved as PDF | Database test; browser run with a real audit, PDF produced |
+| AI crawler log tool and local business structured data tool (in the browser) | 2 tests; browser run |
+| Security fixes: free-check limits and per-account request limits | 4 tests, see SECURITY-REVIEW.md |
 | Audits in a separate process (`pnpm run worker`) | Written; not run on its own yet |
 | Docker images (built 5 December, before workspaces; rebuild before release) | Both built; backend migrated and answered, panel served the sign-in page |
 
-Totals: 24 JavaScript and 3 Python tests without a database, 29 with one. Admin browser run after the workspace change: 17 of 17.
+Totals: 24 JavaScript and 3 Python tests without a database, 34 with one, and 2 for the browser tools. Admin browser run after the workspace change: 17 of 17.
 
 ## Not verified or not built
 

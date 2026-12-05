@@ -12,13 +12,16 @@ tests, not live.
 | 5 | RankDesk sign-up emails | Built; no email sent yet |
 | 6 | Refunds and renewal reminders | Built (reminder in the console, not by email) |
 | 7 | Reading pages that load content by script | Not started |
-| 8 | Security review | Not started |
+| 8 | Security review | Done (own review, see SECURITY-REVIEW.md); not an outside audit |
 | 9 | Live server, address, monitoring, backups | Waits for the owner |
-| 10-21 | AI-era: mentions in AI answers, competitors, cited pages, AI Overviews, AI crawler visits, AI fixes (partly started), content plans, drafts, chat assistant, AI-answer score, internal links, WordPress plugin | Not started except 15 |
+| 14 | AI crawler visits, from the server log | Built |
+| 10-13, 15-21 | AI-era: mentions in AI answers, competitors, cited pages, AI Overviews, AI fixes (partly started), content plans, drafts, chat assistant, AI-answer score, internal links, WordPress plugin | Not started except 15 |
 | 22-28 | Research: any-site overview, keyword discovery, daily ranks, backlink alerts, competitor gap, falling pages, speed history | Not started |
-| 29-33 | Local: business profile, map ranking, reviews, name/address/phone, local structured data | Not started |
-| 34-42 | Branded PDF reports, email alerts, monthly client reports, customers' own Google and Bing, automatic renewal, help guides, agency client login, API, languages | Not started |
+| 33 | Local business structured data | Built |
+| 29-32 | Local: business profile, map ranking, reviews, name/address/phone | Not started |
+| 34 | Branded client reports, saved as PDF from the browser | Built |
+| 35-42 | Email alerts, monthly client reports, customers' own Google and Bing, automatic renewal, help guides, agency client login, API, languages | Not started |
 
 ## Next
 
-7, 1, 8, then 10, 11, 15 and 34.
+19, 20, 35, 36, then 7, 1, and 10, 11, 15 once AI keys are given.

@@ -72,7 +72,7 @@ test('another customer sees and changes nothing', async () => {
     expect((await other.get('/sites').expect(200)).body.data).toEqual([]);
     expect((await other.get('/issues').expect(200)).body.data.total).toBe(0);
     expect((await other.get(`/issues?siteId=${aSite.id}`).expect(200)).body.data.total).toBe(0);
-    for (const path of ['', '/overview', '/audits', '/data', '/keywords', '/research']) {
+    for (const path of ['', '/overview', '/audits', '/data', '/keywords', '/research', '/report']) {
         const response = await other.get(`/sites/${aSite.id}${path}`);
         // A list of audits for an unknown site is empty; everything else says it does not exist.
         if (path === '/audits') expect(response.body.data).toEqual([]);
@@ -137,6 +137,19 @@ test('a customer without paid lookups spends nothing', async () => {
         await expect(budget.spend('dataforseo', 1)).rejects.toThrow('limit of 1');
         expect((await budget.today()).dataforseo).toBe(1);
     });
+});
+
+test('the client report shows what is open and what an audit confirmed fixed', async () => {
+    const first = (await as(aToken).get(`/sites/${aSite.id}/report`).expect(200)).body.data;
+    expect(first.open.map((g) => g.checkId)).toEqual(['missing-title']);
+    expect(first.previous).toBeNull();
+    await as(aToken).post(`/sites/${aSite.id}/audits`).expect(202);
+    await audits.runNext({ engine: async () => ({ complete: true, checkedUrls: ['https://shop.example.com/'], findings: [] }) });
+    const second = (await as(aToken).get(`/sites/${aSite.id}/report`).expect(200)).body.data;
+    expect(second.open).toEqual([]);
+    expect(second.fixed).toEqual([{ checkId: 'missing-title', severity: 'high', count: 1 }]);
+    expect(second.latest.score).toBe(100);
+    expect(second.brand.name).toBe('Alpha');
 });
 
 test('a customer has a daily number of audits', async () => {

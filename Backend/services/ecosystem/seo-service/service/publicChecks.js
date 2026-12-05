@@ -9,7 +9,8 @@ const { AppError, badRequest, notFound } = require('../utils/errors');
 
 const busy = (message) => new AppError('BUSY', message, 503);
 const limited = (message) => new AppError('DAILY_LIMIT', message, 429);
-let running = 0;
+// Visitors with a check under way.
+const running = new Set();
 
 /** Like a site address, but the page itself is kept. */
 function checkAddress(value) {
@@ -69,22 +70,39 @@ async function read(id) {
     return { id: row.id, url: row.url, score: row.score, createdAt: row.createdAt, ...facts, findings, previous: await compare(row.id, row.url, row.createdAt, findings) };
 }
 
-async function perform(url, visitor, workspaceId, engine) {
-    // The same page asked again within a few minutes gets the same answer.
-    const recent = await pool.query(
-        `SELECT id, score FROM public_checks WHERE url = $1 AND created_at > now() - make_interval(secs => $2) ORDER BY created_at DESC LIMIT 1`,
-        [url, config.publicCheck.reuseSeconds],
-    );
-    if (recent.rows[0]) return recent.rows[0];
-    const used = await pool.query(
-        `SELECT count(*) FILTER (WHERE visitor = $1)::int AS mine, count(*)::int AS total FROM public_checks WHERE created_at > now() - interval '1 day'`,
-        [visitor],
-    );
-    if (used.rows[0].mine >= config.publicCheck.perVisitor) throw limited(`You have used your ${config.publicCheck.perVisitor} free checks for today.`);
-    if (used.rows[0].total >= config.publicCheck.perDay) throw limited('The free check has reached its limit for today. Try again tomorrow.');
-    if (running >= config.publicCheck.concurrent) throw busy('Many people are checking right now. Try again in a minute.');
-    running += 1;
+/** Takes one of today's places before anything is done with it. */
+async function claim(visitor) {
+    await systemTransaction(async (db) => {
+        // One at a time, so simultaneous requests cannot all see the same free place.
+        await db.query("SELECT pg_advisory_xact_lock(hashtext('public_attempts'))");
+        const { rows: [used] } = await db.query(
+            `SELECT count(*) FILTER (WHERE visitor = $1)::int AS mine, count(*)::int AS total FROM public_attempts WHERE created_at > now() - interval '1 day'`,
+            [visitor],
+        );
+        if (used.mine >= config.publicCheck.perVisitor) throw limited(`You have used your ${config.publicCheck.perVisitor} free checks for today.`);
+        if (used.total >= config.publicCheck.perDay) throw limited('The free check has reached its limit for today. Try again tomorrow.');
+        await db.query('INSERT INTO public_attempts (visitor) VALUES ($1)', [visitor]);
+    });
+}
+
+/** The same page asked again within a few minutes gets the same answer. */
+const recentCheck = async (url) => (await pool.query(
+    `SELECT id, score FROM public_checks WHERE url = $1 AND created_at > now() - make_interval(secs => $2) ORDER BY created_at DESC LIMIT 1`,
+    [url, config.publicCheck.reuseSeconds],
+)).rows[0];
+
+async function perform(url, visitor, workspaceId, engine, counted) {
+    const recent = await recentCheck(url);
+    // An enquiry costs a place even when the answer is already known.
+    if (recent) {
+        if (counted) await claim(visitor);
+        return recent;
+    }
+    if (running.size >= config.publicCheck.concurrent) throw busy('Many people are checking right now. Try again in a minute.');
+    if (running.has(visitor)) throw busy('Your last check is still running.');
+    running.add(visitor);
     try {
+        await claim(visitor);
         let result;
         try {
             result = await engine(url);
@@ -98,7 +116,7 @@ async function perform(url, visitor, workspaceId, engine) {
         );
         return rows[0];
     } finally {
-        running -= 1;
+        running.delete(visitor);
     }
 }
 
@@ -111,7 +129,7 @@ async function create({ url, widgetKey, email, consent }, address, { engine = ru
         business = await widget(widgetKey);
         if (!(await hasRoom(pool, business))) throw limited('This form is not taking requests right now.');
     }
-    const done = await perform(target, visitorHash(address), business?.id ?? null, engine);
+    const done = await perform(target, visitorHash(address), business?.id ?? null, engine, Boolean(business));
     if (business) {
         await systemTransaction(async (db) => {
             await db.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`leads:${business.id}`]);
@@ -126,6 +144,9 @@ async function create({ url, widgetKey, email, consent }, address, { engine = ru
     return { id: done.id };
 }
 
-const prune = () => pool.query(`DELETE FROM public_checks WHERE created_at < now() - make_interval(days => $1)`, [config.publicCheck.keepDays]);
+async function prune() {
+    await pool.query(`DELETE FROM public_checks WHERE created_at < now() - make_interval(days => $1)`, [config.publicCheck.keepDays]);
+    await pool.query("DELETE FROM public_attempts WHERE created_at < now() - interval '2 days'");
+}
 
 module.exports = { checkAddress, create, read, widget, prune };

@@ -50,6 +50,7 @@ test('a later check of the same page shows what was fixed', async () => {
 });
 
 test('a visitor has a daily number of checks', async () => {
+    await pool.query('DELETE FROM public_attempts');
     config.publicCheck.perVisitor = 1;
     await check({ url: 'a.example.com' }, [], '198.51.100.7');
     await expect(check({ url: 'b.example.com' }, [], '198.51.100.7')).rejects.toThrow('free checks');

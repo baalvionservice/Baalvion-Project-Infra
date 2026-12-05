@@ -55,13 +55,13 @@ async function record(audit, result) {
                  ON CONFLICT (site_id, check_id, url, subject) DO UPDATE SET
                     severity = EXCLUDED.severity, message = EXCLUDED.message, evidence = EXCLUDED.evidence,
                     last_seen_at = now(), last_audit_id = EXCLUDED.last_audit_id,
-                    status = CASE WHEN issues.status = 'ignored' THEN 'ignored' ELSE 'open' END`,
+                    status = CASE WHEN issues.status = 'ignored' THEN 'ignored' ELSE 'open' END, fixed_audit_id = NULL`,
                 [audit.siteId, f.checkId, f.url, f.subject, f.severity, f.message, f.evidence, audit.id],
             );
         }
         const wholeSite = ['duplicate-title', 'duplicate-description', 'orphan-page'];
         const resolved = await db.query(
-            `UPDATE issues SET status = 'fixed'
+            `UPDATE issues SET status = 'fixed', fixed_audit_id = $2
              WHERE site_id = $1 AND status = 'open' AND last_audit_id IS DISTINCT FROM $2
                AND url = ANY($3::text[]) AND ($4 OR check_id <> ALL($5::text[]))`,
             [audit.siteId, audit.id, result.checkedUrls, result.complete, wholeSite],

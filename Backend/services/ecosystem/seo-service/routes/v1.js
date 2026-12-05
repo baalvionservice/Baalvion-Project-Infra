@@ -11,6 +11,7 @@ const issues = require('../service/issues');
 const team = require('../service/team');
 const search = require('../service/search');
 const overview = require('../service/overview');
+const report = require('../service/report');
 const research = require('../service/research');
 const workspaces = require('../service/workspaces');
 const leads = require('../service/leads');
@@ -20,8 +21,13 @@ const googleAuth = require('../google/auth');
 const { forbidden } = require('../utils/errors');
 
 const router = express.Router();
-router.use(rateLimit({ windowMs: 60_000, limit: config.requestsPerMinute, standardHeaders: 'draft-7', legacyHeaders: false }));
-router.use(requireAuth, identify);
+// Behind the gateway everyone arrives from one address, so the address limit is only a ceiling
+// against floods; each account then has its own.
+const perMinute = (limit, key) => rateLimit({ windowMs: 60_000, limit, standardHeaders: 'draft-7', legacyHeaders: false, ...(key ? { keyGenerator: key } : {}) });
+router.use(perMinute(() => config.requestsPerMinute * 20));
+router.use(requireAuth);
+router.use(perMinute(() => config.requestsPerMinute, (req) => `user:${req.auth.userId}`));
+router.use(identify);
 
 router.param('siteId', uuidParam('Site'));
 router.param('issueId', uuidParam('Issue'));
@@ -108,6 +114,8 @@ router.post('/sites/:siteId/verify', admins, handle((req) => sites.verify(req.pa
 router.delete('/sites/:siteId', admins, handle((req) => sites.remove(req.params.siteId)));
 
 router.get('/sites/:siteId/overview', everyone, handle((req) => overview.site(req.params.siteId)));
+
+router.get('/sites/:siteId/report', everyone, handle((req) => report.client(req.params.siteId)));
 
 router.get('/sites/:siteId/audits', everyone, handle((req) => audits.list(req.params.siteId)));
 router.post('/sites/:siteId/audits', workers, handle((req) => audits.request(req.params.siteId, req.me.userId), 202));
