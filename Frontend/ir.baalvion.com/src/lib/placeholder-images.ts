@@ -15,6 +15,7 @@ export const PlaceHolderImages = [
   { id: 'sasmita-photo', imageUrl: '/photos/sasmitagamel.jpeg', imageHint: 'leadership portrait' },
   { id: 'bishal-photo', imageUrl: '/photos/bishalkumarpingua.jpeg', imageHint: 'leadership portrait' },
   { id: 'biswajeet-photo', imageUrl: '/photos/Biswajeet patra.jpeg', imageHint: 'leadership portrait' },
+  { id: 'tushar-photo', imageUrl: '/photos/tushar-wade.jpg', imageHint: 'leadership portrait' },
   { id: 'jaid-photo', imageUrl: '/photos/Jaid Alam.jpeg', imageHint: 'leadership portrait' },
   { id: 'webcast-banner', imageUrl: placeholderImage, imageHint: 'webcast banner' },
   { id: 'news-1-image', imageUrl: placeholderImage, imageHint: 'news article' },
