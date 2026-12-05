@@ -23,7 +23,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   }[kind];
   const rest = [
     ...(kind === 'clinic' ? [link('leads', 'Leads'), link('calls', 'Call desk')] : []),
-    ...(canManage ? [link('agents', 'Agents'), link('import', 'Import')] : []),
+    ...(canManage ? [link('agents', 'Agents'), link('import', 'Import'), link('sources', 'Lead sources')] : []),
     link('do-not-contact', 'Do not contact'),
     ...(canManage ? [link('compliance', 'Compliance')] : []),
     link('settings', 'Settings'),
