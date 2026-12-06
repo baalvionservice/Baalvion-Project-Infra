@@ -20,6 +20,12 @@ const hashIp = (ip) => fingerprint(`ip:${ip}`);
 // proxy replaces whatever a visitor sends). CLIENT_IP_SOURCE=first_forwarded turns that on;
 // the default is what Express saw.
 function clientIp(req) {
+    // Behind Cloudflare, CF-Connecting-IP is set by Cloudflare itself (a visitor-supplied
+    // X-Forwarded-For can be forged at its left end). CLIENT_IP_SOURCE=cf_connecting_ip uses it.
+    if (process.env.CLIENT_IP_SOURCE === 'cf_connecting_ip') {
+        const cf = String(req.headers['cf-connecting-ip'] || '').trim();
+        if (net.isIP(cf)) return cf;
+    }
     if (process.env.CLIENT_IP_SOURCE === 'first_forwarded') {
         const first = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
         if (net.isIP(first)) return first;

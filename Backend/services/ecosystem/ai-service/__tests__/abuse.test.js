@@ -179,6 +179,9 @@ describe('signup clustering', () => {
         process.env.CLIENT_IP_SOURCE = 'first_forwarded';
         expect(abuse.clientIp(req)).toBe('192.0.2.50');
         expect(abuse.clientIp({ headers: { 'x-forwarded-for': 'not-an-ip' }, ip: '10.0.0.2' })).toBe('10.0.0.2');
+        process.env.CLIENT_IP_SOURCE = 'cf_connecting_ip';
+        expect(abuse.clientIp({ headers: { 'cf-connecting-ip': '198.51.100.7', 'x-forwarded-for': '192.0.2.50' }, ip: '10.0.0.2' })).toBe('198.51.100.7');
+        expect(abuse.clientIp({ headers: { 'cf-connecting-ip': 'junk' }, ip: '10.0.0.2' })).toBe('10.0.0.2');
         delete process.env.CLIENT_IP_SOURCE;
     });
 });
