@@ -112,7 +112,7 @@ async function expireLeases(client, workspace, now) {
  * Hands out the next lead that may be contacted now. Every rule is checked again here,
  * because consent and the do-not-contact lists may have changed since it was queued.
  */
-const claim = async (workspace, actorId, { channel = null, phones = null } = {}, now = new Date()) => {
+const claim = async (workspace, actorId, { channel = null, phones = null, leadId = null } = {}, now = new Date()) => {
     if (workspace.isDemo) throw conflict('This is a demo workspace with invented contacts. It never contacts anyone.');
     const result = await locked(workspace, async (client, tenantId) => {
         await expireLeases(client, workspace, now);
@@ -126,8 +126,9 @@ const claim = async (workspace, actorId, { channel = null, phones = null } = {},
                    AND ($3::text IS NULL OR channel = $3) AND ($4::boolean OR channel <> 'voice')
                    AND id <> ALL($5::uuid[])
                    AND ($6::text[] IS NULL OR lead_id IN (SELECT id FROM leads WHERE tenant_id = $1 AND phone_e164 = ANY($6)))
+                   AND ($7::uuid IS NULL OR lead_id = $7)
                  ORDER BY not_before, created_at, id LIMIT 1`,
-                [tenantId, now, channel, mayRing, skipped, phones],
+                [tenantId, now, channel, mayRing, skipped, phones, leadId],
             );
             const task = rows[0];
             if (!task) return null;
@@ -305,4 +306,4 @@ const summary = (tenantId, now = new Date()) => inWorkspace(tenantId, async (cli
     };
 });
 
-module.exports = { check, extendLease, contactability, enqueue, claim, report, move, reviewDuplicate, recheck, tasks, summary };
+module.exports = { WAITABLE, check, extendLease, contactability, enqueue, claim, report, move, reviewDuplicate, recheck, tasks, summary };

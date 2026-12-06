@@ -29,8 +29,10 @@ const FINANCING_POINTS = { own_funds: [15, 'Has own funds'], loan_approved: [15,
  * How soon a buyer deserves attention. Plain points for facts on record, each given with
  * its reason, so that staff can see why one name is above another.
  */
-function score({ stage, profile, matches }) {
+function score({ stage, profile, matches, fresh = false }) {
     const parts = [
+        // Someone who has just asked, and whom nobody has reached yet, should not wait.
+        fresh && ['eligible', 'queued', 'contacting'].includes(stage) ? [60, 'Enquired in the last 3 days and not spoken to yet'] : null,
         STAGE_POINTS[stage],
         TIMELINE_POINTS[profile?.timeline],
         FINANCING_POINTS[profile?.financing],

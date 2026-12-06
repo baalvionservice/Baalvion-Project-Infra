@@ -81,6 +81,7 @@ async function ranked(client, tenantId, limit) {
         `SELECT l.id, l.full_name AS "fullName", l.phone_e164 AS phone, l.email, l.source, l.status AS stage,
                 b.configurations, b.budget_max AS "budgetMax", b.currency, b.timeline, b.financing,
                 b.next_step AS "nextStep", b.next_step_on::text AS "nextStepOn",
+                EXISTS (SELECT 1 FROM enquiries e WHERE e.tenant_id = l.tenant_id AND e.lead_id = l.id AND e.received_at > now() - interval '3 days') AS fresh,
                 CASE WHEN b.budget_max IS NULL THEN 0 ELSE
                   (SELECT count(*) FROM units u WHERE u.tenant_id = l.tenant_id AND ${FITS})::int END AS matches
          FROM leads l LEFT JOIN buyer_profiles b ON b.tenant_id = l.tenant_id AND b.lead_id = l.id
@@ -88,7 +89,7 @@ async function ranked(client, tenantId, limit) {
         [tenantId, OPEN_STAGES],
     );
     return rows
-        .map(({ matches, ...lead }) => ({ ...lead, matches, score: property.score({ stage: lead.stage, profile: lead, matches }) }))
+        .map(({ matches, fresh, ...lead }) => ({ ...lead, matches, score: property.score({ stage: lead.stage, profile: lead, matches, fresh }) }))
         .filter((lead) => lead.score.points > 0)
         .sort((a, b) => b.score.points - a.score.points)
         .slice(0, limit);

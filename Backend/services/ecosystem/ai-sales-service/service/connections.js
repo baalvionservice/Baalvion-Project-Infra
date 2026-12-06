@@ -9,6 +9,9 @@ const workspaces = require('./workspaces');
 const { lockWorkspace } = require('./lock');
 const audit = require('./audit');
 
+// Asked for when used: campaigns reach the voice service, which reaches back to much of this one.
+const campaigns = () => require('./campaigns');
+
 const ACTOR = 'enquiry';
 const MOST = 20;
 const KEY = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.([A-Za-z0-9_-]{32})$/;
@@ -149,6 +152,7 @@ async function receive(key, body, now = new Date()) {
             if (seen.rowCount) return { outcome: 'repeat' };
         }
         const done = enquiry.test ? { outcome: 'test' } : await save(client, workspace, source, enquiry, now);
+        if (done.leadId) await campaigns().feed(client, workspace.id, source.id, done.leadId);
         await client.query(
             `INSERT INTO enquiries (tenant_id, connection_id, external_id, lead_id, outcome, problem, message, received_at)
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,

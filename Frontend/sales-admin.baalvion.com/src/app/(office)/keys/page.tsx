@@ -9,7 +9,7 @@ import { useAction, useLoad } from '@/lib/useLoad';
 interface Setting {
   name: string;
   label: string;
-  kind: 'text' | 'secret' | 'url' | 'switch' | 'seconds' | 'region' | 'email' | 'phones';
+  kind: 'text' | 'secret' | 'url' | 'switch' | 'seconds' | 'lines' | 'region' | 'email' | 'phones';
   help: string | null;
   from: 'panel' | 'server' | 'none';
   updatedAt: string | null;
