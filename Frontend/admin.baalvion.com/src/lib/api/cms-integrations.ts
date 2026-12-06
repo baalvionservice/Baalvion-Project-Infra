@@ -21,7 +21,17 @@ export interface KeyInventory {
   items: KeyInventoryItem[];
 }
 
+export interface KeyHistoryEvent {
+  id: number; websiteSlug: string; provider: string; category: string | null;
+  action: 'created' | 'rotated' | 'updated' | 'enabled' | 'disabled' | 'tested' | 'removed';
+  fields: string[]; actorId: number | null; detail: string | null; createdAt: string;
+}
+
 export const integrationsApi = {
+  // Who changed which key and when. Names only, never values. Platform staff only.
+  history: (limit = 50) =>
+    cmsApiClient.get<ApiResponse<KeyHistoryEvent[]>>('/cms/integrations/history', { params: { limit } }),
+
   // Every key across every website, no secret values. Platform staff only.
   inventory: () =>
     cmsApiClient.get<ApiResponse<KeyInventory>>('/cms/integrations/inventory'),

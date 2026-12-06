@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { integrationsApi, type KeyInventoryItem } from '@/lib/api/cms-integrations';
+import { integrationsApi, type KeyHistoryEvent, type KeyInventoryItem } from '@/lib/api/cms-integrations';
 import { useUIStore } from '@/lib/store/uiStore';
 
 const FLAG_LABEL: Record<KeyInventoryItem['flags'][number], string> = {
@@ -30,6 +30,9 @@ const FLAG_STYLE: Record<KeyInventoryItem['flags'][number], string> = {
   old: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
 };
 const CATEGORY_LABEL: Record<string, string> = { payment: 'Payments', ai: 'AI', analytics: 'Analytics', api: 'APIs', auth: 'Sign-in', other: 'Other' };
+
+const ACTION_LABEL: Record<KeyHistoryEvent['action'], string> = { created: 'Added', rotated: 'Key replaced', updated: 'Settings changed', enabled: 'Switched on', disabled: 'Switched off', tested: 'Tested', removed: 'Removed' };
+const whenTime = (iso: string) => new Date(iso).toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : 'Never');
 
@@ -61,6 +64,12 @@ export default function KeyInventoryPage() {
   const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ['cms', 'integrations', 'inventory'],
     queryFn: () => integrationsApi.inventory().then((r) => r.data.data),
+    retry: false,
+  });
+
+  const history = useQuery({
+    queryKey: ['cms', 'integrations', 'history'],
+    queryFn: () => integrationsApi.history(50).then((r) => r.data.data ?? []),
     retry: false,
   });
 
@@ -185,6 +194,33 @@ export default function KeyInventoryPage() {
                     ))}
                   </TableBody>
                 </Table>
+              )}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm">Recent changes</CardTitle>
+              <CardDescription className="text-xs">Who added, replaced, switched or removed a key. Only names are recorded, never the key.</CardDescription>
+            </CardHeader>
+            <CardContent className="p-0">
+              {history.isLoading ? (
+                <div className="space-y-2 p-4"><Skeleton className="h-5" /><Skeleton className="h-5" /></div>
+              ) : (history.data ?? []).length === 0 ? (
+                <p className="p-6 text-sm text-muted-foreground">No changes recorded yet. New changes appear here from now on.</p>
+              ) : (
+                <ul className="divide-y">
+                  {(history.data ?? []).map((e) => (
+                    <li key={e.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm">
+                      <span>
+                        <span className="font-medium">{ACTION_LABEL[e.action] ?? e.action}</span>{' '}
+                        {e.provider} <span className="text-muted-foreground">on {e.websiteSlug}</span>
+                        {e.fields.length > 0 && <span className="block text-xs text-muted-foreground">{e.fields.join(', ')}</span>}
+                        {e.detail && <span className="block text-xs text-muted-foreground">{e.detail}</span>}
+                      </span>
+                      <span className="whitespace-nowrap text-xs text-muted-foreground">{e.actorId != null ? `user ${e.actorId} · ` : 'system · '}{whenTime(e.createdAt)}</span>
+                    </li>
+                  ))}
+                </ul>
               )}
             </CardContent>
           </Card>
