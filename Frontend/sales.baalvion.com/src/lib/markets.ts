@@ -3,10 +3,7 @@ export const BUSINESS_KINDS: [string, string][] = [
   ['dental', 'Dentist'],
   ['healthcare', 'Clinic or hospital'],
   ['real_estate', 'Real estate'],
-  ['automotive', 'Car or bike dealer, service centre'],
-  ['education', 'School, college or coaching'],
-  ['ecommerce', 'Online shop'],
-  ['other', 'Another kind of business'],
+  ['other', 'Another kind of business (we will tell you when it opens)'],
 ];
 
 export const BOOKING_COUNTRIES: [string, string][] = [

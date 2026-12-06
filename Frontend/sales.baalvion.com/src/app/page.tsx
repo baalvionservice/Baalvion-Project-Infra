@@ -15,10 +15,8 @@ const JOBS: [string, string][] = [
 const BUSINESSES: [string, string, string][] = [
   ['Dentists and clinics', '“Can I come tomorrow morning?”', 'Appointments, fees and timings, urgent messages to your staff. It gives no medical advice.'],
   ['Real estate developers', '“What does a two bedroom flat cost?”', 'Project questions, site visit booking and following up the people who agreed to be called.'],
-  ['Car and bike dealers', '“When can I bring it for service?”', 'Service and test-drive requests, noted with the caller’s number.'],
-  ['Schools and coaching', '“Are admissions open?”', 'Admission questions, visit times and call-back requests.'],
-  ['Online shops', '“I want to ask about my order.”', 'Common questions answered, the rest passed to your team.'],
-  ['Any busy phone', '“Is someone there?”', 'A receptionist set up around what your business tells it.'],
+  ['Hospitals and women’s clinics', '“Can I see a gynaecologist this week?”', 'Appointments by department and urgent messages to staff. It gives no medical advice and sends emergencies to your staff at once.'],
+  ['Other kinds of business', '“Is someone there?”', 'Schools, car dealers and online shops are next. Tell us about yours in the form and we will tell you when it opens.'],
 ];
 
 const STEPS: [string, string][] = [
@@ -91,7 +89,7 @@ export default function Home() {
         </section>
 
         <section id="businesses" aria-labelledby="who" className="mx-auto max-w-5xl scroll-mt-4 px-5 py-14">
-          <h2 id="who" className={heading}>One platform, many kinds of business</h2>
+          <h2 id="who" className={heading}>Built first for clinics and property developers</h2>
           {rule}
           <ul className="mt-8 grid gap-x-10 sm:grid-cols-2">
             {BUSINESSES.map(([name, question, help]) => (
