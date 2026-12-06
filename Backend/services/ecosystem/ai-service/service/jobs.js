@@ -8,6 +8,7 @@ const routing = require('./routing');
 const selection = require('./selection');
 const settings = require('./settings');
 const wallet = require('./wallet');
+const abuse = require('./abuse');
 const storage = require('./storage');
 const moderation = require('./moderation');
 const workspaces = require('./workspaces');
@@ -106,11 +107,14 @@ async function create(actor, { modelId, params: rawParams, provider = null, stra
 
     try {
         const job = await db.tx(async (c) => {
+            await abuse.lockActor(c, actor.userId);
             await wallet.lock(c, payer);
             const { rows: [{ n }] } = await c.query('SELECT COUNT(*)::int AS n FROM generation_jobs WHERE user_id = $1 AND status = ANY($2)', [actor.userId, ACTIVE]);
             if (n >= config.limits.maxActiveJobsPerUser) {
-                throw new AppError('TOO_MANY_ACTIVE_JOBS', `You already have ${n} generations running. Wait for one to finish.`, 429);
+                throw Object.assign(new AppError('TOO_MANY_ACTIVE_JOBS', `You already have ${n} generations running. Wait for one to finish.`, 429),
+                    { abuse: { kind: 'active_jobs_cap', detail: { limit: config.limits.maxActiveJobsPerUser } } });
             }
+            await abuse.assertWithinGenerationLimits(c, actor.userId);
             if (shared) await workspaces.assertWithinLimits(c, shared, actor.userId, q.credits);
             if (apiKeyId) await developer.assertKeyBudget(c, apiKeyId, q.credits);
             const reservationId = await reserveFor(c, payer, q.credits, shared ? `${model.name} generation (team ${shared.name})` : `${model.name} generation`, shared);
@@ -126,6 +130,7 @@ async function create(actor, { modelId, params: rawParams, provider = null, stra
         });
         return { job, replayed: false };
     } catch (err) {
+        if (err.abuse) await abuse.recordOnce(`${err.abuse.kind}:${actor.userId}`, 600_000, err.abuse.kind, { userId: actor.userId, detail: err.abuse.detail }).catch(() => {});
         // Two identical requests raced past the replay check; return the winner.
         if (err.code === '23505' && idempotencyKey) {
             const existing = await findByKey(actor.userId, idempotencyKey);

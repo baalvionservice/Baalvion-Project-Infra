@@ -4,6 +4,7 @@
 const { createAuthMiddleware } = require('@baalvion/auth-node');
 const config = require('../config/appConfig');
 const users = require('../service/users');
+const abuse = require('../service/abuse');
 const { AppError, unauthorized, forbidden } = require('../utils/errors');
 
 const verify = createAuthMiddleware({
@@ -24,8 +25,11 @@ function rolesFromToken(auth) {
 }
 
 async function attachActor(req) {
-    const user = await users.provision(req.auth.userId);
-    if (user.status !== 'ACTIVE') throw forbidden('This account is not active. Contact support.');
+    const user = await users.provision(req.auth.userId, { ip: abuse.clientIp(req) });
+    if (user.status !== 'ACTIVE') {
+        abuse.recordOnce(`suspended:${user.id}`, 3_600_000, 'suspended_attempt', { userId: user.id, detail: { status: user.status } }).catch(() => {});
+        throw forbidden('This account is not active. Contact support.');
+    }
     req.actor = {
         userId: user.id,
         subject: req.auth.userId,

@@ -20,6 +20,8 @@ async function resetSchema() {
     await pinAllotments();
     // The API suites exercise the developer API, which ships closed.
     await db.query("INSERT INTO settings (key, value) VALUES ('developer_api_open', 'true') ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value");
+    // Existing suites start many generations per person; the abuse suite sets its own limits.
+    await db.query("INSERT INTO settings (key, value) VALUES ('generation_limits', '{\"free\":{\"daily\":0,\"monthly\":0},\"paid\":{\"daily\":0,\"monthly\":0}}') ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value");
     require('../service/settings').invalidate();
     store.invalidate();
     providers.invalidate();
