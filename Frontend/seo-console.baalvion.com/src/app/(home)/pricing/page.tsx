@@ -14,7 +14,7 @@ const EVERY_PLAN = [
   ['Search and AI search access', 'Whether Google, Bing, ChatGPT search, Claude search and Perplexity may read you.'],
   ['Proof a fix worked', 'The next audit confirms what is now fixed, with before and after figures.'],
   ['Site map and link ideas', 'Your pages drawn as a map, with pages nobody links to listed.'],
-  ['Shared team and client logins', 'Invite your team, or give a client a login that shows reports only.'],
+  ['Team logins', 'Invite your team with different levels of access to the same workspace.'],
   ['Check form for your website', 'Put the free check on your own site and receive the people who use it.'],
 ];
 
@@ -70,6 +70,8 @@ export default async function PricingPage() {
                   ['Pages per audit', (p) => number(p.pages)],
                   ['Audits per day', (p) => number(p.auditsPerDay)],
                   ['Enquiries per month', (p) => (p.leadsPerMonth === null ? 'Unlimited' : number(p.leadsPerMonth))],
+                  ['Read-only API', (p) => (p.prices ? 'Included' : '—')],
+                  ['Client logins', (p) => (p.prices ? 'Included' : '—')],
                 ] as [string, (p: Billing['plans'][number]) => string][]).map(([label, value]) => (
                   <tr key={label}>
                     <th scope="row" className="px-5 py-3.5 font-medium text-body">{label}</th>
@@ -83,7 +85,7 @@ export default async function PricingPage() {
       )}
 
       <Section tone="ground">
-        <Heading eyebrow="In every plan" title="The same tools, whatever you pay">Plans differ in how much you can check, not in what the product can do.</Heading>
+        <Heading eyebrow="In every plan" title="The same core tools, whatever you pay">Plans differ mostly in how much you can check. Paid plans also add a read-only API and client logins that show reports only.</Heading>
         <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {EVERY_PLAN.map(([title, text]) => (
             <li key={title} className="rounded-2xl border border-line bg-white p-6">
