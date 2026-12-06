@@ -37,4 +37,29 @@ async function paymentCreds(provider, { fetcher = fetch } = {}) {
     }
 }
 
-module.exports = { paymentCreds, configured };
+// Provider keys (category "ai": openai, fal, anthropic ...). Short cache so the console is not asked on
+// every generation; a rotated key is picked up within the TTL. null = use the next source.
+const TTL_MS = Number(process.env.CMS_VAULT_TTL_MS || 60_000);
+const memo = new Map();
+async function integration(category, provider, { fetcher = fetch, now = Date.now } = {}) {
+    if (!configured()) return null;
+    const key = `${category}|${provider}`;
+    const hit = memo.get(key);
+    if (hit && now() - hit.at < TTL_MS) return hit.value;
+    let value = null;
+    try {
+        const url = `${CMS_URL}/api/v1/internal/integrations/${encodeURIComponent(SLUG)}?category=${encodeURIComponent(category)}&provider=${encodeURIComponent(provider)}`;
+        const res = await fetcher(url, { headers: { 'x-internal-secret': SECRET, 'x-internal-service': SERVICE }, signal: AbortSignal.timeout(5000) });
+        if (res.ok) {
+            const body = await res.json().catch(() => ({}));
+            const list = Array.isArray(body.data) ? body.data : [];
+            const e = list.find((x) => String(x.provider).toLowerCase() === provider && x.category === category && x.enabled && x.status === 'configured');
+            if (e && e.secrets && Object.keys(e.secrets).length) value = { secrets: e.secrets, config: e.config || {} };
+        }
+    } catch { value = null; }
+    memo.set(key, { at: now(), value });
+    return value;
+}
+const forget = () => memo.clear();
+
+module.exports = { paymentCreds, integration, forget, configured };

@@ -36,6 +36,12 @@ const summary = async (req, res, next) => {
     } catch (err) { return next(err); }
 };
 
+const inventory = async (req, res, next) => {
+    try {
+        return sendSuccess(req, res, await svc.inventory(callerScope(req)));
+    } catch (err) { return next(err); }
+};
+
 // INTERNAL — service-to-service resolver (decrypted secrets). Guarded by internalAuth.
 // Every secret-resolution is audit-logged (caller + slug + count) for traceability;
 // this is the platform's most sensitive read path.
@@ -54,4 +60,4 @@ const resolve = async (req, res, next) => {
     } catch (err) { return next(err); }
 };
 
-module.exports = { list, upsert, remove, test, resolve, summary };
+module.exports = { list, upsert, remove, test, resolve, summary, inventory };

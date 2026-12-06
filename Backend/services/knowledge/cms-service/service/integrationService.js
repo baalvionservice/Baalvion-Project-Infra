@@ -349,4 +349,55 @@ async function summary(scope) {
     });
 }
 
-module.exports = { list, upsert, remove, test, resolve, summary };
+// How long since a key was last changed or successfully tested before it is called out for review.
+const STALE_DAYS = 180;
+
+/**
+ * Pure: turn websites + their integration rows into the read-only key inventory. It carries no secret
+ * and no hint of a secret's value: only which fields are filled in, so the page can show "complete",
+ * "missing a field" or "never tested" and the age of each key.
+ */
+function buildInventory(websites, integrations, now = new Date()) {
+    const byId = new Map(websites.map((w) => [w.id, w]));
+    const items = integrations.filter((i) => byId.has(i.websiteId)).map((i) => {
+        const r = typeof i.toJSON === 'function' ? i.toJSON() : i;
+        const w = byId.get(r.websiteId);
+        const required = PROVIDER_REQUIRED[r.provider] || [];
+        const filled = Object.keys(r.secretHints || {}).filter((k) => r.secretHints[k]);
+        const missing = required.filter((k) => !filled.includes(k) && !((r.config || {})[k]));
+        const updated = r.updatedAt ? new Date(r.updatedAt) : null;
+        const ageDays = updated ? Math.floor((now - updated) / 86_400_000) : null;
+        const flags = [];
+        if (!r.enabled) flags.push('disabled');
+        if (missing.length) flags.push('incomplete');
+        if (r.status === 'configured' && !r.lastTestedAt) flags.push('never_tested');
+        if (r.lastTestedAt && r.lastTestOk === false) flags.push('last_test_failed');
+        if (ageDays != null && ageDays > STALE_DAYS) flags.push('old');
+        return {
+            id: r.id, websiteId: w.id, website: w.name, slug: w.slug, domain: w.domain,
+            provider: r.provider, category: r.category, label: r.label, enabled: Boolean(r.enabled), status: r.status,
+            fieldsSet: filled.length, fieldsMissing: missing,
+            lastTestedAt: r.lastTestedAt || null, lastTestOk: r.lastTestOk ?? null, lastTestMessage: r.lastTestMessage ? String(r.lastTestMessage).slice(0, 200) : null,
+            updatedAt: r.updatedAt || null, ageDays, flags,
+        };
+    });
+    items.sort((a, b) => (a.category || '').localeCompare(b.category || '') || a.provider.localeCompare(b.provider) || a.website.localeCompare(b.website));
+    const count = (f) => items.filter((i) => i.flags.includes(f)).length;
+    return {
+        generatedAt: now.toISOString(),
+        totals: { keys: items.length, websites: new Set(items.map((i) => i.websiteId)).size, needAttention: items.filter((i) => i.flags.some((f) => f !== 'disabled')).length, incomplete: count('incomplete'), neverTested: count('never_tested'), failedTest: count('last_test_failed'), old: count('old'), disabled: count('disabled') },
+        items,
+    };
+}
+
+// Staff only: it spans every website, so an organisation's own admin must not see it.
+async function inventory(scope) {
+    if (!(scope && typeof scope === 'object' && scope.isPlatformAdmin)) throw new AppError('FORBIDDEN', 'Only platform staff can see the key inventory', 403);
+    const [websites, integrations] = await Promise.all([
+        CmsWebsite.findAll({ attributes: ['id', 'name', 'slug', 'domain'] }),
+        CmsWebsiteIntegration.findAll(),
+    ]);
+    return buildInventory(websites.map((w) => (w.toJSON ? w.toJSON() : w)), integrations);
+}
+
+module.exports = { list, upsert, remove, test, resolve, summary, inventory, buildInventory };
