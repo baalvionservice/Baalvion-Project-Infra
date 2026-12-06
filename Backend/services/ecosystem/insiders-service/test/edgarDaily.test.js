@@ -71,3 +71,26 @@ test('a document SEC keeps failing is skipped and reported; the rest of the day 
         globalThis.fetch = realFetch;
     }
 });
+
+test('--only re-reads just the named filings', async () => {
+    const { buildRecent } = require('../lib/edgarDaily');
+    const idx = fixture('form.idx');
+    const doc = fixture('formd-primary-doc.xml');
+    const asked = [];
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async (url) => {
+        if (url.endsWith('/index.json')) return new Response(JSON.stringify({ directory: { item: [{ name: 'form.20261204.idx' }] } }), { status: 200 });
+        if (url.endsWith('form.20261204.idx')) return new Response(idx, { status: 200 });
+        if (url.endsWith('.idx')) return new Response('', { status: 403 });
+        asked.push(url);
+        return new Response(doc, { status: 200 });
+    };
+    try {
+        const t = await buildRecent(2, { now: new Date('2026-12-05T06:30:00Z'), log: () => {}, backoffMs: 1, pauseMs: 0, only: new Set(['0001239944-26-000093']) });
+        assert.equal(asked.length, 1);
+        assert.match(asked[0], /000123994426000093/);
+        assert.equal(t.ISSUERS.length, 1);
+    } finally {
+        globalThis.fetch = realFetch;
+    }
+});
