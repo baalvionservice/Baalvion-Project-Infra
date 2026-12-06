@@ -62,14 +62,34 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-5 py-16">
-      <span aria-hidden="true" className="grid h-14 w-14 place-items-center rounded-lg bg-accent font-display text-[28px] text-[#e6c98d]">B</span>
-      <p className="mt-4 font-display text-[22px] text-ink">{PRODUCT}</p>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-warn">Office</p>
-      <div className="panel relative mt-8 w-full max-w-sm p-7">
+    <main className="net grid min-h-screen items-center gap-10 px-6 py-12 sm:px-[7vw] lg:grid-cols-[1.1fr_0.9fr]">
+      <section className="max-w-xl">
+        <div className="flex items-center gap-3">
+          <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-md bg-accent font-display text-[21px] text-[#04120b]">B</span>
+          <span className="leading-tight">
+            <span className="block font-display text-[19px] text-ink">{PRODUCT}</span>
+            <span className="block text-[10.5px] font-semibold uppercase tracking-[0.22em] text-muted">Baalvion Industries</span>
+          </span>
+        </div>
+        <p className="mt-12 flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
+          <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-accent shadow-[0_0_0_4px_rgb(var(--accent)/0.15)]" />Owner office
+        </p>
+        <h1 className="mt-4 text-[40px] font-semibold leading-[1.08] tracking-[-0.02em] sm:text-[50px]">
+          The office for <span className="text-accent">{PRODUCT}</span>
+        </h1>
+        <span aria-hidden="true" className="my-6 block h-[3px] w-14 bg-accent" />
+        <p className="max-w-md text-[15.5px]">Every business, every salesperson and every call in one place. Set up accounts, watch the calling live, and keep the rules that protect the people we ring.</p>
+        <ul className="mt-7 flex flex-wrap gap-2" aria-label="What is inside">
+          {['Businesses', 'Sales team', 'Calls', 'Money', 'Safety'].map((x) => (
+            <li key={x} className="rounded-[5px] border border-line bg-surface px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted">{x}</li>
+          ))}
+        </ul>
+      </section>
+      <div className="panel relative w-full max-w-md justify-self-center p-7 lg:justify-self-end">
         <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-accent" />
-        <h1 className="text-[28px]">{challenge ? 'Enter your code' : 'Sign in'}</h1>
-        <p className="mt-1 text-muted">{challenge ? 'From your authenticator app.' : 'For Baalvion platform staff.'}</p>
+        <p className="flex justify-between text-[10px] font-bold uppercase tracking-[0.18em] text-muted"><span>Secure sign-in</span><span>Encrypted</span></p>
+        <h2 className="mt-3 text-[26px]">{challenge ? 'Enter your code' : 'Sign in to the office'}</h2>
+        <p className="mt-1 text-muted">{challenge ? 'From your authenticator app.' : 'Only Baalvion staff can open this page.'}</p>
         <form onSubmit={submit} className="mt-6 space-y-4">
           {challenge ? (
             <Field label="Six-digit code">
@@ -77,15 +97,15 @@ export default function LoginPage() {
             </Field>
           ) : (
             <>
-              <Field label="Email"><input name="email" type="email" autoComplete="email" required className="control" /></Field>
+              <Field label="Email"><input name="email" type="email" autoComplete="email" required placeholder="you@baalvion.com" className="control" /></Field>
               <Field label="Password"><input name="password" type="password" autoComplete="current-password" required className="control" /></Field>
             </>
           )}
           {error && <Notice tone="error">{error}</Notice>}
-          <Button type="submit" tone="primary" busy={busy} className="w-full">{challenge ? 'Confirm' : 'Sign in'}</Button>
+          <Button type="submit" tone="primary" busy={busy} className="w-full tracking-[0.16em]">{challenge ? 'CONFIRM' : 'SIGN IN →'}</Button>
         </form>
+        <p className="mt-6 flex justify-between border-t border-line pt-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted"><span>Encrypted session</span><span>One identity</span></p>
       </div>
-      <p className="mt-6 max-w-sm text-center text-[12.5px] text-muted">Only people given platform access can open this office.</p>
     </main>
   );
 }

@@ -4,7 +4,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 const BUTTON = 'inline-flex min-h-11 items-center justify-center rounded-md border px-5 text-[13.5px] font-semibold transition-colors duration-bv-base disabled:cursor-not-allowed disabled:opacity-55';
 const TONE = {
-  primary: 'border-accent bg-accent text-white shadow-card hover:border-deep hover:bg-deep',
+  primary: 'border-accent bg-accent text-[#04120b] shadow-card hover:border-deep hover:bg-deep',
   plain: 'border-line bg-surface text-ink hover:border-gold',
   danger: 'border-danger/30 bg-surface text-danger hover:border-danger',
 };
@@ -40,7 +40,7 @@ export function Notice({ tone = 'info', children }: { tone?: 'info' | 'warn' | '
       className={cx(
         'rounded-md border bg-surface px-4 py-3',
         tone === 'info' && 'border-accent/25 bg-soft',
-        tone === 'warn' && 'border-gold/50 text-warn',
+        tone === 'warn' && 'border-warn/50 text-warn',
         tone === 'error' && 'border-danger/40 text-danger',
       )}
     >
