@@ -69,7 +69,7 @@ function Menu() {
                     className={cx('flex items-center justify-between gap-3 whitespace-nowrap rounded-md px-3 py-2', here === item.href ? 'bg-soft font-semibold text-deep' : 'text-body hover:bg-ground')}
                   >
                     {item.label}
-                    {Boolean(item.count) && <span className="min-w-6 rounded-full border border-gold/50 px-1.5 text-center text-[11px] font-semibold text-warn">{item.count}</span>}
+                    {Boolean(item.count) && <span className="min-w-6 rounded-full border border-warn/50 px-1.5 text-center text-[11px] font-semibold text-warn">{item.count}</span>}
                   </Link>
                 </li>
               ))}
@@ -87,7 +87,7 @@ function Header({ name, areas }: { name: string; areas: string }) {
     <header className="fixed inset-x-0 top-0 z-20 flex h-[68px] items-center gap-4 border-b border-line bg-surface px-4 sm:px-6">
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-accent" />
       <Link href="/sales" className="flex shrink-0 items-center gap-3">
-        <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-md bg-accent font-display text-[19px] text-[#e6c98d]">B</span>
+        <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-md bg-accent font-display text-[19px] text-[#04120b]">B</span>
         <span className="leading-tight">
           <span className="block font-display text-[18px] text-ink">{PRODUCT}</span>
           <span className="block text-[10.5px] font-semibold uppercase tracking-[0.22em] text-warn">Field</span>

@@ -54,7 +54,7 @@ function Copy({ label, value }: { label: string; value: string }) {
 function Address({ made }: { made: Made }) {
   const origin = window.location.origin;
   return (
-    <section aria-label="New address" className="panel space-y-4 border-gold p-5">
+    <section aria-label="New address" className="panel space-y-4 border-accent p-5">
       <p><strong className="text-ink">Copy these now.</strong> They are shown only this once. Anyone who has them can send you enquiries.</p>
       <Copy label="A ready form to share as a link" value={`${origin}/enquire/${made.key}`} />
       <Copy label="For a website developer, Google lead forms, Zapier or Make" value={`${origin}/hooks/enquiry/${made.key}`} />

@@ -170,6 +170,13 @@ describe('a buyer', () => {
     });
 });
 
+test('shows managers what each person on the team has done, and nobody else', async () => {
+    await seller.get(`${base}/team`).expect(403);
+    const rows = (await builder.get(`${base}/team`).expect(200)).body.data;
+    expect(rows.find((r) => r.userId === 'seller')).toMatchObject({ role: 'sales', taken: 1, closed: 1, holds: 1, booked: 0 });
+    expect(rows.find((r) => r.userId === 'builder')).toMatchObject({ role: 'owner', requestsDone: 0 });
+});
+
 test('belongs to property businesses and to their own team only', async () => {
     const clinic = await workspaces.create('doctor', { name: 'A Clinic', ownerUserId: 'doctor', industry: 'dental' });
     await as('doctor').get(`/workspaces/${clinic.id}/property/overview`).expect(404);

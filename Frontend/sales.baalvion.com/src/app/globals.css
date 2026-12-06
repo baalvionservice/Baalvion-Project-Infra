@@ -3,23 +3,23 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Warm private-bank palette, the same one the owner panel uses. */
+/* Dark green control room, the same one the owner office uses. */
 :root {
-  --ground: 247 243 235;
-  --surface: 255 253 249;
-  --sand: 240 233 220;
-  --line: 229 220 203;
-  --ink: 38 31 23;
-  --body: 67 58 46;
-  --muted: 110 98 80;
-  --accent: 19 82 64;
-  --deep: 12 58 45;
-  --soft: 230 238 231;
-  --gold: 168 126 56;
-  --warn: 138 75 0;
-  --danger: 152 42 31;
-  --bv-shadow-rgb: 74 55 28;
-  --bv-accent-rgb: 19 82 64;
+  --ground: 6 19 14;
+  --surface: 13 35 26;
+  --sand: 9 27 20;
+  --line: 28 58 44;
+  --ink: 232 245 238;
+  --body: 169 196 182;
+  --muted: 128 158 142;
+  --accent: 61 220 151;
+  --deep: 47 191 127;
+  --soft: 16 48 31;
+  --gold: 61 220 151;
+  --warn: 232 184 92;
+  --danger: 255 125 112;
+  --bv-shadow-rgb: 0 0 0;
+  --bv-accent-rgb: 61 220 151;
 }
 
 body {

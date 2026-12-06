@@ -2,7 +2,7 @@
 const express = require('express');
 const { z } = require('zod');
 const { requireOperator } = require('../middleware/auth');
-const { COUNTRIES, INDUSTRIES } = require('../domain/market');
+const { COUNTRIES, OPEN_INDUSTRIES } = require('../domain/market');
 const bookings = require('../service/bookings');
 const { smallBody, parse, handle, uuidParam, me } = require('./http');
 
@@ -16,7 +16,7 @@ const schemas = {
     booking: z.object({
         businessName: z.string().trim().min(2).max(160),
         personName: z.string().trim().min(2).max(120),
-        industry: z.enum(Object.keys(INDUSTRIES)),
+        industry: z.enum(OPEN_INDUSTRIES),
         country: z.enum(Object.keys(COUNTRIES)),
         phone: z.string().trim().min(6).max(32),
         email: z.union([z.literal(''), z.string().trim().toLowerCase().email().max(254)]).optional(),

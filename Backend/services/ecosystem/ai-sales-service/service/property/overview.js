@@ -56,4 +56,18 @@ const sources = (workspace) => inWorkspace(workspace.id, async (client) => (awai
     [workspace.id],
 )).rows);
 
-module.exports = { overview, sources };
+/** What each member of the team has done. Counts only, for the whole time the business has used the product. */
+const team = (workspace) => inWorkspace(workspace.id, async (client) => (await client.query(
+    `SELECT m.user_id AS "userId", coalesce(m.display_name, 'Team member') AS name, m.role,
+            (SELECT count(*)::int FROM handoffs h WHERE h.tenant_id = m.tenant_id AND h.taken_by = m.user_id) AS taken,
+            (SELECT count(*)::int FROM handoffs h WHERE h.tenant_id = m.tenant_id AND h.closed_by = m.user_id) AS closed,
+            (SELECT count(*)::int FROM appointments a WHERE a.tenant_id = m.tenant_id AND a.created_by = m.user_id) AS "visitsBooked",
+            (SELECT count(*)::int FROM deals d WHERE d.tenant_id = m.tenant_id AND d.created_by = m.user_id) AS holds,
+            (SELECT count(*)::int FROM deals d WHERE d.tenant_id = m.tenant_id AND d.created_by = m.user_id
+                AND d.status IN ('booked','agreement','completed')) AS booked,
+            (SELECT count(*)::int FROM service_requests r WHERE r.tenant_id = m.tenant_id AND r.closed_by = m.user_id) AS "requestsDone"
+     FROM workspace_members m WHERE m.tenant_id = $1 ORDER BY booked DESC, taken DESC, lower(coalesce(m.display_name, '')) LIMIT 100`,
+    [workspace.id],
+)).rows);
+
+module.exports = { overview, sources, team };

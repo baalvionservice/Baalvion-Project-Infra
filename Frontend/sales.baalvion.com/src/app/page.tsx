@@ -1,8 +1,19 @@
-import Link from 'next/link';
+import type { Metadata } from 'next';
 import { BookingForm } from '@/components/landing/bookingForm';
+import { PublicFooter, PublicHeader } from '@/components/landing/chrome';
+import { DESCRIPTION, organizationJsonLd, SOCIAL_IMAGE, websiteJsonLd } from '@/lib/site';
 import { PRODUCT } from '@/lib/text';
 
-export const metadata = { title: { absolute: `${PRODUCT} · An assistant for your business phone` } };
+const TITLE = `${PRODUCT}: AI phone assistant for clinics and builders`;
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: { canonical: '/' },
+  robots: { index: true, follow: true },
+  openGraph: { type: 'website', url: '/', title: TITLE, description: DESCRIPTION, siteName: PRODUCT, locale: 'en_IN', images: [SOCIAL_IMAGE] },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: [SOCIAL_IMAGE] },
+};
 
 const JOBS: [string, string][] = [
   ['Answers', 'Replies to callers from the information you give it. If it does not know, it says so and takes a message.'],
@@ -15,10 +26,8 @@ const JOBS: [string, string][] = [
 const BUSINESSES: [string, string, string][] = [
   ['Dentists and clinics', '“Can I come tomorrow morning?”', 'Appointments, fees and timings, urgent messages to your staff. It gives no medical advice.'],
   ['Real estate developers', '“What does a two bedroom flat cost?”', 'Project questions, site visit booking and following up the people who agreed to be called.'],
-  ['Car and bike dealers', '“When can I bring it for service?”', 'Service and test-drive requests, noted with the caller’s number.'],
-  ['Schools and coaching', '“Are admissions open?”', 'Admission questions, visit times and call-back requests.'],
-  ['Online shops', '“I want to ask about my order.”', 'Common questions answered, the rest passed to your team.'],
-  ['Any busy phone', '“Is someone there?”', 'A receptionist set up around what your business tells it.'],
+  ['Hospitals and women’s clinics', '“Can I see a gynaecologist this week?”', 'Appointments by department and urgent messages to staff. It gives no medical advice and sends emergencies to your staff at once.'],
+  ['Other kinds of business', '“Is someone there?”', 'Schools, car dealers and online shops are next. Tell us about yours in the form and we will tell you when it opens.'],
 ];
 
 const STEPS: [string, string][] = [
@@ -34,15 +43,8 @@ const rule = <span aria-hidden="true" className="mt-3 block h-[2px] w-12 bg-gold
 export default function Home() {
   return (
     <>
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4">
-          <span className="font-display text-[19px] text-ink">{PRODUCT}</span>
-          <nav aria-label="Main" className="flex items-center gap-5 text-[13.5px] font-medium">
-            <a href="#book" className="link">Book</a>
-            <Link href="/accounts" className="link">Sign in</Link>
-          </nav>
-        </div>
-      </header>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([organizationJsonLd, websiteJsonLd]).replace(/</g, '\\u003c') }} />
+      <PublicHeader />
 
       <main>
         <section className="mx-auto grid max-w-5xl items-center gap-10 px-5 py-14 sm:py-20 lg:grid-cols-[1.15fr_0.85fr]">
@@ -53,7 +55,7 @@ export default function Home() {
               and tell you what happened.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-5">
-              <a href="#book" className="inline-flex min-h-11 items-center rounded-md border border-accent bg-accent px-6 font-semibold text-white shadow-card hover:bg-deep">Book yours</a>
+              <a href="#book" className="inline-flex min-h-11 items-center rounded-md border border-accent bg-accent px-6 font-semibold text-[#04120b] shadow-card hover:bg-deep">Book yours</a>
               <a href="#businesses" className="link">See if it fits your business</a>
             </div>
             <p className="mt-6 max-w-xl border-l-[3px] border-gold pl-4 text-[13.5px] text-muted">
@@ -91,7 +93,7 @@ export default function Home() {
         </section>
 
         <section id="businesses" aria-labelledby="who" className="mx-auto max-w-5xl scroll-mt-4 px-5 py-14">
-          <h2 id="who" className={heading}>One platform, many kinds of business</h2>
+          <h2 id="who" className={heading}>Built first for clinics and property developers</h2>
           {rule}
           <ul className="mt-8 grid gap-x-10 sm:grid-cols-2">
             {BUSINESSES.map(([name, question, help]) => (
@@ -127,9 +129,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-line bg-surface">
-        <p className="mx-auto max-w-5xl px-5 py-6 text-[13px] text-muted">{PRODUCT} is a product of Baalvion Industries Private Limited.</p>
-      </footer>
+      <PublicFooter />
     </>
   );
 }

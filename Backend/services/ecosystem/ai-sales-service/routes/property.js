@@ -8,6 +8,7 @@ const inventory = require('../service/property/inventory');
 const buyers = require('../service/property/buyers');
 const deals = require('../service/property/deals');
 const overview = require('../service/property/overview');
+const followup = require('../service/property/followup');
 const { notFound } = require('../utils/errors');
 const { smallBody, parse, handle, uuidParam, me } = require('./http');
 
@@ -66,6 +67,7 @@ const fileBody = express.json({ limit: config.limits.importMaxBytes * 2 });
 const wideBody = express.json({ limit: '128kb' });
 
 router.get(`${base}/overview`, anyone, handle((req) => overview.overview(ws(req))));
+router.get(`${base}/team`, managers, handle((req) => overview.team(ws(req))));
 router.get(`${base}/sources`, anyone, handle((req) => overview.sources(ws(req))));
 
 router.get(`${base}/projects`, anyone, handle((req) => inventory.projects(ws(req))));
@@ -87,6 +89,8 @@ router.get(`${base}/priority`, anyone, handle((req) => buyers.priority(ws(req)))
 router.get(`${base}/buyers/:leadId`, anyone, handle((req) => buyers.get(ws(req), req.params.leadId)));
 router.put(`${base}/buyers/:leadId/needs`, anyone, smallBody,
     handle((req) => buyers.saveNeeds(ws(req), me(req), req.params.leadId, parse(schemas.needs, req.body))));
+router.get(`${base}/buyers/:leadId/email`, anyone, handle((req) => followup.status(ws(req), req.params.leadId)));
+router.post(`${base}/buyers/:leadId/email-homes`, anyone, handle((req) => followup.sendHomes(ws(req), me(req), req.params.leadId), 201));
 router.post(`${base}/buyers/:leadId/handoffs`, anyone, smallBody,
     handle((req) => buyers.handoffs.open(ws(req), me(req), req.params.leadId, parse(schemas.handoff, req.body)), 201));
 router.get(`${base}/handoffs`, anyone, handle((req) => buyers.handoffs.list(ws(req))));
