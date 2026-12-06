@@ -200,7 +200,8 @@ export default function InvestorDetail() {
             <div className="flex flex-wrap gap-3 mt-5">
               {!user ? (
                 <Button asChild>
-                  <Link to={`/auth?redirect=${investorPath(inv)}`}><Mail className="w-4 h-4 mr-2" />Create a free account to request an intro</Link>
+                  {/* No account needed: the team reads the request and brokers any introduction. */}
+                  <Link to={`/find-investors?investor=${encodeURIComponent(inv.id)}&name=${encodeURIComponent(inv.name)}`}><Mail className="w-4 h-4 mr-2" />Ask us for an introduction</Link>
                 </Button>
               ) : myRequest ? (
                 myRequest.status === "accepted" ? (

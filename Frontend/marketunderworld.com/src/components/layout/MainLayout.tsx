@@ -2,7 +2,8 @@ import { ReactNode, useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { 
   Zap, Search, Menu, X, Moon, Sun, LogOut, ChevronDown, Shield, MapPin, BookOpen,
-  MessageSquare, ShoppingBag, LayoutDashboard, User, Trophy, Sparkles, Briefcase, Wallet, Handshake, Rocket, Crown, Pencil, ClipboardList, KanbanSquare
+  MessageSquare, ShoppingBag, LayoutDashboard, User, Trophy, Sparkles, Briefcase, Wallet, Handshake, Rocket, Crown, Pencil, ClipboardList, KanbanSquare,
+  LifeBuoy,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -103,6 +104,7 @@ export default function MainLayout({ children }: MainLayoutProps) {
     { path: "/founders", label: "Companies", icon: Rocket },
     { path: "/directory", label: "Locations", icon: MapPin },
     { path: "/guides", label: "Guides", icon: BookOpen },
+    { path: "/find-investors", label: "Find investors", icon: LifeBuoy },
   ];
   const memberNav = [
     { path: "/dashboard", label: "Feed", icon: LayoutDashboard },

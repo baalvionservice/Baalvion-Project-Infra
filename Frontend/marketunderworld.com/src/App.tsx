@@ -52,6 +52,8 @@ const CompanyDetail = lazy(() => import("./pages/CompanyDetail"));
 const PersonDetail = lazy(() => import("./pages/PersonDetail"));
 const SearchPage = lazy(() => import("./pages/Search"));
 const Guides = lazy(() => import("./pages/Guides"));
+const FindInvestors = lazy(() => import("./pages/FindInvestors"));
+const AdminRequests = lazy(() => import("./pages/AdminRequests"));
 const GuideDetail = lazy(() => import("./pages/GuideDetail"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
 const Pipeline = lazy(() => import("./pages/Pipeline"));
@@ -123,6 +125,7 @@ const App = () => (
               <Route path="/admin/investors" element={<ProtectedRoute><AdminInvestors /></ProtectedRoute>} />
               <Route path="/admin/companies" element={<ProtectedRoute><AdminCompanies /></ProtectedRoute>} />
               <Route path="/admin/claims" element={<ProtectedRoute><AdminClaims /></ProtectedRoute>} />
+              <Route path="/admin/requests" element={<ProtectedRoute><AdminRequests /></ProtectedRoute>} />
               <Route path="/apply" element={<Apply />} />
               {/* Membership + founder profile (no paywall — these let a founder pay & set up) */}
               <Route path="/membership" element={<ProtectedRoute><Membership /></ProtectedRoute>} />
@@ -142,6 +145,7 @@ const App = () => (
               <Route path="/people/:slug" element={<PersonDetail />} />
               <Route path="/search" element={<SearchPage />} />
               <Route path="/guides" element={<Guides />} />
+              <Route path="/find-investors" element={<FindInvestors />} />
               <Route path="/guides/:slug" element={<GuideDetail />} />
               <Route path="/investors" element={<Investors />} />
               {/* Facet pages. These precede /investors/:id; "type"/"sector" cannot be an entity
