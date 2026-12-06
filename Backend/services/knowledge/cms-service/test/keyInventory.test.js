@@ -86,7 +86,7 @@ test('live checks: only the providers with a free read-only call have one', () =
 
 test('live checks: an accepted key passes and the message never contains the key', async () => {
     const seen = {};
-    const r = await liveCheck('openai', { secrets: { apiKey: 'sk-SECRET-123' } }, httpStub({ ok: true, status: 200, body: { data: [1, 2, 3] } }, seen));
+    const r = await liveCheck('openai', { secrets: { apiKey: 'sk-SECRET-123' } }, httpStub({ ok: true, status: 200, data: { data: [1, 2, 3] } }, seen));
     assert.deepEqual(r, { ok: true, message: 'Key accepted; 3 models visible' });
     assert.equal(seen.url, 'https://api.openai.com/v1/models');
     assert.equal(JSON.stringify(r).includes('SECRET'), false);
@@ -97,8 +97,8 @@ test('live checks: rejected, unreachable, missing and wrong-answer cases fail ho
     assert.equal((await liveCheck('fal', { secrets: { apiKey: 'k' } }, httpStub({ ok: false, status: 500 }))).message, 'The provider answered HTTP 500');
     assert.equal((await liveCheck('anthropic', { secrets: { apiKey: 'k' } }, httpStub(new Error('boom')))).message, 'Could not reach the provider');
     assert.equal((await liveCheck('dataforseo', { secrets: { login: 'l' } }, httpStub({ ok: true }))).message, 'Missing: password');
-    assert.equal((await liveCheck('dataforseo', { secrets: { login: 'l', password: 'p' } }, httpStub({ ok: true, status: 200, body: { status_code: 40100 } }))).ok, false);
-    const good = await liveCheck('dataforseo', { secrets: { login: 'l', password: 'p' }, config: {} }, httpStub({ ok: true, status: 200, body: { status_code: 20000, tasks: [{ result: [{ money: { balance: 12.5 } }] }] } }));
+    assert.equal((await liveCheck('dataforseo', { secrets: { login: 'l', password: 'p' } }, httpStub({ ok: true, status: 200, data: { status_code: 40100 } }))).ok, false);
+    const good = await liveCheck('dataforseo', { secrets: { login: 'l', password: 'p' }, config: {} }, httpStub({ ok: true, status: 200, data: { status_code: 20000, tasks: [{ result: [{ money: { balance: 12.5 } }] }] } }));
     assert.deepEqual(good, { ok: true, message: 'Login accepted; balance 12.50 USD' });
 });
 

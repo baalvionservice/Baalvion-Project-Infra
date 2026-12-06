@@ -242,7 +242,7 @@ async function test(websiteId, scope, provider, userId = null) {
                 );
                 ok = resp.ok;
                 if (ok) {
-                    const models = (resp.body && resp.body.models) || [];
+                    const models = (resp.data && resp.data.models) || [];
                     const wanted = cfg.model || 'gemini-2.5-flash';
                     // A key can be valid while the configured model name is not.
                     // Say so rather than reporting a flat pass.
