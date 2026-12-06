@@ -16,7 +16,6 @@ const template = readFileSync('dist/index.html', 'utf8');
 
 // Tags the page supplies itself; leaving the template's copies would give every page two.
 const stripped = template
-  .replace(/<!--[\s\S]*?-->/g, '')
   .replace(/<title>[\s\S]*?<\/title>/, '')
   .replace(/<meta\s+(name="description"|property="og:(title|description|url|type|image)"|name="twitter:(card|title|description|image)")[^>]*>/g, '')
   .replace(/<link\s+rel="canonical"[^>]*>/, '');
