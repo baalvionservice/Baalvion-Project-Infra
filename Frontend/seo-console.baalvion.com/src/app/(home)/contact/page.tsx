@@ -4,13 +4,13 @@ import { PageHero, Section } from '@/components/home/sections';
 import { meta } from '@/lib/site';
 import { PRODUCT } from '@/lib/text';
 
-export const metadata = meta('/contact', 'Contact', `How to reach the team behind ${PRODUCT}.`);
+export const metadata = meta('/contact', 'Contact', `How to reach the team behind ${PRODUCT}: the support desk for questions about a report, your plan or a payment, and the registered company address.`);
 
 export default function ContactPage() {
   const desk = Boolean(process.env.NEXT_PUBLIC_SUPPORT_WIDGET_URL);
   return (
     <div>
-      <PageHero eyebrow="Contact" title="Talk to the team behind the product">Questions about a report, your plan or a payment go to one support desk. We answer by email.</PageHero>
+      <PageHero trail={[['Contact', '/contact']]} eyebrow="Contact" title="Talk to the team behind the product">Questions about a report, your plan or a payment go to one support desk. We answer by email.</PageHero>
       <Section tone="ground">
         <div className="mx-auto grid max-w-4xl gap-5 md:grid-cols-2">
           <section className="rounded-2xl border border-line bg-white p-8 shadow-card">

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Faq, Final, Heading, Section } from '@/components/home/sections';
+import { Faq, Final, Heading, PageHero, Section } from '@/components/home/sections';
 import { PriceTable } from '@/components/home/priceTable';
 import { publicData } from '@/lib/publicApi';
 import { meta } from '@/lib/site';
@@ -37,14 +37,7 @@ export default async function PricingPage() {
   return (
     <div>
       {data && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />}
-      <section className="relative overflow-hidden bg-[#07142e] text-white">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,rgba(37,99,235,0.5),transparent_70%)]" />
-        <div className="relative mx-auto max-w-3xl px-5 pb-16 pt-20 text-center">
-          <p className="text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#8fb8ff]">Pricing</p>
-          <h1 className="mt-3 text-balance text-[clamp(34px,5vw,54px)] font-semibold leading-[1.08] tracking-[-0.03em] text-white">Start free. Pay only when you need more websites.</h1>
-          <p className="mx-auto mt-4 max-w-xl text-[18px] text-white/75">Prices in US dollars, paid in advance, never renewed without you.</p>
-        </div>
-      </section>
+      <PageHero trail={[['Pricing', '/pricing']]} eyebrow="Pricing" title="Start free. Pay only when you need more websites.">Prices in US dollars, paid in advance, never renewed without you.</PageHero>
 
       <Section tone="ground">
         {!plans ? <p className="text-center text-muted">Prices cannot be shown right now. Please try again shortly.</p> : <PriceTable plans={plans} />}

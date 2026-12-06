@@ -85,7 +85,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Button onClick={() => void signOut()}>Sign out</Button>
         </div>
       </aside>
-      <main className="mx-auto w-full min-w-0 max-w-6xl px-5 py-7">
+      <main id="main" className="mx-auto w-full min-w-0 max-w-6xl px-5 py-7">
         {error && <Notice tone="error">{error}</Notice>}
         {!me && !error && <Loading />}
         {me && !me.role && !stale && (me.canCreateWorkspace

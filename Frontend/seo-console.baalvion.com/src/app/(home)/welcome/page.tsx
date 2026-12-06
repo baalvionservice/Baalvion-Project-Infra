@@ -9,19 +9,19 @@ import { number, PRODUCT } from '@/lib/text';
 import type { Billing } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
-export const metadata = meta('/welcome', `${PRODUCT}: website checks, fixes and proof they worked`, 'Check any web page for search problems, see whether search engines and AI search can read it, get a ranked list of fixes, and confirm they worked. Free single-page check. Plans for businesses and agencies.');
+export const metadata = meta('/', `${PRODUCT}: website checks, fixes and proof they worked`, 'Check any web page for search problems, see whether search engines and AI search can read it, get a ranked list of fixes, and confirm they worked. Free single-page check. Plans for businesses and agencies.');
 
 const ROWS = [
   { eyebrow: 'The report', title: 'Every problem on the page, worst first, with the fix', text: 'Paste an address and get a full read of the page: what is wrong, how serious it is, and what to change. Everything is shown, so you can see why.',
-    points: ['Problems ordered by seriousness, each with an instruction', 'Preview of how the page may look in search results', 'Headings, links, images, speed signals and social tags'], image: { src: '/home/report.jpg', alt: 'A website report showing a score, key figures and a list of problems with fixes', width: 1572, height: 1185 }, link: ['/check', 'Try it on your page'] },
+    points: ['Problems ordered by seriousness, each with an instruction', 'Preview of how the page may look in search results', 'Headings, links, images, speed signals and social tags'], image: { src: '/home/report.webp', alt: 'A website report showing a score, key figures and a list of problems with fixes', width: 1572, height: 1185 }, link: ['/check', 'Try it on your page'] },
   { eyebrow: 'The action plan', title: 'Know what to fix first, then check that it worked', text: 'Fixes are ranked by how serious they are, how many pages they touch and how much work they take. Approve one, make the change, and the next audit confirms it.',
-    points: ['A ranked plan instead of hundreds of warnings', 'Approval and status for each fix, for the whole team', 'Before and after figures once a fix is confirmed'], image: { src: '/home/plan.jpg', alt: 'The action plan listing ranked fixes with an approve button', width: 1515, height: 1050 }, flip: true, link: ['/help/fix-and-prove', 'How proving a fix works'] },
+    points: ['A ranked plan instead of hundreds of warnings', 'Approval and status for each fix, for the whole team', 'Before and after figures once a fix is confirmed'], image: { src: '/home/plan.webp', alt: 'The action plan listing ranked fixes with an approve button', width: 1515, height: 1050 }, flip: true, link: ['/help/fix-and-prove', 'How proving a fix works'] },
   { eyebrow: 'The site map', title: 'See how your pages connect', text: 'Each audit draws your website as a map: pages, the links between them, and the topic groups they form. Spot pages nobody links to and clusters that barely link to each other.',
-    points: ['Topic groups found from how your pages link', 'Pages that few others link to, listed for you', 'Suggested links between pages that mention each other'], image: { src: '/home/map.jpg', alt: 'A map of a website with coloured clusters of linked pages', width: 1512, height: 896 } },
+    points: ['Topic groups found from how your pages link', 'Pages that few others link to, listed for you', 'Suggested links between pages that mention each other'], image: { src: '/home/map.webp', alt: 'A map of a website with coloured clusters of linked pages', width: 1512, height: 896 } },
   { eyebrow: 'Search and AI search', title: 'Can search engines and AI assistants read you?', text: 'See in one table whether robots.txt lets in Google, Bing, ChatGPT search, Claude search and Perplexity, and whether your page gives short, clear answers worth quoting.',
-    points: ['Training crawlers shown separately, because blocking them is your choice', 'A nine-point checklist for answer-ready pages', 'A free tool to read your server log and see who really visits'], image: { src: '/home/crawlers.jpg', alt: 'A table showing which search and AI crawlers a website allows', width: 1476, height: 959 }, flip: true, link: ['/help/allow-ai-search', 'Let AI search read your site'] },
+    points: ['Training crawlers shown separately, because blocking them is your choice', 'A nine-point checklist for answer-ready pages', 'A free tool to read your server log and see who really visits'], image: { src: '/home/crawlers.webp', alt: 'A table showing which search and AI crawlers a website allows', width: 1476, height: 959 }, flip: true, link: ['/help/allow-ai-search', 'Let AI search read your site'] },
   { eyebrow: 'For agencies', title: 'Reports and enquiries under your own name', text: 'Show the free check on your website and receive the people who use it. Send clients a branded report, or give them a login limited to the websites you choose.',
-    points: ['Your name and colour on the check form and the PDF report', 'Enquiries only from people who agreed to be contacted', 'Client logins that show reports and nothing else'], image: { src: '/home/client.jpg', alt: 'A client report with a health score and what to fix next', width: 1140, height: 1140 }, link: ['/help/team-and-clients', 'Teams and clients'] },
+    points: ['Your name and colour on the check form and the PDF report', 'Enquiries only from people who agreed to be contacted', 'Client logins that show reports and nothing else'], image: { src: '/home/client.webp', alt: 'A client report with a health score and what to fix next', width: 1140, height: 1140 }, link: ['/help/team-and-clients', 'Teams and clients'] },
 ] as const;
 
 export default async function WelcomePage() {
@@ -48,7 +48,7 @@ export default async function WelcomePage() {
             <p className="mt-4 text-[13.5px] text-white/60">No promises about rankings, and our score is published. <Link href="/how-we-score" className="underline decoration-white/40 underline-offset-4 hover:text-white">See exactly how it works</Link>.</p>
           </div>
           <div className="relative mx-auto mt-14 max-w-5xl translate-y-10">
-            <Frame src="/home/report.jpg" alt="A website report showing a score of 88, key figures and the problems found, with fixes" width={1572} height={1185} priority address="seo.baalvion.com/report" />
+            <Frame src="/home/report.webp" alt="A website report showing a score of 88, key figures and the problems found, with fixes" width={1572} height={1185} priority address="seo.baalvion.com/report" />
           </div>
         </div>
       </section>
