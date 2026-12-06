@@ -12,6 +12,30 @@ import { submitHelpRequest } from "@/lib/publicApi";
 
 const STAGES = ["Idea", "Pre-seed", "Seed", "Series A", "Series B", "Series C or later", "Growth / private equity", "Not sure"];
 
+// Digits only, shown with thousands separators, so 10,000,000 cannot be misread as 1,000,000.
+const formatAmount = (raw: string) => {
+  const digits = raw.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 13);
+  return digits ? Number(digits).toLocaleString("en-US") : "";
+};
+// The amount read back in words: "$10,000,000 (10 million)".
+const amountWords = (formatted: string) => {
+  const n = Number(formatted.replace(/,/g, ""));
+  if (!n) return "";
+  const [div, word] = n >= 1e9 ? [1e9, "billion"] : n >= 1e6 ? [1e6, "million"] : n >= 1e3 ? [1e3, "thousand"] : [1, ""];
+  const short = word ? ` (${Number((n / div).toFixed(2))} ${word})` : "";
+  return `$${n.toLocaleString("en-US")}${short}`;
+};
+// Same rule as the server: optional, but 7 to 15 digits with a + only in front.
+const phoneProblem = (v: string) => {
+  const s = v.trim();
+  if (!s) return "";
+  if (s.slice(1).includes("+")) return "Put + only at the start, before the country code.";
+  const digits = s.replace(/\D/g, "").length;
+  if (digits > 15) return "Too many digits: a phone number has at most 15.";
+  if (digits < 7) return "Too few digits for a phone number.";
+  return "";
+};
+
 // Anyone can ask the team for help, without an account. The investors in the directory were compiled
 // from public filings and never asked to be messaged, so a person on the team reads each request and
 // makes any introduction by hand. The page says that plainly instead of promising instant access.
@@ -30,6 +54,7 @@ export default function FindInvestors() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (phoneProblem(f.phone)) { setError(`Phone: ${phoneProblem(f.phone)}`); return; }
     setBusy(true);
     setError("");
     try {
@@ -106,11 +131,13 @@ export default function FindInvestors() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="hr-amount">Amount you want to raise (USD)</Label>
-                <Input id="hr-amount" inputMode="numeric" value={f.amount_usd} onChange={(e) => set("amount_usd", e.target.value)} maxLength={20} placeholder="e.g. 2,000,000" />
+                <Input id="hr-amount" inputMode="numeric" value={f.amount_usd} onChange={(e) => set("amount_usd", formatAmount(e.target.value))} maxLength={19} placeholder="e.g. 2,000,000" aria-describedby="hr-amount-words" />
+                {amountWords(f.amount_usd) && <p id="hr-amount-words" className="text-xs text-muted-foreground">= {amountWords(f.amount_usd)}</p>}
               </div>
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="hr-phone">Phone (optional)</Label>
-                <Input id="hr-phone" type="tel" value={f.phone} onChange={(e) => set("phone", e.target.value)} maxLength={40} autoComplete="tel" />
+                <Input id="hr-phone" type="tel" value={f.phone} onChange={(e) => set("phone", e.target.value.replace(/[^\d\s()+.-]/g, ""))} maxLength={20} autoComplete="tel" placeholder="+91 98765 43210" aria-invalid={phoneProblem(f.phone) ? true : undefined} aria-describedby="hr-phone-hint" />
+                {phoneProblem(f.phone) && <p id="hr-phone-hint" className="text-xs text-destructive">{phoneProblem(f.phone)}</p>}
               </div>
             </div>
             <div className="space-y-1.5">
