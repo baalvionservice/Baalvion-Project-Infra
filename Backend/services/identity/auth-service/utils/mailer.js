@@ -108,6 +108,23 @@ async function sendMail({ to, subject, html, text }) {
 }
 
 /**
+ * The designed password-reset email (shared premium template). SES renders and sends it itself; on
+ * SMTP it is rendered here and sent as ready HTML. Rejects on failure so the caller can fall back.
+ * @param {{ to: string, resetUrl: string, expiresMinutes?: number, ipAddress?: string, requestedAt?: string, brandName?: string }} p
+ */
+async function sendPasswordResetEmail(p) {
+    const { to, ...data } = p;
+    if (sesEnabled()) {
+        const r = await getEmailService().sendPasswordReset({ to, email: to, ...data });
+        if (r && r.status === 'failed') throw new Error(r.error || 'reset email failed');
+        return;
+    }
+    const { renderTemplate } = require('@baalvion/email');
+    const out = renderTemplate('passwordReset', { email: to, ...data }, { appUrl: 'https://baalvion.com', supportEmail: 'support@baalvion.com', billingEmail: 'billing@baalvion.com' });
+    await sendMail({ to, subject: out.subject, html: out.html, text: out.text });
+}
+
+/**
  * Whether a real mail transport is configured (Amazon SES OR SMTP). Flows where delivery is the
  * WHOLE point — e.g. email-OTP login — must check this and fail loudly instead of silently
  * falling back to the dev console logger (which would tell the user "code sent" while no email is
@@ -172,4 +189,4 @@ function isMailerConfigured() {
     return sesEnabled() || !!config.email.host;
 }
 
-module.exports = { sendMail, isMailerConfigured, describeMailer, reportMailerAtStartup };
+module.exports = { sendMail, sendPasswordResetEmail, isMailerConfigured, describeMailer, reportMailerAtStartup };

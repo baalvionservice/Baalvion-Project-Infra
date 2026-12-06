@@ -159,7 +159,7 @@ exports.forgotPassword = async (req, res, next) => {
     try {
         const parsed = schemas.forgotPassword.safeParse(req.body);
         if (!parsed.success) throw new AppError('VALIDATION_ERROR', 'Invalid input', 400, parsed.error.flatten());
-        await authService.forgotPassword({ email: parsed.data.email, ipAddress: req.ip });
+        await authService.forgotPassword({ email: parsed.data.email, ipAddress: req.ip, brand: brandFromRequest(req) });
         req.audit?.log('password_reset_requested', { metadata: { email: parsed.data.email } });
         sendSuccess(req, res, { message: 'If that email exists, a reset link was sent' });
     } catch (err) { next(err); }

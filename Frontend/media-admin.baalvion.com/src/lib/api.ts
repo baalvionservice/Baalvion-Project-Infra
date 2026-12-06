@@ -130,6 +130,11 @@ export async function requestPasswordReset(email: string) {
   await send('/auth-bff/forgot-password', { method: 'POST', body: JSON.stringify({ email }) });
 }
 
+/** Sets a new password from the one-time link in the reset email. */
+export async function resetPassword(token: string, newPassword: string) {
+  await send('/auth-bff/reset-password', { method: 'POST', body: JSON.stringify({ token, newPassword }) });
+}
+
 export async function verifyCode(challengeToken: string, code: string) {
   const data = await send('/auth-bff/mfa/challenge', { method: 'POST', body: JSON.stringify({ challengeToken, code }) });
   accessToken = data.accessToken;

@@ -9,7 +9,7 @@ const jwt        = require('../utils/jwtRsa');
 const redis      = require('../config/redis');
 const eventBus   = require('../utils/eventBus');
 const { generateToken, hashToken } = require('../utils/crypto');
-const { sendMail }  = require('../utils/mailer');
+const { sendMail, sendPasswordResetEmail }  = require('../utils/mailer');
 const logger        = require('../utils/logger');
 const { computeInitials } = require('../utils/initials');
 const { AppError }  = require('../utils/errors');
@@ -23,7 +23,7 @@ const MAX_IP_ATTEMPTS    = config.security.ipRateLimit    || 20;
 const MAX_EMAIL_ATTEMPTS = config.security.emailRateLimit || 10;
 
 // Sites that want their own name in account emails. Everyone else keeps the group name.
-const ACCOUNT_NAMES = { 'brand-connector': 'Baalvion Media', research: 'Baalvion Research' };
+const ACCOUNT_NAMES = { 'brand-connector': 'Baalvion Media', 'media-admin': 'Baalvion Media Network', research: 'Baalvion Research' };
 const accountName = (brand) => ACCOUNT_NAMES[brand] || 'Baalvion';
 
 // ── Session enrichment (Phase 2) ────────────────────────────────────────────────
@@ -492,7 +492,19 @@ async function logout(sessionId, rawToken, accessJti) {
     }
 }
 
-async function forgotPassword({ email, ipAddress }) {
+/**
+ * The link in a reset email. The site the person asked from wins, then the site they signed up on;
+ * a brand with no reset page of its own goes to the central sign-in site, never to a dead address.
+ */
+function buildResetUrl(token, brands) {
+    const brand = brands.find((b) => b && b !== 'baalvion') || null;
+    const t = config.resetTargetFor(brand);
+    const q = new URLSearchParams({ [t.param]: token });
+    if (t.brandParam && brand) q.set('brand', brand);
+    return { url: `${t.base}${t.path}?${q.toString()}`, brand };
+}
+
+async function forgotPassword({ email, ipAddress, brand: requestBrand }) {
     const user = await userRepo.findByEmail(email);
     if (!user) return; // silent — do not leak whether email exists
 
@@ -506,8 +518,7 @@ async function forgotPassword({ email, ipAddress }) {
 
     // The account's own signup brand — a reset link should return somebody to the site they
     // joined on, not to whichever app FRONTEND_URL happens to name.
-    const frontendUrl = config.frontendUrlFor(user.signup_brand);
-    const resetUrl = `${frontendUrl}/reset-password?token=${token}`;
+    const { url: resetUrl, brand: linkBrand } = buildResetUrl(token, [requestBrand, user.signup_brand]);
 
     // Publish event for notification-service to send the email via its template engine
     eventBus.publish('auth.password_reset_requested', {
@@ -517,15 +528,19 @@ async function forgotPassword({ email, ipAddress }) {
         resetUrl,
         expiresAt: expires_at.toISOString(),
         ipAddress,
-        brand:     user.signup_brand || null,
+        brand:     linkBrand || user.signup_brand || null,
     }).catch(() => {});
 
-    // Direct SMTP fallback (runs if notification-service is unavailable)
-    sendMail({
+    // Designed email through the shared template (SES or SMTP). The one-line message below is only
+    // a last resort if rendering or sending the designed one throws.
+    sendPasswordResetEmail({
+        to: email, resetUrl, expiresMinutes: 60, ipAddress, requestedAt: new Date().toISOString(),
+        brandName: accountName(linkBrand || user.signup_brand),
+    }).catch(() => sendMail({
         to:      email,
-        subject: `Reset your ${accountName(user.signup_brand)} password`,
+        subject: `Reset your ${accountName(linkBrand || user.signup_brand)} password`,
         html:    `<p><a href="${resetUrl}">Reset your password</a>. Expires in 1 hour.</p>`,
-    }).catch(() => {});
+    }).catch(() => {}));
 
     await auditRepo.append({ userId: user.id, action: 'user.forgot_password', ipAddress });
 }

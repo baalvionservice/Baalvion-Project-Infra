@@ -89,3 +89,23 @@ test('siteAccessGranted tolerates missing optional data', () => {
     const r = templates.render('siteAccessGranted', {}, ctx);
     assert.ok(r.html.length > 0 && r.subject.length > 0);
 });
+
+test('passwordReset is a branded premium email with the link, expiry and a plain-text twin', () => {
+    const r = templates.render('passwordReset', {
+        resetUrl: 'https://auth.baalvion.com/reset-password?token=abc', email: 'a@b.co', brandName: 'Baalvion Media',
+        ipAddress: '203.0.113.9', requestedAt: '2026-12-06T08:42:00Z', expiresMinutes: 60,
+    }, ctx);
+    assert.match(r.subject, /Reset your Baalvion Media password/);
+    assert.match(r.html, /Choose a new password/);
+    assert.match(r.html, /203\.0\.113\.9/);
+    assert.match(r.html, /prefers-color-scheme: dark/);
+    assert.match(r.text, /token=abc/);
+    assert.match(r.text, /expires in 60 minutes/);
+    assert.equal(r.category, 'auth');
+});
+
+test('passwordReset escapes hostile values and omits empty detail rows', () => {
+    const r = templates.render('passwordReset', { resetUrl: 'https://x.test/r?t=1', email: '<img src=x>', brandName: '<b>' }, ctx);
+    assert.ok(!r.html.includes('<img src=x>'));
+    assert.ok(!/From IP address/.test(r.html));
+});

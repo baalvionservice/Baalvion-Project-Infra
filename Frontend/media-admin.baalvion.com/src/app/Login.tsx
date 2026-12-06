@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Geist } from 'next/font/google';
-import { EnrolmentRequired, finishEnrolment, login, requestPasswordReset, startEnrolment, verifyCode, type Enrolment } from '@/lib/api';
+import { EnrolmentRequired, finishEnrolment, login, requestPasswordReset, resetPassword, startEnrolment, verifyCode, type Enrolment } from '@/lib/api';
 import { AuthenticatorSetup } from './Security';
 import AnimatedBackground from './login-experience/AnimatedBackground';
 import BaalvionMark from './login-experience/BaalvionMark';
@@ -14,7 +14,7 @@ const geist = Geist({ subsets: ['latin'], display: 'swap' });
 
 const AREAS = ['Creators', 'Brands', 'Campaigns', 'Research', 'Payouts', 'Regions'];
 
-type Step = 'password' | 'code' | 'enrol' | 'forgot' | 'forgot-sent';
+type Step = 'password' | 'code' | 'enrol' | 'forgot' | 'forgot-sent' | 'reset' | 'reset-done';
 
 /** Sign-in for Baalvion Media Network staff, in the admin.baalvion.com "terminal" design. */
 export function Login({ onSignedIn, notice }: { onSignedIn: () => void; notice?: string }) {
@@ -25,6 +25,19 @@ export function Login({ onSignedIn, notice }: { onSignedIn: () => void; notice?:
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [resetToken, setResetToken] = useState<string | null>(null);
+
+  // The reset email links here with ?reset_token=. Take it out of the address bar at once so it
+  // does not linger in history or a shared screenshot.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const token = url.searchParams.get('reset_token');
+    if (!token) return;
+    setResetToken(token);
+    setStep('reset');
+    url.searchParams.delete('reset_token');
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+  }, []);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,6 +45,15 @@ export function Login({ onSignedIn, notice }: { onSignedIn: () => void; notice?:
     setBusy(true);
     setError('');
     try {
+      if (step === 'reset' && resetToken) {
+        const pw = String(data.get('newPassword'));
+        if (pw.length < 8) throw new Error('Use at least 8 characters.');
+        if (pw !== String(data.get('again'))) throw new Error('The two passwords are not the same.');
+        await resetPassword(resetToken, pw);
+        setResetToken(null);
+        setStep('reset-done');
+        return;
+      }
       if (step === 'forgot') {
         await requestPasswordReset(String(data.get('email')));
         setStep('forgot-sent');
@@ -73,6 +95,8 @@ export function Login({ onSignedIn, notice }: { onSignedIn: () => void; notice?:
     code: ['Enter your code', 'Open your authenticator app and type the six-digit code.'],
     enrol: ['Set up two-factor sign-in', 'Scan the code with an authenticator app, then type the six digits it shows.'],
     forgot: ['Reset your password', 'Enter your work email. If it has an account, we will email you a link to choose a new password.'],
+    reset: ['Choose a new password', 'Pick something you do not use anywhere else. The link from your email works once.'],
+    'reset-done': ['Password changed', 'Your password has been updated. Sign in with it to continue.'],
     'forgot-sent': ['Check your email', 'If that email has an account, a reset link is on its way. The link works once and expires soon.'],
   };
   const [title, sub] = heading[step];
@@ -128,7 +152,7 @@ export function Login({ onSignedIn, notice }: { onSignedIn: () => void; notice?:
 
               {notice && !error && step === 'password' && <p className="bv-notice" role="status">{notice}</p>}
 
-              {step === 'forgot-sent' ? (
+              {step === 'forgot-sent' || step === 'reset-done' ? (
                 <button type="button" className="bv-biobtn" onClick={backToSignIn}>
                   Back to sign in <Arrow />
                 </button>
@@ -137,6 +161,15 @@ export function Login({ onSignedIn, notice }: { onSignedIn: () => void; notice?:
                 <form method="post" onSubmit={onSubmit} className="bv-form">
                   {step === 'enrol' && enrolment ? (
                     <div className="bv-enrol"><AuthenticatorSetup enrolment={enrolment} /></div>
+                  ) : step === 'reset' ? (
+                    <>
+                      <Field id="newPassword" label="New password" icon={<Icon><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 018 0v4" /></Icon>}>
+                        <input id="newPassword" name="newPassword" type="password" className="bv-input" required minLength={8} autoComplete="new-password" autoFocus />
+                      </Field>
+                      <Field id="again" label="Same password again" icon={<Icon><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 018 0v4" /></Icon>}>
+                        <input id="again" name="again" type="password" className="bv-input" required minLength={8} autoComplete="new-password" />
+                      </Field>
+                    </>
                   ) : step === 'code' ? (
                     <Field id="code" label="Six-digit code" icon={<Icon><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 018 0v4" /></Icon>}>
                       <input id="code" name="code" className="bv-input" inputMode="numeric" pattern="\d{6}" maxLength={6} required autoComplete="one-time-code" autoFocus placeholder="000000" />
@@ -168,7 +201,7 @@ export function Login({ onSignedIn, notice }: { onSignedIn: () => void; notice?:
 
                   <button type="submit" disabled={busy} className={`bv-biobtn ${busy ? 'bv-biobtn--scan' : ''}`}>
                     {busy && <span className="bv-scanline" />}
-                    {busy ? 'Please wait' : step === 'forgot' ? 'Email me a reset link' : step === 'password' ? 'Sign in' : 'Verify'}
+                    {busy ? 'Please wait' : step === 'reset' ? 'Change password' : step === 'forgot' ? 'Email me a reset link' : step === 'password' ? 'Sign in' : 'Verify'}
                     {!busy && <Arrow />}
                   </button>
 
