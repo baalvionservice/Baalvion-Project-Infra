@@ -167,13 +167,24 @@ const quarterOf = (d) => `QTR${Math.floor(d.getUTCMonth() / 3) + 1}`;
  * leaves no cache to go stale or be tampered with.
  */
 async function buildRecent(days, { log = console.log, now = new Date(), backoffMs = 5000, pauseMs = PAUSE_MS } = {}) {
+    // SEC answers 403, not 404, for a day with no index (weekends, holidays), which is also how it
+    // refuses a client. So ask each quarter's folder listing which days exist, and fetch only those.
+    const listed = new Map();   // "2026/QTR4" -> Set of file names
     const entries = new Map();
     for (let back = days; back >= 1; back--) {
         const day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - back));
-        const stamp = isoDay(day).replace(/-/g, '');
-        const got = await fetchText(`${ARCHIVE}/daily-index/${day.getUTCFullYear()}/${quarterOf(day)}/form.${stamp}.idx`, backoffMs);
+        const folder = `${day.getUTCFullYear()}/${quarterOf(day)}`;
+        if (!listed.has(folder)) {
+            const got = await fetchText(`${ARCHIVE}/daily-index/${folder}/index.json`, backoffMs);
+            await sleep(pauseMs);
+            const names = got.body ? (JSON.parse(got.body).directory?.item || []).map((i) => i.name) : [];
+            listed.set(folder, new Set(names));
+        }
+        const file = `form.${isoDay(day).replace(/-/g, '')}.idx`;
+        if (!listed.get(folder).has(file)) continue;   // no filings that day
+        const got = await fetchText(`${ARCHIVE}/daily-index/${folder}/${file}`, backoffMs);
         await sleep(pauseMs);
-        if (!got.body) continue;   // no filings that day
+        if (!got.body) continue;
         for (const e of parseIndex(got.body)) entries.set(e.accession, e);
     }
 
