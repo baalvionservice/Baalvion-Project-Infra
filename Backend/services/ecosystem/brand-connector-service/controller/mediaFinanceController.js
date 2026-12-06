@@ -10,6 +10,7 @@ const { sendSuccess } = require('../utils/response');
 const { handler, invalid, notFound, idOf } = require('../utils/handler');
 
 const { CURRENCIES, digitsOf } = require('../service/currencies');
+const payoutAccounts = require('./mediaPayoutAccountController');
 
 const currency = z.enum(CURRENCIES);
 /** "with at most 2 decimals", or "in whole numbers" for currencies such as JPY. */
@@ -136,8 +137,17 @@ exports.importRevenue = handler(async (req, res) => {
     return sendSuccess(req, res, { ...summary, imported: entries.length }, 201);
 });
 
-exports.batches = handler(async (req, res) =>
-    sendSuccess(req, res, await findPage(req, res, db.MediaPayoutBatch, { search: ['payment_reference'] })));
+// Each unpaid batch says which of its creators have no checked payout details, so nobody sends money blind.
+exports.batches = handler(async (req, res) => {
+    const rows = await findPage(req, res, db.MediaPayoutBatch, { search: ['payment_reference'] });
+    const open = rows.filter((b) => b.status !== 'paid' && b.status !== 'rejected').map((b) => b.id);
+    const earnings = open.length ? await db.MediaEarning.findAll({ where: { batch_id: open }, attributes: ['batch_id', 'creator_id'] }) : [];
+    const unchecked = new Map((await payoutAccounts.unchecked(earnings.map((e) => e.creator_id))).map((c) => [c.id, c]));
+    return sendSuccess(req, res, rows.map((b) => {
+        const ids = new Set(earnings.filter((e) => e.batch_id === b.id).map((e) => e.creator_id));
+        return { ...b.toJSON(), unchecked_creators: [...ids].filter((id) => unchecked.has(id)).map((id) => unchecked.get(id)) };
+    }));
+});
 
 // Platform entries are referenced "YYYY-MM:channel". For each month, compares what the reports say
 // with what actually arrived.
@@ -240,7 +250,7 @@ exports.prepareBatch = handler(async (req, res) => {
         const created = await db.MediaPayoutBatch.create({ currency: data.currency, total_minor: total, prepared_by: String(req.auth.userId) }, { transaction: t });
         await db.MediaEarning.update({ batch_id: created.id }, { where: { id: included.map((r) => r.id) }, transaction: t });
         await audit.record(req, { action: 'payout.prepared', targetType: 'payout', targetId: created.id, after: { total_minor: total, currency: data.currency } }, t);
-        return created;
+        return { ...created.toJSON(), unchecked_creators: await payoutAccounts.unchecked(included.map((r) => r.creator_id), t) };
     });
     return sendSuccess(req, res, batch, 201);
 });

@@ -10,6 +10,7 @@ import { DocumentUpload } from '@/components/media/DocumentUpload';
 import { TermsBanner } from '@/components/media/TermsBanner';
 import { LANGUAGES, PAYOUT_CURRENCIES, countryOptions, currencyLabel, guessLanguage, guessTimeZone, languageLabel, timeZones } from '@/components/media/locale';
 import { Agreements, Assets, Cases, Channels, Earnings } from './Business';
+import { PayoutDetails } from './PayoutDetails';
 import { Academy, Referrals } from './Growth';
 import { Home } from './Home';
 import { Invitations } from './Invitations';
@@ -202,7 +203,7 @@ export default function StudioPage() {
           {profile && tab === 'channels' && (<><Channels /><YouTubeConnect /></>)}
           {profile && tab === 'invitations' && <Invitations />}
           {profile && tab === 'schedule' && <Schedule />}
-          {profile && tab === 'earnings' && <Earnings timeZone={profile.timezone} />}
+          {profile && tab === 'earnings' && (<><Earnings timeZone={profile.timezone} /><PayoutDetails /></>)}
           {profile && tab === 'agreements' && <Agreements />}
           {profile && tab === 'rights' && (<><Cases /><Assets /></>)}
           {profile && tab === 'documents' && <DocumentUpload kinds={['identity', 'ownership']} />}

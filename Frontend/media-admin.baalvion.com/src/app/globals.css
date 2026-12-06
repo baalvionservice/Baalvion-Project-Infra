@@ -491,3 +491,11 @@ p.login { color: #fff; }
   .guide-group li { grid-template-columns: 1fr; gap: .15rem; }
   .crumbabout { display: none; }
 }
+
+/* Payout details shown after an audited reveal */
+.reveal { margin-top: 8px; padding: 8px 10px; border: 1px dashed var(--border-strong); border-radius: 8px; }
+.reveal dl { margin: 0 0 4px; display: grid; gap: 4px; }
+.reveal dl div { display: flex; gap: 10px; align-items: baseline; }
+.reveal dt { min-width: 110px; color: var(--text-3); font-size: 12px; }
+.reveal dd { margin: 0; }
+.reveal code { user-select: all; }

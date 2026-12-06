@@ -3,7 +3,7 @@ import type { Me, Row } from './api';
 
 export type View =
   | 'home' | 'overview' | 'production' | 'schedule' | 'research' | 'platform' | 'ourchannels' | 'inbox' | 'creators' | 'brands' | 'briefs' | 'support' | 'outbox' | 'contracts' | 'rights' | 'network'
-  | 'finance' | 'reports' | 'documents' | 'security' | 'privacy' | 'referrals' | 'retention' | 'team' | 'audit' | 'regions' | 'announcements' | 'guide';
+  | 'finance' | 'reports' | 'documents' | 'security' | 'privacy' | 'referrals' | 'retention' | 'team' | 'audit' | 'regions' | 'announcements' | 'guide' | 'payoutaccounts';
 
 /** A record to open when a screen is reached from search. */
 export interface Focus {
@@ -43,6 +43,7 @@ export const SCREENS: Screen[] = [
   { view: 'brands', label: 'Brands', icon: 'building', group: 'Brands', about: 'Companies that want to work with our creators: check and verify them.', keywords: ['sponsors', 'advertisers', 'companies', 'clients', 'verify'], show: needs('brand.read') },
   { view: 'briefs', label: 'Campaign briefs', icon: 'megaphone', group: 'Brands', about: "Brands' campaign requests: approve them and invite the right creators.", keywords: ['campaign', 'sponsorship', 'deal', 'promotion', 'brand deal'], show: needs('brief.read') },
   { view: 'finance', label: 'Revenue and payouts', icon: 'wallet', group: 'Money and rights', about: 'Money received from platforms and brands, each creator\'s share, and paying creators.', keywords: ['money', 'pay', 'payment', 'earnings', 'income', 'salary', 'payout', 'adsense', 'revenue share', 'invoice', 'currency'], show: needs('finance.read') },
+  { view: 'payoutaccounts', label: 'Payout details', icon: 'lock', group: 'Money and rights', about: "Each creator's bank, UPI or PayPal details: check them before paying. Shown masked.", keywords: ['bank', 'bank account', 'upi', 'paypal', 'ifsc', 'swift', 'iban', 'pan', 'tax id', 'kyc', 'account number'], show: needs('finance.read') },
   { view: 'rights', label: 'Rights and claims', icon: 'shield', group: 'Money and rights', about: 'Copyright: content owned by creators, and claims or strikes being handled.', keywords: ['copyright', 'claim', 'strike', 'content id', 'takedown', 'dmca'], show: needs('rights.read') },
   { view: 'support', label: 'Support desk', icon: 'support', group: 'Operations', about: 'Questions and problems from creators and brands: reply and close them.', keywords: ['help desk', 'tickets', 'complaints', 'questions', 'reply'], show: needs('ticket.read') },
   { view: 'documents', label: 'Documents', icon: 'folder', group: 'Operations', about: 'Files people uploaded (ID, tax forms, screenshots), checked for viruses.', keywords: ['files', 'uploads', 'kyc', 'id proof', 'tax', 'pan', 'gst'], show: needs('documents.read') },
@@ -69,6 +70,7 @@ export const TASKS: Task[] = [
   { label: 'Find a creator', view: 'creators', how: 'Creators: type a name, email or channel, or filter by country and team.', keywords: ['search creator', 'look up'] },
   { label: 'Add a staff member', view: 'team', how: 'Team and roles: add their account and choose a role. They must set up two-factor sign-in.', keywords: ['add employee', 'give access', 'new user', 'invite staff'] },
   { label: 'Pay creators', view: 'finance', how: 'Revenue and payouts: record money received, then prepare a payout batch per currency.', keywords: ['payment', 'send money', 'payout', 'salary'] },
+  { label: "Check a creator's bank details", view: 'payoutaccounts', how: 'Payout details: show the full details (the reason is logged), compare with their documents, then mark checked or send back.', keywords: ['verify bank', 'upi', 'account number', 'ifsc'] },
   { label: 'Record money received', view: 'finance', how: 'Revenue and payouts: add what a platform or brand paid, in its currency.', keywords: ['income', 'adsense', 'revenue'] },
   { label: 'Send a message to creators', view: 'announcements', how: 'Announcements: write it, check the audience, and ask a second person to approve it.', keywords: ['email all', 'broadcast', 'notify'] },
   { label: 'Make a contract', view: 'contracts', how: 'Contracts: New contract, choose the creator, paste the approved wording, save and send.', keywords: ['agreement', 'sign'] },
