@@ -101,3 +101,18 @@ test('live checks: rejected, unreachable, missing and wrong-answer cases fail ho
     const good = await liveCheck('dataforseo', { secrets: { login: 'l', password: 'p' }, config: {} }, httpStub({ ok: true, status: 200, body: { status_code: 20000, tasks: [{ result: [{ money: { balance: 12.5 } }] }] } }));
     assert.deepEqual(good, { ok: true, message: 'Login accepted; balance 12.50 USD' });
 });
+
+const { presenceCheck, nextStatus } = require('../service/integrationService');
+
+test('a failed test never takes a working key away', () => {
+    assert.equal(nextStatus('configured', false), 'configured');
+    assert.equal(nextStatus('error', true), 'configured');
+    assert.equal(nextStatus('unconfigured', false), 'unconfigured');
+});
+
+test('presence check: known providers need their fields, an unknown one just needs a key', () => {
+    assert.equal(presenceCheck('razorpay', { keyId: 'a' }, {}).message, 'Missing: keySecret');
+    assert.equal(presenceCheck('razorpay', { keyId: 'a', keySecret: 'b' }, {}).ok, true);
+    assert.equal(presenceCheck('resend', { apiKey: 'x' }, {}).ok, true);
+    assert.equal(presenceCheck('resend', {}, {}).ok, false);
+});
