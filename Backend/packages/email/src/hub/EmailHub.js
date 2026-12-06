@@ -76,11 +76,15 @@ const DEFAULT_EVENTS = {
  * Short fingerprint for duplicate detection (NOT a security hash, nothing here is a credential).
  * Four independent 53-bit mixes of the text, so two different emails never share a key in practice.
  */
-function fingerprint(text) {
+function fingerprint(input) {
+    // Bounded: only the first 8192 characters are mixed in, plus the full length.
+    const full = String(input);
+    const text = `${full.length}:${full.slice(0, 8192)}`;
+    const limit = Math.min(text.length, 8200);
     const out = [];
     for (let seed = 0; seed < 4; seed++) {
         let h1 = 0xdeadbeef ^ seed; let h2 = 0x41c6ce57 ^ seed;
-        for (let i = 0; i < text.length; i++) {
+        for (let i = 0; i < limit; i++) {
             const ch = text.charCodeAt(i);
             h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677);
         }
