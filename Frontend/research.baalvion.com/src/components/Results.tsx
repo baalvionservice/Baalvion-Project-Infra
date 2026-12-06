@@ -12,6 +12,7 @@ import { SaveButton } from './Account';
 // One fixed zone and language: the server and the visitor's browser must print the same text.
 const checkedAt = (iso: string) => `${new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} UTC`;
 
+const VERDICT = { enter: ['Enter now', 'good'], wait: ['Wait', 'warn'], avoid: ['Avoid', 'bad'], unclear: ['Not enough to judge', ''] } as const;
 const OPENING = { good: ['Good opening', 'good'], possible: ['Possible opening', 'warn'], hard: ['Hard to break into', 'bad'] } as const;
 const RING = { good: 'var(--good)', possible: 'var(--warn)', hard: 'var(--bad)' } as const;
 
@@ -34,6 +35,8 @@ export function ResultView({ r, as: Heading = 'h1', sample = false, actions }: {
   const [label, tone] = OPENING[r.opening];
   const hashtags = [...new Set(r.tags.map((t) => t.tag.replace(/\s+/g, '')))].slice(0, 10).map((t) => `#${t}`).join(' ');
   const country = countryByCode(r.region)?.name ?? r.region;
+  const usual = r.ranking.some((v) => v.times_usual !== undefined);
+  const perHour = r.ranking.some((v) => v.views_per_hour !== undefined);
   return (
     <article>
       <div className="result-head">
@@ -60,11 +63,23 @@ export function ResultView({ r, as: Heading = 'h1', sample = false, actions }: {
         <div className="tile"><small>Posted last 30 days</small><b>{r.fresh_share}%</b></div>
       </div>
 
+      {r.verdict && (
+        <section aria-labelledby="verdict-h" style={{ marginTop: 26 }}>
+          <h2 id="verdict-h" className="h4" style={{ marginTop: 0 }}>Verdict: <span className={`pill ${VERDICT[r.verdict.verdict][1]}`}>{VERDICT[r.verdict.verdict][0]}</span></h2>
+          <ul style={{ marginTop: 12, display: 'grid', gap: 8 }}>
+            {r.verdict.checks.map((c) => (
+              <li key={c.id}><span className={`pill ${c.ok ? 'good' : 'warn'}`}>{c.ok ? 'Pass' : 'Not yet'}</span> <b>{c.title}</b><span className="note" style={{ display: 'block', marginTop: 2 }}>{c.detail}</span></li>
+            ))}
+          </ul>
+          <p className="note" style={{ marginTop: 10 }}>Enter now needs all six to pass. {r.verdict.note}</p>
+        </section>
+      )}
+
       <h2 className="h4">What ranks, in the order YouTube showed it</h2>
       {r.ranking.length === 0 ? <p className="note">YouTube returned no videos for this keyword in this country.</p> : (
         <div className="table-wrap">
           <table>
-            <thead><tr><th>#</th><th>Video</th><th>Channel</th><th className="num">Subscribers</th><th className="num">Views</th><th className="num">Views vs channel size</th></tr></thead>
+            <thead><tr><th>#</th><th>Video</th><th>Channel</th><th className="num">Subscribers</th><th className="num">Views</th><th className="num">Views vs channel size</th>{usual && <th className="num">Vs its usual views</th>}{perHour && <th className="num">Views an hour</th>}</tr></thead>
             <tbody>
               {r.ranking.map((v) => (
                 <tr key={v.id}>
@@ -74,6 +89,8 @@ export function ResultView({ r, as: Heading = 'h1', sample = false, actions }: {
                   <td className="num">{short(v.subs)}</td>
                   <td className="num">{short(v.views)}</td>
                   <td className="num">{v.times_channel_size ? `${v.times_channel_size}×` : '—'}</td>
+                  {usual && <td className="num" title={v.usual_from ? `The median of ${v.usual_from} other recent uploads of the same kind` : undefined}>{v.times_usual ? `${v.times_usual}×` : '—'}</td>}
+                  {perHour && <td className="num">{v.views_per_hour === undefined ? '—' : short(v.views_per_hour)}</td>}
                 </tr>
               ))}
             </tbody>

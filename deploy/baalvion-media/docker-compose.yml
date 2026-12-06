@@ -50,6 +50,8 @@ services:
       RESEARCH_DAILY_QUOTA: ${RESEARCH_DAILY_QUOTA:-10000}
       RESEARCH_PUBLIC_DAILY_QUOTA: ${RESEARCH_PUBLIC_DAILY_QUOTA:-6000}
       # Searches are a separate YouTube allowance (100 a day unless Google has granted more).
+      # Compare each top result with its own channel's usual views (about 2 extra YouTube units per channel). Set to off to skip.
+      RESEARCH_BASELINE: ${RESEARCH_BASELINE:-on}
       RESEARCH_DAILY_SEARCHES: ${RESEARCH_DAILY_SEARCHES:-100}
       RESEARCH_PUBLIC_DAILY_SEARCHES: ${RESEARCH_PUBLIC_DAILY_SEARCHES:-60}
       # AI features. The key is normally saved in the admin panel (Integrations & Keys); this setting is the other way in.
