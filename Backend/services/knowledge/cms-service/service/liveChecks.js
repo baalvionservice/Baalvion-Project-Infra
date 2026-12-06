@@ -7,7 +7,7 @@
  * Providers without an entry here (payments and the rest) are only checked for presence, and the
  * console says so honestly ("not live-verified").
  */
-const CHECKS = {
+const CHECKS = new Map(Object.entries({
     openai: ({ secrets }) => ({ url: 'https://api.openai.com/v1/models', headers: { Authorization: `Bearer ${secrets.apiKey}` }, need: ['apiKey'], okText: (b) => `Key accepted; ${(b && b.data && b.data.length) || 0} models visible` }),
     anthropic: ({ secrets }) => ({ url: 'https://api.anthropic.com/v1/models', headers: { 'x-api-key': secrets.apiKey, 'anthropic-version': '2023-06-01' }, need: ['apiKey'], okText: (b) => `Key accepted; ${(b && b.data && b.data.length) || 0} models visible` }),
     fal: ({ secrets }) => ({ url: 'https://api.fal.ai/v1/models/pricing?endpoint_id=fal-ai%2Fflux%2Fschnell', headers: { Authorization: `Key ${secrets.apiKey}` }, need: ['apiKey'], okText: () => 'Key accepted by fal.ai' }),
@@ -19,9 +19,9 @@ const CHECKS = {
         okText: (b) => { const m = b && b.tasks && b.tasks[0] && b.tasks[0].result && b.tasks[0].result[0] && b.tasks[0].result[0].money; return m && typeof m.balance === 'number' ? `Login accepted; balance ${m.balance.toFixed(2)} USD` : 'Login accepted'; },
         extraOk: (b) => b && b.status_code === 20000,
     }),
-};
+}));
 
-const hasLiveCheck = (provider) => Object.prototype.hasOwnProperty.call(CHECKS, provider);
+const hasLiveCheck = (provider) => CHECKS.has(provider);
 
 /**
  * @param {string} provider
@@ -31,7 +31,8 @@ const hasLiveCheck = (provider) => Object.prototype.hasOwnProperty.call(CHECKS, 
  */
 async function liveCheck(provider, { secrets, config = {} }, http) {
     if (!hasLiveCheck(provider)) return null;
-    const spec = CHECKS[provider]({ secrets, config });
+    const build = CHECKS.get(provider);
+    const spec = build({ secrets, config });
     const missing = spec.need.filter((k) => !secrets[k]);
     if (missing.length) return { ok: false, message: `Missing: ${missing.join(', ')}` };
     try {
@@ -45,4 +46,4 @@ async function liveCheck(provider, { secrets, config = {} }, http) {
     }
 }
 
-module.exports = { liveCheck, hasLiveCheck, LIVE_PROVIDERS: Object.keys(CHECKS).concat('gemini') };
+module.exports = { liveCheck, hasLiveCheck, LIVE_PROVIDERS: [...CHECKS.keys(), 'gemini'] };
