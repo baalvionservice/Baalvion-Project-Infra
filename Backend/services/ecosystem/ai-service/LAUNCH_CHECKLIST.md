@@ -16,12 +16,12 @@ server's environment file.
 | 3 | Razorpay webhook secret | PENDING |
 | 4 | Connect plans (Admin → Plans → Create in Razorpay) | PENDING |
 | 5 | File storage (Cloudflare R2) | PENDING |
-| 6 | GSTIN and GST-inclusive or exclusive prices | PENDING |
+| 6 | GSTIN and GST-inclusive or exclusive prices | Prices include GST (invoices split it out). GSTIN supplied; to take effect it must be set on the server as `SELLER_GSTIN` |
 | 7 | Support email address | PENDING |
 | 8 | Collecting legal entity | PENDING |
 | 9 | Lawyer review of Privacy and Terms, refund policy | PENDING |
-| 10 | Monthly credits per plan | PENDING |
-| 11 | Credit pack prices | PENDING |
+| 10 | Monthly credits per plan | Revised in migration 027 (free 10, Creator 330, Pro 990, Business 3,300); live only after that migration is deployed |
+| 11 | Credit pack prices | Prices unchanged; pack credits revised in migration 027 (195, 660, 1,790) |
 | 12 | Kling video model: launch or not | PENDING |
 | 13 | PayPal account and keys, dollar pack prices, accountant's view on dollar invoices | WAITING ON OWNER |
 | 14 | Google OAuth client and keys ([KEYS.md](KEYS.md)); review of the sign-in code change | WAITING ON OWNER |

@@ -3,9 +3,21 @@ const db = require('../db/pool');
 const store = require('../registry/store');
 const providers = require('../service/providers');
 
+// The suites were written against fixed allotments. Pinning them here keeps every test independent of
+// the figures the shipped defaults happen to carry; credit_allotments.test.js checks those figures.
+async function pinAllotments() {
+    for (const [code, credits] of [['free', 30], ['creator', 600], ['pro', 2000], ['business', 7000]]) {
+        await db.query('UPDATE plans SET monthly_credits = $2 WHERE code = $1', [code, credits]);
+    }
+    for (const [code, credits] of [['pack_500', 500], ['pack_2000', 2000], ['pack_6000', 6000]]) {
+        await db.query('UPDATE credit_packs SET credits = $2 WHERE code = $1', [code, credits]);
+    }
+}
+
 async function resetSchema() {
     await db.pool.query(`DROP SCHEMA IF EXISTS ${db.schema} CASCADE`);
     await require('../migrate').up({ quiet: true });
+    await pinAllotments();
     store.invalidate();
     providers.invalidate();
 }
