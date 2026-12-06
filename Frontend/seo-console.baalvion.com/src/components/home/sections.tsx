@@ -111,7 +111,7 @@ export function Tools() {
   );
 }
 
-const FAQ = [
+const FAQ: [string, string][] = [
   ['Is the free check really free?', 'Yes. You do not need an account. It reads one page and the site’s robots.txt file, and you can check ten times a day.'],
   ['Will this make my website rank higher?', 'Nobody can promise that, and we do not. We find problems, show how to fix them, and later show what changed. Search engines decide the rest.'],
   ['What do you read on my website?', 'The free check reads one page and robots.txt. A whole-site audit reads up to the number of pages your plan allows, and only for websites you have shown are yours with a DNS record.'],
@@ -120,10 +120,10 @@ const FAQ = [
   ['Can an agency use it with clients?', 'Yes. Agencies can show the check on their own website, receive enquiries from people who agree to be contacted, send reports under their own name, and give clients a login for chosen websites.'],
   ['Do plans renew automatically?', 'No. You pay in advance for a month or a year. A week before it ends you get a reminder, and nothing is deleted if you stop.'],
 ];
-export function Faq() {
+export function Faq({ items = FAQ }: { items?: readonly (readonly [string, string])[] }) {
   return (
     <div className="mx-auto mt-10 max-w-3xl divide-y divide-line rounded-2xl border border-line bg-white">
-      {FAQ.map(([q, a]) => (
+      {items.map(([q, a]) => (
         <details key={q} className="group px-6 py-5">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-semibold text-ink">{q}<span aria-hidden="true" className="text-[22px] leading-none text-accent group-open:rotate-45">+</span></summary>
           <p className="mt-3 text-body">{a}</p>
