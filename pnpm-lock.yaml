@@ -2045,6 +2045,9 @@ importers:
       '@baalvion/auth-node':
         specifier: workspace:*
         version: link:../../../packages/auth-node
+      '@baalvion/email':
+        specifier: workspace:*
+        version: link:../../../packages/email
       '@baalvion/events':
         specifier: workspace:*
         version: link:../../../packages/events
