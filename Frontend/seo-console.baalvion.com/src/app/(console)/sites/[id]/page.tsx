@@ -3,6 +3,7 @@
 import { cx } from '@baalvion/design';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
+import { ActionPlan } from '@/components/actionPlan';
 import { DataTable } from '@/components/dataTable';
 import { Loading } from '@/components/gate';
 import { IssueList } from '@/components/issueList';
@@ -19,7 +20,7 @@ import { date } from '@/lib/text';
 import type { Audit, Overview, Site } from '@/lib/types';
 import { useAction, useLoad } from '@/lib/useLoad';
 
-const TABS = { overview: 'Overview', issues: 'Issues', keywords: 'Keywords', backlinks: 'Backlinks', competitors: 'Competitors', pages: 'Pages', links: 'Link ideas', audits: 'Audits', search: 'Search', traffic: 'Traffic', speed: 'Speed', settings: 'Settings' } as const;
+const TABS = { overview: 'Overview', plan: 'Action plan', issues: 'Issues', keywords: 'Keywords', backlinks: 'Backlinks', competitors: 'Competitors', pages: 'Pages', links: 'Link ideas', audits: 'Audits', search: 'Search', traffic: 'Traffic', speed: 'Speed', settings: 'Settings' } as const;
 type Tab = keyof typeof TABS;
 
 export default function SitePage() {
@@ -78,6 +79,7 @@ export default function SitePage() {
         </div>
         {/* Keyed on the finished audit so the list reloads when a run ends. */}
         {tab === 'overview' && (overview.data ? <SiteOverview data={overview.data} onCheck={(c) => { setCheck(c); setTab('issues'); }} /> : <Loading />)}
+        {tab === 'plan' && <ActionPlan key={`${waiting ? 'waiting' : latest?.id}`} siteId={id} />}
         {tab === 'issues' && <IssueList key={`${waiting ? 'waiting' : latest?.id}-${check}`} siteId={id} checkId={check || undefined} onClearCheck={() => setCheck('')} />}
         {tab === 'keywords' && <KeywordsView site={s} />}
         {(tab === 'backlinks' || tab === 'competitors') && <ResearchView key={tab} site={s} kind={tab} />}

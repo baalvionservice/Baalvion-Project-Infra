@@ -27,6 +27,7 @@ tests, not live.
 | 41 | Read-only API with keys, on paid plans | Built |
 | 40 | Client logins limited to chosen websites, reports only, monthly summary to clients | Built |
 | 39 | Ten help guides on the public website | Built |
+| 43 | Action plan from the owner's strategy screenshots (see STRATEGY-MAP.md): ranked fixes, approval, confirmation by audit, before and after | Built |
 | 37, 38, 42 | Customers' own Google and Bing, automatic renewal, more languages | Not started |
 
 ## Next

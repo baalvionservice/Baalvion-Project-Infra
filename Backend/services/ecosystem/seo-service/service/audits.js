@@ -7,6 +7,7 @@ const budget = require('./budget');
 const publicChecks = require('./publicChecks');
 const billing = require('./billing');
 const emails = require('./emails');
+const actions = require('./actions');
 const { conflict, notFound } = require('../utils/errors');
 
 const COLUMNS = `id, site_id AS "siteId", status, pages_checked AS "pagesChecked", clean_pages AS "cleanPages",
@@ -80,6 +81,8 @@ async function record(audit, result) {
              ON CONFLICT (site_id, kind) DO UPDATE SET data = EXCLUDED.data, fetched_at = now()`,
             [audit.siteId, JSON.stringify({ items: result.pages || [], statusCounts: result.statusCounts || {}, linkIdeas: result.linkIdeas || [] })],
         );
+        // An approved fix the audit no longer finds is marked confirmed.
+        await actions.confirm(db, audit, health, result.linkIdeas || []);
     });
 }
 

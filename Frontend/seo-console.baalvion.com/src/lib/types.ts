@@ -172,3 +172,10 @@ export interface ClientReport {
 export interface ApiKeys { included: boolean; items: { id: string; name: string; starts: string; createdAt: string; lastUsedAt: string | null }[] }
 
 export interface ClientSite { id: string; name: string; url: string; score: number | null; auditedAt: string | null }
+
+export interface PlanItem { checkId: string; severity: Severity; message: string; count: number; effort: 'easy' | 'medium' | 'hard'; arrivals: number | null; priority: number; examples: string[] }
+export interface PlanAction {
+  id: string; checkId: string; status: 'approved' | 'done' | 'verified' | 'dismissed'; approvedBy: string; approvedAt: string; doneAt: string | null; verifiedAt: string | null;
+  impact: { scoreBefore: number | null; scoreAfter: number | null; waitedDays: number; search: { clicksBefore: number; clicksAfter: number; impressionsBefore: number; impressionsAfter: number; days: number } | null } | null;
+}
+export interface Plan { proposals: PlanItem[]; actions: PlanAction[]; connected: boolean }

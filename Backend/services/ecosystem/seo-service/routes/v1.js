@@ -20,6 +20,7 @@ const customers = require('../service/customers');
 const emails = require('../service/emails');
 const apiKeys = require('../service/apiKeys');
 const clients = require('../service/clients');
+const actions = require('../service/actions');
 const googleAuth = require('../google/auth');
 const { forbidden } = require('../utils/errors');
 
@@ -38,6 +39,7 @@ router.param('invitationId', uuidParam('Invitation'));
 router.param('leadId', uuidParam('Enquiry'));
 router.param('orderId', uuidParam('Payment'));
 router.param('keyId', uuidParam('Key'));
+router.param('actionId', uuidParam('Action'));
 
 const everyone = allow('admin', 'member', 'viewer');
 const workers = allow('admin', 'member');
@@ -72,6 +74,8 @@ const schemas = {
         brandColor: z.union([z.literal(''), z.string().regex(/^#[0-9a-f]{6}$/, 'Use a colour such as #4f3fd6')]).optional(),
     }).strict(),
     paypalReturn: z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/) }).strict(),
+    approve: z.object({ checkId: z.string().regex(/^[a-z0-9-]{3,80}$/) }).strict(),
+    move: z.object({ status: z.enum(['done', 'dismissed']) }).strict(),
     key: z.object({ name: text(2, 60) }).strict(),
     mail: z.object({ alerts: z.boolean().optional(), monthly: z.boolean().optional() }).strict().refine((c) => Object.keys(c).length > 0, 'Nothing to change'),
     checkout: z.object({ plan: z.string().max(20), period: z.enum(['month', 'year']), provider: z.string().max(20) }).strict(),
@@ -140,6 +144,10 @@ router.get('/sites/:siteId/report', seesReport, handle(async (req) => {
 }));
 // The only things a client can reach: their websites and their reports.
 router.get('/client/sites', allow('client'), handle((req) => clients.sites(req.me.userId)));
+
+router.get('/sites/:siteId/plan', everyone, handle((req) => actions.plan(req.params.siteId)));
+router.post('/sites/:siteId/plan/approve', workers, smallBody, handle((req) => actions.approve(req.params.siteId, parse(schemas.approve, req.body).checkId, req.me.userId), 201));
+router.patch('/actions/:actionId', workers, smallBody, handle((req) => actions.move(req.params.actionId, parse(schemas.move, req.body).status)));
 
 router.get('/sites/:siteId/audits', everyone, handle((req) => audits.list(req.params.siteId)));
 router.post('/sites/:siteId/audits', workers, handle((req) => audits.request(req.params.siteId, req.me.userId), 202));
