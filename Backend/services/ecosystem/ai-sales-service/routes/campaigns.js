@@ -12,7 +12,14 @@ const create = z.object({
     agentId: uuid,
     lines: z.number().int().min(1).max(100),
     list: z.discriminatedUnion('kind', [
-        z.object({ kind: z.literal('file'), filename: z.string().trim().min(1).max(200), csv: z.string().min(1), projectId: uuid.nullable() }).strict(),
+        z.object({
+            kind: z.literal('file'), filename: z.string().trim().min(1).max(200), csv: z.string().min(1), projectId: uuid.nullable(),
+            // The business's word that everyone in the file agreed to be called, where, and on what day.
+            declaration: z.object({
+                source: z.string().trim().min(5).max(150),
+                date: z.string().regex(/^20\d{2}-\d{2}-\d{2}$/).refine((d) => !Number.isNaN(Date.parse(d)) && Date.parse(d) <= Date.now(), 'Not a real date, or in the future'),
+            }).strict().optional(),
+        }).strict(),
         z.object({ kind: z.literal('leads'), projectId: uuid.nullable() }).strict(),
         z.object({ kind: z.literal('source'), sourceId: uuid, projectId: uuid.nullable() }).strict(),
     ]),

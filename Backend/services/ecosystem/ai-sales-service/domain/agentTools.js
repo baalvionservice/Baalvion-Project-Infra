@@ -110,6 +110,18 @@ const TOOLS = {
         properties: { reason: text('Why a person is needed and what the buyer wants.'), name: text('The caller’s name.') },
         required: ['reason'],
     },
+    set_outcome: {
+        description: 'Record how this call ended, once, before it finishes. For call_back give the day and time the person asked to be rung.',
+        input: z.object({
+            outcome: z.enum(['interested', 'not_interested', 'call_back', 'wrong_person']),
+            callback_date: day.optional(), callback_time: time.optional(), note: z.string().trim().max(300).optional(),
+        }),
+        properties: {
+            outcome: text('interested if they want to go ahead or visit; not_interested if they said no; call_back if they asked to be rung at another time; wrong_person if this is not the person or the number is wrong.'),
+            callback_date: DAY, callback_time: TIME, note: text('One short line about what they said.'),
+        },
+        required: ['outcome'],
+    },
     stop_calling: {
         description: 'Put the number on this call on the do-not-contact list. Use as soon as the person asks not to be called.',
         input: z.object({}),
@@ -129,12 +141,14 @@ const SHARED = [
     '- Offer only times that check_free_times returned. Repeat the day, date and time before booking.',
     '- When book_appointment succeeds, the appointment is confirmed; this replaces any wording above about it being only a request.',
     '- Before booking, ask whether they may be called if the time has to change.',
+    '- Before the call ends, use set_outcome once: interested, not_interested, call_back (ask for the day and time) or wrong_person. If they ask not to be called again, use stop_calling as well.',
     '- You cannot transfer this call. If someone must speak to a person, use take_message and say that someone will call back. In an emergency, tell them to ring the local emergency number or go to the nearest hospital now, then take an urgent message.',
 ];
 
 const SECTOR = {
     real_estate: [
         '- Quote a home, a price or availability only from find_homes or the project information. Never discount, negotiate or estimate.',
+        '- If the buyer is interested, ask which day suits them for a site visit and book it. If they cannot say, ask when to ring again.',
         '- Save what the buyer tells you with save_buyer_needs as you learn it. A site visit is book_appointment.',
         '- Use hand_to_sales for price discussions, questions outside what is written, a buyer ready to book, an annoyed caller, or an answer you have had to ask for twice. Say a salesperson will contact them; do not promise when.',
     ],

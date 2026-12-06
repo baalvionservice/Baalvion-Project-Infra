@@ -33,6 +33,7 @@ function NewCampaign({ agents, projects, sources }: { agents: AgentSummary[]; pr
         const file = form.get('file') as File;
         if (file.size > MAX_BYTES) throw new ApiFailure('The file is larger than 2 MB.', 400);
         list = { ...list, filename: file.name, csv: await readCsv(file) };
+        if (form.get('declare') === 'on') list = { ...list, declaration: { source: String(form.get('declareSource')).trim(), date: String(form.get('declareDate')) } };
       }
       const made = await api<{ id: string }>(`${base}/campaigns`, {
         method: 'POST', body: { name: String(form.get('name')).trim(), agentId: form.get('agentId'), lines: Number(form.get('lines')), list },
@@ -74,10 +75,23 @@ function NewCampaign({ agents, projects, sources }: { agents: AgentSummary[]; pr
           <div>
             <Field label="List file (CSV)"><input type="file" name="file" accept=".csv,text/csv" required className="control py-2" /></Field>
             <p className="mt-1 text-[12.5px] text-muted">
-              Columns: name, phone, consent_voice, consent_date, consent_source. Without the last three, a person is not rung.{' '}
+              Columns: name and phone, and for each person consent_voice (yes), consent_date and consent_source. A person without agreement on record is not rung, unless you declare it below.{' '}
               <button type="button" className="link" onClick={() => download('campaign-list.csv', toCsv(SAMPLE))}>Download a blank example</button>
             </p>
           </div>
+        )}
+        {kind === 'file' && (
+          <fieldset className="space-y-3 rounded-md border border-line p-4 sm:col-span-2">
+            <legend className="px-1 text-[13px] font-medium text-ink">My file has only names and numbers</legend>
+            <label className="flex items-start gap-3">
+              <input type="checkbox" name="declare" className="mt-1 h-4 w-4 accent-[rgb(var(--accent))]" />
+              <span>I confirm that everyone in this file agreed to be called about this offer, and that I can show proof if asked. I understand this is recorded with my business name.</span>
+            </label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Where did they agree?" hint="For example: our website form, or a Facebook lead ad"><input name="declareSource" minLength={5} maxLength={150} className="control" /></Field>
+              <Field label="On what day?" hint="The day they agreed, or the day the leads came in"><input type="date" name="declareDate" max={new Date().toISOString().slice(0, 10)} className="control" /></Field>
+            </div>
+          </fieldset>
         )}
         {error && <div className="sm:col-span-2"><Notice tone="error">{error}</Notice></div>}
         <div className="sm:col-span-2"><Button type="submit" tone="primary" busy={busy}>Make the campaign</Button></div>
