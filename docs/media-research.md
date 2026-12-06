@@ -65,6 +65,12 @@ With `RESEARCH_BASELINE` on (the default in the compose file), each of the top 1
 - **Weekly heatmap**: when the winning videos of a search were published, by day and hour, long videos and Shorts kept apart. Under 8 winners it is not drawn. It describes the past and never predicts.
 - **30-day plan** (`POST /ai/plan30`, `GET /workspaces/:id/plan30`): the keyword, country, posts per week (1-7), kind and first day. The dates are fixed in code (`plan30Dates`), the AI only writes one idea for each date, and the plan is saved as ordinary planner items (status idea, five-step checklist, tags `plan30` and `plan30:<first day>`). It needs edit rights in the workspace and room under the plan's planner-item limit, both checked before any AI credit is spent. A short or duplicate answer is refused and not charged. Progress counts items marked Published in the planner; nothing is uploaded to YouTube.
 
+## Title and thumbnail analyzer, Shorts research and the long-form view
+
+- **Title and thumbnail** (`/analyzer`): the title checks (length, keyword position, capitals, repeated words, long words, marks) and the picture checks (size, shape, format, weight, brightness, contrast) run in the browser; the picture never leaves the device unless the person presses the AI button. `POST /ai/title-check` gives five ratings (clarity, curiosity, emotional appeal, readability, relevance), three rewrites, and, when a keyword is given, counts taken from a real search (median title length, share with a number, a question, the keyword). A missing rating or fewer than two rewrites is refused and not charged. Nothing predicts clicks.
+- **Shorts research** (`GET /public/research/shorts`, page `/shorts`): its own search with YouTube's under-4-minutes filter, kept to videos of 3 minutes or less, saved separately (kind `shorts`, 24 hours) and costing the same as a keyword search. It has no Opportunity Score, because that score is tuned on long videos. Under 10 Shorts no opening is claimed.
+- **Long-form research** (page `/long-form`): the keyword explorer's saved answer with every Shorts row and tile removed; no extra YouTube cost.
+
 ## Short clips
 The page /clips cuts clips in the browser. The video file is never uploaded and there is no server or provider setting for cutting.
 It records while the part plays, so a clip takes as long as it runs and the tab has to stay in front. The output is MP4 where the

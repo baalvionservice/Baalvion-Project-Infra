@@ -275,7 +275,7 @@ const intentOf = (phrase) => {
  * from the same videos: how many use it, their typical views, and how many are small-channel wins. A phrase must appear in at least
  * two videos, and fewer than three is marked thin. Nothing here is search volume.
  */
-const expandKeywords = (rows, q, limit = 30) => {
+const expandKeywords = (rows, q, limit = 30, isWin = isSmallWin) => {
     const asked = new Set(tokens(q));
     const hay = rows.map((r) => ` ${[r.title, ...(r.tags ?? [])].map((t) => tokens(t).join(' ')).join(' | ')} `);
     const found = new Set();
@@ -301,7 +301,7 @@ const expandKeywords = (rows, q, limit = 30) => {
         hay.forEach((h, i) => { if (h.includes(` ${phrase} `)) list.push(rows[i]); });
         if (list.length < 2) continue;
         const shorts = list.filter((v) => v.seconds <= SHORT_SECONDS).length;
-        const wins = list.filter(isSmallWin).length;
+        const wins = list.filter(isWin).length;
         const words = phrase.split(' ');
         const rate = wins / list.length;
         items.push({
@@ -373,6 +373,55 @@ const exploreKeyword = async (api, { q, region = 'US', language = 'en', days = 9
     };
 };
 
+// ---- Shorts research: a search for videos under four minutes, kept to real Shorts and judged on their own ----
+
+const SHORTS_MIN_SAMPLE = 10;
+const isShortWin = (r) => r.subs !== null && r.subs < SMALL_CHANNEL && r.views >= 10_000;
+
+/**
+ * Reads a set of Shorts on their own terms. There is no Opportunity Score here: that is tuned on long videos, and mixing the two would
+ * mislead. What is shown is counted straight from these videos. `enough` is false under 10 Shorts, and then no opening is claimed.
+ */
+const shortsReading = (rows, now = Date.now()) => {
+    const wins = rows.filter(isShortWin).length;
+    const enough = rows.length >= SHORTS_MIN_SAMPLE;
+    const perHour = rows.map((r) => r.views / Math.max(1, (now - Date.parse(r.published)) / 3_600_000));
+    return {
+        sample: rows.length, enough, small_wins: wins,
+        opening: enough ? opening(wins) : 'thin',
+        median_views: median(rows.map((r) => r.views)), median_seconds: median(rows.map((r) => r.seconds)),
+        median_views_per_hour: Math.round(median(perHour)),
+        fresh_share: rows.length ? Math.round((rows.filter((r) => r.fresh).length / rows.length) * 100) : 0,
+        big_channel_share: rows.length ? Math.round((rows.filter((r) => r.subs !== null && r.subs >= BIG_CHANNEL).length / rows.length) * 100) : 0,
+        note: enough
+            ? 'Counted from these Shorts only. A small-channel win is a Short from a channel under 100,000 subscribers with at least 10,000 views. This is not search volume and not a promise of views.'
+            : `Only ${rows.length} Shorts came back, which is too few to say whether there is an opening. Try a broader keyword.`,
+    };
+};
+
+/** One search (100 units) and 2 more: the search runs with YouTube's under-4-minutes filter, then only videos of 3 minutes or less are kept. */
+const exploreShorts = async (api, { q, region = 'US', language = 'en', days = 90, now = Date.now() }) => {
+    const found = (await api('search', {
+        part: 'snippet', type: 'video', q, maxResults: '50', videoDuration: 'short', publishedAfter: new Date(now - days * DAY).toISOString(), relevanceLanguage: language, regionCode: region,
+    })).items ?? [];
+    const ids = [...new Set(found.map((i) => i.id?.videoId).filter(Boolean))];
+    const videos = [];
+    for (const group of chunk(ids, 50)) videos.push(...((await api('videos', { part: 'snippet,statistics,contentDetails', id: group.join(',') })).items ?? []));
+    const byId = new Map(videos.map((v) => [v.id, v]));
+    const { subs } = await channelSubs(api, videos, false);
+    const rows = ids.filter((id) => byId.has(id)).map((id, i) => videoRow(byId.get(id), subs, now, i + 1)).filter((r) => r.seconds <= SHORT_SECONDS).map((r, i) => ({ ...r, rank: i + 1 }));
+    return {
+        mode: 'shorts', q, region, language, days, taken_at: new Date(now).toISOString(), results: rows.length,
+        reading: shortsReading(rows, now),
+        tags: tagUse(rows), related: relatedPhrases(rows, q), expansion: expandKeywords(rows, q, 30, isShortWin), heatmap: heatmapOf(rows, region),
+        ranking: rows.slice(0, 15).map(({ tags, hashtags, ...rest }) => ({
+            ...rest, times_channel_size: rest.subs ? Math.round((rest.views / Math.max(rest.subs, 1000)) * 10) / 10 : null,
+            views_per_hour: Math.round(rest.views / Math.max(1, (now - Date.parse(rest.published)) / 3_600_000)),
+        })),
+        note: 'A snapshot of Shorts that YouTube returned for this keyword: what viewers see differs by person, place and time.',
+    };
+};
+
 /** What is most watched right now in a country. 1 unit. */
 const trending = async (api, { region = 'US', category = '', now = Date.now() }) => {
     const data = await api('videos', { part: 'snippet,statistics,contentDetails', chart: 'mostPopular', regionCode: region, maxResults: '50', ...(category ? { videoCategoryId: category } : {}) });
@@ -385,4 +434,4 @@ const trending = async (api, { region = 'US', category = '', now = Date.now() })
     };
 };
 
-module.exports = { heatmapOf, expandKeywords, intentOf, breakdown, modesOf, verdictOf, baselines, REGION_OFFSET, relatedPhrases, tagUse, postingTimes, opportunityScore, exploreKeyword, trending };
+module.exports = { shortsReading, exploreShorts, heatmapOf, expandKeywords, intentOf, breakdown, modesOf, verdictOf, baselines, REGION_OFFSET, relatedPhrases, tagUse, postingTimes, opportunityScore, exploreKeyword, trending };

@@ -17,6 +17,7 @@ const limited = (max, message) => rateLimit({
 
 // Searches are cheap when saved, so they get a generous limit; joining a list is tight.
 router.get('/explore', limited(30, 'Too many searches, try again in a minute'), ctrl.explore);
+router.get('/shorts', limited(30, 'Too many searches, try again in a minute'), ctrl.shorts);
 router.get('/trending', limited(30, 'Too many requests, try again in a minute'), ctrl.trending);
 router.get('/outliers', limited(30, 'Too many requests, try again in a minute'), track.outliers);
 router.get('/proven', limited(30, 'Too many requests, try again in a minute'), track.proven);

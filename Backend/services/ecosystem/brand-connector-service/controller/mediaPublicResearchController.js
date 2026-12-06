@@ -15,7 +15,7 @@ const handler = (fn) => async (req, res, next) => {
     try { return await fn(req, res); } catch (err) { return next(err); }
 };
 
-const CACHE_HOURS = { keyword: 24, trending: 1 };
+const CACHE_HOURS = { keyword: 24, shorts: 24, trending: 1 };
 // Fresh (uncached) explorations one address may start, so one visitor cannot spend the day's public share.
 const FRESH_PER_HOUR = 6;
 const fresh = new Map();
@@ -101,6 +101,12 @@ exports.exploreKeywordFor = async ({ q, region, language, userId }) => obtain({
     run: (api) => explorer.exploreKeyword(api, { q: normalise(q), region, language }),
 });
 /** The saved keyword answer without ever spending YouTube units (used when saving). Null if none is saved. */
+/** Shorts research for a keyword: its own saved answers (kind "shorts"), the same limits as a keyword search. */
+exports.shorts = handler(async (req, res) => {
+    const { q, region, language } = parse(exploreSchema, req.query);
+    return answer(req, res, { kind: 'shorts', q: normalise(q), region, language, run: (api) => explorer.exploreShorts(api, { q: normalise(q), region, language }) });
+});
+
 exports.savedAnswerFor = async ({ q, region, language }) => {
     const kept = await db.MediaResearchExplore.findOne({
         where: { kind: 'keyword', q: normalise(q), region, language, explored_at: { [Op.gte]: new Date(Date.now() - CACHE_HOURS.keyword * 3_600_000) } }, order: [['explored_at', 'DESC']],
