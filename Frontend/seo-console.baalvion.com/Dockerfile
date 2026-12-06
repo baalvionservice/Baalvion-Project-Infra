@@ -42,6 +42,7 @@ RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
 WORKDIR /app
 COPY --from=builder --chown=nextjs:nodejs /app/Frontend/seo-console.baalvion.com/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/Frontend/seo-console.baalvion.com/.next/static ./Frontend/seo-console.baalvion.com/.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/Frontend/seo-console.baalvion.com/public ./Frontend/seo-console.baalvion.com/public
 USER nextjs
 EXPOSE 3125
 HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 \
