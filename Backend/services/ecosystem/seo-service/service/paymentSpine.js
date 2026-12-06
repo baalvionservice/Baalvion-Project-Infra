@@ -1,7 +1,7 @@
 'use strict';
 /** Reports confirmed payments to the cross-site panel in admin. Off unless PAYMENT_SPINE=true. */
 const SITE_ID = 'rankdesk';
-const RAILS = { razorpay: 'razorpay', payu: 'payu', cashfree: 'cashfree' };
+const RAILS = { razorpay: 'razorpay', payu: 'payu', cashfree: 'cashfree', paypal: 'paypal' };
 
 const isEnabled = () => process.env.PAYMENT_SPINE === 'true';
 

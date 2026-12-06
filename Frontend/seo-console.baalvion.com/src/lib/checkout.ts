@@ -6,7 +6,7 @@
  */
 export interface Started {
   orderId: string;
-  provider: 'razorpay' | 'payu' | 'cashfree';
+  provider: 'razorpay' | 'payu' | 'cashfree' | 'paypal';
   providerOrderId: string;
   amount: number;
   currency: string;
@@ -45,6 +45,13 @@ export async function pay(started: Started, returnUrl: string): Promise<Outcome>
       popup.on('payment.failed', () => reject(new Error('The payment did not go through.')));
       popup.open();
     });
+  }
+  if (started.provider === 'paypal') {
+    // Only PayPal's own address is followed, whatever the service says.
+    const approve = new URL(params.approveUrl ?? '');
+    if (approve.protocol !== 'https:' || !/(^|\.)paypal\.com$/.test(approve.hostname)) throw new Error('PayPal sent an unexpected address. Nothing was charged.');
+    window.location.assign(approve.href);
+    return 'leaving';
   }
   if (started.provider === 'payu') {
     const form = document.createElement('form');

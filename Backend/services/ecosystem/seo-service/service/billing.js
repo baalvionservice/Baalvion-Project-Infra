@@ -85,7 +85,8 @@ async function checkout({ plan, period, provider }, { userId, email }, fetcher =
             body: JSON.stringify({
                 provider: chosen.id, method: 'CARD', amount, currency: chosen.currency, orderRef: `rankdesk_${order.id}`,
                 customer: { email, firstname: email.split('@')[0].slice(0, 40) },
-                metadata: { fulfillTarget: 'rankdesk', orderId: order.id },
+                // PayPal sends the buyer away and back; the others ignore these.
+                metadata: { fulfillTarget: 'rankdesk', orderId: order.id, returnUrl: `${config.email.appUrl}/billing?paid=check&provider=${chosen.id}`, cancelUrl: `${config.email.appUrl}/billing` },
             }),
             signal: AbortSignal.timeout(20_000),
         });
@@ -98,6 +99,10 @@ async function checkout({ plan, period, provider }, { userId, email }, fetcher =
         await fail(`payment service answered ${response.status}`);
         throw unavailable('The payment could not be started. Nothing was charged.');
     }
+    if (chosen.id === 'paypal' && !config.email.appUrl) {
+        await fail('SEO_APP_URL is not set');
+        throw unavailable('PayPal needs the web address of this site to be set. Nothing was charged.');
+    }
     // A made-up order from a provider in test mode can never be paid, so say so instead.
     if (/mock/i.test(body.providerRef)) {
         await fail('provider in mock mode');
@@ -105,6 +110,33 @@ async function checkout({ plan, period, provider }, { userId, email }, fetcher =
     }
     await pool.query('UPDATE billing_orders SET provider_ref = $2, payment_id = $3 WHERE id = $1', [order.id, body.providerRef, body.id ? String(body.id) : null]);
     return { orderId: order.id, provider: chosen.id, providerOrderId: body.providerRef, amount, currency: chosen.currency, clientParams: body.clientParams || {} };
+}
+
+/**
+ * The buyer is back from PayPal. Ask the central service to capture the approved order; the plan
+ * itself still starts only when that service calls /fulfill. Safe to repeat.
+ */
+async function paypalReturn(providerOrderId, fetcher = fetch) {
+    const order = (await query(
+        "SELECT id FROM billing_orders WHERE provider = 'paypal' AND provider_ref = $1 AND status IN ('created', 'paid')", [String(providerOrderId).slice(0, 64)],
+    )).rows[0];
+    if (!order) throw badRequest('That payment is not one of this workspace’s.');
+    let response;
+    try {
+        response = await fetcher(`${config.billing.serviceUrl}/v1/gateway/payments/by-ref/paypal/${encodeURIComponent(providerOrderId)}/capture?site=${encodeURIComponent(config.billing.siteSlug)}`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-internal-secret': config.billing.secret, 'x-internal-service': 'seo-service' },
+            body: '{}',
+            signal: AbortSignal.timeout(40_000),
+        });
+    } catch {
+        throw unavailable('The payment service cannot be reached. If PayPal took the money, the plan will still start when it confirms.');
+    }
+    if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        throw unavailable(response.status === 409 && /not approved/i.test(String(body.message)) ? 'PayPal has not been approved yet.' : 'The payment could not be confirmed yet. If PayPal took the money, the plan will still start when it confirms.');
+    }
+    return { received: true };
 }
 
 const digest = (value) => createHash('sha256').update(String(value)).digest();
@@ -170,4 +202,4 @@ async function expire() {
     );
 }
 
-module.exports = { providers, plans, overview, checkout, fulfill, expire, secretMatches, termEnd };
+module.exports = { providers, plans, overview, checkout, paypalReturn, fulfill, expire, secretMatches, termEnd };

@@ -144,7 +144,7 @@ export interface Leads {
   items: { id: string; email: string; url: string; score: number; reportId: string | null; createdAt: string }[];
 }
 
-type Provider = 'razorpay' | 'payu' | 'cashfree';
+type Provider = 'razorpay' | 'payu' | 'cashfree' | 'paypal';
 export interface Billing {
   current: { plan: string; until: string | null };
   canBuy: boolean;

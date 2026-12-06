@@ -45,6 +45,22 @@ test('the price comes from our list and goes to the central payment service', as
     await expect(buy({}, paymentService('order_mock_abc'))).rejects.toThrow('not set up with real keys');
 });
 
+test('PayPal gets return addresses, is told apart, and only the workspace\'s own order can be captured', async () => {
+    config.email = { serviceUrl: '', appUrl: 'https://seo.example' };
+    config.billing.providers = ['razorpay', 'paypal'];
+    const started = await buy({ provider: 'paypal' });
+    expect(sent.body.provider).toBe('paypal');
+    expect(sent.body.metadata.returnUrl).toBe('https://seo.example/billing?paid=check&provider=paypal');
+    const calls = [];
+    const central = async (url) => { calls.push(url); return { ok: true, status: 200, json: async () => ({}) }; };
+    await expect(inWorkspace(b, () => billing.paypalReturn(started.providerOrderId, central))).rejects.toThrow('not one of this workspace');
+    await expect(inWorkspace(a, () => billing.paypalReturn('nobody', central))).rejects.toThrow('not one of this workspace');
+    await inWorkspace(a, () => billing.paypalReturn(started.providerOrderId, central));
+    expect(calls).toEqual([`${config.billing.serviceUrl}/v1/gateway/payments/by-ref/paypal/${started.providerOrderId}/capture?site=rankdesk`]);
+    await expect(inWorkspace(a, () => billing.paypalReturn(started.providerOrderId, async () => ({ ok: false, status: 409, json: async () => ({ message: 'The buyer has not approved this PayPal order yet' }) })))).rejects.toThrow('not been approved');
+    config.billing.providers = ['razorpay', 'cashfree'];
+});
+
 test('only a matching confirmation from the payment service starts the plan', async () => {
     const { orderId } = await buy({});
     await request(app).post('/v1/billing/fulfill').send({ metadata: { orderId } }).expect(401);

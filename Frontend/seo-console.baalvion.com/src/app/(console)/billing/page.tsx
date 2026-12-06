@@ -13,7 +13,7 @@ import type { Billing } from '@/lib/types';
 import { useAction, useLoad } from '@/lib/useLoad';
 
 const money = (minor: number, currency: string) => new Intl.NumberFormat('en', { style: 'currency', currency }).format(minor / 100);
-const NAMES = { razorpay: 'Razorpay', payu: 'PayU', cashfree: 'Cashfree' } as const;
+const NAMES = { razorpay: 'Razorpay', payu: 'PayU', cashfree: 'Cashfree', paypal: 'PayPal' } as const;
 
 export default function BillingPage() {
   const { isAdmin } = useMe();
@@ -22,10 +22,18 @@ export default function BillingPage() {
   const [period, setPeriod] = useState<'month' | 'year'>('month');
   const [provider, setProvider] = useState('');
   const [waiting, setWaiting] = useState(false);
+  const [returnError, setReturnError] = useState('');
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('paid')) setWaiting(true);
-  }, []);
+    const query = new URLSearchParams(window.location.search);
+    if (!query.get('paid')) return;
+    setWaiting(true);
+    // Back from PayPal: ask for the approved order to be captured. The plan starts when the payment service confirms.
+    const token = query.get('token');
+    if (query.get('provider') === 'paypal' && token) {
+      void api('/billing/paypal-return', { method: 'POST', body: { token } }).then(() => reload()).catch((e: Error) => setReturnError(e.message));
+    }
+  }, [reload]);
   // The confirmation arrives from the payment service a little after the buyer finishes.
   useEffect(() => {
     if (!waiting) return;
@@ -51,7 +59,7 @@ export default function BillingPage() {
         note={data.current.plan === 'free' ? 'You are on the Free plan.' : `Your ${data.plans.find((p) => p.key === data.current.plan)?.label} plan runs until ${date(data.current.until)}.`} />
       <div className="space-y-6">
         {waiting && <Notice>Waiting for the payment to be confirmed. This page updates by itself.</Notice>}
-        {action.error && <Notice tone="error">{action.error}</Notice>}
+        {(action.error || returnError) && <Notice tone="error">{action.error || returnError}</Notice>}
         {!data.canBuy && <Notice tone="warn">Plans cannot be bought here yet.</Notice>}
         <div className="flex flex-wrap items-center gap-3">
           {(['month', 'year'] as const).map((p) => (

@@ -5,7 +5,7 @@ tests, not live.
 
 | No. | Feature | State |
 |---|---|---|
-| 1 | PayPal in the central payment system | Not started |
+| 1 | PayPal in the central payment system | Built and tested against a stand-in PayPal; not tried with a real PayPal account |
 | 2 | A real payment test | Waits for keys |
 | 3 | Privacy, terms and refund pages | Drafted; owner and lawyer to approve |
 | 4 | Public website | Built |
@@ -29,4 +29,4 @@ tests, not live.
 
 ## Next
 
-1, 39, 40, and 10, 11, 15 once AI keys are given.
+39, 40, and 10, 11, 15 once AI keys are given.

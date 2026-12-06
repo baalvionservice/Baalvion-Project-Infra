@@ -38,6 +38,7 @@ Internal SEO console. Working name chosen 5 December 2026; trademark and domain 
 | Link suggestions and the answer checklist | Python tests; browser runs on a real site |
 | Reading script-built pages in the free check, with the browser cut off from the network | Hostile-page test; real run on a public script-built test page; browser run |
 | Read-only API with keys | Database tests; browser run through the public address |
+| PayPal in the central payment service, RankDesk's PayPal buying and return step, PayPal in the admin key vault | 9 PayPal tests and 2 service tests against a stand-in PayPal server; 47 Java tests in all; browser purchase 6 of 6 with stand-ins |
 | Audits in a separate process (`pnpm run worker`) | Written; not run on its own yet |
 | Docker images (built 5 December, before workspaces; rebuild before release) | Both built; backend migrated and answered, panel served the sign-in page |
 
@@ -49,8 +50,10 @@ Totals: 24 JavaScript and 3 Python tests without a database, 42 with one, and 2 
 - Nothing is deployed. Nothing is pushed.
 - Owner's decision, 6 December 2026: payments and support stay central. RankDesk is registered in
   `@baalvion/sites` (id `rankdesk`, proposed address seo.baalvion.com, not live).
-- PayPal is not in the central payment-service, so it is not offered. No automatic renewal.
+- PayPal is now in the central payment-service (written 6 December 2026, never run against PayPal itself).
+  It cannot charge Indian rupees. No automatic renewal.
 - A refund made directly in the payment panel does not remove the plan; use the Customers screen.
+- PayPal takes US dollars and 23 other currencies, not rupees; with only PayPal on, nothing can be sold in rupees.
 - Paid plans do not yet include search-volume, backlink or AI lookups: their cost is not measured.
 - Sign-up emails: deploy auth-service and notification-service and set `FRONTEND_URL_RANKDESK`.
 - No search volume, traffic estimate, ranking keywords or backlinks for other people's sites without a
@@ -102,7 +105,10 @@ auth-service. The admin login is in `admin-login.txt` beside the script; optiona
     `SEO_PAYMENT_PROVIDERS`, and `SEO_USD_INR_RATE` for rupee-only providers. Rebuild payment-service
     and set `app.billing.rankdesk-fulfill-url` if the container is not `app-seo`. Add payment keys for
     site `rankdesk` (or rely on the global ones) and the provider webhooks. Confirm each account may
-    charge US dollars. Rebuild `@baalvion/sites` wherever the payments panel runs, and set
+    charge US dollars. For PayPal: put the client id, secret and webhook id in the admin key vault
+    (site `rankdesk`), add a webhook to `/v1/gateway/webhooks/paypal?site=rankdesk` for the PayPal
+    capture events, apply `003_pcl_rail_paypal.sql`, and try the PayPal sandbox first (vault Mode `live`,
+    Base URL `https://api-m.sandbox.paypal.com`). Rebuild `@baalvion/sites` wherever the payments panel runs, and set
     `PAYMENT_SPINE=true` after `pnpm run migrate:payments`. Make one small real purchase and refund it.
 11. Support: in admin, enable the desk for RankDesk and set its support email; build the panel with
     `NEXT_PUBLIC_SUPPORT_WIDGET_URL` pointing at the live widget.js.

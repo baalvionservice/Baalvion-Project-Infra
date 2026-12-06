@@ -69,6 +69,7 @@ const schemas = {
         brandName: z.union([z.literal(''), text(2, 80)]).optional(),
         brandColor: z.union([z.literal(''), z.string().regex(/^#[0-9a-f]{6}$/, 'Use a colour such as #4f3fd6')]).optional(),
     }).strict(),
+    paypalReturn: z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/) }).strict(),
     key: z.object({ name: text(2, 60) }).strict(),
     mail: z.object({ alerts: z.boolean().optional(), monthly: z.boolean().optional() }).strict().refine((c) => Object.keys(c).length > 0, 'Nothing to change'),
     checkout: z.object({ plan: z.string().max(20), period: z.enum(['month', 'year']), provider: z.string().max(20) }).strict(),
@@ -100,6 +101,8 @@ router.get('/google', admins, company, handle(() => googleAuth.status()));
 const buying = rateLimit({ windowMs: 60_000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false, keyGenerator: (req) => `buy:${req.me.userId}` });
 router.get('/me/emails', everyone, handle(async (req) => ({ ...(await emails.preferences(req.me.userId)), sending: emails.ready() })));
 router.patch('/me/emails', everyone, smallBody, handle(async (req) => ({ ...(await emails.choose(req.me.userId, parse(schemas.mail, req.body))), sending: emails.ready() })));
+
+router.post('/billing/paypal-return', admins, buying, smallBody, handle((req) => billing.paypalReturn(parse(schemas.paypalReturn, req.body).token), 200));
 
 router.get('/api-keys', admins, handle(() => apiKeys.list()));
 router.post('/api-keys', admins, smallBody, handle((req) => apiKeys.create(parse(schemas.key, req.body).name, req.me.userId), 201));

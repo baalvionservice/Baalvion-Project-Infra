@@ -66,7 +66,7 @@ module.exports = {
         serviceUrl: process.env.PAYMENT_SERVICE_URL || 'http://app-payments:3015',
         siteSlug: process.env.PAYMENT_SITE_SLUG || 'rankdesk',
         secret: process.env.INTERNAL_SERVICE_SECRET || '',
-        providers: parseList(process.env.SEO_PAYMENT_PROVIDERS, []).filter((p) => ['razorpay', 'payu', 'cashfree'].includes(p)),
+        providers: parseList(process.env.SEO_PAYMENT_PROVIDERS, []).filter((p) => ['razorpay', 'payu', 'cashfree', 'paypal'].includes(p)),
         // Providers that may only charge rupees, and the rate used for them. No rate, not offered.
         inrProviders: parseList(process.env.SEO_INR_PROVIDERS, ['cashfree']),
         usdInrRate: Number(process.env.SEO_USD_INR_RATE || 0),
