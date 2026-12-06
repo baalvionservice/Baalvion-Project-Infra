@@ -190,3 +190,26 @@ test('views per hour is always shown, and the usual-views figures appear only wh
     assert.strictEqual(on.ranking[0].usual_from, 6);
     assert.strictEqual(on.verdict.verdict, 'unclear');
 });
+
+test('the score breakdown shows its parts, needs audience interest for Good, and never invents search demand', () => {
+    const strong = [...crowd(8, { subs: 5000, views: 40000 }), ...crowd(10, { subs: 80000, views: 6000 })].map((r) => ({ ...r, fresh: true }));
+    const b = x.breakdown(strong, 80);
+    assert.strictEqual(b.parts.length, 4);
+    assert.ok(b.parts.every((p) => p.score >= 0 && p.score <= 100 && p.basis.length > 10));
+    assert.strictEqual(b.rating, 'excellent');
+    assert.strictEqual(b.confidence, 'medium');
+    assert.strictEqual(b.demand.measured, false);
+    const quiet = crowd(20, { subs: 5000, views: 300 });
+    assert.notStrictEqual(x.breakdown(quiet, 90).rating, 'good', 'low competition alone is not enough');
+    assert.strictEqual(x.breakdown(quiet, 90).rating, 'moderate');
+    assert.strictEqual(x.breakdown(crowd(3, {}), 90).rating, 'unclear');
+    assert.strictEqual(x.breakdown([], 0).confidence, 'low');
+    assert.strictEqual(x.breakdown(crowd(20, { subs: 5_000_000, views: 900000 }), 10).rating, 'avoid');
+});
+
+test('shorts and long videos are summarised separately', () => {
+    const m = x.modesOf([row({ seconds: 30, views: 1000 }), row({ seconds: 40, views: 3000 }), row({ seconds: 600, views: 50000 })]);
+    assert.strictEqual(m.shorts.count, 2);
+    assert.strictEqual(m.shorts.median_views, 3000);
+    assert.strictEqual(m.long.median_views, 50000);
+});
