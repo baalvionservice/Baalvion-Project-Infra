@@ -15,6 +15,13 @@ const FEATURES = [
   { icon: 'globe', title: 'Any niche, any language', text: 'Cooking, finance, gaming, mythology, news. Search in the language your audience uses.' },
 ] as const;
 
+const MEMBERS = [
+  { icon: 'sprout', title: 'One-press thumbnail', text: 'Type your video title. We make the picture, put the title on it, check it at phone size and suggest changes.' },
+  { icon: 'trend', title: 'Proven thumbnails', text: 'See real thumbnails from videos that did at least three times their channel’s size on your topic, beside your own.' },
+  { icon: 'clock', title: 'Short clips from your video', text: 'Cut the best moments from your own video on your own device, with captions you already have.' },
+  { icon: 'users', title: 'Brand deals and media kit', text: 'A public media kit, an enquiry inbox and a deal tracker, so sponsors can find and reach you.' },
+] as const;
+
 const STEPS = [
   { n: '01', title: 'Search a keyword', text: 'Type what your viewers might search for and pick the country you want to reach.' },
   { n: '02', title: 'Read the picture', text: 'See who ranks, whether small channels win, which tags repeat, and when winners posted.' },
@@ -95,6 +102,22 @@ export default function Home() {
               <div className="card" key={f.title}><div className="icon-box"><Icon name={f.icon} size={22} /></div><h3>{f.title}</h3><p>{f.text}</p></div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="section" id="members">
+        <div className="wrap">
+          <div className="head-center">
+            <span className="kicker">For serious creators</span>
+            <h2>When YouTube is your business</h2>
+            <p className="lede">Paid plans add the tools that turn research into finished work. Free stays free.</p>
+          </div>
+          <div className="grid g2">
+            {MEMBERS.map((f) => (
+              <div className="card" key={f.title}><div className="icon-box"><Icon name={f.icon} size={22} /></div><h3>{f.title}</h3><p>{f.text}</p></div>
+            ))}
+          </div>
+          <p style={{ textAlign: 'center', marginTop: 28 }}><Link href="/pricing" className="btn btn-primary btn-lg">See plans and prices</Link></p>
         </div>
       </section>
 

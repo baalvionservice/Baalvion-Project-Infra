@@ -32,7 +32,8 @@ const planFor = async (userId, now = Date.now()) => {
     if (row && plans[row.plan] && until > now) return { ...plans[row.plan], period_end: row.current_period_end, via: null, past_due: row.status === 'past_due' };
     // Free days (trial, referral, coupon, ledger in researchGrowth) give the Creator plan's limits until they run out.
     const grant = await require('./researchGrowth').activeGrant(userId, now);
-    if (grant) return { ...(plans.creator || PAID.creator), period_end: grant.ends_at, via: grant.source };
+    // Free days keep the Creator plan's limits but not its full AI allowance, which stays with paying members.
+    if (grant) { const c = plans.creator || PAID.creator; return { ...c, aiCredits: Math.min(c.aiCredits, num(process.env.RESEARCH_TRIAL_AI_CREDITS, 500)), period_end: grant.ends_at, via: grant.source }; }
     return { ...free(), period_end: null, via: null };
 };
 

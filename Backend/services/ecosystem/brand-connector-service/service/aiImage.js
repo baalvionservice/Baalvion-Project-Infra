@@ -4,13 +4,16 @@
 // Nothing here logs a prompt or a key.
 const { AppError } = require('../utils/errors');
 
+// A sharper model costs us more per picture, so it costs the member more credits unless RESEARCH_IMAGE_CREDITS says otherwise.
+const DEFAULT_CREDITS = { 'flux-schnell': 3, 'flux-dev': 10, 'flux-pro-1.1': 25 };
+
 const config = (env = process.env) => ({
     // The AI service on the private network. Its signed file links are fetched from here too.
     apiUrl: (env.RESEARCH_IMAGE_API_URL || 'http://ai-service:3112').replace(/\/+$/, ''),
     key: env.RESEARCH_IMAGE_API_KEY || '',
     model: env.RESEARCH_IMAGE_MODEL || 'flux-schnell',
     // Research AI credits one picture costs the person.
-    credits: Number(env.RESEARCH_IMAGE_CREDITS) || 3,
+    credits: Number(env.RESEARCH_IMAGE_CREDITS) || DEFAULT_CREDITS[env.RESEARCH_IMAGE_MODEL || 'flux-schnell'] || 3,
     // USD per picture, to record cost. Unset means cost is recorded as unknown.
     costUsd: env.RESEARCH_IMAGE_COST_USD ? Number(env.RESEARCH_IMAGE_COST_USD) : null,
     // The whole request must finish before the website's proxy gives up (30 seconds).

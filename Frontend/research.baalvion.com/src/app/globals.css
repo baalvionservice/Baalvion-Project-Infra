@@ -693,3 +693,12 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--brand); 
 html:lang(es) .header .wrap, html:lang(pt) .header .wrap { max-width: 1440px; }
 html:lang(es) .nav a, html:lang(pt) .nav a { padding-inline: 7px; font-size: 14px; }
 @media (max-width: 1340px) { html:lang(es) .nav, html:lang(es) .header .cta-desktop, html:lang(pt) .nav, html:lang(pt) .header .cta-desktop { display: none; } html:lang(es) .menu, html:lang(pt) .menu { display: block; } }
+
+/* Proven thumbnails */
+.proven-grid { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.proven-grid li { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.proven-grid img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; display: block; margin-bottom: 6px; }
+.proven-grid b { font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.proven-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
+.proven-row figure { margin: 0; width: 168px; max-width: 46%; }
+.proven-row img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; display: block; }

@@ -68,7 +68,7 @@ const fake = http.createServer((req, res) => {
   expect('no consent', await call(null, 'POST', `${base}/waitlist`, { email: 'a@example.com', plan: 'creator', consent: false }), 400);
   expect('unknown plan', await call(null, 'POST', `${base}/waitlist`, { email: 'a@example.com', plan: 'free', consent: true }), 400);
   const joined = expect('join', await call(null, 'POST', `${base}/waitlist`, { email: 'Person@Example.com', plan: 'creator', consent: true }), 201);
-  const known = expect('join again', await call(null, 'POST', `${base}/waitlist`, { email: 'person@example.com', plan: 'agency', consent: true }), 201);
+  const known = expect('join again', await call(null, 'POST', `${base}/waitlist`, { email: 'person@example.com', plan: 'premium', consent: true }), 201);
   check('a known address gets the same answer', joined.joined === true && known.joined === true && Object.keys(joined).join() === Object.keys(known).join());
 
   fake.close();

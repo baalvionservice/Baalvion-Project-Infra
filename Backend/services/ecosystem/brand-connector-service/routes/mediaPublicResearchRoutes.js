@@ -19,6 +19,7 @@ const limited = (max, message) => rateLimit({
 router.get('/explore', limited(30, 'Too many searches, try again in a minute'), ctrl.explore);
 router.get('/trending', limited(30, 'Too many requests, try again in a minute'), ctrl.trending);
 router.get('/outliers', limited(30, 'Too many requests, try again in a minute'), track.outliers);
+router.get('/proven', limited(30, 'Too many requests, try again in a minute'), track.proven);
 // Where Google sends the browser back to after a creator connects a channel. The signed state says who started it.
 router.get('/connect/google/callback', limited(20, 'Too many attempts, try again in a minute'), channels.callback);
 // Razorpay confirms subscriptions here. The signature on the raw body is the only proof, so there is no sign-in.
