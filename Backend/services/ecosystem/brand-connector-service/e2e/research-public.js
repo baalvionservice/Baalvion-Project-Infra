@@ -24,6 +24,7 @@ const fake = http.createServer((req, res) => {
 
   // No sign-in needed, and nothing internal comes back.
   const first = expect('first search', await explore('budget tips'), 200);
+  check('every result has a verdict with its six checks, and views an hour', first.verdict && first.verdict.checks.length === 6 && ['enter', 'wait', 'avoid', 'unclear'].includes(first.verdict.verdict) && first.ranking.every((v) => typeof v.views_per_hour === 'number'));
   check('a real picture', first.results === 2 && first.ranking.length === 2 && typeof first.score === 'number' && /no rank is guaranteed/.test(first.note));
   check('fresh the first time', first.cached === false && first.age_minutes === 0);
   check('no internal fields', !('quota' in first) && !('created_by' in first) && !('id' in first));

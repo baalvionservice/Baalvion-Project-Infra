@@ -53,6 +53,12 @@ mark the model's licence permitted and verified (Admin -> Models), create the ac
 account credits. The terms notes in `Backend/services/ecosystem/ai-service/PROVIDER_INTEGRATION_STATUS.md` apply: allowing the developer
 API opens it to every Baalvion AI API customer, not only to Research.
 
+## Niche verdict and a video's usual views
+
+Every new keyword result carries an Enter now, Wait or Avoid verdict with six checks written out beside it (enough videos, small channels already winning, not a fluke, not owned by giants, room in the middle, opportunity score). It reads this search's results, up to 50 videos, not a full index, and says so. With fewer than 15 long videos it gives no verdict. Results saved before this existed show no verdict.
+
+With `RESEARCH_BASELINE` on (the default in the compose file), each of the top 10 results is also compared with the median views of the same channel's other recent uploads of the same kind (long or short, at least 5 of them). That costs about 2 YouTube units per channel, roughly 20 per fresh search, from the same daily allowance; if the allowance runs out the search still completes without the comparison. Views an hour is always shown and costs nothing.
+
 ## Short clips
 The page /clips cuts clips in the browser. The video file is never uploaded and there is no server or provider setting for cutting.
 It records while the part plays, so a clip takes as long as it runs and the tab has to stay in front. The output is MP4 where the
