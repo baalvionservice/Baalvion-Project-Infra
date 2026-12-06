@@ -20,6 +20,7 @@ const HOST_BRAND = {
     'mining.baalvion.com': 'mining',
     'jobs.baalvion.com': 'jobs',
     'media.baalvion.com': 'brand-connector',
+    'admin.media.baalvion.com': 'media-admin',
     'ai.baalvion.com': 'ai',
     'research.baalvion.com': 'research',
     // Proposed address of RankDesk (registry id `rankdesk`).

@@ -74,3 +74,8 @@ export function requestEmailOtp(input: {
 export function verifyEmailOtp(input: { email: string; code: string }): Promise<VerifyOtpResult> {
   return call<VerifyOtpResult>('email/otp/verify', input);
 }
+
+/** Sets a new password from the one-time link in the reset email. */
+export function resetPassword(input: { token: string; newPassword: string }): Promise<{ message: string }> {
+  return call<{ message: string }>('reset-password', input);
+}

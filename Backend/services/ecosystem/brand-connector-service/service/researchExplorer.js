@@ -106,6 +106,32 @@ const postingTimes = (rows, region) => {
     };
 };
 
+/**
+ * A week-by-hour picture of when the winning videos in this search were published, for long videos and Shorts apart (their audiences
+ * and habits differ). A winner is a video with at least as many views as its channel has subscribers (small channels count as 1,000).
+ * Each grid is 7 days (Sunday first) by 24 hours of local time for known countries, otherwise UTC. A kind with fewer than 8 winners gets
+ * no grid at all, and confidence only reaches "high" with 25 or more. It describes past uploads and does not predict anything.
+ */
+const heatmapOf = (rows, region) => {
+    const offset = REGION_OFFSET[region] ?? null;
+    const one = (list) => {
+        const winners = list.filter((r) => r.subs !== null && r.views / Math.max(r.subs, 1000) >= 1);
+        if (winners.length < 8) return { sample: winners.length, enough: false, confidence: 'none' };
+        const grid = Array.from({ length: 7 }, () => Array(24).fill(0));
+        for (const r of winners) {
+            const d = new Date(Date.parse(r.published) + (offset ?? 0) * 3_600_000);
+            grid[d.getUTCDay()][d.getUTCHours()] += 1;
+        }
+        return { sample: winners.length, enough: true, confidence: winners.length >= 25 ? 'high' : winners.length >= 15 ? 'medium' : 'low', grid };
+    };
+    return {
+        long: one(rows.filter((r) => r.seconds > SHORT_SECONDS)),
+        shorts: one(rows.filter((r) => r.seconds <= SHORT_SECONDS)),
+        days: WEEKDAYS, local_offset_hours: offset,
+        note: `${offset === null ? 'Times are UTC.' : 'Times are local time for this country (approximate; daylight saving ignored).'} Past uploads of the winning videos in this search only: it does not predict future views.`,
+    };
+};
+
 /** 0 to 100: how open a phrase is to a small channel. Our own rule of thumb, not a YouTube figure. */
 const opportunityScore = (rows) => {
     const long = rows.filter((r) => r.seconds > SHORT_SECONDS);
@@ -189,6 +215,125 @@ const verdictOf = (rows, score) => {
     return { verdict, checks, note: 'A reading of this search\'s results, not of all of YouTube. It does not promise views.' };
 };
 
+const clamp = (n) => Math.max(0, Math.min(100, Math.round(n)));
+
+/**
+ * The opportunity score taken apart: four measured parts, each 0 to 100 with what it is built from, plus how sure we are and a five-step rating.
+ * Search demand is NOT measured (YouTube publishes no search volume), so it is listed as unavailable and never guessed.
+ * A low-competition keyword is not rated Good unless there is evidence people watch the topic.
+ */
+const breakdown = (rows, score) => {
+    const long = rows.filter((r) => r.seconds > SHORT_SECONDS && r.subs !== null);
+    const top = rows.slice(0, 10).filter((r) => r.subs !== null);
+    const smallWins = long.filter(isSmallWin).length;
+    const bigShare = top.length ? top.filter((r) => r.subs >= BIG_CHANNEL).length / top.length : 0;
+    const topMedian = median(top.map((r) => r.subs));
+    const fresh = rows.length ? rows.filter((r) => r.fresh).length / rows.length : 0;
+    const viewsMedian = median(long.map((r) => r.views));
+    const parts = [
+        { id: 'small_wins', label: 'Small-channel success', score: long.length ? clamp((smallWins / long.length) * 200) : null, basis: `${smallWins} of ${long.length} long videos are small-channel wins (under 100K subscribers, 10,000+ views)` },
+        { id: 'giants', label: 'Room beside big channels', score: top.length ? clamp(100 * (1 - bigShare)) : null, basis: `${Math.round(bigShare * 100)}% of the top ${top.length} are over 1M subscribers` },
+        { id: 'difficulty', label: 'Ranking difficulty (higher is easier)', score: top.length ? clamp(100 - ((Math.log10(Math.max(topMedian, 1000)) - 3) / 3) * 100) : null, basis: `the typical top-10 channel has ${topMedian.toLocaleString('en-US')} subscribers (1K scores 100, 1M scores 0)` },
+        { id: 'momentum', label: 'Recent activity', score: rows.length ? clamp(fresh * 200) : null, basis: `${Math.round(fresh * 100)}% of results were posted in the last 30 days` },
+    ];
+    const interest = viewsMedian >= 5000;
+    const confidence = long.length >= 30 ? 'high' : long.length >= 15 ? 'medium' : 'low';
+    let rating = 'unclear';
+    if (long.length >= 8) rating = score < 25 ? 'avoid' : score < 40 ? 'high_competition' : score < 60 || !interest ? 'moderate' : score < 75 ? 'good' : 'excellent';
+    return {
+        parts, rating, confidence, sample: { videos: rows.length, long: long.length },
+        interest: { measured: true, ok: interest, basis: `the typical long video here has ${viewsMedian.toLocaleString('en-US')} views; 5,000 or more counts as audience interest` },
+        demand: { measured: false, note: 'Search volume is not published by YouTube, so it is not shown and not estimated here.' },
+        note: 'Our own rule of thumb from this search\'s results (up to 50 videos). It does not predict views.',
+    };
+};
+
+/** Shorts and long videos in the same results, kept apart: their views are not comparable. */
+const modesOf = (rows) => {
+    const one = (list) => ({ count: list.length, median_views: median(list.map((r) => r.views)), median_seconds: median(list.map((r) => r.seconds)), small_wins: list.filter((r) => r.subs !== null && r.subs < SMALL_CHANNEL && r.views >= 10_000).length, fresh: list.filter((r) => r.fresh).length });
+    return { shorts: one(rows.filter((r) => r.seconds <= SHORT_SECONDS)), long: one(rows.filter((r) => r.seconds > SHORT_SECONDS)) };
+};
+
+// ---- keyword expansion and micro-niches, from this search's own videos (no extra YouTube units) ----
+
+const QUESTION = new Set('how what why when where which who can should does do is are will'.split(' '));
+const tokens = (text) => String(text).toLowerCase().replace(/['’]/g, '').split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
+
+/** Why someone might search it. Plain word rules, so they are a guide and not a measurement. */
+const intentOf = (phrase) => {
+    const w = new Set(tokens(phrase));
+    const has = (...xs) => xs.some((x) => w.has(x));
+    if (has('buy', 'price', 'cheap', 'deal', 'discount', 'coupon', 'cost')) return 'buy';
+    if (has('best', 'vs', 'versus', 'review', 'compare', 'comparison', 'top', 'alternative', 'alternatives')) return 'compare';
+    if (QUESTION.has(tokens(phrase)[0]) || has('tutorial', 'guide', 'learn', 'beginners', 'beginner', 'tips', 'ideas', 'explained', 'steps')) return 'learn';
+    if (has('news', 'update', 'updates', 'latest', 'live', 'today')) return 'news';
+    return 'general';
+};
+
+/**
+ * Narrower and related keywords found in the titles and tags of the videos that rank for the search, each with its own reading
+ * from the same videos: how many use it, their typical views, and how many are small-channel wins. A phrase must appear in at least
+ * two videos, and fewer than three is marked thin. Nothing here is search volume.
+ */
+const expandKeywords = (rows, q, limit = 30) => {
+    const asked = new Set(tokens(q));
+    const hay = rows.map((r) => ` ${[r.title, ...(r.tags ?? [])].map((t) => tokens(t).join(' ')).join(' | ')} `);
+    const found = new Set();
+    const edge = (x) => STOP.has(x) || x.length < 2 || /^\d+$/.test(x);
+    for (const r of rows) {
+        for (const text of [r.title, ...(r.tags ?? [])]) {
+            const w = tokens(text);
+            for (let n = 2; n <= 5; n++) {
+                for (let i = 0; i + n <= w.length; i++) {
+                    const gram = w.slice(i, i + n);
+                    // A phrase may begin with a question word, but otherwise should start and end on a real word.
+                    if ((edge(gram[0]) && !QUESTION.has(gram[0])) || edge(gram[gram.length - 1])) continue;
+                    if (gram.every((x) => asked.has(x))) continue;
+                    found.add(gram.join(' '));
+                }
+            }
+        }
+    }
+    const items = [];
+    for (const phrase of found) {
+        if (phrase.length > 60) continue;
+        const list = [];
+        hay.forEach((h, i) => { if (h.includes(` ${phrase} `)) list.push(rows[i]); });
+        if (list.length < 2) continue;
+        const shorts = list.filter((v) => v.seconds <= SHORT_SECONDS).length;
+        const wins = list.filter(isSmallWin).length;
+        const words = phrase.split(' ');
+        const rate = wins / list.length;
+        items.push({
+            phrase, videos: list.length, median_views: median(list.map((v) => v.views)), small_wins: wins,
+            kind: QUESTION.has(words[0]) ? 'question' : shorts / list.length >= 0.6 ? 'shorts' : words.length >= 3 ? 'long_tail' : 'related',
+            intent: intentOf(phrase),
+            opening: list.length < 3 ? 'thin' : rate >= 0.3 ? 'open' : rate >= 0.1 ? 'mixed' : 'crowded',
+        });
+    }
+    // A shorter phrase inside a chosen longer one with the same count adds nothing.
+    items.sort((a, b) => b.videos - a.videos || b.small_wins - a.small_wins || b.phrase.length - a.phrase.length);
+    const chosen = [];
+    for (const it of items) {
+        if (chosen.some((c) => c.phrase.includes(it.phrase) && c.videos >= it.videos)) continue;
+        chosen.push(it);
+        if (chosen.length === limit) break;
+    }
+    // Clusters: each phrase joins the group of its most widely used word.
+    const freq = new Map();
+    for (const it of chosen) for (const w of new Set(tokens(it.phrase))) if (!STOP.has(w) && !asked.has(w) && w.length > 2) freq.set(w, (freq.get(w) ?? 0) + 1);
+    const groups = new Map();
+    for (const it of chosen) {
+        const best = [...new Set(tokens(it.phrase))].filter((w) => freq.get(w) >= 2).sort((a, b) => freq.get(b) - freq.get(a))[0];
+        if (best) groups.set(best, [...(groups.get(best) ?? []), it.phrase]);
+    }
+    const clusters = [...groups.entries()].filter(([, p]) => p.length >= 2).map(([name, phrases]) => ({ name, phrases })).sort((a, b) => b.phrases.length - a.phrases.length).slice(0, 6);
+    return {
+        items: chosen, clusters, sample: rows.length,
+        note: 'Phrases the ranking videos use, read from this search only. Each reading covers just those videos, and none of this is search volume.',
+    };
+};
+
 /** One search and 2 units: the search, then details for up to 50 videos and their channels. */
 const exploreKeyword = async (api, { q, region = 'US', language = 'en', days = 90, now = Date.now(), baseline = process.env.RESEARCH_BASELINE === 'on' }) => {
     const found = (await api('search', {
@@ -210,8 +355,11 @@ const exploreKeyword = async (api, { q, region = 'US', language = 'en', days = 9
         shorts_share: rows.length ? Math.round((rows.filter((r) => r.seconds <= SHORT_SECONDS).length / rows.length) * 100) : 0,
         fresh_share: rows.length ? Math.round((rows.filter((r) => r.fresh).length / rows.length) * 100) : 0,
         typical_minutes: Math.round(median(long.map((r) => r.seconds)) / 6) / 10,
-        tags: tagUse(rows), related: relatedPhrases(rows, q), times: postingTimes(rows, region),
+        tags: tagUse(rows), related: relatedPhrases(rows, q), times: postingTimes(rows, region), heatmap: heatmapOf(rows, region),
         verdict: verdictOf(rows, opportunityScore(rows)),
+        breakdown: breakdown(rows, opportunityScore(rows)),
+        expansion: expandKeywords(rows, q),
+        modes: modesOf(rows),
         ranking: rows.slice(0, 15).map(({ tags, hashtags, ...rest }) => {
             const own = usual.get(rest.id);
             const hours = Math.max(1, (now - Date.parse(rest.published)) / 3_600_000);
@@ -237,4 +385,4 @@ const trending = async (api, { region = 'US', category = '', now = Date.now() })
     };
 };
 
-module.exports = { verdictOf, baselines, REGION_OFFSET, relatedPhrases, tagUse, postingTimes, opportunityScore, exploreKeyword, trending };
+module.exports = { heatmapOf, expandKeywords, intentOf, breakdown, modesOf, verdictOf, baselines, REGION_OFFSET, relatedPhrases, tagUse, postingTimes, opportunityScore, exploreKeyword, trending };

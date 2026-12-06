@@ -83,3 +83,31 @@ test('report counts only real rows: on-time rate, weekly throughput, overdue, no
     assert.strictEqual(out.per_week.reduce((a, w) => a + w.published, 0), 3);
     assert.strictEqual(r.report([], { today: T }).on_time, null, 'no plan dates means no rate, not 0%');
 });
+
+test('30-day plan dates: the right number a week, inside 30 days, never repeated', () => {
+    const n = (k) => r.plan30Dates('2027-01-01', k);
+    assert.deepStrictEqual([1, 2, 3, 4, 5, 6, 7].map((k) => n(k).length), [5, 9, 13, 18, 22, 26, 30]);
+    for (const k of [1, 3, 5, 7]) {
+        const d = n(k);
+        assert.strictEqual(new Set(d).size, d.length);
+        assert.ok(d[0] === '2027-01-01' && d.at(-1) <= '2027-01-30' && d.every((x, i) => i === 0 || x > d[i - 1]));
+    }
+    assert.deepStrictEqual(n(3).slice(0, 3), ['2027-01-01', '2027-01-03', '2027-01-05']);
+    assert.strictEqual(r.plan30Dates('2027-01-30', 7).at(-1), '2027-02-28');
+    assert.strictEqual(r.plan30Dates('2027-01-01', 99).length, 30);
+    assert.strictEqual(r.plan30Dates('2027-01-01', 'x').length, 13);
+});
+
+test('30-day plan progress: done, overdue, weeks, and only the chosen plan', () => {
+    const item = (id, status, on, start = '2027-01-01', more = []) => ({ id, status, publish_on: on, tags: ['plan30', 'plan30:' + start, ...more], is_template: false });
+    const rows = [item(1, 'published', '2027-01-01'), item(2, 'production', '2027-01-03'), item(3, 'idea', '2027-01-09'), item(4, 'archived', '2027-01-10'), item(5, 'idea', '2027-01-20'),
+        item(6, 'idea', '2026-12-01', '2026-12-01'), { id: 7, status: 'idea', publish_on: '2027-01-05', tags: ['other'] }];
+    const p = r.plan30Progress(rows, { today: '2027-01-08' });
+    assert.strictEqual(p.start, '2027-01-01');
+    assert.deepStrictEqual(p.starts, ['2027-01-01', '2026-12-01']);
+    assert.deepStrictEqual([p.total, p.done, p.percent, p.overdue], [4, 1, 25, 1]);
+    assert.deepStrictEqual(p.weeks.map((w) => [w.week, w.items.length]), [[1, 2], [2, 2], [3, 1]]);
+    assert.strictEqual(r.plan30Progress(rows, { today: '2027-01-08', start: '2026-12-01' }).total, 1);
+    const none = r.plan30Progress([], { today: '2027-01-08' });
+    assert.deepStrictEqual([none.start, none.total, none.percent], [null, 0, 0]);
+});

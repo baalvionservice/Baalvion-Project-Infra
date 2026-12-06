@@ -35,6 +35,26 @@ module.exports = {
         // verification link into something that points nowhere, or somewhere else.
         return /^https?:\/\//i.test(String(override || '')) ? override.replace(/\/$/, '') : base;
     },
+    /**
+     * Where a password-reset link points. Only a site that really serves a reset page may be named
+     * here; every other account lands on the central sign-in site, which has one for all brands.
+     * Before this, accounts with no (or an unlisted) signup site were sent to the group apex,
+     * which has no reset page, and the link led to "page not found".
+     *   RESET_PAGE_BRANDS  brands with their own page, default: brand-connector, media-admin
+     *   AUTH_PORTAL_URL    the central page, default https://auth.baalvion.com
+     * @returns {{ base: string, path: string, param: string, brandParam: boolean }}
+     */
+    resetTargetFor(brand) {
+        const own = (process.env.RESET_PAGE_BRANDS || 'brand-connector,media-admin').split(',').map((s) => s.trim()).filter(Boolean);
+        const trim = (u) => String(u).replace(/\/+$/, '');
+        if (brand === 'media-admin' && own.includes(brand)) {
+            return { base: trim(process.env.FRONTEND_URL_MEDIA_ADMIN || 'https://admin.media.baalvion.com'), path: '/', param: 'reset_token', brandParam: false };
+        }
+        if (brand && own.includes(brand)) {
+            return { base: this.frontendUrlFor(brand), path: '/reset-password', param: 'token', brandParam: false };
+        }
+        return { base: trim(process.env.AUTH_PORTAL_URL || 'https://auth.baalvion.com'), path: '/reset-password', param: 'token', brandParam: true };
+    },
     corsOrigins: parseList(process.env.CORS_ORIGINS, ['http://localhost:3000', 'http://localhost:5173', 'http://localhost:8080']),
 
     refreshCookieName: process.env.REFRESH_COOKIE_NAME || 'baalvion_refresh',

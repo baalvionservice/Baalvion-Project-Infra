@@ -11,6 +11,8 @@ import { VerifyNotice } from './VerifyNotice';
 interface Usage { enabled: boolean; monthly_credits: number; used: number; remaining: number }
 interface Channel { id: number; title: string }
 interface Titles { titles: string[]; description: string; tags: string[]; credits_charged: number; credits_remaining: number; based_on: string }
+interface Idea { title: string; concept: string; angle: string; audience: string; format: string; keywords: string[]; hashtags: string[]; why: string }
+interface Ideas { q: string; mode: string; ideas: Idea[]; credits_charged: number; credits_remaining: number; based_on: string }
 interface Audit { based_on: string; channel: string; enough: boolean; findings: { level: 'good' | 'watch' | 'info'; title: string; detail: string }[] }
 
 const TONE = { good: 'good', watch: 'warn', info: '' } as const;
@@ -26,6 +28,12 @@ export function AiTools() {
   const [coach, setCoach] = useState<{ answer: string; based_on: string } | null>(null);
   const [audit, setAudit] = useState<Audit | null>(null);
   const [channelId, setChannelId] = useState('');
+  const [ideas, setIdeas] = useState<Ideas | null>(null);
+  const [start, setStart] = useState({ q: '', country: 'US' });
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    setStart({ q: (p.get('q') ?? '').replace(/[<>]/g, '').slice(0, 80), country: /^[A-Z]{2}$/.test(p.get('country') ?? '') ? String(p.get('country')) : 'US' });
+  }, []);
 
   const load = async () => {
     try {
@@ -47,6 +55,12 @@ export function AiTools() {
     const f = new FormData(e.currentTarget);
     const region = String(f.get('region'));
     return run('titles', async () => setTitles(await authed<Titles>('/api/account/ai/titles', { method: 'POST', body: JSON.stringify({ q: String(f.get('q')), region, language: languageFor(region), draft: String(f.get('draft') || '') || undefined }) })));
+  };
+  const planIdeas = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const region = String(f.get('region'));
+    return run('ideas', async () => setIdeas(await authed<Ideas>('/api/account/ai/ideas', { method: 'POST', body: JSON.stringify({ q: String(f.get('q')), region, language: languageFor(region), mode: String(f.get('mode')) }) })));
   };
   const askCoach = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -86,6 +100,35 @@ export function AiTools() {
             <p className="chips" style={{ marginTop: 12 }}>{titles.tags.map((t) => <span key={t} className="chip">{t}</span>)}</p>
             <p style={{ marginTop: 12, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}><CopyButton text={titles.description} label="Copy description" /><CopyButton text={titles.tags.join(', ')} label="Copy tags" /></p>
             <p className="note" style={{ marginTop: 10 }}>{titles.based_on} {titles.credits_charged} credits used.</p>
+          </div>
+        )}
+      </section>
+
+      <section className="card" id="ideas" style={{ marginTop: 24 }}>
+        <h2 style={{ fontSize: 22, marginTop: 0 }}>20 video ideas</h2>
+        <p className="note">Twenty ideas from a real search for your keyword: a title, the concept, who it is for, the format, keywords and hashtags, and why viewers may care. Starting points only; nothing here promises views.</p>
+        <form className="form-grid" onSubmit={planIdeas} style={{ marginTop: 14 }} key={start.q + start.country}>
+          <label>Keyword<input className="input" name="q" required minLength={2} maxLength={80} defaultValue={start.q} placeholder="stop overspending" /></label>
+          <label>Country<select className="input" name="region" defaultValue={start.country}>{COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select></label>
+          <label>Kind of video<select className="input" name="mode" defaultValue="any"><option value="any">Long videos and Shorts</option><option value="long">Long videos only</option><option value="shorts">Shorts only</option></select></label>
+          <button className="btn btn-primary" disabled={!verified || off || busy === 'ideas'}>{busy === 'ideas' ? 'Planning…' : 'Plan 20 ideas'}</button>
+        </form>
+        {ideas && (
+          <div style={{ marginTop: 20 }}>
+            <ol className="idea-list">
+              {ideas.ideas.map((i) => (
+                <li key={i.title} className="tile">
+                  <b style={{ fontSize: 17 }}>{i.title}</b>
+                  <p style={{ marginTop: 6 }}>{i.concept}</p>
+                  <p className="note" style={{ marginTop: 6 }}><b>Angle:</b> {i.angle} · <b>For:</b> {i.audience} · <b>Format:</b> {i.format}</p>
+                  <p className="note" style={{ marginTop: 4 }}><b>Why it may work:</b> {i.why}</p>
+                  <p className="chips" style={{ marginTop: 8 }}>{[...i.keywords, ...i.hashtags].map((k) => <span key={k} className="chip">{k}</span>)}</p>
+                  <p style={{ marginTop: 8 }}><CopyButton text={`${i.title}\n${i.concept}\n${i.hashtags.join(' ')}`} label="Copy idea" /></p>
+                </li>
+              ))}
+            </ol>
+            <p style={{ marginTop: 14 }}><CopyButton text={ideas.ideas.map((i, n) => `${n + 1}. ${i.title}`).join('\n')} label="Copy all 20 titles" /></p>
+            <p className="note" style={{ marginTop: 10 }}>{ideas.based_on} {ideas.credits_charged} credits used.</p>
           </div>
         )}
       </section>

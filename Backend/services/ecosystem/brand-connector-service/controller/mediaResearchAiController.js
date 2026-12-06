@@ -7,6 +7,8 @@ const db = require('../models');
 const ai = require('../service/aiText');
 const images = require('../service/aiImage');
 const pub = require('./mediaPublicResearchController');
+const planner = require('./mediaResearchPlannerController');
+const rules = require('../service/researchPlanner');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
 const { handler, invalid, notFound, idOf } = require('../utils/handler');
@@ -40,14 +42,14 @@ const reserve = (userId, feature, allowance, { cost = 1, model = ai.config().mod
 });
 
 /** Runs one AI call: refuses when the month's credits are used up, records every attempt, and charges only a usable answer. */
-const run = async (req, feature, { system, user, check }) => {
+const run = async (req, feature, { system, user, check, maxTokens }) => {
     verified(req);
     const userId = me(req);
     if (!(await ai.enabled())) throw new AppError('UNAVAILABLE', 'The AI features are not switched on yet', 503);
     const allowance = await monthly(userId);
     const slot = await reserve(userId, feature, allowance);
     let answer;
-    try { answer = await ai.complete({ system, user }); } catch (err) {
+    try { answer = await ai.complete({ system, user, maxTokens }); } catch (err) {
         await slot.update({ ok: false, credits: 0, note: String(err.message).slice(0, 200) });
         throw err;
     }
@@ -102,6 +104,127 @@ exports.titles = handler(async (req, res) => {
         check: parseTitles,
     });
     return sendSuccess(req, res, { ...out.parsed, credits_charged: out.credits, credits_remaining: out.remaining, based_on: 'A real search result for this keyword. The suggestions are ideas, not a promise of views.' });
+});
+
+// ---- twenty video ideas for a keyword, grounded in a real search result ----
+
+const ideasSchema = z.object({
+    q: z.string().trim().min(2).max(80).regex(/^[^<>]*$/),
+    region: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/).default('US'),
+    language: z.string().trim().toLowerCase().regex(/^[a-z]{2,3}$/).default('en'),
+    mode: z.enum(['any', 'long', 'shorts']).default('any'),
+});
+
+const IDEA_COUNT = 20;
+const parseIdeas = (text) => {
+    const raw = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+    const list = (v, max, len) => (Array.isArray(v) ? v : []).map((s) => clean(s, len)).filter(Boolean).slice(0, max);
+    const ideas = (raw.ideas || []).map((i) => ({
+        title: clean(i?.title, 100), concept: clean(i?.concept, 400), angle: clean(i?.angle, 200), audience: clean(i?.audience, 160),
+        format: clean(i?.format, 80), keywords: list(i?.keywords, 5, 60),
+        hashtags: list(i?.hashtags, 5, 40).map((h) => (h.startsWith('#') ? h : `#${h}`).replace(/\s+/g, '')),
+        why: clean(i?.why, 300),
+    })).filter((i) => i.title.length >= 5 && i.concept && i.audience && i.format && i.why);
+    // Exactly the number asked for, or nothing: a short list is not charged for.
+    const seen = new Set();
+    const unique = ideas.filter((i) => { const k = i.title.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+    if (unique.length < IDEA_COUNT) throw new Error('unusable');
+    return unique.slice(0, IDEA_COUNT);
+};
+
+exports.ideas = handler(async (req, res) => {
+    const { q, region, language, mode } = parse(ideasSchema, req.body);
+    verified(req);
+    const found = await pub.exploreKeywordFor({ q, region, language, userId: me(req) });
+    const r = found.result;
+    const open = (r.expansion?.items || []).filter((i) => i.opening === 'open' || i.opening === 'mixed').slice(0, 12).map((i) => ({ phrase: i.phrase, kind: i.kind, videos: i.videos, small_channel_wins: i.small_wins }));
+    const data = {
+        keyword: q, country: region, mode,
+        top_titles: r.ranking.slice(0, 10).map((v) => ({ title: v.title, views: v.views, channel_subscribers: v.subs, short: v.seconds <= 180 })),
+        narrower_phrases_with_room: open,
+        related_keywords: (r.related || []).slice(0, 8).map((x) => x.phrase), shared_tags: (r.tags || []).slice(0, 10).map((t) => t.tag),
+        typical_minutes: r.typical_minutes, shorts_share_percent: r.shorts_share,
+    };
+    const out = await run(req, 'ideas', {
+        maxTokens: 7000,
+        system: `You plan YouTube videos for creators. Use ONLY the data in the user message. Never invent statistics, results or guarantees, and never promise views or that anything will go viral. Write original ideas: do not copy any title from the data. Write in the language "${language}". `
+            + `${mode === 'shorts' ? 'Every idea is for a YouTube Short (under 60 seconds).' : mode === 'long' ? 'Every idea is for a long video.' : 'Mix long videos and Shorts, and say which in "format".'} `
+            + `Give exactly ${IDEA_COUNT} different ideas. Reply with JSON only, no other text: {"ideas": [{"title": "a clear title", "concept": "what the video shows, 1-2 sentences", "angle": "what makes it different", "audience": "who it is for", "format": "for example tutorial, list, story, comparison, Short", "keywords": [up to 5 short strings], "hashtags": [up to 5 strings], "why": "why viewers may be interested, from the data"}]}. Never use the characters < or >.`,
+        user: `Plan video ideas from this real YouTube search snapshot:\n${JSON.stringify(data)}\n\nWrite the JSON now.`,
+        check: parseIdeas,
+    });
+    return sendSuccess(req, res, { q, mode, ideas: out.parsed, credits_charged: out.credits, credits_remaining: out.remaining, based_on: 'A real search result for this keyword. The ideas are starting points, not a promise of views.' });
+});
+
+// ---- a 30-day plan: filled into the creator's own planner as ordinary items ----
+
+
+const plan30Schema = z.object({
+    q: z.string().trim().min(2).max(80).regex(/^[^<>]*$/),
+    region: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/).default('US'),
+    language: z.string().trim().toLowerCase().regex(/^[a-z]{2,3}$/).default('en'),
+    workspace_id: z.number().int().positive(),
+    per_week: z.number().int().min(1).max(7).default(3),
+    mode: z.enum(['any', 'long', 'shorts']).default('any'),
+    start_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((d) => new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d, 'Not a real date').optional(),
+});
+
+const parsePlan = (count, mode) => (text) => {
+    const raw = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+    const seen = new Set();
+    const entries = (raw.plan || []).map((i) => ({
+        title: clean(i?.title, 100), concept: clean(i?.concept, 400), keyword: clean(i?.keyword, 60), category: clean(i?.category, 40),
+        why: clean(i?.why, 300), kind: mode === 'shorts' ? 'short' : mode === 'long' ? 'video' : /short/i.test(String(i?.format)) ? 'short' : 'video',
+    })).filter((i) => {
+        const k = i.title.toLowerCase();
+        if (i.title.length < 5 || !i.concept || !i.keyword || seen.has(k)) return false;
+        seen.add(k);
+        return true;
+    });
+    // Exactly the number of days asked for, or nothing: a short plan is not charged for.
+    if (entries.length < count) throw new Error('unusable');
+    return entries.slice(0, count);
+};
+
+exports.plan30 = handler(async (req, res) => {
+    const { q, region, language, workspace_id: workspaceId, per_week: perWeek, mode, start_on: given } = parse(plan30Schema, req.body);
+    verified(req);
+    const { ws } = await planner.enterWorkspace(req, workspaceId, 'edit');
+    const start = given ?? new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    if (start < new Date().toISOString().slice(0, 10)) throw new AppError('VALIDATION_ERROR', 'Choose a start date that is today or later.', 400);
+    const dates = rules.plan30Dates(start, perWeek);
+    // Room in the planner is checked first, so nothing is spent on a plan that could not be saved.
+    const room = (await planner.ownerPlan(ws)).plannerItems - (await db.MediaResearchContent.count({ where: { workspace_id: ws.id } }));
+    if (room < dates.length) throw new AppError('LIMIT', `This plan needs ${dates.length} planner items and this workspace has room for ${Math.max(0, room)} more.`, 409);
+    const found = await pub.exploreKeywordFor({ q, region, language, userId: me(req) });
+    const r = found.result;
+    const data = {
+        keyword: q, country: region, mode, videos_to_plan: dates.length,
+        top_titles: r.ranking.slice(0, 10).map((v) => ({ title: v.title, views: v.views, channel_subscribers: v.subs, short: v.seconds <= 180 })),
+        narrower_phrases_with_room: (r.expansion?.items || []).filter((i) => i.opening === 'open' || i.opening === 'mixed').slice(0, 12).map((i) => ({ phrase: i.phrase, kind: i.kind })),
+        related_keywords: (r.related || []).slice(0, 8).map((x) => x.phrase), shared_tags: (r.tags || []).slice(0, 10).map((t) => t.tag),
+        typical_minutes: r.typical_minutes, shorts_share_percent: r.shorts_share,
+    };
+    const out = await run(req, 'plan30', {
+        maxTokens: 7000,
+        system: `You plan a month of YouTube uploads for a creator. Use ONLY the data in the user message. Never invent statistics or guarantees, and never promise views or that anything will go viral. Write original titles: do not copy any title from the data. Write in the language "${language}". `
+            + `${mode === 'shorts' ? 'Every entry is a YouTube Short.' : mode === 'long' ? 'Every entry is a long video.' : 'Mix long videos and Shorts, and say which in "format".'} Order the entries so the month builds: start with the easiest wins, vary the topics and the formats. `
+            + `Give exactly ${dates.length} different entries. Reply with JSON only, no other text: {"plan": [{"title": "a clear title", "concept": "what the video shows, 1-2 sentences", "keyword": "the one keyword it targets", "format": "video or Short", "category": "a short content category such as tutorial, story, list, comparison", "why": "why viewers may be interested, from the data"}]}. Never use the characters < or >.`,
+        user: `Plan ${dates.length} uploads from this real YouTube search snapshot:\n${JSON.stringify(data)}\n\nWrite the JSON now.`,
+        check: parsePlan(dates.length, mode),
+    });
+    const steps = ['Write the script', 'Film', 'Edit', 'Make the thumbnail', 'Upload'];
+    const created = await db.sequelize.transaction(async (transaction) => Promise.all(out.parsed.map((e, i) => db.MediaResearchContent.create({
+        workspace_id: ws.id, created_by: me(req), title: e.title, kind: e.kind, status: 'idea', publish_on: dates[i], due_on: dates[i],
+        notes: `${e.concept}\n\nWhy it may work: ${e.why}`.slice(0, 5000), tags: ['plan30', `plan30:${start}`, e.keyword, e.category].filter(Boolean).slice(0, 8),
+        checklist: steps.map((text) => ({ text, done: false })),
+    }, { transaction }))));
+    return sendSuccess(req, res, {
+        start, workspace_id: ws.id, created: created.length,
+        items: created.map((i) => ({ id: i.id, title: i.title, kind: i.kind, publish_on: i.publish_on })),
+        credits_charged: out.credits, credits_remaining: out.remaining,
+        based_on: 'A real search result for this keyword. The plan is a set of starting points added to your planner as ideas, not a promise of views.',
+    }, 201);
 });
 
 // ---- thumbnail review: the picture goes to the AI provider and is not kept here ----

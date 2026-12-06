@@ -45,6 +45,18 @@ const fake = http.createServer((req, res) => {
       const text = content;
       if (text.startsWith('The video is')) return send(200, { model: 'claude-test', content: [{ type: 'text', text: JSON.stringify({ moments: [{ start: 10, end: 40, title: 'The <b>big</b> mistake', why: 'A complete thought.' }, { start: 12, end: 38, title: 'Same again', why: 'x' }, { start: 100, end: 900, title: 'Too long', why: 'x' }, { start: -5, end: 20, title: 'Before the start', why: 'x' }, { start: 60, end: 62, title: 'Too short', why: 'x' }, { start: 270, end: 999, title: 'Ending', why: 'Wraps up.' }] }) }], usage: { input_tokens: 900, output_tokens: 100 } });
       if (text.includes('fail')) return send(500, {});
+      if (text.startsWith('Plan ') && text.includes(' uploads from')) {
+        const asked = Number(/^Plan (\d+) uploads/.exec(text)[1]);
+        const n = text.includes('only a few') ? 4 : asked;
+        const plan = Array.from({ length: n }, (_, i) => ({ title: `Plan video ${i + 1} about <b>budgets</b>`, concept: 'Show the steps.', keyword: 'budget', format: i % 3 ? 'Short' : 'video', category: 'tutorial', why: 'Small channels already win.' }));
+        return send(200, { model: 'claude-test', content: [{ type: 'text', text: JSON.stringify({ plan }) }], usage: { input_tokens: 900, output_tokens: 1200 } });
+      }
+      if (text.startsWith('Plan video ideas') && !text.includes('garbage') && !text.includes('declineme')) {
+        const n = text.includes('only twelve') ? 12 : 22;
+        const ideas = Array.from({ length: n }, (_, i) => ({ title: `Idea number ${i + 1} about <b>budgets</b>`, concept: 'Show the steps.', angle: 'Real numbers', audience: 'Students', format: i % 2 ? 'Short' : 'tutorial', keywords: ['budget'], hashtags: ['money', '#budget'], why: 'Small channels already win this topic.' }));
+        if (text.includes('duplicates')) ideas.forEach((i) => { i.title = 'Same title'; });
+        return send(200, { model: 'claude-test', content: [{ type: 'text', text: JSON.stringify({ ideas }) }], usage: { input_tokens: 900, output_tokens: 1200 } });
+      }
       if (text.includes('declineme')) return send(200, { model: 'm', stop_reason: 'refusal', content: [], usage: { input_tokens: 10, output_tokens: 0 } });
       if (text.includes('garbage')) return send(200, { model: 'm', content: [{ type: 'text', text: 'Sorry, I cannot do that.' }], usage: { input_tokens: 10, output_tokens: 5 } });
       const out = text.includes('My question') ? 'Your views fell over the last two weeks, from the numbers you shared. More data is needed about your upload dates.'
@@ -198,6 +210,58 @@ const fake = http.createServer((req, res) => {
   // Deleting a person's research data deletes their AI history too.
   expect('erase', await call(anna, 'POST', `${base}/erase`, {}), 200);
   check('the AI history is deleted with it', (await db.MediaResearchAiUsage.count({ where: { user_id: 'anna' } })) === 0);
+
+  // Twenty ideas: exactly twenty or nothing, clean text, grounded in the search, and charged only for a usable list.
+  const ivy = token('ivy'); const jon = token('jon');
+  expect('no sign-in for ideas', await call(null, 'POST', `${base}/ai/ideas`, ask), 401);
+  expect('unverified cannot ask for ideas', await call(carl, 'POST', `${base}/ai/ideas`, ask), 403);
+  expect('a bad mode', await call(ivy, 'POST', `${base}/ai/ideas`, { ...ask, mode: 'movies' }), 400);
+  const ideas = expect('ideas', await call(ivy, 'POST', `${base}/ai/ideas`, { ...ask, mode: 'shorts' }), 200);
+  check('exactly twenty ideas, each complete and free of markup', ideas.ideas.length === 20 && ideas.ideas.every((i) => i.title && i.concept && i.angle && i.audience && i.format && i.why && !/[<>]/.test(JSON.stringify(i))));
+  check('hashtags all start with a hash', ideas.ideas.every((i) => i.hashtags.length === 2 && i.hashtags.every((h) => h.startsWith('#') && !/\s/.test(h))));
+  check('charged by the real tokens, and the basis says no promise', ideas.credits_charged === 3 && /not a promise/.test(ideas.based_on));
+  const planned = calls.at(-1).body;
+  check('room for twenty ideas, Shorts only, and grounded in the real search', planned.max_tokens === 7000 && /Short/.test(planned.system) && /exactly 20/.test(planned.system) && /never promise views/i.test(planned.system) && planned.messages[0].content.includes('Video a1'));
+  const fewer = await call(jon, 'POST', `${base}/ai/ideas`, { ...ask, q: 'only twelve ideas' });
+  expect('twelve ideas is not enough', fewer, 502);
+  expect('duplicate titles are not twenty ideas', await call(jon, 'POST', `${base}/ai/ideas`, { ...ask, q: 'duplicates here' }), 502);
+  check('and nothing was charged for either', (await call(jon, 'GET', `${base}/ai/usage`)).data.remaining === 3);
+
+  // A 30-day plan: dates fixed in code, filled into the person's own planner, charged only when complete.
+  const kay = token('kay'); const lee = token('lee');
+  const mySpaces = expect('workspaces', await call(kay, 'GET', `${base}/workspaces`), 200);
+  const wsId = mySpaces.items.find((w) => w.personal).id;
+  const inDays = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+  const planAsk = { ...ask, workspace_id: wsId, per_week: 3, start_on: inDays(1) };
+  expect('no sign-in for a plan', await call(null, 'POST', `${base}/ai/plan30`, planAsk), 401);
+  expect('unverified cannot plan', await call(carl, 'POST', `${base}/ai/plan30`, planAsk), 403);
+  expect('more than 7 a week', await call(kay, 'POST', `${base}/ai/plan30`, { ...planAsk, per_week: 8 }), 400);
+  expect('a start in the past', await call(kay, 'POST', `${base}/ai/plan30`, { ...planAsk, start_on: inDays(-3) }), 400);
+  expect('not a real date', await call(kay, 'POST', `${base}/ai/plan30`, { ...planAsk, start_on: '2027-02-31' }), 400);
+  expect("someone else's workspace", await call(lee, 'POST', `${base}/ai/plan30`, planAsk), 404);
+  const callsBefore = calls.length;
+  expect('a plan that is too short is refused', await call(kay, 'POST', `${base}/ai/plan30`, { ...planAsk, q: 'only a few here' }), 502);
+  check('and nothing was added or charged', (await db.MediaResearchContent.count({ where: { workspace_id: wsId } })) === 0 && (await call(kay, 'GET', `${base}/ai/usage`)).data.remaining === 3 && calls.length > callsBefore);
+  const plan = expect('a 30-day plan', await call(kay, 'POST', `${base}/ai/plan30`, planAsk), 201);
+  check('13 ideas on the dates picked in code, none outside 30 days', plan.created === 13 && plan.items.length === 13 && plan.items[0].publish_on === inDays(1) && plan.items.at(-1).publish_on <= inDays(30) && new Set(plan.items.map((i) => i.publish_on)).size === 13);
+  check('charged by the real tokens, with no promise of views', plan.credits_charged === 3 && /not a promise/.test(plan.based_on));
+  const askedPlan = calls.at(-1).body;
+  check('the AI is asked for exactly 13 and told not to promise', /exactly 13/.test(askedPlan.system) && /never promise views/i.test(askedPlan.system) && askedPlan.messages[0].content.includes('Video a1'));
+  const planned30 = await db.MediaResearchContent.findAll({ where: { workspace_id: wsId }, order: [['publish_on', 'ASC']] });
+  check('saved as ideas with a checklist, tags and clean text', planned30.length === 13 && planned30.every((i) => i.status === 'idea' && i.checklist.length === 5 && i.tags.includes('plan30') && i.tags.includes('plan30:' + inDays(1)) && !/[<>]/.test(i.title + i.notes)));
+  check('formats are mixed', planned30.some((i) => i.kind === 'short') && planned30.some((i) => i.kind === 'video'));
+  const progress = expect('progress', await call(kay, 'GET', `${base}/workspaces/${wsId}/plan30`), 200);
+  check('progress shows 13 not started, in weeks', progress.total === 13 && progress.done === 0 && progress.percent === 0 && progress.overdue === 0 && progress.start === inDays(1) && progress.weeks.length >= 4 && progress.weeks[0].week === 1);
+  expect("someone else cannot read it", await call(lee, 'GET', `${base}/workspaces/${wsId}/plan30`), 404);
+  await call(kay, 'POST', `${base}/content/${planned30[0].id}/move`, { status: 'scripting' });
+  expect('mark one published', await call(kay, 'POST', `${base}/content/${planned30[1].id}/move`, { status: 'published' }), 200);
+  const progress2 = (await call(kay, 'GET', `${base}/workspaces/${wsId}/plan30`)).data;
+  check('progress follows the planner', progress2.done === 1 && progress2.percent === 8 && progress2.by_status.scripting === 1);
+  const mia = token('mia');
+  const miaWs = (await call(mia, 'GET', `${base}/workspaces`)).data.items.find((w) => w.personal).id;
+  const shortsPlan = expect('shorts only', await call(mia, 'POST', `${base}/ai/plan30`, { ...planAsk, workspace_id: miaWs, per_week: 1, mode: 'shorts', start_on: inDays(40) }), 201);
+  check('every one is a Short', shortsPlan.created === 5 && shortsPlan.items.every((i) => i.kind === 'short'));
+  check('a plan can be asked for by its start date', (await call(kay, 'GET', `${base}/workspaces/${wsId}/plan30?start=${inDays(1)}`)).data.total === 13);
 
   fake.close();
   await db.sequelize.close();

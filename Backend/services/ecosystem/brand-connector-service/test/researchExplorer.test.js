@@ -190,3 +190,70 @@ test('views per hour is always shown, and the usual-views figures appear only wh
     assert.strictEqual(on.ranking[0].usual_from, 6);
     assert.strictEqual(on.verdict.verdict, 'unclear');
 });
+
+test('the score breakdown shows its parts, needs audience interest for Good, and never invents search demand', () => {
+    const strong = [...crowd(8, { subs: 5000, views: 40000 }), ...crowd(10, { subs: 80000, views: 6000 })].map((r) => ({ ...r, fresh: true }));
+    const b = x.breakdown(strong, 80);
+    assert.strictEqual(b.parts.length, 4);
+    assert.ok(b.parts.every((p) => p.score >= 0 && p.score <= 100 && p.basis.length > 10));
+    assert.strictEqual(b.rating, 'excellent');
+    assert.strictEqual(b.confidence, 'medium');
+    assert.strictEqual(b.demand.measured, false);
+    const quiet = crowd(20, { subs: 5000, views: 300 });
+    assert.notStrictEqual(x.breakdown(quiet, 90).rating, 'good', 'low competition alone is not enough');
+    assert.strictEqual(x.breakdown(quiet, 90).rating, 'moderate');
+    assert.strictEqual(x.breakdown(crowd(3, {}), 90).rating, 'unclear');
+    assert.strictEqual(x.breakdown([], 0).confidence, 'low');
+    assert.strictEqual(x.breakdown(crowd(20, { subs: 5_000_000, views: 900000 }), 10).rating, 'avoid');
+});
+
+test('shorts and long videos are summarised separately', () => {
+    const m = x.modesOf([row({ seconds: 30, views: 1000 }), row({ seconds: 40, views: 3000 }), row({ seconds: 600, views: 50000 })]);
+    assert.strictEqual(m.shorts.count, 2);
+    assert.strictEqual(m.shorts.median_views, 3000);
+    assert.strictEqual(m.long.median_views, 50000);
+});
+
+test('keyword expansion finds narrower phrases, questions, intent and a reading for each, from the real videos only', () => {
+    const v = (title, over = {}) => row({ title, tags: [], subs: 4000, views: 30000, ...over });
+    const rows = [
+        v('How to save money on groceries fast'), v('How to save money in college'), v('Save money on groceries with coupons'),
+        v('Best budget meal prep for students', { subs: 900000, views: 2000 }), v('Best budget meal prep ideas', { subs: 900000, views: 2000 }), v('Best budget meal prep guide', { subs: 900000, views: 2000 }),
+        v('Cat video nobody else made'),
+    ];
+    const out = x.expandKeywords(rows, 'budget');
+    const by = (p) => out.items.find((i) => i.phrase === p);
+    assert.ok(by('how to save money'), JSON.stringify(out.items.map((i) => i.phrase)));
+    assert.strictEqual(by('how to save money').kind, 'question');
+    assert.strictEqual(by('how to save money').intent, 'learn');
+    assert.strictEqual(by('how to save money').opening, 'thin', 'two videos is thin');
+    assert.strictEqual(by('how to save money').videos, 2);
+    assert.ok(out.items.every((i) => i.videos >= 2), 'nothing from a single video');
+    assert.ok(!out.items.some((i) => /cat video/.test(i.phrase)));
+    const crowded = out.items.find((i) => /meal prep/.test(i.phrase));
+    assert.strictEqual(crowded.opening, 'crowded');
+    assert.match(out.note, /none of this is search volume/);
+    assert.strictEqual(x.intentOf('best camera vs phone'), 'compare');
+    assert.strictEqual(x.intentOf('buy cheap shoes'), 'buy');
+    assert.strictEqual(x.intentOf('piano'), 'general');
+    assert.deepStrictEqual(x.expandKeywords([], 'x').items, []);
+});
+
+test('the weekly heatmap counts winners by day and hour, keeps Shorts apart, and refuses to guess from a thin sample', () => {
+    // 10 long winners on Mondays at 10:00 UTC (15:30 in India, so hour 15), 3 Shorts winners: too few.
+    const long = Array.from({ length: 10 }, () => row({ published: '2026-11-02T10:00:00Z', subs: 5000, views: 50000 }));
+    const shorts = Array.from({ length: 3 }, () => row({ published: '2026-11-02T10:00:00Z', subs: 5000, views: 50000, seconds: 30 }));
+    const h = x.heatmapOf([...long, ...shorts], 'IN');
+    assert.strictEqual(h.long.enough, true);
+    assert.strictEqual(h.long.grid.length, 7);
+    assert.ok(h.long.grid.every((d) => d.length === 24));
+    assert.strictEqual(h.long.grid[1][15], 10, 'Monday 15:00 local');
+    assert.strictEqual(h.long.grid.flat().reduce((a, b) => a + b, 0), 10);
+    assert.strictEqual(h.long.confidence, 'low');
+    assert.strictEqual(h.shorts.enough, false);
+    assert.ok(!('grid' in h.shorts));
+    assert.match(h.note, /does not predict/);
+    assert.match(x.heatmapOf([], 'ZZ').note, /UTC/);
+    const many = Array.from({ length: 30 }, () => row({ published: '2026-11-03T20:00:00Z', subs: 5000, views: 50000 }));
+    assert.strictEqual(x.heatmapOf(many, 'GB').long.confidence, 'high');
+});

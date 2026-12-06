@@ -95,4 +95,49 @@ const report = (items, { today, days = 30 }) => {
     };
 };
 
-module.exports = { STATUSES, KINDS, ROLES, PLATFORMS, can, capabilities, moveBlocked, resetsApproval, approvalStep, reminders, report, CONTENT_FIELDS };
+
+// ---- 30-day plan: dates and progress. The plan itself is ordinary planner items tagged "plan30" and "plan30:<start date>". ----
+
+const DAY_MS = 86_400_000;
+const isoOf = (ms) => new Date(ms).toISOString().slice(0, 10);
+
+/**
+ * The publishing dates for a 30-day plan starting on `start` (YYYY-MM-DD): `perWeek` days in each 7-day block, spread as evenly as possible.
+ * Always inside the 30 days, so 1 a week gives 5 dates and 7 a week gives 30.
+ */
+const plan30Dates = (start, perWeek) => {
+    const k = Math.min(7, Math.max(1, Math.trunc(Number(perWeek)) || 3));
+    const first = Date.parse(`${start}T00:00:00Z`);
+    const pattern = new Set(Array.from({ length: k }, (_, j) => Math.floor((j * 7) / k)));
+    const out = [];
+    for (let d = 0; d < 30; d++) if (pattern.has(d % 7)) out.push(isoOf(first + d * DAY_MS));
+    return out;
+};
+
+const PLAN_TAG = 'plan30';
+const startOfPlan = (tags) => ((tags || []).find((t) => /^plan30:\d{4}-\d{2}-\d{2}$/.test(t)) || '').slice(7) || null;
+
+/**
+ * How a 30-day plan is going: counts by status, how many are done (published), overdue (publish date passed and not published or archived),
+ * and the items grouped by week. `start` picks one plan; by default the most recent.
+ */
+const plan30Progress = (rows, { today, start } = {}) => {
+    const mine = rows.filter((r) => (r.tags || []).includes(PLAN_TAG) && !r.is_template);
+    const starts = [...new Set(mine.map((r) => startOfPlan(r.tags)).filter(Boolean))].sort().reverse();
+    const chosen = start && starts.includes(start) ? start : starts[0] ?? null;
+    const items = mine.filter((r) => startOfPlan(r.tags) === chosen).sort((a, b) => String(a.publish_on).localeCompare(String(b.publish_on)));
+    const by_status = {};
+    for (const r of items) by_status[r.status] = (by_status[r.status] ?? 0) + 1;
+    const done = by_status.published ?? 0;
+    const total = items.length - (by_status.archived ?? 0);
+    const open = (r) => !['published', 'archived'].includes(r.status);
+    const overdue = items.filter((r) => open(r) && r.publish_on && String(r.publish_on).slice(0, 10) < today).length;
+    const weeks = [];
+    for (const r of items) {
+        const w = chosen && r.publish_on ? Math.floor((Date.parse(`${String(r.publish_on).slice(0, 10)}T00:00:00Z`) - Date.parse(`${chosen}T00:00:00Z`)) / (7 * DAY_MS)) + 1 : 1;
+        (weeks[w - 1] ??= { week: w, items: [] }).items.push(r);
+    }
+    return { start: chosen, starts, total, done, percent: total ? Math.round((done / total) * 100) : 0, overdue, by_status, weeks: weeks.filter(Boolean), note: 'Done means marked Published in this workspace. Nothing here uploads to YouTube.' };
+};
+
+module.exports = { plan30Dates, plan30Progress, STATUSES, KINDS, ROLES, PLATFORMS, can, capabilities, moveBlocked, resetsApproval, approvalStep, reminders, report, CONTENT_FIELDS };

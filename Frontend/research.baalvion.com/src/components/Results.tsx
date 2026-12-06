@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { Expansion } from './Expansion';
+import { Heatmap } from './Heatmap';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ApiProblem, explore, type Exploration } from '@/lib/api';
 import { countryByCode } from '@/lib/countries';
@@ -13,6 +15,7 @@ import { SaveButton } from './Account';
 const checkedAt = (iso: string) => `${new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} UTC`;
 
 const VERDICT = { enter: ['Enter now', 'good'], wait: ['Wait', 'warn'], avoid: ['Avoid', 'bad'], unclear: ['Not enough to judge', ''] } as const;
+const RATING = { excellent: ['Excellent opportunity', 'good'], good: ['Good opportunity', 'good'], moderate: ['Moderate competition', 'warn'], high_competition: ['High competition', 'bad'], avoid: ['Avoid', 'bad'], unclear: ['Not enough to rate', ''] } as const;
 const OPENING = { good: ['Good opening', 'good'], possible: ['Possible opening', 'warn'], hard: ['Hard to break into', 'bad'] } as const;
 const RING = { good: 'var(--good)', possible: 'var(--warn)', hard: 'var(--bad)' } as const;
 
@@ -62,6 +65,26 @@ export function ResultView({ r, as: Heading = 'h1', sample = false, actions }: {
         <div className="tile"><small>Shorts in results</small><b>{r.shorts_share}%</b></div>
         <div className="tile"><small>Posted last 30 days</small><b>{r.fresh_share}%</b></div>
       </div>
+
+      {r.breakdown && (
+        <section aria-labelledby="breakdown-h" style={{ marginTop: 26 }}>
+          <h2 id="breakdown-h" className="h4" style={{ marginTop: 0 }}>Why this score: <span className={`pill ${RATING[r.breakdown.rating][1]}`}>{RATING[r.breakdown.rating][0]}</span> <span className="note">{r.breakdown.confidence} confidence, {r.breakdown.sample.long} long videos read</span></h2>
+          <div className="tiles">
+            {r.breakdown.parts.map((p) => <div className="tile" key={p.id}><small>{p.label}</small><b>{p.score === null ? '—' : p.score}</b><span className="note">{p.basis}</span></div>)}
+          </div>
+          <p className="note" style={{ marginTop: 10 }}>Audience interest: {r.breakdown.interest.ok ? 'seen' : 'not seen'}, {r.breakdown.interest.basis}. Search demand: not measured. {r.breakdown.demand.note} {r.breakdown.note}</p>
+          {r.modes && (
+            <div className="tiles" style={{ marginTop: 12 }}>
+              <div className="tile"><small>Long videos</small><b>{r.modes.long.count}</b><span className="note">typical {short(r.modes.long.median_views)} views, {r.modes.long.small_wins} small-channel wins</span></div>
+              <div className="tile"><small>Shorts (judged apart)</small><b>{r.modes.shorts.count}</b><span className="note">typical {short(r.modes.shorts.median_views)} views, {r.modes.shorts.small_wins} small-channel wins</span></div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {!sample && <p style={{ marginTop: 18 }}><Link className="btn" href={`/ai?${new URLSearchParams({ q: r.q, country: r.region })}#ideas`}>Get 20 video ideas for this keyword</Link></p>}
+
+      {r.expansion && !sample && <Expansion data={r.expansion} region={r.region} language={r.language} />}
 
       {r.verdict && (
         <section aria-labelledby="verdict-h" style={{ marginTop: 26 }}>
@@ -131,6 +154,7 @@ export function ResultView({ r, as: Heading = 'h1', sample = false, actions }: {
           <p className="note" style={{ marginTop: 10 }}>From {r.times.sample} videos that beat their own channel’s size. {r.times.note}</p>
         </>
       ) : <p className="note">{r.times.note} ({plural(r.times.sample, 'winning video')} found.)</p>}
+      {r.heatmap && <Heatmap data={r.heatmap} />}
 
       <p className="note" style={{ marginTop: 36, paddingTop: 20, borderTop: '1px solid var(--line)' }}>
         {r.note} Data from the YouTube API, checked {checkedAt(r.taken_at)}.
