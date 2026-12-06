@@ -319,6 +319,17 @@ exports.report = handler(async (req, res) => {
     return sendSuccess(req, res, { ...out, channels, note: 'Counts come from the items in this workspace. Channel numbers come from YouTube Analytics for channels you connected, and are shown only where data was synced.' });
 });
 
+exports.plan30 = handler(async (req, res) => {
+    const { ws } = await enter(req, idOf(req));
+    const rows = await db.MediaResearchContent.findAll({ where: { workspace_id: ws.id, tags: { [Op.contains]: ['plan30'] } }, limit: 500 });
+    const start = /^\d{4}-\d{2}-\d{2}$/.test(req.query.start || '') ? req.query.start : undefined;
+    const out = rules.plan30Progress(rows.map((r) => r.get({ plain: true })), { today: today(), start });
+    return sendSuccess(req, res, { ...out, weeks: out.weeks.map((w) => ({ week: w.week, items: w.items.map((i) => itemView(i)) })) });
+});
+
+exports.enterWorkspace = enter;
+exports.ownerPlan = ownerPlan;
+
 // ---- erase (used by the account's "delete everything") ----
 exports.erase = async (userId) => {
     const owned = await db.MediaResearchWorkspace.findAll({ where: { owner_id: userId } });

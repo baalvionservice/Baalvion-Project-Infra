@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { authed } from '@/lib/auth';
 import { useAuth } from './Auth';
 import { VerifyNotice } from './VerifyNotice';
+import { Plan30 } from './Plan30';
 
 const STATUSES = ['idea', 'scripting', 'production', 'review', 'scheduled', 'published', 'archived'] as const;
 type Status = (typeof STATUSES)[number];
@@ -157,7 +158,7 @@ function ReportView({ id }: { id: number }) {
   );
 }
 
-const TABS = [['board', 'Board'], ['calendar', 'Calendar'], ['library', 'Library'], ['team', 'Team'], ['report', 'Report']] as const;
+const TABS = [['board', 'Board'], ['calendar', 'Calendar'], ['library', 'Library'], ['plan', '30-day plan'], ['team', 'Team'], ['report', 'Report']] as const;
 
 export function Workspace() {
   const router = useRouter();
@@ -240,7 +241,7 @@ export function Workspace() {
       <div role="tablist" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
         {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'btn btn-primary' : 'btn'} onClick={() => setTab(k)}>{l}</button>)}
       </div>
-      {edit && tab !== 'team' && tab !== 'report' && (
+      {edit && tab !== 'team' && tab !== 'report' && tab !== 'plan' && (
         <form onSubmit={add} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
           <input className="input" name="title" placeholder="New idea or video title" required maxLength={200} aria-label="Title" style={{ flex: '1 1 260px' }} />
           <select className="input" name="kind" aria-label="Type"><option value="video">Video</option><option value="short">Short</option><option value="post">Post</option></select>
@@ -268,6 +269,7 @@ export function Workspace() {
           <h2 style={{ fontSize: 18, marginTop: 18 }}>Templates</h2>{templates.length ? <ul style={{ paddingLeft: 0 }}>{templates.map(row)}</ul> : <p className="note">Open any item and choose &quot;Save as template&quot; to reuse its script and checklist.</p>}
         </div>
       )}
+      {tab === 'plan' && sid && <Plan30 workspaceId={sid} edit={edit} onOpen={setOpen} onChanged={() => { loadItems(); loadSpaces(); }} />}
       {tab === 'team' && space && <Team space={space} members={members} reload={() => { loadSpaces(); loadItems(); }} />}
       {tab === 'report' && sid && <ReportView id={sid} />}
       {open && <ItemEditor key={open} id={open} members={members} onClose={() => setOpen(null)} onChanged={() => { loadItems(); loadSpaces(); }} />}
