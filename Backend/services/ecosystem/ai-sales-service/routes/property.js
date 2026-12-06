@@ -67,6 +67,7 @@ const fileBody = express.json({ limit: config.limits.importMaxBytes * 2 });
 const wideBody = express.json({ limit: '128kb' });
 
 router.get(`${base}/overview`, anyone, handle((req) => overview.overview(ws(req))));
+router.get(`${base}/team`, managers, handle((req) => overview.team(ws(req))));
 router.get(`${base}/sources`, anyone, handle((req) => overview.sources(ws(req))));
 
 router.get(`${base}/projects`, anyone, handle((req) => inventory.projects(ws(req))));
