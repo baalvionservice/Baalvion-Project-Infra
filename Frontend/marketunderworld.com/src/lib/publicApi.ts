@@ -362,9 +362,40 @@ export type HelpRequestInput = {
   stage?: string;
   amount_usd?: string;
   message?: string;
+  business_summary?: string;
+  use_of_funds?: string;
+  traction?: string;
+  registration_details?: string;
+  video_url?: string;
+  /** Files uploaded beforehand with uploadHelpFile. */
+  uploads?: { id: string; token: string }[];
   /** Honeypot: hidden from people, left empty by them. */
   website_confirm?: string;
 };
+
+export type HelpUpload = { id: string; token: string; name: string; size: number; kind: "document" | "video" };
+
+// One file per call, so each request stays under Cloudflare's 100 MB body limit. XHR rather than
+// fetch because fetch cannot report upload progress, and a 90 MB video needs a progress bar.
+export function uploadHelpFile(file: File, onProgress?: (fraction: number) => void): Promise<HelpUpload> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${INSIDERS}/v1/public/help-uploads`);
+    xhr.setRequestHeader("Accept", "application/json");
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+    xhr.onload = () => {
+      let body: { success?: boolean; message?: string; data?: { upload?: HelpUpload } } | null = null;
+      try { body = JSON.parse(xhr.responseText); } catch { body = null; }
+      if (xhr.status >= 200 && xhr.status < 300 && body?.success && body.data?.upload) resolve(body.data.upload);
+      else if (xhr.status === 413) reject(new Error(body?.message || "That file is too large."));
+      else reject(new Error(body?.message || `Could not upload ${file.name} (${xhr.status})`));
+    };
+    xhr.onerror = () => reject(new Error(`Could not upload ${file.name}. Check your connection and try again.`));
+    const form = new FormData();
+    form.append("file", file, file.name);
+    xhr.send(form);
+  });
+}
 
 // Unauthenticated on purpose: anyone can ask the team for help, see the backend controller.
 export async function submitHelpRequest(input: HelpRequestInput): Promise<{ message: string }> {

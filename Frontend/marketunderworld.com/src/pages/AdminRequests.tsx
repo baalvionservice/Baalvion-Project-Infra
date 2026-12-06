@@ -8,7 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Inbox, Mail, Phone, Globe } from "lucide-react";
+import { Inbox, Mail, Phone, Globe, FileText, Film, Download, PlayCircle } from "lucide-react";
 import { investorPath } from "@/lib/directory-url";
 
 type HelpRequest = {
@@ -26,12 +26,23 @@ type HelpRequest = {
   stage: string | null;
   amount_usd: string | number | null;
   message: string | null;
+  business_summary: string | null;
+  use_of_funds: string | null;
+  traction: string | null;
+  registration_details: string | null;
+  video_url: string | null;
+  files: { id: string; kind: "document" | "video"; original_name: string; size_bytes: number | string }[];
   status: "new" | "contacted" | "closed";
   team_note: string | null;
   handled_at: string | null;
   created_at: string;
 };
 type Status = HelpRequest["status"] | "all";
+
+const fileSize = (n: number | string) => {
+  const b = Number(n);
+  return b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
+};
 
 const GATEWAY = "/auth-bff";
 const fmt = (d: string | null) => (d ? new Date(d).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "—");
@@ -66,6 +77,22 @@ export default function AdminRequests() {
   useEffect(() => { if (isAdmin) load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [isAdmin, status]);
 
   if (user && !isAdmin) return <Navigate to="/dashboard" replace />;
+
+  // Files are private: the admin API signs a download link valid for a few minutes, then the
+  // browser downloads it directly. Nothing is ever linked permanently.
+  const openFile = async (r: HelpRequest, fileId: string) => {
+    setBusy(fileId);
+    try {
+      const res = await fetch(`${GATEWAY}/api/insiders/v1/help-requests/${r.id}/files/${fileId}/link`, { credentials: "include" });
+      const body = await res.json().catch(() => null);
+      if (!res.ok || !body?.success || !body.data?.url) throw new Error(body?.message || "Could not open the file");
+      window.location.assign(body.data.url);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not open the file");
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const update = async (r: HelpRequest, next: HelpRequest["status"]) => {
     setBusy(r.id);
@@ -144,6 +171,36 @@ export default function AdminRequests() {
                 </dl>
 
                 {r.message && <p className="text-sm mt-4 p-3 bg-secondary/60 rounded border border-border leading-relaxed whitespace-pre-wrap">{r.message}</p>}
+
+                {([["What the company does", r.business_summary], ["Use of the money", r.use_of_funds], ["Traction so far", r.traction], ["Company registration", r.registration_details]] as const)
+                  .filter(([, v]) => v).map(([k, v]) => (
+                    <div key={k} className="mt-4">
+                      <div className="label-eyebrow">{k}</div>
+                      <p className="text-sm mt-1 leading-relaxed whitespace-pre-wrap">{v}</p>
+                    </div>
+                  ))}
+
+                {(r.video_url || (r.files?.length ?? 0) > 0) && (
+                  <div className="mt-4">
+                    <div className="label-eyebrow">Pitch material</div>
+                    <ul className="mt-2 space-y-1.5">
+                      {r.video_url && (
+                        <li className="text-sm flex items-center gap-2"><PlayCircle className="w-4 h-4 text-muted-foreground" />
+                          <a href={safeUrl(r.video_url) || undefined} target="_blank" rel="noreferrer noopener" className="text-primary hover:underline truncate">{r.video_url}</a></li>
+                      )}
+                      {r.files?.map((f) => (
+                        <li key={f.id} className="text-sm flex items-center gap-2">
+                          {f.kind === "video" ? <Film className="w-4 h-4 text-muted-foreground" /> : <FileText className="w-4 h-4 text-muted-foreground" />}
+                          <span className="truncate">{f.original_name}</span>
+                          <span className="text-xs text-muted-foreground tabular-nums">{fileSize(f.size_bytes)}</span>
+                          <Button size="sm" variant="outline" className="h-7 ml-auto" disabled={busy === f.id} onClick={() => openFile(r, f.id)}>
+                            <Download className="w-3.5 h-3.5 mr-1.5" />Open
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
                 <div className="mt-5 space-y-3">
                   <Textarea rows={2} placeholder="Team note (only the team sees this)" value={notes[r.id] ?? r.team_note ?? ""}
