@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   // Load .env / .env.local / .env.[mode] so the auth-proxy target AND the CSP origins derive from the
   // SAME values the client build inlines (import.meta.env.*). Previously these read process.env
   // directly — which is empty when `vite preview` starts — so the CSP fell back to the prod origin
@@ -111,6 +111,8 @@ export default defineConfig(({ mode }) => {
       // esnext disables syntax downleveling, which both fixes it and fits a modern SPA.
       target: "esnext",
     },
+    // The build-time renderer runs in plain Node; bundle dependencies so CommonJS ones resolve.
+    ssr: command === "build" ? { noExternal: true } : {},
     plugins: [react()],
     resolve: {
       alias: {

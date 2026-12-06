@@ -137,7 +137,6 @@ export default function ChangelogPage() {
       <SEOHead
         title="Changelog – Baalvion NetStack"
         description="All notable changes to the Baalvion NetStack proxy SaaS platform. Feature releases, improvements, security patches, and deprecations."
-        canonical="/changelog"
       />
 
       <div className="mb-12">

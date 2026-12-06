@@ -156,7 +156,6 @@ export default function HomePage() {
       <SEOHead 
         title="Baalvion NetStack — Enterprise Proxy & Data Network" 
         description="Tier 1 residential, mobile and datacenter proxies with API-first SaaS. 45M+ IPs across 195+ countries. Built for creators, agencies and global enterprises."
-        canonical="https://baalvion.com"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "Organization",

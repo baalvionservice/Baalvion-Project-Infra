@@ -3,47 +3,57 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
+import { sendLead } from "@/lib/sendLead";
 import { SEOHead } from "@/components/SEOHead";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Calendar, Check, ArrowRight, Building2, Users, Globe, Zap } from "lucide-react";
-
-const timeSlots = [
-  "09:00 AM", "10:00 AM", "11:00 AM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM",
-];
-
-const calendarDays = Array.from({ length: 28 }, (_, i) => {
-  const d = new Date();
-  d.setDate(d.getDate() + i + 1);
-  return { date: d, available: Math.random() > 0.3 };
-});
+import { Check, ArrowRight, Building2, Users, Globe, Zap } from "lucide-react";
 
 export default function BookDemoPage() {
-  const [step, setStep] = useState<"form" | "calendar" | "success">("form");
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
-  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", company: "", companySize: "", monthlyUsage: "", useCase: "", message: "" });
 
-  const handleSubmit = () => {
-    if (step === "form") { setStep("calendar"); return; }
-    if (step === "calendar" && selectedDate && selectedTime) { setStep("success"); }
+  const handleSubmit = async () => {
+    if (!form.name.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())) {
+      toast.error("Please enter your name and a valid work email.");
+      return;
+    }
+    setSending(true);
+    try {
+      await sendLead(
+        {
+          Name: form.name,
+          Email: form.email,
+          Company: form.company,
+          "Company size": form.companySize,
+          "Monthly usage": form.monthlyUsage,
+          "Use case": form.useCase,
+          Page: "Book a demo",
+        },
+        form.message,
+      );
+      setSent(true);
+    } catch {
+      toast.error("Your request was not sent. Please try again or email enterprise@baalvion.com.");
+    } finally {
+      setSending(false);
+    }
   };
 
-  if (step === "success") {
+  if (sent) {
     return (
       <div className="min-h-screen">
-        <SEOHead title="Demo Booked" description="Your demo has been booked successfully." />
+        <SEOHead title="Demo Request Sent" description="Your demo request has been sent." />
         <div className="container mx-auto px-4 py-32 max-w-lg text-center">
           <div className="w-20 h-20 rounded-full bg-success/20 flex items-center justify-center mx-auto mb-6">
             <Check className="w-10 h-10 text-success" />
           </div>
-          <h1 className="text-3xl font-bold mb-4">Demo Booked!</h1>
-          <p className="text-muted-foreground mb-2">
-            We'll meet on <strong>{selectedDate?.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</strong> at <strong>{selectedTime}</strong>.
-          </p>
-          <p className="text-muted-foreground mb-8">A calendar invite has been sent to <strong>{form.email || "your email"}</strong>.</p>
+          <h1 className="text-3xl font-bold mb-4">Request sent</h1>
+          <p className="text-muted-foreground mb-8">We will email <strong>{form.email}</strong> to arrange a time.</p>
           <Card className="text-left">
             <CardContent className="p-6 space-y-2 text-sm">
               <div className="flex justify-between"><span className="text-muted-foreground">Name</span><span className="font-medium">{form.name || "—"}</span></div>
@@ -58,7 +68,7 @@ export default function BookDemoPage() {
 
   return (
     <div className="min-h-screen">
-      <SEOHead title="Book a Demo" description="Schedule a personalized demo of Baalvion NetStack's enterprise proxy platform." canonical="https://baalvion.com/book-demo" />
+      <SEOHead title="Book a Demo" description="Schedule a personalized demo of Baalvion NetStack's enterprise proxy platform." />
 
       <div className="container mx-auto px-4 py-24">
         <div className="max-w-5xl mx-auto">
@@ -87,14 +97,13 @@ export default function BookDemoPage() {
               ))}
             </div>
 
-            {/* Right: Form or Calendar */}
+            {/* Right: request form */}
             <Card className="lg:col-span-3">
               <CardHeader>
-                <CardTitle>{step === "form" ? "Tell Us About Your Needs" : "Pick a Date & Time"}</CardTitle>
-                <CardDescription>{step === "form" ? "Step 1 of 2" : "Step 2 of 2"}</CardDescription>
+                <CardTitle>Tell Us About Your Needs</CardTitle>
+                <CardDescription>We reply by email to arrange a time.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                {step === "form" ? (
                   <>
                     <div className="grid grid-cols-2 gap-4">
                       <Input placeholder="Full Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
@@ -134,59 +143,10 @@ export default function BookDemoPage() {
                       </SelectContent>
                     </Select>
                     <Textarea placeholder="Anything else we should know? (optional)" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
-                    <Button variant="hero" className="w-full" onClick={handleSubmit}>
-                      Continue to Schedule <ArrowRight className="w-4 h-4 ml-2" />
+                    <Button variant="hero" className="w-full" onClick={handleSubmit} disabled={sending}>
+                      {sending ? "Sending..." : "Request a demo"} <ArrowRight className="w-4 h-4 ml-2" />
                     </Button>
                   </>
-                ) : (
-                  <>
-                    <div className="grid grid-cols-7 gap-1">
-                      {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
-                        <div key={d} className="text-center text-xs font-medium text-muted-foreground p-2">{d}</div>
-                      ))}
-                      {calendarDays.slice(0, 28).map((day, i) => (
-                        <button
-                          key={i}
-                          disabled={!day.available}
-                          onClick={() => setSelectedDate(day.date)}
-                          className={`p-2 text-sm rounded-lg text-center transition-colors ${
-                            selectedDate?.toDateString() === day.date.toDateString()
-                              ? "bg-primary text-primary-foreground"
-                              : day.available
-                              ? "hover:bg-secondary/50"
-                              : "text-muted-foreground/30 cursor-not-allowed"
-                          }`}
-                        >
-                          {day.date.getDate()}
-                        </button>
-                      ))}
-                    </div>
-                    {selectedDate && (
-                      <div>
-                        <p className="text-sm font-medium mb-2">Available times for {selectedDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}:</p>
-                        <div className="grid grid-cols-4 gap-2">
-                          {timeSlots.map((t) => (
-                            <button
-                              key={t}
-                              onClick={() => setSelectedTime(t)}
-                              className={`p-2 text-xs rounded-lg border transition-colors ${
-                                selectedTime === t ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50"
-                              }`}
-                            >
-                              {t}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    <div className="flex gap-3">
-                      <Button variant="outline" onClick={() => setStep("form")} className="flex-1">Back</Button>
-                      <Button variant="hero" onClick={handleSubmit} disabled={!selectedDate || !selectedTime} className="flex-1">
-                        Confirm Booking <Check className="w-4 h-4 ml-2" />
-                      </Button>
-                    </div>
-                  </>
-                )}
               </CardContent>
             </Card>
           </div>

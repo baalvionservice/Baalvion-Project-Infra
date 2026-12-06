@@ -62,9 +62,21 @@ server {
         try_files $uri =404;
     }
 
-    # SPA fallback — every unknown path resolves to index.html for client-side routing.
+    # Redirect to the one address each page has. Relative Location, so the scheme set by the
+    # TLS terminator in front of this container is kept.
+    absolute_redirect off;
+    location = /refund-policy { return 301 /refund$is_args$args; }
+    rewrite ^/(.+)/$ /$1 permanent;
+
+    # Signed-in and sign-in screens exist only in the browser: serve the app shell (noindex).
+    location ~ ^/(app|admin|auth|login|signup|accept-invite|forgot-password|reset-password|500)(/|$) {
+        try_files /app-shell.html =404;
+    }
+
+    # Public pages are pre-rendered to <route>/index.html at build time; anything else is a 404.
     # No add_header here → the HTML document inherits all server-scope security headers (incl. CSP).
+    error_page 404 /404.html;
     location / {
-        try_files $uri $uri/ /index.html;
+        try_files $uri $uri/index.html =404;
     }
 }

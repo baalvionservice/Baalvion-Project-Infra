@@ -78,7 +78,6 @@ export default function BlogPage() {
       <SEOHead
         title="Blog — Proxy Engineering & Product Updates"
         description="Technical guides, product updates, and industry insights from the Baalvion NetStack engineering team."
-        canonical="https://baalvion.com/blog"
       />
       <div className="text-center mb-16">
         <Badge variant="info" className="mb-4">Blog</Badge>

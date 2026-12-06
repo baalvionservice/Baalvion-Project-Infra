@@ -22,6 +22,7 @@ import {
   CheckCircle
 } from "lucide-react";
 import { toast } from "sonner";
+import { sendLead } from "@/lib/sendLead";
 
 const contactMethods = [
   {
@@ -79,16 +80,29 @@ export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const website = String(new FormData(e.currentTarget).get("website") ?? "");
     setIsSubmitting(true);
-    
-    // Mock form submission
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      await sendLead(
+        {
+          Name: formData.name,
+          Email: formData.email,
+          Company: formData.company,
+          Subject: formData.subject,
+          Page: "Contact",
+        },
+        formData.message,
+        website,
+      );
       setIsSubmitted(true);
-      toast.success("Message sent successfully! We'll get back to you within 24 hours.");
-    }, 1500);
+      toast.success("Message sent.");
+    } catch {
+      toast.error("Your message was not sent. Please try again or email support@baalvion.com.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (field: string, value: string) => {
@@ -149,6 +163,8 @@ export default function ContactPage() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  {/* Honeypot: people never see this field; automated spam fills it. */}
+                  <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
                   <div className="grid md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="name">Full Name *</Label>
