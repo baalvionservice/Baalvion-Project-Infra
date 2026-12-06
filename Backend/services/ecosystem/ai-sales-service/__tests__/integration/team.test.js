@@ -245,9 +245,14 @@ describe('demo accounts', () => {
         expect(again).toEqual({ workspaceId: made.workspaceId, created: false });
     });
 
-    test.each(['healthcare', 'real_estate', 'automotive', 'education', 'ecommerce', 'other'])('can be made for %s', async (industry) => {
+    test.each(['healthcare', 'real_estate', 'other'])('can be made for %s', async (industry) => {
         const res = await ravi.post('/sales/demo', { industry });
         expect(res.status).toBe(201);
+    });
+
+    test.each(['automotive', 'education', 'ecommerce'])('is not offered yet for %s', async (industry) => {
+        expect((await ravi.post('/sales/demo', { industry })).status).toBe(400);
+        expect((await ravi.post('/sales/customers', dentist({ businessName: `Locked ${industry}`, industry }))).status).toBe(400);
     });
 
     test('for a developer shows invented homes the assistant may talk about', async () => {

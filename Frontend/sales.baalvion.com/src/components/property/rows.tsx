@@ -12,7 +12,7 @@ import { useWorkspace } from '@/lib/workspace';
 
 export function Band({ score }: { score: Score }) {
   return (
-    <span className={cx('inline-block whitespace-nowrap border-l-[3px] pl-2 text-[13px] font-medium text-ink', score.band === 'hot' ? 'border-accent' : score.band === 'warm' ? 'border-gold' : 'border-line')}>
+    <span className={cx('inline-block whitespace-nowrap border-l-[3px] pl-2 text-[13px] font-medium text-ink', score.band === 'hot' ? 'border-accent' : score.band === 'warm' ? 'border-warn' : 'border-line')}>
       {BAND_LABEL[score.band]}
     </span>
   );

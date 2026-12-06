@@ -18,7 +18,7 @@ function validateConfig() {
   const problems = [];
 
   let hasSes = false;
-  try { hasSes = require('../service/sesMailer').isSesEnabled(); } catch { hasSes = false; }
+  try { hasSes = require('@baalvion/email').getEmailHub({ source: 'notification-service', logger: console }).isConfigured(); } catch { hasSes = false; }
   const hasResend = !!config.email.resendApiKey;
   const hasSmtp = !!(config.email.smtp.host && config.email.smtp.user && config.email.smtp.pass);
 

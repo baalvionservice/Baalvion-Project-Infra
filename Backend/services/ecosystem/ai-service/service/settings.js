@@ -6,6 +6,15 @@ const DEFAULTS = {
     promotional_credit_valid_days: 30,
     generation_enabled: true,
     signup_open: true,
+    // Generations a person may start. "free" is anyone without a plan or purchased credits.
+    generation_limits: { free: { daily: 5, monthly: 20 }, paid: { daily: 300, monthly: 5000 } },
+    // New accounts from one network address in 24 hours before staff are told, and before the free
+    // credits are held. Holding only happens once abuse_ip_trusted says the address seen is the visitor's.
+    abuse_signup_flag_per_ip_day: 5,
+    abuse_signup_hold_per_ip_day: 10,
+    abuse_ip_trusted: false,
+    // Our own developer API (/api/v1, API keys, webhooks, API pages). Closed until staff open it.
+    developer_api_open: false,
     // Rupees per US dollar, entered by finance; only used to show contribution in one currency.
     usd_inr_rate: null,
     // Terms staff have chosen to refuse in prompts and captions.

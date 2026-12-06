@@ -3,6 +3,7 @@ const db = require('../db/pool');
 const wallet = require('./wallet');
 const grantMarkers = require('./grantMarkers');
 const settings = require('./settings');
+const abuse = require('./abuse');
 const { AppError } = require('../utils/errors');
 
 const COLUMNS = 'id, status, display_name, created_at';
@@ -10,7 +11,7 @@ const find = async (subject) => (await db.query(`SELECT ${COLUMNS} FROM users WH
 
 // Runs on every signed-in request, so the common case is a read: writing each time would leave a
 // dead row version behind per request.
-async function provision(subject) {
+async function provision(subject, ctx = {}) {
     const existing = await find(subject);
     if (existing) return existing;
     if (!(await settings.get('signup_open'))) throw new AppError('SIGNUP_CLOSED', 'Baalvion AI is not accepting new accounts at the moment.', 403);
@@ -18,7 +19,10 @@ async function provision(subject) {
         `INSERT INTO users (platform_subject) VALUES ($1) ON CONFLICT (platform_subject) DO NOTHING RETURNING ${COLUMNS}`,
         [subject],
     );
-    return rows[0] || find(subject);
+    if (!rows[0]) return find(subject);
+    // A new account: note where it came from (a keyed hash, never the address). Never blocks sign-in.
+    await abuse.noteSignup(rows[0].id, ctx.ip).catch((err) => console.error('[ai] signup signal failed', err.message));
+    return rows[0];
 }
 
 async function activeSubscription(q, userId) {
@@ -40,6 +44,7 @@ async function ensureFreeGrant(userId, emailVerified) {
     // Asked on every page load: skip the transaction and wallet lock once this month's is done.
     const { rows: already } = await db.query('SELECT 1 FROM credit_buckets WHERE user_id = $1 AND origin_ref = $2', [userId, `free:${monthKey()}`]);
     if (already.length) return { granted: false, reason: 'already_granted' };
+    if (await abuse.freeGrantHeld(db, userId)) return { granted: false, reason: 'held_for_review' };
     return db.tx(async (c) => {
         if (await activeSubscription(c, userId)) return { granted: false, reason: 'subscribed' };
         const { rows: [plan] } = await c.query("SELECT monthly_credits FROM plans WHERE code = 'free' AND active");

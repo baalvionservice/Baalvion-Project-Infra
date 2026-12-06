@@ -1,3 +1,5 @@
+import { notFound } from 'next/navigation';
+import { DEVELOPER_API_OPEN } from '@/lib/flags';
 import { ArrowRight, Braces, KeyRound, Webhook } from 'lucide-react';
 import { ButtonLink, Container } from '@/components/ui';
 import { Code } from '@/components/site/code';
@@ -7,6 +9,7 @@ import { pageMeta } from '@/lib/seo';
 export const metadata = pageMeta('Developers', 'Generate images, video, audio and 3D from your own code with one API key and one credit balance.', '/developers');
 
 export default function DevelopersPage() {
+  if (!DEVELOPER_API_OPEN) notFound();
   return (
     <>
       <section className="relative overflow-hidden">

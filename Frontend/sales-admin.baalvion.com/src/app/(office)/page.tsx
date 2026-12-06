@@ -11,7 +11,7 @@ import { ButtonLink, Empty, Figures, Notice, PageHeader, Panel } from '@/compone
 import { api } from '@/lib/api';
 import { useDesk } from '@/lib/desk';
 import { count, formatDate, formatMoney, formatTotals } from '@/lib/text';
-import type { Activity, Overview, QueueEntry, SalesTeam } from '@/lib/types';
+import type { Activity, CampaignOverview, Overview, QueueEntry, SalesTeam } from '@/lib/types';
 import { useLoad } from '@/lib/useLoad';
 
 interface Waiting {
@@ -58,10 +58,11 @@ export default function Today() {
   const { overview, approvals, error } = useDesk();
   const team = useLoad(useCallback(() => api<SalesTeam>('/platform/sales'), []));
   const activity = useLoad(useCallback(() => api<Activity>('/platform/activity'), []));
-  const failed = error ?? team.error ?? activity.error;
+  const running = useLoad(useCallback(() => api<CampaignOverview>('/platform/campaigns'), []));
+  const failed = error ?? team.error ?? activity.error ?? running.error;
 
   if (failed) return <Notice tone="error">{failed}</Notice>;
-  if (!overview || !approvals || !team.data || !activity.data) return <Loading />;
+  if (!overview || !approvals || !team.data || !activity.data || !running.data) return <Loading />;
 
   const waiting = waitingOn(overview, approvals, activity.data);
   const onPlan = overview.accounts.filter((a) => a.subscriptionId);
@@ -99,6 +100,28 @@ export default function Today() {
             {waiting.length > SHOWN && <p className="border-t border-line px-5 py-3 text-[12.5px] text-muted">And {waiting.length - SHOWN} more. The numbers in the menu show where.</p>}
           </Panel>
         </div>
+
+        <Panel title="Campaigns" note={`${running.data.calling} of ${running.data.lines} calls going on now. Running, and finished in the last 7 days`}>
+          {running.data.campaigns.length === 0 ? <Empty>No campaign has run yet.</Empty> : (
+            <ul className="divide-y divide-line">
+              {running.data.campaigns.map((c) => {
+                const share = c.figures.total ? Math.round((c.figures.dialled / c.figures.total) * 100) : 0;
+                return (
+                  <li key={c.id} className="px-5 py-3.5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                      <span><Link href={`/businesses/${c.businessId}`} className="name underline-offset-4 hover:underline">{c.name}</Link><span className="ml-2 text-[12.5px] text-muted">{c.business}</span></span>
+                      <span className="text-[13px] text-muted">
+                        {c.status === 'running' ? 'Running' : c.status === 'finished' ? 'Finished' : c.status === 'paused' ? 'Paused' : 'Stopped'}
+                        {c.onEnquiries ? ` · ${c.figures.dialled} new enquiries rung` : ` · ${c.figures.dialled} of ${c.figures.total} rung`} · {c.figures.spoken} spoken to · {c.figures.wantPerson} want a person
+                      </span>
+                    </div>
+                    {!c.onEnquiries && <div className="mt-2 h-2 overflow-hidden rounded-full bg-soft" role="img" aria-label={`${share}% rung`}><span className="block h-full rounded-full bg-accent" style={{ width: `${share}%` }} /></div>}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Panel>
 
         <SectorTable activity={activity.data} paying={new Set(onPlan.map((a) => a.id))} />
 

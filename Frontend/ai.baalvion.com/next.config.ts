@@ -42,6 +42,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   ...(process.env.BUILD_STANDALONE === '1' ? { output: 'standalone' as const } : {}),
+  // While our developer API is closed the client libraries are not downloadable either.
+  async rewrites() {
+    return process.env.NEXT_PUBLIC_DEVELOPER_API_OPEN === 'true' ? [] : { beforeFiles: [{ source: '/sdk/:path*', destination: '/sdk-closed' }], afterFiles: [], fallback: [] };
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

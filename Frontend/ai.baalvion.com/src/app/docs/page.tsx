@@ -1,3 +1,5 @@
+import { notFound } from 'next/navigation';
+import { DEVELOPER_API_OPEN } from '@/lib/flags';
 import Link from 'next/link';
 import { Container } from '@/components/ui';
 import { Code } from '@/components/site/code';
@@ -16,6 +18,7 @@ function H({ id, children }: { id: string; children: React.ReactNode }) {
 }
 
 export default function DocsPage() {
+  if (!DEVELOPER_API_OPEN) notFound();
   return (
     <Container className="py-16">
       <div className="grid gap-12 lg:grid-cols-[13rem_1fr]">

@@ -30,6 +30,9 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
 - Information a salesperson writes down during a visit, moved into the business's library when it joins,
   switched off until the business has read it
 - For Baalvion staff: each business’s sector, set-up and activity, as counts only (`/platform/activity`)
+- Email follow-up for property buyers: the team can email a buyer the approved, free homes that suit
+  them, only if the buyer agreed to email and the usual contact rules allow it, at most once a day,
+  with a way to say STOP. Sent through the shared email hub; **no real email has been sent**
 - Campaigns: a manager uploads a list, picks leads on file, or points a campaign at a lead source so
   that each new enquiry is rung as it arrives. The dialler keeps up to the set number of calls going
   (`VOICE_LINES` for the whole platform), applies every contact rule to each person at the moment of

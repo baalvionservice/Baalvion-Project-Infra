@@ -3,7 +3,7 @@
 /**
  * Consumer social login endpoints (public — the auth entry point):
  *   GET /v1/auth/oauth/:provider/start     → set tx cookie, redirect to provider
- *   GET /v1/auth/oauth/:provider/callback  → verify state, exchange code, find-or-create, log in
+ *   GET|POST /v1/auth/oauth/:provider/callback  → (Apple posts) verify state, exchange code, find-or-create, log in
  *
  * On success: set the refresh cookie (same as password login) and redirect the browser
  * back into the site (the SPA restores the session via the cookie on load). On failure:
@@ -34,6 +34,10 @@ const CLIENT_ERROR_CODES = new Set([
   'oauth_no_email', 'oauth_no_id', 'account_disabled', 'org_suspended', 'mfa_required',
 ]);
 
+// Apple's return is a cross-site POST, which a SameSite=Lax cookie would not travel with. Only Apple needs
+// SameSite=None, and "none" is only allowed with secure, so it applies in production only.
+const sameSiteFor = (provider) => (provider === 'apple' && config.env === 'production' ? 'none' : 'lax');
+
 function fail(res, returnTo, code, base = APP_URL) {
   const safe = CLIENT_ERROR_CODES.has(code) ? code : 'login_failed';
   const path = safePath(returnTo);
@@ -55,7 +59,7 @@ module.exports = {
   providers: async (req, res) => {
     const app = oauth.knownApp(req.query && req.query.app);
     const has = (p) => oauth.isConfigured(p, app).catch(() => false);
-    res.json({ success: true, data: { google: await has('google'), facebook: await has('facebook') } });
+    res.json({ success: true, data: { google: await has('google'), facebook: await has('facebook'), apple: await has('apple') } });
   },
 
   start: async (req, res) => {
@@ -79,7 +83,7 @@ module.exports = {
       res.cookie(TX_COOKIE, oauth.encodeTx({ nonce, provider, verifier: pkce.verifier, returnTo, brand, app }), {
         httpOnly: true,
         secure: config.env === 'production',
-        sameSite: 'lax',
+        sameSite: sameSiteFor(provider),
         maxAge: config.oauth.stateTtlMs,
         path: '/',
       });
@@ -97,20 +101,22 @@ module.exports = {
       const provider = String(req.params.provider || '').toLowerCase();
       if (!oauth.isSupportedProvider(provider)) return fail(res, returnTo, 'unsupported_provider');
 
+      // Google/Facebook come back as a GET with the answer in the address; Apple comes back as a POST with it in the body.
+      const answer = req.method === 'POST' ? (req.body && typeof req.body === 'object' ? req.body : {}) : req.query;
       const tx = oauth.decodeTx(req.cookies && req.cookies[TX_COOKIE]);
-      res.clearCookie(TX_COOKIE, { path: '/' });
+      res.clearCookie(TX_COOKIE, { httpOnly: true, secure: config.env === 'production', sameSite: sameSiteFor(provider), path: '/' });
       if (tx && tx.returnTo) returnTo = safePath(tx.returnTo);
       // Checked again: the cookie came back from the browser.
       const app = oauth.knownApp(tx && tx.app);
       base = app || APP_URL;
 
-      if (req.query.error) return fail(res, returnTo, 'provider_denied', base);
+      if (answer.error) return fail(res, returnTo, 'provider_denied', base);
       if (!tx || tx.provider !== provider) return fail(res, returnTo, 'invalid_state', base);
-      if (!req.query.state || req.query.state !== tx.nonce) return fail(res, returnTo, 'state_mismatch', base);
-      if (!req.query.code) return fail(res, returnTo, 'missing_code', base);
+      if (!answer.state || answer.state !== tx.nonce) return fail(res, returnTo, 'state_mismatch', base);
+      if (!answer.code) return fail(res, returnTo, 'missing_code', base);
 
       const ctx = { ipAddress: req.ip, userAgent: req.headers['user-agent'], brand: tx.brand };
-      const profile = await oauth.exchangeAndFetchProfile(provider, { code: req.query.code, codeVerifier: tx.verifier, app });
+      const profile = await oauth.exchangeAndFetchProfile(provider, { code: String(answer.code), codeVerifier: tx.verifier, app, nonce: tx.nonce, user: answer.user });
       const result = await oauth.loginWithProfile(profile, ctx);
       setRefresh(res, result.refreshToken);
       return succeed(res, returnTo, base);

@@ -17,6 +17,8 @@ const library = require('../service/library');
 const files = require('../service/files');
 const moderation = require('../service/moderation');
 const developer = require('../service/developer');
+const abuse = require('../service/abuse');
+const { requireDeveloperApi } = require('../middleware/developerApi');
 const engagement = require('../service/engagement');
 const admin = require('../service/admin');
 const reports = require('../service/reports');
@@ -208,6 +210,7 @@ router.post('/notifications/read', requireAuth, v.body(z.object({ ids: z.union([
     ok(res, { read: true });
 });
 
+router.use('/developer', requireDeveloperApi);
 router.get('/developer/keys', requireAuth, async (req, res) => ok(res, await developer.listKeys(req.actor.userId)));
 const keyRules = { scopes: z.array(z.string()).max(8).optional(), monthlyCreditLimit: z.number().int().min(0).max(100_000_000).nullable().optional() };
 router.post('/developer/keys', requireAuth, requireVerifiedEmail, v.body(z.object({ name: z.string().trim().min(1).max(80), ...keyRules })), async (req, res) => ok(res, await developer.createKey(req.actor.userId, req.body.name, req.body), 201));
@@ -230,7 +233,7 @@ const adminOnly = requireRole();
 
 staff.get('/overview', viewer, async (req, res) => ok(res, await admin.overview()));
 // seenClientIp is what the IP rate limit counts: at deploy it must be the visitor's address.
-staff.get('/health', viewer, async (req, res) => ok(res, { ...(await admin.systemHealth()), seenClientIp: req.ip }));
+staff.get('/health', viewer, async (req, res) => ok(res, { ...(await admin.systemHealth()), seenClientIp: req.ip, clientIpUsed: require('../service/abuse').clientIp(req) }));
 staff.get('/revenue', finance, v.query(z.object({ days: z.coerce.number().int().min(1).max(365).default(30) })), async (req, res) => ok(res, await admin.revenueSeries(req.valid.days)));
 staff.get('/costs', finance, v.query(z.object({ days: z.coerce.number().int().min(1).max(365).default(30) })), async (req, res) => ok(res, await admin.providerCosts(req.valid.days)));
 
@@ -358,6 +361,14 @@ staff.patch('/settings', adminOnly, v.body(z.object({
     promotional_credit_valid_days: z.number().int().min(1).max(730).optional(),
     generation_enabled: z.boolean().optional(),
     signup_open: z.boolean().optional(),
+    developer_api_open: z.boolean().optional(),
+    abuse_signup_flag_per_ip_day: z.number().int().min(2).max(1000).optional(),
+    abuse_signup_hold_per_ip_day: z.number().int().min(2).max(1000).optional(),
+    abuse_ip_trusted: z.boolean().optional(),
+    generation_limits: z.object({
+        free: z.object({ daily: z.number().int().min(0).max(100_000), monthly: z.number().int().min(0).max(1_000_000) }),
+        paid: z.object({ daily: z.number().int().min(0).max(100_000), monthly: z.number().int().min(0).max(1_000_000) }),
+    }).optional(),
     usd_inr_rate: z.number().min(1).max(1000).nullable().optional(),
     moderation_blocked_terms: z.array(z.string().trim().min(2).max(60)).max(500).optional(),
     content_classifier: z.enum(['off', 'openai']).optional(),
@@ -424,6 +435,16 @@ staff.get('/reports/products', finance, v.query(period), async (req, res) => ok(
 staff.get('/teams', support, async (req, res) => ok(res, await reports.teams()));
 staff.get('/workflow-runs', support, v.query(z.object({ status: z.enum(['running', 'waiting_approval', 'succeeded', 'failed', 'canceled']).optional() })), async (req, res) => ok(res, await reports.workflowRuns(req.valid)));
 staff.post('/workflow-runs/:id/cancel', support, idParam(), v.body(z.object({ reason: z.string().trim().min(3).max(500) })), async (req, res) => { await reports.cancelRun(req.actor.userId, req.params.id, req.body.reason); ok(res, { canceled: true }); });
+// Abuse controls: what happened, who to look at, and what staff decided.
+staff.get('/abuse/summary', support, v.query(z.object({ days: z.coerce.number().int().min(1).max(90).default(7) })), async (req, res) => ok(res, await abuse.summary(req.valid.days)));
+staff.get('/abuse/events', support, v.query(z.object({ kind: z.string().max(40).optional(), userId: z.string().uuid().optional(), severity: z.enum(['info', 'warn', 'block']).optional(), offset: z.coerce.number().int().min(0).default(0) })), async (req, res) => ok(res, await abuse.events(req.valid)));
+staff.get('/abuse/flags', support, v.query(z.object({ status: z.enum(['open', 'released', 'dismissed', 'suspended']).default('open') })), async (req, res) => ok(res, await abuse.flags(req.valid.status)));
+staff.post('/abuse/flags/:id/resolve', adminOnly, v.body(z.object({ action: z.enum(['release', 'dismiss', 'suspend']), reason: z.string().trim().min(3).max(500) })), async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) throw require('../utils/errors').badRequest('Bad flag id.');
+    ok(res, await abuse.resolveFlag(req.actor.userId, id, req.body.action, req.body.reason));
+});
+staff.get('/users/:id/usage', support, idParam(), async (req, res) => ok(res, await abuse.userUsage(req.params.id)));
 staff.get('/users/:id/timeline', support, idParam(), async (req, res) => ok(res, await reports.timeline(req.params.id)));
 staff.get('/users/:id/notes', support, idParam(), async (req, res) => ok(res, await reports.notes(req.params.id)));
 staff.post('/users/:id/notes', support, idParam(), v.body(z.object({ body: z.string().trim().min(2).max(2000) })), async (req, res) => ok(res, await reports.addNote(req.actor.userId, req.params.id, req.body.body), 201));

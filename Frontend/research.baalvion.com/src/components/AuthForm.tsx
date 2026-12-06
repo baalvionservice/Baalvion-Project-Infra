@@ -54,7 +54,9 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
       <p style={{ marginTop: 8 }}>{signup ? t('auth.signupLead') : t('auth.loginLead')}</p>
       <GoogleButton onAvailability={setGoogle} />
       {google === true && signup && <p className="note" style={{ marginTop: 16, textAlign: 'center' }}>{t('auth.agree')}<Link href="/terms">{t('auth.terms')}</Link>{t('auth.and')}<Link href="/privacy">{t('auth.privacy')}</Link>.</p>}
-      {google === true && !signup && !byEmail && <p style={{ marginTop: 16, textAlign: 'center' }}><button type="button" className="btn btn-quiet" onClick={() => setByEmail(true)}>I have an older email account</button></p>}
+      {google === true && !byEmail && (signup
+        ? <div style={{ marginTop: 12 }}><button type="button" className="btn btn-lg" style={{ width: '100%' }} onClick={() => setByEmail(true)}>Continue with Email</button></div>
+        : <p style={{ marginTop: 16, textAlign: 'center' }}><button type="button" className="btn btn-quiet" onClick={() => setByEmail(true)}>I have an older email account</button></p>)}
       {google === null && <p className="note" style={{ marginTop: 22 }}>{t('common.wait')}</p>}
       {showEmail && <div className="form-grid">
         {signup && <label>{t('auth.name')}<input className="input" name="name" autoComplete="name" maxLength={120} /></label>}

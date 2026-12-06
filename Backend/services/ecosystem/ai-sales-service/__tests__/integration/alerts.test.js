@@ -99,9 +99,6 @@ describe('who gets the emails', () => {
         expect(await alerts.settings(business.ws)).toMatchObject({ sending: false, count: 1 });
         expect((await leave(business)).text).toContain('Nobody is alerted');
         switchOn();
-        delete process.env.AWS_ACCESS_KEY_ID;
-        expect(await alerts.settings(business.ws)).toMatchObject({ sending: false });
-        switchOn();
         await round(after(60));
         expect(outbox).toEqual([]);
     });

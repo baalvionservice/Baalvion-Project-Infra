@@ -17,7 +17,7 @@ export default function PrivacyPage() {
         <li><strong className="text-foreground">Usage and security data.</strong> Request logs, API usage and audit records needed to run the service, prevent abuse and resolve disputes.</li>
       </ul>
       <h2>How your content is processed</h2>
-      <p>To generate a result we send your prompt, settings and any input file to the model provider that runs the chosen model. The provider is shown with each model; providers may keep request data and usage information for a period under their own terms. Results are copied into our private storage and served to you only through short-lived links.</p>
+      <p>To generate a result we send your prompt, settings and any input file to the model provider that runs the chosen model. The provider is shown with each model; providers may keep request data and usage information for a period under their own terms, and may process it on servers outside India. Results are copied into our private storage and served to you only through short-lived links.</p>
       <p>Camera information, including location, is removed from images you upload. It is not removed from video or audio files. Uploads may be checked by a malware scanner.</p>
       <h2>Teams</h2>
       <p>Content you add to a team workspace is visible to that team&apos;s members according to their role. The team owner and administrators can see how many credits each member used, but not their prompts.</p>

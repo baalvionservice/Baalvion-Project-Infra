@@ -9,7 +9,7 @@ import {
   CONFIGURATION_LABEL, CONFIGURATIONS, CURRENCIES, FINANCING_LABEL, floorOf, plain, price, PURPOSE_LABEL, sizeOf, TIMELINE_LABEL,
   type Buyer, type Deal, type Handover, type Match, type Needs, type WaitingHandover,
 } from '@/lib/property';
-import { CALL_STATUS_LABEL } from '@/lib/text';
+import { CALL_STATUS_LABEL, formatWhen } from '@/lib/text';
 import type { AppointmentStatus, CallStatus, LeadDetail } from '@/lib/types';
 import { useAction, useLoad } from '@/lib/useLoad';
 import { useWorkspace } from '@/lib/workspace';
@@ -154,6 +154,49 @@ function HandOver({ handoffs, lead, url, onChanged }: { handoffs: Handover[]; le
   );
 }
 
+interface EmailState {
+  canEmail: boolean;
+  reasons: string[];
+  sending: boolean;
+  sent: { id: string; status: 'sent' | 'queued' | 'failed'; sentAt: string }[];
+}
+
+function EmailHomes({ url, onChanged }: { url: string; onChanged: () => Promise<void> }) {
+  const { workspace } = useWorkspace();
+  const { data, reload } = useLoad(useCallback(() => api<EmailState>(`${url}/email`), [url]));
+  const { busy, error, run } = useAction();
+  if (!data) return null;
+  const when = (iso: string) => formatWhen(iso, workspace.timezone);
+
+  return (
+    <Panel title="Email the homes that suit them" note="Only approved, free homes, and only to a buyer who agreed to email">
+      <div className="space-y-3 p-4">
+        {data.sent.length > 0 && (
+          <ul className="text-[13px]">{data.sent.map((s) => <li key={s.id}>{s.status === 'queued' ? 'Queued to send' : 'Sent'} {when(s.sentAt)}</li>)}</ul>
+        )}
+        {data.reasons.length > 0 && <Notice tone="warn"><ul>{data.reasons.map((r) => <li key={r}>{r}</li>)}</ul></Notice>}
+        {!data.sending && data.canEmail && <Notice tone="warn">Email sending is not set up on the server yet, so this would not reach anyone.</Notice>}
+        {error && <Notice tone="error">{error}</Notice>}
+        <Button
+          tone="primary"
+          busy={busy}
+          disabled={!data.canEmail || !data.sending}
+          onClick={() => void run(async () => {
+            try {
+              await api(`${url}/email-homes`, { method: 'POST' });
+            } finally {
+              await reload();
+              await onChanged();
+            }
+          })}
+        >
+          Send the email
+        </Button>
+      </div>
+    </Panel>
+  );
+}
+
 /** Everything about one property buyer that other kinds of business do not keep. */
 export function BuyerPanels({ lead, onLeadChanged }: { lead: LeadDetail; onLeadChanged: () => Promise<void> }) {
   const { workspace, base, path } = useWorkspace();
@@ -186,6 +229,7 @@ export function BuyerPanels({ lead, onLeadChanged }: { lead: LeadDetail; onLeadC
       {deals.length > 0 && (
         <Panel title="Their bookings"><ul className="divide-y divide-line">{deals.map((d) => <DealRow key={d.id} deal={d} />)}</ul></Panel>
       )}
+      <EmailHomes url={url} onChanged={changed} />
       <Panel title="Homes that suit them" note="Free homes of the kind and price they gave">
         {!buyer.profile && <Empty>Save what they are looking for to see homes that suit them.</Empty>}
         {buyer.profile && buyer.matches.length === 0 && <Empty>No free home fits that. <Link href={`${path}/homes`} className="link">See all homes</Link></Empty>}

@@ -53,7 +53,7 @@ app.get('/health', async (_req, res) => {
         redis:   redis.isAvailable() ? 'ok' : 'unavailable',
         queues:  queueStatus,
         channels: {
-            email: require('./service/sesMailer').isSesEnabled() ? 'ses'
+            email: require('@baalvion/email').getEmailHub({ source: 'notification-service', logger: console }).isConfigured() ? 'ses'
                 : (config.email.resendApiKey ? 'resend' : (config.email.smtp.host ? 'smtp' : 'log')),
             sms:   config.sms.provider,
             push:  pushService.resolveProvider(),

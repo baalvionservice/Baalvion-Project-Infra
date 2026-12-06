@@ -108,3 +108,60 @@ describe('Razorpay keys from the central vault', () => {
         expect(razorpay.keyId()).toBe('rzp_test_rotated');
     });
 });
+
+describe('Provider keys from the central vault', () => {
+    const openaiEntry = (over = {}) => ({ provider: 'openai', category: 'ai', enabled: true, status: 'configured', config: {}, secrets: { apiKey: 'sk-from-vault' }, ...over });
+
+    test('an enabled "ai" entry is used, and is asked for correctly', async () => {
+        entry = openaiEntry();
+        load();
+        const vault = require('../billing/vault');
+        vault.forget();
+        const got = await vault.integration('ai', 'openai');
+        expect(got.secrets.apiKey).toBe('sk-from-vault');
+        expect(seen.path).toBe('/api/v1/internal/integrations/ai?category=ai&provider=openai');
+        expect(seen.secret).toBe('shared-internal-secret');
+    });
+
+    test('disabled, unconfigured, wrong-category or unreachable entries fall through to the next source', async () => {
+        for (const bad of [openaiEntry({ enabled: false }), openaiEntry({ status: 'unconfigured' }), openaiEntry({ category: 'payment' }), openaiEntry({ provider: 'fal' }), openaiEntry({ secrets: {} })]) {
+            entry = bad;
+            load();
+            const vault = require('../billing/vault');
+            vault.forget();
+            expect(await vault.integration('ai', 'openai')).toBeNull();
+        }
+        entry = openaiEntry(); status = 500;
+        load();
+        const vault = require('../billing/vault');
+        vault.forget();
+        expect(await vault.integration('ai', 'openai')).toBeNull();
+        expect(await vault.integration('ai', 'openai', { fetcher: async () => { throw new Error('down'); } })).toBeNull();
+    });
+
+    test('the answer is kept briefly, so generation does not ask the console every time', async () => {
+        entry = openaiEntry();
+        load();
+        const vault = require('../billing/vault');
+        vault.forget();
+        let calls = 0;
+        const fetcher = async () => { calls += 1; return { ok: true, json: async () => ({ data: [openaiEntry()] }) }; };
+        await vault.integration('ai', 'openai', { fetcher });
+        await vault.integration('ai', 'openai', { fetcher });
+        expect(calls).toBe(1);
+    });
+
+    test('a central key outranks the key saved in the AI console and the environment', async () => {
+        entry = openaiEntry();
+        load();
+        const vault = require('../billing/vault');
+        vault.forget();
+        const providers = require('../service/providers');
+        const { values, sources } = await providers.credentials('openai');
+        expect(values.api_key).toBe('sk-from-vault');
+        expect(sources.api_key).toBe('central');
+        entry = null; vault.forget();
+        const fallback = await providers.credentials('openai');
+        expect(fallback.sources.api_key).not.toBe('central');
+    });
+});

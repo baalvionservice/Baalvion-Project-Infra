@@ -5,10 +5,40 @@
 const { AppError } = require('../utils/errors');
 const LOCATIONS = require('../data/trendLocations.json');
 
+// The login and password come from the central vault (admin.baalvion.com, website "research", category "research",
+// provider "dataforseo") when it has them, otherwise from the server's settings. The vault is read in the background,
+// so a rotated key is picked up within a minute and a vault outage never breaks this: the last good value stays.
+const VAULT_REFRESH_MS = Number(process.env.CMS_VAULT_TTL_MS || 60_000);
+let fromVault = null;
+const vaultConfigured = () => Boolean((process.env.CMS_INTERNAL_URL || process.env.CMS_BASE_URL) && process.env.INTERNAL_SERVICE_SECRET);
+
+/** @returns {Promise<'vault'|'settings'>} where the credentials now come from */
+const refreshFromVault = async (fetcher = fetch) => {
+    if (!vaultConfigured()) return 'settings';
+    const base = (process.env.CMS_INTERNAL_URL || process.env.CMS_BASE_URL).replace(/\/+$/, '');
+    const slug = process.env.PAYMENT_SITE_SLUG || 'research';
+    try {
+        const res = await fetcher(`${base}/api/v1/internal/integrations/${encodeURIComponent(slug)}?category=research&provider=dataforseo`, {
+            headers: { 'x-internal-secret': process.env.INTERNAL_SERVICE_SECRET, 'x-internal-service': 'brand-connector-service' }, signal: AbortSignal.timeout(5000),
+        });
+        if (!res.ok) return fromVault ? 'vault' : 'settings';
+        const list = (await res.json().catch(() => ({}))).data;
+        const e = Array.isArray(list) && list.find((x) => String(x.provider).toLowerCase() === 'dataforseo' && x.category === 'research' && x.enabled && x.status === 'configured');
+        fromVault = e && e.secrets && e.secrets.login && e.secrets.password ? { login: String(e.secrets.login), password: String(e.secrets.password), base: e.config && e.config.apiBase ? String(e.config.apiBase) : null } : null;
+    } catch { /* vault down: keep what we had */ }
+    return fromVault ? 'vault' : 'settings';
+};
+if (vaultConfigured() && process.env.NODE_ENV !== 'test') {
+    refreshFromVault();
+    setInterval(refreshFromVault, VAULT_REFRESH_MS).unref();
+}
+const keySource = () => (fromVault ? 'vault' : 'settings');
+const __resetVault = () => { fromVault = null; };
+
 const config = () => ({
-    login: process.env.DATAFORSEO_LOGIN || '',
-    password: process.env.DATAFORSEO_PASSWORD || '',
-    base: process.env.DATAFORSEO_API_BASE || 'https://api.dataforseo.com',
+    login: fromVault?.login || process.env.DATAFORSEO_LOGIN || '',
+    password: fromVault?.password || process.env.DATAFORSEO_PASSWORD || '',
+    base: fromVault?.base || process.env.DATAFORSEO_API_BASE || 'https://api.dataforseo.com',
 });
 const enabled = () => { const c = config(); return Boolean(c.login && c.password); };
 
@@ -75,4 +105,4 @@ const fetchTrends = async ({ keywords, region, language = 'en', fetchImpl = fetc
     return parse(await res.json(), keywords, now);
 };
 
-module.exports = { enabled, config, MAX_KEYWORDS, normalise, cacheKey, locationFor, direction, parse, fetchTrends };
+module.exports = { enabled, config, refreshFromVault, keySource, __resetVault, MAX_KEYWORDS, normalise, cacheKey, locationFor, direction, parse, fetchTrends };

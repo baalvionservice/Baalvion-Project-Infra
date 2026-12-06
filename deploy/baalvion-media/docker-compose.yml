@@ -56,6 +56,8 @@ services:
       RESEARCH_PUBLIC_DAILY_SEARCHES: ${RESEARCH_PUBLIC_DAILY_SEARCHES:-60}
       # AI features. The key is normally saved in the admin panel (Integrations & Keys); this setting is the other way in.
       ANTHROPIC_API_KEY: ${RESEARCH_ANTHROPIC_API_KEY:-}
+      DATAFORSEO_LOGIN: ${DATAFORSEO_LOGIN:-}
+      DATAFORSEO_PASSWORD: ${DATAFORSEO_PASSWORD:-}
       RESEARCH_AI_MODEL: ${RESEARCH_AI_MODEL:-}
       RESEARCH_AI_EFFORT: ${RESEARCH_AI_EFFORT:-}
       RESEARCH_AI_MAX_TOKENS: ${RESEARCH_AI_MAX_TOKENS:-}

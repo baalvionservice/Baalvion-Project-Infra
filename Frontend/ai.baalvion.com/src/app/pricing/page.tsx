@@ -13,7 +13,7 @@ const FAQS = [
   { q: 'Do unused subscription credits roll over?', a: 'No. Subscription credits are issued each billing period and expire when it ends. Purchased credit packs last for the period shown on the pack.' },
   { q: 'Which credits are used first?', a: 'The credits closest to expiring are always spent first, so nothing lapses while longer-lasting credits sit unused.' },
   { q: 'Can I cancel any time?', a: 'Yes. Cancelling stops the next renewal; you keep your plan and its credits until the end of the period you paid for.' },
-  { q: 'Are prices inclusive of GST?', a: 'Prices are shown in Indian rupees. The tax treatment will be shown at checkout and on your receipt.' },
+  { q: 'Are prices inclusive of GST?', a: 'Yes. Prices are shown in Indian rupees and include GST. Your tax invoice shows the tax separately.' },
 ];
 
 export default async function PricingPage() {
