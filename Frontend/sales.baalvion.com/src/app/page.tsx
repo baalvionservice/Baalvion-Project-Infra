@@ -53,7 +53,7 @@ export default function Home() {
               and tell you what happened.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-5">
-              <a href="#book" className="inline-flex min-h-11 items-center rounded-md border border-accent bg-accent px-6 font-semibold text-white shadow-card hover:bg-deep">Book yours</a>
+              <a href="#book" className="inline-flex min-h-11 items-center rounded-md border border-accent bg-accent px-6 font-semibold text-[#04120b] shadow-card hover:bg-deep">Book yours</a>
               <a href="#businesses" className="link">See if it fits your business</a>
             </div>
             <p className="mt-6 max-w-xl border-l-[3px] border-gold pl-4 text-[13.5px] text-muted">

@@ -158,7 +158,7 @@ export default function Business() {
         title={customer.businessName}
         note={`${STEP_LABEL[stepOf(customer)]} · ${nameOf(options.industries, customer.industry)} · ${customer.area}, ${nameOf(options.countries, customer.country)}`}
         actions={customer.contactPhone && (
-          <a href={`tel:${customer.contactPhone}`} className="inline-flex min-h-11 items-center rounded-md border border-accent bg-accent px-5 text-[13.5px] font-semibold text-white">Call {customer.contactName}</a>
+          <a href={`tel:${customer.contactPhone}`} className="inline-flex min-h-11 items-center rounded-md border border-accent bg-accent px-5 text-[13.5px] font-semibold text-[#04120b]">Call {customer.contactName}</a>
         )}
       />
       <div className="grid gap-6 xl:grid-cols-2">
