@@ -6,7 +6,6 @@ const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-const cookieParser = require('cookie-parser');
 
 const config = require('./config/appConfig');
 const db = require('./models');
@@ -27,7 +26,8 @@ app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin: config.corsOrigins, credentials: true }));
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
-app.use(cookieParser());
+// No cookie parsing: nothing here reads cookies. Auth arrives as a Bearer token or a signed
+// gateway identity, and browser CSRF is enforced upstream at the auth gateway.
 
 app.use(requestContext);
 app.use(authTrace.middleware('insiders-service'));

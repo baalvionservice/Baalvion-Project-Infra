@@ -191,6 +191,15 @@ export const PROVIDER_CATALOG: ProviderDef[] = [
     ],
   },
   {
+    provider: 'anthropic',
+    category: 'ai',
+    label: 'Anthropic (Claude)',
+    description: 'AI help on research.baalvion.com: title ideas, coaching and thumbnail reviews. Save the key and switch it on.',
+    fields: [],
+    secretFields: [{ key: 'apiKey', label: 'API Key', placeholder: 'sk-ant-…' }],
+    websiteSlugs: ['research'],
+  },
+  {
     provider: 'gemini',
     category: 'ai',
     label: 'Google Gemini',

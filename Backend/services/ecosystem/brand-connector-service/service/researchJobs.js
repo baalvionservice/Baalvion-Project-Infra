@@ -9,6 +9,7 @@ const HOUR = 3_600_000;
 const LOCK = 918_273;
 // Left unused so a person can still add a channel or scan a phrase by hand.
 const RESERVE = 500;
+const SEARCH_RESERVE = 5;
 
 const runOnce = async ({ now = Date.now(), fetcher } = {}) => {
     if (!research.enabled()) return { skipped: 'no API key' };
@@ -16,11 +17,14 @@ const runOnce = async ({ now = Date.now(), fetcher } = {}) => {
         const [[{ locked }]] = await db.sequelize.query('SELECT pg_try_advisory_xact_lock(:lock) AS locked', { replacements: { lock: LOCK }, transaction: t });
         if (!locked) return { skipped: 'another copy is running' };
         const api = research.makeApi(db, { fetcher, now: () => now });
-        const spare = async () => (await research.quotaStatus(db, now)).left - RESERVE;
+        const spare = async () => {
+            const q = await research.quotaStatus(db, now);
+            return { units: q.left - RESERVE, searches: q.searches_left - SEARCH_RESERVE };
+        };
         let checked = 0;
         const channels = await db.MediaResearchChannel.findAll({ order: [['id', 'ASC']] });
         for (const channel of channels) {
-            if ((await spare()) < 3) break;
+            if ((await spare()).units < 3) break;
             const last = await db.MediaResearchSnapshot.findOne({ where: { channel_id: channel.id }, order: [['taken_at', 'DESC']], attributes: ['taken_at'] });
             if (last && now - new Date(last.taken_at).getTime() < 20 * HOUR) continue;
             try {
@@ -44,7 +48,8 @@ const runOnce = async ({ now = Date.now(), fetcher } = {}) => {
         const last = new Map((await db.MediaResearchScan.findAll({ attributes: ['niche_id', [db.sequelize.fn('max', db.sequelize.col('scanned_at')), 'at']], group: ['niche_id'], raw: true })).map((r) => [r.niche_id, new Date(r.at)]));
         const due = niches.filter((n) => !last.has(n.id) || last.get(n.id) < stale).sort((a, b) => (last.get(a.id)?.getTime() ?? 0) - (last.get(b.id)?.getTime() ?? 0));
         for (const niche of due) {
-            if ((await spare()) < research.SEARCH_UNITS + 5) break;
+            const free = await spare();
+            if (free.searches < 1 || free.units < 5) break;
             try {
                 await db.MediaResearchScan.create({ niche_id: niche.id, ...(await research.scanPhrase(api, niche, { now })) });
                 scanned += 1;
@@ -64,6 +69,8 @@ const startResearchJobs = () => {
     const purge = () => require('../controller/mediaResearchController').purgeOld().catch((err) => console.error('[BaalvionMedia] research purge:', err.message));
     purge();
     setInterval(purge, 6 * HOUR).unref();
+    // One-time payments whose buyer never came back to the site are still applied.
+    setInterval(() => require('../controller/mediaResearchPassController').recheck().catch((err) => console.error('[BaalvionMedia] pass job:', err.message)), HOUR / 6).unref();
     if (process.env.RESEARCH_AUTO !== 'true') return null;
     // Stored YouTube data is trimmed to what YouTube's policies allow. Only with RESEARCH_AUTO, since that is also what refreshes it.
     setTimeout(() => require('./researchRetention').runLogged(), 60_000).unref();

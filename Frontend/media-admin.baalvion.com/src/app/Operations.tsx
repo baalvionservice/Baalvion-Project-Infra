@@ -177,8 +177,9 @@ export function Finance({ me }: { me: Me }) {
 
   async function prepare(currency: string) {
     try {
-      await sendData('POST', 'payouts', { currency });
-      setError('');
+      const batch = await sendData<{ unchecked_creators?: { name: string }[] }>('POST', 'payouts', { currency });
+      const unchecked = batch.unchecked_creators ?? [];
+      setError(unchecked.length ? `Batch prepared, but ${unchecked.length} creator(s) have no checked payout details: ${unchecked.map((c) => c.name).join(', ')}. Check them under Payout details before paying.` : '');
       toast(`${currency} payout batch prepared`);
       setVersion((v) => v + 1);
     } catch (err) {
@@ -239,6 +240,9 @@ export function Finance({ me }: { me: Me }) {
           ['Prepared by', (r) => r.prepared_by],
           ['Decided by', (r) => r.approved_by],
           ['Bank reference', (r) => r.payment_reference],
+          ['Payout details', (r) => (r.unchecked_creators?.length
+            ? <span className="error" title={r.unchecked_creators.map((c: { name: string }) => c.name).join(', ')}>{r.unchecked_creators.length} not checked</span>
+            : r.status === 'paid' || r.status === 'rejected' ? '' : <Badge value="ok" />)],
         ]}
         actions={can('approve') ? [
           { label: 'Approve', method: 'PATCH', path: (r) => `payouts/${r.id}`, body: confirmThen('Approve this batch?', { status: 'approved' }), show: (r) => r.status === 'prepared' && r.prepared_by !== me.user_id },

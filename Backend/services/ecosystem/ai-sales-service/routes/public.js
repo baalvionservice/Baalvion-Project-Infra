@@ -3,6 +3,7 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const bookings = require('./bookings');
+const enquiries = require('./enquiries');
 const { notFound } = require('../utils/errors');
 
 const router = express.Router();
@@ -21,5 +22,6 @@ const perVisitor = rateLimit({
 });
 
 router.post('/bookings', perVisitor, ...bookings.take);
+router.use('/enquiries', enquiries.open);
 
 module.exports = router;

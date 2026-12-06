@@ -66,13 +66,18 @@ test('platform earnings are not payable until the month’s money has fully arri
     const earning = { id: 1, creator_id: 2, source: 'platform', reference: '2026-10:UC1', gross_minor: 10000, net_minor: 7000 };
     db.MediaEarning.findAll = async () => [earning];
     db.MediaEarning.update = async () => {};
-    db.MediaPayoutBatch.create = async (data) => ({ id: 9, ...data });
+    db.MediaPayoutBatch.create = async (data) => ({ id: 9, ...data, toJSON() { return { id: 9, ...data }; } });
     db.AuditEvent.create = async () => {};
+    // Creator 2 has no checked payout details, so the batch carries a warning.
+    db.MediaPayoutAccount.findAll = async () => [];
+    db.MediaCreator.findAll = async () => [{ id: 2, display_name: 'Asha' }];
     const prepare = () => run(finance.prepareBatch, { method: 'POST', body: { currency: 'USD' }, staff: { role: 'finance_maker' } });
     for (const received of [[], [{ period: '2026-10', amount_minor: 9999 }], [{ period: '2026-09', amount_minor: 50000 }]]) {
         db.MediaReceipt.findAll = async () => received;
         assert.strictEqual((await prepare()).error.statusCode, 409, JSON.stringify(received));
     }
     db.MediaReceipt.findAll = async () => [{ period: '2026-10', amount_minor: 4000 }, { period: '2026-10', amount_minor: 6000 }];
-    assert.strictEqual((await prepare()).body.data.total_minor, 7000);
+    const { data } = (await prepare()).body;
+    assert.strictEqual(data.total_minor, 7000);
+    assert.deepStrictEqual(data.unchecked_creators, [{ id: 2, name: 'Asha' }]);
 });

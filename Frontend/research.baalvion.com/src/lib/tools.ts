@@ -32,6 +32,8 @@ export const TOOLS: Tool[] = [
   { href: '/account', label: 'Saved & tracked', icon: '☆', area: 'seo', group: 'Keyword research', keywords: 'saved keywords list account' },
 
   { href: '/seo-check', label: 'Video SEO check', icon: '✓', area: 'seo', group: 'Content ideas', keywords: 'title description tags writing assistant' },
+  { href: '/thumbnails', label: 'Thumbnails', icon: '▣', area: 'seo', group: 'Content ideas', keywords: 'thumbnail maker design check image' },
+  { href: '/clips', label: 'Short clips', icon: '▷', area: 'seo', group: 'Content ideas', keywords: 'shorts clip cut video vertical captions' },
   { href: '/ai', label: 'AI help', icon: '✦', area: 'seo', group: 'Content ideas', keywords: 'ideas titles script assistant credits' },
 
   { href: '/workspace', label: 'Workspace', icon: '▤', area: 'create', group: null, keywords: 'plan videos checklist approvals team' },

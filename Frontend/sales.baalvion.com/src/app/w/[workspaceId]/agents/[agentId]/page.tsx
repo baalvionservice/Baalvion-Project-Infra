@@ -170,6 +170,12 @@ function Editor({ agent, message, onSaved }: { agent: Agent; message: string; on
         </Panel>
       </fieldset>
 
+      {agent.safetyRules.length > 0 && (
+        <Panel title="Medical safety rules" note="Given to the assistant on every call of a medical business. They cannot be changed or switched off.">
+          <ul className="list-disc space-y-1.5 py-4 pl-9 pr-5">{agent.safetyRules.map((rule) => <li key={rule}>{rule}</li>)}</ul>
+        </Panel>
+      )}
+
       <Panel title="Instructions the agent will be given">
         <p className="px-4 pt-3 text-[13px] text-muted">Put together from the last save. The rules at the end are added to every agent and cannot be edited.</p>
         <pre className="max-h-[28rem] overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-[13px] text-ink" tabIndex={0}>{agent.brief}</pre>

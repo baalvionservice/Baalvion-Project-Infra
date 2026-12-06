@@ -25,6 +25,30 @@ const status = (workspace) => inWorkspace(workspace.id, async (client) => {
     return { ready: true, testNumbersOnly: !config.released, agents };
 });
 
+/** Rings a person whose attempt has been claimed. `placing` runs once the call is on record. */
+async function ring(workspace, actorId, claimed, agentId, now, placing = null) {
+    const config = readVoiceConfig();
+    let call;
+    try {
+        call = await calls.register(workspace, actorId, { attemptId: claimed.attemptId, agentId, provider: 'exotel' }, now);
+    } catch (err) {
+        await outreach.report(workspace, 'system', claimed.attemptId, { outcome: 'failed', note: 'The call was not started.' }, now);
+        throw err;
+    }
+    await placing?.(call.id);
+    try {
+        const { providerCallId } = await createExotel(config).placeCall({ to: claimed.lead.phone, workspaceId: workspace.id, callId: call.id });
+        await calls.setProviderCallId(workspace, call.id, providerCallId);
+    } catch (err) {
+        if (err.name !== 'ProviderError') throw err;
+        if (err.refused) {
+            await calls.applyEvent(workspace, call.id, { eventId: 'dial-refused', status: 'failed', at: now, failureReason: err.message }, now);
+        }
+        throw new AppError('PROVIDER_FAILED', err.message, 502, { callId: call.id });
+    }
+    return calls.get(workspace, call.id);
+}
+
 /** Takes the next due phone lead and has the chosen agent ring them. */
 async function dialNext(workspace, actorId, { agentId }, now = new Date()) {
     const config = readVoiceConfig();
@@ -42,24 +66,7 @@ async function dialNext(workspace, actorId, { agentId }, now = new Date()) {
     const claimed = await outreach.claim(workspace, actorId, { channel: 'voice', phones: config.released ? null : config.testNumbers }, now);
     if (!claimed) return null;
 
-    let call;
-    try {
-        call = await calls.register(workspace, actorId, { attemptId: claimed.attemptId, agentId, provider: 'exotel' }, now);
-    } catch (err) {
-        await outreach.report(workspace, 'system', claimed.attemptId, { outcome: 'failed', note: 'The call was not started.' }, now);
-        throw err;
-    }
-    try {
-        const { providerCallId } = await createExotel(config).placeCall({ to: claimed.lead.phone, workspaceId: workspace.id, callId: call.id });
-        await calls.setProviderCallId(workspace, call.id, providerCallId);
-    } catch (err) {
-        if (err.name !== 'ProviderError') throw err;
-        if (err.refused) {
-            await calls.applyEvent(workspace, call.id, { eventId: 'dial-refused', status: 'failed', at: now, failureReason: err.message }, now);
-        }
-        throw new AppError('PROVIDER_FAILED', err.message, 502, { callId: call.id });
-    }
-    return calls.get(workspace, call.id);
+    return ring(workspace, actorId, claimed, agentId, now);
 }
 
 const findByProviderCall = (providerCallId) => transaction({ 'app.provider_call': providerCallId }, async (client) => (await client.query(
@@ -104,7 +111,7 @@ async function openStream(start, clock = () => new Date()) {
 
     return {
         context: {
-            brief: [script.brief, library, agentTools.BRIEF, about?.section, `## Now\nIt is ${local} (${workspace.timezone}).`].filter(Boolean).join('\n\n'),
+            brief: [script.brief, library, agentTools.briefFor(workspace.industry, workspace.defaultCallingCode), about?.section, `## Now\nIt is ${local} (${workspace.timezone}).`].filter(Boolean).join('\n\n'),
             greeting: about?.greeting ?? script.config.greetings[language],
             language,
             variables: { workspace_id: workspace.id, call_id: callId },
@@ -199,4 +206,4 @@ const platform = {
     },
 };
 
-module.exports = { status, dialNext, openStream, exotelCallback, elevenLabsCallback, platform };
+module.exports = { ring, status, dialNext, openStream, exotelCallback, elevenLabsCallback, platform };

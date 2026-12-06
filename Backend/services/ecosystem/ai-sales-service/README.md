@@ -30,10 +30,34 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
 - Information a salesperson writes down during a visit, moved into the business's library when it joins,
   switched off until the business has read it
 - For Baalvion staff: each business’s sector, set-up and activity, as counts only (`/platform/activity`)
+- Campaigns: a manager uploads a list, picks leads on file, or points a campaign at a lead source so
+  that each new enquiry is rung as it arrives. The dialler keeps up to the set number of calls going
+  (`VOICE_LINES` for the whole platform), applies every contact rule to each person at the moment of
+  dialling, retries, pauses itself if the phone provider keeps refusing, and reports each result
+  with a CSV download. **Tried only against pretend providers (300 people on 50 lines)**
+- Keys and switches for Exotel, ElevenLabs and email, entered in the owner panel, stored encrypted
+  with `AI_SALES_DATA_KEY` and never sent back. They take precedence over the server's own
+  settings. Provider web addresses and `VOICE_RELEASED` stay on the server. **The connection tests
+  have only been run against pretend services**
+- Lead sources: a business gets an address for a ready enquiry form, its own website, Google lead
+  forms, Zapier or Make; enquiries become leads, and a ticked box records consent in the words the
+  business wrote (`/public/enquiries/:key`, reached through the website at `/hooks/enquiry/:key`).
+  **Not yet tried with a real Google, Zapier or Make account**; there is no direct Meta connection
+- Medical safety for dentists, clinics and hospitals, fixed in code (`domain/medical.js`): no medical
+  advice, emergency and self-harm handling with the country’s emergency number, privacy on shared
+  phones, an urgent message when warning words are heard in a request or the transcript, and no
+  booking in India or Nepal to learn an unborn baby’s sex. Word lists in English, Hindi and Hinglish;
+  **not yet reviewed by a doctor or native speakers**
+- Real estate: homes for sale with prices a manager approves before the assistant may quote them
+  (typed in or uploaded as CSV), what each buyer is looking for, a priority list that gives its
+  reasons, homes that suit a buyer, handover to a salesperson, holds and bookings with price, token
+  money and a paperwork list, after-sale requests, and results by lead source. Money is only written
+  down. API under `/workspaces/:id/property` (see `routes/property.js`)
 - Agent calls through Exotel and ElevenLabs, outgoing and incoming, switched off until configured.
   **Tested only against stand-ins; no real call has been made**
 
-The team screen is `Frontend/sales.baalvion.com`. Not built yet: AI calling.
+The team screen is `Frontend/sales.baalvion.com`. Not built yet: direct feeds from Meta and
+property portals, live transfer of a call to a person, online payments.
 Nothing is dialled unless voice calling is configured and switched on (see below). The only thing
 sent to anyone is the urgent-message email, which is off by default.
 

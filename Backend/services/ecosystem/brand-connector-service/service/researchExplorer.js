@@ -124,18 +124,73 @@ const videoRow = (v, subs, now, rank) => ({
     fresh: now - Date.parse(v.snippet.publishedAt) <= 30 * DAY,
 });
 
-const channelSubs = async (api, videos) => {
+const channelSubs = async (api, videos, withUploads = false) => {
     const subs = new Map();
+    const uploads = new Map();
     for (const group of chunk([...new Set(videos.map((v) => v.snippet.channelId))], 50)) {
-        for (const c of (await api('channels', { part: 'statistics', id: group.join(',') })).items ?? []) {
+        for (const c of (await api('channels', { part: withUploads ? 'statistics,contentDetails' : 'statistics', id: group.join(',') })).items ?? []) {
             subs.set(c.id, c.statistics.hiddenSubscriberCount ? null : Number(c.statistics.subscriberCount ?? 0));
+            if (c.contentDetails?.relatedPlaylists?.uploads) uploads.set(c.id, c.contentDetails.relatedPlaylists.uploads);
         }
     }
-    return subs;
+    return { subs, uploads };
 };
 
-/** 102 units: one search, then details for up to 50 videos and their channels. */
-const exploreKeyword = async (api, { q, region = 'US', language = 'en', days = 90, now = Date.now() }) => {
+
+const BASELINE_UPLOADS = 31;
+const BASELINE_MIN = 5;
+const BASELINE_VIDEOS = 10;
+
+/**
+ * What each of the top results usually gets: the median views of the same channel's other recent uploads of the same kind (long or short).
+ * Costs about 2 units per channel and is skipped when off or when YouTube refuses; the explorer then shows channel-size figures only.
+ * Returns a Map of video id to { median, n }.
+ */
+const baselines = async (api, rows, uploads) => {
+    const found = new Map();
+    const channels = [...new Set(rows.slice(0, BASELINE_VIDEOS).map((r) => r.channel_id))].filter((id) => uploads.has(id));
+    for (const channelId of channels) {
+        try {
+            const ids = ((await api('playlistItems', { part: 'contentDetails', playlistId: uploads.get(channelId), maxResults: String(BASELINE_UPLOADS) })).items ?? []).map((i) => i.contentDetails?.videoId).filter(Boolean);
+            const recent = [];
+            for (const group of chunk(ids, 50)) for (const v of (await api('videos', { part: 'statistics,contentDetails', id: group.join(',') })).items ?? []) recent.push({ id: v.id, views: Number(v.statistics?.viewCount ?? 0), long: seconds(v.contentDetails?.duration ?? 'PT0S') > SHORT_SECONDS });
+            for (const row of rows.filter((r) => r.channel_id === channelId)) {
+                const same = recent.filter((v) => v.id !== row.id && v.long === row.seconds > SHORT_SECONDS);
+                if (same.length >= BASELINE_MIN) found.set(row.id, { median: median(same.map((v) => v.views)), n: same.length });
+            }
+        } catch (err) {
+            // No more allowance today: keep what was read. Anything else only skips this one channel.
+            if (err.code === 'QUOTA') break;
+        }
+    }
+    return found;
+};
+
+/**
+ * Enter now, Wait or Avoid for a keyword, from six open checks on this search's results. A sample of up to 50 videos, not a full index,
+ * and never a promise about views. With fewer than 15 long videos there is no verdict.
+ */
+const verdictOf = (rows, score) => {
+    const long = rows.filter((r) => r.seconds > SHORT_SECONDS && r.subs !== null);
+    const smallWins = long.filter(isSmallWin).length;
+    const top = rows.slice(0, 10).filter((r) => r.subs !== null);
+    const bigShare = top.length ? top.filter((r) => r.subs >= BIG_CHANNEL).length / top.length : 0;
+    const middle = median(long.map((r) => r.subs));
+    const checks = [
+        { id: 'sample', ok: long.length >= 15, title: 'Enough videos to judge', detail: `${long.length} long videos with a known channel size; at least 15 are needed.` },
+        { id: 'wins', ok: smallWins >= 3, title: 'Small channels already win', detail: `${smallWins} videos from channels under 100K subscribers have 10,000 views or more; at least 3 are needed.` },
+        { id: 'share', ok: long.length > 0 && smallWins / long.length >= 0.15, title: 'Not a fluke', detail: `${long.length ? Math.round((smallWins / long.length) * 100) : 0}% of the long videos are small-channel wins; at least 15% are needed.` },
+        { id: 'giants', ok: bigShare <= 0.4, title: 'Not owned by giants', detail: `${Math.round(bigShare * 100)}% of the top 10 results are from channels over 1M subscribers; 40% or less is wanted.` },
+        { id: 'middle', ok: long.length > 0 && middle <= 250_000, title: 'Room in the middle', detail: `The typical channel here has ${middle.toLocaleString('en-US')} subscribers; 250,000 or fewer is wanted.` },
+        { id: 'score', ok: score >= 60, title: 'Opportunity score', detail: `The score is ${score}; 60 or more is wanted.` },
+    ];
+    let verdict = 'unclear';
+    if (checks[0].ok) verdict = checks.every((c) => c.ok) ? 'enter' : score < 35 || bigShare >= 0.7 || smallWins === 0 ? 'avoid' : 'wait';
+    return { verdict, checks, note: 'A reading of this search\'s results, not of all of YouTube. It does not promise views.' };
+};
+
+/** One search and 2 units: the search, then details for up to 50 videos and their channels. */
+const exploreKeyword = async (api, { q, region = 'US', language = 'en', days = 90, now = Date.now(), baseline = process.env.RESEARCH_BASELINE === 'on' }) => {
     const found = (await api('search', {
         part: 'snippet', type: 'video', q, maxResults: '50', publishedAfter: new Date(now - days * DAY).toISOString(), relevanceLanguage: language, regionCode: region,
     })).items ?? [];
@@ -143,9 +198,10 @@ const exploreKeyword = async (api, { q, region = 'US', language = 'en', days = 9
     const videos = [];
     for (const group of chunk(ids, 50)) videos.push(...((await api('videos', { part: 'snippet,statistics,contentDetails', id: group.join(',') })).items ?? []));
     const byId = new Map(videos.map((v) => [v.id, v]));
-    const subs = await channelSubs(api, videos);
+    const { subs, uploads } = await channelSubs(api, videos, baseline);
     // Kept in the order YouTube ranked them for this search.
     const rows = ids.filter((id) => byId.has(id)).map((id, i) => videoRow(byId.get(id), subs, now, i + 1));
+    const usual = baseline ? await baselines(api, rows, uploads) : new Map();
     const long = rows.filter((r) => r.seconds > SHORT_SECONDS);
     const smallWins = long.filter(isSmallWin).length;
     return {
@@ -155,7 +211,16 @@ const exploreKeyword = async (api, { q, region = 'US', language = 'en', days = 9
         fresh_share: rows.length ? Math.round((rows.filter((r) => r.fresh).length / rows.length) * 100) : 0,
         typical_minutes: Math.round(median(long.map((r) => r.seconds)) / 6) / 10,
         tags: tagUse(rows), related: relatedPhrases(rows, q), times: postingTimes(rows, region),
-        ranking: rows.slice(0, 15).map(({ tags, hashtags, ...rest }) => ({ ...rest, times_channel_size: rest.subs ? Math.round((rest.views / Math.max(rest.subs, 1000)) * 10) / 10 : null })),
+        verdict: verdictOf(rows, opportunityScore(rows)),
+        ranking: rows.slice(0, 15).map(({ tags, hashtags, ...rest }) => {
+            const own = usual.get(rest.id);
+            const hours = Math.max(1, (now - Date.parse(rest.published)) / 3_600_000);
+            return {
+                ...rest, times_channel_size: rest.subs ? Math.round((rest.views / Math.max(rest.subs, 1000)) * 10) / 10 : null,
+                views_per_hour: Math.round(rest.views / hours),
+                ...(own && own.median > 0 ? { usual_views: own.median, usual_from: own.n, times_usual: Math.round((rest.views / own.median) * 10) / 10 } : {}),
+            };
+        }),
         note: 'A snapshot: what YouTube shows differs by viewer, place and time, so no rank is guaranteed.',
     };
 };
@@ -172,4 +237,4 @@ const trending = async (api, { region = 'US', category = '', now = Date.now() })
     };
 };
 
-module.exports = { REGION_OFFSET, relatedPhrases, tagUse, postingTimes, opportunityScore, exploreKeyword, trending };
+module.exports = { verdictOf, baselines, REGION_OFFSET, relatedPhrases, tagUse, postingTimes, opportunityScore, exploreKeyword, trending };

@@ -18,12 +18,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
   // The pages used every day, in the order that kind of business reaches for them.
   const daily = {
     clinic: [link('', 'Today'), link('appointments', 'Appointments'), link('messages', 'Messages'), link('records', 'Calls'), link('knowledge', 'Clinic information'), link('report', 'Daily report')],
-    property: [link('', 'Today'), link('leads', 'Leads'), link('appointments', 'Site visits'), link('calls', 'Call desk'), link('messages', 'Messages'), link('records', 'Calls'), link('knowledge', 'Project information'), link('report', 'Daily report')],
+    property: [link('', 'Today'), link('buyers', 'Who to ring'), link('leads', 'Leads'), ...(canManage ? [link('campaigns', 'Campaigns')] : []), link('homes', 'Homes'), link('appointments', 'Site visits'), link('bookings', 'Bookings'), link('calls', 'Call desk'), link('messages', 'Messages'), link('records', 'Calls'), link('knowledge', 'Project information'), link('report', 'Daily report')],
     general: [link('', 'Today'), link('report', 'Daily report'), link('appointments', 'Appointments'), link('messages', 'Messages'), link('knowledge', 'Knowledge'), link('leads', 'Leads'), link('calls', 'Call desk'), link('records', 'Call records')],
   }[kind];
   const rest = [
     ...(kind === 'clinic' ? [link('leads', 'Leads'), link('calls', 'Call desk')] : []),
-    ...(canManage ? [link('agents', 'Agents'), link('import', 'Import')] : []),
+    ...(canManage ? [...(kind === 'property' ? [] : [link('campaigns', 'Campaigns')]), link('agents', 'Agents'), link('import', 'Import'), link('sources', 'Lead sources')] : []),
     link('do-not-contact', 'Do not contact'),
     ...(canManage ? [link('compliance', 'Compliance')] : []),
     link('settings', 'Settings'),

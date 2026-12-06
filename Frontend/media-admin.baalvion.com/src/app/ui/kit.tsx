@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Icon, type IconName } from './icons';
 
 const GOOD = ['approved', 'verified', 'active', 'accepted', 'resolved', 'done', 'linked', 'paid', 'ok', 'on', 'configured', 'allowed', 'clean', 'linked'];
-const WARN = ['new', 'applied', 'screening', 'onboarding', 'pending', 'submitted', 'open', 'waiting', 'prepared', 'invited', 'evidence_needed', 'under_review', 'declared', 'sent', 'not_scanned', 'terms_not_accepted'];
+const WARN = ['new', 'applied', 'screening', 'onboarding', 'pending', 'submitted', 'open', 'waiting', 'prepared', 'invited', 'evidence_needed', 'under_review', 'declared', 'sent', 'not_scanned', 'terms_not_accepted', 'to_check'];
 const BAD = ['rejected', 'refused', 'terminated', 'overdue', 'unreachable', 'blocked', 'infected'];
 
 export const label = (value: string) => value.replaceAll('_', ' ');

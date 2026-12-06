@@ -44,4 +44,15 @@ module.exports = (sequelize) => ({
         id, currency: need(T.STRING(3)), total_minor: need(T.BIGINT), status: status('prepared'),
         prepared_by: need(T.STRING(64)), approved_by: may(T.STRING(64)), payment_reference: may(T.STRING(200)),
     }, options('media_payout_batches')),
+    // Where a creator wants to be paid. The sealed columns are left out of every query unless the
+    // 'withSecrets' scope is asked for, which only the audited reveal does.
+    MediaPayoutAccount: sequelize.define('media_payout_accounts', {
+        id, creator_id: { type: T.INTEGER, allowNull: false, unique: true }, method: need(T.STRING(20)), holder_name: need(T.STRING(120)),
+        country: need(T.STRING(2)), currency: need(T.STRING(3)), details_sealed: need(T.TEXT), summary: need(T.STRING(200)),
+        tax_id_sealed: may(T.TEXT), tax_id_summary: may(T.STRING(40)), status: status('to_check'),
+        checked_by: may(T.STRING(64)), checked_at: may(T.DATE), check_note: may(T.STRING(500)),
+    }, options('media_payout_accounts', {
+        defaultScope: { attributes: { exclude: ['details_sealed', 'tax_id_sealed'] } },
+        scopes: { withSecrets: { attributes: { include: [] } } },
+    })),
 });

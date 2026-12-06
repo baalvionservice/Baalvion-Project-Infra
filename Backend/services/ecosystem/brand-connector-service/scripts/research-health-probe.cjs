@@ -38,6 +38,12 @@ function evaluateHealth(h, t = thresholdsFrom({}), now = Date.now()) {
     else if (ratio >= t.quotaPct) out.push(find(W, 'quota_high', `YouTube quota ${pct}% used today (${q.used} of ${q.budget} units, ${q.left} left; threshold ${t.quotaPct}%).`));
     if (q.public_budget > 0 && q.public_used >= q.public_budget) out.push(find(W, 'quota_public_exhausted', `Public website share of the quota is used up (${q.public_used} of ${q.public_budget}).`));
   }
+  if (q && q.search_budget > 0) {
+    const ratio = (q.searches / q.search_budget) * 100; const pct = Math.round(ratio);
+    if (q.searches_left <= 0) out.push(find(W, 'searches_exhausted', `YouTube searches used up today (${q.searches} of ${q.search_budget}). New keyword checks show saved answers only.`));
+    else if (ratio >= t.quotaPct) out.push(find(W, 'searches_high', `YouTube searches ${pct}% used today (${q.searches} of ${q.search_budget}, ${q.searches_left} left; threshold ${t.quotaPct}%).`));
+    if (q.public_search_budget > 0 && q.public_searches >= q.public_search_budget) out.push(find(W, 'searches_public_exhausted', `Public website share of the searches is used up (${q.public_searches} of ${q.public_search_budget}).`));
+  }
   const j = h.jobs;
   if (j) {
     if (t.expectAuto && !j.auto_refresh_on) out.push(find(W, 'auto_off', 'RESEARCH_AUTO is off, so no daily refresh runs. Expected on in this environment.'));

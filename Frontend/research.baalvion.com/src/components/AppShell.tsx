@@ -19,7 +19,7 @@ export const APP_NAV: NavItem[] = TOOLS;
 // Translation keys by address. A page without a key here still shows, in English (area and group names are English for now).
 const ITEM_KEY: Record<string, Key> = {
   '/dashboard': 'app.dashboard', '/explore': 'app.explorer', '/account': 'app.saved', '/tracking': 'app.tracking', '/gap': 'app.gap', '/compare': 'app.compare', '/seo-check': 'app.seo', '/channels': 'app.channels',
-  '/workspace': 'app.workspace', '/ai': 'app.ai', '/protect': 'app.protect', '/business': 'app.business', '/reports': 'app.reports', '/plan': 'app.plan', '/extension': 'app.extension', '/help': 'app.help',
+  '/workspace': 'app.workspace', '/ai': 'app.ai', '/thumbnails': 'app.thumbnails', '/clips': 'app.clips', '/protect': 'app.protect', '/business': 'app.business', '/reports': 'app.reports', '/plan': 'app.plan', '/extension': 'app.extension', '/help': 'app.help',
 };
 
 interface Brief { name: string; can_upgrade: boolean; access: unknown; limits: { ai_credits: number }; usage: { ai_credits: number } }

@@ -79,6 +79,12 @@ module.exports = (sequelize) => ({
         status: need(T.STRING(12)), amount_minor: need(T.BIGINT), currency: need(T.STRING(3)), plan: may(T.STRING(20)), interval: may(T.STRING(5)),
         failure_reason: may(T.STRING(200)), occurred_at: need(T.DATE), international: may(T.BOOLEAN),
     }, options('media_research_subscription_payments', [{ fields: ['user_id', 'occurred_at'] }])),
+    // A one-time PayU or Cashfree payment for a month or a year of a plan. The central payment service holds the charge itself.
+    MediaResearchPassOrder: sequelize.define('media_research_pass_orders', {
+        id, user_id: need(T.STRING(64)), provider: need(T.STRING(20)), plan_id: need(T.STRING(20)), interval: need(T.STRING(5)), currency: need(T.STRING(3)),
+        amount_minor: need(T.INTEGER), price_id: may(T.INTEGER), gateway_id: may(T.STRING(80)), provider_ref: may(T.STRING(80)),
+        status: need(T.STRING(10)), paid_at: may(T.DATE), period_end: may(T.DATE), note: may(T.STRING(200)),
+    }, options('media_research_pass_orders', [{ fields: ['user_id', 'created_at'] }, { fields: ['status', 'created_at'] }])),
     // The country a signed-in person was last seen in: two letters, never an address.
     MediaResearchUserRegion: sequelize.define('media_research_user_regions', {
         user_id: { type: T.STRING(64), primaryKey: true }, country: need(T.STRING(2)), first_seen_at: need(T.DATE), last_seen_at: need(T.DATE),
@@ -208,9 +214,11 @@ module.exports = (sequelize) => ({
         id, kit_user_id: need(T.STRING(64)), from_name: need(T.STRING(100)), from_email: need(T.STRING(254)), company: may(T.STRING(120)), budget_note: may(T.STRING(120)),
         message: need(T.STRING(2000)), status: { type: T.STRING(8), allowNull: false, defaultValue: 'new' }, ip_hash: may(T.STRING(64)),
     }, options('media_research_kit_enquiries', [{ fields: ['kit_user_id', 'created_at'] }])),
-    // One row per day (Pacific time, when YouTube resets its allowance): how many units were used.
+    // One row per day (Pacific time, when YouTube resets its allowances): units and searches used.
     MediaResearchQuota: sequelize.define('media_research_quota', {
         day: { type: T.DATEONLY, primaryKey: true }, used: { type: T.INTEGER, allowNull: false, defaultValue: 0 },
         public_used: { type: T.INTEGER, allowNull: false, defaultValue: 0 },
+        searches: { type: T.INTEGER, allowNull: false, defaultValue: 0 },
+        public_searches: { type: T.INTEGER, allowNull: false, defaultValue: 0 },
     }, { schema: 'brand', tableName: 'media_research_quota', timestamps: false }),
 });

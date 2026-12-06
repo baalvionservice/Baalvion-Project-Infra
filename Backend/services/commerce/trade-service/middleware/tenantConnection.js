@@ -21,7 +21,7 @@
  * the transaction in an AsyncLocalStorage slot. A single monkeypatch of
  * sequelize.query routes any query that has no explicit `transaction` onto the pinned
  * transaction, so unmodified controller reads automatically run with the right GUC on
- * the transaction's pinned connection. On response finish/close we COMMIT (releasing
+ * the transaction's pinned connection. Before the response is sent we COMMIT (releasing
  * the connection); on error we roll back.
  *
  * Why a transaction and not a bare dedicated connection: in this Sequelize/postgres
@@ -76,7 +76,9 @@ function installQueryRouter(sequelize) {
     sequelize.query = function tenantRoutedQuery(sql, options) {
         if (bypassRouting.getStore()) return origQuery(sql, options);
         const slot = txAls.getStore();
-        const tx = slot && slot.transaction;
+        const tx = slot && !slot.settled && slot.transaction;
+        // Work started after the transaction ended (a write fired after the response) runs on its
+        // own instead of on a finished transaction, which Sequelize would refuse.
         if (tx && (!options || !options.transaction)) {
             return origQuery(sql, { ...(options || {}), transaction: tx });
         }
@@ -112,15 +114,41 @@ function tenantConnection(sequelize) {
             .then(async (tx) => {
                 await setTenantGuc(sequelize, tx, tenant, bypass);
                 const slot = { transaction: tx, settled: false };
+                // Resolves true when the transaction ended as asked, false if it failed.
                 const settle = (rollback) => {
-                    if (slot.settled) return Promise.resolve();
+                    if (slot.settled) return Promise.resolve(true);
                     slot.settled = true;
-                    const op = rollback ? tx.rollback() : tx.commit();
-                    return op.catch(() => {}); // pool reclaims the connection regardless
+                    return (rollback ? tx.rollback() : tx.commit()).then(
+                        () => true,
+                        (err) => {
+                            console.error(`[tenantConnection] ${rollback ? 'rollback' : 'commit'} failed:`, err && err.message);
+                            return false;
+                        },
+                    );
                 };
-                // Commit on a clean finish; roll back if the socket closed early.
-                res.on('finish', () => { settle(false); });
-                res.on('close', () => { settle(res.writableFinished ? false : true); });
+                // Commit BEFORE the response leaves. Committing on 'finish' sent the answer first, so
+                // a client acting on it straight away could miss its own write, and a failed commit
+                // still reported success.
+                const originalEnd = res.end;
+                res.end = function endAfterCommit(...args) {
+                    res.end = originalEnd;
+                    if (slot.settled) return originalEnd.apply(res, args);
+                    settle(false).then((committed) => {
+                        if (!committed && !res.headersSent) {
+                            res.removeHeader('Content-Length');
+                            res.removeHeader('ETag');
+                            res.status(500).setHeader('Content-Type', 'application/json; charset=utf-8');
+                            return originalEnd.call(res, JSON.stringify({
+                                success: false,
+                                error: { code: 'COMMIT_FAILED', message: 'The change could not be saved. Please try again.' },
+                            }));
+                        }
+                        return originalEnd.apply(res, args);
+                    });
+                    return res;
+                };
+                // The client went away before an answer was sent: nothing was confirmed, so undo it.
+                res.on('close', () => { if (!slot.settled) settle(true); });
                 txAls.run(slot, () => next());
             })
             .catch((err) => next(err));

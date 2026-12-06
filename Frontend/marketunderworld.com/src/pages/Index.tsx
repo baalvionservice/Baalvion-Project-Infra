@@ -6,8 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import MainLayout from "@/components/layout/MainLayout";
 import PageSeo from "@/components/seo/PageSeo";
-import { listPlaces, listPublicInvestors, type Places, type PublicInvestor } from "@/lib/publicApi";
-import { investorPath, placePath } from "@/lib/directory-url";
+import { listPlaces, listPublicCompanies, listPublicInvestors, type Places, type PublicCompany, type PublicInvestor } from "@/lib/publicApi";
+import { founderPath, investorPath, placePath } from "@/lib/directory-url";
 import { irBusinessOnboardingUrl } from "@/lib/ir";
 import { money, placeLabel, type Investor } from "@/lib/investor";
 
@@ -19,14 +19,17 @@ const Index = () => {
   const [q, setQ] = useState("");
   const [places, setPlaces] = useState<Places | null>(null);
   const [recent, setRecent] = useState<PublicInvestor[]>([]);
+  const [raised, setRaised] = useState<PublicCompany[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     Promise.all([
       listPlaces().catch(() => null),
       listPublicInvestors({ sort: "recent", limit: 6 }).catch(() => null),
+      // Companies sorted by their latest SEC filing: the raises reported most recently.
+      listPublicCompanies({ sort: "recent", limit: 6 }).catch(() => null),
     ])
-      .then(([p, inv]) => { setPlaces(p); setRecent(inv?.investors || []); })
+      .then(([p, inv, cos]) => { setPlaces(p); setRecent(inv?.investors || []); setRaised(cos?.companies || []); })
       .finally(() => setLoading(false));
   }, []);
 
@@ -177,6 +180,37 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Companies that reported a raise most recently */}
+      {raised.length > 0 && (
+        <section className="border-t border-border">
+          <div className="container mx-auto px-4 py-14 max-w-6xl">
+            <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-foreground/80">
+              <h2 className="text-2xl font-semibold">Raised money recently</h2>
+              <Link to="/founders" className="text-sm font-medium text-primary hover:underline whitespace-nowrap">
+                All companies <ChevronRight className="w-4 h-4 inline -mt-0.5" />
+              </Link>
+            </div>
+            <p className="text-sm text-muted-foreground mt-3">From SEC Form D filings, updated every day.</p>
+            <ul className="rule-list">
+              {raised.map((c) => (
+                <li key={c.id}>
+                  <Link to={founderPath({ ...c, company_name: c.name })} className="group flex items-start justify-between gap-6 py-4">
+                    <div className="min-w-0">
+                      <h3 className="font-semibold text-primary group-hover:underline">{c.name}</h3>
+                      <p className="text-sm text-muted-foreground mt-0.5">{[c.industry_group, c.location].filter(Boolean).join(" — ")}</p>
+                    </div>
+                    <div className="hidden sm:flex gap-8 shrink-0 text-right">
+                      <div><div className="label-eyebrow">Raised</div><div className="text-sm font-semibold mt-0.5 whitespace-nowrap tabular-nums">{money(c.total_raised_usd)}</div></div>
+                      <div><div className="label-eyebrow">Filed</div><div className="text-sm font-semibold mt-0.5 whitespace-nowrap tabular-nums">{c.last_filing_date || "—"}</div></div>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
       {/* How it works */}
       <section className="container mx-auto px-4 py-14 max-w-6xl">
         <h2 className="text-2xl font-semibold pb-3 border-b border-foreground/80">How it works</h2>
@@ -229,7 +263,7 @@ const Index = () => {
             <Button asChild size="lg">
               <a href={irBusinessOnboardingUrl("home")} target="_blank" rel="noreferrer">Submit your company<ArrowRight className="ml-2 w-4 h-4" /></a>
             </Button>
-            <Button asChild size="lg" variant="outline"><Link to="/directory"><MapPin className="w-4 h-4 mr-2" />Browse by location</Link></Button>
+            <Button asChild size="lg" variant="outline"><Link to="/find-investors">Ask our team for help</Link></Button>
           </div>
         </div>
       </section>

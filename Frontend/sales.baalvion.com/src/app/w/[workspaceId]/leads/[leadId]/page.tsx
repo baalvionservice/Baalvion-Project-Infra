@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback } from 'react';
 import { Loading } from '@/components/gate';
+import { BuyerPanels } from '@/components/property/buyer';
 import { Button, Field, Notice, PageHeader, Panel, StageTag } from '@/components/ui';
 import { api } from '@/lib/api';
+import { kindOf } from '@/lib/sector';
 import { BLOCKER_LABEL, CHANNEL_LABEL, CHANNELS, formatDay, formatWhen, leadName, MOVES, STAGE_LABEL, stageReason, WAITABLE } from '@/lib/text';
 import type { Channel, LeadDetail, Verdict } from '@/lib/types';
 import { useAction, useLoad } from '@/lib/useLoad';
@@ -109,9 +111,12 @@ export default function LeadPage() {
           </div>
         )}
 
+        {/* Keyed by stage, so that a change made above is read again below. */}
+        {kindOf(workspace) === 'property' && <BuyerPanels key={`${lead.id}-${lead.stage}`} lead={lead} onLeadChanged={reload} />}
+
         <Panel title="Can we contact them?">
           <div className="relative overflow-x-auto">
-            <table className="sheet">
+            <table className="sheet min-w-[36rem]">
               <thead><tr><th>Channel</th><th>Consent</th><th>Right now</th><th><span className="sr-only">Action</span></th></tr></thead>
               <tbody>
                 {CHANNELS.map((channel) => {

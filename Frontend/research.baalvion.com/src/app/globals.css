@@ -210,6 +210,10 @@ td a { font-weight: 560; }
 .price-card .tag { position: absolute; top: -13px; left: 24px; background: var(--brand); color: var(--on-brand); font-size: 12.5px; font-weight: 700; padding: 4px 12px; border-radius: 99px; }
 .price { font-size: 44px; font-weight: 750; letter-spacing: -0.04em; margin-top: 14px; }
 .price small { font-size: 16px; color: var(--muted); font-weight: 500; letter-spacing: 0; }
+.price-bar { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center; margin-top: 26px; }
+.price-note { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); min-height: 2.6em; }
+.price-note .save { color: var(--ink); display: inline-block; }
+.g4 .price { font-size: 36px; }
 .checks { list-style: none; padding: 0; margin: 22px 0 26px; display: grid; gap: 11px; flex: 1; }
 .checks li { display: flex; gap: 10px; color: var(--ink-2); font-size: 15.5px; }
 .checks svg { color: var(--good); flex: none; margin-top: 3px; }
@@ -287,6 +291,9 @@ td a { font-weight: 560; }
 .form-grid label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
 .form-grid label.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; color: var(--muted); }
 .form-grid label.check input { margin-top: 4px; }
+.thumb-controls { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: end; }
+.thumb-controls .wide { grid-column: 1 / -1; }
+.thumb-controls input[type=color] { width: 64px; height: 40px; padding: 2px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); }
 
 /* Printing an invoice from the Business page prints only the invoice. */
 @media print {
@@ -640,7 +647,7 @@ body.in-app .header, body.in-app .footer { display: none; }
 @media (max-width: 900px) {
   .app.app-rail, .app.app-rail.rail-collapsed { display: block; }
   .rail { position: sticky; top: 0; height: auto; flex-direction: row; align-items: center; gap: 4px; padding: 6px 8px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
-  .rail-brand { display: none; } .rail-areas { display: flex; } .rail-area { width: auto; min-width: 64px; padding: 6px 8px; } .rail-collapse { display: none; }
+  .rail-brand { display: none; } .rail-areas { display: flex; flex: 1 1 auto; min-width: 0; } .rail-areas li { flex: 1 1 0; min-width: 0; } .rail-area { width: 100%; min-width: 0; padding: 6px 2px; } .rail-collapse { display: none; }
   .rail-collapsed .rail-label { display: inline; }
   .rail-fly, .rail-collapsed .rail-fly { top: 62px; left: 0; right: 0; bottom: auto; width: auto; max-height: calc(100vh - 62px); box-shadow: 0 16px 30px rgba(0, 0, 0, .15); border-right: 0; border-bottom: 1px solid var(--line); }
   .ts-open { min-width: 0; } .ts-open-text { display: none; } .ts-open kbd { display: none; }
@@ -680,3 +687,22 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--brand); 
 /* j-a11y 3: the public header (8 links, language switch, log in, sign up) was 48px wider than a 1300px screen. Tighten it first, then use the menu button below 1100px. */
 @media (max-width: 1400px) { .header .wrap { gap: 12px; } .nav { gap: 2px; margin-left: 4px; } .nav a { padding: 8px 9px; font-size: 14.5px; } }
 @media (max-width: 1200px) { .nav, .header .cta-desktop { display: none; } .menu { display: block; } }
+/* The closed language box keeps one width, so a long language name cannot push the header off the screen. */
+.lang-switch select { width: 88px; text-overflow: ellipsis; }
+/* Spanish and Portuguese menu words are longer than English: more room, and the phone-style menu a little sooner. */
+html:lang(es) .header .wrap, html:lang(pt) .header .wrap { max-width: 1440px; }
+html:lang(es) .nav a, html:lang(pt) .nav a { padding-inline: 7px; font-size: 14px; }
+@media (max-width: 1340px) { html:lang(es) .nav, html:lang(es) .header .cta-desktop, html:lang(pt) .nav, html:lang(pt) .header .cta-desktop { display: none; } html:lang(es) .menu, html:lang(pt) .menu { display: block; } }
+
+/* Proven thumbnails */
+.proven-grid { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.proven-grid li { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.proven-grid img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; display: block; margin-bottom: 6px; }
+.proven-grid b { font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.proven-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
+.proven-row figure { margin: 0; width: 168px; max-width: 46%; }
+.proven-row img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; display: block; }
+
+/* Four plan cards side by side: keep the price on one line. */
+.price-card .price { font-size: clamp(28px, 2.6vw, 40px); }
+.price-card .price small { display: block; margin-top: 2px; font-size: 15px; }

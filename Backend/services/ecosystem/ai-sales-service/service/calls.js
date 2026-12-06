@@ -3,6 +3,8 @@ const { inWorkspace } = require('../db');
 const rules = require('../domain/call');
 const { conflict, notFound } = require('../utils/errors');
 const compliance = require('./compliance');
+const safety = require('./safety');
+const medical = require('../domain/medical');
 const outreach = require('./outreach');
 const lifecycle = require('./lifecycle');
 const { lockWorkspace } = require('./lock');
@@ -206,6 +208,13 @@ async function applyEvent(workspace, callId, { eventId, status, at, durationSeco
                  WHERE tenant_id = $1 AND id = $2`,
                 [tenantId, callId, transcript ? JSON.stringify(transcript) : null, summary ?? null],
             );
+        }
+        // The safety net for a call on which the assistant noted nothing urgent.
+        const heard = medical.isMedical(workspace) ? (transcript ?? []).filter((t) => t.speaker === 'caller').map((t) => String(t.text ?? '')) : [];
+        const worrying = heard.filter((line) => medical.warningIn([line]));
+        if (worrying.length) {
+            const { rows: [about] } = await client.query('SELECT id, phone_e164 AS phone FROM calls WHERE tenant_id = $1 AND id = $2', [tenantId, callId]);
+            await safety.raise(client, workspace, about, worrying.join(' / '), now);
         }
         return { ...row, status: next?.status ?? row.status };
     });

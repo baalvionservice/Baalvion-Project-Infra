@@ -5,6 +5,7 @@ const { normalizePhone } = require('../domain/phone');
 const { badRequest, conflict, notFound } = require('../utils/errors');
 const { lockWorkspace } = require('./lock');
 const audit = require('./audit');
+const visits = require('./property/visits');
 
 // A booking holds its time while it is expected to happen.
 const HOLDS = ['booked'];
@@ -197,7 +198,9 @@ async function insert(client, workspace, actorId, { calendarId, startsAt, name, 
         [tenantId, calendarId, name, parsed.e164, slot.startsAt, slot.endsAt, text, source, callId, actorId, mayCall],
     );
     await note(client, tenantId, actorId, 'appointment.booked', 'appointment', made.id, { source });
-    return find(client, tenantId, made.id);
+    const booked = await find(client, tenantId, made.id);
+    await visits.booked(client, workspace, actorId, booked.leadId);
+    return booked;
 }
 
 const book = (workspace, actorId, fields, now = new Date()) => locked(workspace,
@@ -230,6 +233,7 @@ async function closeAs(client, workspace, actorId, id, status, now) {
         'UPDATE appointments SET status = $3, updated_at = $4 WHERE tenant_id = $1 AND id = $2', [workspace.id, id, status, now],
     );
     await note(client, workspace.id, actorId, `appointment.${status}`, 'appointment', id, {});
+    await visits.closed(client, workspace, actorId, current.leadId, status);
     return find(client, workspace.id, id);
 }
 

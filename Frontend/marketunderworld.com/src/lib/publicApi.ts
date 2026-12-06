@@ -349,6 +349,35 @@ export async function submitClaim(input: ClaimInput): Promise<{ id: string; stat
   return body.data.claim;
 }
 
+export type HelpRequestInput = {
+  kind: "find_investors" | "intro";
+  investor_id?: string;
+  name: string;
+  email: string;
+  phone?: string;
+  company?: string;
+  website?: string;
+  country?: string;
+  sector?: string;
+  stage?: string;
+  amount_usd?: string;
+  message?: string;
+  /** Honeypot: hidden from people, left empty by them. */
+  website_confirm?: string;
+};
+
+// Unauthenticated on purpose: anyone can ask the team for help, see the backend controller.
+export async function submitHelpRequest(input: HelpRequestInput): Promise<{ message: string }> {
+  const r = await fetch(`${INSIDERS}/v1/public/help-requests`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(input),
+  });
+  const body = await r.json().catch(() => null);
+  if (!r.ok || !body?.success) throw new Error(body?.message || `Could not send your request (${r.status})`);
+  return { message: body.data?.message || "Request received." };
+}
+
 export type Article = {
   id: string;
   slug: string;

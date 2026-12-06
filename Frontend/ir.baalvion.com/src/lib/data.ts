@@ -2,7 +2,7 @@ export const leadershipTeam = [
   {
     name: "Deepak Kumar Kuldeep",
     title: "Founder & Chief Visionary Officer",
-    bio: "Deepak is the driving force behind Baalvion, bringing over two decades of experience in global trade and technology. His vision is to build a transparent and efficient ecosystem for B2B commerce worldwide.",
+    bio: "Deepak Kumar Kuldeep is the Founder and Chief Visionary Officer of Baalvion Industries Private Limited, with a vision to build a transparent and efficient ecosystem for B2B commerce worldwide.",
     imageId: "founder-photo",
   },
   {
@@ -14,12 +14,12 @@ export const leadershipTeam = [
   {
     name: "Dilip Kumar Kuldeep",
     title: "Director",
-    bio: "Prathamesh Pawer leads Baalvion's strategic execution and day-to-day operations. With a background in corporate strategy and finance, he is focused on scaling the company and delivering value to our stakeholders.",
+    bio: "Dilip Kumar Kuldeep serves as a Director of Baalvion Industries Private Limited.",
     imageId: "dilip-photo",
   },
   {
     name: "Adarsh Patra",
-    title: "Chief Technology Officer",
+    title: "Chief Executive Officer",
     bio: "Adarsh leads Baalvion's strategic execution and day-to-day operations. With a background in corporate strategy and finance, he is focused on scaling the company and delivering value to our stakeholders.",
     imageId: "executive-1-photo",
   },
@@ -49,17 +49,9 @@ export const globalLeaders = [
     imageId: "preeti-photo",
     bio: "Preeti Snigdha Mallick leads Baalvion's legal strategy and compliance efforts. With a strong background in corporate law and regulatory affairs, she ensures our operations adhere to the highest standards of integrity and governance.",
   },
-  { name: "Sophia L. Marchetti", title: "Head of Asia Pacific",
-    bio: "Sophia L. Marchetti leads Baalvion's strategy, operations and growth across the Asia Pacific region, one of the world's most dynamic and fast-growing markets.",
-   },
-  { name: "Daniel K. Mercer", title: "Global Head of Client Solutions",
-    bio: "Daniel K. Mercer leads the teams that help clients adopt, integrate and realise value from Baalvion's platform, strengthening trust and partnership across the company's global client base.",
-   },
-  { name: "Marcus T. Hale", title: "Global Head of Platform & Technology",
-    bio: "Marcus T. Hale leads Baalvion's engineering, data and platform organisation, ensuring the company's technology foundation is robust, secure and built to scale with the business.",
-   },
-  { name: "Olivia R. Bennett", title: "Global Head of Market Development",
-    bio: "Olivia R. Bennett leads Baalvion's market development initiatives, expanding the company's presence across markets and deepening relationships with clients and partners.",
+  { name: "Tushar Wade", title: "Local Partnerships — Mumbai",
+    imageId: "tushar-photo",
+    bio: "Tushar Wade looks after Baalvion's local partnerships in Mumbai, helping local businesses with government and business clearances through liaison with departments at Mantralaya and with public representatives.",
    },
 ];
 export const VicePersidents = [
@@ -105,10 +97,14 @@ export const VicePersidents = [
  *
  * Board composition is a statutory fact about a company and a representation to investors;
  * independent-director claims carry governance meaning. This is not a place for
- * placeholders. Leave empty until the real directors are entered in the CMS — the page
- * says the roster is not published yet rather than showing invented names.
+ * placeholders. Only the directors confirmed by the company are listed.
  */
-export const boardOfDirectors: never[] = [];
+export const boardOfDirectors = [
+  { name: "Deepak Kumar Kuldeep", title: "Director", imageId: "founder-photo",
+    bio: "Deepak Kumar Kuldeep is a Director of Baalvion Industries Private Limited and the company's Founder." },
+  { name: "Dilip Kumar Kuldeep", title: "Director", imageId: "dilip-photo",
+    bio: "Dilip Kumar Kuldeep serves as a Director of Baalvion Industries Private Limited." },
+];
 
 /**
  * Everything below this point was invented and has been removed.

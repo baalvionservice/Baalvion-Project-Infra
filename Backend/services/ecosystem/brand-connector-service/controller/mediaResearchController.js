@@ -182,7 +182,7 @@ exports.removeNiche = handler(async (req, res) => {
     return sendSuccess(req, res, { removed: true });
 });
 
-/** Scans one phrase, or the stalest ones, while the daily allowance lasts. A scan costs about 105 units. */
+/** Scans one phrase, or the stalest ones, while the daily allowance lasts. A scan costs one search and a few units. */
 const scanSome = async (api, niches) => {
     const done = [];
     const failed = [];

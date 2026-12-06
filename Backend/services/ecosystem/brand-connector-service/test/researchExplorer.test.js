@@ -113,3 +113,80 @@ test('related keywords come only from the real videos, need two videos, and leav
     assert.ok(!related.some((p) => p.includes('cats')), 'a phrase used by one video is left out');
     assert.deepStrictEqual(x.relatedPhrases([], 'budget tips'), []);
 });
+
+// ---- niche verdict ----
+const crowd = (n, over) => Array.from({ length: n }, (_, i) => row({ rank: i + 1, id: `v${i}`, ...over }));
+
+test('a niche passes all six checks and gets Enter now', () => {
+    const rows = [...crowd(8, { subs: 5000, views: 40000 }), ...crowd(10, { subs: 80000, views: 3000 })];
+    const out = x.verdictOf(rows, x.opportunityScore(rows));
+    assert.strictEqual(out.verdict, 'enter', JSON.stringify(out.checks.filter((c) => !c.ok)));
+    assert.strictEqual(out.checks.length, 6);
+    assert.ok(out.checks.every((c) => c.detail.length > 10), 'every check says what it found');
+    assert.match(out.note, /does not promise/);
+});
+
+test('a niche owned by giants gets Avoid, and one with a few wins gets Wait', () => {
+    const giants = crowd(20, { subs: 5_000_000, views: 900000 });
+    assert.strictEqual(x.verdictOf(giants, x.opportunityScore(giants)).verdict, 'avoid');
+    const mixed = [...crowd(3, { subs: 8000, views: 30000 }), ...crowd(14, { subs: 600000, views: 40000 }), ...crowd(3, { subs: 2_000_000, views: 500000 })];
+    const out = x.verdictOf(mixed, 45);
+    assert.strictEqual(out.verdict, 'wait', JSON.stringify(out.checks));
+});
+
+test('with too few videos there is no verdict at all', () => {
+    const few = crowd(6, { subs: 5000, views: 40000 });
+    assert.strictEqual(x.verdictOf(few, 90).verdict, 'unclear');
+    assert.strictEqual(x.verdictOf([], 0).verdict, 'unclear');
+    assert.strictEqual(x.verdictOf(crowd(30, { seconds: 40, subs: 5000, views: 90000 }), 90).verdict, 'unclear', 'Shorts alone are not enough to judge');
+});
+
+// ---- usual views of the same channel ----
+test('a video is compared with the same channel\'s other uploads of the same kind, and only with enough of them', async () => {
+    const day = (n, views, secs = 600) => ({ id: `u${n}`, views, secs });
+    const uploads = [...Array.from({ length: 6 }, (_, i) => day(i, 10000 + i * 1000)), day(9, 500, 40), day(10, 500, 40)];
+    const calls = [];
+    const api = async (endpoint, params) => {
+        calls.push(endpoint);
+        if (endpoint === 'playlistItems') return { items: [{ contentDetails: { videoId: 'hit' } }, ...uploads.map((u) => ({ contentDetails: { videoId: u.id } }))] };
+        if (endpoint === 'videos') return { items: [{ id: 'hit', statistics: { viewCount: '99999' }, contentDetails: { duration: 'PT10M' } }, ...uploads.map((u) => ({ id: u.id, statistics: { viewCount: String(u.views) }, contentDetails: { duration: `PT${Math.floor(u.secs / 60)}M${u.secs % 60}S` } }))] };
+        throw new Error(endpoint);
+    };
+    const rows = [row({ id: 'hit', channel_id: 'c1', views: 99999 }), row({ id: 'other', channel_id: 'c9' })];
+    const got = await x.baselines(api, rows, new Map([['c1', 'UU1']]));
+    assert.strictEqual(got.size, 1, 'a channel with no uploads playlist is skipped');
+    assert.strictEqual(got.get('hit').n, 6, 'its own video and the Shorts are left out');
+    assert.strictEqual(got.get('hit').median, 13000);
+    assert.deepStrictEqual(calls, ['playlistItems', 'videos']);
+    // Too few other uploads: no baseline rather than a shaky one.
+    const thin = async (e) => (e === 'playlistItems' ? { items: [{ contentDetails: { videoId: 'u1' } }] } : { items: [{ id: 'u1', statistics: { viewCount: '5' }, contentDetails: { duration: 'PT10M' } }] });
+    assert.strictEqual((await x.baselines(thin, rows, new Map([['c1', 'UU1']]))).size, 0);
+});
+
+test('running out of allowance or a refusal keeps what was read and never breaks the search', async () => {
+    const quota = Object.assign(new Error('q'), { code: 'QUOTA' });
+    const rows = [row({ id: 'a', channel_id: 'c1' }), row({ id: 'b', channel_id: 'c2' })];
+    const ups = new Map([['c1', 'U1'], ['c2', 'U2']]);
+    assert.strictEqual((await x.baselines(async () => { throw quota; }, rows, ups)).size, 0);
+    assert.strictEqual((await x.baselines(async () => { throw new Error('refused'); }, rows, ups)).size, 0);
+});
+
+test('views per hour is always shown, and the usual-views figures appear only when the baseline is on', async () => {
+    const api = async (endpoint, params) => {
+        if (endpoint === 'search') return { items: [{ id: { videoId: 'a' } }] };
+        if (endpoint === 'videos' && params.part.startsWith('snippet')) return { items: [{ id: 'a', snippet: { title: 'T', description: '', channelId: 'c1', channelTitle: 'Tiny', publishedAt: '2026-11-09T00:00:00Z', tags: [] }, statistics: { viewCount: '2400' }, contentDetails: { duration: 'PT10M' } }] };
+        if (endpoint === 'channels') return { items: [{ id: 'c1', statistics: { subscriberCount: '4000' }, contentDetails: { relatedPlaylists: { uploads: 'UU1' } } }] };
+        if (endpoint === 'playlistItems') return { items: Array.from({ length: 6 }, (_, i) => ({ contentDetails: { videoId: `p${i}` } })) };
+        if (endpoint === 'videos') return { items: Array.from({ length: 6 }, (_, i) => ({ id: `p${i}`, statistics: { viewCount: '600' }, contentDetails: { duration: 'PT8M' } })) };
+        throw new Error(endpoint);
+    };
+    const now = Date.parse('2026-11-10T00:00:00Z');
+    const off = await x.exploreKeyword(api, { q: 'q', now, baseline: false });
+    assert.strictEqual(off.ranking[0].views_per_hour, 100, '2,400 views in 24 hours');
+    assert.ok(!('times_usual' in off.ranking[0]));
+    const on = await x.exploreKeyword(api, { q: 'q', now, baseline: true });
+    assert.strictEqual(on.ranking[0].usual_views, 600);
+    assert.strictEqual(on.ranking[0].times_usual, 4);
+    assert.strictEqual(on.ranking[0].usual_from, 6);
+    assert.strictEqual(on.verdict.verdict, 'unclear');
+});

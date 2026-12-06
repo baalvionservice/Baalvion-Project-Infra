@@ -8,7 +8,15 @@ export interface RankedVideo {
   views: number;
   seconds: number;
   times_channel_size: number | null;
+  /** Views an hour since it was published. Absent on results saved before this existed. */
+  views_per_hour?: number;
+  /** What the same channel's other recent uploads of the same kind usually get, how many were used, and how many times that this video got. */
+  usual_views?: number;
+  usual_from?: number;
+  times_usual?: number;
 }
+export interface VerdictCheck { id: string; ok: boolean; title: string; detail: string }
+export interface Verdict { verdict: 'enter' | 'wait' | 'avoid' | 'unclear'; checks: VerdictCheck[]; note: string }
 export interface TagUse { tag: string; videos: number; avg_views: number }
 export interface Times {
   enough: boolean;
@@ -28,6 +36,8 @@ export interface Exploration {
   score: number;
   opening: 'good' | 'possible' | 'hard';
   small_wins: number;
+  /** Absent on results saved before this existed. */
+  verdict?: Verdict;
   median_views: number;
   shorts_share: number;
   fresh_share: number;
@@ -105,11 +115,11 @@ export const sendKitEnquiry = (handle: string, body: Record<string, string>) =>
     .then((r) => unwrap<{ sent: boolean; note: string }>(r));
 
 export interface Offer {
-  id: string; name: string; rank: number; highlights: string[];
+  id: string; name: string; rank: number; highlights: string[]; recommended?: boolean;
   limits: { saved: number; tracked: number; connect: number; aiCredits: number; riskChecks: number; workspaces: number; seats: number; plannerItems: number; businessDeals: number };
   prices: { id: number; interval: 'month' | 'year'; currency: string; amount_minor: number; buyable: boolean }[];
 }
-export interface Offers { plans: Offer[]; payments_on: boolean }
+export interface Offers { plans: Offer[]; payments_on: boolean; pass_providers?: string[] }
 /** What can be bought, with prices staff have set. Null if the service is not reachable. */
 export async function offersOnServer(): Promise<Offers | null> {
   const base = process.env.BRAND_API_URL || 'http://localhost:3006';

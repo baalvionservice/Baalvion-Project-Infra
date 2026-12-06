@@ -1,6 +1,8 @@
 'use strict';
 // The things an assistant may ask this service to do during a call.
 const { z } = require('zod');
+const property = require('./property');
+const medical = require('./medical');
 
 const day = z.string().regex(/^20\d{2}-\d{2}-\d{2}$/)
     .refine((d) => !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().startsWith(d), 'Not a real date');
@@ -14,6 +16,11 @@ const flag = (description) => ({ type: 'boolean', description });
 const DAY = text('The day as YYYY-MM-DD.');
 const TIME = text('The time as HH:MM on the 24-hour clock.');
 const MAY_CALL = flag('True only if you asked and the person agreed to be called if this appointment has to change. False if they said no. Leave out if you did not ask.');
+
+const amount = z.union([z.string(), z.number()]).transform((v) => property.amount(String(v))).refine((v) => v !== null, 'Write the full amount as a number');
+const wanted = z.string().trim().max(20).transform((v) => property.spokenConfiguration(v)).refine((v) => v !== null, 'Not a kind of home');
+const KIND = text(`One of: ${Object.keys(property.CONFIGURATIONS).join(', ')}.`);
+const AMOUNT = text('The full amount in numbers, for example 4500000 for forty-five lakh.');
 
 const TOOLS = {
     search_knowledge: {
@@ -42,9 +49,9 @@ const TOOLS = {
         required: ['date', 'time', 'name'],
     },
     find_my_appointments: {
-        description: 'List the coming appointments booked under the number on this call.',
-        input: z.object({}),
-        properties: {},
+        description: 'List the coming appointments booked under the number on this call. A medical business needs the patient’s name.',
+        input: z.object({ patient_name: z.string().trim().max(120).optional() }),
+        properties: { patient_name: text('The patient’s name, as the caller said it. Ask; never suggest one.') },
         required: [],
     },
     move_appointment: {
@@ -68,6 +75,41 @@ const TOOLS = {
         },
         required: ['message'],
     },
+    find_homes: {
+        only: 'real_estate',
+        description: 'List homes that are free and may be quoted, with their prices.',
+        input: z.object({ configuration: wanted.optional(), max_budget: amount.optional(), area: z.string().trim().max(200).optional() }),
+        properties: { configuration: KIND, max_budget: AMOUNT, area: text('The area or city the caller prefers.') },
+        required: [],
+    },
+    save_buyer_needs: {
+        only: 'real_estate',
+        description: 'Write down what the caller is looking for. Send only what they actually said.',
+        input: z.object({
+            name: z.string().trim().min(2).max(120).optional(), configuration: wanted.optional(),
+            min_budget: amount.optional(), max_budget: amount.optional(), area: z.string().trim().max(200).optional(),
+            timeline: z.enum(property.TIMELINES).optional(), financing: z.enum(property.FINANCING).optional(),
+            purpose: z.enum(property.PURPOSES).optional(), best_time_to_call: z.string().trim().max(200).optional(),
+            may_call_back: z.boolean().optional(), next_step: z.string().trim().max(300).optional(), next_step_date: day.optional(),
+        }),
+        properties: {
+            name: text('The caller’s name.'), configuration: KIND, min_budget: AMOUNT, max_budget: AMOUNT,
+            area: text('Preferred areas, separated by commas.'),
+            timeline: text('When they want to buy: now, 3_months, 6_months, 12_months or later.'),
+            financing: text('own_funds, loan_approved, loan_needed or not_sure.'),
+            purpose: text('own_use or investment.'), best_time_to_call: text('When they asked to be called.'),
+            may_call_back: flag('True only if you asked whether you may call again and they said yes.'),
+            next_step: text('What was agreed to happen next.'), next_step_date: DAY,
+        },
+        required: [],
+    },
+    hand_to_sales: {
+        only: 'real_estate',
+        description: 'Pass this buyer to a salesperson, with the reason. Use when they ask for a person, want to negotiate, are ready to book, or you cannot help.',
+        input: z.object({ reason: z.string().trim().min(2).max(500), name: z.string().trim().max(120).optional() }),
+        properties: { reason: text('Why a person is needed and what the buyer wants.'), name: text('The caller’s name.') },
+        required: ['reason'],
+    },
     stop_calling: {
         description: 'Put the number on this call on the do-not-contact list. Use as soon as the person asks not to be called.',
         input: z.object({}),
@@ -82,14 +124,35 @@ const definitions = () => Object.entries(TOOLS).map(([tool, t]) => ({
     parameters: { type: 'object', properties: t.properties, required: t.required },
 }));
 
-const BRIEF = [
-    '## What you can do on this call',
-    'You have these tools: search_knowledge, check_free_times, book_appointment, find_my_appointments, move_appointment, cancel_appointment, take_message and stop_calling.',
+const SHARED = [
     '- Say something is booked, moved, cancelled or noted only after the tool says so. If a tool fails or is missing, say it has not been done.',
     '- Offer only times that check_free_times returned. Repeat the day, date and time before booking.',
     '- When book_appointment succeeds, the appointment is confirmed; this replaces any wording above about it being only a request.',
     '- Before booking, ask whether they may be called if the time has to change.',
     '- You cannot transfer this call. If someone must speak to a person, use take_message and say that someone will call back. In an emergency, tell them to ring the local emergency number or go to the nearest hospital now, then take an urgent message.',
-].join('\n');
+];
 
-module.exports = { TOOLS, definitions, BRIEF };
+const SECTOR = {
+    real_estate: [
+        '- Quote a home, a price or availability only from find_homes or the project information. Never discount, negotiate or estimate.',
+        '- Save what the buyer tells you with save_buyer_needs as you learn it. A site visit is book_appointment.',
+        '- Use hand_to_sales for price discussions, questions outside what is written, a buyer ready to book, an annoyed caller, or an answer you have had to ask for twice. Say a salesperson will contact them; do not promise when.',
+    ],
+};
+
+const offeredTo = (industry) => Object.entries(TOOLS).filter(([, t]) => !t.only || t.only === industry);
+
+/** What a call is told about the tools, which differ with the kind of business. */
+const briefFor = (industry, callingCode) => {
+    const workspace = { industry, defaultCallingCode: callingCode };
+    const names = offeredTo(industry).map(([name]) => name);
+    return [
+        '## What you can do on this call',
+        `You have these tools: ${names.slice(0, -1).join(', ')} and ${names.at(-1)}.`,
+        ...SHARED,
+        ...(medical.isMedical(workspace) ? medical.rulesFor(workspace) : []),
+        ...(SECTOR[industry] ?? []),
+    ].join('\n');
+};
+
+module.exports = { TOOLS, definitions, briefFor };

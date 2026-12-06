@@ -120,7 +120,7 @@ exports.trending = handler(async (req, res) => {
 
 const waitlistSchema = z.object({
     email: z.string().trim().toLowerCase().email().max(254),
-    plan: z.enum(['creator', 'agency', 'api']),
+    plan: z.enum(['creator', 'premium', 'agency', 'api']),
     consent: z.literal(true),
 });
 

@@ -19,7 +19,7 @@ function State({ voice }: { voice: VoicePlatform }) {
       <p><strong className="name">{voice.enabled ? 'Switched on, but not ready.' : 'Switched off.'}</strong> No real call can be made.</p>
       {voice.enabled && (
         <>
-          <p className="mt-3 text-muted">These settings are missing on the server:</p>
+          <p className="mt-3 text-muted">These settings are still missing. Enter them under Keys and switches:</p>
           <p className="mt-1 break-words font-mono text-[12.5px]">{voice.missing.join(', ')}</p>
         </>
       )}

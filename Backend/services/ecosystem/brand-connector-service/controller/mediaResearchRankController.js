@@ -12,7 +12,7 @@ const { handler, invalid, notFound, idOf } = require('../utils/handler');
 const me = (req) => String(req.auth.userId);
 const DAY = 86_400_000;
 const RANGES = [30, 90, 180, 365];
-// Positions move slowly and each check spends 100 units of a shared daily allowance, so a keyword is not re-checked within this window.
+// Positions move slowly and each check spends one of the shared daily searches, so a keyword is not re-checked within this window.
 const RECHECK_MS = 6 * 3_600_000;
 
 const schema = z.object({

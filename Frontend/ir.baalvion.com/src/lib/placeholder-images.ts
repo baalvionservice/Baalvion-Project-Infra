@@ -4,7 +4,7 @@ export const teamPlaceholder = (name: string) =>
   `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}`;
 
 export const PlaceHolderImages = [
-  { id: 'founder-photo', imageUrl: placeholderImage, imageHint: 'founder portrait' },
+  { id: 'founder-photo', imageUrl: '/photos/deepak-kumar-kuldeep.jpg', imageHint: 'founder portrait' },
   { id: 'tamanna-photo', imageUrl: '/photos/tamannaShaaikh.png', imageHint: 'executive portrait' },
   { id: 'dilip-photo', imageUrl: '/photos/DilipKuldeepYadav.jpeg', imageHint: 'executive portrait' },
   { id: 'executive-1-photo', imageUrl: '/photos/aadarshPatra.jpeg', imageHint: 'executive portrait' },
@@ -15,6 +15,7 @@ export const PlaceHolderImages = [
   { id: 'sasmita-photo', imageUrl: '/photos/sasmitagamel.jpeg', imageHint: 'leadership portrait' },
   { id: 'bishal-photo', imageUrl: '/photos/bishalkumarpingua.jpeg', imageHint: 'leadership portrait' },
   { id: 'biswajeet-photo', imageUrl: '/photos/Biswajeet patra.jpeg', imageHint: 'leadership portrait' },
+  { id: 'tushar-photo', imageUrl: '/photos/tushar-wade.jpg', imageHint: 'leadership portrait' },
   { id: 'jaid-photo', imageUrl: '/photos/Jaid Alam.jpeg', imageHint: 'leadership portrait' },
   { id: 'webcast-banner', imageUrl: placeholderImage, imageHint: 'webcast banner' },
   { id: 'news-1-image', imageUrl: placeholderImage, imageHint: 'news article' },

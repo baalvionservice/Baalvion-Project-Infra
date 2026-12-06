@@ -1,6 +1,6 @@
 // The public research website's API: no sign-in, saved answers, its own daily share of YouTube units, and the waitlist.
 // Start the service with YOUTUBE_API_KEY=test-key-123 YOUTUBE_API_BASE=http://127.0.0.1:3992
-// RESEARCH_DAILY_QUOTA=1000 RESEARCH_PUBLIC_DAILY_QUOTA=250 on a fresh database. A pretend YouTube is started here.
+// RESEARCH_DAILY_QUOTA=1000 RESEARCH_PUBLIC_DAILY_QUOTA=250 RESEARCH_PUBLIC_DAILY_SEARCHES=2 on a fresh database. A pretend YouTube is started here.
 const http = require('http');
 const { token, call, expect, check, done } = require('./lib');
 
@@ -24,13 +24,14 @@ const fake = http.createServer((req, res) => {
 
   // No sign-in needed, and nothing internal comes back.
   const first = expect('first search', await explore('budget tips'), 200);
+  check('every result has a verdict with its six checks, and views an hour', first.verdict && first.verdict.checks.length === 6 && ['enter', 'wait', 'avoid', 'unclear'].includes(first.verdict.verdict) && first.ranking.every((v) => typeof v.views_per_hour === 'number'));
   check('a real picture', first.results === 2 && first.ranking.length === 2 && typeof first.score === 'number' && /no rank is guaranteed/.test(first.note));
   check('fresh the first time', first.cached === false && first.age_minutes === 0);
   check('no internal fields', !('quota' in first) && !('created_by' in first) && !('id' in first));
   const again = expect('same question', await explore('  Budget   TIPS '), 200);
   check('the same words in any case or spacing share one answer', again.cached === true);
 
-  // The public share (250) allows two fresh searches at 102 units; the third is turned away politely.
+  // The public share allows two fresh searches; the third is turned away politely.
   expect('second keyword', await explore('saving money'), 200);
   const third = await explore('investing basics');
   expect('third keyword is refused', third, 503);
@@ -68,7 +69,7 @@ const fake = http.createServer((req, res) => {
   expect('no consent', await call(null, 'POST', `${base}/waitlist`, { email: 'a@example.com', plan: 'creator', consent: false }), 400);
   expect('unknown plan', await call(null, 'POST', `${base}/waitlist`, { email: 'a@example.com', plan: 'free', consent: true }), 400);
   const joined = expect('join', await call(null, 'POST', `${base}/waitlist`, { email: 'Person@Example.com', plan: 'creator', consent: true }), 201);
-  const known = expect('join again', await call(null, 'POST', `${base}/waitlist`, { email: 'person@example.com', plan: 'agency', consent: true }), 201);
+  const known = expect('join again', await call(null, 'POST', `${base}/waitlist`, { email: 'person@example.com', plan: 'premium', consent: true }), 201);
   check('a known address gets the same answer', joined.joined === true && known.joined === true && Object.keys(joined).join() === Object.keys(known).join());
 
   fake.close();

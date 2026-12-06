@@ -16,8 +16,14 @@ const config = (env = process.env) => ({
     cmsUrl: (env.CMS_INTERNAL_URL || env.CMS_BASE_URL || '').replace(/\/+$/, ''),
     internalSecret: env.INTERNAL_SERVICE_SECRET || '',
     slug: env.PAYMENT_SITE_SLUG || 'research',
-    maxTokens: Number(env.RESEARCH_AI_MAX_TOKENS) || 1500,
+    // The cap on one answer. The model's own reasoning counts towards it, so it is well above the length of an answer.
+    maxTokens: Number(env.RESEARCH_AI_MAX_TOKENS) || 4000,
+    // How hard the model reasons: low keeps these short tasks quick and cheap. "off" leaves the setting out, for a model without it.
+    effort: env.RESEARCH_AI_EFFORT || 'low',
 });
+
+// Models whose refusals the provider can retry on another model within the same call.
+const CAN_FALL_BACK = /^claude-(sonnet-5-5|opus-5-5|opus-5|fable-5-[12])$/;
 
 /** The API key: central vault first (fail-open), then the server's settings. */
 const apiKey = async (fetcher = fetch) => {
@@ -39,22 +45,30 @@ const apiKey = async (fetcher = fetch) => {
 
 const enabled = async () => Boolean(await apiKey());
 
-/** @returns {Promise<{text: string, usage: {input_tokens: number, output_tokens: number}, model: string}>} */
+/**
+ * `user` is text, or a list of content blocks (text and images).
+ * @returns {Promise<{text: string, usage: {input_tokens: number, output_tokens: number}, model: string}>}
+ */
 const complete = async ({ system, user, maxTokens, fetcher = fetch }) => {
     const c = config();
     const key = await apiKey(fetcher);
     if (!key) throw new AppError('UNAVAILABLE', 'The AI features are not switched on yet', 503);
+    const fallback = CAN_FALL_BACK.test(c.model);
     let res;
     try {
         res = await fetcher(`${c.apiUrl}/v1/messages`, {
             method: 'POST',
-            headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-            body: JSON.stringify({ model: c.model, max_tokens: maxTokens || c.maxTokens, system, messages: [{ role: 'user', content: user }] }),
+            headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', ...(fallback ? { 'anthropic-beta': 'server-side-fallback-2026-07-01' } : {}) },
+            body: JSON.stringify({
+                model: c.model, max_tokens: maxTokens || c.maxTokens, system, messages: [{ role: 'user', content: user }],
+                ...(c.effort === 'off' ? {} : { output_config: { effort: c.effort } }), ...(fallback ? { fallbacks: 'default' } : {}),
+            }),
             signal: AbortSignal.timeout(90_000),
         });
     } catch { throw new AppError('BAD_GATEWAY', 'Could not reach the AI service. Please try again.', 502); }
     const body = await res.json().catch(() => ({}));
     if (!res.ok) throw new AppError('BAD_GATEWAY', res.status === 429 ? 'The AI service is busy. Please try again shortly.' : `The AI service refused the request (${res.status}).`, 502);
+    if (body.stop_reason === 'refusal') throw new AppError('DECLINED', 'The AI service declined this request. Nothing was charged. Please try different wording or a different picture.', 422);
     const text = (body.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
     if (!text) throw new AppError('BAD_GATEWAY', 'The AI service returned nothing. Please try again.', 502);
     return { text, usage: { input_tokens: body.usage?.input_tokens ?? 0, output_tokens: body.usage?.output_tokens ?? 0 }, model: body.model || c.model };

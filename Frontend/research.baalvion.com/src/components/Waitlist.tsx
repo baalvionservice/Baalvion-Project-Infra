@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { ApiProblem, joinWaitlist } from '@/lib/api';
 import { Icon } from './Icon';
 
-export function Waitlist({ plan, label }: { plan: 'creator' | 'agency' | 'api'; label: string }) {
+export function Waitlist({ plan, label }: { plan: 'creator' | 'premium' | 'agency' | 'api'; label: string }) {
   const [email, setEmail] = useState('');
   const [consent, setConsent] = useState(false);
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');

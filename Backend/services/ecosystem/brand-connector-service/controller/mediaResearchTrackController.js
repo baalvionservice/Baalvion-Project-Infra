@@ -82,11 +82,16 @@ exports.erase = async (userId) => db.MediaResearchUserTrack.destroy({ where: { u
 // ---- outliers: videos that did far better than their channel's size, found in searches people already made (no YouTube units spent) ----
 
 const OUTLIER_DAYS = 14;
-exports.outliers = handler(async (req, res) => {
+const regionOf = (req) => {
     const region = String(req.query.region || 'US').toUpperCase();
     if (!/^[A-Z]{2}$/.test(region)) throw new AppError('VALIDATION_ERROR', 'Please check the fields', 400);
+    return region;
+};
+
+/** Long videos from small channels that drew at least 3 times their channel's size, each once, best first. */
+const outperformers = async (region, limit) => {
     const rows = await db.MediaResearchExplore.findAll({
-        where: { kind: 'keyword', region, explored_at: { [Op.gte]: new Date(Date.now() - OUTLIER_DAYS * 86_400_000) } }, order: [['explored_at', 'DESC']], limit: 300,
+        where: { kind: 'keyword', region, explored_at: { [Op.gte]: new Date(Date.now() - OUTLIER_DAYS * 86_400_000) } }, order: [['explored_at', 'DESC']], limit,
     });
     const found = new Map();
     for (const row of rows) {
@@ -97,7 +102,28 @@ exports.outliers = handler(async (req, res) => {
             if (!known || v.times_channel_size > known.times_channel_size) found.set(v.id, { id: v.id, title: v.title, channel: v.channel, subs: v.subs, views: v.views, times_channel_size: v.times_channel_size, published: v.published, keyword: row.q });
         }
     }
-    const items = [...found.values()].sort((a, b) => b.times_channel_size - a.times_channel_size).slice(0, 40);
+    return [...found.values()].sort((a, b) => b.times_channel_size - a.times_channel_size);
+};
+
+exports.outliers = handler(async (req, res) => {
+    const region = regionOf(req);
+    const items = (await outperformers(region, 300)).slice(0, 40);
     return sendSuccess(req, res, { region, days: OUTLIER_DAYS, items, note: 'Found in searches people made in the last two weeks. A snapshot, not a ranking.' });
+});
+
+// Marks are kept with their letters, so words in Hindi and other scripts stay whole.
+const wordsOf = (text) => String(text).toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter((w) => w.length > 1);
+const FILLER = new Set('a an the and or of to in on at for with from is are my your how what why'.split(' '));
+
+/** The thumbnails of outperforming videos on one topic, from saved searches only (no YouTube units spent). */
+exports.proven = handler(async (req, res) => {
+    const region = regionOf(req);
+    const q = String(req.query.q || '').trim();
+    const wanted = wordsOf(q).filter((w) => !FILLER.has(w));
+    if (q.length > 80 || !wanted.length) throw new AppError('VALIDATION_ERROR', 'Type a topic of a few words', 400);
+    // Every word of the topic must be in the video's title or in the search that found it. A longer word also matches its endings.
+    const about = (v) => { const has = wordsOf(`${v.title} ${v.keyword}`); return wanted.every((w) => has.some((h) => h === w || (w.length > 3 && h.startsWith(w)))); };
+    const items = (await outperformers(region, 1500)).filter(about).slice(0, 12);
+    return sendSuccess(req, res, { region, q, days: OUTLIER_DAYS, items });
 });
 
