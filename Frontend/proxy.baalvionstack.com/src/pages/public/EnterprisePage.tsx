@@ -36,7 +36,6 @@ export default function EnterprisePage() {
       <SEOHead
         title="Enterprise Proxy Solutions"
         description="Enterprise-grade proxy infrastructure with 99.99% SLA, dedicated account management, custom integrations, and volume pricing. Built for Fortune 500."
-        canonical="https://baalvion.com/enterprise"
       />
 
       {/* Hero */}

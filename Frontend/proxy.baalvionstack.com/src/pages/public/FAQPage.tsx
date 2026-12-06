@@ -121,7 +121,6 @@ export default function FAQPage() {
       <SEOHead
         title="FAQ — Frequently Asked Questions"
         description="Find answers to common questions about Baalvion NetStack proxies, billing, API, security, and enterprise features."
-        canonical="https://baalvion.com/faq"
       />
       <div className="text-center mb-16">
         <Badge variant="info" className="mb-4">FAQ</Badge>

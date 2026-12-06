@@ -40,7 +40,6 @@ export default function EnterpriseSMBComparisonPage() {
       <SEOHead
         title="Enterprise vs SMB — Feature Comparison"
         description="Compare Baalvion NetStack features for small businesses and enterprise organizations. Find the right plan for your team's needs."
-        canonical="https://baalvion.com/enterprise-vs-smb"
       />
       <div className="text-center mb-16">
         <Badge variant="info" className="mb-4">Compare Plans</Badge>

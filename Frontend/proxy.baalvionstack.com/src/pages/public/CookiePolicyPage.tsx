@@ -42,7 +42,6 @@ export default function CookiePolicyPage() {
       <SEOHead
         title="Cookie Policy – Baalvion NetStack"
         description="Baalvion NetStack cookie policy. Learn how we use cookies and how to manage your cookie preferences."
-        canonical="/cookies"
       />
 
       <div className="mb-12 text-center">

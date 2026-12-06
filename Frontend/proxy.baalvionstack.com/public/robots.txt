@@ -45,4 +45,4 @@ Disallow: /dashboard
 Disallow: /onboarding
 Disallow: /accept-invite
 
-Sitemap: https://baalvion.com/sitemap.xml
+Sitemap: https://proxy.baalvionstack.com/sitemap.xml

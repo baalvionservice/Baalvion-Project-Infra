@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router";
+import { BrowserRouter, StaticRouter, Routes, Route, Navigate } from "react-router";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { EnterpriseProvider } from "@/contexts/EnterpriseContext";
 import { OrgProvider } from "@/contexts/OrgContext";
@@ -107,8 +107,17 @@ const queryClient = new QueryClient();
 // Captures `?ref=` affiliate codes on first load; renders nothing.
 const ReferralCapture = () => { useReferralCapture(); return null; };
 
-const App = () => (
-  <HelmetProvider>
+interface AppProps {
+  /** Set only by the build-time renderer, which has no browser history. */
+  url?: string;
+  helmetContext?: object;
+}
+
+const Router = ({ url, children }: { url?: string; children: React.ReactNode }) =>
+  url === undefined ? <BrowserRouter>{children}</BrowserRouter> : <StaticRouter location={url}>{children}</StaticRouter>;
+
+const App = ({ url, helmetContext }: AppProps) => (
+  <HelmetProvider context={helmetContext}>
     <QueryClientProvider client={queryClient}>
       <ThemeProvider defaultTheme="dark" storageKey="baalvion-ui-theme">
         <AuthProvider>
@@ -118,7 +127,7 @@ const App = () => (
             <ErrorBoundary>
             <Toaster />
             <Sonner />
-            <BrowserRouter>
+            <Router url={url}>
               <Routes>
                 {/* Public Routes */}
                 <Route element={<PublicLayout />}>
@@ -217,7 +226,7 @@ const App = () => (
                 <Route path="*" element={<NotFound />} />
               </Routes>
               <ReferralCapture />
-            </BrowserRouter>
+            </Router>
             </ErrorBoundary>
           </TooltipProvider>
           </OrgProvider>

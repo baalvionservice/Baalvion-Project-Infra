@@ -31,7 +31,6 @@ export default function PricingPage() {
       <SEOHead 
         title="Pricing — Transparent Proxy Plans" 
         description="Simple, transparent pricing for residential, mobile and datacenter proxies. No hidden fees. Pay only for what you use. Scale up or down anytime."
-        canonical="https://baalvion.com/pricing"
       />
       {/* Header */}
       <div className="text-center mb-16">
