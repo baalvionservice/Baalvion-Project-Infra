@@ -7,6 +7,7 @@ import { countryByCode } from '@/lib/countries';
 import { ageText, plural, short } from '@/lib/format';
 import { Expansion } from './Expansion';
 import { Heatmap } from './Heatmap';
+import { Trend } from './Trend';
 import { Icon } from './Icon';
 import { SaveButton } from './Account';
 
@@ -47,6 +48,8 @@ function View({ r }: { r: ShortsExploration }) {
         <Link className="btn" href={`/ai?${new URLSearchParams({ q: r.q, country: r.region, mode: 'shorts' })}#ideas`}>Get 20 Shorts ideas for this keyword</Link>
         <Link className="btn" href={`/long-form?${new URLSearchParams({ q: r.q, country: r.region, lang: r.language })}`}>See the long-form side</Link>
       </p>
+
+      <Trend keywords={[r.q]} region={r.region} language={r.language} />
 
       {r.expansion.items.length > 0 && <Expansion data={r.expansion} region={r.region} language={r.language} to="/shorts" />}
 

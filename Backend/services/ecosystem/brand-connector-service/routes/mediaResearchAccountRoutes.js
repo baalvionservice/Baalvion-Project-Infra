@@ -155,6 +155,7 @@ router.post('/channels/:id/sync', channels.sync);
 router.post('/channels/:id/disconnect', channels.disconnect);
 router.get('/ai/usage', aiHelp.usage);
 router.post('/ai/titles', aiHelp.titles);
+router.post('/trends', require('../controller/mediaResearchTrendsController').get);
 router.post('/ai/ideas', aiHelp.ideas);
 router.post('/ai/title-check', aiHelp.titleCheck);
 router.post('/ai/plan30', aiHelp.plan30);
