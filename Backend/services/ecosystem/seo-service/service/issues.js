@@ -48,7 +48,7 @@ async function change(id, { status, assigneeId, comment }, userId) {
         if (assigneeId !== undefined && assigneeId !== issue.assignee_id) {
             let who = 'nobody';
             if (assigneeId) {
-                const member = await db.query('SELECT email FROM members WHERE user_id = $1 AND active', [assigneeId]);
+                const member = await db.query("SELECT email FROM members WHERE user_id = $1 AND active AND role <> 'client'", [assigneeId]);
                 if (!member.rowCount) throw badRequest('That person is not an active team member.');
                 who = member.rows[0].email;
             }

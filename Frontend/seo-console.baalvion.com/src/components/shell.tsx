@@ -7,6 +7,7 @@ import { useCallback, useEffect } from 'react';
 import { Loading } from './gate';
 import { MeContext } from './me';
 import { Button, Notice } from './ui';
+import { ClientHome } from './clientHome';
 import { ConfirmEmail } from './confirmEmail';
 import { RenewalNotice } from './renewalNotice';
 import { SupportWidget } from './supportWidget';
@@ -24,7 +25,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const { signOut, email } = useAuth();
   const { data: me, error } = useLoad(useCallback(() => api<Me>('/me'), []));
   // Read again on each page change, so a new website or score shows in the side list.
-  const { data: sites } = useLoad(useCallback(() => (me?.role && path ? api<Site[]>('/sites') : Promise.resolve([])), [me?.role, path]));
+  const { data: sites } = useLoad(useCallback(() => (me?.role && me.role !== 'client' && path ? api<Site[]>('/sites') : Promise.resolve([])), [me?.role, path]));
   // The remembered workspace may belong to someone else who used this browser, or be gone.
   const stale = Boolean(me && !me.role && me.workspaces.length && chosenWorkspace());
   useEffect(() => {
@@ -32,7 +33,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
     forgetWorkspace();
     window.location.reload();
   }, [stale]);
-  const links = [
+  const isClient = me?.role === 'client';
+  const links = isClient ? [] : [
     { href: '/', label: 'Dashboard' },
     { href: '/issues', label: 'Issues' },
     { href: '/check', label: 'Check any page' },
@@ -64,9 +66,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </Link>
             );
           })}
-          {me?.workspace && !me.workspace.internal && <a href={`${BASE_PATH}/billing`} aria-current={path === '/billing' ? 'page' : undefined} className={cx('rounded-md px-3 py-2 font-medium', path === '/billing' ? 'bg-soft text-deep' : 'text-body hover:bg-sand')}>Plan</a>}
+          {me?.workspace && !isClient && !me.workspace.internal && <a href={`${BASE_PATH}/billing`} aria-current={path === '/billing' ? 'page' : undefined} className={cx('rounded-md px-3 py-2 font-medium', path === '/billing' ? 'bg-soft text-deep' : 'text-body hover:bg-sand')}>Plan</a>}
         </nav>
-        {sites && sites.length > 0 && (
+        {!isClient && sites && sites.length > 0 && (
           <nav aria-label="Websites" className="min-h-0 flex-1 overflow-auto">
             <p className="px-3 pb-1 text-[12px] font-medium text-muted">Websites</p>
             {sites.map((s) => (
@@ -88,7 +90,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         {me && !me.role && !stale && (me.canCreateWorkspace
           ? (me.email ? <WorkspaceForm /> : <ConfirmEmail />)
           : <Notice tone="warn">You are signed in, but you do not have access. Ask for an invitation. During the beta only admins can use this console.</Notice>)}
-        {me?.role && <MeContext.Provider value={me}><RenewalNotice until={me.workspace?.planUntil ?? null} />{children}</MeContext.Provider>}
+        {me?.role && <MeContext.Provider value={me}>{isClient ? <ClientHome /> : <><RenewalNotice until={me.workspace?.planUntil ?? null} />{children}</>}</MeContext.Provider>}
       </main>
       <SupportWidget />
     </div>

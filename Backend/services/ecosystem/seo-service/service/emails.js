@@ -95,7 +95,11 @@ async function monthly(now = new Date()) {
             `Problems confirmed fixed in the last month: ${s.fixed}.`,
             `Problems still open: ${s.open}.`,
         ];
-        await queue(s.workspaceId, await recipients(s.workspaceId, 'email_monthly'), 'monthly', `monthly:${s.siteId}:${month}`,
+        const clientsOfSite = (await pool.query(
+            `SELECT m.user_id AS "userId", m.email FROM member_sites ms JOIN members m ON m.workspace_id = ms.workspace_id AND m.user_id = ms.user_id
+             WHERE ms.site_id = $1 AND m.active AND m.role = 'client' AND m.email_monthly`, [s.siteId],
+        )).rows;
+        await queue(s.workspaceId, [...await recipients(s.workspaceId, 'email_monthly'), ...clientsOfSite], 'monthly', `monthly:${s.siteId}:${month}`,
             `${s.name}: monthly summary`, body(`Monthly summary: ${s.name}`, lines, `/report-client/${s.siteId}`, 'Open the full report'));
     }
     return rows.length;

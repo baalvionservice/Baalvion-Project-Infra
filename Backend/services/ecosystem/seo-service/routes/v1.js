@@ -19,6 +19,7 @@ const billing = require('../service/billing');
 const customers = require('../service/customers');
 const emails = require('../service/emails');
 const apiKeys = require('../service/apiKeys');
+const clients = require('../service/clients');
 const googleAuth = require('../google/auth');
 const { forbidden } = require('../utils/errors');
 
@@ -44,7 +45,7 @@ const admins = allow('admin');
 const company = (req, res, next) => (req.me.workspace?.internal ? next() : next(forbidden()));
 
 const text = (min, max) => z.string().trim().min(min).max(max);
-const role = z.enum(['admin', 'member', 'viewer']);
+const role = z.enum(['admin', 'member', 'viewer', 'client']);
 const severity = z.enum(['critical', 'high', 'medium', 'low']);
 const status = z.enum(['open', 'fixed', 'ignored']);
 const gsc = z.union([z.literal(''), z.string().trim().regex(/^(sc-domain:[a-z0-9.-]+|https?:\/\/[^\s]+\/)$/i, 'Use sc-domain:example.com or the full address ending in /')]);
@@ -62,7 +63,8 @@ const schemas = {
     }),
     issueChange: z.object({ status: status.optional(), assigneeId: text(1, 128).nullable().optional(), comment: text(1, 4000).optional() })
         .strict().refine((c) => Object.keys(c).length > 0, 'Nothing to change'),
-    invite: z.object({ email: z.string().trim().email().max(254), role }).strict(),
+    invite: z.object({ email: z.string().trim().email().max(254), role, siteIds: z.array(z.string().uuid()).max(100).optional() }).strict(),
+    clientSites: z.object({ siteIds: z.array(z.string().uuid()).max(100) }).strict(),
     accept: z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/, 'This is not an invitation link') }).strict(),
     member: z.object({ role: role.optional(), active: z.boolean().optional() }).strict().refine((c) => Object.keys(c).length > 0, 'Nothing to change'),
     form: z.object({
@@ -89,6 +91,7 @@ router.post('/workspaces', smallBody, handle((req) => {
 const links = rateLimit({ windowMs: 60_000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false, keyGenerator: (req) => `invite:${req.me.userId}` });
 router.post('/invitations/accept', links, smallBody, handle((req) => team.accept(parse(schemas.accept, req.body).token, req.me), 201));
 
+router.put('/team/members/:userId/sites', admins, smallBody, handle((req) => team.setClientSites(req.params.userId, parse(schemas.clientSites, req.body).siteIds)));
 router.get('/team', everyone, handle(async (req) => ({
     members: await team.members(), invitations: req.me.role === 'admin' ? await team.invitations() : [],
 })));
@@ -130,7 +133,13 @@ router.delete('/sites/:siteId', admins, handle((req) => sites.remove(req.params.
 
 router.get('/sites/:siteId/overview', everyone, handle((req) => overview.site(req.params.siteId)));
 
-router.get('/sites/:siteId/report', everyone, handle((req) => report.client(req.params.siteId)));
+const seesReport = allow('admin', 'member', 'viewer', 'client');
+router.get('/sites/:siteId/report', seesReport, handle(async (req) => {
+    if (req.me.role === 'client') await clients.assigned(req.me.userId, req.params.siteId);
+    return report.client(req.params.siteId);
+}));
+// The only things a client can reach: their websites and their reports.
+router.get('/client/sites', allow('client'), handle((req) => clients.sites(req.me.userId)));
 
 router.get('/sites/:siteId/audits', everyone, handle((req) => audits.list(req.params.siteId)));
 router.post('/sites/:siteId/audits', workers, handle((req) => audits.request(req.params.siteId, req.me.userId), 202));

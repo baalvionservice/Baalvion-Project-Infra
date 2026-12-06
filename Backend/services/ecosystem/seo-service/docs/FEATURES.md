@@ -25,8 +25,9 @@ tests, not live.
 | 35 | Email alerts | Built; no real email sent yet |
 | 36 | Monthly summary of each website, to workspace members | Built; no real email sent yet |
 | 41 | Read-only API with keys, on paid plans | Built |
-| 37-40, 42 | Customers' own Google and Bing, automatic renewal, help guides, agency client login, languages | Not started |
+| 40 | Client logins limited to chosen websites, reports only, monthly summary to clients | Built |
+| 37-39, 42 | Customers' own Google and Bing, automatic renewal, help guides, more languages | Not started |
 
 ## Next
 
-39, 40, and 10, 11, 15 once AI keys are given.
+39, and 10, 11, 15 once AI keys are given.

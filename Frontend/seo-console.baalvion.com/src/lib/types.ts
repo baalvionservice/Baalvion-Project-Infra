@@ -1,4 +1,4 @@
-export type Role = 'admin' | 'member' | 'viewer';
+export type Role = 'admin' | 'member' | 'viewer' | 'client';
 export type Severity = 'critical' | 'high' | 'medium' | 'low';
 export type Status = 'open' | 'fixed' | 'ignored';
 
@@ -61,7 +61,7 @@ export interface IssueDetail extends Issue {
 
 export interface IssuePage { items: Issue[]; total: number; page: number; pageSize: number }
 
-export interface Member { userId: string; email: string; role: Role; active: boolean; joinedAt: string }
+export interface Member { userId: string; email: string; role: Role; active: boolean; joinedAt: string; siteIds: string[] }
 export interface Team { members: Member[]; invitations: { id: string; email: string; role: Role; expiresAt: string }[] }
 
 interface Row { key: string; clicks: number; impressions: number; ctr: number; position: number }
@@ -170,3 +170,5 @@ export interface ClientReport {
 }
 
 export interface ApiKeys { included: boolean; items: { id: string; name: string; starts: string; createdAt: string; lastUsedAt: string | null }[] }
+
+export interface ClientSite { id: string; name: string; url: string; score: number | null; auditedAt: string | null }
