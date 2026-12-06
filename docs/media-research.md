@@ -59,6 +59,12 @@ Every new keyword result carries an Enter now, Wait or Avoid verdict with six ch
 
 With `RESEARCH_BASELINE` on (the default in the compose file), each of the top 10 results is also compared with the median views of the same channel's other recent uploads of the same kind (long or short, at least 5 of them). That costs about 2 YouTube units per channel, roughly 20 per fresh search, from the same daily allowance; if the allowance runs out the search still completes without the comparison. Views an hour is always shown and costs nothing.
 
+## 20 video ideas, publishing heatmap and the 30-day plan
+
+- **20 ideas** (`POST /ai/ideas`): exactly twenty complete, unique ideas from a real search, or a 502 and no charge.
+- **Weekly heatmap**: when the winning videos of a search were published, by day and hour, long videos and Shorts kept apart. Under 8 winners it is not drawn. It describes the past and never predicts.
+- **30-day plan** (`POST /ai/plan30`, `GET /workspaces/:id/plan30`): the keyword, country, posts per week (1-7), kind and first day. The dates are fixed in code (`plan30Dates`), the AI only writes one idea for each date, and the plan is saved as ordinary planner items (status idea, five-step checklist, tags `plan30` and `plan30:<first day>`). It needs edit rights in the workspace and room under the plan's planner-item limit, both checked before any AI credit is spent. A short or duplicate answer is refused and not charged. Progress counts items marked Published in the planner; nothing is uploaded to YouTube.
+
 ## Short clips
 The page /clips cuts clips in the browser. The video file is never uploaded and there is no server or provider setting for cutting.
 It records while the part plays, so a clip takes as long as it runs and the tab has to stay in front. The output is MP4 where the
