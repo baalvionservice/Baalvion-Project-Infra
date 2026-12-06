@@ -238,3 +238,22 @@ test('keyword expansion finds narrower phrases, questions, intent and a reading 
     assert.strictEqual(x.intentOf('piano'), 'general');
     assert.deepStrictEqual(x.expandKeywords([], 'x').items, []);
 });
+
+test('the weekly heatmap counts winners by day and hour, keeps Shorts apart, and refuses to guess from a thin sample', () => {
+    // 10 long winners on Mondays at 10:00 UTC (15:30 in India, so hour 15), 3 Shorts winners: too few.
+    const long = Array.from({ length: 10 }, () => row({ published: '2026-11-02T10:00:00Z', subs: 5000, views: 50000 }));
+    const shorts = Array.from({ length: 3 }, () => row({ published: '2026-11-02T10:00:00Z', subs: 5000, views: 50000, seconds: 30 }));
+    const h = x.heatmapOf([...long, ...shorts], 'IN');
+    assert.strictEqual(h.long.enough, true);
+    assert.strictEqual(h.long.grid.length, 7);
+    assert.ok(h.long.grid.every((d) => d.length === 24));
+    assert.strictEqual(h.long.grid[1][15], 10, 'Monday 15:00 local');
+    assert.strictEqual(h.long.grid.flat().reduce((a, b) => a + b, 0), 10);
+    assert.strictEqual(h.long.confidence, 'low');
+    assert.strictEqual(h.shorts.enough, false);
+    assert.ok(!('grid' in h.shorts));
+    assert.match(h.note, /does not predict/);
+    assert.match(x.heatmapOf([], 'ZZ').note, /UTC/);
+    const many = Array.from({ length: 30 }, () => row({ published: '2026-11-03T20:00:00Z', subs: 5000, views: 50000 }));
+    assert.strictEqual(x.heatmapOf(many, 'GB').long.confidence, 'high');
+});

@@ -706,3 +706,9 @@ html:lang(es) .nav a, html:lang(pt) .nav a { padding-inline: 7px; font-size: 14p
 /* Four plan cards side by side: keep the price on one line. */
 .price-card .price { font-size: clamp(28px, 2.6vw, 40px); }
 .price-card .price small { display: block; margin-top: 2px; font-size: 15px; }
+
+/* Weekly heatmap and video ideas */
+table.heat th, table.heat td { text-align: center; padding: 8px 6px; font-size: 13px; min-width: 44px; }
+table.heat tbody th { text-align: left; font-weight: 650; }
+.idea-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.idea-list .tile { display: block; min-width: 0; overflow-wrap: anywhere; }

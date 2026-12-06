@@ -106,6 +106,32 @@ const postingTimes = (rows, region) => {
     };
 };
 
+/**
+ * A week-by-hour picture of when the winning videos in this search were published, for long videos and Shorts apart (their audiences
+ * and habits differ). A winner is a video with at least as many views as its channel has subscribers (small channels count as 1,000).
+ * Each grid is 7 days (Sunday first) by 24 hours of local time for known countries, otherwise UTC. A kind with fewer than 8 winners gets
+ * no grid at all, and confidence only reaches "high" with 25 or more. It describes past uploads and does not predict anything.
+ */
+const heatmapOf = (rows, region) => {
+    const offset = REGION_OFFSET[region] ?? null;
+    const one = (list) => {
+        const winners = list.filter((r) => r.subs !== null && r.views / Math.max(r.subs, 1000) >= 1);
+        if (winners.length < 8) return { sample: winners.length, enough: false, confidence: 'none' };
+        const grid = Array.from({ length: 7 }, () => Array(24).fill(0));
+        for (const r of winners) {
+            const d = new Date(Date.parse(r.published) + (offset ?? 0) * 3_600_000);
+            grid[d.getUTCDay()][d.getUTCHours()] += 1;
+        }
+        return { sample: winners.length, enough: true, confidence: winners.length >= 25 ? 'high' : winners.length >= 15 ? 'medium' : 'low', grid };
+    };
+    return {
+        long: one(rows.filter((r) => r.seconds > SHORT_SECONDS)),
+        shorts: one(rows.filter((r) => r.seconds <= SHORT_SECONDS)),
+        days: WEEKDAYS, local_offset_hours: offset,
+        note: `${offset === null ? 'Times are UTC.' : 'Times are local time for this country (approximate; daylight saving ignored).'} Past uploads of the winning videos in this search only: it does not predict future views.`,
+    };
+};
+
 /** 0 to 100: how open a phrase is to a small channel. Our own rule of thumb, not a YouTube figure. */
 const opportunityScore = (rows) => {
     const long = rows.filter((r) => r.seconds > SHORT_SECONDS);
@@ -329,7 +355,7 @@ const exploreKeyword = async (api, { q, region = 'US', language = 'en', days = 9
         shorts_share: rows.length ? Math.round((rows.filter((r) => r.seconds <= SHORT_SECONDS).length / rows.length) * 100) : 0,
         fresh_share: rows.length ? Math.round((rows.filter((r) => r.fresh).length / rows.length) * 100) : 0,
         typical_minutes: Math.round(median(long.map((r) => r.seconds)) / 6) / 10,
-        tags: tagUse(rows), related: relatedPhrases(rows, q), times: postingTimes(rows, region),
+        tags: tagUse(rows), related: relatedPhrases(rows, q), times: postingTimes(rows, region), heatmap: heatmapOf(rows, region),
         verdict: verdictOf(rows, opportunityScore(rows)),
         breakdown: breakdown(rows, opportunityScore(rows)),
         expansion: expandKeywords(rows, q),
@@ -359,4 +385,4 @@ const trending = async (api, { region = 'US', category = '', now = Date.now() })
     };
 };
 
-module.exports = { expandKeywords, intentOf, breakdown, modesOf, verdictOf, baselines, REGION_OFFSET, relatedPhrases, tagUse, postingTimes, opportunityScore, exploreKeyword, trending };
+module.exports = { heatmapOf, expandKeywords, intentOf, breakdown, modesOf, verdictOf, baselines, REGION_OFFSET, relatedPhrases, tagUse, postingTimes, opportunityScore, exploreKeyword, trending };
