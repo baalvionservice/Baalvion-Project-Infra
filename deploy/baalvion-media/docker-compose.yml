@@ -99,6 +99,9 @@ services:
         BRAND_API_URL: http://service:3006
         SITE_URL: ${RESEARCH_SITE_URL:-https://research.baalvion.com}
         AUTH_PROXY_TARGET: ${AUTH_PROXY_TARGET:?}
+    # Pages built on the server (pricing, trending, public media kits) read the service while running, not only at build time.
+    environment:
+      BRAND_API_URL: http://service:3006
     restart: unless-stopped
     ports: ["127.0.0.1:3045:3045"]
     depends_on: [service]
