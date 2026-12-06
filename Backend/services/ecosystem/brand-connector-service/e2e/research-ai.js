@@ -45,6 +45,12 @@ const fake = http.createServer((req, res) => {
       const text = content;
       if (text.startsWith('The video is')) return send(200, { model: 'claude-test', content: [{ type: 'text', text: JSON.stringify({ moments: [{ start: 10, end: 40, title: 'The <b>big</b> mistake', why: 'A complete thought.' }, { start: 12, end: 38, title: 'Same again', why: 'x' }, { start: 100, end: 900, title: 'Too long', why: 'x' }, { start: -5, end: 20, title: 'Before the start', why: 'x' }, { start: 60, end: 62, title: 'Too short', why: 'x' }, { start: 270, end: 999, title: 'Ending', why: 'Wraps up.' }] }) }], usage: { input_tokens: 900, output_tokens: 100 } });
       if (text.includes('fail')) return send(500, {});
+      if (text.startsWith('Plan video ideas') && !text.includes('garbage') && !text.includes('declineme')) {
+        const n = text.includes('only twelve') ? 12 : 22;
+        const ideas = Array.from({ length: n }, (_, i) => ({ title: `Idea number ${i + 1} about <b>budgets</b>`, concept: 'Show the steps.', angle: 'Real numbers', audience: 'Students', format: i % 2 ? 'Short' : 'tutorial', keywords: ['budget'], hashtags: ['money', '#budget'], why: 'Small channels already win this topic.' }));
+        if (text.includes('duplicates')) ideas.forEach((i) => { i.title = 'Same title'; });
+        return send(200, { model: 'claude-test', content: [{ type: 'text', text: JSON.stringify({ ideas }) }], usage: { input_tokens: 900, output_tokens: 1200 } });
+      }
       if (text.includes('declineme')) return send(200, { model: 'm', stop_reason: 'refusal', content: [], usage: { input_tokens: 10, output_tokens: 0 } });
       if (text.includes('garbage')) return send(200, { model: 'm', content: [{ type: 'text', text: 'Sorry, I cannot do that.' }], usage: { input_tokens: 10, output_tokens: 5 } });
       const out = text.includes('My question') ? 'Your views fell over the last two weeks, from the numbers you shared. More data is needed about your upload dates.'
@@ -198,6 +204,22 @@ const fake = http.createServer((req, res) => {
   // Deleting a person's research data deletes their AI history too.
   expect('erase', await call(anna, 'POST', `${base}/erase`, {}), 200);
   check('the AI history is deleted with it', (await db.MediaResearchAiUsage.count({ where: { user_id: 'anna' } })) === 0);
+
+  // Twenty ideas: exactly twenty or nothing, clean text, grounded in the search, and charged only for a usable list.
+  const ivy = token('ivy'); const jon = token('jon');
+  expect('no sign-in for ideas', await call(null, 'POST', `${base}/ai/ideas`, ask), 401);
+  expect('unverified cannot ask for ideas', await call(carl, 'POST', `${base}/ai/ideas`, ask), 403);
+  expect('a bad mode', await call(ivy, 'POST', `${base}/ai/ideas`, { ...ask, mode: 'movies' }), 400);
+  const ideas = expect('ideas', await call(ivy, 'POST', `${base}/ai/ideas`, { ...ask, mode: 'shorts' }), 200);
+  check('exactly twenty ideas, each complete and free of markup', ideas.ideas.length === 20 && ideas.ideas.every((i) => i.title && i.concept && i.angle && i.audience && i.format && i.why && !/[<>]/.test(JSON.stringify(i))));
+  check('hashtags all start with a hash', ideas.ideas.every((i) => i.hashtags.length === 2 && i.hashtags.every((h) => h.startsWith('#') && !/\s/.test(h))));
+  check('charged by the real tokens, and the basis says no promise', ideas.credits_charged === 3 && /not a promise/.test(ideas.based_on));
+  const planned = calls.at(-1).body;
+  check('room for twenty ideas, Shorts only, and grounded in the real search', planned.max_tokens === 7000 && /Short/.test(planned.system) && /exactly 20/.test(planned.system) && /never promise views/i.test(planned.system) && planned.messages[0].content.includes('Video a1'));
+  const fewer = await call(jon, 'POST', `${base}/ai/ideas`, { ...ask, q: 'only twelve ideas' });
+  expect('twelve ideas is not enough', fewer, 502);
+  expect('duplicate titles are not twenty ideas', await call(jon, 'POST', `${base}/ai/ideas`, { ...ask, q: 'duplicates here' }), 502);
+  check('and nothing was charged for either', (await call(jon, 'GET', `${base}/ai/usage`)).data.remaining === 3);
 
   fake.close();
   await db.sequelize.close();

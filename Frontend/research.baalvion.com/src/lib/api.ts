@@ -20,6 +20,8 @@ export interface Breakdown { parts: ScorePart[]; rating: 'excellent' | 'good' | 
 export interface ModeSummary { count: number; median_views: number; median_seconds: number; small_wins: number; fresh: number }
 export interface ExpansionItem { phrase: string; videos: number; median_views: number; small_wins: number; kind: 'long_tail' | 'question' | 'shorts' | 'related'; intent: 'learn' | 'compare' | 'buy' | 'news' | 'general'; opening: 'open' | 'mixed' | 'crowded' | 'thin' }
 export interface Expansion { items: ExpansionItem[]; clusters: { name: string; phrases: string[] }[]; sample: number; note: string }
+export interface HeatSide { sample: number; enough: boolean; confidence: 'none' | 'low' | 'medium' | 'high'; grid?: number[][] }
+export interface Heatmap { long: HeatSide; shorts: HeatSide; days: string[]; local_offset_hours: number | null; note: string }
 export interface VerdictCheck { id: string; ok: boolean; title: string; detail: string }
 export interface Verdict { verdict: 'enter' | 'wait' | 'avoid' | 'unclear'; checks: VerdictCheck[]; note: string }
 export interface TagUse { tag: string; videos: number; avg_views: number }
@@ -46,6 +48,8 @@ export interface Exploration {
   breakdown?: Breakdown;
   /** Absent on results saved before this existed. */
   expansion?: Expansion;
+  /** Absent on results saved before this existed. */
+  heatmap?: Heatmap;
   modes?: { shorts: ModeSummary; long: ModeSummary };
   median_views: number;
   shorts_share: number;

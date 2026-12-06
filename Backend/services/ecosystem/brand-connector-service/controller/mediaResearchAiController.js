@@ -40,14 +40,14 @@ const reserve = (userId, feature, allowance, { cost = 1, model = ai.config().mod
 });
 
 /** Runs one AI call: refuses when the month's credits are used up, records every attempt, and charges only a usable answer. */
-const run = async (req, feature, { system, user, check }) => {
+const run = async (req, feature, { system, user, check, maxTokens }) => {
     verified(req);
     const userId = me(req);
     if (!(await ai.enabled())) throw new AppError('UNAVAILABLE', 'The AI features are not switched on yet', 503);
     const allowance = await monthly(userId);
     const slot = await reserve(userId, feature, allowance);
     let answer;
-    try { answer = await ai.complete({ system, user }); } catch (err) {
+    try { answer = await ai.complete({ system, user, maxTokens }); } catch (err) {
         await slot.update({ ok: false, credits: 0, note: String(err.message).slice(0, 200) });
         throw err;
     }
@@ -102,6 +102,56 @@ exports.titles = handler(async (req, res) => {
         check: parseTitles,
     });
     return sendSuccess(req, res, { ...out.parsed, credits_charged: out.credits, credits_remaining: out.remaining, based_on: 'A real search result for this keyword. The suggestions are ideas, not a promise of views.' });
+});
+
+// ---- twenty video ideas for a keyword, grounded in a real search result ----
+
+const ideasSchema = z.object({
+    q: z.string().trim().min(2).max(80).regex(/^[^<>]*$/),
+    region: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/).default('US'),
+    language: z.string().trim().toLowerCase().regex(/^[a-z]{2,3}$/).default('en'),
+    mode: z.enum(['any', 'long', 'shorts']).default('any'),
+});
+
+const IDEA_COUNT = 20;
+const parseIdeas = (text) => {
+    const raw = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+    const list = (v, max, len) => (Array.isArray(v) ? v : []).map((s) => clean(s, len)).filter(Boolean).slice(0, max);
+    const ideas = (raw.ideas || []).map((i) => ({
+        title: clean(i?.title, 100), concept: clean(i?.concept, 400), angle: clean(i?.angle, 200), audience: clean(i?.audience, 160),
+        format: clean(i?.format, 80), keywords: list(i?.keywords, 5, 60),
+        hashtags: list(i?.hashtags, 5, 40).map((h) => (h.startsWith('#') ? h : `#${h}`).replace(/\s+/g, '')),
+        why: clean(i?.why, 300),
+    })).filter((i) => i.title.length >= 5 && i.concept && i.audience && i.format && i.why);
+    // Exactly the number asked for, or nothing: a short list is not charged for.
+    const seen = new Set();
+    const unique = ideas.filter((i) => { const k = i.title.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+    if (unique.length < IDEA_COUNT) throw new Error('unusable');
+    return unique.slice(0, IDEA_COUNT);
+};
+
+exports.ideas = handler(async (req, res) => {
+    const { q, region, language, mode } = parse(ideasSchema, req.body);
+    verified(req);
+    const found = await pub.exploreKeywordFor({ q, region, language, userId: me(req) });
+    const r = found.result;
+    const open = (r.expansion?.items || []).filter((i) => i.opening === 'open' || i.opening === 'mixed').slice(0, 12).map((i) => ({ phrase: i.phrase, kind: i.kind, videos: i.videos, small_channel_wins: i.small_wins }));
+    const data = {
+        keyword: q, country: region, mode,
+        top_titles: r.ranking.slice(0, 10).map((v) => ({ title: v.title, views: v.views, channel_subscribers: v.subs, short: v.seconds <= 180 })),
+        narrower_phrases_with_room: open,
+        related_keywords: (r.related || []).slice(0, 8).map((x) => x.phrase), shared_tags: (r.tags || []).slice(0, 10).map((t) => t.tag),
+        typical_minutes: r.typical_minutes, shorts_share_percent: r.shorts_share,
+    };
+    const out = await run(req, 'ideas', {
+        maxTokens: 7000,
+        system: `You plan YouTube videos for creators. Use ONLY the data in the user message. Never invent statistics, results or guarantees, and never promise views or that anything will go viral. Write original ideas: do not copy any title from the data. Write in the language "${language}". `
+            + `${mode === 'shorts' ? 'Every idea is for a YouTube Short (under 60 seconds).' : mode === 'long' ? 'Every idea is for a long video.' : 'Mix long videos and Shorts, and say which in "format".'} `
+            + `Give exactly ${IDEA_COUNT} different ideas. Reply with JSON only, no other text: {"ideas": [{"title": "a clear title", "concept": "what the video shows, 1-2 sentences", "angle": "what makes it different", "audience": "who it is for", "format": "for example tutorial, list, story, comparison, Short", "keywords": [up to 5 short strings], "hashtags": [up to 5 strings], "why": "why viewers may be interested, from the data"}]}. Never use the characters < or >.`,
+        user: `Plan video ideas from this real YouTube search snapshot:\n${JSON.stringify(data)}\n\nWrite the JSON now.`,
+        check: parseIdeas,
+    });
+    return sendSuccess(req, res, { q, mode, ideas: out.parsed, credits_charged: out.credits, credits_remaining: out.remaining, based_on: 'A real search result for this keyword. The ideas are starting points, not a promise of views.' });
 });
 
 // ---- thumbnail review: the picture goes to the AI provider and is not kept here ----

@@ -154,6 +154,7 @@ router.post('/channels/:id/sync', channels.sync);
 router.post('/channels/:id/disconnect', channels.disconnect);
 router.get('/ai/usage', aiHelp.usage);
 router.post('/ai/titles', aiHelp.titles);
+router.post('/ai/ideas', aiHelp.ideas);
 router.post('/ai/coach', aiHelp.coach);
 router.post('/ai/thumbnail', aiHelp.thumbnail);
 router.post('/ai/thumbnail-image', aiHelp.thumbnailImage);

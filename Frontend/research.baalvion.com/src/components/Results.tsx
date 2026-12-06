@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Expansion } from './Expansion';
+import { Heatmap } from './Heatmap';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ApiProblem, explore, type Exploration } from '@/lib/api';
 import { countryByCode } from '@/lib/countries';
@@ -81,6 +82,8 @@ export function ResultView({ r, as: Heading = 'h1', sample = false, actions }: {
         </section>
       )}
 
+      {!sample && <p style={{ marginTop: 18 }}><Link className="btn" href={`/ai?${new URLSearchParams({ q: r.q, country: r.region })}#ideas`}>Get 20 video ideas for this keyword</Link></p>}
+
       {r.expansion && !sample && <Expansion data={r.expansion} region={r.region} language={r.language} />}
 
       {r.verdict && (
@@ -151,6 +154,7 @@ export function ResultView({ r, as: Heading = 'h1', sample = false, actions }: {
           <p className="note" style={{ marginTop: 10 }}>From {r.times.sample} videos that beat their own channel’s size. {r.times.note}</p>
         </>
       ) : <p className="note">{r.times.note} ({plural(r.times.sample, 'winning video')} found.)</p>}
+      {r.heatmap && <Heatmap data={r.heatmap} />}
 
       <p className="note" style={{ marginTop: 36, paddingTop: 20, borderTop: '1px solid var(--line)' }}>
         {r.note} Data from the YouTube API, checked {checkedAt(r.taken_at)}.
