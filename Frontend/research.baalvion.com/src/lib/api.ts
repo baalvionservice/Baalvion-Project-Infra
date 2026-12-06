@@ -15,6 +15,9 @@ export interface RankedVideo {
   usual_from?: number;
   times_usual?: number;
 }
+export interface ScorePart { id: string; label: string; score: number | null; basis: string }
+export interface Breakdown { parts: ScorePart[]; rating: 'excellent' | 'good' | 'moderate' | 'high_competition' | 'avoid' | 'unclear'; confidence: 'low' | 'medium' | 'high'; sample: { videos: number; long: number }; interest: { measured: boolean; ok: boolean; basis: string }; demand: { measured: boolean; note: string }; note: string }
+export interface ModeSummary { count: number; median_views: number; median_seconds: number; small_wins: number; fresh: number }
 export interface VerdictCheck { id: string; ok: boolean; title: string; detail: string }
 export interface Verdict { verdict: 'enter' | 'wait' | 'avoid' | 'unclear'; checks: VerdictCheck[]; note: string }
 export interface TagUse { tag: string; videos: number; avg_views: number }
@@ -38,6 +41,8 @@ export interface Exploration {
   small_wins: number;
   /** Absent on results saved before this existed. */
   verdict?: Verdict;
+  breakdown?: Breakdown;
+  modes?: { shorts: ModeSummary; long: ModeSummary };
   median_views: number;
   shorts_share: number;
   fresh_share: number;

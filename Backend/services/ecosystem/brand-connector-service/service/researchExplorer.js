@@ -189,6 +189,45 @@ const verdictOf = (rows, score) => {
     return { verdict, checks, note: 'A reading of this search\'s results, not of all of YouTube. It does not promise views.' };
 };
 
+const clamp = (n) => Math.max(0, Math.min(100, Math.round(n)));
+
+/**
+ * The opportunity score taken apart: four measured parts, each 0 to 100 with what it is built from, plus how sure we are and a five-step rating.
+ * Search demand is NOT measured (YouTube publishes no search volume), so it is listed as unavailable and never guessed.
+ * A low-competition keyword is not rated Good unless there is evidence people watch the topic.
+ */
+const breakdown = (rows, score) => {
+    const long = rows.filter((r) => r.seconds > SHORT_SECONDS && r.subs !== null);
+    const top = rows.slice(0, 10).filter((r) => r.subs !== null);
+    const smallWins = long.filter(isSmallWin).length;
+    const bigShare = top.length ? top.filter((r) => r.subs >= BIG_CHANNEL).length / top.length : 0;
+    const topMedian = median(top.map((r) => r.subs));
+    const fresh = rows.length ? rows.filter((r) => r.fresh).length / rows.length : 0;
+    const viewsMedian = median(long.map((r) => r.views));
+    const parts = [
+        { id: 'small_wins', label: 'Small-channel success', score: long.length ? clamp((smallWins / long.length) * 200) : null, basis: `${smallWins} of ${long.length} long videos are small-channel wins (under 100K subscribers, 10,000+ views)` },
+        { id: 'giants', label: 'Room beside big channels', score: top.length ? clamp(100 * (1 - bigShare)) : null, basis: `${Math.round(bigShare * 100)}% of the top ${top.length} are over 1M subscribers` },
+        { id: 'difficulty', label: 'Ranking difficulty (higher is easier)', score: top.length ? clamp(100 - ((Math.log10(Math.max(topMedian, 1000)) - 3) / 3) * 100) : null, basis: `the typical top-10 channel has ${topMedian.toLocaleString('en-US')} subscribers (1K scores 100, 1M scores 0)` },
+        { id: 'momentum', label: 'Recent activity', score: rows.length ? clamp(fresh * 200) : null, basis: `${Math.round(fresh * 100)}% of results were posted in the last 30 days` },
+    ];
+    const interest = viewsMedian >= 5000;
+    const confidence = long.length >= 30 ? 'high' : long.length >= 15 ? 'medium' : 'low';
+    let rating = 'unclear';
+    if (long.length >= 8) rating = score < 25 ? 'avoid' : score < 40 ? 'high_competition' : score < 60 || !interest ? 'moderate' : score < 75 ? 'good' : 'excellent';
+    return {
+        parts, rating, confidence, sample: { videos: rows.length, long: long.length },
+        interest: { measured: true, ok: interest, basis: `the typical long video here has ${viewsMedian.toLocaleString('en-US')} views; 5,000 or more counts as audience interest` },
+        demand: { measured: false, note: 'Search volume is not published by YouTube, so it is not shown and not estimated here.' },
+        note: 'Our own rule of thumb from this search\'s results (up to 50 videos). It does not predict views.',
+    };
+};
+
+/** Shorts and long videos in the same results, kept apart: their views are not comparable. */
+const modesOf = (rows) => {
+    const one = (list) => ({ count: list.length, median_views: median(list.map((r) => r.views)), median_seconds: median(list.map((r) => r.seconds)), small_wins: list.filter((r) => r.subs !== null && r.subs < SMALL_CHANNEL && r.views >= 10_000).length, fresh: list.filter((r) => r.fresh).length });
+    return { shorts: one(rows.filter((r) => r.seconds <= SHORT_SECONDS)), long: one(rows.filter((r) => r.seconds > SHORT_SECONDS)) };
+};
+
 /** One search and 2 units: the search, then details for up to 50 videos and their channels. */
 const exploreKeyword = async (api, { q, region = 'US', language = 'en', days = 90, now = Date.now(), baseline = process.env.RESEARCH_BASELINE === 'on' }) => {
     const found = (await api('search', {
@@ -212,6 +251,8 @@ const exploreKeyword = async (api, { q, region = 'US', language = 'en', days = 9
         typical_minutes: Math.round(median(long.map((r) => r.seconds)) / 6) / 10,
         tags: tagUse(rows), related: relatedPhrases(rows, q), times: postingTimes(rows, region),
         verdict: verdictOf(rows, opportunityScore(rows)),
+        breakdown: breakdown(rows, opportunityScore(rows)),
+        modes: modesOf(rows),
         ranking: rows.slice(0, 15).map(({ tags, hashtags, ...rest }) => {
             const own = usual.get(rest.id);
             const hours = Math.max(1, (now - Date.parse(rest.published)) / 3_600_000);
@@ -237,4 +278,4 @@ const trending = async (api, { region = 'US', category = '', now = Date.now() })
     };
 };
 
-module.exports = { verdictOf, baselines, REGION_OFFSET, relatedPhrases, tagUse, postingTimes, opportunityScore, exploreKeyword, trending };
+module.exports = { breakdown, modesOf, verdictOf, baselines, REGION_OFFSET, relatedPhrases, tagUse, postingTimes, opportunityScore, exploreKeyword, trending };
