@@ -30,6 +30,10 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
 - Information a salesperson writes down during a visit, moved into the business's library when it joins,
   switched off until the business has read it
 - For Baalvion staff: each business’s sector, set-up and activity, as counts only (`/platform/activity`)
+- Keys and switches for Exotel, ElevenLabs and email, entered in the owner panel, stored encrypted
+  with `AI_SALES_DATA_KEY` and never sent back. They take precedence over the server's own
+  settings. Provider web addresses and `VOICE_RELEASED` stay on the server. **The connection tests
+  have only been run against pretend services**
 - Lead sources: a business gets an address for a ready enquiry form, its own website, Google lead
   forms, Zapier or Make; enquiries become leads, and a ticked box records consent in the words the
   business wrote (`/public/enquiries/:key`, reached through the website at `/hooks/enquiry/:key`).

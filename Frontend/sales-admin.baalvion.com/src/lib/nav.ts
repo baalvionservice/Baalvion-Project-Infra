@@ -31,7 +31,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: 'calls', label: 'Calls', icon: 'M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4c0 1-1 2-2 2C10 20.5 3.5 14 3 6c0-1 1-2 2-2z',
-    groups: [{ items: [{ href: '/calls', label: 'Agent calling' }] }],
+    groups: [{ items: [{ href: '/calls', label: 'Agent calling' }, { href: '/keys', label: 'Keys and switches' }] }],
   },
   {
     id: 'safety', label: 'Safety', icon: 'M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6zM9 12l2 2 4-4',
