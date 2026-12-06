@@ -6,7 +6,7 @@ const support = process.env.NEXT_PUBLIC_SUPPORT_WIDGET_URL ? new URL(process.env
 // Set only when the console is served under a path. Fixed when built.
 const basePath = process.env.ADMIN_BASE_PATH ?? '';
 
-const PUBLIC_PATHS = ['/help', '/help/:slug', '/welcome', '/features', '/pricing', '/about', '/contact', '/check', '/how-we-score', '/tools/ai-crawlers', '/tools/local-business-schema'];
+const PUBLIC_PATHS = ['/', '/help', '/help/:slug', '/welcome', '/features', '/pricing', '/about', '/contact', '/check', '/how-we-score', '/tools/ai-crawlers', '/tools/local-business-schema'];
 
 const securityHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },
@@ -39,6 +39,11 @@ const nextConfig: NextConfig = {
   ...(basePath ? { basePath } : {}),
   env: { NEXT_PUBLIC_BASE_PATH: basePath },
   ...(process.env.BUILD_STANDALONE === '1' ? { output: 'standalone' as const } : {}),
+  // A visitor with no sign-in marker sees the home page at the front door; people who have signed in
+  // before keep landing on their console.
+  async rewrites() {
+    return { beforeFiles: [{ source: '/', missing: [{ type: 'cookie' as const, key: 'bv_seo_console_seen' }], destination: '/welcome' }], afterFiles: [], fallback: [] };
+  },
   async headers() {
     // At public launch these pages may be found in search; everything else stays out of it.
     const findable = process.env.NEXT_PUBLIC_PUBLIC_SITE === 'true';
