@@ -7,6 +7,7 @@ import { Bell, Code2, Coins, CreditCard, FolderOpen, Heart, History, LayoutDashb
 import { useIdentity } from '@/lib/auth/identity';
 import { InviteReminder } from '@/components/team/invite-reminder';
 import { Button, ErrorState, LoadingState, cn } from '@/components/ui';
+import { DEVELOPER_API_OPEN } from '@/lib/flags';
 
 interface NavItem { href: string; label: string; icon: typeof Bell; group?: string }
 
@@ -31,7 +32,7 @@ const NAV: NavItem[] = [
   { href: '/dashboard/notifications', label: 'Notifications', icon: Bell },
   { href: '/dashboard/settings', label: 'Settings', icon: Settings },
   { href: '/dashboard/support', label: 'Support', icon: LifeBuoy },
-];
+].filter((n) => DEVELOPER_API_OPEN || n.href !== '/dashboard/developer');
 
 export function DashboardShell({ children, nav = NAV, guard = 'user' }: { children: React.ReactNode; nav?: NavItem[]; guard?: 'user' | 'staff' }) {
   const pathname = usePathname();

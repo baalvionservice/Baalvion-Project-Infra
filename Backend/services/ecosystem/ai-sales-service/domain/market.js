@@ -17,15 +17,21 @@ const COUNTRIES = {
     AU: { label: 'Australia', callingCode: '61', timezone: 'Australia/Sydney' },
 };
 
-/** The kind of business, and the agent its demo starts from. */
+/**
+ * The kind of business, and the agent its demo starts from. A locked kind is not offered to new
+ * businesses yet; accounts already made keep working. Open one by setting `open: true`.
+ */
 const INDUSTRIES = {
-    dental: { label: 'Dentist', template: 'clinic' },
-    healthcare: { label: 'Clinic or hospital', template: 'clinic' },
-    real_estate: { label: 'Real estate', template: 'real_estate' },
-    automotive: { label: 'Automotive', template: 'sales' },
-    education: { label: 'Education', template: 'lead_qualification' },
-    ecommerce: { label: 'Online shop', template: 'ecommerce' },
-    other: { label: 'Other business', template: 'receptionist' },
+    dental: { label: 'Dentist', template: 'clinic', open: true },
+    healthcare: { label: 'Clinic or hospital', template: 'clinic', open: true },
+    real_estate: { label: 'Real estate', template: 'real_estate', open: true },
+    automotive: { label: 'Automotive', template: 'sales', open: false },
+    education: { label: 'Education', template: 'lead_qualification', open: false },
+    ecommerce: { label: 'Online shop', template: 'ecommerce', open: false },
+    // Kept so that someone with another kind of business can still ask to be told when theirs opens.
+    other: { label: 'Other business', template: 'receptionist', open: true },
 };
 
-module.exports = { COUNTRIES, INDUSTRIES };
+const OPEN_INDUSTRIES = Object.keys(INDUSTRIES).filter((id) => INDUSTRIES[id].open);
+
+module.exports = { COUNTRIES, INDUSTRIES, OPEN_INDUSTRIES };

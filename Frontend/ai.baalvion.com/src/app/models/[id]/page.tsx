@@ -11,6 +11,7 @@ import { unitLabel } from '@/lib/format';
 import type { Model, ModelParam } from '@/lib/types';
 import { pageMeta } from '@/lib/seo';
 import { PRICE_BASIS, studioHref } from '@/lib/models';
+import { DEVELOPER_API_OPEN } from '@/lib/flags';
 
 export const revalidate = 300;
 
@@ -105,6 +106,7 @@ export default async function ModelPage({ params }: { params: Promise<{ id: stri
             </div>
           </section>
 
+          {DEVELOPER_API_OPEN && (
           <section id="api" className="scroll-mt-24">
             <h2 className="heading text-3xl">API</h2>
             <p className="mt-3 max-w-2xl text-muted">Submit a job, then poll it or receive a webhook. Full reference in the <Link href="/docs" className="text-foreground underline underline-offset-4">API docs</Link>.</p>
@@ -116,6 +118,7 @@ export default async function ModelPage({ params }: { params: Promise<{ id: stri
               ]} />
             </div>
           </section>
+          )}
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">

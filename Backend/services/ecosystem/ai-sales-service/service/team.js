@@ -1,7 +1,7 @@
 'use strict';
 const { randomUUID } = require('node:crypto');
 const { transaction } = require('../db');
-const { COUNTRIES, INDUSTRIES } = require('../domain/market');
+const { COUNTRIES, INDUSTRIES, OPEN_INDUSTRIES } = require('../domain/market');
 const { normalizePhone } = require('../domain/phone');
 const { fromTemplate } = require('../domain/agentTemplates');
 const { badRequest, conflict, forbidden, notFound } = require('../utils/errors');
@@ -20,7 +20,7 @@ const find = (userId) => plain(async (client) => (await client.query(
 
 const options = () => ({
     countries: Object.entries(COUNTRIES).map(([id, c]) => ({ id, label: c.label, callingCode: c.callingCode })),
-    industries: Object.entries(INDUSTRIES).map(([id, i]) => ({ id, label: i.label })),
+    industries: OPEN_INDUSTRIES.map((id) => ({ id, label: INDUSTRIES[id].label })),
 });
 
 const shape = (r) => ({

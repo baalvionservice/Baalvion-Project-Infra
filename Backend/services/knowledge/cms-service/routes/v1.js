@@ -67,6 +67,10 @@ router.get('/internal/content-feed/:websiteSlug', internalAuth, internalContentF
 
 // Org-wide integration summary for the dashboard "Website Connections" widget.
 router.get('/cms/integrations/summary', authMiddleware, integrationController.summary);
+// Every key across every website, with no secret values: platform staff only.
+router.get('/cms/integrations/inventory', authMiddleware, integrationController.inventory);
+// Who changed which key and when (names only, never values): platform staff only.
+router.get('/cms/integrations/history', authMiddleware, integrationController.history);
 
 // Invitation accept flow. Mounted without the router-wide auth: GET is token-authenticated
 // (recipient has no session yet) and POST /:token/accept applies authMiddleware itself.

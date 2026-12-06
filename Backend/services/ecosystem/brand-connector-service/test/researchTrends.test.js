@@ -83,3 +83,35 @@ test('fetch: one request, the right body, keys only in the header, a provider fa
     assert.match(seen[0].init.headers.Authorization, /^Basic /);
     delete process.env.DATAFORSEO_LOGIN; delete process.env.DATAFORSEO_PASSWORD;
 });
+
+const vaultReply = (over = {}) => async () => ({ ok: true, json: async () => ({ data: [{ provider: 'dataforseo', category: 'research', enabled: true, status: 'configured', config: {}, secrets: { login: 'vault-login', password: 'vault-pass' }, ...over }] }) });
+
+test('vault: an enabled research entry replaces the settings, and is asked for correctly', async () => {
+    Object.assign(process.env, { CMS_INTERNAL_URL: 'http://cms.test', INTERNAL_SERVICE_SECRET: 'sec', DATAFORSEO_LOGIN: 'env-login', DATAFORSEO_PASSWORD: 'env-pass' });
+    t.__resetVault();
+    assert.strictEqual(t.config().login, 'env-login');
+    let seen;
+    const fetcher = async (url, opts) => { seen = { url, secret: opts.headers['x-internal-secret'], who: opts.headers['x-internal-service'] }; return vaultReply()(); };
+    assert.strictEqual(await t.refreshFromVault(fetcher), 'vault');
+    assert.strictEqual(t.config().login, 'vault-login');
+    assert.strictEqual(t.config().password, 'vault-pass');
+    assert.strictEqual(seen.url, 'http://cms.test/api/v1/internal/integrations/research?category=research&provider=dataforseo');
+    assert.strictEqual(seen.secret, 'sec');
+    assert.strictEqual(t.keySource(), 'vault');
+});
+
+test('vault: disabled, incomplete, failing or unreachable falls back; a good value survives an outage', async () => {
+    t.__resetVault();
+    for (const bad of [{ enabled: false }, { status: 'unconfigured' }, { category: 'payment' }, { secrets: { login: 'only' } }]) {
+        assert.strictEqual(await t.refreshFromVault(vaultReply(bad)), 'settings');
+        assert.strictEqual(t.config().login, 'env-login');
+    }
+    assert.strictEqual(await t.refreshFromVault(async () => ({ ok: false })), 'settings');
+    await t.refreshFromVault(vaultReply());
+    assert.strictEqual(await t.refreshFromVault(async () => { throw new Error('down'); }), 'vault', 'an outage keeps the last good key');
+    assert.strictEqual(await t.refreshFromVault(async () => ({ ok: false })), 'vault');
+    assert.strictEqual(t.config().login, 'vault-login');
+    t.__resetVault();
+    delete process.env.CMS_INTERNAL_URL;
+    assert.strictEqual(await t.refreshFromVault(vaultReply()), 'settings', 'no vault configured: settings');
+});

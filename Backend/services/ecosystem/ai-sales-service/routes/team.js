@@ -3,7 +3,7 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { z } = require('zod');
 const { inRole, requireOperator, isOperator } = require('../middleware/auth');
-const { COUNTRIES, INDUSTRIES } = require('../domain/market');
+const { COUNTRIES, OPEN_INDUSTRIES } = require('../domain/market');
 const { forbidden } = require('../utils/errors');
 const team = require('../service/team');
 const invitations = require('../service/invitations');
@@ -20,7 +20,7 @@ const documentBody = express.json({ limit: '700kb' });
 
 const text = (min, max) => z.string().trim().min(min).max(max);
 const areas = z.array(text(2, 80)).min(1).max(30);
-const industry = z.enum(Object.keys(INDUSTRIES));
+const industry = z.enum(OPEN_INDUSTRIES);
 const token = z.string().regex(/^[A-Za-z0-9_-]{43}$/, 'This is not an invitation link');
 const status = z.enum(['visited', 'interested', 'not_interested']);
 

@@ -8,6 +8,9 @@ const RULES = [
     ['notifications', 'created_at', Number(process.env.RETAIN_NOTIFICATION_DAYS || 180), ''],
     ['webhook_deliveries', 'created_at', Number(process.env.RETAIN_WEBHOOK_DAYS || 30), "AND status <> 'pending'"],
     ['provider_checks', 'created_at', 90, ''],
+    ['abuse_events', 'created_at', Number(process.env.RETAIN_ABUSE_EVENT_DAYS || 180), ''],
+    ['signup_signals', 'created_at', 30, ''],
+    ['abuse_flags', 'created_at', 365, "AND status <> 'open'"],
 ];
 
 async function purge() {

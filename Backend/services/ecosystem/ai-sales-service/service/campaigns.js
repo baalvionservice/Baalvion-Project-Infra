@@ -383,4 +383,27 @@ async function tick(now = new Date(), log = console) {
     return { started };
 }
 
-module.exports = { feed, list, get, create, start, halt, tick, platformLines };
+/** Every campaign that is running or was lately, as counts only, for Baalvion staff. */
+async function overview(now = new Date()) {
+    const { rows } = await transaction({ 'app.dialler': 'on' }, (client) => client.query(
+        `SELECT c.tenant_id AS "tenantId", c.id, c.name, c.status, c.lines, c.source_id IS NOT NULL AS "onEnquiries", c.started_at AS "startedAt"
+         FROM campaigns c WHERE c.status = 'running' OR c.started_at > $1 ORDER BY (c.status = 'running') DESC, c.started_at DESC LIMIT 50`,
+        [addMinutes(now, -7 * 24 * 60)],
+    ));
+    const campaigns = [];
+    for (const row of rows) {
+        const workspace = await workspaces.load(row.tenantId);
+        const { rows: [figures] } = await inWorkspace(row.tenantId, (client) => client.query(
+            `SELECT ${COUNTS} FROM campaign_members m WHERE m.tenant_id = $1 AND m.campaign_id = $2`, [row.tenantId, row.id],
+        ));
+        const { tenantId, ...shown } = row;
+        campaigns.push({ ...shown, businessId: tenantId, business: workspace.name, figures });
+    }
+    return {
+        lines: platformLines(),
+        calling: campaigns.reduce((n, c) => n + c.figures.calling, 0),
+        campaigns,
+    };
+}
+
+module.exports = { overview, feed, list, get, create, start, halt, tick, platformLines };

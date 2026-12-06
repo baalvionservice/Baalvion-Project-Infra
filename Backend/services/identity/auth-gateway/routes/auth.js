@@ -1,7 +1,7 @@
 'use strict';
 // Auth gateway endpoints. The access token is NEVER returned in a body — only HttpOnly cookies.
 // Login/refresh proxy to auth-service (RS256); the gateway manages cookies + CSRF + session binding.
-const { Router } = require('express');
+const { Router, urlencoded } = require('express');
 const config = require('../config/appConfig');
 const verifier = require('../lib/verifier');
 const { createSession, getSession, revoke, updateSession } = require('../lib/redisSession');
@@ -401,13 +401,15 @@ router.get('/me', async (req, res) => {
 // ---- sign in with Google ------------------------------------------------------------------------
 // The browser is passed to auth-service, which talks to the provider. On the way back its refresh
 // token becomes an ordinary gateway session, exactly as after a password sign-in.
-const OAUTH_PROVIDERS = new Set(['google']);
+const OAUTH_PROVIDERS = new Set(['google', 'apple']);
 
-async function oauthPass(req, path) {
+async function oauthPass(req, path, form) {
   const headers = {};
   for (const name of ['cookie', 'user-agent', 'referer']) if (req.headers[name]) headers[name] = req.headers[name];
   const ip = clientIp(req);
   if (ip) headers['x-forwarded-for'] = ip;
+  // Apple returns by POST, so its answer is passed on as a form body.
+  if (form) return fetch(`${config.authServiceUrl}${path}`, { method: 'POST', headers: { ...headers, 'content-type': 'application/x-www-form-urlencoded' }, body: form, redirect: 'manual' });
   return fetch(`${config.authServiceUrl}${path}`, { headers, redirect: 'manual' });
 }
 
@@ -427,10 +429,11 @@ router.get('/oauth/:provider/start', async (req, res) => {
   return res.redirect(302, location);
 });
 
-router.get('/oauth/:provider/callback', async (req, res) => {
+async function oauthCallback(req, res) {
   if (!OAUTH_PROVIDERS.has(req.params.provider)) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } });
-  const query = new URLSearchParams(Object.entries(req.query).filter(([, v]) => typeof v === 'string'));
-  const upstream = await oauthPass(req, `/oauth/${req.params.provider}/callback?${query}`).catch(() => null);
+  const post = req.method === 'POST';
+  const answer = new URLSearchParams(Object.entries((post ? req.body : req.query) || {}).filter(([, v]) => typeof v === 'string'));
+  const upstream = await (post ? oauthPass(req, `/oauth/${req.params.provider}/callback`, answer) : oauthPass(req, `/oauth/${req.params.provider}/callback?${answer}`)).catch(() => null);
   let location = upstream?.headers.get('location');
   if (!location) return res.status(502).json({ error: { code: 'OAUTH_UNAVAILABLE', message: 'Sign-in with that provider is unavailable.' } });
   const cookies = upstream.headers.getSetCookie();
@@ -443,8 +446,11 @@ router.get('/oauth/:provider/callback', async (req, res) => {
     if (accessToken) await establish(req, res, accessToken, turned.refreshFromCookie || refreshToken);
     else location = location.replace('oauth=ok', 'oauth_error=login_failed');
   }
-  return res.redirect(302, location);
-});
+  // 303 after Apple's POST so the browser continues with a GET.
+  return res.redirect(post ? 303 : 302, location);
+}
+router.get('/oauth/:provider/callback', oauthCallback);
+router.post('/oauth/:provider/callback', urlencoded({ extended: false, limit: '32kb' }), oauthCallback);
 
 router.post('/refresh', async (req, res) => {
   const refreshToken = req.cookies && req.cookies[config.cookie.refreshName];

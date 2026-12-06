@@ -13,6 +13,7 @@ import { ErasedNotice } from '@/components/site/erased-notice';
 import { PUBLIC_API_BASE } from '@/lib/api/public-base';
 import { families } from '@/lib/models';
 import { SITE } from '@/lib/site';
+import { DEVELOPER_API_OPEN } from '@/lib/flags';
 
 export const revalidate = 300;
 
@@ -140,7 +141,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Developers */}
+      {DEVELOPER_API_OPEN && (
       <section className="bg-iris text-paper">
         <div className="mx-auto grid max-w-site gap-12 px-5 py-24 sm:px-8 lg:px-12 lg:grid-cols-2 lg:items-center">
           <div>
@@ -162,6 +163,7 @@ export default async function HomePage() {
   }'`}</Code>
         </div>
       </section>
+      )}
 
       {/* Pricing */}
       {billing && billing.plans.length > 0 && (

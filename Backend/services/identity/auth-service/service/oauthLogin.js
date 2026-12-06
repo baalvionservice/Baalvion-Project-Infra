@@ -22,23 +22,34 @@ const { issueTokenPair, presentUser } = require('./authService');
 const { AppError } = require('../utils/errors');
 const eventBus = require('../utils/eventBus');
 
-const VAULT_PROVIDER = { google: 'google-oauth', facebook: 'facebook-oauth', github: 'github-oauth', discord: 'discord-oauth' };
+const VAULT_PROVIDER = { google: 'google-oauth', facebook: 'facebook-oauth', github: 'github-oauth', discord: 'discord-oauth', apple: 'apple-oauth' };
 const envClientFor = (p) =>
   p === 'google' ? config.oauth.google
   : p === 'facebook' ? config.oauth.facebook
   : p === 'discord' ? config.oauth.discord
+  : p === 'apple' ? config.oauth.apple
   : null;
 
 const siteSlugFor = (app) => (typeof app === 'string' ? config.oauth.siteApps.get(app) || null : null);
+
+// Apple's "secret" is made from three ids plus the .p8 key, so they are checked as a set.
+const appleClient = (clientId, teamId, keyId, privateKey) =>
+  clientId && teamId && keyId && privateKey ? { clientId, teamId, keyId, privateKey: providers.pemOf(privateKey) } : null;
 
 async function resolveClient(provider, app) {
   const slug = siteSlugFor(app);
   try {
     const entry = slug ? await vault.getProvider(VAULT_PROVIDER[provider], slug) : await vault.getProvider(VAULT_PROVIDER[provider]);
     if (entry && entry.enabled !== false) {
-      const clientId = (entry.config && entry.config.clientId) || (entry.secrets && entry.secrets.clientId);
-      const clientSecret = entry.secrets && entry.secrets.clientSecret;
-      if (clientId && clientSecret) return { clientId, clientSecret };
+      const cfg = entry.config || {};
+      const sec = entry.secrets || {};
+      const clientId = cfg.clientId || sec.clientId;
+      if (provider === 'apple') {
+        const c = appleClient(clientId, cfg.teamId || sec.teamId, cfg.keyId || sec.keyId, sec.privateKey);
+        if (c) return c;
+      } else if (clientId && sec.clientSecret) {
+        return { clientId, clientSecret: sec.clientSecret };
+      }
     }
   } catch {
     /* vault unavailable → env fallback */
@@ -46,6 +57,7 @@ async function resolveClient(provider, app) {
   // A site with its own keys never borrows the shared ones.
   if (slug) return null;
   const c = envClientFor(provider);
+  if (provider === 'apple') return c ? appleClient(c.clientId, c.teamId, c.keyId, c.privateKey) : null;
   return c && c.clientId && c.clientSecret ? { clientId: c.clientId, clientSecret: c.clientSecret } : null;
 }
 
@@ -66,7 +78,7 @@ const redirectUri = (provider, app) => {
 async function authorizeUrl(provider, { state, codeChallenge, app } = {}) {
   const c = await resolveClient(provider, app);
   if (!c) throw new AppError('OAUTH_NOT_CONFIGURED', 'Provider is not configured', 400);
-  return providers.buildAuthorizeUrl(provider, { clientId: c.clientId, redirectUri: redirectUri(provider, app), state, codeChallenge });
+  return providers.buildAuthorizeUrl(provider, { clientId: c.clientId, redirectUri: redirectUri(provider, app), state, codeChallenge, nonce: state });
 }
 
 async function exchangeCode(provider, { code, codeVerifier, app } = {}) {
@@ -92,6 +104,47 @@ async function exchangeCode(provider, { code, codeVerifier, app } = {}) {
   return json.access_token;
 }
 
+// ── Sign in with Apple ──
+let appleKeys = { at: 0, jwks: null };
+async function appleJwks() {
+  if (appleKeys.jwks && Date.now() - appleKeys.at < 60 * 60 * 1000) return appleKeys.jwks;
+  const res = await fetch(providers.ENDPOINTS.apple.keys);
+  if (!res.ok) throw new AppError('OAUTH_PROFILE_FAILED', 'Could not reach Apple to check your sign-in', 502);
+  appleKeys = { at: Date.now(), jwks: await res.json() };
+  return appleKeys.jwks;
+}
+
+/** Trades Apple's code for an id_token, checks its signature, and returns the profile. `user` is Apple's one-time name field. */
+async function appleProfile({ code, nonce, user, app } = {}) {
+  const c = await resolveClient('apple', app);
+  if (!c) throw new AppError('OAUTH_NOT_CONFIGURED', 'Provider is not configured', 400);
+  const body = new URLSearchParams({
+    client_id: c.clientId,
+    client_secret: providers.makeAppleClientSecret(c),
+    code,
+    redirect_uri: redirectUri('apple', app),
+    grant_type: 'authorization_code',
+  });
+  const res = await fetch(providers.ENDPOINTS.apple.token, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+    body,
+  });
+  if (!res.ok) throw new AppError('OAUTH_TOKEN_EXCHANGE_FAILED', 'Token exchange with provider failed', 502);
+  const json = await res.json().catch(() => null);
+  if (!json || !json.id_token) throw new AppError('OAUTH_TOKEN_EXCHANGE_FAILED', 'Provider returned no identity token', 502);
+  let claims;
+  try {
+    claims = providers.verifyAppleIdToken(json.id_token, { jwks: await appleJwks(), clientId: c.clientId, nonce });
+  } catch (e) {
+    if (e instanceof AppError) throw e;
+    throw new AppError('OAUTH_PROFILE_FAILED', 'Could not verify your Apple sign-in', 502);
+  }
+  let who = null;
+  try { who = typeof user === 'string' ? JSON.parse(user) : user || null; } catch { /* the name is optional */ }
+  return checkProfile(providers.normalizeProfile('apple', claims, who));
+}
+
 async function fetchProfile(provider, accessToken) {
   const ep = providers.ENDPOINTS[provider];
   const headers = { Authorization: `Bearer ${accessToken}`, Accept: 'application/json', 'User-Agent': 'baalvion-auth-oauth' };
@@ -107,7 +160,10 @@ async function fetchProfile(provider, accessToken) {
       /* normalizeProfile rejects if no verified email */
     }
   }
-  const profile = providers.normalizeProfile(provider, raw, emails);
+  return checkProfile(providers.normalizeProfile(provider, raw, emails));
+}
+
+function checkProfile(profile) {
   if (!profile.providerUserId) throw new AppError('OAUTH_NO_ID', 'Provider did not return a user id', 400);
   if (!profile.email) throw new AppError('OAUTH_NO_EMAIL', 'Provider did not return an email address', 400);
   if (!profile.emailVerified) throw new AppError('OAUTH_EMAIL_UNVERIFIED', 'Your provider email is not verified', 400);
@@ -119,7 +175,8 @@ async function fetchProfile(provider, accessToken) {
   return profile;
 }
 
-async function exchangeAndFetchProfile(provider, { code, codeVerifier, app } = {}) {
+async function exchangeAndFetchProfile(provider, { code, codeVerifier, app, nonce, user } = {}) {
+  if (provider === 'apple') return appleProfile({ code, nonce, user, app });
   return fetchProfile(provider, await exchangeCode(provider, { code, codeVerifier, app }));
 }
 

@@ -4,6 +4,7 @@
 const db = require('../db/pool');
 const adapters = require('../providers');
 const secrets = require('../utils/secrets');
+const vault = require('../billing/vault');
 const audit = require('./audit');
 const { badRequest, notFound, conflict } = require('../utils/errors');
 
@@ -46,9 +47,16 @@ async function credentials(providerId) {
     const sources = {};
     if (!adapter) return { values, sources };
     const stored = (await storedCredentials()).filter((r) => r.provider_id === providerId);
+    // The central vault (admin.baalvion.com, Integrations & Keys) wins; it fails open to the next source.
+    const central = await vault.integration('ai', providerId);
+    const camel = (n) => n.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
     for (const spec of adapter.credentialSpec) {
         const row = stored.find((r) => r.name === spec.name);
-        if (row) {
+        const fromVault = central?.secrets?.[camel(spec.name)] || central?.secrets?.[spec.name];
+        if (fromVault) {
+            values[spec.name] = String(fromVault);
+            sources[spec.name] = 'central';
+        } else if (row) {
             values[spec.name] = secrets.decrypt(row.ciphertext);
             sources[spec.name] = 'console';
         } else if (process.env[spec.env]) {

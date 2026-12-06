@@ -3,28 +3,21 @@
 // created while it is on are sent, so switching it on never mails an old backlog.
 const db = require('../models');
 
-const usesSes = () => process.env.MEDIA_EMAIL_PROVIDER === 'ses';
-const sendingEnabled = () => process.env.MEDIA_EMAIL_SENDING === 'on'
-    && (usesSes() ? Boolean(process.env.AWS_REGION) : Boolean(process.env.SMTP_HOST && process.env.MEDIA_EMAIL_FROM));
+const hub = () => require('@baalvion/email').getEmailHub({ source: 'brand-connector-service', logger: console });
+// Email is off unless MEDIA_EMAIL_SENDING=on and the central email hub has a provider configured.
+const sendingEnabled = () => process.env.MEDIA_EMAIL_SENDING === 'on' && hub().isConfigured();
 
 const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-// Amazon SES through the platform's shared email package, which owns the verified senders.
+// Sending goes through the platform's central email hub, which owns the verified senders, the
+// provider chain, de-duplication and retries. `service` is anything with sendRaw (the hub).
 const sesTransport = (service) => ({
-    sendMail: async ({ to, subject, text }) => {
-        const result = await service.sendRaw({ to, subject, text, html: `<p>${escapeHtml(text)}</p>`, category: 'notifications', template: 'baalvion-media' });
-        if (result.status !== 'sent') throw new Error(result.error || `SES ${result.status}`);
+    sendMail: async ({ to, subject, text, idempotencyKey }) => {
+        const result = await service.sendRaw({ to, subject, text, html: `<p>${escapeHtml(text)}</p>`, category: 'notifications', template: 'baalvion-media', idempotencyKey, source: 'brand-connector-service' });
+        if (!['sent', 'duplicate', 'retrying'].includes(result.status)) throw new Error(result.error || `email ${result.status}`);
     },
 });
-
-// Loaded only when sending is on.
-const createTransport = () => (usesSes() ? sesTransport(require('@baalvion/email').createEmailService()) : require('nodemailer').createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT || 587),
-    secure: Number(process.env.SMTP_PORT) === 465,
-    requireTLS: true,
-    auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
-}));
+const createTransport = () => sesTransport(hub());
 
 // How fast queued email goes out. Defaults send 20 every 30 seconds; raise them to match the
 // provider's sending limit (for SES, the account's maximum send rate) before large announcements.
@@ -38,7 +31,7 @@ const sendQueued = async (transport) => {
         const [claimed] = await db.MediaOutbox.update({ status: 'sending' }, { where: { id: row.id, status: 'queued' } });
         if (!claimed) continue;
         try {
-            await transport.sendMail({ from: process.env.MEDIA_EMAIL_FROM, to: row.to_email, subject: row.subject, text: row.body });
+            await transport.sendMail({ to: row.to_email, subject: row.subject, text: row.body, idempotencyKey: `media-outbox-${row.id}` });
             await db.MediaOutbox.update({ status: 'sent' }, { where: { id: row.id } });
         } catch (err) {
             console.error('[BaalvionMedia] email failed:', row.id, err.message);

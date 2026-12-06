@@ -21,6 +21,7 @@ const db = require('../models');
 const { resolvePlace } = require('../data/gazetteer');
 const { chunk, titleCase } = require('../lib/formd');
 const { splitDateRange } = require('../lib/dateWindows');
+const UK_SIC_NAMES = require('../data/ukSic');
 
 const UA = process.env.SEC_USER_AGENT || 'Baalvion Directory mumbai.neverendservices@gmail.com';
 const arg = (k, d) => {
@@ -242,7 +243,9 @@ async function unitedKingdom(onRow) {
                         name: titleCase(c.company_name, c.company_name),
                         legal_form: c.company_type || null,
                         industry_code: (c.sic_codes || [])[0] || sic,
-                        industry_group: null,          // Companies House returns the code, not a label
+                        // Companies House returns the code only; the name is its own published SIC list
+                        // (data/ukSic.js). A code missing from that list stays null rather than guessed.
+                        industry_group: UK_SIC_NAMES[(c.sic_codes || [])[0] || sic] || null,
                         founded_on: c.date_of_creation || null,
                         employees: null,
                         website: null,

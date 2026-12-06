@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { SITE } from '@/lib/site';
 import { TOOLS } from '@/content/tools';
+import { DEVELOPER_API_OPEN } from '@/lib/flags';
 import { Mark } from './logo';
 
 const COLS = [
@@ -8,7 +9,7 @@ const COLS = [
   { title: 'Platform', links: [['/create', 'Creative Studio'], ['/models', 'Model gallery'], ['/templates', 'Templates'], ['/pricing', 'Pricing'], ['/enterprise', 'Enterprise']] as const },
   { title: 'Developers', links: [['/developers', 'Overview'], ['/docs', 'API reference'], ['/dashboard/developer', 'API keys']] as const },
   { title: 'Company', links: [['/about', 'About'], ['/contact', 'Contact'], ['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Service']] as const },
-];
+].filter((c) => DEVELOPER_API_OPEN || c.title !== 'Developers');
 
 export function Footer() {
   return (

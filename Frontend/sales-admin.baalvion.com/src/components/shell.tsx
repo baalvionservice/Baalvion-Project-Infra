@@ -13,10 +13,10 @@ import { PRODUCT } from '@/lib/text';
 function Brand() {
   return (
     <Link href="/" className="flex shrink-0 items-center gap-3 lg:w-[290px]">
-      <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-md bg-accent font-display text-[19px] text-[#e6c98d]">B</span>
+      <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-md bg-accent font-display text-[19px] text-[#04120b]">B</span>
       <span className="leading-tight">
         <span className="block font-display text-[18px] text-ink">{PRODUCT}</span>
-        <span className="block text-[10.5px] font-semibold uppercase tracking-[0.22em] text-warn">Office</span>
+        <span className="block text-[10.5px] font-semibold uppercase tracking-[0.22em] text-accent">Office</span>
       </span>
     </Link>
   );
@@ -103,7 +103,7 @@ function Menu({ path }: { path: string }) {
           )}
         >
           {i.label}
-          {waiting > 0 && <span className="min-w-6 rounded-full border border-gold/50 px-1.5 text-center text-[11px] font-semibold text-warn">{waiting}</span>}
+          {waiting > 0 && <span className="min-w-6 rounded-full border border-warn/50 px-1.5 text-center text-[11px] font-semibold text-warn">{waiting}</span>}
         </Link>
       </li>
     );

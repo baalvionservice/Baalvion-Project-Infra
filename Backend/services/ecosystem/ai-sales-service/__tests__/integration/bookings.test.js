@@ -46,6 +46,7 @@ test('takes a request without an account, once per number a day, and says the sa
 test('refuses what it cannot use', async () => {
     expect((await book(good({ agreed: false }))).status).toBe(400);
     expect((await book(good({ industry: 'casino' }))).status).toBe(400);
+    expect((await book(good({ industry: 'education' }))).status).toBe(400);
     expect((await book(good({ country: 'GB', phone: '07700 900123' }))).status).toBe(400);
     expect((await book(good({ status: 'closed' }))).status).toBe(400);
     expect((await book(good({ email: 'nope' }))).status).toBe(400);

@@ -163,6 +163,15 @@ describe('a campaign', () => {
         await campaigns.halt(ws, 'alice', made.id, 'stopped', noon);
     });
 
+    test('shows Baalvion staff the running campaigns as counts only', async () => {
+        const staff = request(app).get('/v1/platform/campaigns').set({ Authorization: `Bearer ${issuer.generateAccessToken({ userId: 'op', orgId: 'o', sessionId: 'op', roles: ['platform_admin'] })}` });
+        const { body } = await staff.expect(200);
+        expect(body.data.lines).toBe(50);
+        expect(body.data.campaigns.length).toBeGreaterThan(0);
+        expect(JSON.stringify(body)).not.toMatch(/Person \d|\+9198/);
+        await boss.get('/platform/campaigns').expect(403);
+    });
+
     test('cannot start while calling is off', async () => {
         const made = await make(sheet(400, 1));
         process.env.VOICE_CALLS_ENABLED = 'false';

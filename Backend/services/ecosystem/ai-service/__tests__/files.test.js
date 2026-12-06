@@ -241,6 +241,22 @@ describe('malware scanning', () => {
         const refused = await put(t, png({ salt: 4 })).expect(503);
         expect(refused.body.error.code).toBe('SCAN_UNAVAILABLE');
     });
+
+    test('when scanning is required, an unreadable verdict, a scanner switched off and an infected file are all refused', async () => {
+        process.env.SCANNER_REQUIRED = 'true';
+        process.env.CLAMAV_PORT = String(server.address().port);
+        const t = token('strict');
+        process.env.SCANNER = 'clamav';
+        reply = 'stream: size limit exceeded. ERROR';
+        expect((await put(t, png({ salt: 11 })).expect(503)).body.error.code).toBe('SCAN_UNAVAILABLE');
+        reply = 'stream: Eicar-Test-Signature FOUND';
+        expect((await put(t, png({ salt: 12 })).expect(400)).body.error.code).toBe('MALWARE_DETECTED');
+        process.env.SCANNER = 'none';
+        expect((await put(t, png({ salt: 13 })).expect(503)).body.error.code).toBe('SCAN_UNAVAILABLE');
+        reply = 'stream: OK';
+        process.env.SCANNER = 'clamav';
+        expect((await put(t, png({ salt: 14 })).expect(201)).body.data.scanStatus).toBe('clean');
+    });
 });
 
 describe('content rules', () => {

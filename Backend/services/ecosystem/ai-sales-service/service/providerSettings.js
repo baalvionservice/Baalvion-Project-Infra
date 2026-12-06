@@ -53,6 +53,7 @@ async function view() {
             id: group.id,
             label: group.label,
             test: Boolean(group.test),
+            restart: Boolean(group.restart),
             fields: group.fields.map((field) => {
                 const row = rows.get(field.name);
                 const value = process.env[field.name];
