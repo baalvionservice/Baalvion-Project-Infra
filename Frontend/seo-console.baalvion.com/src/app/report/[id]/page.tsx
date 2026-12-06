@@ -29,7 +29,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-5 py-10">
-      <p className="font-semibold text-deep"><Link href="/check">{PRODUCT}</Link></p>
+      <p className="font-semibold text-deep"><Link href="/">{PRODUCT}</Link></p>
       <header className="flex flex-wrap items-center gap-6">
         <Ring score={r.score} size={130} />
         <div className="min-w-0">
@@ -125,6 +125,15 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
       <Panel title="Made your changes?" note="A new reading is possible ten minutes after the last one.">
         <div className="p-5"><CheckForm address={r.url} label="Check this page again" /></div>
       </Panel>
+      <section aria-label="What next" className="rounded-2xl bg-[#07142e] p-7 text-white">
+        <h2 className="text-[22px] font-semibold text-white">Want this checked across your whole website?</h2>
+        <p className="mt-2 max-w-2xl text-white/75">This report read one page. A plan audits up to 500 pages, ranks the fixes, and shows proof when each one lands.</p>
+        <p className="mt-5 flex flex-wrap gap-3">
+          <Link href="/pricing" className="rounded-lg bg-accent px-5 py-2.5 font-semibold text-white hover:bg-deep">See plans</Link>
+          <Link href="/check" className="rounded-lg border border-white/25 px-5 py-2.5 font-semibold text-white hover:bg-white/10">Check another page</Link>
+          <Link href="/help/read-your-report" className="rounded-lg px-5 py-2.5 font-semibold text-white/85 hover:text-white">How to read this report</Link>
+        </p>
+      </section>
       <SupportWidget />
     </main>
   );

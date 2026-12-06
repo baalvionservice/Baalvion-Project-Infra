@@ -39,6 +39,7 @@ export default function FeaturesPage() {
       </>}>What the product does today. The score is our own measure of the checks we run: it is not a Google score, and no tool can promise a ranking.</PageHero>
 
       <Section>
+        <h2 className="sr-only">What the product does</h2>
         <div className="divide-y divide-line">{ROWS.map((row) => <FeatureRow key={row.title} row={row as never} />)}</div>
       </Section>
 
