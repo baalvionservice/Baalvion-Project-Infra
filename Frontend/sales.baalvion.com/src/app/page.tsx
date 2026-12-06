@@ -1,8 +1,19 @@
-import Link from 'next/link';
+import type { Metadata } from 'next';
 import { BookingForm } from '@/components/landing/bookingForm';
+import { PublicFooter, PublicHeader } from '@/components/landing/chrome';
+import { DESCRIPTION, organizationJsonLd, SOCIAL_IMAGE, websiteJsonLd } from '@/lib/site';
 import { PRODUCT } from '@/lib/text';
 
-export const metadata = { title: { absolute: `${PRODUCT} · An assistant for your business phone` } };
+const TITLE = `${PRODUCT}: AI phone assistant for clinics and builders`;
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: { canonical: '/' },
+  robots: { index: true, follow: true },
+  openGraph: { type: 'website', url: '/', title: TITLE, description: DESCRIPTION, siteName: PRODUCT, locale: 'en_IN', images: [SOCIAL_IMAGE] },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: [SOCIAL_IMAGE] },
+};
 
 const JOBS: [string, string][] = [
   ['Answers', 'Replies to callers from the information you give it. If it does not know, it says so and takes a message.'],
@@ -32,15 +43,8 @@ const rule = <span aria-hidden="true" className="mt-3 block h-[2px] w-12 bg-gold
 export default function Home() {
   return (
     <>
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4">
-          <span className="font-display text-[19px] text-ink">{PRODUCT}</span>
-          <nav aria-label="Main" className="flex items-center gap-5 text-[13.5px] font-medium">
-            <a href="#book" className="link">Book</a>
-            <Link href="/accounts" className="link">Sign in</Link>
-          </nav>
-        </div>
-      </header>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([organizationJsonLd, websiteJsonLd]).replace(/</g, '\\u003c') }} />
+      <PublicHeader />
 
       <main>
         <section className="mx-auto grid max-w-5xl items-center gap-10 px-5 py-14 sm:py-20 lg:grid-cols-[1.15fr_0.85fr]">
@@ -125,9 +129,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-line bg-surface">
-        <p className="mx-auto max-w-5xl px-5 py-6 text-[13px] text-muted">{PRODUCT} is a product of Baalvion Industries Private Limited.</p>
-      </footer>
+      <PublicFooter />
     </>
   );
 }
