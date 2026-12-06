@@ -18,6 +18,8 @@ const PROBLEMS: Record<string, string> = {
 export function GoogleButton({ onAvailability }: { onAvailability?: (available: boolean) => void }) {
   const [available, setAvailable] = useState(false);
   const [href, setHref] = useState('');
+  const [appleHref, setAppleHref] = useState('');
+  const [apple, setApple] = useState(false);
   const [problem, setProblem] = useState('');
 
   useEffect(() => {
@@ -27,17 +29,28 @@ export function GoogleButton({ onAvailability }: { onAvailability?: (available: 
     const returnTo = safeNext(query.get('next') ?? '/dashboard');
     setHref(`/auth-bff/auth/oauth/google/start?${new URLSearchParams({ app: window.location.origin, returnTo })}`);
     // The sign-in service holds keys per site, so it has to be told which site is asking.
+    setAppleHref(`/auth-bff/auth/oauth/apple/start?${new URLSearchParams({ app: window.location.origin, returnTo })}`);
     fetch(`/auth-bff/oauth-providers?${new URLSearchParams({ app: window.location.origin })}`, { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((body) => Boolean(body?.data?.google ?? body?.google), () => false)
+      .then((r) => (r.ok ? r.json() : null), () => null)
+      .then((body) => {
+        const flags = body?.data ?? body ?? {};
+        // Apple shows only once the sign-in service has Apple keys for this site.
+        setApple(Boolean(flags.apple));
+        return Boolean(flags.google);
+      })
       .then((yes) => { setAvailable(yes); onAvailability?.(yes); });
   }, [onAvailability]);
 
   return (
     <>
       {problem && <p role="alert" style={{ color: 'var(--bad)', marginTop: 14, fontSize: 15 }}>{problem}</p>}
-      {available && (
+      {apple && (
         <div style={{ marginTop: 22 }}>
+          <a href={appleHref} className="btn btn-lg" style={{ width: '100%' }}>Continue with Apple</a>
+        </div>
+      )}
+      {available && (
+        <div style={{ marginTop: apple ? 12 : 22 }}>
           <a href={href} className="btn btn-lg" style={{ width: '100%' }}>Continue with Google</a>
         </div>
       )}
