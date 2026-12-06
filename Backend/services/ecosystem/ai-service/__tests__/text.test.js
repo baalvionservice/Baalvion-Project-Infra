@@ -220,6 +220,18 @@ describe('content check', () => {
         expect(r.body.error.code).toBe('CHECK_UNAVAILABLE');
     });
 
+    test('on and the checker answers with nothing usable: refused, never let through', async () => {
+        for (const body of [{ results: [] }, {}, { results: [null] }]) {
+            reply['api.openai.com'] = (c) => (c.path === '/v1/moderations' ? json(200, body) : null);
+            const r = await call('post', `/workspaces/${ws}/posts`).send({ title: 'hello' }).expect(503);
+            expect(r.body.error.code).toBe('CHECK_UNAVAILABLE');
+        }
+        reply['api.openai.com'] = () => { throw new Error('network down'); };
+        const r = await call('post', `/workspaces/${ws}/posts`).send({ title: 'hello' }).expect(503);
+        expect(r.body.error.code).toBe('CHECK_UNAVAILABLE');
+        reply['api.openai.com'] = undefined;
+    });
+
     test('on: a reply that breaks the rules is not delivered and is refunded', async () => {
         reply['api.anthropic.com'] = () => json(200, { id: 'msg_3', type: 'message', role: 'assistant', model: 'claude-opus-5-5', stop_reason: 'end_turn', content: [{ type: 'text', text: 'forbidden-thing' }], usage: { input_tokens: 10, output_tokens: 5 } });
         const before = (await wallet.summary(db, userId)).available;
