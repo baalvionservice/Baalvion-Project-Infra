@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { CheckCircle2 } from "lucide-react";
-import { submitHelpRequest } from "@/lib/publicApi";
+import { CheckCircle2, FileText, Film, Paperclip, X } from "lucide-react";
+import { submitHelpRequest, uploadHelpFile, type HelpUpload } from "@/lib/publicApi";
 
 const STAGES = ["Idea", "Pre-seed", "Seed", "Series A", "Series B", "Series C or later", "Growth / private equity", "Not sure"];
 
@@ -36,6 +36,16 @@ const phoneProblem = (v: string) => {
   return "";
 };
 
+const MB = 1024 * 1024;
+const MAX_DOCS = 5;
+const DOC_MAX = 20 * MB;
+const VIDEO_MAX = 90 * MB;
+const DOC_ACCEPT = ".pdf,.pptx,.docx,.xlsx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const VIDEO_ACCEPT = ".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm";
+const size = (n: number) => (n >= MB ? `${(n / MB).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+
+type Item = { key: string; file: File; kind: "document" | "video"; progress: number; upload?: HelpUpload; error?: string };
+
 // Anyone can ask the team for help, without an account. The investors in the directory were compiled
 // from public filings and never asked to be messaged, so a person on the team reads each request and
 // makes any introduction by hand. The page says that plainly instead of promising instant access.
@@ -51,14 +61,43 @@ export default function FindInvestors() {
   // Editing a field clears the last error, so a fixed mistake does not keep showing.
   const set = (k: keyof typeof f, v: string) => { setF((p) => ({ ...p, [k]: v })); if (error) setError(""); };
   const [done, setDone] = useState("");
+  const [pitch, setPitch] = useState({ business_summary: "", use_of_funds: "", traction: "", registration_details: "", video_url: "" });
+  const setP = (k: keyof typeof pitch, v: string) => { setPitch((p) => ({ ...p, [k]: v })); if (error) setError(""); };
+  const [items, setItems] = useState<Item[]>([]);
+  const patch = (key: string, change: Partial<Item>) => setItems((list) => list.map((i) => (i.key === key ? { ...i, ...change } : i)));
+
+  // Files upload as soon as they are chosen, one at a time, so a failure shows next to that file.
+  const addFiles = (files: FileList | null, kind: Item["kind"]) => {
+    if (!files) return;
+    const docs = items.filter((i) => i.kind === "document").length;
+    const chosen = Array.from(files).slice(0, kind === "video" ? 1 : Math.max(0, MAX_DOCS - docs));
+    if (kind === "document" && files.length > chosen.length) setError(`You can send up to ${MAX_DOCS} documents.`);
+    const fresh: Item[] = chosen.map((file) => ({ key: `${Date.now()}-${Math.random()}`, file, kind, progress: 0 }));
+    setItems((list) => [...(kind === "video" ? list.filter((i) => i.kind !== "video") : list), ...fresh]);
+    for (const item of fresh) {
+      const limit = kind === "video" ? VIDEO_MAX : DOC_MAX;
+      if (item.file.size > limit) {
+        patch(item.key, { error: kind === "video" ? "Over 90 MB: please share this video as a link instead." : "Over 20 MB: please send a smaller file or a PDF." });
+        continue;
+      }
+      uploadHelpFile(item.file, (p) => patch(item.key, { progress: p }))
+        .then((upload) => patch(item.key, { upload, progress: 1 }))
+        .catch((err) => patch(item.key, { error: err instanceof Error ? err.message : "Upload failed" }));
+    }
+  };
+  const remove = (key: string) => setItems((list) => list.filter((i) => i.key !== key));
+  const uploading = items.some((i) => !i.upload && !i.error);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (phoneProblem(f.phone)) { setError(`Phone: ${phoneProblem(f.phone)}`); return; }
+    if (uploading) { setError("Please wait until your files finish uploading."); return; }
+    if (items.some((i) => i.error)) { setError("Remove the files that could not be uploaded, then send."); return; }
     setBusy(true);
     setError("");
     try {
-      const r = await submitHelpRequest({ kind: isIntro ? "intro" : "find_investors", investor_id: investorId || undefined, ...f });
+      const uploads = items.filter((i) => i.upload).map((i) => ({ id: i.upload!.id, token: i.upload!.token }));
+      const r = await submitHelpRequest({ kind: isIntro ? "intro" : "find_investors", investor_id: investorId || undefined, ...f, ...pitch, uploads });
       setDone(r.message);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
@@ -145,15 +184,79 @@ export default function FindInvestors() {
               <Textarea id="hr-message" rows={5} value={f.message} onChange={(e) => set("message", e.target.value)} maxLength={3000}
                 placeholder={isIntro ? "What your company does and why this investor is a fit." : "What your company does, who it serves, and what the money is for."} />
             </div>
+            <fieldset className="space-y-4 rounded-lg border border-border p-4">
+              <legend className="px-1 text-sm font-semibold">Your pitch (optional)</legend>
+              <p className="text-xs text-muted-foreground -mt-1">The more we know, the better the investors we can suggest. Only our team sees this.</p>
+              <div className="space-y-1.5">
+                <Label htmlFor="hr-summary">What the company does</Label>
+                <Textarea id="hr-summary" rows={3} value={pitch.business_summary} onChange={(e) => setP("business_summary", e.target.value)} maxLength={3000}
+                  placeholder="The problem, your product, and who pays for it." />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="hr-funds">How the money will be used</Label>
+                <Textarea id="hr-funds" rows={3} value={pitch.use_of_funds} onChange={(e) => setP("use_of_funds", e.target.value)} maxLength={3000}
+                  placeholder="e.g. 40% product, 35% sales in two new cities, 25% working capital, over 18 months." />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="hr-traction">Traction so far</Label>
+                <Textarea id="hr-traction" rows={2} value={pitch.traction} onChange={(e) => setP("traction", e.target.value)} maxLength={3000}
+                  placeholder="Customers, revenue, growth, pilots, partnerships." />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="hr-registration">Company registration</Label>
+                <Input id="hr-registration" value={pitch.registration_details} onChange={(e) => setP("registration_details", e.target.value)} maxLength={1000}
+                  placeholder="Registered name, country and registration number (e.g. CIN)." />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="hr-docs">Pitch deck and documents</Label>
+                <p className="text-xs text-muted-foreground">PDF, PowerPoint, Word or Excel. Up to {MAX_DOCS} files, 20 MB each. Company records such as a certificate of incorporation are welcome.</p>
+                <Input id="hr-docs" type="file" multiple accept={DOC_ACCEPT} onChange={(e) => { addFiles(e.target.files, "document"); e.target.value = ""; }}
+                  disabled={items.filter((i) => i.kind === "document").length >= MAX_DOCS} />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="hr-video-url">Pitch video (1 to 5 minutes)</Label>
+                <Input id="hr-video-url" value={pitch.video_url} onChange={(e) => setP("video_url", e.target.value)} maxLength={500}
+                  placeholder="Link: YouTube (unlisted), Google Drive, Loom, Vimeo or Dropbox" />
+                <p className="text-xs text-muted-foreground">Or upload the video file instead (MP4, MOV or WebM, up to 90 MB):</p>
+                <Input id="hr-video-file" aria-label="Upload a video file" type="file" accept={VIDEO_ACCEPT} onChange={(e) => { addFiles(e.target.files, "video"); e.target.value = ""; }} />
+              </div>
+
+              {items.length > 0 && (
+                <ul className="space-y-2" aria-label="Files">
+                  {items.map((i) => (
+                    <li key={i.key} className="rounded-md border border-border px-3 py-2 text-sm">
+                      <div className="flex items-center gap-2">
+                        {i.kind === "video" ? <Film className="w-4 h-4 shrink-0 text-muted-foreground" /> : <FileText className="w-4 h-4 shrink-0 text-muted-foreground" />}
+                        <span className="truncate flex-1">{i.file.name}</span>
+                        <span className="text-xs text-muted-foreground tabular-nums">{size(i.file.size)}</span>
+                        <button type="button" onClick={() => remove(i.key)} className="text-muted-foreground hover:text-foreground" aria-label={`Remove ${i.file.name}`}><X className="w-4 h-4" /></button>
+                      </div>
+                      {i.error ? (
+                        <p className="text-xs text-destructive mt-1" role="alert">{i.error}</p>
+                      ) : i.upload ? (
+                        <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1"><Paperclip className="w-3 h-3" />Uploaded</p>
+                      ) : (
+                        <div className="mt-1.5 h-1.5 rounded bg-secondary overflow-hidden" role="progressbar" aria-valuenow={Math.round(i.progress * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={`Uploading ${i.file.name}`}>
+                          <div className="h-full bg-primary transition-[width]" style={{ width: `${Math.round(i.progress * 100)}%` }} />
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </fieldset>
+
             {/* Honeypot: hidden from people; bots fill it in. */}
             <div aria-hidden="true" className="absolute -left-[10000px] w-px h-px overflow-hidden">
               <label htmlFor="hr-website-confirm">Leave this empty</label>
               <input id="hr-website-confirm" tabIndex={-1} autoComplete="off" value={f.website_confirm} onChange={(e) => set("website_confirm", e.target.value)} />
             </div>
             {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
-            <Button type="submit" disabled={busy} className="w-full sm:w-auto">{busy ? "Sending…" : "Send request"}</Button>
+            <Button type="submit" disabled={busy || uploading} className="w-full sm:w-auto">{busy ? "Sending…" : uploading ? "Uploading files…" : "Send request"}</Button>
             <p className="text-xs text-muted-foreground">
-              Free to ask. We use your details only to reply to this request. Investors in the directory are listed from public filings
+              Free to ask. We use your details and files only to reply to this request; files are seen only by our team and deleted after 12 months. Investors in the directory are listed from public filings
               and are never contacted automatically. Any introduction is made by a person, with your agreement.
             </p>
           </form>
