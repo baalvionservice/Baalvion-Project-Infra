@@ -58,6 +58,11 @@ export function Footer() {
       <div className="border-t border-line">
         <div className="container-site flex flex-col gap-2 py-5 text-xs text-muted-2 sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; {new Date().getFullYear()} {SITE.name}</p>
+          <nav aria-label="Company" className="flex flex-wrap gap-4">
+            <a href="https://baalvion.com/contact" className="focus-ring rounded-sm hover:text-foreground">Contact</a>
+            <a href="https://baalvion.com/legal/privacy" className="focus-ring rounded-sm hover:text-foreground">Privacy policy</a>
+            <a href="https://baalvion.com/legal/terms" className="focus-ring rounded-sm hover:text-foreground">Terms</a>
+          </nav>
           <p>Nothing on this site is legal advice.</p>
         </div>
       </div>

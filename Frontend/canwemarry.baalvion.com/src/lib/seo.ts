@@ -29,7 +29,7 @@ export function publicMetadata({
   updated?: string;
 }): Metadata {
   const url = `${SITE.url}${path}`;
-  const images = image ? [{ url: `${SITE.url}${image}` }] : undefined;
+  const images = [{ url: `${SITE.url}${image ?? '/opengraph-image'}` }];
   return {
     title,
     description,
@@ -41,14 +41,14 @@ export function publicMetadata({
       url,
       siteName: SITE.name,
       type,
-      ...(images ? { images } : {}),
+      images,
       ...(updated ? { modifiedTime: updated } : {}),
     },
     twitter: {
-      card: image ? 'summary_large_image' : 'summary',
+      card: 'summary_large_image',
       title: `${title} · ${SITE.name}`,
       description,
-      ...(images ? { images } : {}),
+      images,
     },
   };
 }
