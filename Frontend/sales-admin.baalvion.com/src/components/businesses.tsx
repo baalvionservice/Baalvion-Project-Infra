@@ -14,7 +14,7 @@ function Minutes({ a }: { a: AccountUsage }) {
     <>
       <span className="whitespace-nowrap">{a.minutesUsed.toLocaleString('en-GB')} of {a.minutesIncluded!.toLocaleString('en-GB')}</span>
       <span aria-hidden="true" className="mt-1.5 block h-[5px] w-32 overflow-hidden rounded-full bg-sand">
-        <span className={cx('block h-full rounded-full', share >= 0.9 ? 'bg-gold' : 'bg-accent')} style={{ width: `${Math.min(share, 1) * 100}%` }} />
+        <span className={cx('block h-full rounded-full', share >= 0.9 ? 'bg-warn' : 'bg-accent')} style={{ width: `${Math.min(share, 1) * 100}%` }} />
       </span>
     </>
   );

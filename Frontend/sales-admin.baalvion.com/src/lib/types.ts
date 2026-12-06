@@ -266,6 +266,20 @@ export interface BusinessActivity {
   live: { id: string; direction: 'inbound' | 'outbound'; status: CallStatus; startedAt: string }[];
 }
 
+export interface CampaignOverview {
+  lines: number;
+  calling: number;
+  campaigns: {
+    id: string;
+    name: string;
+    status: 'draft' | 'running' | 'paused' | 'finished' | 'stopped';
+    business: string;
+    businessId: string;
+    onEnquiries: boolean;
+    figures: { total: number; waiting: number; calling: number; blocked: number; done: number; dialled: number; spoken: number; wantPerson: number; visitBooked: number };
+  }[];
+}
+
 export interface Activity {
   businesses: BusinessActivity[];
   sectors: Sector[];

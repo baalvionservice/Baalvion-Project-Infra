@@ -33,7 +33,7 @@ export function SetupList({ business }: { business: BusinessActivity }) {
           const done = business.setup[s.id];
           return (
             <li key={s.id} className="flex flex-wrap items-baseline justify-between gap-x-4 px-5 py-3">
-              <span className={cx('border-l-[3px] pl-3 font-medium text-ink', done ? 'border-accent' : 'border-gold')}>{s.label}</span>
+              <span className={cx('border-l-[3px] pl-3 font-medium text-ink', done ? 'border-accent' : 'border-warn')}>{s.label}</span>
               <span className={cx('text-[13px]', done ? 'text-accent' : 'text-muted')}>{done ? 'Done' : s.help}</span>
             </li>
           );
