@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description:
     'Who owns and directs Baalvion Industries Private Limited: the directors and the current shareholding of the founders.',
   alternates: { canonical: '/governance/ownership' },
-  openGraph: {
+  openGraph: { images: ['/opengraph-image'],
     title: 'Baalvion Ownership & Control',
     description: 'The directors and founder shareholding of Baalvion Industries Private Limited.',
     url: 'https://ir.baalvion.com/governance/ownership',

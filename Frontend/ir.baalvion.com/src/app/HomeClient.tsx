@@ -11,10 +11,10 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowRight, ShieldCheck, Landmark, Globe } from 'lucide-react';
 
-export default function HomeClient() {
-  const [pageData, setPageData] = useState<PageDefinition | null>(null);
+export default function HomeClient({ initialPage }: { initialPage: PageDefinition | null }) {
+  const [pageData, setPageData] = useState<PageDefinition | null>(initialPage);
   const [userRole, setUserRole] = useState<UserRole>('public');
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!initialPage);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -27,6 +27,7 @@ export default function HomeClient() {
       const response = await pageService.getPageBySlug('/');
       if (!mounted) return;
 
+      // A failed refresh keeps the server-rendered page rather than replacing it.
       if (response.success && response.data) {
         setPageData(response.data);
       } else if (!response.success) {

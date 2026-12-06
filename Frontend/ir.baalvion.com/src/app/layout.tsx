@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     email: false,
     address: false,
   },
-  openGraph: {
+  openGraph: { images: ['/opengraph-image'],
     title: 'Baalvion Investor Relations',
     description: 'Engineering the backbone of global trade.',
     url: AppConfig.baseUrl,

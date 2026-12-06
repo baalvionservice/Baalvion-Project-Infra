@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description:
     "Meet Baalvion's Board of Directors — the governance leaders providing strategic oversight across finance, technology, and global trade infrastructure.",
   alternates: { canonical: '/governance/board-of-directors' },
-  openGraph: {
+  openGraph: { images: ['/opengraph-image'],
     title: 'Baalvion Board of Directors',
     description:
       "Meet Baalvion's Board of Directors — strategic oversight across finance, technology, and global trade.",

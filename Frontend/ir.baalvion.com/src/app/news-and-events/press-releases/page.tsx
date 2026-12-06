@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: 'Press Releases | Baalvion Investor Relations',
   description: 'The latest official announcements, corporate news, and regulatory filings from Baalvion.',
   alternates: { canonical: '/news-and-events/press-releases' },
-  openGraph: {
+  openGraph: { images: ['/opengraph-image'],
     title: 'Baalvion Press Releases',
     description: 'The latest official announcements, corporate news, and regulatory filings from Baalvion.',
     url: 'https://ir.baalvion.com/news-and-events/press-releases',

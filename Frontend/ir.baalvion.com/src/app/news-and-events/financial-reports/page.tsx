@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description:
     'Quarterly, annual and interim financial reports for Baalvion — published results, highlights and downloadable documents.',
   alternates: { canonical: '/news-and-events/financial-reports' },
-  openGraph: {
+  openGraph: { images: ['/opengraph-image'],
     title: 'Baalvion Financial Reports',
     description: 'Quarterly, annual and interim financial reports for Baalvion.',
     url: 'https://ir.baalvion.com/news-and-events/financial-reports',

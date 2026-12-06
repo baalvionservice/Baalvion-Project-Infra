@@ -99,7 +99,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const pages = await cmsListPages();
     dynamicRoutes = pages
+      // A page with nothing an anonymous visitor can see answers 404, so it is not listed.
       .filter((page) => page?.slug && page.slug !== "/")
+      .filter((page) =>
+        page.sections.some(
+          (s: { isActive?: boolean; roles?: string[] }) => s.isActive && (!s.roles?.length || s.roles.includes("public")),
+        ),
+      )
       .map((page) => ({
         url: `${baseUrl}${page.slug.startsWith("/") ? page.slug : `/${page.slug}`}`,
         lastModified: page.updatedAt ? new Date(page.updatedAt) : currentDate,
