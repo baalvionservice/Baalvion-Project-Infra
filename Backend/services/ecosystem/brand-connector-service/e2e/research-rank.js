@@ -41,7 +41,7 @@ const fake = http.createServer((req, res) => {
   await db.MediaResearchSetting.upsert({ key: 'trial_days', value: 0 });
   const anna = token('anna'); const ben = token('ben'); const carl = token('carl', ['member'], { email_verified: false });
   const add = (who, extra) => call(who, 'POST', `${base}/rank`, { q: 'Budget  Travel', region: 'us', language: 'EN', ...extra });
-  const quotaUsed = async () => (await research.quotaStatus(db)).used;
+  const quota = async () => research.quotaStatus(db);
 
   expect('no sign-in', await call(null, 'GET', `${base}/rank`), 401);
   const empty = expect('empty list', await call(anna, 'GET', `${base}/rank`), 200);
@@ -73,11 +73,12 @@ const fake = http.createServer((req, res) => {
 
   // Checking now: one search serves everyone following the same keyword.
   const ben1 = expect('ben follows the same keyword', await call(ben, 'POST', `${base}/rank`, { q: 'budget travel', kind: 'video', ref: VID }), 201);
-  const used0 = await quotaUsed(); const s0 = searches;
+  const q0 = await quota(); const s0 = searches;
   const checked = expect('check now', await call(anna, 'POST', `${base}/rank/${a1.id}/check`), 200);
   check('position 3', checked.latest.rank === 3);
   check('one search of 50 results was made, with the right filters', searches === s0 + 1 && queries[queries.length - 1] === 'budget travel|US|en|50');
-  check('100 units were counted', (await quotaUsed()) - used0 === 100);
+  const q1 = await quota();
+  check('one search was counted, and no units', q1.searches - q0.searches === 1 && q1.used === q0.used);
   const list = expect('list', await call(anna, 'GET', `${base}/rank`), 200);
   const l1 = list.items.find((i) => i.id === a1.id); const l2 = list.items.find((i) => i.id === a2.id);
   check('the video is at 3', l1.latest.rank === 3 && l1.points.length === 1 && l1.best === 3);
@@ -93,7 +94,7 @@ const fake = http.createServer((req, res) => {
   // Not found, and movement over days (written as the daily job would write them).
   const gone = await db.MediaResearchRankTrack.create({ user_id: 'ben', q: 'budget travel', region: 'US', language: 'en', kind: 'video', target_id: ABSENT, target_label: 'Gone' });
   const day = (n) => new Date(Date.now() + n * 86_400_000);
-  const spare = async () => 100000;
+  const spare = async () => ({ units: 100000, searches: 100 });
   const api = research.makeApi(db, { fetcher: async (u) => ({ ok: true, status: 200, json: async () => ({ items: results() }), text: async () => '' }), now: () => day(1).getTime() });
   shift = 2; // the video drops from 3rd to 5th
   check('daily job: one search for the one keyword', (await rank.runDue({ api, now: day(1).getTime(), spare })) === 1);
@@ -102,7 +103,7 @@ const fake = http.createServer((req, res) => {
   const benAll = (await call(ben, 'GET', `${base}/rank`)).data.items.find((i) => i.id === gone.id);
   check('a video that is not in the first 50 is recorded as not found', benAll.latest.rank === null && benAll.points.length === 1 && benAll.points[0].rank === null);
   check('running the job again the same day does nothing', (await rank.runDue({ api, now: day(1).getTime(), spare })) === 0);
-  check('a low allowance stops it before any search', (await rank.runDue({ api, now: day(2).getTime(), spare: async () => 50 })) === 0);
+  check('a low allowance stops it before any search', (await rank.runDue({ api, now: day(2).getTime(), spare: async () => ({ units: 100000, searches: 0 }) })) === 0);
   check('range filter drops old days', (await call(anna, 'GET', `${base}/rank?days=30`)).data.days === 30);
   check('bad range falls back to 90', (await call(anna, 'GET', `${base}/rank?days=7`)).data.days === 90);
 
@@ -118,10 +119,10 @@ const fake = http.createServer((req, res) => {
   check("ben's follow was not touched while suspended", (await db.MediaResearchRankCheck.count({ where: { track_id: ben1.id, day: rank.dayOf(day(3).getTime()) } })) === 0);
 
   // Allowance: a check now is refused when the day's allowance is gone, and nothing is half-written.
-  await db.sequelize.query('UPDATE brand.media_research_quota SET used = 1000');
+  await db.sequelize.query('UPDATE brand.media_research_quota SET searches = 100');
   await db.MediaResearchRankCheck.destroy({ where: { track_id: a1.id } });
-  const quota = await call(anna, 'POST', `${base}/rank/${a1.id}/check`);
-  check('allowance used up: refused with a clear error', quota.status === 429 && quota.error.code === 'QUOTA');
+  const spent = await call(anna, 'POST', `${base}/rank/${a1.id}/check`);
+  check('allowance used up: refused with a clear error', spent.status === 429 && spent.error.code === 'QUOTA');
   check('and no position was invented', (await db.MediaResearchRankCheck.count({ where: { track_id: a1.id } })) === 0);
 
   // Privacy: export holds the history, erase removes everything.

@@ -23,6 +23,7 @@ const PROVIDER_REQUIRED = {
     cashfree: ['clientId', 'clientSecret'],
     twilio: ['accountSid', 'authToken'],
     gemini: ['apiKey'],
+    anthropic: ['apiKey'],
     openai: ['apiKey'],
     // Social login (clientId is non-secret config; clientSecret is encrypted).
     'google-oauth': ['clientId', 'clientSecret'],

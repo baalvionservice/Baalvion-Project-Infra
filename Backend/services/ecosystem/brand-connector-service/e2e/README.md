@@ -18,5 +18,8 @@ Run only against a throwaway database and a test signing key, never production.
 `test.key` is git-ignored.
 
 `node e2e/research.js` checks channel research (tracked channels, content map, niche scans and the daily allowance). Start the
-service with `YOUTUBE_API_KEY=test-key-123 YOUTUBE_API_BASE=http://127.0.0.1:3991 RESEARCH_DAILY_QUOTA=260` (fresh database);
+service with `YOUTUBE_API_KEY=test-key-123 YOUTUBE_API_BASE=http://127.0.0.1:3991 RESEARCH_DAILY_QUOTA=360 RESEARCH_DAILY_SEARCHES=3` (fresh database);
 a pretend YouTube is started by the script. `node e2e/research-job.js` checks the daily automatic check (needs the DB_* settings).
+
+`node e2e/research-ai.js` (AI writing, thumbnail review and pictures, clip moments) and `node e2e/research-pass.js` (one-time PayU / Cashfree
+payments) use stand-ins for the outside services. The settings to start the service with are listed at the top of each file.

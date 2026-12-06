@@ -33,7 +33,9 @@ export default function Terms() {
       <p>Some features are free. Paid plans can be bought only when a price is shown to you before you pay, and access to some features may first require an approved application from the waiting list. Joining a list creates no obligation for you or for us.</p>
       <ul>
         <li>A paid plan is a subscription that renews every month or year, as you chose, until you cancel it. The price and currency are shown before you pay; taxes may be added.</li>
+        <li>Some currencies are offered only to customers in their own country; Indian rupee prices are for customers in India. We may refuse or cancel, with a refund, a subscription bought at a price not offered in your country.</li>
         <li>Payments are taken by our payment partner on its own page. We do not see or store your card, UPI or bank details.</li>
+        <li>In India you may instead pay once, through PayU or Cashfree, for one month or one year. That payment does not renew and nothing is charged later; access ends when the period does. Paying again for the same plan before then adds to the time left.</li>
         <li>You can cancel at any time. Upgrades start when confirmed; downgrades start at the end of the period you have paid for.</li>
         <li>Each plan has fair-use allowances, shown with the plan. If we change a price, people already subscribed keep the price they agreed to for that subscription.</li>
         <li>Cancellation and refunds follow our <Link href="/refund-policy">refund and cancellation policy</Link>, and access is delivered as described in our <Link href="/shipping-policy">delivery policy</Link>.</li>

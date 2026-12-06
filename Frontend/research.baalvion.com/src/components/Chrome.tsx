@@ -86,6 +86,7 @@ export function Footer() {
           <span>© {new Date().getFullYear()} {site.company}. All rights reserved.</span>
           <span>CIN {site.cin} · GSTIN {site.gstin} · <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a> · {site.phone}</span>
           <span>Uses YouTube API Services. Not affiliated with or endorsed by YouTube or Google.</span>
+          <span><a href="https://db-ip.com" rel="noopener noreferrer" target="_blank">IP Geolocation by DB-IP</a></span>
         </div>
       </div>
     </footer>

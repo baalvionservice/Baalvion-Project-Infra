@@ -21,6 +21,7 @@ exports.exportMine = handler(async (req, res) => {
     const workspaces = await require('./mediaResearchPlannerController').exportRows(userId);
     const business = await require('./mediaResearchBusinessController').exportRows(userId);
     const payments = await db.MediaResearchSubPayment.findAll({ where: { user_id: userId }, attributes: ['status', 'amount_minor', 'currency', 'plan', 'interval', 'failure_reason', 'occurred_at'], order: [['occurred_at', 'DESC']], raw: true });
+    const one_time_payments = await require('./mediaResearchPassController').exportRows(userId);
     const browsers = await require('./mediaResearchExtensionController').exportRows(userId);
     const about_you = await require('./mediaResearchProfileController').exportRows(userId);
     const sharing = await require('./mediaResearchShareController').exportRows(userId);
@@ -28,6 +29,7 @@ exports.exportMine = handler(async (req, res) => {
     const projects = await require('./mediaResearchProjectController').exportRows(userId);
     const saved_reports = await require('./mediaResearchReportController').exportRows(userId);
     const access_application = await require('./mediaResearchAccessController').exportRows(userId);
+    const country_seen = await db.MediaResearchUserRegion.findByPk(userId, { attributes: ['country', 'first_seen_at', 'last_seen_at'], raw: true });
     const plan = await plans.planFor(userId);
     const sub = await db.MediaResearchSubscription.findByPk(userId, { raw: true });
     const body = {
@@ -39,7 +41,7 @@ exports.exportMine = handler(async (req, res) => {
         tracked_channels: trackedChannels,
         connected_channels: conns.map((c) => ({ ...c, daily: days.filter((d) => d.connection_id === c.id).map((d) => ({ day: d.day, views: Number(d.views), watch_minutes: Number(d.watch_minutes), subs_gained: d.subs_gained, subs_lost: d.subs_lost, revenue: d.revenue === null ? null : Number(d.revenue) })) })),
         ai_usage: ai,
-        content_risk_reports: reports, rights_records: rights, policy_log: policyLog, free_pro_access: freeAccess, workspaces, creator_business: business, connected_browsers: browsers, about_you, sharing, rank_tracking, projects, saved_reports, access_application,
+        content_risk_reports: reports, rights_records: rights, policy_log: policyLog, free_pro_access: freeAccess, workspaces, creator_business: business, connected_browsers: browsers, about_you, sharing, rank_tracking, projects, saved_reports, access_application, country_seen, one_time_payments,
     };
     res.setHeader('Content-Disposition', 'attachment; filename="baalvion-research-my-data.json"');
     return sendSuccess(req, res, body);

@@ -28,6 +28,14 @@ test('quota: warns at 80% and when exhausted, silent below', () => {
   assert.deepEqual(codes(h), ['quota_public_exhausted']);
 });
 
+test('searches: their own warnings', () => {
+  const at = (searches, pub = 0) => { const h = healthy(); h.quota = { used: 0, budget: 8000, left: 8000, public_used: 0, public_budget: 3000, searches, search_budget: 100, searches_left: 100 - searches, public_searches: pub, public_search_budget: 60 }; return codes(h); };
+  assert.deepEqual(at(79), []);
+  assert.deepEqual(at(80), ['searches_high']);
+  assert.deepEqual(at(100), ['searches_exhausted']);
+  assert.deepEqual(at(60, 60), ['searches_public_exhausted']);
+});
+
 test('jobs: overdue channels and a stale newest snapshot', () => {
   const h = healthy(); h.jobs.channels_overdue = 2;
   assert.deepEqual(codes(h), ['channels_overdue']);

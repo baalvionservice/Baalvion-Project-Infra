@@ -23,7 +23,7 @@ const limit = rateLimit({
 // Every route needs a signed-in user, and works only on that user's own rows.
 const accessCtl = require('../controller/mediaResearchAccessController');
 const trial = (req, res, next) => (req.waiting ? next() : growthCtl.trial(req, res, next)); // the free trial starts when the account opens, not while it waits
-router.use(limit, authMiddleware, planCtl.suspendedCheck, require('../service/researchAccess').gate, trial, require('../service/researchFeatures').guard);
+router.use(limit, authMiddleware, require('../service/researchRegion').remember, planCtl.suspendedCheck, require('../service/researchAccess').gate, trial, require('../service/researchFeatures').guard);
 router.get('/access', accessCtl.mine);
 router.post('/access', accessCtl.apply);
 router.get('/plan', planCtl.plan);
@@ -66,6 +66,9 @@ router.post('/billing/checkout', planCtl.checkout);
 router.post('/billing/cancel', planCtl.cancel);
 router.post('/billing/change', billCtl.change);
 router.get('/billing/history', billCtl.history);
+const passCtl = require('../controller/mediaResearchPassController');
+router.post('/billing/pass/checkout', passCtl.checkout);
+router.get('/billing/pass/:id', passCtl.order);
 const protect = require('../controller/mediaResearchProtectController');
 router.get('/risk/policies', protect.policies);
 router.post('/risk/check', protect.check);
@@ -152,6 +155,9 @@ router.post('/channels/:id/disconnect', channels.disconnect);
 router.get('/ai/usage', aiHelp.usage);
 router.post('/ai/titles', aiHelp.titles);
 router.post('/ai/coach', aiHelp.coach);
+router.post('/ai/thumbnail', aiHelp.thumbnail);
+router.post('/ai/thumbnail-image', aiHelp.thumbnailImage);
+router.post('/ai/clips', aiHelp.clips);
 router.get('/channels/:id/audit', aiHelp.audit);
 
 module.exports = router;

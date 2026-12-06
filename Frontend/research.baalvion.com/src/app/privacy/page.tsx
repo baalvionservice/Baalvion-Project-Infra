@@ -17,6 +17,7 @@ export default function Privacy() {
         <li><b>Keywords and countries you search.</b> We use them to fetch and show results. To make repeat searches instant, the result for a keyword is saved without any link to you, and is deleted within 30 days.</li>
         <li><b>Your email address, only if you join a waiting list.</b> We store the address, the plan you asked about and the date, and email you once when that plan opens. We ask for your consent when you join.</li>
         <li><b>Technical data.</b> Our hosting systems may record standard server logs (IP address, pages requested) for security and troubleshooting. We also use your IP address briefly, in memory, to limit how many new searches one visitor can start in an hour.</li>
+        <li><b>Your country.</b> We work out your country from your IP address, using a list kept on our own server, to show the right currencies. For signed-in accounts we keep the two-letter country and the dates it was seen, to understand where our users are. We do not store the IP address for this. (<a href="https://db-ip.com" rel="noopener noreferrer" target="_blank">IP Geolocation by DB-IP</a>)</li>
       </ul>
       <h3>With an account</h3>
       <ul>
@@ -27,7 +28,7 @@ export default function Privacy() {
         <li><b>Business records you enter:</b> deals, invoices, payments and rights you choose to record, and the enquiries sent to your public media kit.</li>
         <li><b>Content checks:</b> when you run a risk check, we store the title you give, the word count, a fingerprint, and the findings. The text itself is checked and not kept.</li>
         <li><b>Sharing and feedback:</b> share links you create (stored only as a hash and a date), and feedback messages you send.</li>
-        <li><b>Plan and payments:</b> your plan, subscription status and payment references. Card, UPI and bank details are entered on Razorpay’s own page and are never seen or stored by us.</li>
+        <li><b>Plan and payments:</b> your plan, subscription status and payment references. Card, UPI and bank details are entered on the payment company’s own page and are never seen or stored by us.</li>
         <li><b>Usage counters</b> (for example AI credits used) so plan limits can be applied.</li>
       </ul>
 
@@ -52,8 +53,8 @@ export default function Privacy() {
       <h2>4. Who receives your information</h2>
       <ul>
         <li><b>Hosting providers</b> that run our servers, only to run the service.</li>
-        <li><b>Our payment gateway</b> (currently Razorpay), which takes payments on its own page and tells us whether a payment succeeded.</li>
-        <li><b>Our AI provider (Anthropic)</b>, only when you use an AI feature. We send what that feature needs: the text you type, and, if you pick a channel for the coach, that channel’s last 28 days of views, watch time and subscriber change plus your saved keywords and their scores. We do not send revenue, your email address or your name. We use the provider’s API under terms that do not allow it to train its models on what we send.</li>
+        <li><b>Our payment gateways</b> (Razorpay and, for one-time rupee payments, PayU or Cashfree), which take payments on their own pages and tell us whether a payment succeeded. For PayU or Cashfree we pass them the name, email address and mobile number you type at checkout.</li>
+        <li><b>Our AI provider (Anthropic)</b>, only when you use an AI feature. We send what that feature needs: the text you type, and, if you pick a channel for the coach, that channel’s last 28 days of views, watch time and subscriber change plus your saved keywords and their scores. To find moments for short clips we send the words and times in the captions file you choose; your video is never uploaded. For a thumbnail review we send a smaller copy of the picture you choose and the title you type; we do not keep the picture. If you ask AI to make a thumbnail picture, your description goes to Baalvion AI, our company’s AI service, which passes it to an image provider (fal.ai). We do not send revenue, your email address or your name. We use the provider’s API under terms that do not allow it to train its models on what we send.</li>
         <li><b>YouTube / Google</b>, which supply the data described above. This service uses YouTube API Services. Google’s handling of data is described in the <a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">Google Privacy Policy</a>, and use of YouTube API Services is subject to the <a href="https://www.youtube.com/t/terms" rel="noopener noreferrer" target="_blank">YouTube Terms of Service</a>.</li>
         <li><b>Authorities</b>, only where the law requires it.</li>
         <li><b>People with a share link you create.</b> A share link shows a reduced, read-only view (no email, money, deals, usage or plan). You can revoke it at any time.</li>

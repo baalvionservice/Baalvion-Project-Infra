@@ -2,21 +2,50 @@
 // Runs against a STAND-IN Anthropic and YouTube (nothing here calls either). Start the service with: ANTHROPIC_API_KEY=test-ai-key
 // RESEARCH_AI_API_URL=http://127.0.0.1:3996 YOUTUBE_API_KEY=test-key-123 YOUTUBE_API_BASE=http://127.0.0.1:3996 RESEARCH_DAILY_QUOTA=3000
 // RESEARCH_PUBLIC_DAILY_QUOTA=2000 RESEARCH_AI_MONTHLY_CREDITS=3 RESEARCH_AI_PRICE_IN=3 RESEARCH_AI_PRICE_OUT=15 (the same AI settings must be in this process).
+// The same stand-in plays Baalvion AI's developer API: RESEARCH_IMAGE_API_URL=http://127.0.0.1:3996 RESEARCH_IMAGE_API_KEY=test-image-key
+// RESEARCH_IMAGE_CREDITS=2 RESEARCH_IMAGE_COST_USD=0.006 RESEARCH_IMAGE_WAIT_MS=2500
 const http = require('http');
 const { token, call, expect, check, done } = require('./lib');
 
 const calls = [];
+const bought = [];
+const PICTURE = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(300, 9)]);
 const fake = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   let body = '';
   req.on('data', (c) => { body += c; });
   req.on('end', () => {
     const send = (code, data) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(data)); };
+    const reply = (data, code = 200) => send(code, { success: true, data });
+    if (url.pathname === '/api/v1/generations') {
+      const b = JSON.parse(body);
+      bought.push({ auth: req.headers.authorization, idem: req.headers['idempotency-key'], body: b });
+      if (b.prompt.includes('empty account')) return send(402, { success: false, error: { code: 'INSUFFICIENT_CREDITS' } });
+      if (b.prompt.includes('forbidden thing')) return send(400, { success: false, error: { code: 'CONTENT_NOT_ALLOWED' } });
+      const id = ['slow', 'broken', 'blocked', 'elsewhere', 'webpage'].find((w) => b.prompt.includes(w)) || 'fine';
+      return reply({ id, status: 'queued' }, 202);
+    }
+    const job = url.pathname.match(/^\/api\/v1\/generations\/(\w+)(\/cancel)?$/);
+    if (job) {
+      const [, id, cancel] = job;
+      if (cancel) { bought.push({ cancelled: id }); return reply({ id, status: 'canceled' }); }
+      if (id === 'slow') return reply({ id, status: 'running' });
+      if (id === 'broken') return reply({ id, status: 'failed', error: { code: 'PROVIDER_FAILED' } });
+      if (id === 'blocked') return reply({ id, status: 'failed', error: { code: 'CONTENT_BLOCKED' } });
+      const link = { fine: 'https://files.ai.example/v1/files/token123', elsewhere: 'http://169.254.169.254/latest', webpage: 'https://files.ai.example/v1/files/page' }[id];
+      return reply({ id, status: 'succeeded', outputs: [{ url: link }] });
+    }
+    if (url.pathname === '/v1/files/token123') { res.writeHead(200, { 'Content-Type': 'image/jpeg' }); return res.end(PICTURE); }
+    if (url.pathname === '/v1/files/page') { res.writeHead(200, { 'Content-Type': 'image/jpeg' }); return res.end('<html>not a picture</html>'); }
     if (url.pathname === '/v1/messages') {
       const b = JSON.parse(body);
-      calls.push({ key: req.headers['x-api-key'], version: req.headers['anthropic-version'], body: b });
-      const text = b.messages[0].content;
+      calls.push({ key: req.headers['x-api-key'], version: req.headers['anthropic-version'], beta: req.headers['anthropic-beta'], body: b });
+      const content = b.messages[0].content;
+      if (Array.isArray(content)) return send(200, { model: 'claude-test', stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify({ summary: 'Clear subject, small words.', text_on_picture: 'SAVE MORE', strengths: ['One clear subject'], problems: ['Words are small <b>on phones</b>'], suggestions: ['Use fewer, larger words'] }) }], usage: { input_tokens: 1600, output_tokens: 300 } });
+      const text = content;
+      if (text.startsWith('The video is')) return send(200, { model: 'claude-test', content: [{ type: 'text', text: JSON.stringify({ moments: [{ start: 10, end: 40, title: 'The <b>big</b> mistake', why: 'A complete thought.' }, { start: 12, end: 38, title: 'Same again', why: 'x' }, { start: 100, end: 900, title: 'Too long', why: 'x' }, { start: -5, end: 20, title: 'Before the start', why: 'x' }, { start: 60, end: 62, title: 'Too short', why: 'x' }, { start: 270, end: 999, title: 'Ending', why: 'Wraps up.' }] }) }], usage: { input_tokens: 900, output_tokens: 100 } });
       if (text.includes('fail')) return send(500, {});
+      if (text.includes('declineme')) return send(200, { model: 'm', stop_reason: 'refusal', content: [], usage: { input_tokens: 10, output_tokens: 0 } });
       if (text.includes('garbage')) return send(200, { model: 'm', content: [{ type: 'text', text: 'Sorry, I cannot do that.' }], usage: { input_tokens: 10, output_tokens: 5 } });
       const out = text.includes('My question') ? 'Your views fell over the last two weeks, from the numbers you shared. More data is needed about your upload dates.'
         : JSON.stringify({ titles: ['Stop overspending in 5 steps', 'The money habit that fixed my budget', 'Why you overspend and how to stop', 'A calmer way to budget', 'Budget without willpower'], description: 'A clear plan to stop overspending.', tags: ['budget', 'saving <b>money</b>', 'personal finance'] });
@@ -48,6 +77,7 @@ const fake = http.createServer((req, res) => {
   check('the credits are exact: 2,100 tokens at 1,000 a credit is 3', t.credits_charged === 3 && t.credits_remaining === 0);
   const sent = calls.at(-1);
   check('the request carries the key, the version and the model', sent.key === 'test-ai-key' && sent.version === '2023-06-01' && sent.body.model === 'claude-sonnet-5-5');
+  check('with room for the reasoning, low effort, and a retry on another model if declined', sent.body.max_tokens === 4000 && sent.body.output_config.effort === 'low' && sent.body.fallbacks === 'default' && sent.beta === 'server-side-fallback-2026-07-01');
   check('the prompt tells the AI to use only the data, and carries the real search data', /ONLY the data/.test(sent.body.system) && sent.body.messages[0].content.includes('Video a1') && sent.body.messages[0].content.includes('stop overspending'));
   const row = await db.MediaResearchAiUsage.findOne({ where: { user_id: 'anna', feature: 'titles' } });
   check('the call is in the ledger with tokens, cost and credits', row.input_tokens === 1500 && row.output_tokens === 600 && Number(row.cost_usd) === 0.0135 && row.credits === 3 && row.ok === true);
@@ -60,8 +90,10 @@ const fake = http.createServer((req, res) => {
   // Failures are never charged.
   expect('the AI service failing', await call(ben, 'POST', `${base}/ai/titles`, { ...ask, q: 'fail now' }), 502);
   expect('an unusable answer', await call(ben, 'POST', `${base}/ai/titles`, { ...ask, q: 'garbage in' }), 502);
+  const declined = await call(ben, 'POST', `${base}/ai/titles`, { ...ask, q: 'declineme please' });
+  check('a declined request says so', declined.status === 422 && declined.error.code === 'DECLINED');
   const benRows = await db.MediaResearchAiUsage.findAll({ where: { user_id: 'ben' }, raw: true });
-  check('both are recorded and neither is charged', benRows.length === 2 && benRows.every((r) => r.ok === false && r.credits === 0));
+  check('all three are recorded and none is charged', benRows.length === 3 && benRows.every((r) => r.ok === false && r.credits === 0));
   check('so ben still has all his credits', expect('ben usage', await call(ben, 'GET', `${base}/ai/usage`), 200).remaining === 3);
 
   // Requests sent at the same moment cannot all spend the same balance.
@@ -93,6 +125,73 @@ const fake = http.createServer((req, res) => {
   check('the prompt carries the real daily numbers and the question, and forbids promises', asked.messages[0].content.includes('Dora Channel') && asked.messages[0].content.includes('"views":1000') && asked.messages[0].content.includes('Why are my views dropping?') && /Never promise/.test(asked.system));
   expect('the coach cannot read another user\'s channel', await call(ben, 'POST', `${base}/ai/coach`, { question: 'Why are my views dropping?', channel_id: conn.id }), 404);
   expect('a question that is too short', await call(dora, 'POST', `${base}/ai/coach`, { question: 'hi' }), 400);
+
+  // Thumbnail review: the picture itself reaches the AI, nothing is kept, and a file that is not a picture is refused before any money is spent.
+  const finn = token('finn');
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200, 7)]).toString('base64');
+  const before = calls.length;
+  expect('no sign-in for thumbnails', await call(null, 'POST', `${base}/ai/thumbnail`, { media_type: 'image/jpeg', image: jpeg }), 401);
+  expect('a file that is not what it says', await call(finn, 'POST', `${base}/ai/thumbnail`, { media_type: 'image/png', image: jpeg }), 400);
+  expect('a kind we do not take', await call(finn, 'POST', `${base}/ai/thumbnail`, { media_type: 'image/svg+xml', image: jpeg }), 400);
+  expect('a picture that is too big', await call(finn, 'POST', `${base}/ai/thumbnail`, { media_type: 'image/jpeg', image: 'A'.repeat(900_004) }), 400);
+  check('none of those reached the AI', calls.length === before);
+  const review = expect('thumbnail review', await call(finn, 'POST', `${base}/ai/thumbnail`, { title: 'Stop overspending', media_type: 'image/jpeg', image: jpeg }), 200);
+  const shown = calls.at(-1).body;
+  check('the picture and the title are what was sent', shown.messages[0].content[0].type === 'image' && shown.messages[0].content[0].source.data === jpeg && shown.messages[0].content[1].text.includes('Stop overspending') && /Never predict clicks/.test(shown.system));
+  check('a clean review comes back with its credits', review.suggestions.length === 1 && review.problems.every((x) => !/[<>]/.test(x)) && review.credits_charged === 2 && /not a promise/.test(review.based_on));
+  const kept = await db.MediaResearchAiUsage.findAll({ where: { user_id: 'finn' }, raw: true });
+  check('the ledger keeps the cost, not the picture', kept.length === 1 && kept[0].feature === 'thumbnail' && !JSON.stringify(kept).includes(jpeg.slice(0, 60)));
+
+  // Thumbnail backgrounds: bought through Baalvion AI, charged only when a real picture arrives.
+  const make = (who, prompt) => call(who, 'POST', `${base}/ai/thumbnail-image`, { prompt });
+  const gina = token('gina'); const hari = token('hari');
+  const pays = (user_id) => db.MediaResearchSubscription.upsert({ user_id, plan: 'creator', status: 'active', provider: 'razorpay', provider_ref: `sub_${user_id}`, current_period_end: new Date(Date.now() + 86_400_000 * 20) });
+  // Pictures are for paying members: not the Free plan, and not free days.
+  const fern = token('fern'); const tara = token('tara');
+  await db.MediaResearchGrant.create({ user_id: 'tara', source: 'trial', ref: 'trial', days: 1, requested_days: 1, starts_at: new Date(Date.now() - 1000), ends_at: new Date(Date.now() + 86_400_000) });
+  for (const [who, label] of [[fern, 'the Free plan'], [tara, 'a free trial']]) {
+    const r = await make(who, 'a calm desk');
+    check(`${label} cannot order pictures, and is told why`, r.status === 403 && r.error.code === 'PLAN_REQUIRED' && /paid plans/.test(r.error.message));
+    check(`${label} is shown as not a member for pictures`, (await call(who, 'GET', `${base}/ai/usage`)).data.pictures.member === false);
+  }
+  await pays('gina'); await pays('hari');
+  expect('no sign-in for pictures', await make(null, 'a calm desk'), 401);
+  expect('unverified cannot make pictures', await make(carl, 'a calm desk'), 403);
+  expect('a description that is too short', await make(gina, 'ab'), 400);
+  check('none of those bought anything', bought.length === 0);
+  const ginaUsage = (await call(gina, 'GET', `${base}/ai/usage`)).data;
+  check('usage says pictures are on, what one costs, and that a payer may order', ginaUsage.pictures.credits === 2 && ginaUsage.pictures.member === true);
+  // Hari has 3 credits left this month.
+  await db.MediaResearchAiUsage.create({ user_id: 'hari', feature: 'titles', model: 'x', ok: true, credits: ginaUsage.monthly_credits - 3 });
+  for (const [words, status, code] of [['an empty account', 503, 'UNAVAILABLE'], ['a forbidden thing', 422, 'DECLINED'], ['a blocked scene', 422, 'DECLINED'], ['a broken scene', 502, 'BAD_GATEWAY'], ['an elsewhere scene', 502, 'BAD_GATEWAY'], ['a webpage scene', 502, 'BAD_GATEWAY'], ['a slow scene', 504, 'TIMEOUT']]) {
+    const r = await make(gina, words);
+    check(`${words} is refused plainly (${status})`, r.status === status && r.error.code === code && /Nothing was charged|not allowed|not available/.test(r.error.message));
+  }
+  check('the slow one was cancelled', bought.some((x) => x.cancelled === 'slow'));
+  const ginaRows = await db.MediaResearchAiUsage.findAll({ where: { user_id: 'gina' }, raw: true });
+  check('and none of them is charged', ginaRows.length === 7 && ginaRows.every((r) => !r.ok && r.credits === 0));
+  const made = expect('a picture', await make(hari, 'a calm desk with a piggy bank'), 200);
+  const order = bought.filter((x) => x.body).at(-1);
+  check('the order carries our key, a repeat guard, 16:9 and a no-words instruction', order.auth === 'Bearer test-image-key' && /^research-picture-/.test(order.idem) && order.body.model === 'flux-schnell' && order.body.parameters.aspect_ratio === '16:9' && /piggy bank/.test(order.body.prompt) && /No words/.test(order.body.prompt));
+  check('the real picture bytes come back with their kind and cost', made.media_type === 'image/jpeg' && Buffer.from(made.image, 'base64').equals(PICTURE) && made.credits_charged === 2 && made.credits_remaining === 1);
+  const hariRow = await db.MediaResearchAiUsage.findOne({ where: { user_id: 'hari', feature: 'thumbnail-image' }, raw: true });
+  check('the ledger records it without the picture', hariRow.feature === 'thumbnail-image' && hariRow.model === 'flux-schnell' && hariRow.credits === 2 && Number(hariRow.cost_usd) === 0.006);
+  const short = await make(hari, 'another calm desk');
+  check('too few credits left is said plainly and nothing is bought', short.status === 403 && /needs 2 AI credits and you have 1/.test(short.error.message) && bought.filter((x) => x.body).at(-1) === order);
+
+  // Short clips: only the caption words travel, and only moments that really fit the video come back.
+  const iris = token('iris');
+  const cues = [{ s: 0, e: 5, t: 'Welcome back' }, { s: 10, e: 20, t: 'The big mistake people make' }, { s: 270, e: 290, t: 'So that is it' }];
+  const moments = (who, body) => call(who, 'POST', `${base}/ai/clips`, body);
+  expect('no sign-in for clips', await moments(null, { duration: 300, cues }), 401);
+  expect('too few captions', await moments(iris, { duration: 300, cues: cues.slice(0, 1) }), 400);
+  expect('markup in captions', await moments(iris, { duration: 300, cues: [...cues, { s: 1, e: 2, t: '<script>' }] }), 400);
+  expect('a video file cannot be sent', await moments(iris, { duration: 300, cues, video: 'AAAA' }), 400);
+  expect('too much text', await moments(iris, { duration: 300, cues: Array.from({ length: 250 }, (_, i) => ({ s: i, e: i + 1, t: 'x'.repeat(300) })) }), 400);
+  const found = expect('moments', await moments(iris, { duration: 300, cues }), 200);
+  check('impossible and repeated moments are dropped, the rest are clean and inside the video', found.moments.length === 2 && found.moments[0].title === 'The bbig/b mistake' && found.moments[1].start === 270 && found.moments[1].end === 300);
+  const read = calls.at(-1).body;
+  check('the AI gets the timed words and is told not to promise anything', read.messages[0].content.includes('[10-20] The big mistake people make') && /Never predict views/.test(read.system) && found.credits_charged === 1);
 
   // Deleting a person's research data deletes their AI history too.
   expect('erase', await call(anna, 'POST', `${base}/erase`, {}), 200);

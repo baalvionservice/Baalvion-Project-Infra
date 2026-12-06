@@ -27,13 +27,15 @@ const fetcher = async (url) => {
   await db.MediaResearchNiche.create({ phrase: 'job phrase', added_by: 'test' });
   const now = Date.now();
 
-  // With a small allowance the reserve is kept: the channel is checked, the phrase scan (about 105 units) is not.
+  // With a small allowance the reserve is kept: the channel is checked, the phrase scan (which needs a search) is not.
   process.env.RESEARCH_DAILY_QUOTA = '600';
+  process.env.RESEARCH_DAILY_SEARCHES = '5'; // all of them are held back for work done by hand
   const small = await runOnce({ now, fetcher });
   check('channel checked first', small.checked === 1);
   check('the reserve is kept, so no scan', small.scanned === 0);
 
   process.env.RESEARCH_DAILY_QUOTA = '8000';
+  process.env.RESEARCH_DAILY_SEARCHES = '100';
   const full = await runOnce({ now, fetcher });
   check('fresh channel is not checked again', full.checked === 0);
   check('the phrase is scanned', full.scanned === 1);

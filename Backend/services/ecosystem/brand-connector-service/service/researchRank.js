@@ -1,5 +1,5 @@
 'use strict';
-// Rank tracking: where a video or channel appears in YouTube search for a keyword. One search (100 units) answers every person tracking the
+// Rank tracking: where a video or channel appears in YouTube search for a keyword. One search answers every person tracking the
 // same keyword, region and language, so the cost grows with the number of distinct keywords, not people. Position is 1..50, or null when the
 // target was not in the first 50 results. Nothing here is search volume or traffic: it is the order YouTube returned at the moment of the check.
 const db = require('../models');
@@ -38,7 +38,7 @@ const parseVideoId = (input) => {
     return /^[\w-]{11}$/.test(id ?? '') ? id : null;
 };
 
-/** Runs one search and writes today's position for each track that shares it. Costs 100 units. */
+/** Runs one search and writes today's position for each track that shares it. Costs one search. */
 const checkKey = async (api, tracks, now = Date.now()) => {
     const { q, region, language } = tracks[0];
     const found = (await api('search', { part: 'snippet', type: 'video', q, maxResults: String(RESULTS), relevanceLanguage: language, regionCode: region })).items ?? [];
@@ -76,7 +76,8 @@ const runDue = async ({ api, now = Date.now(), spare }) => {
     }
     let searches = 0;
     for (const group of groups.values()) {
-        if ((await spare()) < research.SEARCH_UNITS + 5) break;
+        const free = await spare();
+        if (free.searches < 1 || free.units < 5) break;
         try { await checkKey(api, group, now); searches += 1; } catch (err) {
             console.error('[BaalvionMedia] rank job:', group[0].q, err.message);
             if (err.code === 'QUOTA') break;

@@ -1,10 +1,11 @@
 {
-  "generatedAt": "2026-11-29T10:28:21.418Z",
+  "generatedAt": "2026-12-03T20:26:28.675Z",
   "services": [
     "about-service",
     "account-service",
     "admin-service",
     "agent-service",
+    "ai-sales-service",
     "ai-service",
     "aml-service",
     "audit-service",
@@ -86,6 +87,9 @@
       "auth-service"
     ],
     "agent-service": [
+      "auth-service"
+    ],
+    "ai-sales-service": [
       "auth-service"
     ],
     "ai-service": [
@@ -349,6 +353,17 @@
       "datastores": [
         "postgres",
         "redis"
+      ]
+    },
+    "ai-sales-service": {
+      "deployment": "not-deployed",
+      "port": 3120,
+      "healthPath": "/health",
+      "tier": "tier-2",
+      "domain": "ecosystem",
+      "lifecycle": "experimental",
+      "datastores": [
+        "postgres"
       ]
     },
     "ai-service": {

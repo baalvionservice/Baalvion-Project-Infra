@@ -28,7 +28,7 @@ Prepared 2026-12-02. **How the sources were read:** the text below was gathered 
 | 8 | **Terms:** users must agree to the YouTube Terms of Service. | Done: terms page links https://www.youtube.com/t/terms. |
 | 9 | Do not split work across projects or create several apps to get around quota. | We use one project. Keep it that way. |
 | 10 | Quota above the default needs a **compliance audit** via the Audit and Quota Extension Form; extra quota may be used only for the approved use case. | Not started. See section 5. |
-| 11 | From **1 June 2026**, calls to `search.list` and `videos.insert` are charged to their own quota buckets (per the audits page and revision history excerpts). | **Ambiguity.** Our budgeter (`service/research.js spend`) treats search as 100 units from one pool. Read the Quotas page in Cloud Console for the real bucket and its default size, then update `RESEARCH_DAILY_QUOTA` accounting to match. |
+| 11 | From **1 June 2026**, calls to `search.list` and `videos.insert` are charged to their own quota buckets (per the audits page and revision history excerpts). Done in code (see 5a): searches are counted in their own daily allowance. Confirm the project's real numbers on the Quotas page in Cloud Console. |
 
 ## 3. What changed in the product because of this
 
@@ -39,7 +39,7 @@ Prepared 2026-12-02. **How the sources were read:** the text below was gathered 
 
 ## 4. Quota model (from the code)
 
-Units per call: `search.list` 100 (`SEARCH_UNITS`), every other call 1 (`service/research.js`). Defaults: `RESEARCH_DAILY_QUOTA` 8,000 and `RESEARCH_PUBLIC_DAILY_QUOTA` 3,000, against Google's default 10,000 a day.
+Two separate daily allowances (`service/research.js`): each `search.list` call is one search (`RESEARCH_DAILY_SEARCHES`, default 100; public share `RESEARCH_PUBLIC_DAILY_SEARCHES`, default 60), and every other call is 1 unit (`RESEARCH_DAILY_QUOTA`, default 8,000; public share `RESEARCH_PUBLIC_DAILY_QUOTA`, default 3,000; Google gives 10,000). **The table and formula below were worked out under the old model of 100 units per search; divide a search figure by 100 to get searches.**
 
 | Feature | Calls | Units | Shared between users? |
 |---|---|---|---|
@@ -83,6 +83,28 @@ The form covers organisation identity and contacts, business model and per-proje
 | Quota requested, other endpoints | At 1,000 registered users, non-search calls (snapshots, the videos and channels calls inside an explorer check) are about 6,100 units a day. Take final figures from the staging run. |
 | Quota requested, `search.list` (separate line) | At 1,000 users before levers: rank tracking about 105,000, explorer searches about 30,000, staff scans about 1,700, so roughly 137,000 units a day. Show the levers in section 4 that reduce it. |
 | Evidence | Screencast of the product using the API, address bar visible, 720p or better. **Owner records** (see `OWNER_ACTIONS.md`). |
+
+### 5a. Paste-ready answers (global launch, prepared 2026-12-04)
+
+**Checked 2026-12-04** on https://developers.google.com/youtube/v3/determine_quota_cost: a project gets 100 `search.list` calls and 100 `videos.insert` calls a day in their own buckets, plus 10,000 units a day for all other methods. This settles the ambiguity in rule 11. Our budgeter counts the two separately. **When Google grants more, raise `RESEARCH_DAILY_SEARCHES` (and the public share) to the granted number, not before.**
+
+**What does your API client do?**
+> Baalvion Research (https://research.baalvion.com) is a web application for YouTube creators, offered worldwide. A creator types a keyword and picks a country, and sees how the current top results perform (views, channel sizes, titles and tags), what is trending, and which public channels they choose to follow. Signed-in creators can save keywords, follow rank positions and, if they connect their own channel through Google sign-in, see that channel's own analytics. Scores and estimates are calculated by us and labelled as our estimates.
+
+**How do you use YouTube API Services?**
+> search.list finds the current results for a keyword. videos.list and channels.list read public statistics for those results. channels.list and playlistItems.list take a daily snapshot of public channels a user follows. videos.list lists trending videos. For a creator's own connected channel, with their consent, we read analytics through the YouTube Analytics API. Results are cached and shared between users so the same question is not asked twice.
+
+**Why do you need more quota?**
+> The default allows 100 searches a day for all users together. Each fresh keyword check and each followed keyword in daily rank tracking needs one search. We estimate about 1,400 search.list calls a day at 1,000 registered users: about 1,050 for rank tracking, 300 for new keyword checks and fewer than 20 for scheduled research. We already reuse cached results, share one search between users who follow the same keyword, limit searches per visitor and per plan, and stop before the daily limit.
+
+**Quota requested**
+- `search.list`: **1,500 calls a day** (sized for 1,000 registered users).
+- All other methods: about 6,100 units a day at that size, which the default 10,000 covers. Ask for 20,000 only if the form asks for headroom.
+
+**Data handling**
+> YouTube data is refreshed or deleted within 30 days by an automatic job. Users can disconnect their channel at any time; we revoke access and delete its data straight away. Our privacy policy links the Google Privacy Policy and our terms link the YouTube Terms of Service. We use one Google Cloud project.
+
+The estimates rest on the assumptions in section 4, which are not measured. Say so if asked, and replace them with real figures when you have them. Confirm `RESEARCH_AUTO=true` in production before saying the 30-day job runs automatically. Do not claim anything the screencast cannot show.
 
 ## 6. What only the owner can do
 

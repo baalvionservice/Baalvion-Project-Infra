@@ -24,6 +24,7 @@ router.get('/connect/google/callback', limited(20, 'Too many attempts, try again
 // Razorpay confirms subscriptions here. The signature on the raw body is the only proof, so there is no sign-in.
 // What can be bought and in which currencies: public, so the pricing page can show it before sign-in.
 router.get('/plans', limited(60, 'Too many requests, try again in a minute'), require('../controller/mediaResearchBillingController').offers);
+router.get('/region', limited(60, 'Too many requests, try again in a minute'), require('../controller/mediaResearchBillingController').region);
 // The extension swaps a short code for its device token. Strictly limited: codes are single-use and expire, and guesses are throttled.
 router.get('/shared/:token', limited(30, 'Too many requests, try again in a minute'), require('../controller/mediaResearchShareController').view);
 router.post('/extension/redeem', limited(8, 'Too many attempts, try again in a minute'), require('../controller/mediaResearchExtensionController').redeem);

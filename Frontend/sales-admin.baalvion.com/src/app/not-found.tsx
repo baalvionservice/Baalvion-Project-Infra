@@ -1,0 +1,11 @@
+import Link from 'next/link';
+
+export default function NotFound() {
+  return (
+    <main className="mx-auto max-w-lg px-5 py-24">
+      <h1 className="text-[30px]">Page not found</h1>
+      <p className="mt-3 text-muted">The address may be mistyped, or the page has moved.</p>
+      <p className="mt-6"><Link href="/" className="link">Go to today</Link></p>
+    </main>
+  );
+}
