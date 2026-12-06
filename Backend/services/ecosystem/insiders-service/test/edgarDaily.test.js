@@ -53,15 +53,17 @@ test('a document SEC keeps failing is skipped and reported; the rest of the day 
     const realFetch = globalThis.fetch;
     globalThis.fetch = async (url) => {
         seen.push(url);
+        if (url.endsWith('/index.json')) return new Response(JSON.stringify({ directory: { item: [{ name: 'form.20261204.idx' }] } }), { status: 200 });
         if (url.endsWith('form.20261204.idx')) return new Response(idx, { status: 200 });
-        if (url.endsWith('.idx')) return new Response('', { status: 404 });
+        if (url.endsWith('.idx')) return new Response('', { status: 403 });   // SEC: a missing day is a 403
         if (url.includes('/2045935/')) return new Response('bad gateway', { status: 502 });
         return new Response(doc, { status: 200 });
     };
     const lines = [];
     try {
-        const t = await buildRecent(1, { now: new Date('2026-12-05T06:30:00Z'), log: (l) => lines.push(l), backoffMs: 1, pauseMs: 0 });
+        const t = await buildRecent(2, { now: new Date('2026-12-05T06:30:00Z'), log: (l) => lines.push(l), backoffMs: 1, pauseMs: 0 });
         assert.equal(t.ISSUERS.length, 3);                       // 4 listed, 1 skipped
+        assert.equal(seen.filter((u) => u.endsWith('.idx')).length, 1);   // the unlisted day is never requested
         assert.equal(seen.filter((u) => u.includes('/2045935/')).length, 5);   // retried 5 times first
         assert.match(lines.join('\n'), /skipped 0001239944-26-000093: 502/);
         assert.match(lines.at(-1), /4 Form D filings listed .* 3 read, 0 without a readable document, 1 failed to download/);
