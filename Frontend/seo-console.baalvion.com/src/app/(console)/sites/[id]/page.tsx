@@ -4,6 +4,7 @@ import { cx } from '@baalvion/design';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionPlan } from '@/components/actionPlan';
+import { Graph } from '@/components/siteGraph';
 import { DataTable } from '@/components/dataTable';
 import { Loading } from '@/components/gate';
 import { IssueList } from '@/components/issueList';
@@ -20,7 +21,7 @@ import { date } from '@/lib/text';
 import type { Audit, Overview, Site } from '@/lib/types';
 import { useAction, useLoad } from '@/lib/useLoad';
 
-const TABS = { overview: 'Overview', plan: 'Action plan', issues: 'Issues', keywords: 'Keywords', backlinks: 'Backlinks', competitors: 'Competitors', pages: 'Pages', links: 'Link ideas', audits: 'Audits', search: 'Search', traffic: 'Traffic', speed: 'Speed', settings: 'Settings' } as const;
+const TABS = { overview: 'Overview', plan: 'Action plan', issues: 'Issues', keywords: 'Keywords', backlinks: 'Backlinks', competitors: 'Competitors', pages: 'Pages', links: 'Link ideas', graph: 'Site map', audits: 'Audits', search: 'Search', traffic: 'Traffic', speed: 'Speed', settings: 'Settings' } as const;
 type Tab = keyof typeof TABS;
 
 export default function SitePage() {
@@ -89,6 +90,7 @@ export default function SitePage() {
               rows={(overview.data?.pages?.items ?? []).map((p) => [p.url, p.status, p.title, p.word_count, p.inlinks, p.outlinks, p.depth, p.images_missing_alt])} />
           </Panel>
         )}
+        {tab === 'graph' && (overview.data?.pages?.graph ? <Graph graph={overview.data.pages.graph} /> : <div className="panel"><Empty>Run an audit to draw the map of this website.</Empty></div>)}
         {tab === 'links' && (
           <Panel title="Pages that could link to each other" note="A page few others link to, and a page that already mentions its subject. Add a link only where it helps the reader.">
             {!overview.data?.pages?.linkIdeas ? <Empty>Run an audit to get suggestions.</Empty>

@@ -93,7 +93,7 @@ export interface Overview {
   site: Site;
   history: { finishedAt: string; score: number | null; counts: Record<Severity, number> | null; pagesChecked: number; found: number; resolved: number; complete: boolean }[];
   groups: Group[];
-  pages: { items: PageRow[]; statusCounts: Record<string, number>; linkIdeas?: { source: string; target: string; phrase: string; inlinks: number }[] } | null;
+  pages: { items: PageRow[]; statusCounts: Record<string, number>; linkIdeas?: { source: string; target: string; phrase: string; inlinks: number }[]; graph?: SiteGraph | null } | null;
 }
 
 export interface Keyword {
@@ -179,3 +179,10 @@ export interface PlanAction {
   impact: { scoreBefore: number | null; scoreAfter: number | null; waitedDays: number; search: { clicksBefore: number; clicksAfter: number; impressionsBefore: number; impressionsAfter: number; days: number } | null } | null;
 }
 export interface Plan { proposals: PlanItem[]; actions: PlanAction[]; connected: boolean }
+
+export interface SiteGraph {
+  nodes: { url: string; title: string; depth: number | null; words: number | null; in: number; out: number; group: number }[];
+  edges: [number, number][];
+  groups: { id: number; topic: string | null; pages: number; links: number; hubs: string[] }[];
+  insights: { pages: number; links: number; groups: number; mostLinked: { url: string; in: number }[]; weaklyLinked: { url: string; in: number }[]; deep: { url: string; depth: number | null }[]; loosely: number[] };
+}

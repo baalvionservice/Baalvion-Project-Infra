@@ -79,7 +79,7 @@ async function record(audit, result) {
         await db.query(
             `INSERT INTO snapshots (site_id, kind, data) VALUES ($1, 'pages', $2)
              ON CONFLICT (site_id, kind) DO UPDATE SET data = EXCLUDED.data, fetched_at = now()`,
-            [audit.siteId, JSON.stringify({ items: result.pages || [], statusCounts: result.statusCounts || {}, linkIdeas: result.linkIdeas || [] })],
+            [audit.siteId, JSON.stringify({ items: result.pages || [], statusCounts: result.statusCounts || {}, linkIdeas: result.linkIdeas || [], graph: result.graph || null })],
         );
         // An approved fix the audit no longer finds is marked confirmed.
         await actions.confirm(db, audit, health, result.linkIdeas || []);

@@ -23,7 +23,7 @@ Named "Action plan" rather than "Autopilot" because nothing runs by itself.
 
 | Idea | State |
 |---|---|
-| Website Intelligence Graph (pages, topics, entities, links as one live model) | Not built. Link ideas are its first small piece |
+| Website Intelligence Graph (pages, topics, entities, links as one live model) | Built in a first form: pages, internal links and topic groups from each audit, drawn as a map with insights. Entities and competitors are not in it yet |
 | AI Search Visibility Intelligence | Partly: crawler access and answer checklist. Mentions and citations in AI answers wait on AI keys (features 10 to 13) |
 | Autonomous SEO Agent | Not built. The action plan is the safe part of it |
 | SEO Opportunity Prediction | Not built, and not promised: it needs real history and search demand data (DataForSEO, Search Console). The plan ranks, it does not predict |

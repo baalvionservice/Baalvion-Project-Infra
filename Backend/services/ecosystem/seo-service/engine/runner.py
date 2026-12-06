@@ -16,6 +16,7 @@ sys.path.insert(0, HERE)
 
 import crawl_site  # noqa: E402
 import fetch_page as fetching  # noqa: E402
+import graph  # noqa: E402
 import linkideas  # noqa: E402
 import page_checks  # noqa: E402
 from parse_html import parse_html  # noqa: E402
@@ -117,7 +118,7 @@ def audit(start_url, max_pages):
     findings.extend(site_findings(crawl["summary"]))
     return {"startUrl": meta["start_url"], "blockedReason": meta["crawl_blocked_reason"],
             "complete": meta["crawl_complete"], "checkedUrls": checked, "unchecked": unchecked,
-            "findings": findings, "statusCounts": crawl["summary"]["status_counts"], "linkIdeas": linkideas.suggest(material),
+            "findings": findings, "statusCounts": crawl["summary"]["status_counts"], "linkIdeas": linkideas.suggest(material), "graph": graph.build(material, known),
             "pages": [{key: page.get(key) for key in PAGE_FIELDS} for page in crawl["pages"] if not is_edge_address(page["url"])]}
 
 
