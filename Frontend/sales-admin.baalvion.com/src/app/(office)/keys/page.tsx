@@ -21,6 +21,7 @@ interface Group {
   id: string;
   label: string;
   test: boolean;
+  restart: boolean;
   fields: Setting[];
 }
 
@@ -96,7 +97,7 @@ function GroupForm({ group, onSaved }: { group: Group; onSaved: () => Promise<vo
   };
 
   return (
-    <Panel title={group.label}>
+    <Panel title={group.label} note={group.restart ? 'Read when the service starts. After saving, ask for the service to be restarted.' : undefined}>
       <form key={group.fields.map((f) => `${f.from}:${f.value ?? f.ends ?? ''}`).join('|')} onSubmit={save} aria-label={group.label} className="space-y-4 p-5">
         {group.fields.map((field) => <Row key={field.name} field={field} busy={busy} onRemove={() => void put({ [field.name]: null })} />)}
         {error && <Notice tone="error">{error}</Notice>}

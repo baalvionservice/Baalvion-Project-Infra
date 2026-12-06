@@ -37,7 +37,7 @@ const GROUPS = [
         ],
     },
     {
-        id: 'email', label: 'Email (Amazon SES)',
+        id: 'email', label: 'Email (Amazon SES)', restart: true,
         fields: [
             { name: 'ALERT_EMAILS_ENABLED', label: 'Emails about urgent messages', kind: 'switch' },
             { name: 'AWS_ACCESS_KEY_ID', label: 'Access key ID', kind: 'secret' },

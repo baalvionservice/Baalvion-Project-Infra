@@ -2,7 +2,7 @@
 const express = require('express');
 const { z } = require('zod');
 const config = require('../config/appConfig');
-const { inRole, UUID } = require('../middleware/auth');
+const { inRole, requireOperator, UUID } = require('../middleware/auth');
 const campaigns = require('../service/campaigns');
 const { smallBody, parse, handle, uuidParam, me } = require('./http');
 
@@ -23,6 +23,7 @@ const managers = inRole('owner', 'manager');
 const base = '/workspaces/:workspaceId/campaigns';
 router.param('campaignId', uuidParam('Campaign'));
 
+router.get('/platform/campaigns', requireOperator, handle(() => campaigns.overview()));
 router.get(base, managers, handle((req) => campaigns.list(req.workspace)));
 router.post(base, managers, express.json({ limit: config.limits.importMaxBytes * 2 }),
     handle((req) => campaigns.create(req.workspace, me(req), parse(create, req.body)), 201));
