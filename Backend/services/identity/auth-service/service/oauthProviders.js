@@ -8,7 +8,7 @@
 
 const crypto = require('crypto');
 
-const SUPPORTED = ['google', 'facebook', 'github', 'discord'];
+const SUPPORTED = ['google', 'facebook', 'github', 'discord', 'apple'];
 const isSupportedProvider = (provider) => SUPPORTED.includes(provider);
 
 const ENDPOINTS = {
@@ -37,9 +37,17 @@ const ENDPOINTS = {
     userInfo: 'https://discord.com/api/users/@me',
     scope: 'identify email',
   },
+  // Apple has no userInfo call: the person's details arrive in the signed id_token.
+  apple: {
+    authorize: 'https://appleid.apple.com/auth/authorize',
+    token: 'https://appleid.apple.com/auth/token',
+    keys: 'https://appleid.apple.com/auth/keys',
+    issuer: 'https://appleid.apple.com',
+    scope: 'name email',
+  },
 };
 
-function buildAuthorizeUrl(provider, { clientId, redirectUri, state, codeChallenge } = {}) {
+function buildAuthorizeUrl(provider, { clientId, redirectUri, state, codeChallenge, nonce } = {}) {
   const ep = ENDPOINTS[provider];
   if (!ep) throw new Error(`unsupported provider: ${provider}`);
 
@@ -69,7 +77,55 @@ function buildAuthorizeUrl(provider, { clientId, redirectUri, state, codeChallen
   if (provider === 'discord') {
     url.searchParams.set('prompt', 'consent');
   }
+  if (provider === 'apple') {
+    // Apple only releases name + email by POSTing them back to us (form_post). It ignores PKCE.
+    url.searchParams.set('response_mode', 'form_post');
+    if (nonce) url.searchParams.set('nonce', nonce);
+    // Apple wants the scope space as %20, not +.
+    return url.toString().split('+').join('%20');
+  }
   return url.toString();
+}
+
+// ── Sign in with Apple ──
+// The "client secret" is a short-lived ES256 token we sign ourselves with the .p8 key from Apple.
+// Node's crypto only, so no extra package is needed.
+// A .p8 can arrive with real line breaks, with "\n" typed in (env files), or flattened onto one line (a one-line form box).
+// All three become the same standard PEM.
+function pemOf(key) {
+  const text = String(key || '').split('\\n').join('\n').trim();
+  const body = text.split('-----BEGIN PRIVATE KEY-----').join('').split('-----END PRIVATE KEY-----').join('').split(/\s+/).join('');
+  if (!body) return '';
+  return `-----BEGIN PRIVATE KEY-----\n${body.match(/.{1,64}/g).join('\n')}\n-----END PRIVATE KEY-----\n`;
+}
+
+function makeAppleClientSecret({ teamId, keyId, clientId, privateKey, now = Math.floor(Date.now() / 1000), ttlSeconds = 300 } = {}) {
+  if (!teamId || !keyId || !clientId || !privateKey) throw new Error('apple client secret needs teamId, keyId, clientId and privateKey');
+  const header = { alg: 'ES256', kid: keyId, typ: 'JWT' };
+  const claims = { iss: teamId, iat: now, exp: now + ttlSeconds, aud: 'https://appleid.apple.com', sub: clientId };
+  const part = (o) => b64url(Buffer.from(JSON.stringify(o), 'utf8'));
+  const input = `${part(header)}.${part(claims)}`;
+  // ieee-p1363 = the raw r||s signature JWT needs (not DER).
+  const signature = crypto.sign('sha256', Buffer.from(input), { key: pemOf(privateKey), dsaEncoding: 'ieee-p1363' });
+  return `${input}.${b64url(signature)}`;
+}
+
+/** Checks an Apple id_token against Apple's published keys. `jwks` is Apple's { keys: [...] }. Returns the claims or throws. */
+function verifyAppleIdToken(idToken, { jwks, clientId, nonce, now = Math.floor(Date.now() / 1000) } = {}) {
+  const parts = String(idToken || '').split('.');
+  if (parts.length !== 3) throw new Error('malformed id_token');
+  const header = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
+  const claims = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+  if (header.alg !== 'RS256') throw new Error('unexpected id_token algorithm');
+  const jwk = ((jwks && jwks.keys) || []).find((k) => k.kid === header.kid && k.kty === 'RSA');
+  if (!jwk) throw new Error('id_token key not found');
+  const ok = crypto.verify('RSA-SHA256', Buffer.from(`${parts[0]}.${parts[1]}`), crypto.createPublicKey({ key: jwk, format: 'jwk' }), Buffer.from(parts[2], 'base64url'));
+  if (!ok) throw new Error('id_token signature invalid');
+  if (claims.iss !== ENDPOINTS.apple.issuer) throw new Error('id_token issuer invalid');
+  if (claims.aud !== clientId) throw new Error('id_token audience invalid');
+  if (!claims.exp || claims.exp < now) throw new Error('id_token expired');
+  if (nonce && claims.nonce !== nonce) throw new Error('id_token nonce mismatch');
+  return claims;
 }
 
 // ── PKCE (RFC 7636) — verifier stays server-side (tx cookie); never sent to provider. ──
@@ -149,6 +205,19 @@ function normalizeProfile(provider, raw = {}, emails = null) {
       emailVerified: raw.verified === true,
     };
   }
+  if (provider === 'apple') {
+    // `raw` = verified id_token claims. `emails` carries Apple's one-time `user` field ({ name: { firstName, lastName } }).
+    const n = (emails && emails.name) || {};
+    return {
+      provider,
+      providerUserId: raw.sub ? String(raw.sub) : '',
+      email: raw.email ? String(raw.email).toLowerCase() : '',
+      fullName: [n.firstName, n.lastName].filter(Boolean).join(' '),
+      avatarUrl: null,
+      // Apple sends this as a boolean or the string "true". A hidden-email relay address counts: Apple verified it.
+      emailVerified: raw.email_verified === true || raw.email_verified === 'true',
+    };
+  }
   throw new Error(`unsupported provider: ${provider}`);
 }
 
@@ -156,6 +225,9 @@ module.exports = {
   SUPPORTED,
   ENDPOINTS,
   isSupportedProvider,
+  makeAppleClientSecret,
+  verifyAppleIdToken,
+  pemOf,
   buildAuthorizeUrl,
   createPkce,
   challengeFromVerifier,

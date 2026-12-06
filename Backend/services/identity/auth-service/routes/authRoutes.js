@@ -66,6 +66,8 @@ const router = express.Router();
 router.get('/oauth-providers',           oauthCtrl.providers);
 router.get('/oauth/:provider/start',    oauthCtrl.start);
 router.get('/oauth/:provider/callback', oauthCtrl.callback);
+// Sign in with Apple returns by POST (response_mode=form_post). No CSRF header is possible there: the state nonce + tx cookie protect it.
+router.post('/oauth/:provider/callback', oauthCtrl.callback);
 
 router.post('/register',       registerLimiter,     ctrl.register);
 router.post('/login',          loginLimiter,        ctrl.login);

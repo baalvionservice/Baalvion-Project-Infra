@@ -176,6 +176,14 @@ module.exports = {
             clientId: process.env.FACEBOOK_OAUTH_CLIENT_ID || '',
             clientSecret: process.env.FACEBOOK_OAUTH_CLIENT_SECRET || '',
         },
+        // Sign in with Apple. clientId is the Services ID; the "secret" is made from the .p8 key.
+        // Normally these come from the admin panel per site; env is the shared fallback.
+        apple: {
+            clientId: process.env.APPLE_OAUTH_CLIENT_ID || '',
+            teamId: process.env.APPLE_OAUTH_TEAM_ID || '',
+            keyId: process.env.APPLE_OAUTH_KEY_ID || '',
+            privateKey: process.env.APPLE_OAUTH_PRIVATE_KEY || '',
+        },
         discord: {
             clientId: process.env.DISCORD_CLIENT_ID || '',
             clientSecret: process.env.DISCORD_CLIENT_SECRET || '',

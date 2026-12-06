@@ -207,6 +207,20 @@ export const PROVIDER_CATALOG: ProviderDef[] = [
     secretFields: [{ key: 'clientSecret', label: 'App Secret', placeholder: 'Facebook App Secret' }],
     websiteSlugs: OAUTH_WEBSITE_SLUGS,
   },
+  {
+    provider: 'apple-oauth',
+    category: 'oauth',
+    label: 'Sign in with Apple',
+    description: '"Continue with Apple" on this site\'s login page. One Apple Services ID + key can serve every Baalvion site: list each site\'s domain and return URL on the Services ID in the Apple Developer account.',
+    fields: [
+      { key: 'clientId', label: 'Services ID', placeholder: 'com.baalvion.web' },
+      { key: 'teamId', label: 'Team ID (10 characters)', placeholder: 'ABCDE12345' },
+      { key: 'keyId', label: 'Key ID (10 characters)', placeholder: 'FGHIJ67890' },
+      { key: 'redirectUri', label: 'Return URL (register this on the Services ID in Apple)', placeholder: 'https://<site>/auth-bff/oauth/apple/callback' },
+    ],
+    secretFields: [{ key: 'privateKey', label: 'Private key (contents of the .p8 file)', placeholder: '-----BEGIN PRIVATE KEY-----…' }],
+    websiteSlugs: OAUTH_WEBSITE_SLUGS,
+  },
 
   // ── Unified Analytics providers (category 'analytics') ──────────────────────
   // Field keys MUST match each connector's requiredCreds (Backend/services/knowledge/
