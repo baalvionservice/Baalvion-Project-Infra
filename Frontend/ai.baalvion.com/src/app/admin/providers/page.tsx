@@ -8,7 +8,7 @@ import { Table, Td, usd } from '@/components/admin/table';
 import { relativeTime } from '@/lib/format';
 import { Badge, Button, Dialog, ErrorState, Field, Input, LoadingState, Notice, PageHeader, Textarea, useToast } from '@/components/ui';
 
-interface Credential { name: string; label: string; required: boolean; env: string; source: 'console' | 'environment' | null; last4: string | null }
+interface Credential { name: string; label: string; required: boolean; env: string; source: 'central' | 'console' | 'environment' | null; last4: string | null }
 interface Provider {
   id: string; name: string; adapter: string | null; enabled: boolean; configured: boolean; priority: number; maxInflight: number; timeoutMs: number;
   docsUrl: string | null; pricingUrl: string | null; termsUrl: string | null; authMethod: string | null; rateLimitNote: string | null;
@@ -115,7 +115,7 @@ function ProviderCard({ p, reload }: { p: Provider; reload: () => Promise<void> 
             <ul className="divide-y divide-line border-y border-line text-sm">
               {p.credentials.map((c) => (
                 <li key={c.name} className="flex items-center gap-2 py-2">
-                  <span className="min-w-0 flex-1">{c.label}{c.required && <span className="text-accent-strong"> *</span>}<span className="block font-mono text-xs text-muted">{c.source === 'console' ? `saved here ····${c.last4}` : c.source === 'environment' ? `from ${c.env}` : 'not set'}</span></span>
+                  <span className="min-w-0 flex-1">{c.label}{c.required && <span className="text-accent-strong"> *</span>}<span className="block font-mono text-xs text-muted">{c.source === 'central' ? 'managed in admin.baalvion.com (Integrations & Keys)' : c.source === 'console' ? `saved here ····${c.last4}` : c.source === 'environment' ? `from ${c.env}` : 'not set'}</span></span>
                   <Button size="sm" variant="ghost" onClick={() => setEditing(c)}>{c.source ? 'Replace' : 'Set'}</Button>
                   {c.source === 'console' && <Button size="sm" variant="ghost" onClick={() => removeCredential(c)}>Remove</Button>}
                 </li>

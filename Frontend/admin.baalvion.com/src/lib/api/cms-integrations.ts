@@ -7,7 +7,25 @@ import type {
 } from '@/lib/types/cms-integration.types';
 import type { ApiResponse } from '@/lib/types/common.types';
 
+export interface KeyInventoryItem {
+  id: string; websiteId: string; website: string; slug: string; domain: string | null;
+  provider: string; category: string; label: string; enabled: boolean; status: string;
+  fieldsSet: number; fieldsMissing: string[];
+  lastTestedAt: string | null; lastTestOk: boolean | null; lastTestMessage: string | null;
+  updatedAt: string | null; ageDays: number | null;
+  flags: Array<'disabled' | 'incomplete' | 'never_tested' | 'last_test_failed' | 'old'>;
+}
+export interface KeyInventory {
+  generatedAt: string;
+  totals: { keys: number; websites: number; needAttention: number; incomplete: number; neverTested: number; failedTest: number; old: number; disabled: number };
+  items: KeyInventoryItem[];
+}
+
 export const integrationsApi = {
+  // Every key across every website, no secret values. Platform staff only.
+  inventory: () =>
+    cmsApiClient.get<ApiResponse<KeyInventory>>('/cms/integrations/inventory'),
+
   list: (websiteId: string) =>
     cmsApiClient.get<ApiResponse<Integration[]>>(`/cms/websites/${websiteId}/integrations`),
 
