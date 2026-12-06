@@ -4,6 +4,7 @@ import { cx } from '@baalvion/design';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionPlan } from '@/components/actionPlan';
+import { OpportunitiesView } from '@/components/opportunities';
 import { Graph } from '@/components/siteGraph';
 import { DataTable } from '@/components/dataTable';
 import { Loading } from '@/components/gate';
@@ -21,7 +22,7 @@ import { date } from '@/lib/text';
 import type { Audit, Overview, Site } from '@/lib/types';
 import { useAction, useLoad } from '@/lib/useLoad';
 
-const TABS = { overview: 'Overview', plan: 'Action plan', issues: 'Issues', keywords: 'Keywords', backlinks: 'Backlinks', competitors: 'Competitors', pages: 'Pages', links: 'Link ideas', graph: 'Site map', audits: 'Audits', search: 'Search', traffic: 'Traffic', speed: 'Speed', settings: 'Settings' } as const;
+const TABS = { overview: 'Overview', plan: 'Action plan', opportunities: 'Opportunities', issues: 'Issues', keywords: 'Keywords', backlinks: 'Backlinks', competitors: 'Competitors', pages: 'Pages', links: 'Link ideas', graph: 'Site map', audits: 'Audits', search: 'Search', traffic: 'Traffic', speed: 'Speed', settings: 'Settings' } as const;
 type Tab = keyof typeof TABS;
 
 export default function SitePage() {
@@ -71,7 +72,7 @@ export default function SitePage() {
         {s.result && <p><a className="link" href={`${BASE_PATH}/report-client/${id}`}>Client report (save as PDF)</a></p>}
         {latest?.status === 'failed' && <Notice tone="error">The last audit failed: {latest.error}</Notice>}
         <div role="tablist" className="flex flex-wrap gap-1 border-b border-line">
-          {(Object.keys(TABS) as Tab[]).filter((t) => (t !== 'settings' || isAdmin) && (isCompany || (t !== 'search' && t !== 'traffic'))).map((t) => (
+          {(Object.keys(TABS) as Tab[]).filter((t) => (t !== 'settings' || isAdmin) && (isCompany || (t !== 'search' && t !== 'traffic' && t !== 'opportunities'))).map((t) => (
             <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => setTab(t)}
               className={cx('-mb-px border-b-2 px-4 py-2.5 font-medium', tab === t ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink')}>
               {TABS[t]}
@@ -90,6 +91,7 @@ export default function SitePage() {
               rows={(overview.data?.pages?.items ?? []).map((p) => [p.url, p.status, p.title, p.word_count, p.inlinks, p.outlinks, p.depth, p.images_missing_alt])} />
           </Panel>
         )}
+        {tab === 'opportunities' && <OpportunitiesView siteId={id} />}
         {tab === 'graph' && (overview.data?.pages?.graph ? <Graph graph={overview.data.pages.graph} /> : <div className="panel"><Empty>Run an audit to draw the map of this website.</Empty></div>)}
         {tab === 'links' && (
           <Panel title="Pages that could link to each other" note="A page few others link to, and a page that already mentions its subject. Add a link only where it helps the reader.">

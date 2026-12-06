@@ -21,6 +21,7 @@ const emails = require('../service/emails');
 const apiKeys = require('../service/apiKeys');
 const clients = require('../service/clients');
 const actions = require('../service/actions');
+const opportunities = require('../service/opportunities');
 const googleAuth = require('../google/auth');
 const { forbidden } = require('../utils/errors');
 
@@ -145,6 +146,7 @@ router.get('/sites/:siteId/report', seesReport, handle(async (req) => {
 // The only things a client can reach: their websites and their reports.
 router.get('/client/sites', allow('client'), handle((req) => clients.sites(req.me.userId)));
 
+router.get('/sites/:siteId/opportunities', everyone, handle((req) => opportunities.forSite(req.params.siteId)));
 router.get('/sites/:siteId/plan', everyone, handle((req) => actions.plan(req.params.siteId)));
 router.post('/sites/:siteId/plan/approve', workers, smallBody, handle((req) => actions.approve(req.params.siteId, parse(schemas.approve, req.body).checkId, req.me.userId), 201));
 router.patch('/actions/:actionId', workers, smallBody, handle((req) => actions.move(req.params.actionId, parse(schemas.move, req.body).status)));

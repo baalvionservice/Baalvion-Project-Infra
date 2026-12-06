@@ -43,6 +43,7 @@ Internal SEO console. Working name chosen 5 December 2026; trademark and domain 
 | Ten help guides, linked from the website and the console | Public-site browser run, 25 of 25 |
 | Action plan: ranked fixes, approval, confirmed by the next audit, before and after | 3 unit and 4 database tests; browser run 5 of 5 |
 | Site map: pages, links and topic groups drawn from each audit | 3 unit tests; real audit of a 59-page site; browser run 5 of 5 |
+| Opportunities: close-to-page-one queries, low click rate, intent and keyword groups from Search Console | 4 unit tests; browser run with stand-in numbers, 4 of 4. Not tried with real Search Console data |
 | Audits in a separate process (`pnpm run worker`) | Written; not run on its own yet |
 | Docker images (built 5 December, before workspaces; rebuild before release) | Both built; backend migrated and answered, panel served the sign-in page |
 

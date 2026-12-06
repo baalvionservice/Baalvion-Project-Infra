@@ -186,3 +186,15 @@ export interface SiteGraph {
   groups: { id: number; topic: string | null; pages: number; links: number; hubs: string[] }[];
   insights: { pages: number; links: number; groups: number; mostLinked: { url: string; in: number }[]; weaklyLinked: { url: string; in: number }[]; deep: { url: string; depth: number | null }[]; loosely: number[] };
 }
+
+interface QueryRow { key: string; clicks: number; impressions: number; ctr: number; position: number; intent: string }
+export type Opportunities =
+  | { connected: false }
+  | {
+      connected: true; fetchedAt: string; queries: number;
+      curve: { label: string; queries: number; impressions: number; ctr: number | null }[];
+      striking: (QueryRow & { extraClicks: number | null; confidence: 'low' | 'medium' | 'higher' })[];
+      lowCtr: (QueryRow & { typical: number })[];
+      groups: { topic: string | null; queries: number; clicks: number; impressions: number; position: number | null; examples: string[] }[];
+      intents: Record<string, { queries: number; clicks: number; impressions: number }>;
+    };

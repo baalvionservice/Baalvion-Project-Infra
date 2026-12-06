@@ -30,7 +30,7 @@ async function searchConsole(property, { fetcher } = {}) {
     const query = async (dimension, days, rowLimit) => ((await call(url,
         { startDate: day(days), endDate: day(1), dimensions: [dimension], rowLimit }, { fetcher, token })).rows || [])
         .map((r) => ({ key: r.keys[0], clicks: Math.round(r.clicks), impressions: Math.round(r.impressions), ctr: r.ctr, position: r.position }));
-    const [daily, queries, pages] = [await query('date', 90, 100), await query('query', 28, 100), await query('page', 28, 100)];
+    const [daily, queries, pages] = [await query('date', 90, 100), await query('query', 28, 1000), await query('page', 28, 500)];
     return { daily, queries, pages };
 }
 

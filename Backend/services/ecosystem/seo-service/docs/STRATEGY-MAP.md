@@ -26,7 +26,7 @@ Named "Action plan" rather than "Autopilot" because nothing runs by itself.
 | Website Intelligence Graph (pages, topics, entities, links as one live model) | Built in a first form: pages, internal links and topic groups from each audit, drawn as a map with insights. Entities and competitors are not in it yet |
 | AI Search Visibility Intelligence | Partly: crawler access and answer checklist. Mentions and citations in AI answers wait on AI keys (features 10 to 13) |
 | Autonomous SEO Agent | Not built. The action plan is the safe part of it |
-| SEO Opportunity Prediction | Not built, and not promised: it needs real history and search demand data (DataForSEO, Search Console). The plan ranks, it does not predict |
+| SEO Opportunity Prediction | Built as "Opportunities", not prediction: from Search Console it lists queries close to the first page and queries clicked less than the site's own norm, with a labelled estimate of extra clicks. No forecast, no outside data. Needs Search Console (company sites until feature 37) |
 | SEO Change Impact Lab | Basic version built (before and after per confirmed fix). Seasonality and control groups are future work |
 
 ## The twelve modules
@@ -35,7 +35,7 @@ Named "Action plan" rather than "Autopilot" because nothing runs by itself.
 |---|---|---|
 | Website crawler | MVP | Built |
 | Technical SEO | MVP | Built |
-| Keyword intelligence | MVP | Partly: followed keywords and their positions. Discovery and clusters need DataForSEO |
+| Keyword intelligence | MVP | Built from the site's own queries: groups, intent (English, from words), striking distance. Discovery of new keywords and search volumes need DataForSEO |
 | Content intelligence | MVP | Partly: thin content, phrases, answer checklist. Gaps and decay not built |
 | AI SEO agent | MVP | Partly: AI advice per issue (needs an AI key) |
 | Google integration | MVP | Built for the company's own sites; customers connecting their own Google is feature 37 |
