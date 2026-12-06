@@ -39,7 +39,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     // A filtered view is one of countless permutations; it should be followed for the
     // links it exposes but never indexed in its own right.
     robots: filtered ? { index: false, follow: true } : undefined,
-    openGraph: {
+    openGraph: { images: ['/og-image.png'],
       title: `Search Open Positions${suffix}`,
       description: 'Search every open role at Baalvion by keyword and location.',
       url: canonical,

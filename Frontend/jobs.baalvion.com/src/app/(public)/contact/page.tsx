@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     alternates: {
         canonical: '/contact',
     },
-    openGraph: {
+    openGraph: { images: ['/og-image.png'],
         title: "Contact Us | TalentOS by Baalvion",
         description: "Get in touch with the Baalvion team.",
         url: '/contact'

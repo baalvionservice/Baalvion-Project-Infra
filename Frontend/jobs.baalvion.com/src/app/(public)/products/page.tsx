@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     alternates: {
         canonical: '/products',
     },
-    openGraph: {
+    openGraph: { images: ['/og-image.png'],
         title: "Our Products | TalentOS by Baalvion",
         description: "Discover the suite of products powering the next generation of global talent acquisition.",
         url: '/products',

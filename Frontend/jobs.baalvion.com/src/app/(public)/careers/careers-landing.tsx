@@ -25,7 +25,7 @@ export async function getCareersLandingMetadata(canonicalPath: string): Promise<
     title: { absolute: title },
     description,
     alternates: { canonical: canonicalUrl },
-    openGraph: { title, description, url: canonicalUrl, type: 'website' },
+    openGraph: { title, description, url: canonicalUrl, type: 'website', images: ['/og-image.png'] },
   };
 }
 

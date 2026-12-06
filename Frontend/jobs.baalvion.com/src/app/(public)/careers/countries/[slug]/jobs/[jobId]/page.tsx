@@ -77,7 +77,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     alternates: {
       canonical: canonicalUrl,
     },
-    openGraph: {
+    openGraph: { images: ['/og-image.png'],
       title,
       description,
       url: canonicalUrl,

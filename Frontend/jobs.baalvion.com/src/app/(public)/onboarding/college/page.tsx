@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description:
     'Onboard your placement cell to Baalvion: a verified, analytics-ready placement system with direct access to a national recruiter network.',
   alternates: { canonical: '/onboarding/college' },
-  openGraph: {
+  openGraph: { images: ['/og-image.png'],
     title: 'Onboard Your College | Baalvion TalentOS',
     description:
       'Automate campus placements with verified student profiles, real-time analytics, and a national employer network. Apply in minutes.',

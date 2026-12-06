@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     alternates: {
         canonical: '/terms',
     },
-    openGraph: {
+    openGraph: { images: ['/og-image.png'],
         title: "Terms of Service | TalentOS by Baalvion",
         description: "Read the terms and conditions for using the Baalvion talent acquisition platform.",
         url: '/terms'

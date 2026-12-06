@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   description:
     'Students and new graduates ship real production work alongside mentors, and can progress to internships and full-time roles.',
   alternates: { canonical: '/studio' },
-  openGraph: {
+  openGraph: { images: ['/og-image.png'],
     title: 'Baalvion Studio | TalentOS by Baalvion',
     description:
       'A talent incubator where students do real project work with mentors and can progress to internships and full-time roles.',

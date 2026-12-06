@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/placement",
   },
-  openGraph: {
+  openGraph: { images: ['/og-image.png'],
     type: "website",
     title: "Verified Campus Placements | TalentOS by Baalvion",
     description:

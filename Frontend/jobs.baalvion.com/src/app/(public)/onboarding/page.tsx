@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   description:
     'Onboard your college or join as a student in minutes, and reach a global recruiter network through a transparent, merit-based placement platform.',
   alternates: { canonical: '/onboarding' },
-  openGraph: {
+  openGraph: { images: ['/og-image.png'],
     title: 'Join Baalvion — College & Student Onboarding | TalentOS',
     description:
       'Colleges and students can self-onboard to the Baalvion talent network in minutes — no paperwork bottlenecks, fully transparent, completely free for students.',

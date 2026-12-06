@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/about",
   },
-  openGraph: {
+  openGraph: { images: ['/og-image.png'],
     title: "About Us | TalentOS by Baalvion — Intelligent Global Hiring Infrastructure",
     description:
       "Baalvion Industries builds TalentOS: AI-driven, compliant global hiring infrastructure connecting exceptional talent with borderless opportunity.",
