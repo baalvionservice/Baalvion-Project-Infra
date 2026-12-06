@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/careers/full-time',
   },
-  openGraph: {
+  openGraph: { images: ['/og-image.png'],
     type: 'website',
     title: 'Full-Time Careers | TalentOS by Baalvion',
     description:

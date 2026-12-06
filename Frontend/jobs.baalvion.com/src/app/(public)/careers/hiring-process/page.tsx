@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     alternates: {
         canonical: '/careers/hiring-process',
     },
-    openGraph: {
+    openGraph: { images: ['/og-image.png'],
         title: "Our Hiring Process | TalentOS by Baalvion",
         description: "Learn about Baalvion's transparent, four-step hiring process designed to identify the best talent.",
         url: '/careers/hiring-process',

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     alternates: {
         canonical: '/privacy',
     },
-    openGraph: {
+    openGraph: { images: ['/og-image.png'],
         title: "Privacy Policy | TalentOS by Baalvion",
         description: "Learn how Baalvion protects your privacy.",
         url: '/privacy',

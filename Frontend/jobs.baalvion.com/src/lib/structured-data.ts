@@ -32,7 +32,7 @@ export interface JobPostingOptions {
  */
 export function generateJobPostingStructuredData(
   job: Job,
-  baseUrl: string = 'https://www.jobs.baalvion.com',
+  baseUrl: string = 'https://jobs.baalvion.com',
   options: JobPostingOptions = {},
 ) {
   // Map employment types to schema.org values. Accepts both the canonical

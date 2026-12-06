@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description:
     'Paid project work you can take on alone or with a team you bring. Browse open briefs, see the budget up front, and pitch directly.',
   alternates: { canonical: `${AppConfig.baseUrl}/projects` },
-  openGraph: {
+  openGraph: { images: ['/og-image.png'],
     title: 'Project Marketplace',
     description: 'Paid project work you can take on alone or with a team you bring.',
     url: `${AppConfig.baseUrl}/projects`,

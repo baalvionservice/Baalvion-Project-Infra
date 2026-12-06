@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/about/diversity",
   },
-  openGraph: {
+  openGraph: { images: ['/og-image.png'],
     title: "Diversity, Equity & Inclusion | TalentOS by Baalvion",
     description:
       "How Baalvion builds bias-reduced hiring technology and maintains its commitment to global access, pay equity, and belonging for every candidate and team member.",

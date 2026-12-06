@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/about/team',
   },
-  openGraph: {
+  openGraph: { images: ['/og-image.png'],
     title: 'Meet the Team | TalentOS by Baalvion Industries',
     description:
       'The creators, innovators, and problem-solvers shaping the intelligent infrastructure for global talent.',

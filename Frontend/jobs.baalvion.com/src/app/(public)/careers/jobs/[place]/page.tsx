@@ -104,7 +104,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
           ? `${AppConfig.baseUrl}/careers/jobs/${place.slug}?page=${page}`
           : `${AppConfig.baseUrl}/careers/jobs/${place.slug}`,
     },
-    openGraph: {
+    openGraph: { images: ['/og-image.png'],
       title: `Jobs in ${where}`,
       description: `${count} open ${count === 1 ? 'role' : 'roles'} in ${where}.`,
       url: `${AppConfig.baseUrl}/careers/jobs/${place.slug}`,

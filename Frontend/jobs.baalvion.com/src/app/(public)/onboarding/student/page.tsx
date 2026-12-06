@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description:
     'Build a verified student profile, get matched to internships and graduate roles, and be judged on your skills. Always free for students.',
   alternates: { canonical: '/onboarding/student' },
-  openGraph: {
+  openGraph: { images: ['/og-image.png'],
     title: 'Join as a Student | Baalvion TalentOS',
     description:
       'Create a verified student profile, get matched to internships and full-time roles, and launch your career on merit. Free for students.',

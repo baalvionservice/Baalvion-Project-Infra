@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/careers/internship-program',
   },
-  openGraph: {
+  openGraph: { images: ['/og-image.png'],
     title: 'Paid Tech Internship in India | Baalvion TalentOS',
     description:
       '₹15,000–₹25,000/month stipend, 3–6 months, hybrid, and no fees to apply, register or intern. Pre-placement offers are possible, not guaranteed.',

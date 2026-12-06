@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     alternates: {
         canonical: '/faqs',
     },
-    openGraph: {
+    openGraph: { images: ['/og-image.png'],
         title: "Frequently Asked Questions",
         description: "How applying at Baalvion works: your Candidate ID, tracking an application, messaging the hiring team, and what happens to your data.",
         url: '/faqs'

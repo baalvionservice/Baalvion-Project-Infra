@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   description:
     'How we work at Baalvion: remote-first, merit-driven, craft-obsessed. Our values, our teams, and what we actually offer the people who join.',
   alternates: { canonical: '/careers/life-at-baalvion' },
-  openGraph: {
+  openGraph: { images: ['/og-image.png'],
     title: 'Life at Baalvion | TalentOS by Baalvion',
     description:
       'A remote-first, merit-driven culture where skill beats pedigree. Explore our values, the way we work, and the benefits behind Baalvion.',
