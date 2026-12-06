@@ -176,6 +176,16 @@ async function remove(websiteId, scope, provider, userId = null) {
     }, { tenantId: website.slug });
 }
 
+/** Pure: providers we know need their listed fields; any other needs at least one secret saved. */
+function presenceCheck(provider, secrets, cfg) {
+    const need = PROVIDER_REQUIRED[provider];
+    const missing = need ? need.filter((k) => !secrets[k] && !cfg[k]) : (Object.values(secrets).some(Boolean) ? [] : ['a key']);
+    return missing.length ? { ok: false, message: `Missing: ${missing.join(', ')}` } : { ok: true, message: 'Keys present (not live-verified)' };
+}
+
+/** Pure: a pass marks a key usable; a failure never takes a usable key away. */
+const nextStatus = (current, ok) => (ok ? 'configured' : current);
+
 async function test(websiteId, scope, provider, userId = null) {
     const website = await assertWebsite(websiteId, scope);
     const row = await CmsWebsiteIntegration.findOne({ where: { websiteId, provider } });
@@ -257,19 +267,17 @@ async function test(websiteId, scope, provider, userId = null) {
     } else {
         // Payment / SMS / other AI: don't call live third parties from here in dev —
         // confirm the required keys are present so the wiring is verifiably complete.
-        const need = PROVIDER_REQUIRED[provider] || ['secretKey'];
-        const missing = need.filter((k) => !secrets[k] && !cfg[k]);
-        ok = missing.length === 0;
-        message = ok ? 'Keys present (not live-verified)' : `Missing: ${missing.join(', ')}`;
+        ({ ok, message } = presenceCheck(provider, secrets, cfg));
     }
 
     await row.update({
         lastTestedAt: new Date(),
         lastTestOk: ok,
         lastTestMessage: message,
-        // A failed live check must never switch a key off: services only read keys whose status is 'configured',
-        // so one network blip would silently stop payments or research. The failure is recorded; the key keeps serving.
-        status: ok ? 'configured' : (row.status === 'unconfigured' || liveChecks.hasLiveCheck(provider)) ? row.status : 'error',
+        // A test must never switch a key off: services only read keys whose status is 'configured', so a network
+        // blip or a wrong guess about which fields a provider needs would silently stop payments or research.
+        // The failure is recorded and shown; the key keeps serving until a person changes it.
+        status: nextStatus(row.status, ok),
     });
     await keyHistory.record({ website, provider, category: row.category, action: 'tested', actorId: userId, detail: ok ? 'passed' : `failed: ${message}` });
     return { ok, message };
@@ -442,4 +450,4 @@ async function history(scope, query = {}) {
     return keyHistory.list(query);
 }
 
-module.exports = { list, upsert, remove, test, resolve, summary, inventory, buildInventory, history, testAll };
+module.exports = { list, upsert, remove, test, resolve, summary, inventory, buildInventory, history, testAll, presenceCheck, nextStatus };
