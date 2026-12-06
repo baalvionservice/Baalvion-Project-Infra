@@ -14,6 +14,7 @@ const secretCrypto = require('../utils/secretCrypto');
 const { getSdk } = require('../platform/sdk');
 const { emitSafe, CmsEvents } = require('../platform/events');
 const { SITES } = require('@baalvion/sites');
+const keyHistory = require('./keyHistory');
 
 // Minimum fields that must be present for an integration to count as testable.
 const PROVIDER_REQUIRED = {
@@ -136,6 +137,11 @@ async function upsert(websiteId, scope, provider, body, userId) {
         result = toPublic(created);
     }
 
+    const change = keyHistory.describeChange({ existing: existing ? { enabled: existing.enabled, config: existing.config, label: existing.label } : null, body });
+    for (const action of change.actions) {
+        await keyHistory.record({ website, provider, category: result.category, action, fields: change.fields, actorId: userId });
+    }
+
     // Key-propagation event: the moment a key changes in the console, every
     // consumer (via the SDK config-resolver) busts its cached keys for this tenant.
     emitSafe(CmsEvents.INTEGRATION_UPDATED, {
@@ -149,12 +155,13 @@ async function upsert(websiteId, scope, provider, body, userId) {
     return result;
 }
 
-async function remove(websiteId, scope, provider) {
+async function remove(websiteId, scope, provider, userId = null) {
     const website = await assertWebsite(websiteId, scope);
     const row = await CmsWebsiteIntegration.findOne({ where: { websiteId, provider } });
     if (!row) throw new AppError('NOT_FOUND', 'Integration not found', 404);
     const category = row.category;
     await row.destroy();
+    await keyHistory.record({ website, provider, category, action: 'removed', actorId: userId });
 
     emitSafe(CmsEvents.INTEGRATION_REMOVED, {
         websiteSlug: website.slug,
@@ -164,8 +171,8 @@ async function remove(websiteId, scope, provider) {
     }, { tenantId: website.slug });
 }
 
-async function test(websiteId, scope, provider) {
-    await assertWebsite(websiteId, scope);
+async function test(websiteId, scope, provider, userId = null) {
+    const website = await assertWebsite(websiteId, scope);
     const row = await CmsWebsiteIntegration.findOne({ where: { websiteId, provider } });
     if (!row) throw new AppError('NOT_FOUND', 'Integration not found', 404);
 
@@ -253,6 +260,7 @@ async function test(websiteId, scope, provider) {
         lastTestMessage: message,
         status: ok ? 'configured' : row.status === 'unconfigured' ? 'unconfigured' : 'error',
     });
+    await keyHistory.record({ website, provider, category: row.category, action: 'tested', actorId: userId, detail: ok ? 'passed' : `failed: ${message}` });
     return { ok, message };
 }
 
@@ -400,4 +408,10 @@ async function inventory(scope) {
     return buildInventory(websites.map((w) => (w.toJSON ? w.toJSON() : w)), integrations);
 }
 
-module.exports = { list, upsert, remove, test, resolve, summary, inventory, buildInventory };
+// Staff only, like the inventory.
+async function history(scope, query = {}) {
+    if (!(scope && typeof scope === 'object' && scope.isPlatformAdmin)) throw new AppError('FORBIDDEN', 'Only platform staff can see key history', 403);
+    return keyHistory.list(query);
+}
+
+module.exports = { list, upsert, remove, test, resolve, summary, inventory, buildInventory, history };

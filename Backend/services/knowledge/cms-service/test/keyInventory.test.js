@@ -50,3 +50,27 @@ test('only platform staff may read it', async () => {
     await assert.rejects(() => inventory({ orgId: 'o', isPlatformAdmin: false }), (e) => e.statusCode === 403 || e.status === 403 || /platform staff/.test(e.message));
     await assert.rejects(() => inventory('some-org-id'), /platform staff/);
 });
+
+const { describeChange } = require('../service/keyHistory');
+
+test('history: a first save is "created" and names the fields, never their values', () => {
+    const c = describeChange({ existing: null, body: { secrets: { keySecret: 'TOPSECRET', keyId: 'rzp_live_x' } } });
+    assert.deepEqual(c.actions, ['created']);
+    assert.deepEqual(c.fields, ['keyId', 'keySecret']);
+    assert.equal(JSON.stringify(c).includes('TOPSECRET'), false);
+});
+
+test('history: blank secret fields are not a rotation; real ones are', () => {
+    const existing = { enabled: true, config: { mode: 'test' }, label: 'Razorpay' };
+    assert.deepEqual(describeChange({ existing, body: { secrets: { keySecret: '' } } }).actions, []);
+    assert.deepEqual(describeChange({ existing, body: { secrets: { keySecret: 'new' } } }), { actions: ['rotated'], fields: ['keySecret'] });
+});
+
+test('history: switching on or off and changing config are recorded separately', () => {
+    const existing = { enabled: false, config: { mode: 'test' }, label: 'Razorpay' };
+    const c = describeChange({ existing, body: { enabled: true, config: { mode: 'live' } } });
+    assert.deepEqual(c.actions, ['enabled', 'updated']);
+    assert.deepEqual(c.fields, ['config.mode']);
+    assert.deepEqual(describeChange({ existing: { ...existing, enabled: true }, body: { enabled: false } }).actions, ['disabled']);
+    assert.deepEqual(describeChange({ existing, body: { enabled: false, config: { mode: 'test' } } }).actions, []);
+});
