@@ -18,6 +18,9 @@ async function resetSchema() {
     await db.pool.query(`DROP SCHEMA IF EXISTS ${db.schema} CASCADE`);
     await require('../migrate').up({ quiet: true });
     await pinAllotments();
+    // The API suites exercise the developer API, which ships closed.
+    await db.query("INSERT INTO settings (key, value) VALUES ('developer_api_open', 'true') ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value");
+    require('../service/settings').invalidate();
     store.invalidate();
     providers.invalidate();
 }

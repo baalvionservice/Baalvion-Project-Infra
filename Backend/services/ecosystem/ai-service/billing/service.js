@@ -23,6 +23,7 @@ async function catalogue() {
     ]);
     return {
         paymentsEnabled: razorpay.isConfigured(),
+        developerApiOpen: (await require('../service/settings').get('developer_api_open')) === true,
         plans: plans.map((p) => ({
             code: p.code, name: p.name, priceMinor: p.price_minor, currency: p.currency, interval: p.billing_interval,
             monthlyCredits: p.monthly_credits, features: p.features, purchasable: p.purchasable && razorpay.isConfigured(),

@@ -6,6 +6,8 @@ const DEFAULTS = {
     promotional_credit_valid_days: 30,
     generation_enabled: true,
     signup_open: true,
+    // Our own developer API (/api/v1, API keys, webhooks, API pages). Closed until staff open it.
+    developer_api_open: false,
     // Rupees per US dollar, entered by finance; only used to show contribution in one currency.
     usd_inr_rate: null,
     // Terms staff have chosen to refuse in prompts and captions.
