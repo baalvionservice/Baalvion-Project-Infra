@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { AlertTriangle, CheckCircle2, Clock, KeyRound, ShieldAlert, ShieldCheck, ExternalLink } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import { Badge } from '@/components/ui/badge';
@@ -53,6 +54,7 @@ function Stat({ icon: Icon, label, value, tone }: { icon: typeof KeyRound; label
 
 export default function KeyInventoryPage() {
   const { setBreadcrumbs } = useUIStore();
+  const qc = useQueryClient();
   const [q, setQ] = useState('');
   const [category, setCategory] = useState('all');
   const [view, setView] = useState<'all' | 'attention'>('all');
@@ -73,6 +75,15 @@ export default function KeyInventoryPage() {
     retry: false,
   });
 
+  const testAll = useMutation({
+    mutationFn: () => integrationsApi.testAll().then((r) => r.data.data),
+    onSuccess: (r) => {
+      if (r) toast[r.failed ? 'warning' : 'success'](`${r.tested} keys checked: ${r.passed} passed${r.failed ? `, ${r.failed} failed` : ''}.`);
+      qc.invalidateQueries({ queryKey: ['cms', 'integrations'] });
+    },
+    onError: () => toast.error('The check could not run. Try again in a moment.'),
+  });
+
   const items = data?.items ?? [];
   const categories = useMemo(() => Array.from(new Set(items.map((i) => i.category))).sort(), [items]);
   const shown = useMemo(() => {
@@ -90,7 +101,12 @@ export default function KeyInventoryPage() {
       <PageHeader
         title="Keys & APIs"
         description="Every API key and payment key across all websites, in one place. This page never shows a key itself. Open a website to add, rotate or test one."
-        actions={<Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>{isFetching ? 'Refreshing…' : 'Refresh'}</Button>}
+        actions={(
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => testAll.mutate()} disabled={testAll.isPending || !data}>{testAll.isPending ? 'Checking every key…' : 'Test all keys'}</Button>
+            <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>{isFetching ? 'Refreshing…' : 'Refresh'}</Button>
+          </div>
+        )}
       />
 
       {status === 403 && (
@@ -183,7 +199,7 @@ export default function KeyInventoryPage() {
                           </div>
                           {i.lastTestOk === false && i.lastTestMessage && <div className="mt-1 max-w-xs text-xs text-muted-foreground">{i.lastTestMessage}</div>}
                         </TableCell>
-                        <TableCell className="whitespace-nowrap text-sm">{when(i.lastTestedAt)}</TableCell>
+                        <TableCell className="whitespace-nowrap text-sm">{when(i.lastTestedAt)}<span className="block text-xs text-muted-foreground">{i.lastTestedAt ? (i.liveChecked ? 'checked with the provider' : 'presence check only') : ''}</span></TableCell>
                         <TableCell className="whitespace-nowrap text-sm">{when(i.updatedAt)}{i.ageDays != null && i.ageDays > 0 ? <span className="block text-xs text-muted-foreground">{i.ageDays} days ago</span> : null}</TableCell>
                         <TableCell className="text-right">
                           <Button asChild variant="ghost" size="sm">

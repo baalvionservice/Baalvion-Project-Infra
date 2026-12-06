@@ -71,6 +71,8 @@ router.get('/cms/integrations/summary', authMiddleware, integrationController.su
 router.get('/cms/integrations/inventory', authMiddleware, integrationController.inventory);
 // Who changed which key and when (names only, never values): platform staff only.
 router.get('/cms/integrations/history', authMiddleware, integrationController.history);
+// Live-check every enabled key, one after another: platform staff only.
+router.post('/cms/integrations/test-all', authMiddleware, integrationController.testAll);
 
 // Invitation accept flow. Mounted without the router-wide auth: GET is token-authenticated
 // (recipient has no session yet) and POST /:token/accept applies authMiddleware itself.

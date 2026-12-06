@@ -74,3 +74,30 @@ test('history: switching on or off and changing config are recorded separately',
     assert.deepEqual(describeChange({ existing: { ...existing, enabled: true }, body: { enabled: false } }).actions, ['disabled']);
     assert.deepEqual(describeChange({ existing, body: { enabled: false, config: { mode: 'test' } } }).actions, []);
 });
+
+const { liveCheck, hasLiveCheck } = require('../service/liveChecks');
+const httpStub = (resp, seen = {}) => ({ get: async (url, opts) => { seen.url = url; seen.opts = opts; if (resp instanceof Error) throw resp; return resp; } });
+
+test('live checks: only the providers with a free read-only call have one', () => {
+    for (const p of ['openai', 'anthropic', 'fal', 'dataforseo']) assert.equal(hasLiveCheck(p), true, p);
+    for (const p of ['razorpay', 'stripe', 'payu', 'twilio']) assert.equal(hasLiveCheck(p), false, p);
+    return liveCheck('razorpay', { secrets: {} }, httpStub({ ok: true })).then((r) => assert.equal(r, null));
+});
+
+test('live checks: an accepted key passes and the message never contains the key', async () => {
+    const seen = {};
+    const r = await liveCheck('openai', { secrets: { apiKey: 'sk-SECRET-123' } }, httpStub({ ok: true, status: 200, body: { data: [1, 2, 3] } }, seen));
+    assert.deepEqual(r, { ok: true, message: 'Key accepted; 3 models visible' });
+    assert.equal(seen.url, 'https://api.openai.com/v1/models');
+    assert.equal(JSON.stringify(r).includes('SECRET'), false);
+});
+
+test('live checks: rejected, unreachable, missing and wrong-answer cases fail honestly', async () => {
+    assert.equal((await liveCheck('openai', { secrets: { apiKey: 'k' } }, httpStub({ ok: false, status: 401 }))).message, 'The provider rejected this key');
+    assert.equal((await liveCheck('fal', { secrets: { apiKey: 'k' } }, httpStub({ ok: false, status: 500 }))).message, 'The provider answered HTTP 500');
+    assert.equal((await liveCheck('anthropic', { secrets: { apiKey: 'k' } }, httpStub(new Error('boom')))).message, 'Could not reach the provider');
+    assert.equal((await liveCheck('dataforseo', { secrets: { login: 'l' } }, httpStub({ ok: true }))).message, 'Missing: password');
+    assert.equal((await liveCheck('dataforseo', { secrets: { login: 'l', password: 'p' } }, httpStub({ ok: true, status: 200, body: { status_code: 40100 } }))).ok, false);
+    const good = await liveCheck('dataforseo', { secrets: { login: 'l', password: 'p' }, config: {} }, httpStub({ ok: true, status: 200, body: { status_code: 20000, tasks: [{ result: [{ money: { balance: 12.5 } }] }] } }));
+    assert.deepEqual(good, { ok: true, message: 'Login accepted; balance 12.50 USD' });
+});
