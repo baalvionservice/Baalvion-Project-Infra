@@ -41,6 +41,8 @@ const arg = (k, d) => {
 const DRY = process.argv.includes('--dry');
 const QUARTERS = Number(arg('quarters', 8));
 const RECENT = Number(arg('recent', 0)) || 0;
+// --only=<accession,accession,...>: with --recent, read just these filings (to catch up ones SEC failed to serve).
+const ONLY = arg('only', '') ? new Set(arg('only', '').split(',').map((a) => a.trim()).filter(Boolean)) : null;
 // Default to funds that actually invest in companies. "Other Investment Fund" is mostly
 // liquidity vehicles, insurance separate accounts and portfolio sleeves — a founder cannot raise
 // from those, and padding the directory with them would make its size a lie about its usefulness.
@@ -245,7 +247,7 @@ async function flagServiceAddresses() {
     // stop once QUARTERS of them actually resolved — otherwise --quarters=1 silently fetches nothing.
     let loaded = 0;
     const sources = RECENT
-        ? [{ qtr: `last ${RECENT} days`, ready: await buildRecent(RECENT) }]
+        ? [{ qtr: `last ${RECENT} days`, ready: await buildRecent(RECENT, { only: ONLY }) }]
         : recentQuarters(QUARTERS + 2).map((qtr) => ({ qtr }));
     for (const { qtr, ready } of sources) {
         if (!RECENT && loaded >= QUARTERS) break;

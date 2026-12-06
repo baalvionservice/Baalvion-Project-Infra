@@ -30,6 +30,8 @@ const arg = (k, d) => {
 const DRY = process.argv.includes('--dry');
 const QUARTERS = Number(arg('quarters', 8));
 const RECENT = Number(arg('recent', 0)) || 0;
+// --only=<accession,accession,...>: with --recent, read just these filings (to catch up ones SEC failed to serve).
+const ONLY = arg('only', '') ? new Set(arg('only', '').split(',').map((a) => a.trim()).filter(Boolean)) : null;
 
 // Not every non-fund filer is a business with founders. Insurance separate accounts, collective
 // investment trusts and BDC-style conglomerates pass the "not a pooled fund" checkbox but are
@@ -64,7 +66,7 @@ async function flagServiceAddresses() {
     let filings = 0, skipped = 0, loaded = 0;
 
     const sources = RECENT
-        ? [{ qtr: `last ${RECENT} days`, ready: await buildRecent(RECENT) }]
+        ? [{ qtr: `last ${RECENT} days`, ready: await buildRecent(RECENT, { only: ONLY }) }]
         : F.recentQuarters(QUARTERS + 2).map((qtr) => ({ qtr }));
     for (const { qtr, ready } of sources) {
         if (!RECENT && loaded >= QUARTERS) break;

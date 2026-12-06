@@ -166,7 +166,7 @@ const quarterOf = (d) => `QTR${Math.floor(d.getUTCMonth() / 3) + 1}`;
  * written to disk: a daily run reads a few hundred filings, so fetching them fresh is cheap and
  * leaves no cache to go stale or be tampered with.
  */
-async function buildRecent(days, { log = console.log, now = new Date(), backoffMs = 5000, pauseMs = PAUSE_MS } = {}) {
+async function buildRecent(days, { log = console.log, now = new Date(), backoffMs = 5000, pauseMs = PAUSE_MS, only = null } = {}) {
     // SEC answers 403, not 404, for a day with no index (weekends, holidays), which is also how it
     // refuses a client. So ask each quarter's folder listing which days exist, and fetch only those.
     const listed = new Map();   // "2026/QTR4" -> Set of file names
@@ -190,6 +190,9 @@ async function buildRecent(days, { log = console.log, now = new Date(), backoffM
 
     const tables = Object.fromEntries(Object.keys(COLUMNS).map((t) => [t, []]));
     let read = 0, missing = 0, test = 0, failed = 0;
+    // `only` (a Set of accession numbers) re-reads just those filings, e.g. ones SEC failed to serve
+    // earlier, instead of every filing in the window.
+    if (only) for (const acc of [...entries.keys()]) if (!only.has(acc)) entries.delete(acc);
     for (const e of entries.values()) {
         // One document that keeps failing is skipped, not fatal: the next daily run reads these
         // days again and picks it up. Many failures mean SEC itself is refusing us, so stop.
