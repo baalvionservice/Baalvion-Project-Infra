@@ -13,6 +13,7 @@
  */
 
 const { baseLayout, premiumLayout, escapeHtml: e } = require('./base');
+const { htmlToText } = require('../text');
 
 const btn = (href, label, danger = false) =>
     `<a href="${e(href)}" class="btn${danger ? ' btn-danger' : ''}" style="display:inline-block;background:${danger ? '#dc2626' : '#09090b'};color:#ffffff;text-decoration:none;padding:13px 30px;border-radius:8px;font-size:15px;font-weight:600;margin:18px 0;">${e(label)}</a>`;
@@ -389,7 +390,7 @@ function moduleTemplate({ category, eyebrow, title, subject, intro, rows, cta, n
             return {
                 layout: 'premium',
                 subject: T(subject),
-                preview: T(intro).replace(/<[^>]+>/g, '').slice(0, 140),
+                preview: htmlToText(intr).replace(/s+/g, ' ').trim().slice(0, 140),
                 footerNote: T(footer) || 'You are receiving this because of activity on your Baalvion account.',
                 text: `${T(title)}\n\n${intr.replace(/<[^>]+>/g, '')}\n${detail.map(([k, v]) => `${k}: ${String(v).replace(/<[^>]+>/g, '')}`).join('\n')}${ctaUrl ? `\n\n${cta.label}: ${ctaUrl}` : ''}${T(note) ? `\n\n${T(note)}` : ''}\n\nBaalvion`,
                 body:

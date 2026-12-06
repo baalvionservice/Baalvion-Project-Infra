@@ -47,7 +47,7 @@ async function sendMail({ to, subject, html, text, idempotencyKey }) {
         return;
     }
     const r = await h.sendRaw({ to, subject, html, text, category: 'auth', template: 'auth-mail', idempotencyKey, source: 'auth-service' });
-    if (r.status === 'failed' || r.status === 'error') console.error(`[Mailer] "${forLog(subject)}" to ${forLog(to)} was not delivered (${r.status}) — see the email log`);
+    if (r.status === 'failed' || r.status === 'error') console.error(`[Mailer] an auth email was not delivered (${r.status}, log id ${Number(r.id) || 'n/a'}) — see the email log`);
 }
 
 /**

@@ -14,7 +14,7 @@ const sendInvitationEmail = async ({ toEmail, toName, inviterName, orgName, role
     template: 'teamInvitation', to: toEmail, idempotencyKey, source: 'proxy-service',
     data: { orgName, role, inviterName, inviteUrl, productName: BRAND, expiresDays: 7 },
   });
-  console.log(`[Email] Invitation to ${safe(toEmail)} (${res.status})`);
+  console.log(`[Email] Invitation handled (${res.status})`);
   return { messageId: res.messageId || null, previewUrl: null, status: res.status };
 };
 
@@ -26,7 +26,7 @@ const isMailerConfigured = () => hub().isConfigured();
 
 const sendOtpEmail = async ({ toEmail, code, expiresInMinutes }) => {
   const res = await hub().sendOTP({ to: toEmail, code, expiresMinutes: expiresInMinutes, source: 'proxy-service' });
-  console.log(`[Email] OTP login code to ${safe(toEmail)} (${res.status})`);
+  console.log(`[Email] OTP login code handled (${res.status})`);
   if (['failed', 'error', 'invalid-recipient'].includes(res.status)) throw new Error(res.error || `OTP email ${res.status}`);
   return { messageId: res.messageId || null, previewUrl: null, status: res.status };
 };

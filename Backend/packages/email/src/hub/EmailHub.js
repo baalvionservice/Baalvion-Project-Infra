@@ -34,7 +34,20 @@ const sns = require('../sns');
 
 const BACKOFF_SECONDS = [30, 120, 600, 3600, 21600];
 const NEVER_DISABLE = new Set(['auth', 'security']);
-const EMAIL_RE = /^[^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[^\s@<>()"',;:]+$/;
+const BAD_ADDRESS_CHARS = '<>()"\',;:\\';
+// Linear-time address check (no backtracking regex on user input).
+function isEmail(v) {
+    if (typeof v !== 'string') return false;
+    const s = v.trim();
+    if (s.length < 6 || s.length > 254) return false;
+    const at = s.indexOf('@');
+    if (at < 1 || at !== s.lastIndexOf('@')) return false;
+    const domain = s.slice(at + 1);
+    const dot = domain.lastIndexOf('.');
+    if (dot < 1 || dot === domain.length - 1) return false;
+    for (const ch of s) { if (ch <= ' ' || BAD_ADDRESS_CHARS.includes(ch)) return false; }
+    return true;
+}
 
 /** Event name -> template. Add a line here (or call hub.registerEvent) to wire a new module event. */
 const DEFAULT_EVENTS = {
@@ -85,7 +98,7 @@ function createEmailHub(deps = {}) {
     function idempotencyFor(template, to, data, explicit) {
         if (explicit) return `k:${template}:${explicit}`;
         const bucket = Math.floor(clock() / 60000);
-        const h = crypto.createHash('sha256').update(`${template}|${to.toLowerCase()}|${stable(data)}|${bucket}`).digest('hex').slice(0, 40);
+        const h = crypto.createHmac('sha256', 'baalvion-email-dedupe').update(`${template}|${to.toLowerCase()}|${stable(data)}|${bucket}`).digest('hex').slice(0, 40);
         return `a:${h}`;
     }
 
@@ -170,7 +183,7 @@ function createEmailHub(deps = {}) {
     async function sendOne({ template, to, data = {}, idempotencyKey, subject: subjectOverride, source: src }) {
         const category = categoryOf(template);
         if (!category) throw new Error(`Unknown email template: "${template}"`);
-        if (typeof to !== 'string' || !EMAIL_RE.test(to.trim())) return { status: 'invalid-recipient' };
+        if (!isEmail(to)) return { status: 'invalid-recipient' };
         to = to.trim();
         try {
             const blocked = await gate(template, category, to);
@@ -222,7 +235,7 @@ function createEmailHub(deps = {}) {
 
         /** Escape hatch for callers that still own their HTML. Logged like everything else. */
         async sendRaw({ to, subject, html, text, category = 'notifications', template = 'raw', idempotencyKey, replyTo, unsubscribeUrl, source: src }) {
-            if (typeof to !== 'string' || !EMAIL_RE.test(to.trim())) return { status: 'invalid-recipient' };
+            if (!isEmail(to)) return { status: 'invalid-recipient' };
             try {
                 const blocked = await gate(template, category, to.trim());
                 if (blocked) return { status: blocked };
