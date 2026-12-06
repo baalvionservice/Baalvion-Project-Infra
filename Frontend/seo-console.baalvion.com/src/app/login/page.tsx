@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Button, Field, Notice } from '@/components/ui';
+import { AuthShell, EyeIcon, KeyIcon, LockIcon, MailIcon, ShieldIcon } from '@/components/auth/authShell';
 import { useAuth } from '@/lib/auth';
 import { BFF, session } from '@/lib/session';
-import { PRODUCT } from '@/lib/text';
 import { useAction } from '@/lib/useLoad';
+
 // Only ever returns a path on this site. Resolving first matters: browsers drop tabs and
 // newlines from an address, so a string check alone can be talked into leaving the site.
 function nextPath(): string {
@@ -31,6 +31,8 @@ export default function LoginPage() {
   const { status, refresh } = useAuth();
   const { busy, error, run } = useAction();
   const [challenge, setChallenge] = useState<string | null>(null);
+  const [show, setShow] = useState(false);
+  const open = process.env.NEXT_PUBLIC_SIGNUP_OPEN === 'true';
 
   useEffect(() => {
     if (status === 'signed-in') router.replace(nextPath());
@@ -63,34 +65,43 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-5 py-16">
-      <span aria-hidden="true" className="grid h-14 w-14 place-items-center rounded-lg bg-accent font-display text-[28px] text-[#e6c98d]">B</span>
-      <p className="mt-4 font-display text-[22px] text-ink">{PRODUCT}</p>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-warn">{process.env.NEXT_PUBLIC_SIGNUP_OPEN === 'true' ? 'Beta' : 'Beta · admin sign-in'}</p>
-      <div className="panel relative mt-8 w-full max-w-sm p-7">
-        <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-accent" />
-        <h1 className="text-[28px]">{challenge ? 'Enter your code' : 'Sign in'}</h1>
-        <p className="mt-1 text-muted">{challenge ? 'From your authenticator app.' : 'With your Baalvion account.'}</p>
-        <form onSubmit={submit} className="mt-6 space-y-4">
+    <AuthShell>
+      <div className="rk-card">
+        <div className="rk-row">
+          <span className="rk-eyebrow"><span className="rk-live" />Secure sign-in</span>
+          <span className="rk-eyebrow rk-muted"><ShieldIcon />RS256</span>
+        </div>
+        <h1 className="rk-h1">{challenge ? 'Enter your code' : 'Sign in to RankDesk'}</h1>
+        <p className="rk-sub">{challenge ? 'The six-digit code from your authenticator app.' : open ? 'With your Baalvion account.' : 'Beta: for Baalvion administrators. Use your Baalvion account.'}</p>
+        {/* method=post so a submit before the page is ready sends a body, not the password in the address. */}
+        <form method="post" onSubmit={submit} className="rk-form">
           {challenge ? (
-            <Field label="Six-digit code">
-              <input key="code" name="code" inputMode="numeric" autoComplete="one-time-code" required className="control" />
-            </Field>
+            <div>
+              <label htmlFor="code" className="rk-label">Six-digit code</label>
+              <div className="rk-wrap"><KeyIcon /><input key="code" id="code" name="code" className="rk-input" inputMode="numeric" autoComplete="one-time-code" required placeholder="000000" /></div>
+            </div>
           ) : (
             <>
-              <Field label="Email"><input name="email" type="email" autoComplete="email" required className="control" /></Field>
-              <Field label="Password"><input name="password" type="password" autoComplete="current-password" required className="control" /></Field>
+              <div>
+                <label htmlFor="email" className="rk-label">Work email</label>
+                <div className="rk-wrap"><MailIcon /><input id="email" name="email" type="email" className="rk-input" autoComplete="email" required placeholder="you@baalvion.com" /></div>
+              </div>
+              <div>
+                <div className="rk-row"><label htmlFor="password" className="rk-label">Password</label><Link href="/forgot-password" className="rk-link" style={{ marginBottom: 7 }}>Forgot password?</Link></div>
+                <div className="rk-wrap">
+                  <LockIcon />
+                  <input id="password" name="password" type={show ? 'text' : 'password'} className="rk-input" autoComplete="current-password" required placeholder="••••••••••••" />
+                  <button type="button" className="rk-eye" onClick={() => setShow((v) => !v)} aria-label={show ? 'Hide password' : 'Show password'}><EyeIcon off={show} /></button>
+                </div>
+              </div>
             </>
           )}
-          {error && <Notice tone="error">{error}</Notice>}
-          <Button type="submit" tone="primary" busy={busy} className="w-full">{challenge ? 'Confirm' : 'Sign in'}</Button>
+          {error && <p role="alert" className="rk-alert">{error}</p>}
+          <button type="submit" disabled={busy} aria-busy={busy || undefined} className={`rk-btn ${busy ? 'rk-scan' : ''}`}>{busy ? 'Authenticating' : challenge ? 'Confirm' : 'Sign in'}</button>
         </form>
+        <div className="rk-trust"><span>Encrypted session</span><span>One identity, every console</span></div>
+        {open && !challenge && <p className="rk-aside-note">New here? <Link href="/signup" className="rk-link">Create an account</Link></p>}
       </div>
-      <p className="mt-6 max-w-sm text-center text-[12.5px] text-muted">
-        {process.env.NEXT_PUBLIC_SIGNUP_OPEN === 'true'
-          ? <>New here? <Link className="link" href="/signup">Create an account</Link></>
-          : 'Beta version. Only administrators can see this console.'}
-      </p>
-    </main>
+    </AuthShell>
   );
 }
