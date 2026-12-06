@@ -127,3 +127,23 @@ Script rendering: the server image is Alpine Linux, which the rendering library 
 13. Public website: build the panel with `NEXT_PUBLIC_PUBLIC_SITE=true` and `NEXT_PUBLIC_SITE_URL`.
     After the owner and a lawyer approve the legal pages, also `NEXT_PUBLIC_LEGAL_APPROVED=true`.
 14. Check: sign in, refused without sign-in, one audit.
+
+## Live on the server (6 December 2026)
+
+Deployed to srv2199148 (189.72.180.218) as the admin-only beta; sign-up, payments, email, customer
+access and search indexing are all off.
+
+- Own compose project in `/opt/baalvion/seo` (service, audit worker, website), like Sales and AI.
+  Images built on the owner's Mac and loaded with `docker save | docker load`; never built on the server.
+- Database: schema `seo` owned by the restricted login `seo_app` (no superuser, no create-role, no
+  bypass of row-level security), plus the role `seo_tenant` that customer queries switch to.
+  Created once by an administrator; `node migrate.js` then applies the 13 migrations.
+- Shared sign-in service: image `identity-seo1` = the running `identity-reset1` plus one route line
+  (`seo`, from `SVC_SEO`), `SVC_SEO` and the new address added in
+  `/opt/baalvion/stack/docker-compose.platform-pin.yml`. Rollback: image `identity-reset1` and
+  `docker-compose.platform-pin.yml.before-seo`.
+- Caddy: the `seo.baalvion.com` block is in the repo copy and staged on the server as
+  `Caddyfile.seo-pending`. It is applied after the DNS record exists.
+- DNS (owner, Cloudflare): `seo` A record to 189.72.180.218, DNS only like `sales`.
+- Secrets live only in `/opt/baalvion/seo/seo.env` and `seo-web.env` (mode 600).
+- Rollback of RankDesk: `cd /opt/baalvion/seo && docker compose down`; the `seo` schema can stay.
