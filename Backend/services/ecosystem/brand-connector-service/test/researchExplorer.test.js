@@ -213,3 +213,28 @@ test('shorts and long videos are summarised separately', () => {
     assert.strictEqual(m.shorts.median_views, 3000);
     assert.strictEqual(m.long.median_views, 50000);
 });
+
+test('keyword expansion finds narrower phrases, questions, intent and a reading for each, from the real videos only', () => {
+    const v = (title, over = {}) => row({ title, tags: [], subs: 4000, views: 30000, ...over });
+    const rows = [
+        v('How to save money on groceries fast'), v('How to save money in college'), v('Save money on groceries with coupons'),
+        v('Best budget meal prep for students', { subs: 900000, views: 2000 }), v('Best budget meal prep ideas', { subs: 900000, views: 2000 }), v('Best budget meal prep guide', { subs: 900000, views: 2000 }),
+        v('Cat video nobody else made'),
+    ];
+    const out = x.expandKeywords(rows, 'budget');
+    const by = (p) => out.items.find((i) => i.phrase === p);
+    assert.ok(by('how to save money'), JSON.stringify(out.items.map((i) => i.phrase)));
+    assert.strictEqual(by('how to save money').kind, 'question');
+    assert.strictEqual(by('how to save money').intent, 'learn');
+    assert.strictEqual(by('how to save money').opening, 'thin', 'two videos is thin');
+    assert.strictEqual(by('how to save money').videos, 2);
+    assert.ok(out.items.every((i) => i.videos >= 2), 'nothing from a single video');
+    assert.ok(!out.items.some((i) => /cat video/.test(i.phrase)));
+    const crowded = out.items.find((i) => /meal prep/.test(i.phrase));
+    assert.strictEqual(crowded.opening, 'crowded');
+    assert.match(out.note, /none of this is search volume/);
+    assert.strictEqual(x.intentOf('best camera vs phone'), 'compare');
+    assert.strictEqual(x.intentOf('buy cheap shoes'), 'buy');
+    assert.strictEqual(x.intentOf('piano'), 'general');
+    assert.deepStrictEqual(x.expandKeywords([], 'x').items, []);
+});

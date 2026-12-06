@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Expansion } from './Expansion';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ApiProblem, explore, type Exploration } from '@/lib/api';
 import { countryByCode } from '@/lib/countries';
@@ -79,6 +80,8 @@ export function ResultView({ r, as: Heading = 'h1', sample = false, actions }: {
           )}
         </section>
       )}
+
+      {r.expansion && !sample && <Expansion data={r.expansion} region={r.region} language={r.language} />}
 
       {r.verdict && (
         <section aria-labelledby="verdict-h" style={{ marginTop: 26 }}>
