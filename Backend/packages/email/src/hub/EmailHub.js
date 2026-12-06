@@ -22,7 +22,6 @@
  *  - Suppression: addresses that hard-bounced or complained are not mailed again.
  */
 
-const crypto = require('node:crypto');
 const { loadConfig } = require('../config');
 const { resolveSender, replyToFor } = require('../senders');
 const { render, categoryOf, isMarketing, TEMPLATE_NAMES } = require('../templates');
@@ -73,6 +72,25 @@ const DEFAULT_EVENTS = {
     'notification.generic': 'notification',
 };
 
+/**
+ * Short fingerprint for duplicate detection (NOT a security hash, nothing here is a credential).
+ * Four independent 53-bit mixes of the text, so two different emails never share a key in practice.
+ */
+function fingerprint(text) {
+    const out = [];
+    for (let seed = 0; seed < 4; seed++) {
+        let h1 = 0xdeadbeef ^ seed; let h2 = 0x41c6ce57 ^ seed;
+        for (let i = 0; i < text.length; i++) {
+            const ch = text.charCodeAt(i);
+            h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        out.push((4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, '0'));
+    }
+    return out.join('');
+}
+
 function stable(value) {
     if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`;
     if (value && typeof value === 'object') return `{${Object.keys(value).sort().map((k) => `${k}:${stable(value[k])}`).join(',')}}`;
@@ -98,7 +116,7 @@ function createEmailHub(deps = {}) {
     function idempotencyFor(template, to, data, explicit) {
         if (explicit) return `k:${template}:${explicit}`;
         const bucket = Math.floor(clock() / 60000);
-        const h = crypto.createHmac('sha256', 'baalvion-email-dedupe').update(`${template}|${to.toLowerCase()}|${stable(data)}|${bucket}`).digest('hex').slice(0, 40);
+        const h = fingerprint(`${template}|${to.toLowerCase()}|${stable(data)}|${bucket}`);
         return `a:${h}`;
     }
 
