@@ -40,6 +40,7 @@ Internal SEO console. Working name chosen 5 December 2026; trademark and domain 
 | Read-only API with keys | Database tests; browser run through the public address |
 | PayPal in the central payment service, RankDesk's PayPal buying and return step, PayPal in the admin key vault | 9 PayPal tests and 2 service tests against a stand-in PayPal server; 47 Java tests in all; browser purchase 6 of 6 with stand-ins |
 | Client logins (invite, sign in, see assigned websites' reports only) | 4 database tests including 14 refused routes; browser run 5 of 5 |
+| Ten help guides, linked from the website and the console | Public-site browser run, 25 of 25 |
 | Audits in a separate process (`pnpm run worker`) | Written; not run on its own yet |
 | Docker images (built 5 December, before workspaces; rebuild before release) | Both built; backend migrated and answered, panel served the sign-in page |
 

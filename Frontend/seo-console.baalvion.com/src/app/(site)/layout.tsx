@@ -4,7 +4,7 @@ import { SupportWidget } from '@/components/supportWidget';
 import { ButtonLink } from '@/components/ui';
 import { PRODUCT } from '@/lib/text';
 
-const NAV = [['/features', 'Features'], ['/pricing', 'Pricing'], ['/how-we-score', 'How we score'], ['/check', 'Free check'], ['/contact', 'Contact']] as const;
+const NAV = [['/features', 'Features'], ['/pricing', 'Pricing'], ['/how-we-score', 'How we score'], ['/check', 'Free check'], ['/help', 'Help'], ['/contact', 'Contact']] as const;
 const TOOLS = [['/tools/ai-crawlers', 'AI crawler visits'], ['/tools/local-business-schema', 'Local business code']] as const;
 const LEGAL = [['/about', 'About'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/refunds', 'Refunds']] as const;
 

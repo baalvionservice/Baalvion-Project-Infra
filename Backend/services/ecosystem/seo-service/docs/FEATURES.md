@@ -26,8 +26,9 @@ tests, not live.
 | 36 | Monthly summary of each website, to workspace members | Built; no real email sent yet |
 | 41 | Read-only API with keys, on paid plans | Built |
 | 40 | Client logins limited to chosen websites, reports only, monthly summary to clients | Built |
-| 37-39, 42 | Customers' own Google and Bing, automatic renewal, help guides, more languages | Not started |
+| 39 | Ten help guides on the public website | Built |
+| 37, 38, 42 | Customers' own Google and Bing, automatic renewal, more languages | Not started |
 
 ## Next
 
-39, and 10, 11, 15 once AI keys are given.
+38 (automatic renewal) and 42 (languages) can be built now. 10-13, 15-18, 21 need AI keys; 22-28 need DataForSEO; 29-32 need Google Business Profile approval; 37 needs Google's approval of the app.

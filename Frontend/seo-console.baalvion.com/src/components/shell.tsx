@@ -80,6 +80,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </nav>
         )}
         <div className="mt-auto space-y-2 px-3 text-[12.5px] text-muted">
+          <p><a className="link" href={`${BASE_PATH}/help`}>Help guides</a></p>
           <p className="break-all">{email}{me?.role && ` · ${me.role}`}</p>
           <Button onClick={() => void signOut()}>Sign out</Button>
         </div>
