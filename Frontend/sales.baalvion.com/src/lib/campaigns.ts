@@ -14,6 +14,10 @@ export interface Counts {
   spoken: number;
   wantPerson: number;
   visitBooked: number;
+  interested: number;
+  notInterested: number;
+  callBack: number;
+  wrongPerson: number;
 }
 
 export interface CampaignRow extends Counts {
@@ -38,6 +42,8 @@ export interface Person {
   lastSaid: string | null;
   wantsPerson: string | null;
   visitAt: string | null;
+  outcome: 'interested' | 'not_interested' | 'call_back' | 'wrong_person' | null;
+  callbackAt: string | null;
 }
 
 export interface Campaign {
@@ -49,6 +55,7 @@ export interface Campaign {
   linesInUse: number;
   sourceName: string | null;
   note: string;
+  declaration: string;
   figures: Counts;
   people: Person[];
   readiness: { obstacles: string[]; canRing: number; reasons: { reason: string; count: number }[] } | null;
@@ -56,6 +63,32 @@ export interface Campaign {
 }
 
 export const STATE_LABEL = { waiting: 'Waiting', calling: 'On a call', done: 'Finished', blocked: 'Cannot be rung' };
+
+export const OUTCOME_LABEL = { interested: 'Interested', not_interested: 'Not interested', call_back: 'Asked to be rung back', wrong_person: 'Wrong person or number' };
+
+const dayOf = (iso: string, timeZone: string) => new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date(iso));
+
+/** Names a calendar day the way a salesperson says it. */
+export function dayName(day: string, today: string) {
+  const diff = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Tomorrow';
+  if (diff === 2) return 'Day after tomorrow';
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+}
+
+/** People with a visit or appointment, grouped by the day they are coming, earliest first. */
+export function comingByDay(people: Person[], timeZone: string) {
+  const days = new Map<string, Person[]>();
+  for (const p of people.filter((x) => x.visitAt).sort((a, b) => Date.parse(a.visitAt!) - Date.parse(b.visitAt!))) {
+    const day = dayOf(p.visitAt!, timeZone);
+    days.set(day, [...(days.get(day) ?? []), p]);
+  }
+  return [...days].sort(([a], [b]) => a.localeCompare(b)).map(([day, list]) => ({ day, list }));
+}
+
+export const toRingBack = (people: Person[]) => people.filter((p) => p.outcome === 'call_back' && p.callbackAt && p.state !== 'done')
+  .sort((a, b) => Date.parse(a.callbackAt!) - Date.parse(b.callbackAt!));
 
 export function resultOf(person: Person) {
   if (person.state === 'blocked') return STATE_LABEL.blocked;
@@ -82,9 +115,9 @@ export function download(filename: string, csv: string) {
 }
 
 export const reportRows = (campaign: Campaign, timeZone: string) => [
-  ['Name', 'Phone', 'Result', 'Times rung', 'Seconds talked', 'Stage', 'Wants a person', 'Site visit or appointment', 'Summary', 'Last thing they said', 'Note'],
+  ['Name', 'Phone', 'Result', 'What they decided', 'Rung back at', 'Times rung', 'Seconds talked', 'Stage', 'Wants a person', 'Site visit or appointment', 'Summary', 'Last thing they said', 'Note'],
   ...campaign.people.map((p) => [
-    p.name, p.phone, resultOf(p), p.attempts, p.durationSeconds, STAGE_LABEL[p.stage], p.wantsPerson,
+    p.name, p.phone, resultOf(p), p.outcome ? OUTCOME_LABEL[p.outcome] : '', formatWhen(p.callbackAt, timeZone), p.attempts, p.durationSeconds, STAGE_LABEL[p.stage], p.wantsPerson,
     formatWhen(p.visitAt, timeZone), p.summary, p.lastSaid, p.note,
   ]),
 ];

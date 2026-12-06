@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
-import { dayAndTime } from '@/components/book/time';
+import { dayAndTime, timeIn, todayIn } from '@/components/book/time';
 import { Loading } from '@/components/gate';
 import { Button, Empty, Field, Figures, Notice, PageHeader, Panel } from '@/components/ui';
 import { api } from '@/lib/api';
-import { CAMPAIGN_LABEL, download, reportRows, resultOf, toCsv, type Campaign, type Person } from '@/lib/campaigns';
+import { CAMPAIGN_LABEL, comingByDay, dayName, download, OUTCOME_LABEL, reportRows, resultOf, toCsv, toRingBack, type Campaign, type Person } from '@/lib/campaigns';
 import { formatDuration, leadName } from '@/lib/text';
 import { useAction, useLoad } from '@/lib/useLoad';
 import { useWorkspace } from '@/lib/workspace';
@@ -18,7 +18,10 @@ const PAGE = 50;
 const SHOW: { id: string; label: string; match: (p: Person) => boolean }[] = [
   { id: 'all', label: 'Everyone', match: () => true },
   { id: 'spoke', label: 'Spoken to', match: (p) => p.callStatus === 'completed' },
-  { id: 'interest', label: 'Want a person or booked', match: (p) => Boolean(p.wantsPerson || p.visitAt) },
+  { id: 'coming', label: 'Coming for a visit', match: (p) => Boolean(p.visitAt) },
+  { id: 'interest', label: 'Interested or want a person', match: (p) => Boolean(p.wantsPerson || p.outcome === 'interested') },
+  { id: 'back', label: 'To ring back', match: (p) => p.outcome === 'call_back' },
+  { id: 'no', label: 'Not interested', match: (p) => p.outcome === 'not_interested' },
   { id: 'calling', label: 'On a call', match: (p) => p.state === 'calling' },
   { id: 'waiting', label: 'Waiting', match: (p) => p.state === 'waiting' },
   { id: 'missed', label: 'Not reached', match: (p) => p.state === 'done' && p.callStatus !== 'completed' },
@@ -42,6 +45,7 @@ function PersonRow({ person }: { person: Person }) {
       </div>
       {person.summary && <p className="break-words">{person.summary}</p>}
       {!person.summary && person.lastSaid && <p className="break-words">Last said: “{person.lastSaid}”</p>}
+      {person.outcome && <p className="font-medium text-ink">{OUTCOME_LABEL[person.outcome]}{person.outcome === 'call_back' && person.callbackAt && ` · ${dayAndTime(person.callbackAt, workspace.timezone)}`}</p>}
       {person.wantsPerson && <p className="break-words font-medium text-accent">Wants a person: {person.wantsPerson}</p>}
       {person.visitAt && <p className="font-medium text-accent">Booked: {dayAndTime(person.visitAt, workspace.timezone)}</p>}
       {person.note && <p className="text-[12.5px] text-muted">{person.note}</p>}
@@ -122,13 +126,14 @@ export default function CampaignPage() {
       <div className="space-y-6">
         {action.error && <Notice tone="error">{action.error}</Notice>}
         {data.note && <Notice tone="warn">{data.note}</Notice>}
+        {data.declaration && <Notice>{data.declaration}</Notice>}
         {data.sourceName && <Notice>Each new enquiry from “{data.sourceName}” joins this campaign while it is running, and is rung as soon as the rules allow.</Notice>}
         {data.readiness && <Before campaign={data} />}
         <Figures items={[
           { label: 'Rung', value: figures.dialled, note: `of ${figures.total} people` },
           { label: 'Spoken to', value: figures.spoken, note: `${figures.calling} on a call now` },
-          { label: 'Want a person', value: figures.wantPerson, note: `${figures.visitBooked} with a visit or appointment` },
-          { label: 'Still waiting', value: figures.waiting, note: `${figures.blocked} cannot be rung` },
+          { label: 'Interested', value: figures.interested, note: `${figures.visitBooked} with a visit or appointment` },
+          { label: 'Still waiting', value: figures.waiting, note: `${figures.callBack} to ring back · ${figures.notInterested} not interested · ${figures.blocked} cannot be rung` },
         ]} />
         {estimate && status !== 'stopped' && (
           <p className="text-[13px] text-muted">
@@ -137,6 +142,43 @@ export default function CampaignPage() {
             Calling hours, unanswered numbers and retries make it longer.
           </p>
         )}
+        {(() => {
+          const days = comingByDay(data.people, workspace.timezone);
+          const back = toRingBack(data.people);
+          const today = todayIn(workspace.timezone);
+          if (!days.length && !back.length) return null;
+          return (
+            <div className="grid items-start gap-6 xl:grid-cols-2">
+              <Panel title="Who is coming, and when" note="Visits and appointments booked on these calls">
+                {days.length === 0 ? <Empty>Nobody has booked yet.</Empty> : days.map(({ day, list }) => (
+                  <div key={day}>
+                    <h3 className="border-b border-line bg-ground/60 px-5 py-2 font-sans text-[13px] font-semibold text-ink">{dayName(day, today)} · {list.length}</h3>
+                    <ul className="divide-y divide-line">
+                      {list.map((p) => (
+                        <li key={p.leadId} className="flex flex-wrap items-baseline justify-between gap-2 px-5 py-2.5">
+                          <span><strong className="mr-3 font-semibold text-ink">{timeIn(p.visitAt!, workspace.timezone)}</strong>{p.name ?? p.phone}</span>
+                          <span className="font-mono text-[13px] text-muted">{p.phone}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </Panel>
+              <Panel title="To ring back" note="People who asked to be rung at another time. The assistant rings them by itself.">
+                {back.length === 0 ? <Empty>Nobody asked for a call back.</Empty> : (
+                  <ul className="divide-y divide-line">
+                    {back.map((p) => (
+                      <li key={p.leadId} className="flex flex-wrap items-baseline justify-between gap-2 px-5 py-2.5">
+                        <span>{p.name ?? p.phone}</span>
+                        <span className="text-[13px] text-muted">{dayAndTime(p.callbackAt!, workspace.timezone)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Panel>
+            </div>
+          );
+        })()}
         <Panel title="Each person">
           <div className="border-b border-line p-4">
             <div className="w-64 max-w-full">

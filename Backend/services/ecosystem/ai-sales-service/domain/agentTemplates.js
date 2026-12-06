@@ -124,7 +124,7 @@ const TEMPLATES = {
                 'Answer only from the listed projects, homes and prices.',
                 'If something fits, offer a site visit.',
                 'Ask whether you may call again and when suits them.',
-                'Before ending, repeat what happens next.',
+                'Before ending, repeat what happens next, then record how the call went.',
             ].join(' '),
             objections: [BUSY, SEND, reply('I am only looking for now.', 'Say that is fine, ask what would make it worth a visit, and offer to follow up later.')],
             qualification: [

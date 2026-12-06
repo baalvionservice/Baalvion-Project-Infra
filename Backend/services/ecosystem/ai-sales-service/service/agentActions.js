@@ -268,6 +268,26 @@ const HANDLERS = {
         };
     },
 
+    async set_outcome({ client, workspace, call, now }, { outcome, callback_date: date, callback_time: time, note = '' }) {
+        let callbackAt = null;
+        if (outcome === 'call_back') {
+            if (!date || !time) refuse('Ask for the day and the time they want to be rung, then try again.');
+            callbackAt = instantOf(workspace, date, time);
+            if (callbackAt.getTime() < now.getTime() + 10 * 60_000) refuse('That time is too soon. Ask for a time at least 10 minutes from now.');
+            if (callbackAt.getTime() > now.getTime() + 30 * 86_400_000) refuse('That is too far ahead. Ask for a day within 30 days.');
+        }
+        const { rowCount } = await client.query(
+            `UPDATE campaign_members SET outcome = $4, callback_at = $5, note = $6, updated_at = $7
+             WHERE tenant_id = $1 AND call_id = $2 AND lead_id = $3`,
+            [workspace.id, call.id, call.leadId, outcome, callbackAt, note.slice(0, 300), now],
+        );
+        const words = { interested: 'interested', not_interested: 'not interested', call_back: `to be rung ${spoken(callbackAt ?? now, workspace.timezone)}`, wrong_person: 'the wrong person' };
+        return {
+            text: `Recorded: ${words[outcome]}.${outcome === 'not_interested' ? ' Thank them politely and end the call.' : ''}${rowCount ? '' : ' (This call is not part of a campaign, so it is only written in the call record.)'}`,
+            summary: `Outcome: ${words[outcome]}`,
+        };
+    },
+
     async stop_calling({ client, workspace, call, now }) {
         if (!call.phone) refuse('The caller’s number is not known. Take an urgent message asking the staff to stop calling.');
         if (call.leadId) {

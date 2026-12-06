@@ -9,6 +9,7 @@ const workspaces = require('../../service/workspaces');
 const agents = require('../../service/agents');
 const calls = require('../../service/calls');
 const campaigns = require('../../service/campaigns');
+const actions = require('../../service/agentActions');
 const suppressions = require('../../service/suppressions');
 const { createStandins } = require('../../testing/standins');
 const { approve } = require('../../testing/approve');
@@ -38,6 +39,7 @@ const make = async (csv, extra = {}) => (await boss.post(base, {
     name: 'Launch', agentId: agent.id, lines: 3, list: { kind: 'file', filename: 'list.csv', csv, projectId: null }, ...extra,
 }).expect(201)).body.data;
 const view = async (id) => campaigns.get(ws, id, noon);
+const leadCalled = async (name) => (await boss.get(`/workspaces/${ws.id}/leads?search=${encodeURIComponent(name)}`)).body.data.items[0];
 const finish = async (callId, status, at, extra = {}) => calls.applyEvent(ws, callId, { eventId: `end-${callId}`, status, at, ...extra }, at);
 
 beforeAll(async () => {
@@ -170,6 +172,73 @@ describe('a campaign', () => {
         expect(body.data.campaigns.length).toBeGreaterThan(0);
         expect(JSON.stringify(body)).not.toMatch(/Person \d|\+9198/);
         await boss.get('/platform/campaigns').expect(403);
+    });
+
+    test('rings a list of names and numbers only when the business declares that everyone agreed', async () => {
+        const plain = 'name,phone\nAnu Plain,+919820000001\nBala Plain,+919820000002\nChandra Plain,+919820000003';
+        const refused = await make(plain);
+        const before = await view(refused.id);
+        expect(before.readiness.canRing).toBe(0);
+        expect(before.readiness.reasons[0]).toEqual({ reason: 'No consent on record', count: 3 });
+        await campaigns.halt(ws, 'alice', refused.id, 'stopped', noon);
+
+        await suppressions.add(ws, 'alice', { kind: 'phone', value: '+919820000002', reason: 'asked before' });
+        const csv = `${plain}\nDev Said No,+919820000004,no`.replace('name,phone', 'name,phone,consent_voice').replace(/(\+9198200000(01|02|03))$/gm, '$1,');
+        const declared = await make(csv, { list: { kind: 'file', filename: 'ads.csv', csv, projectId: null, declaration: { source: 'Website enquiry form', date: '2026-12-01' } } });
+        const seen = await view(declared.id);
+        expect(seen.declaration).toContain('Website enquiry form');
+        expect(seen.readiness.canRing).toBe(2);
+        expect(seen.readiness.reasons.map((r) => r.reason)).toEqual(expect.arrayContaining(['On a do-not-contact list', 'Opted out']));
+        await boss.post(base, { name: 'Bad date', agentId: agent.id, lines: 1, list: { kind: 'file', filename: 'x.csv', csv: plain, projectId: null, declaration: { source: 'Website form', date: '2099-01-01' } } }).expect(400);
+        await campaigns.halt(ws, 'alice', declared.id, 'stopped', noon);
+    });
+
+    describe('what people said', () => {
+        const tomorrowAt = (hh) => ({ callback_date: '2026-12-10', callback_time: `${hh}:00` });
+        let id;
+        let calls3;
+
+        beforeAll(async () => {
+            const csv = `name,phone,consent_voice,consent_date,consent_source\n${[1, 2, 3, 4].map((n) => `Out ${n},+9198210000${String(n).padStart(2, '0')},yes,2026-12-01,Form`).join('\n')}`;
+            id = (await make(csv, { lines: 4 })).id;
+            await campaigns.start(ws, 'alice', id, noon);
+            await campaigns.tick(noon, quiet);
+            calls3 = (await view(id)).people.filter((p) => p.state === 'calling');
+        });
+
+        test('records each outcome and refuses a call-back without a day and a time', async () => {
+            expect(calls3).toHaveLength(4);
+            const say = (call, parameters) => actions.run(ws, call.callId, { id: `o-${Math.random()}`, name: 'set_outcome', parameters }, noon);
+            expect((await say(calls3[0], { outcome: 'call_back' })).isError).toBe(true);
+            expect((await say(calls3[0], { outcome: 'call_back', callback_date: '2026-12-09', callback_time: '12:05' })).isError).toBe(true);
+            expect((await say(calls3[0], { outcome: 'call_back', ...tomorrowAt('17') })).isError).toBe(false);
+            expect((await say(calls3[1], { outcome: 'not_interested' })).text).toContain('end the call');
+            expect((await say(calls3[2], { outcome: 'interested' })).isError).toBe(false);
+            expect((await say(calls3[3], { outcome: 'wrong_person' })).isError).toBe(false);
+            for (const c of calls3) await finish(c.callId, 'completed', noon, { durationSeconds: 60 });
+        });
+
+        test('rings the person back at the time they asked, and nobody else', async () => {
+            await campaigns.tick(later(5), quiet);
+            const seen = await view(id);
+            const by = (n) => seen.people.find((p) => p.name === `Out ${n}`);
+            expect(seen.figures).toMatchObject({ interested: 1, notInterested: 1, callBack: 1, wrongPerson: 1 });
+            expect(by(1)).toMatchObject({ state: 'waiting', outcome: 'call_back', callbackAt: new Date('2026-12-10T17:00:00+05:30') });
+            expect(by(2)).toMatchObject({ state: 'done', outcome: 'not_interested' });
+            expect(by(3)).toMatchObject({ state: 'done', outcome: 'interested' });
+            expect(by(4)).toMatchObject({ state: 'done', outcome: 'wrong_person' });
+            expect((await leadCalled('Out 2')).stage).toBe('lost');
+            expect((await leadCalled('Out 1')).stage).not.toBe('lost');
+            const placed = standins.seen.placed.length;
+            expect((await campaigns.tick(new Date('2026-12-10T16:50:00+05:30'), quiet)).started).toBe(0);
+            expect((await campaigns.tick(new Date('2026-12-10T17:01:00+05:30'), quiet)).started).toBe(1);
+            expect(standins.seen.placed.slice(placed).map((p) => p.form.From)).toEqual(['+919821000001']);
+            await campaigns.halt(ws, 'alice', id, 'stopped', noon);
+        });
+
+        test('keeps a wrong number from ever being rung again', async () => {
+            expect((await boss.get(`/workspaces/${ws.id}/suppressions`)).body.data.some((x) => x.value === '+919821000004')).toBe(true);
+        });
     });
 
     test('cannot start while calling is off', async () => {

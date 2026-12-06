@@ -38,6 +38,12 @@ context in the **ecosystem** domain that owns the `ai_sales` Postgres schema.
   (`VOICE_LINES` for the whole platform), applies every contact rule to each person at the moment of
   dialling, retries, pauses itself if the phone provider keeps refusing, and reports each result
   with a CSV download. **Tried only against pretend providers (300 people on 50 lines)**
+- Campaign outcomes: during a call the assistant records how it went (interested, not interested,
+  asked to be rung back, wrong person). The campaign page lists who is coming on which day and who
+  is to be rung back, and the assistant rings those people again at the time they asked, up to four
+  tries. A file of only names and numbers is rung only if the business declares, with a source and a
+  date, that everyone agreed; that declaration is kept with the campaign. **Tried only against pretend
+  providers**
 - Keys and switches for Exotel, ElevenLabs and email, entered in the owner panel, stored encrypted
   with `AI_SALES_DATA_KEY` and never sent back. They take precedence over the server's own
   settings. Provider web addresses and `VOICE_RELEASED` stay on the server. **The connection tests

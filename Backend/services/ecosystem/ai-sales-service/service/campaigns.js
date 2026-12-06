@@ -10,12 +10,14 @@ const outreach = require('./outreach');
 const calls = require('./calls');
 const imports = require('./imports');
 const lifecycle = require('./lifecycle');
+const suppressions = require('./suppressions');
 const subscriptions = require('./subscriptions');
 const voice = require('./voice');
 const { lockWorkspace } = require('./lock');
 const audit = require('./audit');
 
 const SYSTEM = 'system';
+const MOST_TRIES = 4;
 const MOST_MEMBERS = 5000;
 // A person nothing can be done about right now is looked at again after this long.
 const LOOK_AGAIN_MINUTES = 10;
@@ -28,7 +30,7 @@ const addMinutes = (date, minutes) => new Date(date.getTime() + minutes * 60_000
 /** How many calls the providers' plans allow at once, for everyone together. */
 const platformLines = () => Math.max(1, Number(process.env.VOICE_LINES || 2));
 
-const CAMPAIGN = `c.id, c.name, c.agent_id AS "agentId", a.name AS "agentName", c.status, c.lines, c.note, c.source_id AS "sourceId",
+const CAMPAIGN = `c.id, c.name, c.agent_id AS "agentId", a.name AS "agentName", c.status, c.lines, c.note, c.declaration, c.source_id AS "sourceId",
     (SELECT s.name FROM lead_connections s WHERE s.tenant_id = c.tenant_id AND s.id = c.source_id) AS "sourceName",
     c.created_at AS "createdAt", c.started_at AS "startedAt", c.finished_at AS "finishedAt"`;
 const FROM = 'FROM campaigns c JOIN agents a ON a.tenant_id = c.tenant_id AND a.id = c.agent_id';
@@ -49,6 +51,10 @@ async function find(client, tenantId, id) {
 }
 
 const COUNTS = `count(*)::int AS total,
+    count(*) FILTER (WHERE m.outcome = 'interested')::int AS interested,
+    count(*) FILTER (WHERE m.outcome = 'not_interested')::int AS "notInterested",
+    count(*) FILTER (WHERE m.outcome = 'call_back')::int AS "callBack",
+    count(*) FILTER (WHERE m.outcome = 'wrong_person')::int AS "wrongPerson",
     count(*) FILTER (WHERE m.state = 'waiting')::int AS waiting,
     count(*) FILTER (WHERE m.state = 'calling')::int AS calling,
     count(*) FILTER (WHERE m.state = 'blocked')::int AS blocked,
@@ -94,7 +100,7 @@ async function stopping(client, workspace, leadId, now) {
 }
 
 const REPORT = `m.lead_id AS "leadId", l.full_name AS name, l.phone_e164 AS phone, l.status AS stage, m.state, m.note, m.attempts,
-    m.call_id AS "callId", k.status AS "callStatus", k.duration_seconds AS "durationSeconds", k.summary,
+    m.outcome, m.callback_at AS "callbackAt", m.call_id AS "callId", k.status AS "callStatus", k.duration_seconds AS "durationSeconds", k.summary,
     b.configurations, b.budget_max AS "budgetMax", b.currency, b.timeline,
     (SELECT h.reason FROM handoffs h WHERE h.tenant_id = m.tenant_id AND h.lead_id = m.lead_id AND h.status <> 'done' LIMIT 1) AS "wantsPerson",
     (SELECT min(v.starts_at) FROM appointments v WHERE v.tenant_id = m.tenant_id AND v.lead_id = m.lead_id AND v.status IN ('booked','attended')) AS "visitAt",
@@ -149,8 +155,20 @@ const get = (workspace, id, now = new Date()) => inWorkspace(workspace.id, async
 async function create(workspace, actorId, { name, agentId, lines, list: source }) {
     let leadIds = null;
     let upload = null;
+    let declaration = '';
     if (source.kind === 'file') {
-        const done = await imports.run(workspace, actorId, { filename: source.filename, csv: source.csv, projectId: source.projectId });
+        let csv = source.csv;
+        if (source.declaration) {
+            const { source: where, date } = source.declaration;
+            declaration = `Declared by the business on ${new Date().toISOString().slice(0, 10)}: everyone in this file agreed to be called, on ${date}, as follows: ${where}`.slice(0, 400);
+            try {
+                csv = rules.declareConsent(csv, { source: where, date, by: workspace.name, filename: source.filename });
+            } catch (err) {
+                if (err.constructor.name === 'CsvError') throw badRequest(err.message);
+                throw err;
+            }
+        }
+        const done = await imports.run(workspace, actorId, { filename: source.filename, csv, projectId: source.projectId });
         const rows = done.rows ?? (await imports.get(workspace.id, done.importId)).rows;
         leadIds = [...new Set(rows.map((r) => r.leadId).filter(Boolean))];
         upload = done.summary;
@@ -176,8 +194,8 @@ async function create(workspace, actorId, { name, agentId, lines, list: source }
         }
         if (leadIds.length > MOST_MEMBERS) throw badRequest(`A campaign can hold ${MOST_MEMBERS} people at most.`);
         const { rows: [made] } = await client.query(
-            `INSERT INTO campaigns (tenant_id, name, agent_id, lines, source_id, created_by) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-            [tenantId, name, agentId, lines, sourceId, actorId],
+            `INSERT INTO campaigns (tenant_id, name, agent_id, lines, source_id, declaration, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+            [tenantId, name, agentId, lines, sourceId, declaration, actorId],
         );
         await client.query(
             'INSERT INTO campaign_members (tenant_id, campaign_id, lead_id) SELECT $1, $2, unnest($3::uuid[])', [tenantId, made.id, leadIds],
@@ -233,7 +251,7 @@ const NOT_ANSWERED = { no_answer: 'Nobody answered.', busy: 'The line was busy.'
 /** Reads how the calls that were placed have gone. */
 const follow = (workspace, campaignId, now) => locked(workspace, async (client, tenantId) => {
     const { rows } = await client.query(
-        `SELECT m.lead_id AS "leadId", k.status, k.started_at AS "startedAt" FROM campaign_members m
+        `SELECT m.lead_id AS "leadId", k.status, k.started_at AS "startedAt", m.outcome, m.callback_at AS "callbackAt", m.attempts FROM campaign_members m
          JOIN calls k ON k.tenant_id = m.tenant_id AND k.id = m.call_id
          WHERE m.tenant_id = $1 AND m.campaign_id = $2 AND m.state = 'calling'`,
         [tenantId, campaignId],
@@ -246,6 +264,21 @@ const follow = (workspace, campaignId, now) => locked(workspace, async (client, 
             continue;
         }
         const task = await lifecycle.openTask(client, tenantId, row.leadId);
+        if (row.status === 'completed' && row.outcome) {
+            const lead = await lifecycle.findLead(client, tenantId, row.leadId);
+            if (row.outcome === 'call_back' && row.callbackAt && row.attempts < MOST_TRIES) {
+                await setMember(client, tenantId, campaignId, row.leadId, { state: 'waiting', note: 'Asked to be rung back.', checkAfter: row.callbackAt }, now);
+                continue;
+            }
+            if (row.outcome === 'not_interested' && ['connected', 'contacting'].includes(lead.stage)) {
+                await lifecycle.setStage(client, tenantId, lead, 'lost', { actorId: SYSTEM, reason: 'said they are not interested' });
+            }
+            if (row.outcome === 'wrong_person' && lead.phone) {
+                await suppressions.insert(client, tenantId, SYSTEM, { kind: 'phone', value: lead.phone, reason: 'wrong person or wrong number' });
+            }
+            await setMember(client, tenantId, campaignId, row.leadId, { state: 'done', note: row.outcome === 'call_back' ? 'Asked to be rung back, but it has been tried too many times.' : '' }, now);
+            continue;
+        }
         if (row.status !== 'completed' && task?.status === 'waiting') {
             await setMember(client, tenantId, campaignId, row.leadId, { state: 'waiting', note: `${NOT_ANSWERED[row.status]} Will try again.`, checkAfter: task.not_before }, now);
         } else {
@@ -260,7 +293,17 @@ async function prepare(workspace, campaign, leadId, now) {
     const looked = await inWorkspace(workspace.id, async (client) => ({
         ...await stopping(client, workspace, leadId, now), task: await lifecycle.openTask(client, workspace.id, leadId),
     }));
-    const { lead, verdict, testOnly, task } = looked;
+    const { verdict, testOnly, task } = looked;
+    let { lead } = looked;
+    // A person who asked to be rung back was marked as reached when the last call ended.
+    if (lead.stage === 'connected') {
+        const { rows: [wanted] } = await inWorkspace(workspace.id, (client) => client.query(
+            `SELECT 1 FROM campaign_members WHERE tenant_id = $1 AND campaign_id = $2 AND lead_id = $3 AND outcome = 'call_back'`, [workspace.id, campaign.id, leadId],
+        ));
+        if (wanted) {
+            lead = await locked(workspace, (client, tenantId) => lifecycle.setStage(client, tenantId, lead, 'follow_up', { actorId: SYSTEM, reason: 'asked to be rung back' }));
+        }
+    }
     const later = addMinutes(now, LOOK_AGAIN_MINUTES);
     const hard = verdict.blockers.filter((b) => !outreach.WAITABLE.includes(b));
     if (hard.length) return set({ state: 'blocked', note: rules.reasons(hard) });
