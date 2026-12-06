@@ -17,6 +17,7 @@ const library = require('../service/library');
 const files = require('../service/files');
 const moderation = require('../service/moderation');
 const developer = require('../service/developer');
+const { requireDeveloperApi } = require('../middleware/developerApi');
 const engagement = require('../service/engagement');
 const admin = require('../service/admin');
 const reports = require('../service/reports');
@@ -208,6 +209,7 @@ router.post('/notifications/read', requireAuth, v.body(z.object({ ids: z.union([
     ok(res, { read: true });
 });
 
+router.use('/developer', requireDeveloperApi);
 router.get('/developer/keys', requireAuth, async (req, res) => ok(res, await developer.listKeys(req.actor.userId)));
 const keyRules = { scopes: z.array(z.string()).max(8).optional(), monthlyCreditLimit: z.number().int().min(0).max(100_000_000).nullable().optional() };
 router.post('/developer/keys', requireAuth, requireVerifiedEmail, v.body(z.object({ name: z.string().trim().min(1).max(80), ...keyRules })), async (req, res) => ok(res, await developer.createKey(req.actor.userId, req.body.name, req.body), 201));
@@ -358,6 +360,7 @@ staff.patch('/settings', adminOnly, v.body(z.object({
     promotional_credit_valid_days: z.number().int().min(1).max(730).optional(),
     generation_enabled: z.boolean().optional(),
     signup_open: z.boolean().optional(),
+    developer_api_open: z.boolean().optional(),
     usd_inr_rate: z.number().min(1).max(1000).nullable().optional(),
     moderation_blocked_terms: z.array(z.string().trim().min(2).max(60)).max(500).optional(),
     content_classifier: z.enum(['off', 'openai']).optional(),

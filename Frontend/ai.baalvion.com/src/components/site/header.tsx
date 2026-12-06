@@ -8,6 +8,7 @@ import { useIdentity } from '@/lib/auth/identity';
 import { TOOLS } from '@/content/tools';
 import { ButtonLink, cn } from '@/components/ui';
 import { CategoryArt } from '@/components/art/category-art';
+import { DEVELOPER_API_OPEN } from '@/lib/flags';
 import { Logo } from './logo';
 import { ThemeToggle } from './theme-toggle';
 
@@ -17,7 +18,7 @@ const NAV = [
   { href: '/developers', label: 'Developers' },
   { href: '/docs', label: 'Docs' },
   { href: '/enterprise', label: 'Enterprise' },
-];
+].filter((n) => DEVELOPER_API_OPEN || (n.href !== '/developers' && n.href !== '/docs'));
 
 const ART: Record<string, 'image' | 'video' | 'audio' | '3d'> = {
   'ai-image-generator': 'image', 'ai-video-generator': 'video', 'ai-voice-generator': 'audio', 'ai-audio-generator': 'audio',
