@@ -374,6 +374,109 @@ function render(name, data = {}, ctx) {
     return { subject: r.subject, html, text: r.text || '', category: tmpl.category };
 }
 
+
+// ── Module templates (payments, subscriptions, credits, AI, generic) ─────────
+// One builder keeps every module email on the same premium design. Add a template by adding a spec.
+const money = (amount, currency) => (amount === undefined || amount === null || amount === '' ? '' : `${amount} ${currency || ''}`.trim());
+function moduleTemplate({ category, eyebrow, title, subject, intro, rows, cta, note, footer }) {
+    return {
+        category,
+        render: (d) => {
+            const T = (v) => (typeof v === 'function' ? v(d) : v);
+            const detail = (T(rows) || []).filter(([, v]) => v);
+            const ctaUrl = T(cta && cta.url);
+            const intr = T(intro);
+            return {
+                layout: 'premium',
+                subject: T(subject),
+                preview: T(intro).replace(/<[^>]+>/g, '').slice(0, 140),
+                footerNote: T(footer) || 'You are receiving this because of activity on your Baalvion account.',
+                text: `${T(title)}\n\n${intr.replace(/<[^>]+>/g, '')}\n${detail.map(([k, v]) => `${k}: ${String(v).replace(/<[^>]+>/g, '')}`).join('\n')}${ctaUrl ? `\n\n${cta.label}: ${ctaUrl}` : ''}${T(note) ? `\n\n${T(note)}` : ''}\n\nBaalvion`,
+                body:
+                    pEyebrow(T(eyebrow)) + pTitle(T(title)) + pText(intr) +
+                    (detail.length ? pDetail(detail.map(([k, v]) => [k, e(v)])) : '') +
+                    (ctaUrl ? pButton(ctaUrl, cta.label) : '') +
+                    (T(note) ? pRule() + pText(`<span style="font-size:13px;color:#8b8b93;">${e(T(note))}</span>`) : ''),
+            };
+        },
+    };
+}
+Object.assign(TEMPLATES, {
+    paymentReceipt: moduleTemplate({
+        category: 'billing', eyebrow: 'Payment received', title: 'Thank you. Your payment is confirmed.',
+        subject: (d) => `Payment received${d.amount ? ` — ${money(d.amount, d.currency)}` : ''}`,
+        intro: (d) => `We have received your payment${d.description ? ` for ${e(d.description)}` : ''}. Keep this email as your receipt.`,
+        rows: (d) => [['Amount', money(d.amount, d.currency)], ['For', d.description], ['Reference', d.reference], ['Method', d.method], ['Date', d.paidAt ? fmtDate(d.paidAt) : '']],
+        cta: { url: (d) => d.receiptUrl, label: 'View receipt' },
+        note: 'Questions about this payment? Reply to this email and our billing team will help.',
+    }),
+    paymentFailed: moduleTemplate({
+        category: 'billing', eyebrow: 'Payment problem', title: 'We could not process your payment.',
+        subject: () => 'Action needed: your payment did not go through',
+        intro: (d) => `Your payment${d.description ? ` for ${e(d.description)}` : ''} did not complete${d.reason ? ` (${e(d.reason)})` : ''}. No charge was kept. You can try again below.`,
+        rows: (d) => [['Amount', money(d.amount, d.currency)], ['For', d.description], ['Reference', d.reference]],
+        cta: { url: (d) => d.retryUrl, label: 'Try again' },
+        note: 'If money left your account, it is returned automatically by your bank, usually within 5–7 working days.',
+    }),
+    subscriptionStarted: moduleTemplate({
+        category: 'billing', eyebrow: 'Subscription', title: (d) => `Welcome to ${d.plan || 'your plan'}.`,
+        subject: (d) => `Your ${d.plan || 'Baalvion'} subscription is active`,
+        intro: () => 'Your subscription is active and everything included in your plan is ready to use.',
+        rows: (d) => [['Plan', d.plan], ['Price', money(d.amount, d.currency) + (d.interval ? ` / ${d.interval}` : '')], ['Next renewal', d.renewsAt ? fmtDate(d.renewsAt) : '']],
+        cta: { url: (d) => d.manageUrl, label: 'Manage subscription' },
+    }),
+    subscriptionRenewal: moduleTemplate({
+        category: 'billing', eyebrow: 'Renewal notice', title: 'Your subscription renews soon.',
+        subject: (d) => `Your ${d.plan || 'Baalvion'} plan renews ${d.renewsAt ? fmtDate(d.renewsAt) : 'soon'}`,
+        intro: () => 'This is a courtesy reminder. No action is needed if you want to continue.',
+        rows: (d) => [['Plan', d.plan], ['Amount', money(d.amount, d.currency)], ['Renews on', d.renewsAt ? fmtDate(d.renewsAt) : '']],
+        cta: { url: (d) => d.manageUrl, label: 'Manage subscription' },
+    }),
+    subscriptionCancelled: moduleTemplate({
+        category: 'billing', eyebrow: 'Subscription', title: 'Your subscription has been cancelled.',
+        subject: () => 'Your Baalvion subscription was cancelled',
+        intro: (d) => `Your plan stays active until ${d.endsAt ? e(fmtDate(d.endsAt)) : 'the end of the paid period'}. You will not be charged again.`,
+        rows: (d) => [['Plan', d.plan], ['Access until', d.endsAt ? fmtDate(d.endsAt) : '']],
+        cta: { url: (d) => d.resubscribeUrl, label: 'Resubscribe' },
+    }),
+    creditsPurchased: moduleTemplate({
+        category: 'billing', eyebrow: 'Credits', title: 'Your credits have been added.',
+        subject: (d) => `${d.credits || ''} credits added to your account`.trim(),
+        intro: () => 'Your purchase is complete and the credits are available now.',
+        rows: (d) => [['Credits added', d.credits], ['New balance', d.balance], ['Paid', money(d.amount, d.currency)], ['Reference', d.reference]],
+        cta: { url: (d) => d.dashboardUrl, label: 'Open dashboard' },
+    }),
+    creditsLow: moduleTemplate({
+        category: 'notifications', eyebrow: 'Credits', title: 'Your credits are running low.',
+        subject: () => 'Your Baalvion credits are running low',
+        intro: (d) => `You have ${e(d.balance === undefined ? 'few' : d.balance)} credits left. Top up to keep your work uninterrupted.`,
+        rows: (d) => [['Remaining', d.balance], ['Alert threshold', d.threshold]],
+        cta: { url: (d) => d.topUpUrl, label: 'Add credits' },
+    }),
+    aiGenerationReady: moduleTemplate({
+        category: 'notifications', eyebrow: 'Baalvion AI', title: 'Your generation is ready.',
+        subject: (d) => `Ready: ${d.title || 'your generation'}`,
+        intro: (d) => `${d.title ? `<strong>${e(d.title)}</strong> has` : 'Your request has'} finished processing and is ready to view.`,
+        rows: (d) => [['Type', d.kind], ['Requested', d.requestedAt ? fmtDate(d.requestedAt) : ''], ['Credits used', d.creditsUsed]],
+        cta: { url: (d) => d.resultUrl, label: 'View result' },
+    }),
+    teamInvitation: moduleTemplate({
+        category: 'notifications', eyebrow: (d) => d.productName || 'Team invitation', title: (d) => `Join ${d.orgName || 'the team'}.`,
+        subject: (d) => `You've been invited to join ${d.orgName || 'a team'} on ${d.productName || 'Baalvion'}`,
+        intro: (d) => `<strong>${e(d.inviterName || 'A teammate')}</strong> invited you to join <strong>${e(d.orgName || 'their team')}</strong>${d.role ? ` as <strong>${e(d.role)}</strong>` : ''}.`,
+        rows: (d) => [['Team', d.orgName], ['Your role', d.role], ['Invited by', d.inviterName]],
+        cta: { url: (d) => d.inviteUrl, label: 'Accept invitation' },
+        note: (d) => `This invitation expires in ${d.expiresDays || 7} days. If you did not expect it, you can ignore this email.`,
+    }),
+    notification: moduleTemplate({
+        category: 'notifications', eyebrow: (d) => d.eyebrow || 'Notification', title: (d) => d.title || 'You have a new notification.',
+        subject: (d) => d.subject || d.title || 'Notification from Baalvion',
+        intro: (d) => e(d.message || ''),
+        rows: (d) => (Array.isArray(d.details) ? d.details.map((x) => [x.label, x.value]) : []),
+        cta: { url: (d) => d.ctaUrl, label: 'Open' },
+    }),
+});
+
 const TEMPLATE_NAMES = Object.keys(TEMPLATES);
 const categoryOf = (name) => (TEMPLATES[name] ? TEMPLATES[name].category : undefined);
 /** True only for marketing/newsletter templates — these may carry a List-Unsubscribe header. */

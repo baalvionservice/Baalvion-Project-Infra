@@ -13,8 +13,7 @@
  *   4. Persist delivery status to the shared Redis store.
  */
 const express = require('express');
-const { handleSnsRequest } = require('@baalvion/email');
-const ses = require('../service/sesMailer');
+const { getEmailHub } = require('@baalvion/email');
 const logger = require('../utils/logger');
 
 const router = express.Router();
@@ -22,10 +21,8 @@ const router = express.Router();
 // Raw text body: SNS sets Content-Type: text/plain and signs the exact bytes.
 router.post('/', express.text({ type: '*/*', limit: '256kb' }), async (req, res) => {
     try {
-        const result = await handleSnsRequest({
+        const result = await getEmailHub({ source: 'notification-service', logger }).handleSns({
             body: req.body,
-            store: ses.getDeliveryStore(),
-            logger,
             // Verification can be disabled ONLY for local testing via an explicit env flag.
             verify: process.env.SES_WEBHOOK_VERIFY !== 'false',
         });

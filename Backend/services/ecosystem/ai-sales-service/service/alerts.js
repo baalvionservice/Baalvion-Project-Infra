@@ -1,5 +1,5 @@
 'use strict';
-const { createEmailService } = require('@baalvion/email');
+const { getEmailHub } = require('@baalvion/email');
 const { inWorkspace, transaction } = require('../db');
 const { readAlertConfig } = require('../config/alerts');
 const { urgentEmail } = require('../domain/alertEmail');
@@ -142,9 +142,11 @@ async function alertOne(tenantId, now, send) {
 let mailer;
 // The shared mail package logs recipients; staff addresses stay out of this service's logs.
 const quiet = { info() {}, warn: (_, text) => console.warn(text), error: (_, text) => console.error(text) };
-const sendEmail = ({ to, subject, html, text }) => {
-    mailer ??= createEmailService({ logger: quiet });
-    return mailer.sendRaw({ to, subject, html, text, category: 'notifications', template: 'urgent-message' });
+const sendEmail = async ({ to, subject, html, text }) => {
+    mailer ??= getEmailHub({ source: 'ai-sales-service', logger: quiet });
+    const res = await mailer.sendRaw({ to, subject, html, text, category: 'notifications', template: 'urgent-message', source: 'ai-sales-service' });
+    // The hub keeps retrying a queued message itself, so "retrying" counts as handed over.
+    return { ...res, status: ['sent', 'duplicate', 'retrying'].includes(res.status) ? 'sent' : res.status };
 };
 
 /** One round of sending over every business with an alert due. */

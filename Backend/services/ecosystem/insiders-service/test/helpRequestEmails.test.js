@@ -9,9 +9,7 @@ const emailPath = require.resolve('@baalvion/email');
 require.cache[emailPath] = {
     id: emailPath, filename: emailPath, loaded: true,
     exports: {
-        loadConfig: () => ({}),
-        isSesConfigured: () => true,
-        createEmailService: () => ({ sendRaw: async (m) => { sent.push(m); return { status: 'sent' }; } }),
+        getEmailHub: () => ({ isConfigured: () => true, sendRaw: async (m) => { sent.push(m); return { status: 'sent' }; } }),
     },
 };
 const fakeDb = {
