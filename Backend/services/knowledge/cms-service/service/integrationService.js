@@ -30,6 +30,8 @@ const PROVIDER_REQUIRED = {
     'google-oauth': ['clientId', 'clientSecret'],
     'facebook-oauth': ['clientId', 'clientSecret'],
     'github-oauth': ['clientId', 'clientSecret'],
+    // Apple has no fixed secret: auth-service signs one from these (see auth-service oauthProviders.makeAppleClientSecret).
+    'apple-oauth': ['clientId', 'teamId', 'keyId', 'privateKey'],
     // Unified Analytics providers (category 'analytics'). The Analytics platform's
     // connector catalog (connectors/registry.PROVIDER_CATALOG) is the authoritative
     // per-provider required-key list; these entries let the console Test button
