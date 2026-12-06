@@ -14,7 +14,9 @@ const { schema } = config.db;
 const files = () => fs.readdirSync(DIR).filter((f) => f.endsWith('.sql')).sort();
 
 async function applied(client) {
-    await client.query(`CREATE SCHEMA IF NOT EXISTS ${schema}`);
+    // A login that owns the schema may not be allowed to create schemas, even when it already exists.
+    const present = await client.query('SELECT 1 FROM pg_namespace WHERE nspname = $1', [schema]);
+    if (!present.rowCount) await client.query(`CREATE SCHEMA ${schema}`);
     await client.query(`CREATE TABLE IF NOT EXISTS ${schema}.schema_migrations (
         id text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`);
     const { rows } = await client.query(`SELECT id FROM ${schema}.schema_migrations`);

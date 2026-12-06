@@ -61,7 +61,10 @@ BEGIN
     ELSIF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = tenant AND (rolsuper OR rolbypassrls)) THEN
         RAISE EXCEPTION 'role % would ignore row-level security', tenant;
     END IF;
-    EXECUTE format('GRANT %I TO CURRENT_USER', tenant);
+    -- Already a member when an administrator pre-created the role and granted it to this login.
+    IF NOT pg_has_role(current_user, tenant, 'MEMBER') THEN
+        EXECUTE format('GRANT %I TO CURRENT_USER', tenant);
+    END IF;
     EXECUTE format('GRANT USAGE ON SCHEMA %I TO %I', current_schema(), tenant);
     EXECUTE format('GRANT SELECT ON workspaces, workspace_usage TO %I', tenant);
     EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON members, invitations, sites, audits, issues,
