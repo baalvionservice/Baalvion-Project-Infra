@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { authed } from '@/lib/auth';
 import { check, tones, wrap, type Finding } from '@/lib/thumbnail';
 import { useAuth } from './Auth';
+import { Proven } from './Proven';
 import { VerifyNotice } from './VerifyNotice';
 
 const W = 1280;
@@ -99,6 +100,8 @@ export function Thumbnails() {
   const [made, setMade] = useState('');
   const [video, setVideo] = useState('');
   const [step, setStep] = useState('');
+  const [about, setAbout] = useState('');
+  const [mine, setMine] = useState<string | null>(null);
   const board = useRef<HTMLCanvasElement>(null);
 
   const loadUsage = useCallback(() => { authed<Usage>('/api/account/ai/usage').then(setUsage).catch(() => setUsage(null)); }, []);
@@ -106,7 +109,14 @@ export function Thumbnails() {
     if (status === 'out') router.replace('/login?next=%2Fthumbnails');
     if (status === 'in') loadUsage();
   }, [status, router, loadUsage]);
-  useEffect(() => { if (board.current) paint(board.current, design, background, 1); }, [design, background, status]);
+  useEffect(() => {
+    if (!board.current) return;
+    paint(board.current, design, background, 1);
+    // A small copy for the side-by-side view. It never leaves the device.
+    const small = document.createElement('canvas');
+    paint(small, design, background, 0.25);
+    setMine(small.toDataURL('image/jpeg', 0.85));
+  }, [design, background, status]);
 
   const set = <K extends keyof Design>(k: K, v: Design[K]) => setDesign((d) => ({ ...d, [k]: v }));
 
@@ -179,6 +189,7 @@ export function Thumbnails() {
   /** One press: a background for this video, the title on top, the checks, and the AI's suggestions. */
   async function makeAll() {
     const about = video.trim();
+    setAbout(about);
     setMaking(true); setError(''); setMade(''); setPicture(null); setReview(null); setStep('Making your picture…');
     try {
       const image = await order(wanted.trim().length >= 5 ? wanted.trim() : `An eye-catching scene for a YouTube video about: ${about}`);
@@ -192,6 +203,9 @@ export function Thumbnails() {
     } catch (err) { setError(err instanceof Error ? err.message : 'That did not work.'); }
     setStep(''); setMaking(false);
   }
+
+  // The longest word of the title is the best guess at its topic; it shows in the box, where it can be changed.
+  const suggest = about.split(/[^\p{L}\p{M}\p{N}]+/u).reduce((best, w) => (w.length > best.length ? w : best), '');
 
   if (status !== 'in') return <div className="wrap page-top" style={{ minHeight: '60vh' }}><div className="skeleton" style={{ height: 120, marginTop: 40 }} /></div>;
   const off = usage !== null && !usage.enabled;
@@ -241,6 +255,8 @@ export function Thumbnails() {
         </p>
         <p className="note" style={{ marginTop: 8 }}>Use only pictures you have the right to use. A small background picture will still look soft at the larger size.</p>
       </section>
+
+      <Proven suggest={suggest} mine={mine} />
 
       <section className="card" style={{ marginTop: 24 }} aria-labelledby="check-h">
         <h2 id="check-h" style={{ fontSize: 22, marginTop: 0 }}>Check</h2>

@@ -76,6 +76,14 @@ const fake = http.createServer((req, res) => {
   check('the winning small-channel video is in the feed', feed.items.some((i) => i.id === 'a1' && i.times_channel_size >= 3 && i.keyword === 'budgeting'));
   check('other countries have none', expect('other region', await call(null, 'GET', '/media/public/research/outliers?region=IN'), 200).items.length === 0);
 
+  // Proven thumbnails: the same saved results, narrowed to a topic.
+  const proven = expect('proven', await call(null, 'GET', '/media/public/research/proven?region=US&q=budgeting'), 200);
+  check('only videos that outperformed, with what proves it', proven.items.length > 0 && proven.items.every((i) => i.times_channel_size >= 3 && i.subs < 100000 && i.views >= 5000));
+  check('every word of the topic must match', expect('unrelated', await call(null, 'GET', '/media/public/research/proven?region=US&q=budgeting%20aquarium'), 200).items.length === 0);
+  check('a shorter spelling matches the longer word', expect('stem', await call(null, 'GET', '/media/public/research/proven?region=US&q=budget'), 200).items.length === proven.items.length);
+  check('per country', expect('proven elsewhere', await call(null, 'GET', '/media/public/research/proven?region=IN&q=budgeting'), 200).items.length === 0);
+  expect('an empty topic', await call(null, 'GET', '/media/public/research/proven?region=US&q=the'), 400);
+
   // Deleting all research data removes the tracking too.
   expect('erase', await call(anna, 'POST', `${base}/erase`, {}), 200);
   check('tracking links are deleted with it', (await db.MediaResearchUserTrack.count({ where: { user_id: 'anna' } })) === 0);
