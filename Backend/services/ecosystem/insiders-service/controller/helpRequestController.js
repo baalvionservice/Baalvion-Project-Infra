@@ -62,8 +62,9 @@ let emailService;
 function mailer() {
     if (emailService !== undefined) return emailService;
     try {
-        const { createEmailService, isSesConfigured, loadConfig } = require('@baalvion/email');
-        emailService = isSesConfigured(loadConfig()) ? createEmailService({ logger: console }) : null;
+        const { getEmailHub } = require('@baalvion/email');
+        const hub = getEmailHub({ source: 'insiders-service', logger: console });
+        emailService = hub.isConfigured() ? hub : null;
     } catch (err) {
         console.error('[help-requests] email unavailable:', err.message);
         emailService = null;

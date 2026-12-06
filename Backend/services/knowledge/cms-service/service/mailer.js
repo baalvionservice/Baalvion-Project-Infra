@@ -3,7 +3,7 @@
 // centralized sender every other service uses (law-service, admin-service, etc.).
 // Best-effort: a failed send is logged, never thrown into the invite/member-add
 // request path.
-const { createEmailService, isSesConfigured, loadConfig } = require('@baalvion/email');
+const { getEmailHub, loadConfig } = require('@baalvion/email');
 const { logger } = require('../platform/logger');
 
 const log = logger('mailer');
@@ -17,11 +17,11 @@ function emailConfig() {
     return _emailConfig;
 }
 function sesEnabled() {
-    if (_sesEnabled === null) _sesEnabled = isSesConfigured(emailConfig());
+    if (_sesEnabled === null) _sesEnabled = emailService().isConfigured();
     return _sesEnabled;
 }
 function emailService() {
-    if (!_emailService) _emailService = createEmailService({ logger: console });
+    if (!_emailService) _emailService = getEmailHub({ source: 'cms-service', logger: console });
     return _emailService;
 }
 

@@ -1,59 +1,10 @@
-const nodemailer = require('nodemailer');
 const config = require('../config/appConfig');
-const { createEmailService, isSesConfigured, loadConfig, htmlToText } = require('@baalvion/email');
+const { getEmailHub } = require('@baalvion/email');
 
-let transporter = null;
-let _emailService = null;
-let _sesEnabled = null;
-
-// ── Amazon SES (preferred transport) ──────────────────────────────────────────
-// Auth mail (OTP, verification, invitations) is sent from the verified `auth` sender
-// (noreply@baalvion.com) via the centralized SES service. Falls back to SMTP, then to a
-// dev console logger, so local development without AWS credentials still runs.
-//
-// MAIL_PROVIDER lets a deploy pin the transport instead of auto-detecting: 'smtp' forces
-// the generic SMTP path below even when SES credentials happen to be present (e.g. this
-// box's SMTP_* still point at SES's own SMTP interface — see .env), 'ses' forces SES.
-// Unset/anything else keeps the original auto behavior (SES if configured, else SMTP),
-// so the AWS deployment's .env needs no change.
-function sesEnabled() {
-    if (_sesEnabled === null) {
-        const forced = (process.env.MAIL_PROVIDER || '').toLowerCase();
-        _sesEnabled = forced === 'smtp' ? false
-            : forced === 'ses' ? true
-            : isSesConfigured(loadConfig());
-    }
-    return _sesEnabled;
-}
-
-function getEmailService() {
-    if (!_emailService) {
-        // Lightweight console logger keeps auth-service free of a pino dependency here.
-        _emailService = createEmailService({ logger: console });
-    }
-    return _emailService;
-}
-
-function getTransporter() {
-    if (transporter) return transporter;
-    if (!config.email.host) {
-        // Dev fallback: log to console (no SMTP host configured).
-        return null;
-    }
-    transporter = nodemailer.createTransport({
-        host: config.email.host,
-        port: config.email.port,
-        secure: config.email.port === 465,
-        // STARTTLS for authenticated relays on 587 (e.g. AWS SES email-smtp.<region>.amazonaws.com)
-        // so SMTP creds are never sent over an unencrypted connection. Port 465 is already implicit
-        // TLS. Credential-less local/dev catchers (e.g. Mailpit) don't speak STARTTLS at all —
-        // forcing it there breaks every local email send with "Command not implemented".
-        requireTLS: config.email.port !== 465 && Boolean(config.email.user),
-        // Auth only when credentials are provided — local/relay SMTP (e.g. Mailpit) needs none.
-        ...(config.email.user ? { auth: { user: config.email.user, pass: config.email.pass } } : {}),
-    });
-    return transporter;
-}
+// All outgoing mail goes through the central email hub (@baalvion/email): one provider chain
+// (SES, then SMTP), a durable log, de-duplication and background retries. Nothing in this file
+// talks to a mail provider directly any more.
+const hub = () => getEmailHub({ source: 'auth-service', logger: console });
 
 /**
  * Make a value safe to appear in a log line.
@@ -75,53 +26,45 @@ const forLog = (value) => String(value ?? '')
 
 /**
  * Send a pre-rendered email. Backward-compatible signature — callers render their own HTML.
- * Order of transports: Amazon SES (auth sender) → SMTP → dev console.
- * @param {{ to: string, subject: string, html: string, text?: string }} opts
+ * Delivery, retry, de-duplication and logging are the hub's job.
+ * @param {{ to: string, subject: string, html: string, text?: string, idempotencyKey?: string }} opts
  */
-async function sendMail({ to, subject, html, text }) {
-    if (sesEnabled()) {
-        // `category: 'auth'` => verified noreply@baalvion.com sender + baalvion-production config set.
-        await getEmailService().sendRaw({ to, subject, html, text, category: 'auth' });
-        return;
-    }
-    const t = getTransporter();
-    if (!t) {
+async function sendMail({ to, subject, html, text, idempotencyKey }) {
+    const h = hub();
+    if (!h.isConfigured()) {
         // No transport. The body is NOT logged: it carries the verification / reset link, and
         // that link is a bearer credential — printing it put a working single-use token into
         // stdout, which is then shipped wherever logs go.
         if (config.env === 'production') {
-            // A production deployment with no transport is a misconfiguration, not a fallback.
-            // Said loudly, and still without the body.
             console.error(`[Mailer] NO TRANSPORT CONFIGURED — "${forLog(subject)}" was not delivered. Configure SES or SMTP.`);
             return;
         }
         console.log(`[Mailer DEV] To: ${forLog(to)} | Subject: ${forLog(subject)} (body withheld — it contains a one-time link)`);
-        // Local development still needs the link to click, so it is available behind an
-        // explicit opt-in rather than on by default.
         if (/^(1|true|yes|on)$/i.test(String(process.env.MAIL_DEV_LOG_LINKS || ''))) {
             const link = (String(html).match(/https?:\/\/[^"'\s>]+/) || [])[0];
             if (link) console.log(`[Mailer DEV] MAIL_DEV_LOG_LINKS is on — link: ${link}`);
         }
         return;
     }
-    await t.sendMail({ from: config.email.from, to, subject, html, text: text || htmlToText(html) });
+    const r = await h.sendRaw({ to, subject, html, text, category: 'auth', template: 'auth-mail', idempotencyKey, source: 'auth-service' });
+    if (r.status === 'failed' || r.status === 'error') console.error(`[Mailer] an auth email was not delivered (${r.status}, log id ${Number(r.id) || 'n/a'}) — see the email log`);
 }
 
 /**
- * The designed password-reset email (shared premium template). SES renders and sends it itself; on
- * SMTP it is rendered here and sent as ready HTML. Rejects on failure so the caller can fall back.
+ * The designed password-reset email (shared premium template), sent through the hub.
+ * Rejects on failure so the caller can fall back.
  * @param {{ to: string, resetUrl: string, expiresMinutes?: number, ipAddress?: string, requestedAt?: string, brandName?: string }} p
  */
 async function sendPasswordResetEmail(p) {
     const { to, ...data } = p;
-    if (sesEnabled()) {
-        const r = await getEmailService().sendPasswordReset({ to, email: to, ...data });
-        if (r && r.status === 'failed') throw new Error(r.error || 'reset email failed');
-        return;
+    const h = hub();
+    if (!h.isConfigured()) {
+        const { renderTemplate } = require('@baalvion/email');
+        const out = renderTemplate('passwordReset', { email: to, ...data }, { appUrl: 'https://baalvion.com', supportEmail: 'support@baalvion.com', billingEmail: 'billing@baalvion.com' });
+        return sendMail({ to, subject: out.subject, html: out.html, text: out.text });
     }
-    const { renderTemplate } = require('@baalvion/email');
-    const out = renderTemplate('passwordReset', { email: to, ...data }, { appUrl: 'https://baalvion.com', supportEmail: 'support@baalvion.com', billingEmail: 'billing@baalvion.com' });
-    await sendMail({ to, subject: out.subject, html: out.html, text: out.text });
+    const r = await h.sendPasswordReset({ to, email: to, ...data });
+    if (r.status === 'failed' || r.status === 'error' || r.status === 'invalid-recipient') throw new Error(r.error || `reset email ${r.status}`);
 }
 
 /**
@@ -143,19 +86,17 @@ async function sendPasswordResetEmail(p) {
  * an SMTP session would make boot depend on a third party being up.
  */
 function describeMailer() {
-    if (sesEnabled()) {
-        return { transport: 'ses', configured: true, detail: 'Amazon SES', from: config.email.from };
+    const h = hub();
+    if (!h.isConfigured()) return { transport: 'none', configured: false, detail: 'No SES and no SMTP_HOST', from: config.email.from };
+    const first = h.providers[0];
+    const state = { transport: first, configured: true, from: config.email.from, providers: h.providers };
+    if (first === 'smtp') {
+        state.detail = `${config.email.host}:${config.email.port}`;
+        state.authenticated = Boolean(config.email.user);   // whether, never what
+    } else {
+        state.detail = first === 'ses' ? 'Amazon SES' : first;
     }
-    if (config.email.host) {
-        return {
-            transport: 'smtp',
-            configured: true,
-            detail: `${config.email.host}:${config.email.port}`,
-            authenticated: Boolean(config.email.user),   // whether, never what
-            from: config.email.from,
-        };
-    }
-    return { transport: 'none', configured: false, detail: 'No SES and no SMTP_HOST', from: config.email.from };
+    return state;
 }
 
 /**
@@ -186,7 +127,7 @@ function reportMailerAtStartup(log = console) {
 }
 
 function isMailerConfigured() {
-    return sesEnabled() || !!config.email.host;
+    return hub().isConfigured();
 }
 
 module.exports = { sendMail, sendPasswordResetEmail, isMailerConfigured, describeMailer, reportMailerAtStartup };

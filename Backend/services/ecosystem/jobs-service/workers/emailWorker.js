@@ -1,37 +1,11 @@
 'use strict';
 const { Worker } = require('bullmq');
-const nodemailer  = require('nodemailer');
 const redisConnection = require('../config/redis');
-const { createEmailService, isSesConfigured, loadConfig, htmlToText } = require('@baalvion/email');
+const { getEmailHub } = require('@baalvion/email');
 
-// Amazon SES (preferred). Job notifications leave the verified `notifications` sender when AWS
-// credentials are configured; otherwise the existing SMTP / dev-json transport is used.
-const SES_ENABLED = isSesConfigured(loadConfig());
-let _emailService = null;
-function emailService() {
-    if (!_emailService) _emailService = createEmailService({ logger: console });
-    return _emailService;
-}
-
-// SMTP auth is optional — dev catchers (Mailpit/MailHog) accept mail with no credentials.
-const SMTP_CONFIGURED = !!process.env.SMTP_HOST;
-
-let transporter;
-if (SMTP_CONFIGURED) {
-    transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: parseInt(process.env.SMTP_PORT || '587'),
-        secure: process.env.SMTP_PORT === '465',
-        ...(process.env.SMTP_USER && process.env.SMTP_PASS
-            ? { auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } }
-            : {}),
-    });
-} else {
-    // No SMTP host: log emails to console.
-    transporter = nodemailer.createTransport({ jsonTransport: true });
-}
-
-const FROM = process.env.EMAIL_FROM || 'noreply@baalvion.com';
+// Every email leaves through the central email hub (@baalvion/email): provider chain, durable log,
+// de-duplication and background retries live there, not here.
+const emailService = () => getEmailHub({ source: 'jobs-service', logger: console });
 
 // ── Email templates ───────────────────────────────────────────────────────────
 
@@ -196,22 +170,16 @@ const emailWorker = new Worker(
 
         const { subject, html } = tpl(data || {});
 
-        if (SES_ENABLED) {
-            const res = await emailService().sendRaw({ to, subject, html, category: 'notifications', template: type });
-            console.log(`[EmailWorker] Sent ${type} → ${to} via SES (${res.status})`);
-            return { sent: res.status === 'sent', messageId: res.messageId };
-        }
-
-        const msg = { from: FROM, to, subject, html, text: htmlToText(html) };
-
-        if (!SMTP_CONFIGURED) {
+        const hub = emailService();
+        if (!hub.isConfigured()) {
             console.log(`[EmailWorker] (dev) ${type} → ${to} | Subject: ${subject}`);
             return { sent: false, dev: true };
         }
-
-        await transporter.sendMail(msg);
-        console.log(`[EmailWorker] Sent ${type} → ${to}`);
-        return { sent: true };
+        // A retried queue job reuses the same key, so a candidate never gets the same mail twice.
+        const res = await hub.sendRaw({ to, subject, html, category: 'notifications', template: type, idempotencyKey: `job:${job.id}`, source: 'jobs-service' });
+        console.log(`[EmailWorker] ${type} → ${to} (${res.status})`);
+        if (res.status === 'failed' || res.status === 'error') throw new Error(res.error || 'email not delivered');
+        return { sent: res.status === 'sent' || res.status === 'duplicate', messageId: res.messageId };
     },
     {
         connection: redisConnection,

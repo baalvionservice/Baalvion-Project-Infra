@@ -6,6 +6,37 @@ One package owns sending: verified-sender selection, responsive dark-mode templa
 retry (never retry hard bounces), delivery logging, and SNS/SES event handling. Plain CommonJS,
 no build step — it resolves unchanged in pruned production images.
 
+
+## The central email hub (use this)
+
+Every module sends email through **one** entry point — `getEmailHub()`. Do not write another mailer.
+
+```js
+const { getEmailHub } = require('@baalvion/email');
+const hub = getEmailHub({ source: 'my-service', logger });
+
+await hub.emit('payment.succeeded', { to, amount, currency, reference, idempotencyKey: paymentId });
+await hub.send({ template: 'creditsLow', to, data: { balance: 12 }, idempotencyKey: `low-${userId}-${day}` });
+await hub.sendPasswordReset({ to, resetUrl });
+await hub.sendRaw({ to, subject, html, category: 'notifications' });   // only while migrating old HTML
+```
+
+It never throws into your business flow; it returns `{ status, id, messageId }` where status is one of
+`sent`, `retrying`, `failed`, `duplicate`, `skipped`, `suppressed`, `disabled-*`, `invalid-recipient`.
+
+| Need | How it is handled |
+|---|---|
+| One design | `src/templates` — premium layout, 22 templates (auth, security, orders, billing, payments, subscriptions, credits, AI, support, invitations, generic). Add one with `moduleTemplate({...})`. |
+| Event wiring | `hub.emit('<event>', payload)`; events map to templates in `DEFAULT_EVENTS` (or `hub.registerEvent`). |
+| No duplicates | Every email has an idempotency key (yours, or template+recipient+data per minute). Same key → `duplicate`, nothing sent. |
+| Reliability | The rendered message is stored before sending. Transient failures retry with backoff (30s, 2m, 10m, 1h, 6h) by the hub worker; permanent failures stop. |
+| Providers | `EMAIL_PROVIDERS=ses,resend,smtp` (default). Only configured ones are used, in order. Add one by writing `{ name, isConfigured(), send(msg) }` — see `src/hub/providers.js`. |
+| Delivery log | Postgres schema `email` (`email_log`, `template_overrides`, `settings`, `suppressions`), created on first use. Uses `EMAIL_DATABASE_URL` / `DATABASE_URL` / `DB_*`. No database → mail still sends, log is in memory. |
+| Bounces / complaints | `hub.handleSns({ body })` updates status and suppresses the address. admin-service exposes it at `/v1/email/webhooks/ses`. |
+| Admin control | `createEmailAdminRouter` (mounted at `/v1/admin/email` in admin-service): stats, logs, failures, resend, template preview, enable/disable and subject override, global/category switches, test-send. Auth and security mail can never be disabled. |
+| Monitoring | `onFailure` hook, error-level log line per dead email, `GET /stats`. |
+| Credentials | Only from environment / the platform secret store. Nothing in code or the log table (the log stores the rendered message, never provider keys). |
+
 ## Why
 
 The platform previously had **six** divergent mail implementations (Resend, three flavours of

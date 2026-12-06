@@ -7,7 +7,8 @@
  * `ses:SendEmail` IAM action; sending raw MIME (for attachments) maps to `ses:SendRawEmail`.
  * Both actions are granted to the `baalvion-ses-smtp` IAM user, so no AWS-side change is needed.
  */
-const { SESv2Client, SendEmailCommand } = require('@aws-sdk/client-sesv2');
+// Loaded lazily so services that only use SMTP (or tests) don't need the AWS SDK installed.
+const sdk = () => require('@aws-sdk/client-sesv2');
 
 /**
  * Create a configured SESv2 client. Credentials are only passed explicitly when present;
@@ -27,7 +28,7 @@ function createSesClient(config) {
             ...(config.sessionToken ? { sessionToken: config.sessionToken } : {}),
         };
     }
-    return new SESv2Client(clientConfig);
+    return new (sdk().SESv2Client)(clientConfig);
 }
 
 /**
@@ -47,7 +48,7 @@ function createSesClient(config) {
  */
 function buildSendCommand({ from, to, subject, html, text, replyTo, configurationSet, tags, headers }) {
     const destinations = Array.isArray(to) ? to : [to];
-    return new SendEmailCommand({
+    return new (sdk().SendEmailCommand)({
         FromEmailAddress: from,
         Destination: { ToAddresses: destinations },
         ...(replyTo ? { ReplyToAddresses: [replyTo] } : {}),
@@ -78,4 +79,4 @@ function sanitizeTag(value) {
     return String(value).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 256);
 }
 
-module.exports = { createSesClient, buildSendCommand, SendEmailCommand, sanitizeTag };
+module.exports = { createSesClient, buildSendCommand, sanitizeTag };
