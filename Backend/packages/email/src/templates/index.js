@@ -96,22 +96,37 @@ ${btn(d.ctaUrl || ctx.appUrl, 'Get Started')}
         }),
     },
 
-    // 4. Password reset
+    // 4. Password reset. Premium shell; brandName lets a site's own name lead the message.
     passwordReset: {
         category: 'auth',
-        render: (d, ctx) => ({
-            subject: 'Reset your Baalvion password',
-            preview: 'We received a request to reset your password',
-            text: `Reset your Baalvion password: ${d.resetUrl}\nThis link expires in ${d.expiresMinutes || 60} minutes. If you didn't request this, ignore this email — your password is unchanged.`,
-            body: `
-<h1 class="h1">Reset your password</h1>
-<p class="text">We received a request to reset the password for your Baalvion account. Click below to choose a new one.</p>
-${btn(d.resetUrl, 'Reset Password')}
-<div class="alert-box" style="border-left:4px solid #ef4444;background:#fef2f2;padding:16px 20px;border-radius:0 8px 8px 0;margin:16px 0;color:#7f1d1d;">
-  <strong>Didn't request this?</strong> Your password has not been changed. You can safely ignore this email.
-</div>
-<p class="muted">This link expires in ${e(d.expiresMinutes || 60)} minutes.</p>`,
-        }),
+        render: (d) => {
+            const mins = Number(d.expiresMinutes) || 60;
+            const account = d.brandName || 'Baalvion';
+            const when = d.requestedAt ? fmtDate(d.requestedAt) : '';
+            return {
+                layout: 'premium',
+                subject: `Reset your ${account} password`,
+                preview: `Choose a new password. This secure link works once and expires in ${mins} minutes.`,
+                footerNote: 'You received this because a password reset was requested for your account. If that was not you, no action is needed.',
+                text: `Reset your ${account} password\n\nWe received a request to reset the password for your account${d.email ? ` (${d.email})` : ''}.\nChoose a new password: ${d.resetUrl}\n\nThis secure link works once and expires in ${mins} minutes.\n${when ? `Requested: ${when}\n` : ''}${d.ipAddress ? `From IP address: ${d.ipAddress}\n` : ''}\nIf you did not request this, you can ignore this email. Your password has not been changed.`,
+                body:
+                    pEyebrow(`${account} · Account security`) +
+                    pTitle('Reset your password.') +
+                    pText(`We received a request to reset the password for your ${e(account)} account. Choose a new one below &mdash; it takes less than a minute.`) +
+                    pButton(d.resetUrl, 'Choose a new password') +
+                    pText(`<span style="font-size:13px;color:#8b8b93;">This secure link works once and expires in ${e(mins)} minutes.</span>`) +
+                    pDetail([
+                        ['Account', e(d.email || '')],
+                        ['Requested', e(when)],
+                        ['From IP address', e(d.ipAddress || '')],
+                    ]) +
+                    pRule() +
+                    pEyebrow('Did not request this?') +
+                    pText('You can safely ignore this email. Your password has not been changed and your account remains secure. If you keep receiving these, reply to this email and our security team will look into it.') +
+                    pRule() +
+                    pText(`<span style="font-size:12px;color:#8b8b93;">Button not working? Paste this link into your browser:<br /><a href="${e(d.resetUrl)}" style="color:#6b6b73;word-break:break-all;">${e(d.resetUrl)}</a></span>`),
+            };
+        },
     },
 
     // 5. Login alert (informational new sign-in)
