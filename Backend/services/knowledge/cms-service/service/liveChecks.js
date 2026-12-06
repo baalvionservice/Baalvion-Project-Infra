@@ -39,8 +39,10 @@ async function liveCheck(provider, { secrets, config = {} }, http) {
         const resp = await http.get(spec.url, { headers: spec.headers, timeoutMs: 8000, retries: 0, internal: false, trace: false });
         if (resp.status === 401 || resp.status === 403) return { ok: false, message: 'The provider rejected this key' };
         if (!resp.ok) return { ok: false, message: `The provider answered HTTP ${resp.status}` };
-        if (spec.extraOk && !spec.extraOk(resp.body)) return { ok: false, message: 'The provider did not accept this login' };
-        return { ok: true, message: spec.okText(resp.body) };
+        // The shared HTTP client puts the parsed reply in `data`.
+        const body = resp.data;
+        if (spec.extraOk && !spec.extraOk(body)) return { ok: false, message: 'The provider did not accept this login' };
+        return { ok: true, message: spec.okText(body) };
     } catch (e) {
         return { ok: false, message: e && e.name === 'CircuitOpenError' ? 'Too many recent failures, try again shortly' : 'Could not reach the provider' };
     }
