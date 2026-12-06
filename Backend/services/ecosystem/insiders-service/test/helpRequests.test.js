@@ -88,3 +88,29 @@ test("behind Cloudflare each visitor's own IP is used, not the shared edge addre
     assert.equal(created.length, 3);
     assert.equal(new Set(created.map((r) => r.ip_hash)).size, 3);   // three visitors, three hashes
 });
+
+test('a phone number must be a real one: 7 to 15 digits, + only in front', async () => {
+    const { normalizePhone } = help._test;
+    assert.equal(normalizePhone(''), null);
+    assert.equal(normalizePhone('+91 89512 84770'), '+91 89512 84770');
+    assert.equal(normalizePhone('(212) 390-9420'), '(212) 390-9420');
+    assert.equal(normalizePhone('8951284770000000000000000000000000000000'), false);   // 40 digits
+    assert.equal(normalizePhone('12345'), false);
+    assert.equal(normalizePhone('call me'), false);
+    assert.equal(normalizePhone('91+8951284770'), false);
+    created.length = 0; recentCount = 0;
+    const r = await call({ ...valid, phone: '8951284770000000000000000000000000000000' });
+    assert.equal(r.code, 400);
+    assert.equal(created.length, 0);
+    const ok = await call({ ...valid, phone: '+91 89512 84770' });
+    assert.equal(ok.code, 201);
+    assert.equal(created[0].phone, '+91 89512 84770');
+});
+
+test('team alerts go to every listed address, else to the superadmin', () => {
+    const { teamRecipients } = help._test;
+    assert.deepEqual(teamRecipients({ SUPERADMIN_EMAIL: 'boss@example.com' }), ['boss@example.com']);
+    assert.deepEqual(teamRecipients({ HELP_REQUESTS_NOTIFY_TO: 'boss@example.com, Me@Gmail.com,boss@example.com, junk', SUPERADMIN_EMAIL: 'x@example.com' }),
+        ['boss@example.com', 'me@gmail.com']);
+    assert.deepEqual(teamRecipients({}), []);
+});

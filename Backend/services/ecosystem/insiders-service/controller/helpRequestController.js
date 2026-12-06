@@ -36,7 +36,17 @@ const clean = (v, max) => {
     const s = String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim();
     return s ? s.slice(0, max) : null;
 };
-const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// A phone number is optional, but when given it must be one: international numbers have at most
+// 15 digits (ITU E.164) and real ones at least 7. Only digits, spaces and + - ( ) . are allowed,
+// and a + may only lead. Returns null when empty, false when invalid, else the trimmed number.
+const normalizePhone = (v) => {
+    const s = clean(v, 40);
+    if (!s) return null;
+    if (!/^\+?[\d\s().-]+$/.test(s)) return false;
+    const digits = s.replace(/\D/g, '').length;
+    return digits >= 7 && digits <= 15 ? s.replace(/\s+/g, ' ') : false;
+};
+const escapeHtml =(s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ── Email alert (best effort) ─────────────────────────────────────────────────────────────
 let emailService;
@@ -52,10 +62,17 @@ function mailer() {
     return emailService;
 }
 
+// Who hears about a new request: HELP_REQUESTS_NOTIFY_TO (comma-separated, so the team can add
+// people), else the superadmin. Duplicates and malformed entries are dropped.
+function teamRecipients(env = process.env) {
+    const raw = env.HELP_REQUESTS_NOTIFY_TO || env.SUPERADMIN_EMAIL || '';
+    return [...new Set(raw.split(',').map((s) => s.trim().toLowerCase()).filter((s) => EMAIL_RE.test(s)))];
+}
+
 function alertTeam(r) {
-    const to = process.env.HELP_REQUESTS_NOTIFY_TO || process.env.SUPERADMIN_EMAIL;
+    const to = teamRecipients();
     const svc = mailer();
-    if (!to || !svc) return Promise.resolve(null);
+    if (!to.length || !svc) return Promise.resolve(null);
     const rows = [
         ['Request', r.kind === 'intro' ? `Introduction to ${r.investor_name || 'an investor'}` : 'Help finding investors'],
         ['Name', r.name], ['Email', r.email], ['Phone', r.phone], ['Company', r.company], ['Website', r.website],
@@ -76,6 +93,32 @@ function alertTeam(r) {
         template: 'insiders-help-request',
         idempotencyKey: `help-request-${r.id}`,
     }).catch((err) => { console.error('[help-requests] alert failed:', err.message); return null; });
+}
+
+// The confirmation the requester receives. It carries only our own fixed text (plus, for an
+// intro, the investor's name from the directory) and nothing the visitor typed: anyone can enter
+// any address in the form, so a message that echoed their input would let strangers use us to send
+// arbitrary text. The per-visitor daily limit applies to these too.
+function acknowledgeRequester(r) {
+    const svc = mailer();
+    if (!svc) return Promise.resolve(null);
+    const what = r.kind === 'intro'
+        ? `your request for an introduction to ${escapeHtml(r.investor_name || 'an investor')}`
+        : 'your request for help finding investors';
+    const html = `<p>Hello,</p>
+<p>We have received ${what} on Baalvion Insiders (www.marketunderworld.com).</p>
+<p>A person on our team reads every request and will reply to this email address. There is nothing more you need to do now.</p>
+<p>Searching the directory and asking for an introduction are free. Nobody acting for Baalvion will ask you for a fee or a deposit to reach an investor; if someone does, it is not us.</p>
+<p>If you did not send this request, you can ignore this email.</p>
+<p>The Baalvion Insiders team</p>`;
+    return svc.sendRaw({
+        to: r.email,
+        category: 'notifications',
+        subject: r.kind === 'intro' ? 'We received your introduction request' : 'We received your request for help finding investors',
+        html,
+        template: 'insiders-help-request-ack',
+        idempotencyKey: `help-request-ack-${r.id}`,
+    }).catch((err) => { console.error('[help-requests] confirmation failed:', err.message); return null; });
 }
 
 // ── Public ────────────────────────────────────────────────────────────────────────────────
@@ -113,6 +156,11 @@ async function createHelpRequest(req, res, next) {
             amount = Math.round(amount);
         }
 
+        const phone = normalizePhone(b.phone);
+        if (phone === false) {
+            throw new AppError('VALIDATION', 'Please enter a real phone number: 7 to 15 digits, optionally starting with + and a country code.', 400);
+        }
+
         const ipHash = hashIp(clientIp(req));
         const recent = await db.HelpRequest.count({ where: { ip_hash: ipHash, created_at: { [Op.gt]: new Date(Date.now() - 86400000) } } });
         if (recent >= PER_IP_PER_DAY) {
@@ -125,7 +173,7 @@ async function createHelpRequest(req, res, next) {
             investor_name: investor ? investor.name : null,
             name,
             email,
-            phone: clean(b.phone, 40),
+            phone,
             company: clean(b.company, 200),
             website: clean(b.website, 300),
             country: clean(b.country, 80),
@@ -135,7 +183,7 @@ async function createHelpRequest(req, res, next) {
             message,
             ip_hash: ipHash,
         });
-        await alertTeam(row);
+        await Promise.all([alertTeam(row), acknowledgeRequester(row)]);
         return sendSuccess(req, res, {
             request: { id: row.id, status: row.status },
             message: 'Thank you. A person on our team reads every request and will reply to your email.',
@@ -182,4 +230,4 @@ async function updateHelpRequest(req, res, next) {
     } catch (e) { return next(e); }
 }
 
-module.exports = { createHelpRequest, listHelpRequests, updateHelpRequest, _test: { clean, escapeHtml } };
+module.exports = { createHelpRequest, listHelpRequests, updateHelpRequest, _test: { clean, escapeHtml, normalizePhone, teamRecipients } };
