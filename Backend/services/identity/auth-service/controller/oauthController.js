@@ -42,8 +42,7 @@ function fail(res, returnTo, code, base = APP_URL) {
   const safe = CLIENT_ERROR_CODES.has(code) ? code : 'login_failed';
   const path = safePath(returnTo);
   const sep = path.includes('?') ? '&' : '?';
-  // 303 so a browser that arrived by Apple's POST always continues with a GET.
-  res.redirect(303, `${base}${path}${sep}oauth_error=${encodeURIComponent(safe)}`);
+  res.redirect(`${base}${path}${sep}oauth_error=${encodeURIComponent(safe)}`);
 }
 
 // Success → back to the (public) return page with an `oauth=ok` marker. The refresh
@@ -52,7 +51,7 @@ function fail(res, returnTo, code, base = APP_URL) {
 function succeed(res, returnTo, base = APP_URL) {
   const path = safePath(returnTo);
   const sep = path.includes('?') ? '&' : '?';
-  res.redirect(303, `${base}${path}${sep}oauth=ok`);
+  res.redirect(`${base}${path}${sep}oauth=ok`);
 }
 
 module.exports = {

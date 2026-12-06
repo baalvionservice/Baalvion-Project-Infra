@@ -83,7 +83,8 @@ describe('Sign in with Apple, start to finish', () => {
     const { cookie, state } = await startApple();
     appleNonce = state;
     const out = await postBack({ code: 'apple-code', state, user: JSON.stringify({ name: { firstName: 'Asha', lastName: 'Rao' } }) }, cookie);
-    expect(out.status).toBe(303);
+    // A 302 after Apple's POST: browsers always continue with a GET.
+    expect(out.status).toBe(302);
     expect(out.redirectTo).toBe('https://shop.example/dashboard?oauth=ok');
     expect(logins.at(-1)).toMatchObject({ provider: 'apple', providerUserId: 'apple-1', email: 'new@privaterelay.appleid.com', fullName: 'Asha Rao' });
     expect(out.cookies.some((c) => /refresh/i.test(c.name))).toBe(true);
