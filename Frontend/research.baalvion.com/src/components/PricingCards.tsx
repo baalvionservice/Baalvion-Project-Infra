@@ -82,7 +82,7 @@ export function PricingCards({ live, open, rupees = false }: { live: Offer[]; op
               {open || (rupees && shown === 'INR') ? (
                 <Link href="/plan" className={`btn btn-lg${p.recommended ? ' btn-primary' : ''}`}>{t('pricing.choose', { plan: p.name })}</Link>
               ) : (
-                <Link href="/waitlist" className={`btn btn-lg${p.recommended ? ' btn-primary' : ''}`}>{t('pricing.joinList')}</Link>
+                <Waitlist plan={(['creator', 'premium', 'agency'].includes(p.id) ? p.id : 'creator') as 'creator' | 'premium' | 'agency'} label={t('pricing.joinList')} />
               )}
             </div>
           );
