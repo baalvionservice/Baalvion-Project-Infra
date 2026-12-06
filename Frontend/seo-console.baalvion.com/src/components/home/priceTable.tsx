@@ -6,7 +6,7 @@ import { number } from '@/lib/text';
 import type { Billing } from '@/lib/types';
 
 type Plan = Billing['plans'][number];
-const dollars = (cents: number) => `$${number(cents / 100)}`;
+const dollars = (cents: number) => (cents % 100 === 0 ? `$${number(cents / 100)}` : `$${(cents / 100).toFixed(2)}`);
 const FOR: Record<string, string> = { free: 'Trying it on your own site', owner: 'Business owners with a few sites', agency: 'Agencies with client sites', agencyPro: 'Larger agencies' };
 
 export function PriceTable({ plans }: { plans: Plan[] }) {
@@ -26,7 +26,7 @@ export function PriceTable({ plans }: { plans: Plan[] }) {
             <section key={p.key} aria-label={p.label} className={`relative flex flex-col rounded-2xl border bg-white p-6 ${featured ? 'border-accent shadow-[0_20px_50px_-20px_rgba(29,99,235,0.45)] ring-1 ring-accent' : 'border-line'}`}>
               {featured && <p className="absolute -top-3 left-6 rounded-full bg-accent px-3 py-0.5 text-[12px] font-semibold text-white">For agencies</p>}
               <h2 className="text-[19px] font-semibold text-ink">{p.label}</h2>
-              <p className="mt-1 min-h-[40px] text-[14px] text-muted">{FOR[p.key] ?? ''}</p>
+              <p className="mt-1 min-h-[48px] text-[14px] text-muted">{FOR[p.key] ?? ''}</p>
               <p className="mt-4 text-[42px] font-semibold leading-none tracking-tight text-ink">
                 {p.prices ? dollars(year ? Math.round(p.prices.year / 12) : p.prices.month) : '$0'}<span className="text-[14px] font-normal text-muted"> / month</span>
               </p>
