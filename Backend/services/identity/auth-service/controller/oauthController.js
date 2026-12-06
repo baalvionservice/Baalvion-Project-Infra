@@ -34,24 +34,16 @@ const CLIENT_ERROR_CODES = new Set([
   'oauth_no_email', 'oauth_no_id', 'account_disabled', 'org_suspended', 'mfa_required',
 ]);
 
-// Apple posts back to us, so the browser is sent on with 303 (always a GET), never repeating the POST.
-const go = (res, url) => res.redirect(303, url);
-
-// Apple's return is a cross-site POST, which a SameSite=Lax cookie would not travel with. Only Apple needs this,
-// and "none" is only allowed with secure, so it applies in production only.
-const txCookieOptions = (provider) => ({
-  httpOnly: true,
-  secure: config.env === 'production',
-  sameSite: provider === 'apple' && config.env === 'production' ? 'none' : 'lax',
-  maxAge: config.oauth.stateTtlMs,
-  path: '/',
-});
+// Apple's return is a cross-site POST, which a SameSite=Lax cookie would not travel with. Only Apple needs
+// SameSite=None, and "none" is only allowed with secure, so it applies in production only.
+const sameSiteFor = (provider) => (provider === 'apple' && config.env === 'production' ? 'none' : 'lax');
 
 function fail(res, returnTo, code, base = APP_URL) {
   const safe = CLIENT_ERROR_CODES.has(code) ? code : 'login_failed';
   const path = safePath(returnTo);
   const sep = path.includes('?') ? '&' : '?';
-  go(res, `${base}${path}${sep}oauth_error=${encodeURIComponent(safe)}`);
+  // 303 so a browser that arrived by Apple's POST always continues with a GET.
+  res.redirect(303, `${base}${path}${sep}oauth_error=${encodeURIComponent(safe)}`);
 }
 
 // Success → back to the (public) return page with an `oauth=ok` marker. The refresh
@@ -60,7 +52,7 @@ function fail(res, returnTo, code, base = APP_URL) {
 function succeed(res, returnTo, base = APP_URL) {
   const path = safePath(returnTo);
   const sep = path.includes('?') ? '&' : '?';
-  go(res, `${base}${path}${sep}oauth=ok`);
+  res.redirect(303, `${base}${path}${sep}oauth=ok`);
 }
 
 module.exports = {
@@ -89,7 +81,13 @@ module.exports = {
       // the original site. Round-tripped through the tx cookie, same as returnTo.
       const brand = brandFromRequest(req);
       // Options inlined (not via a helper) so the httpOnly/secure flags are statically visible.
-      res.cookie(TX_COOKIE, oauth.encodeTx({ nonce, provider, verifier: pkce.verifier, returnTo, brand, app }), txCookieOptions(provider));
+      res.cookie(TX_COOKIE, oauth.encodeTx({ nonce, provider, verifier: pkce.verifier, returnTo, brand, app }), {
+        httpOnly: true,
+        secure: config.env === 'production',
+        sameSite: sameSiteFor(provider),
+        maxAge: config.oauth.stateTtlMs,
+        path: '/',
+      });
       return res.redirect(await oauth.authorizeUrl(provider, { state: nonce, codeChallenge: pkce.challenge, app }));
     } catch (e) {
       logger.error('[oauth] start: ' + (e && e.message));
@@ -107,7 +105,7 @@ module.exports = {
       // Google/Facebook come back as a GET with the answer in the address; Apple comes back as a POST with it in the body.
       const answer = req.method === 'POST' ? (req.body && typeof req.body === 'object' ? req.body : {}) : req.query;
       const tx = oauth.decodeTx(req.cookies && req.cookies[TX_COOKIE]);
-      res.clearCookie(TX_COOKIE, { ...txCookieOptions(provider), maxAge: undefined });
+      res.clearCookie(TX_COOKIE, { httpOnly: true, secure: config.env === 'production', sameSite: sameSiteFor(provider), path: '/' });
       if (tx && tx.returnTo) returnTo = safePath(tx.returnTo);
       // Checked again: the cookie came back from the browser.
       const app = oauth.knownApp(tx && tx.app);

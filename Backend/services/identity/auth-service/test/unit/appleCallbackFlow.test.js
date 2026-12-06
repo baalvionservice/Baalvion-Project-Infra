@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { createRequire } from 'node:module';
 import crypto from 'node:crypto';
-import http from 'node:http';
 
 const require = createRequire(import.meta.url);
 
@@ -18,25 +17,27 @@ process.env.OAUTH_APP_URL = 'https://shop.example';
 process.env.CMS_BASE_URL = 'http://127.0.0.1:9';
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
-let server, base, oauth, realFetch, logins;
+let ctrl, oauth, realFetch, logins, appleNonce, sentSecret;
 
-beforeAll(async () => {
-  const express = require('express');
-  const cookieParser = require('cookie-parser');
+// A stand-in for the browser's side of express: records what the controller sets and where it sends the person.
+function fakeRes() {
+  const out = { cookies: [], cleared: [], redirectTo: null, status: null };
+  return {
+    out,
+    cookie(name, value, options) { out.cookies.push({ name, value, options }); },
+    clearCookie(name, options) { out.cleared.push({ name, options }); },
+    redirect(a, b) { out.status = b === undefined ? 302 : a; out.redirectTo = b === undefined ? a : b; },
+    json(body) { out.json = body; },
+  };
+}
+
+beforeAll(() => {
   oauth = require('../../service/oauthLogin');
   logins = [];
   oauth.loginWithProfile = async (profile) => { logins.push(profile); return { refreshToken: 'refresh-abc' }; };
-  const ctrl = require('../../controller/oauthController');
-  const app = express();
-  app.use(express.urlencoded({ extended: true }));
-  app.use(cookieParser());
-  app.get('/oauth/:provider/start', ctrl.start);
-  app.post('/oauth/:provider/callback', ctrl.callback);
-  server = http.createServer(app);
-  await new Promise((r) => server.listen(0, r));
-  base = `http://127.0.0.1:${server.address().port}`;
+  ctrl = require('../../controller/oauthController');
 
-  // Stand in for Apple's servers only; our own requests go through.
+  // Stand in for Apple's servers only.
   realFetch = globalThis.fetch;
   globalThis.fetch = async (url, init) => {
     if (String(url).startsWith('https://appleid.apple.com/auth/keys')) {
@@ -44,23 +45,29 @@ beforeAll(async () => {
     }
     if (String(url).startsWith('https://appleid.apple.com/auth/token')) {
       const sent = new URLSearchParams(init.body);
-      const nonce = globalThis.__nonce;
-      const input = `${b64({ alg: 'RS256', kid: 'k1' })}.${b64({ iss: 'https://appleid.apple.com', aud: sent.get('client_id'), exp: Math.floor(Date.now() / 1000) + 600, sub: 'apple-1', email: 'new@privaterelay.appleid.com', email_verified: 'true', nonce })}`;
+      sentSecret = sent.get('client_secret');
+      const input = `${b64({ alg: 'RS256', kid: 'k1' })}.${b64({ iss: 'https://appleid.apple.com', aud: sent.get('client_id'), exp: Math.floor(Date.now() / 1000) + 600, sub: 'apple-1', email: 'new@privaterelay.appleid.com', email_verified: 'true', nonce: appleNonce })}`;
       const id_token = `${input}.${crypto.sign('RSA-SHA256', Buffer.from(input), rsa.privateKey).toString('base64url')}`;
-      globalThis.__sentSecret = sent.get('client_secret');
       return new Response(JSON.stringify({ id_token }));
     }
     return realFetch(url, init);
   };
 });
 
-afterAll(() => { globalThis.fetch = realFetch; server.close(); });
+afterAll(() => { globalThis.fetch = realFetch; });
 
 async function startApple() {
-  const res = await realFetch(`${base}/oauth/apple/start?returnTo=/dashboard`, { redirect: 'manual' });
-  const location = new URL(res.headers.get('location'));
-  const cookie = res.headers.getSetCookie().find((c) => c.startsWith('oauth_tx='));
-  return { location, cookie, state: location.searchParams.get('state') };
+  const res = fakeRes();
+  await ctrl.start({ params: { provider: 'apple' }, query: { returnTo: '/dashboard' }, headers: {}, get: () => undefined }, res);
+  const location = new URL(res.out.redirectTo);
+  return { location, cookie: res.out.cookies.find((c) => c.name === 'oauth_tx'), state: location.searchParams.get('state') };
+}
+
+async function postBack(body, cookie) {
+  const res = fakeRes();
+  const req = { method: 'POST', params: { provider: 'apple' }, query: {}, body, cookies: cookie ? { oauth_tx: cookie.value } : {}, headers: {}, get: () => undefined, ip: '127.0.0.1' };
+  await ctrl.callback(req, res);
+  return res.out;
 }
 
 describe('Sign in with Apple, start to finish', () => {
@@ -69,51 +76,34 @@ describe('Sign in with Apple, start to finish', () => {
     expect(location.origin + location.pathname).toBe('https://appleid.apple.com/auth/authorize');
     expect(location.searchParams.get('response_mode')).toBe('form_post');
     expect(location.searchParams.get('redirect_uri')).toBe('https://shop.example/auth-bff/oauth/apple/callback');
-    expect(cookie).toMatch(/SameSite=None/i);
-    expect(cookie).toMatch(/Secure/i);
-    expect(cookie).toMatch(/HttpOnly/i);
+    expect(cookie.options).toMatchObject({ httpOnly: true, secure: true, sameSite: 'none' });
   });
 
   it('finishes: Apple POSTs back, the session starts, the name is kept, and the browser is sent on with a GET redirect', async () => {
     const { cookie, state } = await startApple();
-    globalThis.__nonce = state;
-    const res = await realFetch(`${base}/oauth/apple/callback`, {
-      method: 'POST',
-      redirect: 'manual',
-      headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: cookie.split(';')[0] },
-      body: new URLSearchParams({ code: 'apple-code', state, user: JSON.stringify({ name: { firstName: 'Asha', lastName: 'Rao' } }) }),
-    });
-    expect(res.status).toBe(303);
-    expect(res.headers.get('location')).toBe('https://shop.example/dashboard?oauth=ok');
+    appleNonce = state;
+    const out = await postBack({ code: 'apple-code', state, user: JSON.stringify({ name: { firstName: 'Asha', lastName: 'Rao' } }) }, cookie);
+    expect(out.status).toBe(303);
+    expect(out.redirectTo).toBe('https://shop.example/dashboard?oauth=ok');
     expect(logins.at(-1)).toMatchObject({ provider: 'apple', providerUserId: 'apple-1', email: 'new@privaterelay.appleid.com', fullName: 'Asha Rao' });
-    expect(res.headers.getSetCookie().join('\n')).toMatch(/refresh/i);
+    expect(out.cookies.some((c) => /refresh/i.test(c.name))).toBe(true);
+    // The start cookie is cleared with the same flags it was set with.
+    expect(out.cleared[0].options).toMatchObject({ httpOnly: true, secure: true, sameSite: 'none' });
     // The secret we sent Apple is a signed ES256 token for our Services ID.
-    const claims = JSON.parse(Buffer.from(globalThis.__sentSecret.split('.')[1], 'base64url'));
+    const claims = JSON.parse(Buffer.from(sentSecret.split('.')[1], 'base64url'));
     expect(claims).toMatchObject({ iss: 'TEAM123456', sub: 'com.baalvion.web', aud: 'https://appleid.apple.com' });
   });
 
   it('refuses a POST with the wrong state, or without the start cookie', async () => {
     const { cookie } = await startApple();
-    const post = (headers, state) => realFetch(`${base}/oauth/apple/callback`, {
-      method: 'POST', redirect: 'manual',
-      headers: { 'content-type': 'application/x-www-form-urlencoded', ...headers },
-      body: new URLSearchParams({ code: 'c', state }),
-    });
     const before = logins.length;
-    const wrong = await post({ cookie: cookie.split(';')[0] }, 'not-the-state');
-    expect(wrong.headers.get('location')).toContain('oauth_error=state_mismatch');
-    const none = await post({}, 'x');
-    expect(none.headers.get('location')).toContain('oauth_error=invalid_state');
+    expect((await postBack({ code: 'c', state: 'not-the-state' }, cookie)).redirectTo).toContain('oauth_error=state_mismatch');
+    expect((await postBack({ code: 'c', state: 'x' }, null)).redirectTo).toContain('oauth_error=invalid_state');
     expect(logins.length).toBe(before);
   });
 
   it('shows an Apple cancel as a plain "not allowed" message', async () => {
     const { cookie, state } = await startApple();
-    const res = await realFetch(`${base}/oauth/apple/callback`, {
-      method: 'POST', redirect: 'manual',
-      headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: cookie.split(';')[0] },
-      body: new URLSearchParams({ error: 'user_cancelled_authorize', state }),
-    });
-    expect(res.headers.get('location')).toContain('oauth_error=provider_denied');
+    expect((await postBack({ error: 'user_cancelled_authorize', state }, cookie)).redirectTo).toContain('oauth_error=provider_denied');
   });
 });

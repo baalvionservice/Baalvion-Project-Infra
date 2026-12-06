@@ -87,7 +87,7 @@ test('a refused callback creates no session', async () => {
 
 test('Apple comes back by POST: the answer is passed to auth-service as a form, the session is made, the browser is sent on with a GET', async () => {
     calls.length = 0;
-    callbackReply = { location: 'https://ai.example/dashboard?oauth=ok', 'set-cookie': ['oauth_tx=; Path=/; Max-Age=0', 'baalvion_refresh=first; Path=/; HttpOnly'] };
+    callbackReply = { location: 'https://ai.example/dashboard?oauth=ok', 'set-cookie': ['oauth_tx=; Path=/; Max-Age=0; Secure; HttpOnly', 'baalvion_refresh=first; Path=/; Secure; HttpOnly'] };
     const r = await fetch(`${base}/oauth/apple/callback`, {
         method: 'POST', redirect: 'manual',
         headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: 'oauth_tx=abc' },
