@@ -1244,6 +1244,7 @@ export default function AdminPanel() {
             { to: "/admin/investors", label: "Investors" },
             { to: "/admin/companies", label: "Companies" },
             { to: "/admin/claims", label: "Claims" },
+            { to: "/admin/requests", label: "Requests" },
             { to: "/admin/members", label: "Members" },
             { to: "/admin/applications", label: "Applications" },
             { to: "/admin/analytics", label: "Analytics" },

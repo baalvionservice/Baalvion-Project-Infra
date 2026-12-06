@@ -434,6 +434,29 @@ db.ProfileClaim = def('ProfileClaim', 'profile_claims', {
     ip_hash: DataTypes.TEXT,
 }, bothTs);
 
+// Requests for help finding investors: leads for the team, never published.
+db.HelpRequest = def('HelpRequest', 'help_requests', {
+    id: uuidPk,
+    kind: { type: DataTypes.TEXT, allowNull: false },
+    investor_id: DataTypes.UUID,
+    investor_name: DataTypes.TEXT,
+    name: { type: DataTypes.TEXT, allowNull: false },
+    email: { type: DataTypes.TEXT, allowNull: false },
+    phone: DataTypes.TEXT,
+    company: DataTypes.TEXT,
+    website: DataTypes.TEXT,
+    country: DataTypes.TEXT,
+    sector: DataTypes.TEXT,
+    stage: DataTypes.TEXT,
+    amount_usd: DataTypes.DECIMAL(16, 0),
+    message: DataTypes.TEXT,
+    status: { type: DataTypes.TEXT, defaultValue: 'new' },
+    team_note: DataTypes.TEXT,
+    handled_by: DataTypes.UUID,
+    handled_at: DataTypes.DATE,
+    ip_hash: DataTypes.TEXT,
+}, bothTs);
+
 db.Company = def('Company', 'companies', {
     id: uuidPk,
     name: { type: DataTypes.TEXT, allowNull: false },
