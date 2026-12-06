@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'Governance Overview | Baalvion Corporate Governance',
   description: 'Baalvion\'s corporate governance framework supports sustainable financial performance and long-term value creation for shareholders.',
   alternates: { canonical: '/governance/overview' },
-  openGraph: {
+  openGraph: { images: ['/opengraph-image'],
     title: 'Baalvion Corporate Governance Overview',
     description: 'Baalvion\'s corporate governance framework supports sustainable financial performance and long-term value creation for shareholders.',
     url: 'https://ir.baalvion.com/governance/overview',

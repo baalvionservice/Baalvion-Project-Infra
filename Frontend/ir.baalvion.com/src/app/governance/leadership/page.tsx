@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description:
     "Meet the executive committee and global leadership driving Baalvion Industries Private Limited's vision for the future of global B2B trade infrastructure.",
   alternates: { canonical: '/governance/leadership' },
-  openGraph: {
+  openGraph: { images: ['/opengraph-image'],
     title: 'Baalvion Industries — Leadership',
     description: 'The executive committee and global leadership of Baalvion Industries Private Limited.',
     url: 'https://ir.baalvion.com/governance/leadership',

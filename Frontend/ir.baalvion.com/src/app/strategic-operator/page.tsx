@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description:
     'Baalvion is building its leadership team. Strategic Operators each own a function end to end across technology, operations, finance, growth and partnerships.',
   alternates: { canonical: '/strategic-operator' },
-  openGraph: {
+  openGraph: { images: ['/opengraph-image'],
     title: 'Baalvion Strategic Operator Program',
     description: 'Join the leadership team building trusted digital infrastructure for global trade.',
     url: 'https://ir.baalvion.com/strategic-operator',

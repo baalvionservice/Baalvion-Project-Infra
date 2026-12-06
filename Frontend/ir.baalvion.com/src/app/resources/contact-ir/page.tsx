@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: 'Contact Investor Relations | Baalvion',
   description: 'Reach out to the Baalvion Investor Relations team for institutional inquiries, shareholder services, and media requests.',
   alternates: { canonical: '/resources/contact-ir' },
-  openGraph: {
+  openGraph: { images: ['/opengraph-image'],
     title: 'Contact Baalvion Investor Relations',
     description: 'Reach out to the Baalvion Investor Relations team for institutional inquiries, shareholder services, and media requests.',
     url: 'https://ir.baalvion.com/resources/contact-ir',
