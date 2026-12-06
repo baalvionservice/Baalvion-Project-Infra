@@ -39,7 +39,7 @@ export default function LeadsPage() {
             {isAdmin && (
               <form onSubmit={save} className="grid items-end gap-4 sm:grid-cols-[1fr_1fr_auto]">
                 <Field label="Name shown"><input name="brandName" maxLength={80} placeholder={data.form.name} defaultValue={data.form.brandName ?? ''} className="control" /></Field>
-                <Field label="Button colour"><input name="brandColor" pattern="#[0-9a-fA-F]{6}" placeholder="#4f3fd6" defaultValue={data.form.brandColor ?? ''} className="control" /></Field>
+                <Field label="Button colour"><input name="brandColor" pattern="#[0-9a-fA-F]{6}" placeholder="#1d63eb" defaultValue={data.form.brandColor ?? ''} className="control" /></Field>
                 <Button type="submit" tone="primary" busy={action.busy}>Save</Button>
               </form>
             )}

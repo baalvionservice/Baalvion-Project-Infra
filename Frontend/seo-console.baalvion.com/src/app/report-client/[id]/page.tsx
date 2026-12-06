@@ -18,7 +18,7 @@ function Report() {
   const { data: r, error } = useLoad(useCallback(() => api<ClientReport>(`/sites/${id}/report`), [id]));
   if (error) return <main className="mx-auto max-w-xl px-5 py-20"><Notice tone="error">{error}</Notice></main>;
   if (!r) return <main className="mx-auto max-w-xl px-5 py-20"><Loading /></main>;
-  const colour = r.brand.color ?? '#4f3fd6';
+  const colour = r.brand.color ?? '#1d63eb';
 
   return (
     <main className="mx-auto max-w-3xl space-y-7 px-5 py-8 print:max-w-none print:py-0">

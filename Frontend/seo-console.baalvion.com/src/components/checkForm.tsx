@@ -11,9 +11,11 @@ interface Props {
   business?: { key: string; name: string; color: string | null };
   address?: string;
   label?: string;
+  /** The large, single-line form used at the top of the home page. */
+  variant?: 'hero';
 }
 
-export function CheckForm({ business, address, label = 'Check this page' }: Props) {
+export function CheckForm({ business, address, label = 'Check this page', variant }: Props) {
   const router = useRouter();
   const { busy, error, run } = useAction();
   const [report, setReport] = useState<string | null>(null);
@@ -34,6 +36,24 @@ export function CheckForm({ business, address, label = 'Check this page' }: Prop
       if (business) setReport(`${BASE_PATH}${target}`);
       else router.push(target);
     });
+  }
+
+  if (variant === 'hero') {
+    return (
+      <form onSubmit={submit} className="w-full">
+        <div className="flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.6)] sm:flex-row">
+          <label className="flex-1">
+            <span className="sr-only">Website address</span>
+            <input name="url" required minLength={4} maxLength={300} placeholder="Page address, e.g. example.com" autoComplete="url" inputMode="url"
+              className="h-14 w-full rounded-xl border-0 bg-transparent px-4 text-[17px] text-ink outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-accent" />
+          </label>
+          <button type="submit" disabled={busy} aria-busy={busy || undefined}
+            className="h-14 rounded-xl bg-accent px-8 text-[16px] font-semibold text-white transition-colors hover:bg-deep disabled:opacity-60">{busy ? 'Reading…' : 'Check it free'}</button>
+        </div>
+        {error && <p role="alert" className="mt-3 rounded-lg bg-white/10 px-4 py-2 text-[14px] text-[#ffd6d6]">{error}</p>}
+        {busy && <p role="status" className="mt-3 text-[14px] text-white/80">Reading the page. This can take up to half a minute.</p>}
+      </form>
+    );
   }
 
   return (

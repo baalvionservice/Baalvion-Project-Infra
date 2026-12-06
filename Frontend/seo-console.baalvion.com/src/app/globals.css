@@ -12,14 +12,14 @@
   --ink: 24 28 40;
   --body: 52 58 74;
   --muted: 100 107 124;
-  --accent: 79 63 214;
-  --deep: 60 46 180;
-  --soft: 237 235 253;
+  --accent: 29 99 235;
+  --deep: 23 72 184;
+  --soft: 232 240 254;
   --gold: 178 182 196;
   --warn: 138 82 0;
   --danger: 184 40 40;
   --bv-shadow-rgb: 30 34 60;
-  --bv-accent-rgb: 79 63 214;
+  --bv-accent-rgb: 29 99 235;
 }
 
 body {

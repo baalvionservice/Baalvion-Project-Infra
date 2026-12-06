@@ -8,7 +8,7 @@ import { number } from '@/lib/text';
 import type { SiteGraph } from '@/lib/types';
 
 // Colours that stay apart from each other; the first group is the largest.
-const PALETTE = ['#4f3fd6', '#0a8f6a', '#d9822b', '#c2386b', '#2b7bd9', '#8a6d00', '#7a4fb5', '#3b8f2e'];
+const PALETTE = ['#1d63eb', '#0a8f6a', '#d9822b', '#c2386b', '#0e9bd8', '#8a6d00', '#64748b', '#3b8f2e'];
 const NONE = '#9aa1b3';
 const colourOf = (group: number) => (group < 0 ? NONE : PALETTE[group % PALETTE.length]!);
 const short = (url: string) => url.replace(/^https?:\/\/[^/]+/, '') || '/';
