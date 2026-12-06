@@ -15,6 +15,7 @@ const { getSdk } = require('../platform/sdk');
 const { emitSafe, CmsEvents } = require('../platform/events');
 const { SITES } = require('@baalvion/sites');
 const keyHistory = require('./keyHistory');
+const liveChecks = require('./liveChecks');
 
 // Minimum fields that must be present for an integration to count as testable.
 const PROVIDER_REQUIRED = {
@@ -249,20 +250,26 @@ async function test(websiteId, scope, provider, userId = null) {
                     : `Could not reach Google: ${e.message || 'error'}`;
             }
         }
+    } else if (liveChecks.hasLiveCheck(provider)) {
+        const r = await liveChecks.liveCheck(provider, { secrets, config: cfg }, getSdk().http);
+        ok = r.ok;
+        message = r.message;
     } else {
         // Payment / SMS / other AI: don't call live third parties from here in dev —
         // confirm the required keys are present so the wiring is verifiably complete.
         const need = PROVIDER_REQUIRED[provider] || ['secretKey'];
         const missing = need.filter((k) => !secrets[k] && !cfg[k]);
         ok = missing.length === 0;
-        message = ok ? 'Keys present (provider not live-verified in dev)' : `Missing: ${missing.join(', ')}`;
+        message = ok ? 'Keys present (not live-verified)' : `Missing: ${missing.join(', ')}`;
     }
 
     await row.update({
         lastTestedAt: new Date(),
         lastTestOk: ok,
         lastTestMessage: message,
-        status: ok ? 'configured' : row.status === 'unconfigured' ? 'unconfigured' : 'error',
+        // A failed live check must never switch a key off: services only read keys whose status is 'configured',
+        // so one network blip would silently stop payments or research. The failure is recorded; the key keeps serving.
+        status: ok ? 'configured' : (row.status === 'unconfigured' || liveChecks.hasLiveCheck(provider)) ? row.status : 'error',
     });
     await keyHistory.record({ website, provider, category: row.category, action: 'tested', actorId: userId, detail: ok ? 'passed' : `failed: ${message}` });
     return { ok, message };
@@ -390,6 +397,7 @@ function buildInventory(websites, integrations, now = new Date()) {
             provider: r.provider, category: r.category, label: r.label, enabled: Boolean(r.enabled), status: r.status,
             fieldsSet: filled.length, fieldsMissing: missing,
             lastTestedAt: r.lastTestedAt || null, lastTestOk: r.lastTestOk ?? null, lastTestMessage: r.lastTestMessage ? String(r.lastTestMessage).slice(0, 200) : null,
+            liveChecked: liveChecks.LIVE_PROVIDERS.includes(r.provider),
             updatedAt: r.updatedAt || null, ageDays, flags,
         };
     });
@@ -412,10 +420,26 @@ async function inventory(scope) {
     return buildInventory(websites.map((w) => (w.toJSON ? w.toJSON() : w)), integrations);
 }
 
+// Staff only. Runs every enabled, configured key one after another (so a slow provider cannot pile up requests).
+async function testAll(scope, userId = null) {
+    if (!(scope && typeof scope === 'object' && scope.isPlatformAdmin)) throw new AppError('FORBIDDEN', 'Only platform staff can test every key', 403);
+    const rows = await CmsWebsiteIntegration.findAll({ where: { enabled: true, status: ['configured', 'error'] } });
+    const results = [];
+    for (const row of rows) {
+        try {
+            const r = await test(row.websiteId, scope, row.provider, userId);
+            results.push({ id: row.id, ok: r.ok });
+        } catch (e) {
+            results.push({ id: row.id, ok: false });
+        }
+    }
+    return { tested: results.length, passed: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok).length };
+}
+
 // Staff only, like the inventory.
 async function history(scope, query = {}) {
     if (!(scope && typeof scope === 'object' && scope.isPlatformAdmin)) throw new AppError('FORBIDDEN', 'Only platform staff can see key history', 403);
     return keyHistory.list(query);
 }
 
-module.exports = { list, upsert, remove, test, resolve, summary, inventory, buildInventory, history };
+module.exports = { list, upsert, remove, test, resolve, summary, inventory, buildInventory, history, testAll };

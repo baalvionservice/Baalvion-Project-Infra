@@ -42,6 +42,12 @@ const inventory = async (req, res, next) => {
     } catch (err) { return next(err); }
 };
 
+const testAll = async (req, res, next) => {
+    try {
+        return sendSuccess(req, res, await svc.testAll(callerScope(req), req.user.id));
+    } catch (err) { return next(err); }
+};
+
 const history = async (req, res, next) => {
     try {
         return sendSuccess(req, res, await svc.history(callerScope(req), { limit: req.query.limit, provider: req.query.provider, slug: req.query.site }));
@@ -66,4 +72,4 @@ const resolve = async (req, res, next) => {
     } catch (err) { return next(err); }
 };
 
-module.exports = { list, upsert, remove, test, resolve, summary, inventory, history };
+module.exports = { list, upsert, remove, test, resolve, summary, inventory, history, testAll };

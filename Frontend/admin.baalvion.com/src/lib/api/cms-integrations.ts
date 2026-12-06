@@ -12,7 +12,7 @@ export interface KeyInventoryItem {
   provider: string; category: string; label: string; enabled: boolean; status: string;
   fieldsSet: number; fieldsMissing: string[];
   lastTestedAt: string | null; lastTestOk: boolean | null; lastTestMessage: string | null;
-  updatedAt: string | null; ageDays: number | null;
+  liveChecked: boolean; updatedAt: string | null; ageDays: number | null;
   flags: Array<'disabled' | 'incomplete' | 'never_tested' | 'last_test_failed' | 'old'>;
 }
 export interface KeyInventory {
@@ -31,6 +31,10 @@ export const integrationsApi = {
   // Who changed which key and when. Names only, never values. Platform staff only.
   history: (limit = 50) =>
     cmsApiClient.get<ApiResponse<KeyHistoryEvent[]>>('/cms/integrations/history', { params: { limit } }),
+
+  // Live-check every enabled key, one after another. Platform staff only.
+  testAll: () =>
+    cmsApiClient.post<ApiResponse<{ tested: number; passed: number; failed: number }>>('/cms/integrations/test-all'),
 
   // Every key across every website, no secret values. Platform staff only.
   inventory: () =>
