@@ -5,7 +5,7 @@ const { readVoiceConfig } = require('../config/voice');
 const { readAlertConfig } = require('../config/alerts');
 const { createElevenLabs } = require('../providers/elevenlabs');
 const { encrypt, decrypt } = require('../utils/secrets');
-const { badRequest } = require('../utils/errors');
+const { badRequest, notFound } = require('../utils/errors');
 
 const REFRESH_MS = 30_000;
 // What the server itself was started with, so that removing a panel value brings it back.
@@ -125,6 +125,8 @@ const TESTS = {
 };
 
 async function test(provider, fetchImpl = fetch) {
+    // Only the providers listed here have a test; any other name is not a provider.
+    if (typeof provider !== 'string' || !Object.hasOwn(TESTS, provider)) throw notFound('Provider');
     await load();
     return TESTS[provider](readVoiceConfig(), fetchImpl);
 }

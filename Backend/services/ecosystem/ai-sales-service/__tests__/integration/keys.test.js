@@ -82,6 +82,8 @@ test('tests a connection against a pretend provider', async () => {
     await boss.put('/platform/keys', { changes: { EXOTEL_API_KEY: 'good-key-123456', EXOTEL_API_TOKEN: 'good-token-123456' } });
     expect(await settings.test('exotel', async () => ({ ok: false, status: 401 }))).toEqual({ ok: false, message: 'Exotel refused (401).' });
     await boss.post('/platform/keys/test/other').expect(404);
+    await expect(settings.test('constructor')).rejects.toThrow('not found');
+    await expect(settings.test('__proto__')).rejects.toThrow('not found');
     delete process.env.ELEVENLABS_API_BASE;
     await pretend.close();
 });
