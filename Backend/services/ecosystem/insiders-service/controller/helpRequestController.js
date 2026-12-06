@@ -84,15 +84,16 @@ function alertTeam(r) {
 <table cellpadding="6" style="border-collapse:collapse">${rows.map(([k, v]) =>
         `<tr><td style="vertical-align:top;color:#666">${escapeHtml(k)}</td><td style="white-space:pre-wrap">${escapeHtml(v)}</td></tr>`).join('')}</table>
 <p>Reply to this email to answer ${escapeHtml(r.name)} directly. Mark it handled in the admin panel: Admin → Requests.</p>`;
-    return svc.sendRaw({
-        to,
+    // One copy per address: a shared To line would show every recipient's address to the others.
+    return Promise.all(to.map((address) => svc.sendRaw({
+        to: address,
         category: 'notifications',
         replyTo: r.email,
         subject: `Insiders request: ${r.kind === 'intro' ? `intro to ${r.investor_name || 'an investor'}` : 'help finding investors'} (${r.name})`,
         html,
         template: 'insiders-help-request',
-        idempotencyKey: `help-request-${r.id}`,
-    }).catch((err) => { console.error('[help-requests] alert failed:', err.message); return null; });
+        idempotencyKey: `help-request-${r.id}-${address}`,
+    }).catch((err) => { console.error('[help-requests] alert failed:', err.message); return null; })));
 }
 
 // The confirmation the requester receives. It carries only our own fixed text (plus, for an

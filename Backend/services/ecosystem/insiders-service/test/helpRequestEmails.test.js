@@ -33,11 +33,13 @@ test('a request alerts every team address and sends the requester a confirmation
     const spam = 'Click http://evil.example to claim your prize';
     const r = await call({ name: spam, email: 'Visitor@Example.org', company: spam, message: `${spam}. Raising a seed round.` });
     assert.equal(r.code, 201);
-    assert.equal(sent.length, 2);
+    assert.equal(sent.length, 3);   // two team copies + one confirmation
 
-    const alert = sent.find((m) => m.template === 'insiders-help-request');
-    assert.deepEqual(alert.to, ['team@example.com', 'owner@example.com']);
-    assert.equal(alert.replyTo, 'visitor@example.org');      // the team replies straight to the requester
+    // One copy per team address, so no recipient sees another's address.
+    const alerts = sent.filter((m) => m.template === 'insiders-help-request');
+    assert.deepEqual(alerts.map((m) => m.to).sort(), ['owner@example.com', 'team@example.com']);
+    for (const m of alerts) assert.equal(typeof m.to, 'string');
+    for (const m of alerts) assert.equal(m.replyTo, 'visitor@example.org');   // the team replies straight to the requester
 
     const ack = sent.find((m) => m.template === 'insiders-help-request-ack');
     assert.equal(ack.to, 'visitor@example.org');
