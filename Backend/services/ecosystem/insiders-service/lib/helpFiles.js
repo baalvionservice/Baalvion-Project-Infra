@@ -24,6 +24,17 @@ const STAGED_TTL_MS = 24 * 3600 * 1000;
 const LINK_TTL_S = 300;
 
 const root = () => process.env.HELP_FILES_DIR || path.join(process.cwd(), 'private-uploads', 'help-requests');
+const tmpDir = () => path.join(root(), 'tmp');
+const TMP_NAME_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Path of an upload's temporary file: only our own UUID names, only inside the tmp folder. */
+function tmpPath(name) {
+    if (!TMP_NAME_RE.test(String(name))) throw new Error('unexpected temporary file name');
+    const dir = path.resolve(tmpDir());
+    const full = path.resolve(dir, String(name));
+    if (!full.startsWith(dir + path.sep)) throw new Error('temporary file outside its folder');
+    return full;
+}
 
 const TYPES = {
     pdf: { kind: 'document', ext: 'pdf', mime: 'application/pdf' },
@@ -118,4 +129,4 @@ function freeBytes(dir) {
     try { const s = fs.statfsSync(dir); return s.bavail * s.bsize; } catch { return Infinity; }
 }
 
-module.exports = { LIMITS, STAGED_TTL_MS, LINK_TTL_S, TYPES, root, sniff, safeName, uploadToken, validUploadToken, signedLink, validLink, sha256File, freeBytes, MB };
+module.exports = { LIMITS, STAGED_TTL_MS, LINK_TTL_S, TYPES, root, tmpDir, tmpPath, sniff, safeName, uploadToken, validUploadToken, signedLink, validLink, sha256File, freeBytes, MB };

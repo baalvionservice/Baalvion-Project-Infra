@@ -56,3 +56,11 @@ test('upload tokens and download links only work as issued', () => {
     assert.ok(!H.validLink(id, String(Number(exp) + 3600), sig, now));                // stretched
     assert.ok(!H.validLink('11111111-2222-4333-8444-666666666666', exp, sig, now));   // other file
 });
+
+test('temporary paths accept only our own UUID names inside the tmp folder', () => {
+    const ok = H.tmpPath('11111111-2222-4333-8444-555555555555');
+    assert.ok(ok.startsWith(path.resolve(H.tmpDir()) + path.sep));
+    for (const bad of ['../../etc/passwd', '..', '', 'deck.pdf', '11111111-2222-4333-8444-555555555555/../x']) {
+        assert.throws(() => H.tmpPath(bad));
+    }
+});

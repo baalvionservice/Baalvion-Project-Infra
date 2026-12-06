@@ -277,7 +277,7 @@ const MAX_STORED = 20 * GB;         // all request files together
 let uploader;
 function getUploader() {
     if (uploader) return uploader;
-    const tmp = path.join(H.root(), 'tmp');
+    const tmp = H.tmpDir();
     fs.mkdirSync(tmp, { recursive: true });
     uploader = multer({
         storage: multer.diskStorage({ destination: tmp, filename: (_req, _f, cb) => cb(null, crypto.randomUUID()) }),
@@ -298,7 +298,11 @@ function uploadHelpFile(req, res, next) {
     let handle;
     try { handle = getUploader(); } catch (err) { return next(uploadFailed(err)); }
     handle(req, res, async (uploadErr) => {
-        const tmpPath = req.file && req.file.path;
+        // The temporary file is ours: multer was told to name it with a random UUID inside our tmp
+        // folder. Rebuild its path from that folder and the bare name, and use it only if the name is
+        // exactly such a UUID, so nothing in the request can point the code at another path.
+        const tmpName = req.file ? path.basename(String(req.file.filename || '')) : '';
+        const tmpPath = UUID_RE.test(tmpName) ? H.tmpPath(tmpName) : null;
         try {
             if (uploadErr) {
                 if (uploadErr.code === 'LIMIT_FILE_SIZE') {
@@ -307,6 +311,7 @@ function uploadHelpFile(req, res, next) {
                 throw new AppError('VALIDATION', 'The file could not be read. Please try again.', 400);
             }
             if (!req.file) throw new AppError('VALIDATION', 'Please choose a file to upload.', 400);
+            if (!tmpPath) throw new Error('unexpected temporary file name');
 
             const type = H.sniff(tmpPath);
             if (type.reason) throw new AppError('UNSUPPORTED', type.reason, 415);
