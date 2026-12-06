@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { CheckForm } from '@/components/checkForm';
-import { Heading, Section } from '@/components/home/sections';
+import { Crumbs, Heading, Section } from '@/components/home/sections';
 import { meta } from '@/lib/site';
 
 export const metadata = meta('/check', 'Free website check', 'Check any web page for search problems, see whether search engines and AI search can read it, and get a list of fixes.');
@@ -17,7 +17,8 @@ export default function CheckPage() {
     <div>
       <section className="relative overflow-hidden bg-[#07142e] text-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,rgba(37,99,235,0.5),transparent_70%)]" />
-        <div className="relative mx-auto max-w-3xl px-5 pb-20 pt-20 text-center">
+        <div className="relative mx-auto max-w-3xl px-5 pb-20 pt-14 text-center">
+          <div className="mb-8"><Crumbs trail={[['Free website check', '/check']]} /></div>
           <p className="text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#8fb8ff]">Free website check</p>
           <h1 className="mt-3 text-balance text-[clamp(34px,5vw,54px)] font-semibold leading-[1.08] tracking-[-0.03em] text-white">Check any website. Get the fixes.</h1>
           <p className="mx-auto mt-4 max-w-xl text-[18px] text-white/75">Free, and no account needed. Enter a page address.</p>

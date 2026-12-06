@@ -3,10 +3,10 @@ import { PageHero, Section } from './home/sections';
 import { Notice } from './ui';
 import { PRODUCT } from '@/lib/text';
 
-export function Legal({ title, sections }: { title: string; sections: [string, string[]][] }) {
+export function Legal({ title, path, sections }: { title: string; path: string; sections: [string, string[]][] }) {
   return (
     <div>
-      <PageHero eyebrow="Legal" title={title} />
+      <PageHero trail={[[title, path]]} eyebrow="Legal" title={title} />
       <Section>
         <article className="mx-auto max-w-2xl space-y-8 text-[16.5px]">
           {process.env.NEXT_PUBLIC_LEGAL_APPROVED !== 'true' && <Notice tone="warn">Draft for review. It is not yet in force.</Notice>}

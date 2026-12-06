@@ -145,14 +145,38 @@ export function Final() {
 }
 
 /** The dark page head shared by the inner public pages. */
-export function PageHero({ eyebrow, title, children }: { eyebrow: string; title: string; children?: ReactNode }) {
+export type Trail = readonly (readonly [label: string, href: string])[];
+
+/** Visible breadcrumbs plus the same trail as structured data. The last item is the current page. */
+export function Crumbs({ trail, dark = true }: { trail: Trail; dark?: boolean }) {
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://seo.baalvion.com';
+  const all: Trail = [['Home', '/'], ...trail];
+  const data = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: all.map(([name, href], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${site}${href === '/' ? '' : href}` })) };
+  return (
+    <nav aria-label="Breadcrumb" className={`text-[13.5px] ${dark ? 'text-white/65' : 'text-muted'}`}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />
+      <ol className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+        {all.map(([name, href], i) => (
+          <li key={href} className="flex items-center gap-2">
+            {i < all.length - 1 ? <Link href={href} className="hover:underline">{name}</Link> : <span aria-current="page" className={dark ? 'text-white' : 'text-ink'}>{name}</span>}
+            {i < all.length - 1 && <span aria-hidden="true">/</span>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+export function PageHero({ eyebrow, title, children, trail, actions }: { eyebrow: string; title: string; children?: ReactNode; trail?: Trail; actions?: ReactNode }) {
   return (
     <section className="relative overflow-hidden bg-[#07142e] text-white">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,rgba(37,99,235,0.5),transparent_70%)]" />
-      <div className="relative mx-auto max-w-3xl px-5 pb-16 pt-20 text-center">
+      <div className="relative mx-auto max-w-3xl px-5 pb-16 pt-14 text-center">
+        {trail && <div className="mb-8"><Crumbs trail={trail} /></div>}
         <p className="text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#8fb8ff]">{eyebrow}</p>
         <h1 className="mt-3 text-balance text-[clamp(34px,5vw,54px)] font-semibold leading-[1.08] tracking-[-0.03em] text-white">{title}</h1>
         {children && <p className="mx-auto mt-4 max-w-xl text-[18px] text-white/75">{children}</p>}
+        {actions && <p className="mt-8 flex flex-wrap justify-center gap-3">{actions}</p>}
       </div>
     </section>
   );

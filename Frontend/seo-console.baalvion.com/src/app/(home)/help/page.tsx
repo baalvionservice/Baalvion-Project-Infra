@@ -9,7 +9,7 @@ export const metadata = meta('/help', 'Help', `Guides for using ${PRODUCT}: runn
 export default function HelpPage() {
   return (
     <div>
-      <PageHero eyebrow="Help" title="Short guides, in the order most people need them">Each guide describes what the product does today.</PageHero>
+      <PageHero trail={[['Help', '/help']]} eyebrow="Help" title="Short guides, in the order most people need them">Each guide describes what the product does today.</PageHero>
       <Section tone="ground">
         <ol className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2">
           {GUIDES.map((g, i) => (

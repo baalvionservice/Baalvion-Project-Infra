@@ -11,6 +11,7 @@ const FOR: Record<string, string> = { free: 'Trying it on your own site', owner:
 
 export function PriceTable({ plans }: { plans: Plan[] }) {
   const [year, setYear] = useState(false);
+  const open = process.env.NEXT_PUBLIC_SIGNUP_OPEN === 'true';
   return (
     <div>
       <div className="mx-auto flex w-fit items-center rounded-full border border-line bg-white p-1" role="group" aria-label="Billing period">
@@ -19,6 +20,7 @@ export function PriceTable({ plans }: { plans: Plan[] }) {
             className={`rounded-full px-5 py-2 text-[14px] font-medium transition ${year === on ? 'bg-accent text-white shadow-card' : 'text-body hover:text-ink'}`}>{label}</button>
         ))}
       </div>
+      {!open && <p className="mt-5 text-center text-[14px] text-muted">Accounts and paid plans are opening soon. Until then the free check works without an account.</p>}
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {plans.map((p) => {
           const featured = p.key === 'agency';
@@ -31,7 +33,7 @@ export function PriceTable({ plans }: { plans: Plan[] }) {
                 {p.prices ? dollars(year ? Math.round(p.prices.year / 12) : p.prices.month) : '$0'}<span className="text-[14px] font-normal text-muted"> / month</span>
               </p>
               <p className="mt-2 min-h-[20px] text-[13px] text-muted">{p.prices ? (year ? `${dollars(p.prices.year)} billed once a year` : `or ${dollars(p.prices.year)} for a year`) : 'No card needed'}</p>
-              <Link href="/signup" className={`mt-5 rounded-lg px-4 py-3 text-center font-semibold ${featured ? 'bg-accent text-white hover:bg-deep' : 'border border-line text-ink hover:bg-ground'}`}>{p.prices ? `Choose ${p.label}` : 'Start free'}</Link>
+              <Link href={open ? '/signup' : '/check'} className={`mt-5 rounded-lg px-4 py-3 text-center font-semibold ${featured ? 'bg-accent text-white hover:bg-deep' : 'border border-line text-ink hover:bg-ground'}`}>{open ? (p.prices ? `Choose ${p.label}` : 'Start free') : 'Try the free check'}</Link>
               <ul className="mt-6 space-y-2.5 border-t border-line pt-5 text-[14.5px] text-body">
                 {[`${p.sites} website${p.sites === 1 ? '' : 's'}`, `${number(p.pages)} pages per audit`, `${number(p.auditsPerDay)} audits a day`, `${p.leadsPerMonth === null ? 'Unlimited' : number(p.leadsPerMonth)} enquiries a month`].map((t) => (
                   <li key={t} className="flex gap-2"><span aria-hidden="true" className="text-accent">✓</span>{t}</li>

@@ -14,7 +14,7 @@ const COST: Record<Severity, number> = { critical: 50, high: 25, medium: 5, low:
 export default function MethodPage() {
   return (
     <div>
-      <PageHero eyebrow="How we score" title="The score is published, so you can check our work">Every checked page starts at 100. Each problem found takes points away, never below zero. A website’s score is the average of its checked pages.</PageHero>
+      <PageHero trail={[['How we score', '/how-we-score']]} eyebrow="How we score" title="The score is published, so you can check our work">Every checked page starts at 100. Each problem found takes points away, never below zero. A website’s score is the average of its checked pages.</PageHero>
 
       <Section>
         <Heading eyebrow="Points taken" title="What each problem costs" />

@@ -18,7 +18,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   if (!g) notFound();
   return (
     <div>
-      <PageHero eyebrow="Help guide" title={g.title}>{g.summary}</PageHero>
+      <PageHero trail={[['Help', '/help'], [g.title, `/help/${g.slug}`]]} eyebrow="Help guide" title={g.title}>{g.summary}</PageHero>
       <Section>
         <article className="mx-auto max-w-2xl space-y-8 text-[16.5px]">
           <ol className="space-y-5">

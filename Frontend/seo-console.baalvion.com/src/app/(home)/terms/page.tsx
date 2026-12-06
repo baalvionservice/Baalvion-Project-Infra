@@ -1,10 +1,10 @@
 import { Legal } from '@/components/legal';
 import { meta } from '@/lib/site';
 
-export const metadata = meta('/terms', 'Terms of use', 'The rules for using the service.');
+export const metadata = meta('/terms', 'Terms of use', 'The rules for using the website checker: what you may check, how accounts and paid plans work, and where our responsibility ends.');
 
 export default function TermsPage() {
-  return <Legal title="Terms of use" sections={[
+  return <Legal path="/terms" title="Terms of use" sections={[
     ['What the service does', ['It reads web pages and reports on them. The score and advice are our own assessment. We do not promise any search position, number of visitors or income.']],
     ['What you may check', ['Whole-site audits are only for websites you own or are allowed to manage, and we ask you to prove it. Do not use the free check to overload a website or to get around our limits.']],
     ['Your account', ['Keep your password to yourself. You are responsible for what happens under your account and for the people you invite.']],

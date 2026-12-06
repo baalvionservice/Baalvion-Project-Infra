@@ -4,7 +4,7 @@ import { Final, Heading, PageHero, Section } from '@/components/home/sections';
 import { meta } from '@/lib/site';
 import { date, PRODUCT } from '@/lib/text';
 
-export const metadata = meta('/about', 'About', `${PRODUCT} is made by ${LEGAL_ENTITY_NAME}.`);
+export const metadata = meta('/about', 'About', `${PRODUCT} is made by ${LEGAL_ENTITY_NAME}, a registered company. Read how we work, how we score, and who stands behind the product.`);
 
 const PRINCIPLES = [
   ['We publish how we score', 'Every check and what it costs a page is listed. The score is our own measure, not a Google score.'],
@@ -17,7 +17,7 @@ export default function AboutPage() {
   const rows = [['Company', LEGAL_ENTITY_NAME], ['Type', ENTITY_TYPE], ['Company number (CIN)', CIN], ['Incorporated', date(INCORPORATED_ON)], ['Registered office', formatAddress(REGISTERED_ADDRESS)], ['Operating address', formatAddress(OPERATING_ADDRESS)]];
   return (
     <div>
-      <PageHero eyebrow="About" title={`Made by the team that runs its own websites`}>{PRODUCT} began as the tool we use to look after our own sites. It is in beta, and we say so.</PageHero>
+      <PageHero trail={[['About', '/about']]} eyebrow="About" title={`Made by the team that runs its own websites`}>{PRODUCT} began as the tool we use to look after our own sites. It is in beta, and we say so.</PageHero>
 
       <Section>
         <Heading eyebrow="How we work" title="Four promises that cost us nothing to keep" />
