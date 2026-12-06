@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { counts, productsByCategory, productById } from '@/lib/products';
@@ -8,6 +9,11 @@ import { catalogueGraph, organizationGraph, jsonLd } from '@/lib/structured-data
 // Fully static: the catalogue changes when the registry changes, which is a deploy, so there is
 // nothing to revalidate on a timer. The whole index is crawlable HTML with no JS required.
 export const dynamic = 'force-static';
+
+// Set here, not in the layout: a layout canonical would be inherited by every child page.
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
 
 // The hero shows one property rather than a montage — a real screenshot of a real product reads
 // as evidence; a grid of thumbnails at hero size reads as decoration.

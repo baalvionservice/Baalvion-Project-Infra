@@ -27,7 +27,12 @@ export const metadata: Metadata = {
   },
   description:
     'The complete index of products built and operated by Baalvion Industries — trade infrastructure, commerce, markets, knowledge and platform services, with the operating status of each.',
-  openGraph: { type: 'website', siteName: 'Baalvion Stack', url: 'https://baalvionstack.com' },
+  openGraph: {
+    type: 'website',
+    siteName: 'Baalvion Stack',
+    url: 'https://baalvionstack.com',
+    images: ['/opengraph-image'],
+  },
   robots: { index: true, follow: true },
 };
 
@@ -98,6 +103,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               listed here is one the platform actually knows about, with the operating status it
               actually has.
             </p>
+            <nav aria-label="Company links" className="mt-8 flex flex-wrap gap-6 text-[13px]">
+              <a href="https://baalvion.com/contact">Contact</a>
+              <a href="https://baalvion.com/legal/privacy">Privacy policy</a>
+              <a href="https://baalvion.com/legal/terms">Terms of service</a>
+            </nav>
             <p className="mt-10 font-mono text-[12px] text-[hsl(var(--muted-ink))]">
               {copyrightLine(new Date().getUTCFullYear())}
             </p>

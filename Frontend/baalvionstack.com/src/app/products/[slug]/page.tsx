@@ -30,6 +30,7 @@ export async function generateMetadata({
       title: `${product.name} — Baalvion Stack`,
       description: product.description,
       url: `/products/${product.id}`,
+      images: ['/opengraph-image'],
     },
   };
 }
