@@ -228,6 +228,86 @@ const modesOf = (rows) => {
     return { shorts: one(rows.filter((r) => r.seconds <= SHORT_SECONDS)), long: one(rows.filter((r) => r.seconds > SHORT_SECONDS)) };
 };
 
+// ---- keyword expansion and micro-niches, from this search's own videos (no extra YouTube units) ----
+
+const QUESTION = new Set('how what why when where which who can should does do is are will'.split(' '));
+const tokens = (text) => String(text).toLowerCase().replace(/['’]/g, '').split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
+
+/** Why someone might search it. Plain word rules, so they are a guide and not a measurement. */
+const intentOf = (phrase) => {
+    const w = new Set(tokens(phrase));
+    const has = (...xs) => xs.some((x) => w.has(x));
+    if (has('buy', 'price', 'cheap', 'deal', 'discount', 'coupon', 'cost')) return 'buy';
+    if (has('best', 'vs', 'versus', 'review', 'compare', 'comparison', 'top', 'alternative', 'alternatives')) return 'compare';
+    if (QUESTION.has(tokens(phrase)[0]) || has('tutorial', 'guide', 'learn', 'beginners', 'beginner', 'tips', 'ideas', 'explained', 'steps')) return 'learn';
+    if (has('news', 'update', 'updates', 'latest', 'live', 'today')) return 'news';
+    return 'general';
+};
+
+/**
+ * Narrower and related keywords found in the titles and tags of the videos that rank for the search, each with its own reading
+ * from the same videos: how many use it, their typical views, and how many are small-channel wins. A phrase must appear in at least
+ * two videos, and fewer than three is marked thin. Nothing here is search volume.
+ */
+const expandKeywords = (rows, q, limit = 30) => {
+    const asked = new Set(tokens(q));
+    const hay = rows.map((r) => ` ${[r.title, ...(r.tags ?? [])].map((t) => tokens(t).join(' ')).join(' | ')} `);
+    const found = new Set();
+    const edge = (x) => STOP.has(x) || x.length < 2 || /^\d+$/.test(x);
+    for (const r of rows) {
+        for (const text of [r.title, ...(r.tags ?? [])]) {
+            const w = tokens(text);
+            for (let n = 2; n <= 5; n++) {
+                for (let i = 0; i + n <= w.length; i++) {
+                    const gram = w.slice(i, i + n);
+                    // A phrase may begin with a question word, but otherwise should start and end on a real word.
+                    if ((edge(gram[0]) && !QUESTION.has(gram[0])) || edge(gram[gram.length - 1])) continue;
+                    if (gram.every((x) => asked.has(x))) continue;
+                    found.add(gram.join(' '));
+                }
+            }
+        }
+    }
+    const items = [];
+    for (const phrase of found) {
+        if (phrase.length > 60) continue;
+        const list = [];
+        hay.forEach((h, i) => { if (h.includes(` ${phrase} `)) list.push(rows[i]); });
+        if (list.length < 2) continue;
+        const shorts = list.filter((v) => v.seconds <= SHORT_SECONDS).length;
+        const wins = list.filter(isSmallWin).length;
+        const words = phrase.split(' ');
+        const rate = wins / list.length;
+        items.push({
+            phrase, videos: list.length, median_views: median(list.map((v) => v.views)), small_wins: wins,
+            kind: QUESTION.has(words[0]) ? 'question' : shorts / list.length >= 0.6 ? 'shorts' : words.length >= 3 ? 'long_tail' : 'related',
+            intent: intentOf(phrase),
+            opening: list.length < 3 ? 'thin' : rate >= 0.3 ? 'open' : rate >= 0.1 ? 'mixed' : 'crowded',
+        });
+    }
+    // A shorter phrase inside a chosen longer one with the same count adds nothing.
+    items.sort((a, b) => b.videos - a.videos || b.small_wins - a.small_wins || b.phrase.length - a.phrase.length);
+    const chosen = [];
+    for (const it of items) {
+        if (chosen.some((c) => c.phrase.includes(it.phrase) && c.videos >= it.videos)) continue;
+        chosen.push(it);
+        if (chosen.length === limit) break;
+    }
+    // Clusters: each phrase joins the group of its most widely used word.
+    const freq = new Map();
+    for (const it of chosen) for (const w of new Set(tokens(it.phrase))) if (!STOP.has(w) && !asked.has(w) && w.length > 2) freq.set(w, (freq.get(w) ?? 0) + 1);
+    const groups = new Map();
+    for (const it of chosen) {
+        const best = [...new Set(tokens(it.phrase))].filter((w) => freq.get(w) >= 2).sort((a, b) => freq.get(b) - freq.get(a))[0];
+        if (best) groups.set(best, [...(groups.get(best) ?? []), it.phrase]);
+    }
+    const clusters = [...groups.entries()].filter(([, p]) => p.length >= 2).map(([name, phrases]) => ({ name, phrases })).sort((a, b) => b.phrases.length - a.phrases.length).slice(0, 6);
+    return {
+        items: chosen, clusters, sample: rows.length,
+        note: 'Phrases the ranking videos use, read from this search only. Each reading covers just those videos, and none of this is search volume.',
+    };
+};
+
 /** One search and 2 units: the search, then details for up to 50 videos and their channels. */
 const exploreKeyword = async (api, { q, region = 'US', language = 'en', days = 90, now = Date.now(), baseline = process.env.RESEARCH_BASELINE === 'on' }) => {
     const found = (await api('search', {
@@ -252,6 +332,7 @@ const exploreKeyword = async (api, { q, region = 'US', language = 'en', days = 9
         tags: tagUse(rows), related: relatedPhrases(rows, q), times: postingTimes(rows, region),
         verdict: verdictOf(rows, opportunityScore(rows)),
         breakdown: breakdown(rows, opportunityScore(rows)),
+        expansion: expandKeywords(rows, q),
         modes: modesOf(rows),
         ranking: rows.slice(0, 15).map(({ tags, hashtags, ...rest }) => {
             const own = usual.get(rest.id);
@@ -278,4 +359,4 @@ const trending = async (api, { region = 'US', category = '', now = Date.now() })
     };
 };
 
-module.exports = { breakdown, modesOf, verdictOf, baselines, REGION_OFFSET, relatedPhrases, tagUse, postingTimes, opportunityScore, exploreKeyword, trending };
+module.exports = { expandKeywords, intentOf, breakdown, modesOf, verdictOf, baselines, REGION_OFFSET, relatedPhrases, tagUse, postingTimes, opportunityScore, exploreKeyword, trending };

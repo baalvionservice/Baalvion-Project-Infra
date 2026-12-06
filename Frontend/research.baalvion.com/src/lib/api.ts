@@ -18,6 +18,8 @@ export interface RankedVideo {
 export interface ScorePart { id: string; label: string; score: number | null; basis: string }
 export interface Breakdown { parts: ScorePart[]; rating: 'excellent' | 'good' | 'moderate' | 'high_competition' | 'avoid' | 'unclear'; confidence: 'low' | 'medium' | 'high'; sample: { videos: number; long: number }; interest: { measured: boolean; ok: boolean; basis: string }; demand: { measured: boolean; note: string }; note: string }
 export interface ModeSummary { count: number; median_views: number; median_seconds: number; small_wins: number; fresh: number }
+export interface ExpansionItem { phrase: string; videos: number; median_views: number; small_wins: number; kind: 'long_tail' | 'question' | 'shorts' | 'related'; intent: 'learn' | 'compare' | 'buy' | 'news' | 'general'; opening: 'open' | 'mixed' | 'crowded' | 'thin' }
+export interface Expansion { items: ExpansionItem[]; clusters: { name: string; phrases: string[] }[]; sample: number; note: string }
 export interface VerdictCheck { id: string; ok: boolean; title: string; detail: string }
 export interface Verdict { verdict: 'enter' | 'wait' | 'avoid' | 'unclear'; checks: VerdictCheck[]; note: string }
 export interface TagUse { tag: string; videos: number; avg_views: number }
@@ -42,6 +44,8 @@ export interface Exploration {
   /** Absent on results saved before this existed. */
   verdict?: Verdict;
   breakdown?: Breakdown;
+  /** Absent on results saved before this existed. */
+  expansion?: Expansion;
   modes?: { shorts: ModeSummary; long: ModeSummary };
   median_views: number;
   shorts_share: number;
