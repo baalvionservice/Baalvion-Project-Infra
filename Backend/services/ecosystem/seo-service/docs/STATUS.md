@@ -104,7 +104,8 @@ auth-service. The admin login is in `admin-login.txt` beside the script; optiona
    dedicated live admin with a new strong password and two-step sign-in; do not reuse the local one.
 9. Free check: set the same long random `SEO_PUBLIC_KEY` on service and panel, `SEO_SERVICE_ORIGIN`
    on the panel (internal address), and `CLIENT_IP_HEADER` to the header our proxy sets with the
-   visitor's address (`cf-connecting-ip` behind Cloudflare). Never expose the service's `/public`
+   visitor's address (`x-forwarded-for` behind Caddy as on the live server, where Caddy replaces any value
+   the visitor sends; `cf-connecting-ip` only if the domain is proxied through Cloudflare). Never expose the service's `/public`
    routes directly. Leave the key empty to keep the free check off.
 10. Payments: set `PAYMENT_SERVICE_URL`, `INTERNAL_SERVICE_SECRET` (as payment-service has it),
     `SEO_PAYMENT_PROVIDERS`, and `SEO_USD_INR_RATE` for rupee-only providers. Rebuild payment-service
@@ -144,6 +145,7 @@ access and search indexing are all off.
   `docker-compose.platform-pin.yml.before-seo`.
 - Caddy: the `seo.baalvion.com` block is in the repo copy and staged on the server as
   `Caddyfile.seo-pending`. It is applied after the DNS record exists.
-- DNS (owner, Cloudflare): `seo` A record to 189.72.180.218, DNS only like `sales`.
+- DNS: `seo` A record to 189.72.180.218, DNS only like `sales`. Done by the owner 6 December 2026; Caddy block applied the same day (certificate issued). Live at https://seo.baalvion.com, still `noindex`.
+- `CLIENT_IP_HEADER=x-forwarded-for` in `seo-web.env`: checked that a faked header is not believed.
 - Secrets live only in `/opt/baalvion/seo/seo.env` and `seo-web.env` (mode 600).
 - Rollback of RankDesk: `cd /opt/baalvion/seo && docker compose down`; the `seo` schema can stay.
