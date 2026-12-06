@@ -51,6 +51,9 @@ public class PspProperties {
   private Payu payu = new Payu();
 
   @NestedConfigurationProperty
+  private Paypal paypal = new Paypal();
+
+  @NestedConfigurationProperty
   private Crypto crypto = new Crypto();
 
   /** Razorpay: HTTP Basic auth (keyId:keySecret), HMAC-SHA256 webhook signature. */
@@ -73,6 +76,16 @@ public class PspProperties {
     private String baseUrl = "https://api.stripe.com";
     /** Signature tolerance window in seconds (Node: 300). */
     private long toleranceSeconds = 300;
+  }
+
+  /** PayPal Orders v2: OAuth client credentials; webhooks are checked by asking PayPal. */
+  @Data
+  public static class Paypal {
+    private String clientId;
+    private String clientSecret;
+    private String webhookId;
+    /** The live host. For tests use https://api-m.sandbox.paypal.com. */
+    private String baseUrl = "https://api-m.paypal.com";
   }
 
   /** PayU: redirect/post flow, SHA-512 reverse-hash webhook verification (no API call). */

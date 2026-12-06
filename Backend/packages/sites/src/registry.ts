@@ -148,7 +148,7 @@ export const SITES: readonly Site[] = Object.freeze([
     apexOwnsSubdomains: false,
     status: 'not_live',
     // seo-service holds no PSP keys and relays to payment-service.
-    rails: ['razorpay', 'payu', 'cashfree'],
+    rails: ['razorpay', 'payu', 'cashfree', 'paypal'],
     railsBasis: 'code',
     services: ['seo-service'],
     legalEntity: null,

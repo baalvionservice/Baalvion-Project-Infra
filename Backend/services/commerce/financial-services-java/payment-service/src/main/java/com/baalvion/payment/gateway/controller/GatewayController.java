@@ -65,6 +65,17 @@ public class GatewayController {
     return ResponseEntity.ok(gatewayService.capture(site, id));
   }
 
+  /** The buyer is back from the provider's approval page; take the money and settle. */
+  @PostMapping("/by-ref/{provider}/{providerRef}/capture")
+  public ResponseEntity<GatewayPaymentResponse> settleByRef(
+    @PathVariable String provider,
+    @PathVariable String providerRef,
+    @RequestParam(value = "site", required = false) String site
+  ) {
+    log.info("POST /v1/gateway/payments/by-ref/{}/{}/capture: site={}", sanitizeForLog(provider), sanitizeForLog(providerRef), sanitizeForLog(site));
+    return ResponseEntity.ok(gatewayService.settleByRef(site, provider, providerRef));
+  }
+
   @PostMapping("/{id}/refund")
   public ResponseEntity<GatewayPaymentResponse> refund(
     @PathVariable UUID id,
