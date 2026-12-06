@@ -26,6 +26,8 @@ const PROVIDER_REQUIRED = {
     gemini: ['apiKey'],
     anthropic: ['apiKey'],
     openai: ['apiKey'],
+    // Research data (category 'research'): DataForSEO Google Trends.
+    dataforseo: ['login', 'password'],
     // Social login (clientId is non-secret config; clientSecret is encrypted).
     'google-oauth': ['clientId', 'clientSecret'],
     'facebook-oauth': ['clientId', 'clientSecret'],
