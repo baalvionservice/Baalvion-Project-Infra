@@ -26,6 +26,14 @@ exports.summary = handler(async (req, res) => {
 exports.health = handler(async (req, res) => {
     let database = 'ok';
     try { await db.sequelize.authenticate(); } catch { database = 'unreachable'; }
+    const paymentsState = async () => {
+        try {
+            const billing = require('../service/researchBilling');
+            const source = await billing.keySource();
+            if (source === 'none') return 'off (no keys)';
+            return (await billing.enabled()) ? `on (keys from ${source})` : `keys from ${source}, no plan for sale yet`;
+        } catch { return 'unknown'; }
+    };
     return sendSuccess(req, res, {
         database,
         uptime_seconds: Math.round(process.uptime()),
@@ -37,7 +45,7 @@ exports.health = handler(async (req, res) => {
             youtube_sign_in: youtube.enabled() ? 'configured' : 'not configured',
             youtube_public_figures: figures.enabled() ? 'configured' : 'not configured',
             youtube_cms: 'not granted',
-            payments: 'off (recorded only)',
+            payments: await paymentsState(),
         },
     });
 });

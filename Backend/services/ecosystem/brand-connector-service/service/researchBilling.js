@@ -13,19 +13,22 @@ const cfg = (env = process.env) => ({
 });
 
 /** Keys: central vault first (fail-open), then settings. */
-const keys = async (fetcher = fetch) => {
+const keysWithSource = async (fetcher = fetch) => {
     const c = cfg();
     if (c.cmsUrl && c.internalSecret) {
         try {
             const res = await fetcher(`${c.cmsUrl}/api/v1/internal/integrations/${encodeURIComponent(c.slug)}?category=payment&provider=razorpay`, { headers: { 'x-internal-secret': c.internalSecret, 'x-internal-service': 'brand-connector-service' }, signal: AbortSignal.timeout(5000) });
             if (res.ok) {
                 const e = ((await res.json().catch(() => ({}))).data || []).find((x) => String(x.provider).toLowerCase() === 'razorpay' && x.enabled && x.status === 'configured');
-                if (e && e.secrets && e.secrets.keyId && e.secrets.keySecret) return { keyId: e.secrets.keyId, keySecret: e.secrets.keySecret, webhookSecret: e.secrets.webhookSecret || c.webhookSecret };
+                if (e && e.secrets && e.secrets.keyId && e.secrets.keySecret) return { keyId: e.secrets.keyId, keySecret: e.secrets.keySecret, webhookSecret: e.secrets.webhookSecret || c.webhookSecret, source: 'vault' };
             }
         } catch { /* vault down: use settings */ }
     }
-    return { keyId: c.keyId, keySecret: c.keySecret, webhookSecret: c.webhookSecret };
+    return { keyId: c.keyId, keySecret: c.keySecret, webhookSecret: c.webhookSecret, source: c.keyId && c.keySecret ? 'settings' : 'none' };
 };
+const keys = async (fetcher = fetch) => { const { source, ...k } = await keysWithSource(fetcher); return k; };
+/** Where the payment keys come from right now: 'vault', 'settings' or 'none'. Never the keys themselves. */
+const keySource = async (fetcher = fetch) => (await keysWithSource(fetcher)).source;
 
 /** Keys are present (the vault or settings). Says nothing about whether any plan is for sale. */
 const configured = async () => { const k = await keys(); return Boolean(k.keyId && k.keySecret); };
@@ -75,4 +78,4 @@ const verifyWebhook = async (raw, signature) => {
     return a.length === b.length && crypto.timingSafeEqual(a, b);
 };
 
-module.exports = { enabled, configured, createSubscription, createProviderPlan, changePlan, legacyPlanId, cancelAtPeriodEnd, verifyWebhook, cfg };
+module.exports = { enabled, configured, keySource, createSubscription, createProviderPlan, changePlan, legacyPlanId, cancelAtPeriodEnd, verifyWebhook, cfg };
