@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Expansion } from './Expansion';
 import { Heatmap } from './Heatmap';
+import { Trend } from './Trend';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ApiProblem, explore, type Exploration } from '@/lib/api';
 import { countryByCode } from '@/lib/countries';
@@ -85,6 +86,11 @@ export function ResultView({ r: whole, as: Heading = 'h1', sample = false, actio
       )}
 
       {!sample && <p style={{ marginTop: 18, display: "flex", gap: 10, flexWrap: "wrap" }}><Link className="btn" href={`/ai?${new URLSearchParams({ q: r.q, country: r.region })}#ideas`}>Get 20 video ideas for this keyword</Link><Link className="btn" href={`/analyzer?${new URLSearchParams({ q: r.q, country: r.region })}`}>Check a title for this keyword</Link></p>}
+
+      {!sample && <Trend keywords={[r.q]} region={r.region} language={r.language} />}
+      {!sample && r.expansion && r.expansion.items.filter((i) => i.opening === 'open').length > 0 && (
+        <Trend keywords={[r.q, ...r.expansion.items.filter((i) => i.opening === 'open').slice(0, 4).map((i) => i.phrase)]} region={r.region} language={r.language} title="Compare with the narrower topics that have room" button="Compare 12-month trends" />
+      )}
 
       {r.expansion && !sample && <Expansion data={r.expansion} region={r.region} language={r.language} />}
 
