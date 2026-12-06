@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Expansion } from './Expansion';
 import { Heatmap } from './Heatmap';
+import { Trend } from './Trend';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ApiProblem, explore, type Exploration } from '@/lib/api';
 import { countryByCode } from '@/lib/countries';
@@ -34,7 +35,9 @@ export function Ring({ score, tone }: { score: number; tone: keyof typeof RING }
 }
 
 /** `sample` is the labelled example on the home page: no links to videos, no copy buttons. */
-export function ResultView({ r, as: Heading = 'h1', sample = false, actions }: { r: Exploration; as?: 'h1' | 'h2'; sample?: boolean; actions?: ReactNode }) {
+export function ResultView({ r: whole, as: Heading = 'h1', sample = false, actions, view = 'all' }: { r: Exploration; as?: 'h1' | 'h2'; sample?: boolean; actions?: ReactNode; view?: 'all' | 'long' }) {
+  // The long-form view keeps the numbers that were already judged on long videos and drops every Shorts row and tile.
+  const r = view === 'long' ? { ...whole, ranking: whole.ranking.filter((v) => v.seconds > 180) } : whole;
   const [label, tone] = OPENING[r.opening];
   const hashtags = [...new Set(r.tags.map((t) => t.tag.replace(/\s+/g, '')))].slice(0, 10).map((t) => `#${t}`).join(' ');
   const country = countryByCode(r.region)?.name ?? r.region;
@@ -62,7 +65,7 @@ export function ResultView({ r, as: Heading = 'h1', sample = false, actions }: {
         <div className="tile"><small>Small-channel wins</small><b>{r.small_wins}</b></div>
         <div className="tile"><small>Typical views</small><b>{short(r.median_views)}</b></div>
         <div className="tile"><small>Typical length</small><b>{r.typical_minutes ? `${r.typical_minutes} min` : '—'}</b></div>
-        <div className="tile"><small>Shorts in results</small><b>{r.shorts_share}%</b></div>
+        {view === 'all' && <div className="tile"><small>Shorts in results</small><b>{r.shorts_share}%</b></div>}
         <div className="tile"><small>Posted last 30 days</small><b>{r.fresh_share}%</b></div>
       </div>
 
@@ -76,13 +79,18 @@ export function ResultView({ r, as: Heading = 'h1', sample = false, actions }: {
           {r.modes && (
             <div className="tiles" style={{ marginTop: 12 }}>
               <div className="tile"><small>Long videos</small><b>{r.modes.long.count}</b><span className="note">typical {short(r.modes.long.median_views)} views, {r.modes.long.small_wins} small-channel wins</span></div>
-              <div className="tile"><small>Shorts (judged apart)</small><b>{r.modes.shorts.count}</b><span className="note">typical {short(r.modes.shorts.median_views)} views, {r.modes.shorts.small_wins} small-channel wins</span></div>
+              {view === 'all' && <div className="tile"><small>Shorts (judged apart)</small><b>{r.modes.shorts.count}</b><span className="note">typical {short(r.modes.shorts.median_views)} views, {r.modes.shorts.small_wins} small-channel wins</span></div>}
             </div>
           )}
         </section>
       )}
 
-      {!sample && <p style={{ marginTop: 18 }}><Link className="btn" href={`/ai?${new URLSearchParams({ q: r.q, country: r.region })}#ideas`}>Get 20 video ideas for this keyword</Link></p>}
+      {!sample && <p style={{ marginTop: 18, display: "flex", gap: 10, flexWrap: "wrap" }}><Link className="btn" href={`/ai?${new URLSearchParams({ q: r.q, country: r.region })}#ideas`}>Get 20 video ideas for this keyword</Link><Link className="btn" href={`/analyzer?${new URLSearchParams({ q: r.q, country: r.region })}`}>Check a title for this keyword</Link></p>}
+
+      {!sample && <Trend keywords={[r.q]} region={r.region} language={r.language} />}
+      {!sample && r.expansion && r.expansion.items.filter((i) => i.opening === 'open').length > 0 && (
+        <Trend keywords={[r.q, ...r.expansion.items.filter((i) => i.opening === 'open').slice(0, 4).map((i) => i.phrase)]} region={r.region} language={r.language} title="Compare with the narrower topics that have room" button="Compare 12-month trends" />
+      )}
 
       {r.expansion && !sample && <Expansion data={r.expansion} region={r.region} language={r.language} />}
 
@@ -188,7 +196,7 @@ function Problem({ error, retry }: { error: ApiProblem | Error; retry: () => voi
   );
 }
 
-export function Results({ q, region, language }: { q: string; region: string; language: string }) {
+export function Results({ q, region, language, view = 'all' }: { q: string; region: string; language: string; view?: 'all' | 'long' }) {
   const [state, setState] = useState<{ status: 'loading' } | { status: 'ok'; data: Exploration } | { status: 'error'; error: Error }>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
@@ -204,5 +212,5 @@ export function Results({ q, region, language }: { q: string; region: string; la
 
   if (state.status === 'loading') return <Loading />;
   if (state.status === 'error') return <Problem error={state.error} retry={() => setAttempt((n) => n + 1)} />;
-  return <ResultView r={state.data} actions={<SaveButton q={q} region={region} language={language} />} />;
+  return <ResultView r={state.data} view={view} actions={<SaveButton q={q} region={region} language={language} />} />;
 }

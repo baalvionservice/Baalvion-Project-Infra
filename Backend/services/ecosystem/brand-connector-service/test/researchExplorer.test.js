@@ -257,3 +257,51 @@ test('the weekly heatmap counts winners by day and hour, keeps Shorts apart, and
     const many = Array.from({ length: 30 }, () => row({ published: '2026-11-03T20:00:00Z', subs: 5000, views: 50000 }));
     assert.strictEqual(x.heatmapOf(many, 'GB').long.confidence, 'high');
 });
+
+test('Shorts research: judged on Shorts only, an opening needs enough of them and small-channel wins', () => {
+    const now = Date.parse('2026-11-10T00:00:00Z');
+    const shorts = (n, over) => Array.from({ length: n }, (_, i) => row({ rank: i + 1, id: `s${i}`, seconds: 40, fresh: true, ...over }));
+    const open = x.shortsReading([...shorts(5, { subs: 5000, views: 50000 }), ...shorts(6, { subs: 2_000_000, views: 90000 })], now);
+    assert.deepStrictEqual([open.sample, open.enough, open.small_wins, open.opening], [11, true, 5, 'good']);
+    assert.strictEqual(open.big_channel_share, 55);
+    assert.strictEqual(open.fresh_share, 100);
+    assert.match(open.note, /not search volume/);
+    const thin = x.shortsReading(shorts(4, { subs: 5000, views: 50000 }), now);
+    assert.deepStrictEqual([thin.enough, thin.opening], [false, 'thin'], 'no opening is claimed from four Shorts');
+    assert.match(thin.note, /Only 4 Shorts/);
+    assert.strictEqual(x.shortsReading([], now).median_views, 0);
+    assert.strictEqual(x.shortsReading(shorts(12, { subs: 5000, views: 500 }), now).opening, 'hard');
+});
+
+test('Shorts research asks YouTube for short videos, drops anything over 3 minutes and renumbers', async () => {
+    const seen = [];
+    const mk = (id, dur, views) => ({ id, snippet: { title: `Clip ${id} #money`, description: '', channelId: 'c1', channelTitle: 'Tiny', publishedAt: '2026-11-08T10:00:00Z', tags: ['money'] }, statistics: { viewCount: String(views) }, contentDetails: { duration: dur } });
+    const api = async (endpoint, params) => {
+        seen.push([endpoint, params]);
+        if (endpoint === 'search') return { items: ['a', 'b', 'c'].map((id) => ({ id: { videoId: id } })) };
+        if (endpoint === 'videos') return { items: [mk('a', 'PT45S', 20000), mk('b', 'PT3M30S', 500000), mk('c', 'PT20S', 3000)] };
+        if (endpoint === 'channels') return { items: [{ id: 'c1', statistics: { subscriberCount: '4000' } }] };
+        throw new Error(endpoint);
+    };
+    const out = await x.exploreShorts(api, { q: 'money tips', region: 'US', language: 'en', now: Date.parse('2026-11-10T00:00:00Z') });
+    assert.deepStrictEqual(seen.map((s) => s[0]), ['search', 'videos', 'channels'], 'one search, one details call, one channels call');
+    assert.strictEqual(seen[0][1].videoDuration, 'short');
+    assert.deepStrictEqual(out.ranking.map((r) => [r.id, r.rank]), [['a', 1], ['c', 2]], 'the 3m30s video is not a Short');
+    assert.strictEqual(out.mode, 'shorts');
+    assert.strictEqual(out.reading.sample, 2);
+    assert.strictEqual(out.reading.enough, false);
+    assert.strictEqual(out.ranking[0].views_per_hour, Math.round(20000 / 38));
+    assert.ok(!('score' in out) && !('verdict' in out), 'the long-video score is not used for Shorts');
+    assert.ok(!('tags' in out.ranking[0]));
+});
+
+test('Shorts keyword expansion counts small-channel wins among Shorts, not among long videos', async () => {
+    const mk = (id) => ({ id, snippet: { title: 'tiny budget hacks for students', description: '', channelId: 'c1', channelTitle: 'Tiny', publishedAt: '2026-11-08T10:00:00Z', tags: [] }, statistics: { viewCount: '50000' }, contentDetails: { duration: 'PT30S' } });
+    const ids = ['a', 'b', 'c', 'd'];
+    const api = async (endpoint) => (endpoint === 'search' ? { items: ids.map((id) => ({ id: { videoId: id } })) } : endpoint === 'videos' ? { items: ids.map(mk) } : { items: [{ id: 'c1', statistics: { subscriberCount: '5000' } }] });
+    const out = await x.exploreShorts(api, { q: 'money', now: Date.parse('2026-11-10T00:00:00Z') });
+    const item = out.expansion.items.find((i) => /budget hacks/.test(i.phrase));
+    assert.strictEqual(item.small_wins, 4);
+    assert.strictEqual(item.opening, 'open');
+    assert.strictEqual(x.expandKeywords(out.ranking.map((r) => ({ ...r, tags: [] })), 'money').items.find((i) => /budget hacks/.test(i.phrase)).small_wins, 0, 'the long-video rule never counts a Short');
+});

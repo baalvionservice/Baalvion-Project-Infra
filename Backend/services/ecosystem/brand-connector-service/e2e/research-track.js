@@ -8,6 +8,7 @@ const RIVAL = `UC${'r'.repeat(22)}`;
 const OTHER = `UC${'o'.repeat(22)}`;
 const THIRD = `UC${'t'.repeat(22)}`;
 const day = 86_400_000;
+const shortsAsked = [];
 const fake = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   const send = (body) => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)); };
@@ -21,7 +22,9 @@ const fake = http.createServer((req, res) => {
     return send({ items: id ? [{ id, snippet: { title: `Channel ${id.slice(2, 5)}`, customUrl: '@x', country: 'US' }, statistics: { subscriberCount: '9000', viewCount: '500000', videoCount: '3' }, contentDetails: { relatedPlaylists: { uploads: `UU${id}` } } }] : [] });
   }
   if (path === 'playlistItems') return send({ items: [{ contentDetails: { videoId: 'r1' } }, { contentDetails: { videoId: 'r2' } }] });
+  if (path === 'search' && url.searchParams.get('videoDuration') === 'short') { shortsAsked.push(url.searchParams.get('q')); return send({ items: [{ id: { videoId: 's1' } }, { id: { videoId: 's2' } }, { id: { videoId: 's3' } }] }); }
   if (path === 'search') return send({ items: [{ id: { videoId: 'a1' } }, { id: { videoId: 'a2' } }] });
+  if (path === 'videos' && url.searchParams.get('id').startsWith('s')) return send({ items: [{ ...video('s1', 40000, 2), contentDetails: { duration: 'PT30S' } }, { ...video('s2', 900000, 3), contentDetails: { duration: 'PT5M' } }, { ...video('s3', 2500, 4), contentDetails: { duration: 'PT55S' } }] });
   if (path === 'videos') return send({ items: url.searchParams.get('id').startsWith('a') ? [video('a1', 50000, 3), video('a2', 20000, 5)] : [video('r1', 30000, 4), video('r2', 12000, 9)] });
   res.writeHead(404); res.end('{}');
 });
@@ -83,6 +86,16 @@ const fake = http.createServer((req, res) => {
   check('a shorter spelling matches the longer word', expect('stem', await call(null, 'GET', '/media/public/research/proven?region=US&q=budget'), 200).items.length === proven.items.length);
   check('per country', expect('proven elsewhere', await call(null, 'GET', '/media/public/research/proven?region=IN&q=budgeting'), 200).items.length === 0);
   expect('an empty topic', await call(null, 'GET', '/media/public/research/proven?region=US&q=the'), 400);
+
+  // Shorts research: its own search, only real Shorts, no long-video score, and saved separately from the keyword answer.
+  const sh = expect('shorts', await call(null, 'GET', '/media/public/research/shorts?q=Budget%20Tips&region=US'), 200);
+  check('asks YouTube for short videos once', shortsAsked.length === 1 && shortsAsked[0] === 'budget tips');
+  check('the 5 minute video is not a Short, the rest are numbered again', sh.mode === 'shorts' && sh.ranking.map((v) => v.id).join() === 's1,s3' && sh.ranking.map((v) => v.rank).join() === '1,2');
+  check('thin sample is not called an opening', sh.reading.sample === 2 && sh.reading.enough === false && sh.reading.opening === 'thin' && /too few/.test(sh.reading.note));
+  check('no long-video score and a heatmap that refuses a thin sample', !('score' in sh) && !('verdict' in sh) && sh.heatmap.shorts.enough === false);
+  check('saved on its own: the same words again do not ask YouTube', expect('again', await call(null, 'GET', '/media/public/research/shorts?q=%20budget%20%20tips'), 200).cached === true && shortsAsked.length === 1);
+  expect('a bad keyword', await call(null, 'GET', '/media/public/research/shorts?q=%3Cb%3E'), 400);
+  check('a keyword search is a separate answer', expect('keyword', await call(null, 'GET', '/media/public/research/explore?q=budget%20tips&region=US'), 200).cached === false);
 
   // Deleting all research data removes the tracking too.
   expect('erase', await call(anna, 'POST', `${base}/erase`, {}), 200);

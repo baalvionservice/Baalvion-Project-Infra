@@ -22,6 +22,14 @@ export interface ExpansionItem { phrase: string; videos: number; median_views: n
 export interface Expansion { items: ExpansionItem[]; clusters: { name: string; phrases: string[] }[]; sample: number; note: string }
 export interface HeatSide { sample: number; enough: boolean; confidence: 'none' | 'low' | 'medium' | 'high'; grid?: number[][] }
 export interface Heatmap { long: HeatSide; shorts: HeatSide; days: string[]; local_offset_hours: number | null; note: string }
+export interface ShortsReading {
+  sample: number; enough: boolean; small_wins: number; opening: 'good' | 'possible' | 'hard' | 'thin'; median_views: number; median_seconds: number;
+  median_views_per_hour: number; fresh_share: number; big_channel_share: number; note: string;
+}
+export interface ShortsExploration {
+  mode: 'shorts'; cached: boolean; stale?: boolean; age_minutes: number; q: string; region: string; language: string; taken_at: string; results: number;
+  reading: ShortsReading; tags: TagUse[]; related?: { phrase: string; videos: number; avg_views: number }[]; expansion: Expansion; heatmap: Heatmap; ranking: RankedVideo[]; note: string;
+}
 export interface VerdictCheck { id: string; ok: boolean; title: string; detail: string }
 export interface Verdict { verdict: 'enter' | 'wait' | 'avoid' | 'unclear'; checks: VerdictCheck[]; note: string }
 export interface TagUse { tag: string; videos: number; avg_views: number }
@@ -90,6 +98,9 @@ async function unwrap<T>(res: Response): Promise<T> {
 /** From the browser. */
 export const explore = (q: string, region: string, language: string, signal?: AbortSignal) =>
   fetch(`/api/research/explore?${new URLSearchParams({ q, region, language })}`, { signal }).then((r) => unwrap<Exploration>(r));
+
+export const exploreShorts = (q: string, region: string, language: string, signal?: AbortSignal) =>
+  fetch(`/api/research/shorts?${new URLSearchParams({ q, region, language })}`, { signal }).then((r) => unwrap<ShortsExploration>(r));
 
 export const joinWaitlist = (email: string, plan: string) =>
   fetch('/api/research/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, plan, consent: true }) })

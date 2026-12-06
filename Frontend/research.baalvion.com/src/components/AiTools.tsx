@@ -29,10 +29,10 @@ export function AiTools() {
   const [audit, setAudit] = useState<Audit | null>(null);
   const [channelId, setChannelId] = useState('');
   const [ideas, setIdeas] = useState<Ideas | null>(null);
-  const [start, setStart] = useState({ q: '', country: 'US' });
+  const [start, setStart] = useState({ q: '', country: 'US', mode: 'any' });
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
-    setStart({ q: (p.get('q') ?? '').replace(/[<>]/g, '').slice(0, 80), country: /^[A-Z]{2}$/.test(p.get('country') ?? '') ? String(p.get('country')) : 'US' });
+    setStart({ q: (p.get('q') ?? '').replace(/[<>]/g, '').slice(0, 80), country: /^[A-Z]{2}$/.test(p.get('country') ?? '') ? String(p.get('country')) : 'US', mode: ['long', 'shorts'].includes(p.get('mode') ?? '') ? String(p.get('mode')) : 'any' });
   }, []);
 
   const load = async () => {
@@ -107,10 +107,10 @@ export function AiTools() {
       <section className="card" id="ideas" style={{ marginTop: 24 }}>
         <h2 style={{ fontSize: 22, marginTop: 0 }}>20 video ideas</h2>
         <p className="note">Twenty ideas from a real search for your keyword: a title, the concept, who it is for, the format, keywords and hashtags, and why viewers may care. Starting points only; nothing here promises views.</p>
-        <form className="form-grid" onSubmit={planIdeas} style={{ marginTop: 14 }} key={start.q + start.country}>
+        <form className="form-grid" onSubmit={planIdeas} style={{ marginTop: 14 }} key={start.q + start.country + start.mode}>
           <label>Keyword<input className="input" name="q" required minLength={2} maxLength={80} defaultValue={start.q} placeholder="stop overspending" /></label>
           <label>Country<select className="input" name="region" defaultValue={start.country}>{COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select></label>
-          <label>Kind of video<select className="input" name="mode" defaultValue="any"><option value="any">Long videos and Shorts</option><option value="long">Long videos only</option><option value="shorts">Shorts only</option></select></label>
+          <label>Kind of video<select className="input" name="mode" defaultValue={start.mode}><option value="any">Long videos and Shorts</option><option value="long">Long videos only</option><option value="shorts">Shorts only</option></select></label>
           <button className="btn btn-primary" disabled={!verified || off || busy === 'ideas'}>{busy === 'ideas' ? 'Planning…' : 'Plan 20 ideas'}</button>
         </form>
         {ideas && (

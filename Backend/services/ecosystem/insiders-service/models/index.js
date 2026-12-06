@@ -455,6 +455,24 @@ db.HelpRequest = def('HelpRequest', 'help_requests', {
     handled_by: DataTypes.UUID,
     handled_at: DataTypes.DATE,
     ip_hash: DataTypes.TEXT,
+    video_url: DataTypes.TEXT,
+    business_summary: DataTypes.TEXT,
+    use_of_funds: DataTypes.TEXT,
+    traction: DataTypes.TEXT,
+    registration_details: DataTypes.TEXT,
+}, bothTs);
+
+// Private pitch material attached to a help request (staged with request_id NULL until submitted).
+db.HelpRequestFile = def('HelpRequestFile', 'help_request_files', {
+    id: uuidPk,
+    request_id: DataTypes.UUID,
+    kind: { type: DataTypes.TEXT, allowNull: false },
+    original_name: { type: DataTypes.TEXT, allowNull: false },
+    stored_path: { type: DataTypes.TEXT, allowNull: false },
+    mime: { type: DataTypes.TEXT, allowNull: false },
+    size_bytes: { type: DataTypes.BIGINT, allowNull: false },
+    sha256: { type: DataTypes.TEXT, allowNull: false },
+    ip_hash: DataTypes.TEXT,
 }, bothTs);
 
 db.Company = def('Company', 'companies', {

@@ -38,6 +38,9 @@ const help = require('../controller/helpRequestController');
 router.post('/public/help-requests', help.createHelpRequest);
 router.get('/help-requests', authMiddleware, requireRole('admin'), help.listHelpRequests);
 router.patch('/help-requests/:id', authMiddleware, requireRole('admin'), help.updateHelpRequest);
+router.post('/public/help-uploads', help.uploadHelpFile);
+router.get('/public/help-files/:fileId', help.downloadHelpFile);   // signed, short-lived links only
+router.get('/help-requests/:id/files/:fileId/link', authMiddleware, requireRole('admin'), help.linkHelpFile);
 router.get('/public/render', require('../controller/renderController').render);
 router.get('/public/sitemap.xml', pub.sitemapIndex);
 router.get('/public/sitemap-:section.xml', pub.sitemapSection);

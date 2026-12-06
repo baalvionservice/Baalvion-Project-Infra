@@ -687,6 +687,11 @@ services:
       DB_SCHEMA: insiders
       PUBLIC_BASE_URL: "https://www.marketunderworld.com"
       CORS_ORIGINS: "https://www.marketunderworld.com"
+      # Private files sent with "find investors" requests (pitch decks, documents, short videos).
+      # Kept on the host so a redeploy never loses them; served only through signed admin links.
+      HELP_FILES_DIR: /app/private-uploads/help-requests
+    volumes:
+      - /opt/baalvion/data/insiders-help-files:/app/private-uploads
     depends_on:
       redis: { condition: service_healthy }
     mem_limit: 384m

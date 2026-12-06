@@ -8,8 +8,8 @@ const hourLabel = (h: number) => `${String(h).padStart(2, '0')}:00`;
 const CONF = { none: 'Not enough videos', low: 'Low confidence', medium: 'Medium confidence', high: 'High confidence' } as const;
 
 /** When winning videos were published, by day and 3-hour block. Long videos and Shorts are never mixed. */
-export function Heatmap({ data }: { data: Data }) {
-  const [kind, setKind] = useState<'long' | 'shorts'>('long');
+export function Heatmap({ data, start = 'long' }: { data: Data; start?: 'long' | 'shorts' }) {
+  const [kind, setKind] = useState<'long' | 'shorts'>(start);
   const side = data[kind];
   // Added up into 3-hour blocks: a search has a few dozen videos, so hour-by-hour cells would be mostly empty.
   const blocks = side.grid ? side.grid.map((day) => Array.from({ length: 24 / BLOCK }, (_, b) => day.slice(b * BLOCK, b * BLOCK + BLOCK).reduce((n, v) => n + v, 0))) : null;
