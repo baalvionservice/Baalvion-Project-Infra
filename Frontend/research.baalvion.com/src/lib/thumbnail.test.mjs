@@ -43,3 +43,38 @@ test('a closed currency is never shown', () => {
   assert.equal(currencyFor(prices, 'INR', ['INR']), 'USD');
   assert.equal(currencyFor(prices.slice(0, 2), 'USD', ['INR']), null);
 });
+
+import { checkTitle } from './title.ts';
+const t = (title, kw) => checkTitle(title, kw);
+const names = (list, level) => list.filter((x) => x.level === level).map((x) => x.title);
+
+test('title: a clear title of comfortable length has no warnings', () => {
+  const r = t('How to stop overspending in 5 steps', 'stop overspending');
+  assert.deepEqual(names(r, 'watch'), []);
+  assert.ok(names(r, 'good').includes('Length is comfortable'));
+});
+
+test('title: length rules, empty and over YouTube limit', () => {
+  assert.deepEqual(t('   '), []);
+  assert.ok(names(t('Budget tips'), 'watch').includes('Very short'));
+  assert.ok(names(t('word '.repeat(10) + 'about saving more money each month now'), 'watch').includes('May be cut off'));
+  assert.ok(names(t('a'.repeat(101)), 'watch').includes('Too long for YouTube'));
+});
+
+test('title: keyword up front, late, partial and missing', () => {
+  assert.ok(names(t('Stop overspending with this simple plan', 'stop overspending'), 'good').includes('The keyword is up front'));
+  assert.ok(names(t('A simple plan that helps you to finally stop overspending', 'stop overspending'), 'info').includes('The keyword comes late'));
+  assert.ok(names(t('How to stop wasting and overspending money', 'stop overspending'), 'watch').includes('Only part of the keyword is used'));
+  assert.ok(names(t('My favourite budgeting habits for beginners', 'stop overspending'), 'watch').includes('The keyword is missing'));
+  assert.ok(!t('My favourite budgeting habits for beginners').some((x) => /keyword/i.test(x.title)));
+});
+
+test('title: capitals, marks, repeats, long words and info notes', () => {
+  assert.ok(names(t('THE BEST WAY TO SAVE MONEY EVERY MONTH'), 'watch').includes('Mostly capital letters'));
+  assert.ok(names(t('You will not believe this!!'), 'watch').includes('Lots of exclamation or question marks'));
+  assert.ok(names(t('Budget tips for a better budget plan'), 'watch').includes('Words repeat'));
+  assert.ok(names(t('Understanding extraordinary financial responsibilities'), 'watch').includes('Long words'));
+  assert.ok(names(t('7 ways to save money this year?'), 'info').includes('Has a number'));
+  assert.ok(names(t('7 ways to save money this year?'), 'info').includes('Asks a question'));
+  assert.ok(!names(t('Ünïcode títles with accents work fine here'), 'watch').includes('Mostly capital letters'));
+});

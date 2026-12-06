@@ -14,5 +14,5 @@ export const PLATFORM_NAMES: Record<string, string> = {
 };
 
 // Signed-in pages that stay closed until the account is open. The server enforces this; here it only saves a person from a wall of errors.
-const CLOSED = ['/dashboard', '/welcome', '/account', '/plan', '/projects', '/audit', '/rank', '/top-videos', '/gap', '/tracking', '/strategy', '/compare', '/seo-check', '/ai', '/thumbnails', '/clips', '/workspace', '/protect', '/business', '/reports', '/apps', '/extension'];
+const CLOSED = ['/dashboard', '/welcome', '/account', '/plan', '/projects', '/audit', '/rank', '/top-videos', '/gap', '/tracking', '/strategy', '/compare', '/seo-check', '/ai', '/analyzer', '/thumbnails', '/clips', '/workspace', '/protect', '/business', '/reports', '/apps', '/extension'];
 export const isClosedPage = (path: string) => CLOSED.some((p) => path === p || path.startsWith(`${p}/`));

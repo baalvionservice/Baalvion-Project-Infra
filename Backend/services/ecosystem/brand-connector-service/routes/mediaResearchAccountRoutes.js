@@ -156,6 +156,7 @@ router.post('/channels/:id/disconnect', channels.disconnect);
 router.get('/ai/usage', aiHelp.usage);
 router.post('/ai/titles', aiHelp.titles);
 router.post('/ai/ideas', aiHelp.ideas);
+router.post('/ai/title-check', aiHelp.titleCheck);
 router.post('/ai/plan30', aiHelp.plan30);
 router.post('/ai/coach', aiHelp.coach);
 router.post('/ai/thumbnail', aiHelp.thumbnail);

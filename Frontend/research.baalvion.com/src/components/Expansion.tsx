@@ -11,10 +11,10 @@ const OPENING = { open: ['Open', 'good'], mixed: ['Mixed', 'warn'], crowded: ['C
 const INTENT = { learn: 'Wants to learn', compare: 'Comparing options', buy: 'Ready to buy', news: 'Wants news', general: 'General' } as const;
 
 /** Narrower and related keywords read from the same results, each with its own small reading. Searching one runs a fresh search. */
-export function Expansion({ data, region, language }: { data: Data; region: string; language: string }) {
+export function Expansion({ data, region, language, to = '/explore' }: { data: Data; region: string; language: string; to?: string }) {
   const [kind, setKind] = useState<(typeof KINDS)[number][0]>('all');
   const items = data.items.filter((i) => kind === 'all' || i.kind === kind);
-  const link = (q: string) => `/explore?${new URLSearchParams({ q, country: region, lang: language })}`;
+  const link = (q: string) => `${to}?${new URLSearchParams({ q, country: region, lang: language })}`;
   if (data.items.length === 0) return null;
   return (
     <section aria-labelledby="expand-h" style={{ marginTop: 28 }}>

@@ -45,6 +45,11 @@ const fake = http.createServer((req, res) => {
       const text = content;
       if (text.startsWith('The video is')) return send(200, { model: 'claude-test', content: [{ type: 'text', text: JSON.stringify({ moments: [{ start: 10, end: 40, title: 'The <b>big</b> mistake', why: 'A complete thought.' }, { start: 12, end: 38, title: 'Same again', why: 'x' }, { start: 100, end: 900, title: 'Too long', why: 'x' }, { start: -5, end: 20, title: 'Before the start', why: 'x' }, { start: 60, end: 62, title: 'Too short', why: 'x' }, { start: 270, end: 999, title: 'Ending', why: 'Wraps up.' }] }) }], usage: { input_tokens: 900, output_tokens: 100 } });
       if (text.includes('fail')) return send(500, {});
+      if (text.startsWith('Title to read')) {
+        const axes = ['clarity', 'curiosity', 'emotion', 'readability', 'relevance'].filter((a) => !(text.includes('missing axis') && a === 'emotion'));
+        const scores = Object.fromEntries(axes.map((a) => [a, { rating: a === 'curiosity' ? 'Fair' : 'strong', note: 'The words <b>say</b> it plainly.' }]));
+        return send(200, { model: 'claude-test', content: [{ type: 'text', text: JSON.stringify({ summary: 'A clear title.', scores, rewrites: text.includes('one rewrite') ? ['Only one'] : ['Stop overspending today', 'Stop overspending today', 'A calmer way to budget'] }) }], usage: { input_tokens: 400, output_tokens: 200 } });
+      }
       if (text.startsWith('Plan ') && text.includes(' uploads from')) {
         const asked = Number(/^Plan (\d+) uploads/.exec(text)[1]);
         const n = text.includes('only a few') ? 4 : asked;
@@ -262,6 +267,24 @@ const fake = http.createServer((req, res) => {
   const shortsPlan = expect('shorts only', await call(mia, 'POST', `${base}/ai/plan30`, { ...planAsk, workspace_id: miaWs, per_week: 1, mode: 'shorts', start_on: inDays(40) }), 201);
   check('every one is a Short', shortsPlan.created === 5 && shortsPlan.items.every((i) => i.kind === 'short'));
   check('a plan can be asked for by its start date', (await call(kay, 'GET', `${base}/workspaces/${wsId}/plan30?start=${inDays(1)}`)).data.total === 13);
+
+  // Title check: five readings, clean text, and charged only for a complete answer.
+  const ned = token('ned'); const ora = token('ora');
+  const tc = { title: 'Stop overspending in 5 simple steps', q: 'stop overspending', region: 'US', language: 'en' };
+  expect('no sign-in for a title check', await call(null, 'POST', `${base}/ai/title-check`, tc), 401);
+  expect('unverified cannot check a title', await call(carl, 'POST', `${base}/ai/title-check`, tc), 403);
+  expect('markup in a title', await call(ned, 'POST', `${base}/ai/title-check`, { ...tc, title: 'Hello <script>' }), 400);
+  expect('a title that is too short', await call(ned, 'POST', `${base}/ai/title-check`, { ...tc, title: 'Hi' }), 400);
+  const checked = expect('title check', await call(ned, 'POST', `${base}/ai/title-check`, tc), 200);
+  check('all five readings, rated and free of markup', ['clarity', 'curiosity', 'emotion', 'readability', 'relevance'].every((a) => ['strong', 'fair', 'weak'].includes(checked.scores[a].rating) && checked.scores[a].note && !/[<>]/.test(checked.scores[a].note)));
+  check('rewrites are unique and no promise is made', checked.rewrites.length === 2 && checked.rewrites[0] !== checked.rewrites[1] && /promise of views/.test(checked.based_on) && checked.peers && typeof checked.peers.sample === 'number');
+  const titleAsk = calls.at(-1).body;
+  check('the AI is grounded in the real search and told not to predict clicks', titleAsk.messages[0].content.includes('Video a1') && /never predict clicks/i.test(titleAsk.system));
+  expect('an answer missing a reading is refused', await call(ora, 'POST', `${base}/ai/title-check`, { ...tc, title: 'A title with missing axis here' }), 502);
+  expect('one rewrite is not enough', await call(ora, 'POST', `${base}/ai/title-check`, { ...tc, title: 'A title with one rewrite here' }), 502);
+  check('and nothing was charged for either', (await call(ora, 'GET', `${base}/ai/usage`)).data.remaining === 3);
+  const alone = expect('a title with no keyword', await call(ora, 'POST', `${base}/ai/title-check`, { title: 'Why my budget finally worked this year' }), 200);
+  check('no keyword means no peer figures and no search', alone.peers === null && !calls.at(-1).body.messages[0].content.includes('Video a1'));
 
   fake.close();
   await db.sequelize.close();

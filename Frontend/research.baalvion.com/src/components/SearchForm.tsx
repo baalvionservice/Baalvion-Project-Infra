@@ -5,7 +5,7 @@ import { useId, useRef, useState, type FormEvent } from 'react';
 import { COUNTRIES, languageFor } from '@/lib/countries';
 import { Icon } from './Icon';
 
-export function SearchForm({ initialQ = '', initialCountry = 'US', compact = false, autoFocus = false }: { initialQ?: string; initialCountry?: string; compact?: boolean; autoFocus?: boolean }) {
+export function SearchForm({ initialQ = '', initialCountry = 'US', compact = false, autoFocus = false, to = '/explore', button = 'Explore' }: { initialQ?: string; initialCountry?: string; compact?: boolean; autoFocus?: boolean; to?: string; button?: string }) {
   const router = useRouter();
   const [q, setQ] = useState(initialQ);
   const [country, setCountry] = useState(initialCountry);
@@ -17,7 +17,7 @@ export function SearchForm({ initialQ = '', initialCountry = 'US', compact = fal
     const text = q.replace(/\s+/g, ' ').trim();
     // Nothing to search yet: put the cursor in the box instead of showing a dead button.
     if (text.length < 2) { input.current?.focus(); return; }
-    router.push(`/explore?${new URLSearchParams({ q: text, country, lang: languageFor(country) })}`);
+    router.push(`${to}?${new URLSearchParams({ q: text, country, lang: languageFor(country) })}`);
   }
 
   return (
@@ -38,7 +38,7 @@ export function SearchForm({ initialQ = '', initialCountry = 'US', compact = fal
           {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
         </select>
       </label>
-      <button className="btn btn-primary btn-lg" type="submit" >Explore <Icon name="arrow" size={18} /></button>
+      <button className="btn btn-primary btn-lg" type="submit" >{button} <Icon name="arrow" size={18} /></button>
     </form>
   );
 }
