@@ -164,6 +164,6 @@ router.post('/payments/checkout', authMiddleware, payments.createCheckout);
 router.post('/payments/webhook', payments.handleWebhook); // no auth — verified by provider signature (Stripe/Razorpay/Cashfree)
 // PayU surl/furl: form-POST return, verified by SHA-512 reverse hash (no auth header). GET = a cancel bounce.
 router.post('/payments/return/payu', payments.payuReturn);
-router.get('/payments/return/payu', (req, res) => res.redirect(303, process.env.PAYMENT_CANCEL_URL || 'https://controlthemarket.com/company/billing?canceled=1'));
+router.get('/payments/return/payu', (req, res) => res.redirect(303, payments.returnToCancel()));
 
 module.exports = router;

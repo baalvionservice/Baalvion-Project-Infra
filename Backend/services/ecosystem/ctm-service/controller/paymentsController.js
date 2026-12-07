@@ -97,8 +97,8 @@ exports.createCheckout = async (req, res, next) => {
         const checkout = await pay.createCheckout({
             provider, amount, currency, companyId, planName, invoiceId: invoice.id,
             // Return URLs are server-controlled (never a client-supplied open redirect).
-            successUrl: process.env.PAYMENT_SUCCESS_URL || 'https://controlthemarket.com/company/billing?paid=1',
-            cancelUrl: process.env.PAYMENT_CANCEL_URL || 'https://controlthemarket.com/company/billing?canceled=1',
+            successUrl: pay.returnUrls().success,
+            cancelUrl: pay.returnUrls().cancel,
             customerEmail: req.auth?.email || b.email || b.customerEmail,
         });
 
@@ -218,8 +218,7 @@ exports.handleWebhook = async (req, res) => {
 // cancel URL — never marking a payment paid without a verified success.
 exports.payuReturn = async (req, res) => {
     const body = req.body || {};
-    const paidUrl = process.env.PAYMENT_SUCCESS_URL || 'https://controlthemarket.com/company/billing?paid=1';
-    const cancelUrl = process.env.PAYMENT_CANCEL_URL || 'https://controlthemarket.com/company/billing?canceled=1';
+    const { success: paidUrl, cancel: cancelUrl } = pay.returnUrls();
     try {
         if (!(await pay.verifyPayuReturn(body))) return res.redirect(303, cancelUrl);
         const parsed = pay.parsePayuReturn(body);
@@ -265,6 +264,8 @@ exports.payuReturn = async (req, res) => {
         return res.redirect(303, cancelUrl);
     }
 };
+
+exports.returnToCancel = () => pay.returnUrls().cancel;
 
 exports.providerStatus = async (req, res, next) => {
     try {

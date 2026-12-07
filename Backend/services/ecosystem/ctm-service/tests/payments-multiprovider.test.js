@@ -19,6 +19,7 @@ function clearPaymentEnv() {
     'PAYU_MERCHANT_KEY', 'PAYU_MERCHANT_SALT', 'PAYU_BASE_URL', 'PAYU_RETURN_URL',
     'CASHFREE_CLIENT_ID', 'CASHFREE_CLIENT_SECRET', 'CASHFREE_BASE_URL', 'CASHFREE_NOTIFY_URL',
     'PAYMENT_PROVIDER', 'CMS_BASE_URL',
+    'PAYMENT_SUCCESS_URL', 'PAYMENT_CANCEL_URL', 'CTM_PAYU_RETURN_URL', 'CTM_CASHFREE_NOTIFY_URL',
   ]) delete process.env[k];
 }
 
@@ -116,4 +117,34 @@ test('Cashfree webhook REQUIRES base64(HMAC-SHA256(timestamp+body, clientSecret)
   const staleTs = String(Math.floor(Date.now() / 1000) - 3600);
   await assert.rejects(() => pay.verifyWebhook({ rawBody: raw, headers: { 'x-webhook-signature': sign(staleTs), 'x-webhook-timestamp': staleTs } }), /stale/);
   clearPaymentEnv();
+});
+
+test('return addresses default to the live site and ignore unfilled or shared settings', async () => {
+  clearPaymentEnv();
+  // The values found on the server: a template placeholder under the shared name.
+  process.env.PAYU_RETURN_URL = '__FILL_ME__http://203.0.113.1/checkout/return';
+  process.env.PAYMENT_SUCCESS_URL = '__FILL_ME__';
+  const u = pay.returnUrls();
+  assert.equal(u.success, 'https://newaiskillsteam.baalvion.com/company/billing?paid=1');
+  assert.equal(u.cancel, 'https://newaiskillsteam.baalvion.com/company/billing?canceled=1');
+  assert.equal(u.payuReturn, 'https://api.baalvion.com/api/v1/ecosystem/ctm/api/v1/payments/return/payu');
+  assert.equal(u.cashfreeNotify, 'https://api.baalvion.com/api/v1/ecosystem/ctm/api/v1/payments/webhook');
+
+  process.env.PAYU_MERCHANT_KEY = 'k'; process.env.PAYU_MERCHANT_SALT = 's';
+  const payu = await pay.createCheckout({ provider: 'payu', amount: 29, currency: 'USD', planName: 'Pro' });
+  assert.equal(payu.clientParams.fields.surl, u.payuReturn);
+  assert.equal(payu.clientParams.fields.furl, u.payuReturn);
+
+  process.env.CASHFREE_CLIENT_ID = 'cid'; process.env.CASHFREE_CLIENT_SECRET = 'csec';
+  const realFetch = global.fetch;
+  let sent = null;
+  global.fetch = async (_url, opts) => { sent = JSON.parse(opts.body); return { ok: true, status: 200, text: async () => '{"payment_session_id":"s"}' }; };
+  try {
+    await pay.createCheckout({ provider: 'cashfree', amount: 29, currency: 'USD', planName: 'Pro', successUrl: u.success });
+    assert.equal(sent.order_meta.notify_url, u.cashfreeNotify);
+    assert.equal(sent.order_meta.return_url, 'https://newaiskillsteam.baalvion.com/company/billing?returned=1');
+  } finally {
+    global.fetch = realFetch;
+    clearPaymentEnv();
+  }
 });
