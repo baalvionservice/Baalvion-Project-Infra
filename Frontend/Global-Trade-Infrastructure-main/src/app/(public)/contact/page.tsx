@@ -139,7 +139,7 @@ export default function ContactPage() {
                               </div>
                               <div className="space-y-2">
                                   <Label htmlFor="subject">What is it about?</Label>
-                                  <Select value={values.subject} onValueChange={(v) => setValue('subject', v)}>
+                                  <Select value={values.subject} onValueChange={(v) => { if (v) setValue('subject', v); }}>
                                       <SelectTrigger id="subject">
                                           <SelectValue placeholder="Choose a topic" />
                                       </SelectTrigger>
