@@ -87,7 +87,7 @@ export default function LoginPage() {
       </section>
       <div className="panel relative w-full max-w-md justify-self-center p-7 lg:justify-self-end">
         <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-accent" />
-        <p className="flex justify-between text-[10px] font-bold uppercase tracking-[0.18em] text-muted"><span>Secure sign-in</span><span>Encrypted</span></p>
+        <p className="flex justify-between text-[10px] font-bold uppercase tracking-[0.18em] text-muted"><span>Sign in</span><span>HTTPS</span></p>
         <h2 className="mt-3 text-[26px]">{challenge ? 'Enter your code' : 'Sign in to the office'}</h2>
         <p className="mt-1 text-muted">{challenge ? 'From your authenticator app.' : 'Only Baalvion staff can open this page.'}</p>
         <form onSubmit={submit} className="mt-6 space-y-4">
@@ -104,7 +104,7 @@ export default function LoginPage() {
           {error && <Notice tone="error">{error}</Notice>}
           <Button type="submit" tone="primary" busy={busy} className="w-full tracking-[0.16em]">{challenge ? 'CONFIRM' : 'SIGN IN →'}</Button>
         </form>
-        <p className="mt-6 flex justify-between border-t border-line pt-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted"><span>Encrypted session</span><span>One identity</span></p>
+        <p className="mt-6 flex justify-between border-t border-line pt-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted"><span>Two-step sign-in supported</span><span>Baalvion account</span></p>
       </div>
     </main>
   );

@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Button, Field, Notice } from '@/components/ui';
+import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { BFF, session } from '@/lib/session';
 import { PRODUCT } from '@/lib/text';
@@ -41,16 +42,24 @@ export default function LoginPage() {
   const { status, refresh } = useAuth();
   const { busy, error, run } = useAction();
   const [challenge, setChallenge] = useState<string | null>(null);
-  const [business, setBusiness] = useState<string | null>(null);
+  // undefined while the name is being looked up, null when there is none.
+  const [business, setBusiness] = useState<string | null | undefined>(() => (typeof window === 'undefined' || !businessId() ? null : undefined));
 
   useEffect(() => {
     const id = businessId();
-    if (!id) return;
-    void fetch(`/brand-bff/${id}`).then((r) => r.json()).then((b: { data?: { name?: string } }) => setBusiness(b.data?.name ?? null)).catch(() => {});
+    if (!id) return undefined;
+    const lookup = new AbortController();
+    void fetch(`/brand-bff/${id}`, { signal: lookup.signal }).then((r) => r.json()).then((b: { data?: { name?: string | null } }) => setBusiness(b.data?.name ?? null)).catch(() => setBusiness(null));
+    return () => lookup.abort();
   }, []);
 
   useEffect(() => {
-    if (status === 'signed-in') router.replace(nextPath());
+    if (status !== 'signed-in') return;
+    const own = businessId();
+    const explicit = new URLSearchParams(window.location.search).has('next');
+    if (!own || explicit) return router.replace(nextPath());
+    // Someone already signed in goes to this business only if they belong to it.
+    void api<{ id: string }[]>('/workspaces').then((mine) => router.replace(mine.some((w) => w.id === own) ? nextPath() : '/accounts')).catch(() => router.replace('/accounts'));
   }, [status, router]);
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -92,7 +101,7 @@ export default function LoginPage() {
         <p className="mt-12 flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
           <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-accent shadow-[0_0_0_4px_rgb(var(--accent)/0.15)]" />{business ? 'Your team' : 'Your account'}
         </p>
-        <h1 className="mt-4 break-words text-[40px] font-semibold leading-[1.08] tracking-[-0.02em] sm:text-[50px]">
+        <h1 className={`mt-4 break-words text-[40px] font-semibold leading-[1.08] tracking-[-0.02em] sm:text-[50px] ${business === undefined ? 'invisible' : ''}`}>
           {business ? <>Welcome to <span className="text-accent">{business}</span></> : <>Every lead moves, or stops, by <span className="text-accent">clear rules</span></>}
         </h1>
         <span aria-hidden="true" className="my-6 block h-[3px] w-14 bg-accent" />
@@ -104,7 +113,7 @@ export default function LoginPage() {
       </section>
       <div className="panel relative w-full max-w-md justify-self-center p-7 lg:justify-self-end">
         <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-accent" />
-        <p className="flex justify-between text-[10px] font-bold uppercase tracking-[0.18em] text-muted"><span>Secure sign-in</span><span>Encrypted</span></p>
+        <p className="flex justify-between text-[10px] font-bold uppercase tracking-[0.18em] text-muted"><span>Sign in</span><span>HTTPS</span></p>
         <h2 className="mt-3 break-words text-[26px]">{challenge ? 'Enter your code' : business ? `Sign in to ${business}` : 'Sign in'}</h2>
         <p className="mt-1 text-muted">{challenge ? 'From your authenticator app.' : 'Use your Baalvion account.'}</p>
         <form onSubmit={submit} className="mt-6 space-y-4">
@@ -121,7 +130,7 @@ export default function LoginPage() {
           {error && <Notice tone="error">{error}</Notice>}
           <Button type="submit" tone="primary" busy={busy} className="w-full tracking-[0.16em]">{challenge ? 'CONFIRM' : 'SIGN IN →'}</Button>
         </form>
-        <p className="mt-6 flex justify-between border-t border-line pt-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted"><span>Encrypted session</span><span>One identity</span></p>
+        <p className="mt-6 flex justify-between border-t border-line pt-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted"><span>Two-step sign-in supported</span><span>Baalvion account</span></p>
       </div>
     </main>
   );
