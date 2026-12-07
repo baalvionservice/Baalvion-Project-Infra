@@ -33,7 +33,7 @@ COPY --from=pruner /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
 RUN pnpm install --no-frozen-lockfile --ignore-scripts
 
 # 3) Build.
-ARG SITE_URL
+ARG SITE_URL=https://ai.baalvion.com
 # Storage/CDN origins for the media CSP; headers() is evaluated at build time.
 ARG MEDIA_ORIGINS=""
 # Shown in the developer documentation, and built into the pages.
