@@ -33,7 +33,7 @@ COPY --from=pruner /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
 RUN pnpm install --no-frozen-lockfile --ignore-scripts
 
 # 3) Build.
-ARG SITE_URL
+ARG SITE_URL=https://canwemarry.baalvion.com
 ENV NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production BUILD_STANDALONE=1
 ENV SITE_URL=${SITE_URL} NEXT_PUBLIC_SITE_URL=${SITE_URL}
 COPY --from=pruner /app/out/full/ ./
