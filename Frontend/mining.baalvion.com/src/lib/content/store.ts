@@ -37,7 +37,7 @@ export const companyFacts = {
   incorporated: '2025',
   phone: '+91 89512 84770',
   emails: {
-    trade: 'trade@baalvion.com',
+    trade: 'support@baalvion.com',
     investors: 'investors@baalvion.com',
     careers: 'careers@baalvion.com',
     procurement: 'procurement@baalvion.com',

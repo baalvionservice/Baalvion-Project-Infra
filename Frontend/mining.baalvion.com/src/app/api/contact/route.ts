@@ -19,7 +19,7 @@ export const runtime = "nodejs";
 const RATE_LIMIT = 5;
 const RATE_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const GENERIC_ERROR =
-  "Something went wrong. Please try again or email trade@baalvion.com.";
+  "Something went wrong. Please try again or email support@baalvion.com.";
 
 function getClientIp(req: Request): string {
   const forwarded = req.headers.get("x-forwarded-for");
@@ -107,7 +107,7 @@ export async function POST(req: Request): Promise<Response> {
     // nothing is saved anywhere, so the visitor must be told instead of shown success.
     if (!emailResult.success) {
       return Response.json(
-        { success: false, error: "We could not send your enquiry. Please email trade@baalvion.com or call +91 89512 84770." },
+        { success: false, error: "We could not send your enquiry. Please email support@baalvion.com or call +91 89512 84770." },
         { status: 502 }
       );
     }

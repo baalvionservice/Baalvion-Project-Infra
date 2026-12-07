@@ -75,7 +75,7 @@ export function Footer() {
                 <span><span className="font-bold text-primary-foreground/80">Registered Office:</span> C/o Dilip Kumar Kuldeep, Upper Mania, PO Pakjhola, Semiliguda, Koraput, Odisha – 764036, India</span>
               </div>
               <p className="flex items-center gap-2 font-bold text-white"><Phone className="h-4 w-4 text-amber-500" /> +91 89512 84770</p>
-              <p className="flex items-center gap-2"><Mail className="h-4 w-4 text-amber-500" /> trade@baalvion.com</p>
+              <p className="flex items-center gap-2"><Mail className="h-4 w-4 text-amber-500" /> support@baalvion.com</p>
             </div>
 
             <div className="flex items-center gap-3 pt-1">

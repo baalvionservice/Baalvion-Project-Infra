@@ -82,7 +82,7 @@ export default function ContactPage() {
         title: "Submission Failed",
         description:
           json?.error ??
-          "We could not send your inquiry. Please try again or email trade@baalvion.com.",
+          "We could not send your inquiry. Please try again or email support@baalvion.com.",
       });
     } catch {
       toast({
@@ -139,7 +139,7 @@ export default function ContactPage() {
                     <Mail className="h-5 w-5 text-amber-600" />
                     <div>
                       <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Sales email</p>
-                      <p className="text-sm font-bold text-slate-700">trade@baalvion.com</p>
+                      <p className="text-sm font-bold text-slate-700">support@baalvion.com</p>
                     </div>
                   </CardContent>
                 </Card>

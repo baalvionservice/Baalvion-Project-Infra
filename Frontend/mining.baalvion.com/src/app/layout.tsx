@@ -77,7 +77,7 @@ export default function RootLayout({
     "image": "https://mining.baalvion.com/opengraph-image",
     "description": "Quarry stone and crushed aggregates for roads, buildings, airports and ports, supplied from Koraput, Odisha, by Baalvion Mining. Operated by Baalvion Industries Private Limited.",
     "foundingDate": "2025",
-    "email": "trade@baalvion.com",
+    "email": "support@baalvion.com",
     "identifier": {
       "@type": "PropertyValue",
       "propertyID": "CIN",
@@ -94,7 +94,7 @@ export default function RootLayout({
     "contactPoint": {
       "@type": "ContactPoint",
       "telephone": "+91 89512 84770",
-      "email": "trade@baalvion.com",
+      "email": "support@baalvion.com",
       "contactType": "customer service",
       "areaServed": "Worldwide",
       "availableLanguage": ["English", "Hindi"]
@@ -113,7 +113,7 @@ export default function RootLayout({
     "url": "https://mining.baalvion.com",
     "logo": "https://mining.baalvion.com/logo.svg",
     "telephone": "+91 89512 84770",
-    "email": "trade@baalvion.com",
+    "email": "support@baalvion.com",
     "priceRange": "$$$",
     "address": {
       "@type": "PostalAddress",

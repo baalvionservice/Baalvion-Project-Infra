@@ -112,7 +112,7 @@ export default function CookiePolicyPage() {
               <h2 className="text-2xl font-bold text-slate-900 tracking-tight">6. Contact</h2>
               <p>
                 For questions about our use of cookies, contact Baalvion Industries Private Limited at{" "}
-                <strong>trade@baalvion.com</strong>.
+                <strong>support@baalvion.com</strong>.
               </p>
             </section>
 

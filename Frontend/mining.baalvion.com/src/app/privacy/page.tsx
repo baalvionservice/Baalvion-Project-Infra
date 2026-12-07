@@ -42,7 +42,7 @@ export default function PrivacyPage() {
                 <li><strong>Corporate Identification Number (CIN):</strong> U43121OD2025PTC048479</li>
                 <li><strong>Registered Office:</strong> C/o Dilip Kumar Kuldeep, Upper Mania, PO Pakjhola, Semiliguda, Koraput, Odisha &ndash; 764036, India</li>
                 <li><strong>Headquarters:</strong> Altamount Road, Lodha Altamount, Mumbai, Maharashtra &ndash; 400026, India</li>
-                <li><strong>Email:</strong> trade@baalvion.com &middot; <strong>Phone:</strong> +91 89512 84770</li>
+                <li><strong>Email:</strong> support@baalvion.com &middot; <strong>Phone:</strong> +91 89512 84770</li>
               </ul>
               <p>
                 As the entity that determines the purposes and means of processing personal data on the Platform, we
@@ -137,7 +137,7 @@ export default function PrivacyPage() {
                 <li><strong>Grievance redressal</strong> and the ability to nominate another person to exercise rights in case of incapacity or death.</li>
               </ul>
               <p>
-                To exercise any right, email <strong>trade@baalvion.com</strong> with your request and sufficient detail
+                To exercise any right, email <strong>support@baalvion.com</strong> with your request and sufficient detail
                 to verify your identity. We will respond within the timeframes required by applicable law.
               </p>
             </section>
@@ -152,7 +152,7 @@ export default function PrivacyPage() {
                 <p><strong>Grievance Officer (designation)</strong></p>
                 <p>Baalvion Industries Private Limited</p>
                 <p>C/o Dilip Kumar Kuldeep, Upper Mania, PO Pakjhola, Semiliguda, Koraput, Odisha &ndash; 764036, India</p>
-                <p>Email: trade@baalvion.com</p>
+                <p>Email: support@baalvion.com</p>
               </div>
               <p>We will acknowledge and address grievances within the timeframes prescribed under applicable law.</p>
             </section>
@@ -188,7 +188,7 @@ export default function PrivacyPage() {
               <h2 className="text-2xl font-bold text-slate-900 tracking-tight">14. Contact Us</h2>
               <p>
                 For any questions about this Privacy Policy or our data practices, contact Baalvion Industries Private
-                Limited at <strong>trade@baalvion.com</strong> or +91 89512 84770.
+                Limited at <strong>support@baalvion.com</strong> or +91 89512 84770.
               </p>
             </section>
 

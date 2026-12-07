@@ -84,7 +84,7 @@ export default function ResponsibleSourcingPage() {
               <h2 className="text-2xl font-bold text-slate-900 tracking-tight">6. Grievance Channel</h2>
               <p>
                 Concerns relating to responsible sourcing, labour practices, or supply-chain conduct connected to the
-                Platform may be raised confidentially with us at <strong>trade@baalvion.com</strong>. We will review
+                Platform may be raised confidentially with us at <strong>support@baalvion.com</strong>. We will review
                 credible concerns and take appropriate action.
               </p>
             </section>

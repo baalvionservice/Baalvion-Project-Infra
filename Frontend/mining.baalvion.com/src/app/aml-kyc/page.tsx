@@ -115,7 +115,7 @@ export default function AmlKycPolicyPage() {
               <h2 className="text-2xl font-bold text-slate-900 tracking-tight">10. Contact</h2>
               <p>
                 For AML/KYC enquiries, contact Baalvion Industries Private Limited at{" "}
-                <strong>trade@baalvion.com</strong>.
+                <strong>support@baalvion.com</strong>.
               </p>
             </section>
 
