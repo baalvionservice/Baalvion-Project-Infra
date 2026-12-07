@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const description = p?.seoDescription || `${e.eventName}${e.djName ? ` with ${e.djName}` : ""} at ${e.venue}, ${e.city} on ${when}.${e.ticketPriceText ? ` ${e.ticketPriceText}.` : ""} Guest list and VIP table requests on Hell Road.`;
   return {
     title, description, alternates: { canonical: `/clubs/events/${id}` }, robots: p?.noindex ? { index: false } : undefined,
-    openGraph: { title, description, type: "website", url: `${SITE_URL}/clubs/events/${id}`, ...(e.image ? { images: [e.image] } : {}) },
+    openGraph: { title, description, type: "website", url: `${SITE_URL}/clubs/events/${id}`, images: [e.image || '/og-image.png'] },
   };
 }
 

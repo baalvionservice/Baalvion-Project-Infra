@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     alternates: { canonical: `/shop/${categorySlug}` },
-    openGraph: { title, description, type: "website" },
+    openGraph: { images: ['C:/Program Files/Git/og-image.png'], title, description, type: "website" },
   };
 }
 

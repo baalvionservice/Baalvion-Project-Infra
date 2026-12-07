@@ -64,7 +64,16 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://community.marketunderworld.com",
     siteName: "Hell Road",
+    images: ["/og-image.png"],
   },
+};
+
+const ORGANIZATION = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Hell Road",
+  url: "https://community.marketunderworld.com",
+  logo: "https://community.marketunderworld.com/logo.jpg",
 };
 
 export default function RootLayout({
@@ -86,6 +95,7 @@ export default function RootLayout({
         )}
         style={isDev ? { fontFamily: 'system-ui, -apple-system, sans-serif' } : {}}
       >
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION) }} />
         <LanguageProvider>
           <CSPostHogProvider>
             <AuthProvider>

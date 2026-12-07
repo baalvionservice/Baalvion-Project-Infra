@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
     title, description, alternates: { canonical: `/p/${p.handle}` },
     // The member's own choice: their page is listed unless they turned that off.
     robots: p.searchIndex ? { index: true, follow: true } : { index: false, follow: false },
-    openGraph: { title, description, type: "profile", url, ...(p.photoPath ? { images: [`https://api.baalvion.com/api/v1/community${p.photoPath}`] } : {}) },
+    openGraph: { title, description, type: "profile", url, images: [p.photoPath ? `https://api.baalvion.com/api/v1/community${p.photoPath}` : '/og-image.png'] },
   }
 }
 

@@ -48,7 +48,7 @@ export async function generateMetadata({
     openGraph: {
       title,
       description,
-      images: club.image ? [{ url: club.image, alt: club.name }] : [],
+      images: club.image ? [{ url: club.image, alt: club.name }] : ['/og-image.png'],
       type: "website",
     },
     twitter: {
