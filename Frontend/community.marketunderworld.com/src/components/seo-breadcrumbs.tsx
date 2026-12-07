@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Fragment } from 'react';
 import { usePathname } from 'next/navigation';
 
 // Public pages that have no trail of their own. A path not listed here gets none.
@@ -29,7 +30,7 @@ const LABELS: Record<string, string> = {
 };
 
 // Sections whose second part is a name, such as a country.
-const SECTIONS: Record<string, string> = {};
+const SECTIONS: Record<string, string> = { forum: 'Forum' };
 
 // These pages have their own bar under the site header, so they place the trail themselves.
 const IN_PAGE = ['/forum', '/shop'];
@@ -44,26 +45,39 @@ export function SeoBreadcrumbs({ inPage = false }: { inPage?: boolean }) {
   const parts = path.split('/').filter(Boolean);
   const section = parts.length === 2 ? SECTIONS[parts[0]] : undefined;
   const title = (slug: string) => slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-  const name = LABELS[path] ?? (section ? `${section}: ${title(parts[1])}` : '');
-  if (!name || inPage !== IN_PAGE.includes(path)) return null;
+  const name = LABELS[path] ?? (section ? title(parts[1]) : '');
+  if (!name || inPage !== IN_PAGE.includes(section ? `/${parts[0]}` : path)) return null;
+
+  const trail = [
+    { name: 'Home', href: '/' },
+    ...(section && !LABELS[path] ? [{ name: section, href: `/${parts[0]}` }] : []),
+    { name, href: path },
+  ];
 
   const data = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://community.marketunderworld.com' },
-      { '@type': 'ListItem', position: 2, name, item: `https://community.marketunderworld.com${path}` },
-    ],
+    itemListElement: trail.map((step, i) => ({ '@type': 'ListItem', position: i + 1, name: step.name, item: `https://community.marketunderworld.com${step.href === '/' ? '' : step.href}` })),
   };
 
+  const json = (
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />
+  );
+  // Forum board pages show their own trail on screen, so they only need the data.
+  if (section && parts[1] !== 'join') return json;
+
   return (
-    <nav aria-label="Breadcrumb" style={{ ...(inPage ? { padding: path === '/forum' ? '0.5rem 1.25rem' : 0 } : { ...UNDER_HEADER, top: LOWER[path] ?? UNDER_HEADER.top }), fontSize: '0.75rem', lineHeight: '1rem', opacity: 0.7 }}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />
+    <nav aria-label="Breadcrumb" style={{ ...(inPage ? { padding: parts[0] === 'forum' ? '0.5rem 1.25rem' : 0 } : { ...UNDER_HEADER, top: LOWER[path] ?? UNDER_HEADER.top }), fontSize: '0.75rem', lineHeight: '1rem', opacity: 0.7 }}>
+      {json}
       <ol style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', listStyle: 'none', margin: 0, padding: 0 }}>
-        <li>
-          <Link href="/">Home</Link>
-        </li>
-        <li aria-hidden="true">/</li>
+        {trail.slice(0, -1).map((step) => (
+          <Fragment key={step.href}>
+            <li>
+              <Link href={step.href}>{step.name}</Link>
+            </li>
+            <li aria-hidden="true">/</li>
+          </Fragment>
+        ))}
         <li aria-current="page">{name}</li>
       </ol>
     </nav>
