@@ -205,7 +205,7 @@ export function ScaryTransitionProvider({ children }: { children: ReactNode }) {
               animation: logoActive ? "demonRise 1.1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards" : "none",
               opacity: logoActive ? undefined : 0,
             }}>
-              <Image src="/logo.jpg" alt="Baal" fill style={{ objectFit: "contain" }} priority />
+              <Image src="/logo.jpg" alt="Baal" fill sizes="min(70vw, 500px)" style={{ objectFit: "contain" }} priority />
             </div>
 
             {/* Brand text */}

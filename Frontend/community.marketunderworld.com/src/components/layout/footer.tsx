@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useAuth } from '@/context/auth-context';
 import { useSetup } from '@/lib/setup';
 import { CommunityJoinLinks } from '@/components/layout/community-join';
@@ -67,8 +68,7 @@ export const Footer = () => {
       <div className="grid grid-cols-2 md:grid-cols-5 gap-x-6 gap-y-10">
         <div className="col-span-2 md:col-span-1">
           <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Hell Road home">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.jpg" alt="" className="w-9 h-9 rounded object-cover border border-white/10" />
+            <Image src="/logo.jpg" alt="" width={36} height={36} className="w-9 h-9 rounded object-cover border border-white/10" />
             <span className="text-white font-bold tracking-wide">Hell Road</span>
           </Link>
           <p className="mt-4 text-sm leading-relaxed text-gray-500 max-w-xs">
