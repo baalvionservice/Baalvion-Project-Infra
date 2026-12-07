@@ -1,5 +1,6 @@
 
 import React, { Suspense } from "react";
+import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import CategoryPageClient from "@/components/category/CategoryPageClient";
 import { getCategorySidebar } from "@/lib/mock-category-data";
@@ -14,6 +15,8 @@ import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/structured-data";
 // categories are resolved FIRST from live data below — this map is only a safety net.
 
 const CATEGORY_LABELS: Record<string, string> = {
+  apparel: 'Apparel',
+  'new-arrivals': 'New Arrivals',
   // New Arrivals
   "new-arrivals-handbags": "Hermès Handbags - New Arrivals",
   "new-arrivals-hermes": "Hermès Handbags - New Arrivals",
@@ -199,6 +202,11 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     getCategories(cc),
     getDepartments(cc),
   ]);
+  // Any address matches this route. Only a loaded catalogue can say a category does not exist.
+  const known =
+    CATEGORY_LABELS[id] || categories.some((c) => c.id === id) || departments.some((d) => d.categories.includes(id));
+  if (categories.length > 0 && !known && products.length === 0) notFound();
+
   const pageTitle = categories.find((c) => c.id === id)?.name ?? getCategoryLabel(id);
   const brandName =
     departments.find((d) => d.categories.includes(id))?.name ?? getCategoryBrandName(id);

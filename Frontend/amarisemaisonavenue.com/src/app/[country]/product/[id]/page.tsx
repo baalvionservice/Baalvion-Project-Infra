@@ -1,4 +1,5 @@
 import React from "react";
+import { notFound } from "next/navigation";
 import { getProductById, getProductReviews, getRelatedProducts } from "@/lib/catalog";
 import { buildAlternates, SITE_URL } from "@/lib/seo";
 import { productJsonLd, breadcrumbJsonLd } from "@/lib/structured-data";
@@ -95,12 +96,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   const product = await getProductById(id, countryCode);
 
-  if (!product)
-    return (
-      <div className="py-20 sm:py-40 text-center font-headline text-2xl sm:text-3xl px-4">
-        Artifact not found in registry.
-      </div>
-    );
+  if (!product) notFound();
 
   // SSR-fetch the supporting sections in parallel so the page paints with real
   // reviews + related artifacts (no client waterfall). Both helpers fail soft to

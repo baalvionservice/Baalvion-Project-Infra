@@ -27,7 +27,7 @@ export default function CollectionsPage() {
     <div className="bg-white min-h-screen relative">
       <div className="container mx-auto px-6 py-8 max-w-6xl">
         {/* Breadcrumbs */}
-        <nav className="flex items-center space-x-2 text-[12px] font-normal text-gray-500 mb-6">
+        <nav aria-label="Breadcrumb" className="flex items-center space-x-2 text-[12px] font-normal text-gray-500 mb-6">
           <Link href={`/${countryCode}`} className="hover:text-black transition-colors">
             Home
           </Link>

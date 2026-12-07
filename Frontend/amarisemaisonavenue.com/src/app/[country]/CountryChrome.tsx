@@ -16,6 +16,7 @@ import { VipEmailSignup } from "@/components/home/VipEmailSingup";
 import { MeowTrigger } from "@/components/layout/JudyTrigger";
 import { CookiePopup } from "@/components/layout/CookiePopup";
 import { Footer } from "@/components/layout/Footer";
+import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { PresenceBeacon } from "@/components/layout/PresenceBeacon";
 
 export function CountryChrome({
@@ -71,6 +72,7 @@ export function CountryChrome({
         id="main-content"
         className="min-h-screen animate-fade-in relative bg-white"
       >
+        <Breadcrumbs />
         {children}
       </main>
       <VipEmailSignup />
