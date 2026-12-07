@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ServiceGrid, Hero, Section, Shell } from "@/components/corporate/Blocks";
 
-export const metadata: Metadata = { title: "Services", description: "Quarrying, crushing, supply, transport and tender support." };
+export const metadata: Metadata = { title: "Services", description: "Quarrying, crushing, supply, transport and tender support.", alternates: { canonical: "https://mining.baalvion.com/services" } };
 
 export default function Page() {
   return (

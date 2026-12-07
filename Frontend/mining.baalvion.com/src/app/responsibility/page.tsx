@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CommitmentGrid, Hero, Section, Shell } from "@/components/corporate/Blocks";
 
-export const metadata: Metadata = { title: "Safety, environment and community", description: "The standards we commit to wherever we work." };
+export const metadata: Metadata = { title: "Safety, environment and community", description: "The standards we commit to wherever we work.", alternates: { canonical: "https://mining.baalvion.com/responsibility" } };
 
 export default function Page() {
   return (

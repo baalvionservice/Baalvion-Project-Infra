@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ProductGrid, Hero, Section, Shell } from "@/components/corporate/Blocks";
 
-export const metadata: Metadata = { title: "Stone and aggregate products", description: "Quarry stone and crushed aggregates in sizes for construction and infrastructure." };
+export const metadata: Metadata = { title: "Stone and aggregate products", description: "Quarry stone and crushed aggregates in sizes for construction and infrastructure.", alternates: { canonical: "https://mining.baalvion.com/products" } };
 
 export default function Page() {
   return (
