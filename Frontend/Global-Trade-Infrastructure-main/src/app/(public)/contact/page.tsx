@@ -5,8 +5,7 @@
  * @description Contact page. Exporters, customs brokers and developers reach the
  * team here; ?topic=api pre-selects the API early-access subject used by /developers.
  */
-import { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -41,11 +40,16 @@ const REASONS = [
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 export default function ContactPage() {
-  // Pre-select the subject when another page links here with ?topic=.
-  const topic = useSearchParams().get('topic');
-  const [values, setValues] = useState({ name: '', email: '', institution: '', subject: ((topic && TOPICS[topic]) || '') as ContactInquiryInput['subject'] | '', message: '' });
+  const [values, setValues] = useState({ name: '', email: '', institution: '', subject: '' as ContactInquiryInput['subject'] | '', message: '' });
   const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
+
+  // Pre-select the subject when another page links here with ?topic=. Read after load, not with
+  // useSearchParams, which would stop the server rendering this page.
+  useEffect(() => {
+    const topic = new URLSearchParams(window.location.search).get('topic');
+    if (topic && TOPICS[topic]) setValues((v) => ({ ...v, subject: TOPICS[topic] }));
+  }, []);
 
   const setValue = (key: keyof typeof values, val: string) => setValues((v) => ({ ...v, [key]: val }));
 
