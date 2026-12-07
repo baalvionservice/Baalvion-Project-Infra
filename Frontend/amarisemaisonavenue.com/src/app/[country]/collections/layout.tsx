@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { buildAlternates } from '@/lib/seo';
 import { normalizeCountry } from '@/lib/i18n/countries';
+import { COUNTRIES } from '@/lib/mock-data';
 
 type CollectionsLayoutProps = {
   children: React.ReactNode;
@@ -14,7 +15,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const cc = normalizeCountry((await params).country);
   return {
-    title: 'Collections | Curated Luxury Houses & Editions',
+    title: `Collections in ${COUNTRIES[cc].name} | Curated Luxury Houses`,
     description:
       'Browse the curated collections of Amarisé Maison Avenue — iconic luxury houses, limited editions, and heritage capsules.',
     alternates: buildAlternates(cc, '/collections'),

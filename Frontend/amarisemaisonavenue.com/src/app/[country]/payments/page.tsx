@@ -2,12 +2,16 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { COUNTRIES } from '@/lib/mock-data';
+import { buildAlternates } from '@/lib/seo';
+import type { CountryCode } from '@/lib/types';
 
 type PageProps = { params: Promise<{ country: string }> };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const country = COUNTRIES[(await params).country] || COUNTRIES.us;
+  const code = (await params).country as CountryCode;
+  const country = COUNTRIES[code] || COUNTRIES.us;
   return {
+    alternates: buildAlternates(COUNTRIES[code] ? code : "us", "/payments"),
     title: "Payments & International Transactions | AMARISÉ MAISON " + country.name,
     description: "How payments to Amarisé Maison Avenue work: who processes them, which currencies apply, and what happens with taxes, failures and chargebacks.",
   };

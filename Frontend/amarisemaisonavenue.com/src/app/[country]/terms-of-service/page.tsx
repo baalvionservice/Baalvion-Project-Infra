@@ -3,6 +3,8 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { COUNTRIES } from '@/lib/mock-data';
+import { buildAlternates } from '@/lib/seo';
+import type { CountryCode } from '@/lib/types';
 import { getContent, toProse } from '@/lib/cms';
 
 // Fetch CMS content live per request (works on Vercel against the public CMS).
@@ -11,8 +13,10 @@ export const dynamic = 'force-dynamic';
 type PageProps = { params: Promise<{ country: string }> };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const country = COUNTRIES[(await params).country] || COUNTRIES.us;
+  const code = (await params).country as CountryCode;
+  const country = COUNTRIES[code] || COUNTRIES.us;
   return {
+    alternates: buildAlternates(COUNTRIES[code] ? code : "us", "/terms-of-service"),
     title: `Terms of Service | AMARISÉ MAISON ${country.name}`,
     description: `The terms governing acquisitions, pricing, authenticity, and use of the AMARISÉ MAISON platform in ${country.name}.`,
   };

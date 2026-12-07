@@ -4,6 +4,7 @@ import { Metadata } from 'next';
 import JournalComponent from './components/JournalComponent';
 import { buildAlternates } from '@/lib/seo';
 import { normalizeCountry } from '@/lib/i18n/countries';
+import { COUNTRIES } from '@/lib/mock-data';
 
 type JournalPageProps = {
   params: Promise<{
@@ -14,7 +15,7 @@ type JournalPageProps = {
 export async function generateMetadata({ params }: JournalPageProps): Promise<Metadata> {
   const cc = normalizeCountry((await params).country);
   return {
-    title: 'Maison Journal | Luxury Editorial, Insights & Heritage Stories',
+    title: `Maison Journal, ${COUNTRIES[cc].name} | Luxury Editorial`,
     description: 'Read curated editorial content about luxury artifacts, heritage craftsmanship, and the stories behind iconic collections.',
     alternates: buildAlternates(cc, '/journal'),
     openGraph: { images: ['/opengraph-image'],
