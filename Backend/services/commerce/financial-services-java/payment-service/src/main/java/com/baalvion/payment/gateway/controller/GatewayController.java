@@ -72,7 +72,8 @@ public class GatewayController {
     @PathVariable String providerRef,
     @RequestParam(value = "site", required = false) String site
   ) {
-    log.info("POST /v1/gateway/payments/by-ref/{}/{}/capture: site={}", sanitizeForLog(provider), sanitizeForLog(providerRef), sanitizeForLog(site));
+    // Nothing from the request is written to the log here: the reference and site come from the caller.
+    log.info("POST /v1/gateway/payments/by-ref/capture");
     return ResponseEntity.ok(gatewayService.settleByRef(site, provider, providerRef));
   }
 

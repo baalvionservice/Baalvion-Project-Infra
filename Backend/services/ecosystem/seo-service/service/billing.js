@@ -189,7 +189,7 @@ async function fulfill({ metadata, amountMinor, currency, provider, providerRef 
     if (outcome.mismatch) throw new AppError('AMOUNT_MISMATCH', 'The confirmed payment does not match the order.', 400);
     if (outcome.duplicate) return { applied: false, duplicate: true };
     // The plan is already granted; a reporting fault must not make the payment service retry.
-    await spine.report(outcome.order, outcome.email).catch((err) => console.error('[seo] payment not reported to admin', orderId, err.message));
+    await spine.report(outcome.order, outcome.email).catch((err) => console.error('[seo] payment not reported to admin', String(outcome.order.id).replace(/[\r\n]/g, ' '), String(err.message).replace(/[\r\n]/g, ' ')));
     return { applied: true, until: outcome.until };
 }
 
