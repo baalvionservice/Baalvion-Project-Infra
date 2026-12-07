@@ -29,7 +29,8 @@ export const contactSchema = z.object({
   lastName: z.string().min(2, "Last name is required"),
   email: z.string().email("Invalid business email"),
   inquiryType: z.string().min(1, "Please select an inquiry type"),
-  message: z.string().min(10, "Message must be at least 10 characters"),
+  // 5000 is the email service's limit; longer messages would be refused there.
+  message: z.string().min(10, "Message must be at least 10 characters").max(5000, "Message must be 5000 characters or fewer"),
   consent: z.literal(true, {
     errorMap: () => ({ message: "You must agree to the privacy policy to submit" }),
   }),

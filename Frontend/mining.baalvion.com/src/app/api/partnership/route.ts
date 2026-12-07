@@ -5,7 +5,7 @@
  *   - Validates the body against `partnershipSchema`.
  *   - Rate limits per client IP (sliding window).
  *   - Honeypot trap: silently succeeds for bot submissions.
- *   - Notifies the partnerships desk via the provider-agnostic email abstraction.
+ *   - Notifies the partnerships desk; answers 502 if the email service does not accept it.
  *   - Returns a consistent { success, ... } envelope; never leaks internals.
  */
 
@@ -82,7 +82,7 @@ export async function POST(req: Request): Promise<Response> {
       });
     }
 
-    // Notify the partnerships desk. Email failure must not fail the submission.
+    // Notify the partnerships desk. This is the only delivery of the request.
     const emailResult = await sendLead("mining-partnership", [
       { k: "Name", v: data.name },
       { k: "Company", v: data.company },
@@ -105,6 +105,14 @@ export async function POST(req: Request): Promise<Response> {
       source: data.source ?? "unknown",
       emailDelivered: emailResult.success,
     });
+
+    // If the email service did not accept it, nothing is saved anywhere: say so.
+    if (!emailResult.success) {
+      return Response.json(
+        { success: false, error: "We could not send your request. Please email partnerships@baalvion.com or call +91 89512 84770." },
+        { status: 502 }
+      );
+    }
 
     return Response.json({
       success: true,
