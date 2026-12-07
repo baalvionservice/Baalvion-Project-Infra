@@ -18,7 +18,7 @@ export async function generateMetadata({
     description:
       'Browse the curated collections of Amarisé Maison Avenue — iconic luxury houses, limited editions, and heritage capsules.',
     alternates: buildAlternates(cc, '/collections'),
-    openGraph: {
+    openGraph: { images: ['/opengraph-image'],
       title: 'Collections | Amarisé Maison Avenue',
       description:
         'Curated luxury collections — iconic houses, limited editions, and heritage capsules.',

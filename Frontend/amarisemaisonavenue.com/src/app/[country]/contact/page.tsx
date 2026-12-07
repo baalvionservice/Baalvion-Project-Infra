@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: ContactPageProps): Promise<Me
     title: `Contact AMARISÉ MAISON | Concierge Services in ${currentCountry.office?.city}`,
     description: 'Reach out to our private client concierge team for bespoke requests, appointments, and inquiries. Available worldwide.',
     alternates: buildAlternates(normalizeCountry(countryCode), '/contact'),
-    openGraph: {
+    openGraph: { images: ['/opengraph-image'],
       title: 'Contact AMARISÉ MAISON | Private Client Concierge',
       description: 'Reach our private client concierge for bespoke requests, appointments, and inquiries worldwide.',
       type: 'website',

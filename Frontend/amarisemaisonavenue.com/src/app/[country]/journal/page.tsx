@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: JournalPageProps): Promise<Me
     title: 'Maison Journal | Luxury Editorial, Insights & Heritage Stories',
     description: 'Read curated editorial content about luxury artifacts, heritage craftsmanship, and the stories behind iconic collections.',
     alternates: buildAlternates(cc, '/journal'),
-    openGraph: {
+    openGraph: { images: ['/opengraph-image'],
       title: 'Maison Journal | Luxury Editorial & Heritage Stories',
       description: 'Curated editorial on luxury artifacts, heritage craftsmanship, and iconic collections.',
       type: 'website',
