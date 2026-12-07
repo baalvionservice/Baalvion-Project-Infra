@@ -694,7 +694,34 @@
                <?php } ?>
             </div>
          </div>
-      </nav> 
+      </nav>
+
+<?php
+// Information, author and category pages. Articles print their own trail.
+$bc_segs = array_values(array_filter(explode('/', uri_string())));
+$bc_names = array('about' => 'About', 'contact' => 'Contact', 'disclaimer' => 'Disclaimer', 'privacy-policy' => 'Privacy Policy', 'editorial-policy' => 'Editorial Policy',
+   'terms-use' => 'Terms of Use', 'cookies' => 'Cookies', 'careers' => 'Careers', 'advertise' => 'Advertise', 'author' => 'Authors', 'news' => 'News');
+$bc = array();
+if(!$ld_is_article && $bc_segs){
+   if(isset($bc_names[$bc_segs[0]])){
+      $bc[$bc_names[$bc_segs[0]]] = base_url($bc_segs[0]);
+      if(isset($bc_segs[1])){ $bc[ucwords(str_replace('-', ' ', $bc_segs[1]))] = base_url($bc_segs[0] . '/' . $bc_segs[1]); }
+   } elseif(count($bc_segs) === 2 && !in_array($bc_segs[0], array('user', 'mail', 'imp-admin', 'terms', 'term'), true) && !empty($get_subcat_info[0])){
+      $bc[ucwords(str_replace('-', ' ', $bc_segs[1]))] = base_url($bc_segs[0] . '/' . $bc_segs[1]);
+   }
+}
+if($bc){
+   $bc = array_merge(array('Home' => base_url()), $bc);
+   $bc_last = count($bc) - 1; $bc_i = 0;
+   echo render_breadcrumb_schema($bc);
+?>
+<nav aria-label="Breadcrumb" class="container" style="padding-top:12px;font-size:13px">
+   <?php foreach($bc as $bc_name => $bc_url){ ?>
+      <?php if($bc_i > 0){ ?><span aria-hidden="true"> / </span><?php } ?>
+      <?php if($bc_i === $bc_last){ ?><span aria-current="page"><?php echo htmlspecialchars($bc_name); ?></span><?php } else { ?><a href="<?php echo htmlspecialchars($bc_url); ?>"><?php echo htmlspecialchars($bc_name); ?></a><?php } ?>
+   <?php $bc_i++; } ?>
+</nav>
+<?php } ?>
 
 <script>
 (function(){
