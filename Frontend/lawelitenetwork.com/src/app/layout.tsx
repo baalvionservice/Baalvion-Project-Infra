@@ -217,26 +217,18 @@ export default async function RootLayout({
         <meta name="google-adsense-account" content={ADSENSE_CLIENT} />
       </head>
       <body className="font-body antialiased selection:bg-blue-100 selection:text-blue-900 bg-background text-foreground overflow-x-hidden">
-        {/* Google Consent Mode v2 defaults + the AdSense loader, emitted as one raw HTML string.
-            Both tags are literal in the server HTML, in this order: the consent script runs first at
-            parse time and the `defer` AdSense tag runs after it, and Google's raw-HTML site check still
-            sees the tag (the google-adsense-account meta in <head> is the other verification path).
-            They are deliberately NOT React children. AdSense's loader injects its own <script> next to
-            the first script in the document, and when these two were JSX in <head> React could not match
-            that extra node on hydration: error #418 on every page and a client re-render of the whole
-            tree. dangerouslySetInnerHTML content is never reconciled, so hydration ignores it.
-            Order matters here: keep consent first, and re-check view-source after any edit. */}
+        {/* Google Consent Mode v2 defaults, emitted as a raw HTML string so it runs at parse time and is
+            not reconciled by React. The AdSense loader is not here: consent-analytics.js adds it only
+            after the visitor accepts. The google-adsense-account meta in <head> verifies the site. */}
         <div
           hidden
           suppressHydrationWarning
           dangerouslySetInnerHTML={{
             __html:
-              `<script id="consent-default">window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});</script>` +
-              `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>`,
+              `<script id="consent-default">window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});</script>`,
           }}
         />
-        {/* Structured data lives in the body, after the raw block above, so no React-owned <script>
-            sits in <head> for AdSense's injected loader to land beside (see the hydration note above). */}
+        {/* Structured data */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
@@ -272,7 +264,7 @@ export default async function RootLayout({
         <UnifiedAnalytics slug={CMS_SLUG} />
         <CookieConsentBanner />
         <MobileAnchorAd />
-        <script src="/consent-analytics.js" defer data-privacy="/privacy-policy" data-banner="off" data-private="/profile,/chat,/vault,/transactions,/billing,/notifications,/following,/saved,/studio,/my-counsel,/referral,/onboarding,/booking,/booking-details,/lawyer"></script>
+        <script src="/consent-analytics.js" defer data-ads={ADSENSE_CLIENT} data-privacy="/privacy-policy" data-banner="off" data-private="/profile,/chat,/vault,/transactions,/billing,/notifications,/following,/saved,/studio,/my-counsel,/referral,/onboarding,/booking,/booking-details,/lawyer"></script>
       </body>
     </html>
   );

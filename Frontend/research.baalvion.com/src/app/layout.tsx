@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import { AuthProvider } from '@/components/Auth';
@@ -32,6 +33,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // Render per request, so Next can put this request's CSP nonce on its scripts (see src/middleware.ts).
   await connection();
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
     <html lang="en">
       <body>
@@ -57,6 +59,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <Footer />
           </AuthProvider>
         </I18nProvider>
+        <script src="/consent-analytics.js" defer nonce={nonce} suppressHydrationWarning data-privacy="/privacy" data-private="/explore,/shorts,/long-form,/hidden,/micro-niches,/publishing-time,/channels,/protect,/workspace,/business,/plan,/tracking,/gap,/compare,/seo-check,/reports,/welcome,/waitlist,/shared,/extension,/ai,/analyzer,/thumbnails,/clips"></script>
       </body>
     </html>
   );

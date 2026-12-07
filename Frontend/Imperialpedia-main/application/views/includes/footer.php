@@ -637,6 +637,6 @@ document.addEventListener('DOMContentLoaded', function(){
    });
 });
 </script>
-<script src="<?php echo base_url('assets/js/consent-analytics.js'); ?>" defer data-privacy="<?php echo base_url('privacy-policy'); ?>" data-private="/imp-admin,/user"></script>
+<script src="<?php echo base_url('assets/js/consent-analytics.js?v=2'); ?>" defer data-ads="ca-pub-8968452296456450" data-privacy="<?php echo base_url('privacy-policy'); ?>" data-private="/imp-admin,/user"></script>
 </body>
 </html>

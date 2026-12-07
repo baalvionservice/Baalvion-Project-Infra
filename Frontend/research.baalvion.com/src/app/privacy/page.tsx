@@ -33,7 +33,7 @@ export default function Privacy() {
       </ul>
 
       <h2>2. Cookies and similar storage</h2>
-      <p>We set a sign-in cookie that is necessary for the account to work, and a preference cookie that remembers your language and currency. We do not set advertising or analytics cookies and we do not track you across other sites.</p>
+      <p>We set a sign-in cookie that is necessary for the account to work, and a preference cookie that remembers your language and currency. If you accept, we also use Google Analytics cookies to count visits to our public pages. We do not set advertising cookies.</p>
 
       <h2 id="google">3. Google sign-in and YouTube channel connection</h2>
       <h3>Sign in with Google</h3>
