@@ -32,7 +32,7 @@ const SHIPPING_DIRECTORY_HOSTS = (process.env.SHIPPING_DIRECTORY_HOSTS || 'ships
  * Root-level metadata files (icon, favicon, manifest, social images). They live at the app
  * root, not under the directory prefix, so rewriting them 404s on the directory host.
  */
-const ROOT_METADATA_FILE = /^\/(icon\.svg|favicon\.ico|manifest\.webmanifest|(opengraph|twitter)-image(\.[a-z]+)?)$/;
+const ROOT_METADATA_FILE = /^\/(icon\.svg|favicon\.ico|manifest\.webmanifest|(opengraph|twitter)-image(\.[a-z]+)?|ships-og\.png)$/;
 
 function isDirectoryHost(request: NextRequest): boolean {
   const host = (request.headers.get('host') || '').toLowerCase().split(':')[0];
