@@ -1,5 +1,7 @@
 # research.baalvion.com: Next 15 standalone image. Build context = repository root:
 #   docker build -f Frontend/research.baalvion.com/Dockerfile .
+# The public address. Pages are rendered per request, so the running image needs it as well as the build.
+ARG SITE_URL=https://research.baalvion.com
 FROM node:26.13-alpine AS base
 RUN apk add --no-cache libc6-compat && npm install -g corepack && corepack enable
 WORKDIR /app
@@ -27,6 +29,8 @@ RUN pnpm dlx turbo@2.10.4 run build --filter=research.baalvion.com
 
 FROM base AS runner
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3045 HOSTNAME=0.0.0.0
+ARG SITE_URL
+ENV SITE_URL=$SITE_URL
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
 WORKDIR /app/Frontend/research.baalvion.com
 COPY --from=installer --chown=nextjs:nodejs /app/Frontend/research.baalvion.com/.next/standalone /app
