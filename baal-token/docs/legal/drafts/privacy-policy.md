@@ -22,7 +22,7 @@ This website is informational. It describes a planned token called BAAL. BAAL do
 | The content of messages you send to founder@baalvion.com, and your email address and name as provided    | If you email us                              | To reply to you                                          | Your request / legitimate use [[LAWYER: confirm the DPDP "legitimate use" or consent basis]] |
 | Technical request data: IP address, browser and device type (user agent), pages requested, date and time | Automatically, when you load any page        | To deliver the site, keep it secure, and diagnose faults | [[LAWYER: confirm basis; legitimate use for security and operation]]                         |
 
-We do **not** use analytics tools, advertising or tracking pixels, or social-media plug-ins on this website. The website itself sets **no cookies**. [[LAWYER: confirm with the Cloudflare section below; the engineering team will confirm Cloudflare cookie behaviour before publication]]
+If you accept in the cookie banner, we use Google Analytics to count visits; it sets cookies, and nothing is loaded unless you accept. We do **not** use advertising or tracking pixels or social-media plug-ins on this website. A cookie remembers your answer to the banner. [[LAWYER: confirm with the Cloudflare section below; the engineering team will confirm Cloudflare cookie behaviour before publication]]
 
 We do not knowingly collect special categories of data, and we do not run automated decision-making or profiling.
 
@@ -77,6 +77,6 @@ Baalvion Industries Private Limited, Yeshwant Avenue Building, NX Road, Y K Naga
 
 ## Notes for counsel (not part of the policy)
 
-- Facts above come from the live site (no scripts or cookies are set by the site itself; Cloudflare may inject its own client-side code for proxied sites, which the team is switching off, so confirm the final state before approval).
+- Facts above come from the live site (the only script is the consent banner that loads Google Analytics after acceptance, added 7 December 2026; Cloudflare may inject its own client-side code for proxied sites, which the team is switching off, so confirm the final state before approval).
 - The waitlist is **closed** until a provider and this policy are approved.
 - Please state which specific statutory notices (for example the notice content and language requirements for consent under the DPDP rules) must appear verbatim.

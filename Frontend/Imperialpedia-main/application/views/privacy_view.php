@@ -11,12 +11,12 @@
 <!-- body text sections  -->
 <div class="container my-4 pivacy">
    <h1 class="text-dark">Privacy Policy</h1>
-   <p class="text-center">Last updated: October 2, 2026</p>
+   <p class="text-center">Last updated: December 7, 2026</p>
 
    <p>This page explains what personal information Imperialpedia collects when you use <a href="<?php echo base_url()?>">imperialpedia.com</a>, why we collect it, and what you can ask us to do with it. We have tried to describe what the site actually does, not what a typical website might do. If something here is unclear, email us at <a href="mailto:advimperialpedia@gmail.com">advimperialpedia@gmail.com</a>.</p>
 
    <h3>Reading the site</h3>
-   <p>You can read every article without creating an account or giving us any information. Like any web server, ours records basic technical details of each visit in its logs: your IP address, the browser and device you use, the page you asked for, and the time. We use these logs to keep the site running and to spot errors or abuse. We do not currently run an analytics service such as Google Analytics on the site.</p>
+   <p>You can read every article without creating an account or giving us any information. Like any web server, ours records basic technical details of each visit in its logs: your IP address, the browser and device you use, the page you asked for, and the time. We use these logs to keep the site running and to spot errors or abuse. If you accept in the cookie banner, we use Google Analytics to count visits and see which pages are useful. Google sets cookies and receives details such as the page address, your browser and device type and your approximate location. Nothing is loaded unless you accept.</p>
 
    <h3>What we collect when you take an action</h3>
    <p><strong>Comments.</strong> If you comment on an article we ask for a name, an optional email address and your comment. The name and comment are shown publicly on the page. Your email address is not shown. Please do not put anything in a comment that you do not want strangers to read.</p>
@@ -27,11 +27,11 @@
    <p><strong>Emails and phone calls to us.</strong> If you write to or call us, we keep the message and your contact details for as long as we need them to reply and follow up.</p>
 
    <h3>Cookies</h3>
-   <p>We use two kinds of cookies ourselves. A session cookie remembers you between pages (for example, that you are signed in or that a message has been shown), and a security cookie protects our forms from forged submissions. Neither is used to track you across other websites.</p>
+   <p>We use two kinds of cookies that the site needs to work. A session cookie remembers you between pages (for example, that you are signed in or that a message has been shown), and a security cookie protects our forms from forged submissions. Neither is used to track you across other websites. Another cookie remembers your answer to the cookie banner for 180 days. Analytics and advertising cookies are set only if you accept.</p>
    <p>You can block or delete cookies in your browser settings. If you do, sign-in and some forms may stop working.</p>
 
    <h3>Advertising and Google AdSense</h3>
-   <p>We have applied to Google AdSense so that we can show advertising and cover the cost of running the site. Ads are not being shown yet. The AdSense code is already on our pages, so your browser may contact Google&rsquo;s servers when you load a page.</p>
+   <p>We have applied to Google AdSense so that we can show advertising and cover the cost of running the site. Ads are not being shown yet. The AdSense code loads only if you accept in the cookie banner.</p>
    <p>When ads do start appearing, Google and its advertising partners may use cookies or similar technologies to show ads, including ads based on your earlier visits to this and other websites, and to measure how ads perform. We do not control those cookies and we do not receive your personal information from them. You can read how Google uses data at <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">policies.google.com/technologies/ads</a>, and you can turn off personalised ads in <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ad Settings</a> or at <a href="https://www.aboutads.info" target="_blank" rel="noopener">aboutads.info</a>. We will update this page when advertising goes live.</p>
 
    <h3>Other services we load</h3>

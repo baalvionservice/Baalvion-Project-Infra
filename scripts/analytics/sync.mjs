@@ -16,7 +16,10 @@ const apps = [
 ];
 
 // Apps that do not serve from a public folder.
-const others = ['Frontend/Imperialpedia-main/assets/js/consent-analytics.js'];
+const others = [
+  'Frontend/Imperialpedia-main/assets/js/consent-analytics.js',
+  'baal-token/website/consent-analytics.js',
+];
 
 const check = process.argv.includes('--check');
 let stale = 0;

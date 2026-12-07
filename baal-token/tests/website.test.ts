@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { parseAllocationDocument } from '../token/src/allocation.ts';
 import { buildSite } from '../website/src/site.ts';
-import { NAV, esc, placeholder } from '../website/src/render.ts';
+import { ANALYTICS_TAG, NAV, esc, placeholder } from '../website/src/render.ts';
 import {
   BASE_SITE,
   CIN,
@@ -101,8 +101,9 @@ describe('website skeleton', () => {
     }
   });
 
-  it('has no scripts, forms, buttons, wallet connection or buy/sale calls to action', () => {
-    for (const [file, html] of pageFiles) {
+  it('has no scripts except consented analytics, and no forms, buttons, wallet connection or buy/sale calls to action', () => {
+    for (const [file, raw] of pageFiles) {
+      const html = raw.replace(ANALYTICS_TAG, '');
       assert.ok(
         !/<script|<form|<button|<input|onclick=/i.test(html),
         `${file}: interactive element`,
@@ -275,7 +276,7 @@ describe('website skeleton', () => {
         html,
         /never asks for payment, a deposit, a wallet address, a seed phrase or a private key/,
       );
-      assert.ok(!/<form|<input|<script/i.test(html));
+      assert.ok(!/<form|<input|<script/i.test(html.replace(ANALYTICS_TAG, '')));
     }
     for (const [file, html] of byFile) {
       const external = (html.match(/href="https?:[^"]*"/g) ?? []).filter(
@@ -313,6 +314,7 @@ describe('website skeleton', () => {
     const targets = new Set([
       '/styles.css',
       '/logo.svg',
+      '/consent-analytics.js',
       ...[...byFile.keys()].map((f) => '/' + f.replace(/index\.html$/, '')),
     ]);
     for (const [file, html] of withWaitlist) {
@@ -330,7 +332,7 @@ describe('website skeleton', () => {
         const want =
           href === '/'
             ? '/'
-            : href.endsWith('.css') || href.endsWith('.svg')
+            : href.endsWith('.css') || href.endsWith('.svg') || href.endsWith('.js')
               ? href
               : href.replace(/\/?$/, '/');
         assert.ok(
@@ -421,7 +423,10 @@ describe('website skeleton', () => {
 
   it('works without inline styles or scripts so the strict CSP holds', () => {
     for (const [file, html] of pageFiles) {
-      assert.ok(!/\sstyle=|<style|<script|javascript:/i.test(html), file);
+      assert.ok(
+        !/\sstyle=|<style|<script|javascript:/i.test(html.replace(ANALYTICS_TAG, '')),
+        file,
+      );
     }
   });
 

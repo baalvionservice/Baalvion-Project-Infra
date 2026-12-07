@@ -19,7 +19,7 @@ export default function CookiePolicyPage() {
           <div className="container px-4 md:px-8 max-w-4xl mx-auto">
             <p className="text-xs font-bold uppercase tracking-widest opacity-80">Legal &amp; Compliance</p>
             <h1 className="mt-3 text-4xl md:text-5xl font-headline font-bold tracking-tight">Cookie Policy</h1>
-            <p className="mt-4 text-sm font-medium uppercase tracking-widest opacity-90">Effective Date: June 12, 2026</p>
+            <p className="mt-4 text-sm font-medium uppercase tracking-widest opacity-90">Effective Date: December 7, 2026</p>
           </div>
         </section>
 
@@ -68,7 +68,7 @@ export default function CookiePolicyPage() {
                     <tr>
                       <td className="px-4 py-3 font-semibold text-slate-800">Analytics / Performance</td>
                       <td className="px-4 py-3">Help us understand how the Platform is used so we can improve it. Set only with your consent.</td>
-                      <td className="px-4 py-3">Aggregated usage and page-view metrics</td>
+                      <td className="px-4 py-3">Google Analytics (_ga, _ga_*): aggregated usage and page-view metrics</td>
                       <td className="px-4 py-3">Up to 24 months</td>
                     </tr>
                   </tbody>

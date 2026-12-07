@@ -97,7 +97,7 @@ Venue (Raydium, Orca or Meteora), pair (BAAL/SOL or BAAL/USDC), amount, opening 
 | Email provider for founder@baalvion.com   | Delivers email                             | Message content                 | [[LAWYER/ENGINEERING: confirm provider]]             |
 | Auditor, signers, market maker, exchanges | Future                                     | Various                         | None engaged                                         |
 
-The website sets no cookies, runs no analytics or advertising, does not connect to wallets, and takes no payments or data other than emails sent voluntarily.
+The website runs Google Analytics only after the visitor accepts (added 7 December 2026), shows no advertising, does not connect to wallets, and takes no payments or data other than emails sent voluntarily.
 
 ## 9. The website
 

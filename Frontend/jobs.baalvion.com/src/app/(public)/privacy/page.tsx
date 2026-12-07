@@ -180,6 +180,7 @@ export default function PrivacyPolicyPage() {
                 "Analytics Cookies: Help us understand how users interact with our Platform, allowing us to improve it.",
                 "Preference Cookies: Remember your settings and preferences to enhance your user experience.",
             ]} />
+             <p className="text-muted-foreground">If you accept in the cookie banner, we use Google Analytics to count visits to our public pages and see which pages are useful. Google sets cookies and receives details such as the page address, your browser and device type and your approximate location. We have turned off Google signals and advertising personalisation. Nothing is loaded unless you accept. To change your answer, delete this site&apos;s cookies and stored data in your browser, and the banner will ask again.</p>
              <p className="text-muted-foreground">Most browsers allow you to control cookies through their settings preferences. However, if you limit the ability of websites to set cookies, you may worsen your overall user experience.</p>
         </Section>
 

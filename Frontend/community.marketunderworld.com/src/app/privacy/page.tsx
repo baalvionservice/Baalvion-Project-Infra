@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#39FF14]">Legal</p>
         <h1 className="mt-3 text-4xl font-bold uppercase tracking-tight font-display">Privacy Policy</h1>
         <p className="mt-3 text-sm text-[#9CA3AF]">What the Market Underworld Community collects, why, who sees it, and the rights you have over it.</p>
-        <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.3em] text-[#6B7280]">Last updated: October 4, 2026</p>
+        <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.3em] text-[#6B7280]">Last updated: December 7, 2026</p>
         <div className="mt-12 space-y-10">
           <section className="space-y-3">
             <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-white border-b border-[#1F232B] pb-2">1. Who is responsible</h2>
@@ -59,7 +59,7 @@ export default function PrivacyPage() {
           </section>
           <section className="space-y-3">
             <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-white border-b border-[#1F232B] pb-2">8. Cookies</h2>
-            <p className="text-sm text-[#9CA3AF] leading-relaxed">We use cookies that are needed to keep you signed in and to keep the cart working. Where we use analytics cookies, they measure traffic in aggregate.</p>
+            <p className="text-sm text-[#9CA3AF] leading-relaxed">We use cookies that are needed to keep you signed in and to keep the cart working. If you accept in the cookie banner, we use Google Analytics to count visits to our public pages and see which pages are useful. Google sets cookies and receives details such as the page address, your browser and device type and your approximate location. We have turned off Google signals and advertising personalisation. Nothing is loaded unless you accept. To change your answer, delete this site&apos;s cookies and stored data in your browser, and the banner will ask again.</p>
           </section>
           <section className="space-y-3">
             <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-white border-b border-[#1F232B] pb-2">9. Security</h2>

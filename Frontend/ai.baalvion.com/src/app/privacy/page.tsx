@@ -6,7 +6,7 @@ export const metadata = pageMeta('Privacy Policy', 'How Baalvion AI collects, us
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="30 November 2026">
+    <LegalPage title="Privacy Policy" updated="7 December 2026">
       <p>This policy explains what {SITE.legalName} (&ldquo;we&rdquo;) collects when you use Baalvion AI at ai.baalvion.com, why, and the choices you have.</p>
       <h2>What we collect</h2>
       <ul>
@@ -27,6 +27,8 @@ export default function PrivacyPage() {
         <li>To process payments and meet our accounting and tax obligations.</li>
         <li>To detect and prevent fraud, abuse and content that breaks our Terms.</li>
       </ul>
+      <h2>Analytics</h2>
+      <p>If you accept in the cookie banner, we use Google Analytics to count visits to our public pages and see which pages are useful. Google sets cookies and receives details such as the page address, your browser and device type and your approximate location. We have turned off Google signals and advertising personalisation. Nothing is loaded unless you accept. To change your answer, delete this site&apos;s cookies and stored data in your browser, and the banner will ask again.</p>
       <h2>Sharing</h2>
       <p>We share data only with the processors needed to run the service (model providers, payment processing, storage and email delivery), or where the law requires it. We do not sell personal data.</p>
       <h2>Retention and deletion</h2>

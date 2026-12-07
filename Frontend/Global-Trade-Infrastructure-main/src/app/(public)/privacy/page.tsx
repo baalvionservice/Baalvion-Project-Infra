@@ -1,7 +1,7 @@
 import { Separator } from "@/components/ui/separator";
 
 export default function PrivacyPolicyPage() {
-  const lastUpdated = "October 4, 2026";
+  const lastUpdated = "December 7, 2026";
 
   return (
     <div className="bg-background text-foreground">
@@ -66,12 +66,17 @@ export default function PrivacyPolicyPage() {
               As we are a data processor for your Institutional Data, your institution's administrator is responsible for managing user accounts and data. Authorized users should contact their institutional administrator to exercise any data rights (e.g., access, correction, deletion).
             </p>
 
-            <h2 className="text-2xl font-medium text-foreground tracking-tight border-b pb-2 pt-4">7. Changes to This Privacy Policy</h2>
+            <h2 className="text-2xl font-medium text-foreground tracking-tight border-b pb-2 pt-4">7. Analytics</h2>
+            <p className="text-muted-foreground leading-relaxed">
+              If you accept in the cookie banner, we use Google Analytics to count visits to our public pages and see which pages are useful. Google sets cookies and receives details such as the page address, your browser and device type and your approximate location. We have turned off Google signals and advertising personalisation. Nothing is loaded unless you accept. To change your answer, delete this site&apos;s cookies and stored data in your browser, and the banner will ask again.
+            </p>
+
+            <h2 className="text-2xl font-medium text-foreground tracking-tight border-b pb-2 pt-4">8. Changes to This Privacy Policy</h2>
             <p className="text-muted-foreground leading-relaxed">
               We may update this Privacy Policy from time to time to reflect changes in our practices or for other operational, legal, or regulatory reasons. We will provide notice of material changes through the Platform's institutional communication channels.
             </p>
 
-            <h2 className="text-2xl font-medium text-foreground tracking-tight border-b pb-2 pt-4">8. Contact Information</h2>
+            <h2 className="text-2xl font-medium text-foreground tracking-tight border-b pb-2 pt-4">9. Contact Information</h2>
             <p className="text-muted-foreground leading-relaxed">
               For any questions or concerns about our privacy practices, please contact our Platform Governance team at <a href="mailto:governance@baalvion.com" className="text-primary hover:underline">governance@baalvion.com</a>.
             </p>
