@@ -8,7 +8,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { ClubPhoto } from "@/components/clubs/club-photo";
 import { ShareButton } from "@/components/clubs/share-button";
-import { SITE, faqJsonLd, slugOf, typeWord, venueJsonLd } from "@/lib/clubs-seo";
+import { SITE, breadcrumbJsonLd, faqJsonLd, slugOf, typeWord, venueJsonLd } from "@/lib/clubs-seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -48,15 +48,24 @@ export default async function VenuePage({ params }: { params: Promise<{ id: stri
   const all = await getClubs();
   const nearby = all.filter((c) => c.id !== club.id && c.city === club.city && (club.suburb ? c.suburb === club.suburb : true)).slice(0, 6);
 
+  // The same steps as the trail shown on the page.
+  const crumbs = breadcrumbJsonLd([
+    { name: "Home", path: "" },
+    { name: club.city, path: `/clubs/city/${slugOf(club.city)}` },
+    ...(club.suburb ? [{ name: club.suburb, path: `/clubs/city/${slugOf(club.city)}/${slugOf(club.suburb)}` }] : []),
+    { name: club.name, path: `/clubs/venue/${club.id}` },
+  ]);
+
   return (
     <main className="min-h-screen flex flex-col bg-white">
       <Navbar />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(venueJsonLd(club)) }} />
       {faqJsonLd(club) && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(club)) }} />}
 
       <div className="flex-grow pt-28 pb-24">
         <div className="max-w-6xl mx-auto px-5 sm:px-8">
-          <nav className="flex flex-wrap text-sm text-gray-500 font-medium mb-8 gap-y-1">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap text-sm text-gray-500 font-medium mb-8 gap-y-1">
             <Link href="/" className="hover:text-[#ed6c2a]">Home</Link><span className="mx-2">/</span>
             <Link href={`/clubs/city/${slugOf(club.city)}`} className="hover:text-[#ed6c2a]">{club.city}</Link>
             {club.suburb && (<><span className="mx-2">/</span><Link href={`/clubs/city/${slugOf(club.city)}/${slugOf(club.suburb)}`} className="hover:text-[#ed6c2a]">{club.suburb}</Link></>)}
