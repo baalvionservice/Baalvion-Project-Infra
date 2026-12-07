@@ -164,6 +164,19 @@ async function resolveProvider(requested) {
 
 const isConfigured = async () => (await configuredProviders()).length > 0;
 
+// Where a gateway, or the buyer's browser, is sent after checkout. A setting that is not a plain
+// web address (such as an unfilled template value) is ignored in favour of the live default.
+const SITE_URL = 'https://newaiskillsteam.baalvion.com';
+const API_URL = 'https://api.baalvion.com/api/v1/ecosystem/ctm/api/v1/payments';
+const webUrl = (value, fallback) => (/^https?:\/\/\S+$/i.test(value || '') ? value : fallback);
+const returnUrls = () => ({
+    success: webUrl(process.env.PAYMENT_SUCCESS_URL, `${SITE_URL}/company/billing?paid=1`),
+    cancel: webUrl(process.env.PAYMENT_CANCEL_URL, `${SITE_URL}/company/billing?canceled=1`),
+    // CTM_ names only: this process shares its environment with services that have their own.
+    payuReturn: webUrl(process.env.CTM_PAYU_RETURN_URL, `${API_URL}/return/payu`),
+    cashfreeNotify: webUrl(process.env.CTM_CASHFREE_NOTIFY_URL, `${API_URL}/webhook`),
+});
+
 // Create a checkout/order (amount in major units). Returns { provider, ref, checkoutUrl, status,
 // clientParams, raw }. clientParams is the PUBLIC, no-secret payload the browser needs.
 async function createCheckout({ provider: requested, amount, currency = 'USD', companyId, planName, invoiceId, successUrl, cancelUrl, customerEmail }) {
@@ -213,9 +226,9 @@ async function createCheckout({ provider: requested, amount, currency = 'USD', c
         const txnid = `txn_${crypto.randomBytes(12).toString('hex')}`.slice(0, 25); // unique, ≤25 chars
         const productinfo = String(planName || 'CTM Plan');
         const firstname = (customerEmail ? customerEmail.split('@')[0] : 'customer').slice(0, 60) || 'customer';
-        const email = customerEmail || 'billing@controlthemarket.com';
+        const email = customerEmail || 'support@baalvion.com';
         const hash = payuRequestHash({ key: cfg.merchantKey, txnid, amount: amountStr, productinfo, firstname, email, salt: cfg.merchantSalt });
-        const ret = process.env.PAYU_RETURN_URL || 'https://controlthemarket.com/api/v1/payments/return/payu';
+        const ret = returnUrls().payuReturn;
         return {
             provider, ref: txnid, checkoutUrl: null, status: 'pending',
             clientParams: {
@@ -235,17 +248,19 @@ async function createCheckout({ provider: requested, amount, currency = 'USD', c
         const base = safeProviderBase(cfg.baseUrl, CASHFREE_BASES, cfg.mode === 'test' ? 'https://sandbox.cashfree.com' : 'https://api.cashfree.com');
         const cfOrderId = `cfo_${crypto.randomBytes(12).toString('hex')}`;
         const amountMajor = Number((amountMinor / 100).toFixed(2));
-        const notifyUrl = process.env.CASHFREE_NOTIFY_URL || 'https://controlthemarket.com/api/v1/payments/webhook';
+        const notifyUrl = returnUrls().cashfreeNotify;
+        // Cashfree sends the buyer back here whether or not they paid, so the page must not say "received".
+        const returnUrl = successUrl && successUrl.replace('paid=1', 'returned=1');
         const reqBody = {
             order_id: cfOrderId,
             order_amount: amountMajor,
             order_currency: currency,
             customer_details: {
                 customer_id: `cust_${crypto.createHash('sha256').update(String(companyId || cfOrderId)).digest('hex').slice(0, 24)}`,
-                customer_email: customerEmail || 'billing@controlthemarket.com',
+                customer_email: customerEmail || 'support@baalvion.com',
                 customer_phone: process.env.CASHFREE_DEFAULT_PHONE || '9999999999',
             },
-            order_meta: { return_url: successUrl, notify_url: notifyUrl },
+            order_meta: { return_url: returnUrl, notify_url: notifyUrl },
             order_tags: { companyId: String(companyId || ''), invoiceId: String(invoiceId || '') },
         };
         const res = await fetch(`${base}/pg/orders`, {
@@ -395,6 +410,7 @@ async function healthCheck() {
 }
 
 module.exports = {
+    returnUrls,
     configuredProviders, resolveProvider, isConfigured, createCheckout, verifyWebhook,
     verifyPayuReturn, parsePayuReturn, resolveConfig, resolveWebhookSecret, healthCheck,
     // exported for unit tests of the signing/verification primitives

@@ -61,6 +61,9 @@ export function BillingDashboard({ initialInvoices }: { initialInvoices: Invoice
         if (searchParams.get('paid')) {
             toast({ title: 'Payment received', description: 'Your subscription is being activated — this can take a few moments to reflect.' });
             router.replace('/company/billing');
+        } else if (searchParams.get('returned')) {
+            toast({ title: 'Back from checkout', description: 'Your plan changes once the payment is confirmed. If you did not pay, nothing was charged.' });
+            router.replace('/company/billing');
         } else if (searchParams.get('canceled')) {
             toast({ variant: 'destructive', title: 'Checkout canceled', description: 'No payment was taken.' });
             router.replace('/company/billing');

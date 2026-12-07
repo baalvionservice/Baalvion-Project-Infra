@@ -7,16 +7,16 @@ const isDev = process.env.NODE_ENV !== 'production';
 
 const cspHeader = `
   default-src 'self';
-  script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://checkout.razorpay.com https://js.stripe.com https://www.googletagmanager.com;
+  script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://checkout.razorpay.com https://js.stripe.com https://sdk.cashfree.com https://www.googletagmanager.com;
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
   img-src 'self' data: https: blob:;
   font-src 'self' https://fonts.gstatic.com data:;
   connect-src 'self' https:${isDev ? ' http://localhost:* ws://localhost:* ws://127.0.0.1:*' : ''};
-  frame-src https://api.razorpay.com https://checkout.razorpay.com https://*.razorpay.com https://js.stripe.com https://hooks.stripe.com;
+  frame-src https://api.razorpay.com https://checkout.razorpay.com https://*.razorpay.com https://js.stripe.com https://hooks.stripe.com https://*.cashfree.com;
   frame-ancestors 'none';
   base-uri 'self';
   object-src 'none';
-  form-action 'self';
+  form-action 'self' https://*.payu.in https://*.payu.com https://*.cashfree.com;
 `.replace(/\s{2,}/g, ' ').trim();
 
 const nextConfig: NextConfig = {
