@@ -14,8 +14,9 @@ export const PROVIDER_LABELS: Record<CheckoutProvider, string> = {
   payu: 'PayU · Cards / UPI / Wallets',
 };
 
-const ALL: CheckoutProvider[] = ['stripe', 'razorpay', 'cashfree', 'payu'];
-const isProvider = (p: string): p is CheckoutProvider => (ALL as string[]).includes(p);
+// PayU takes rupee payments only and the plans are priced in US dollars, so it is not offered.
+const ALL: CheckoutProvider[] = ['stripe', 'razorpay', 'cashfree'];
+const isProvider = (p: string): p is CheckoutProvider => p in PROVIDER_LABELS;
 
 export type ConfiguredProviders = {
   providers: CheckoutProvider[];       // gateways to render (configured; falls back to ALL if unknown)
