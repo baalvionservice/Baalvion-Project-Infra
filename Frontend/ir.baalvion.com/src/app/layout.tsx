@@ -181,6 +181,7 @@ export default function RootLayout({
         <Footer />
         <Toaster />
         <Analytics />
+        <script src="/consent-analytics.js" defer data-privacy="https://baalvion.com/legal/privacy" data-private="/private"></script>
       </body>
     </html>
   );

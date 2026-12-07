@@ -5,10 +5,8 @@ import type { NextConfig } from 'next';
 // 'unsafe-eval'/ws breaks the client bundle in dev (nothing hydrates). Relax in dev only; prod stays strict.
 const isDev = process.env.NODE_ENV !== 'production';
 
-// Google Analytics hosts are allowed only in a build that has an analytics ID.
-const analytics = Boolean(process.env.NEXT_PUBLIC_GA_ID);
-const gaScript = analytics ? ' https://www.googletagmanager.com' : '';
-const gaConnect = analytics ? ' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com' : '';
+const gaScript = ' https://www.googletagmanager.com';
+const gaConnect = ' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com';
 
 const securityHeaders = [
   { key: 'X-DNS-Prefetch-Control', value: 'on' },

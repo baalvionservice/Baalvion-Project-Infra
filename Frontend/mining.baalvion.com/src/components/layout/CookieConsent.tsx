@@ -7,6 +7,12 @@ import { ShieldCheck, X, SlidersHorizontal } from "lucide-react";
 
 const CONSENT_KEY = "cookie-consent";
 
+declare global {
+  interface Window {
+    baalvionConsent?: { set: (accepted: boolean) => void };
+  }
+}
+
 type ConsentCategories = {
   necessary: true; // always on — cannot be disabled
   functional: boolean;
@@ -27,6 +33,7 @@ export function CookieConsent() {
     try {
       const consent = localStorage.getItem(CONSENT_KEY);
       if (!consent) setIsVisible(true);
+      else window.baalvionConsent?.set(JSON.parse(consent).analytics === true);
     } catch {
       // localStorage unavailable (private mode / SSR mismatch) — show the banner.
       setIsVisible(true);
@@ -40,6 +47,7 @@ export function CookieConsent() {
     } catch {
       // Best-effort: if storage fails we simply dismiss for this session.
     }
+    window.baalvionConsent?.set(categories.analytics);
     setIsVisible(false);
   };
 

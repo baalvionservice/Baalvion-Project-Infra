@@ -6,7 +6,6 @@ import { Source_Serif_4, Figtree } from "next/font/google";
 import localFont from "next/font/local";
 import { cn } from "@/lib/utils";
 import RootLayoutClient from "@/components/common/RootLayoutClient";
-import { Analytics } from "@/components/common/Analytics";
 import UnifiedAnalytics from "@/components/common/UnifiedAnalytics";
 import {
   GoogleTagManagerScript,
@@ -285,9 +284,9 @@ export default async function RootLayout({
           {children}
         </RootLayoutClient>
 
-        <Analytics />
 
         <UnifiedAnalytics slug={CMS_SLUG} />
+        <script src="/consent-analytics.js" defer data-privacy="/privacy-policy" data-banner="off" data-private="/private,/creator/dashboard,/editor,/writer"></script>
       </body>
     </html>
   );

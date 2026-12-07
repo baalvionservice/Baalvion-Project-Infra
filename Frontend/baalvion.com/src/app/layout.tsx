@@ -3,7 +3,6 @@ import { SITE, EXTERNAL, NETWORK, CONTACT } from '@/lib/content';
 import { fraunces, interTight, plexMono } from './fonts';
 import { Substrate } from '@/components/structure/substrate';
 import { INCORPORATED_ON, LEGAL_ENTITY_NAME } from '@baalvion/company';
-import { GoogleAnalytics } from '@/components/google-analytics';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -75,7 +74,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${fraunces.variable} ${interTight.variable} ${plexMono.variable}`}
     >
       <head>
-        <GoogleAnalytics />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
@@ -97,6 +95,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <Substrate />
         {children}
+        <script src="/consent-analytics.js" defer data-privacy="/legal/privacy"></script>
       </body>
     </html>
   );

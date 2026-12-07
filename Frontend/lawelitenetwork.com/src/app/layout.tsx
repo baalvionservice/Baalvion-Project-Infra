@@ -11,7 +11,6 @@ import NotificationToastListener from '@/components/notifications/NotificationTo
 import ImpersonationBanner from '@/components/admin/ImpersonationBanner';
 import { ADSENSE_CLIENT } from '@/lib/adsense';
 import UnifiedAnalytics from '@/components/UnifiedAnalytics';
-import { GoogleAnalytics } from '@/components/GoogleAnalytics';
 import { CookieConsentBanner } from '@/components/CookieConsentBanner';
 import { MobileAnchorAd } from '@/components/ads/MobileAnchorAd';
 import { cn } from '@/lib/utils';
@@ -214,7 +213,6 @@ export default async function RootLayout({
             on top of download time. */}
         <link rel="preconnect" href="https://api.baalvion.com" />
         <link rel="preconnect" href="https://firebasestorage.googleapis.com" crossOrigin="anonymous" />
-        <GoogleAnalytics />
         <meta name="theme-color" content="#1e3a5f" />
         <meta name="google-adsense-account" content={ADSENSE_CLIENT} />
       </head>
@@ -274,6 +272,7 @@ export default async function RootLayout({
         <UnifiedAnalytics slug={CMS_SLUG} />
         <CookieConsentBanner />
         <MobileAnchorAd />
+        <script src="/consent-analytics.js" defer data-privacy="/privacy-policy" data-banner="off" data-private="/profile,/chat,/vault,/transactions,/billing,/notifications,/following,/saved,/studio,/my-counsel,/referral,/onboarding,/booking,/booking-details,/lawyer"></script>
       </body>
     </html>
   );

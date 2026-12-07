@@ -113,6 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </p>
           </div>
         </footer>
+        <script src="/consent-analytics.js" defer data-privacy="https://baalvion.com/legal/privacy"></script>
       </body>
     </html>
   );

@@ -96,6 +96,7 @@ export default function RootLayout({
       </head>
       <body className='font-sans antialiased'>
         <AppProvider>{children}</AppProvider>
+        <script src="/consent-analytics.js" defer data-privacy="/privacy" data-private="/my-account,/apply,/careers/application,/contractor,/applications,/candidates,/users,/team,/roles,/settings,/reports,/offers,/interviews,/banking,/withdrawals,/documents,/audit-logs"></script>
       </body>
     </html>
   );

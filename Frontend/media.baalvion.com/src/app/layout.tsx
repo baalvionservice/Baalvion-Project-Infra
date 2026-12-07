@@ -4,7 +4,6 @@ import './globals.css';
 import { generateMetadata, SITE_URL } from '@/lib/seo';
 import { COMPANY } from '@/lib/media/company';
 import { JsonLd } from '@/components/media/JsonLd';
-import { Analytics } from '@/components/media/Analytics';
 
 import ClientLayout from '@/components/ClientLayout';
 
@@ -62,7 +61,7 @@ export default function RootLayout({
         <ClientLayout>
           {children}
         </ClientLayout>
-        <Analytics />
+        <script src="/consent-analytics.js" defer data-privacy="/legal/privacy" data-private="/studio,/brand-hub,/help-desk,/my-data,/onboarding"></script>
       </body>
     </html>
   );

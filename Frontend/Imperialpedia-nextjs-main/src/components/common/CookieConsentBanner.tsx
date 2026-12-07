@@ -5,6 +5,12 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { getStoredConsent, setConsent, hasGlobalPrivacyControl } from "@/lib/consent";
 
+declare global {
+  interface Window {
+    baalvionConsent?: { set: (accepted: boolean) => void };
+  }
+}
+
 // Gates GA/AdSense cookies behind an explicit choice (Google Consent Mode v2 --
 // see Analytics.tsx's 'consent: default' call, which denies everything until this
 // banner updates it). Required by Google's EU User Consent Policy for any AdSense
@@ -17,6 +23,7 @@ export function CookieConsentBanner() {
     const stored = getStoredConsent();
     if (stored === "accepted") {
       setConsent(true); // re-affirm granted state to gtag on this load
+      window.baalvionConsent?.set(true);
       return;
     }
     if (stored === "declined") return;
@@ -26,6 +33,7 @@ export function CookieConsentBanner() {
     // of waiting for a banner interaction, and skip showing the banner at all.
     if (hasGlobalPrivacyControl()) {
       setConsent(false);
+      window.baalvionConsent?.set(false);
       return;
     }
 
@@ -34,6 +42,7 @@ export function CookieConsentBanner() {
 
   const decide = (accepted: boolean) => {
     setConsent(accepted);
+    window.baalvionConsent?.set(accepted);
     setVisible(false);
   };
 

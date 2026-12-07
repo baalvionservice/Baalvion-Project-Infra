@@ -8,7 +8,7 @@ export interface LegalPage {
 
 const operator = `Baalvion Media is operated by ${COMPANY.name} (CIN ${COMPANY.cin}), ${COMPANY.address}.`;
 const reach = `Write to ${COMPANY.email} or use the contact page.`;
-const analytics = Boolean(process.env.NEXT_PUBLIC_GA_ID);
+const analytics: boolean = true;
 
 export const LEGAL_PAGES: LegalPage[] = [
   {
@@ -69,7 +69,7 @@ export const LEGAL_PAGES: LegalPage[] = [
         'A setup cookie (baalvion_onboarded) remembers whether you finished account setup, for seven days.',
       ]],
       ['Advertising and tracking', analytics
-        ? ['We set no advertising cookies. Google Analytics cookies are set only if you choose “Allow”. Your choice is remembered in your browser; clear this site’s data to be asked again.']
+        ? ['We set no advertising cookies. Google Analytics cookies are set only if you choose “Accept”. Your choice is remembered for six months; clear this site’s cookies to be asked again.']
         : ['These public pages set no advertising or analytics cookies. This policy will change before any are added.']],
       ['Control', ['You can delete or block cookies in your browser. Signing in will not work without the sign-in cookie.']],
     ],

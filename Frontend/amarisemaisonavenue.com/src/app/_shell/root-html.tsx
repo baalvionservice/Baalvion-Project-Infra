@@ -3,7 +3,6 @@ import { Inter, Newsreader, Noto_Naskh_Arabic } from "next/font/google";
 import "../globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import UnifiedAnalytics from "@/components/UnifiedAnalytics";
-import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { AppProvider } from "@/lib/store";
 import { MaisonPopup } from "@/components/layout/MaisonPopup";
 import type { WelcomeOfferContent } from "@/lib/cms";
@@ -131,7 +130,6 @@ export function RootHtml({
       className={`${inter.variable} ${newsreader.variable} ${naskh.variable} light scroll-smooth`}
     >
       <head>
-        <GoogleAnalytics />
         <link rel="preconnect" href="https://picsum.photos" />
         {/* Organization + WebSite knowledge-graph entities (server-rendered, static). */}
         <script
@@ -204,6 +202,7 @@ export function RootHtml({
         <MaisonPopup initialOffer={welcomeOffer} />
         <Toaster />
         <UnifiedAnalytics slug={process.env.NEXT_PUBLIC_CMS_WEBSITE_SLUG || "amarise-maison-avenue"} />
+        <script src="/consent-analytics.js" defer data-privacy="/us/privacy-policy" data-private="/cart,/inquiry,/private-order"></script>
       </body>
     </html>
   );

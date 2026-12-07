@@ -4,7 +4,6 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { CookieConsent } from "@/components/layout/CookieConsent";
 import { Inter } from 'next/font/google';
-import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 
 const inter = Inter({
   subsets: ['latin'],
@@ -142,10 +141,10 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
         />
-        <GoogleAnalytics />
         {children}
         <CookieConsent />
         <Toaster />
+        <script src="/consent-analytics.js" defer data-privacy="/privacy" data-banner="off" data-private="/admin-demo-access"></script>
       </body>
     </html>
   );
