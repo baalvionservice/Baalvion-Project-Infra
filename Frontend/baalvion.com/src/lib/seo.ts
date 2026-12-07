@@ -32,9 +32,12 @@ export function pageMetadata({ title, description, path, noindex }: PageMetadata
       title,
       description,
       locale: 'en_US',
+      // Restating openGraph drops the file-based card, so name it here.
+      images: ['/opengraph-image'],
     },
     twitter: {
       card: 'summary_large_image',
+      images: ['/opengraph-image'],
       title,
       description,
     },
