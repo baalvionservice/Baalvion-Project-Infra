@@ -70,6 +70,11 @@ h3 {
     @apply bg-ground/50;
   }
 
+  .net {
+    background-image: linear-gradient(rgb(var(--line) / 0.35) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--line) / 0.35) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
   .link {
     @apply font-medium text-accent underline decoration-gold/50 underline-offset-4 hover:decoration-accent;
   }

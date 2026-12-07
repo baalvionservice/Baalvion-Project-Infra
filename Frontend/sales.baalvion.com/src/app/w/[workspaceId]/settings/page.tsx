@@ -114,6 +114,50 @@ function Invitations() {
   );
 }
 
+const roleGuide = (property: boolean) => [
+  { role: 'Owner', can: 'Everything: invite and remove people, change roles and calling hours, and everything a manager can do.', cannot: 'Nothing is held back.' },
+  { role: 'Manager', can: `${property ? 'Homes and prices, approvals, ' : ''}campaigns, lead sources, imports, bookings and reports, as well as everything sales staff can do.`, cannot: 'Invite people, change roles or change calling hours.' },
+  { role: 'Sales', can: `Buyers and leads, calls, notes, handovers, ${property ? 'site visits, holds, ' : 'appointments, '}messages and the daily report.`, cannot: `${property ? 'Prices and approvals, ' : ''}campaigns, lead sources, imports or settings.` },
+];
+
+function SignInLink() {
+  const { workspace } = useWorkspace();
+  const [copied, setCopied] = useState(false);
+  const link = `${window.location.origin}/login?b=${workspace.id}`;
+  const copy = () => {
+    if (!navigator.clipboard) return;
+    void navigator.clipboard.writeText(link).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    }, () => setCopied(false));
+  };
+  return (
+    <Panel title="Your team’s sign-in link" note={`Opens a sign-in page with the name ${workspace.name}. Anyone still needs their own account and an invitation.`}>
+      <div className="flex flex-wrap gap-2 p-4">
+        <input readOnly aria-label="Sign-in link" value={link} onFocus={(e) => e.target.select()} className="control min-w-0 flex-1 font-mono text-[13px]" />
+        <Button onClick={copy}>{copied ? 'Copied' : 'Copy'}</Button>
+      </div>
+    </Panel>
+  );
+}
+
+function RoleGuide() {
+  const { workspace } = useWorkspace();
+  return (
+    <Panel title="What each role can do" note="Pick the smallest role that lets a person do their work">
+      <ul className="divide-y divide-line">
+        {roleGuide(workspace.industry === 'real_estate').map((r) => (
+          <li key={r.role} className="px-5 py-3.5">
+            <p className="name">{r.role}</p>
+            <p>{r.can}</p>
+            <p className="text-[13px] text-muted">Cannot: {r.cannot}</p>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
 function Team() {
   const { base } = useWorkspace();
   const load = useCallback(() => api<Member[]>(`${base}/members`), [base]);
@@ -192,7 +236,9 @@ export default function Settings() {
         {workspace.role === 'owner' && <UrgentEmails />}
         <ContactRules />
         {workspace.role === 'owner' && !workspace.isDemo && <YourPlan />}
+        {workspace.role === 'owner' && !workspace.isDemo && <SignInLink />}
         {workspace.role === 'owner' && !workspace.isDemo && <Invitations />}
+        {workspace.role === 'owner' && !workspace.isDemo && <RoleGuide />}
         {workspace.role === 'owner' && <Team />}
         <Projects />
       </div>

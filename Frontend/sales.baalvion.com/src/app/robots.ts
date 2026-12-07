@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: ['/', '/privacy', '/contact'],
-      disallow: ['/w/', '/office', '/login', '/accounts', '/join', '/sales', '/enquire/', '/hooks/', '/auth-bff/', '/book-bff', '/analytics-config'],
+      disallow: ['/w/', '/office', '/login', '/accounts', '/join', '/sales', '/enquire/', '/hooks/', '/auth-bff/', '/book-bff', '/brand-bff/', '/analytics-config'],
     },
     sitemap: absolute('/sitemap.xml'),
   };
