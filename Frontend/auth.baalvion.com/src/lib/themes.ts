@@ -425,3 +425,29 @@ export function themeForHost(host: string | undefined | null): Theme {
 }
 
 export { THEMES };
+
+// Where each site signs people in. Only pages that exist on the live site belong here.
+const SIGN_IN: Record<string, string> = {
+  baalvion: 'https://baalvion.com/signin',
+  amarise: 'https://www.amarisemaisonavenue.com/us/login',
+  ctm: 'https://newaiskillsteam.baalvion.com/login',
+  proxy: 'https://proxy.baalvionstack.com/login',
+  gti: 'https://trade.baalvion.com/login',
+  law: 'https://www.lawelitenetwork.com/login',
+  jobs: 'https://jobs.baalvion.com/login',
+  'brand-connector': 'https://media.baalvion.com/auth/login',
+  admin: 'https://admin.baalvion.com/login',
+};
+// Sites without their own sign-in page: send people back to the site itself.
+const HOME: Record<string, string> = {
+  about: 'https://about.baalvion.com',
+  ir: 'https://ir.baalvion.com',
+  imperialpedia: 'https://www.imperialpedia.com',
+  mining: 'https://mining.baalvion.com',
+};
+
+/** The button shown after a password change, for the site the reset email came from. */
+export function nextStepFor(theme: Theme): { href: string; label: string } {
+  if (HOME[theme.slug]) return { href: HOME[theme.slug], label: `Go to ${theme.brandName}` };
+  return { href: SIGN_IN[theme.slug] ?? SIGN_IN.baalvion, label: 'Sign in' };
+}

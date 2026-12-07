@@ -170,6 +170,7 @@ body {
 /* ── Button ────────────────────────────────────────────────────────────────────── */
 .btn {
   width: 100%;
+  text-decoration: none;
   height: 2.95rem;
   display: inline-flex;
   align-items: center;
