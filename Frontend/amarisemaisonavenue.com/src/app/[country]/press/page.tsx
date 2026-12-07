@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PressPageProps): Promise<Meta
     description:
       'Amarisé Maison Avenue in the press — featured by the world’s leading authorities on luxury, investment and style.',
     alternates: buildAlternates(cc, '/press'),
-    openGraph: {
+    openGraph: { images: ['/opengraph-image'],
       title: 'Press & Media | AMARISÉ MAISON AVENUE',
       description: 'The Maison and its archive, as seen in the world’s leading publications.',
       type: 'website',
