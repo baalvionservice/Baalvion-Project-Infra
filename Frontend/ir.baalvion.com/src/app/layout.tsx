@@ -11,6 +11,7 @@ import Script from 'next/script';
 import { AppConfig } from '@/config';
 import { Analytics } from '@/components/seo/Analytics';
 import { CIN, INCORPORATED_ON, IR_EMAIL, IR_PHONE, LEGAL_ENTITY_NAME, OPERATING_ADDRESS } from '@baalvion/company';
+import { SeoBreadcrumbs } from '@/components/seo-breadcrumbs';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -173,6 +174,7 @@ export default function RootLayout({
         />
         <Header />
         <div id="main-content" className="flex min-h-screen  flex-col" role="main">
+          <SeoBreadcrumbs />
           {children}
         </div>
         <QuickLinksSection />
