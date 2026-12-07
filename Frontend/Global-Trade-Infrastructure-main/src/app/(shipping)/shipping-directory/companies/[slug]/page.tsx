@@ -72,7 +72,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: `${c.name} · World Shipping Directory`,
       description: facts,
       url: canonical(path),
-      images: image ? [{ url: image }] : undefined,
+      images: [{ url: image || '/ships-og.png' }],
     },
   };
 }
