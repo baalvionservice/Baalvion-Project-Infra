@@ -669,6 +669,11 @@ www.proxy.baalvionstack.com {
 sales.baalvion.com {
 	import analytics_csp
 	encode gzip zstd
+	# Phone and voice providers call these; the service checks signatures and passwords itself.
+	@voice path /voice/stream /webhooks/exotel/* /webhooks/elevenlabs
+	handle @voice {
+		reverse_proxy sales-service:3120
+	}
 	@office path /office /office/*
 	handle @office {
 		reverse_proxy sales-admin-web:3122
