@@ -69,6 +69,26 @@ interface Copy {
  * summary.
  */
 const COPY: Record<string, Copy> = {
+  canwemarry: {
+    category: 'Community',
+    description:
+      'A community platform for people whose families or communities oppose their relationship or marriage, offering support, constructive discussion, mediation-oriented help and trusted resources.',
+  },
+  ai: {
+    category: 'Platform',
+    description:
+      'One AI platform for creating images, videos, audio and 3D content.',
+  },
+  research: {
+    category: 'Knowledge',
+    description:
+      'See who ranks for any keyword in any country, which hashtags the winners use and when they posted, with official YouTube data.',
+  },
+  newaiskillsteam: {
+    category: 'Commerce',
+    description:
+      'A proof-of-skill platform where companies discover verified talent based on real-world performance, not paper.',
+  },
   baalvion: {
     category: 'Corporate',
     tagline: 'Global infrastructure intelligence',
