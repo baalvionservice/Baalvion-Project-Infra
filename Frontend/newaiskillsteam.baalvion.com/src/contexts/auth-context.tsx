@@ -584,9 +584,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (loading) return;
 
+    // Legal pages are readable by everyone: signed out (no bounce to login) and signed in
+    // (no bounce to the dashboard).
+    const isPolicyPage = ["/privacy", "/terms", "/refund-policy", "/payment-policy", "/shipping-policy", "/grievance", "/data-deletion"]
+      .some((p) => pathname.startsWith(p));
+    if (isPolicyPage) return;
+
     const isPublicPath =
       pathname.startsWith("/login") ||
       pathname.startsWith("/signup") ||
+      pathname.startsWith("/forgot-password") ||
+      pathname.startsWith("/reset-password") ||
       // Shared-auth SSO landing — must be public so the client guard doesn't bounce the
       // returning (cookie-less, cross-apex) user to /login before the callback runs.
       pathname.startsWith("/auth") ||
@@ -598,8 +606,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       pathname.startsWith("/contact") ||
       pathname.startsWith("/leaderboard") ||
       pathname.startsWith("/pricing") ||
-      pathname.startsWith("/privacy") ||
-      pathname.startsWith("/terms") ||
       pathname.startsWith("/about");
 
     if (!user && !isPublicPath) {
