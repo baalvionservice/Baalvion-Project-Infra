@@ -80,7 +80,7 @@ const nonceCookie = (nonce, { clear = false } = {}) => {
 };
 
 /** { url, nonce }: send the url to the browser and set `nonce` as the short-lived cookie. mode 'revenue' also asks for the revenue scope. */
-const authorizeUrl = (userId, { mode = 'base', now = Date.now() } = {}) => {
+const authorizeUrl = (userId, { mode = 'base', now = Date.now(), loginHint = '' } = {}) => {
     need();
     const c = config();
     const nonce = newNonce();
@@ -88,6 +88,8 @@ const authorizeUrl = (userId, { mode = 'base', now = Date.now() } = {}) => {
     const url = c.authUrl + '?' + new URLSearchParams({
         client_id: c.clientId, redirect_uri: c.redirectUri, response_type: 'code', scope,
         access_type: 'offline', prompt: 'consent select_account', include_granted_scopes: 'false', state: makeState(userId, now, { nonce, mode }),
+        // The address they signed in with, pre-selected in the account chooser. They can still switch.
+        ...(loginHint ? { login_hint: loginHint } : {}),
     });
     return { url, nonce };
 };
