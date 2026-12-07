@@ -530,6 +530,7 @@ trade.baalvion.com {
 	reverse_proxy app-gti-web:9003
 }
 forum.marketunderworld.com {
+	header / Link "<https://forum.marketunderworld.com/>; rel=\"canonical\""
 	reverse_proxy nodebb:4567
 }
 community.marketunderworld.com {
