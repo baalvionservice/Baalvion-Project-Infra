@@ -1,4 +1,5 @@
 import { resolveBrand } from '@/lib/brand';
+import { nextStepFor } from '@/lib/themes';
 import { ResetPassword } from '@/components/ResetPassword';
 import type { CSSProperties } from 'react';
 
@@ -17,7 +18,7 @@ export default async function Page({
 
   return (
     <main className="stage" style={theme.vars as unknown as CSSProperties} data-mode={theme.mode}>
-      <ResetPassword brandName={theme.brandName} tagline={theme.tagline} token={pick(params.token) ?? null} />
+      <ResetPassword brandName={theme.brandName} tagline={theme.tagline} token={pick(params.token) ?? null} next={nextStepFor(theme)} />
     </main>
   );
 }

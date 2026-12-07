@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { resetPassword, type ApiError } from '@/lib/api';
 
 /** Choose-a-new-password screen opened from the reset email. The token comes from the link. */
-export function ResetPassword({ brandName, tagline, token }: { brandName: string; tagline: string; token: string | null }) {
+export function ResetPassword({ brandName, tagline, token, next }: { brandName: string; tagline: string; token: string | null; next: { href: string; label: string } }) {
   const [password, setPassword] = useState('');
   const [again, setAgain] = useState('');
   const [error, setError] = useState('');
@@ -42,6 +42,7 @@ export function ResetPassword({ brandName, tagline, token }: { brandName: string
         <div className="step">
           <h1 className="h1">Password changed</h1>
           <p className="sub">Your password has been updated. You can now sign in with it on any Baalvion site.</p>
+          <a className="btn" href={next.href}>{next.label}</a>
         </div>
       ) : !token ? (
         <div className="step">
