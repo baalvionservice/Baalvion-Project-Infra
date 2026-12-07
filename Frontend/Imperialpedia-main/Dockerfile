@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y \
     zip \
     unzip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install -j$(nproc) gd mysqli pdo_mysql zip mbstring intl \
+    && docker-php-ext-install -j$(nproc) gd exif mysqli pdo_mysql zip mbstring intl \
     && rm -rf /var/lib/apt/lists/*
 
 # Enable Apache mod_rewrite
