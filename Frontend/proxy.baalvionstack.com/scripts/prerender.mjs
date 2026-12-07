@@ -30,8 +30,19 @@ write('dist/app-shell.html', template
   .replace(/<link\s+rel="canonical"[^>]*>/, '')
   .replace(/(<meta name="robots" content=")[^"]*"/, '$1noindex"'));
 
+// Pages without SEOHead would otherwise have no share tags once the template's copies are removed.
+const withShareTags = (head) => {
+  if (head.includes('og:image')) return head;
+  const title = head.match(/<title[^>]*>([^<]*)<\/title>/)?.[1] ?? '';
+  const description = head.match(/name="description" content="([^"]*)"/)?.[1] ?? '';
+  const image = `${SITE_URL}/og-image.png`;
+  return `${head}<meta property="og:title" content="${title}"/><meta property="og:description" content="${description}"/><meta property="og:type" content="website"/><meta property="og:image" content="${image}"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:image" content="${image}"/>`;
+};
+
 const page = (url, { dropRobots = false } = {}) => {
-  const { html, head } = render(url);
+  const rendered = render(url);
+  const html = rendered.html;
+  const head = withShareTags(rendered.head);
   const base = dropRobots ? stripped.replace(/<meta name="robots"[^>]*>/, '') : stripped;
   return base
     .replace('</head>', () => `${head}</head>`)
@@ -47,6 +58,7 @@ for (const { path } of PUBLIC_PAGES) {
   titles.set(title, path);
   if (!/<h1[ >]/.test(out)) throw new Error(`${path}: no h1`);
   if (!/name="description"/.test(out)) throw new Error(`${path}: no description`);
+  if (!/property="og:image"/.test(out)) throw new Error(`${path}: no share image`);
   write(join('dist', path, 'index.html'), out);
 }
 
