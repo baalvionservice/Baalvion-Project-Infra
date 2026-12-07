@@ -14,7 +14,8 @@ export const metadata: Metadata = pageMetadata({
 
 export default function CookiesPage() {
   return (
-    <PageShell folio="§ 06" label="Legal" eyebrow="Policies" title={doc.title} lede={doc.summary}>
+    <PageShell
+      breadcrumbs={[]} folio="§ 06" label="Legal" eyebrow="Policies" title={doc.title} lede={doc.summary}>
       <LegalArticle doc={doc} />
     </PageShell>
   );

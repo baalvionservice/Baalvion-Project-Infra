@@ -15,6 +15,7 @@ export const metadata: Metadata = pageMetadata({
 export default function EmailPage() {
   return (
     <PageShell
+      breadcrumbs={[]}
       folio={EMAIL.folio}
       label={EMAIL.label}
       eyebrow={EMAIL.eyebrow}
