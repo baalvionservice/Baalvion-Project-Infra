@@ -114,6 +114,42 @@ function Invitations() {
   );
 }
 
+const ROLE_GUIDE: { role: string; can: string; cannot: string }[] = [
+  { role: 'Owner', can: 'Everything: invite and remove people, change roles, calling hours, homes and prices, campaigns, reports.', cannot: 'Nothing is held back.' },
+  { role: 'Manager', can: 'Homes and prices, approvals, campaigns, lead sources, handovers, bookings and reports.', cannot: 'Invite people or change settings.' },
+  { role: 'Sales', can: 'Their own buyers: calls, notes, handovers, site visits, holds and bookings.', cannot: 'Prices, approvals, campaigns, lead sources or settings.' },
+];
+
+function SignInLink() {
+  const { workspace } = useWorkspace();
+  const [copied, setCopied] = useState(false);
+  const link = `${window.location.origin}/login?b=${workspace.id}`;
+  return (
+    <Panel title="Your team’s sign-in link" note={`Opens a sign-in page with the name ${workspace.name}. Anyone still needs their own account and an invitation.`}>
+      <div className="flex flex-wrap gap-2 p-4">
+        <input readOnly aria-label="Sign-in link" value={link} onFocus={(e) => e.target.select()} className="control min-w-0 flex-1 font-mono text-[13px]" />
+        <Button onClick={() => void navigator.clipboard.writeText(link).then(() => setCopied(true), () => setCopied(false))}>{copied ? 'Copied' : 'Copy'}</Button>
+      </div>
+    </Panel>
+  );
+}
+
+function RoleGuide() {
+  return (
+    <Panel title="What each role can do" note="Pick the smallest role that lets a person do their work">
+      <ul className="divide-y divide-line">
+        {ROLE_GUIDE.map((r) => (
+          <li key={r.role} className="px-5 py-3.5">
+            <p className="name">{r.role}</p>
+            <p>{r.can}</p>
+            <p className="text-[13px] text-muted">Cannot: {r.cannot}</p>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
 function Team() {
   const { base } = useWorkspace();
   const load = useCallback(() => api<Member[]>(`${base}/members`), [base]);
@@ -192,7 +228,9 @@ export default function Settings() {
         {workspace.role === 'owner' && <UrgentEmails />}
         <ContactRules />
         {workspace.role === 'owner' && !workspace.isDemo && <YourPlan />}
+        {workspace.role === 'owner' && !workspace.isDemo && <SignInLink />}
         {workspace.role === 'owner' && !workspace.isDemo && <Invitations />}
+        {workspace.role === 'owner' && !workspace.isDemo && <RoleGuide />}
         {workspace.role === 'owner' && <Team />}
         <Projects />
       </div>

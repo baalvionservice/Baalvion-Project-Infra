@@ -26,7 +26,7 @@ const securityHeaders = [
 ];
 
 // Everything behind a sign-in, and every address meant for another program, stays out of search.
-const PRIVATE = '/:section(w|office|login|accounts|join|sales|enquire|hooks|auth-bff|book-bff|analytics-config)/:path*';
+const PRIVATE = '/:section(w|office|login|accounts|join|sales|enquire|hooks|auth-bff|book-bff|brand-bff|analytics-config)/:path*';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,

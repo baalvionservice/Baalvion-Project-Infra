@@ -58,6 +58,18 @@ test('limits one visitor', async () => {
     expect(codes).toEqual([201, 201, 201, 201, 201, 429, 429]);
 });
 
+test('tells a visitor only the name of a business, for its sign-in page', async () => {
+    const workspaces = require('../../service/workspaces');
+    const made = await workspaces.create('boss', { name: 'Hill Homes', ownerUserId: 'owner1' });
+    const ask = (id, from = 'brand-visitor') => request(app).get(`/public/brand/${id}`).set('x-visitor-address', from);
+    expect((await ask(made.id)).body.data).toEqual({ name: 'Hill Homes' });
+    expect((await ask('00000000-0000-0000-0000-000000000000')).status).toBe(404);
+    expect((await ask('not-an-id')).status).toBe(404);
+    expect((await request(app).get(`/public/brand/${made.id}`).set('x-gateway-signature', '').set('x-visitor-address', 'x')).status).toBe(404);
+    const demo = await workspaces.create('boss', { name: 'Demo: Dentist', ownerUserId: 'owner2', isDemo: true });
+    expect((await ask(demo.id)).status).toBe(404);
+});
+
 test('refuses a request forwarded by the gateway', async () => {
     const forwarded = await book(good({ phone: '9123456780' })).set('x-gateway-signature', '');
     expect(forwarded.status).toBe(404);
