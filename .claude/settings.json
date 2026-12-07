@@ -1,6 +1,10 @@
 {
   "permissions": {
     "allow": [
+       "Bash(ssh baalvion-prod uptime*)",
+      "Bash(ssh baalvion-prod free -h*)",
+      "Bash(ssh baalvion-prod docker ps*)",
+      "Bash(ssh baalvion-prod docker logs --tail *)",
       "Bash(*)",
       "PowerShell(*)",
       "Read(*)",
