@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       `${listing.city} casting call 2026`,
       `${listing.city} ${listing.type.toLowerCase()}`,
     ],
-    openGraph: { images: ['C:/Program Files/Git/og-image.png'],
+    openGraph: { images: ['/og-image.png'],
       title,
       description,
       type: "website",

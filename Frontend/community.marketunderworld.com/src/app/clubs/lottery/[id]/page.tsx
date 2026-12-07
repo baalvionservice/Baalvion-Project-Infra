@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const place = d.state ? ` in ${d.state}` : ""
   const title = p?.seoTitle || `${d.title}: club ticket draw${place}`
   const description = p?.seoDescription || `${d.title}. Prize: ${d.prize}. ${priceLabel(d.entryPoints)}, ${d.winnersCount} winner${d.winnersCount === 1 ? "" : "s"}, picked by a recorded random draw. Closes ${when(d.closesAt)}. 18+ only.`
-  return { title, description, alternates: { canonical: `/clubs/lottery/${id}` }, robots: p?.noindex ? { index: false } : undefined, openGraph: { images: ['C:/Program Files/Git/og-image.png'], title, description, type: "website", url: `${SITE_URL}/clubs/lottery/${id}` } }
+  return { title, description, alternates: { canonical: `/clubs/lottery/${id}` }, robots: p?.noindex ? { index: false } : undefined, openGraph: { images: ['/og-image.png'], title, description, type: "website", url: `${SITE_URL}/clubs/lottery/${id}` } }
 }
 
 export default async function DrawPage({ params }: { params: Promise<{ id: string }> }) {
