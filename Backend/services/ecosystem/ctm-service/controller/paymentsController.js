@@ -81,7 +81,10 @@ exports.createCheckout = async (req, res, next) => {
         // gateway behind it. Manual mode is allowed only outside production (dev/demo). The
         // provider config is resolved from the central CMS vault (admin panel), so this reflects
         // whatever keys are pasted in the console.
-        const provider = await pay.resolveProvider(b.provider);
+        const provider = await pay.resolveProvider(b.provider, currency);
+        if (!pay.supportsCurrency(provider, currency)) {
+            throw new AppError('PAYMENT_METHOD_UNSUPPORTED', 'PayU takes rupee payments only. Please choose another payment method.', 400);
+        }
         if (provider === 'manual' && process.env.NODE_ENV === 'production') {
             throw new AppError('PAYMENTS_UNAVAILABLE', 'No payment provider is configured', 503);
         }
@@ -269,7 +272,9 @@ exports.returnToCancel = () => pay.returnUrls().cancel;
 
 exports.providerStatus = async (req, res, next) => {
     try {
-        const providers = await pay.configuredProviders();
+        // Plans are priced in US dollars unless the caller says otherwise.
+        const currency = String(req.query?.currency || 'USD');
+        const providers = (await pay.configuredProviders()).filter((p) => pay.supportsCurrency(p, currency));
         sendSuccess(res, { providers, default: providers[0] || null, configured: providers.length > 0 });
     } catch (err) { next(err); }
 };

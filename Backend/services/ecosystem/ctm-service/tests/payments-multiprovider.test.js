@@ -47,7 +47,7 @@ test('configuredProviders / resolveProvider span all four providers (env fallbac
 test('PayU createCheckout returns a signed form-POST (hash verifies; only PayU host is targeted)', async () => {
   clearPaymentEnv();
   process.env.PAYU_MERCHANT_KEY = 'merchant_k'; process.env.PAYU_MERCHANT_SALT = 'salt_s';
-  const r = await pay.createCheckout({ provider: 'payu', amount: 29, currency: 'USD', planName: 'Pro', invoiceId: 'inv1', customerEmail: 'ada@x.com' });
+  const r = await pay.createCheckout({ provider: 'payu', amount: 29, currency: 'INR', planName: 'Pro', invoiceId: 'inv1', customerEmail: 'ada@x.com' });
   assert.equal(r.provider, 'payu');
   assert.match(r.clientParams.action, /^https:\/\/(secure|test)\.payu\.in\/_payment$/);
   const f = r.clientParams.fields;
@@ -131,7 +131,7 @@ test('return addresses default to the live site and ignore unfilled or shared se
   assert.equal(u.cashfreeNotify, 'https://api.baalvion.com/api/v1/ecosystem/ctm/api/v1/payments/webhook');
 
   process.env.PAYU_MERCHANT_KEY = 'k'; process.env.PAYU_MERCHANT_SALT = 's';
-  const payu = await pay.createCheckout({ provider: 'payu', amount: 29, currency: 'USD', planName: 'Pro' });
+  const payu = await pay.createCheckout({ provider: 'payu', amount: 29, currency: 'INR', planName: 'Pro' });
   assert.equal(payu.clientParams.fields.surl, u.payuReturn);
   assert.equal(payu.clientParams.fields.furl, u.payuReturn);
 
@@ -145,6 +145,45 @@ test('return addresses default to the live site and ignore unfilled or shared se
     assert.equal(sent.order_meta.return_url, 'https://newaiskillsteam.baalvion.com/company/billing?returned=1');
   } finally {
     global.fetch = realFetch;
+    clearPaymentEnv();
+  }
+});
+
+test('PayU is never used for a US dollar price', async () => {
+  clearPaymentEnv();
+  process.env.PAYU_MERCHANT_KEY = 'k'; process.env.PAYU_MERCHANT_SALT = 's';
+  await assert.rejects(pay.createCheckout({ provider: 'payu', amount: 29, currency: 'USD', planName: 'Pro' }), /rupee/);
+  // Not picked by default either, when the buyer did not ask for it.
+  assert.equal(await pay.resolveProvider(undefined, 'USD'), 'manual');
+  assert.equal(await pay.resolveProvider(undefined, 'INR'), 'payu');
+  process.env.CASHFREE_CLIENT_ID = 'cid'; process.env.CASHFREE_CLIENT_SECRET = 'csec';
+  assert.equal(await pay.resolveProvider(undefined, 'USD'), 'cashfree');
+
+  // A throwaway key so the auth library can load, and stand-in models so no database is needed.
+  process.env.JWT_PUBLIC_KEY = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).publicKey.export({ type: 'spki', format: 'pem' });
+  const db = { plans: {}, invoices: {} };
+  const modelsId = require.resolve('../models');
+  require.cache[modelsId] = { id: modelsId, filename: modelsId, loaded: true, exports: db };
+  const controller = require('../controller/paymentsController');
+  let invoices = 0;
+  db.plans.findByPk = async () => ({ name: 'Basic', monthly_price: 29, currency: 'USD', is_active: true });
+  db.invoices.create = async () => { invoices += 1; return { id: 'inv' }; };
+  try {
+    const err = await new Promise((resolve) => {
+      const res = { status() { return this; }, json() { resolve(null); } };
+      controller.createCheckout({ body: { plan_id: 'p', provider: 'payu' }, auth: { orgId: 'o', roles: [] } }, res, resolve);
+    });
+    assert.equal(err && err.code, 'PAYMENT_METHOD_UNSUPPORTED');
+    assert.equal(invoices, 0, 'no invoice is left behind');
+    let listed = null;
+    await new Promise((resolve) => {
+      const res = { status() { return this; }, json(b) { listed = b.data.providers; resolve(); } };
+      controller.providerStatus({ query: {} }, res, resolve);
+    });
+    assert.deepEqual(listed, ['cashfree']);
+  } finally {
+    delete require.cache[modelsId];
+    delete process.env.JWT_PUBLIC_KEY;
     clearPaymentEnv();
   }
 });

@@ -153,14 +153,22 @@ async function configuredProviders() {
 
 // Resolve the provider for a checkout: an explicit configured request, else the PAYMENT_PROVIDER
 // default if configured, else the first configured, else 'manual'.
-async function resolveProvider(requested) {
+async function resolveProvider(requested, currency) {
     const configured = await configuredProviders();
     const req = String(requested || '').toLowerCase();
+    // An explicit request is returned even if it cannot take the currency, so the caller can say so
+    // instead of silently switching gateway.
     if (req && configured.includes(req)) return req;
+    const usable = currency ? configured.filter((p) => supportsCurrency(p, currency)) : configured;
     const def = String(process.env.PAYMENT_PROVIDER || '').toLowerCase();
-    if (def && configured.includes(def)) return def;
-    return configured[0] || 'manual';
+    if (def && usable.includes(def)) return def;
+    return usable[0] || 'manual';
 }
+
+// PayU's hosted page reads the amount as rupees unless multi-currency is enabled on the merchant
+// account (a different request field), which is not set up here. Sending it a USD price would
+// collect 29 rupees for a 29 dollar plan.
+const supportsCurrency = (provider, currency) => provider !== 'payu' || String(currency || '').toUpperCase() === 'INR';
 
 const isConfigured = async () => (await configuredProviders()).length > 0;
 
@@ -180,7 +188,8 @@ const returnUrls = () => ({
 // Create a checkout/order (amount in major units). Returns { provider, ref, checkoutUrl, status,
 // clientParams, raw }. clientParams is the PUBLIC, no-secret payload the browser needs.
 async function createCheckout({ provider: requested, amount, currency = 'USD', companyId, planName, invoiceId, successUrl, cancelUrl, customerEmail }) {
-    const provider = await resolveProvider(requested);
+    const provider = await resolveProvider(requested, currency);
+    if (!supportsCurrency(provider, currency)) throw new Error('PayU takes rupee payments only');
     // Exponent from the currency, not a hardcoded 100 — JPY has no minor unit, KWD has three.
     const amountMinor = Number(Money.fromDatabaseValue(amount, currency).minor);
     if (!Number.isInteger(amountMinor) || amountMinor <= 0) throw new Error('amount must be a positive number');
@@ -235,7 +244,7 @@ async function createCheckout({ provider: requested, amount, currency = 'USD', c
                 provider,
                 action: `${base}/_payment`,
                 // surl/furl/phone are required by PayU's hosted page; only `hash`-covered fields are signed.
-                fields: { key: cfg.merchantKey, txnid, amount: amountStr, productinfo, firstname, email, phone: process.env.PAYU_DEFAULT_PHONE || '9999999999', surl: ret, furl: ret, hash, ...(currency ? { currency } : {}) },
+                fields: { key: cfg.merchantKey, txnid, amount: amountStr, productinfo, firstname, email, phone: process.env.PAYU_DEFAULT_PHONE || '9999999999', surl: ret, furl: ret, hash },
             },
             raw: { txnid },
         };
@@ -410,7 +419,7 @@ async function healthCheck() {
 }
 
 module.exports = {
-    returnUrls,
+    returnUrls, supportsCurrency,
     configuredProviders, resolveProvider, isConfigured, createCheckout, verifyWebhook,
     verifyPayuReturn, parsePayuReturn, resolveConfig, resolveWebhookSecret, healthCheck,
     // exported for unit tests of the signing/verification primitives
