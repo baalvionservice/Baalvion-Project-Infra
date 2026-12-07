@@ -48,6 +48,7 @@ const faqSchema = {
 export default function TrustCenterPage() {
   return (
     <PageShell
+      breadcrumbs={[]}
       folio={TRUST_CENTER.folio}
       label={TRUST_CENTER.label}
       eyebrow={TRUST_CENTER.eyebrow}
