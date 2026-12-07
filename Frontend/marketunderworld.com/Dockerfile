@@ -38,8 +38,8 @@ RUN printf '%s\n' \
   '  index index.html;' \
   '  location /assets/ { expires 1y; add_header Cache-Control "public, immutable"; try_files $uri =404; }' \
   '  location = /index.html { add_header Cache-Control "no-cache"; }' \
-  '  location ~ ^/(auth|reset-password|dashboard|forums|marketplace|profile|elite|checkout|leaderboard|admin|apply|membership|onboarding|connections|pipeline|deals|directory|people|search|guides|find-investors|investors|founders|members|protocol)(/|$) { try_files /index.html =404; }' \
-  '  location = / { try_files /index.html =404; }' \
+  '  location ~ ^/(auth|reset-password|dashboard|forums|marketplace|profile|elite|checkout|leaderboard|admin|apply|membership|onboarding|connections|pipeline|deals|directory|people|search|guides|find-investors|investors|founders|members|protocol)(/|$) { try_files $uri /index.html; }' \
+  '  location = / { try_files $uri /index.html; }' \
   '  location / { try_files $uri =404; }' \
   '  error_page 404 /index.html;' \
   '}' > /etc/nginx/conf.d/default.conf \
