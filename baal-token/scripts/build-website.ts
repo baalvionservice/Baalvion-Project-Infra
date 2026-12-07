@@ -32,4 +32,5 @@ for (const { file, html } of files) {
 copyFileSync(join(REPO_ROOT, 'website', 'styles.css'), join(out, 'styles.css'));
 copyFileSync(join(REPO_ROOT, 'branding', 'baal-mark.svg'), join(out, 'logo.svg'));
 copyFileSync(join(REPO_ROOT, 'branding', 'baal-mark-200.png'), join(out, 'logo-200.png'));
+copyFileSync(join(REPO_ROOT, 'branding', 'baal-og.png'), join(out, 'og-image.png'));
 console.log(`Built ${files.length} files into website/dist`);

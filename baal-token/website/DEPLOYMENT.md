@@ -20,7 +20,7 @@ pnpm run verify                      # format, lint, typecheck, tests, secret sc
 BAAL_SITE_URL=https://<domain> BAAL_WAITLIST_URL=https://<form-url> pnpm run build
 ```
 
-Output: `baal-token/website/dist/` (18 files without `BAAL_SITE_URL`, 19 with it). Copy that directory as-is. It is self-contained.
+Output: `baal-token/website/dist/` (19 files without `BAAL_SITE_URL`, 20 with it). Copy that directory as-is. It is self-contained.
 
 ## 3. Host on the Baalvion VPS (Caddy behind Cloudflare)
 
