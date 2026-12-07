@@ -6,8 +6,8 @@ export function pageMeta(title: string, description: string, path: string): Meta
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { title: `${title} · ${SITE.name}`, description, url: path, siteName: SITE.name, type: 'website' },
-    twitter: { card: 'summary_large_image', title, description },
+    openGraph: { title: `${title} · ${SITE.name}`, description, url: path, siteName: SITE.name, type: 'website', images: ['/opengraph-image'] },
+    twitter: { card: 'summary_large_image', title, description, images: ['/opengraph-image'] },
   };
 }
 
