@@ -12,6 +12,8 @@
  * the actual figures, and links onward so a crawler can walk the directory. It reads the same
  * tables the API does, so it cannot drift from what a human sees.
  */
+const fs = require('fs');
+const path = require('path');
 const db = require('../models');
 const { Op } = require('sequelize');
 
@@ -49,7 +51,38 @@ const sectorPhrase = (g, noun) => {
 };
 const plural = (n, word) => `${n} ${word}${Number(n) === 1 ? '' : 's'}`;
 
+// Under /assets/ on purpose: the edge sends every other path a crawler asks for to this renderer.
+const OG_IMAGE = `${SITE}/assets/og-image-v1.png`;
+const ORGANIZATION = { '@context': 'https://schema.org', '@type': 'Organization', name: 'Baalvion Insiders', url: `${SITE}/`, logo: OG_IMAGE };
+const SECTIONS = { investors: 'Investors', founders: 'Companies', directory: 'Locations', guides: 'Guides' };
+// Screens of the app that have no public document. They answer 200 but stay out of the index.
+const APP_ROUTES = new Set([
+    'auth', 'reset-password', 'dashboard', 'forums', 'marketplace', 'profile', 'elite', 'checkout', 'leaderboard',
+    'admin', 'apply', 'membership', 'onboarding', 'connections', 'pipeline', 'deals', 'search', 'members', 'protocol',
+]);
+// The edge cannot tell a text file from a page for crawlers, so these are served from here.
+const TEXT_FILES = new Set(['/robots.txt', '/llms.txt']);
+
+// Home > section > this page. The home page itself has no trail.
+function breadcrumbs(canonical, h1) {
+    const [first, ...rest] = canonical.slice(SITE.length).split('/').filter(Boolean);
+    if (!first) return [];
+    const trail = [{ name: 'Home', url: `${SITE}/` }];
+    if (rest.length && SECTIONS[first]) trail.push({ name: SECTIONS[first], url: `${SITE}/${first}` });
+    trail.push({ name: h1, url: canonical });
+    return trail;
+}
+
 function page({ title, description, canonical, jsonLd, h1, lede, facts = [], sections = [], noIndex = false }) {
+    const trail = noIndex && canonical === `${SITE}/` ? [] : breadcrumbs(canonical, h1);
+    const crumbHtml = trail.length
+        ? `<nav aria-label="Breadcrumb">${trail.map((c) => `<a href="${esc(c.url)}">${esc(c.name)}</a>`).join(' › ')}</nav>`
+        : '';
+    const crumbLd = trail.length
+        ? { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.url })) }
+        : null;
+    const ldHtml = [jsonLd, ORGANIZATION, crumbLd].filter(Boolean)
+        .map((o) => `<script type="application/ld+json">${jsonLdText(o)}</script>`).join('\n');
     const factHtml = facts.length
         ? `<dl>${facts.filter(([, v]) => v).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`
         : '';
@@ -73,17 +106,21 @@ function page({ title, description, canonical, jsonLd, h1, lede, facts = [], sec
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(canonical)}">
 <meta property="og:type" content="website">
-${jsonLd ? `<script type="application/ld+json">${jsonLdText(jsonLd)}</script>` : ''}
+<meta property="og:image" content="${OG_IMAGE}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${OG_IMAGE}">
+${ldHtml}
 </head>
 <body>
-<header><a href="${SITE}/">Baalvion Insiders</a> · <a href="${SITE}/investors">Investors</a> · <a href="${SITE}/founders">Companies</a> · <a href="${SITE}/directory">Locations</a></header>
+<header><a href="${SITE}/">Baalvion Insiders</a> · <a href="${SITE}/investors">Investors</a> · <a href="${SITE}/founders">Companies</a> · <a href="${SITE}/directory">Locations</a> · <a href="${SITE}/guides">Guides</a> · <a href="${SITE}/find-investors">Find investors</a></header>
+${crumbHtml}
 <main>
 <h1>${esc(h1)}</h1>
 ${lede ? `<p>${esc(lede)}</p>` : ''}
 ${factHtml}
 ${sectionHtml}
 </main>
-<footer><p>Compiled from public records: SEC Form D filings and national company registers. Figures are as filed.</p></footer>
+<footer><p>Compiled from public records: SEC Form D filings and national company registers. Figures are as filed.</p><p><a href="https://baalvion.com/legal/privacy">Privacy policy</a> · <a href="https://baalvion.com/legal/terms">Terms</a> · <a href="https://baalvion.com/contact">Contact</a></p></footer>
 </body>
 </html>`;
 }
@@ -197,6 +234,7 @@ async function renderPath(path) {
             model.findAll({ where, limit: 50, order: [db.sequelize.literal('"last_filing_date" DESC NULLS LAST')] }),
         ]);
         const name = titleCase(third || second || country);
+        if (!total) return null;
         const noun = isInv ? 'Investors' : 'Companies';
         return page({
             title: `${noun} in ${name} — ${total.toLocaleString()} ${isInv ? 'venture capital & private equity firms' : 'businesses'} | Baalvion`,
@@ -322,6 +360,23 @@ async function renderPath(path) {
         });
     }
 
+    if (parts[0] === 'find-investors') {
+        return page({
+            title: 'Get help finding investors | Baalvion Insiders',
+            description: 'Tell the Baalvion team what you are raising and they will help you find investors who fit. Free to send, no account needed.',
+            canonical: `${SITE}/find-investors`, h1: 'Get help finding investors',
+            lede: 'Tell us what you are raising. The form is free and needs no account.',
+            jsonLd: { '@context': 'https://schema.org', '@type': 'ContactPage', name: 'Get help finding investors' },
+        });
+    }
+    if (APP_ROUTES.has(parts[0])) {
+        return page({
+            title: 'Baalvion Insiders', description: 'This screen is part of the Baalvion Insiders app.',
+            canonical: `${SITE}/`, h1: 'Baalvion Insiders', noIndex: true,
+        });
+    }
+    if (parts[0] && !['investors', 'founders', 'directory'].includes(parts[0])) return null;
+
     // Index pages
     const [investors, companies] = await Promise.all([
         db.Investor.count({ where: { is_hidden: false } }),
@@ -379,12 +434,18 @@ async function renderPath(path) {
 
 async function render(req, res, next) {
     try {
-        const html = await renderPath(req.query.path || '/');
+        const asked = String(req.query.path || '/');
+        if (TEXT_FILES.has(asked)) {
+            res.set('Content-Type', 'text/plain; charset=utf-8');
+            res.set('Cache-Control', 'public, max-age=3600');
+            return res.send(fs.readFileSync(path.join(__dirname, '..', 'content', 'site', asked.slice(1)), 'utf8'));
+        }
+        const html = await renderPath(asked);
         res.set('Content-Type', 'text/html; charset=utf-8');
         res.set('Cache-Control', 'public, max-age=600, stale-while-revalidate=86400');
         if (!html) return res.status(404).send(page({
             title: 'Not found | Baalvion', description: 'This page does not exist.',
-            canonical: `${SITE}/`, h1: 'Not found',
+            canonical: `${SITE}/`, h1: 'Not found', noIndex: true,
             sections: [{ title: 'Try', rows: [{ href: '/investors', label: 'Investor directory' }] }],
         }));
         return res.send(html);

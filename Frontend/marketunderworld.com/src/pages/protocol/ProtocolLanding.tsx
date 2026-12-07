@@ -4,6 +4,7 @@
  * TODO: Connect to auth system for member verification
  */
 import { useEffect } from "react";
+import PageSeo from "@/components/seo/PageSeo";
 import { useNavigate } from "react-router";
 import { Shield, Eye, Lock, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ const ProtocolLanding = () => {
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
+      <PageSeo title="Protocol, a private expertise network | Baalvion Insiders" description="Protocol is a private expertise network inside Baalvion Insiders." path="/protocol" noIndex />
       <AmbientBackground />
 
       {/* Decorative circles */}

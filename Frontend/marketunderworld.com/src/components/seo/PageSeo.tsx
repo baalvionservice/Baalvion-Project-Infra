@@ -33,7 +33,7 @@ const upsert = (selector: string, create: () => HTMLElement, apply: (el: HTMLEle
 export default function PageSeo({ title, description, path, image, noIndex, jsonLd }: Props) {
   useEffect(() => {
     const url = `${SITE_URL}${path}`;
-    const img = image || `${SITE_URL}/og-image.png`;
+    const img = image || `${SITE_URL}/assets/og-image-v1.png`;
 
     document.title = title;
 
