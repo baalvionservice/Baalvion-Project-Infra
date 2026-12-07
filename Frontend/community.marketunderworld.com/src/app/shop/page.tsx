@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/lib/cms";
+import { SeoBreadcrumbs } from '@/components/seo-breadcrumbs';
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getStorefrontDepartments, getStorefrontCategories } from "@/lib/api/commerce";
@@ -14,7 +15,10 @@ export default async function ShopIndexPage() {
 
   return (
     <div className="min-h-screen bg-[#0A0A0F] text-[#e5e7eb] px-6 py-12 max-w-6xl mx-auto space-y-12">
-      <h1 className="text-4xl font-bold tracking-tight text-white">Shop</h1>
+      <div className="space-y-3">
+        <SeoBreadcrumbs inPage />
+        <h1 className="text-4xl font-bold tracking-tight text-white">Shop</h1>
+      </div>
 
       {departments.length === 0 ? (
         <p className="text-gray-500">No departments published yet.</p>
