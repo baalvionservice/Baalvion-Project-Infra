@@ -108,16 +108,26 @@ function header(current: string): string {
   </header>`;
 }
 
+// Structured data is written as microdata: the site ships no <script> element of any kind.
+function breadcrumbs(path: string): string {
+  const label = new Map(NAV).get(path);
+  if (!label) return '';
+  const item = (position: number, href: string, name: string, current = false): string =>
+    `<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="${href}"${current ? ' aria-current="page"' : ''}><span itemprop="name">${esc(name)}</span></a><meta itemprop="position" content="${position}"></li>`;
+  return `<nav class="container crumbs" aria-label="Breadcrumb"><ol itemscope itemtype="https://schema.org/BreadcrumbList">${item(1, '/', 'Home')}${item(2, path, label, true)}</ol></nav>
+`;
+}
+
 function footer(options: RenderOptions): string {
   const col = (title: string, items: readonly (readonly [string, string])[]): string =>
     `<div><h2>${esc(title)}</h2><ul>${items.map(([h, l]) => `<li><a href="${h}">${esc(l)}</a></li>`).join('')}</ul></div>`;
   return `<footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-about">
-        <a class="brand" href="/" aria-label="BAAL home"><img class="mark" src="/logo.svg" alt="" width="32" height="32"><span>BAAL</span></a>
+        <a class="brand" href="/" aria-label="BAAL home"><img class="mark" src="/logo.svg" alt="" width="32" height="32" loading="lazy"><span>BAAL</span></a>
         <p>A planned global token associated with the broader Baalvion vision. Pre-launch and informational.</p>
-        <address>
-          <strong>${esc(LEGAL_ENTITY_NAME)}</strong><br>
+        <address itemscope itemtype="https://schema.org/Organization">
+          <strong itemprop="legalName">${esc(LEGAL_ENTITY_NAME)}</strong><meta itemprop="name" content="Baalvion"><meta itemprop="url" content="https://baalvion.com/"><br>
           CIN ${esc(CIN)}<br>
           ${esc(OPERATING_ADDRESS)}<br>
           ${emailLink(CONTACT_EMAIL)} · <a href="tel:${esc(CONTACT_PHONE)}">${esc(CONTACT_PHONE_DISPLAY)}</a>
@@ -160,6 +170,10 @@ export function renderPage(page: Page, options: RenderOptions = {}): string {
     ? `\n  <link rel="canonical" href="${esc(options.siteUrl + (page.path === '/' ? '/' : `${page.path}/`))}">`
     : '';
   const main = page.wide ? page.body : `<div class="container prose">\n${page.body}\n</div>`;
+  // A share image needs an absolute address, so it is added only when the origin is known.
+  const share = options.siteUrl
+    ? `\n  <meta property="og:image" content="${esc(options.siteUrl)}/og-image.png">\n  <meta name="twitter:card" content="summary_large_image">`
+    : '\n  <meta name="twitter:card" content="summary">';
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -171,8 +185,7 @@ export function renderPage(page: Page, options: RenderOptions = {}): string {
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BAAL">
   <meta property="og:title" content="${esc(title)}">
-  <meta property="og:description" content="${esc(page.description)}">
-  <meta name="twitter:card" content="summary">${canonical}
+  <meta property="og:description" content="${esc(page.description)}">${share}${canonical}
   <link rel="icon" href="${FAVICON}">
   <link rel="stylesheet" href="/styles.css">
 </head>
@@ -180,7 +193,7 @@ export function renderPage(page: Page, options: RenderOptions = {}): string {
   <a class="skip" href="#main">Skip to content</a>
   <div class="status" role="note"><div class="container">${STATUS_BANNER} <a href="/launch-status">Launch status</a></div></div>
   ${header(page.path)}
-  <main id="main">
+  ${breadcrumbs(page.path)}<main id="main">
 ${main}
   </main>
   ${footer(options)}
