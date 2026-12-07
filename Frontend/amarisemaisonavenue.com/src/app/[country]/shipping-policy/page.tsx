@@ -2,12 +2,16 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { COUNTRIES } from '@/lib/mock-data';
+import { buildAlternates } from '@/lib/seo';
+import type { CountryCode } from '@/lib/types';
 
 type PageProps = { params: Promise<{ country: string }> };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const country = COUNTRIES[(await params).country] || COUNTRIES.us;
+  const code = (await params).country as CountryCode;
+  const country = COUNTRIES[code] || COUNTRIES.us;
   return {
+    alternates: buildAlternates(COUNTRIES[code] ? code : "us", "/shipping-policy"),
     title: "Shipping & Delivery Policy | AMARISÉ MAISON " + country.name,
     description: "How Amarisé Maison Avenue pieces are packed, insured and delivered.",
   };

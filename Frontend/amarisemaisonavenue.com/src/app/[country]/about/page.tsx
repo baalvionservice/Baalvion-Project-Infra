@@ -5,6 +5,7 @@ import { MAISON_STORY as MAISON_STORY_FALLBACK } from '@/lib/mock-data';
 import { getMaisonStory } from '@/lib/cms';
 import { buildAlternates } from '@/lib/seo';
 import { normalizeCountry, SUPPORTED_COUNTRIES, getCountryConfig } from '@/lib/i18n/countries';
+import { COUNTRIES } from '@/lib/mock-data';
 import { Sparkles, ShieldCheck, Globe, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: AboutPageProps): Promise<Meta
   const description =
     'Amarisé Maison Avenue is an authenticated luxury resale house founded in 2025, trading pre-owned Hermès, Chanel, Goyard and fine jewelry across five markets.';
   return {
-    title: 'About AMARISÉ MAISON | Authenticated Luxury Resale',
+    title: `About Us | Authenticated Luxury Resale in ${COUNTRIES[cc].name}`,
     description,
     alternates: buildAlternates(cc, '/about'),
     openGraph: { images: ['/opengraph-image'],
