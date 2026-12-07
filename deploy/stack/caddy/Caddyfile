@@ -531,6 +531,10 @@ trade.baalvion.com {
 }
 forum.marketunderworld.com {
 	header / Link "<https://forum.marketunderworld.com/>; rel=\"canonical\""
+	header /users Link "<https://forum.marketunderworld.com/users>; rel=\"canonical\""
+	header /groups Link "<https://forum.marketunderworld.com/groups>; rel=\"canonical\""
+	header /categories Link "<https://forum.marketunderworld.com/categories>; rel=\"canonical\""
+	header /tags Link "<https://forum.marketunderworld.com/tags>; rel=\"canonical\""
 	reverse_proxy nodebb:4567
 }
 community.marketunderworld.com {
