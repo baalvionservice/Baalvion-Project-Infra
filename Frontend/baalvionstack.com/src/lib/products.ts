@@ -69,6 +69,11 @@ interface Copy {
  * summary.
  */
 const COPY: Record<string, Copy> = {
+  rankdesk: {
+    category: 'Platform',
+    description:
+      'Check any web page for search problems, see whether search engines and AI search can read it, get a ranked list of fixes, and confirm they worked.',
+  },
   canwemarry: {
     category: 'Community',
     description:
