@@ -677,3 +677,8 @@ sales.baalvion.com {
 		reverse_proxy sales-web:3121
 	}
 }
+
+seo.baalvion.com {
+	encode gzip zstd
+	reverse_proxy seo-web:3125
+}

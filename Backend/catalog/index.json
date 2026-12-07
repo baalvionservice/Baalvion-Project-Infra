@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T20:26:28.675Z",
+  "generatedAt": "2026-12-05T21:05:36.107Z",
   "services": [
     "about-service",
     "account-service",
@@ -63,6 +63,7 @@
     "reporting-service",
     "risk-service",
     "search-service",
+    "seo-service",
     "session-service",
     "settlement-service",
     "smart-contract-service",
@@ -263,6 +264,9 @@
       "auth-service"
     ],
     "search-service": [
+      "auth-service"
+    ],
+    "seo-service": [
       "auth-service"
     ],
     "session-service": [
@@ -1006,6 +1010,17 @@
       "domain": "infrastructure",
       "lifecycle": "production",
       "datastores": []
+    },
+    "seo-service": {
+      "deployment": "not-deployed",
+      "port": 3124,
+      "healthPath": "/health",
+      "tier": "tier-3",
+      "domain": "ecosystem",
+      "lifecycle": "experimental",
+      "datastores": [
+        "postgres"
+      ]
     },
     "session-service": {
       "deployment": "consolidated-box",

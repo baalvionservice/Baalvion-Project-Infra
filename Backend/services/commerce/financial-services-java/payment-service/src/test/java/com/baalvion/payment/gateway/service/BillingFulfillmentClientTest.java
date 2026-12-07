@@ -53,6 +53,7 @@ class BillingFulfillmentClientTest {
         "http://127.0.0.1:" + port + "/giftcard/billing/fulfill",
         "http://127.0.0.1:" + port + "/wallet/billing/fulfill",
         "http://127.0.0.1:" + port + "/insiders/billing/fulfill",
+        "http://127.0.0.1:" + port + "/rankdesk/billing/fulfill",
         true,
         "test-internal-secret");
 
@@ -72,5 +73,39 @@ class BillingFulfillmentClientTest {
     client.dispatch(payment, result, "evt-1");
 
     assertThat(hitPath.get()).isEqualTo("/wallet/billing/fulfill");
+  }
+
+  @Test
+  void rankdeskFulfillTargetDispatchesToRankdeskFulfillUrl() throws Exception {
+    AtomicReference<String> hitPath = new AtomicReference<>();
+    server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+    server.createContext("/", exchange -> {
+      hitPath.set(exchange.getRequestURI().getPath());
+      byte[] body = "{\"applied\":true}".getBytes();
+      exchange.sendResponseHeaders(200, body.length);
+      exchange.getResponseBody().write(body);
+      exchange.close();
+    });
+    server.start();
+    String base = "http://127.0.0.1:" + server.getAddress().getPort();
+
+    BillingFulfillmentClient client = new BillingFulfillmentClient(
+        new ObjectMapper(), base + "/default", base + "/community", base + "/giftcard", base + "/wallet",
+        base + "/insiders", base + "/rankdesk", true, "test-internal-secret");
+
+    GatewayPayment payment = GatewayPayment.builder()
+        .id(UUID.randomUUID())
+        .provider("razorpay")
+        .providerRef("order_abc")
+        .status(GatewayStatus.CAPTURED)
+        .amount(new BigDecimal("4900"))
+        .currency("USD")
+        .method(PaymentMethod.CARD)
+        .rawRequest("{\"fulfillTarget\":\"rankdesk\",\"orderId\":\"" + UUID.randomUUID() + "\"}")
+        .build();
+    client.dispatch(payment, new WebhookResult("razorpay", "order_abc", "evt-2", "payment.captured",
+        GatewayStatus.CAPTURED, new BigDecimal("4900"), Map.of()), "evt-2");
+
+    assertThat(hitPath.get()).isEqualTo("/rankdesk");
   }
 }

@@ -148,6 +148,21 @@ export const PROVIDER_CATALOG: ProviderDef[] = [
     ],
   },
   {
+    provider: 'paypal',
+    category: 'payment',
+    label: 'PayPal',
+    description: 'PayPal Orders: the buyer approves on PayPal and our server captures. Cannot charge INR. For the PayPal sandbox set Mode to live and Base URL to https://api-m.sandbox.paypal.com; Mode test makes no calls at all.',
+    fields: [
+      { key: 'mode', label: 'Mode', type: 'select', options: ['test', 'live'] },
+      { key: 'baseUrl', label: 'Base URL', placeholder: 'https://api-m.paypal.com (live) or https://api-m.sandbox.paypal.com (sandbox)' },
+    ],
+    secretFields: [
+      { key: 'clientId', label: 'Client ID' },
+      { key: 'clientSecret', label: 'Client Secret' },
+      { key: 'webhookId', label: 'Webhook ID', placeholder: 'from the PayPal developer dashboard (webhook to /v1/gateway/webhooks/paypal)' },
+    ],
+  },
+  {
     provider: 'crypto',
     category: 'payment',
     label: 'Crypto (BTC / ETH / BNB / USDT / USDC)',

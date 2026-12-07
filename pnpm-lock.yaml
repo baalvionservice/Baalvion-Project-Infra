@@ -2378,6 +2378,55 @@ importers:
         specifier: ^3.1.14
         version: 3.1.14
 
+  Backend/services/ecosystem/seo-service:
+    dependencies:
+      '@anthropic-ai/sdk':
+        specifier: ^1.14.0
+        version: 1.14.0(zod@4.6.7)
+      '@baalvion/auth-node':
+        specifier: workspace:*
+        version: link:../../../packages/auth-node
+      '@baalvion/graceful-shutdown':
+        specifier: workspace:*
+        version: link:../../../packages/graceful-shutdown
+      '@baalvion/payment-consistency':
+        specifier: workspace:*
+        version: link:../../../packages/payment-consistency
+      '@baalvion/telemetry':
+        specifier: workspace:*
+        version: link:../../../packages/telemetry
+      cors:
+        specifier: ^2.8.6
+        version: 2.8.6
+      dotenv:
+        specifier: ^17.3.1
+        version: 17.4.2
+      express:
+        specifier: ^5.2.1
+        version: 5.3.0
+      express-rate-limit:
+        specifier: ^7.5.0
+        version: 7.5.1(express@5.3.0)
+      helmet:
+        specifier: ^8.1.0
+        version: 8.2.0
+      ioredis:
+        specifier: ^5.10.1
+        version: 5.11.1
+      pg:
+        specifier: ^8.20.0
+        version: 8.22.0
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      jest:
+        specifier: 30.5.1
+        version: 30.5.1(@types/node@24.13.4)(ts-node@10.9.2(@swc/core@1.15.43)(@types/node@24.13.4)(typescript@5.9.3))
+      supertest:
+        specifier: ^7.2.2
+        version: 7.2.2
+
   Backend/services/identity/auth-gateway:
     dependencies:
       '@baalvion/auth-node':
@@ -7371,6 +7420,61 @@ importers:
       pdfjs-dist:
         specifier: 6.5.438
         version: 6.5.438
+      react:
+        specifier: 19.2.8
+        version: 19.2.8
+      react-dom:
+        specifier: 19.2.8
+        version: 19.2.8(react@19.2.8)
+    devDependencies:
+      '@baalvion/eslint-config':
+        specifier: workspace:*
+        version: link:../../Backend/packages/eslint-config
+      '@types/node':
+        specifier: 24.13.4
+        version: 24.13.4
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.3.0)
+      autoprefixer:
+        specifier: ^10.4.20
+        version: 10.5.5(postcss@8.5.23)
+      eslint:
+        specifier: 9.39.4
+        version: 9.39.4(jiti@2.7.0)
+      eslint-config-next:
+        specifier: 15.5.29
+        version: 15.5.29(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3)
+      postcss:
+        specifier: 8.5.23
+        version: 8.5.23
+      tailwindcss:
+        specifier: ^3.4.1
+        version: 3.4.19(tsx@4.23.0)(yaml@2.8.3)
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  Frontend/seo-console.baalvion.com:
+    dependencies:
+      '@baalvion/auth-sdk':
+        specifier: workspace:*
+        version: link:../../Backend/packages/auth-sdk
+      '@baalvion/company':
+        specifier: workspace:*
+        version: link:../../Backend/packages/company
+      '@baalvion/design':
+        specifier: workspace:*
+        version: link:../../Backend/packages/design
+      '@fontsource-variable/inter':
+        specifier: ^5.3.0
+        version: 5.3.0
+      next:
+        specifier: 15.5.29
+        version: 15.5.29(@babel/core@7.29.7)(@opentelemetry/api@1.9.1)(@playwright/test@1.61.1)(@types/node@24.13.4)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       react:
         specifier: 19.2.8
         version: 19.2.8
@@ -21439,6 +21543,14 @@ snapshots:
       standardwebhooks: 1.3.0
     optionalDependencies:
       zod: 3.25.76
+
+  '@anthropic-ai/sdk@1.14.0(zod@4.6.7)':
+    dependencies:
+      '@opentelemetry/api': 1.9.1
+      json-schema-to-ts: 3.1.1
+      standardwebhooks: 1.3.0
+    optionalDependencies:
+      zod: 4.6.7
 
   '@apidevtools/json-schema-ref-parser@14.0.1':
     dependencies:

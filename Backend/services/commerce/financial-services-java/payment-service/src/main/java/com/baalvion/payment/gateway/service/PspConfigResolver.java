@@ -100,6 +100,13 @@ public class PspConfigResolver {
         secrets.put("merchantSalt", p.getMerchantSalt());
         config.put("baseUrl", p.getBaseUrl());
       }
+      case "paypal" -> {
+        PspProperties.Paypal p = pspProperties.getPaypal();
+        secrets.put("clientId", p.getClientId());
+        secrets.put("clientSecret", p.getClientSecret());
+        secrets.put("webhookId", p.getWebhookId());
+        config.put("baseUrl", p.getBaseUrl());
+      }
       case "crypto" -> {
         // Receiving addresses are PUBLIC (anyone who pays sees them on-chain anyway) — they live
         // in `config`, not `secrets`. Nothing here is confidential; CryptoGateway still falls back
@@ -147,6 +154,7 @@ public class PspConfigResolver {
       case "razorpay" -> pspProperties.getRazorpay().getKeyId();
       case "stripe" -> pspProperties.getStripe().getSecretKey();
       case "payu" -> pspProperties.getPayu().getMerchantKey();
+      case "paypal" -> pspProperties.getPaypal().getClientId();
       case "crypto" -> firstNonBlank(pspProperties.getCrypto().getUsdtTrc20Address(),
         firstNonBlank(pspProperties.getCrypto().getEthBep20Address(), pspProperties.getCrypto().getBtcAddress()));
       default -> null;

@@ -8,11 +8,12 @@ export type PaymentRail =
   | 'payu'
   | 'stripe'
   | 'cashfree'
+  | 'paypal'
   | 'bank_transfer'
   | 'crypto';
 
 export const PAYMENT_RAILS: readonly PaymentRail[] = Object.freeze([
-  'razorpay', 'payu', 'stripe', 'cashfree', 'bank_transfer', 'crypto',
+  'razorpay', 'payu', 'stripe', 'cashfree', 'paypal', 'bank_transfer', 'crypto',
 ]);
 
 export type SiteStatus =
