@@ -21,10 +21,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function Photo({ name, alt, className = "" }: { name: string; alt: string; className?: string }) {
+// Lazy unless `priority`: only the picture at the top of a page is needed straight away.
+export function Photo({ name, alt, className = "", priority = false }: { name: string; alt: string; className?: string; priority?: boolean }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={`/images/photos/${name}.jpg`} alt={`${alt} (representative image)`} className={`object-cover ${className}`} />
+    <img src={`/images/photos/${name}.webp`} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" alt={`${alt} (representative image)`} className={`object-cover ${className}`} />
   );
 }
 
@@ -48,7 +49,7 @@ function EnquiryButton({ label = "Request a quotation" }: { label?: string }) {
 export function Hero({ title, subtitle, image, tall = false }: { title: string; subtitle: string; image: string; tall?: boolean }) {
   return (
     <section className={`relative isolate flex items-end overflow-hidden bg-slate-950 ${tall ? "min-h-[82vh]" : "min-h-[52vh]"}`}>
-      <Photo name={image} alt={title} className="absolute inset-0 -z-20 h-full w-full" />
+      <Photo name={image} alt={title} className="absolute inset-0 -z-20 h-full w-full" priority />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/95 via-slate-950/70 to-slate-950/20" />
       <div className={`${WRAP} pb-16 pt-28`}>
         <Eyebrow light>Baalvion Mining · Odisha, India</Eyebrow>

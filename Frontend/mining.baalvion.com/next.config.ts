@@ -51,6 +51,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     const to = (destination: string, sources: string[]) => sources.map((source) => ({ source, destination, permanent: false }));
     return [
+      { source: '/images/photos/:name.jpg', destination: '/images/photos/:name.webp', permanent: true },
       ...to('/quarry', ['/quarry/:path+', '/mine-sites', '/licenses/:path*', '/certifications', '/corporate-documents']),
       ...to('/services', ['/solutions', '/operations', '/equipment', '/quality', '/supply-chain', '/logistics', '/tenders', '/marketplace', '/directory', '/projects']),
       ...to('/responsibility', ['/hse', '/esg', '/community', '/csr']),

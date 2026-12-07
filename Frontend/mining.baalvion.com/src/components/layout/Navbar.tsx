@@ -18,6 +18,7 @@ import {
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { sharedSignInUrl } from "@/lib/shared-auth";
+import { PageCrumbs } from "./PageCrumbs";
 
 type NavChild = { label: string; href: string };
 type NavItem = { label: string; href?: string; children?: NavChild[] };
@@ -42,6 +43,7 @@ export function Navbar() {
   };
 
   return (
+    <>
     <nav className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shadow-sm" role="navigation" aria-label="Main Navigation">
       <div className="container flex h-16 items-center justify-between px-4 md:px-8 max-w-7xl mx-auto gap-4">
         <div className="flex items-center gap-6 shrink-0">
@@ -139,5 +141,7 @@ export function Navbar() {
         </div>
       </div>
     </nav>
+    <PageCrumbs />
+    </>
   );
 }
