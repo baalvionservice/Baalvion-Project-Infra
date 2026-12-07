@@ -19,7 +19,7 @@ export const runtime = "nodejs";
 const RATE_LIMIT = 5;
 const RATE_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const GENERIC_ERROR =
-  "Something went wrong. Please try again or email trade@baalvion.com.";
+  "Something went wrong. Please try again or email support@baalvion.com.";
 
 function getClientIp(req: Request): string {
   const forwarded = req.headers.get("x-forwarded-for");

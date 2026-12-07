@@ -81,7 +81,7 @@ export default function PartnershipPlanLanding() {
         title: "Submission Failed",
         description:
           json?.error ??
-          "We could not submit your request. Please try again or email trade@baalvion.com.",
+          "We could not submit your request. Please try again or email support@baalvion.com.",
       });
     } catch {
       toast({

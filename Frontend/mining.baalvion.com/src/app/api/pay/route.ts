@@ -16,7 +16,7 @@ export const runtime = "nodejs";
 
 const SITE = process.env.PAYMENT_SITE_SLUG || "baalvion-mining";
 const SERVICE = process.env.PAYMENT_SERVICE_URL || "http://app-payments:3015";
-const UNAVAILABLE = "Online payment is not available right now. Please email trade@baalvion.com.";
+const UNAVAILABLE = "Online payment is not available right now. Please email support@baalvion.com.";
 
 const schema = z.object({
   quoteRef: z.string().trim().min(3, "Enter your quotation number").max(60).regex(/^[A-Za-z0-9/_.-]+$/, "Use letters, numbers, / _ . or -"),

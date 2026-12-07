@@ -21,7 +21,7 @@ const logger = require('../utils/logger');
 // (templates/premium/brands.js); `site` here is deliberately NOT the same trust boundary as
 // that brand slug — it's validated against this fixed list, never passed through free-form.
 const SITES = {
-    'mining-contact':      { recipient: 'trade@baalvion.com',        brand: 'mining',       formName: 'Contact form' },
+    'mining-contact':      { recipient: 'support@baalvion.com',      brand: 'mining',       formName: 'Contact form' },
     'mining-partnership':  { recipient: 'partnerships@baalvion.com', brand: 'mining',       formName: 'Partnership inquiry' },
     'about-inquiry':       { recipient: 'hello@baalvion.com',        brand: 'about',        formName: 'Inquiry' },
     'imperialpedia-contact': { recipient: 'contact@imperialpedia.com', brand: 'imperialpedia', formName: 'Contact form' },

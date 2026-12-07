@@ -53,7 +53,7 @@ export default function RefundPolicyPage() {
             <section className="space-y-4">
               <h2 className="text-2xl font-bold text-slate-900 tracking-tight">3. How to Request a Refund or Cancellation</h2>
               <p>
-                To request a cancellation or refund, contact us at <strong>trade@baalvion.com</strong> with your account
+                To request a cancellation or refund, contact us at <strong>support@baalvion.com</strong> with your account
                 details, the relevant order or trade reference, and the reason for your request.
               </p>
             </section>
@@ -78,7 +78,7 @@ export default function RefundPolicyPage() {
               <h2 className="text-2xl font-bold text-slate-900 tracking-tight">6. Contact</h2>
               <p>
                 For questions about refunds or cancellations, contact Baalvion Industries Private Limited at{" "}
-                <strong>trade@baalvion.com</strong> or +91 89512 84770.
+                <strong>support@baalvion.com</strong> or +91 89512 84770.
               </p>
             </section>
 

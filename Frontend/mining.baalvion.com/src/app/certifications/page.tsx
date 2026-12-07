@@ -133,10 +133,10 @@ export default function CertificationsPage() {
               corporate documentation can be provided to counterparties on
               request. For documentation requests, contact{" "}
               <a
-                href="mailto:trade@baalvion.com"
+                href="mailto:support@baalvion.com"
                 className="font-bold text-primary underline"
               >
-                trade@baalvion.com
+                support@baalvion.com
               </a>
               .
             </p>

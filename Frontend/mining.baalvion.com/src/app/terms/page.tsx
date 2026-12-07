@@ -204,7 +204,7 @@ export default function TermsPage() {
               <h2 className="text-2xl font-bold text-slate-900 tracking-tight">18. Contact</h2>
               <p>
                 Questions about these Terms may be directed to Baalvion Industries Private Limited at{" "}
-                <strong>trade@baalvion.com</strong> or +91 89512 84770.
+                <strong>support@baalvion.com</strong> or +91 89512 84770.
               </p>
             </section>
 

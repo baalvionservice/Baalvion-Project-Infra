@@ -124,7 +124,7 @@ export default function DataProcessingAddendumPage() {
               <h2 className="text-2xl font-bold text-slate-900 tracking-tight">10. Full Executable DPA</h2>
               <p>
                 This page summarises the data-processing terms that form part of the Customer agreement. A full,
-                executable DPA is available upon request by contacting <strong>trade@baalvion.com</strong>.
+                executable DPA is available upon request by contacting <strong>support@baalvion.com</strong>.
               </p>
             </section>
 
