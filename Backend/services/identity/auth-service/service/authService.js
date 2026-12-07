@@ -23,8 +23,7 @@ const MAX_IP_ATTEMPTS    = config.security.ipRateLimit    || 20;
 const MAX_EMAIL_ATTEMPTS = config.security.emailRateLimit || 10;
 
 // Sites that want their own name in account emails. Everyone else keeps the group name.
-const ACCOUNT_NAMES = { 'brand-connector': 'Baalvion Media', 'media-admin': 'Baalvion Media Network', research: 'Baalvion Research' };
-const accountName = (brand) => ACCOUNT_NAMES[brand] || 'Baalvion';
+const { accountName } = require('../utils/accountName');
 
 // ── Session enrichment (Phase 2) ────────────────────────────────────────────────
 // Annotate a freshly-created session with geo/device/risk. analyseLoginEvent is itself
