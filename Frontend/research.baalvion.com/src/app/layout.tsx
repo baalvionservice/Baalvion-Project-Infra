@@ -8,6 +8,7 @@ import { I18nProvider } from '@/components/I18n';
 import { JsonLd } from '@/components/JsonLd';
 import { site } from '@/config/site';
 import './globals.css';
+import { SeoBreadcrumbs } from '@/components/seo-breadcrumbs';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -49,7 +50,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <AuthProvider>
             <ReferralClaim />
             <Header />
-            <main id="main">{children}</main>
+            <main id="main">
+              <SeoBreadcrumbs />
+              {children}
+            </main>
             <Footer />
           </AuthProvider>
         </I18nProvider>
