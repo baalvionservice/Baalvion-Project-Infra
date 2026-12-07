@@ -74,7 +74,7 @@ export async function HomeExplore() {
                 <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">Insights</span>
                 <h2 className="mt-2 text-3xl md:text-4xl font-bold text-[#111111] tracking-tight">From the Baalvion Journal</h2>
               </div>
-              <Link href="/news" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-bold text-gray-900 hover:text-primary transition-colors">
+              <Link href="/news/updates" className="hidden sm:inline-flex items-center gap-1.5 text-sm font-bold text-gray-900 hover:text-primary transition-colors">
                 All articles <ArrowRight className="w-4 h-4" />
               </Link>
             </div>

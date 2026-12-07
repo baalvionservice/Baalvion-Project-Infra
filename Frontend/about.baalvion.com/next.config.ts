@@ -36,6 +36,14 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Addresses that were linked or listed but have no page of their own.
+  async redirects() {
+    return [
+      { source: '/news', destination: '/news/updates', permanent: true },
+      { source: '/our-story', destination: '/about', permanent: true },
+      { source: '/careers-at-baalvion', destination: '/careers', permanent: true },
+    ];
+  },
   // Standalone server output for the monorepo Docker image (mirrors the Amarisé storefront).
   // Produces .next/standalone/Frontend/about-baalvion-main/server.js — see Dockerfile.
   //

@@ -129,7 +129,7 @@ export default async function ArticleDetailPage({ params }: { params: Promise<Pa
     articleJsonLd,
     breadcrumbSchema([
       { name: 'Home', url: '/' },
-      { name: 'News', url: '/news' },
+      { name: 'News', url: '/news/updates' },
       { name: categoryLabel, url: `/news/${article.category}` },
       { name: article.title, url: `/news/${article.category}/${article.slug}` },
     ]),
@@ -145,7 +145,7 @@ export default async function ArticleDetailPage({ params }: { params: Promise<Pa
           {/* Breadcrumb */}
           <nav aria-label="Breadcrumb" className="mb-8">
             <ol className="flex flex-wrap items-center gap-1 text-xs font-bold uppercase tracking-widest text-gray-400">
-              <li><Link href="/news" className="hover:text-primary transition-colors">News</Link></li>
+              <li><Link href="/news/updates" className="hover:text-primary transition-colors">News</Link></li>
               <li className="flex items-center gap-1"><ChevronRight className="w-3 h-3" /><Link href={`/news/${article.category}`} className="hover:text-primary transition-colors">{categoryLabel}</Link></li>
             </ol>
           </nav>
