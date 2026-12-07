@@ -5,7 +5,7 @@
  *   - Validates the body against `contactSchema`.
  *   - Rate limits per client IP (sliding window).
  *   - Honeypot trap: silently succeeds for bot submissions.
- *   - Notifies the trade desk via the provider-agnostic email abstraction.
+ *   - Notifies the trade desk; answers 502 if the email service does not accept it.
  *   - Returns a consistent { success, ... } envelope; never leaks internals.
  */
 
@@ -82,8 +82,7 @@ export async function POST(req: Request): Promise<Response> {
       });
     }
 
-    // Notify the trade desk. Email failure must not fail the submission —
-    // the lead is still logged and can be followed up manually.
+    // Notify the trade desk. This is the only delivery of the enquiry.
     const emailResult = await sendLead(
       "mining-contact",
       [
@@ -103,6 +102,15 @@ export async function POST(req: Request): Promise<Response> {
       source: data.source ?? "unknown",
       emailDelivered: emailResult.success,
     });
+
+    // The email service stores and retries what it accepts. If it did not accept this one,
+    // nothing is saved anywhere, so the visitor must be told instead of shown success.
+    if (!emailResult.success) {
+      return Response.json(
+        { success: false, error: "We could not send your enquiry. Please email trade@baalvion.com or call +91 89512 84770." },
+        { status: 502 }
+      );
+    }
 
     return Response.json({
       success: true,
