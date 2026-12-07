@@ -3,6 +3,7 @@
 import type { User, UserRole, Plan, Subscription } from "@/lib/types";
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import { isPrivatePath } from "@/lib/route-access";
 import * as api from "@/lib/api";
 import {
   ctmAuthClient,
@@ -608,9 +609,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       pathname.startsWith("/pricing") ||
       pathname.startsWith("/about");
 
-    if (!user && !isPublicPath) {
-      router.push("/login");
-    } else if (user && isPublicPath && !pathname.startsWith("/demos")) {
+    if (!user) {
+      // Only private screens ask for a login; a missing page shows "not found".
+      // Public profile pages still ask for a login here: their data is not readable signed out.
+      const isProfile = pathname.startsWith("/company/") || pathname.startsWith("/candidate/");
+      if (isPrivatePath(pathname) || isProfile) router.push("/login");
+    } else if (isPublicPath && !pathname.startsWith("/demos")) {
       if (user.role === "company" && !user.onboardingCompleted) {
         router.push("/company/onboarding");
       } else if (user.role === "candidate" && !user.candidateOnboardingCompleted) {
