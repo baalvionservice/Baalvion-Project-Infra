@@ -44,7 +44,7 @@ export async function pageMetadata(slug: string, fallback: { title: string; desc
     title, description,
     alternates: { canonical: path === "/" ? "/" : path },
     robots: noindex ? { index: false, follow: false } : undefined,
-    openGraph: { title, description, type: "website", url: `${SITE_URL}${path}`, ...(p?.image ? { images: [p.image] } : {}) },
+    openGraph: { title, description, type: "website", url: `${SITE_URL}${path}`, images: [p?.image || "/og-image.png"] },
   }
 }
 
