@@ -363,6 +363,21 @@ export default function MainLayout({ children }: MainLayoutProps) {
         {children}
       </main>
 
+      <footer className="border-t border-border">
+        <div className="container mx-auto px-4 py-8 max-w-6xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-sm text-muted-foreground">
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
+            {primaryNav.map((item) => (
+              <Link key={item.path} to={item.path} className="hover:text-primary hover:underline">{item.label}</Link>
+            ))}
+          </nav>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <a href="https://baalvion.com/legal/privacy" className="hover:text-primary hover:underline">Privacy policy</a>
+            <a href="https://baalvion.com/legal/terms" className="hover:text-primary hover:underline">Terms</a>
+            <a href="https://baalvion.com/contact" className="hover:text-primary hover:underline">Contact</a>
+          </div>
+        </div>
+      </footer>
+
       {/* AI Assistant */}
       <AIAssistant />
     </div>

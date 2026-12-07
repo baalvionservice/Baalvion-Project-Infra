@@ -28,8 +28,8 @@ RUN pnpm --filter marketunderworld.com build
 FROM nginx:1.31-alpine AS final
 # Pick up Alpine security fixes that are newer than the base image.
 RUN apk upgrade --no-cache
-# SPA fallback: every directory route is client-rendered, so an unmatched path must return
-# index.html rather than nginx's 404. Assets keep a long immutable cache (Vite content-hashes
+# SPA fallback for the app's own routes. Any other path still gets index.html, so the app can
+# draw its "page not found" screen, but with a real 404 status. Keep the list in step with App.tsx. Assets keep a long immutable cache (Vite content-hashes
 # their filenames); index.html must not, or a deploy would not be picked up.
 RUN printf '%s\n' \
   'server {' \
@@ -38,7 +38,10 @@ RUN printf '%s\n' \
   '  index index.html;' \
   '  location /assets/ { expires 1y; add_header Cache-Control "public, immutable"; try_files $uri =404; }' \
   '  location = /index.html { add_header Cache-Control "no-cache"; }' \
-  '  location / { try_files $uri $uri/ /index.html; }' \
+  '  location ~ ^/(auth|reset-password|dashboard|forums|marketplace|profile|elite|checkout|leaderboard|admin|apply|membership|onboarding|connections|pipeline|deals|directory|people|search|guides|find-investors|investors|founders|members|protocol)(/|$) { try_files /index.html =404; }' \
+  '  location = / { try_files /index.html =404; }' \
+  '  location / { try_files $uri =404; }' \
+  '  error_page 404 /index.html;' \
   '}' > /etc/nginx/conf.d/default.conf \
   && rm -rf /usr/share/nginx/html/*
 # JSON-array form is required: the source path contains spaces, and the shell form treats
