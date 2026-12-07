@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title,
       description,
       type: "website",
-      images: product.imageUrl?.length ? [{ url: product.imageUrl[0] }] : undefined,
+      images: product.imageUrl?.length ? [{ url: product.imageUrl[0] }] : ['/og-image.png'],
     },
   };
 }

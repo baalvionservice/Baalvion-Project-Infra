@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
   if (!g) return { title: "Not found" }
   const title = `Pubs, Bars and Nightclubs in ${g.name} (${g.clubs.length} venues)`
   const description = `${g.clubs.length} pubs, bars and nightclubs in ${g.name}, ${g.state}, across ${g.areas.length} areas. Filter by area and type, see addresses and opening hours, and request the guest list or a VIP table.`
-  return { title, description, alternates: { canonical: `/clubs/city/${g.slug}` }, openGraph: { title, description, type: "website", url: `${SITE}/clubs/city/${g.slug}` } }
+  return { title, description, alternates: { canonical: `/clubs/city/${g.slug}` }, openGraph: { images: ['C:/Program Files/Git/og-image.png'], title, description, type: "website", url: `${SITE}/clubs/city/${g.slug}` } }
 }
 
 export default async function CityPage({ params }: { params: Promise<{ city: string }> }) {

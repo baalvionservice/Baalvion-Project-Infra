@@ -19,7 +19,7 @@ const defaultMetadata: Metadata = {
     "top pubs 2026",
     "party places",
   ],
-  openGraph: {
+  openGraph: { images: ['C:/Program Files/Git/og-image.png'],
     title: "Best Nightclubs in India and Dubai | Guest Lists & VIP Tables",
     description: "Explore nightlife in India and the UAE. Book VIP tables or join the free guest list at premium venues.",
     type: "website",
