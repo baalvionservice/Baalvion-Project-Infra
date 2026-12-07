@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { Breadcrumbs } from '@/components/breadcrumbs';
 
 // Auth surfaces (login + the whole signup/onboarding funnel) are full-bleed: the branded
 // AuthShell owns the entire viewport, so the marketing Navbar/Footer are suppressed there.
@@ -19,7 +20,10 @@ export function PublicChrome({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1">
+        <Breadcrumbs />
+        {children}
+      </main>
       <Footer />
     </div>
   );

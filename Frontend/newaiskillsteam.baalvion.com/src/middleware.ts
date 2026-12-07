@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { isPrivatePath } from '@/lib/route-access';
 
 /**
  * NEW AI Skills Team edge middleware (P0).
@@ -11,40 +12,6 @@ import type { NextRequest } from 'next/server';
  */
 const REFRESH_COOKIE = process.env.NEXT_PUBLIC_REFRESH_COOKIE_NAME || 'baalvion_refresh';
 
-// Public (no session required). Mirrors the client AuthProvider's public-path list.
-const PUBLIC_PREFIXES = [
-  '/login', '/signup', '/forgot-password', '/reset-password',
-  // '/auth' is the shared-auth SSO landing (/auth/sso-callback). It MUST stay public:
-  // CTM is cross-apex (controlthemarket.com), so a returning user has no .baalvion.com
-  // refresh cookie yet — gating it would bounce them to /login before the token stashes.
-  '/auth',
-  '/demos', '/blog', '/badges', '/companies', '/contact',
-  '/leaderboard', '/pricing', '/privacy', '/terms', '/about',
-  '/refund-policy', '/payment-policy', '/shipping-policy', '/grievance', '/data-deletion',
-];
-
-// `(public)/candidate/[id]` and `(public)/company/[id]` are PUBLIC, crawlable profile
-// pages — but they share the `/candidate/` and `/company/` URL prefixes with the gated
-// `(app)/candidate/*` and `(app)/company/*` workspaces. We therefore allow ONLY a single
-// non-reserved segment (the profile id) and keep every named private subpath gated.
-// This fails CLOSED: anything not provably a public profile id stays behind the auth gate.
-const RESERVED_PRIVATE_SEGMENTS: Record<'candidate' | 'company', readonly string[]> = {
-  candidate: ['dashboard', 'profile', 'rankings', 'submissions', 'tasks', 'live-session'],
-  company: [
-    'analytics', 'billing', 'compare', 'dashboard', 'feedback', 'invoices',
-    'live-session', 'onboarding', 'recordings', 'settings', 'submissions',
-    'subscription', 'tasks', 'usage',
-  ],
-};
-
-function isPublicEntityProfile(pathname: string): boolean {
-  const match = pathname.match(/^\/(candidate|company)\/([^/]+)\/?$/);
-  if (!match) return false; // deeper paths (e.g. /candidate/submissions/[id]) stay gated
-  const kind = match[1] as 'candidate' | 'company';
-  const segment = match[2];
-  return !RESERVED_PRIVATE_SEGMENTS[kind].includes(segment);
-}
-
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -53,11 +20,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const isPublic =
-    pathname === '/' ||
-    PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/')) ||
-    isPublicEntityProfile(pathname);
-  if (isPublic) {
+  if (!isPrivatePath(pathname)) {
     return NextResponse.next();
   }
 
