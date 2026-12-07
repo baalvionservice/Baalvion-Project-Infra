@@ -24,8 +24,16 @@ const REFRESH_COOKIE = config.refreshCookieName;
 // Only allow same-origin relative return paths (no open redirect).
 const safePath = (p) => (typeof p === 'string' && p.startsWith('/') && !p.startsWith('//') ? p : '/');
 
-function setRefresh(res, token) {
-  res.cookie(REFRESH_COOKIE, token, { httpOnly: true, secure: config.env === 'production', sameSite: 'lax', maxAge: 7 * 24 * 60 * 60 * 1000 });
+// The same cookie scope as password sign-in, where the site can hold it. A host-only copy beside an older
+// shared cookie of the same name is not the one read at refresh, so the person lands back on the login page.
+function setRefresh(res, token, base) {
+  const options = { httpOnly: true, secure: config.env === 'production', sameSite: 'lax', maxAge: 7 * 24 * 60 * 60 * 1000 };
+  const domain = String(config.refreshCookieDomain || '').replace(/^./, '');
+  const host = URL.canParse(base) ? new URL(base).hostname : '';
+  const shared = Boolean(domain) && (host === domain || host.endsWith(`.${domain}`));
+  res.cookie(REFRESH_COOKIE, token, shared ? { ...options, domain: config.refreshCookieDomain } : options);
+  // Drop a host-only copy left by an earlier social sign-in. It goes second: the gateway reads the first one.
+  if (shared) res.clearCookie(REFRESH_COOKIE, { path: '/' });
 }
 
 const CLIENT_ERROR_CODES = new Set([
@@ -118,7 +126,7 @@ module.exports = {
       const ctx = { ipAddress: req.ip, userAgent: req.headers['user-agent'], brand: tx.brand };
       const profile = await oauth.exchangeAndFetchProfile(provider, { code: String(answer.code), codeVerifier: tx.verifier, app, nonce: tx.nonce, user: answer.user });
       const result = await oauth.loginWithProfile(profile, ctx);
-      setRefresh(res, result.refreshToken);
+      setRefresh(res, result.refreshToken, base);
       return succeed(res, returnTo, base);
     } catch (e) {
       logger.error('[oauth] callback: ' + (e && e.message));
