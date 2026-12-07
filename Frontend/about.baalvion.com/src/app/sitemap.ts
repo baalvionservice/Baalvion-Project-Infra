@@ -32,7 +32,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const now = new Date();
 
-  const staticRoutes: MetadataRoute.Sitemap = pages.map((page) => ({
+  // A CMS page is listed only where the app has a route for it, so the sitemap cannot name a 404.
+  const CMS_ROUTES = new Set(['home', 'privacy', 'terms', 'updates', 'about', 'contact', 'careers', 'company']);
+  const staticRoutes: MetadataRoute.Sitemap = pages.filter((page) => CMS_ROUTES.has(page.slug)).map((page) => ({
     url: `${BASE_URL}/${page.slug === 'home' ? '' : page.slug}`,
     lastModified: now,
     changeFrequency: 'weekly',
@@ -105,7 +107,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ['ecosystem', 0.6],
     ['network', 0.8],
     ['projects', 0.7],
-    ['news', 0.7],
+    ['news/updates', 0.7],
     ['guides', 0.8],
     ['insights', 0.8],
     ['research', 0.8],
