@@ -1,7 +1,6 @@
 import '@fontsource-variable/inter';
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
-import { Analytics } from '@/components/landing/analytics';
 import { AuthProvider } from '@/lib/auth';
 import { SITE_URL } from '@/lib/site';
 import { PRODUCT } from '@/lib/text';
@@ -20,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <AuthProvider>{children}</AuthProvider>
-        <Analytics />
+        <script src="/consent-analytics.js" defer data-privacy="/privacy" data-private="/w,/office,/accounts,/join,/sales,/enquire"></script>
       </body>
     </html>
   );

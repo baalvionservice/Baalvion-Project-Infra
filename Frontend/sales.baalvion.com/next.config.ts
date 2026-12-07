@@ -26,7 +26,7 @@ const securityHeaders = [
 ];
 
 // Everything behind a sign-in, and every address meant for another program, stays out of search.
-const PRIVATE = '/:section(w|office|login|accounts|join|sales|enquire|hooks|auth-bff|book-bff|brand-bff|analytics-config)/:path*';
+const PRIVATE = '/:section(w|office|login|accounts|join|sales|enquire|hooks|auth-bff|book-bff|brand-bff)/:path*';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -36,7 +36,7 @@ const nextConfig: NextConfig = {
     return [
       { source: '/:path*', headers: securityHeaders },
       { source: PRIVATE, headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
-      { source: '/:section(login|accounts|join|book-bff|analytics-config)', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      { source: '/:section(login|accounts|join|book-bff)', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     ];
   },
   // Old and mistyped addresses go to the page they meant. These are permanent redirects.

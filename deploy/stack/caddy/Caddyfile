@@ -1,4 +1,15 @@
+# Analytics: let each site's own Content-Security-Policy load and report Cloudflare Web
+# Analytics and the Google tag. Adds the hosts to script-src, connect-src and img-src when
+# the app sends those directives; a site without a CSP is unaffected. Not imported into the
+# admin consoles or the sign-in site, which are deliberately not tracked.
+(analytics_csp) {
+	header >Content-Security-Policy "script-src " "script-src https://www.googletagmanager.com https://static.cloudflareinsights.com "
+	header >Content-Security-Policy "connect-src " "connect-src https://cloudflareinsights.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.googletagmanager.com "
+	header >Content-Security-Policy "img-src " "img-src https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com "
+}
+
 (insiders_site) {
+	import analytics_csp
 	encode gzip zstd
 
 	# Anonymous directory reads. Same-origin, so there is no CORS preflight and the browser
@@ -42,15 +53,6 @@
 	handle {
 		reverse_proxy app-insiders-web:8080
 	}
-}
-# Analytics: let each site's own Content-Security-Policy load and report Cloudflare Web
-# Analytics and the Google tag. Adds the hosts to script-src, connect-src and img-src when
-# the app sends those directives; a site without a CSP is unaffected. Not imported into the
-# admin consoles or the sign-in site, which are deliberately not tracked.
-(analytics_csp) {
-	header >Content-Security-Policy "script-src " "script-src https://www.googletagmanager.com https://static.cloudflareinsights.com "
-	header >Content-Security-Policy "connect-src " "connect-src https://cloudflareinsights.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.googletagmanager.com "
-	header >Content-Security-Policy "img-src " "img-src https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com "
 }
 admin.baalvion.com {
 	encode gzip zstd
@@ -461,9 +463,11 @@ www.amarisemaisonavenue.com {
 	}
 }
 amarisemaisonavenue.com {
+	import analytics_csp
 	redir https://www.amarisemaisonavenue.com{uri} permanent
 }
 baalvionstack.com, www.baalvionstack.com {
+	import analytics_csp
 	encode gzip zstd
 	reverse_proxy app-stack-web:3072
 }
@@ -538,6 +542,7 @@ forum.marketunderworld.com {
 	reverse_proxy nodebb:4567
 }
 community.marketunderworld.com {
+	import analytics_csp
 	# Let's Encrypt first (its HTTP-01 check follows Cloudflare's HTTPS redirect and is answered
 	# over the internal cert); internal stays as fallback so the site never loses TLS.
 	tls {
@@ -556,9 +561,11 @@ www.lawelitenetwork.com {
 	reverse_proxy app-law-web:9002
 }
 lawelitenetwork.com {
+	import analytics_csp
 	redir https://www.lawelitenetwork.com{uri} permanent
 }
 www.imperialpedia.com, imperialpedia.com {
+	import analytics_csp
 	encode gzip zstd
 	reverse_proxy imperial-web:80
 }

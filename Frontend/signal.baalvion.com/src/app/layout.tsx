@@ -120,6 +120,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to main content
         </a>
         <Providers>{children}</Providers>
+        <script src="/consent-analytics.js" defer data-privacy="/legal/privacy"></script>
       </body>
     </html>
   );

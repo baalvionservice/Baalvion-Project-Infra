@@ -32,6 +32,8 @@ RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
 WORKDIR /app
 COPY --from=builder --chown=nextjs:nodejs /app/Frontend/sales.baalvion.com/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/Frontend/sales.baalvion.com/.next/static ./Frontend/sales.baalvion.com/.next/static
+# Public files (includes the consent + analytics script).
+COPY --from=builder --chown=nextjs:nodejs /app/Frontend/sales.baalvion.com/public ./Frontend/sales.baalvion.com/public
 USER nextjs
 EXPOSE 3121
 HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 \

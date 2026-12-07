@@ -5,7 +5,6 @@ import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 import { SubmissionsProvider } from '@/contexts/submissions-context';
 import { getSiteUrl } from '@/lib/site-url';
-import { GoogleAnalytics } from '@/components/GoogleAnalytics';
 import { CIN, LEGAL_ENTITY_NAME } from '@baalvion/company';
 
 const siteUrl = getSiteUrl();
@@ -110,7 +109,6 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className={`${inter.variable} ${spaceGrotesk.variable}`}>
       <head>
-        <GoogleAnalytics />
       </head>
       <body>
         <script
@@ -123,6 +121,7 @@ export default function RootLayout({
               <Toaster />
           </SubmissionsProvider>
         </AuthProvider>
+        <script src="/consent-analytics.js" defer data-privacy="/privacy" data-private="/candidate,/company"></script>
       </body>
     </html>
   );

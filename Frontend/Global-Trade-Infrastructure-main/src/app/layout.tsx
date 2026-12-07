@@ -90,6 +90,7 @@ export default function RootLayout({
            <TourOverlay />
            <Toaster />
         </AppProvider>
+        <script src="/consent-analytics.js" defer data-privacy="/privacy" data-private="/buyer,/seller,/agent,/agents,/carriers,/collaboration,/company,/compliance-regulatory,/compliance,/crisis-center,/customs,/deals,/discovery,/documents,/escrow,/executive,/field,/finance-settlement,/financials,/governance,/insurance,/intelligence-hub,/journeys,/logistics-shipment,/marketplace,/messages,/negotiations,/notifications,/one-search,/orders,/organization,/oversight,/payments,/products,/profile,/sailing-schedules,/sanctions-screening,/settings,/shipments,/sourcing,/suppliers,/support,/trade-management,/trade-ops,/warehouse-management"></script>
       </body>
     </html>
   );

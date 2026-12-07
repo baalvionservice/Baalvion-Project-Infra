@@ -13,7 +13,6 @@ import { AuthFetchGuard } from "@/components/auth/auth-fetch-guard";
 import { ToastContainer } from "@/components/notifications/toast-container";
 import { Toaster } from "@/components/ui/toaster";
 import { GlobalSearch } from "@/components/layout/global-search";
-import { GoogleAnalytics } from "@/components/layout/google-analytics";
 import { ScaryTransitionProvider } from "@/components/layout/scary-transition-provider";
 import { BountyChatWidget } from "@/components/chat/bounty-chat-widget";
 import { CSPostHogProvider } from "@/components/providers/posthog-provider";
@@ -86,7 +85,6 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <head>
         <link rel="icon" href="/favicon.jpg" />
-        <GoogleAnalytics />
       </head>
       <body
         className={cn(
@@ -129,6 +127,7 @@ export default function RootLayout({
             </AuthProvider>
           </CSPostHogProvider>
         </LanguageProvider>
+        <script src="/consent-analytics.js" defer data-privacy="/privacy" data-banner="off" data-private="/messages,/notifications,/settings,/invoice,/invoices,/my-cards,/wishlist,/onboarding,/referrals,/returns,/stats,/subscriptions,/chat,/classroom,/creator,/investor,/seller,/seller-dashboard,/student,/student-dashboard,/teacher-dashboard"></script>
       </body>
     </html>
   );

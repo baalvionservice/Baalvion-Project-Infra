@@ -60,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </ToastProvider>
           </WorkspaceProvider>
         </IdentityProvider>
+        <script src="/consent-analytics.js" defer data-privacy="/privacy"></script>
       </body>
     </html>
   );

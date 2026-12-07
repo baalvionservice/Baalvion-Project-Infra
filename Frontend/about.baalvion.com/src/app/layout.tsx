@@ -129,6 +129,7 @@ export default function RootLayout({
           {children}
           <Toaster />
         </ClientLayout>
+        <script src="/consent-analytics.js" defer data-privacy="/privacy"></script>
       </body>
     </html>
   );

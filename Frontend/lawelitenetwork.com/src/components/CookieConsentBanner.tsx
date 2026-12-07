@@ -9,6 +9,7 @@ const CONSENT_KEY = "law_elite_cookie_consent";
 declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void;
+    baalvionConsent?: { set: (accepted: boolean) => void };
   }
 }
 
@@ -36,6 +37,7 @@ export function CookieConsentBanner() {
     const stored = localStorage.getItem(CONSENT_KEY);
     if (stored === "accepted") {
       updateGoogleConsent(true);
+      window.baalvionConsent?.set(true);
     } else if (stored !== "declined") {
       setVisible(true);
     }
@@ -44,6 +46,7 @@ export function CookieConsentBanner() {
   const decide = (accepted: boolean) => {
     localStorage.setItem(CONSENT_KEY, accepted ? "accepted" : "declined");
     updateGoogleConsent(accepted);
+    window.baalvionConsent?.set(accepted);
     setVisible(false);
   };
 

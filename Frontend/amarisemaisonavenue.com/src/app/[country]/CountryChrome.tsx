@@ -14,7 +14,6 @@ import { normalizeCountry, countryToLanguage } from "@/lib/i18n/countries";
 import type { SupportedLanguage } from "@/lib/i18n/config";
 import { VipEmailSignup } from "@/components/home/VipEmailSingup";
 import { MeowTrigger } from "@/components/layout/JudyTrigger";
-import { CookiePopup } from "@/components/layout/CookiePopup";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { PresenceBeacon } from "@/components/layout/PresenceBeacon";
@@ -64,7 +63,6 @@ export function CountryChrome({
 
 
       {/* {(isCollectionPage || isProductPage) && <MeowTrigger />} */}
-      <CookiePopup />
       <CartSheet />
       <Header />
       {/* Optimized Content Offset for Responsive Tiered Header */}
