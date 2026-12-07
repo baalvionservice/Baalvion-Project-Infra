@@ -44,10 +44,10 @@ async function sendEmail({ to, templateName, data, idempotencyKey, replyTo }) {
 
 // ── Send raw HTML (transactional emails without a template) ───────────────────
 
-async function sendRawEmail({ to, subject, html, text, idempotencyKey, replyTo }) {
+async function sendRawEmail({ to, subject, html, text, idempotencyKey, replyTo, fromName }) {
     const res = await hub().sendRaw({
         to, subject, html, text: text || htmlToText(html), category: 'notifications', template: 'raw',
-        replyTo, idempotencyKey, source: 'notification-service',
+        replyTo, idempotencyKey, source: 'notification-service', fromName,
     });
     if (res.status === 'duplicate') return { suppressed: true, reason: 'duplicate' };
     return toResult(res);

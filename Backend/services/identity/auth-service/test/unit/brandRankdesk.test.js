@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { brandForHost } = require('../../utils/brandFromOrigin');
-const { accountName } = require('../../utils/accountName');
+const { accountName, senderName } = require('../../utils/accountName');
 
 describe('RankDesk emails carry the product name', () => {
   it('is recognised by its address', () => {
@@ -13,6 +13,12 @@ describe('RankDesk emails carry the product name', () => {
   it('names the product in the subject line', () => {
     expect(accountName('rankdesk')).toBe('Baalvion RankDesk');
     expect(`Verify your ${accountName('rankdesk')} account`).toBe('Verify your Baalvion RankDesk account');
+  });
+  it('sends from the product name, and only for RankDesk', () => {
+    expect(senderName('rankdesk')).toBe('Baalvion RankDesk');
+    expect(senderName('research')).toBeUndefined();
+    expect(senderName('baalvion')).toBeUndefined();
+    expect(senderName(undefined)).toBeUndefined();
   });
   it('leaves the other products as they were', () => {
     expect(accountName('research')).toBe('Baalvion Research');

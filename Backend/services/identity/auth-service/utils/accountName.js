@@ -10,4 +10,8 @@ const ACCOUNT_NAMES = {
 
 const accountName = (brand) => ACCOUNT_NAMES[brand] || 'Baalvion';
 
-module.exports = { accountName, ACCOUNT_NAMES };
+/** The "From" display name, only for products that have their own. Others keep the platform default. */
+const SENDER_NAMES = { rankdesk: 'Baalvion RankDesk' };
+const senderName = (brand) => SENDER_NAMES[brand] || undefined;
+
+module.exports = { accountName, senderName, ACCOUNT_NAMES };

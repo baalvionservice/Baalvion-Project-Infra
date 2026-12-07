@@ -20,6 +20,7 @@ const emailSchema = z.object({
     idempotencyKey: z.string().optional(),
     rawSubject:     z.string().optional(),
     rawHtml:        z.string().optional(),
+    fromName:       z.string().max(60).optional(),
     priority:       z.number().min(1).max(10).optional(),
     delay:          z.number().min(0).optional(),
 });

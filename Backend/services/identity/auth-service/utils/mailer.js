@@ -29,7 +29,7 @@ const forLog = (value) => String(value ?? '')
  * Delivery, retry, de-duplication and logging are the hub's job.
  * @param {{ to: string, subject: string, html: string, text?: string, idempotencyKey?: string }} opts
  */
-async function sendMail({ to, subject, html, text, idempotencyKey }) {
+async function sendMail({ to, subject, html, text, idempotencyKey, fromName }) {
     const h = hub();
     if (!h.isConfigured()) {
         // No transport. The body is NOT logged: it carries the verification / reset link, and
@@ -46,24 +46,24 @@ async function sendMail({ to, subject, html, text, idempotencyKey }) {
         }
         return;
     }
-    const r = await h.sendRaw({ to, subject, html, text, category: 'auth', template: 'auth-mail', idempotencyKey, source: 'auth-service' });
+    const r = await h.sendRaw({ to, subject, html, text, category: 'auth', template: 'auth-mail', idempotencyKey, source: 'auth-service', fromName });
     if (r.status === 'failed' || r.status === 'error') console.error(`[Mailer] an auth email was not delivered (${r.status}, log id ${Number(r.id) || 'n/a'}) — see the email log`);
 }
 
 /**
  * The designed password-reset email (shared premium template), sent through the hub.
  * Rejects on failure so the caller can fall back.
- * @param {{ to: string, resetUrl: string, expiresMinutes?: number, ipAddress?: string, requestedAt?: string, brandName?: string }} p
+ * @param {{ to: string, resetUrl: string, expiresMinutes?: number, ipAddress?: string, requestedAt?: string, brandName?: string, fromName?: string }} p
  */
 async function sendPasswordResetEmail(p) {
-    const { to, ...data } = p;
+    const { to, fromName, ...data } = p;
     const h = hub();
     if (!h.isConfigured()) {
         const { renderTemplate } = require('@baalvion/email');
         const out = renderTemplate('passwordReset', { email: to, ...data }, { appUrl: 'https://baalvion.com', supportEmail: 'support@baalvion.com', billingEmail: 'billing@baalvion.com' });
-        return sendMail({ to, subject: out.subject, html: out.html, text: out.text });
+        return sendMail({ to, subject: out.subject, html: out.html, text: out.text, fromName });
     }
-    const r = await h.sendPasswordReset({ to, email: to, ...data });
+    const r = await h.sendPasswordReset({ to, email: to, fromName, ...data });
     if (r.status === 'failed' || r.status === 'error' || r.status === 'invalid-recipient') throw new Error(r.error || `reset email ${r.status}`);
 }
 
