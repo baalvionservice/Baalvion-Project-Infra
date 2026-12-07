@@ -47,3 +47,4 @@ docs/           export-ignore
 # A website route called /docs is a page, not repository documentation: without this the page is
 # missing from any image built out of `git archive`.
 Frontend/**/app/docs/ -export-ignore
+Frontend/**/src/**/docs/ -export-ignore
