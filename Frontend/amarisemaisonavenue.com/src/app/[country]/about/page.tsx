@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: AboutPageProps): Promise<Meta
     title: 'About AMARISÉ MAISON | Authenticated Luxury Resale',
     description,
     alternates: buildAlternates(cc, '/about'),
-    openGraph: {
+    openGraph: { images: ['/opengraph-image'],
       title: 'About AMARISÉ MAISON | Authenticated Luxury Resale',
       description,
       type: 'website',

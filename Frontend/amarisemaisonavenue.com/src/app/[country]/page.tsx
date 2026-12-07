@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: CountryHomeProps): Promise<Me
     title: `AMARISÉ MAISON AVENUE | Authenticated Luxury in ${countryData.name}`,
     description,
     alternates: buildAlternates(cc, ''),
-    openGraph: {
+    openGraph: { images: ['/opengraph-image'],
       title: `AMARISÉ MAISON AVENUE | Authenticated Luxury in ${countryData.name}`,
       description,
       type: 'website',

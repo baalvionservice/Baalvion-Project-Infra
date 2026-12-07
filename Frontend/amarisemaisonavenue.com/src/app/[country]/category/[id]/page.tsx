@@ -233,7 +233,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       )}
       {/* CategoryPageClient -> useFilter() -> useSearchParams(), which bails out of
           prerendering unless it sits under a boundary. Same reason as track-order. */}
-      <Suspense fallback={null}>
+      <Suspense fallback={<h1 className="sr-only">{pageTitle}</h1>}>
         <CategoryPageClient
           id={id}
           country={country}
