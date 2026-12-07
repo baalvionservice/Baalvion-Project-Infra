@@ -83,7 +83,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <>
       {schema && <JsonLd data={schema} />}
-      <ProjectDetailClient id={id} />
+      <ProjectDetailClient id={id} initialProject={project} />
     </>
   );
 }

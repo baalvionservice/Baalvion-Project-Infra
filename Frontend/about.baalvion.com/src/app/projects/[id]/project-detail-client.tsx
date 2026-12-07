@@ -11,10 +11,11 @@ import { Loader2, ArrowLeft, Target, Globe, Star, CheckCircle2, Clock, Calendar,
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-export default function ProjectDetailClient({ id }: { id: string }) {
-  const [project, setProject] = useState<Project | null>(null);
+export default function ProjectDetailClient({ id, initialProject = null }: { id: string; initialProject?: Project | null }) {
+  // The server passes the project in, so the page has its heading and text before any script runs.
+  const [project, setProject] = useState<Project | null>(initialProject);
   const [related, setRelated] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialProject);
 
   useEffect(() => {
     async function fetchData() {
