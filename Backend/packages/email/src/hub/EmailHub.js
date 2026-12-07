@@ -202,7 +202,7 @@ function createEmailHub(deps = {}) {
         }
     }
 
-    async function sendOne({ template, to, data = {}, idempotencyKey, subject: subjectOverride, source: src }) {
+    async function sendOne({ template, to, data = {}, idempotencyKey, subject: subjectOverride, source: src, fromName }) {
         const category = categoryOf(template);
         if (!category) throw new Error(`Unknown email template: "${template}"`);
         if (!isEmail(to)) return { status: 'invalid-recipient' };
@@ -213,7 +213,7 @@ function createEmailHub(deps = {}) {
             const rendered = render(template, data, ctx);
             const overrides = await store.getOverrides().catch(() => ({}));
             const subject = subjectOverride || (overrides[template] && overrides[template].subject) || rendered.subject;
-            const { address, from } = resolveSender(config, category);
+            const { address, from } = resolveSender(config, category, fromName);
             const headers = isMarketing(template) && data.unsubscribeUrl
                 ? [{ name: 'List-Unsubscribe', value: `<${data.unsubscribeUrl}>` }, { name: 'List-Unsubscribe-Post', value: 'List-Unsubscribe=One-Click' }]
                 : null;
@@ -256,12 +256,12 @@ function createEmailHub(deps = {}) {
         events: () => ({ ...events }),
 
         /** Escape hatch for callers that still own their HTML. Logged like everything else. */
-        async sendRaw({ to, subject, html, text, category = 'notifications', template = 'raw', idempotencyKey, replyTo, unsubscribeUrl, source: src }) {
+        async sendRaw({ to, subject, html, text, category = 'notifications', template = 'raw', idempotencyKey, replyTo, unsubscribeUrl, source: src, fromName }) {
             if (!isEmail(to)) return { status: 'invalid-recipient' };
             try {
                 const blocked = await gate(template, category, to.trim());
                 if (blocked) return { status: blocked };
-                const { from } = resolveSender(config, category);
+                const { from } = resolveSender(config, category, fromName);
                 const begun = await beginSafe({
                     idempotencyKey: idempotencyFor(`raw:${template}`, to, { subject, html }, idempotencyKey), template: `raw:${template}`.slice(0, 80),
                     category, recipient: to.trim(), sender: from, subject, html, text: text || htmlToText(html), replyTo, maxAttempts, source: src || source,
@@ -319,7 +319,7 @@ function createEmailHub(deps = {}) {
         sendInvoice: 'invoice', sendSupportReply: 'supportReply', sendNewsletter: 'newsletter',
     };
     for (const [fn, template] of Object.entries(named)) {
-        hub[fn] = (p = {}) => { const { to, idempotencyKey, source: src, ...data } = p; return hub.send({ template, to, data: { ...data, to }, idempotencyKey, source: src }); };
+        hub[fn] = (p = {}) => { const { to, idempotencyKey, source: src, fromName, ...data } = p; return hub.send({ template, to, data: { ...data, to }, idempotencyKey, source: src, fromName }); };
     }
     return hub;
 }

@@ -23,8 +23,7 @@ const MAX_IP_ATTEMPTS    = config.security.ipRateLimit    || 20;
 const MAX_EMAIL_ATTEMPTS = config.security.emailRateLimit || 10;
 
 // Sites that want their own name in account emails. Everyone else keeps the group name.
-const ACCOUNT_NAMES = { 'brand-connector': 'Baalvion Media', 'media-admin': 'Baalvion Media Network', research: 'Baalvion Research' };
-const accountName = (brand) => ACCOUNT_NAMES[brand] || 'Baalvion';
+const { accountName, senderName } = require('../utils/accountName');
 
 // ── Session enrichment (Phase 2) ────────────────────────────────────────────────
 // Annotate a freshly-created session with geo/device/risk. analyseLoginEvent is itself
@@ -250,6 +249,7 @@ async function register({ email, password: plainPw, fullName, orgName, accountTy
     sendMail({
         to:      email,
         subject: `Verify your ${accountName(brand)} account`,
+        fromName: senderName(brand),
         html:    `<p>Welcome! <a href="${frontendUrl}/verify-email?token=${verifyToken}">Verify your email</a>. Expires in 24 hours.</p>`,
     }).catch(() => {});
 
@@ -536,8 +536,10 @@ async function forgotPassword({ email, ipAddress, brand: requestBrand }) {
     sendPasswordResetEmail({
         to: email, resetUrl, expiresMinutes: 60, ipAddress, requestedAt: new Date().toISOString(),
         brandName: accountName(linkBrand || user.signup_brand),
+        fromName: senderName(linkBrand || user.signup_brand),
     }).catch(() => sendMail({
         to:      email,
+        fromName: senderName(linkBrand || user.signup_brand),
         subject: `Reset your ${accountName(linkBrand || user.signup_brand)} password`,
         html:    `<p><a href="${resetUrl}">Reset your password</a>. Expires in 1 hour.</p>`,
     }).catch(() => {}));
@@ -624,6 +626,7 @@ async function resendVerification({ email, ipAddress, brand }) {
     sendMail({
         to:      email,
         subject: `Verify your ${accountName(brand || user.signup_brand)} account`,
+        fromName: senderName(brand || user.signup_brand),
         html:    `<p><a href="${verifyUrl}">Verify your email</a>. Expires in 24 hours.</p>`,
     }).catch(() => {});
 

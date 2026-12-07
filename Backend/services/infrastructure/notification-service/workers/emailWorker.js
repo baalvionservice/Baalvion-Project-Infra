@@ -9,12 +9,12 @@ function startEmailWorker() {
     const worker = new Worker(
         config.queues.email,
         async (job) => {
-            const { to, templateName, data, idempotencyKey, rawSubject, rawHtml } = job.data;
+            const { to, templateName, data, idempotencyKey, rawSubject, rawHtml, fromName } = job.data;
 
             logger.info({ jobId: job.id, to, templateName: templateName || 'raw' }, 'Processing email job');
 
             if (rawSubject && rawHtml) {
-                return emailService.sendRawEmail({ to, subject: rawSubject, html: rawHtml, idempotencyKey });
+                return emailService.sendRawEmail({ to, subject: rawSubject, html: rawHtml, idempotencyKey, fromName });
             }
             return emailService.sendEmail({ to, templateName, data, idempotencyKey });
         },

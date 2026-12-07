@@ -189,3 +189,14 @@ test('resend provider maps a 4xx to a permanent failure', async () => {
     const q = resendProvider({ RESEND_API_KEY: 'k' }, async () => ({ ok: false, status: 503, json: async () => ({}) }));
     await assert.rejects(() => q.send({ from: 'a', to: 'b', subject: 's', html: 'h' }), (e) => classifyError(e) === 'transient');
 });
+
+test('a message can carry its own sender name, and others keep the default', async () => {
+    const p = ok(); const { hub, store } = make([p]);
+    await hub.sendRaw({ to: 'a@example.com', subject: 'Hello', html: '<p>Hi</p>', category: 'auth', idempotencyKey: 'name-1', fromName: 'Baalvion RankDesk' });
+    await hub.sendRaw({ to: 'b@example.com', subject: 'Hello', html: '<p>Hi</p>', category: 'auth', idempotencyKey: 'name-2' });
+    await hub.sendRaw({ to: 'c@example.com', subject: 'Hello', html: '<p>Hi</p>', category: 'auth', idempotencyKey: 'name-3', fromName: 'Bad"Name\r\nBcc: x@example.com' });
+    const from = (to) => store.rows.find((r) => r.recipient === to).sender;
+    assert.match(from('a@example.com'), /^"Baalvion RankDesk" </);
+    assert.ok(from('b@example.com').startsWith(`"${config.fromName}" <`) || from('b@example.com').startsWith(`"Baalvion" <`));
+    assert.ok(!/[\r\n]/.test(from('c@example.com')), 'a sender name cannot inject a header');
+});

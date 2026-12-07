@@ -132,7 +132,7 @@ async function deliver(fetcher = fetch, limit = 10) {
             const response = await fetcher(`${config.email.serviceUrl}/v1/notifications/email`, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json', 'x-internal-secret': config.billing.secret, 'x-internal-service': 'seo-service' },
-                body: JSON.stringify({ to: mail.recipient, rawSubject: mail.subject, rawHtml: mail.html, idempotencyKey: `rankdesk:${mail.key}` }),
+                body: JSON.stringify({ to: mail.recipient, rawSubject: mail.subject, rawHtml: mail.html, fromName: 'Baalvion RankDesk', idempotencyKey: `rankdesk:${mail.key}` }),
                 signal: AbortSignal.timeout(15_000),
             });
             if (!response.ok) throw new Error(`answered ${response.status}`);
