@@ -428,7 +428,7 @@ class AdminCtrl extends CI_Controller{
         $this->load->library('upload');
         $this->upload->initialize($config);
         if ($this->upload->do_upload('avatar_file')) {
-            return 'uploads/author/' . $this->upload->data('file_name');
+            return 'uploads/author/' . $this->shrink_image('uploads/author', $this->upload->data('file_name'));
         }
         $this->session->set_flashdata('msg', 'Photo upload failed: ' . strip_tags($this->upload->display_errors()));
         return false;
@@ -735,6 +735,11 @@ class AdminCtrl extends CI_Controller{
         elseif($ext === 'png'){ $img = @imagecreatefrompng($src); }
         elseif($ext === 'webp' && function_exists('imagecreatefromwebp')){ $img = @imagecreatefromwebp($src); }
         if(!$img){ return $file_name; }
+        if(($ext === 'jpg' || $ext === 'jpeg') && function_exists('exif_read_data')){
+            $exif = @exif_read_data($src);
+            $turn = array(3 => 180, 6 => -90, 8 => 90);
+            if(!empty($exif['Orientation']) && isset($turn[$exif['Orientation']])){ $img = imagerotate($img, $turn[$exif['Orientation']], 0); }
+        }
         imagepalettetotruecolor($img);
         if(!$webp){
             $flat = imagecreatetruecolor(imagesx($img), imagesy($img));
@@ -1262,7 +1267,7 @@ public function add_subcat(){
                 // and carry the reason through so it still reaches the user.
                 $author_img_err = 'Author image upload failed: ' . strip_tags($this->upload->display_errors('', ''));
             } else {
-                $author_img = $this->upload->data('file_name');
+                $author_img = $this->shrink_image('uploads/author', $this->upload->data('file_name'));
             }
         }
             $data = array(
@@ -1339,7 +1344,7 @@ public function update_subcat(){
             if (!$this->upload->do_upload('aimg')) {
                 $author_img_err = 'Author image upload failed: ' . strip_tags($this->upload->display_errors('', ''));
             } else {
-                $data['author_img'] = $this->upload->data('file_name');
+                $data['author_img'] = $this->shrink_image('uploads/author', $this->upload->data('file_name'));
             }
         }
         $img = $this->upload_section_image('sub_category', 'sub_cat_image', 'uploads/subcategory');
