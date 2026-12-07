@@ -447,6 +447,7 @@ developer-api.baalvion.com {
 	reverse_proxy app-platform:3042
 }
 www.amarisemaisonavenue.com {
+	import analytics_csp
 	encode gzip zstd
 
 	@rsc query _rsc=*
@@ -463,7 +464,6 @@ www.amarisemaisonavenue.com {
 	}
 }
 amarisemaisonavenue.com {
-	import analytics_csp
 	redir https://www.amarisemaisonavenue.com{uri} permanent
 }
 baalvionstack.com, www.baalvionstack.com {
@@ -557,11 +557,11 @@ www.community.marketunderworld.com {
 	redir https://community.marketunderworld.com{uri} permanent
 }
 www.lawelitenetwork.com {
+	import analytics_csp
 	encode gzip zstd
 	reverse_proxy app-law-web:9002
 }
 lawelitenetwork.com {
-	import analytics_csp
 	redir https://www.lawelitenetwork.com{uri} permanent
 }
 www.imperialpedia.com, imperialpedia.com {
