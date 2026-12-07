@@ -67,7 +67,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <MobileNav unread={unread} />
           </ToastProvider>
         </IdentityProvider>
-        <script src="/consent-analytics.js" defer data-privacy="https://baalvion.com/legal/privacy" data-private="/cases,/my-cases,/create-case,/community,/profiles,/profile,/settings,/notifications,/invitations,/invite,/me,/moderation"></script>
       </body>
     </html>
   );
