@@ -5,6 +5,7 @@
  * folder; edit the source and run `node scripts/analytics/sync.mjs`.
  *
  * <script src="/consent-analytics.js" defer
+ *         data-ads="ca-pub-..."      AdSense account: ads also wait for the visitor to accept
  *         data-privacy="/privacy"     link shown in the banner
  *         data-banner="off"           the site has its own banner, which calls baalvionConsent.set()
  *         data-private="/x,/y"></script>  extra paths that are never measured
@@ -31,7 +32,9 @@
   var id = IDS[domain];
   var tag = document.currentScript;
   var option = function (name) { return (tag && tag.getAttribute('data-' + name)) || ''; };
-  var COOKIE = 'bv_analytics';
+  var ads = option('ads');
+  // Sites with ads keep their own record, so a yes to analytics alone never switches ads on.
+  var COOKIE = ads ? 'bv_analytics_ads' : 'bv_analytics';
 
   // Account pages are never measured: their addresses can carry sign-in and reset tokens.
   var PRIVATE = ['/admin', '/auth', '/login', '/signin', '/sign-in', '/signup', '/sign-up', '/register',
@@ -61,10 +64,24 @@
     window.dataLayer.push(arguments);
   }
 
+  var adsLoaded = false;
+
+  function loadAds() {
+    if (!ads || adsLoaded) return;
+    adsLoaded = true;
+    var script = document.createElement('script');
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ads);
+    document.head.appendChild(script);
+  }
+
   function apply(url) {
     var off = choice() !== 'yes' || isPrivate(url || location);
     window['ga-disable-' + id] = off;
-    if (off || loaded) return;
+    if (off) return;
+    loadAds();
+    if (loaded) return;
     loaded = true;
     window.dataLayer = window.dataLayer || [];
     var script = document.createElement('script');
@@ -125,7 +142,9 @@
       'padding:16px 18px;border-radius:12px;background:#fff;color:#111827;border:1px solid #d1d5db;' +
       'box-shadow:0 12px 32px rgba(0,0,0,.25);font:14px/1.5 system-ui,sans-serif;text-align:left');
     box.setAttribute('aria-label', 'Analytics choice');
-    var text = el('p', 'margin:0 0 12px;color:#111827', 'May we use Google Analytics to count visits and see which pages help? ' +
+    var text = el('p', 'margin:0 0 12px;color:#111827', (ads
+      ? 'May we use Google Analytics to count visits, and Google AdSense to show ads? Both set cookies. '
+      : 'May we use Google Analytics to count visits and see which pages help? ') +
       'Nothing is loaded unless you accept. ');
     var link = el('a', 'color:#111827;text-decoration:underline', 'Privacy policy');
     link.href = option('privacy') || '/privacy';

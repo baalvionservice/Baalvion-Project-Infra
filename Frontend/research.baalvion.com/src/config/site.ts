@@ -20,7 +20,7 @@ export const site = {
   registeredOffice: 'C/o Dilip Kumar Kuldeep, Upper Mania, PO Pakjhola, Semiliguda, Koraput, Odisha 764036, India',
   operatingOffice: 'Yeshwant Avenue Building, NX Road, Y K Nagar, Virar West, Virar, Maharashtra 401303, India',
   phone: '+91 89512 84770',
-  lastUpdated: '4 December 2026',
+  lastUpdated: '7 December 2026',
 } as const;
 
 // "free" is live. The paid plans take names for a waiting list until payments are switched on, so prices stay null.
