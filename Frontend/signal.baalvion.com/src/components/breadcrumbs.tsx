@@ -54,7 +54,7 @@ export function Breadcrumbs() {
     <nav aria-label="Breadcrumb" className="container mx-auto px-4 pt-4 text-xs text-muted-foreground">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\u003c") }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
       />
       <ol className="flex flex-wrap gap-2">
         {trail.map((c, i) => (
