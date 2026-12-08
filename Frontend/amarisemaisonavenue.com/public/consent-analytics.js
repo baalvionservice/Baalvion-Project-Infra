@@ -13,7 +13,8 @@
 (function () {
   'use strict';
 
-  // One GA4 property per domain; subdomains share it. Any other host is not measured.
+  // One GA4 property per domain; its subdomains share it unless SITES gives them their own.
+  // Any other host is not measured.
   var IDS = {
     'baalvion.com': 'G-N9DJLXBZ1Z',
     'marketunderworld.com': 'G-Q8XYSQ5THP',
@@ -23,13 +24,23 @@
     'imperialpedia.com': 'G-5WVH95P61Z'
   };
 
+  // Subdomains that are a business of their own get their own property.
+  var SITES = {
+    'community.marketunderworld.com': 'G-74LQBGGJ7B', // Hell Road
+    'forum.marketunderworld.com': 'G-74LQBGGJ7B', // Hell Road
+    'trade.baalvion.com': 'G-0QK9GBLFD9',
+    'research.baalvion.com': 'G-GJFW0QQ364',
+    'proxy.baalvionstack.com': 'G-KSTCR2VL43',
+    'mining.baalvion.com': 'G-XGZ677M4S3'
+  };
+
   var host = location.hostname;
   var domain = Object.keys(IDS).filter(function (d) {
     return host === d || host.slice(-d.length - 1) === '.' + d;
   })[0];
   if (!domain || /^(admin|auth)\./.test(host) || window.baalvionConsent) return;
 
-  var id = IDS[domain];
+  var id = SITES[host.replace(/^www\./, '')] || IDS[domain];
   var tag = document.currentScript;
   var option = function (name) { return (tag && tag.getAttribute('data-' + name)) || ''; };
   var ads = option('ads');
