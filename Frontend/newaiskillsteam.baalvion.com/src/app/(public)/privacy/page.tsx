@@ -38,7 +38,7 @@ export default function PrivacyPolicyPage() {
     },
     {
       title: "7. Cookies",
-      content: "We use cookies to enhance your experience, analyze site traffic, and for marketing purposes. You can control the use of cookies at the individual browser level. If you accept in the cookie banner, we use Google Analytics to count visits to our public pages and see which pages are useful. Google sets cookies and receives details such as the page address, your browser and device type and your approximate location. We have turned off Google signals and advertising personalisation. Nothing is loaded unless you accept. To change your answer, delete this site's cookies and stored data in your browser, and the banner will ask again."
+      content: "We use cookies to enhance your experience and analyze site traffic. We do not use cookies for marketing purposes. You can control the use of cookies at the individual browser level. If you accept in the cookie banner, we use Google Analytics to count visits to our public pages and see which pages are useful. Google sets cookies and receives details such as the page address, your browser and device type and your approximate location. We have turned off Google signals and advertising personalisation. Nothing is loaded unless you accept. To change your answer, delete this site's cookies and stored data in your browser, and the banner will ask again."
     },
     {
       title: "8. Changes to This Policy",

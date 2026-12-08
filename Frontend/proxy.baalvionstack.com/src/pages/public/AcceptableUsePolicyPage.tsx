@@ -14,7 +14,7 @@ export default function AcceptableUsePolicyPage() {
             </Badge>
             <h1 className="text-4xl font-bold mb-4">Acceptable Use Policy</h1>
             <p className="text-muted-foreground">
-              Last updated: December 24, 2024
+              Last updated: December 7, 2026
             </p>
           </div>
 
@@ -172,7 +172,7 @@ export default function AcceptableUsePolicyPage() {
                 <div className="bg-secondary/30 rounded-lg p-4 text-muted-foreground">
                   <p>Baalvion Industries Private Limited</p>
                   <p>Email: legal@baalvion.com</p>
-                  <p>Address: Koramangala Tech Park, Bangalore, India 560034</p>
+                  <p>Registered office: C/o Dilip Kumar Kuldeep, Upper Mania, PO Pakjhola, Semiliguda, Koraput, Odisha 764036, India</p>
                 </div>
               </section>
             </CardContent>
