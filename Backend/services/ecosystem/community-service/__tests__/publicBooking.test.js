@@ -113,9 +113,10 @@ describe('booking controller', () => {
 });
 
 describe('verified email from the token', () => {
-    const jwt = require('jsonwebtoken');
     const { decodeVerifiedEmailFromRequest } = require('../middleware/authMiddleware');
-    const req = (claims) => ({ headers: { authorization: `Bearer ${jwt.sign(claims, 'k')}` } });
+    // The helper only decodes (the token is verified earlier by auth-node), so an unsigned token is enough here.
+    const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+    const req = (claims) => ({ headers: { authorization: `Bearer ${b64({ alg: 'none', typ: 'JWT' })}.${b64(claims)}.x` } });
 
     it('returns the email only when the account confirmed it', () => {
         expect(decodeVerifiedEmailFromRequest(req({ email: 'A@B.com', email_verified: true }))).toBe('a@b.com');
