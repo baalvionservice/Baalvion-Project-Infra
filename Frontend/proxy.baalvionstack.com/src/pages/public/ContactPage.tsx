@@ -34,7 +34,7 @@ const contactMethods = [
   {
     icon: Phone,
     title: "Call Us",
-    value: "+1 (888) 555-0123",
+    value: "+91 89512 84770",
     description: "Mon-Fri 9AM-6PM EST",
   },
   {
@@ -52,6 +52,11 @@ const contactMethods = [
 ];
 
 const offices = [
+  {
+    city: "Koraput",
+    country: "India (Registered Office)",
+    address: "C/o Dilip Kumar Kuldeep, Upper Mania, PO Pakjhola, Semiliguda, Koraput, Odisha 764036, India",
+  },
   {
     city: "Bangalore",
     country: "India (HQ)",
