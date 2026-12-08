@@ -150,7 +150,7 @@ export default function PrivacyPolicyPage() {
                 <div className="bg-secondary/30 rounded-lg p-4 text-muted-foreground">
                   <p>Baalvion Industries Private Limited</p>
                   <p>Email: privacy@baalvion.com</p>
-                  <p>Address: Koramangala Tech Park, Bangalore, India 560034</p>
+                  <p>Registered office: C/o Dilip Kumar Kuldeep, Upper Mania, PO Pakjhola, Semiliguda, Koraput, Odisha 764036, India</p>
                 </div>
               </section>
             </CardContent>

@@ -209,7 +209,7 @@ export default function PrivacyPolicyPage() {
             <div className="text-lg text-muted-foreground">
                 <p>Email: legal@baalvion.com</p>
                 <p>Baalvion Industries Private Limited</p>
-                <p>[Your Registered Office Address, City, Postal Code, India]</p>
+                <p>Registered office: C/o Dilip Kumar Kuldeep, Upper Mania, PO Pakjhola, Semiliguda, Koraput, Odisha 764036, India</p>
             </div>
         </Section>
       </div>
