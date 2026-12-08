@@ -9,6 +9,7 @@ import { Club } from "@/data/clubs-data";
 import { Breadcrumbs } from "@/components/ui/breadcrumb";
 import { submitGuestList } from "@/lib/api/nightlife";
 import { trackKeyEvent } from "@/lib/key-events";
+import { BookingFollowUp, BotTrap, botTrapValue } from "@/components/clubs/booking-follow-up";
 import { ClubPhoto } from "@/components/clubs/club-photo";
 
 export function GuestListClient({ club, state }: { club: Club, state: string }) {
@@ -28,10 +29,12 @@ export function GuestListClient({ club, state }: { club: Club, state: string }) 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const website = botTrapValue(e.currentTarget as HTMLFormElement);
     setError("");
     setSubmitting(true);
     try {
       await submitGuestList(club.id, {
+        website,
         firstName: formData.firstName,
         lastName: formData.lastName,
         email: formData.email,
@@ -83,6 +86,7 @@ export function GuestListClient({ club, state }: { club: Club, state: string }) 
               <div className="bg-green-50 border border-green-200 text-green-800 p-6 rounded-md">
                 <h3 className="text-xl font-bold mb-2">Request received</h3>
                 <p>We've received your guest list request for {club.name}. Entry is subject to venue capacity and management discretion, and the venue will confirm with you using the phone number or email you gave.</p>
+              <BookingFollowUp name={`${formData.firstName} ${formData.lastName}`} email={formData.email} />
               </div>
             ) : (
               <div className="bg-[#f9f9f9] border border-gray-200 p-8">
@@ -90,6 +94,7 @@ export function GuestListClient({ club, state }: { club: Club, state: string }) 
                   FREE GUEST LIST SIGNUP
                 </h3>
                 <form onSubmit={handleSubmit} className="space-y-6">
+                  <BotTrap />
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">

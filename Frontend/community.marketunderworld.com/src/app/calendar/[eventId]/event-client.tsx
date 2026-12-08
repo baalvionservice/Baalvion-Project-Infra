@@ -7,6 +7,7 @@ import { Footer } from "@/components/layout/footer";
 import { ChevronLeft, Check } from "lucide-react";
 import { submitVipTable, type ClubEvent } from "@/lib/api/nightlife";
 import { trackKeyEvent } from "@/lib/key-events";
+import { BookingFollowUp, BotTrap, botTrapValue } from "@/components/clubs/booking-follow-up";
 
 export function EventClient({ event }: { event: ClubEvent }) {
   const [guestListOpen, setGuestListOpen] = useState(true);
@@ -27,6 +28,7 @@ export function EventClient({ event }: { event: ClubEvent }) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const website = botTrapValue(e.currentTarget as HTMLFormElement);
     setError("");
     const guests = Number(formData.males) + Number(formData.females);
     if (guests < 1) return setError("Add at least one guest.");
@@ -34,6 +36,7 @@ export function EventClient({ event }: { event: ClubEvent }) {
     setSubmitting(true);
     try {
       await submitVipTable(event.clubId, {
+        website,
         firstName,
         lastName: rest.join(" ") || "-",
         email: formData.email,
@@ -159,9 +162,11 @@ export function EventClient({ event }: { event: ClubEvent }) {
                         <Check className="w-8 h-8 mx-auto mb-2 text-green-500" />
                         <h4 className="font-bold">Request Sent</h4>
                         <p className="text-sm mt-1">The venue will contact you to confirm. Nothing is reserved or charged yet.</p>
+                        <BookingFollowUp name={formData.name} email={formData.email} />
                       </div>
                     ) : (
                       <form onSubmit={handleSubmit} className="space-y-3">
+                        <BotTrap />
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                           <input 
                             type="text" required placeholder="Full Name*" 

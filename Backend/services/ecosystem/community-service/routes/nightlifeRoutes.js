@@ -1,7 +1,7 @@
 'use strict';
 const { Router } = require('express');
 const ctrl = require('../controller/nightlifeController');
-const { authMiddleware } = require('../middleware/authMiddleware');
+const { authMiddleware, optionalAuthMiddleware } = require('../middleware/authMiddleware');
 const { AppError } = require('../utils/errors');
 const { rememberContact } = require('../middleware/rememberContact');
 const { requirePerm } = require('../middleware/staffAccess');
@@ -17,18 +17,25 @@ const authMw = [baseAuth, rememberContact];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const uuidParam = (req, res, next) => (UUID.test(req.params.id) ? next() : next(new AppError('NOT_FOUND', 'Not found', 404)));
 const adminAuth = [authMw];
+// Guest list and VIP requests are free and need no account. A valid token links the request to the
+// member; a missing or expired one never blocks it. Spam limits live in the booking service.
+const softAuth = (req, res, next) => optionalAuthMiddleware(req, res, (err) => {
+    if (err) { req.auth = undefined; req.communityRoles = {}; }
+    return next();
+});
+const bookingMw = [softAuth, rememberContact];
 
 router.get('/nightlife/stats', ctrl.stats);
 
-// Clubs: reads are public. Booking (guest list, VIP table) and applying to a local listing need an account and the access pass.
+// Clubs: reads and booking requests (guest list, VIP table) are public. Applying to a local listing needs an account and the access pass.
 router.get('/nightlife/clubs', ctrl.listClubs);
 router.get('/nightlife/clubs/:id', ctrl.getClub);
 router.get('/nightlife/events', ctrl.listEvents);
 router.get('/nightlife/events/mine', authMw, ctrl.myEvents);
 router.post('/nightlife/events/submit', authMw, ctrl.submitEvent);
 router.get('/nightlife/events/:id', uuidParam, ctrl.getEvent);
-router.post('/nightlife/clubs/:id/guest-list', ...authMw, requireAccessPass, ctrl.createGuestList);
-router.post('/nightlife/clubs/:id/vip-tables', ...authMw, requireAccessPass, ctrl.createVipTable);
+router.post('/nightlife/clubs/:id/guest-list', ...bookingMw, ctrl.createGuestList);
+router.post('/nightlife/clubs/:id/vip-tables', ...bookingMw, ctrl.createVipTable);
 router.get('/nightlife/bookings/mine', authMw, ctrl.myBookings);
 
 router.get('/admin/overview', ...adminAuth, requirePerm(), async (req, res, next) => {

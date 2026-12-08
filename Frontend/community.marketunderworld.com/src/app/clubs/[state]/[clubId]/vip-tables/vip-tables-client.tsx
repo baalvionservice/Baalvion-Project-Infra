@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { submitVipTable } from "@/lib/api/nightlife";
 import { trackKeyEvent } from "@/lib/key-events";
+import { BookingFollowUp, BotTrap, botTrapValue } from "@/components/clubs/booking-follow-up";
 import Link from "next/link";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
@@ -30,10 +31,12 @@ export function VipTablesClient({ club, state }: { club: Club; state: string }) 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const website = botTrapValue(e.currentTarget as HTMLFormElement);
     setError("");
     setSubmitting(true);
     try {
       await submitVipTable(club.id, {
+        website,
         firstName: formData.firstName,
         lastName: formData.lastName,
         email: formData.email,
@@ -154,9 +157,11 @@ export function VipTablesClient({ club, state }: { club: Club; state: string }) 
                   <Check className="w-10 h-10 mx-auto mb-3 text-green-400" />
                   <h3 className="text-xl font-bold mb-2 text-white">Reservation Request Received!</h3>
                   <p className="text-sm">Your VIP table request for {club.name} has been submitted. The venue will contact you to confirm availability and pricing; nothing is charged at this stage.</p>
+                  <BookingFollowUp name={`${formData.firstName} ${formData.lastName}`} email={formData.email} dark />
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  <BotTrap />
                   {/* Selected Package Display */}
                   {selectedPackage && (
                     <div className="bg-[#2a2a2a] border border-[#ed6c2a]/30 p-4 mb-6">

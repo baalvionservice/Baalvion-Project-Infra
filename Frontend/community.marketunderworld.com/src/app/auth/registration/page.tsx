@@ -1,7 +1,7 @@
 
 "use client"
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -9,6 +9,7 @@ import { Eye, EyeOff, ChevronLeft, ArrowRight, Loader2, Skull } from 'lucide-rea
 import { useToast } from '@/hooks/use-toast'
 import { useAuth } from '@/context/auth-context'
 import { ApiError } from '@baalvion/auth-sdk'
+import { SIGNUP_PREFILL_KEY } from '@/components/clubs/booking-follow-up'
 
 export default function Registration() {
   const [fullName, setFullName] = useState('')
@@ -20,6 +21,19 @@ export default function Registration() {
   const { toast } = useToast()
   const { register } = useAuth()
   const router = useRouter()
+
+  // Someone who just sent a guest list or VIP request arrives with their name and email filled in.
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(SIGNUP_PREFILL_KEY) || 'null')
+      if (saved && typeof saved === 'object') {
+        if (typeof saved.name === 'string') setFullName((v) => v || saved.name.trim().slice(0, 120))
+        if (typeof saved.email === 'string') setEmail((v) => v || saved.email.trim().slice(0, 320))
+      }
+    } catch {
+      /* nothing saved */
+    }
+  }, [])
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
