@@ -6,6 +6,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { ChevronLeft, Check } from "lucide-react";
 import { submitVipTable, type ClubEvent } from "@/lib/api/nightlife";
+import { trackKeyEvent } from "@/lib/key-events";
 
 export function EventClient({ event }: { event: ClubEvent }) {
   const [guestListOpen, setGuestListOpen] = useState(true);
@@ -42,6 +43,7 @@ export function EventClient({ event }: { event: ClubEvent }) {
         notes: `Enquiry from event page: ${event.eventName}`,
       });
       setSubmitted(true);
+      trackKeyEvent("generate_lead", { lead_type: "vip_table", club_id: String(event.clubId) });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not send your request. Please try again.");
     } finally {

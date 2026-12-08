@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { submitVipTable } from "@/lib/api/nightlife";
+import { trackKeyEvent } from "@/lib/key-events";
 import Link from "next/link";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
@@ -43,6 +44,7 @@ export function VipTablesClient({ club, state }: { club: Club; state: string }) 
         notes: formData.specialRequests || undefined,
       });
       setSubmitted(true);
+      trackKeyEvent("generate_lead", { lead_type: "vip_table", club_id: String(club.id) });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not submit your request. Please try again.");
     } finally {

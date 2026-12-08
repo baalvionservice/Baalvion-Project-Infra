@@ -163,7 +163,14 @@
     document.body.appendChild(box);
   }
 
-  window.baalvionConsent = { set: set, open: open, choice: choice };
+  // Key actions, such as a request that was sent. Dropped unless the visitor accepted and
+  // the page is a public one. Never pass names, emails, phone numbers or typed text.
+  function track(name, params) {
+    if (!loaded || window['ga-disable-' + id]) return;
+    gtag('event', name, params || {});
+  }
+
+  window.baalvionConsent = { set: set, open: open, choice: choice, track: track };
 
   // "Cookie settings" links reopen the banner: <a href="#cookie-settings">.
   document.addEventListener('click', function (event) {
