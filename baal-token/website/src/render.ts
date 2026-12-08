@@ -108,7 +108,7 @@ function header(current: string): string {
   </header>`;
 }
 
-// Structured data is written as microdata: the site ships no <script> element of any kind.
+// Structured data is written as microdata. The only script is ANALYTICS_TAG.
 function breadcrumbs(path: string): string {
   const label = new Map(NAV).get(path);
   if (!label) return '';
@@ -164,6 +164,10 @@ function footer(options: RenderOptions): string {
   </footer>`;
 }
 
+/** Google Analytics, loaded only after the visitor accepts. Copied from scripts/analytics in the platform repo. */
+export const ANALYTICS_TAG =
+  '<script src="/consent-analytics.js" defer data-privacy="/legal"></script>';
+
 export function renderPage(page: Page, options: RenderOptions = {}): string {
   const title = page.path === '/' ? 'BAAL (pre-launch)' : `${page.title} · BAAL`;
   const canonical = options.siteUrl
@@ -197,6 +201,7 @@ export function renderPage(page: Page, options: RenderOptions = {}): string {
 ${main}
   </main>
   ${footer(options)}
+  ${ANALYTICS_TAG}
 </body>
 </html>
 `;

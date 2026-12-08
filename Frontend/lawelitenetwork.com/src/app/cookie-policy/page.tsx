@@ -4,7 +4,7 @@ import { Navbar } from '@/components/navbar';
 import { PublicFooter } from '@/components/knowledge/PublicFooter';
 import { Cookie, BarChart3, Megaphone, Settings } from 'lucide-react';
 
-const LAST_UPDATED = 'July 5, 2026';
+const LAST_UPDATED = 'December 7, 2026';
 
 export default function CookiePolicyPage() {
   return (
@@ -53,6 +53,7 @@ export default function CookiePolicyPage() {
                 article coverage and site structure — never to identify an individual reader personally. Analytics
                 cookies are optional and can be limited using the controls described below.
               </p>
+              <p>We use Google Analytics for this. It loads only if you accept in the cookie banner.</p>
             </Block>
 
             <Block icon={<Megaphone className="w-6 h-6 text-blue-600" />} title="Advertising Cookies">
@@ -65,6 +66,7 @@ export default function CookiePolicyPage() {
                 <Link href="/sponsored-content-policy" className="text-blue-600 hover:underline">Sponsored Content Policy</Link>.
                 Advertising cookies never affect which legal topics we cover or how we describe them editorially.
               </p>
+              <p>We use Google AdSense for advertising. Its code loads only if you accept in the cookie banner.</p>
             </Block>
 
             <Block icon={<Cookie className="w-6 h-6 text-blue-600" />} title="Managing Your Cookie Preferences">

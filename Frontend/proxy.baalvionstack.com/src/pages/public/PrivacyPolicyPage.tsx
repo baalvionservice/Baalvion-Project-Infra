@@ -13,7 +13,7 @@ export default function PrivacyPolicyPage() {
             </Badge>
             <h1 className="text-4xl font-bold mb-4">Privacy Policy</h1>
             <p className="text-muted-foreground">
-              Last updated: December 24, 2024
+              Last updated: December 7, 2026
             </p>
           </div>
 
@@ -130,6 +130,7 @@ export default function PrivacyPolicyPage() {
                   website and hold certain information. You can instruct your browser to 
                   refuse all cookies or to indicate when a cookie is being sent.
                 </p>
+                <p className="text-muted-foreground mb-4">If you accept in the cookie banner, we use Google Analytics to count visits to our public pages and see which pages are useful. Google sets cookies and receives details such as the page address, your browser and device type and your approximate location. We have turned off Google signals and advertising personalisation. Nothing is loaded unless you accept. To change your answer, delete this site&apos;s cookies and stored data in your browser, and the banner will ask again.</p>
               </section>
 
               <section className="mb-8">

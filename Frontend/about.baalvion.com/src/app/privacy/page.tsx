@@ -37,6 +37,8 @@ export default async function PrivacyPage() {
                     className="prose prose-gray max-w-none text-gray-600 leading-relaxed"
                     dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(bodyHtml) }}
                 />
+                <h2 className="text-xl font-bold mt-8 mb-3">Analytics</h2>
+                <p className="text-gray-600 leading-relaxed">If you accept in the cookie banner, we use Google Analytics to count visits to our public pages and see which pages are useful. Google sets cookies and receives details such as the page address, your browser and device type and your approximate location. We have turned off Google signals and advertising personalisation. Nothing is loaded unless you accept. To change your answer, delete this site&apos;s cookies and stored data in your browser, and the banner will ask again.</p>
             </main>
             <Footer />
         </div>

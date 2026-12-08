@@ -19,7 +19,7 @@ export default function PrivacyPage() {
           <div className="container px-4 md:px-8 max-w-4xl mx-auto">
             <p className="text-xs font-bold uppercase tracking-widest opacity-80">Legal &amp; Compliance</p>
             <h1 className="mt-3 text-4xl md:text-5xl font-headline font-bold tracking-tight">Privacy Policy</h1>
-            <p className="mt-4 text-sm font-medium uppercase tracking-widest opacity-90">Effective Date: June 12, 2026</p>
+            <p className="mt-4 text-sm font-medium uppercase tracking-widest opacity-90">Effective Date: December 7, 2026</p>
           </div>
         </section>
 
@@ -81,6 +81,7 @@ export default function PrivacyPage() {
                 understand usage. For full details on categories, retention, and how to manage your choices, see our{" "}
                 <Link href="/cookies" className="text-primary font-semibold underline">Cookie Policy</Link>.
               </p>
+              <p>If you accept in the cookie banner, we use Google Analytics to count visits to our public pages and see which pages are useful. Google sets cookies and receives details such as the page address, your browser and device type and your approximate location. We have turned off Google signals and advertising personalisation. Nothing is loaded unless you accept. To change your answer, delete this site&apos;s cookies and stored data in your browser, and the banner will ask again.</p>
             </section>
 
             <section className="space-y-4">

@@ -30,6 +30,7 @@ for (const { file, html } of files) {
   writeFileSync(target, html);
 }
 copyFileSync(join(REPO_ROOT, 'website', 'styles.css'), join(out, 'styles.css'));
+copyFileSync(join(REPO_ROOT, 'website', 'consent-analytics.js'), join(out, 'consent-analytics.js'));
 copyFileSync(join(REPO_ROOT, 'branding', 'baal-mark.svg'), join(out, 'logo.svg'));
 copyFileSync(join(REPO_ROOT, 'branding', 'baal-mark-200.png'), join(out, 'logo-200.png'));
 copyFileSync(join(REPO_ROOT, 'branding', 'baal-og.png'), join(out, 'og-image.png'));

@@ -11,7 +11,7 @@ export default function PrivacyPage() {
     <article className="section-container section-y max-w-3xl">
       <span className="eyebrow">Legal</span>
       <h1>Privacy Policy</h1>
-      <p className="text-sm text-muted-foreground">Last updated: July 10, 2026</p>
+      <p className="text-sm text-muted-foreground">Last updated: December 7, 2026</p>
 
       <div className="mt-8 space-y-6">
         <section>
@@ -36,6 +36,12 @@ export default function PrivacyPage() {
             The news content we index and serve through the API is sourced from public news
             publishers, official press releases, and licensed feeds. Article text and metadata are
             attributed to their original source in every API response.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-2xl">Analytics</h2>
+          <p>
+            If you accept in the cookie banner, we use Google Analytics to count visits to our public pages and see which pages are useful. Google sets cookies and receives details such as the page address, your browser and device type and your approximate location. We have turned off Google signals and advertising personalisation. Nothing is loaded unless you accept. To change your answer, delete this site&apos;s cookies and stored data in your browser, and the banner will ask again.
           </p>
         </section>
         <section>

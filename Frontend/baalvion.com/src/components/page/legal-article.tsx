@@ -40,7 +40,7 @@ export function LegalArticle({ doc }: { doc: LegalDoc }) {
                 );
               })}
             </ul>
-            <p className="mono-caption mt-8">Last updated {LEGAL_EFFECTIVE}</p>
+            <p className="mono-caption mt-8">Last updated {doc.updated ?? LEGAL_EFFECTIVE}</p>
           </div>
         </aside>
 

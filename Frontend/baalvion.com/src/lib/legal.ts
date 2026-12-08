@@ -21,6 +21,8 @@ export interface LegalSection {
 
 export interface LegalDoc {
   slug: string;
+  /** Set when this document changed after LEGAL_EFFECTIVE. */
+  updated?: string;
   /** Footer / nav label. */
   shortTitle: string;
   title: string;
@@ -30,6 +32,7 @@ export interface LegalDoc {
 
 const PRIVACY: LegalDoc = {
   slug: 'privacy',
+  updated: '7 December 2026',
   shortTitle: 'Privacy Policy',
   title: 'Privacy Policy',
   summary:
@@ -51,6 +54,7 @@ const PRIVACY: LegalDoc = {
         'Communications — messages you send to our support, security, privacy, or legal channels, and our replies.',
         'Technical data — IP address, browser type, and pages requested, processed in server logs to keep the service available and to detect abuse.',
         'Cookies strictly necessary for sign-in and security. See the Cookie Policy for detail.',
+        "Analytics — If you accept in the cookie banner, we use Google Analytics to count visits to our public pages and see which pages are useful. Google sets cookies and receives details such as the page address, your browser and device type and your approximate location. We have turned off Google signals and advertising personalisation. Nothing is loaded unless you accept. To change your answer, delete this site's cookies and stored data in your browser, and the banner will ask again.",
       ],
     },
     {
@@ -212,6 +216,7 @@ const TERMS: LegalDoc = {
 
 const COOKIES: LegalDoc = {
   slug: 'cookies',
+  updated: '7 December 2026',
   shortTitle: 'Cookie Policy',
   title: 'Cookie Policy',
   summary: 'What cookies and similar technologies baalvion.com uses, and why.',
@@ -228,12 +233,13 @@ const COOKIES: LegalDoc = {
         'Strictly necessary — session and authentication cookies that keep you signed in across Baalvion subdomains and protect against cross-site request forgery. The platform cannot function without these.',
         'Security — short-lived tokens used during sign-in and human-verification (Cloudflare Turnstile) to prevent automated abuse.',
         'Preferences — where applicable, a cookie that remembers basic interface choices.',
+        'Analytics (optional) — if you accept, Google Analytics cookies (_ga and _ga_*, up to two years) count visits and show which pages are useful. A cookie named bv_analytics remembers your answer for 180 days.',
       ],
     },
     {
       heading: '3. What we do not use',
       paragraphs: [
-        'baalvion.com does not use advertising cookies, cross-site tracking pixels, or third-party marketing trackers. We do not sell or share cookie data for advertising.',
+        'baalvion.com does not use advertising cookies. Google Analytics, a third-party service, runs only if you accept it, with Google signals and advertising personalisation turned off. We do not sell or share cookie data for advertising.',
       ],
     },
     {

@@ -291,7 +291,7 @@ ${
   <li>${legalItem(options.approved, 'issuer', 'BAAL issuer and legal structure', 'Not decided. Pending legal advice.')}</li>
 </ul>
 <h2>This site's own data practices</h2>
-<p>This site runs no scripts, sets no cookies and has no forms or analytics. Whoever hosts it may keep ordinary server logs. The waitlist, when open, is an external form operated by a third party.</p>`,
+<p>This site has no forms. If you accept in the cookie banner, we use Google Analytics to count visits; it sets cookies and nothing is loaded unless you accept. Whoever hosts the site may keep ordinary server logs. The waitlist, when open, is an external form operated by a third party.</p>`,
     },
     {
       path: '/what-is-baal',

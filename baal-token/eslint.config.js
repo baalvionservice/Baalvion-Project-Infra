@@ -9,6 +9,8 @@ export default tseslint.config(
       'website/dist/',
       'contracts/baal-vesting/harness/',
       'launch-tools/',
+      // A copy of scripts/analytics/consent-analytics.js, edited and checked there.
+      'website/consent-analytics.js',
     ],
   },
   js.configs.recommended,

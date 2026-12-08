@@ -90,6 +90,10 @@ export default async function PrivacyPolicyPage({ params }: PageProps) {
               </section>
             ))
           )}
+          <section className="space-y-4">
+            <h2 className="text-lg font-bold uppercase tracking-widest text-gray-900">Analytics</h2>
+            <p className="text-md text-gray-600 font-light leading-relaxed">If you accept in the cookie banner, we use Google Analytics to count visits to our public pages and see which pages are useful. Google sets cookies and receives details such as the page address, your browser and device type and your approximate location. We have turned off Google signals and advertising personalisation. Nothing is loaded unless you accept. To change your answer, delete this site&apos;s cookies and stored data in your browser, and the banner will ask again.</p>
+          </section>
         </div>
 
         <p className="mt-16 pt-8 border-t border-border text-sm text-gray-400 font-light italic">

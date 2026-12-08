@@ -20,9 +20,9 @@ const cookieTypes = [
     badge: "Optional",
     badgeVariant: "secondary" as const,
     description: "These cookies help us understand how visitors interact with our website. All information collected is aggregated and anonymous.",
-    examples: ["Page view counts", "Session duration", "Error tracking", "Feature usage metrics"],
+    examples: ["Google Analytics (_ga, _ga_*)", "Page view counts", "Session duration", "Error tracking", "Feature usage metrics"],
     canOptOut: true,
-    retention: "13 months",
+    retention: "Up to 2 years",
   },
   {
     icon: ToggleLeft,
@@ -51,7 +51,7 @@ export default function CookiePolicyPage() {
         </div>
         <h1 className="text-4xl font-bold mb-4">Cookie Policy</h1>
         <p className="text-muted-foreground">
-          Last updated: February 1, 2026
+          Last updated: December 7, 2026
         </p>
       </div>
 
