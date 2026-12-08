@@ -53,6 +53,11 @@ const contactMethods = [
 
 const offices = [
   {
+    city: "Koraput",
+    country: "India (Registered Office)",
+    address: "C/o Dilip Kumar Kuldeep, Upper Mania, PO Pakjhola, Semiliguda, Koraput, Odisha 764036, India",
+  },
+  {
     city: "Bangalore",
     country: "India (HQ)",
     address: "Koramangala Tech Park, 5th Block, Bangalore 560034",
