@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { CONTACT } from '@/lib/content';
+import { trackKeyEvent } from '@/lib/key-events';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -37,6 +38,8 @@ export function ContactForm() {
     const to = TOPICS[topic].to;
     const subject = encodeURIComponent(`[${TOPICS[topic].label}] Enquiry from ${name.trim()}`);
     const body = encodeURIComponent(`${message.trim()}\n\n— ${name.trim()} (${email.trim()})`);
+    // Not a lead: we only know the mail app was asked to open, not that anything was sent.
+    trackKeyEvent('contact_email_opened', { topic: TOPICS[topic].label });
     window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
   }
 

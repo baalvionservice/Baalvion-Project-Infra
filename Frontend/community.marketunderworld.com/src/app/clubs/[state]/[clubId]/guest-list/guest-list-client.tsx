@@ -8,6 +8,7 @@ import { ChevronRight } from "lucide-react";
 import { Club } from "@/data/clubs-data";
 import { Breadcrumbs } from "@/components/ui/breadcrumb";
 import { submitGuestList } from "@/lib/api/nightlife";
+import { trackKeyEvent } from "@/lib/key-events";
 import { ClubPhoto } from "@/components/clubs/club-photo";
 
 export function GuestListClient({ club, state }: { club: Club, state: string }) {
@@ -40,6 +41,7 @@ export function GuestListClient({ club, state }: { club: Club, state: string }) 
         females: Number(formData.females),
       });
       setSubmitted(true);
+      trackKeyEvent("generate_lead", { lead_type: "guest_list", club_id: String(club.id) });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not submit your request. Please try again.");
     } finally {
