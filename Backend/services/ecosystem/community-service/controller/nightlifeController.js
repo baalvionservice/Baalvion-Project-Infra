@@ -3,6 +3,7 @@ const svc = require('../service/nightlifeService');
 const v = require('../validators/nightlife');
 const { sendSuccess } = require('../utils/response');
 const { AppError } = require('../utils/errors');
+const { decodeVerifiedEmailFromRequest } = require('../middleware/authMiddleware');
 
 const parse = (schema, body) => {
     const r = schema.safeParse(body || {});
@@ -20,6 +21,15 @@ const h = (fn) => async (req, res, next) => {
 
 const userId = (req) => (req.auth && req.auth.userId) || null;
 const page = (req) => ({ limit: req.query.limit, offset: req.query.offset });
+
+// The booking forms carry a hidden "website" field that people never see or fill. Anything that
+// fills it is a bot: answer as if it worked, and save and send nothing.
+const book = (kind, schema) => h(async (req, res) => {
+    if (req.body && typeof req.body.website === 'string' && req.body.website.trim()) {
+        return sendSuccess(req, res, { id: null, status: 'pending' }, 201);
+    }
+    return sendSuccess(req, res, await svc.createBooking(req.params.id, kind, parse(schema, req.body), userId(req)), 201);
+});
 
 module.exports = {
     stats: h(async (req, res) => sendSuccess(req, res, await svc.publicStats())),
@@ -39,11 +49,9 @@ module.exports = {
         state: req.query.state, city: req.query.city, suburb: req.query.suburb, q: req.query.q, ...page(req),
     }))),
     getClub: h(async (req, res) => sendSuccess(req, res, await svc.getClub(req.params.id))),
-    createGuestList: h(async (req, res) => sendSuccess(req, res,
-        await svc.createBooking(req.params.id, 'guest_list', parse(v.guestListSchema, req.body), userId(req)), 201)),
-    createVipTable: h(async (req, res) => sendSuccess(req, res,
-        await svc.createBooking(req.params.id, 'vip_table', parse(v.vipTableSchema, req.body), userId(req)), 201)),
-    myBookings: h(async (req, res) => sendSuccess(req, res, await svc.listMyBookings(userId(req)))),
+    createGuestList: book('guest_list', v.guestListSchema),
+    createVipTable: book('vip_table', v.vipTableSchema),
+    myBookings: h(async (req, res) => sendSuccess(req, res, await svc.listMyBookings(userId(req), decodeVerifiedEmailFromRequest(req)))),
 
     adminListClubs: h(async (req, res) => sendSuccess(req, res, await svc.listClubs({
         state: req.query.state, city: req.query.city, q: req.query.q, includeArchived: true, ...page(req),

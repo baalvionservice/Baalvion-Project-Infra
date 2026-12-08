@@ -115,8 +115,7 @@ export default function MyBookingsPage() {
 
   const load = async () => {
     try {
-      const res = await getMyBookings();
-      setBookings(Array.isArray(res?.items) ? res.items : []);
+      setBookings(await getMyBookings());
     } catch {
       setBookings([]);
     } finally {

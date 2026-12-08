@@ -161,6 +161,8 @@ export interface GuestListInput {
   visitDate: string;
   males: number;
   females: number;
+  /** Hidden bot trap; always empty for people. */
+  website?: string;
 }
 export interface VipTableInput {
   firstName: string;
@@ -171,14 +173,19 @@ export interface VipTableInput {
   groupSize: number;
   tablePackage?: string;
   notes?: string;
+  /** Hidden bot trap; always empty for people. */
+  website?: string;
 }
 
 export const submitGuestList = (clubSlug: string, input: GuestListInput) =>
   send<{ id: string }>("POST", `/nightlife/clubs/${encodeURIComponent(clubSlug)}/guest-list`, input);
 export const submitVipTable = (clubSlug: string, input: VipTableInput) =>
   send<{ id: string }>("POST", `/nightlife/clubs/${encodeURIComponent(clubSlug)}/vip-tables`, input);
-export const getMyBookings = () =>
-  send<{ items: ClubBooking[]; total: number }>("GET", "/nightlife/bookings/mine");
+// The service answers with a plain list; older code expected { items }, so both are accepted.
+export const getMyBookings = async (): Promise<ClubBooking[]> => {
+  const res = await send<ClubBooking[] | { items?: ClubBooking[] }>("GET", "/nightlife/bookings/mine");
+  return Array.isArray(res) ? res : Array.isArray(res?.items) ? res.items : [];
+};
 
 export type BookingStatus = "pending" | "confirmed" | "declined" | "cancelled";
 export interface ClubBooking {

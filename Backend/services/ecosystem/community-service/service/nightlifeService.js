@@ -88,13 +88,51 @@ const toBooking = (r) => ({
     createdAt: r.createdAt, club: r.club ? { id: r.club.id, slug: r.club.slug, name: r.club.name, city: r.club.city } : undefined,
 });
 
+// Booking requests are open to everyone, so these limits are the spam protection. The service sees
+// every request through the site's own server, so they count by email, phone and overall, not by IP.
+const BOOKING_LIMITS = {
+    perContactPerDay: 5, // requests from one email or phone in 24 hours
+    anonymousPer10Min: 40, // requests without an account, across the whole site
+    daysAhead: 180, // furthest visit date accepted
+};
+
+async function checkBookingLimits({ email, phone, userId }) {
+    const now = Date.now();
+    const recent = await db.ClubBooking.count({
+        where: { created_at: { [Op.gte]: new Date(now - 24 * 3600 * 1000) }, [Op.or]: [{ email }, { phone }] },
+    });
+    if (recent >= BOOKING_LIMITS.perContactPerDay) {
+        throw new AppError('RATE_LIMITED', 'You have sent several requests today. Please try again tomorrow.', 429);
+    }
+    if (!userId) {
+        const burst = await db.ClubBooking.count({
+            where: { user_id: null, created_at: { [Op.gte]: new Date(now - 10 * 60 * 1000) } },
+        });
+        if (burst >= BOOKING_LIMITS.anonymousPer10Min) {
+            throw new AppError('RATE_LIMITED', 'We are getting a lot of requests right now. Please try again in a few minutes.', 429);
+        }
+    }
+}
+
 async function createBooking(clubIdOrSlug, kind, data, userId) {
     const club = await getClub(clubIdOrSlug);
     const today = new Date().toISOString().slice(0, 10);
     if (data.visitDate < today) throw new AppError('VALIDATION_ERROR', 'Date must be today or later', 422);
+    const last = new Date(Date.now() + BOOKING_LIMITS.daysAhead * 24 * 3600 * 1000).toISOString().slice(0, 10);
+    if (data.visitDate > last) throw new AppError('VALIDATION_ERROR', 'Pick a date within the next six months', 422);
+    const email = data.email.toLowerCase();
+
+    // The same request twice (a double click, or sending again) is answered without a second booking
+    // or a second round of emails. Only the id and status go back: the caller may not be its owner.
+    const same = await db.ClubBooking.findOne({
+        where: { club_id: club.id, kind, visit_date: data.visitDate, email, status: { [Op.in]: ['pending', 'confirmed'] } },
+    });
+    if (same) return { id: same.id, status: same.status, alreadySent: true };
+
+    await checkBookingLimits({ email, phone: data.phone, userId });
     const row = await db.ClubBooking.create({
         club_id: club.id, user_id: userId || null, kind,
-        first_name: data.firstName, last_name: data.lastName, email: data.email.toLowerCase(),
+        first_name: data.firstName, last_name: data.lastName, email,
         phone: data.phone, visit_date: data.visitDate,
         males: data.males || 0, females: data.females || 0,
         group_size: kind === 'vip_table' ? data.groupSize : (data.males || 0) + (data.females || 0),
@@ -104,9 +142,13 @@ async function createBooking(clubIdOrSlug, kind, data, userId) {
     return toBooking(row);
 }
 
-async function listMyBookings(userId) {
+// A member also sees requests they sent before signing up, matched by an email they have confirmed.
+async function listMyBookings(userId, verifiedEmail) {
+    const where = verifiedEmail
+        ? { [Op.or]: [{ user_id: userId }, { user_id: null, email: verifiedEmail }] }
+        : { user_id: userId };
     const rows = await db.ClubBooking.findAll({
-        where: { user_id: userId }, include: [{ model: db.NightClub, as: 'club' }],
+        where, include: [{ model: db.NightClub, as: 'club' }],
         order: [['created_at', 'DESC']], limit: 100,
     });
     return rows.map(toBooking);
