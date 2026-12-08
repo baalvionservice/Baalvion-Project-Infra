@@ -1,6 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
+  Globe, 
   Users, 
   Shield, 
   Zap,
@@ -174,14 +175,47 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Registered office */}
+      {/* Global Presence */}
       <section className="py-20 bg-card/50">
-        <div className="container mx-auto px-4 max-w-4xl text-center">
-          <h2 className="text-3xl font-bold mb-4">Registered Office</h2>
-          <p className="text-muted-foreground">
-            Baalvion Industries Private Limited<br />
-            C/o Dilip Kumar Kuldeep, Upper Mania, PO Pakjhola, Semiliguda, Koraput, Odisha 764036, India
-          </p>
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold mb-4">Global Presence</h2>
+              <p className="text-muted-foreground">
+                Headquartered in Bangalore, India, with offices and infrastructure worldwide.
+              </p>
+            </div>
+            <Card className="bg-background/50">
+              <CardContent className="p-8">
+                <div className="grid md:grid-cols-3 gap-8">
+                  <div className="text-center">
+                    <Globe className="w-10 h-10 text-primary mx-auto mb-4" />
+                    <h4 className="font-semibold mb-2">Headquarters</h4>
+                    <p className="text-sm text-muted-foreground">
+                      Bangalore, India<br />
+                      Koramangala Tech Park
+                    </p>
+                  </div>
+                  <div className="text-center">
+                    <Globe className="w-10 h-10 text-primary mx-auto mb-4" />
+                    <h4 className="font-semibold mb-2">Americas</h4>
+                    <p className="text-sm text-muted-foreground">
+                      San Francisco, USA<br />
+                      Market Street
+                    </p>
+                  </div>
+                  <div className="text-center">
+                    <Globe className="w-10 h-10 text-primary mx-auto mb-4" />
+                    <h4 className="font-semibold mb-2">Europe</h4>
+                    <p className="text-sm text-muted-foreground">
+                      London, UK<br />
+                      Canary Wharf
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </section>
     </div>

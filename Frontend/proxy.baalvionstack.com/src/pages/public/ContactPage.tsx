@@ -16,6 +16,8 @@ import {
   Mail, 
   Phone, 
   MapPin, 
+  MessageSquare, 
+  Clock,
   Send,
   CheckCircle
 } from "lucide-react";
@@ -33,7 +35,37 @@ const contactMethods = [
     icon: Phone,
     title: "Call Us",
     value: "+91 89512 84770",
-    description: "Phone support",
+    description: "Mon-Fri 9AM-6PM EST",
+  },
+  {
+    icon: MessageSquare,
+    title: "Live Chat",
+    value: "Available 24/7",
+    description: "Instant support",
+  },
+  {
+    icon: Clock,
+    title: "Response Time",
+    value: "< 2 hours",
+    description: "Average first response",
+  },
+];
+
+const offices = [
+  {
+    city: "Bangalore",
+    country: "India (HQ)",
+    address: "Koramangala Tech Park, 5th Block, Bangalore 560034",
+  },
+  {
+    city: "San Francisco",
+    country: "USA",
+    address: "123 Market Street, Suite 400, San Francisco, CA 94105",
+  },
+  {
+    city: "London",
+    country: "UK",
+    address: "One Canada Square, Canary Wharf, London E14 5AB",
   },
 ];
 
@@ -93,7 +125,7 @@ export default function ContactPage() {
         </div>
 
         {/* Contact Methods */}
-        <div className="grid md:grid-cols-2 gap-4 mb-12 max-w-2xl mx-auto">
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
           {contactMethods.map((method) => (
             <Card key={method.title} className="bg-card/50 text-center">
               <CardContent className="p-6">
@@ -211,24 +243,26 @@ export default function ContactPage() {
             </CardContent>
           </Card>
 
-          {/* Registered office */}
+          {/* Office Locations */}
           <div className="space-y-6">
             <Card className="bg-card/50">
               <CardHeader>
-                <CardTitle>Registered Office</CardTitle>
+                <CardTitle>Our Offices</CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
-                    <MapPin className="w-5 h-5 text-primary" />
+              <CardContent className="space-y-6">
+                {offices.map((office) => (
+                  <div key={office.city} className="flex items-start gap-4">
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <MapPin className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold">
+                        {office.city}, {office.country}
+                      </h4>
+                      <p className="text-sm text-muted-foreground">{office.address}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="font-semibold">Baalvion Industries Private Limited</h4>
-                    <p className="text-sm text-muted-foreground">
-                      C/o Dilip Kumar Kuldeep, Upper Mania, PO Pakjhola, Semiliguda, Koraput, Odisha 764036, India
-                    </p>
-                  </div>
-                </div>
+                ))}
               </CardContent>
             </Card>
 
