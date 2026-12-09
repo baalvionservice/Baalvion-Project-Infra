@@ -77,7 +77,7 @@ export default function ShipmentDetailPage() {
       </div>
 
       <Tabs defaultValue="overview">
-        <TabsList className="flex flex-wrap">
+        <TabsList className="flex h-auto flex-wrap">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="workflow">Workflow</TabsTrigger>
           <TabsTrigger value="readiness">Readiness</TabsTrigger>

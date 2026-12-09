@@ -1,0 +1,10 @@
+name: baalvion
+services:
+  app-baal-web:
+    image: baalvion-baal-web:local
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: 64m
+    volumes:
+      - /opt/baalvion/sites/baal:/usr/share/nginx/html:ro
+      - ./baal-nginx.conf:/etc/nginx/conf.d/default.conf:ro

@@ -1,5 +1,9 @@
 {
   "name": "admin-service",
+  "engines": {
+    "node": ">=24",
+    "pnpm": ">=9"
+  },
   "version": "1.0.0",
   "description": "Baalvion Identity Admin Microservice \u2014 super-admin operations, impersonation, platform stats",
   "license": "ISC",
@@ -10,6 +14,7 @@
     "dev": "nodemon index.js",
     "test": "node --test",
     "lint": "eslint .",
+    "migrate:support": "node scripts/migrateSupport.js",
     "migrate": "psql $DATABASE_URL -f migrations/001_feature_flags.sql && psql $DATABASE_URL -f migrations/002_analytics.sql && psql $DATABASE_URL -f migrations/003_support.sql && psql $DATABASE_URL -f migrations/004_developer.sql && psql $DATABASE_URL -f migrations/005_ai.sql && psql $DATABASE_URL -v ON_ERROR_STOP=1 -f migrations/006_rls_tenant_isolation.sql && psql $DATABASE_URL -v ON_ERROR_STOP=1 -f migrations/007_payment_records.sql && psql $DATABASE_URL -v ON_ERROR_STOP=1 -f migrations/008_status_monitoring.sql && psql $DATABASE_URL -v ON_ERROR_STOP=1 -f migrations/009_status_seo_kind.sql"
   },
   "dependencies": {

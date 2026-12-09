@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { isPlatformRole } = require('../service/platformRole');
 
 const paginationSchema = z.object({
     page: z.coerce.number().int().positive().optional(),
@@ -46,7 +47,7 @@ const proxySchema = z.object({
 }).passthrough();
 const presetSchema = z.object({ name: z.string().min(2), country: z.string().min(2).max(2), type: z.string(), protocol: z.string() }).passthrough();
 const planChangeSchema = z.object({ planSlug: z.string().min(2) });
-const creditPurchaseSchema = z.object({ amountUsd: z.coerce.number().positive().max(10000), paymentRef: z.string().max(128).optional() });
+const creditPurchaseSchema = z.object({ amountInr: z.coerce.number().positive().max(100000), paymentRef: z.string().max(128).optional() });
 // Activation may carry the exact charged total + interval so the invoice reflects the real amount.
 const activateSchema = z.object({
     planSlug: z.string().min(2),
@@ -59,11 +60,15 @@ const orderSchema = z.object({
     method: z.enum(['bank', 'wire']),
     interval: z.enum(['monthly', 'yearly']).optional(),
     amount: z.coerce.number().nonnegative().max(1000000).optional(),
+    // Which of our receiving accounts to remit the wire/bank transfer into. Defaults to USD.
+    currency: z.enum(['USD', 'GBP', 'EUR', 'CAD', 'DKK']).optional(),
 });
 const paymentMethodSchema = z.object({ type: z.string(), brand: z.string(), last4: z.string().min(4).max(4), expiry: z.string(), isDefault: z.boolean().optional() }).passthrough();
-const orgUpdateSchema = z.object({ name: z.string().optional(), slug: z.string().optional(), status: z.string().optional() }).passthrough();
-const inviteUserSchema = z.object({ email: z.string().email(), name: z.string().min(2).optional(), role: z.string() }).passthrough();
-const roleSchema = z.object({ role: z.string().min(2) });
+// Only the display name is customer-editable; plan, limits and status follow billing (unknown keys are stripped).
+const orgUpdateSchema = z.object({ name: z.string().trim().min(1).max(120).optional() });
+const memberRole = z.string().min(2).refine((r) => !isPlatformRole(r), 'this role cannot be assigned');
+const inviteUserSchema = z.object({ email: z.string().email(), name: z.string().min(2).optional(), role: memberRole }).passthrough();
+const roleSchema = z.object({ role: memberRole });
 const ipSchema = z.object({ ip: z.string().min(3) });
 const ticketSchema = z.object({ subject: z.string().min(3), priority: z.string().optional(), description: z.string().optional() }).passthrough();
 const ticketReplySchema = z.object({ message: z.string().min(1) });

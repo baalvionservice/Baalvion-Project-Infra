@@ -29,7 +29,7 @@ Three concentric tiers. Each app belongs to **exactly one** tier — this is the
 │  invest.baalvion.com  (founders)  │         │  imperialpedia.com    (knowledge) │
 │  insiders.baalvion.com            │         │  proxy.baalvion.com   (BaalvionStack)│
 │  app.baalvion.com     (dashboards)│         │                                   │
-│  connect.baalvion.com (brand hub) │         │                                   │
+│  media.baalvion.com (brand hub) │         │                                   │
 │  admin.baalvion.com   (internal)  │         │                                   │
 └──────────────────────────────────┘         └──────────────────────────────────┘
 ```
@@ -59,13 +59,13 @@ Three concentric tiers. Each app belongs to **exactly one** tier — this is the
 | `invest.baalvion.com` | Product | For Invstors and Founders / investment-platform | marketplace-service | Product |
 | `insiders.baalvion.com` | Product | insiders-seo | insiders-service | Sub-ecosystem |
 | `app.baalvion.com` | Product | company-unified-Dashboard-main | dashboard-service | Unified dashboards |
-| `connect.baalvion.com` | Product | brand-connector-main | brand-connector-service | Brand hub |
+| `media.baalvion.com` | Product | brand-connector-main | brand-connector-service | Brand hub |
 | `admin.baalvion.com` | Internal | admin-platform | admin-service | Ops console |
 | `api.baalvion.com` | Infra | — (gateway) | auth-gateway (:3099) | Single API edge |
-| `controlthemarket.com` | Independent | controlthemarket-main | ctm-service | Standalone brand |
+| `controlthemarket.com` | Independent | testrank-baalvion | ctm-service | Standalone brand |
 | `amarisemaisonavenue.com` | Independent | AmariseMaisonAvenue-main | crm-service, cms-service | Standalone brand |
 | `lawelitenetwork.com` | Independent | Law-Elite-Network-main | law-service, law-elite | Standalone brand |
-| `imperialpedia.com` | Independent | Imperialpedia-main | imperialpedia-service | Knowledge brand |
+| `imperialpedia.com` | Independent | Imperialpedia-nextjs-main | imperialpedia-service | Knowledge brand |
 | `proxy.baalvion.com` | Independent | Proxy-BaalvionStack | proxy-service + Go gateway | Infra product |
 
 Supporting infra subdomains (no public front door, single-purpose): `files.baalvion.com` (uploads/S3), `meet.baalvion.com`, `support.baalvion.com`, `metrics.baalvion.com`, `blog.baalvion.com` → folds into `about.baalvion.com/blog` via CMS (do not stand up a separate blog app).
@@ -244,7 +244,7 @@ PRODUCT     trade.baalvion.com ...... flagship Global Trade OS
             invest.baalvion.com ..... investors & founders marketplace
             insiders.baalvion.com ... insiders sub-ecosystem
             app.baalvion.com ........ unified authenticated dashboards (ALL products)
-            connect.baalvion.com .... brand connector hub
+            media.baalvion.com .... brand connector hub
             admin.baalvion.com ...... internal ops console
             api.baalvion.com ........ single API edge (gateway)
 

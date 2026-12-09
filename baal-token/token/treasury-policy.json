@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "status": "design",
+  "treasuryMultisig": {
+    "threshold": 3,
+    "signerCount": 5,
+    "independenceIntent": "genuine-independent-approval",
+    "minIndependentSigners": 3,
+    "signerSlots": [
+      {
+        "slot": 1,
+        "role": "independent-signer",
+        "affiliation": "independent",
+        "identity": null,
+        "address": null
+      },
+      {
+        "slot": 2,
+        "role": "independent-signer",
+        "affiliation": "independent",
+        "identity": null,
+        "address": null
+      },
+      {
+        "slot": 3,
+        "role": "independent-signer",
+        "affiliation": "independent",
+        "identity": null,
+        "address": null
+      },
+      {
+        "slot": 4,
+        "role": "signer",
+        "affiliation": "unassigned",
+        "identity": null,
+        "address": null
+      },
+      {
+        "slot": 5,
+        "role": "signer",
+        "affiliation": "unassigned",
+        "identity": null,
+        "address": null
+      }
+    ],
+    "independenceCriteria": [
+      {
+        "id": "no-financial-tie",
+        "requirement": "Not an employee, contractor, equity holder, token-allocation recipient, creditor or debtor of the founding team, and not financially dependent on them or on the project."
+      },
+      {
+        "id": "no-personal-tie",
+        "requirement": "Not a relative, partner or close associate of any founder or team member, and not in a shared household or shared business with one."
+      },
+      {
+        "id": "can-refuse",
+        "requirement": "Able to refuse or delay a signature without any penalty, loss of income or retaliation, with that protection recorded in writing."
+      },
+      {
+        "id": "distinct-from-each-other",
+        "requirement": "Independent signers must also be independent of each other, so that three signers are not one controlling party in practice."
+      },
+      {
+        "id": "ongoing-attestation",
+        "requirement": "Independence is attested before appointment and re-attested at least annually; a change in circumstances ends it immediately."
+      }
+    ],
+    "recovery": [
+      {
+        "id": "signer-key-loss",
+        "requirement": "Loss of any one signer's device or backup must be recoverable without the treasury being at risk or blocked."
+      },
+      {
+        "id": "signer-compromise",
+        "requirement": "A documented procedure exists to remove a compromised signer and rotate to a new one before the attacker can reach the threshold."
+      },
+      {
+        "id": "signer-unavailability",
+        "requirement": "The treasury must remain operable if up to two signers are unavailable at once."
+      },
+      {
+        "id": "signer-rotation",
+        "requirement": "Signer replacement is possible, recorded publicly, and itself requires the threshold."
+      },
+      {
+        "id": "quorum-loss",
+        "requirement": "A documented, tested plan covers loss of more than two signers, including how funds could be recovered or why they could not."
+      }
+    ],
+    "procedures": [
+      {
+        "id": "signer-selection",
+        "requirement": "Candidates are vetted against the independence criteria by someone other than the founders, with counsel review, and the vetting record is kept."
+      },
+      {
+        "id": "geographic-device-separation",
+        "requirement": "Each signer uses their own hardware wallet bought through a separate channel, kept in a separate location, with no two signers sharing a building, jurisdiction-of-record device storage, network or backup."
+      },
+      {
+        "id": "signer-replacement",
+        "requirement": "A signer is replaced by a transaction that itself needs the threshold, announced publicly with the old and new signer slot, after the replacement passes the same vetting."
+      },
+      {
+        "id": "compromised-signer",
+        "requirement": "On suspected compromise the signer reports immediately, the remaining signers freeze new proposals, rotate the signer out before any attacker could collect the threshold, and publish an incident record."
+      },
+      {
+        "id": "lost-hardware",
+        "requirement": "A lost or destroyed device is treated as a suspected compromise until its key is rotated out; recovery uses a separately stored seed backup only for a replacement device, never to restore the old key into service unreviewed."
+      },
+      {
+        "id": "transaction-review",
+        "requirement": "Every proposal states purpose, destination, amount and linked public record; each signer independently decodes it on their own device before signing, and no signer signs a transaction they were not able to read."
+      }
+    ]
+  },
+  "implementation": {
+    "status": "not-yet-implemented",
+    "note": "Design only. No wallets, keys or multisig accounts exist, signers are not named, and the multisig mechanism is not chosen."
+  }
+}

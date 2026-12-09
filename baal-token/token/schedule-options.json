@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "status": "OPTIONS-NOT-APPROVED",
+  "note": "Illustrative option sets for the six allocations whose vesting is TBD in token/allocation.json. NOTHING HERE IS A DECISION. The founder decides, with counsel; token/allocation.json is the only source of truth and still marks these schedules TBD. The founder schedule (12-month cliff, linear to month 48) is the approved Option A and is the same in every set.",
+  "holderClass": {
+    "founder-team": "project",
+    "treasury": "project",
+    "community-ecosystem": "community-pool",
+    "future-development": "project",
+    "liquidity": "pool",
+    "marketing-partnerships": "project",
+    "operations-reserve": "project"
+  },
+  "options": [
+    {
+      "id": "today-no-locks",
+      "label": "Today's specification: only the founder allocation is locked",
+      "description": "The six TBD allocations have no on-chain lock, so the treasury multisig could move all of them at launch. Modelled as unlocked at month 0 (worst case).",
+      "schedules": {
+        "founder-team": { "cliffMonths": 12, "linearMonths": 36 },
+        "treasury": { "cliffMonths": 0, "linearMonths": 0 },
+        "community-ecosystem": { "cliffMonths": 0, "linearMonths": 0 },
+        "future-development": { "cliffMonths": 0, "linearMonths": 0 },
+        "liquidity": { "cliffMonths": 0, "linearMonths": 0 },
+        "marketing-partnerships": { "cliffMonths": 0, "linearMonths": 0 },
+        "operations-reserve": { "cliffMonths": 0, "linearMonths": 0 }
+      }
+    },
+    {
+      "id": "mirror-founder",
+      "label": "Project allocations mirror the founder; community released gradually",
+      "description": "Treasury, development, marketing and operations: 12-month cliff then linear to month 48 (like the founder). Community and ecosystem: no cliff, linear over 48 months. Liquidity: available at launch (it seeds the pool).",
+      "schedules": {
+        "founder-team": { "cliffMonths": 12, "linearMonths": 36 },
+        "treasury": { "cliffMonths": 12, "linearMonths": 36 },
+        "community-ecosystem": { "cliffMonths": 0, "linearMonths": 48 },
+        "future-development": { "cliffMonths": 12, "linearMonths": 36 },
+        "liquidity": { "cliffMonths": 0, "linearMonths": 0 },
+        "marketing-partnerships": { "cliffMonths": 12, "linearMonths": 36 },
+        "operations-reserve": { "cliffMonths": 12, "linearMonths": 36 }
+      }
+    },
+    {
+      "id": "staggered",
+      "label": "Staggered: shorter locks for operating allocations, long lock for treasury",
+      "description": "Operations and marketing: 6-month cliff, linear over 24 months. Development: 12-month cliff, linear over 36 months. Treasury: 24-month cliff, linear over 36 months. Community: 6-month cliff, linear over 42 months. Liquidity at launch.",
+      "schedules": {
+        "founder-team": { "cliffMonths": 12, "linearMonths": 36 },
+        "treasury": { "cliffMonths": 24, "linearMonths": 36 },
+        "community-ecosystem": { "cliffMonths": 6, "linearMonths": 42 },
+        "future-development": { "cliffMonths": 12, "linearMonths": 36 },
+        "liquidity": { "cliffMonths": 0, "linearMonths": 0 },
+        "marketing-partnerships": { "cliffMonths": 6, "linearMonths": 24 },
+        "operations-reserve": { "cliffMonths": 6, "linearMonths": 24 }
+      }
+    }
+  ]
+}

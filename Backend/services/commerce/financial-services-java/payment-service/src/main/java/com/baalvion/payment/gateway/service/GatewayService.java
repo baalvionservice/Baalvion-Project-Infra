@@ -173,6 +173,28 @@ public class GatewayService {
     return GatewayPaymentResponse.from(saved);
   }
 
+  /**
+   * After a buyer approved an order at the provider and came back: capture it here, check the
+   * amount and currency the provider reports, and settle exactly as a verified webhook would.
+   * Safe to call twice and alongside the webhook; the capture id deduplicates all three.
+   */
+  public GatewayPaymentResponse settleByRef(String site, String provider, String providerRef) {
+    String providerKey = provider.toLowerCase(Locale.ROOT);
+    GatewayPayment payment = repository.findByWebsiteSlugAndProviderAndProviderRef(slugOf(site), providerKey, providerRef)
+      .orElseThrow(() -> new IllegalArgumentException("Gateway payment not found for this order"));
+    PaymentGateway gateway = registry.resolve(providerKey);
+    ProviderConfig cfg = resolver.resolve(site, providerKey);
+    WebhookResult result = gateway.settle(providerRef, cfg);
+    String currency = stringOrNull(result.payload().get("currency"));
+    if (result.status() == GatewayStatus.CAPTURED
+        && (currency == null || !currency.equalsIgnoreCase(payment.getCurrency()))) {
+      log.error("Settle currency mismatch: charge={}, expected={}, provider said={}", payment.getId(), payment.getCurrency(), currency);
+      throw new WebhookAmountMismatchException("Captured currency does not match charge " + payment.getId());
+    }
+    applyVerifiedResult(site, providerKey, result);
+    return GatewayPaymentResponse.from(repository.findById(payment.getId()).orElse(payment));
+  }
+
   public GatewayPaymentResponse refund(String site, UUID id, RefundGatewayPaymentRequest request) {
     GatewayPayment payment = loadScoped(site, id);
 

@@ -23,7 +23,7 @@ import java.util.Map;
 public class InitiateGatewayPaymentRequest {
 
   @NotBlank(message = "Provider required")
-  @Pattern(regexp = "(?i)razorpay|stripe|payu|cashfree|crypto", message = "Provider must be razorpay, stripe, payu, cashfree, or crypto")
+  @Pattern(regexp = "(?i)razorpay|stripe|payu|cashfree|paypal|crypto", message = "Provider must be razorpay, stripe, payu, cashfree, paypal, or crypto")
   private String provider;
 
   @NotNull(message = "Amount required")

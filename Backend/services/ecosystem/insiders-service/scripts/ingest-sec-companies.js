@@ -5,6 +5,10 @@
  * that is NOT a fund — the startups, and their executives, directors and promoters.
  *
  *   node scripts/ingest-sec-companies.js [--quarters=8] [--dry]
+ *   node scripts/ingest-sec-companies.js --recent=4   # the last 4 days, from EDGAR's daily index
+ *
+ * --recent is the daily update: new raises appear the day after they are filed instead of after
+ * the quarter closes. Totals are recounted from every stored filing of the company.
  *
  * Identity is the CIK here, and unlike the fund side that is correct: an operating company files
  * under one registrant across all its rounds, so its CIK is stable and its filings genuinely
@@ -17,6 +21,7 @@ const path = require('path');
 const db = require('../models');
 const { resolvePlace } = require('../data/gazetteer');
 const F = require('../lib/formd');
+const { buildRecent } = require('../lib/edgarDaily');
 
 const arg = (k, d) => {
     const hit = process.argv.find((a) => a.startsWith(`--${k}=`));
@@ -24,6 +29,9 @@ const arg = (k, d) => {
 };
 const DRY = process.argv.includes('--dry');
 const QUARTERS = Number(arg('quarters', 8));
+const RECENT = Number(arg('recent', 0)) || 0;
+// --only=<accession,accession,...>: with --recent, read just these filings (to catch up ones SEC failed to serve).
+const ONLY = arg('only', '') ? new Set(arg('only', '').split(',').map((a) => a.trim()).filter(Boolean)) : null;
 
 // Not every non-fund filer is a business with founders. Insurance separate accounts, collective
 // investment trusts and BDC-style conglomerates pass the "not a pooled fund" checkbox but are
@@ -57,25 +65,30 @@ async function flagServiceAddresses() {
     const companies = new Map();   // cik -> accumulator
     let filings = 0, skipped = 0, loaded = 0;
 
-    for (const qtr of F.recentQuarters(QUARTERS + 2)) {
-        if (loaded >= QUARTERS) break;
-        const dir = F.fetchQuarter(qtr);
-        if (!dir) { console.log(`[companies] ${qtr}: not published yet, skipped`); continue; }
+    const sources = RECENT
+        ? [{ qtr: `last ${RECENT} days`, ready: await buildRecent(RECENT, { only: ONLY }) }]
+        : F.recentQuarters(QUARTERS + 2).map((qtr) => ({ qtr }));
+    for (const { qtr, ready } of sources) {
+        if (!RECENT && loaded >= QUARTERS) break;
+        // Recent filings arrive as in-memory tables; a quarter is read from its dataset files.
+        const dir = ready ? null : F.fetchQuarter(qtr);
+        if (!ready && !dir) { console.log(`[companies] ${qtr}: not published yet, skipped`); continue; }
         loaded++;
+        const table = (t) => (ready ? ready[t] : F.readTsv(path.join(dir, `${t}.tsv`)));
 
-        const subs = new Map(F.readTsv(path.join(dir, 'FORMDSUBMISSION.tsv')).map((r) => [r.ACCESSIONNUMBER, r]));
+        const subs = new Map(table('FORMDSUBMISSION').map((r) => [r.ACCESSIONNUMBER, r]));
         const issuers = new Map();
-        for (const r of F.readTsv(path.join(dir, 'ISSUERS.tsv'))) {
+        for (const r of table('ISSUERS')) {
             if (r.IS_PRIMARYISSUER_FLAG === 'YES') issuers.set(r.ACCESSIONNUMBER, r);
         }
         const people = new Map();
-        for (const r of F.readTsv(path.join(dir, 'RELATEDPERSONS.tsv'))) {
+        for (const r of table('RELATEDPERSONS')) {
             if (!people.has(r.ACCESSIONNUMBER)) people.set(r.ACCESSIONNUMBER, []);
             people.get(r.ACCESSIONNUMBER).push(r);
         }
 
         let qCount = 0;
-        for (const off of F.readTsv(path.join(dir, 'OFFERING.tsv'))) {
+        for (const off of table('OFFERING')) {
             // Funds are the investor side; everything else is a business raising money.
             const pooled = String(off.ISPOOLEDINVESTMENTFUNDTYPE).trim().toLowerCase() === 'true';
             if (pooled || off.INVESTMENTFUNDTYPE) { skipped++; continue; }
@@ -232,7 +245,11 @@ async function flagServiceAddresses() {
     for (const part of F.chunk(toUpdate, 100)) {
         await Promise.all(part.map((x) => {
             x.id = existing.get(x.values.source_id);
-            return db.Company.update(x.values, { where: { id: x.id }, hooks: false });
+            const values = { ...x.values };
+            // A daily run reads one new filing; a field it left empty is not news that the
+            // company lost it.
+            if (RECENT) for (const k of Object.keys(values)) if (values[k] == null) delete values[k];
+            return db.Company.update(values, { where: { id: x.id }, hooks: false });
         }));
     }
 
@@ -241,6 +258,20 @@ async function flagServiceAddresses() {
     let fIn = 0, pIn = 0;
     for (const part of F.chunk(filingRows, 1000)) fIn += (await db.CompanyFiling.bulkCreate(part, { ignoreDuplicates: true, hooks: false })).length;
     for (const part of F.chunk(peopleRows, 1000)) pIn += (await db.CompanyPerson.bulkCreate(part, { ignoreDuplicates: true, hooks: false })).length;
+
+    // Totals come from every stored filing, not from the filings read this run — otherwise a
+    // daily run would shrink each company to its last few days.
+    const schema = db.sequelize.options.define?.schema || 'insiders';
+    for (const ids of F.chunk(shaped.map((x) => x.id).filter(Boolean), 5000)) {
+        await db.sequelize.query(`
+            UPDATE "${schema}"."companies" c
+               SET filing_count = a.n, total_raised_usd = a.total, largest_round_usd = a.big,
+                   first_filing_date = a.f, last_filing_date = a.l
+              FROM (SELECT company_id, COUNT(*) n, NULLIF(ROUND(SUM(COALESCE(total_sold_usd, 0))), 0) total,
+                           NULLIF(ROUND(MAX(COALESCE(total_sold_usd, 0))), 0) big, MIN(filing_date) f, MAX(filing_date) l
+                      FROM "${schema}"."company_filings" WHERE company_id IN (:ids) GROUP BY 1) a
+             WHERE c.id = a.company_id`, { replacements: { ids } });
+    }
 
     console.log(`[companies] +${toCreate.length} new, ${toUpdate.length} updated | filings ${fIn}/${filingRows.length} | people ${pIn}/${peopleRows.length}`);
     await flagServiceAddresses();

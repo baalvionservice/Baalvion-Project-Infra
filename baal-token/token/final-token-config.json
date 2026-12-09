@@ -1,0 +1,259 @@
+{
+  "schemaVersion": 1,
+  "generatedFrom": [
+    "token/allocation.json",
+    "token/treasury-policy.json",
+    "token/vesting-program-gate.json"
+  ],
+  "status": "NOT-APPROVED-FOR-MAINNET",
+  "token": {
+    "symbol": "BAAL",
+    "name": "BAAL",
+    "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "decimals": 9,
+    "totalSupplyTokens": "1000000000",
+    "totalSupplyBaseUnits": "1000000000000000000"
+  },
+  "allocationTotals": {
+    "percent": "100",
+    "tokens": "1000000000",
+    "baseUnits": "1000000000000000000",
+    "equalsSupply": true
+  },
+  "allocations": [
+    {
+      "id": "founder-team",
+      "label": "Founder / team",
+      "percent": "15",
+      "tokens": "150000000",
+      "baseUnits": "150000000000000000",
+      "walletRole": "founder-team-vesting",
+      "walletAddress": "not-committed-supplied-at-approval",
+      "vesting": {
+        "type": "cliff-linear",
+        "status": "approved",
+        "releaseShape": "zero-before-cliff-then-constant-rate-with-final-remainder",
+        "monthCounting": "calendar-months-utc-from-tge",
+        "cliffMonths": 12,
+        "linearMonths": 36,
+        "tgeUnlockPercent": "0"
+      },
+      "vestingState": "defined"
+    },
+    {
+      "id": "treasury",
+      "label": "Treasury",
+      "percent": "20",
+      "tokens": "200000000",
+      "baseUnits": "200000000000000000",
+      "walletRole": "treasury",
+      "walletAddress": "not-committed-supplied-at-approval",
+      "vesting": {
+        "type": "unspecified",
+        "status": "tbd",
+        "tgeUnlockPercent": null
+      },
+      "vestingState": "undefined"
+    },
+    {
+      "id": "community-ecosystem",
+      "label": "Community / ecosystem",
+      "percent": "30",
+      "tokens": "300000000",
+      "baseUnits": "300000000000000000",
+      "walletRole": "community-ecosystem",
+      "walletAddress": "not-committed-supplied-at-approval",
+      "vesting": {
+        "type": "unspecified",
+        "status": "tbd",
+        "tgeUnlockPercent": null
+      },
+      "vestingState": "undefined"
+    },
+    {
+      "id": "future-development",
+      "label": "Future development / contributors",
+      "percent": "12",
+      "tokens": "120000000",
+      "baseUnits": "120000000000000000",
+      "walletRole": "contributors",
+      "walletAddress": "not-committed-supplied-at-approval",
+      "vesting": {
+        "type": "unspecified",
+        "status": "tbd",
+        "tgeUnlockPercent": null
+      },
+      "vestingState": "undefined"
+    },
+    {
+      "id": "liquidity",
+      "label": "Liquidity",
+      "percent": "10",
+      "tokens": "100000000",
+      "baseUnits": "100000000000000000",
+      "walletRole": "liquidity",
+      "walletAddress": "not-committed-supplied-at-approval",
+      "vesting": {
+        "type": "unspecified",
+        "status": "tbd",
+        "tgeUnlockPercent": null
+      },
+      "vestingState": "undefined"
+    },
+    {
+      "id": "marketing-partnerships",
+      "label": "Marketing / partnerships",
+      "percent": "8",
+      "tokens": "80000000",
+      "baseUnits": "80000000000000000",
+      "walletRole": "marketing",
+      "walletAddress": "not-committed-supplied-at-approval",
+      "vesting": {
+        "type": "unspecified",
+        "status": "tbd",
+        "tgeUnlockPercent": null
+      },
+      "vestingState": "undefined"
+    },
+    {
+      "id": "operations-reserve",
+      "label": "Operations / security / legal reserve",
+      "percent": "5",
+      "tokens": "50000000",
+      "baseUnits": "50000000000000000",
+      "walletRole": "operations-reserve",
+      "walletAddress": "not-committed-supplied-at-approval",
+      "vesting": {
+        "type": "unspecified",
+        "status": "tbd",
+        "tgeUnlockPercent": null
+      },
+      "vestingState": "undefined"
+    }
+  ],
+  "treasuryAllocation": {
+    "tokens": "200000000",
+    "percent": "20"
+  },
+  "liquidityAllocation": {
+    "tokens": "100000000",
+    "percent": "10"
+  },
+  "authorityRequirements": {
+    "mintAuthority": "none (revoked in the same session as the single mint)",
+    "freezeAuthority": "none (never set)",
+    "vestingProgramUpgradeAuthority": "none (read from the program-data account on chain)",
+    "vestingCreationAuthority": "3-of-5 multisig vault, at least 3 independent signers",
+    "treasury": "same multisig; no single-key control"
+  },
+  "permanentDecisions": [
+    {
+      "id": "total-supply",
+      "decision": "Fixed total supply of 1000000000 BAAL, never increased.",
+      "irreversible": true,
+      "state": "decided"
+    },
+    {
+      "id": "decimals",
+      "decision": "9 decimals, never changed.",
+      "irreversible": true,
+      "state": "decided"
+    },
+    {
+      "id": "standard",
+      "decision": "Classic SPL Token program (no Token-2022 extensions).",
+      "irreversible": true,
+      "state": "decided"
+    },
+    {
+      "id": "mint-authority-revoked",
+      "decision": "Mint authority permanently removed immediately after the single mint.",
+      "irreversible": true,
+      "state": "decided"
+    },
+    {
+      "id": "freeze-authority-none",
+      "decision": "No freeze authority, ever.",
+      "irreversible": true,
+      "state": "decided"
+    },
+    {
+      "id": "allocation-percentages",
+      "decision": "Allocation split 15/20/30/12/10/8/5 across seven roles.",
+      "irreversible": true,
+      "state": "decided"
+    },
+    {
+      "id": "founder-schedule",
+      "decision": "15% founder allocation: 12-month cliff, linear to month 48 (Option A), enforced by a custom program.",
+      "irreversible": true,
+      "state": "decided"
+    },
+    {
+      "id": "founder-beneficiary",
+      "decision": "The address that receives the founder allocation (permanent once the schedule is created).",
+      "irreversible": true,
+      "state": "open"
+    },
+    {
+      "id": "other-schedules",
+      "decision": "Vesting rules for the 6 allocations with no schedule.",
+      "irreversible": true,
+      "state": "open"
+    },
+    {
+      "id": "vesting-program-no-upgrade",
+      "decision": "The production vesting program is deployed with no upgrade authority (ADR-014 option A, still Proposed).",
+      "irreversible": true,
+      "state": "open"
+    },
+    {
+      "id": "creation-authority",
+      "decision": "The 3-of-5 multisig vault compiled into the program as the only schedule creator; it cannot be rotated.",
+      "irreversible": true,
+      "state": "open"
+    },
+    {
+      "id": "multisig-admin-policy",
+      "decision": "Time lock and member-change policy of the multisig.",
+      "irreversible": false,
+      "state": "open"
+    },
+    {
+      "id": "metadata",
+      "decision": "Name, symbol, image and update-authority handling (ADR-011/012).",
+      "irreversible": false,
+      "state": "open"
+    },
+    {
+      "id": "liquidity-plan",
+      "decision": "Pool venue, pair, amount, LP lock policy and opening price.",
+      "irreversible": true,
+      "state": "open"
+    }
+  ],
+  "blockers": [
+    "Vesting schedule for \"treasury\" (20%) is undefined (TBD).",
+    "Vesting schedule for \"community-ecosystem\" (30%) is undefined (TBD).",
+    "Vesting schedule for \"future-development\" (12%) is undefined (TBD).",
+    "Vesting schedule for \"liquidity\" (10%) is undefined (TBD).",
+    "Vesting schedule for \"marketing-partnerships\" (8%) is undefined (TBD).",
+    "Vesting schedule for \"operations-reserve\" (5%) is undefined (TBD).",
+    "No wallet address is recorded for any of the 7 allocation roles (token/mainnet-approval.json missing or incomplete).",
+    "Treasury multisig has 0 of 3 required independent signers attested.",
+    "Vesting program audit status is \"NOT AUDITED\".",
+    "Release gate not met: independent-audit-complete.",
+    "Release gate not met: build-reproduced.",
+    "Release gate not met: program-identity-verified.",
+    "Release gate not met: upgrade-authority-verified.",
+    "Release gate not met: devnet-rehearsal-twice.",
+    "Release gate not met: independent-operator-reproduces.",
+    "Release gate not met: baal-mint-verified.",
+    "Release gate not met: schedule-accounts-verified.",
+    "Release gate not met: treasury-signers-approved.",
+    "Release gate not met: legal-approval-obtained.",
+    "Release gate not met: public-docs-match.",
+    "No legal approval is recorded."
+  ],
+  "approvedForMainnet": false
+}

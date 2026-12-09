@@ -21,6 +21,7 @@ const sessionStore = require('../service/sessionStore');
 const { expandPermissions } = require('../service/rbac');
 const { AppError } = require('../utils/errors');
 const logger = require('../service/logger');
+const { isPlatformRole, isPlatformOrg } = require('../service/platformRole');
 
 async function authMiddleware(req, res, next) {
   try {
@@ -55,8 +56,16 @@ async function authMiddleware(req, res, next) {
       if (!active) return next(new AppError('SESSION_REVOKED', 'Session is no longer valid', 401));
     }
 
-    const roles = Array.isArray(claims.roles) ? claims.roles : (claims.role != null ? [claims.role] : []);
-    const role = roles[0] || claims.role || 'viewer';
+    let roles = Array.isArray(claims.roles) ? claims.roles : (claims.role != null ? [claims.role] : []);
+    let role = roles[0] || claims.role || 'viewer';
+    let claimed = claims.permissions || [];
+    // Tokens issued by this service carry the role stored in its own records, so a platform role in
+    // one is honoured only for the operator's own organization.
+    if (!isCentralRs256 && [role, ...roles].some(isPlatformRole) && !(await isPlatformOrg(organizationId))) {
+      roles = ['viewer'];
+      role = 'viewer';
+      claimed = [];
+    }
     req.auth = {
       authType: 'user',
       userId: claims.userId,
@@ -65,7 +74,7 @@ async function authMiddleware(req, res, next) {
       orgId: organizationId,          // backward-compat alias (controllers read req.auth.orgId)
       role,                           // DEPRECATED scalar alias (one migration phase)
       roles,                          // canonical
-      permissions: expandPermissions(role, claims.permissions || []),
+      permissions: expandPermissions(role, claimed),
       sessionId: claims.sid ?? claims.sessionId ?? null,
       jti: claims.jti ?? null,
       tokenVersion: claims.tokenVersion,

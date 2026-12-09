@@ -25,7 +25,8 @@ export const SITES: readonly Site[] = Object.freeze([
     // copyrightvideo.controlthemarket.com sits in the old admin registry but a 2026-07-12
     // audit confirmed it exists nowhere in the codebase, so subdomains own nothing here.
     apexOwnsSubdomains: false,
-    status: 'live',
+    // Owner confirmed 2026-10-05: not launched yet. The domain does not answer HTTP.
+    status: 'not_live',
     rails: ['razorpay', 'payu', 'bank_transfer'],
     railsBasis: 'confirmed',
     services: ['ctm-service', 'market-service'],
@@ -108,8 +109,12 @@ export const SITES: readonly Site[] = Object.freeze([
     domains: ['lawelitenetwork.com'],
     apexOwnsSubdomains: false,
     status: 'live',
-    rails: [],
-    railsBasis: 'none',
+    // law-service ships a complete Razorpay integration (service/razorpay.js: order creation,
+    // signature verification, webhook secret resolution) and the frontend's /checkout/[bookingId]
+    // opens Razorpay Checkout against it. Consultation bookings are charged here today, so the
+    // site must declare the rail or the spine refuses its own captures.
+    rails: ['razorpay'],
+    railsBasis: 'code',
     services: ['law-service', 'law-elite'],
     legalEntity: null,
   },
@@ -136,6 +141,19 @@ export const SITES: readonly Site[] = Object.freeze([
     legalEntity: null,
   },
   {
+    id: 'rankdesk',
+    name: 'Baalvion RankDesk',
+    // Proposed address; it does not answer yet, hence not_live.
+    domains: ['seo.baalvion.com'],
+    apexOwnsSubdomains: false,
+    status: 'not_live',
+    // seo-service holds no PSP keys and relays to payment-service.
+    rails: ['razorpay', 'payu', 'cashfree', 'paypal'],
+    railsBasis: 'code',
+    services: ['seo-service'],
+    legalEntity: null,
+  },
+  {
     id: 'insiders',
     name: 'Baalvion Insiders',
     domains: ['marketunderworld.com'],
@@ -143,9 +161,52 @@ export const SITES: readonly Site[] = Object.freeze([
     // subdomains. auth-service currently suffix-matches this apex — see the note in README.
     apexOwnsSubdomains: false,
     status: 'live',
+    // Elite Circle membership. insiders-service holds no PSP keys — it relays to the JVM
+    // payment-service, so the rails here are the providers that service can settle on, minus
+    // Stripe (no Stripe account on this estate).
+    rails: ['razorpay', 'payu', 'cashfree', 'crypto'],
+    railsBasis: 'code',
+    services: ['insiders-service'],
+    legalEntity: null,
+  },
+  {
+    id: 'canwemarry',
+    name: 'CanWeMarry',
+    domains: ['canwemarry.baalvion.com'],
+    apexOwnsSubdomains: false,
+    status: 'live',
+    // Live in deploy/stack/caddy/Caddyfile (app-canwemarry-web:3071) but not previously in
+    // this registry at all -- added 2026-09-29 during the Frontend rename/cleanup pass.
     rails: [],
     railsBasis: 'none',
-    services: ['insiders-service'],
+    services: ['canwemarry-service'],
+    legalEntity: null,
+  },
+  {
+    id: 'ai',
+    name: 'Baalvion AI',
+    domains: ['ai.baalvion.com'],
+    apexOwnsSubdomains: false,
+    status: 'not_live',
+    // Razorpay is named in the owner's product brief (2026-11-29). An international rail is
+    // planned but not chosen; add it here only once it is.
+    rails: ['razorpay'],
+    railsBasis: 'confirmed',
+    services: ['ai-service'],
+    legalEntity: null,
+  },
+  {
+    id: 'research',
+    name: 'Baalvion Research',
+    domains: ['research.baalvion.com'],
+    apexOwnsSubdomains: false,
+    // Live since 2026-12-02 (https answers, search and sign-up verified).
+    status: 'live',
+    // No payment rail until the owner confirms one for this site (Razorpay test keys exist, but the
+    // paid plans are still a waiting list). Add the rail here, with basis 'confirmed', when they are sold.
+    rails: [],
+    railsBasis: 'none',
+    services: ['brand-connector-service'],
     legalEntity: null,
   },
   {
@@ -176,11 +237,13 @@ export const SITES: readonly Site[] = Object.freeze([
     domains: ['signal.baalvion.com'],
     apexOwnsSubdomains: false,
     status: 'live',
-    // A 2026-07-12 audit confirmed news-service has no payment or subscription model at all;
-    // the billing page it ships is mock data. No revenue source exists to configure.
-    rails: [],
-    railsBasis: 'none',
-    services: ['news-service'],
+    // The 2026-07-12 audit checked news-service and concluded there was no revenue source. It
+    // had the wrong service: baalvion-intelligence's /api/billing/* routes proxy to
+    // DEVELOPER_SERVICE_URL, and developer-service ships a live Razorpay billing integration
+    // (services/razorpayBillingService.js) that its /pricing page opens a checkout against.
+    rails: ['razorpay'],
+    railsBasis: 'code',
+    services: ['developer-service', 'news-service'],
     legalEntity: null,
   },
   {
@@ -225,7 +288,7 @@ export const SITES: readonly Site[] = Object.freeze([
   {
     id: 'connect',
     name: 'Baalvion Connect',
-    domains: ['connect.baalvion.com'],
+    domains: ['media.baalvion.com'],
     apexOwnsSubdomains: false,
     status: 'not_live',
     rails: [],
@@ -253,6 +316,22 @@ export const SITES: readonly Site[] = Object.freeze([
     rails: [],
     railsBasis: 'none',
     services: ['cms-service'],
+    legalEntity: null,
+  },
+  {
+    id: 'newaiskillsteam',
+    name: 'NEW AI Skills Team',
+    domains: ['newaiskillsteam.baalvion.com'],
+    apexOwnsSubdomains: false,
+    // Owner confirmed 2026-10-15: live, indexed by Google, and permanent -- not a stand-in
+    // for controlthemarket.com, which will be a separate new site.
+    status: 'live',
+    // Frontend/newaiskillsteam.baalvion.com (renamed 2026-09-29 from testrank-baalvion,
+    // itself renamed from controlthemarket-main). Its page metadata still says
+    // "ControlTheMarket"; that predates the rebrand and is not this property's name.
+    rails: [],
+    railsBasis: 'none',
+    services: ['ctm-service'],
     legalEntity: null,
   },
 ]);

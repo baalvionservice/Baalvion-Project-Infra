@@ -7,14 +7,18 @@
 import crypto from 'node:crypto';
 
 const BASE = process.env.BASE || 'http://localhost:3044';
-const SECRET = process.env.JWT_ACCESS_SECRET || 'baalvion-dev-jwt-access-secret-do-not-use-in-prod';
+// agent-service verifies RS256 only (via @baalvion/auth-node). Sign with a private key whose
+// public half the running service trusts (JWT_PUBLIC_KEY / JWKS). Never commit a key.
+const PRIVATE_KEY = (process.env.JWT_PRIVATE_KEY || '').split('\\n').join('\n');
+const KID = process.env.JWT_ACTIVE_KID || 'baalvion-key-1';
+if (!PRIVATE_KEY) { console.error('Set JWT_PRIVATE_KEY (PEM) to the private half of the key the service trusts.'); process.exit(2); }
 
-function b64url(buf) { return Buffer.from(buf).toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_'); }
+function b64url(buf) { return Buffer.from(buf).toString('base64url'); }
 function signJwt(payload) {
     const now = Math.floor(Date.now() / 1000);
     const body = { iss: 'baalvion-auth', aud: 'baalvion-platform', iat: now, exp: now + 3600, jti: crypto.randomUUID(), ...payload };
-    const data = `${b64url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))}.${b64url(JSON.stringify(body))}`;
-    return `${data}.${b64url(crypto.createHmac('sha256', SECRET).update(data).digest())}`;
+    const data = `${b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT', kid: KID }))}.${b64url(JSON.stringify(body))}`;
+    return `${data}.${b64url(crypto.sign('RSA-SHA256', Buffer.from(data), PRIVATE_KEY))}`;
 }
 
 const TOKEN = signJwt({ sub: 'agent-smoke', userId: 'agent-smoke', org_id: 'agency-1', roles: ['super_admin'] });

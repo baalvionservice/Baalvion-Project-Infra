@@ -1,6 +1,6 @@
 'use strict';
 /**
- * BFF checkout — the ONLY payment path the Proxy-BaalvionStack frontend uses.
+ * BFF checkout — the ONLY payment path the proxy.baalvionstack.com frontend uses.
  *
  * It does NOT implement payment logic or hold provider keys; it forwards to the
  * SDK-native payment-service server-to-server (internal-auth), which resolves the
@@ -8,13 +8,17 @@
  * params. This replaces the legacy per-app payment code (paymentController +
  * env-based Razorpay/PayU keys), which is slated for retirement.
  */
+const crypto = require('crypto');
 const express = require('express');
 const router = express.Router();
 const authMiddleware = require('../middleware/authMiddleware');
 const rateLimit = require('../middleware/rateLimit');
 const billingService = require('../service/billingService');
+const creditService = require('../service/creditService');
 const cmsVault = require('../service/cmsVault');
 const logger = require('../service/logger');
+const testPayment = require('../service/testPayment');
+const webhookDedup = require('../service/webhookDedup');
 
 // Tight limiter for the money path — far below the coarse global IP ceiling. Keyed by org (set by
 // authMiddleware) so a shared egress IP isn't throttled for everyone. Stops promo brute-force / checkout
@@ -44,6 +48,58 @@ const { SECRET: INTERNAL_SECRET } = require('../service/internalSecret');
 // This backend serves the Proxy site → its vault tenant slug is constant.
 const SITE_SLUG = process.env.PAYMENT_SITE_SLUG || 'proxy-baalvionstack';
 
+// POST /v1/billing/test-payment — ₹1 live payment test (see service/testPayment.js).
+router.post('/test-payment', authMiddleware, checkoutLimiter, async (req, res) => {
+    if (!testPayment.isOpen()) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'the payment test is closed' } });
+    try {
+        const r = await fetch(`${PAYMENT_SERVICE_URL}/v1/gateway/payments?site=${encodeURIComponent(SITE_SLUG)}`, {
+            method: 'POST',
+            headers: {
+                'content-type': 'application/json',
+                'x-internal-secret': INTERNAL_SECRET,
+                'x-internal-service': 'proxy-service',
+                'Idempotency-Key': crypto.randomUUID(),
+            },
+            body: JSON.stringify(testPayment.buildOrder(req.auth, SITE_SLUG)),
+        });
+        const d = await r.json().catch(() => ({}));
+        const data = d.data || d;
+        const key = (data.clientParams || {}).key;
+        if (!r.ok || !key || /mock/i.test(String(data.providerRef || ''))) {
+            logger.warn(`[billing] test payment not created status=${r.status}`);
+            return res.status(502).json({ error: { code: 'TEST_UNAVAILABLE', message: 'Razorpay did not create the order. Check the Proxy key in Integrations & Keys.' } });
+        }
+        return res.json({ orderId: data.providerRef, key, amount: testPayment.TEST_AMOUNT_MINOR, currency: testPayment.TEST_CURRENCY, live: String(key).startsWith('rzp_live_') });
+    } catch (e) {
+        logger.error('[billing] test payment failed:', e.message);
+        return res.status(502).json({ error: { code: 'TEST_UNAVAILABLE', message: 'payment service unavailable' } });
+    }
+});
+
+// GET /v1/billing/test-payment/:paymentId — has the signed Razorpay webhook for this test arrived?
+router.get('/test-payment/:paymentId', authMiddleware, async (req, res) => {
+    const paymentId = String(req.params.paymentId);
+    if (!/^pay_[A-Za-z0-9]{6,40}$/.test(paymentId)) return res.status(400).json({ error: { code: 'VALIDATION', message: 'invalid payment id' } });
+    try {
+        return res.json({ confirmed: await webhookDedup.isTestConfirmed('razorpay', paymentId, req.auth.orgId) });
+    } catch (e) {
+        logger.error('[billing] test payment status failed:', e.message);
+        return res.status(500).json({ error: { code: 'INTERNAL', message: 'could not read status' } });
+    }
+});
+
+// GET /v1/billing/payment-status/:paymentId — has this payment been applied to the caller's account?
+router.get('/payment-status/:paymentId', authMiddleware, async (req, res) => {
+    const paymentId = String(req.params.paymentId);
+    if (!/^pay_[A-Za-z0-9]{6,40}$/.test(paymentId)) return res.status(400).json({ error: { code: 'VALIDATION', message: 'invalid payment id' } });
+    try {
+        return res.json({ applied: await webhookDedup.isPaymentApplied('razorpay', paymentId, req.auth.orgId) });
+    } catch (e) {
+        logger.error('[billing] payment status failed:', e.message);
+        return res.status(500).json({ error: { code: 'INTERNAL', message: 'could not read status' } });
+    }
+});
+
 // POST /v1/billing/checkout — create a gateway payment intent for an authenticated user.
 // The shopper picks the gateway + method in the UI; we forward them to the SDK-native payment-service
 // (which holds the keys + resolves the per-tenant vault). Contract (payment-service /v1/gateway/payments):
@@ -53,7 +109,7 @@ const GATEWAY_PROVIDERS = ['razorpay', 'stripe', 'payu', 'cashfree'];
 const GATEWAY_METHODS = ['CARD', 'UPI', 'NETBANKING', 'BANK'];
 // Public app origin — Cashfree orders carry return_url (SPA landing) + notify_url (our webhook).
 const PUBLIC_APP_URL = (process.env.PUBLIC_APP_URL || 'http://localhost:8080').replace(/\/$/, '');
-// All plans are priced in USD, so the charge currency is pinned SERVER-SIDE — the browser's currency
+// Subscription plans are priced in USD (Pay As You Go credit is sold in INR), so the charge currency is pinned SERVER-SIDE — the browser's currency
 // is ignored. This guarantees the amount (computed from the USD plan price) is always charged in the
 // right currency regardless of gateway (e.g. an INR-defaulting account can't turn $199 into ₹199).
 // International cards are accepted; the card network/bank performs any FX. Override via BILLING_CURRENCY.
@@ -97,15 +153,15 @@ router.post('/checkout', authMiddleware, checkoutLimiter, async (req, res) => {
         // Pay-As-You-Go is a prepaid CREDIT top-up: the charge is the shopper's chosen amount
         // (range-checked), NOT a fixed monthly price — so we accept the client amount here. Every
         // other plan is a subscription priced SERVER-SIDE from the plan (browser amount ignored).
-        const isPayg = String(plan.slug) === 'pay-as-you-go' || Number(plan.monthlyPrice || 0) === 0;
+        const isPayg = String(plan.slug) === 'pay-as-you-go';
         let serverAmount;
         let expectedMajor;
         if (isPayg) {
             const reqAmount = Number(amount);
-            const MIN_TOPUP = 500;       // $5.00 — matches creditService MIN_TOPUP (never charge what the ledger rejects)
-            const MAX_TOPUP = 1000000;   // $10,000.00 — matches creditService MAX_TOPUP
+            const MIN_TOPUP = creditService.MIN_TOPUP * 100; // paise; never charge what the ledger rejects
+            const MAX_TOPUP = creditService.MAX_TOPUP * 100;
             if (!Number.isInteger(reqAmount) || reqAmount < MIN_TOPUP || reqAmount > MAX_TOPUP) {
-                return res.status(400).json({ error: { code: 'INVALID_TOPUP', message: 'top-up must be a whole number of minor units between 500 ($5) and 1000000 ($10,000)' } });
+                return res.status(400).json({ error: { code: 'INVALID_TOPUP', message: `top-up must be a whole number of paise between ${MIN_TOPUP} (₹${creditService.MIN_TOPUP}) and ${MAX_TOPUP} (₹${creditService.MAX_TOPUP})` } });
             }
             serverAmount = reqAmount;
             expectedMajor = reqAmount / 100;
@@ -136,7 +192,7 @@ router.post('/checkout', authMiddleware, checkoutLimiter, async (req, res) => {
                 provider,
                 method,
                 amount: serverAmount, // server-computed, not the browser's claim
-                currency: CHARGE_CURRENCY, // pinned server-side (USD); browser currency ignored
+                currency: isPayg ? 'INR' : CHARGE_CURRENCY, // pinned server-side; browser currency ignored
                 ...(receipt ? { orderRef: String(receipt) } : {}),
                 // Stamp the VERIFIED user email (never the browser's) onto the order. PayU echoes it
                 // back in its (hash-signed) callback, which is how that redirect flow maps the payment

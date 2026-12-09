@@ -35,7 +35,9 @@ const TRANSITIONS = {
 
 const CMS_ROLE_LEVEL = { cms_admin: 100, cms_editor: 80, cms_publisher: 70, cms_compliance: 65, cms_reviewer: 60, cms_seo_manager: 50, cms_author: 40, cms_contributor: 20, cms_viewer: 10 };
 
-const PLATFORM_BYPASS_ROLES = ['super_admin', 'owner', 'admin'];
+// Staff only. `owner` and `admin` are roles inside a customer's own organization — every
+// sign-up is `owner` of theirs — so they give no authority over the platform.
+const PLATFORM_BYPASS_ROLES = ['super_admin', 'platform_admin'];
 
 function resolveLevel(req) {
     // Platform admins bypass — assigned max level. Reads roles[] because authMiddleware sets
@@ -47,7 +49,7 @@ function resolveLevel(req) {
     return CMS_ROLE_LEVEL[req.cmsRole] || 0;
 }
 
-async function transition(websiteId, contentId, userId, userLevel, action, notes, scheduledAt) {
+async function transition(websiteId, contentId, userId, userLevel, action, notes, scheduledAt, publishedAtOverride) {
     const def = TRANSITIONS[action];
     if (!def) throw new AppError('WORKFLOW_INVALID_ACTION', `Unknown workflow action: ${action}`, 400);
 
@@ -78,7 +80,15 @@ async function transition(websiteId, contentId, userId, userLevel, action, notes
         if (action === 'submit_for_review') { wfUpdate.submittedBy = userId; wfUpdate.submittedAt = now; }
         if (action === 'approve') { wfUpdate.approvedBy = userId; wfUpdate.approvedAt = now; }
         if (action === 'request_changes') { wfUpdate.reviewedBy = userId; wfUpdate.reviewedAt = now; wfUpdate.comments = notes; }
-        if (action === 'publish') { wfUpdate.publishedBy = userId; wfUpdate.publishedAt = now; contentUpdate.publishedAt = now; }
+        if (action === 'publish') {
+            // Optional override so a bulk-publish script can stagger a batch's
+            // dates across a natural range instead of every item landing on
+            // this same instant — see scripts/lib/staggerPublishDates.cjs and
+            // the comment on transitionSchema's publishedAt field. Defaults to
+            // `now`, which is correct for normal one-at-a-time publishing.
+            const publishedAt = publishedAtOverride ? new Date(publishedAtOverride) : now;
+            wfUpdate.publishedBy = userId; wfUpdate.publishedAt = publishedAt; contentUpdate.publishedAt = publishedAt;
+        }
         if (action === 'schedule') {
             wfUpdate.scheduledPublishAt = scheduledAt;
             contentUpdate.scheduledAt = scheduledAt;

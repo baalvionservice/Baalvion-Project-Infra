@@ -4,7 +4,7 @@ An [MCP](https://modelcontextprotocol.io) server for the [Baalvion Intelligence]
 
 | Tool | Description |
 |---|---|
-| `search_news` | Search articles by keyword, country, category, sentiment, source, or date range |
+| `search_news` | Search articles by headline keyword, country, category, source, or date range |
 | `get_trending` | Fastest-moving categories/countries/sources over a recent time window |
 | `get_article` | Fetch a single article by ID |
 
@@ -14,41 +14,29 @@ Free — [signal.baalvion.com/signup](https://signal.baalvion.com/signup), no cr
 
 ## Configure your MCP client
 
-Add to your client's MCP config (e.g. `claude_desktop_config.json`):
+Requires Node 18 or newer. Add to your client's MCP config (e.g. `claude_desktop_config.json`):
 
 ```json
 {
   "mcpServers": {
     "baalvion-intelligence": {
       "command": "npx",
-      "args": ["-y", "@baalvion/news-mcp-server"],
+      "args": ["-y", "https://signal.baalvion.com/downloads/baalvion-news-mcp-1.0.0.tgz"],
       "env": { "BAALVION_API_KEY": "bk_live_..." }
     }
   }
 }
 ```
 
-### Running from source (until the package is published to npm)
+In Claude Code:
 
 ```bash
-cd Backend/packages/news-mcp-server
-pnpm install
-pnpm build
+claude mcp add baalvion-intelligence --env BAALVION_API_KEY=bk_live_... -- npx -y https://signal.baalvion.com/downloads/baalvion-news-mcp-1.0.0.tgz
 ```
 
-Then point your MCP client at the built file directly:
-
-```json
-{
-  "mcpServers": {
-    "baalvion-intelligence": {
-      "command": "node",
-      "args": ["/absolute/path/to/Backend/packages/news-mcp-server/dist/index.js"],
-      "env": { "BAALVION_API_KEY": "bk_live_..." }
-    }
-  }
-}
-```
+The download is the `npm pack` output of this package, kept in
+`Frontend/signal.baalvion.com/public/downloads/`. After changing the code, raise the version, rebuild the file under the new name and update
+this README and the website: `npx` caches a download by its address.
 
 ## Environment variables
 

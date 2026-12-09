@@ -29,6 +29,9 @@ RUN npm install --omit=dev --no-audit --no-fund \
     nodebb-plugin-sso-oauth2-multiple \
     nodebb-plugin-write-api
 
+COPY patch-brand-heading.js /tmp/
+RUN node /tmp/patch-brand-heading.js && rm /tmp/patch-brand-heading.js
+
 COPY config.json /usr/src/app/config.json
 
 EXPOSE 4567

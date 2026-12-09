@@ -175,16 +175,28 @@ const activateSubscription = async (auth, planSlug, opts = {}) => {
     return activeSub;
 };
 
+// Our Razorpay international receiving accounts (their "International Bank Transfer" /
+// MoneySaver Export Account product) — for a customer to REMIT a bank transfer / wire
+// into. Not the card gateways (paying IN by card) and not RazorpayX (paying OUT).
+const remittanceInstructionsFor = (currency) => {
+    const acct = config.remittanceAccounts && config.remittanceAccounts[currency];
+    if (!acct || !acct.accountNumber) return null; // not configured — omit rather than show blanks
+    return { currency, rail: acct.rail, accountNumber: acct.accountNumber, routingCode: acct.routingCode };
+};
+
 // Create a PENDING order for offline settlement (bank transfer / wire). Does NOT
 // activate the plan — records a pending subscription (only if none exists) + a pending
 // invoice. The subscription flips to active when the payment is later confirmed.
-const createPendingOrder = async (auth, { planSlug, method, interval = 'monthly', amount } = {}) => {
+const createPendingOrder = async (auth, { planSlug, method, interval = 'monthly', currency = 'USD' } = {}) => {
     if (method !== 'bank' && method !== 'wire') {
         throw new AppError('INVALID_METHOD', 'method must be "bank" or "wire"', 400);
     }
     const targetPlan = await getPlan(planSlug);
     if (!targetPlan) {
         throw new AppError('PLAN_NOT_FOUND', 'Requested plan does not exist', 404);
+    }
+    if (planSlug === 'pay-as-you-go') {
+        throw new AppError('INVALID_METHOD', 'Pay As You Go credit is bought online', 400);
     }
 
     // Reuse an existing subscription; only create one if the org has none (never downgrade
@@ -202,9 +214,8 @@ const createPendingOrder = async (auth, { planSlug, method, interval = 'monthly'
         });
     }
 
-    const computed = amount != null
-        ? Number(amount)
-        : (interval === 'yearly' ? (targetPlan.monthlyPrice || 0) * 10 : (targetPlan.monthlyPrice || 0));
+    // Priced from the catalogue, never from the browser.
+    const computed = interval === 'yearly' ? (targetPlan.monthlyPrice || 0) * 10 : (targetPlan.monthlyPrice || 0);
     const dueInDays = method === 'wire' ? 30 : 7; // wire ~ Net 30; bank transfer ~ 7 days
 
     const invoice = await createInvoiceRecord(auth, {
@@ -215,7 +226,7 @@ const createPendingOrder = async (auth, { planSlug, method, interval = 'monthly'
     });
 
     authService.issueEvent('order.pending', auth.orgId, { planSlug, method, invoiceId: invoice.id });
-    return { invoice, subscription, method, planSlug };
+    return { invoice, subscription, method, planSlug, remittance: remittanceInstructionsFor(currency) };
 };
 
 // Build a real, server-generated invoice document from the stored invoice + org + plan.
@@ -253,10 +264,10 @@ const getInvoiceDocument = async (auth, id) => {
 
 // PAYG prepaid top-up: credit the wallet (after a settled payment) and ensure the
 // org is on the Pay-As-You-Go plan. Returns the new balance + GB remaining.
-const purchaseCredit = async (auth, amountUsd, opts = {}) => {
+const purchaseCredit = async (auth, amountInr, opts = {}) => {
     // opts.ref = the settled gateway payment id. Keying the credit to it makes the top-up idempotent
     // so the client convenience call AND the authoritative provider webhook can't double-credit.
-    const balance = await creditService.addCredit(auth.orgId, amountUsd, 'prepaid-topup', { ref: opts.ref });
+    const balance = await creditService.addCredit(auth.orgId, amountInr, 'prepaid-topup', { ref: opts.ref, currency: opts.currency });
     const payg = await getPlan('pay-as-you-go');
     if (payg) {
         try { await activateSubscription(auth, 'pay-as-you-go'); } catch (_) { /* non-fatal: balance still added */ }
@@ -284,21 +295,6 @@ const getUsageForecast = async (auth) => {
     };
 };
 
-const handleWebhook = async (payload) => {
-    const orgId = payload.data?.object?.metadata?.orgId || 'org_demo';
-    const eventType = payload.type || 'invoice.paid';
-
-    if (eventType === 'customer.subscription.deleted') {
-        const subscription = await getSubscription({ orgId });
-        if (subscription) {
-            await store.update('subscriptions', subscription.id, { status: 'cancelled' }, orgId);
-        }
-        authService.issueEvent('plan.cancelled', orgId, { eventType });
-    }
-
-    return { received: true };
-};
-
 module.exports = {
     getSubscription,
     getInvoices,
@@ -315,5 +311,4 @@ module.exports = {
     addPaymentMethod,
     removePaymentMethod,
     getUsageForecast,
-    handleWebhook,
 };

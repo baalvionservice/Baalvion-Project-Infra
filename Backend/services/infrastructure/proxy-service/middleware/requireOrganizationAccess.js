@@ -20,6 +20,7 @@ const { getRedis } = require('../service/redisClient');
 const { expandPermissions } = require('../service/rbac');
 const { AppError } = require('../utils/errors');
 const logger = require('../service/logger');
+const { isPlatformRole, PLATFORM_ORG_SLUG } = require('../service/platformRole');
 
 const MEMBERSHIP_TTL = Number(process.env.MEMBERSHIP_CACHE_TTL || 30); // seconds
 const membKey = (orgId, userId) => `memb:${orgId}:${userId}`;
@@ -94,6 +95,9 @@ async function requireOrganizationAccess(req, res, next) {
       if (!effectiveRole) {
         return next(new AppError('FORBIDDEN', 'No active membership for this organization', 403));
       }
+
+      // A customer organization's records can never confer a platform role.
+      if (isPlatformRole(effectiveRole) && org.slug !== PLATFORM_ORG_SLUG) effectiveRole = 'viewer';
 
       // DB-derived role is authoritative — never trust a stale token role.
       // Resolve effective permissions through the dynamic RBAC engine so any

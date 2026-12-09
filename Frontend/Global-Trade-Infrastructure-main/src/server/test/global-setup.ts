@@ -10,7 +10,9 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import os from 'node:os';
 
-const PORT = 55433;
+// Override with GTI_TEST_PG_PORT when 55433 is taken or reserved (Windows reserves port
+// ranges for Hyper-V; `netsh interface ipv4 show excludedportrange protocol=tcp` lists them).
+const PORT = Number(process.env.GTI_TEST_PG_PORT) || 55433;
 const USER = 'gti';
 const PASSWORD = 'gti';
 const DB = 'gti_orch_test';

@@ -26,11 +26,20 @@ async function quota(req, res, next) {
 
     const limit = dailyLimitFor(req.apiKey);
     const dayBucket = new Date().toISOString().slice(0, 10);
-    const key = `${QUOTA_PREFIX}${req.apiKey.keyId}:${dayBucket}`;
+    const keyCounter = `${QUOTA_PREFIX}${req.apiKey.keyId}:${dayBucket}`;
+    // The allowance belongs to the organization, so creating more keys does not add to it.
+    // A key without one (the platform's own) is counted by itself.
+    const key = req.apiKey.orgId ? `${QUOTA_PREFIX}org:${req.apiKey.orgId}:${dayBucket}` : keyCounter;
+    const count = async (name) => {
+        const n = await redis.incr(name);
+        if (n === 1) await redis.expire(name, secondsUntilUtcMidnight());
+        return n;
+    };
 
     try {
-        const used = await redis.incr(key);
-        if (used === 1) await redis.expire(key, secondsUntilUtcMidnight());
+        const used = await count(key);
+        // the usage dashboard reads the per-key counters
+        if (key !== keyCounter) await count(keyCounter);
 
         const remaining = Math.max(limit - used, 0);
         res.set('X-RateLimit-Limit', String(limit));

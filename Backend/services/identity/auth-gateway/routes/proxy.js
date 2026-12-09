@@ -34,6 +34,14 @@ const TARGETS = {
   // CanWeMarry — the community support platform. Routed through the BFF so the browser
   // holds no token and case reads inherit session revocation, CSRF and rate limiting.
   canwemarry:     process.env.SVC_CANWEMARRY   || 'http://localhost:3070',
+  // Baalvion AI (ai.baalvion.com) — generation, credits, billing, admin. Webhooks and the
+  // API-key developer API do not come through here; see ai-service/README.md.
+  ai:             process.env.SVC_AI           || 'http://localhost:3112',
+  // AI sales platform (sales.baalvion.com) — leads, consent and the outreach queue. Every
+  // route needs a session, so nothing of it is on the anonymous allow-list.
+  'ai-sales':     process.env.SVC_AI_SALES     || 'http://localhost:3120',
+  // Internal SEO console — staff only; every route needs a session.
+  seo:            process.env.SVC_SEO          || 'http://localhost:3124',
   // financial-services-java — system of record for money/KYC/risk (Spring resource servers,
   // base path /api/v1/...). RS256-verified against auth-service when APP_SECURITY_ENABLED=true,
   // gateway-trusted (X-Tenant-ID) in dev. risk moved 3025→3035 to free :3025 for trade.
@@ -124,6 +132,7 @@ const proxy = createProxyMiddleware({
       // defensively strip any client-supplied identity headers before we inject ours
       proxyReq.removeHeader('x-user-id');
       proxyReq.removeHeader('x-org-id');
+      proxyReq.removeHeader('x-org-type');
       proxyReq.removeHeader('x-roles');
       proxyReq.removeHeader('x-session-id');
       proxyReq.removeHeader('x-gateway-signature');
@@ -143,6 +152,12 @@ const proxy = createProxyMiddleware({
       // v1 identity headers — kept for backends that have not yet upgraded to v2 envelope.
       proxyReq.setHeader('x-user-id', String(u.userId));
       proxyReq.setHeader('x-org-id', u.orgId ? String(u.orgId) : '');
+      // v1 compat only — NOT covered by x-gateway-signature (changing that HMAC's message format
+      // would require updating every consuming service's independent signature-verify copy in
+      // lockstep, or auth breaks platform-wide on restart). The v2 envelope below signs orgType
+      // as part of its whole-payload HMAC and is the authoritative path; this header is a
+      // best-effort fallback for islands that haven't adopted the v2 envelope.
+      proxyReq.setHeader('x-org-type', u.orgType ? String(u.orgType) : '');
       // X-Tenant-ID for the financial-services-java resource servers: their TenantContext reads
       // the tenant from the RS256 JWT when secured, and falls back to this header in dev. Harmless
       // to Node backends (ignored). Resolved server-side from the session org — never client-supplied.

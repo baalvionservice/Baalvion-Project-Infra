@@ -46,7 +46,7 @@ Source: `Frontend/admin-platform/src/app/(dashboard)/*` + `src/lib/constants/nav
 
 ---
 
-## B. Imperialpedia — `Imperialpedia-main` (→ `/admin/products/imperialpedia/*`)
+## B. Imperialpedia — `Imperialpedia-nextjs-main` (→ `/admin/products/imperialpedia/*`)
 
 Real routes under `src/app/admin/*` (~80). Backed by `imperialpedia-service` + `cms-service`. Full per-page design exists in `docs/admin-cms/prd/`.
 
@@ -98,7 +98,7 @@ Real routes under `src/app/admin/*` (~28). Backed by `brand-connector-service`. 
 
 ---
 
-## E. ControlTheMarket (CTM) — `controlthemarket-main` (→ `/admin/products/ctm/*`)
+## E. ControlTheMarket (CTM) — `testrank-baalvion` (→ `/admin/products/ctm/*`)
 
 Real routes under `src/app/(app)/admin/*` (~33). Backed by `ctm-service` + `market-service`. **Reconcile vs MarketUnderworld (spec).**
 

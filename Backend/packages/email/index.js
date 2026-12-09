@@ -21,8 +21,17 @@ const { NoopStore, createRedisStore } = require('./src/stores');
 const { htmlToText } = require('./src/text');
 const templates = require('./src/templates');
 const sns = require('./src/sns');
+const { createEmailHub, DEFAULT_EVENTS } = require('./src/hub/EmailHub');
+const { createPgStore } = require('./src/hub/pgStore');
+const { createMemoryStore } = require('./src/hub/memoryStore');
+const providers = require('./src/hub/providers');
+const { createEmailAdminRouter } = require('./src/hub/adminRouter');
+const { SAMPLES } = require('./src/hub/samples');
+const { getEmailHub } = require('./src/hub/fromEnv');
 
 module.exports = {
+    // Central hub (preferred entry point for every module)
+    createEmailHub, getEmailHub, DEFAULT_EVENTS, createPgStore, createMemoryStore, providers, createEmailAdminRouter, SAMPLES,
     // Service
     EmailService,
     createEmailService,

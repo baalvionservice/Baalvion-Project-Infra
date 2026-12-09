@@ -81,7 +81,10 @@ exports.createCheckout = async (req, res, next) => {
         // gateway behind it. Manual mode is allowed only outside production (dev/demo). The
         // provider config is resolved from the central CMS vault (admin panel), so this reflects
         // whatever keys are pasted in the console.
-        const provider = await pay.resolveProvider(b.provider);
+        const provider = await pay.resolveProvider(b.provider, currency);
+        if (!pay.supportsCurrency(provider, currency)) {
+            throw new AppError('PAYMENT_METHOD_UNSUPPORTED', 'PayU takes rupee payments only. Please choose another payment method.', 400);
+        }
         if (provider === 'manual' && process.env.NODE_ENV === 'production') {
             throw new AppError('PAYMENTS_UNAVAILABLE', 'No payment provider is configured', 503);
         }
@@ -97,8 +100,8 @@ exports.createCheckout = async (req, res, next) => {
         const checkout = await pay.createCheckout({
             provider, amount, currency, companyId, planName, invoiceId: invoice.id,
             // Return URLs are server-controlled (never a client-supplied open redirect).
-            successUrl: process.env.PAYMENT_SUCCESS_URL || 'https://controlthemarket.com/company/billing?paid=1',
-            cancelUrl: process.env.PAYMENT_CANCEL_URL || 'https://controlthemarket.com/company/billing?canceled=1',
+            successUrl: pay.returnUrls().success,
+            cancelUrl: pay.returnUrls().cancel,
             customerEmail: req.auth?.email || b.email || b.customerEmail,
         });
 
@@ -218,8 +221,7 @@ exports.handleWebhook = async (req, res) => {
 // cancel URL — never marking a payment paid without a verified success.
 exports.payuReturn = async (req, res) => {
     const body = req.body || {};
-    const paidUrl = process.env.PAYMENT_SUCCESS_URL || 'https://controlthemarket.com/company/billing?paid=1';
-    const cancelUrl = process.env.PAYMENT_CANCEL_URL || 'https://controlthemarket.com/company/billing?canceled=1';
+    const { success: paidUrl, cancel: cancelUrl } = pay.returnUrls();
     try {
         if (!(await pay.verifyPayuReturn(body))) return res.redirect(303, cancelUrl);
         const parsed = pay.parsePayuReturn(body);
@@ -266,9 +268,13 @@ exports.payuReturn = async (req, res) => {
     }
 };
 
+exports.returnToCancel = () => pay.returnUrls().cancel;
+
 exports.providerStatus = async (req, res, next) => {
     try {
-        const providers = await pay.configuredProviders();
+        // Plans are priced in US dollars unless the caller says otherwise.
+        const currency = String(req.query?.currency || 'USD');
+        const providers = (await pay.configuredProviders()).filter((p) => pay.supportsCurrency(p, currency));
         sendSuccess(res, { providers, default: providers[0] || null, configured: providers.length > 0 });
     } catch (err) { next(err); }
 };

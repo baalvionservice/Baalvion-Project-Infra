@@ -49,7 +49,7 @@ export interface PersonaDef {
 
 const NAV_TRADE_CORE = [
   '/marketplace', '/discovery', '/sourcing', '/suppliers', '/deals',
-  '/negotiations', '/messages', '/orders', '/trade-management', '/trade-ops',
+  '/negotiations', '/messages', '/orders', '/journeys', '/trade-management', '/trade-ops', '/one-search',
   '/logistics-shipment', '/shipments', '/sailing-schedules', '/carriers', '/customs',
   '/payments', '/escrow', '/financials/invoices', '/insurance',
   '/compliance', '/documents', '/intelligence-hub', '/profile',
@@ -63,12 +63,12 @@ const NAV_FINANCE = [
 
 const NAV_COMPLIANCE = [
   '/governance/compliance-admin', '/governance/disputes', '/governance/approvals',
-  '/governance/regulatory', '/compliance', '/compliance-regulatory', '/trade-ops',
+  '/governance/regulatory', '/compliance', '/compliance-regulatory', '/trade-ops', '/one-search',
   '/sanctions-screening', '/governance/audit-logs', '/documents', '/profile',
 ];
 
 const NAV_LOGISTICS = [
-  '/logistics-shipment', '/shipments', '/sailing-schedules', '/carriers', '/customs', '/trade-ops',
+  '/logistics-shipment', '/shipments', '/sailing-schedules', '/carriers', '/customs', '/trade-ops', '/one-search',
   '/governance/maritime', '/governance/sla', '/intelligence-hub/maritime',
   '/intelligence-hub/sea-routes', '/documents', '/profile',
 ];
@@ -233,7 +233,7 @@ export const PERSONAS: PersonaDef[] = [
     nav: [
       '/buyer/dashboard', '/marketplace', '/discovery', '/buyer/rfqs',
       '/sourcing', '/suppliers', '/products', '/deals', '/negotiations', '/messages',
-      '/orders', '/trade-ops', '/logistics-shipment', '/shipments', '/sailing-schedules', '/customs',
+      '/orders', '/trade-ops', '/one-search', '/logistics-shipment', '/shipments', '/sailing-schedules', '/customs',
       '/payments', '/escrow', '/financials/invoices', '/insurance',
       '/compliance', '/documents', '/notifications', '/support', '/intelligence-hub', '/profile',
     ],
@@ -248,7 +248,7 @@ export const PERSONAS: PersonaDef[] = [
     accent: 'text-emerald-400',
     nav: [
       '/seller/dashboard', '/seller/listings', '/seller/rfqs', '/seller/responses',
-      '/marketplace', '/deals', '/negotiations', '/messages', '/orders', '/trade-ops',
+      '/marketplace', '/deals', '/negotiations', '/messages', '/orders', '/trade-ops', '/one-search',
       '/logistics-shipment', '/shipments', '/sailing-schedules', '/carriers', '/customs',
       '/payments', '/escrow', '/financials/invoices', '/insurance',
       '/compliance', '/documents', '/notifications', '/intelligence-hub', '/profile',
@@ -288,7 +288,7 @@ export const PERSONAS: PersonaDef[] = [
     home: '/compliance',
     icon: ShieldAlert,
     accent: 'text-cyan-300',
-    nav: ['/compliance', '/compliance-regulatory', '/sanctions-screening', '/governance/compliance-admin', '/documents', '/profile'],
+    nav: ['/one-search', '/compliance', '/compliance-regulatory', '/sanctions-screening', '/governance/compliance-admin', '/documents', '/profile'],
   },
   {
     id: 'trade-analyst',
@@ -323,7 +323,7 @@ export const PERSONAS: PersonaDef[] = [
     nav: [
       '/governance/bank-admin', '/finance-settlement', '/payments', '/escrow',
       '/financials/trade-finance', '/financials/credit-lines', '/governance/approvals',
-      '/trade-ops', '/governance/audit-logs', '/documents', '/profile',
+      '/trade-ops', '/one-search', '/governance/audit-logs', '/documents', '/profile',
     ],
   },
   {
@@ -350,7 +350,7 @@ export const PERSONAS: PersonaDef[] = [
     accent: 'text-orange-400',
     nav: [
       '/governance/customs', '/customs', '/compliance-regulatory/declarations',
-      '/compliance-regulatory/hs-codes', '/shipments', '/logistics-shipment', '/trade-ops',
+      '/compliance-regulatory/hs-codes', '/shipments', '/logistics-shipment', '/trade-ops', '/one-search',
       '/governance/audit-logs', '/documents', '/profile',
     ],
   },

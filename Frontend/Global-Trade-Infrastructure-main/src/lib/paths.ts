@@ -9,10 +9,10 @@ export const PATHS = {
   PLATFORM: '/platform',
   PLATFORM_MAP: '/platform/map',
   TRUST_CENTER: '/trust',
-  SOLUTIONS_BANKS: '/banks',
-  SOLUTIONS_GOV: '/governments',
-  SOLUTIONS_ENTERPRISES: '/enterprises',
-  SOLUTIONS_LOGISTICS: '/logistics',
+  EXPORTERS: '/exporters',
+  CUSTOMS_BROKERS: '/customs-brokers',
+  DEVELOPERS: '/developers',
+  FAQ: '/faq',
   ABOUT: '/about',
   CONTACT: '/contact',
   PRICING: '/pricing',
@@ -34,8 +34,13 @@ export const PATHS = {
   GOVERNANCE_ONBOARDING: '/governance/onboarding',
   GOVERNANCE_PLATFORM_STATUS: '/governance/platform-status',
   LOGIN: '/login',
+  GET_STARTED: '/get-started',
   PRIVACY_POLICY: '/privacy',
   TERMS_OF_USE: '/terms',
+  REFUND_POLICY: '/refund-policy',
+  SHIPPING_POLICY: '/shipping-policy',
+  GRIEVANCE: '/grievance',
+  PAYMENT_TERMS: '/payment-terms',
 
   // --- CORE OPERATIONAL COMMAND ---
   DASHBOARD: '/dashboard',
@@ -92,6 +97,7 @@ export const PATHS = {
   
   // 6. COMPLIANCE & CUSTOMS
   KYC: '/compliance/kyc',
+  ONE_SEARCH: '/one-search',
   SANCTIONS_SCREENING: '/sanctions-screening',
   CUSTOMS_COMMAND: '/governance/customs',
   REGULATORY_INTEL: '/governance/regulatory',

@@ -43,6 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
       type: 'website',
       title: `Shipping companies in ${s.country} · World Shipping Directory`,
       url: canonical(path),
+      images: ['/ships-og.png'],
     },
   };
 }

@@ -1,0 +1,317 @@
+@import '@baalvion/design/base.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 215 68% 14%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 221 83% 53%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 215 68% 14%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 222 47% 7%;
+    --foreground: 210 40% 96%;
+    --card: 222 40% 10%;
+    --card-foreground: 210 40% 96%;
+    --popover: 222 40% 10%;
+    --popover-foreground: 210 40% 96%;
+    --primary: 210 40% 90%;
+    --primary-foreground: 222 47% 11%;
+    --secondary: 222 30% 16%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 222 30% 16%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 221 83% 63%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 74% 55%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 222 25% 20%;
+    --input: 222 25% 20%;
+    --ring: 210 40% 80%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+    font-size: 16px;
+    line-height: 1.6;
+    scroll-behavior: smooth;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-headline font-bold text-foreground tracking-tight;
+  }
+}
+
+/* ── Editorial helpers (Investopedia / CNBC inspired) ───────────────────── */
+
+/* Section label / kicker: small, bold, uppercase, news-red accent. */
+.kicker {
+  @apply inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-news-600;
+  font-family: theme('fontFamily.headline');
+}
+
+/* CNBC-style section header rule: heavy left bar + headline. */
+.section-rule {
+  @apply flex items-center gap-3 border-b-2 border-slate-900 pb-2 mb-6;
+}
+.section-rule h2 {
+  @apply text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight m-0;
+}
+
+/* Editorial headline link — newspaper hover underline. */
+.headline-link {
+  @apply font-headline font-bold text-slate-900 transition-colors duration-200;
+}
+.headline-link:hover {
+  @apply text-news-600;
+}
+
+/* Micro UX Utilities */
+.executive-card {
+  @apply bg-white border border-slate-100 shadow-sm rounded-2xl transition-all duration-500 hover:border-blue-200 hover:shadow-xl;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.glass-panel {
+  @apply bg-white/80 backdrop-blur-md border border-slate-100;
+}
+
+/* Premium Transitions */
+.page-transition {
+  @apply animate-in fade-in slide-in-from-bottom-2 duration-500;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.interactive-lift {
+  @apply transition-all duration-300 hover:scale-[1.01] active:scale-[0.98];
+}
+
+/* Editorial-grade Prose — Libre Franklin display headings, Source Serif body */
+.prose-legal {
+  @apply max-w-none;
+  overflow-wrap: break-word;
+  color: #1a1a1a;
+}
+/* CMS-authored HTML can contain arbitrary <img>/<table>/long URLs — without
+   these, a fixed-width image or table pastes in wider than a phone viewport
+   and either overflows or gets silently clipped by body's overflow-x-hidden. */
+.prose-legal img { @apply max-w-full h-auto; }
+.prose-legal table { @apply block max-w-full overflow-x-auto; }
+.prose-legal pre { @apply max-w-full overflow-x-auto; }
+/* Headline (h1) — only shown if CMS content generates one */
+.prose-legal h1 { @apply font-headline text-4xl md:text-5xl font-black text-slate-900 mt-12 mb-6 tracking-tight leading-[1.08]; }
+/* H2 subheadings: bold sans left-border rule style */
+.prose-legal h2 {
+  font-family: theme('fontFamily.headline');
+  font-size: 1.375rem; /* 22px */
+  font-weight: 800;
+  color: #111;
+  margin-top: 2.25rem;
+  margin-bottom: 0.875rem;
+  padding-left: 0.875rem;
+  border-left: 3px solid #E13131;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+@media (min-width: 768px) {
+  .prose-legal h2 { font-size: 1.5rem; /* 24px */ }
+}
+/* H3 subheadings */
+.prose-legal h3 {
+  font-family: theme('fontFamily.headline');
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #111;
+  margin-top: 1.75rem;
+  margin-bottom: 0.625rem;
+  line-height: 1.3;
+}
+/* Body paragraphs: 18px serif, 1.7 line-height, dark charcoal */
+.prose-legal p {
+  font-family: theme('fontFamily.serif');
+  font-size: 1.0625rem; /* 17px mobile */
+  line-height: 1.75;
+  margin-bottom: 1.375rem;
+  color: #1a1a1a;
+  font-weight: 400;
+}
+@media (min-width: 768px) {
+  .prose-legal p { font-size: 1.125rem; /* 18px desktop */ }
+}
+.prose-legal ul, .prose-legal ol { @apply mb-6 pl-6 space-y-2.5; }
+.prose-legal ul { @apply list-disc; }
+.prose-legal ol { @apply list-decimal; }
+.prose-legal li {
+  font-family: theme('fontFamily.serif');
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: #1a1a1a;
+}
+@media (min-width: 768px) {
+  .prose-legal li { font-size: 1.125rem; }
+}
+.prose-legal a { @apply text-blue-700 underline decoration-blue-300 underline-offset-2 hover:decoration-blue-700 transition-colors; }
+.prose-legal strong { color: #111; font-weight: 700; }
+/* Blockquote — tabloid-style pull quote */
+.prose-legal blockquote {
+  border-left: 4px solid #E13131;
+  padding: 0.75rem 1.25rem;
+  background: #f9f9f9;
+  margin: 1.75rem 0;
+  font-family: theme('fontFamily.serif');
+  font-size: 1.125rem;
+  font-style: italic;
+  color: #222;
+  line-height: 1.65;
+}
+.prose-legal h2:first-of-type { margin-top: 0; }
+
+/* Key Takeaways — editorial summary panel */
+.key-takeaways {
+  margin: 2rem 0;
+  padding: 0;
+  position: relative;
+  background: #fff;
+  border: 2px solid #111;
+}
+
+.key-takeaways::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background-color: #E13131; /* Law Elite signature red top rule */
+}
+
+.key-takeaways::after {
+  content: none;
+}
+
+.key-takeaways h2 {
+  font-family: theme('fontFamily.headline');
+  font-size: 0.65rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: #fff;
+  background: #111;
+  margin: 0;
+  padding: 0.6rem 1.25rem;
+  border: none;
+}
+
+.key-takeaways ul {
+  list-style: none;
+  padding: 1rem 1.25rem 1.25rem;
+  margin: 0;
+  space-y: 0;
+}
+
+.key-takeaways li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  font-family: theme('fontFamily.serif');
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: #1a1a1a;
+  font-weight: 400;
+  font-style: normal;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #eee;
+}
+.key-takeaways li:last-child {
+  border-bottom: none;
+}
+
+@media (min-width: 768px) {
+  .key-takeaways li { font-size: 1rem; }
+}
+
+/* Callout boxes — "what this means" style notes inside article bodies.
+   Semantic color per variant, in the site's own palette (no Investopedia orange). */
+.callout {
+  @apply my-8 p-6 rounded-xl border-l-4 text-[1.05rem] leading-relaxed;
+}
+.callout p { @apply mb-0 text-inherit font-serif; }
+.callout-info { @apply bg-blue-50 border-blue-600 text-slate-800; }
+.callout-warning { @apply bg-amber-50 border-amber-500 text-slate-800; }
+.callout-success { @apply bg-emerald-50 border-emerald-600 text-slate-800; }
+.callout-error { @apply bg-red-50 border-red-600 text-slate-800; }
+
+/* Collapsible "Article Sources" — same disclosure pattern as the reference,
+   in the site's own type/border language instead of a copied color scheme. */
+.prose-legal details {
+  @apply my-10 border border-slate-200 rounded-xl px-6 py-4;
+}
+.prose-legal details summary {
+  @apply cursor-pointer select-none text-[11px] font-bold uppercase tracking-[0.2em] text-slate-900 list-none flex items-center justify-between;
+}
+.prose-legal details summary::-webkit-details-marker { display: none; }
+.prose-legal details summary::after {
+  content: '▾';
+  color: #94a3b8;
+  transition: transform 0.2s ease;
+}
+.prose-legal details[open] summary::after { transform: rotate(180deg); }
+.prose-legal details ul { @apply mt-5 mb-0 pl-5 space-y-3; }
+.prose-legal details li { @apply text-[1rem] leading-relaxed text-slate-600 font-serif; }
+
+/* Categorized "Sources" section -- rendered as its own section before the
+   article body rather than inside prose-legal HTML, collapsed by default
+   behind a <details> disclosure (same chevron pattern as .prose-legal
+   details above). See src/components/knowledge/PrimarySources.tsx. */
+.article-sources {
+  @apply border border-slate-200 rounded-lg px-6 py-6;
+}
+.article-sources summary {
+  @apply cursor-pointer select-none text-[13px] font-bold uppercase tracking-wide text-slate-900 list-none flex items-center justify-between;
+}
+.article-sources summary::-webkit-details-marker { display: none; }
+.article-sources summary::after {
+  content: '▾';
+  color: #94a3b8;
+  transition: transform 0.2s ease;
+}
+.article-sources details[open] summary::after { transform: rotate(180deg); }
+.article-sources-intro { @apply mt-3 text-[14px] leading-relaxed text-slate-600; }
+.article-sources ol { @apply list-decimal pl-5 marker:text-slate-400 marker:font-normal; }
+
+/* Touch devices: footer links were ~14px tall. Grow the hit area without changing how the columns look on desktop. */
+@media (pointer: coarse) {
+  footer a { display: inline-flex; align-items: center; min-height: 40px; }
+}

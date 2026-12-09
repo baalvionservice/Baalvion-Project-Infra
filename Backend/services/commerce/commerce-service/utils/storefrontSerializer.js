@@ -1,7 +1,7 @@
 'use strict';
 
 // Maps commerce-service models into the exact shapes the Amarisé storefront renders
-// (Frontend/AmariseMaisonAvenue-main/src/lib/types.ts: Product / Category / Department /
+// (Frontend/amarisemaisonavenue.com/src/lib/types.ts: Product / Category / Department /
 // Collection). Relational data (price → default variant, images → media, taxonomy →
 // categories, collection membership → join table) comes from proper columns; app-specific
 // luxury attributes (isVip, regions, condition, colors, sizes, rating…) live in the
@@ -32,7 +32,12 @@ const orderedMedia = (p) =>
         .slice()
         .sort((a, b) => (Number(b.isFeatured) - Number(a.isFeatured)) || ((a.sortOrder || 0) - (b.sortOrder || 0)));
 
-const mediaUrls = (p) => orderedMedia(p).map((m) => m.url).filter(Boolean);
+// PDFs attached to a listing are documents, not pictures, so they stay out of the image gallery.
+const mediaUrls = (p) => orderedMedia(p).filter((m) => m.mediaType !== 'document').map((m) => m.url).filter(Boolean);
+
+// Public documents and the seller's information link (https only).
+const documentsOf = (p) => orderedMedia(p).filter((m) => m.mediaType === 'document' && m.url).map((m) => ({ url: m.url, name: m.altText || 'Document (PDF)' }));
+const infoLinkOf = (cf) => (typeof cf.infoLink === 'string' && /^https:\/\//i.test(cf.infoLink) ? cf.infoLink.slice(0, 500) : undefined);
 
 // Rich media objects (url + thumbnail + alt) for galleries; same ordering as imageUrl.
 const mediaObjects = (p) =>
@@ -101,8 +106,12 @@ function serializeProductListItem(p, opts = {}) {
         taxRate: pricing.taxRate,
         taxInclusive: pricing.taxInclusive,
         imageUrl: mediaUrls(p),
-        media: mediaObjects(p),
+        media: mediaObjects(p).filter((m) => m.mediaType !== 'document'),
+        documents: documentsOf(p),
+        infoLink: infoLinkOf(cf),
         isVip: cf.isVip != null ? !!cf.isVip : !!p.isFeatured,
+        // Buying this needs a one-time approved KYC (enforced by order-service; this is display only).
+        kycRequired: cf.requiresKyc === true,
         // Server-computed rating aggregate over ALL approved reviews (C4). Canonical fields +
         // legacy aliases so the PDP header reads a global average, not a page-scoped client mean.
         ratingAverage: ratingAverage(cf),
@@ -133,6 +142,33 @@ function serializeProductListItem(p, opts = {}) {
     };
 }
 
+// Whitelisted public view of customFields.investment (creator revenue-share listings). Only
+// these keys leave the service; anything else an author typed into customFields stays private.
+function serializeInvestment(raw) {
+    const inv = asObject(raw);
+    if (!Object.keys(inv).length) return undefined;
+    const num = (v) => (v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : undefined);
+    const str = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined);
+    const url = (v) => (typeof v === 'string' && /^https:\/\//i.test(v) ? v.slice(0, 500) : undefined);
+    return {
+        creatorName: str(inv.creatorName, 160),
+        platform: str(inv.platform, 40),
+        channelUrl: url(inv.channelUrl),
+        investmentAmount: num(inv.investmentAmount),
+        expectedRevenue: num(inv.expectedRevenue),
+        investorSharePct: num(inv.investorSharePct),
+        platformFeePct: num(inv.platformFeePct),
+        riskNote: str(inv.riskNote, 1000),
+        // What the admin actually checked, as plain flags + a date. The admin's private notes and
+        // identity never leave the service. Absent flags mean "not checked", never "checked".
+        verification: {
+            channelOwnershipChecked: asObject(inv.verification).channelOwnershipChecked === true,
+            revenueEvidenceSeen: asObject(inv.verification).revenueEvidenceSeen === true,
+            checkedAt: typeof asObject(inv.verification).checkedAt === 'string' ? asObject(inv.verification).checkedAt.slice(0, 10) : undefined,
+        },
+    };
+}
+
 function serializeProductDetail(p, opts = {}) {
     const cf = asObject(p.customFields);
     const seo = asObject(p.seoMetadata);
@@ -140,6 +176,7 @@ function serializeProductDetail(p, opts = {}) {
         ...serializeProductListItem(p, opts),
         description: p.description || '',
         specialNotes: cf.specialNotes,
+        investment: serializeInvestment(cf.investment),
         // Luxury-resale provenance. Prefer the first-class columns; fall back to the legacy
         // custom_fields keys for rows authored before the condition/authenticity migration.
         condition: p.condition ?? cf.condition,

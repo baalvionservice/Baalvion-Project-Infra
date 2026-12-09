@@ -10,10 +10,10 @@
  * The internal resolver returns DECRYPTED secrets for service-to-service use. Results are cached
  * in-process for 60s; on any error the last good cache is reused (and the caller falls back to env).
  */
-const config = require('../config/appConfig');
 const logger = require('./logger');
 
-const CMS_BASE_URL = (process.env.CMS_BASE_URL || 'http://localhost:3011/api/v1').replace(/\/$/, '');
+// Accepts the CMS address with or without the /api/v1 suffix (deployments set it both ways).
+const CMS_BASE_URL = (process.env.CMS_BASE_URL || 'http://localhost:3011').replace(/\/+$/, '').replace(/(\/api\/v1)?$/, '/api/v1');
 // Inter-service secret: this module presents x-internal-secret to the CMS to retrieve
 // DECRYPTED PSP keys, so a default/unset secret in a deployed env would let anyone who knows
 // the committed literal impersonate proxy-service and pull live merchant credentials.
@@ -31,6 +31,7 @@ async function fetchAll() {
     try {
         const res = await fetch(`${CMS_BASE_URL}/internal/integrations/${encodeURIComponent(SITE_SLUG)}`, {
             headers: { 'x-internal-secret': INTERNAL_SECRET, 'x-internal-service': 'proxy-service' },
+            signal: AbortSignal.timeout(3000),
         });
         if (!res.ok) {
             logger.warn(`[cms-vault] integrations fetch HTTP ${res.status}; using ${Object.keys(cache.byProvider).length ? 'cached' : 'env-fallback'}`);

@@ -33,6 +33,7 @@ async function authMiddleware(req, res, next) {
             email:      decoded.email,
             orgId:      decoded.org_id ?? null,
             role:       decoded.role,
+            roles:      Array.isArray(decoded.roles) ? decoded.roles : [],
             permissions: decoded.permissions ?? [],
             sessionId:  decoded.sid,
             jti:        decoded.jti,
@@ -55,6 +56,15 @@ function requireRole(...roles) {
 }
 
 const requireSuperAdmin = requireRole('super_admin');
-const requireAdmin      = requireRole('admin', 'owner', 'super_admin');
+// Staff only. `owner` and `admin` are roles inside a customer's own organization — every
+// sign-up is `owner` of theirs — so they give no authority over the platform.
+const PLATFORM_ROLES = ['super_admin', 'platform_admin'];
+const requireAdmin = (req, res, next) => {
+    if (!req.auth) return next(new AppError('UNAUTHORIZED', 'Authentication required', 401));
+    if (![req.auth.role, ...(req.auth.roles || [])].some((r) => PLATFORM_ROLES.includes(r))) {
+        return next(new AppError('FORBIDDEN', 'Platform staff only', 403));
+    }
+    return next();
+};
 
 module.exports = { authMiddleware, requireRole, requireSuperAdmin, requireAdmin };

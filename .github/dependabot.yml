@@ -1,3 +1,4 @@
+# Weekly updates arrive as one bundled pull request per ecosystem, without major upgrades.
 version: 2
 updates:
   # ── JavaScript / TypeScript workspace (pnpm monorepo root) ──────────────────
@@ -8,20 +9,25 @@ updates:
       day: "monday"
       time: "06:00"
       timezone: "Etc/UTC"
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 3
     versioning-strategy: increase
     labels: ["dependencies", "javascript"]
     commit-message:
       prefix: "chore(deps)"
       prefix-development: "chore(deps-dev)"
+    # Major versions can break code, so they are upgraded by hand when wanted. This does
+    # not hold back security updates.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
-      production-minor-patch:
+      npm-minor-patch:
         applies-to: version-updates
-        dependency-type: production
+        patterns: ["*"]
         update-types: ["minor", "patch"]
-      development-minor-patch:
-        applies-to: version-updates
-        dependency-type: development
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
         update-types: ["minor", "patch"]
 
   # ── GitHub Actions ──────────────────────────────────────────────────────────
@@ -33,25 +39,60 @@ updates:
     labels: ["dependencies", "ci"]
     commit-message:
       prefix: "ci(deps)"
+    # Major versions can break code, so they are upgraded by hand when wanted. This does
+    # not hold back security updates.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # Workflows pin two different majors of this one, and a grouped update moves the
+      # newer pins backwards. Upgrade it by hand.
+      - dependency-name: "pnpm/action-setup"
     groups:
       actions:
         patterns: ["*"]
 
   # ── Docker base images ────────────────────────────────────────────────────
+  # `directory: "/"` watched the repo root, which has no Dockerfile — so none of the
+  # 66 Dockerfile directories was ever scanned and Dependabot has never opened a single
+  # build(deps) PR. Base images have gone unpatched since the config was written.
+  # These seven globs cover all 66. Grouped into one PR: ungrouped, 66 directories
+  # would open 66.
   - package-ecosystem: "docker"
-    directory: "/"
+    directories:
+      - "/Backend/services/*/*"
+      - "/Backend/services/ecosystem/law-elite/gateway"
+      - "/Backend/services/ecosystem/law-elite/services/*"
+      - "/Backend/gateway"
+      - "/Frontend/*"
+      - "/deploy/consolidated"
+      - "/deploy/consolidated/nodebb"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 2
     labels: ["dependencies", "docker"]
+    # Major versions can break code, so they are upgraded by hand when wanted. This does
+    # not hold back security updates.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "build(deps)"
+    groups:
+      docker-base-images:
+        patterns: ["*"]
 
   # ── Java / Spring Boot (financial services) ─────────────────────────────────
   - package-ecosystem: "maven"
     directory: "/Backend/services/commerce/financial-services-java"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 2
     labels: ["dependencies", "java"]
+    # Major versions can break code, so they are upgraded by hand when wanted. This does
+    # not hold back security updates.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "chore(deps)"
     groups:

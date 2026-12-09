@@ -1,0 +1,37 @@
+name: baalvion
+services:
+  imperial-db:
+    image: mariadb:10.6
+    restart: unless-stopped
+    mem_limit: 768m
+    environment:
+      MARIADB_ROOT_PASSWORD: ${IMP_DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: legacy_imperialpedia
+      MARIADB_USER: imperial
+      MARIADB_PASSWORD: ${IMP_DB_PASSWORD}
+    volumes:
+      - imperial_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      retries: 20
+  imperial-web:
+    image: baalvion-imperialpedia-php:local
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: 640m
+    environment:
+      CI_ENV: production
+      CANONICAL_HOST: www.imperialpedia.com
+      DB_HOST: imperial-db
+      DB_NAME: legacy_imperialpedia
+      DB_USER: imperial
+      DB_PASS: ${IMP_DB_PASSWORD}
+      CI_ENCRYPTION_KEY: ${IMP_ENCRYPTION_KEY}
+    volumes:
+      - imperial_uploads:/var/www/html/uploads
+    depends_on:
+      imperial-db: { condition: service_healthy }
+volumes:
+  imperial_db_data:
+  imperial_uploads:

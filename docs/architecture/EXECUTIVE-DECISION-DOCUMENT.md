@@ -67,13 +67,13 @@
 | jobs.baalvion.com | `Baalvion-Jobs-Portal-main` | `Baalvion-Jobs` | Product | Baalvion careers / talent acquisition (TalentOS) |
 | ir.baalvion.com | `IR-Baalvion-main` | `Baalvion-InvestorRelations` | Product | Institutional investor relations portal |
 | dashboard.baalvion.com | `company-unified-Dashboard-main` | `Baalvion-Dashboard` | Product | Internal company operations dashboard |
-| connect.baalvion.com | `brand-connector-main` | `Baalvion-Connect` | Product | AI brand & creator marketplace |
+| media.baalvion.com | `brand-connector-main` | `Baalvion-Connect` | Product | AI brand & creator marketplace |
 | founders.baalvion.com | `For Invstors and Founders` | `Baalvion-Insiders` | Product (Insiders sub-eco) | Founder↔investor networking app |
 | insiders.baalvion.com | `insiders-seo` | `Baalvion-Insiders-SEO` | Product (Insiders sub-eco) | Public SEO discovery surface for Insiders |
 | amarisemaisonavenue.com | `AmariseMaisonAvenue-main` | `AmariseMaisonAvenue` | Independent (silent ownership) | Luxury maison retail brand |
-| imperialpedia.com | `Imperialpedia-main` | `Imperialpedia` | Independent | Financial knowledge & AI market intelligence |
+| imperialpedia.com | `Imperialpedia-nextjs-main` | `Imperialpedia` | Independent | Financial knowledge & AI market intelligence |
 | lawelitenetwork.com | `Law-Elite-Network-main` | `LawEliteNetwork` | Independent | Legal knowledge & practitioner discovery |
-| controlthemarket.com | `controlthemarket-main` | `ControlTheMarket` | Independent | Proof-of-skill hiring platform |
+| controlthemarket.com | `testrank-baalvion` | `ControlTheMarket` | Independent | Proof-of-skill hiring platform |
 | proxy.baalvionstack.com (baalvionstack.com) | `Proxy-BaalvionStack` | `BaalvionStack-Web` | Independent (own root domain) | BaalvionStack proxy/infrastructure product UI |
 | admin.baalvion.com | `admin-platform` | `Baalvion-Admin` | Internal (platform ops) | Platform/CMS/RBAC administration console |
 
@@ -92,7 +92,7 @@
 
 ### 3.2 Product Layer — Baalvion-branded, on `*.baalvion.com` ("what Baalvion runs")
 - `trade.baalvion.com` — flagship (D4)
-- `mining.baalvion.com` · `jobs.baalvion.com` · `ir.baalvion.com` · `dashboard.baalvion.com` · `connect.baalvion.com`
+- `mining.baalvion.com` · `jobs.baalvion.com` · `ir.baalvion.com` · `dashboard.baalvion.com` · `media.baalvion.com`
 - **Insiders sub-ecosystem:** `founders.baalvion.com` + `insiders.baalvion.com`
 - (Internal: `admin.baalvion.com`)
 

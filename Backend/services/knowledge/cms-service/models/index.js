@@ -37,6 +37,8 @@ db.CmsWorkflow        = require('./cmsWorkflow')(sequelize, DataTypes);
 db.CmsApprovalLog     = require('./cmsApprovalLog')(sequelize, DataTypes);
 db.CmsWebsiteMember   = require('./cmsWebsiteMember')(sequelize, DataTypes);
 db.CmsWebsiteIntegration = require('./cmsWebsiteIntegration')(sequelize, DataTypes);
+db.CmsInvitation      = require('./cmsInvitation')(sequelize, DataTypes);
+db.CmsAccessRequest   = require('./cmsAccessRequest')(sequelize, DataTypes);
 db.CmsMediaReference  = require('./cmsMediaReference')(sequelize, DataTypes);
 db.CmsContentEntityMention = require('./cmsContentEntityMention')(sequelize, DataTypes);
 db.CmsContentComment  = require('./cmsContentComment')(sequelize, DataTypes);
@@ -45,6 +47,7 @@ db.CmsContentPoll     = require('./cmsContentPoll')(sequelize, DataTypes);
 db.CmsPollVote        = require('./cmsPollVote')(sequelize, DataTypes);
 db.CmsSeoRedirect     = require('./cmsSeoRedirect')(sequelize, DataTypes);
 db.CmsAuthor          = require('./cmsAuthor')(sequelize, DataTypes);
+db.CmsAuthorMessage   = require('./cmsAuthorMessage')(sequelize, DataTypes);
 db.MarketAsset        = require('./marketAsset')(sequelize, DataTypes);
 
 // ── Editorial pipeline (schema `cms`) ─────────────────────────────────────────
@@ -80,6 +83,7 @@ db.CmsWebsite.hasMany(db.CmsContent,       { foreignKey: 'websiteId', as: 'conte
 db.CmsWebsite.hasMany(db.CmsWebsiteMember, { foreignKey: 'websiteId', as: 'members' });
 db.CmsWebsite.hasMany(db.CmsSeoRedirect,   { foreignKey: 'websiteId', as: 'redirects' });
 db.CmsWebsite.hasMany(db.CmsAuthor,        { foreignKey: 'websiteId', as: 'authors' });
+db.CmsWebsite.hasMany(db.CmsAuthorMessage, { foreignKey: 'websiteId', as: 'authorMessages' });
 db.CmsWebsite.hasOne(db.CmsEditorialCharter, { foreignKey: 'websiteId', as: 'charter' });
 db.CmsWebsite.hasOne(db.CmsPublicationPolicy, { foreignKey: 'websiteId', as: 'publicationPolicy' });
 db.CmsWebsite.hasMany(db.CmsStorySignal,     { foreignKey: 'websiteId', as: 'storySignals' });
@@ -126,6 +130,10 @@ db.CmsContentRevision.belongsTo(db.CmsContent, { foreignKey: 'contentId', as: 'c
 
 // Website Members
 db.CmsWebsiteMember.belongsTo(db.CmsWebsite, { foreignKey: 'websiteId', as: 'website' });
+
+// Invitations
+db.CmsInvitation.belongsTo(db.CmsWebsite, { foreignKey: 'websiteId', as: 'website' });
+db.CmsAccessRequest.belongsTo(db.CmsWebsite, { foreignKey: 'websiteId', as: 'website' });
 
 // Convenience exports for services
 db.Op = Sequelize.Op;

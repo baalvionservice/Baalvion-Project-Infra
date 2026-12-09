@@ -1,0 +1,358 @@
+@import '@baalvion/design/base.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Institutional palette: white ground, near-black ink, one blue that means "action" and one
+     amber that means "highlight". Colour marks something or it isn't used — decoration comes
+     from rules, spacing and type, not from fills. */
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222 24% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 24% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 24% 11%;
+
+    --primary: 224 72% 38%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 220 20% 96%;
+    --secondary-foreground: 222 24% 11%;
+
+    --muted: 220 20% 96%;
+    --muted-foreground: 220 9% 42%;
+
+    --accent: 28 92% 48%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 13% 88%;
+    --input: 220 13% 84%;
+    --ring: 224 72% 38%;
+
+    /* 4px. shadcn binds rounded-lg/md/sm to this; Tailwind's 8px default reads as a consumer app. */
+    --radius: 4px;
+
+    --gradient-premium: linear-gradient(135deg, hsl(224 72% 38%), hsl(224 72% 30%));
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(220 20% 98%));
+    --shadow-premium: 0 1px 2px hsl(222 24% 11% / 0.08), 0 8px 24px -12px hsl(222 24% 11% / 0.18);
+    --shadow-elevated: 0 12px 40px -16px hsl(222 24% 11% / 0.22);
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 24% 11%;
+    --sidebar-primary: 224 72% 38%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 20% 96%;
+    --sidebar-accent-foreground: 222 24% 11%;
+    --sidebar-border: 220 13% 88%;
+    --sidebar-ring: 224 72% 38%;
+  }
+
+  .dark {
+    --background: 222 30% 9%;
+    --foreground: 210 20% 96%;
+
+    --card: 222 26% 12%;
+    --card-foreground: 210 20% 96%;
+
+    --popover: 222 26% 12%;
+    --popover-foreground: 210 20% 96%;
+
+    --primary: 217 84% 62%;
+    --primary-foreground: 222 30% 9%;
+
+    --secondary: 220 18% 18%;
+    --secondary-foreground: 210 20% 96%;
+
+    --muted: 220 18% 18%;
+    --muted-foreground: 218 12% 66%;
+
+    --accent: 28 92% 55%;
+    --accent-foreground: 222 30% 9%;
+
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 16% 22%;
+    --input: 220 16% 26%;
+    --ring: 217 84% 62%;
+
+    --gradient-premium: linear-gradient(135deg, hsl(217 84% 62%), hsl(224 72% 46%));
+    --gradient-card: linear-gradient(145deg, hsl(222 26% 12%), hsl(222 26% 14%));
+    --shadow-premium: 0 10px 40px -18px hsl(0 0% 0% / 0.7);
+    --shadow-elevated: 0 20px 60px -20px hsl(0 0% 0% / 0.75);
+
+    --sidebar-background: 222 30% 10%;
+    --sidebar-foreground: 210 20% 96%;
+    --sidebar-primary: 217 84% 62%;
+    --sidebar-primary-foreground: 222 30% 9%;
+    --sidebar-accent: 220 18% 18%;
+    --sidebar-accent-foreground: 210 20% 96%;
+    --sidebar-border: 220 16% 22%;
+    --sidebar-ring: 217 84% 62%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    letter-spacing: -0.006em;
+  }
+
+  h1, h2, h3, h4 {
+    letter-spacing: -0.02em;
+  }
+
+  /* The "Fact" label used above every value in a detail row or stat. */
+  .label-eyebrow {
+    @apply text-[11px] uppercase tracking-wider text-muted-foreground font-medium;
+  }
+
+  /* Results are rows separated by rules, not a grid of cards. */
+  .rule-list > * + * {
+    @apply border-t border-border;
+  }
+}
+
+/* ============= PROTOCOL PLATFORM GLOBAL STYLES ============= */
+
+/* Ambient background gradient */
+.protocol-bg {
+  background: 
+    radial-gradient(ellipse at 20% 20%, hsl(var(--primary) / 0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, hsl(var(--primary) / 0.03) 0%, transparent 50%),
+    hsl(var(--background));
+}
+
+/* Hover glow effects */
+.protocol-glow {
+  transition: all 0.3s ease;
+}
+
+.protocol-glow:hover {
+  box-shadow: 0 0 30px hsl(var(--primary) / 0.2),
+              0 0 60px hsl(var(--primary) / 0.1);
+}
+
+.protocol-card {
+  @apply bg-card border border-border rounded-lg transition-all duration-300;
+}
+
+.protocol-card:hover {
+  border-color: hsl(var(--primary) / 0.3);
+  box-shadow: 0 10px 40px hsl(var(--primary) / 0.1),
+              0 0 0 1px hsl(var(--primary) / 0.1);
+  transform: translateY(-2px);
+}
+
+/* Button press animation */
+.protocol-btn {
+  @apply transition-all duration-150 active:scale-95;
+}
+
+.protocol-btn:hover {
+  box-shadow: 0 0 20px hsl(var(--primary) / 0.3);
+}
+
+/* Page transitions */
+.animate-page-enter {
+  animation: pageEnter 0.4s ease-out forwards;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Fade in animation */
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Slide up animation */
+.animate-slide-up {
+  animation: slideUp 0.4s ease-out forwards;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Scale in animation */
+.animate-scale-in {
+  animation: scaleIn 0.2s ease-out forwards;
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Modal backdrop */
+.modal-backdrop {
+  animation: backdropFade 0.2s ease-out forwards;
+}
+
+@keyframes backdropFade {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+  }
+  to {
+    opacity: 1;
+    backdrop-filter: blur(8px);
+  }
+}
+
+/* Tab switch animation */
+.tab-content {
+  animation: tabSlide 0.3s ease-out forwards;
+}
+
+@keyframes tabSlide {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Checkbox animation */
+.protocol-checkbox {
+  @apply transition-all duration-200;
+}
+
+.protocol-checkbox:checked {
+  animation: checkPop 0.2s ease-out;
+}
+
+@keyframes checkPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* Sidebar item hover */
+.sidebar-item {
+  @apply transition-all duration-200;
+}
+
+.sidebar-item:hover {
+  background: hsl(var(--primary) / 0.1);
+  border-left: 2px solid hsl(var(--primary));
+}
+
+/* Status pulse */
+.status-pulse {
+  animation: statusPulse 2s ease-in-out infinite;
+}
+
+@keyframes statusPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Skeleton loading */
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--muted)) 0%,
+    hsl(var(--muted-foreground) / 0.1) 50%,
+    hsl(var(--muted)) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Chart bar animation */
+.chart-bar {
+  animation: barGrow 0.6s ease-out forwards;
+  transform-origin: bottom;
+}
+
+@keyframes barGrow {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* Responsive table */
+@media (max-width: 768px) {
+  .protocol-table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Scrollbar styling */
+.protocol-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.protocol-scrollbar::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+  border-radius: 3px;
+}
+
+.protocol-scrollbar::-webkit-scrollbar-thumb {
+  background: hsl(var(--primary) / 0.3);
+  border-radius: 3px;
+}
+
+.protocol-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary) / 0.5);
+}

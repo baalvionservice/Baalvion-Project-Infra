@@ -49,12 +49,25 @@ const acceptInviteLimiter = rateLimit({
     skipFailedRequests: false,
 });
 
+// POST /auth/resend-verification — 5 per hour per IP, so it cannot be used to flood someone's inbox.
+const resendVerificationLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    max: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, error: { code: 'RATE_LIMITED', message: 'Too many requests. Please try again in an hour.' } },
+    skipFailedRequests: false,
+});
+
 const router = express.Router();
 
 // Social login (Google / Facebook) — public; the browser is redirected to the provider
 // and back. See controller/oauthController.js + service/oauthLogin.js.
+router.get('/oauth-providers',           oauthCtrl.providers);
 router.get('/oauth/:provider/start',    oauthCtrl.start);
 router.get('/oauth/:provider/callback', oauthCtrl.callback);
+// Sign in with Apple returns by POST (response_mode=form_post). No CSRF header is possible there: the state nonce + tx cookie protect it.
+router.post('/oauth/:provider/callback', oauthCtrl.callback);
 
 router.post('/register',       registerLimiter,     ctrl.register);
 router.post('/login',          loginLimiter,        ctrl.login);
@@ -73,6 +86,8 @@ router.post('/forgot-password', forgotPwLimiter,    ctrl.forgotPassword);
 router.post('/reset-password',                      ctrl.resetPassword);
 router.get('/verify-email',    verifyEmailLimiter,  ctrl.verifyEmail);
 router.post('/verify-email',   verifyEmailLimiter,  ctrl.verifyEmail);
+// Sends a new verification link. The answer never says whether the address has an account.
+router.post('/resend-verification', resendVerificationLimiter, ctrl.resendVerification);
 router.post('/verify-token',   verifyTokenLimiter,  ctrl.verifyToken);
 
 // Internal S2S (dual-issue window): an island service mints a canonical token for a user it has

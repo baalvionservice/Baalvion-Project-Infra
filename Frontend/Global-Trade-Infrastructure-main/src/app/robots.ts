@@ -7,24 +7,59 @@ const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://trade.baalvion.com'
  * trade application out of the index. (Auth pages also redirect bots to /login, so
  * their content is never crawlable — this is the explicit belt-and-suspenders.)
  */
+/**
+ * AI search and answer engines we want to read the public site, so that when
+ * someone asks an assistant about export compliance tools or Baalvion Trade, the
+ * answer comes from our own pages. They get the same rules as everyone else:
+ * the public surface only, never the signed-in app.
+ */
+const AI_CRAWLERS = [
+  'GPTBot',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'Claude-User',
+  'PerplexityBot',
+  'Perplexity-User',
+  'Google-Extended',
+  'Applebot-Extended',
+  'Bingbot',
+  'CCBot',
+];
+
 export default function robots(): MetadataRoute.Robots {
+  const publicRule = robotsRule();
   return {
     rules: [
-      {
-        userAgent: '*',
+      { userAgent: '*', ...publicRule },
+      { userAgent: AI_CRAWLERS, ...publicRule },
+    ],
+    sitemap: `${BASE_URL}/sitemap.xml`,
+    host: BASE_URL,
+  };
+}
+
+function robotsRule() {
+  return {
         allow: [
           '/',
           '/platform',
-          '/banks',
-          '/governments',
-          '/enterprises',
-          '/logistics',
+          '/exporters',
+          '/customs-brokers',
+          '/developers',
+          '/faq',
+          '/llms.txt',
           '/pricing',
           '/about',
           '/contact',
           '/onboard',
           '/privacy',
           '/terms',
+          '/refund-policy',
+          '/shipping-policy',
+          '/grievance',
+          '/payment-terms',
           '/countries',
           '/ports',
           '/tariffs',
@@ -68,6 +103,7 @@ export default function robots(): MetadataRoute.Robots {
           '/settings/',
           '/trade-management/',
           '/trade-ops/',
+          '/one-search/',
           '/sanctions-screening/',
           '/crisis-center/',
           '/company/',
@@ -88,9 +124,5 @@ export default function robots(): MetadataRoute.Robots {
           // compete with itself for 100,000 URLs.
           '/shipping-directory',
         ],
-      },
-    ],
-    sitemap: `${BASE_URL}/sitemap.xml`,
-    host: BASE_URL,
   };
 }

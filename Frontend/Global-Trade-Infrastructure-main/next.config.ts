@@ -70,6 +70,16 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
+  // The old institutional audience pages were replaced by pages for the audiences the
+  // product serves. Permanent redirects keep existing links and search rankings working.
+  async redirects() {
+    return [
+      { source: '/banks', destination: '/developers', permanent: true },
+      { source: '/enterprises', destination: '/exporters', permanent: true },
+      { source: '/logistics', destination: '/customs-brokers', permanent: true },
+      { source: '/governments', destination: '/about', permanent: true },
+    ];
+  },
   // Same-origin proxy → canonical auth-gateway BFF (Phase 6E-8). The browser only ever talks to
   // this origin; the gateway owns the httpOnly session cookies (access/refresh) + the CSRF cookie,
   // verifies RS256, and forwards to trade-service with signed identity headers (x-identity-envelope).

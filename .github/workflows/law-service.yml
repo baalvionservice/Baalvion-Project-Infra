@@ -6,19 +6,20 @@ on:
     paths:
       - 'Backend/services/knowledge/law-service/**'
       - 'Backend/packages/auth-node/**'
-      - 'Frontend/Law-Elite-Network-main/**'
+      - 'Frontend/lawelitenetwork.com/**'
       - '.github/workflows/law-service.yml'
   pull_request:
     branches: [main, develop]
     paths:
       - 'Backend/services/knowledge/law-service/**'
-      - 'Frontend/Law-Elite-Network-main/**'
+      - 'Frontend/lawelitenetwork.com/**'
 
 jobs:
   # ── Backend: unit tests + migrations against a real Postgres ────────────────
   backend:
     name: law-service — test & migrate
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:15-alpine
@@ -50,11 +51,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v6.0.10
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'pnpm'
 
       - name: Install workspace deps (law-service + linked packages)
@@ -78,39 +79,43 @@ jobs:
   frontend:
     name: Law-Elite — build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v6.0.10
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'pnpm'
 
       - name: Install
-        run: pnpm install --frozen-lockfile --filter law-elite-network-web...
+        run: pnpm install --frozen-lockfile --filter lawelitenetwork.com...
 
       - name: Build workspace dependencies (@baalvion/illustrations)
         run: pnpm --filter @baalvion/illustrations build
 
       - name: Build (standalone)
-        working-directory: Frontend/Law-Elite-Network-main
+        working-directory: Frontend/lawelitenetwork.com
         run: pnpm run build
         env:
           NEXT_PUBLIC_API_BASE_URL: https://api.baalvion.com/api/v1/knowledge/law/v1
           NEXT_TELEMETRY_DISABLED: '1'
 
   # NOTE: the GHCR `docker` build & push job was removed during the ECR consolidation.
-  # law-service is now built + pushed to Amazon ECR (repo law-service) by the single
-  # canonical pipeline: .github/workflows/deploy.yml. This workflow is now test-only
-  # (backend unit tests + migrations, and the Law-Elite frontend production build).
+  # deploy.yml, which pushed a law-service image, was deleted 2026-07-02. law-service
+  # now ships inside the consolidated baalvion/backend image built by
+  # deploy-consolidated-box2.yml (pm2, see deploy/consolidated/pm2/platform.config.js).
+  # This workflow is test-only (backend unit tests + migrations, and the Law-Elite
+  # frontend production build).
 
   notify-ci-failure:
     name: Notify Slack (CI failure)
     needs: [backend, frontend]
     if: always() && (needs.backend.result == 'failure' || needs.frontend.result == 'failure')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/slack-notify

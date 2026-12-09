@@ -1,10 +1,12 @@
 {
-  "generatedAt": "2026-09-08T00:06:14.807Z",
+  "generatedAt": "2026-12-05T21:05:36.107Z",
   "services": [
     "about-service",
     "account-service",
     "admin-service",
     "agent-service",
+    "ai-sales-service",
+    "ai-service",
     "aml-service",
     "audit-service",
     "auth-gateway",
@@ -13,6 +15,7 @@
     "baalvion-os",
     "brand-connector-service",
     "cache",
+    "canwemarry-service",
     "cms-service",
     "commerce-service",
     "community-service",
@@ -34,7 +37,6 @@
     "inventory-service",
     "ir-service",
     "jobs-service",
-    "law-elite",
     "law-service",
     "ledger-service",
     "market-service",
@@ -61,6 +63,7 @@
     "reporting-service",
     "risk-service",
     "search-service",
+    "seo-service",
     "session-service",
     "settlement-service",
     "smart-contract-service",
@@ -87,6 +90,12 @@
     "agent-service": [
       "auth-service"
     ],
+    "ai-sales-service": [
+      "auth-service"
+    ],
+    "ai-service": [
+      "auth-service"
+    ],
     "aml-service": [
       "auth-service"
     ],
@@ -104,6 +113,9 @@
       "auth-service"
     ],
     "cache": [],
+    "canwemarry-service": [
+      "auth-service"
+    ],
     "cms-service": [
       "auth-service"
     ],
@@ -167,9 +179,6 @@
       "auth-service"
     ],
     "jobs-service": [
-      "auth-service"
-    ],
-    "law-elite": [
       "auth-service"
     ],
     "law-service": [
@@ -255,6 +264,9 @@
       "auth-service"
     ],
     "search-service": [
+      "auth-service"
+    ],
+    "seo-service": [
       "auth-service"
     ],
     "session-service": [
@@ -347,6 +359,29 @@
         "redis"
       ]
     },
+    "ai-sales-service": {
+      "deployment": "not-deployed",
+      "port": 3120,
+      "healthPath": "/health",
+      "tier": "tier-2",
+      "domain": "ecosystem",
+      "lifecycle": "experimental",
+      "datastores": [
+        "postgres"
+      ]
+    },
+    "ai-service": {
+      "deployment": "not-deployed",
+      "port": 3112,
+      "healthPath": "/health",
+      "tier": "tier-2",
+      "domain": "ecosystem",
+      "lifecycle": "experimental",
+      "datastores": [
+        "postgres",
+        "s3"
+      ]
+    },
     "aml-service": {
       "deployment": "not-deployed",
       "tier": "tier-1",
@@ -414,6 +449,18 @@
       "tier": "tier-3",
       "domain": "ecosystem",
       "lifecycle": "production",
+      "datastores": [
+        "postgres"
+      ]
+    },
+    "canwemarry-service": {
+      "deployment": "standalone",
+      "port": 3070,
+      "container": "app-canwemarry",
+      "healthPath": "/health",
+      "tier": "tier-2",
+      "domain": "ecosystem",
+      "lifecycle": "experimental",
       "datastores": [
         "postgres"
       ]
@@ -649,15 +696,6 @@
       "port": 3002,
       "healthPath": "/health",
       "container": "app-ecosystem",
-      "tier": "tier-2",
-      "domain": "ecosystem",
-      "lifecycle": "production",
-      "datastores": [
-        "postgres"
-      ]
-    },
-    "law-elite": {
-      "deployment": "not-deployed",
       "tier": "tier-2",
       "domain": "ecosystem",
       "lifecycle": "production",
@@ -972,6 +1010,17 @@
       "domain": "infrastructure",
       "lifecycle": "production",
       "datastores": []
+    },
+    "seo-service": {
+      "deployment": "not-deployed",
+      "port": 3124,
+      "healthPath": "/health",
+      "tier": "tier-3",
+      "domain": "ecosystem",
+      "lifecycle": "experimental",
+      "datastores": [
+        "postgres"
+      ]
     },
     "session-service": {
       "deployment": "consolidated-box",

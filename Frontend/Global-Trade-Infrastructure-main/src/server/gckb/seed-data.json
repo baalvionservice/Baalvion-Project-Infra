@@ -8195,6 +8195,7 @@
         "inForceSince": "2020-07-01",
         "memberCountryCodes": [
           "US",
+          "MX",
           "CA"
         ],
         "rulesOfOriginSummary": "Regional value content; for autos, 75% RVC and labour value content rules.",
@@ -8209,8 +8210,33 @@
         "status": "IN_FORCE",
         "inForceSince": "1968-07-01",
         "memberCountryCodes": [
+          "AT",
+          "BE",
+          "BG",
+          "HR",
+          "CY",
+          "CZ",
+          "DK",
+          "EE",
+          "FI",
+          "FR",
           "DE",
-          "FR"
+          "GR",
+          "HU",
+          "IE",
+          "IT",
+          "LV",
+          "LT",
+          "LU",
+          "MT",
+          "NL",
+          "PL",
+          "PT",
+          "RO",
+          "SK",
+          "SI",
+          "ES",
+          "SE"
         ],
         "rulesOfOriginSummary": "Free circulation within the union; common external tariff applies to third countries.",
         "dutyPreferenceNote": "No internal customs duties between member states."
@@ -8224,10 +8250,18 @@
         "status": "IN_FORCE",
         "inForceSince": "2018-12-30",
         "memberCountryCodes": [
-          "JP",
-          "SG",
+          "AU",
+          "BN",
           "CA",
-          "AU"
+          "CL",
+          "JP",
+          "MY",
+          "MX",
+          "NZ",
+          "PE",
+          "SG",
+          "VN",
+          "GB"
         ],
         "rulesOfOriginSummary": "Regional value content and product-specific rules."
       }
@@ -8240,9 +8274,21 @@
         "status": "IN_FORCE",
         "inForceSince": "2022-01-01",
         "memberCountryCodes": [
+          "AU",
+          "BN",
+          "KH",
+          "CN",
+          "ID",
           "JP",
+          "KR",
+          "LA",
+          "MY",
+          "MM",
+          "NZ",
+          "PH",
           "SG",
-          "AU"
+          "TH",
+          "VN"
         ],
         "rulesOfOriginSummary": "Single rules-of-origin framework across the bloc."
       }

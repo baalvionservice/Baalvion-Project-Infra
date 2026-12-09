@@ -139,6 +139,10 @@ function sharedCount(a, b) {
 const SIMILARITY_THRESHOLD = 0.30;
 const MIN_SHARED_DISTINCTIVE = 2;
 
+// Kept in step with briefService: a regulator's own notice is the record, not a
+// report of it, and one is enough under the charter's primary-source rule.
+const PRIMARY_SOURCE_TYPES = new Set(['government', 'press_release']);
+
 /** Stable, readable cluster key from a seed signal. */
 function buildClusterKey(signal, distinctive) {
     const distinct = [...(distinctive || [])].slice(0, 3);
@@ -182,7 +186,15 @@ async function clusterSignals(websiteId, { windowHours = 72, dryRun = false } = 
         raw: true,
     });
 
-    const prepared = signals.map((signal) => ({
+    // Items a source has already tied to one topic are grouped by that, not guessed from wording.
+    const topical = new Map();
+    const untied = [];
+    for (const s of signals) {
+        if (s.topicKey) (topical.get(s.topicKey) || topical.set(s.topicKey, []).get(s.topicKey)).push(s);
+        else untied.push(s);
+    }
+
+    const prepared = untied.map((signal) => ({
         signal,
         tokens: contentTokens(`${signal.title} ${signal.summary || ''}`),
         titleTokens: contentTokens(signal.title),
@@ -223,6 +235,12 @@ async function clusterSignals(websiteId, { windowHours = 72, dryRun = false } = 
         }
     }
 
+    for (const [topicKey, members] of topical) {
+        const day = new Date(members[0].publishedAt || Date.now()).toISOString().slice(0, 10);
+        const slug = topicKey.replace(/^trend:/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+        clusters.push({ key: `${day}-${slug}`, tokens: new Set(), distinct: new Set(), figures: new Set(), members });
+    }
+
     if (!dryRun) {
         for (const cluster of clusters) {
             for (const member of cluster.members) {
@@ -238,14 +256,22 @@ async function clusterSignals(websiteId, { windowHours = 72, dryRun = false } = 
         // Distinct outlets, not distinct articles: three wires republishing one
         // agency release is one source, and the charter's minimum counts sources.
         sourceCount: new Set(c.members.map((m) => m.sourceName).filter(Boolean)).size,
+        // Whether the cluster rests on a document rather than a report of one.
+        // briefService needs this to apply the charter's primary-source rule, and
+        // sorting on it puts writable stories at the top of the queue.
+        hasPrimarySource: c.members.some((m) => PRIMARY_SOURCE_TYPES.has(String(m.sourceType || ''))),
+        sourceTypes: [...new Set(c.members.map((m) => m.sourceType).filter(Boolean))],
         topScore: Math.max(...c.members.map((m) => m.relevanceScore || 0)),
         titles: c.members.map((m) => m.title),
         members: c.members,
-    })).sort((a, b) => b.sourceCount - a.sourceCount || b.topScore - a.topScore);
+    })).sort((a, b) =>
+        b.sourceCount - a.sourceCount ||
+        Number(b.hasPrimarySource) - Number(a.hasPrimarySource) ||
+        b.topScore - a.topScore);
 }
 
 module.exports = {
     clusterSignals, contentTokens, figureTokens, buildDocumentFrequency, signatureOf,
     jaccard, buildClusterKey,
-    SIMILARITY_THRESHOLD, MIN_SHARED_DISTINCTIVE, SIGNATURE_SIZE,
+    SIMILARITY_THRESHOLD, MIN_SHARED_DISTINCTIVE, SIGNATURE_SIZE, PRIMARY_SOURCE_TYPES,
 };

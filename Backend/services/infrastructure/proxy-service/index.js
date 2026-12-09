@@ -8,6 +8,7 @@ const cookieParser = require('cookie-parser');
 const config = require('./config/appConfig');
 const requestContext = require('./middleware/requestContext');
 const rateLimit = require('./middleware/rateLimit');
+const publicPrefix = require('./middleware/publicPrefix');
 const v1Routes = require('./routes/v1');
 const { errorHandler, notFoundHandler } = require('./middleware/errorMiddleware');
 const { initializeSocketServer } = require('./service/socketService');
@@ -20,6 +21,7 @@ const app = express();
 const server = http.createServer(app);
 
 app.set('trust proxy', 1);
+app.use(publicPrefix);
 app.use(helmet());
 app.use(cors({ origin: config.corsOrigins, credentials: true }));
 
@@ -29,7 +31,7 @@ app.post('/v1/webhooks/kyc', rateLimit(), express.raw({ type: '*/*' }), require(
 // Razorpay billing webhook (authoritative subscription activation) — also needs the RAW body for
 // HMAC verification, so mount before the json parser. No JWT; authenticity is the provider signature.
 app.post(
-    ['/v1/billing/webhook/razorpay', '/api/v1/billing/webhook/razorpay'],
+    ['/v1/billing/webhook/razorpay', '/api/v1/billing/webhook/razorpay', '/v1/payment/webhook/razorpay', '/api/v1/payment/webhook/razorpay'],
     rateLimit(),
     express.raw({ type: '*/*' }),
     require('./controller/billingWebhookController').razorpayWebhook,
@@ -166,6 +168,14 @@ const startServer = async () => {
         startPaymentRelay();
     } catch (err) {
         console.error(JSON.stringify({ evt: 'payment_outbox.wire_failed', msg: err.message }));
+    }
+    // Charges customers for proxy bandwidth. Flag-gated: exactly one instance may run it.
+    if (process.env.PREPAID_METER_ENABLED === 'true') {
+        const prepaidMeter = require('./service/prepaidMeter');
+        prepaidMeter.start().catch((err) => {
+            console.error(JSON.stringify({ evt: 'prepaid_meter.start_failed', msg: err.message }));
+        });
+        registerShutdown('prepaid-meter', async () => prepaidMeter.stop());
     }
     server.listen(config.port, () => {
         // port is logged by the process manager / container runtime

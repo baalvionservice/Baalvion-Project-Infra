@@ -11,7 +11,11 @@
 *.sh    text eol=lf
 
 # Treat lockfiles as generated (collapse diffs, still tracked).
-pnpm-lock.yaml   linguist-generated=true
+# merge=pnpm-lock routes conflicts to scripts/merge-pnpm-lock.mjs, which discards the
+# textual conflict and re-resolves from the merged manifests. Textually merging a 40k-line
+# resolution graph is unsafe: a plausible-looking manual fix can pin a version nobody chose.
+# The driver itself is per-clone (.git/config) and is wired by scripts/setup-git.mjs.
+pnpm-lock.yaml   linguist-generated=true merge=pnpm-lock
 package-lock.json linguist-generated=true
 yarn.lock        linguist-generated=true
 
@@ -39,3 +43,8 @@ docs/**          linguist-documentation
 e2e/            export-ignore
 docs/           export-ignore
 *.test.ts       export-ignore
+
+# A website route called /docs is a page, not repository documentation: without this the page is
+# missing from any image built out of `git archive`.
+Frontend/**/app/docs/ -export-ignore
+Frontend/**/src/**/docs/ -export-ignore

@@ -38,7 +38,7 @@ async function listEndpoints(orgScope, { status } = {}) {
 async function getEndpoint(id, orgScope) {
     const ep = await db.WebhookEndpoint.findByPk(id);
     if (!ep) throw Errors.notFound('Webhook endpoint not found');
-    if (orgScope && ep.org_id && ep.org_id !== orgScope) throw Errors.forbidden('Endpoint belongs to another organization');
+    if (orgScope && ep.org_id !== orgScope) throw Errors.forbidden('Endpoint belongs to another organization');
     return ep;
 }
 
@@ -171,7 +171,7 @@ async function listDeliveries(orgScope, { endpointId, status, limit = 50, offset
 async function redeliver(deliveryId, orgScope) {
     const del = await db.WebhookDelivery.findByPk(deliveryId);
     if (!del) throw Errors.notFound('Delivery not found');
-    if (orgScope && del.org_id && del.org_id !== orgScope) throw Errors.forbidden('Delivery belongs to another organization');
+    if (orgScope && del.org_id !== orgScope) throw Errors.forbidden('Delivery belongs to another organization');
     await del.update({ status: 'pending', next_attempt_at: new Date() });
     return { id: del.id, status: 'pending' };
 }

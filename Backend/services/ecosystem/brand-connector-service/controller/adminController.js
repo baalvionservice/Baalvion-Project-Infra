@@ -11,7 +11,7 @@ const paginate = (page = 1, limit = 20) => ({
 
 function requireAdmin(req, next) {
     const roles = (req.auth && req.auth.roles) || [];
-    if (!roles.some((r) => ['admin', 'owner', 'super_admin'].includes(r))) {
+    if (!roles.includes('super_admin')) {
         next(new AppError('FORBIDDEN', 'Admin access required', 403));
         return false;
     }

@@ -1,98 +1,98 @@
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Scale, ShieldCheck, Globe, Milestone } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { Separator } from "@/components/ui/separator";
-
 /**
- * @file src/app/about/page.tsx
- * @description The public-facing page detailing Baalvion's mission, governance, and role as neutral infrastructure.
+ * @file about/page.tsx
+ * @description Who builds Baalvion Trade, why, what we hold ourselves to, and
+ * where the product is going. Company facts come from @baalvion/company (the
+ * incorporation record), never from marketing copy.
  */
+
+import { CIN, INCORPORATED_ON, LEGAL_ENTITY_NAME, OPERATING_ADDRESS, formatAddress } from '@baalvion/company';
+import { COMPANY, PRODUCT_NAME, SUMMARY } from '@/content/site';
+import { PATHS } from '@/lib/paths';
+import { CtaBand, Section, SectionHeading } from '../_components/marketing';
+
+const PRINCIPLES = [
+  {
+    title: 'Say what is real',
+    body: 'Every feature on this site is labelled available or coming soon. We would rather under-promise than have you plan a shipment around something that does not exist yet.',
+  },
+  {
+    title: 'Built for the people doing the work',
+    body: 'We design for the trade manager and the customs broker filing at 11 pm, not for a slide deck. If a screen needs a training session, we have not finished it.',
+  },
+  {
+    title: 'Your data is yours',
+    body: 'Each company’s records are kept separate, every important action is logged, and we do not sell or rent customer data.',
+  },
+  {
+    title: 'Official sources, shown openly',
+    body: 'Sanctions lists and trade data come from the publishing authorities, and we show where a result came from so you can check it.',
+  },
+];
+
+const ROADMAP = [
+  { when: 'Now (beta)', what: 'HS code search and classification, OFAC, UN and EU party screening, the shipment workspace with document storage, and free trade-data guides.' },
+  { when: 'Before full launch, early 2027', what: 'Duty and landed-cost estimates, route document lists, document generation and e-sign, live container tracking, alerts, company verification, a multi-client workspace for brokers and the public API.' },
+  { when: 'After launch', what: 'Trade finance with lending partners and country packs with local rules and incentives for more countries, starting from India, where the company is based.' },
+];
+
+function formatDate(iso: string) {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
 export default function AboutPage() {
-
-    const principles: { title: string, description: string, icon: LucideIcon }[] = [
-        {
-            title: "Neutral Infrastructure",
-            description: "We provide a fair, open, and unbiased operating layer. We do not participate in trades, take positions, or favor any institution.",
-            icon: Scale
-        },
-        {
-            title: "Governed by Design",
-            description: "The platform is built on a foundation of role-based access, immutable audit trails, and jurisdictional controls.",
-            icon: ShieldCheck
-        },
-        {
-            title: "Global Interoperability",
-            description: "Our architecture is designed to connect disparate systems and create a common language for global trade without replacing them.",
-            icon: Globe
-        },
-        {
-            title: "Long-Term Stability",
-            description: "We are built as permanent infrastructure, designed to evolve with global regulatory and financial systems for decades to come.",
-            icon: Milestone
-        }
-    ];
-
   return (
-    <div className="flex flex-col bg-background text-foreground">
+    <div className="flex flex-col bg-slate-950 text-slate-100">
+      <Section className="pt-24">
+        <SectionHeading
+          as="h1"
+          eyebrow="About us"
+          title={`Why we are building ${PRODUCT_NAME}`}
+          lede="Millions of small and mid-sized businesses buy and sell across borders. What slows them down is rarely the product. It is codes, checks and paperwork spread across government websites, people and inboxes. We are building the tool we wish every trader and their customs broker already had: the whole trade desk at their fingertips."
+        />
+        <p className="max-w-3xl text-slate-300 leading-relaxed">{SUMMARY}</p>
+      </Section>
 
-      {/* 1. HERO SECTION */}
-      <section className="py-24 md:py-32 bg-muted/50 border-b">
-        <div className="container text-center px-4 md:px-6">
-          <div className="mx-auto max-w-4xl flex flex-col items-center space-y-6">
-            <h1 className="text-4xl md:text-5xl font-medium tracking-tight text-foreground">
-              Enabling Global Trade with Trust
-            </h1>
-            <p className="max-w-3xl text-lg text-muted-foreground leading-relaxed">
-              Baalvion is the neutral infrastructure layer connecting the world's financial, regulatory, and commercial institutions to enable more secure, transparent, and efficient global trade.
-            </p>
-          </div>
-        </div>
-      </section>
+      <Section tone="muted">
+        <SectionHeading eyebrow="What we hold ourselves to" title="Our principles" />
+        <ul className="grid gap-5 md:grid-cols-2">
+          {PRINCIPLES.map((p) => (
+            <li key={p.title} className="rounded-2xl border border-white/10 bg-slate-950 p-6 space-y-2">
+              <h3 className="text-lg font-bold text-white">{p.title}</h3>
+              <p className="text-sm text-slate-300 leading-relaxed">{p.body}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
 
-      {/* 2. OUR MISSION */}
-      <section className="py-24 md:py-32">
-        <div className="container px-4 md:px-6 grid md:grid-cols-2 gap-16 items-center max-w-6xl mx-auto">
-          <div className="space-y-4">
-            <p className="text-sm font-semibold uppercase tracking-wider text-primary">Our Mission</p>
-            <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-foreground">
-              Foundational Infrastructure for the Global Economy
-            </h2>
-          </div>
-          <div className="space-y-6">
-            <p className="text-xl text-foreground leading-relaxed">
-              To build and maintain the foundational infrastructure for global trade—a single, governed system that empowers institutions, reduces systemic risk, and fosters economic stability.
-            </p>
-            <p className="mt-4 text-lg text-muted-foreground leading-relaxed">
-              We believe that global trade, the engine of the world economy, requires infrastructure that is as reliable and regulated as the financial systems it supports. Baalvion was created to be that infrastructure.
-            </p>
-          </div>
-        </div>
-      </section>
-      
-      <Separator className="w-1/2 mx-auto" />
+      <Section>
+        <SectionHeading eyebrow="Where we are going" title="Roadmap" />
+        <ol className="space-y-5 max-w-3xl">
+          {ROADMAP.map((r) => (
+            <li key={r.when} className="rounded-2xl border border-white/10 bg-slate-900/50 p-6">
+              <h3 className="font-bold text-white">{r.when}</h3>
+              <p className="mt-2 text-sm text-slate-300 leading-relaxed">{r.what}</p>
+            </li>
+          ))}
+        </ol>
+      </Section>
 
-      {/* 3. GUIDING PRINCIPLES */}
-      <section className="py-24 md:py-32">
-        <div className="container px-4 md:px-6">
-           <div className="text-center mb-16 max-w-3xl mx-auto">
-            <p className="text-sm font-semibold uppercase tracking-wider text-primary">Our Principles</p>
-            <h2 className="mt-2 text-3xl md:text-4xl font-medium tracking-tight text-foreground">The Architecture of Trust</h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-16 max-w-5xl mx-auto">
-            {principles.map((principle) => (
-              <div key={principle.title} className="flex gap-6">
-                  <principle.icon className="h-8 w-8 text-primary mt-1 shrink-0" />
-                  <div className="space-y-2">
-                    <h3 className="text-xl font-medium text-foreground">{principle.title}</h3>
-                    <p className="text-muted-foreground leading-relaxed">
-                      {principle.description}
-                    </p>
-                  </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Section tone="muted">
+        <SectionHeading eyebrow="The company" title="Who runs Baalvion Trade" />
+        <dl className="grid gap-5 sm:grid-cols-2 max-w-4xl text-sm">
+          <div><dt className="text-slate-400">Operated by</dt><dd className="mt-1 text-white">{LEGAL_ENTITY_NAME}</dd></div>
+          <div><dt className="text-slate-400">Incorporated</dt><dd className="mt-1 text-white">{formatDate(INCORPORATED_ON)}, India</dd></div>
+          <div><dt className="text-slate-400">Corporate Identification Number (CIN)</dt><dd className="mt-1 text-white">{CIN}</dd></div>
+          <div><dt className="text-slate-400">Office</dt><dd className="mt-1 text-white">{formatAddress(OPERATING_ADDRESS)}</dd></div>
+          <div><dt className="text-slate-400">Email</dt><dd className="mt-1"><a className="text-primary hover:underline" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></dd></div>
+        </dl>
+      </Section>
+
+      <CtaBand
+        title="Help us build it"
+        body="Our first exporters and customs brokers shape what we build next. Create a free account or tell us what slows your exports down."
+        primary={{ label: 'Create a free account', href: PATHS.GET_STARTED }}
+        secondary={{ label: 'Contact us', href: PATHS.CONTACT }}
+      />
     </div>
   );
 }

@@ -17,17 +17,22 @@ const { USConnector } = require('./usConnector');
 const { EUConnector } = require('./euConnector');
 const { UAEConnector } = require('./uaeConnector');
 const { ChinaConnector } = require('./chinaConnector');
+const { BrokerConnector } = require('./brokerConnector');
 
-// channel → factory (lazy: construct once, on demand).
-const FACTORIES = {
+// channel → factory (lazy: construct once, on demand). Null-prototype on both maps:
+// the channel reaches here straight off a submission request, and on a plain object
+// `constructor` resolves to an inherited function that passes the lookup guards below
+// and gets dispatched as if it were a registered connector.
+const FACTORIES = Object.assign(Object.create(null), {
     [CHANNEL.ICEGATE]: () => new IndiaConnector(),
     [CHANNEL.ACE]: () => new USConnector(),
     [CHANNEL.EU_CDS]: () => new EUConnector(),
     [CHANNEL.UAE_MIRSAL]: () => new UAEConnector(),
     [CHANNEL.CHINA_SINGLE_WINDOW]: () => new ChinaConnector(),
-};
+    [CHANNEL.BROKER]: () => new BrokerConnector(),
+});
 
-const instances = {};
+const instances = Object.create(null);
 
 /** Get (or lazily build) the connector for a channel. */
 function getConnectorByChannel(channel) {
@@ -71,6 +76,7 @@ function resetConnectors() {
     FACTORIES[CHANNEL.EU_CDS] = () => new EUConnector();
     FACTORIES[CHANNEL.UAE_MIRSAL] = () => new UAEConnector();
     FACTORIES[CHANNEL.CHINA_SINGLE_WINDOW] = () => new ChinaConnector();
+    FACTORIES[CHANNEL.BROKER] = () => new BrokerConnector();
 }
 
 /** The channels the registry can currently serve. */
@@ -91,4 +97,5 @@ module.exports = {
     EUConnector,
     UAEConnector,
     ChinaConnector,
+    BrokerConnector,
 };

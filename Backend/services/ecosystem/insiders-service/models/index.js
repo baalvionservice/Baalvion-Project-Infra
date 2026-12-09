@@ -434,6 +434,47 @@ db.ProfileClaim = def('ProfileClaim', 'profile_claims', {
     ip_hash: DataTypes.TEXT,
 }, bothTs);
 
+// Requests for help finding investors: leads for the team, never published.
+db.HelpRequest = def('HelpRequest', 'help_requests', {
+    id: uuidPk,
+    kind: { type: DataTypes.TEXT, allowNull: false },
+    investor_id: DataTypes.UUID,
+    investor_name: DataTypes.TEXT,
+    name: { type: DataTypes.TEXT, allowNull: false },
+    email: { type: DataTypes.TEXT, allowNull: false },
+    phone: DataTypes.TEXT,
+    company: DataTypes.TEXT,
+    website: DataTypes.TEXT,
+    country: DataTypes.TEXT,
+    sector: DataTypes.TEXT,
+    stage: DataTypes.TEXT,
+    amount_usd: DataTypes.DECIMAL(16, 0),
+    message: DataTypes.TEXT,
+    status: { type: DataTypes.TEXT, defaultValue: 'new' },
+    team_note: DataTypes.TEXT,
+    handled_by: DataTypes.UUID,
+    handled_at: DataTypes.DATE,
+    ip_hash: DataTypes.TEXT,
+    video_url: DataTypes.TEXT,
+    business_summary: DataTypes.TEXT,
+    use_of_funds: DataTypes.TEXT,
+    traction: DataTypes.TEXT,
+    registration_details: DataTypes.TEXT,
+}, bothTs);
+
+// Private pitch material attached to a help request (staged with request_id NULL until submitted).
+db.HelpRequestFile = def('HelpRequestFile', 'help_request_files', {
+    id: uuidPk,
+    request_id: DataTypes.UUID,
+    kind: { type: DataTypes.TEXT, allowNull: false },
+    original_name: { type: DataTypes.TEXT, allowNull: false },
+    stored_path: { type: DataTypes.TEXT, allowNull: false },
+    mime: { type: DataTypes.TEXT, allowNull: false },
+    size_bytes: { type: DataTypes.BIGINT, allowNull: false },
+    sha256: { type: DataTypes.TEXT, allowNull: false },
+    ip_hash: DataTypes.TEXT,
+}, bothTs);
+
 db.Company = def('Company', 'companies', {
     id: uuidPk,
     name: { type: DataTypes.TEXT, allowNull: false },
@@ -659,6 +700,17 @@ db.Payment = def('Payment', 'payments', {
     provider_order_id: DataTypes.TEXT,
     provider_ref: DataTypes.TEXT,
     meta: { type: DataTypes.JSONB, defaultValue: {} },
+}, bothTs);
+
+// Durable idempotency for payment-service's fulfilment callback (migration 009). The claim is
+// a row, not process memory: a provider redelivery or a JVM retry must net exactly one
+// membership activation even across a restart or a second replica.
+db.BillingWebhookEvent = def('BillingWebhookEvent', 'billing_webhook_events', {
+    id: uuidPk,
+    provider: { type: DataTypes.STRING, allowNull: false },
+    event_id: { type: DataTypes.TEXT, allowNull: false },
+    status: { type: DataTypes.STRING, allowNull: false, defaultValue: 'claimed' },
+    payload: { type: DataTypes.JSONB, defaultValue: {} },
 }, bothTs);
 
 // ── Protocol platform (migration 008) ─────────────────────────────────────────

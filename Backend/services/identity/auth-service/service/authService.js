@@ -9,7 +9,7 @@ const jwt        = require('../utils/jwtRsa');
 const redis      = require('../config/redis');
 const eventBus   = require('../utils/eventBus');
 const { generateToken, hashToken } = require('../utils/crypto');
-const { sendMail }  = require('../utils/mailer');
+const { sendMail, sendPasswordResetEmail }  = require('../utils/mailer');
 const logger        = require('../utils/logger');
 const { computeInitials } = require('../utils/initials');
 const { AppError }  = require('../utils/errors');
@@ -21,6 +21,9 @@ const { assertNoRoleConfusion, isPlatformRole } = require('@baalvion/auth-node')
 // ── Rate-limit thresholds ──────────────────────────────────────────────────────
 const MAX_IP_ATTEMPTS    = config.security.ipRateLimit    || 20;
 const MAX_EMAIL_ATTEMPTS = config.security.emailRateLimit || 10;
+
+// Sites that want their own name in account emails. Everyone else keeps the group name.
+const { accountName, senderName } = require('../utils/accountName');
 
 // ── Session enrichment (Phase 2) ────────────────────────────────────────────────
 // Annotate a freshly-created session with geo/device/risk. analyseLoginEvent is itself
@@ -64,6 +67,9 @@ function presentUser(user, extras = {}) {
 // Role → permission grants embedded in the access token. Hierarchical roles still
 // drive most checks, but populating permissions[] makes fine-grained
 // requirePermission() gates meaningful (the claim used to ship empty).
+// Accounts that run the platform. They get the long refresh lifetime (see issueTokenPair).
+const ADMIN_ROLES = new Set(['super_admin', 'platform_admin']);
+
 const ROLE_PERMISSIONS = {
     super_admin: ['users:read', 'users:write', 'users:delete', 'orgs:read', 'orgs:write', 'billing:manage',
                   'staff:read', 'staff:write', 'staff:manage', 'cms:read', 'cms:write', 'cms:manage',
@@ -176,19 +182,24 @@ async function issueTokenPair(user, orgId, sessionId, familyId) {
         email_verified: emailVerified,
     });
 
+    // Members refresh for 7 days at a time (each refresh starts the 7 days again). Platform staff get a year, so the
+    // admin console never signs the owner out on its own.
+    const isStaff = [role, ...(Array.isArray(roles) ? roles : [])].some((r) => ADMIN_ROLES.has(r));
     const rawRefresh   = jwt.signRefreshToken({
         sub:      userId,
         sid:      sessionId,
         familyId: familyId,
-    });
+    }, isStaff ? { expiresIn: config.jwt.adminRefreshExpiresIn } : {});
 
     const refreshHash  = jwt.hashToken(rawRefresh);
+    const refreshExp   = (jwt.decodeUnsafe(rawRefresh) || {}).exp;
 
     await rtRepo.create({
         userId,
         sessionId,
         familyId,
         tokenHash: refreshHash,
+        expiresAt: isStaff && refreshExp ? new Date(refreshExp * 1000) : undefined,
     });
 
     return {
@@ -237,7 +248,8 @@ async function register({ email, password: plainPw, fullName, orgName, accountTy
     const frontendUrl = config.frontendUrlFor(brand);
     sendMail({
         to:      email,
-        subject: 'Verify your Baalvion account',
+        subject: `Verify your ${accountName(brand)} account`,
+        fromName: senderName(brand),
         html:    `<p>Welcome! <a href="${frontendUrl}/verify-email?token=${verifyToken}">Verify your email</a>. Expires in 24 hours.</p>`,
     }).catch(() => {});
 
@@ -263,6 +275,7 @@ async function register({ email, password: plainPw, fullName, orgName, accountTy
         email:      user.email,
         verifyUrl:  `${frontendUrl}/verify-email?token=${verifyToken}`,
         expiresAt:  new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        brand,
     }).catch(() => {});
 
     return {
@@ -479,7 +492,19 @@ async function logout(sessionId, rawToken, accessJti) {
     }
 }
 
-async function forgotPassword({ email, ipAddress }) {
+/**
+ * The link in a reset email. The site the person asked from wins, then the site they signed up on;
+ * a brand with no reset page of its own goes to the central sign-in site, never to a dead address.
+ */
+function buildResetUrl(token, brands) {
+    const brand = brands.find((b) => b && b !== 'baalvion') || null;
+    const t = config.resetTargetFor(brand);
+    const q = new URLSearchParams({ [t.param]: token });
+    if (t.brandParam && brand) q.set('brand', brand);
+    return { url: `${t.base}${t.path}?${q.toString()}`, brand };
+}
+
+async function forgotPassword({ email, ipAddress, brand: requestBrand }) {
     const user = await userRepo.findByEmail(email);
     if (!user) return; // silent — do not leak whether email exists
 
@@ -493,8 +518,7 @@ async function forgotPassword({ email, ipAddress }) {
 
     // The account's own signup brand — a reset link should return somebody to the site they
     // joined on, not to whichever app FRONTEND_URL happens to name.
-    const frontendUrl = config.frontendUrlFor(user.signup_brand);
-    const resetUrl = `${frontendUrl}/reset-password?token=${token}`;
+    const { url: resetUrl, brand: linkBrand } = buildResetUrl(token, [requestBrand, user.signup_brand]);
 
     // Publish event for notification-service to send the email via its template engine
     eventBus.publish('auth.password_reset_requested', {
@@ -504,14 +528,21 @@ async function forgotPassword({ email, ipAddress }) {
         resetUrl,
         expiresAt: expires_at.toISOString(),
         ipAddress,
+        brand:     linkBrand || user.signup_brand || null,
     }).catch(() => {});
 
-    // Direct SMTP fallback (runs if notification-service is unavailable)
-    sendMail({
+    // Designed email through the shared template (SES or SMTP). The one-line message below is only
+    // a last resort if rendering or sending the designed one throws.
+    sendPasswordResetEmail({
+        to: email, resetUrl, expiresMinutes: 60, ipAddress, requestedAt: new Date().toISOString(),
+        brandName: accountName(linkBrand || user.signup_brand),
+        fromName: senderName(linkBrand || user.signup_brand),
+    }).catch(() => sendMail({
         to:      email,
-        subject: 'Reset your Baalvion password',
+        fromName: senderName(linkBrand || user.signup_brand),
+        subject: `Reset your ${accountName(linkBrand || user.signup_brand)} password`,
         html:    `<p><a href="${resetUrl}">Reset your password</a>. Expires in 1 hour.</p>`,
-    }).catch(() => {});
+    }).catch(() => {}));
 
     await auditRepo.append({ userId: user.id, action: 'user.forgot_password', ipAddress });
 }
@@ -594,7 +625,8 @@ async function resendVerification({ email, ipAddress, brand }) {
 
     sendMail({
         to:      email,
-        subject: 'Verify your Baalvion account',
+        subject: `Verify your ${accountName(brand || user.signup_brand)} account`,
+        fromName: senderName(brand || user.signup_brand),
         html:    `<p><a href="${verifyUrl}">Verify your email</a>. Expires in 24 hours.</p>`,
     }).catch(() => {});
 
@@ -603,6 +635,7 @@ async function resendVerification({ email, ipAddress, brand }) {
         email:     user.email,
         verifyUrl,
         expiresAt: expires_at.toISOString(),
+        brand:     brand || user.signup_brand || null,
     }).catch(() => {});
 
     await auditRepo.append({ userId: user.id, action: 'user.verification_resent', ipAddress });

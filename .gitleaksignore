@@ -89,3 +89,7 @@ b6f9b5f95d9ec54848e6174860fe29b8b5b79e1c:Frontend/controlthemarket-main/LIVE_SER
 92c392f9f3bbaad014fca2c4490750ab6fc983c6:Frontend/Law-Elite-Network-main/src/data/articles/family-personal-extra2.ts:generic-api-key:178
 92c392f9f3bbaad014fca2c4490750ab6fc983c6:Frontend/Law-Elite-Network-main/src/data/articles/family-personal.ts:generic-api-key:144
 92c392f9f3bbaad014fca2c4490750ab6fc983c6:Frontend/Law-Elite-Network-main/src/data/articles/family-personal.ts:generic-api-key:216
+
+# Support desk integration test: SUPPORT_INBOUND_SECRET is a literal, self-describing
+# fixture ("test-inbound-secret-...") set only inside the test process. Read and verified.
+4bc5141b1b42c29a8c0a8361c72340143a230906:Backend/services/platform/admin-service/test/supportDesk.integration.test.js:generic-api-key:23

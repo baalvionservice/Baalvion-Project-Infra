@@ -30,7 +30,9 @@ const CMS_ROLE_LEVEL = {
     cms_viewer: 10,
 };
 
-const PLATFORM_BYPASS_ROLES = ['super_admin', 'owner', 'admin'];
+// Staff only. `owner` and `admin` are roles inside a customer's own organization — every
+// sign-up is `owner` of theirs — so they give no authority over the platform.
+const PLATFORM_BYPASS_ROLES = ['super_admin', 'platform_admin'];
 
 /**
  * Load the caller's CMS role for a specific website and attach to req.cmsRole.

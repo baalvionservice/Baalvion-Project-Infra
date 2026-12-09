@@ -1,0 +1,134 @@
+# Alert rule DEFINITIONS for the research product. Plain data only: nothing here is deployed, scheduled or connected to any paging tool.
+# Source of every value: GET /api/v1/media/staff/research/health (staff, permission research.read) read by
+#   Backend/services/ecosystem/brand-connector-service/scripts/research-health-probe.cjs  (the "probe_code" below is its finding code).
+# Thresholds are proposals and match the probe's defaults (override with the PROBE_* variables). "owner" is left as OWNER_INPUT on purpose:
+# the owner or platform lead names a person or rota for each, and the notification channel (email, chat, pager) in section "delivery".
+# Last reviewed against docs/research-platform/MONITORING_AND_RUNBOOK.md section 2 on 2026-12-02.
+
+delivery:
+  channel: OWNER_INPUT            # where a firing alert goes: email address, chat channel or pager service
+  critical_exit_code: 2           # probe exit codes: 0 ok, 1 warnings, 2 critical, 3 nothing to probe
+  run_every: 5m                   # the health page is cheap; 1m is fine for production
+  token: OWNER_INPUT              # a staff access token with research.read in the secret store; the probe reports monitoring_blind when it expires
+
+alerts:
+  - name: Site or service down
+    probe_code: site_down
+    severity: critical
+    condition: home page, pricing page, public plans API (through the site proxy) or service /health is unreachable or not HTTP 200
+    for: 2 consecutive runs
+    owner: OWNER_INPUT
+    first_action: Check the container, the database and the last deploy; roll back the last deploy if it started with it.
+
+  - name: Monitoring cannot read the health page
+    probe_code: monitoring_blind
+    severity: critical
+    condition: staff health page answers 401 or 403, or is unreachable (staff_health_down)
+    for: 1 run
+    owner: OWNER_INPUT
+    first_action: Renew the probe token. Until then no alert below is being evaluated.
+
+  - name: Payment webhook failing
+    probe_code: webhook_errors
+    severity: critical
+    condition: errors.last_15_min.webhook_server_errors > 0
+    for: 1 run
+    owner: OWNER_INPUT
+    first_action: Razorpay retries for about a day, so fix fast. Check the vault keys, the webhook secret and the service log.
+
+  - name: Server error rate high
+    probe_code: error_rate
+    severity: critical
+    condition: errors.last_15_min.server_error_rate > 0.02 with at least 50 requests
+    for: 1 run
+    owner: OWNER_INPUT
+    first_action: Read the service log for the first stack trace; roll back if it began with the last deploy. Counters are per process and reset on restart.
+
+  - name: Payments failing
+    probe_code: payments_failed
+    severity: warn
+    condition: payments_24h.by_status.failed >= 5
+    for: 1 run
+    owner: OWNER_INPUT
+    first_action: Look for a Razorpay incident or an expired-card batch.
+
+  - name: Subscriptions past due
+    probe_code: past_due
+    severity: warn
+    condition: payments_24h.past_due_subscriptions > 5
+    for: 1 run
+    owner: OWNER_INPUT
+    first_action: Same as payments failing; people keep access for billing_grace_days.
+
+  - name: Refresh job stalled
+    probe_code: channels_overdue / snapshot_stale
+    severity: warn
+    condition: jobs.auto_refresh_on is true and (channels_overdue > 0, or newest_snapshot_at older than 26 hours)
+    for: 2 hours
+    owner: OWNER_INPUT
+    first_action: Check the job lock (advisory lock 918273), the YouTube key and the quota.
+
+  - name: Scheduled refresh switched off
+    probe_code: auto_off
+    severity: warn
+    condition: RESEARCH_AUTO is off while PROBE_EXPECT_AUTO=true (staging soak, production)
+    for: 1 run
+    owner: OWNER_INPUT
+    first_action: Confirm it was not switched off on purpose; set RESEARCH_AUTO=true and restart.
+
+  - name: Connected channel sync stalled
+    probe_code: connections_overdue
+    severity: warn
+    condition: more than 10% of people.connected_channels have not synced in 48 hours
+    for: 1 run
+    owner: OWNER_INPUT
+    first_action: Revoked tokens look like this; read last_sync_note before assuming a bug.
+
+  - name: YouTube quota running out
+    probe_code: quota_high
+    severity: warn
+    condition: quota.used is at least 80% of quota.budget
+    for: 1 run
+    owner: OWNER_INPUT
+    first_action: Pause staff niche scans; consider the quota-increase request (see YOUTUBE_POLICY_AND_QUOTA.md if present).
+
+  - name: YouTube quota exhausted
+    probe_code: quota_exhausted / quota_public_exhausted
+    severity: warn
+    condition: quota.left is 0, or the public website share is used up
+    for: 1 run
+    owner: OWNER_INPUT
+    first_action: Fresh searches show saved answers only until the Pacific-time reset. Tell support.
+
+  - name: AI failing
+    probe_code: ai_failing
+    severity: warn
+    condition: last_24h.ai_failures / ai_calls > 20% with at least 5 calls
+    for: 1 run
+    owner: OWNER_INPUT
+    first_action: Check the Anthropic key and the provider status page.
+
+  - name: Integration not configured
+    probe_code: service_youtube / service_payments / service_ai / service_google_connect
+    severity: warn
+    condition: an integration listed in PROBE_EXPECT_SERVICES reports false in the health page
+    for: 1 run
+    owner: OWNER_INPUT
+    first_action: Missing key or vault entry. Compare the environment with .env.staging.example.
+
+  - name: Slow response
+    probe_code: slow
+    severity: warn
+    condition: a probed page takes longer than 3000 ms
+    for: 3 consecutive runs
+    owner: OWNER_INPUT
+    first_action: Check database load and the host's memory (see the production runbook section 1).
+
+# Not covered by the probe (need the platform's monitoring stack or the host; owner to decide the tool):
+not_covered_by_probe:
+  - Postgres disk above 80% and connections above 80% of max (largest table: media_research_snapshots)
+  - Host memory and swap (the production runbook records the 2026-09 incident)
+  - AI monthly cost above a budget the team sets (health page field ai_this_month.cost_usd; budget is OWNER_INPUT)
+  - Rate-limit spike (rate_limited above 20% of requests for 15 minutes; informational)
+  - TLS certificate expiry on the site and service hostnames
+  - Backups: last successful backup older than 24 hours

@@ -1,7 +1,7 @@
 import { Separator } from "@/components/ui/separator";
 
 export default function TermsOfUsePage() {
-  const lastUpdated = "October 26, 2023";
+  const lastUpdated = "October 4, 2026";
 
   return (
     <div className="bg-background text-foreground">
@@ -17,7 +17,7 @@ export default function TermsOfUsePage() {
 
         <div className="bg-card p-8 md:p-12 rounded-lg border shadow-sm text-left space-y-6">
           <p className="text-lg text-muted-foreground leading-relaxed">
-            These Terms of Use ("Terms") govern your access to and use of the Baalvion platform, including all associated software, APIs, documentation, and services (collectively, the "Platform"). These Terms constitute a legally binding agreement between you, the institution you represent ("Institution"), and Baalvion Industries Pvt. Ltd. ("Baalvion", "we", "us", "our").
+            These Terms of Use ("Terms") govern your access to and use of the Baalvion platform, including all associated software, APIs, documentation, and services (collectively, the "Platform"). These Terms constitute a legally binding agreement between you, the institution you represent ("Institution"), and Baalvion Industries Private Limited ("Baalvion", "we", "us", "our").
           </p>
           <p className="text-lg text-muted-foreground leading-relaxed">
             By accessing or using the Platform, you confirm that you are an authorized representative of your Institution with the authority to bind the Institution to these Terms, and you agree on behalf of your Institution to be bound by these Terms.
@@ -63,7 +63,7 @@ export default function TermsOfUsePage() {
             
             <h2 className="text-2xl font-medium text-foreground tracking-tight border-b pb-2 pt-4">6. Governing Law and Dispute Resolution</h2>
             <p className="text-muted-foreground leading-relaxed">
-              These Terms shall be governed by and construed in accordance with the laws of the Republic of India, without regard to its conflict of law principles. Any dispute arising from these Terms shall be subject to the exclusive jurisdiction of the courts in New Delhi, India.
+              These Terms shall be governed by and construed in accordance with the laws of the Republic of India, without regard to its conflict of law principles. Any dispute arising from these Terms shall be subject to the exclusive jurisdiction of the courts at Virar, Maharashtra, India, where Baalvion has its operating office.
             </p>
 
             <h2 className="text-2xl font-medium text-foreground tracking-tight border-b pb-2 pt-4">7. Modifications to Terms</h2>

@@ -23,7 +23,7 @@ export const metadata: Metadata = pageMetadata({
   title: TITLE,
   description: DESCRIPTION,
   path: '/trust',
-  keywords: ['trust center', 'platform security', 'audit trail', 'compliance', 'data encryption', 'row level security'],
+  keywords: ['Baalvion Trade security', 'trust center', 'audit trail', 'data encryption', 'export data security'],
 });
 
 // Reads the DB + a cross-service call directly — forced dynamic so build
@@ -89,12 +89,7 @@ export default async function TrustCenterPage() {
         <div className="mx-auto max-w-5xl px-6 py-14 grid gap-6 md:grid-cols-2">
           <Section icon={Globe2} title="Platform Integrity">
             <StatRow label="Platform Status" value={pulse.dbHealthy ? 'Operational' : 'Degraded'} tone={pulse.dbHealthy ? 'good' : 'warn'} />
-            <StatRow
-              label="Ledger Integrity"
-              value={pulse.ledgerBalanced ? 'All Books Balanced' : 'Under Review'}
-              tone={pulse.ledgerBalanced ? 'good' : 'warn'}
-            />
-            <StatRow label="Escrows On Platform" value={pulse.escrowCount.toLocaleString()} />
+            <StatRow label="Database Backups" value="Nightly, restore-tested" tone="good" />
           </Section>
 
           <Section icon={FileCheck2} title="Audit &amp; Accountability">
@@ -144,7 +139,6 @@ export default async function TrustCenterPage() {
               </ul>
             </div>
             <StatRow label="Trade Document Encryption" value="AES-256-GCM" tone="good" />
-            <StatRow label="Tenant Data Isolation" value="PostgreSQL RLS, enforced in CI" tone="good" />
           </Section>
         </div>
       </section>

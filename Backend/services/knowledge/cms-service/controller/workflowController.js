@@ -8,7 +8,7 @@ const { sendSuccess, sendPaginated } = require('../utils/response');
 const CMS_ROLE_LEVEL = { cms_admin: 100, cms_editor: 80, cms_publisher: 70, cms_reviewer: 60, cms_seo_manager: 50, cms_author: 40, cms_contributor: 20, cms_viewer: 10 };
 
 function getUserLevel(req) {
-    if (['super_admin', 'owner', 'admin'].includes(req.user?.role)) return 100;
+    if (['super_admin', 'platform_admin'].includes(req.user?.role)) return 100;
     return CMS_ROLE_LEVEL[req.cmsRole] || 0;
 }
 
@@ -21,12 +21,12 @@ const getWorkflow = async (req, res, next) => {
 
 const transition = async (req, res, next) => {
     try {
-        const { action, notes, scheduledAt } = req.validated;
+        const { action, notes, scheduledAt, publishedAt } = req.validated;
         const userLevel = getUserLevel(req);
 
         const result = await workflowService.transition(
             req.params.websiteId, req.params.contentId,
-            req.user.id, userLevel, action, notes, scheduledAt
+            req.user.id, userLevel, action, notes, scheduledAt, publishedAt
         );
 
         if (action === 'schedule') {

@@ -92,7 +92,20 @@ function decodeEmailFromRequest(req) {
     }
 }
 
+// Only call after authMiddleware has verified the token. Returns the email when the account has
+// confirmed it, otherwise null.
+function decodeVerifiedEmailFromRequest(req) {
+    try {
+        const tok = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+        const claims = jwt.decode(tok) || {};
+        return claims.email_verified === true && claims.email ? String(claims.email).toLowerCase() : null;
+    } catch {
+        return null;
+    }
+}
+
 module.exports = {
+    decodeVerifiedEmailFromRequest,
     authMiddleware,
     optionalAuthMiddleware,
     requireCommunityRole,

@@ -374,6 +374,29 @@ const CONTENT = {
     ], hlH: 'Not seeing results yet?', hlP: 'Most members who stall haven\'t tried the inner circle strategies yet.', hlBtn: 'Request inner circle access' },
     reengagement: { h1: 'The signal\'s been quiet on your end.', p: 'Here\'s what\'s new since you were last active.', stats: [{ num: '18', lbl: 'New playbooks' }, { num: '9', lbl: 'Trending plays' }, { num: '1', lbl: 'Reason to come back' }], offerH: 'What\'s trending right now', offerP: 'The plays getting the most traction across the network this week.', offerBtn: 'See what\'s trending' },
   },
+
+  rankdesk: {
+    steps: [
+      { h: 'Add your website', p: 'Enter its address and confirm it is yours with a DNS record.' },
+      { h: 'Run the first audit', p: 'You get a list of problems, worst first, each with a fix.' },
+      { h: 'Fix and check again', p: 'The next audit closes what you fixed.' },
+    ],
+    resources: [
+      { icon: '🔎', h: 'Free check', p: 'Any single page' },
+      { icon: '📋', h: 'Issues', p: 'One shared list' },
+      { icon: '👥', h: 'Team', p: 'Invite colleagues' },
+      { icon: '🛟', h: 'Support', p: 'Ask from any page' },
+    ],
+    welcome: { eyebrow: 'Welcome', h1: 'Your RankDesk account is ready.', p: ['Start by adding your website. Audits begin once you have confirmed it is yours.'], ctaText: 'Add your website', ctaHref: '/' },
+    day1: { tipLabel: 'Tip', tip: 'Start with the problems marked critical and high.', h1: 'Run your first audit.', p: 'It takes a few minutes and gives you the whole list.', ctaSecTitle: 'Add your website', ctaSecP: 'Enter its address and confirm it is yours.', ctaText: 'Open RankDesk' },
+    day3: { tipLabel: 'Tip', tip: 'Give each issue an owner so it does not wait.', h1: 'Share the work.', p: 'Invite the people who look after your website.', ctaSecTitle: 'Invite your team', ctaSecP: 'Each person gets the access you choose.', ctaText: 'Invite someone' },
+    day7: { tipLabel: 'Tip', tip: 'A repeat audit shows which fixes worked.', h1: 'See what changed.', p: 'Run another audit and compare the lists.', ctaSecTitle: 'Run an audit', ctaSecP: 'Fixed issues close by themselves.', ctaText: 'Open RankDesk' },
+    newsletter: { h1: 'RankDesk updates', p: 'What is new in the product.', fromEmail: 'no-reply@baalvion.com', articles: [], hlH: 'Not run an audit lately?', hlP: 'Websites change. A fresh audit shows what needs attention.', hlBtn: 'Open RankDesk' },
+    reengagement: { h1: 'Your website may have changed.', p: 'A new audit shows where it stands today.', stats: [], offerH: 'Check again', offerP: 'See what is fixed and what is new.', offerBtn: 'Open RankDesk' },
+  },
+
+  // Copy for `community` lives in premium/ritual.js; this entry only lets resolveBrand() find the brand.
+  community: { steps: [], resources: [] },
 };
 
 module.exports = { CONTENT };
