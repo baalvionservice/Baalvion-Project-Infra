@@ -21,7 +21,8 @@ export default defineConfig({
     hookTimeout: 120000,
     teardownTimeout: 30000,
     env: {
-      DATABASE_URL: 'postgresql://gti:gti@127.0.0.1:55433/gti_orch_test?schema=public',
+      // Port must match src/server/test/global-setup.ts (GTI_TEST_PG_PORT overrides both).
+      DATABASE_URL: `postgresql://gti:gti@127.0.0.1:${Number(process.env.GTI_TEST_PG_PORT) || 55433}/gti_orch_test?schema=public`,
       GATEWAY_SIGNING_SECRET: 'test_gateway_signing_secret_min_32_chars_long',
     },
   },

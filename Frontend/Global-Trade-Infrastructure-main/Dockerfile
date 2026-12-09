@@ -2,23 +2,22 @@
 # (pnpm + Turborepo monorepo, Prisma).
 #
 # GTI is a pnpm workspace member (no package-lock.json) depending on @baalvion/auth-sdk
-# (workspace:*) plus Prisma. Its nested pnpm-workspace.yaml (apps/services/packages) is
-# governed by the ROOT workspace when built from the repo root, so a repo-root `turbo prune`
-# is the correct build path. NEXT_PUBLIC_* are inlined at BUILD time — pass as --build-arg.
+# (workspace:*) plus Prisma. It belongs to the ROOT workspace (it has no workspace file of
+# its own), so a repo-root `turbo prune` is the correct build path. NEXT_PUBLIC_* are inlined at BUILD time — pass as --build-arg.
 #
 # Build context = REPO ROOT:
 #   docker build -f Frontend/Global-Trade-Infrastructure-main/Dockerfile -t gti-web \
 #     --build-arg NEXT_PUBLIC_API_BASE_URL=https://api.baalvion.com/api/v1/commerce/trade/v1 \
 #     --build-arg NEXT_PUBLIC_APP_URL=https://trade.baalvion.com \
 #     .
-FROM node:20-alpine AS base
-RUN apk add --no-cache libc6-compat openssl && corepack enable
+FROM node:26.13-alpine AS base
+RUN apk add --no-cache libc6-compat openssl && npm install -g corepack && corepack enable
 WORKDIR /app
 
 # 1) Prune the monorepo to just this app + its workspace deps.
 FROM base AS pruner
 COPY . .
-RUN pnpm dlx turbo@2.9.14 prune baalvion-eternal-absolute-singularity --docker
+RUN pnpm dlx turbo@2.10.4 prune baalvion-eternal-absolute-singularity --docker
 
 # 2) Install pruned deps. --ignore-scripts skips GTI's `postinstall: prisma generate`,
 #    which would fail here (the prisma schema lives in out/full, not out/json). Prisma is
@@ -34,11 +33,19 @@ RUN pnpm install --no-frozen-lockfile --ignore-scripts
 ARG NEXT_PUBLIC_API_BASE_URL
 ARG NEXT_PUBLIC_APP_URL
 ARG NEXT_PUBLIC_TELEMETRY_INGEST
+# next.config resolves rewrites() at BUILD time and writes the destinations into
+# routes-manifest.json, so the gateway target is a build input, not a runtime one — setting it
+# on the running container does nothing. Unset, the production branch falls back to
+# auth.baalvion.com, which serves /auth-bff/* and not /auth/*, and every /trade-bff/* request
+# 404s. Pass --build-arg GATEWAY_PROXY_TARGET=http://app-identity:3026 on the box.
+ARG GATEWAY_PROXY_TARGET
+ENV GATEWAY_PROXY_TARGET=$GATEWAY_PROXY_TARGET
 ENV NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production
 COPY --from=pruner /app/out/full/ ./
 # Shared tsconfig chain is not part of the pruned output → copy it for the TS build.
 COPY tsconfig.base.json ./tsconfig.base.json
-RUN pnpm dlx turbo@2.9.14 run build --filter=baalvion-eternal-absolute-singularity
+COPY Backend/tsconfig.base.json ./Backend/tsconfig.base.json
+RUN pnpm dlx turbo@2.10.4 run build --filter=baalvion-eternal-absolute-singularity
 
 # 4) Minimal runner (Next standalone server). Prisma query engine (linux-musl) matches the
 #    alpine builder/runner pair; the generated client is traced into the standalone bundle.
@@ -49,6 +56,17 @@ WORKDIR /app
 COPY --from=installer --chown=nextjs:nodejs /app/Frontend/Global-Trade-Infrastructure-main/.next/standalone ./
 COPY --from=installer --chown=nextjs:nodejs /app/Frontend/Global-Trade-Infrastructure-main/.next/static ./Frontend/Global-Trade-Infrastructure-main/.next/static
 COPY --from=installer --chown=nextjs:nodejs /app/Frontend/Global-Trade-Infrastructure-main/public ./Frontend/Global-Trade-Infrastructure-main/public
+# Reference-data loader and a read-only status check, run by hand with `docker exec`:
+#   node Frontend/Global-Trade-Infrastructure-main/scripts/gckb-status.cjs
+#   SEED_SKIP_POLICIES=1 node Frontend/Global-Trade-Infrastructure-main/scripts/seed-countries.cjs
+#   node Frontend/Global-Trade-Infrastructure-main/scripts/seed-restricted-goods.cjs
+#   node Frontend/Global-Trade-Infrastructure-main/scripts/seed-rules.cjs
+COPY --from=installer --chown=nextjs:nodejs /app/Frontend/Global-Trade-Infrastructure-main/scripts/seed-countries.cjs ./Frontend/Global-Trade-Infrastructure-main/scripts/seed-countries.cjs
+COPY --from=installer --chown=nextjs:nodejs /app/Frontend/Global-Trade-Infrastructure-main/scripts/gckb-status.cjs ./Frontend/Global-Trade-Infrastructure-main/scripts/gckb-status.cjs
+COPY --from=installer --chown=nextjs:nodejs /app/Frontend/Global-Trade-Infrastructure-main/src/server/gckb/seed-data.json ./Frontend/Global-Trade-Infrastructure-main/src/server/gckb/seed-data.json
+COPY --from=installer --chown=nextjs:nodejs /app/Frontend/Global-Trade-Infrastructure-main/scripts/seed-restricted-goods.cjs ./Frontend/Global-Trade-Infrastructure-main/scripts/seed-restricted-goods.cjs
+COPY --from=installer --chown=nextjs:nodejs /app/Frontend/Global-Trade-Infrastructure-main/src/server/rules/restricted-goods.json ./Frontend/Global-Trade-Infrastructure-main/src/server/rules/restricted-goods.json
+COPY --from=installer --chown=nextjs:nodejs /app/Frontend/Global-Trade-Infrastructure-main/scripts/seed-rules.cjs ./Frontend/Global-Trade-Infrastructure-main/scripts/seed-rules.cjs
 # Prisma schema + migrations for any runtime `prisma migrate deploy` sidecar.
 COPY --from=installer --chown=nextjs:nodejs /app/Frontend/Global-Trade-Infrastructure-main/prisma ./Frontend/Global-Trade-Infrastructure-main/prisma
 USER nextjs

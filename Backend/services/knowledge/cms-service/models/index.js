@@ -37,6 +37,8 @@ db.CmsWorkflow        = require('./cmsWorkflow')(sequelize, DataTypes);
 db.CmsApprovalLog     = require('./cmsApprovalLog')(sequelize, DataTypes);
 db.CmsWebsiteMember   = require('./cmsWebsiteMember')(sequelize, DataTypes);
 db.CmsWebsiteIntegration = require('./cmsWebsiteIntegration')(sequelize, DataTypes);
+db.CmsInvitation      = require('./cmsInvitation')(sequelize, DataTypes);
+db.CmsAccessRequest   = require('./cmsAccessRequest')(sequelize, DataTypes);
 db.CmsMediaReference  = require('./cmsMediaReference')(sequelize, DataTypes);
 db.CmsContentEntityMention = require('./cmsContentEntityMention')(sequelize, DataTypes);
 db.CmsContentComment  = require('./cmsContentComment')(sequelize, DataTypes);
@@ -45,7 +47,19 @@ db.CmsContentPoll     = require('./cmsContentPoll')(sequelize, DataTypes);
 db.CmsPollVote        = require('./cmsPollVote')(sequelize, DataTypes);
 db.CmsSeoRedirect     = require('./cmsSeoRedirect')(sequelize, DataTypes);
 db.CmsAuthor          = require('./cmsAuthor')(sequelize, DataTypes);
+db.CmsAuthorMessage   = require('./cmsAuthorMessage')(sequelize, DataTypes);
 db.MarketAsset        = require('./marketAsset')(sequelize, DataTypes);
+
+// ── Editorial pipeline (schema `cms`) ─────────────────────────────────────────
+// wire signal → scored candidate → corroborated brief → drafted article → machine
+// gates → human vetting desk → cms_contents. Drafts live outside cms_contents on
+// purpose: an ungated, unreviewed draft must be unreachable from public delivery.
+db.CmsEditorialCharter = require('./cmsEditorialCharter')(sequelize, DataTypes);
+db.CmsPublicationPolicy = require('./cmsPublicationPolicy')(sequelize, DataTypes);
+db.CmsStorySignal      = require('./cmsStorySignal')(sequelize, DataTypes);
+db.CmsStoryBrief       = require('./cmsStoryBrief')(sequelize, DataTypes);
+db.CmsArticleDraft     = require('./cmsArticleDraft')(sequelize, DataTypes);
+db.CmsArticleArt       = require('./cmsArticleArt')(sequelize, DataTypes);
 
 // ── Unified Analytics Platform (schema `analytics`) ───────────────────────────
 // Standalone event spine — no Sequelize associations to the `cms` tables (they
@@ -69,6 +83,18 @@ db.CmsWebsite.hasMany(db.CmsContent,       { foreignKey: 'websiteId', as: 'conte
 db.CmsWebsite.hasMany(db.CmsWebsiteMember, { foreignKey: 'websiteId', as: 'members' });
 db.CmsWebsite.hasMany(db.CmsSeoRedirect,   { foreignKey: 'websiteId', as: 'redirects' });
 db.CmsWebsite.hasMany(db.CmsAuthor,        { foreignKey: 'websiteId', as: 'authors' });
+db.CmsWebsite.hasMany(db.CmsAuthorMessage, { foreignKey: 'websiteId', as: 'authorMessages' });
+db.CmsWebsite.hasOne(db.CmsEditorialCharter, { foreignKey: 'websiteId', as: 'charter' });
+db.CmsWebsite.hasOne(db.CmsPublicationPolicy, { foreignKey: 'websiteId', as: 'publicationPolicy' });
+db.CmsWebsite.hasMany(db.CmsStorySignal,     { foreignKey: 'websiteId', as: 'storySignals' });
+db.CmsWebsite.hasMany(db.CmsStoryBrief,      { foreignKey: 'websiteId', as: 'storyBriefs' });
+db.CmsWebsite.hasMany(db.CmsArticleDraft,    { foreignKey: 'websiteId', as: 'articleDrafts' });
+
+db.CmsEditorialCharter.belongsTo(db.CmsWebsite, { foreignKey: 'websiteId', as: 'website' });
+db.CmsStoryBrief.hasMany(db.CmsArticleDraft,    { foreignKey: 'briefId', as: 'drafts' });
+db.CmsArticleDraft.belongsTo(db.CmsStoryBrief,  { foreignKey: 'briefId', as: 'brief' });
+db.CmsArticleDraft.hasMany(db.CmsArticleArt,    { foreignKey: 'draftId', as: 'art' });
+db.CmsArticleArt.belongsTo(db.CmsArticleDraft,  { foreignKey: 'draftId', as: 'draft' });
 
 db.CmsAuthor.belongsTo(db.CmsWebsite,   { foreignKey: 'websiteId', as: 'website' });
 db.CmsCategory.belongsTo(db.CmsWebsite, { foreignKey: 'websiteId', as: 'website' });
@@ -104,6 +130,10 @@ db.CmsContentRevision.belongsTo(db.CmsContent, { foreignKey: 'contentId', as: 'c
 
 // Website Members
 db.CmsWebsiteMember.belongsTo(db.CmsWebsite, { foreignKey: 'websiteId', as: 'website' });
+
+// Invitations
+db.CmsInvitation.belongsTo(db.CmsWebsite, { foreignKey: 'websiteId', as: 'website' });
+db.CmsAccessRequest.belongsTo(db.CmsWebsite, { foreignKey: 'websiteId', as: 'website' });
 
 // Convenience exports for services
 db.Op = Sequelize.Op;

@@ -9,7 +9,7 @@
 
 <p>
   <img alt="Next.js 15" src="https://img.shields.io/badge/Next.js%2015-000000?style=for-the-badge&logo=nextdotjs&logoColor=white">
-  <img alt="React 18" src="https://img.shields.io/badge/React%2018-20232A?style=for-the-badge&logo=react&logoColor=61DAFB">
+  <img alt="React 19" src="https://img.shields.io/badge/React%2019-20232A?style=for-the-badge&logo=react&logoColor=61DAFB">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
   <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white">
   <img alt="TanStack Query" src="https://img.shields.io/badge/TanStack%20Query-FF4154?style=for-the-badge&logo=reactquery&logoColor=white">
@@ -129,9 +129,9 @@ access is ever granted** — real access comes from a backend session after revi
 
 | Layer | Choice | Version |
 |-------|--------|---------|
-| Framework | [Next.js](https://nextjs.org) (App Router, RSC) | `15.0.3` |
-| Language | TypeScript | `5.6.3` |
-| UI runtime | React / React DOM | `18.3.1` |
+| Framework | [Next.js](https://nextjs.org) (App Router, RSC) | `15.5.29` |
+| Language | TypeScript | `^5.9.3` |
+| UI runtime | React / React DOM | `^19.2.1` |
 | Styling | Tailwind CSS + `tailwindcss-animate` | `^3.4.19` (config) / `@tailwindcss/postcss` `4.0.0` |
 | Component primitives | ShadCN UI on Radix UI (`@radix-ui/react-*`) | accordion/dialog/select/tabs/etc. |
 | Class utilities | `clsx`, `tailwind-merge`, `class-variance-authority` | `^2.1.1` / `^2.5.4` / `^0.7.1` |
@@ -149,7 +149,7 @@ access is ever granted** — real access comes from a backend session after revi
 | Eventing (server-only) | `kafkajs` | `^2.2.4` |
 | Auth SDK (workspace) | `@baalvion/auth-sdk` | `workspace:*` |
 | Backend-as-a-service | `firebase` | `^11.0.1` |
-| Tests | Vitest (unit), Playwright (security E2E) | `^2.1.9` |
+| Tests | Vitest (unit), Playwright (security E2E) | `^4.1.8` |
 | Local DB (dev) | `embedded-postgres` | `17.10.0-beta.17` |
 
 ## Project Structure
@@ -287,7 +287,7 @@ load from Google Fonts (preconnected in the root layout).
 ### Install & run
 
 ```bash
-pnpm install            # from the monorepo root (preferred)
+pnpm install            # always from the monorepo root
 pnpm run dev            # this app on http://localhost:9003
 
 # build & serve production
@@ -298,7 +298,9 @@ pnpm run start
 pnpm run prisma:generate
 pnpm run prisma:migrate     # node scripts/migrate-init.cjs
 pnpm run prisma:studio
-pnpm run db:backfill        # node scripts/run-backfill.cjs
+pnpm run seed:countries     # country knowledge base (SEED_SKIP_POLICIES=1 until rates are verified)
+pnpm run seed:restricted-goods
+pnpm run seed:rules
 
 # tests
 pnpm run test               # vitest run

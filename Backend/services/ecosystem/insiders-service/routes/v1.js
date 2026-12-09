@@ -23,6 +23,27 @@ router.get('/public/founders', pub.listFounders);
 router.get('/public/founders/:id', pub.getFounder);
 router.get('/public/investors', pub.listInvestors);
 router.get('/public/investors/:id', pub.getInvestor);
+router.get('/public/companies', pub.listCompanies);
+router.get('/public/companies/:id', pub.getCompany);
+router.get('/public/people', pub.searchPeople);
+router.get('/public/people/:slug', pub.getPerson);
+router.get('/public/articles', pub.listArticles);
+router.get('/public/articles/:slug', pub.getArticle);
+router.get('/public/places', pub.listPlaces);
+const claims = require('../controller/claimController');
+router.post('/public/claims', claims.createClaim);
+router.get('/claims', authMiddleware, requireRole('admin'), claims.listClaims);
+router.patch('/claims/:id', authMiddleware, requireRole('admin'), claims.reviewClaim);
+const help = require('../controller/helpRequestController');
+router.post('/public/help-requests', help.createHelpRequest);
+router.get('/help-requests', authMiddleware, requireRole('admin'), help.listHelpRequests);
+router.patch('/help-requests/:id', authMiddleware, requireRole('admin'), help.updateHelpRequest);
+router.post('/public/help-uploads', help.uploadHelpFile);
+router.get('/public/help-files/:fileId', help.downloadHelpFile);   // signed, short-lived links only
+router.get('/help-requests/:id/files/:fileId/link', authMiddleware, requireRole('admin'), help.linkHelpFile);
+router.get('/public/render', require('../controller/renderController').render);
+router.get('/public/sitemap.xml', pub.sitemapIndex);
+router.get('/public/sitemap-:section.xml', pub.sitemapSection);
 
 // Generic data layer (replaces PostgREST). Auth is optional at the edge; the
 // engine enforces per-table authorization that replaces RLS.

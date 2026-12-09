@@ -3,6 +3,14 @@ const { AppError } = require('../utils/errors');
 const logger       = require('../utils/logger');
 
 function errorHandler(err, req, res, _next) {
+    // Malformed or oversized request bodies are the caller's mistake, not a server fault, and the
+    // parser's error carries the raw body: answer 4xx and log nothing.
+    if (err && typeof err.type === 'string' && err.status >= 400 && err.status < 500) {
+        return res.status(err.status).json({
+            success: false,
+            error: { code: err.status === 413 ? 'PAYLOAD_TOO_LARGE' : 'INVALID_BODY', message: err.status === 413 ? 'Request body is too large' : 'Request body could not be read', requestId: req.requestId },
+        });
+    }
     if (!(err instanceof AppError)) {
         logger.error({ err, requestId: req.requestId }, 'Unhandled error');
         return res.status(500).json({

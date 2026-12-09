@@ -3,7 +3,7 @@ const { z } = require('zod');
 const webhookService = require('../services/webhookService');
 const { sendSuccess } = require('../utils/response');
 const { AppError } = require('../utils/errors');
-const { orgScope } = require('../middleware/guards');
+const { orgScope, isPlatform } = require('../middleware/guards');
 
 function parse(schema, body) {
     const r = schema.safeParse(body);
@@ -21,7 +21,7 @@ const epSchema = z.object({
 
 exports.create = async (req, res) => {
     const b = parse(epSchema, req.body || {});
-    sendSuccess(req, res, await webhookService.createEndpoint({ ...b, orgId: b.orgId ?? orgScope(req) ?? req.auth?.orgId, actorId: req.auth?.userId }), 201);
+    sendSuccess(req, res, await webhookService.createEndpoint({ ...b, orgId: isPlatform(req) ? (b.orgId ?? req.auth?.orgId) : orgScope(req), actorId: req.auth?.userId }), 201);
 };
 exports.list       = async (req, res) => sendSuccess(req, res, await webhookService.listEndpoints(orgScope(req), req.query));
 exports.get        = async (req, res) => sendSuccess(req, res, (await webhookService.getEndpoint(req.params.id, orgScope(req))).toJSON());

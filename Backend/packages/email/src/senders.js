@@ -16,14 +16,15 @@ const CATEGORIES = ['auth', 'notifications', 'security', 'support', 'billing', '
 /**
  * @param {import('./config').EmailConfig} config
  * @param {EmailCategory} category
+ * @param {string} [fromName] display name for this one message; the configured name is used when absent
  * @returns {{ address: string, from: string }} the bare address and a display-name From header
  */
-function resolveSender(config, category) {
+function resolveSender(config, category, fromName) {
     const address = config.senders[category];
     if (!address) {
         throw new Error(`Unknown email category "${category}" — no sender configured`);
     }
-    return { address, from: formatFrom(config.fromName, address) };
+    return { address, from: formatFrom(fromName || config.fromName, address) };
 }
 
 /**

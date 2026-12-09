@@ -12,7 +12,11 @@ const internalAuth = require('../middleware/internalAuth');
 // ---------------------------------------------------------------------------
 const rateLimit = require('express-rate-limit');
 
-// POST /auth/login — 10 attempts per 15 minutes per IP
+// POST /auth/login — 10 FAILED attempts per 15 minutes per IP.
+// Successes are skipped: brute force is made of failures, so counting successful logins
+// only punishes legitimate users (several devices, tabs, or a re-login after logout) with
+// a 15-minute lockout whose message reads like a credentials problem. This matches the
+// Redis brute-force layer, which already clears its counters on a successful login.
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 10,
@@ -20,6 +24,7 @@ const loginLimiter = rateLimit({
     legacyHeaders: false,
     message: { success: false, error: { code: 'RATE_LIMITED', message: 'Too many login attempts. Please try again in 15 minutes.' } },
     skipFailedRequests: false,
+    skipSuccessfulRequests: true,
 });
 
 // POST /auth/token (client_credentials) — 30 attempts per 15 minutes per IP. Higher than
@@ -44,12 +49,25 @@ const acceptInviteLimiter = rateLimit({
     skipFailedRequests: false,
 });
 
+// POST /auth/resend-verification — 5 per hour per IP, so it cannot be used to flood someone's inbox.
+const resendVerificationLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    max: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, error: { code: 'RATE_LIMITED', message: 'Too many requests. Please try again in an hour.' } },
+    skipFailedRequests: false,
+});
+
 const router = express.Router();
 
 // Social login (Google / Facebook) — public; the browser is redirected to the provider
 // and back. See controller/oauthController.js + service/oauthLogin.js.
+router.get('/oauth-providers',           oauthCtrl.providers);
 router.get('/oauth/:provider/start',    oauthCtrl.start);
 router.get('/oauth/:provider/callback', oauthCtrl.callback);
+// Sign in with Apple returns by POST (response_mode=form_post). No CSRF header is possible there: the state nonce + tx cookie protect it.
+router.post('/oauth/:provider/callback', oauthCtrl.callback);
 
 router.post('/register',       registerLimiter,     ctrl.register);
 router.post('/login',          loginLimiter,        ctrl.login);
@@ -68,6 +86,8 @@ router.post('/forgot-password', forgotPwLimiter,    ctrl.forgotPassword);
 router.post('/reset-password',                      ctrl.resetPassword);
 router.get('/verify-email',    verifyEmailLimiter,  ctrl.verifyEmail);
 router.post('/verify-email',   verifyEmailLimiter,  ctrl.verifyEmail);
+// Sends a new verification link. The answer never says whether the address has an account.
+router.post('/resend-verification', resendVerificationLimiter, ctrl.resendVerification);
 router.post('/verify-token',   verifyTokenLimiter,  ctrl.verifyToken);
 
 // Internal S2S (dual-issue window): an island service mints a canonical token for a user it has

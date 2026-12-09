@@ -68,6 +68,15 @@ public interface PaymentGateway {
   GatewayChargeResponse fetchStatus(String providerRef, ProviderConfig config);
 
   /**
+   * Take the money for an order the buyer has already approved at the provider, and return what
+   * the provider itself reported as an authenticated event (amount and currency included). Only
+   * providers that send the buyer away and back (PayPal) implement this.
+   */
+  default WebhookResult settle(String providerRef, ProviderConfig config) {
+    throw new UnsupportedOperationException("This provider confirms payments by webhook only");
+  }
+
+  /**
    * Verify the provider's webhook signature over the RAW request body, then parse it.
    *
    * <p>Implementations MUST verify the signature with constant-time comparison

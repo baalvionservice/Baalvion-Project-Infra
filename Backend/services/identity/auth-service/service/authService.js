@@ -3,13 +3,14 @@ const { v4: uuidv4 } = require('uuid');
 const mfaService    = require('./mfaService');
 const sessionEnrichment = require('./sessionEnrichmentService');
 
-const { userRepo, orgRepo, sessionRepo, rtRepo, inviteRepo, auditRepo } = require('../repositories');
+const { userRepo, orgRepo, sessionRepo, rtRepo, inviteRepo, auditRepo, bizGrantRepo } = require('../repositories');
 const password   = require('../utils/password');
 const jwt        = require('../utils/jwtRsa');
 const redis      = require('../config/redis');
 const eventBus   = require('../utils/eventBus');
 const { generateToken, hashToken } = require('../utils/crypto');
-const { sendMail }  = require('../utils/mailer');
+const { sendMail, sendPasswordResetEmail }  = require('../utils/mailer');
+const logger        = require('../utils/logger');
 const { computeInitials } = require('../utils/initials');
 const { AppError }  = require('../utils/errors');
 const config        = require('../config/appConfig');
@@ -20,6 +21,9 @@ const { assertNoRoleConfusion, isPlatformRole } = require('@baalvion/auth-node')
 // ── Rate-limit thresholds ──────────────────────────────────────────────────────
 const MAX_IP_ATTEMPTS    = config.security.ipRateLimit    || 20;
 const MAX_EMAIL_ATTEMPTS = config.security.emailRateLimit || 10;
+
+// Sites that want their own name in account emails. Everyone else keeps the group name.
+const { accountName, senderName } = require('../utils/accountName');
 
 // ── Session enrichment (Phase 2) ────────────────────────────────────────────────
 // Annotate a freshly-created session with geo/device/risk. analyseLoginEvent is itself
@@ -63,6 +67,9 @@ function presentUser(user, extras = {}) {
 // Role → permission grants embedded in the access token. Hierarchical roles still
 // drive most checks, but populating permissions[] makes fine-grained
 // requirePermission() gates meaningful (the claim used to ship empty).
+// Accounts that run the platform. They get the long refresh lifetime (see issueTokenPair).
+const ADMIN_ROLES = new Set(['super_admin', 'platform_admin']);
+
 const ROLE_PERMISSIONS = {
     super_admin: ['users:read', 'users:write', 'users:delete', 'orgs:read', 'orgs:write', 'billing:manage',
                   'staff:read', 'staff:write', 'staff:manage', 'cms:read', 'cms:write', 'cms:manage',
@@ -111,19 +118,48 @@ async function resolveTokenPayload(user, orgId) {
     const platformRole = isPlatformRole(user.platform_role) ? user.platform_role : null;
     const roles = platformRole ? [platformRole, role] : [role];
 
-    // Permissions = role grants ∪ any explicit per-service grants on the membership.
+    // Per-business grants (trade, jobs, ir, …). Carried IN THE TOKEN so a grant issued once
+    // in the admin console is honoured by every app through the RS256 verification it already
+    // does — no per-app membership table, and revoking centrally revokes everywhere on the
+    // next token. Expired and revoked grants are filtered out in SQL, so a lapsed grant can
+    // never be minted into a token.
+    //
+    // Two shapes, deliberately:
+    //   permissions[] gains `biz:<business>` — so existing requirePermission guards and
+    //     auth-node's wildcard matching ("biz:*") work with no new API.
+    //   businesses{}  maps business → role — so an app that needs the SPECIFIC role inside
+    //     its own vocabulary ('recruiter', 'ops') can read it without parsing strings.
+    let businessGrants = [];
+    try {
+        businessGrants = await bizGrantRepo.listLiveForUser(user.id);
+    } catch (err) {
+        // Fail CLOSED on grants: a database hiccup must narrow access, never widen it. The
+        // user still gets a valid token for their org role; they just reach no businesses.
+        logger.warn({ err: err.message, userId: user.id }, 'business grants unavailable — issuing token without them');
+    }
+    const businesses = Object.fromEntries(businessGrants.map((g) => [g.business, g.role]));
+
+    // Permissions = role grants ∪ any explicit per-service grants on the membership
+    //             ∪ one `biz:<business>` entry per live business grant.
     const permissions = Array.from(new Set([
         ...(ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS.member),
         ...Object.keys(serviceRoles),
+        ...businessGrants.map((g) => `biz:${g.business}`),
     ]));
 
-    return { userId: user.id, email: user.email, orgId, orgType, role, roles, permissions, serviceRoles };
+    // Email verification, as a stable boolean derived from the timestamp of record.
+    // A boolean rather than the timestamp itself: downstream services need to know WHETHER
+    // an address is confirmed, never when, and a date in a token is one more thing to leak.
+    // It adds no new personal information — `email` is already a claim.
+    const emailVerified = Boolean(user.email_verified_at);
+
+    return { userId: user.id, email: user.email, orgId, orgType, role, roles, permissions, serviceRoles, businesses, emailVerified };
 }
 
 // ── Token issuance ─────────────────────────────────────────────────────────────
 
 async function issueTokenPair(user, orgId, sessionId, familyId) {
-    const { userId, email, role, roles, permissions, orgType } = await resolveTokenPayload(user, orgId);
+    const { userId, email, role, roles, permissions, orgType, businesses, emailVerified } = await resolveTokenPayload(user, orgId);
 
     const accessToken  = jwt.signAccessToken({
         sub:         userId,
@@ -134,21 +170,36 @@ async function issueTokenPair(user, orgId, sessionId, familyId) {
         roles,
         permissions,
         sid:         sessionId,
+        // business → role, so an app can read the SPECIFIC role it granted ('recruiter',
+        // 'ops') rather than only learning from permissions[] that access exists at all.
+        // Omitted entirely when empty, to keep tokens small for the many users with none.
+        ...(businesses && Object.keys(businesses).length ? { businesses } : {}),
+        // Additive claim. Every token-issuing path — login, register, refresh, MFA, OTP,
+        // invitation acceptance — routes through here, and each reloads the user row, so a
+        // token minted after someone confirms their address reports the new value. An
+        // access token already in flight keeps the old one until it expires (15 minutes) or
+        // is refreshed, which is the same staleness every other claim here carries.
+        email_verified: emailVerified,
     });
 
+    // Members refresh for 7 days at a time (each refresh starts the 7 days again). Platform staff get a year, so the
+    // admin console never signs the owner out on its own.
+    const isStaff = [role, ...(Array.isArray(roles) ? roles : [])].some((r) => ADMIN_ROLES.has(r));
     const rawRefresh   = jwt.signRefreshToken({
         sub:      userId,
         sid:      sessionId,
         familyId: familyId,
-    });
+    }, isStaff ? { expiresIn: config.jwt.adminRefreshExpiresIn } : {});
 
     const refreshHash  = jwt.hashToken(rawRefresh);
+    const refreshExp   = (jwt.decodeUnsafe(rawRefresh) || {}).exp;
 
     await rtRepo.create({
         userId,
         sessionId,
         familyId,
         tokenHash: refreshHash,
+        expiresAt: isStaff && refreshExp ? new Date(refreshExp * 1000) : undefined,
     });
 
     return {
@@ -193,10 +244,12 @@ async function register({ email, password: plainPw, fullName, orgName, accountTy
         token_hash: hashToken(verifyToken),
         expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000),
     });
-    const frontendUrl = config.frontendUrl || 'http://localhost:8080';
+    // Brand-aware: the link goes back to the site the person actually signed up on.
+    const frontendUrl = config.frontendUrlFor(brand);
     sendMail({
         to:      email,
-        subject: 'Verify your Baalvion account',
+        subject: `Verify your ${accountName(brand)} account`,
+        fromName: senderName(brand),
         html:    `<p>Welcome! <a href="${frontendUrl}/verify-email?token=${verifyToken}">Verify your email</a>. Expires in 24 hours.</p>`,
     }).catch(() => {});
 
@@ -222,6 +275,7 @@ async function register({ email, password: plainPw, fullName, orgName, accountTy
         email:      user.email,
         verifyUrl:  `${frontendUrl}/verify-email?token=${verifyToken}`,
         expiresAt:  new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        brand,
     }).catch(() => {});
 
     return {
@@ -438,7 +492,19 @@ async function logout(sessionId, rawToken, accessJti) {
     }
 }
 
-async function forgotPassword({ email, ipAddress }) {
+/**
+ * The link in a reset email. The site the person asked from wins, then the site they signed up on;
+ * a brand with no reset page of its own goes to the central sign-in site, never to a dead address.
+ */
+function buildResetUrl(token, brands) {
+    const brand = brands.find((b) => b && b !== 'baalvion') || null;
+    const t = config.resetTargetFor(brand);
+    const q = new URLSearchParams({ [t.param]: token });
+    if (t.brandParam && brand) q.set('brand', brand);
+    return { url: `${t.base}${t.path}?${q.toString()}`, brand };
+}
+
+async function forgotPassword({ email, ipAddress, brand: requestBrand }) {
     const user = await userRepo.findByEmail(email);
     if (!user) return; // silent — do not leak whether email exists
 
@@ -450,8 +516,9 @@ async function forgotPassword({ email, ipAddress }) {
     await db.PasswordReset.update({ used_at: new Date() }, { where: { user_id: user.id, used_at: null } });
     await db.PasswordReset.create({ user_id: user.id, token_hash, expires_at });
 
-    const frontendUrl = config.frontendUrl || 'http://localhost:8080';
-    const resetUrl = `${frontendUrl}/reset-password?token=${token}`;
+    // The account's own signup brand — a reset link should return somebody to the site they
+    // joined on, not to whichever app FRONTEND_URL happens to name.
+    const { url: resetUrl, brand: linkBrand } = buildResetUrl(token, [requestBrand, user.signup_brand]);
 
     // Publish event for notification-service to send the email via its template engine
     eventBus.publish('auth.password_reset_requested', {
@@ -461,14 +528,21 @@ async function forgotPassword({ email, ipAddress }) {
         resetUrl,
         expiresAt: expires_at.toISOString(),
         ipAddress,
+        brand:     linkBrand || user.signup_brand || null,
     }).catch(() => {});
 
-    // Direct SMTP fallback (runs if notification-service is unavailable)
-    sendMail({
+    // Designed email through the shared template (SES or SMTP). The one-line message below is only
+    // a last resort if rendering or sending the designed one throws.
+    sendPasswordResetEmail({
+        to: email, resetUrl, expiresMinutes: 60, ipAddress, requestedAt: new Date().toISOString(),
+        brandName: accountName(linkBrand || user.signup_brand),
+        fromName: senderName(linkBrand || user.signup_brand),
+    }).catch(() => sendMail({
         to:      email,
-        subject: 'Reset your Baalvion password',
+        fromName: senderName(linkBrand || user.signup_brand),
+        subject: `Reset your ${accountName(linkBrand || user.signup_brand)} password`,
         html:    `<p><a href="${resetUrl}">Reset your password</a>. Expires in 1 hour.</p>`,
-    }).catch(() => {});
+    }).catch(() => {}));
 
     await auditRepo.append({ userId: user.id, action: 'user.forgot_password', ipAddress });
 }
@@ -481,15 +555,90 @@ async function resetPassword({ token, newPassword: plainPw, ipAddress }) {
         throw new AppError('INVALID_TOKEN', 'Reset token is invalid or expired', 400);
     }
 
+    /*
+     * Claim the token before using it.
+     *
+     * The read above and the write below used to be separate, so three requests arriving with
+     * the same token in the same instant all found it unused and all reset the password —
+     * measured, not theoretical. The last writer won, which meant somebody who intercepted a
+     * reset link could race the legitimate owner and set the password themselves.
+     *
+     * This UPDATE is the claim: `used_at IS NULL` is part of the WHERE, so exactly one caller
+     * can change a row from unused to used, and the affected-row count says who that was.
+     * Everyone else gets the same INVALID_TOKEN as a replay, which is what a losing racer is.
+     */
+    const [claimed] = await db.PasswordReset.update(
+        { used_at: new Date() },
+        { where: { id: record.id, used_at: null } },
+    );
+    if (claimed !== 1) {
+        throw new AppError('INVALID_TOKEN', 'Reset token is invalid or expired', 400);
+    }
+
     const passwordHash = await password.hash(plainPw);
     await userRepo.setPasswordHash(record.user_id, passwordHash);
-    await record.update({ used_at: new Date() });
 
-    // Security: invalidate all sessions on password reset
+    // Security: invalidate every session on password reset.
+    //
+    // Two halves, and both are needed. The database rows stop the next REFRESH; the Redis
+    // markers stop the access tokens ALREADY ISSUED, which otherwise stayed valid for up to
+    // their full 15-minute lifetime — so somebody resetting a password because their account
+    // was taken over left the attacker signed in for a quarter of an hour.
+    //
+    // The sessions are read BEFORE they are revoked, because the ids are what the markers are
+    // keyed on.
+    const liveSessions = await sessionRepo.listActiveForUser(record.user_id);
     await sessionRepo.revokeAllForUser(record.user_id);
     await rtRepo.revokeAllForUser(record.user_id);
+    await Promise.all(liveSessions.map((s) => redis.revokeSession(s.id)));
 
     await auditRepo.append({ userId: record.user_id, action: 'user.password_reset', ipAddress });
+}
+
+/**
+ * Re-send the email-verification link.
+ *
+ * Same non-enumerating contract as forgotPassword: returns silently whether the address is
+ * unknown, already verified, or genuinely pending, so the response can never be used to test
+ * whether an account exists or what state it is in. The caller always reports the same message.
+ *
+ * Any earlier unused token is dropped first, so exactly one verification link is live per
+ * account at a time — a link that leaks from an old inbox stops working the moment a new one
+ * is requested.
+ */
+async function resendVerification({ email, ipAddress, brand }) {
+    const user = await userRepo.findByEmail(email);
+    if (!user) return;                      // silent — do not leak whether email exists
+    if (user.email_verified_at) return;     // silent — nor whether it is already verified
+
+    const db = require('../models');
+    const token      = generateToken();
+    const expires_at = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+    await db.EmailVerification.destroy({ where: { user_id: user.id, verified_at: null } });
+    await db.EmailVerification.create({ user_id: user.id, token_hash: hashToken(token), expires_at });
+
+    // The brand of the site the request came from, falling back to the one the account was
+    // created on — a verification link must return somebody to the app they are actually using.
+    const frontendUrl = config.frontendUrlFor(brand || user.signup_brand);
+    const verifyUrl   = `${frontendUrl}/verify-email?token=${token}`;
+
+    sendMail({
+        to:      email,
+        subject: `Verify your ${accountName(brand || user.signup_brand)} account`,
+        fromName: senderName(brand || user.signup_brand),
+        html:    `<p><a href="${verifyUrl}">Verify your email</a>. Expires in 24 hours.</p>`,
+    }).catch(() => {});
+
+    eventBus.publish('auth.email_verification_requested', {
+        userId:    String(user.id),
+        email:     user.email,
+        verifyUrl,
+        expiresAt: expires_at.toISOString(),
+        brand:     brand || user.signup_brand || null,
+    }).catch(() => {});
+
+    await auditRepo.append({ userId: user.id, action: 'user.verification_resent', ipAddress });
 }
 
 async function verifyEmail({ token }) {
@@ -746,6 +895,7 @@ module.exports = {
     forgotPassword,
     resetPassword,
     verifyEmail,
+    resendVerification,
     getMe,
     updateMe,
     enableMfa,

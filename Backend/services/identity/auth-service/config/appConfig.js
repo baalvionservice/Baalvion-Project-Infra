@@ -12,6 +12,49 @@ module.exports = {
     apiVersion:  'v1',
     baseUrl:     process.env.API_BASE_URL  || 'http://localhost:3001',
     frontendUrl: process.env.FRONTEND_URL  || 'http://localhost:8080',
+
+    /**
+     * Where a lifecycle link (verify, reset, invite) should point for a given brand.
+     *
+     * FRONTEND_URL is one global setting shared by every application on the platform, so a
+     * verification link was always sent to whichever app it named — which meant CanWeMarry's
+     * links landed on another product's origin. Rather than change the global and break the
+     * others, each brand may override it with FRONTEND_URL_<BRAND>; anything without an
+     * override keeps exactly the behaviour it has today.
+     *
+     *   FRONTEND_URL_CANWEMARRY=https://canwemarry.com
+     *
+     * @param {string|null} brand slug from utils/brandFromOrigin.js
+     */
+    frontendUrlFor(brand) {
+        const base = process.env.FRONTEND_URL || 'http://localhost:8080';
+        if (!brand) return base;
+        const key = `FRONTEND_URL_${String(brand).toUpperCase().replace(/[^A-Z0-9]/g, '_')}`;
+        const override = process.env[key];
+        // Only an absolute http(s) origin is accepted: a malformed override must not turn a
+        // verification link into something that points nowhere, or somewhere else.
+        return /^https?:\/\//i.test(String(override || '')) ? override.replace(/\/$/, '') : base;
+    },
+    /**
+     * Where a password-reset link points. Only a site that really serves a reset page may be named
+     * here; every other account lands on the central sign-in site, which has one for all brands.
+     * Before this, accounts with no (or an unlisted) signup site were sent to the group apex,
+     * which has no reset page, and the link led to "page not found".
+     *   RESET_PAGE_BRANDS  brands with their own page, default: brand-connector, media-admin
+     *   AUTH_PORTAL_URL    the central page, default https://auth.baalvion.com
+     * @returns {{ base: string, path: string, param: string, brandParam: boolean }}
+     */
+    resetTargetFor(brand) {
+        const own = (process.env.RESET_PAGE_BRANDS || 'brand-connector,media-admin').split(',').map((s) => s.trim()).filter(Boolean);
+        const trim = (u) => String(u).replace(/\/+$/, '');
+        if (brand === 'media-admin' && own.includes(brand)) {
+            return { base: trim(process.env.FRONTEND_URL_MEDIA_ADMIN || 'https://admin.media.baalvion.com'), path: '/', param: 'reset_token', brandParam: false };
+        }
+        if (brand && own.includes(brand)) {
+            return { base: this.frontendUrlFor(brand), path: '/reset-password', param: 'token', brandParam: false };
+        }
+        return { base: trim(process.env.AUTH_PORTAL_URL || 'https://auth.baalvion.com'), path: '/reset-password', param: 'token', brandParam: true };
+    },
     corsOrigins: parseList(process.env.CORS_ORIGINS, ['http://localhost:3000', 'http://localhost:5173', 'http://localhost:8080']),
 
     refreshCookieName: process.env.REFRESH_COOKIE_NAME || 'baalvion_refresh',
@@ -29,6 +72,8 @@ module.exports = {
         refreshSecret:     process.env.JWT_REFRESH_SECRET || null,
         accessExpiresIn:   process.env.JWT_ACCESS_EXPIRES_IN  || '15m',
         refreshExpiresIn:  process.env.JWT_REFRESH_EXPIRES_IN || '7d',
+        // Staff accounts stay signed in until they sign out themselves; the lifetime is long, not unlimited, so a lost laptop is not a permanent key.
+        adminRefreshExpiresIn: process.env.ADMIN_REFRESH_EXPIRES_IN || '365d',
         issuer:            process.env.JWT_ISSUER   || 'baalvion-auth',
         audience:          process.env.JWT_AUDIENCE || 'baalvion-platform',
     },
@@ -134,6 +179,15 @@ module.exports = {
         siteSlug: process.env.AUTH_SITE_SLUG || process.env.CMS_WEBSITE_SLUG || '',
         cmsBaseUrl: process.env.CMS_BASE_URL || process.env.CMS_INTERNAL_URL || 'http://localhost:3011/api/v1',
         stateTtlMs: Number(process.env.OAUTH_STATE_TTL_MS || 10 * 60 * 1000),
+        // Further sites that sign in through the auth-gateway, as exact origins, e.g.
+        // https://ai.baalvion.com. A site not listed here cannot be returned to.
+        gatewayAppOrigins: String(process.env.OAUTH_GATEWAY_APP_ORIGINS || '').split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean),
+        // Sites with their OWN provider keys, as "origin=website-slug" pairs. Their keys come only
+        // from that website's entry in the admin panel, and are never lent to another site.
+        siteApps: new Map(String(process.env.OAUTH_SITE_APPS
+            || 'https://proxy.baalvionstack.com=proxy-baalvionstack,https://research.baalvion.com=research')
+            .split(',').map((pair) => pair.split('=').map((s) => s.trim().replace(/\/$/, '')))
+            .filter(([origin, slug]) => origin && slug)),
         google: {
             clientId: process.env.GOOGLE_OAUTH_CLIENT_ID || '',
             clientSecret: process.env.GOOGLE_OAUTH_CLIENT_SECRET || '',
@@ -141,6 +195,14 @@ module.exports = {
         facebook: {
             clientId: process.env.FACEBOOK_OAUTH_CLIENT_ID || '',
             clientSecret: process.env.FACEBOOK_OAUTH_CLIENT_SECRET || '',
+        },
+        // Sign in with Apple. clientId is the Services ID; the "secret" is made from the .p8 key.
+        // Normally these come from the admin panel per site; env is the shared fallback.
+        apple: {
+            clientId: process.env.APPLE_OAUTH_CLIENT_ID || '',
+            teamId: process.env.APPLE_OAUTH_TEAM_ID || '',
+            keyId: process.env.APPLE_OAUTH_KEY_ID || '',
+            privateKey: process.env.APPLE_OAUTH_PRIVATE_KEY || '',
         },
         discord: {
             clientId: process.env.DISCORD_CLIENT_ID || '',

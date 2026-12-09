@@ -1,0 +1,86 @@
+@import '@baalvion/design/base.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Every colour on the site comes from this block and src/components/charts.tsx. */
+:root {
+  --ground: 244 245 248;
+  --surface: 255 255 255;
+  --sand: 240 241 245;
+  --line: 226 228 235;
+  --ink: 24 28 40;
+  --body: 52 58 74;
+  --muted: 100 107 124;
+  --accent: 29 99 235;
+  --deep: 23 72 184;
+  --soft: 232 240 254;
+  --gold: 178 182 196;
+  --warn: 138 82 0;
+  --danger: 184 40 40;
+  --bv-shadow-rgb: 30 34 60;
+  --bv-accent-rgb: 29 99 235;
+}
+
+body {
+  @apply bg-ground font-sans text-[14px] leading-relaxed text-body antialiased;
+}
+
+h1,
+h2,
+h3 {
+  @apply font-sans font-semibold text-ink;
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
+}
+
+@layer components {
+  .control {
+    @apply min-h-11 w-full rounded-md border border-line bg-surface px-3 text-ink placeholder:text-muted hover:border-gold/60;
+  }
+
+  .panel {
+    @apply overflow-hidden rounded-lg border border-line bg-surface shadow-card;
+  }
+
+  .panel-title {
+    @apply border-b border-line px-5 py-3.5 text-[15px] font-semibold text-ink;
+  }
+
+  .sheet {
+    @apply w-full border-collapse text-left;
+  }
+
+  .sheet th {
+    @apply border-b border-line bg-ground/60 px-5 py-2.5 text-[12.5px] font-medium text-muted;
+  }
+
+  .sheet td {
+    @apply border-b border-line px-5 py-3.5 align-top;
+  }
+
+  .sheet tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .sheet tbody tr:hover td {
+    @apply bg-ground/50;
+  }
+
+  .link {
+    @apply font-medium text-accent underline decoration-gold/50 underline-offset-4 hover:decoration-accent;
+  }
+
+  .name {
+    @apply text-[15px] font-semibold text-ink;
+  }
+}
+
+/* Reports are printed with their colours, on plain white. */
+@media print {
+  body { background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  [class^="bvs-"], nextjs-portal { display: none !important; }
+}

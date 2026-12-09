@@ -1,0 +1,171 @@
+import Link from 'next/link';
+import { Icon } from '@/components/Icon';
+import { JsonLd } from '@/components/JsonLd';
+import { ResultView } from '@/components/Results';
+import { SearchForm } from '@/components/SearchForm';
+import { faqs, site } from '@/config/site';
+import { SAMPLE } from '@/lib/sample';
+
+const FEATURES = [
+  { icon: 'search', title: 'Who really ranks', text: 'The top videos in the order YouTube showed them, with each channel’s size, so you can tell a topic that works from a channel that is simply huge.' },
+  { icon: 'sprout', title: 'Small-channel openings', text: 'An opportunity score that rises when small channels already win a keyword and falls when giants own the top results.' },
+  { icon: 'hash', title: 'Tags and hashtags that repeat', text: 'The tags and hashtags used by several of the top videos, ready to copy into your upload.' },
+  { icon: 'clock', title: 'When winners post', text: 'The day and hour that videos beating their channel’s size were published, in that country’s local time.' },
+  { icon: 'trend', title: 'Trending by country', text: 'What is most watched right now in 30+ countries and by category, with the hashtags it carries.' },
+  { icon: 'globe', title: 'Any niche, any language', text: 'Cooking, finance, gaming, mythology, news. Search in the language your audience uses.' },
+] as const;
+
+const MEMBERS = [
+  { icon: 'sprout', title: 'One-press thumbnail', text: 'Type your video title. We make the picture, put the title on it, check it at phone size and suggest changes.' },
+  { icon: 'trend', title: 'Proven thumbnails', text: 'See real thumbnails from videos that did at least three times their channel’s size on your topic, beside your own.' },
+  { icon: 'clock', title: 'Short clips from your video', text: 'Cut the best moments from your own video on your own device, with captions you already have.' },
+  { icon: 'users', title: 'Brand deals and media kit', text: 'A public media kit, an enquiry inbox and a deal tracker, so sponsors can find and reach you.' },
+] as const;
+
+const STEPS = [
+  { n: '01', title: 'Search a keyword', text: 'Type what your viewers might search for and pick the country you want to reach.' },
+  { n: '02', title: 'Read the picture', text: 'See who ranks, whether small channels win, which tags repeat, and when winners posted.' },
+  { n: '03', title: 'Make with confidence', text: 'Choose topics with a real opening, title and tag them like the winners, and publish at a proven time.' },
+] as const;
+
+const PRINCIPLES = [
+  { icon: 'shield', title: 'Snapshots, never promises', text: 'Rankings differ by viewer, place and time. We show what YouTube returned when we checked, and say so on every result.' },
+  { icon: 'check', title: 'Official data only', text: 'Everything comes from the YouTube Data API. We do not scrape, and we do not guess at things the data cannot show.' },
+  { icon: 'chart', title: 'Thin data is called thin', text: 'If a keyword has too few winners to say when to post, we tell you instead of inventing an answer.' },
+  { icon: 'sprout', title: 'Built for small channels', text: 'The score favours keywords where channels like yours already win, not keywords only giants can take.' },
+] as const;
+
+const AUDIENCES = [
+  { icon: 'users', title: 'Creators', text: 'Pick your next topic, title and tags from evidence instead of a hunch, in your own language.' },
+  { icon: 'map', title: 'Agencies', text: 'Research many niches and countries quickly, and bring proof to client conversations.' },
+  { icon: 'trend', title: 'Brands and marketers', text: 'See what audiences in a country are watching and which hashtags travel with it.' },
+] as const;
+
+export default function Home() {
+  return (
+    <>
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }} />
+
+      <section className="hero">
+        <div className="wrap">
+          <span className="eyebrow"><span className="dot" />Free · Official YouTube data · 30+ countries</span>
+          <h1>Know what to make next, <span>in any niche.</span></h1>
+          <p className="sub">Type a keyword and a country. See who ranks, which hashtags the winners use, when they posted, and whether a small channel has a real chance.</p>
+          <SearchForm />
+          <p className="try">
+            Try
+            <Link href="/explore?q=budget+tips&country=US&lang=en">budget tips</Link>
+            <Link href="/explore?q=passkeys+explained&country=US&lang=en">passkeys explained</Link>
+            <Link href="/explore?q=ramayan+story&country=IN&lang=en">ramayan story</Link>
+            <Link href="/explore?q=meal+prep&country=GB&lang=en">meal prep</Link>
+          </p>
+          <div className="trust">
+            <span><Icon name="check" size={16} />No sign-up</span>
+            <span><Icon name="check" size={16} />No scraping</span>
+            <span><Icon name="check" size={16} />Saved results load instantly</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap" aria-labelledby="sample-title" style={{ paddingBottom: 96 }}>
+        <h2 id="sample-title" className="sr-only">An example result</h2>
+        <div className="frame">
+          <div className="frame-bar" aria-hidden="true"><i /><i /><i /><span className="url">{site.url.replace(/^https?:\/\//, '')}/explore</span></div>
+          <div className="frame-body"><ResultView r={SAMPLE} as="h2" sample /></div>
+        </div>
+        <p className="sample-note">A real result from our tool, checked 1 December 2026, shortened to 5 of its 15 rows.</p>
+      </section>
+
+      <section className="section soft" id="how">
+        <div className="wrap">
+          <div className="head-center">
+            <span className="kicker">How it works</span>
+            <h2>From a keyword to a decision in a minute</h2>
+          </div>
+          <div className="grid g3">
+            {STEPS.map((s) => (
+              <div className="card" key={s.n}><span className="step-no">{s.n}</span><h3>{s.title}</h3><p>{s.text}</p></div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="features">
+        <div className="wrap">
+          <div className="head-center">
+            <span className="kicker">What you get</span>
+            <h2>Everything you check before you hit record</h2>
+            <p className="lede">One page per keyword, with the data shown plainly and the limits written next to it.</p>
+          </div>
+          <div className="grid g3">
+            {FEATURES.map((f) => (
+              <div className="card" key={f.title}><div className="icon-box"><Icon name={f.icon} size={22} /></div><h3>{f.title}</h3><p>{f.text}</p></div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="members">
+        <div className="wrap">
+          <div className="head-center">
+            <span className="kicker">For serious creators</span>
+            <h2>When YouTube is your business</h2>
+            <p className="lede">Paid plans add the tools that turn research into finished work. Free stays free.</p>
+          </div>
+          <div className="grid g2">
+            {MEMBERS.map((f) => (
+              <div className="card" key={f.title}><div className="icon-box"><Icon name={f.icon} size={22} /></div><h3>{f.title}</h3><p>{f.text}</p></div>
+            ))}
+          </div>
+          <p style={{ textAlign: 'center', marginTop: 28 }}><Link href="/pricing" className="btn btn-primary btn-lg">See plans and prices</Link></p>
+        </div>
+      </section>
+
+      <section className="section soft" id="honest">
+        <div className="wrap">
+          <div style={{ maxWidth: 680 }}>
+            <span className="kicker">Honest by design</span>
+            <h2>Research you can trust, because it tells you where it is weak</h2>
+          </div>
+          <div className="grid g2" style={{ marginTop: 44, gap: 36 }}>
+            {PRINCIPLES.map((p) => (
+              <div className="principle" key={p.title}>
+                <div className="icon-box" style={{ flex: 'none' }}><Icon name={p.icon} size={22} /></div>
+                <div><h3>{p.title}</h3><p>{p.text}</p></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="who">
+        <div className="wrap">
+          <div className="head-center"><span className="kicker">Who it is for</span><h2>For anyone who publishes on YouTube</h2></div>
+          <div className="grid g3">
+            {AUDIENCES.map((a) => (
+              <div className="card" key={a.title}><div className="icon-box"><Icon name={a.icon} size={22} /></div><h3>{a.title}</h3><p>{a.text}</p></div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section soft faq" id="faq">
+        <div className="wrap narrow">
+          <div className="head-center"><span className="kicker">Questions</span><h2>Straight answers</h2></div>
+          <div style={{ marginTop: 36 }}>
+            {faqs.slice(0, 5).map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+          </div>
+          <p style={{ marginTop: 24, textAlign: 'center' }}><Link href="/faq" className="btn">All questions <Icon name="arrow" size={17} /></Link></p>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="cta">
+          <h2>Find your next video before anyone else does</h2>
+          <p>Free to use. No sign-up. Search any keyword in any country.</p>
+          <SearchForm />
+        </div>
+      </section>
+    </>
+  );
+}

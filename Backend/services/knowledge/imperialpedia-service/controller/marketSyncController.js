@@ -17,7 +17,7 @@ const getSyncStatus = async (req, res, next) => {
 // the 60s TTL. Role-gated the same way as assetsController.upsertAsset.
 const triggerResync = async (req, res, next) => {
     try {
-        if (!(req.auth.roles || []).some((r) => ['admin', 'owner', 'super_admin', 'system'].includes(r))) {
+        if (!(req.auth.roles || []).some((r) => ['super_admin', 'platform_admin', 'system'].includes(r))) {
             return next(new AppError('FORBIDDEN', 'Admin access required', 403));
         }
         await marketSyncService.forceSync();

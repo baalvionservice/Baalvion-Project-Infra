@@ -3,8 +3,10 @@ const { Router } = require('express');
 const { authMiddleware } = require('../middleware/authMiddleware');
 const internalAuth = require('../middleware/internalAuth');
 const websiteRoutes = require('./websiteRoutes');
+const invitationRoutes = require('./invitationRoutes');
 const taxonomyRoutes = require('./taxonomyRoutes');
 const contentRoutes = require('./contentRoutes');
+const editorialRoutes = require('./editorialRoutes');
 const mediaRoutes = require('./mediaRoutes');
 const publicRoutes = require('./publicRoutes');
 const integrationRoutes = require('./integrationRoutes');
@@ -65,8 +67,19 @@ router.get('/internal/content-feed/:websiteSlug', internalAuth, internalContentF
 
 // Org-wide integration summary for the dashboard "Website Connections" widget.
 router.get('/cms/integrations/summary', authMiddleware, integrationController.summary);
+// Every key across every website, with no secret values: platform staff only.
+router.get('/cms/integrations/inventory', authMiddleware, integrationController.inventory);
+// Who changed which key and when (names only, never values): platform staff only.
+router.get('/cms/integrations/history', authMiddleware, integrationController.history);
+// Live-check every enabled key, one after another: platform staff only.
+router.post('/cms/integrations/test-all', authMiddleware, integrationController.testAll);
+
+// Invitation accept flow. Mounted without the router-wide auth: GET is token-authenticated
+// (recipient has no session yet) and POST /:token/accept applies authMiddleware itself.
+router.use('/cms/invitations', invitationRoutes);
 
 // All CMS management APIs require auth
+router.use('/cms/access-requests', authMiddleware, require('./accessRequestRoutes'));
 router.use('/cms/websites', authMiddleware, websiteRoutes);
 
 // Media library (org-scoped, global across the org's websites)
@@ -83,6 +96,10 @@ router.use('/cms/market-data', authMiddleware, marketDataRoutes);
 // would discard it before the mergeParams sub-router runs.
 router.use('/cms/websites/:websiteId', authMiddleware, taxonomyRoutes);
 router.use('/cms/websites/:websiteId/content', authMiddleware, contentRoutes);
+
+// Editorial pipeline: the charter and publication policy that govern what this
+// site publishes and how much, plus the scored signal queue behind them.
+router.use('/cms/websites/:websiteId/editorial', authMiddleware, editorialRoutes);
 router.use('/cms/websites/:websiteId/integrations', authMiddleware, integrationRoutes);
 
 // Unified Analytics reporting (website-scoped). loadCmsRole inside the sub-router

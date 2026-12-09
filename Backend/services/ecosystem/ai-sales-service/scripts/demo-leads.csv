@@ -1,0 +1,8 @@
+name,phone,email,source,notes,consent_voice,consent_whatsapp,consent_date,consent_source
+Demo Buyer One,9000000001,demo.one@example.com,Website form,Looking for 2BHK,yes,yes,2026-11-20,Demo enquiry form
+Demo Buyer Two,09000000002,demo.two@example.com,Meta lead ad,Looking for 1BHK,yes,,21/11/2026,Demo lead ad form
+Demo Buyer Three,+91 90000 00003,,Walk-in,,,,,
+Demo Buyer One,+919000000001,,Property portal,Repeat enquiry,,,,
+Demo Buyer Four,,demo.four@example.com,Google form,,,,,
+Demo Buyer Five,12345,,Walk-in,Number written down wrong,,,,
+Demo Buyer Six,9000000006,demo.six@example.com,Website form,Asked not to be called,no,yes,2026-11-22,Demo enquiry form

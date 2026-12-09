@@ -104,9 +104,11 @@ test('a rail is only usable where it was granted', () => {
 });
 
 test('a site with no rails cannot take money at all', () => {
-  assert.throws(() => assertRailAllowed('signal', 'razorpay'), (e) => e.code === 'NO_RAILS_CONFIGURED');
-  assert.throws(() => assertRailAllowed('law', 'razorpay'), (e) => e.code === 'NO_RAILS_CONFIGURED');
-  assert.equal(isRailAllowed('signal', 'razorpay'), false);
+  // imperialpedia-service ships a complete Razorpay checkout, but its frontend has no checkout
+  // UI at all, so nothing can charge there yet — the rails stay empty until one exists.
+  assert.throws(() => assertRailAllowed('imperialpedia', 'razorpay'), (e) => e.code === 'NO_RAILS_CONFIGURED');
+  assert.throws(() => assertRailAllowed('jobs', 'razorpay'), (e) => e.code === 'NO_RAILS_CONFIGURED');
+  assert.equal(isRailAllowed('imperialpedia', 'razorpay'), false);
 });
 
 test('code-inferred rails are usable but not confirmed', () => {
@@ -125,7 +127,7 @@ test('an unknown site id throws rather than returning empty rails', () => {
 // ---------------------------------------------------------------- registry integrity
 
 test('registry is internally consistent', () => {
-  assert.equal(SITES.length, 19);
+  assert.equal(SITES.length, 24);
   const ids = SITES.map((s) => s.id);
   assert.equal(new Set(ids).size, ids.length, 'site ids must be unique');
 
@@ -148,8 +150,29 @@ test('legal entity is unset everywhere and blocks ledger work', () => {
   assert.ok(SITES.every((s) => s.legalEntity === null));
 });
 
-test('only five sites can currently take money', () => {
-  assert.deepEqual(sitesWithRails().map((s) => s.id).sort(), ['amarise', 'community', 'ctm', 'gti', 'proxy']);
+test('exactly the sites with a working charge path carry rails', () => {
+  // law, signal and insiders were audited as having no revenue source and were later found to
+  // charge anyway (law-service and developer-service ship live Razorpay integrations; insiders
+  // sells Elite Circle membership through payment-service). A site that can charge but declares
+  // no rails is the dangerous case: the spine refuses its own captures, so the money is taken
+  // and never reported.
+  assert.deepEqual(
+    sitesWithRails().map((s) => s.id).sort(),
+    // ai: ai-service ships a Razorpay Orders + Subscriptions integration (2026-11-29).
+    // rankdesk: seo-service sells plans through payment-service (2026-12-06).
+    ['ai', 'amarise', 'community', 'ctm', 'gti', 'insiders', 'law', 'proxy', 'rankdesk', 'signal'],
+  );
+});
+
+test('rails granted to a site are ones its code can actually settle on', () => {
+  // Guards against granting a rail nobody implemented — the spine would accept a capture filed
+  // under a provider the site cannot take money with.
+  assert.deepEqual(railsFor('law'), ['razorpay']);
+  assert.deepEqual(railsFor('signal'), ['razorpay']);
+  // No Stripe anywhere on this estate: there is no Stripe merchant account behind it.
+  assert.ok(!railsFor('insiders').includes('stripe'));
+  assert.ok(!railsFor('law').includes('stripe'));
+  assert.ok(!railsFor('signal').includes('stripe'));
 });
 
 // ---------------------------------------------------------------- legal entities
@@ -162,7 +185,7 @@ test('an unassigned site says so rather than inventing a placeholder', () => {
   const a = legalEntityFor('gti', {});
   assert.equal(a.legalEntityId, null);
   assert.equal(a.source, 'unassigned');
-  assert.equal(sitesWithoutLegalEntity({}).length, 19);
+  assert.equal(sitesWithoutLegalEntity({}).length, 24);
 });
 
 test('a per-site override wins, then the registry, then the default', () => {
@@ -191,4 +214,11 @@ test('a path that truly needs an entity refuses to guess one', () => {
 
 test('an unknown site is rejected before any entity lookup', () => {
   assert.throws(() => legalEntityFor('nope', {}), (e) => e.code === 'UNKNOWN_SITE_ID');
+});
+
+test('Baalvion AI takes Razorpay only, on its own subdomain', () => {
+  const s = SITES.find((x) => x.id === 'ai');
+  assert.ok(s);
+  assert.deepEqual([...s.rails], ['razorpay']);
+  assert.equal(s.apexOwnsSubdomains, false);
 });

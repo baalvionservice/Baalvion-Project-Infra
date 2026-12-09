@@ -1,7 +1,7 @@
 'use strict';
 /**
  * Public (UNAUTHENTICATED) lead-capture endpoint. Reached from separately-deployed Vercel
- * frontends (Mining.Baalvion-main, about-baalvion-main, Imperialpedia-main, …) that have no
+ * frontends (mining.baalvion.com, about.baalvion.com, Imperialpedia-nextjs-main, …) that have no
  * shared secret with the backend network — unlike /v1/notifications/email, this route needs
  * no internalAuth. Exposed at api.baalvion.com/v1/public/lead via a Caddy carve-out (same
  * pattern as the existing public CMS delivery routes).
@@ -21,7 +21,7 @@ const logger = require('../utils/logger');
 // (templates/premium/brands.js); `site` here is deliberately NOT the same trust boundary as
 // that brand slug — it's validated against this fixed list, never passed through free-form.
 const SITES = {
-    'mining-contact':      { recipient: 'trade@baalvion.com',        brand: 'mining',       formName: 'Contact form' },
+    'mining-contact':      { recipient: 'support@baalvion.com',      brand: 'mining',       formName: 'Contact form' },
     'mining-partnership':  { recipient: 'partnerships@baalvion.com', brand: 'mining',       formName: 'Partnership inquiry' },
     'about-inquiry':       { recipient: 'hello@baalvion.com',        brand: 'about',        formName: 'Inquiry' },
     'imperialpedia-contact': { recipient: 'contact@imperialpedia.com', brand: 'imperialpedia', formName: 'Contact form' },

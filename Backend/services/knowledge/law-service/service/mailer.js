@@ -9,41 +9,14 @@
 // All templates share one branded HTML shell. Sends are best-effort and never
 // throw into the request path (a failed receipt must not fail a paid booking).
 // ─────────────────────────────────────────────────────────────────────────────
-const nodemailer = require('nodemailer');
 const config = require('../config/appConfig');
-const { getSecret } = require('../config/secrets');
-const { createEmailService, isSesConfigured, loadConfig, htmlToText } = require('@baalvion/email');
+const { getEmailHub } = require('@baalvion/email');
 
 const ENABLED = String(process.env.MAIL_ENABLED || 'false').toLowerCase() === 'true';
-const FROM = process.env.MAIL_FROM || 'Law Elite Network <no-reply@lawelitenetwork.com>';
 
-// Amazon SES (preferred). When AWS credentials are present, mail is sent through the
-// centralized SES service from the verified Baalvion senders; otherwise we keep the existing
-// nodemailer/SMTP path so local/dev runs unchanged.
-let _sesEnabled = null;
-let _emailService = null;
-function sesEnabled() {
-    if (_sesEnabled === null) _sesEnabled = isSesConfigured(loadConfig());
-    return _sesEnabled;
-}
-function emailService() {
-    if (!_emailService) _emailService = createEmailService({ logger: console });
-    return _emailService;
-}
-
-let transporter = null;
-function getTransport() {
-    if (transporter || !ENABLED) return transporter;
-    transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST || 'localhost',
-        port: Number(process.env.SMTP_PORT || 1025),
-        secure: String(process.env.SMTP_SECURE || 'false') === 'true',
-        auth: (getSecret('SMTP_USER') || getSecret('SMTP_PASS'))
-            ? { user: getSecret('SMTP_USER'), pass: getSecret('SMTP_PASS') }
-            : undefined,
-    });
-    return transporter;
-}
+// All mail leaves through the central email hub (@baalvion/email): provider chain, durable log,
+// de-duplication and retries. MAIL_ENABLED=true is still required to actually send.
+const emailService = () => getEmailHub({ source: 'law-service', logger: console });
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]
@@ -73,35 +46,17 @@ const btn = (href, label) =>
 /**
  * Low-level send. Returns { sent:boolean }. Never throws.
  */
-async function send({ to, subject, html, text, category = 'notifications' }) {
+async function send({ to, subject, html, text, category = 'notifications', idempotencyKey }) {
     if (!to) return { sent: false };
-
-    // Amazon SES first (when configured). Best-effort: a transient SES error falls through to
-    // SMTP; a permanent one (hard bounce) is reported without retrying.
-    if (sesEnabled()) {
-        try {
-            const res = await emailService().sendRaw({ to, subject, html, text, category });
-            if (res.status === 'sent') return { sent: true, messageId: res.messageId };
-            if (res.status === 'failed') return { sent: false, error: res.error || 'rejected' };
-        } catch (err) {
-            // eslint-disable-next-line no-console
-            console.warn(`[mailer] SES transient failure "${subject}" -> ${to}: ${err.message} — trying SMTP`);
-        }
+    if (!ENABLED) {
+        console.log(`[mailer] (disabled) would send "${subject}" -> ${to}`);
+        return { sent: false, logged: true };
     }
-
     try {
-        if (!ENABLED) {
-            // eslint-disable-next-line no-console
-            console.log(`[mailer] (disabled) would send "${subject}" -> ${to}`);
-            return { sent: false, logged: true };
-        }
-        const t = getTransport();
-        const info = await t.sendMail({ from: FROM, to, subject, html, text: text || htmlToText(html) });
-        // eslint-disable-next-line no-console
-        console.log(`[mailer] sent "${subject}" -> ${to} (${info.messageId})`);
-        return { sent: true, messageId: info.messageId };
+        const res = await emailService().sendRaw({ to, subject, html, text, category, template: 'law-mail', idempotencyKey, source: 'law-service' });
+        if (res.status === 'sent' || res.status === 'duplicate' || res.status === 'retrying') return { sent: true, messageId: res.messageId, status: res.status };
+        return { sent: false, error: res.error || res.status };
     } catch (err) {
-        // eslint-disable-next-line no-console
         console.error(`[mailer] failed "${subject}" -> ${to}: ${err.message}`);
         return { sent: false, error: err.message };
     }

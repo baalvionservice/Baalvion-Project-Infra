@@ -20,6 +20,15 @@ module.exports = {
         audience:  process.env.JWT_AUDIENCE || 'baalvion-platform',
         jwksUri:   process.env.JWKS_URI     || null,
     },
+    // The shared marketplace store. Sellers hold a store role there (needed to manage their own
+    // listings), so on this store the store-wide order routes need full store-admin capability.
+    marketplace: {
+        storeId: process.env.MARKETPLACE_STORE_ID || '84d4dedc-be2e-43d7-adf3-82d54e7bdb2c',
+        // Buyers pay this once (USD) to enter the marketplace and buy. Mirrors commerce-service BUYER_ACCESS_USD.
+        buyerAccessUsd: Number(process.env.BUYER_ACCESS_USD || 50),
+    },
+    // Buyers pay with wallet points (default 100 points = $1). Mirrors commerce-service POINTS_PER_USD.
+    points: { perUsd: Number(process.env.POINTS_PER_USD || 100) },
     db: {
         host: process.env.DB_HOST || 'localhost',
         port: Number(process.env.DB_PORT || 5432),
@@ -64,6 +73,12 @@ module.exports = {
         // ledger-service maps its controller at /api/v1/ledger — a '/v1' prefix 404s every call.
         apiPrefix:   process.env.LEDGER_API_PREFIX || '/api/v1',
         internalKey: process.env.LEDGER_INTERNAL_KEY || '',
+        // ledger-service is a Spring resource server: server-to-server callers authenticate with
+        // the platform shared secret in `x-internal-secret` (InternalServiceAuthFilter -> ROLE_INTERNAL),
+        // which is a different thing from LEDGER_INTERNAL_KEY above — that one is only the on/off
+        // toggle for this client. Sending the toggle as the credential 401s once the Java service
+        // runs with app.security.enabled=true.
+        internalSecret: process.env.INTERNAL_SERVICE_SECRET || '',
         timeoutMs:   Number(process.env.LEDGER_TIMEOUT_MS || 4000),
         get enabled() { return !!this.internalKey; },
     },

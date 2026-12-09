@@ -168,4 +168,43 @@ class GatewayServiceTest {
     verify(webhookEventRepository).save(any());
     org.assertj.core.api.Assertions.assertThat(payment.getStatus()).isEqualTo(GatewayStatus.CAPTURED);
   }
+
+  // ---- PayPal-style settle after the buyer returns -------------------------------------------
+
+  private static WebhookResult settled(String currency) {
+    return new WebhookResult("paypal", "order_x", "capture:CAP1", "PAYMENT.CAPTURE.COMPLETED",
+      GatewayStatus.CAPTURED, new BigDecimal("100"), Map.of("currency", currency));
+  }
+
+  @Test
+  void settleByRef_refusesACaptureInAnotherCurrency_andFulfilsNothing() {
+    GatewayService service = newService();
+    GatewayPayment payment = charge("100");
+    payment.setCurrency("USD");
+    when(repository.findByWebsiteSlugAndProviderAndProviderRef("site-a", "paypal", "order_x")).thenReturn(Optional.of(payment));
+    when(registry.resolve("paypal")).thenReturn(gateway);
+    when(resolver.resolve("site-a", "paypal")).thenReturn(providerConfig);
+    when(gateway.settle("order_x", providerConfig)).thenReturn(settled("EUR"));
+
+    assertThatThrownBy(() -> service.settleByRef("site-a", "paypal", "order_x")).isInstanceOf(WebhookAmountMismatchException.class);
+
+    verify(fulfillmentClient, never()).dispatch(any(), any(), anyString());
+  }
+
+  @Test
+  void settleByRef_whenTheWebhookGotThereFirst_fulfilsOnlyOnce() {
+    GatewayService service = newService();
+    GatewayPayment payment = charge("100");
+    payment.setCurrency("USD");
+    when(repository.findByWebsiteSlugAndProviderAndProviderRef("site-a", "paypal", "order_x")).thenReturn(Optional.of(payment));
+    when(registry.resolve("paypal")).thenReturn(gateway);
+    when(resolver.resolve("site-a", "paypal")).thenReturn(providerConfig);
+    when(gateway.settle("order_x", providerConfig)).thenReturn(settled("USD"));
+    when(webhookEventRepository.existsByWebsiteSlugAndProviderAndProviderEventId("site-a", "paypal", "capture:CAP1")).thenReturn(true);
+    when(repository.findById(ID)).thenReturn(Optional.of(payment));
+
+    service.settleByRef("site-a", "paypal", "order_x");
+
+    verify(fulfillmentClient, never()).dispatch(any(), any(), anyString());
+}
 }

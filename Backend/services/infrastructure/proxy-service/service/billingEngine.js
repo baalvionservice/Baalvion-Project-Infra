@@ -60,7 +60,7 @@ async function getPeriodUsage(orgId, start, end) {
 
 async function getPrepaidCredits(orgId) {
   const [row] = await db.sequelize.query(
-    `SELECT COALESCE(SUM(amount),0) AS balance FROM credit_ledger WHERE org_id = :org`,
+    `SELECT COALESCE(SUM(amount),0) AS balance FROM credit_ledger WHERE org_id = :org AND currency = 'USD'`,
     { replacements: { org: orgId }, type: Q.SELECT },
   );
   return Number(row.balance || 0);

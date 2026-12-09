@@ -159,7 +159,7 @@ exports.forgotPassword = async (req, res, next) => {
     try {
         const parsed = schemas.forgotPassword.safeParse(req.body);
         if (!parsed.success) throw new AppError('VALIDATION_ERROR', 'Invalid input', 400, parsed.error.flatten());
-        await authService.forgotPassword({ email: parsed.data.email, ipAddress: req.ip });
+        await authService.forgotPassword({ email: parsed.data.email, ipAddress: req.ip, brand: brandFromRequest(req) });
         req.audit?.log('password_reset_requested', { metadata: { email: parsed.data.email } });
         sendSuccess(req, res, { message: 'If that email exists, a reset link was sent' });
     } catch (err) { next(err); }
@@ -172,6 +172,18 @@ exports.resetPassword = async (req, res, next) => {
         await authService.resetPassword({ ...parsed.data, ipAddress: req.ip });
         req.audit?.log('password_reset_completed', {});
         sendSuccess(req, res, { message: 'Password reset successful' });
+    } catch (err) { next(err); }
+};
+
+// Non-enumerating by construction: the service returns silently for unknown and
+// already-verified addresses alike, and this always answers with the one message.
+exports.resendVerification = async (req, res, next) => {
+    try {
+        const parsed = schemas.resendVerification.safeParse(req.body);
+        if (!parsed.success) throw new AppError('VALIDATION_ERROR', 'Invalid input', 400, parsed.error.flatten());
+        await authService.resendVerification({ email: parsed.data.email, ipAddress: req.ip, brand: brandFromRequest(req) });
+        req.audit?.log('verification_resend_requested', { metadata: { email: parsed.data.email } });
+        sendSuccess(req, res, { message: 'If that account exists and is not yet verified, a new link was sent' });
     } catch (err) { next(err); }
 };
 
@@ -216,6 +228,7 @@ exports.requestEmailOtp = async (req, res, next) => {
             lastName:     parsed.data.lastName,
             captchaToken: parsed.data.captchaToken,
             ipAddress:    req.ip,
+            brand:        brandFromRequest(req),
         });
         req.audit?.log('email_otp_requested', { metadata: { email: parsed.data.email } });
         sendSuccess(req, res, result);

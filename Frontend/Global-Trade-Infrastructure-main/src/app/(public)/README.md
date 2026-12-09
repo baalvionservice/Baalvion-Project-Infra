@@ -1,14 +1,15 @@
 # `src/app/(public)/` — Public & Onboarding Surface
 
-The crawlable, unauthenticated marketing site plus the institutional onboarding wizards. Wrapped by `layout.tsx` in the `InstitutionalHeader` / `InstitutionalFooter` shell.
+The crawlable, unauthenticated marketing site plus the onboarding wizards. All product copy (one-liner, features and their status, audiences, plans, FAQ) lives in `src/content/site.ts`; pages, JSON-LD and `/llms.txt` read from it. Wrapped by `layout.tsx` in the `InstitutionalHeader` / `InstitutionalFooter` shell.
 
 ## Routes
 
 | Route | File | Purpose |
 |-------|------|---------|
-| `/` | `page.tsx` → `_components/home-client.tsx` | Home — Global Trade OS hero + value proposition. Server component owns SEO + `SoftwareApplication` JSON-LD. |
-| `/platform` | `platform/` | Platform overview. |
-| `/banks`, `/governments`, `/enterprises`, `/logistics` | audience folders | Audience solution pages (shared `_components/solution/solution-page.tsx`). |
+| `/` | `page.tsx` | Home: what Baalvion Trade is, problems, how it works, features, audiences, free tools, FAQ. `SoftwareApplication` + `FAQPage` JSON-LD. |
+| `/platform` | `platform/` | Product overview: features by status, security, what the product does not do. |
+| `/exporters`, `/customs-brokers`, `/developers` | audience folders | Audience pages, all rendered by `_components/audience-page.tsx` from `AUDIENCE_PAGES`. |
+| `/faq` | `faq/` | Every FAQ plus a glossary, with `FAQPage` JSON-LD. |
 | `/pricing`, `/about`, `/contact` | folders | Pricing, company, contact. |
 | `/privacy`, `/terms` | folders | Legal. |
 | `/onboard` | `onboard/page.tsx` | Onboarding entry / department picker. |
@@ -24,5 +25,7 @@ The crawlable, unauthenticated marketing site plus the institutional onboarding 
 
 ## Conventions
 
-- Pages are server components that export `pageMetadata(...)` from `@/lib/seo` and render interactive client subtrees.
+- Pages are server components that export `pageMetadata(...)` from `@/lib/seo`. Marketing pages use the server-rendered blocks in `_components/marketing.tsx` so all copy is in the HTML.
+- Only mark a feature `available` in `site.ts` once a beta customer can use it end to end.
+- `/banks`, `/governments`, `/enterprises` and `/logistics` permanently redirect (see `next.config.ts`).
 - Every public route here is listed in `app/sitemap.ts` / `app/robots.ts` allow lists; keep them in sync.

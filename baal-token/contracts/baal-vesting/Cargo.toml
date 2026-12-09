@@ -1,0 +1,9 @@
+[workspace]
+resolver = "2"
+members = ["crates/vesting-core", "programs/baal-vesting"]
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+opt-level = "z"

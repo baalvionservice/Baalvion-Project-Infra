@@ -54,7 +54,7 @@ function expirationCandidates(lots, now = new Date()) {
 // ── async DB ops ────────────────────────────────────────────────────────────
 async function getBalance(orgId) {
   const [row] = await db.sequelize.query(
-    `SELECT COALESCE(SUM(amount),0) AS bal FROM credit_ledger WHERE org_id = :org`,
+    `SELECT COALESCE(SUM(amount),0) AS bal FROM credit_ledger WHERE org_id = :org AND currency = 'USD'`,
     { replacements: { org: orgId }, type: Q.SELECT },
   );
   return round2(Number(row.bal || 0));
@@ -78,7 +78,7 @@ const adjust = (orgId, amount, reason, actor) => entry(orgId, { amount, entryTyp
 async function expireCredits() {
   const lots = await db.sequelize.query(
     `SELECT id, org_id, amount FROM credit_ledger
-     WHERE entry_type = 'credit' AND expires_at IS NOT NULL AND NOT expired AND expires_at <= now() AND amount > 0`,
+     WHERE entry_type = 'credit' AND currency = 'USD' AND expires_at IS NOT NULL AND NOT expired AND expires_at <= now() AND amount > 0`,
     { type: Q.SELECT },
   ).catch(() => []);
   let expired = 0;

@@ -1,0 +1,2 @@
+# Optional: reading pages after their scripts run. Then: python -m playwright install chromium
+playwright>=1.55,<2

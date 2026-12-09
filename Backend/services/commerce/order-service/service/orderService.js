@@ -1,10 +1,13 @@
 'use strict';
 const crypto = require('crypto');
 const { Op, QueryTypes } = require('sequelize');
+const { ensureBuyerCustomer } = require('./buyerCustomer');
+const buyerAccess = require('./buyerAccess');
 const { OrdersOrder, OrdersOrderItem, OrdersOrderPayment, OrdersInvoice, OrdersCustomer, OrdersShipment, sequelize } = require('../models');
 const { AppError } = require('../utils/errors');
 const cache = require('./cacheService');
 const { getProvider, payuVerifyReturn, payuParseReturn } = require('./paymentProvider');
+const paypal = require('./paypal');
 const config = require('../config/appConfig');
 const { parsePagination, buildPaginated } = require('../utils/pagination');
 const ownership = require('./ownership');
@@ -19,6 +22,7 @@ const { sendOrderEmail } = require('./orderNotifications');
 const inventoryClient = require('./inventoryClient');
 const alerts = require('./alerts');
 const shippingService = require('./shippingService');
+const kycGate = require('./kycGate');
 // Exact money. Replaces float comparisons whose epsilons (`> 0.01`, `+ 1e-9`) were tolerating
 // a real short-payment of up to one minor unit on every single capture.
 const { Money, checkCapturedAmount } = require('@baalvion/money');
@@ -324,7 +328,7 @@ async function resolveAuthoritativeItems(storeId, items, marketCode = null) {
         }
 
         const [product] = await sequelize.query(
-            `SELECT id, name, status, store_id FROM commerce.commerce_products WHERE id = :productId AND store_id = :storeId LIMIT 1`,
+            `SELECT id, name, status, store_id, custom_fields FROM commerce.commerce_products WHERE id = :productId AND store_id = :storeId LIMIT 1`,
             { replacements: { productId, storeId }, type: QueryTypes.SELECT },
         );
         if (!product) throw new AppError('VALIDATION_ERROR', `Product ${productId} not found in this store`, 400);
@@ -362,6 +366,7 @@ async function resolveAuthoritativeItems(storeId, items, marketCode = null) {
         resolved.push({
             productId, variantId: variant.id, sku: variant.sku,
             name: product.name, variantName: variant.name || null,
+            requiresKyc: !!(product.custom_fields && product.custom_fields.requiresKyc === true),
             quantity: i.quantity,
             basePriceUsd: pricing.round2(baseUsd),
             price: unit.unitPrice,            // per-unit price in the order (market) currency
@@ -414,7 +419,9 @@ async function reserveInventory(t, storeId, items) {
 }
 
 async function createOrder(storeId, body, actor) {
-    const { customerId, discountCode, notes, billingAddress, shippingAddress, metadata = {}, idempotencyKey } = body;
+    await buyerAccess.assertCanBuy(storeId, actor);
+    let { customerId } = body;
+    const { discountCode, notes, billingAddress, shippingAddress, metadata = {}, idempotencyKey } = body;
     // shippingAmount is NEVER taken from the client — same trust boundary as price/tax below
     // (a client could otherwise checkout with $0 shipping by simply omitting/zeroing the field).
 
@@ -453,6 +460,11 @@ async function createOrder(storeId, body, actor) {
         if (cust.userId == null && actor && actor.userId != null) {
             await OrdersCustomer.update({ userId: actor.userId }, { where: { id: customerId, storeId, userId: null } });
         }
+    } else if (actor && actor.userId != null) {
+        // The storefront checkout sends no customerId. Without a customer row the order has no
+        // buyer account: it never shows in "my orders", the buyer's reviews can't be marked
+        // verified, and sellers can't see or rate who bought. Give signed-in buyers one here.
+        customerId = await ensureBuyerCustomer(storeId, actor.userId, shippingAddress || billingAddress);
     }
 
     // ── Idempotency / replay safety (Phase 4) ───────────────────────────────────
@@ -482,6 +494,9 @@ async function createOrder(storeId, body, actor) {
     // the order is priced at the SAME rate the storefront displayed.
     await fxRateProvider.primeFromCache().catch(() => {});
     const items = await resolveAuthoritativeItems(storeId, body.items, market);
+
+    // Opt-in: only items flagged customFields.requiresKyc trigger a lookup; other carts are untouched.
+    await kycGate.assertKycForItems(items, actor);
 
     // Server-computed, not client-supplied — see shippingService.js header.
     const shipping = shippingService.computeShipping(items);
@@ -651,6 +666,22 @@ async function cancelOrder(storeId, orderId, reason) {
 }
 
 // Manual/admin payment recording (e.g. bank transfer). Hardened with a duplicate-capture guard.
+// Everything that follows a real capture (mirror to the ledger via the durable outbox, commit the
+// inventory holds, send the payment email). Shared by admin-recorded payments and points payments.
+async function postCaptureEffects(storeId, order, payment, body) {
+    await ledgerOutbox.enqueuePaymentCapture({
+        storeId, paymentId: payment.id, orderId: order.id, orderNumber: order.orderNumber,
+        amount: body.amount, currencyCode: body.currencyCode || order.currencyCode,
+        provider: body.provider, transactionId: body.transactionId,
+    });
+    // Commit the cross-service inventory holds (reserved → deducted). Idempotent + fail-open.
+    await confirmLocks(storeId, locksFromOrder(order), order.id);
+    // Payment-received email (post-commit, fire-and-forget, fail-open; de-duped by idempotencyKey).
+    OrdersOrderItem.findAll({ where: { orderId: order.id } })
+        .then((items) => sendOrderEmail('orderPaid', order.toJSON(), items))
+        .catch(() => {});
+}
+
 async function recordPayment(storeId, orderId, body) {
     const order = await OrdersOrder.findOne({ where: { id: orderId, storeId } });
     if (!order) throw new AppError('NOT_FOUND', 'Order not found', 404);
@@ -683,20 +714,7 @@ async function recordPayment(storeId, orderId, body) {
     // dead-lettered) instead of a swallowed best-effort call. This admin/finance path is not wrapped
     // in a DB transaction, so the enqueue is its own write; the reconciliation sweep is the backstop
     // for the small window between the order update and the enqueue.
-    if (body.status === 'captured') {
-        await ledgerOutbox.enqueuePaymentCapture({
-            storeId, paymentId: payment.id, orderId, orderNumber: order.orderNumber,
-            amount: body.amount, currencyCode: body.currencyCode || order.currencyCode,
-            provider: body.provider, transactionId: body.transactionId,
-        });
-        // Commit the cross-service inventory holds (reserved → deducted) on this manual capture.
-        // Idempotent + fail-open (an inventory hiccup never re-fails an already-recorded payment).
-        await confirmLocks(storeId, locksFromOrder(order), orderId);
-        // Payment-received email (post-commit, fire-and-forget, fail-open; de-duped by idempotencyKey).
-        OrdersOrderItem.findAll({ where: { orderId } })
-            .then((items) => sendOrderEmail('orderPaid', order.toJSON(), items))
-            .catch(() => {});
-    }
+    if (body.status === 'captured') await postCaptureEffects(storeId, order, payment, body);
     return payment.toJSON();
 }
 
@@ -715,6 +733,8 @@ async function refundPayment(storeId, orderId, body = {}) {
 
     // The captured payment we are refunding against (most recent capture).
     const captured = await OrdersOrderPayment.findOne({ where: { orderId, status: 'captured' }, order: [['createdAt', 'DESC']] });
+    // Points payments are refunded back into the buyer's wallet, not through a payment gateway.
+    if (captured && captured.provider === 'points') return require('./pointsPayment').refundPointsPayment(order, captured, body);
     const captureMoney = Money.fromDatabaseValue(captured ? captured.amount : order.totalAmount, order.currencyCode);
     let refundMoney;
     try {
@@ -997,6 +1017,64 @@ async function settlePayuReturn(body) {
     return { ok: true, orderId: order.id, market: order.market, returnUrl, settled: 'failed' };
 }
 
+// PayPal return settlement. The shopper comes back from PayPal with ?token=<paypal order id>; the
+// token is only a LOOKUP KEY. We capture server-side, then trust nothing but PayPal's own capture
+// response: the captured amount + currency must equal the order total before the order is paid.
+// Idempotent (PayPal answers ORDER_ALREADY_CAPTURED -> we read it back; the order-row lock in
+// capturePaymentFromWebhook makes a racing webhook a no-op).
+async function settlePaypalReturn(paypalOrderId) {
+    if (!paypalOrderId) return { ok: false, reason: 'missing_token' };
+    const payment = await OrdersOrderPayment.findOne({ where: { transactionId: String(paypalOrderId), provider: 'paypal' }, attributes: ['orderId'] });
+    if (!payment) return { ok: false, reason: 'unknown_order' };
+    const order = await OrdersOrder.findOne({ where: { id: payment.orderId }, attributes: ['id', 'storeId', 'market', 'totalAmount', 'currencyCode', 'metadata', 'paymentStatus'] });
+    if (!order) return { ok: false, reason: 'order_not_found' };
+    const returnUrl = (order.metadata && order.metadata.returnUrl) || null;
+    const base = { ok: true, orderId: order.id, market: order.market, returnUrl };
+    if (order.paymentStatus === 'paid') return { ...base, settled: 'paid' };
+
+    let result;
+    try { result = await paypal.captureOrder(paypalOrderId); } catch { return { ...base, settled: 'pending' }; }
+    if (result.status === 'not_approved' || result.status === 'pending') return { ...base, settled: 'pending' };
+    if (result.status === 'failed') {
+        await failPayment(order.storeId, order.id, String(paypalOrderId), 'paypal_capture_failed').catch(() => {});
+        return { ...base, settled: 'failed' };
+    }
+    let match = false;
+    try {
+        match = Money.fromDecimal(result.value, result.currency).equals(Money.fromDatabaseValue(order.totalAmount, order.currencyCode));
+    } catch { match = false; }
+    if (!match) {
+        // Money moved but not the amount we asked for. Never mark paid; leave it for a human.
+        console.error(JSON.stringify({ evt: 'paypal_return_amount_mismatch', orderId: order.id, seen: `${result.value} ${result.currency}`, expected: `${order.totalAmount} ${order.currencyCode}` }));
+        securityAudit.payment('captured', 'deny', { storeId: order.storeId, resource: { type: 'order', id: order.id }, metadata: { via: 'paypal_return', reason: 'amount_mismatch' } });
+        return { ...base, settled: 'failed' };
+    }
+    await capturePaymentFromWebhook({ providerOrderId: String(paypalOrderId), providerPaymentId: result.captureId });
+    return { ...base, settled: 'paid' };
+}
+
+// Signature-verified PayPal webhook (async backstop for a shopper who never returns to the site).
+async function handlePaypalWebhook(event) {
+    const type = event && event.event_type;
+    const resource = (event && event.resource) || {};
+    const providerOrderId = resource.supplementary_data && resource.supplementary_data.related_ids && resource.supplementary_data.related_ids.order_id;
+    if (!providerOrderId) return { ok: true, ignored: true };
+    if (type === 'PAYMENT.CAPTURE.COMPLETED') {
+        const cur = resource.amount && resource.amount.currency_code;
+        return capturePaymentFromWebhook({
+            providerOrderId, providerPaymentId: resource.id,
+            amount: resource.amount ? Money.fromDecimal(resource.amount.value, cur).minor.toString() : null,
+            currencyCode: cur,
+        });
+    }
+    if (type === 'PAYMENT.CAPTURE.DENIED' || type === 'PAYMENT.CAPTURE.DECLINED') {
+        const payment = await OrdersOrderPayment.findOne({ where: { transactionId: providerOrderId }, attributes: ['orderId'] });
+        const order = payment && await OrdersOrder.findOne({ where: { id: payment.orderId }, attributes: ['id', 'storeId'] });
+        if (order) await failPayment(order.storeId, order.id, providerOrderId, 'paypal_capture_denied').catch(() => {});
+    }
+    return { ok: true };
+}
+
 async function handlePaymentWebhook({ event, orderId, intentId, reason }) {
     const order = await OrdersOrder.findOne({ where: { id: orderId }, attributes: ['id', 'storeId', 'paymentStatus'] });
     if (!order) throw new AppError('NOT_FOUND', 'Order not found', 404);
@@ -1107,3 +1185,6 @@ module.exports = { listOrders, listMyOrders, getOrder, lookupGuestOrder, createO
 // Appended export (separate statement to avoid colliding with concurrent edits to the line above).
 module.exports.capturePaymentFromWebhook = capturePaymentFromWebhook;
 module.exports.settlePayuReturn = settlePayuReturn;
+module.exports.settlePaypalReturn = settlePaypalReturn;
+module.exports.handlePaypalWebhook = handlePaypalWebhook;
+module.exports.postCaptureEffects = postCaptureEffects;

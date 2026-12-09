@@ -1,0 +1,29 @@
+apiVersion: baalvion.io/v1
+kind: Service
+metadata:
+  name: seo-service
+  description: >-
+    Internal SEO console backend. Owns the team's site list, audits, shared issues and cached
+    Search Console, Analytics and PageSpeed data. Identity stays with auth-service. Google
+    reports are off until a service account key is configured.
+  domain: ecosystem
+  division: ai
+  context: seo
+  owner: "@baalvion/ecosystem"
+  tier: tier-3
+  repo: baalvion-platform
+  path: Backend/services/ecosystem/seo-service
+spec:
+  lifecycle: experimental
+  language: node
+  datastores: [postgres]
+  dependsOn: [auth-service]
+  consumesEvents: []
+  producesEvents: []
+  apis: ["/v1/sites", "/v1/issues", "/v1/team"]
+  slo: { availability: 0.99, latencyP95Ms: 800 }
+  deploy: { chart: baalvion-service, namespace: baalvion-ecosystem, minReplicas: 1, maxReplicas: 1 }
+  runtime:
+    deployment: not-deployed
+    port: 3124
+    healthPath: /health

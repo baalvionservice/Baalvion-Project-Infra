@@ -133,10 +133,10 @@ async function stripeWebhook(req, res) {
         }
 
         if (kind === 'credit' || planSlug === 'pay-as-you-go') {
-            const bal = await billingService.purchaseCredit(auth, amountMajor, { ref });
+            const bal = await billingService.purchaseCredit(auth, amountMajor, { ref, currency });
             if (eventId) await dedup.markApplied('stripe', eventId, { status: 'applied', orgId, amount: amountMajor, currency });
             logger.info(`[stripe-webhook] credited org=${orgId} amount=${amountMajor} event=${eventId}`);
-            return res.status(200).json({ received: true, credited: true, balanceUsd: bal && bal.balanceUsd });
+            return res.status(200).json({ received: true, credited: true, balanceInr: bal && bal.balanceInr });
         }
         if (!planSlug) {
             return res.status(200).json({ received: true, ignored: 'no-subscription' });

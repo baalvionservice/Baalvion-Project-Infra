@@ -3,9 +3,26 @@
  * The backend is no longer embedded in the app — requests are forwarded to the
  * real Baalvion backend (trade-service / Baalvion OS). Configure via env.
  */
+import { verifyIdentity, UnauthorizedError } from '@/server/http/identity';
+
 const TARGET = process.env.GLOBAL_TRADE_API_URL || 'https://api.baalvion.com/api/v1/commerce/trade/v1';
 
+function json(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+}
+
+/**
+ * Forward a request to the backend. Anonymous and forged callers are rejected here, before
+ * anything leaves the app (CR-11), so no route that proxies can forget the check.
+ */
 export async function proxyToBackend(req: Request, entity: string, id?: string): Promise<Response> {
+  try {
+    verifyIdentity(req);
+  } catch (e) {
+    const msg = e instanceof UnauthorizedError ? e.message : 'Authentication required.';
+    return json(401, { success: false, error: msg });
+  }
+
   const incoming = new URL(req.url);
   const target =
     `${TARGET}/${encodeURIComponent(entity)}` +
@@ -34,10 +51,8 @@ export async function proxyToBackend(req: Request, entity: string, id?: string):
       status: res.status,
       headers: { 'content-type': res.headers.get('content-type') || 'application/json' },
     });
-  } catch (e: any) {
-    return new Response(
-      JSON.stringify({ success: false, error: 'Upstream backend unavailable', detail: e?.message }),
-      { status: 502, headers: { 'content-type': 'application/json' } },
-    );
+  } catch {
+    // The cause (DNS, TLS, refused connection) stays in the server logs, not the response.
+    return json(502, { success: false, error: 'Upstream backend unavailable' });
   }
 }

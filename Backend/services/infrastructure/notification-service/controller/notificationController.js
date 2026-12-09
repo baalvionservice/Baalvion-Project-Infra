@@ -20,6 +20,7 @@ const emailSchema = z.object({
     idempotencyKey: z.string().optional(),
     rawSubject:     z.string().optional(),
     rawHtml:        z.string().optional(),
+    fromName:       z.string().max(60).optional(),
     priority:       z.number().min(1).max(10).optional(),
     delay:          z.number().min(0).optional(),
 });
@@ -172,11 +173,20 @@ exports.enqueuePush = async (req, res, next) => {
 const dispatchSchema = z.object({
     userId:     z.string().optional(),
     recipients: z.object({ email: z.string().email().optional(), phone: z.string().optional() }).optional(),
-    channels:   z.array(z.enum(['email', 'sms', 'push', 'inapp'])).optional(),
+    channels:   z.array(z.enum(['email', 'sms', 'push', 'inapp', 'ntfy'])).optional(),
     email:      z.record(z.unknown()).optional(),
     sms:        z.object({ body: z.string() }).optional(),
     push:       z.object({ title: z.string().optional(), body: z.string().optional(), data: z.record(z.unknown()).optional() }).optional(),
     inapp:      z.object({ title: z.string().optional(), body: z.string().optional(), data: z.record(z.unknown()).optional(), type: z.string().optional() }).optional(),
+    // Topic-addressed ops alert. No userId or recipient needed — see dispatchService.
+    ntfy:       z.object({
+        title:    z.string().optional(),
+        body:     z.string().optional(),
+        severity: z.enum(['critical', 'warning', 'info']).optional(),
+        tags:     z.array(z.string()).optional(),
+        clickUrl: z.string().url().optional(),
+        topic:    z.string().optional(),
+    }).optional(),
     idempotencyKey: z.string().optional(),
 });
 

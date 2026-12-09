@@ -1,8 +1,17 @@
 'use strict';
 const { Errors } = require('../utils/errors');
 
-// Managing API keys / webhooks / specs is privileged. Service principals pass.
-const DEV_ROLES = ['super_admin', 'owner', 'admin', 'developer', 'service'];
+// Managing your own API keys / webhooks / alerts needs one of these. Every self-service
+// sign-up is `owner` of its own workspace, so these say nothing about platform access.
+const DEV_ROLES = ['super_admin', 'platform_admin', 'owner', 'admin', 'developer', 'service'];
+
+// Staff roles that may act across organizations. Neither can be self-assigned or invited.
+const PLATFORM_ROLES = ['super_admin', 'platform_admin'];
+
+const isPlatform = (req) =>
+    Boolean(req.internal)
+    || (req.auth?.roles || []).some((r) => PLATFORM_ROLES.includes(r))
+    || (req.auth?.permissions || []).includes('*');
 
 const requireDeveloper = (req, res, next) => {
     if (!req.auth) return next(Errors.unauthorized());
@@ -13,12 +22,15 @@ const requireDeveloper = (req, res, next) => {
     return ok ? next() : next(Errors.forbidden('Requires a developer role or developer:* permission'));
 };
 
-// Scope a query to the caller's org unless they are a platform-wide admin.
+const requirePlatform = (req, res, next) =>
+    (isPlatform(req) ? next() : next(Errors.forbidden('Platform administrators only')));
+
+// The organization a query must be limited to. null means "all of them", so it is
+// only ever returned for platform callers.
 const orgScope = (req) => {
-    const roles = req.auth?.roles || [];
-    const perms = req.auth?.permissions || [];
-    const isPlatform = req.internal || roles.includes('super_admin') || roles.includes('owner') || perms.includes('*');
-    return isPlatform ? null : (req.auth?.orgId ?? null);
+    if (isPlatform(req)) return null;
+    if (!req.auth?.orgId) throw Errors.forbidden('Account has no organization');
+    return String(req.auth.orgId);
 };
 
-module.exports = { requireDeveloper, orgScope };
+module.exports = { requireDeveloper, requirePlatform, orgScope, isPlatform };

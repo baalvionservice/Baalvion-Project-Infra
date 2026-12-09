@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 import { pageMetadata, organizationJsonLd, breadcrumbJsonLd, jsonLdScriptProps } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'About Baalvion',
+  title: 'About Baalvion Trade',
   description:
-    'Baalvion is the neutral, governed infrastructure layer for global trade — unifying execution, finance, compliance, and logistics so enterprises, banks, and governments transact with verifiable trust. Learn our mission and standards.',
+    'Baalvion Trade is built by Baalvion Industries Private Limited to help exporters, importers and customs brokers in any country get trade compliance and paperwork right. Who we are, why we built it and where we are going.',
   path: '/about',
-  keywords: ['about Baalvion', 'global trade infrastructure', 'neutral trade platform', 'trade governance'],
+  keywords: ['about Baalvion', 'Baalvion Industries', 'Baalvion Trade company', 'trade compliance software company'],
 });
 
 export default function AboutLayout({ children }: { children: React.ReactNode }) {

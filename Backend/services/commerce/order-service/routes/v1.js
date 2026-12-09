@@ -3,6 +3,7 @@ const { Router } = require('express');
 const { authMiddleware, optionalAuth } = require('../middleware/authMiddleware');
 const orderRoutes = require('./orderRoutes');
 const customerRoutes = require('./customerRoutes');
+const sellerOrderRoutes = require('./sellerOrderRoutes');
 const cartRoutes = require('./cartRoutes');
 const returnRoutes = require('./returnRoutes');
 const analyticsRoutes = require('./analyticsRoutes');
@@ -11,6 +12,7 @@ const adminCartRoutes = require('./adminCartRoutes');
 const paymentWebhookRoutes = require('./paymentWebhookRoutes');
 const razorpayWebhookRoutes = require('./razorpayWebhookRoutes');
 const payuReturnRoutes = require('./payuReturnRoutes');
+const paypalRoutes = require('./paypalRoutes');
 const reconciliationRoutes = require('./reconciliationRoutes');
 const consignmentRoutes = require('./consignmentRoutes');
 const wishlistRoutes = require('./wishlistRoutes');
@@ -34,6 +36,8 @@ router.use('/orders/webhooks/razorpay', razorpayWebhookRoutes);
 // PayU redirect/return (form-POST, SHA-512 reverse-hash verified). More specific than the bare
 // /orders/webhooks mount below, so it must precede it.
 router.use('/orders/webhooks/payu', payuReturnRoutes);
+// PayPal return (server-side capture) + signature-verified webhook. Same precedence rule as PayU.
+router.use('/orders/webhooks/paypal', paypalRoutes);
 router.use('/orders/webhooks', paymentWebhookRoutes);
 
 router.use('/orders/stores/:storeId/analytics', authMiddleware, analyticsRoutes);
@@ -44,6 +48,7 @@ router.use('/orders/stores/:storeId/reconciliation', authMiddleware, reconciliat
 // Guest ownership is enforced in-service via the signed X-Cart-Session (same mechanism as carts).
 router.use('/orders/stores/:storeId/orders', optionalAuth, orderRoutes);
 router.use('/orders/stores/:storeId/customers', authMiddleware, customerRoutes);
+router.use('/orders/stores/:storeId/seller', authMiddleware, sellerOrderRoutes);
 // Carts support guest checkout: optionalAuth admits anonymous shoppers; ownership is enforced
 // in-service via a signed guest session (X-Cart-Session) or the authenticated userId.
 router.use('/orders/stores/:storeId/carts', optionalAuth, cartRoutes);

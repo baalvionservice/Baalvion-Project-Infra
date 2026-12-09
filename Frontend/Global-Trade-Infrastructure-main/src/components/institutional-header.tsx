@@ -3,9 +3,8 @@
 import Link from 'next/link';
 import { BaalvionLogo } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import { sharedSignInUrl } from '@/lib/shared-auth';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { ChevronDown, Menu, Globe, ShieldCheck } from 'lucide-react';
+import { ChevronDown, Menu } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,44 +20,44 @@ import { PATHS } from '@/lib/paths';
 
 /**
  * @file institutional-header.tsx
- * @description FEDERAL-GRADE NAVIGATION for the public institutional OS landing.
- * Hardened: Standardized Link href validation and safe iteration.
+ * @description Public site navigation: product, audiences, free trade data,
+ * pricing, FAQ and about.
  */
 const navLinks = [
-  { href: PATHS.PLATFORM, label: 'Platform' },
+  { href: PATHS.PLATFORM, label: 'Product' },
   {
-    label: 'Solutions',
+    label: "Who it's for",
     subLinks: [
-      { href: PATHS.SOLUTIONS_BANKS, label: 'For Banks' },
-      { href: PATHS.SOLUTIONS_GOV, label: 'For Governments' },
-      { href: PATHS.SOLUTIONS_ENTERPRISES, label: 'For Enterprises' },
-      { href: PATHS.SOLUTIONS_LOGISTICS, label: 'For Logistics' },
+      { href: PATHS.EXPORTERS, label: 'Exporters and importers' },
+      { href: PATHS.CUSTOMS_BROKERS, label: 'Customs brokers' },
+      { href: PATHS.DEVELOPERS, label: 'Developers (API)' },
     ]
   },
   {
-    label: 'Trade Data',
+    label: 'Free trade data',
     subLinks: [
       { href: PATHS.COUNTRIES, label: 'Countries' },
       { href: PATHS.PORTS, label: 'Ports' },
       { href: PATHS.TARIFFS, label: 'Tariffs' },
-      { href: PATHS.FTA, label: 'Trade Agreements' },
-      { href: PATHS.AUTHORITIES, label: 'Authorities' },
-      { href: PATHS.COMPARE, label: 'Compare Countries' },
+      { href: PATHS.FTA, label: 'Trade agreements' },
+      { href: PATHS.AUTHORITIES, label: 'Customs authorities' },
+      { href: PATHS.COMPARE, label: 'Compare countries' },
     ]
   },
   { href: PATHS.PRICING, label: 'Pricing' },
+  { href: PATHS.FAQ, label: 'FAQ' },
   { href: PATHS.ABOUT, label: 'About' },
 ];
 
 export function InstitutionalHeader() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-white/5 bg-slate-950 bg-opacity-95 backdrop-blur-xl">
-      <div className="container flex h-20 max-w-screen-2xl items-center justify-between mx-auto px-6 md:px-12">
-        <Link href={PATHS.HOME || '/'} className="flex items-center gap-4 group">
-          <div className="p-1.5 bg-primary/5 border border-primary/20 transition-all group-hover:border-primary/50">
+      <div className="container flex h-20 max-w-screen-2xl items-center justify-between mx-auto px-4 sm:px-6 md:px-12">
+        <Link href={PATHS.HOME || '/'} className="flex min-w-0 items-center gap-2 sm:gap-4 group">
+          <div className="shrink-0 p-1.5 bg-primary/5 border border-primary/20 transition-all group-hover:border-primary/50">
              <BaalvionLogo className="h-8 w-8 text-primary" />
           </div>
-          <span className="font-black text-2xl uppercase tracking-tighter text-white">Baalvion</span>
+          <span className="whitespace-nowrap font-black text-lg sm:text-2xl uppercase tracking-tighter text-white">Baalvion <span className="text-primary">Trade</span></span>
         </Link>
         
         <nav className="hidden md:flex items-center gap-2 text-xs font-black uppercase tracking-[0.12em] text-slate-400">
@@ -87,14 +86,14 @@ export function InstitutionalHeader() {
           )}
         </nav>
 
-        <div className="flex items-center gap-6">
-          <button type="button" onClick={() => window.location.assign(sharedSignInUrl())} className="text-xs font-black uppercase tracking-[0.1em] text-slate-400 hover:text-primary transition-colors hidden lg:flex items-center gap-2">
-            <Globe className="h-3.5 w-3.5" aria-hidden="true" /> Institutional Login
-          </button>
-          <Button size="lg" className="font-black h-12 px-8 bg-white text-slate-950 rounded-none shadow-2xl hidden sm:flex hover:bg-slate-200" asChild>
-            <Link href={PATHS.ACCESS_REQUEST || '#'}>Access Portal</Link>
+        <div className="flex shrink-0 items-center gap-3 sm:gap-6">
+          <Link href={PATHS.LOGIN} className="hidden min-[420px]:inline text-xs font-black uppercase tracking-[0.1em] text-slate-300 hover:text-primary transition-colors">
+            Sign in
+          </Link>
+          <Button size="lg" className="hidden min-[420px]:inline-flex font-black h-10 px-4 sm:h-11 sm:px-6 md:h-12 md:px-8 bg-white text-slate-950 rounded-none shadow-2xl hover:bg-slate-200" asChild>
+            <Link href={PATHS.GET_STARTED}>Get started</Link>
           </Button>
-          
+
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden rounded-none border border-white/10 h-11 w-11" aria-label="Open navigation menu">
@@ -133,10 +132,10 @@ export function InstitutionalHeader() {
                 )}
                 <div className="flex flex-col gap-4 mt-12 border-t border-white/5 pt-12 px-6">
                    <Button size="lg" className="h-16 font-black uppercase tracking-widest text-xs rounded-none bg-white text-slate-950" asChild>
-                     <Link href={PATHS.ACCESS_REQUEST || '#'}>Onboard Institution</Link>
+                     <Link href={PATHS.GET_STARTED}>Get started</Link>
                    </Button>
-                   <Button size="lg" variant="outline" onClick={() => window.location.assign(sharedSignInUrl())} className="h-16 border-white/10 font-black uppercase tracking-widest text-xs rounded-none text-white">
-                    Institutional Login
+                   <Button size="lg" variant="outline" className="h-16 border-white/10 font-black uppercase tracking-widest text-xs rounded-none text-white" asChild>
+                     <Link href={PATHS.LOGIN}>Sign in</Link>
                    </Button>
                 </div>
               </div>

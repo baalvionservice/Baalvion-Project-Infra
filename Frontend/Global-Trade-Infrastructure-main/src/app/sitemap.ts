@@ -19,10 +19,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routes: { path: string; changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency']; priority: number }[] = [
     { path: '/', changeFrequency: 'daily', priority: 1.0 },
     { path: '/platform', changeFrequency: 'weekly', priority: 0.9 },
-    { path: '/banks', changeFrequency: 'monthly', priority: 0.8 },
-    { path: '/governments', changeFrequency: 'monthly', priority: 0.8 },
-    { path: '/enterprises', changeFrequency: 'monthly', priority: 0.8 },
-    { path: '/logistics', changeFrequency: 'monthly', priority: 0.8 },
+    { path: '/exporters', changeFrequency: 'monthly', priority: 0.9 },
+    { path: '/customs-brokers', changeFrequency: 'monthly', priority: 0.9 },
+    { path: '/developers', changeFrequency: 'monthly', priority: 0.8 },
+    { path: '/faq', changeFrequency: 'monthly', priority: 0.8 },
+    { path: '/trust', changeFrequency: 'monthly', priority: 0.5 },
+    { path: '/get-started', changeFrequency: 'monthly', priority: 0.8 },
     { path: '/onboard', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/onboard/buyer', changeFrequency: 'monthly', priority: 0.6 },
     { path: '/onboard/seller', changeFrequency: 'monthly', priority: 0.6 },
@@ -37,6 +39,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/compare', changeFrequency: 'monthly', priority: 0.5 },
     { path: '/privacy', changeFrequency: 'yearly', priority: 0.2 },
     { path: '/terms', changeFrequency: 'yearly', priority: 0.2 },
+    { path: '/refund-policy', changeFrequency: 'yearly', priority: 0.2 },
+    { path: '/shipping-policy', changeFrequency: 'yearly', priority: 0.2 },
+    { path: '/grievance', changeFrequency: 'yearly', priority: 0.2 },
+    { path: '/payment-terms', changeFrequency: 'yearly', priority: 0.2 },
   ];
 
   const staticEntries: MetadataRoute.Sitemap = routes.map((r) => ({

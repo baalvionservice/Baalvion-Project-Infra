@@ -19,7 +19,7 @@ const logger = require('../service/logger');
 const cmsVault = require('../service/cmsVault');
 const dedup = require('../service/webhookDedup');
 // Cashfree's webhook secret IS the client secret. Vault (central admin panel) first; env fallback.
-const CASHFREE_SECRET_ENV = process.env.CASHFREE_CLIENT_SECRET || '';
+const CASHFREE_SECRET_ENV = process.env.PROXY_CASHFREE_CLIENT_SECRET || process.env.CASHFREE_CLIENT_SECRET || '';
 // Replay freshness window. The signature covers (timestamp+body) so a captured payload is replayable
 // verbatim; rejecting a stale x-webhook-timestamp bounds that window (the DB dedup is the second guard).
 // Clamp to [60, 600]s so a misconfigured/hostile env var can't widen the replay window to
@@ -112,10 +112,10 @@ async function cashfreeWebhook(req, res) {
         }
 
         if (planSlug === 'pay-as-you-go') {
-            const bal = await billingService.purchaseCredit(auth, amountMajor, { ref });
+            const bal = await billingService.purchaseCredit(auth, amountMajor, { ref, currency });
             if (eventId) await dedup.markApplied('cashfree', eventId, { status: 'applied', orgId: auth.orgId, amount: amountMajor, currency });
             logger.info(`[cashfree-webhook] credited org=${auth.orgId} amount=${amountMajor} event=${eventId}`);
-            return res.status(200).json({ received: true, credited: true, balanceUsd: bal && bal.balanceUsd });
+            return res.status(200).json({ received: true, credited: true, balanceInr: bal && bal.balanceInr });
         }
         if (!planSlug) {
             logger.warn('[cashfree-webhook] payer has no subscription to activate');

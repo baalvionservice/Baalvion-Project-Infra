@@ -21,6 +21,8 @@ credentials.json
 service-account.json
 # Local env backups & editor cruft (Phase 0 cleanup — keep these out of the tree)
 *.bak
+# a timestamped copy (`cp x x.bak-$(date +%s)`) is not matched by *.bak
+*.bak-*
 *.old
 
 # ──────────────────────────────────────────────
@@ -146,6 +148,20 @@ error-report.txt
 # security-alert exports (regenerable; never commit alert data)
 _codeql_alerts.json
 _dependabot_alerts.json
+admin-health.json
 
 .vercel
 .env*.local
+
+# Progressive delivery working state: the pre-rollout Caddyfile snapshot, the candidate
+# awaiting validation, and which service is mid-rollout. Machine-written, box-local.
+# See docs/progressive-delivery.md.
+deploy/consolidated/caddy/.bluegreen/
+
+# Imperialpedia local scratch: ingest caches and draft/backup dumps.
+# Multi-MB, machine-local, and regenerable — never part of a commit.
+Frontend/Imperialpedia-nextjs-main/.cache-*.json
+Frontend/Imperialpedia-nextjs-main/.drafts/
+
+# Local Baalvion Media run: keys, uploads and logs (scripts/media-local.sh)
+.media-local/

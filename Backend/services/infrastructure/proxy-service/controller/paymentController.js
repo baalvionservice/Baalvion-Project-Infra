@@ -181,7 +181,7 @@ const razorpayWebhook = async (req, res) => {
     // the signature then fails to match a genuine webhook. The route already captures the raw
     // body for precisely this reason; use it.
     const rawBody = req.rawBody != null ? req.rawBody : JSON.stringify(req.body);
-    const signatureVerified = razorpayService.verifyWebhookSignature(rawBody, signature);
+    const signatureVerified = await razorpayService.verifyWebhookSignature(rawBody, signature);
 
     try {
         if (models.webhook_logs?.create) {

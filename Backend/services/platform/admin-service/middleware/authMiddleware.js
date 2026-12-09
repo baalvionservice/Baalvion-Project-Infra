@@ -55,8 +55,11 @@ const authMiddleware = (req, res, next) => _canonical(req, res, (err) => {
 
 const wrap = (mw) => (req, res, next) => mw(req, res, (err) => (err ? next(toAppError(err)) : next()));
 const requireRole       = (...roles) => wrap(rbacRequireRole(...roles));
+// Platform-staff gate. Not `admin`: any organization owner can invite someone as admin, and
+// every self-registered user is an owner.
+const requireStaffAdmin = wrap(rbacRequireRole('super_admin', 'platform_admin'));
 const requirePermission = (...perms) => wrap(rbacRequirePermission(...perms));
 const requireSuperAdmin = wrap(rbacRequireSuperAdmin);
 const requireOrgAdmin   = wrap(rbacRequireOrgAdmin);
 
-module.exports = { authMiddleware, requireRole, requirePermission, requireSuperAdmin, requireOrgAdmin };
+module.exports = { authMiddleware, requireRole, requireStaffAdmin, requirePermission, requireSuperAdmin, requireOrgAdmin };

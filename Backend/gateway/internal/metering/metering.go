@@ -32,7 +32,7 @@ func New(rdb *redis.Client, stream string, maxLen int64, buffer int) *Emitter {
 		maxLen: maxLen,
 		ch:     make(chan model.MeterEvent, buffer),
 		batch:  256,
-		flush:  time.Second,
+		flush:  250 * time.Millisecond,
 	}
 }
 

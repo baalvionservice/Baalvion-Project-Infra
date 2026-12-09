@@ -1,0 +1,55 @@
+# Baalvion AI: service, worker and web. Postgres, Redis and the auth-gateway already run on the
+# server; this joins their network. Build the images from the repository root (see
+# PRODUCTION_DEPLOYMENT.md), then:
+#   docker compose -f docker-compose.yml --env-file ai.env up -d
+name: baalvion-ai
+
+x-service: &service
+  image: ${AI_SERVICE_IMAGE:-baalvion-ai-service:latest}
+  env_file: [ai.env]
+  restart: unless-stopped
+  networks: [platform]
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  ai-service:
+    <<: *service
+    # Only the public API and callback paths are exposed, by the reverse proxy. Loopback only.
+    ports: ["127.0.0.1:3112:3112"]
+
+  ai-worker:
+    <<: *service
+    command: ["node", "worker.js"]
+    # The image's health check asks an HTTP port the worker does not open.
+    healthcheck: { disable: true }
+    stop_grace_period: 60s
+
+  ai-web:
+    image: ${AI_WEB_IMAGE:-baalvion-ai-web:latest}
+    environment:
+      GATEWAY_ORIGIN: ${GATEWAY_ORIGIN:-http://auth-gateway:3099}
+    restart: unless-stopped
+    ports: ["127.0.0.1:3113:3113"]
+    networks: [platform]
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+
+  # Optional: `--profile scanning`, with SCANNER=clamav and CLAMAV_HOST=clamav in ai.env.
+  # Needs about 2 GB of memory for its signature database.
+  clamav:
+    image: clamav/clamav:1.4
+    profiles: [scanning]
+    restart: unless-stopped
+    networks: [platform]
+    volumes: ["clamav-db:/var/lib/clamav"]
+
+volumes:
+  clamav-db:
+
+networks:
+  platform:
+    external: true
+    name: ${PLATFORM_NETWORK:?set PLATFORM_NETWORK to the docker network postgres, redis and the gateway are on}

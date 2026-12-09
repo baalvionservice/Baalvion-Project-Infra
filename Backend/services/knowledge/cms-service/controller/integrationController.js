@@ -19,20 +19,38 @@ const upsert = async (req, res, next) => {
 
 const remove = async (req, res, next) => {
     try {
-        await svc.remove(req.params.websiteId, callerScope(req), req.params.provider);
+        await svc.remove(req.params.websiteId, callerScope(req), req.params.provider, req.user.id);
         return sendSuccess(req, res, null);
     } catch (err) { return next(err); }
 };
 
 const test = async (req, res, next) => {
     try {
-        return sendSuccess(req, res, await svc.test(req.params.websiteId, callerScope(req), req.params.provider));
+        return sendSuccess(req, res, await svc.test(req.params.websiteId, callerScope(req), req.params.provider, req.user.id));
     } catch (err) { return next(err); }
 };
 
 const summary = async (req, res, next) => {
     try {
         return sendSuccess(req, res, await svc.summary(callerScope(req)));
+    } catch (err) { return next(err); }
+};
+
+const inventory = async (req, res, next) => {
+    try {
+        return sendSuccess(req, res, await svc.inventory(callerScope(req)));
+    } catch (err) { return next(err); }
+};
+
+const testAll = async (req, res, next) => {
+    try {
+        return sendSuccess(req, res, await svc.testAll(callerScope(req), req.user.id));
+    } catch (err) { return next(err); }
+};
+
+const history = async (req, res, next) => {
+    try {
+        return sendSuccess(req, res, await svc.history(callerScope(req), { limit: req.query.limit, provider: req.query.provider, slug: req.query.site }));
     } catch (err) { return next(err); }
 };
 
@@ -54,4 +72,4 @@ const resolve = async (req, res, next) => {
     } catch (err) { return next(err); }
 };
 
-module.exports = { list, upsert, remove, test, resolve, summary };
+module.exports = { list, upsert, remove, test, resolve, summary, inventory, history, testAll };

@@ -1,0 +1,181 @@
+{
+  "schema": "baal-onchain-verification/1",
+  "tool": {
+    "file": "launch-tools/verify-onchain.mjs",
+    "sha256": "9b19531bbfdc15cb7319e92b38de79dc41b0c82627985e83607739384704a9f4",
+    "node": "v26.5.0"
+  },
+  "checkedAt": "2026-10-04T15:43:35.143Z",
+  "cluster": "devnet",
+  "mint": "3xndsdWABY3aUChCXgEsjB8sjwvLJuNWvaMAKqNR2xMW",
+  "program": "HJ9JRuoWJGPjrVafGAkeuCLpCszTGFpM1NXLhDB61tBz",
+  "expected": {
+    "decimals": 9,
+    "supplyBaseUnits": "1000000000000000000",
+    "programSha256": "40f585417cf793ce9294a489ef4c1acda8757f07c50b96d34e46c7e1c13a019f",
+    "upgradeAuthority": "none"
+  },
+  "providers": ["api.devnet.solana.com", "127.0.0.1:8765"],
+  "observed": [
+    {
+      "host": "api.devnet.solana.com",
+      "mint": {
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "type": "mint",
+        "decimals": 9,
+        "supply": "1000000000000000000",
+        "mintAuthority": null,
+        "freezeAuthority": null,
+        "initialized": true
+      },
+      "program": {
+        "exists": true,
+        "loader": "BPFLoaderUpgradeab1e11111111111111111111111",
+        "executable": true,
+        "upgradeAuthority": null,
+        "programData": "BLJ2kvmRxLh4rfWgrpYSf2n9mAjfum2hfYb5cbUKRsRo",
+        "slot": 507378054,
+        "binarySha256": "40f585417cf793ce9294a489ef4c1acda8757f07c50b96d34e46c7e1c13a019f"
+      }
+    },
+    {
+      "host": "127.0.0.1:8765",
+      "mint": {
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "type": "mint",
+        "decimals": 9,
+        "supply": "1000000000000000000",
+        "mintAuthority": null,
+        "freezeAuthority": null,
+        "initialized": true
+      },
+      "program": {
+        "exists": true,
+        "loader": "BPFLoaderUpgradeab1e11111111111111111111111",
+        "executable": true,
+        "upgradeAuthority": null,
+        "programData": "BLJ2kvmRxLh4rfWgrpYSf2n9mAjfum2hfYb5cbUKRsRo",
+        "slot": 507378054,
+        "binarySha256": "40f585417cf793ce9294a489ef4c1acda8757f07c50b96d34e46c7e1c13a019f"
+      }
+    }
+  ],
+  "results": [
+    {
+      "name": "two or more distinct RPC providers",
+      "ok": true,
+      "detail": "2 provider(s): api.devnet.solana.com, 127.0.0.1:8765"
+    },
+    {
+      "name": "api.devnet.solana.com: genesis hash is devnet",
+      "ok": true,
+      "detail": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG"
+    },
+    {
+      "name": "api.devnet.solana.com: mint owned by the classic Token program",
+      "ok": true,
+      "detail": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    },
+    {
+      "name": "api.devnet.solana.com: account is an initialized mint",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "api.devnet.solana.com: decimals 9",
+      "ok": true,
+      "detail": "9"
+    },
+    {
+      "name": "api.devnet.solana.com: supply 1000000000000000000 base units",
+      "ok": true,
+      "detail": "1000000000000000000"
+    },
+    {
+      "name": "api.devnet.solana.com: mint authority removed",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "api.devnet.solana.com: freeze authority removed",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "api.devnet.solana.com: program exists and is executable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "api.devnet.solana.com: deployed program bytes hash to the audited build",
+      "ok": true,
+      "detail": "onchain=40f585417cf793ce9294a489ef4c1acda8757f07c50b96d34e46c7e1c13a019f"
+    },
+    {
+      "name": "api.devnet.solana.com: program has no upgrade authority",
+      "ok": true,
+      "detail": "upgradeAuthority=none"
+    },
+    {
+      "name": "127.0.0.1:8765: genesis hash is devnet",
+      "ok": true,
+      "detail": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG"
+    },
+    {
+      "name": "127.0.0.1:8765: mint owned by the classic Token program",
+      "ok": true,
+      "detail": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    },
+    {
+      "name": "127.0.0.1:8765: account is an initialized mint",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "127.0.0.1:8765: decimals 9",
+      "ok": true,
+      "detail": "9"
+    },
+    {
+      "name": "127.0.0.1:8765: supply 1000000000000000000 base units",
+      "ok": true,
+      "detail": "1000000000000000000"
+    },
+    {
+      "name": "127.0.0.1:8765: mint authority removed",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "127.0.0.1:8765: freeze authority removed",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "127.0.0.1:8765: program exists and is executable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "127.0.0.1:8765: deployed program bytes hash to the audited build",
+      "ok": true,
+      "detail": "onchain=40f585417cf793ce9294a489ef4c1acda8757f07c50b96d34e46c7e1c13a019f"
+    },
+    {
+      "name": "127.0.0.1:8765: program has no upgrade authority",
+      "ok": true,
+      "detail": "upgradeAuthority=none"
+    },
+    {
+      "name": "api.devnet.solana.com and 127.0.0.1:8765 agree on the mint",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "api.devnet.solana.com and 127.0.0.1:8765 agree on the program",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "passed": true
+}

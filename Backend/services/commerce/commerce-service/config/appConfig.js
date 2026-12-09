@@ -61,6 +61,41 @@ module.exports = {
     marketplace: {
         defaultStoreId: process.env.MARKETPLACE_STORE_ID || '84d4dedc-be2e-43d7-adf3-82d54e7bdb2c',
     },
+    // Per-category seller payment (non-refundable; credited as non-withdrawable tokens). Paid in BTC or USDT to the platform wallets below; the
+    // addresses are deployment config, never committed.
+    // Buyers load a wallet with crypto; it becomes points they spend at checkout.
+    points: {
+        perUsd: Number(process.env.POINTS_PER_USD || 100),
+        minTopupUsd: Number(process.env.WALLET_TOPUP_MIN_USD || 10),
+        maxTopupUsd: Number(process.env.WALLET_TOPUP_MAX_USD || 5000),
+    },
+    // Refundable deposit an intermediary pays to be activated and listed (an admin confirms it; refunds are manual).
+    intermediary: {
+        depositUsd: Number(process.env.INTERMEDIARY_DEPOSIT_USD || 1000),
+    },
+    // Paid community access tiers. The amounts match the communities' price_usd_cents.
+    communityTiers: {
+        'marketplace-access': { name: 'Marketplace Access', amountUsd: Number(process.env.TIER_MARKETPLACE_USD || 100) },
+        'global-elite': { name: 'Global Elite Access', amountUsd: Number(process.env.TIER_ELITE_USD || 250) },
+        'vip-access': { name: 'VIP Access', amountUsd: Number(process.env.TIER_VIP_USD || 1000) },
+        'exclusive-member': { name: 'Exclusive Member', amountUsd: Number(process.env.TIER_EXCLUSIVE_USD || 3000) },
+    },
+    communityServiceUrl: process.env.COMMUNITY_SERVICE_URL || 'http://app-community:3064',
+    // One-time fee a buyer pays to enter the marketplace and buy.
+    buyerAccess: {
+        amountUsd: Number(process.env.BUYER_ACCESS_USD || 50),
+    },
+    sellerBond: {
+        amountUsd: Number(process.env.SELLER_BOND_USD || 2000),
+        addresses: {
+            BTC: process.env.SELLER_BOND_BTC_ADDRESS || '',
+            USDT: process.env.SELLER_BOND_USDT_ADDRESS || '',
+        },
+        usdtNetwork: process.env.SELLER_BOND_USDT_NETWORK || 'TRC20',
+        tokensPerUsd: Number(process.env.SELLER_TOKENS_PER_USD || 1),
+        adminChatCostTokens: Number(process.env.ADMIN_CHAT_COST_TOKENS || 5),
+        adminChatMinutes: Number(process.env.ADMIN_CHAT_MINUTES || 5),
+    },
     // RBAC service is the SINGLE SOURCE OF TRUTH for admin hierarchy + store-team roles.
     // Commerce is a Policy Enforcement Point: it forwards the caller's bearer token to
     // resolve their effective grants, and owns the country→store scope-chain resolution

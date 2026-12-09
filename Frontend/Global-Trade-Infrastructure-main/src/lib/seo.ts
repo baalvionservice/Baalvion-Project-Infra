@@ -6,10 +6,12 @@
  * share-ready without duplicating boilerplate.
  */
 import type { Metadata } from 'next';
+import { CIN, INCORPORATED_ON, LEGAL_ENTITY_NAME } from '@baalvion/company';
+import { APP_PLANS, ONE_LINER, PRODUCT_NAME, SUMMARY, type Faq } from '@/content/site';
 
 export const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://trade.baalvion.com';
-export const SITE_NAME = 'Baalvion';
-export const SITE_TAGLINE = 'The Global Trade Operating System';
+export const SITE_NAME = PRODUCT_NAME;
+export const SITE_TAGLINE = 'Trade compliance and paperwork for any trade route';
 /** Shared social share card (static PNG generated at app/opengraph-image.png). */
 export const OG_IMAGE = `${SITE_URL}/opengraph-image.png`;
 
@@ -33,7 +35,7 @@ interface PageMetaInput {
 
 /**
  * Build a complete, consistent Metadata object for a public page. Title is left
- * bare so the root layout's `template` ("%s | Baalvion OS") composes it.
+ * bare so the root layout's `template` ("%s | Baalvion Trade") composes it.
  */
 export function pageMetadata({ title, description, path, keywords, noindex, type = 'website' }: PageMetaInput): Metadata {
   const url = absoluteUrl(path);
@@ -46,14 +48,14 @@ export function pageMetadata({ title, description, path, keywords, noindex, type
       type,
       url,
       siteName: SITE_NAME,
-      title: `${title} | ${SITE_NAME} OS`,
+      title: `${title} | ${SITE_NAME}`,
       description,
       images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: `${SITE_NAME} — ${SITE_TAGLINE}` }],
     },
     twitter: {
       card: 'summary_large_image',
       site: '@baalvion',
-      title: `${title} | ${SITE_NAME} OS`,
+      title: `${title} | ${SITE_NAME}`,
       description,
       images: [OG_IMAGE],
     },
@@ -68,12 +70,14 @@ export function organizationJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: SITE_NAME,
-    legalName: 'Baalvion',
+    name: 'Baalvion',
+    legalName: LEGAL_ENTITY_NAME,
+    identifier: { '@type': 'PropertyValue', name: 'CIN', value: CIN },
+    foundingDate: INCORPORATED_ON,
     url: SITE_URL,
     logo: absoluteUrl('/icon.svg'),
-    description:
-      'Baalvion is the neutral institutional infrastructure layer for global trade — connecting execution, finance, compliance, and logistics in one governed platform.',
+    description: SUMMARY,
+    areaServed: 'Worldwide',
     sameAs: [
       'https://baalvion.com',
       'https://about.baalvion.com',
@@ -90,19 +94,19 @@ export function organizationJsonLd() {
   };
 }
 
-/** WebSite schema with a SearchAction — enables the sitelinks search box. */
+/**
+ * WebSite schema. No SearchAction: the site has no search results page, and
+ * declaring one that does not work is a structured-data violation.
+ */
 export function webSiteJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: SITE_NAME,
     url: SITE_URL,
-    description: `${SITE_NAME} — ${SITE_TAGLINE}.`,
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/platform?q={search_term_string}` },
-      'query-input': 'required name=search_term_string',
-    },
+    description: ONE_LINER,
+    inLanguage: 'en',
+    publisher: { '@type': 'Organization', name: 'Baalvion', url: SITE_URL },
   };
 }
 
@@ -117,11 +121,21 @@ export function softwareApplicationJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    name: SITE_NAME,
+    description: ONE_LINER,
     applicationCategory: 'BusinessApplication',
+    applicationSubCategory: 'Export compliance software',
     operatingSystem: 'Web',
     url: SITE_URL,
-    offers: { '@type': 'Offer', price: '499', priceCurrency: 'USD' },
+    // The free plan is real today; paid plans are announced prices, listed as the range.
+    offers: {
+      '@type': 'AggregateOffer',
+      priceCurrency: 'USD',
+      lowPrice: '0',
+      highPrice: String(Math.max(...APP_PLANS.map((p) => p.priceUsd ?? 0))),
+      offerCount: APP_PLANS.length,
+    },
+    publisher: { '@type': 'Organization', name: 'Baalvion', url: SITE_URL },
   };
 }
 
@@ -170,6 +184,23 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
       position: i + 1,
       name: it.name,
       item: absoluteUrl(it.path),
+    })),
+  };
+}
+
+/**
+ * FAQPage schema. Answer engines (Google AI Overviews, ChatGPT search, Perplexity)
+ * lift these question/answer pairs directly, so every answer must be self-contained
+ * and match the visible text on the page.
+ */
+export function faqPageJsonLd(faqs: Faq[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
     })),
   };
 }

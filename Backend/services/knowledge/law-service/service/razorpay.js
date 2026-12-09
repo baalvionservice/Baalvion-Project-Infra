@@ -8,9 +8,11 @@
 // env-fallback pattern already used by ctm-service/service/payments.js.
 // Implemented with fetch + HMAC (no SDK dependency).
 const crypto = require('crypto');
+const { Money } = require('@baalvion/money');
 
 const SITE_SLUG = process.env.PAYMENT_SITE_SLUG || 'law-elite-network';
-const CMS_BASE_URL = process.env.CMS_BASE_URL || '';           // e.g. http://cms-service:3011/api/v1
+// Accepts the CMS address with or without the /api/v1 suffix (deployments set it both ways).
+const CMS_BASE_URL = (process.env.CMS_BASE_URL || '').replace(/\/+$/, '').replace(/(\/api\/v1)?$/, process.env.CMS_BASE_URL ? '/api/v1' : '');
 const INTERNAL_SECRET = process.env.INTERNAL_SERVICE_SECRET || '';
 const VAULT_TTL_MS = 60_000;
 const API = process.env.RAZORPAY_API || 'https://api.razorpay.com/v1';
@@ -62,12 +64,18 @@ async function resolveConfig() {
             webhookSecret: row.secrets.webhookSecret || cfg.webhookSecret || '',
         };
     }
-    if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
+    // LAW_-prefixed names take priority over the bare ones: app-platform runs law-service and
+    // developer-service in the SAME container, sharing one process env, so the bare
+    // RAZORPAY_KEY_ID would otherwise resolve to whichever site's key happened to be set last —
+    // exactly the "one shared key across sites" gap the vault above exists to prevent.
+    const keyId = process.env.LAW_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID;
+    const keySecret = process.env.LAW_RAZORPAY_KEY_SECRET || process.env.RAZORPAY_KEY_SECRET;
+    if (keyId && keySecret) {
         return {
             source: 'env',
-            keyId: process.env.RAZORPAY_KEY_ID,
-            keySecret: process.env.RAZORPAY_KEY_SECRET,
-            webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '',
+            keyId,
+            keySecret,
+            webhookSecret: process.env.LAW_RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_WEBHOOK_SECRET || '',
         };
     }
     return null;
@@ -84,7 +92,8 @@ async function createOrder({ amount, currency, receipt, notes }) {
         method: 'POST',
         headers: { authorization: `Basic ${auth}`, 'content-type': 'application/json' },
         body: JSON.stringify({
-            amount: Math.round(Number(amount) * 100), // smallest currency unit (paise)
+            // Smallest currency unit, taken from the currency's own exponent.
+            amount: Number(Money.fromDatabaseValue(amount, String(currency || 'INR')).minor),
             currency: String(currency || 'INR').toUpperCase(),
             receipt: receipt ? String(receipt) : undefined,
             notes: notes || {},

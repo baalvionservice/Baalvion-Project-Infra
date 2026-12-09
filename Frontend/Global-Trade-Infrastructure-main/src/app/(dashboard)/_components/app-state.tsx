@@ -1,6 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useState, useMemo, useEffect } from 'react';
+import React, { createContext, useContext, useState, useMemo, useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 import { USER_ROLES, UserRole } from '@/core/roles';
 export { USER_ROLES } from '@/core/roles';
 export type { UserRole } from '@/core/roles';
@@ -13,7 +14,7 @@ import { edgeSync } from '@/modules/mobility/services/edge-sync.service';
 import { mobilityGovernance } from '@/modules/mobility/services/mobility-governance.service';
 import { authApi, clearToken } from '@/lib/api-client';
 import { MfaRequiredError } from '@/app/login/_components/mfa-login';
-import { resolveAuthority } from '@/core/authority-mapping';
+import { resolveTradeAuthority } from '@/core/authority-mapping';
 import { getPersona, getPersonaHome } from '@/core/personas';
 import {
   OrgType,
@@ -26,7 +27,7 @@ import {
 } from '@/core/organizations';
 import { AuthzContext } from '@/core/authorization';
 import { clearSessionOrgCache } from '@/services/session-org';
-import { isAnonymousProperty } from '@/lib/route-access';
+import { skipsSessionRehydration } from '@/lib/route-access';
 
 // SECURITY (P0): the forgeable base64 `baalvion_trade_session` role cookie has been REMOVED.
 // The session is the httpOnly `refresh_token` cookie (set by trade-service) + the in-memory access
@@ -61,6 +62,8 @@ interface AppState {
    *  route guard waits on this to avoid flashing privileged content or wrongly redirecting. */
   authResolved: boolean;
   userId: string;
+  /** The signed-in person's real name (falls back to their email); empty until known. */
+  displayName: string;
   tenantId: string;
   isAuthenticated: boolean;
   setRole: (role: UserRole) => void;
@@ -97,6 +100,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [membershipRole, setMembershipRole] = useState<MembershipRole>(MEMBERSHIP_ROLES.VIEWER);
   const [authResolved, setAuthResolved] = useState(false);
   const [userId, setUserId] = useState('USR-101');
+  const [displayName, setDisplayName] = useState('');
   const [tenantId, setTenantId] = useState('T-101');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isDemoMode, setIsDemoMode] = useState(false);
@@ -128,23 +132,33 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Session rehydration: on mount, ask the gateway who we are (httpOnly cookie). This keeps a
   // full page reload signed-in without any JS-readable token — the cookie is the source of truth.
   //
-  // Skipped entirely on the anonymous public properties. The shipping directory has no session by
-  // design, so asking is guaranteed to answer 401 — which reaches the browser as a console error on
-  // every page of a public reference site, and costs a round trip per navigation to learn nothing.
+  // Skipped on the anonymous public pages (the shipping directory and the marketing site): they
+  // have no session by design, so asking only produces a failed request per page view, which the
+  // browser reports as a console error. The check runs once, the first time the visitor is on a
+  // page that can use a session, so a signed-in user who lands on a marketing page and then opens
+  // the dashboard is still recognised.
+  const pathname = usePathname();
+  const rehydrationAttempted = useRef(false);
   useEffect(() => {
-    if (typeof window !== 'undefined' && isAnonymousProperty(window.location.pathname)) {
+    if (rehydrationAttempted.current) return;
+    const path = pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
+    if (skipsSessionRehydration(path)) {
       setAuthResolved(true);
       return;
     }
-    let cancelled = false;
+    rehydrationAttempted.current = true;
+    setAuthResolved(false);
     (async () => {
       try {
         const me = await authApi.me();
-        if (cancelled) return;
         if (me) {
-          // Resolve from the FULL role set (highest-ranked wins) — not just roles[0].
-          const resolved = resolveAuthority(me.roles);
+          // An explicit grant made in the admin console wins; the org role is only the
+          // fallback for principals who have none. Resolving from the FULL role set
+          // (highest-ranked wins) — never roles[0].
+          const resolved = resolveTradeAuthority(me.roles, me.businesses);
           setUserId(String(me.userId ?? me.id ?? 'USR-101'));
+          const who = me as { fullName?: string; name?: string; email?: string };
+          setDisplayName(String(who.fullName ?? who.name ?? who.email ?? ''));
           if (me.orgId) setTenantId(String(me.orgId));
           setAuthorityRole(resolved);
           setEffectiveRole(resolved);
@@ -154,10 +168,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setIsAuthenticated(true);
         }
       } catch { /* anonymous — stay logged out */ }
-      finally { if (!cancelled) setAuthResolved(true); }
+      finally { setAuthResolved(true); }
     })();
-    return () => { cancelled = true; };
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     if (isDemoMode) {
@@ -178,7 +191,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       body: JSON.stringify({ email, password }),
     });
     const json = await res.json().catch(() => null) as
-      | { user?: { id?: string; userId?: string; roles?: string[]; orgId?: string | null; orgType?: string | null }; csrfToken?: string;
+      | { user?: { id?: string; userId?: string; roles?: string[]; orgId?: string | null; orgType?: string | null; businesses?: Record<string, string> }; csrfToken?: string;
           mfaRequired?: boolean; mfaEnrollmentRequired?: boolean; challengeToken?: string; error?: { code?: string; message?: string } }
       | null;
     if (!res.ok || !json) {
@@ -204,9 +217,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // Invalidate any cached session org so service modules resolve THIS account's tenant.
     clearSessionOrgCache();
     setUserId(session.userId || email);
+    setDisplayName(String((session.user as { fullName?: string; email?: string } | undefined)?.fullName ?? (session.user as { email?: string } | undefined)?.email ?? email));
     setTenantId(session.orgId ? String(session.orgId) : 'T-DEMO');
-    // Resolve from the full role set when the gateway returns one; fall back to the primary role.
-    const resolvedRole = resolveAuthority(session.user?.roles ?? [session.role]);
+    // Same rule as the rehydration path above: an explicit console grant wins, the org role
+    // is the fallback. Both call sites must agree, or a grant would only take effect after a
+    // page refresh and not at the moment of signing in.
+    const resolvedRole = resolveTradeAuthority(session.user?.roles ?? [session.role], session.user?.businesses);
     const nextOrgType = resolveOrgType(session.orgType);
     const nextMembershipRole = resolveMembershipRole((session.user?.roles && session.user.roles[0]) ?? session.role);
     // Establish identity directly (NOT via the gated public setRole): both the immutable authority
@@ -230,6 +246,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     clearSessionOrgCache();
     setIsAuthenticated(false);
     setUserId('USR-101');
+    setDisplayName('');
     setTenantId('T-101');
     // Reset to the least-privilege baseline — never leave a privileged role in memory after logout.
     setAuthorityRole(USER_ROLES.MEMBER);
@@ -264,6 +281,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     authz,
     authResolved,
     userId,
+    displayName,
     tenantId,
     isAuthenticated,
     setRole,
@@ -295,7 +313,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     login,
     logout,
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [role, authorityRole, orgType, membershipRole, isPlatformAdmin, authResolved, userId, tenantId, isAuthenticated, isDemoMode, activeScenario, isTourActive, currentTourStep]);
+  }), [role, authorityRole, orgType, membershipRole, isPlatformAdmin, authResolved, userId, displayName, tenantId, isAuthenticated, isDemoMode, activeScenario, isTourActive, currentTourStep]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

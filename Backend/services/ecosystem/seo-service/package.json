@@ -1,0 +1,47 @@
+{
+  "name": "seo-service",
+  "engines": {
+    "node": ">=24",
+    "pnpm": ">=9"
+  },
+  "version": "0.1.0",
+  "type": "commonjs",
+  "private": true,
+  "description": "Internal SEO console backend — site audits, shared issue list, Search Console, Analytics and PageSpeed.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "worker": "node worker.js",
+    "dev": "node --watch index.js",
+    "migrate": "node migrate.js",
+    "migrate:status": "node migrate.js status",
+    "migrate:payments": "node ../../../packages/payment-consistency/scripts/migrate.mjs",
+    "test": "jest --runInBand --testPathPatterns=__tests__/unit",
+    "test:integration": "jest --runInBand --forceExit --testPathPatterns=__tests__/integration"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "setupFiles": ["<rootDir>/jest.setup.js"],
+    "testMatch": ["<rootDir>/__tests__/**/*.test.js"],
+    "testTimeout": 30000
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@baalvion/auth-node": "workspace:*",
+    "@baalvion/graceful-shutdown": "workspace:*",
+    "@baalvion/payment-consistency": "workspace:*",
+    "@baalvion/telemetry": "workspace:*",
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "ioredis": "^5.10.1",
+    "pg": "^8.20.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "jest": "^30.5.1",
+    "supertest": "^7.2.2"
+  }
+}

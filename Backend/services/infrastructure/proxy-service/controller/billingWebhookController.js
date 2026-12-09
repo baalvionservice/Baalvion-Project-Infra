@@ -4,8 +4,8 @@
  *
  * Razorpay POSTs `payment.captured` / `order.paid` to this endpoint (configured in the Razorpay
  * dashboard → the public URL of this service). We verify the HMAC signature over the RAW body, then
- * activate the tenant's subscription from the order `notes` we set at checkout (orgId/userId/planSlug
- * — all server-trusted, never browser-supplied). This makes the provider the source of truth: even
+ * read the order back from Razorpay and activate the tenant's subscription from the order `notes` we
+ * set at checkout (orgId/userId/planSlug). Notes on the payment itself are never trusted. This makes the provider the source of truth: even
  * if the browser never calls /billing/activate (closed tab, network drop), the paid subscription
  * still activates.
  *
@@ -24,8 +24,11 @@ const logger = require('../service/logger');
 
 const cmsVault = require('../service/cmsVault');
 const dedup = require('../service/webhookDedup');
+const { TEST_KIND } = require('../service/testPayment');
+const razorpayOrder = require('../service/razorpayOrder');
+const SITE_SLUG = process.env.PAYMENT_SITE_SLUG || 'proxy-baalvionstack';
 // Secret comes from the CMS vault (the central admin panel) first; env is a local/dev fallback.
-const WEBHOOK_SECRET_ENV = process.env.RAZORPAY_WEBHOOK_SECRET || '';
+const WEBHOOK_SECRET_ENV = process.env.PROXY_RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_WEBHOOK_SECRET || '';
 
 const ACTIONABLE = new Set(['payment.captured', 'order.paid']);
 // Idempotency is now DURABLE + instance-shared via public.payment_webhook_events keyed on the
@@ -77,7 +80,28 @@ async function razorpayWebhook(req, res) {
 
         const paymentId = payment.id || null;
 
-        const notes = payment.notes || {};
+        const order = await razorpayOrder.fetchOrder(payment.order_id);
+        if (!order) {
+            return res.status(200).json({ received: true, ignored: 'no-order' });
+        }
+        if (Number(payment.amount) !== Number(order.amount) || payment.currency !== order.currency) {
+            logger.warn(`[billing-webhook] payment=${paymentId} does not match its order amount`);
+            return res.status(200).json({ received: true, ignored: 'amount-mismatch' });
+        }
+        const notes = order.notes || {};
+        if (notes.websiteSlug !== SITE_SLUG) {
+            return res.status(200).json({ received: true, ignored: 'other-site' });
+        }
+        // ₹1 live test: record that the signed webhook arrived; grant nothing.
+        if (notes.kind === TEST_KIND) {
+            if (payment.id && notes.testOrgId) {
+                const meta = { eventType: type, orgId: notes.testOrgId, amount: Number(payment.amount) / 100, currency: payment.currency };
+                await dedup.claimEvent('razorpay', payment.id, meta);
+                await dedup.markApplied('razorpay', payment.id, { status: 'test' });
+            }
+            return res.status(200).json({ received: true, test: true });
+        }
+
         const orgId = notes.orgId;
         const planSlug = notes.planSlug;
         const userId = notes.userId || null;
@@ -104,16 +128,21 @@ async function razorpayWebhook(req, res) {
             claimedId = paymentId;
         }
 
+        if (kind === 'credit' && currency !== 'INR') {
+            logger.error(`[billing-webhook] credit payment=${paymentId} is not in INR; not applied, needs a manual refund`);
+            if (claimedId) await dedup.markApplied('razorpay', claimedId, { status: 'rejected-currency' });
+            return res.status(200).json({ received: true, ignored: 'currency' });
+        }
         if (kind === 'credit') {
             // PAYG: add prepaid credit, keyed to this payment id (idempotent — the client convenience
             // call and this webhook net exactly one top-up).
             if (!(amountMajor > 0)) {
                 return res.status(200).json({ received: true, ignored: 'no-amount' });
             }
-            const bal = await billingService.purchaseCredit(auth, amountMajor, { ref: paymentId });
+            const bal = await billingService.purchaseCredit(auth, amountMajor, { ref: paymentId, currency });
             if (paymentId) await dedup.markApplied('razorpay', paymentId, { status: 'applied', orgId, amount: amountMajor, currency });
-            logger.info(`[billing-webhook] credited org=${orgId} amount=${amountMajor} via payment=${paymentId} balance=${bal && bal.balanceUsd}`);
-            return res.status(200).json({ received: true, credited: true, balanceUsd: bal && bal.balanceUsd });
+            logger.info(`[billing-webhook] credited org=${orgId} amount=${amountMajor} via payment=${paymentId} balance=${bal && bal.balanceInr}`);
+            return res.status(200).json({ received: true, credited: true, balanceInr: bal && bal.balanceInr });
         }
 
         // Subscription activation.

@@ -167,7 +167,8 @@ try {
     t('readiness separates ready channels from blocked ones', () => {
         const r = config.readiness({ env: {} });
         assert.strictEqual(r.ready_channels.length, 0);
-        assert.strictEqual(r.blocked_channels.length, 5);
+        // five government gateways + the licensed-broker channel
+        assert.strictEqual(r.blocked_channels.length, 6);
         assert.ok(/no simulator fallback/i.test(r.note));
     });
 
@@ -415,6 +416,11 @@ try {
         assert.strictEqual(registry.getConnectorForCountry('IN').channel, 'icegate');
         assert.strictEqual(registry.getConnectorForCountry('US').channel, 'ace');
         assert.strictEqual(registry.getConnectorForCountry('FR').channel, 'eu_cds');
+    });
+    t('an inherited Object member is not a channel', () => {
+        for (const ch of ['constructor', 'toString', '__proto__']) {
+            assert.strictEqual(registry.getConnectorByChannel(ch), null, `${ch} resolved to a connector`);
+        }
     });
 
     console.log(`\n${pass} passed, ${fail} failed`);

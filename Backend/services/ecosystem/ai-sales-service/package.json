@@ -1,0 +1,50 @@
+{
+  "name": "ai-sales-service",
+  "engines": {
+    "node": ">=24",
+    "pnpm": ">=9"
+  },
+  "version": "0.1.0",
+  "type": "commonjs",
+  "private": true,
+  "description": "AI sales and operations platform — lead intake, duplicate handling and consent records, isolated per customer workspace.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "migrate": "node migrate.js",
+    "migrate:status": "node migrate.js status",
+    "seed:demo": "node scripts/seed.demo.js",
+    "test": "jest --runInBand --testPathPatterns=__tests__/unit",
+    "test:integration": "jest --runInBand --forceExit --testPathPatterns=__tests__/integration",
+    "test:all": "jest --runInBand --forceExit"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "setupFiles": [
+      "<rootDir>/jest.setup.js"
+    ],
+    "testMatch": [
+      "<rootDir>/__tests__/**/*.test.js"
+    ],
+    "testTimeout": 30000
+  },
+  "dependencies": {
+    "@baalvion/auth-node": "workspace:*",
+    "@baalvion/email": "workspace:*",
+    "@baalvion/graceful-shutdown": "workspace:*",
+    "@baalvion/telemetry": "workspace:*",
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "pg": "^8.20.0",
+    "ws": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "jest": "^30.5.1",
+    "supertest": "^7.2.2"
+  }
+}

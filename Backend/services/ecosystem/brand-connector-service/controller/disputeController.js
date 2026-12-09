@@ -47,7 +47,7 @@ exports.fileDispute = async (req, res, next) => {
 exports.updateDispute = async (req, res, next) => {
     try {
         const roles = (req.auth && req.auth.roles) || [];
-        if (!roles.some((r) => ['admin', 'owner', 'super_admin'].includes(r))) return next(new AppError('FORBIDDEN', 'Admin access required', 403));
+        if (!roles.includes('super_admin')) return next(new AppError('FORBIDDEN', 'Admin access required', 403));
         const dispute = await db.Dispute.findByPk(req.params.id);
         if (!dispute) return next(new AppError('NOT_FOUND', 'Dispute not found', 404));
         const allowed = ['status', 'admin_notes', 'proposed_resolution'];

@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { AppProvider } from "./(dashboard)/_components/app-state";
 import { RouteGuard } from "./(dashboard)/_components/route-guard";
 import { TourOverlay } from '@/components/tour-overlay';
+import { ONE_LINER } from '@/content/site';
 
 // NOTE: `force-dynamic` is intentionally NOT set here. The public marketing routes
 // under (public) are designed for static/ISR rendering (see their `revalidate`
@@ -19,11 +20,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   icons: { icon: '/icon.svg' },
   title: {
-    default: 'Baalvion | The Global Trade Operating System',
-    template: '%s | Baalvion OS',
+    default: 'Baalvion Trade | Trade compliance and paperwork for any trade route',
+    template: '%s | Baalvion Trade',
   },
-  description: 'Baalvion is the neutral institutional infrastructure layer for global trade — connecting execution, finance, compliance, and logistics in one governed platform.',
-  keywords: ['global trade', 'trade finance', 'supply chain', 'escrow', 'logistics', 'compliance', 'baalvion', 'trade OS'],
+  description: ONE_LINER,
+  keywords: ['trade compliance software', 'export compliance software', 'HS code finder', 'sanctions screening', 'trade documentation', 'customs broker software', 'Baalvion Trade'],
   authors: [{ name: 'Baalvion', url: SITE_URL }],
   creator: 'Baalvion',
   publisher: 'Baalvion',
@@ -31,16 +32,16 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_US',
     url: SITE_URL,
-    siteName: 'Baalvion',
-    title: 'Baalvion | The Global Trade Operating System',
-    description: 'The neutral institutional infrastructure layer for global trade.',
-    // og:image is supplied automatically by app/opengraph-image.tsx (generated card).
+    siteName: 'Baalvion Trade',
+    title: 'Baalvion Trade | Trade compliance and paperwork for any trade route',
+    description: ONE_LINER,
+    // og:image is supplied automatically by app/opengraph-image.png (+ .alt.txt).
   },
   twitter: {
     card: 'summary_large_image',
     site: '@baalvion',
-    title: 'Baalvion | The Global Trade Operating System',
-    description: 'The neutral institutional infrastructure layer for global trade.',
+    title: 'Baalvion Trade | Trade compliance and paperwork for any trade route',
+    description: ONE_LINER,
   },
   robots: {
     index: true,
@@ -89,6 +90,7 @@ export default function RootLayout({
            <TourOverlay />
            <Toaster />
         </AppProvider>
+        <script src="/consent-analytics.js" defer data-privacy="/privacy" data-private="/buyer,/seller,/agent,/agents,/carriers,/collaboration,/company,/compliance-regulatory,/compliance,/crisis-center,/customs,/deals,/discovery,/documents,/escrow,/executive,/field,/finance-settlement,/financials,/governance,/insurance,/intelligence-hub,/journeys,/logistics-shipment,/marketplace,/messages,/negotiations,/notifications,/one-search,/orders,/organization,/oversight,/payments,/products,/profile,/sailing-schedules,/sanctions-screening,/settings,/shipments,/sourcing,/suppliers,/support,/trade-management,/trade-ops,/warehouse-management"></script>
       </body>
     </html>
   );

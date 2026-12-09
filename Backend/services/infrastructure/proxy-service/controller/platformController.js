@@ -190,12 +190,11 @@ module.exports = {
     createOrder: wrap(async (req, res) => sendSuccess(req, res, await billingService.createPendingOrder(req.auth, req.body), 201)),
     getInvoiceDocument: wrap(async (req, res) => sendSuccess(req, res, await billingService.getInvoiceDocument(req.auth, req.params.id))),
     getCredit: wrap(async (req, res) => sendSuccess(req, res, await billingService.getCreditBalance(req.auth))),
-    buyCredit: wrap(async (req, res) => sendSuccess(req, res, await billingService.purchaseCredit(req.auth, req.body.amountUsd, { ref: req.body.paymentRef }))),
+    buyCredit: wrap(async (req, res) => sendSuccess(req, res, await billingService.purchaseCredit(req.auth, req.body.amountInr, { ref: req.body.paymentRef }))),
     getPaymentMethods: wrap(async (req, res) => sendSuccess(req, res, await billingService.getPaymentMethods(req.auth))),
     addPaymentMethod: wrap(async (req, res) => sendSuccess(req, res, await billingService.addPaymentMethod(req.auth, req.body), 201)),
     deletePaymentMethod: wrap(async (req, res) => { await billingService.removePaymentMethod(req.auth, req.params.id); sendSuccess(req, res, null, 200); }),
     getUsageForecast: wrap(async (req, res) => sendSuccess(req, res, await billingService.getUsageForecast(req.auth))),
-    billingWebhook: wrap(async (req, res) => sendSuccess(req, res, await billingService.handleWebhook(req.body))),
 
     getOrganization: wrap(async (req, res) => sendSuccess(req, res, await store.getById('organizations', orgId(req)))),
     updateOrganization: wrap(async (req, res) => sendSuccess(req, res, await store.update('organizations', orgId(req), req.body))),

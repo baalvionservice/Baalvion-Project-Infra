@@ -126,7 +126,7 @@ the JSON parser runs:
 | Storage | `@aws-sdk/client-s3` + `@aws-sdk/s3-request-presigner` |
 | Email | `nodemailer` |
 | Validation | `zod` |
-| Resilience / observability | `opossum` (circuit breaker), `prom-client`, OpenTelemetry SDK |
+| Observability | `prom-client`, OpenTelemetry SDK |
 | Lifecycle | `@baalvion/graceful-shutdown` |
 
 ## API surface
