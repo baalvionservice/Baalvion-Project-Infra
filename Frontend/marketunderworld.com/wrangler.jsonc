@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "insiders-directory",
+  "account_id": "a5c9ac03bfd739a676807ce989ec37e2",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-03-25",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    // Vite's default output. Built by `pnpm build` from the repo root via turbo.
+    "directory": "dist",
+    "binding": "ASSETS",
+    // The directory is a client-rendered SPA: every unmatched path must return index.html
+    // so the router can resolve it, rather than a 404.
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [
+    // The apex is a separate concern: production 307s marketunderworld.com -> www, so only
+    // www is claimed here. Claiming both would put the Worker in front of that redirect.
+    { "pattern": "www.marketunderworld.com", "custom_domain": true }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
