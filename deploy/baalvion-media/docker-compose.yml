@@ -77,6 +77,7 @@ services:
       RESEARCH_IMAGE_CREDITS: ${RESEARCH_IMAGE_CREDITS:-}
       RESEARCH_IMAGE_COST_USD: ${RESEARCH_IMAGE_COST_USD:-}
       RESEARCH_AUTO: ${RESEARCH_AUTO:-false}
+      RESEARCH_TITLE_WATCH: ${RESEARCH_TITLE_WATCH:-false}
       # New research accounts wait for staff approval (the switch in the admin panel overrides this).
       RESEARCH_WAITLIST: ${RESEARCH_WAITLIST:-true}
       RESEARCH_SITE_URL: ${RESEARCH_SITE_URL:-https://research.baalvion.com}

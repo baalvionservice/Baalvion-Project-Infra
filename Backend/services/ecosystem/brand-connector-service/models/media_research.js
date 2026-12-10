@@ -27,6 +27,13 @@ module.exports = (sequelize) => ({
         id, niche_id: need(T.INTEGER), scanned_at: need(T.DATE), results: need(T.INTEGER), median_views: need(T.BIGINT),
         small_wins: need(T.INTEGER), top: { type: T.JSONB, allowNull: false, defaultValue: [] },
     }, options('media_research_scans', [{ fields: ['niche_id', 'scanned_at'] }])),
+    MediaResearchTitleWatch: sequelize.define('media_research_title_watch', {
+        video_id: { type: T.STRING(20), primaryKey: true },
+        title: { type: T.STRING(200), allowNull: false }, old_title: T.STRING(200),
+        channel: { type: T.STRING(200), allowNull: false }, region: { type: T.STRING(2), allowNull: false }, keyword: { type: T.STRING(100), allowNull: false },
+        views: { type: T.BIGINT, allowNull: false }, views_at_change: T.BIGINT, changed_at: T.DATE,
+        first_seen: { type: T.DATE, allowNull: false }, checked_at: { type: T.DATE, allowNull: false },
+    }, options('media_research_title_watch')),
     MediaResearchExplore: sequelize.define('media_research_explores', {
         id, kind: need(T.STRING(10)), q: need(T.STRING(100)), language: need(T.STRING(5)), region: need(T.STRING(2)),
         explored_at: need(T.DATE), score: may(T.INTEGER), result: need(T.JSONB), created_by: need(T.STRING(64)),
