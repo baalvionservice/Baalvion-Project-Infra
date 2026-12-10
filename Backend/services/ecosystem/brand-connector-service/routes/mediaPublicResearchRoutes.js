@@ -20,6 +20,8 @@ router.get('/explore', limited(30, 'Too many searches, try again in a minute'), 
 router.get('/shorts', limited(30, 'Too many searches, try again in a minute'), ctrl.shorts);
 router.get('/trending', limited(30, 'Too many requests, try again in a minute'), ctrl.trending);
 router.get('/outliers', limited(30, 'Too many requests, try again in a minute'), track.outliers);
+router.get('/title-changes', limited(30, 'Too many requests, try again in a minute'), track.titleChanges);
+router.get('/niches', limited(30, 'Too many requests, try again in a minute'), track.niches);
 router.get('/proven', limited(30, 'Too many requests, try again in a minute'), track.proven);
 // Where Google sends the browser back to after a creator connects a channel. The signed state says who started it.
 router.get('/connect/google/callback', limited(20, 'Too many attempts, try again in a minute'), channels.callback);

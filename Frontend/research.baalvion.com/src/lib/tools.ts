@@ -22,11 +22,12 @@ export const TOOLS: Tool[] = [
   { href: '/rank', label: 'Rank tracking', icon: '⇅', area: 'seo', group: 'Channel performance', keywords: 'position search results over time' },
   { href: '/channels', label: 'My channels', icon: '▶', area: 'seo', group: 'Channel performance', keywords: 'connect youtube analytics' },
 
-  { href: '/outliers', label: 'Outlier videos', icon: '✸', area: 'seo', group: 'Competitor intelligence', keywords: 'outliers small channels beat size competitors' },
+  { href: '/outliers', label: 'Discover outliers', icon: '✸', area: 'seo', group: 'Competitor intelligence', keywords: 'outliers small channels beat size title changes formats thumbnails' },
   { href: '/compare', label: 'Compare channels', icon: '⇄', area: 'seo', group: 'Competitor intelligence', keywords: 'competitor overview growth subscribers' },
   { href: '/top-videos', label: 'Top videos', icon: '★', area: 'seo', group: 'Competitor intelligence', keywords: 'best videos competitors views' },
   { href: '/gap', label: 'Topic gap', icon: '◫', area: 'seo', group: 'Competitor intelligence', keywords: 'tags missing competitors use' },
 
+  { href: '/niches', label: 'Niche board', icon: '◆', area: 'seo', group: 'Keyword research', keywords: 'best niches verdict enter now wait avoid ideas' },
   { href: '/explore', label: 'Keyword explorer', icon: '⌕', area: 'seo', group: 'Keyword research', keywords: 'keyword overview opportunity score search' },
   { href: '/shorts', label: 'Shorts research', icon: '▯', area: 'seo', group: 'Keyword research', keywords: 'shorts vertical short videos opening small channels' },
   { href: '/long-form', label: 'Long-form research', icon: '▭', area: 'seo', group: 'Keyword research', keywords: 'long videos horizontal opening small channels' },
@@ -52,6 +53,7 @@ export const TOOLS: Tool[] = [
   { href: '/reports', label: 'My reports', icon: '▥', area: 'reports', group: null, keywords: 'saved builder csv pdf print' },
   { href: '/reports#templates', label: 'Report templates', icon: '❏', area: 'reports', group: null, keywords: 'keyword progress competitor snapshot channel performance' },
 
+  { href: '/tools', label: 'All tools', icon: '▦', area: 'apps', group: null, keywords: 'directory list everything' },
   { href: '/apps', label: 'App Center', icon: '⊞', area: 'apps', group: null, keywords: 'modules store tools' },
   { href: '/extension', label: 'Browser extension', icon: '⧉', area: 'apps', group: null, keywords: 'chrome studio' },
 

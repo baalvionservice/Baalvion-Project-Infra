@@ -9,6 +9,9 @@ import { plural, short } from '@/lib/format';
 
 type Params = { country: string };
 
+// Shown as quick links; every other country has its page too.
+const POPULAR = ['US', 'IN', 'GB', 'CA', 'AU', 'DE', 'FR', 'ES', 'BR', 'MX', 'ID', 'PH', 'JP', 'KR'];
+
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const c = countryBySlug((await params).country);
   if (!c) return {};
@@ -34,7 +37,7 @@ export default async function Trending({ params }: { params: Promise<Params> }) 
       </p>
 
       <nav aria-label="Countries" className="chips" style={{ marginTop: 26 }}>
-        {COUNTRIES.slice(0, 14).map((x) => (
+        {COUNTRIES.filter((x) => POPULAR.includes(x.code) || x.code === c.code).map((x) => (
           <Link key={x.code} href={`/trending/${x.slug}`} className="chip" aria-current={x.code === c.code ? 'page' : undefined}
             style={x.code === c.code ? { background: 'var(--brand)', color: 'var(--on-brand)' } : undefined}>{x.name}</Link>
         ))}

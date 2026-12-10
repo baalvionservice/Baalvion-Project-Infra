@@ -3,6 +3,8 @@
 const { Op } = require('sequelize');
 const { z } = require('zod');
 const db = require('../models');
+const { board } = require('../service/nicheBoard');
+const { pool, formats } = require('../service/discover');
 const research = require('../service/research');
 const staff = require('./mediaResearchController');
 const { AppError } = require('../utils/errors');
@@ -88,27 +90,38 @@ const regionOf = (req) => {
     return region;
 };
 
-/** Long videos from small channels that drew at least 3 times their channel's size, each once, best first. */
-const outperformers = async (region, limit) => {
-    const rows = await db.MediaResearchExplore.findAll({
-        where: { kind: 'keyword', region, explored_at: { [Op.gte]: new Date(Date.now() - OUTLIER_DAYS * 86_400_000) } }, order: [['explored_at', 'DESC']], limit,
-    });
-    const found = new Map();
-    for (const row of rows) {
-        for (const v of row.result.ranking ?? []) {
-            // 3 times its channel's size, from a small channel, with real views: the topic pulled the audience, not the channel.
-            if (!(v.times_channel_size >= 3 && v.subs !== null && v.subs < 100_000 && v.views >= 5000 && v.seconds > 180)) continue;
-            const known = found.get(v.id);
-            if (!known || v.times_channel_size > known.times_channel_size) found.set(v.id, { id: v.id, title: v.title, channel: v.channel, subs: v.subs, views: v.views, times_channel_size: v.times_channel_size, published: v.published, keyword: row.q });
-        }
-    }
-    return [...found.values()].sort((a, b) => b.times_channel_size - a.times_channel_size);
-};
+// Searches by visitors and customers. The team's own searches are never listed.
+const listed = { [Op.or]: [{ created_by: 'public' }, { created_by: { [Op.like]: 'user:%' } }] };
+const savedSearches = (region, days, limit) => db.MediaResearchExplore.findAll({
+    where: { kind: 'keyword', ...(region === 'ALL' ? {} : { region }), explored_at: { [Op.gte]: new Date(Date.now() - days * 86_400_000) }, ...listed },
+    order: [['explored_at', 'DESC']], limit,
+});
+const regionOrAll = (req) => (String(req.query.region || '').toUpperCase() === 'ALL' ? 'ALL' : regionOf(req));
 
+const DISCOVER_DAYS = 30;
 exports.outliers = handler(async (req, res) => {
-    const region = regionOf(req);
-    const items = (await outperformers(region, 300)).slice(0, 40);
-    return sendSuccess(req, res, { region, days: OUTLIER_DAYS, items, note: 'Found in searches people made in the last two weeks. A snapshot, not a ranking.' });
+    const region = regionOrAll(req);
+    const all = pool(await savedSearches(region, DISCOVER_DAYS, 1500), { shorts: true });
+    return sendSuccess(req, res, { region, days: DISCOVER_DAYS, total: all.length, items: all.slice(0, 300), formats: formats(all), note: 'Found in searches people made in the last 30 days. A snapshot, not a ranking of all of YouTube.' });
+});
+
+exports.titleChanges = handler(async (req, res) => {
+    const region = regionOrAll(req);
+    const where = { first_seen: { [Op.gte]: new Date(Date.now() - DISCOVER_DAYS * 86_400_000) }, ...(region === 'ALL' ? {} : { region }) };
+    const rows = await db.MediaResearchTitleWatch.findAll({ where, raw: true });
+    const items = rows.filter((r) => r.changed_at).map((r) => ({
+        id: r.video_id, title: r.title, old_title: r.old_title, channel: r.channel, keyword: r.keyword, region: r.region,
+        views: Number(r.views), views_since: Math.max(0, Number(r.views) - Number(r.views_at_change)), changed_at: r.changed_at,
+    })).sort((a, b) => b.views_since - a.views_since).slice(0, 100);
+    return sendSuccess(req, res, { region, watched: rows.length, since: rows.reduce((min, r) => (!min || r.first_seen < min ? r.first_seen : min), null), items });
+});
+
+const NICHE_DAYS = 30;
+/** Verdicts for the keywords searched on the website lately. The team's own searches are never listed. */
+exports.niches = handler(async (req, res) => {
+    const all = String(req.query.region || '').toUpperCase() === 'ALL';
+    const rows = await savedSearches(all ? 'ALL' : regionOf(req), NICHE_DAYS, 1500);
+    return sendSuccess(req, res, { days: NICHE_DAYS, items: board(rows).slice(0, 120) });
 });
 
 // Marks are kept with their letters, so words in Hindi and other scripts stay whole.
@@ -123,7 +136,7 @@ exports.proven = handler(async (req, res) => {
     if (q.length > 80 || !wanted.length) throw new AppError('VALIDATION_ERROR', 'Type a topic of a few words', 400);
     // Every word of the topic must be in the video's title or in the search that found it. A longer word also matches its endings.
     const about = (v) => { const has = wordsOf(`${v.title} ${v.keyword}`); return wanted.every((w) => has.some((h) => h === w || (w.length > 3 && h.startsWith(w)))); };
-    const items = (await outperformers(region, 1500)).filter(about).slice(0, 12);
+    const items = pool(await savedSearches(region, OUTLIER_DAYS, 1500)).filter(about).slice(0, 12);
     return sendSuccess(req, res, { region, q, days: OUTLIER_DAYS, items });
 });
 

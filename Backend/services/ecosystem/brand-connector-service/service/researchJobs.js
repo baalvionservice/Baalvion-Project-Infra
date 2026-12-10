@@ -69,6 +69,16 @@ const startResearchJobs = () => {
     const purge = () => require('../controller/mediaResearchController').purgeOld().catch((err) => console.error('[BaalvionMedia] research purge:', err.message));
     purge();
     setInterval(purge, 6 * HOUR).unref();
+    const titles = require('./titleWatch');
+    const oldTitles = () => titles.purge().catch((err) => console.error('[BaalvionMedia] title purge:', err.message));
+    oldTitles();
+    setInterval(oldTitles, 6 * HOUR).unref();
+    // Spends a few YouTube units a run, so it is switched on by itself.
+    if (process.env.RESEARCH_TITLE_WATCH === 'true') {
+        const watch = () => titles.run().catch((err) => console.error('[BaalvionMedia] title watch:', err.message));
+        setTimeout(watch, 90_000).unref();
+        setInterval(watch, 12 * HOUR).unref();
+    }
     // One-time payments whose buyer never came back to the site are still applied.
     setInterval(() => require('../controller/mediaResearchPassController').recheck().catch((err) => console.error('[BaalvionMedia] pass job:', err.message)), HOUR / 6).unref();
     if (process.env.RESEARCH_AUTO !== 'true') return null;
