@@ -712,3 +712,25 @@ table.heat th, table.heat td { text-align: center; padding: 8px 6px; font-size: 
 table.heat tbody th { text-align: left; font-weight: 650; }
 .idea-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 .idea-list .tile { display: block; min-width: 0; overflow-wrap: anywhere; }
+
+/* Dark mode for the light-only colours above. Without this, light text lands on white boxes. Must stay last in the file. */
+@media (prefers-color-scheme: dark) {
+  .app, .ob { --soft: var(--bg-soft); --edge: var(--line); }
+  .app { background: var(--bg); }
+  .app .btn-primary, .ob .btn-primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+  .app .btn-primary:disabled, .ob .btn-primary:disabled { background: var(--bg-tint); border-color: var(--line-strong); color: var(--muted); opacity: 1; }
+  .app .btn-primary:hover:not(:disabled), .ob .btn-primary:hover:not(:disabled) { background: var(--brand-hover); border-color: var(--brand-hover); }
+  .app .btn-sm.btn-primary.upgrade, .app-top .btn-primary { background: #0b7a4f; border-color: #0b7a4f; color: #fff; }
+  .app-nav a[aria-current="page"], .rail-fly a[aria-current="page"] { background: var(--bg-tint); }
+  .app-search input { background: var(--bg-soft); border-color: var(--line-strong); } .app-search input:focus { outline-color: var(--brand); }
+  .ob-opt { border-color: var(--line); } .ob-opt:has(input:checked) { background: var(--bg-tint); border-color: var(--brand); }
+  .toggles input, .ob-opt input { accent-color: var(--brand); }
+  .seg button[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
+  .regions button[aria-pressed="true"] { background: var(--bg-tint); border-color: var(--brand); }
+  .prep { background: linear-gradient(120deg, #10201e 0%, #1a1733 100%); }
+  .modal-note { background: var(--good-bg); }
+  .ob-note.good { background: var(--good-bg); color: var(--good); }
+  .ob-side { background: linear-gradient(170deg, #10201e 0%, #1a1733 100%); }
+  .ob-panel { border: 1px solid var(--line); }
+  .ktable tbody th a:hover, .feed a:hover, .rows li a:hover, .h1-pick { color: #7fb0ff; }
+}

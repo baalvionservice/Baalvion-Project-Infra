@@ -40,6 +40,8 @@ export function AccessApplication() {
   }, [fill]);
 
   useEffect(() => { if (status === 'out') router.replace('/login?next=%2Fwaitlist'); }, [status, router]);
+  // With the waiting list off there is nothing to apply for, so this address goes straight to the dashboard.
+  useEffect(() => { if (data?.state === 'open') router.replace('/dashboard'); }, [data?.state, router]);
   useEffect(() => { if (status === 'in') load(); }, [status, load]);
 
   const set = (i: number, patch: Partial<Row>) => setRows((r) => r.map((row, j) => (j === i ? { ...row, ...patch } : row)));
