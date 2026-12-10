@@ -50,7 +50,7 @@ function Deals({ onChange }: { onChange: () => void }) {
     <div>
       <p className="note" style={{ marginTop: 12 }}>Track every brand conversation. Fees here are what was quoted or agreed: they are not income until you record a payment. {items.length}/{limit} deals used.</p>
       {error && <p role="alert" className="alert bad" style={{ marginTop: 10 }}>{error}</p>}
-      <form onSubmit={add} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
+      <form className="bv-fields" onSubmit={add} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
         <input className="input" name="brand_name" placeholder="Brand" required maxLength={160} aria-label="Brand" />
         <input className="input" name="title" placeholder="What is the deal" required maxLength={200} aria-label="Title" style={{ flex: '1 1 200px' }} />
         <select className="input" name="currency" aria-label="Currency">{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
@@ -130,7 +130,7 @@ function Invoices({ onChange }: { onChange: () => void }) {
           <label>How clients should pay you<textarea className="input" name="payment_instructions" rows={2} maxLength={600} /></label>
           <label>Usual currency<select className="input" name="default_currency">{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select></label>
           <button className="btn">Save details</button></form></details>
-      <form onSubmit={create} style={{ display: 'grid', gap: 8, marginTop: 14 }}>
+      <form className="bv-fields" onSubmit={create} style={{ display: 'grid', gap: 8, marginTop: 14 }}>
         <h3 style={{ fontSize: 17 }}>New invoice</h3>
         <label>For a deal<select className="input" name="deal_id"><option value="">Not linked, I will type the client</option>{deals.filter((d) => d.status !== 'lost').map((d) => <option key={d.id} value={d.id}>{d.brand_name}: {d.title} ({d.currency})</option>)}</select></label>
         <label>Client name (if not linked)<input className="input" name="client_name" maxLength={160} /></label>
@@ -173,7 +173,7 @@ function Payments({ onChange }: { onChange: () => void }) {
     <div>
       <p className="note" style={{ marginTop: 12 }}>Money you actually received. These are your own records: Baalvion does not check them against a bank. To record a payment against an invoice, use &quot;Record payment&quot; on the Invoices tab.</p>
       {error && <p role="alert" className="alert bad" style={{ marginTop: 10 }}>{error}</p>}
-      <form onSubmit={add} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
+      <form className="bv-fields" onSubmit={add} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
         <input className="input" name="amount" placeholder="Amount" required inputMode="decimal" aria-label="Amount" style={{ width: 120 }} />
         <select className="input" name="currency" aria-label="Currency">{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
         <input className="input" type="date" name="received_on" aria-label="Date received" />
@@ -217,7 +217,7 @@ function ReportTab({ refresh }: { refresh: number }) {
       <ul style={{ paddingLeft: 18, marginTop: 10 }}>{r.notes.map((n) => <li key={n} className="note">{n}</li>)}</ul>
       <h3 style={{ fontSize: 17, marginTop: 22 }}>What might a sponsored video be worth?</h3>
       <p className="note">Type your own numbers. This is arithmetic on what you enter, not a market rate or a quote.</p>
-      <form onSubmit={estimate} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+      <form className="bv-fields" onSubmit={estimate} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
         <input className="input" name="views" placeholder="Typical views per video" inputMode="numeric" required aria-label="Typical views" />
         <input className="input" name="low" placeholder="Low CPM" inputMode="decimal" required aria-label="Low CPM" style={{ width: 110 }} />
         <input className="input" name="high" placeholder="High CPM" inputMode="decimal" required aria-label="High CPM" style={{ width: 110 }} />
@@ -255,7 +255,7 @@ function KitTab() {
       <p className="note" style={{ marginTop: 12 }}>A public page you control. It shows only what you type, plus channel views if you tick a channel you connected. It never shows revenue, deals or your email. Brands reach you through a form, and you see their message here. Everything on it is described as written by you and not verified by Baalvion.</p>
       {error && <p role="alert" className="alert bad" style={{ marginTop: 10 }}>{error}</p>}
       {msg && <p role="status" className="alert" style={{ marginTop: 10 }}>{msg}</p>}
-      <form onSubmit={save} style={{ display: 'grid', gap: 8, marginTop: 12 }} key={kit?.handle ?? 'new'}>
+      <form className="bv-fields" onSubmit={save} style={{ display: 'grid', gap: 8, marginTop: 12 }} key={kit?.handle ?? 'new'}>
         <label>Page address (research.baalvion.com/kit/…)<input className="input" name="handle" defaultValue={kit?.handle ?? ''} required pattern="[a-z0-9-]{3,30}" /></label>
         <label>Name<input className="input" name="display_name" defaultValue={kit?.display_name ?? ''} required maxLength={80} /></label>
         <label>One-line description<input className="input" name="tagline" defaultValue={kit?.tagline ?? ''} maxLength={140} /></label>

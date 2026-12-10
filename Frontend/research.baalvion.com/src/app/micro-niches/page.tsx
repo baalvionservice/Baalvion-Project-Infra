@@ -1,3 +1,4 @@
+import { AppShell } from '@/components/AppShell';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FocusedResearch } from '@/components/FocusedResearch';
@@ -23,6 +24,7 @@ export default async function MicroNiches({ searchParams }: { searchParams: Prom
   const language = /^[a-z]{2,3}$/.test(params.lang ?? '') ? (params.lang as string) : languageFor(country);
 
   return (
+    <AppShell>
     <div className="wrap page-top" style={{ paddingBottom: 96, minHeight: '70vh' }}>
       <SearchForm key={`${q}|${country}`} initialQ={q} initialCountry={country} compact autoFocus={!q} to="/micro-niches" button="Find micro-niches" />
       <div style={{ marginTop: 34 }}>
@@ -37,5 +39,6 @@ export default async function MicroNiches({ searchParams }: { searchParams: Prom
         )}
       </div>
     </div>
+    </AppShell>
   );
 }

@@ -123,14 +123,14 @@ const makeApi = (db, { fetcher = fetch, now = () => Date.now(), scope = 'interna
 };
 
 const resolve = async (api, ref) => {
-    const data = await api('channels', { part: 'snippet,statistics,contentDetails', ...(ref.id ? { id: ref.id } : { forHandle: ref.handle }) });
+    const data = await api('channels', { part: 'snippet,statistics,contentDetails,topicDetails', ...(ref.id ? { id: ref.id } : { forHandle: ref.handle }) });
     const item = data.items?.[0];
     if (!item) throw new AppError('NOT_FOUND', 'YouTube has no channel with that link.', 404);
     return item;
 };
 
 /** The channel's numbers today and its latest uploads. About 3 units. */
-const takeSnapshot = async (api, item, now = Date.now()) => {
+const takeSnapshot = async (api, item, now = Date.now(), { details = false } = {}) => {
     const uploads = item.contentDetails?.relatedPlaylists?.uploads;
     const ids = uploads
         ? ((await api('playlistItems', { part: 'contentDetails', playlistId: uploads, maxResults: String(RECENT_VIDEOS) })).items ?? []).map((i) => i.contentDetails.videoId)
@@ -142,6 +142,7 @@ const takeSnapshot = async (api, item, now = Date.now()) => {
                 id: v.id, title: v.snippet.title, published: v.snippet.publishedAt, seconds: seconds(v.contentDetails.duration),
                 views: Number(v.statistics.viewCount ?? 0), likes: Number(v.statistics.likeCount ?? 0), comments: Number(v.statistics.commentCount ?? 0),
                 tags: (v.snippet.tags ?? []).slice(0, 15).map((t) => String(t).slice(0, 40)),
+                ...(details ? { description: String(v.snippet.description ?? '') } : {}),
             });
         }
     }

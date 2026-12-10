@@ -110,7 +110,7 @@ function CheckTab({ onDone }: { onDone: () => void }) {
   return (
     <div>
       <p className="note" style={{ marginTop: 12 }}>Paste what you plan to publish. The check reads the text only. We keep a short fingerprint of your script (to spot repeats across your own videos), not the script itself.</p>
-      <form onSubmit={submit} style={{ display: 'grid', gap: 12, marginTop: 14 }}>
+      <form className="bv-fields" onSubmit={submit} style={{ display: 'grid', gap: 12, marginTop: 14 }}>
         <label>Video title<input className="input" name="title" maxLength={300} required /></label>
         <label>Project name (optional)<input className="input" name="project" maxLength={120} /></label>
         <label>Description<textarea className="input" name="description" rows={4} maxLength={12000} /></label>
@@ -171,7 +171,7 @@ function RightsTab() {
   return (
     <div>
       <p className="note" style={{ marginTop: 12 }}>Keep a record of where each piece of music, footage or image came from and the licence you hold. It is your evidence if a claim ever arrives. We store what you type; we cannot confirm a licence is valid.</p>
-      <form onSubmit={add} style={{ display: 'grid', gap: 10, marginTop: 14 }}>
+      <form className="bv-fields" onSubmit={add} style={{ display: 'grid', gap: 10, marginTop: 14 }}>
         <label>Type<select className="input" name="kind" defaultValue="music"><option value="music">Music</option><option value="image">Image</option><option value="footage">Footage</option><option value="voice">Voice</option><option value="font">Font</option><option value="other">Other</option></select></label>
         <label>Name of the item<input className="input" name="title" required maxLength={200} /></label>
         <label>Project (optional)<input className="input" name="project" maxLength={120} /></label>
@@ -216,7 +216,7 @@ function LogTab() {
       {log && log.recurring_concerns.length > 0 && (
         <p className="alert warn" style={{ marginTop: 14 }}>Concerns that keep coming up in your recent checks: {log.recurring_concerns.map((c) => `${c.category.replace(/_/g, ' ')} (${c.times} of ${c.in_last_checks})`).join(', ')}.</p>
       )}
-      <form onSubmit={add} style={{ display: 'grid', gap: 10, marginTop: 14 }}>
+      <form className="bv-fields" onSubmit={add} style={{ display: 'grid', gap: 10, marginTop: 14 }}>
         <label>What happened<select className="input" name="kind">{EVENT_KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
         <label>Date<input className="input" name="happened_on" type="date" required /></label>
         <label>Video (optional)<input className="input" name="video" maxLength={200} /></label>

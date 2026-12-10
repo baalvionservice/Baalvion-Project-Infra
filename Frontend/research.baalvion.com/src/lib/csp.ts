@@ -3,7 +3,7 @@
 export function contentSecurityPolicy(nonce: string, dev: boolean): string {
   return [
     "default-src 'self'",
-    "img-src 'self' data: https://i.ytimg.com https://www.googletagmanager.com https://*.google-analytics.com",
+    "img-src 'self' data: https://i.ytimg.com https://yt3.ggpht.com https://www.googletagmanager.com https://*.google-analytics.com",
     // A creator's own video and finished clips are played from the browser's memory.
     "media-src 'self' blob:",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}`,

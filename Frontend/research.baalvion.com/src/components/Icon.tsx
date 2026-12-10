@@ -2,6 +2,16 @@ import type { ReactNode } from 'react';
 
 // A small set of line icons, drawn once. Decorative by default; pass a label to make one announced.
 const PATHS: Record<string, ReactNode> = {
+  grid: <><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></>,
+  pen: <><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" /></>,
+  briefcase: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18" /></>,
+  file: <><path d="M6 3h8l4 4v14H6V3Z" /><path d="M14 3v4h4M9 13h6M9 17h6" /></>,
+  user: <><circle cx="12" cy="8" r="4" /><path d="M4.5 21c.8-4.2 3.8-6.2 7.5-6.2s6.7 2 7.5 6.2" /></>,
+  play: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10 9 5 3-5 3V9Z" /></>,
+  star: <path d="m12 4 2.4 5 5.6.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.6-.8L12 4Z" />,
+  swap: <path d="M4 8h14l-3-3M20 16H6l3 3" />,
+  image: <><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="m5 18 5-5 3 3 3-3 3 3" /></>,
+  spark: <path d="M12 3c.8 4.6 2.4 6.2 7 7-4.6.8-6.2 2.4-7 7-.8-4.6-2.4-6.2-7-7 4.6-.8 6.2-2.4 7-7ZM19 16v5M16.5 18.5h5" />,
   search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.6-3.6" /></>,
   chart: <><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>,
   hash: <><path d="M5 9h15M4 15h15M10 3 8 21M16 3l-2 18" /></>,
@@ -23,7 +33,7 @@ const PATHS: Record<string, ReactNode> = {
 export function Icon({ name, size = 20, label }: { name: keyof typeof PATHS; size?: number; label?: string }) {
   return (
     <svg
-      width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
+      width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"
       role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} focusable="false"
     >
       {PATHS[name]}
@@ -38,3 +48,13 @@ export function LogoMark() {
     </span>
   );
 }
+
+/** The line icon for a menu area or a page. Anything not listed gets the chart. */
+const MENU: Record<string, string> = {
+  seo: 'search', create: 'pen', grow: 'briefcase', reports: 'file', apps: 'grid', account: 'user',
+  '/projects': 'users', '/dashboard': 'grid', '/audit': 'check', '/rank': 'trend', '/channels': 'play', '/outliers': 'spark', '/compare': 'swap', '/top-videos': 'star', '/gap': 'hash',
+  '/explore': 'search', '/shorts': 'play', '/long-form': 'play', '/hidden': 'sprout', '/micro-niches': 'hash', '/publishing-time': 'clock', '/trending': 'trend', '/tracking': 'chart', '/strategy': 'map', '/account': 'star',
+  '/seo-check': 'check', '/analyzer': 'image', '/thumbnails': 'image', '/clips': 'play', '/ai': 'spark', '/workspace': 'pen', '/protect': 'shield', '/business': 'briefcase',
+  '/reports': 'file', '/reports#templates': 'copy', '/apps': 'grid', '/extension': 'link', '/plan': 'briefcase', '/help': 'users', '/not-available': 'alert',
+};
+export const MenuIcon = ({ of, size = 18 }: { of: string; size?: number }) => <Icon name={MENU[of] ?? 'chart'} size={size} />;

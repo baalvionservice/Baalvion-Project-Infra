@@ -7,6 +7,7 @@ import { authed } from '@/lib/auth';
 import { useAuth } from './Auth';
 import { isClosedPage, isWaiting, type AccessState } from '@/lib/access';
 import { LocaleSwitcher, useI18n } from './I18n';
+import { MenuIcon } from './Icon';
 import type { Key } from '@/i18n';
 import { ToolSearch } from './ToolSearch';
 import { AREAS, TOOLS, groupsOf, toolFor, type Tool, type AreaId } from '@/lib/tools';
@@ -21,6 +22,17 @@ const ITEM_KEY: Record<string, Key> = {
   '/dashboard': 'app.dashboard', '/explore': 'app.explorer', '/account': 'app.saved', '/tracking': 'app.tracking', '/gap': 'app.gap', '/compare': 'app.compare', '/seo-check': 'app.seo', '/channels': 'app.channels',
   '/workspace': 'app.workspace', '/ai': 'app.ai', '/thumbnails': 'app.thumbnails', '/clips': 'app.clips', '/protect': 'app.protect', '/business': 'app.business', '/reports': 'app.reports', '/plan': 'app.plan', '/extension': 'app.extension', '/help': 'app.help',
 };
+
+// Going back to these would only send a signed-in person forward again, which feels like a stuck button.
+const NO_RETURN = ['/login', '/signup', '/welcome', '/verify-email'];
+
+/** One step back inside the site, or to the dashboard when there is nothing of ours to go back to. */
+function goBack(router: { back: () => void; push: (href: string) => void }) {
+  const nav = (window as unknown as { navigation?: { currentEntry: { index: number } | null; entries: () => { url: string | null }[] } }).navigation;
+  const previous = nav?.currentEntry ? nav.entries()[nav.currentEntry.index - 1]?.url : undefined;
+  const usable = nav ? !!previous && !NO_RETURN.includes(new URL(previous).pathname) : window.history.length > 1;
+  if (usable) router.back(); else router.push('/dashboard');
+}
 
 interface Brief { name: string; can_upgrade: boolean; access: unknown; limits: { ai_credits: number }; usage: { ai_credits: number } }
 
@@ -106,7 +118,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {AREAS.map((a) => (
             <li key={a.id}>
               <button className="rail-area" data-area={a.id} aria-expanded={openArea === a.id} aria-controls="rail-fly" aria-current={here?.area === a.id ? 'true' : undefined} title={a.label} onClick={() => setOpenArea((o) => (o === a.id ? null : a.id))}>
-                <span aria-hidden="true" className="rail-ico">{a.icon}</span><span className="rail-label">{a.label}</span>
+                <span aria-hidden="true" className="rail-ico"><MenuIcon of={a.id} size={20} /></span><span className="rail-label">{a.label}</span>
               </button>
             </li>
           ))}
@@ -120,7 +132,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {g.title && <h3>{g.title}</h3>}
                 <ul>
                   {g.items.map((x) => (
-                    <li key={x.href}><Link href={x.href} aria-current={isHere(x) ? 'page' : undefined} onClick={() => setOpenArea(null)}><span aria-hidden="true" className="app-ico">{x.icon}</span><span>{labelOf(x)}</span></Link></li>
+                    <li key={x.href}><Link href={x.href} aria-current={isHere(x) ? 'page' : undefined} onClick={() => setOpenArea(null)}><span aria-hidden="true" className="app-ico"><MenuIcon of={x.href} /></span><span>{labelOf(x)}</span></Link></li>
                   ))}
                 </ul>
               </div>
@@ -130,6 +142,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </nav>
       <div className="app-body">
         <div className="app-top">
+          {path !== '/dashboard' && <button type="button" className="app-back" onClick={() => goBack(router)}><span aria-hidden="true">←</span> Back</button>}
           <button type="button" className="ts-open" onClick={() => setPalette(true)} aria-label="Go to tool"><span aria-hidden="true">⌕</span><span className="ts-open-text">Go to tool…</span><kbd aria-hidden="true">/</kbd></button>
           <form className="app-search" role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim().length >= 2) router.push(`/explore?${new URLSearchParams({ q: q.trim() })}`); }}>
             <label className="sr" htmlFor="gq">{t('app.searchLabel')}</label>

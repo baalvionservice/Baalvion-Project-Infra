@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { AppShell } from '@/components/AppShell';
 import { Results } from '@/components/Results';
 import { SearchForm } from '@/components/SearchForm';
 import { countryByCode, languageFor } from '@/lib/countries';
@@ -23,6 +24,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
   const language = /^[a-z]{2,3}$/.test(params.lang ?? '') ? (params.lang as string) : languageFor(country);
 
   return (
+    <AppShell>
     <div className="wrap page-top" style={{ paddingBottom: 96, minHeight: '70vh' }}>
       <SearchForm key={`${q}|${country}`} initialQ={q} initialCountry={country} compact autoFocus={!q} />
       <div style={{ marginTop: 34 }}>
@@ -37,5 +39,6 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
         )}
       </div>
     </div>
+    </AppShell>
   );
 }

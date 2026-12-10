@@ -242,7 +242,7 @@ export function Workspace() {
         {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'btn btn-primary' : 'btn'} onClick={() => setTab(k)}>{l}</button>)}
       </div>
       {edit && tab !== 'team' && tab !== 'report' && tab !== 'plan' && (
-        <form onSubmit={add} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
+        <form className="bv-fields" onSubmit={add} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
           <input className="input" name="title" placeholder="New idea or video title" required maxLength={200} aria-label="Title" style={{ flex: '1 1 260px' }} />
           <select className="input" name="kind" aria-label="Type"><option value="video">Video</option><option value="short">Short</option><option value="post">Post</option></select>
           <button className="btn btn-primary">Add</button>

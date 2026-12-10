@@ -33,7 +33,7 @@ export function ChannelAudit() {
       </header>
       {error && <p className="dempty" role="alert">{error}</p>}
       {!data && !error && <div className="skeleton" style={{ height: 220 }} />}
-      {data && !data.selected && <div className="dempty"><p>Nothing found. Connect your YouTube channel to audit it.</p><Link href="/channels" className="btn btn-primary">Connect YouTube</Link></div>}
+      {data && !data.selected && <div className="dempty"><p>Connect your YouTube channel to audit it.</p><Link href="/channels" className="btn btn-primary">Connect YouTube</Link></div>}
       {data?.selected && (
         <>
           <p className="muted">{data.selected.title} · {data.basis?.analytics_days ?? 0} days of analytics{data.basis && data.basis.public_videos > 0 ? ` · ${data.basis.public_videos} recent public videos` : ''}{data.selected.last_synced_at ? ` · synced ${new Date(data.selected.last_synced_at).toLocaleDateString('en-GB')}` : ' · not synced yet'}</p>

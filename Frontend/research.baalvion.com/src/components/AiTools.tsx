@@ -72,7 +72,7 @@ export function AiTools() {
   if (status !== 'in') return <div className="wrap page-top" style={{ minHeight: '60vh' }}><div className="skeleton" style={{ height: 120, marginTop: 40 }} /></div>;
   const off = usage && !usage.enabled;
   return (
-    <div className="wrap page-top" style={{ paddingBottom: 96, minHeight: '65vh' }}>
+    <div className="wrap page-top bv-two" style={{ paddingBottom: 96, minHeight: '65vh' }}>
       <span className="kicker">AI help</span>
       <h1 style={{ fontSize: 'clamp(30px, 4.5vw, 46px)', marginTop: 10, letterSpacing: '-0.04em' }}>Titles, coaching and your channel audit</h1>
       <p style={{ marginTop: 12, color: 'var(--muted)', maxWidth: 720 }}>
