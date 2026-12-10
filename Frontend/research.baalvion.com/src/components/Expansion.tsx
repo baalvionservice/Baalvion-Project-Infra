@@ -13,6 +13,7 @@ const INTENT = { learn: 'Wants to learn', compare: 'Comparing options', buy: 'Re
 /** Narrower and related keywords read from the same results, each with its own small reading. Searching one runs a fresh search. */
 export function Expansion({ data, region, language, to = '/explore' }: { data: Data; region: string; language: string; to?: string }) {
   const [kind, setKind] = useState<(typeof KINDS)[number][0]>('all');
+  const [every, setEvery] = useState(false);
   const items = data.items.filter((i) => kind === 'all' || i.kind === kind);
   const link = (q: string) => `${to}?${new URLSearchParams({ q, country: region, lang: language })}`;
   if (data.items.length === 0) return null;
@@ -27,7 +28,7 @@ export function Expansion({ data, region, language, to = '/explore' }: { data: D
           <table>
             <thead><tr><th>Keyword</th><th>Kind</th><th>Why someone searches</th><th className="num">Videos using it</th><th className="num">Typical views</th><th>In these videos</th></tr></thead>
             <tbody>
-              {items.map((i) => (
+              {(every ? items : items.slice(0, 12)).map((i) => (
                 <tr key={i.phrase}>
                   <td><Link href={link(i.phrase)}>{i.phrase}</Link></td>
                   <td>{KIND_NAME[i.kind]}</td>
@@ -41,6 +42,7 @@ export function Expansion({ data, region, language, to = '/explore' }: { data: D
           </table>
         </div>
       )}
+      {items.length > 12 && <p style={{ marginTop: 10 }}><button type="button" className="btn" onClick={() => setEvery(!every)}>{every ? 'Show fewer' : `Show all ${items.length}`}</button></p>}
       {data.clusters.length > 0 && (
         <>
           <h3 style={{ marginTop: 20, fontSize: 17 }}>Groups of related ideas</h3>

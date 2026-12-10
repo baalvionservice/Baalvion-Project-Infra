@@ -45,7 +45,7 @@ function Chart({ series }: { series: Series[] }) {
  * A 12-month trend for one keyword, or a comparison of up to five. Paid data, so it is only bought when the person presses the button;
  * a copy saved in the last week is shown straight away and costs nothing.
  */
-export function Trend({ keywords, region, language, title = '12-month trend', button = 'Show 12-month trend' }: { keywords: string[]; region: string; language: string; title?: string; button?: string }) {
+export function Trend({ keywords, region, language, title = '12-month trend', button = 'Show 12-month trend', quietIfLocked = false }: { keywords: string[]; region: string; language: string; title?: string; button?: string; quietIfLocked?: boolean }) {
   const { status } = useAuth();
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [available, setAvailable] = useState<boolean | null>(null);
@@ -73,7 +73,8 @@ export function Trend({ keywords, region, language, title = '12-month trend', bu
     setBusy(false);
   }
 
-  if (status !== 'in') return null;
+  // A second trend box on the same page says nothing new when the plan does not include trends.
+  if (status !== 'in' || (quietIfLocked && problem?.plan)) return null;
   return (
     <section aria-labelledby={`trend-${key}`} style={{ marginTop: 26 }}>
       <h2 id={`trend-${key}`} className="h4" style={{ marginTop: 0 }}>{title}</h2>

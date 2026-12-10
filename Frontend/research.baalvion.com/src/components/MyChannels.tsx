@@ -7,6 +7,7 @@ import { authed } from '@/lib/auth';
 import { short } from '@/lib/format';
 import { useAuth } from './Auth';
 import { VerifyNotice } from './VerifyNotice';
+import { ChannelOverview } from './ChannelOverview';
 
 interface Channel {
   id: number;
@@ -89,12 +90,11 @@ export function MyChannels() {
   if (status !== 'in') return <div className="wrap page-top" style={{ minHeight: '60vh' }}><div className="skeleton" style={{ height: 120, marginTop: 40 }} /></div>;
   return (
     <div className="wrap page-top" style={{ paddingBottom: 96, minHeight: '65vh' }}>
-      <span className="kicker">Your channels</span>
-      <h1 style={{ fontSize: 'clamp(30px, 4.5vw, 46px)', marginTop: 10, letterSpacing: '-0.04em' }}>My channels</h1>
-      <p style={{ marginTop: 12, color: 'var(--muted)', maxWidth: 720 }}>
-        Connect your own YouTube channel to see its real views, watch time and subscribers from YouTube Analytics. Revenue appears only when YouTube provides it for your channel. We ask for read-only access and never change anything on your channel. You can disconnect at any time, which also removes our access at Google and deletes your numbers here.
-      </p>
+      <h1 className="ov-page">My channels</h1>
       <VerifyNotice />
+      <ChannelOverview />
+      <h2 className="ov-private">Private numbers: revenue, RPM and watch time</h2>
+      <p className="muted" style={{ maxWidth: 720 }}>Only a channel&rsquo;s owner can see these. Connect your channel and allow revenue to see your real RPM. We ask for read-only access, never change anything, and you can disconnect at any time.</p>
       {notice && <p role="status" className="alert" style={{ marginTop: 18 }}>{notice}</p>}
       {error && <p role="alert" className="alert bad" style={{ marginTop: 18 }}>{error}</p>}
       {data && !data.enabled && <p className="alert warn" style={{ marginTop: 18 }}>Channel connection is not switched on yet.</p>}

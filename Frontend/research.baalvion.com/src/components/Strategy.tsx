@@ -69,7 +69,7 @@ export function StrategyBuilder() {
       </div><div className="dhero-actions">{clusters && clusters.length > 0 && <button className="btn" onClick={exportCsv}>Download CSV</button>}</div></header>
       {failed && <p className="dempty" role="alert">Could not load your keywords. Try again in a moment.</p>}
       {!clusters && !failed && <div className="skeleton" style={{ height: 220 }} />}
-      {clusters && clusters.length === 0 && <div className="dempty"><p>Nothing found. Save some keywords and track a few competitor channels to build topics.</p><Link href="/explore" className="btn btn-primary">Open keyword explorer</Link></div>}
+      {clusters && clusters.length === 0 && <div className="dempty"><p>Save some keywords and track a few competitor channels to build topics.</p><Link href="/explore" className="btn btn-primary">Open keyword explorer</Link></div>}
       {clusters && clusters.length > 0 && (
         <div className="rep-cards">
           {clusters.map((c) => {
@@ -106,8 +106,8 @@ export function TopVideos() {
       </div><div className="dhero-actions"><div className="seg" role="group" aria-label="Published within">{[30, 90, 365].map((r) => <button key={r} aria-pressed={days === r} onClick={() => setDays(r)}>{r} days</button>)}</div></div></header>
       {error && <p className="dempty" role="alert">Could not load top videos. Try again in a moment.</p>}
       {!data && !error && <div className="skeleton" style={{ height: 220 }} />}
-      {data && data.channels === 0 && <div className="dempty"><p>Nothing found. Track a few channels to see their best videos.</p><Link href="/account" className="btn btn-primary">Track a channel</Link></div>}
-      {data && data.channels > 0 && data.items.length === 0 && <div className="dempty"><p>Nothing found. None of the {data.channels} tracked channel{data.channels === 1 ? '' : 's'} has a stored video from the last {days} days.</p></div>}
+      {data && data.channels === 0 && <div className="dempty"><p>Track a few channels to see their best videos.</p><Link href="/account" className="btn btn-primary">Track a channel</Link></div>}
+      {data && data.channels > 0 && data.items.length === 0 && <div className="dempty"><p>None of the {data.channels} tracked channel{data.channels === 1 ? '' : 's'} has a stored video from the last {days} days.</p></div>}
       {data && data.items.length > 0 && (
         <div className="twrap"><table className="ktable">
           <thead><tr><th scope="col">Video</th><th scope="col">Channel</th><th scope="col" className="num">Views</th><th scope="col" className="num">Per day</th><th scope="col" className="num">Published</th><th scope="col">Updated</th></tr></thead>

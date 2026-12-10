@@ -56,7 +56,7 @@ export function Projects() {
       </form>
       {error && <p className="dempty" role="alert">{error}</p>}
       {!list && !error && <div className="skeleton" style={{ height: 160 }} />}
-      {list && list.items.length === 0 && <div className="dempty"><p>Nothing found. Create your first project above, then attach a channel, keywords and competitors.</p></div>}
+      {list && list.items.length === 0 && <div className="dempty"><p>Create your first project above, then attach a channel, keywords and competitors.</p></div>}
       {list && list.items.length > 0 && (
         <div className="twrap"><table className="ktable">
           <thead><tr><th scope="col">Project</th><th scope="col">Channel</th><th scope="col" className="num">Keywords</th><th scope="col" className="num">Competitors</th><th scope="col"><span className="sr">Open</span></th></tr></thead>
@@ -119,7 +119,7 @@ function ProjectDetail({ id, onBack }: { id: number; onBack: () => void }) {
 
       <section className="dcard pform">
         <h2>Keywords {d.keywords.average != null && <small className="muted">average score {d.keywords.average}</small>}</h2>
-        {d.keywords.items.length === 0 ? <p className="muted">Nothing found. Attach saved keywords to watch them for this project.</p> : (
+        {d.keywords.items.length === 0 ? <p className="muted">Attach saved keywords to watch them for this project.</p> : (
           <ul>{d.keywords.items.map((k) => <li key={k.id}>{k.q} <small className="muted">{k.region}</small> {k.score != null ? <strong>{k.score}</strong> : <span className="muted">not checked</span>}{k.score != null && k.previous != null && <small> ({k.score - k.previous > 0 ? '+' : ''}{k.score - k.previous})</small>} <button className="linklike" onClick={() => post('/items/remove', { kind: 'keyword', ref_id: k.id })}>remove</button></li>)}</ul>)}
         <label>Add a saved keyword<select value="" onChange={(e) => e.target.value && post('/items', { kind: 'keyword', ref_id: Number(e.target.value) })}><option value="">Choose…</option>{saved.filter((s) => !inKw.has(s.id)).map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
         {saved.length === 0 && <p className="muted">You have no saved keywords yet. <Link href="/explore">Open the keyword explorer</Link>.</p>}
@@ -127,7 +127,7 @@ function ProjectDetail({ id, onBack }: { id: number; onBack: () => void }) {
 
       <section className="dcard pform">
         <h2>Competitors</h2>
-        {d.competitors.length === 0 ? <p className="muted">Nothing found. Attach channels you track to compare against.</p> : (
+        {d.competitors.length === 0 ? <p className="muted">Attach channels you track to compare against.</p> : (
           <div className="twrap"><table className="ktable"><thead><tr><th scope="col">Channel</th><th scope="col" className="num">Subscribers</th><th scope="col" className="num">Views, 30 days</th><th scope="col" className="num">Typical views</th><th scope="col"><span className="sr">Remove</span></th></tr></thead>
             <tbody>{d.competitors.map((c) => <tr key={c.id}><th scope="row">{c.title}</th><td className="num">{short(c.subs)}</td><td className="num">{short(c.views_30d)}</td><td className="num">{short(c.typical_views)}</td><td className="num"><button className="btn btn-sm" onClick={() => post('/items/remove', { kind: 'competitor', ref_id: c.id })}>Remove</button></td></tr>)}</tbody></table></div>)}
         <label>Add a tracked channel<select value="" onChange={(e) => e.target.value && post('/items', { kind: 'competitor', ref_id: Number(e.target.value) })}><option value="">Choose…</option>{tracked.filter((s) => !inRv.has(s.id)).map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>

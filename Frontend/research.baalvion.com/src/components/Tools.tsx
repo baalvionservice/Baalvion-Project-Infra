@@ -54,7 +54,7 @@ export function KeywordTracking() {
       {error && <p className="dempty" role="alert">Could not load your keywords. Try again in a moment.</p>}
       {!data && !error && <div className="skeleton" style={{ height: 220 }} />}
       {data && items.length === 0 && (
-        <div className="dempty"><p>Nothing found. You have no saved keywords{region ? ` in ${region}` : ''} yet.</p><Link href="/explore" className="btn btn-primary">Open keyword explorer</Link></div>
+        <div className="dempty"><p>You have no saved keywords{region ? ` in ${region}` : ''} yet.</p><Link href="/explore" className="btn btn-primary">Open keyword explorer</Link></div>
       )}
       {sel && (
         <section className="dcard">
@@ -102,9 +102,9 @@ export function TopicGap() {
       {error && <p className="dempty" role="alert">Could not load the topic gap. Try again in a moment.</p>}
       {!data && !error && <div className="skeleton" style={{ height: 220 }} />}
       {data && data.channels === 0 && (
-        <div className="dempty"><p>Nothing found. Track at least one competitor channel to compare topics.</p><Link href="/account" className="btn btn-primary">Track a channel</Link></div>
+        <div className="dempty"><p>Track at least one competitor channel to compare topics.</p><Link href="/account" className="btn btn-primary">Track a channel</Link></div>
       )}
-      {data && data.channels > 0 && data.items.length === 0 && <div className="dempty"><p>Nothing found. {data.videos} recent videos from {data.channels} channel{data.channels === 1 ? '' : 's'} used no tags you have not already covered.</p></div>}
+      {data && data.channels > 0 && data.items.length === 0 && <div className="dempty"><p>{data.videos} recent videos from {data.channels} channel{data.channels === 1 ? '' : 's'} used no tags you have not already covered.</p></div>}
       {data && data.items.length > 0 && (
         <>
           <p className="muted">From {data.videos} recent videos on {data.channels} tracked channel{data.channels === 1 ? '' : 's'}; you have {data.saved} saved keyword{data.saved === 1 ? '' : 's'}. <Fresh at={data.as_of} label="Oldest channel data:" /></p>

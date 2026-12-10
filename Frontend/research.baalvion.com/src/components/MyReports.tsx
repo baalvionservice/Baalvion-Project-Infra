@@ -82,7 +82,7 @@ function Widget({ id, dash, rivals, rank, top }: { id: WidgetId; dash: ReturnTyp
   if (id === 'keyword_table') {
     return (
       <section className="dcard rep-w">{title}
-        {!d ? <Waiting error={dash.error} /> : d.keywords.items.length === 0 ? <p className="dempty">Nothing found. You have no saved keywords yet.</p> : (
+        {!d ? <Waiting error={dash.error} /> : d.keywords.items.length === 0 ? <p className="dempty">You have no saved keywords yet.</p> : (
           <div className="twrap"><table className="ktable"><thead><tr><th scope="col">Keyword</th><th scope="col" className="num">Score</th><th scope="col" className="num">Change</th></tr></thead>
             <tbody>{d.keywords.items.map((k) => <tr key={k.id}><th scope="row">{k.q}<small>{k.region}</small></th><td className="num">{k.score ?? '—'}</td><td className="num">{k.score != null && k.previous != null ? `${k.score - k.previous > 0 ? '+' : ''}${k.score - k.previous}` : '—'}</td></tr>)}</tbody></table></div>
         )}
@@ -90,13 +90,13 @@ function Widget({ id, dash, rivals, rank, top }: { id: WidgetId; dash: ReturnTyp
     );
   }
   if (id === 'channel_views') {
-    return <section className="dcard rep-w">{title}{!d ? <Waiting error={dash.error} /> : d.channels.connected === 0 ? <p className="dempty">Nothing found. Connect your channel to chart real views. <Link href="/channels">Connect YouTube</Link></p> : <LineChart data={d.channels.views.series} label="Daily channel views" empty="Your channel has not synced any days yet." />}</section>;
+    return <section className="dcard rep-w">{title}{!d ? <Waiting error={dash.error} /> : d.channels.connected === 0 ? <p className="dempty">Connect your channel to chart real views. <Link href="/channels">Connect YouTube</Link></p> : <LineChart data={d.channels.views.series} label="Daily channel views" empty="Your channel has not synced any days yet." />}</section>;
   }
   if (id === 'competitors') {
     const rows = [...(rivals.data?.items ?? [])].sort((a, b) => (b.views_30d ?? 0) - (a.views_30d ?? 0));
     return (
       <section className="dcard rep-w">{title}
-        {!rivals.data ? <Waiting error={rivals.error} /> : rows.length === 0 ? <p className="dempty">Nothing found. You track no channels yet. <Link href="/account">Track a channel</Link></p> : (
+        {!rivals.data ? <Waiting error={rivals.error} /> : rows.length === 0 ? <p className="dempty">You track no channels yet. <Link href="/account">Track a channel</Link></p> : (
           <div className="twrap"><table className="ktable"><thead><tr><th scope="col">Channel</th><th scope="col" className="num">Subscribers</th><th scope="col" className="num">Views, 30 days</th><th scope="col" className="num">Uploads</th><th scope="col">Updated</th></tr></thead>
             <tbody>{rows.map((r) => <tr key={r.id}><th scope="row">{r.title}</th><td className="num">{short(r.subs)}</td><td className="num">{short(r.views_30d)}</td><td className="num">{r.uploads_30d ?? '—'}</td><td><Fresh at={r.checked_at} /></td></tr>)}</tbody></table></div>
         )}
@@ -107,7 +107,7 @@ function Widget({ id, dash, rivals, rank, top }: { id: WidgetId; dash: ReturnTyp
     const rows = rank.data?.items ?? [];
     return (
       <section className="dcard rep-w">{title}
-        {!rank.data ? <Waiting error={rank.error} /> : rows.length === 0 ? <p className="dempty">Nothing found. You track no search positions yet. <Link href="/rank">Open rank tracking</Link></p> : (
+        {!rank.data ? <Waiting error={rank.error} /> : rows.length === 0 ? <p className="dempty">You track no search positions yet. <Link href="/rank">Open rank tracking</Link></p> : (
           <div className="twrap"><table className="ktable"><thead><tr><th scope="col">Keyword</th><th scope="col">Target</th><th scope="col" className="num">Latest</th><th scope="col" className="num">Best</th></tr></thead>
             <tbody>{rows.map((r) => <tr key={r.id}><th scope="row">{r.q}<small>{r.region}</small></th><td>{r.target_label}</td><td className="num">{r.latest ? (r.latest.rank == null ? 'Not in top 50' : `#${r.latest.rank}`) : 'not checked'}</td><td className="num">{r.best == null ? '—' : `#${r.best}`}</td></tr>)}</tbody></table></div>
         )}
@@ -117,7 +117,7 @@ function Widget({ id, dash, rivals, rank, top }: { id: WidgetId; dash: ReturnTyp
   const vids = top.data?.items.slice(0, 10) ?? [];
   return (
     <section className="dcard rep-w">{title}
-      {!top.data ? <Waiting error={top.error} /> : vids.length === 0 ? <p className="dempty">Nothing found. No recent videos from tracked channels in this period.</p> : (
+      {!top.data ? <Waiting error={top.error} /> : vids.length === 0 ? <p className="dempty">No recent videos from tracked channels in this period.</p> : (
         <div className="twrap"><table className="ktable"><thead><tr><th scope="col">Video</th><th scope="col">Channel</th><th scope="col" className="num">Views</th></tr></thead>
           <tbody>{vids.map((v) => <tr key={v.id}><th scope="row"><a href={`https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`} target="_blank" rel="noopener noreferrer">{v.title}</a></th><td>{v.channel}</td><td className="num">{short(v.views)}</td></tr>)}</tbody></table></div>
       )}
@@ -236,7 +236,7 @@ export function MyReports() {
 
           <section aria-labelledby="rep-s">
             <h2 id="rep-s">Saved reports</h2>
-            {cat.items.length === 0 ? <p className="dempty">Nothing found. You have not saved a report yet. Pick a template above.</p> : (
+            {cat.items.length === 0 ? <p className="dempty">You have not saved a report yet. Pick a template above.</p> : (
               <div className="twrap"><table className="ktable"><thead><tr><th scope="col">Report</th><th scope="col">Widgets</th><th scope="col">Updated</th><th scope="col"><span className="sr">Actions</span></th></tr></thead>
                 <tbody>{cat.items.map((r) => (
                   <tr key={r.id}><th scope="row">{r.name}{r.template && <small>from template</small>}</th><td>{r.widgets.map((w) => WIDGET_LABEL[w].name).join(', ')}</td><td>{new Date(r.updated_at).toLocaleDateString()}</td>

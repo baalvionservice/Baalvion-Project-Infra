@@ -77,7 +77,7 @@ export function CompareChannels() {
       </div><div className="dhero-actions"><Link href="/account" className="btn">Track a channel</Link></div></header>
       {error && <p className="dempty" role="alert">{error}</p>}
       {!list && !error && <div className="skeleton" style={{ height: 200 }} />}
-      {list && rows.length === 0 && <div className="dempty"><p>Nothing found. Track a few channels in your niche to compare them.</p><Link href="/account" className="btn btn-primary">Track a channel</Link></div>}
+      {list && rows.length === 0 && <div className="dempty"><p>Track a few channels in your niche to compare them.</p><Link href="/account" className="btn btn-primary">Track a channel</Link></div>}
       {rows.length > 0 && (
         <div className="twrap"><table className="ktable">
           <thead><tr><th scope="col">Channel</th><th scope="col" className="num">Subscribers</th><th scope="col" className="num">Views, 30 days</th><th scope="col" className="num">Typical views</th><th scope="col" className="num">Uploads, 30 days</th><th scope="col" className="num">Subs gained</th><th scope="col"><span className="sr">Open</span></th></tr></thead>
@@ -141,17 +141,21 @@ export function VideoSeoCheck() {
         <h1>Video SEO check</h1>
         <p className="muted">Paste a draft before you publish. These are common publishing rules, not a ranking score; nothing is sent to our servers.</p>
       </div></header>
-      <div className="dcard">
-        <label>Target keyword<input value={kw} onChange={(e) => setKw(e.target.value)} maxLength={80} placeholder="e.g. london street food" /></label>
-        <label>Title<input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={150} /></label>
-        <label>Description<textarea rows={6} value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={5000} /></label>
-        <label>Tags, comma separated<input value={tags} onChange={(e) => setTags(e.target.value)} maxLength={500} /></label>
+      <div className="bv-split">
+        <div className="dcard bv-form">
+          <h2>Your draft</h2>
+          <label>Target keyword<input value={kw} onChange={(e) => setKw(e.target.value)} maxLength={80} placeholder="e.g. london street food" /></label>
+          <label>Title<input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={150} placeholder="The title you plan to publish" /></label>
+          <label>Description<textarea rows={8} value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={5000} placeholder="What the video covers, in your viewers’ words" /></label>
+          <label>Tags, comma separated<input value={tags} onChange={(e) => setTags(e.target.value)} maxLength={500} placeholder="street food, london, travel" /></label>
+        </div>
+        <section className="dcard" aria-live="polite">
+          <header><h2>{pass} of {checks.length} checks passed</h2></header>
+          <div className="bv-meter" aria-hidden="true"><i style={{ width: `${Math.round((pass / checks.length) * 100)}%` }} /></div>
+          <ul className="ex-checks">{checks.map((c, i) => <li key={i} className={c.ok ? 'ex-pass' : 'ex-wait'}><i aria-hidden="true">{c.ok ? '✓' : '!'}</i><span><span className="sr-only">{c.ok ? 'Pass: ' : 'Fix: '}</span>{c.text}</span></li>)}</ul>
+          <p className="muted">Want a keyword to aim for? <Link href="/explore">Open the keyword explorer</Link>.</p>
+        </section>
       </div>
-      <section className="dcard" aria-live="polite">
-        <h2>{pass} of {checks.length} checks passed</h2>
-        <ul>{checks.map((c, i) => <li key={i}><strong>{c.ok ? 'Pass: ' : 'Fix: '}</strong>{c.text}</li>)}</ul>
-        <p className="muted">Want a keyword to aim for? <Link href="/explore">Open the keyword explorer</Link>.</p>
-      </section>
     </div>
   );
 }

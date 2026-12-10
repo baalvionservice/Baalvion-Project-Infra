@@ -87,7 +87,7 @@ const authorizeUrl = (userId, { mode = 'base', now = Date.now() } = {}) => {
     const scope = (mode === 'revenue' ? SCOPES : BASE_SCOPES).join(' ');
     const url = c.authUrl + '?' + new URLSearchParams({
         client_id: c.clientId, redirect_uri: c.redirectUri, response_type: 'code', scope,
-        access_type: 'offline', prompt: 'consent', include_granted_scopes: 'false', state: makeState(userId, now, { nonce, mode }),
+        access_type: 'offline', prompt: 'consent select_account', include_granted_scopes: 'false', state: makeState(userId, now, { nonce, mode }),
     });
     return { url, nonce };
 };
