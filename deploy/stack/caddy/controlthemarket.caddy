@@ -3,6 +3,8 @@
 # the request really comes from a Cloudflare address, so nobody can fake it directly.
 (ctm_site) {
 	encode gzip zstd
+	# Stops Cloudflare adding its analytics script to pages.
+	header >Cache-Control "^(.*)$" "$1, no-transform"
 	tls {
 		issuer acme
 		issuer internal
