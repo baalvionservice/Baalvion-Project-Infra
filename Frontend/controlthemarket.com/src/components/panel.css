@@ -158,6 +158,14 @@
 .app.for-brand .welcome p { color:#cdd6f6; }
 .app .welcome.hello .buttons { margin:0; }
 
+/* admin pages about one person or company */
+.app .tools { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.app .lines.about div:last-child { font-weight:400; }
+.app .danger-zone .btn.primary { background:#b42318; }
+.app .lines.about dd { text-align:right; overflow-wrap:anywhere; }
+.app h3.gap { margin-top:18px; }
+.app .list li > div { min-width:0; overflow-wrap:anywhere; }
+
 /* creator home */
 .app .profile form.form { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:none; align-items:end; }
 .app .profile form.form > fieldset, .app .profile form.form > .check, .app .profile form.form > p, .app .profile form.form > div { grid-column:1 / -1; }
