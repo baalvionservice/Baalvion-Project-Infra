@@ -2,11 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import {
-  ShieldCheck, Lock, Radar, KeyRound, Eye, ScrollText,
-  Check, X, ChevronDown,
-} from "lucide-react";
+import { Check, X, ChevronDown } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { GridBackground } from "@/components/access/grid-background";
@@ -22,15 +18,11 @@ const TIERS: (TierCardData & { slug: string; redirectTo: string })[] = [
     priceLabel: "$100 USD",
     slug: "marketplace-access",
     redirectTo: "/marketplace",
-    ctaLabel: "Deposit $100 & Unlock Marketplace",
+    ctaLabel: "Join for $100",
     features: [
-      "Full Marketplace Access",
-      "Browse Global Listings",
-      "Buy & Sell Products",
-      "Regional Trade Nodes",
-      "Secure Escrow Transactions",
-      "Trade Dashboard",
-      "Wallet Integration",
+      "Buy from marketplace sellers",
+      "Post and reply in the forum and community chat",
+      "Apply to casting calls and jobs",
     ],
   },
   {
@@ -39,16 +31,12 @@ const TIERS: (TierCardData & { slug: string; redirectTo: string })[] = [
     priceLabel: "$250 USD",
     slug: "global-elite",
     redirectTo: "/forum",
-    ctaLabel: "Deposit $250 & Unlock Full Network",
+    ctaLabel: "Join for $250",
     tone: "elite",
     badge: "Elite",
     features: [
       "Everything in Marketplace Access, plus:",
-      "Community Forums",
-      "Private Trading Channels",
-      "Premium Intelligence Reports",
-      "Verified Vendor Directory",
-      "Early Marketplace Access",
+      "Early access to new marketplace features",
     ],
   },
   {
@@ -57,16 +45,12 @@ const TIERS: (TierCardData & { slug: string; redirectTo: string })[] = [
     priceLabel: "$1,000 USD",
     slug: "vip-access",
     redirectTo: "/forum",
-    ctaLabel: "Deposit $1,000 & Unlock VIP",
+    ctaLabel: "Join for $1,000",
     tone: "vip",
     badge: "VIP",
     features: [
       "Everything in Global Elite Access, plus:",
-      "VIP-Only Trading Rooms",
-      "Dedicated Account Priority",
-      "Highest-Tier Vendor Network",
-      "First Access to Every Future Feature",
-      "VIP Member Badge",
+      "Priority on your account from our team",
     ],
   },
   {
@@ -75,25 +59,26 @@ const TIERS: (TierCardData & { slug: string; redirectTo: string })[] = [
     priceLabel: "$3,000 USD",
     slug: "exclusive-member",
     redirectTo: "/forum",
-    ctaLabel: "Deposit $3,000 & Become Exclusive",
+    ctaLabel: "Join for $3,000",
     tone: "exclusive",
     badge: "Exclusive",
     features: [
       "Everything in VIP Access, plus:",
-      "Exclusive Member Badge",
-      "First Invitation to New Elite Parties and Events",
-      "Priority Line to the Hell Road Team",
+      "First invitation to new elite parties and events",
+      "Priority line to the Hell Road team",
     ],
   },
 ];
 
-const SECURITY_BADGES = [
-  { icon: ShieldCheck, label: "Blockchain Secured" },
-  { icon: Lock, label: "End-to-End Encryption" },
-  { icon: KeyRound, label: "Multi-Signature Wallet" },
-  { icon: Radar, label: "Automated Verification" },
-  { icon: Eye, label: "24/7 Monitoring" },
-  { icon: ScrollText, label: "Secure Access Protocol" },
+/** What each level includes, in the order of TIERS. */
+const COMPARE: [string, boolean, boolean, boolean, boolean][] = [
+  ["Buy from marketplace sellers", true, true, true, true],
+  ["Post in the forum and community chat", true, true, true, true],
+  ["Apply to casting calls and jobs", true, true, true, true],
+  ["Early access to new marketplace features", false, true, true, true],
+  ["Priority on your account", false, false, true, true],
+  ["First invitation to new elite parties and events", false, false, false, true],
+  ["Priority line to the team", false, false, false, true],
 ];
 
 const FAQS = [
@@ -106,8 +91,8 @@ const FAQS = [
     a: "An admin checks every payment by hand. The wait time is shown on your payment screen and is between 5 and 30 minutes. Your access switches on as soon as it is confirmed, and you can see the status on the same page.",
   },
   {
-    q: "Why is a deposit required?",
-    a: "It is a one-time membership fee that activates the tier you select. See the Terms and the Refund Policy for what is and is not refundable.",
+    q: "Is it a one-time fee?",
+    a: "Yes. You pay once for the level you choose. See the Refund Policy for what is and is not refundable.",
   },
   {
     q: "Can I upgrade later?",
@@ -141,7 +126,7 @@ export default function AccessPage() {
 
   const openModal = (tier: (typeof TIERS)[number]) => {
     if (!isAuthenticated) {
-      toast({ title: "Sign in required", description: "Create a free account or sign in before depositing — access tiers are tied to your account." });
+      toast({ title: "Sign in required", description: "Create a free account or sign in first. Your membership is tied to your account." });
       router.push("/auth/signin");
       return;
     }
@@ -153,24 +138,14 @@ export default function AccessPage() {
       <Navbar />
       <GridBackground />
 
-      {/* Hero */}
-      <section className="container mx-auto px-6 pt-44 pb-24 text-center max-w-4xl">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-          <div className="inline-flex items-center gap-2 text-[11px] font-bold text-emerald-400 uppercase tracking-[0.3em] border border-emerald-500/20 rounded-full px-4 py-2 mb-8">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> System Online
-          </div>
-          <h1 className="text-5xl md:text-7xl font-black tracking-tight mb-6 leading-[1.05]">
-            GLOBAL ACCESS<br /><span className="text-emerald-400">PROTOCOL</span>
-          </h1>
-          <p className="text-xl text-gray-300 font-medium mb-4">
-            Secure your access to the world&apos;s largest decentralized marketplace network.
-          </p>
-          <p className="text-sm text-gray-500 max-w-2xl mx-auto leading-relaxed">
-            Marketplace access is restricted to verified members. Select an access tier, complete
-            your deposit in Bitcoin (BTC), USDT (TRC20), or ETH (BEP20), and your account will be
-            activated automatically after payment confirmation.
-          </p>
-        </motion.div>
+      <section className="container mx-auto px-6 pt-32 pb-14 text-center max-w-3xl">
+        <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-5">Membership</h1>
+        <p className="text-base md:text-lg text-gray-300 leading-relaxed">
+          Looking around is free. A membership lets you buy in the marketplace, post in the forum and apply to casting calls and jobs.
+        </p>
+        <p className="mt-3 text-sm text-gray-500 leading-relaxed">
+          Choose a level, pay once, and our team switches your access on after checking the payment.
+        </p>
       </section>
 
       {/* Tiers */}
@@ -184,54 +159,30 @@ export default function AccessPage() {
 
       {/* Comparison table */}
       <section className="container mx-auto px-6 pb-24 max-w-4xl">
-        <h2 className="text-2xl font-bold text-center mb-10">Compare Access Tiers</h2>
+        <h2 className="text-2xl font-bold text-center mb-10">Compare the levels</h2>
         <div className="rounded-2xl border border-white/10 overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-white/[0.03] text-left">
-                <th className="p-4 font-bold text-gray-400 uppercase text-[11px] tracking-widest">Feature</th>
-                <th className="p-4 font-bold text-gray-400 uppercase text-[11px] tracking-widest text-center">$100</th>
-                <th className="p-4 font-bold text-emerald-400 uppercase text-[11px] tracking-widest text-center">$250</th>
-                <th className="p-4 font-bold text-amber-400 uppercase text-[11px] tracking-widest text-center">$1,000</th>
-                <th className="p-4 font-bold text-rose-300 uppercase text-[11px] tracking-widest text-center">$3,000</th>
+                <th className="p-4 font-bold text-gray-400 uppercase text-[11px] tracking-widest">What you get</th>
+                {TIERS.map((t) => (
+                  <th key={t.slug} className="p-4 font-bold text-gray-300 text-[11px] tracking-widest text-center">{t.priceLabel.replace(" USD", "")}</th>
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
-              {[
-                ["Marketplace", true, true, true, true],
-                ["Buy & Sell", true, true, true, true],
-                ["Trade Dashboard", true, true, true, true],
-                ["Forums", false, true, true, true],
-                ["Private Communities", false, true, true, true],
-                ["Premium Resources", false, true, true, true],
-                ["VIP Trading Rooms", false, false, true, true],
-                ["Dedicated Priority", false, false, true, true],
-                ["Exclusive Member Badge", false, false, false, true],
-                ["First Invitation to Elite Parties and Events", false, false, false, true],
-                ["Priority Line to the Team", false, false, false, true],
-              ].map(([label, a, b, c, d]) => (
-                <tr key={label as string}>
-                  <td className="p-4 text-gray-300 whitespace-nowrap">{label as string}</td>
-                  <td className="p-4 text-center">{a ? <Check className="w-4 h-4 text-emerald-400 mx-auto" /> : <X className="w-4 h-4 text-gray-700 mx-auto" />}</td>
-                  <td className="p-4 text-center">{b ? <Check className="w-4 h-4 text-emerald-400 mx-auto" /> : <X className="w-4 h-4 text-gray-700 mx-auto" />}</td>
-                  <td className="p-4 text-center">{c ? <Check className="w-4 h-4 text-amber-400 mx-auto" /> : <X className="w-4 h-4 text-gray-700 mx-auto" />}</td>
-                  <td className="p-4 text-center">{d ? <Check className="w-4 h-4 text-rose-300 mx-auto" /> : <X className="w-4 h-4 text-gray-700 mx-auto" />}</td>
+              {COMPARE.map(([label, ...included]) => (
+                <tr key={label}>
+                  <td className="p-4 text-gray-300">{label}</td>
+                  {included.map((yes, i) => (
+                    <td key={TIERS[i].slug} className="p-4 text-center">
+                      {yes ? <Check className="w-4 h-4 text-emerald-400 mx-auto" aria-label="Included" /> : <X className="w-4 h-4 text-gray-700 mx-auto" aria-label="Not included" />}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
-      </section>
-
-      {/* Security badges */}
-      <section className="container mx-auto px-6 pb-24 max-w-5xl">
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-          {SECURITY_BADGES.map((badge) => (
-            <div key={badge.label} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-              <badge.icon className="w-5 h-5 text-emerald-400 shrink-0" />
-              <span className="text-xs font-bold text-gray-300 uppercase tracking-wide">{badge.label}</span>
-            </div>
-          ))}
         </div>
       </section>
 

@@ -7,12 +7,11 @@ import { PASS_REQUIRED_EVENT } from "@/lib/access-pass-event"
 
 const PERKS = [
   "Post and reply in forums and live chat",
-  "Book guest lists and VIP tables",
-  "Apply to local listings and host nights",
+  "Apply to casting calls and jobs",
   "Buy on the marketplace",
 ]
 
-/** Opens when any request comes back "access pass required". Mounted once in the root layout. */
+/** Opens when any request comes back saying a membership is needed. Mounted once in the root layout. */
 export function PassPrompt() {
   const [price, setPrice] = useState<number | null>(null)
   const [open, setOpen] = useState(false)
@@ -21,7 +20,7 @@ export function PassPrompt() {
   useEffect(() => {
     const onNeed = (e: Event) => {
       const p = (e as CustomEvent<{ priceUsd?: number }>).detail?.priceUsd
-      setPrice(typeof p === "number" ? p : 50)
+      setPrice(typeof p === "number" ? p : 100)
       setOpen(true)
     }
     window.addEventListener(PASS_REQUIRED_EVENT, onNeed)
@@ -51,8 +50,8 @@ export function PassPrompt() {
           <X className="w-5 h-5" />
         </button>
         <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#cc2200] mb-2">Members only</p>
-        <h2 id="pass-title" className="text-2xl font-black text-white mb-2">One pass opens the room.</h2>
-        <p className="text-sm text-gray-400 mb-5">Looking around is free. Posting, booking and applying are for members with the access pass.</p>
+        <h2 id="pass-title" className="text-2xl font-black text-white mb-2">This needs a membership.</h2>
+        <p className="text-sm text-gray-400 mb-5">Looking around is free. Posting, applying and buying are for paid members.</p>
         <ul className="space-y-2.5 mb-6">
           {PERKS.map((t) => (
             <li key={t} className="flex items-start gap-2.5 text-sm text-gray-200">
@@ -61,14 +60,14 @@ export function PassPrompt() {
           ))}
         </ul>
         <div className="flex items-baseline gap-2 mb-4">
-          <span className="text-3xl font-black text-white">${price}</span>
-          <span className="text-sm text-gray-500">once. No subscription.</span>
+          <span className="text-3xl font-black text-white">From ${price}</span>
+          <span className="text-sm text-gray-500">paid once. No subscription.</span>
         </div>
-        <Link ref={cta} href="/buyer-pass" onClick={() => setOpen(false)} className="flex items-center justify-center h-12 rounded-lg bg-[#39FF14] text-black font-bold hover:bg-[#2BE010]">
-          Get my access pass
+        <Link ref={cta} href="/access" onClick={() => setOpen(false)} className="flex items-center justify-center h-12 rounded-lg bg-[#39FF14] text-black font-bold hover:bg-[#2BE010]">
+          See membership levels
         </Link>
         <button type="button" onClick={() => setOpen(false)} className="w-full mt-2 h-11 text-sm text-gray-500 hover:text-white">Not now</button>
-        <p className="mt-3 text-[11px] leading-relaxed text-gray-600 text-center">Your pass switches on once our team confirms your payment.</p>
+        <p className="mt-3 text-[11px] leading-relaxed text-gray-600 text-center">Your membership switches on once our team confirms your payment.</p>
       </div>
     </div>
   )

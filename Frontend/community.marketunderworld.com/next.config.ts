@@ -68,6 +68,8 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
+      // The one-time access pass was replaced by membership.
+      { source: '/buyer-pass', destination: '/access', permanent: true },
       // One canonical address for search engines and visitors: www goes to the bare domain in a single hop.
       {
         source: '/',

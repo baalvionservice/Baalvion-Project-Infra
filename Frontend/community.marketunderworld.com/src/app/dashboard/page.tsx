@@ -190,14 +190,14 @@ export default function DashboardPage() {
         {access && !access.hasAccess && (
           <NexusCard className="p-6 bg-amber-500/5 border-amber-500/20 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <h2 className="font-bold text-white mb-1">{access.payment?.status === "payment_submitted" ? "Your access pass is being confirmed" : "Get your marketplace access pass"}</h2>
-              <p className="text-sm text-gray-400">{access.payment?.status === "payment_submitted" ? "An admin is checking your payment. Access starts as soon as it is confirmed." : `A one-time $${access.priceUsd} pass lets you browse every category and buy anything listed by our sellers.`}</p>
+              <h2 className="font-bold text-white mb-1">Get a membership to buy</h2>
+              <p className="text-sm text-gray-400">Membership is paid once, from ${access.priceUsd}. It lets you buy from our sellers, post in the forum and apply to jobs.</p>
             </div>
-            <Link href="/buyer-pass" className="shrink-0"><NexusButton>{access.payment?.status === "payment_submitted" ? "View status" : `Pay $${access.priceUsd}`}</NexusButton></Link>
+            <Link href="/access" className="shrink-0"><NexusButton>See membership levels</NexusButton></Link>
           </NexusCard>
         )}
         {access?.hasAccess && access.reason === "paid" && (
-          <p className="text-xs text-emerald-400 font-bold uppercase tracking-widest">Marketplace access pass: active</p>
+          <p className="text-xs text-emerald-400 font-bold uppercase tracking-widest">Marketplace access: active</p>
         )}
         {showShop && (<>
         <Link href="/wallet" className="block max-w-sm">
