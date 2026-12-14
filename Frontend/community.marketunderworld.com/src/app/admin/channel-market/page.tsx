@@ -18,7 +18,8 @@ export default function AdminChannelMarketPage() {
   const [requests, setRequests] = useState<BuyRequest[]>([]);
   const [orders, setOrders] = useState<ChannelOrder[]>([]);
   const [platformAsks, setPlatformAsks] = useState<Seller[]>([]);
-  const [view, setView] = useState<"pending" | "live">("pending");
+  const [view, setView] = useState<"pending" | "live" | "refused">("pending");
+  const [readyOnly, setReadyOnly] = useState(true);
   const [checks, setChecks] = useState<Record<string, boolean>>({});
   const [error, setError] = useState("");
   const [youtube, setYoutube] = useState<Record<string, YoutubeCheck>>({});
@@ -34,8 +35,8 @@ export default function AdminChannelMarketPage() {
     try {
       setError("");
       const [s, l, r, o, a, v] = await Promise.all([
-        channelMarket.admin.sellers(view === "pending" ? "pending" : "verified"),
-        channelMarket.admin.listings(view === "pending" ? "pending" : "approved", sellerId, page * PAGE, PAGE),
+        channelMarket.admin.sellers(view === "pending" ? "pending" : view === "live" ? "verified" : "rejected,suspended"),
+        channelMarket.admin.listings(view === "pending" ? "pending" : view === "live" ? "approved" : "rejected", sellerId, page * PAGE, PAGE, view === "pending" && readyOnly),
         channelMarket.admin.requests(),
         channelMarket.admin.orders(),
         channelMarket.admin.platformRequests(),
@@ -53,9 +54,9 @@ export default function AdminChannelMarketPage() {
     } catch (e) {
       setError((e as Error).message);
     }
-  }, [view, sellerId, page]);
+  }, [view, sellerId, page, readyOnly]);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { setSelected(new Set()); }, [view, sellerId, page]);
+  useEffect(() => { setSelected(new Set()); }, [view, sellerId, page, readyOnly]);
 
   const approvable = listings.filter((l) => (l.proofIds ?? []).length > 0);
   const approveSelected = async () => {
@@ -98,8 +99,8 @@ export default function AdminChannelMarketPage() {
         <p className="mt-1 text-gray-400">Approve sellers and channels, and follow up buy requests.</p>
       </div>
       <div className="flex gap-2">
-        {(["pending", "live"] as const).map((s) => (
-          <button key={s} onClick={() => { setView(s); setPage(0); }} className={`rounded-lg border px-4 py-2 text-sm ${view === s ? "border-fuchsia-600 bg-fuchsia-600 text-white" : "border-white/10 text-gray-400"}`}>{s === "pending" ? "Waiting" : "Approved"}</button>
+        {(["pending", "live", "refused"] as const).map((s) => (
+          <button key={s} onClick={() => { setView(s); setPage(0); }} className={`rounded-lg border px-4 py-2 text-sm ${view === s ? "border-fuchsia-600 bg-fuchsia-600 text-white" : "border-white/10 text-gray-400"}`}>{s === "pending" ? "Waiting" : s === "live" ? "Approved" : "Refused"}</button>
         ))}
       </div>
       {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
@@ -143,8 +144,13 @@ export default function AdminChannelMarketPage() {
                 <button className={btn} onClick={() => run(() => channelMarket.admin.reviewSeller(s.id, { status: "verified" }))}>Approve</button>
                 <button className={btn} onClick={() => withReason((note) => channelMarket.admin.reviewSeller(s.id, { status: "rejected", note }))}>Reject</button>
               </>
-            ) : (
+            ) : view === "live" ? (
               <button className={btn} onClick={() => withReason((note) => channelMarket.admin.reviewSeller(s.id, { status: "suspended", note }))}>Suspend</button>
+            ) : (
+              <>
+                <span className="self-center text-sm text-gray-500">{s.status === "suspended" ? "Suspended" : "Rejected"}{s.reviewNote ? `: ${s.reviewNote}` : ""}</span>
+                <button className={btn} onClick={() => run(() => channelMarket.admin.reviewSeller(s.id, { status: "verified" }))}>Approve again</button>
+              </>
             )}
           </div>
         </div>
@@ -158,6 +164,12 @@ export default function AdminChannelMarketPage() {
             {approvedSellers.map((s) => <option key={s.id} value={s.id}>{s.displayName} (/{s.handle})</option>)}
           </select>
         </label>
+        {view === "pending" && (
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={readyOnly} onChange={(e) => { setReadyOnly(e.target.checked); setPage(0); }} />
+            Only channels with screenshots
+          </label>
+        )}
         {view === "pending" && approvable.length > 0 && (
           <>
             <label className="flex items-center gap-2">
@@ -213,8 +225,13 @@ export default function AdminChannelMarketPage() {
                 <button className={btn} onClick={() => withReason((note) => channelMarket.admin.reviewListing(l.id, { status: "rejected", note }))}>Reject</button>
               </div>
             </div>
-          ) : (
+          ) : view === "live" ? (
             <button className={`${btn} mt-3`} onClick={() => withReason((note) => channelMarket.admin.reviewListing(l.id, { status: "rejected", note }))}>Take down</button>
+          ) : (
+            <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+              <span className="text-red-700">{l.reviewNote}</span>
+              <button className={btn} disabled={!(l.proofIds ?? []).length} onClick={() => run(() => channelMarket.admin.reviewListing(l.id, { status: "approved" }))}>Approve</button>
+            </div>
           )}
         </div>
       ))}

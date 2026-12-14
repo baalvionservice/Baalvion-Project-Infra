@@ -35,6 +35,7 @@ import { ForumPanel } from "@/components/dashboard/forum-panel"
 import { NextSteps } from "@/components/dashboard/next-steps"
 import { useSetup } from "@/lib/setup"
 import { MySpaces } from "@/components/dashboard/my-spaces"
+import { ChannelsBox } from "@/components/dashboard/channels-box"
 import { MoreAccess } from "@/components/dashboard/more-access"
 import { AccessRequestsPanel } from "@/components/dashboard/access-requests-panel"
 import { SellerOverviewPanel } from "@/components/dashboard/seller-overview"
@@ -155,6 +156,7 @@ export default function DashboardPage() {
 
         <NextSteps />
         <MySpaces />
+        <ChannelsBox />
         {member?.isSeller && <SellerNotice bare />}
         {member && <MemberIdCard member={member} onChange={setMember} />}
         {member && <div id="profile" className="scroll-mt-32"><ProfilePanel displayName={member.displayName} memberNumber={member.memberNumber} /></div>}
@@ -172,7 +174,7 @@ export default function DashboardPage() {
         ) : member ? (
           <NexusCard className="p-6 bg-white/[0.02] border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <h2 className="font-bold text-white mb-1">Want to sell on Hell Road?</h2>
+              <h2 className="font-bold text-white mb-1">Want to sell physical products?</h2>
               <p className="text-sm text-gray-500 max-w-2xl">Apply as a seller, unlock a product category with a one-time $2,000 payment in USDT, Bitcoin or Binance Pay, list your physical products and get paid by buyers. You'll get a roadmap here that tracks each step.</p>
             </div>
             <Link href="/seller/onboarding" className="shrink-0"><NexusButton>Start selling <ArrowRight className="w-4 h-4 ml-2 inline" /></NexusButton></Link>

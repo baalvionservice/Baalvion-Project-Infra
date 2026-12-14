@@ -28,11 +28,14 @@ const LISTING_STATE: Record<string, string> = { pending: "Waiting for review", a
 
 const PAGE = 20;
 const FILTERS: [string, string, (l: Listing) => boolean][] = [
-  ["all", "All", () => true],
+  ["all", "All", (l) => l.status !== "withdrawn"],
   ["screens", "Need screenshots", (l) => l.status === "pending" && !(l.proofIds ?? []).length],
   ["pending", "Waiting for review", (l) => l.status === "pending" && !!(l.proofIds ?? []).length],
   ["approved", "Live", (l) => l.status === "approved"],
+  ["rejected", "Not approved", (l) => l.status === "rejected"],
+  ["sold", "Sold", (l) => l.status === "sold"],
 ];
+const stateOf = (l: Listing) => (l.status === "pending" && !(l.proofIds ?? []).length ? "Needs screenshots" : LISTING_STATE[l.status] ?? l.status);
 
 type Field = [name: string, label: string, type: "number" | "text", placeholder: string, help?: string];
 const CHANNEL_FIELDS: Field[] = [
@@ -50,16 +53,51 @@ const NUMBER_FIELDS: Field[] = [
   ["revenue90d", "Earnings, last 3 months", "number", "0", "Enter 0 if none"],
 ];
 
-const Inputs = ({ fields }: { fields: Field[] }) => (
+const Inputs = ({ fields, values }: { fields: Field[]; values?: Listing }) => (
   <>
     {fields.map(([name, text, type, placeholder, help]) => (
       <label key={name} className={label}>{text}
-        <input name={name} type={type} min={0} required placeholder={placeholder} className={input} />
+        <input name={name} type={type} min={0} required placeholder={placeholder} defaultValue={values ? String(values[name as keyof Listing] ?? "") : undefined} className={input} />
         {help && <span className={hint}>{help}</span>}
       </label>
     ))}
   </>
 );
+
+// Correcting a waiting or refused listing, or changing the price of a live one.
+function EditForm({ listing, busy, onSave, onCancel }: { listing: Listing; busy: boolean; onSave: (data: Record<string, unknown>) => void; onCancel: () => void }) {
+  const live = listing.status === "approved";
+  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    onSave(live ? { price: data.get("price") } : { ...Object.fromEntries(data), monetised: data.get("monetised") === "on" });
+  };
+  return (
+    <form onSubmit={submit} className="mt-4 space-y-4 border-t border-white/10 pt-4">
+      {!live && (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Inputs fields={CHANNEL_FIELDS.slice(1)} values={listing} />
+            <label className={label}>Category
+              <select name="category" required defaultValue={listing.category} className={input}>
+                {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+              </select>
+            </label>
+            <Inputs fields={NUMBER_FIELDS} values={listing} />
+          </div>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="monetised" defaultChecked={listing.monetised} className="h-4 w-4 accent-red-600" /> This account is monetised</label>
+          <input type="hidden" name="currency" value={listing.currency} />
+          <label className={label}>Description<textarea name="description" maxLength={2000} rows={3} defaultValue={listing.description ?? ""} className={area} /></label>
+        </>
+      )}
+      <label className={label}>Your price ({listing.currency})<input name="price" type="number" min={1} required defaultValue={listing.price} className={input} /></label>
+      <div className="flex gap-3">
+        <button disabled={busy} className={primary}>{listing.status === "rejected" ? "Save and send again" : "Save"}</button>
+        <button type="button" className={secondary} onClick={onCancel}>Cancel</button>
+      </div>
+    </form>
+  );
+}
 
 function Steps({ current }: { current: number }) {
   return (
@@ -86,6 +124,8 @@ export default function SellPage() {
   const [busy, setBusy] = useState(false);
   const [filter, setFilter] = useState("all");
   const [page, setPage] = useState(0);
+  const [editing, setEditing] = useState("");
+  const [notice, setNotice] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -106,6 +146,7 @@ export default function SellPage() {
   const run = async (action: () => Promise<unknown>) => {
     setBusy(true);
     setError(null);
+    setNotice("");
     try { await action(); await load(); return true; } catch (e) { setError(e as Error); return false; } finally { setBusy(false); }
   };
 
@@ -120,7 +161,14 @@ export default function SellPage() {
     const form = e.currentTarget;
     const data = new FormData(form);
     const body = { ...Object.fromEntries(data), monetised: data.get("monetised") === "on" };
-    if (await run(() => channelMarket.createListing(body))) form.reset();
+    if (await run(() => channelMarket.createListing(body))) {
+      form.reset();
+      // The new listing is at the top of the page, far above this form.
+      setFilter("screens");
+      setPage(0);
+      setNotice("Saved. Now add screenshots to it.");
+      document.getElementById("listings")?.scrollIntoView({ behavior: "smooth" });
+    }
   };
 
   const upload = async (listingId: string, input: HTMLInputElement) => {
@@ -136,7 +184,7 @@ export default function SellPage() {
 
   const signedOut = error instanceof ApiError && error.status === 401;
   const approved = seller?.status === "verified";
-  const step = !seller ? 0 : !approved ? 1 : listings.length === 0 ? 2 : 3;
+  const step = !seller ? 0 : !approved ? 1 : listings.length === 0 ? 2 : listings.some((l) => l.status === "approved" || l.status === "sold") ? STEPS.length : 3;
   const state = seller ? SELLER_STATE[seller.status] : null;
   const mayApply = kyc && (kyc.approved || !kyc.required);
   const matching = listings.filter(FILTERS.find(([key]) => key === filter)![2]);
@@ -172,7 +220,21 @@ export default function SellPage() {
           </>
         )}
 
-        {error && !signedOut && <p role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-red-300">{error.message}</p>}
+        {/* Fixed, so a problem with a card far down the page is still seen. */}
+        <div className="fixed inset-x-0 top-24 z-50 mx-auto max-w-xl px-4">
+          {error && !signedOut && (
+            <p role="alert" className="flex items-start gap-3 rounded-xl border border-red-500/60 bg-red-950 p-4 text-red-200 shadow-xl">
+              <span className="flex-1">{error.message}</span>
+              <button className="underline" onClick={() => setError(null)}>Close</button>
+            </p>
+          )}
+          {notice && !error && (
+            <p role="status" className="flex items-start gap-3 rounded-xl border border-emerald-500/60 bg-emerald-950 p-4 text-emerald-200 shadow-xl">
+              <span className="flex-1">{notice}</span>
+              <button className="underline" onClick={() => setNotice("")}>Close</button>
+            </p>
+          )}
+        </div>
         {!kyc && !error && <p className="text-gray-500">Loading…</p>}
 
         {kyc && <Steps current={step} />}
@@ -208,9 +270,22 @@ export default function SellPage() {
           </div>
         )}
 
+        {requests.length > 0 && (
+          <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/5 p-5 sm:p-7">
+            <h2 className={heading}>Buyers interested ({requests.length})</h2>
+            <p className="mt-1 text-sm text-gray-400">Hell Road contacts the buyer. You do not need to do anything yet.</p>
+            <div className="mt-2 max-h-56 overflow-auto">
+              {requests.map((r) => (
+                <p key={r.id} className="mt-2 text-sm text-gray-200"><b>{r.listingTitle}</b>: {r.message || "No message"} <span className="text-gray-500">· {new Date(r.createdAt).toLocaleDateString("en-IN")}</span></p>
+              ))}
+            </div>
+          </div>
+        )}
+
         {approved && <BulkUpload onDone={load} />}
 
-        {listings.length > 1 && (
+        <span id="listings" className="block scroll-mt-28" />
+        {listings.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {FILTERS.map(([key, text, test]) => (
               <button key={key} aria-pressed={filter === key} onClick={() => { setFilter(key); setPage(0); }}
@@ -221,11 +296,12 @@ export default function SellPage() {
           </div>
         )}
 
+        {listings.length > 0 && visible.length === 0 && <p className="text-sm text-gray-500">Nothing in this list.</p>}
         {visible.map((l) => (
           <div key={l.id} className={card}>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <h2 className={heading}>{l.title}</h2>
-              <span className="rounded-full border border-white/15 px-3 py-1 text-xs text-gray-300">{LISTING_STATE[l.status] ?? l.status}</span>
+              <span className="rounded-full border border-white/15 px-3 py-1 text-xs text-gray-300">{stateOf(l)}</span>
             </div>
             <p className="mt-1 break-all text-sm text-gray-400">{money(l.price, l.currency)} · {l.channelUrl}</p>
             {l.status === "pending" && (
@@ -253,11 +329,19 @@ export default function SellPage() {
               </div>
             )}
             {l.reviewNote && <p className="mt-2 text-sm text-red-300">{l.reviewNote}</p>}
-            {(l.status === "approved" || l.status === "pending") && (
-              <div className="mt-4 flex gap-4 text-sm">
-                {l.status === "approved" && <button disabled={busy} className="underline" onClick={() => run(() => channelMarket.closeListing(l.id, "sold"))}>Mark as sold</button>}
-                <button disabled={busy} className="text-gray-400 underline" onClick={() => run(() => channelMarket.closeListing(l.id, "withdrawn"))}>Remove listing</button>
+            {approved && ["approved", "pending", "rejected"].includes(l.status) && (
+              <div className="mt-4 flex flex-wrap gap-4 text-sm">
+                <button disabled={busy} className="underline" onClick={() => setEditing(editing === l.id ? "" : l.id)}>
+                  {l.status === "approved" ? "Change price" : l.status === "rejected" ? "Fix and send again" : "Edit details"}
+                </button>
+                {l.status === "approved" && <Link href={`/channels/listing/${l.id}`} className="underline">View as buyer</Link>}
+                {l.status === "approved" && <button disabled={busy} className="underline" onClick={() => { if (window.confirm(`Mark "${l.title}" as sold? This cannot be undone.`)) run(() => channelMarket.closeListing(l.id, "sold")); }}>Mark as sold</button>}
+                <button disabled={busy} className="text-gray-400 underline" onClick={() => { if (window.confirm(`Remove "${l.title}"? This cannot be undone.`)) run(() => channelMarket.closeListing(l.id, "withdrawn")); }}>Remove listing</button>
               </div>
+            )}
+            {editing === l.id && (
+              <EditForm listing={l} busy={busy} onCancel={() => setEditing("")}
+                onSave={async (data) => { if (await run(() => channelMarket.updateListing(l.id, data))) { setEditing(""); setNotice("Changes saved."); } }} />
             )}
           </div>
         ))}
@@ -305,15 +389,6 @@ export default function SellPage() {
           </form>
         )}
 
-        {requests.length > 0 && (
-          <div className={card}>
-            <h2 className={heading}>Buy requests</h2>
-            {requests.map((r) => (
-              <p key={r.id} className="mt-2 text-sm text-gray-300">{r.listingTitle}: {r.message || "No message"} <span className="text-gray-500">({r.status})</span></p>
-            ))}
-          </div>
-        )}
-
         {approved && seller && (
           <div className={card}>
             <h2 className={heading}>Other platforms</h2>
@@ -332,8 +407,9 @@ export default function SellPage() {
         )}
 
         {mayApply && (
-          <form onSubmit={saveProfile} className={`${card} space-y-4`} key={seller?.status ?? "new"}>
-            <h2 className={heading}>{seller ? "Store details" : "Set up your store"}</h2>
+          <details className={card} open={!approved} key={seller?.status ?? "new"}>
+          <summary className={`${heading} cursor-pointer`}>{seller ? "Edit store details" : "Set up your store"}</summary>
+          <form onSubmit={saveProfile} className="mt-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <label className={label}>Creator name<input name="displayName" required maxLength={80} defaultValue={seller?.displayName} placeholder="Name buyers will see" className={input} /></label>
               <label className={label}>Store link name
@@ -357,6 +433,7 @@ export default function SellPage() {
               {seller && <span className={hint}>Saving a change hides your store until Hell Road approves it again.</span>}
             </div>
           </form>
+          </details>
         )}
       </div>
     </main>

@@ -23,7 +23,7 @@ export const MAX_ROWS = 500;
 // The leading mark makes Excel read the file as UTF-8.
 export const template = () => `\uFEFF${COLUMNS.map(([header]) => header).join(",")}\r\n`;
 
-function cells(text: string): string[][] {
+function cells(text: string, separator: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";
@@ -35,7 +35,7 @@ function cells(text: string): string[][] {
       else if (text[i + 1] === '"') { cell += '"'; i += 1; }
       else quoted = false;
     } else if (c === '"') quoted = true;
-    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === separator) { row.push(cell); cell = ""; }
     else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
     else if (c !== "\r") cell += c;
   }
@@ -44,7 +44,9 @@ function cells(text: string): string[][] {
 }
 
 export function readChannelCsv(text: string): Record<string, unknown>[] {
-  const [head = [], ...body] = cells(text.replace(/^\uFEFF/, ""));
+  const clean = text.replace(/^\uFEFF/, "");
+  const first = clean.split("\n", 1)[0];
+  const [head = [], ...body] = cells(clean, first.includes(";") && !first.includes(",") ? ";" : ",");
   const names = head.map((h) => h.trim().toLowerCase());
   const missing = COLUMNS.filter(([header]) => !names.includes(header.toLowerCase())).map(([header]) => header);
   if (missing.length) throw new Error(`These columns are missing: ${missing.join(", ")}. Download the template and use its first row.`);

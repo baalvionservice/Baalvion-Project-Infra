@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ListingCard } from "@/components/channels/listing-card";
-import { CATEGORIES, channelMarket, type Listing } from "@/lib/api/channel-market";
+import { CATEGORIES, PLATFORM_NAMES, channelMarket, type Listing } from "@/lib/api/channel-market";
 
 export const dynamic = "force-dynamic";
 
@@ -13,11 +13,12 @@ export const metadata: Metadata = {
 
 const PAGE = 48;
 
-type Props = { searchParams: Promise<{ category?: string; minSubscribers?: string; page?: string }> };
+type Props = { searchParams: Promise<{ category?: string; minSubscribers?: string; platform?: string; maxPrice?: string; sort?: string; page?: string }> };
+const SELECT = "ml-2 rounded-lg border border-white/10 bg-black p-2 text-white";
 
 export default async function ChannelsPage({ searchParams }: Props) {
-  const { category = "", minSubscribers = "", page = "1" } = await searchParams;
-  const filters = { ...(category && { category }), ...(minSubscribers && { minSubscribers }) };
+  const { category = "", minSubscribers = "", platform = "", maxPrice = "", sort = "", page = "1" } = await searchParams;
+  const filters = { ...(category && { category }), ...(minSubscribers && { minSubscribers }), ...(platform && { platform }), ...(maxPrice && { maxPrice }), ...(sort && { sort }) };
   const query = new URLSearchParams(filters).toString();
   const current = Math.max(1, Math.floor(Number(page)) || 1);
   const pageHref = (n: number) => `/channels?${new URLSearchParams({ ...filters, page: String(n) })}`;
@@ -56,7 +57,31 @@ export default async function ChannelsPage({ searchParams }: Props) {
               <option value="1000000">10,00,000 or more</option>
             </select>
           </label>
+          <label className="text-gray-400">Platform
+            <select name="platform" defaultValue={platform} className={SELECT}>
+              <option value="">All</option>
+              {Object.entries(PLATFORM_NAMES).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+            </select>
+          </label>
+          <label className="text-gray-400">Price
+            <select name="maxPrice" defaultValue={maxPrice} className={SELECT}>
+              <option value="">Any</option>
+              <option value="5000">Up to ₹5,000</option>
+              <option value="25000">Up to ₹25,000</option>
+              <option value="100000">Up to ₹1,00,000</option>
+              <option value="500000">Up to ₹5,00,000</option>
+            </select>
+          </label>
+          <label className="text-gray-400">Sort
+            <select name="sort" defaultValue={sort} className={SELECT}>
+              <option value="">Newest</option>
+              <option value="price_low">Lowest price</option>
+              <option value="price_high">Highest price</option>
+              <option value="audience">Largest audience</option>
+            </select>
+          </label>
           <button className="rounded-lg border border-green-500/50 px-4 py-2 font-bold text-green-400">Filter</button>
+          {query && <Link href="/channels" className="py-2 underline">Clear</Link>}
         </form>
         {listings === null && <p role="alert" className="mt-10 text-red-400">Listings could not be loaded. Please try again.</p>}
         {listings?.length === 0 && <p className="mt-10 text-gray-500">{query ? "No channels match these filters." : "No channels are listed yet."}</p>}

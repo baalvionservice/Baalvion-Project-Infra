@@ -40,6 +40,8 @@ router.put('/channel-market/seller/me', auth, h((req) => svc.saveSeller(uid(req)
 router.get('/channel-market/seller/listings', auth, h((req) => svc.myListings(uid(req))));
 router.post('/channel-market/seller/listings', auth, h((req) => svc.createListing(uid(req), parse(v.listingSchema, req.body)), 201));
 router.post('/channel-market/seller/listings/bulk', auth, h((req) => svc.createListings(uid(req), parse(v.bulkListingSchema, req.body).rows), 201));
+router.put('/channel-market/seller/listings/:id', auth, h((req) => svc.updateListing(uid(req), req.params.id, req.body || {})));
+router.get('/channel-market/requests', auth, h((req) => svc.buyerRequests(uid(req))));
 router.patch('/channel-market/seller/listings/:id', auth, h((req) => svc.setMyListingStatus(uid(req), req.params.id, parse(v.listingStatusSchema, req.body).status)));
 const UUIDISH = (req, res, next, id) => (UUID.test(id) ? next() : next(new AppError('NOT_FOUND', 'Not found', 404)));
 router.param('proofId', UUIDISH);
