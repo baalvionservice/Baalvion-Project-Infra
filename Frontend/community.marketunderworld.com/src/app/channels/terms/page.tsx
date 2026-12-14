@@ -9,9 +9,10 @@ export const metadata: Metadata = {
 
 const SECTIONS: [string, string[]][] = [
   ["What Hell Road does", [
-    "Hell Road checks a seller's identity, reviews screenshots the seller provides for each listing, and passes buy requests on.",
+    "Hell Road approves sellers, reviews screenshots the seller provides for each listing, and passes buy requests on.",
+    "Identity verification is not required at present. A store says whether that seller's identity has been verified.",
     "Screenshots can be edited. They do not prove that the seller owns an account or that its figures are correct.",
-    "Hell Road is not the seller. A verified badge or certificate is not an approval by YouTube, Instagram, Facebook or TikTok.",
+    "Hell Road is not the seller. A badge or certificate is not an approval by YouTube, Instagram, Facebook or TikTok.",
   ]],
   ["Risk you accept", [
     "The rules of these platforms restrict selling or transferring accounts. Instagram, Facebook and TikTok do not allow it.",
@@ -19,7 +20,8 @@ const SECTIONS: [string, string[]][] = [
     "TikTok is banned in India. Sellers in India cannot list TikTok accounts.",
   ]],
   ["Seller terms", [
-    "You must be at least 18 and pass identity verification.",
+    "You must be at least 18.",
+    "Hell Road may require identity verification later, with at least 60 days' notice. After that date, sellers without it are not shown.",
     "You may list YouTube channels once approved. Instagram, Facebook and TikTok must first be enabled on your store by Hell Road, which may refuse or withdraw this.",
     "You may list only an account that you own and have the right to hand over.",
     "Your figures and screenshots must be true and current. Unchecked figures are shown to buyers as reported by you.",

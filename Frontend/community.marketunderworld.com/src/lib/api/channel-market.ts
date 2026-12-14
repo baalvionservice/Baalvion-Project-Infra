@@ -34,6 +34,7 @@ export interface Seller {
   reviewNote?: string | null;
   userId?: string;
   kycApproved?: boolean;
+  identityVerified?: boolean;
   razorpayAccountId?: string | null;
   requestedPlatforms?: string[];
   enabledPlatforms?: string[];
@@ -66,9 +67,17 @@ export interface Listing {
   reviewNote?: string | null;
 }
 
+export interface KycState {
+  approved: boolean;
+  status: string;
+  required: boolean;
+  requiredFrom: string | null;
+}
+
 export interface Certificate {
   certificateNo: string;
   valid: boolean;
+  identityVerified: boolean;
   displayName: string;
   handle: string;
   country: string;
@@ -148,7 +157,7 @@ export const channelMarket = {
   handedOver: (id: string) => call<ChannelOrder>("POST", `${root}/orders/${id}/handed-over`),
   confirmReceipt: (id: string) => call<ChannelOrder>("POST", `${root}/orders/${id}/confirm`),
   reportProblem: (id: string, note: string) => call<ChannelOrder>("POST", `${root}/orders/${id}/problem`, { note }),
-  me: () => call<{ kyc: { approved: boolean; status: string }; seller: Seller | null }>("GET", `${root}/seller/me`),
+  me: () => call<{ kyc: KycState; seller: Seller | null }>("GET", `${root}/seller/me`),
   saveSeller: (data: { handle: string; displayName: string; country: string; about: string; acceptTerms: boolean }) =>
     call<Seller>("PUT", `${root}/seller/me`, data),
   myListings: () => call<Listing[]>("GET", `${root}/seller/listings`),
