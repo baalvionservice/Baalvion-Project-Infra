@@ -10,6 +10,7 @@ const redis      = require('../config/redis');
 const eventBus   = require('../utils/eventBus');
 const { generateToken, hashToken } = require('../utils/crypto');
 const { sendMail, sendPasswordResetEmail }  = require('../utils/mailer');
+const { brandEmail }                        = require('../utils/brandEmail');
 const logger        = require('../utils/logger');
 const { computeInitials } = require('../utils/initials');
 const { AppError }  = require('../utils/errors');
@@ -251,6 +252,7 @@ async function register({ email, password: plainPw, fullName, orgName, accountTy
         subject: `Verify your ${accountName(brand)} account`,
         fromName: senderName(brand),
         html:    `<p>Welcome! <a href="${frontendUrl}/verify-email?token=${verifyToken}">Verify your email</a>. Expires in 24 hours.</p>`,
+        ...brandEmail(brand, 'verify', `${frontendUrl}/verify-email?token=${verifyToken}`),
     }).catch(() => {});
 
     const session = await sessionRepo.create({ userId: user.id, orgId: org.id, ipAddress, userAgent });
@@ -533,7 +535,10 @@ async function forgotPassword({ email, ipAddress, brand: requestBrand }) {
 
     // Designed email through the shared template (SES or SMTP). The one-line message below is only
     // a last resort if rendering or sending the designed one throws.
-    sendPasswordResetEmail({
+    const designed = brandEmail(linkBrand || user.signup_brand, 'reset', resetUrl);
+    if (designed) {
+        sendMail({ to: email, fromName: senderName(linkBrand || user.signup_brand), ...designed }).catch(() => {});
+    } else sendPasswordResetEmail({
         to: email, resetUrl, expiresMinutes: 60, ipAddress, requestedAt: new Date().toISOString(),
         brandName: accountName(linkBrand || user.signup_brand),
         fromName: senderName(linkBrand || user.signup_brand),
@@ -628,6 +633,7 @@ async function resendVerification({ email, ipAddress, brand }) {
         subject: `Verify your ${accountName(brand || user.signup_brand)} account`,
         fromName: senderName(brand || user.signup_brand),
         html:    `<p><a href="${verifyUrl}">Verify your email</a>. Expires in 24 hours.</p>`,
+        ...brandEmail(brand || user.signup_brand, 'verify', verifyUrl),
     }).catch(() => {});
 
     eventBus.publish('auth.email_verification_requested', {
