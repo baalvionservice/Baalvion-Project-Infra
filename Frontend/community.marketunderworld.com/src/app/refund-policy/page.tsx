@@ -26,6 +26,7 @@ export default function RefundPolicyPage() {
             <ul className="list-disc pl-6 space-y-2 text-sm text-[#9CA3AF] leading-relaxed">
               <li>Physical goods can be cancelled before dispatch. Cancel from your orders page or email support@baalvion.com.</li>
               <li>Digital goods and live-session tickets cannot be cancelled after delivery or after the session has started.</li>
+              <li>Club event tickets and passes can be cancelled for a full refund until 8 pm India time on the day before the event, from the My tickets page. After that they are not refunded, unless the event is cancelled. Online payments are refunded to the method you paid with; UPI QR payments are refunded by our team.</li>
             </ul>
           </section>
           <section className="space-y-3">

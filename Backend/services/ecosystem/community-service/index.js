@@ -25,6 +25,7 @@ app.use(['/v1/community/media', '/api/v1/community/media'], express.json({ limit
 app.use(['/v1/community/channel-market/seller/listings/:id/proofs', '/api/v1/community/channel-market/seller/listings/:id/proofs'], express.json({ limit: '3mb' }));
 // The payment webhook is verified over the exact bytes received, so it is read before the JSON parser.
 app.use(['/v1/community/channel-market/payments/webhook', '/api/v1/community/channel-market/payments/webhook'], express.raw({ type: '*/*', limit: '1mb' }));
+app.use(['/v1/community/tickets/payments/webhook', '/api/v1/community/tickets/payments/webhook'], express.raw({ type: '*/*', limit: '1mb' }));
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 app.use(requestContext);

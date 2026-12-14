@@ -39,6 +39,7 @@ const GROUPS: { title: string; note: string; keys: string[] }[] = [
 const DO_NOW = [
   { href: "/admin/clubs", label: "Add or edit a venue", note: "Write its page, add photos" },
   { href: "/admin/clubs/events", label: "Post an event", note: "Poster, date, tickets" },
+  { href: "/admin/tickets", label: "Sell tickets", note: "Prices, payments, door check-in" },
   { href: "/admin/clubs/lottery", label: "Create or run a draw", note: "India $6, Dubai $10" },
   { href: "/admin/content", label: "Write page content", note: "Google title, intro, FAQs" },
   { href: "/admin/seller-payments", label: "Confirm payments", note: "Deposits, passes, tiers" },

@@ -162,7 +162,8 @@ export default function MyBookingsPage() {
             <h1 className="text-3xl font-black tracking-tight">My Bookings</h1>
           </div>
           <p className="text-gray-400 ml-[52px]">
-            Track all your guest list and VIP table requests in one place.
+            Track all your guest list and VIP table requests in one place.{" "}
+            <Link href="/clubs/my-tickets" className="underline">Tickets you bought are under My tickets.</Link>
           </p>
         </div>
 

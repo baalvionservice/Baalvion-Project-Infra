@@ -45,6 +45,8 @@ db.NightGig = require('./night_gig')(sequelize);
 db.NightGigApplication = require('./night_gig_application')(sequelize);
 db.NightContactReveal = require('./night_contact_reveal')(sequelize);
 db.ClubEvent = require('./club_event')(sequelize);
+db.TicketType = require('./ticket_type')(sequelize);
+db.TicketOrder = require('./ticket_order')(sequelize);
 db.EduTeacher = require('./edu_teacher')(sequelize);
 db.EduSession = require('./edu_session')(sequelize);
 db.EduEnrollment = require('./edu_enrollment')(sequelize);
@@ -122,6 +124,8 @@ db.BountyReport.belongsTo(db.BountyTask, { foreignKey: 'task_id', as: 'task' });
 
 db.NightClub.hasMany(db.ClubEvent, { foreignKey: 'club_id', as: 'events' });
 db.ClubEvent.belongsTo(db.NightClub, { foreignKey: 'club_id', as: 'club' });
+db.TicketOrder.belongsTo(db.TicketType, { foreignKey: 'type_id', as: 'type' });
+db.TicketOrder.belongsTo(db.ClubEvent, { foreignKey: 'event_id', as: 'event' });
 
 db.EduTeacher.hasMany(db.EduSession, { foreignKey: 'teacher_id', as: 'sessions' });
 db.EduSession.belongsTo(db.EduTeacher, { foreignKey: 'teacher_id', as: 'teacher' });
