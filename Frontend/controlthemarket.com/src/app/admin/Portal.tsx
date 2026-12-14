@@ -359,7 +359,11 @@ const Unusual = () => (
 );
 
 const Applications = () => (
-  <List name="applications" title="Creator applications" empty="No applications." columns={(reload) => [
+  <List name="applications" title="Creator applications" help="Tick several to decide them together. Search first to narrow by campaign, country or language." empty="No applications."
+    bulk={{ waiting: (a) => a.status === 'applied', actions: [
+      { label: 'Accept ticked', status: 'accepted', kind: 'primary', ask: (n) => `Accept ${many(n, 'application')}?` },
+      { label: 'Decline ticked', status: 'rejected', kind: 'danger', ask: (n) => `Decline ${many(n, 'application')}?` },
+    ] }} columns={(reload) => [
     ['Creator', (a) => two(a.handle, `${a.country} · ${a.language}`)], ['Campaign', (a) => a.campaign], ['Status', (a) => <Badge status={a.status} />],
     ['', (a) => a.status === 'applied' && <>
       <Act label="Accept" kind="primary" run={post(`/applications/${a.id}`, { status: 'accepted' })} then={reload} />
@@ -410,7 +414,11 @@ const Creators = () => (
 );
 
 const Accounts = () => (
-  <List name="accounts" title="Social accounts" help="Open the profile and look for the code in its bio." empty="No accounts." columns={(reload) => [
+  <List name="accounts" title="Social accounts" help="Open each profile and look for the code in its bio. Tick the ones where you saw it, then confirm them together." empty="No accounts."
+    bulk={{ waiting: (a) => a.status === 'pending', actions: [
+      { label: 'Code found on ticked', status: 'verified', kind: 'primary', ask: (n) => `Did you see the code on every ticked profile? This verifies ${many(n, 'account')}.` },
+      { label: 'Refuse ticked', status: 'rejected', kind: 'danger', ask: (n) => `Refuse ${many(n, 'account')}?` },
+    ] }} columns={(reload) => [
     ['Creator', (a) => a.handle], ['Platform', (a) => PLATFORM_NAMES[a.platform]], ['Profile', (a) => link(a.url)], ['Code in bio', (a) => <code>{a.check_code}</code>], ['Status', (a) => <Badge status={a.status} />],
     ['', (a) => a.status === 'pending' && <>
       <Act label="Code found" kind="primary" run={post(`/accounts/${a.id}`, { status: 'verified' })} then={reload} />

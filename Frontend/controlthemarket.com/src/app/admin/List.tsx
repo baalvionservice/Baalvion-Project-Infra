@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { api, useData } from '@/lib/client';
-import { Column, Load, Table } from '@/components/ui';
+import { Act, Column, Load, Table } from '@/components/ui';
 import { Card } from '@/components/kit';
 
 /* ---------- Downloads ---------- */
@@ -33,9 +33,47 @@ export const Download = ({ name }: { name: string }) => (
   <button type="button" className="btn small" onClick={() => download(name).catch((e) => window.alert(e.message))}>Download for Excel</button>
 );
 
+/** Deciding several rows of a list at once: which rows can be ticked, and what the buttons do. */
+export type Bulk = {
+  waiting: (row: any) => boolean;
+  actions: { label: string; status: string; kind: 'primary' | 'danger'; ask: (n: number) => string }[];
+};
+
+/** Tick boxes and buttons above a table. Only rows that are both ticked and shown are sent. */
+function Several({ name, rows, bulk, columns, empty, reload }: {
+  name: string; rows: any[]; bulk: Bulk; columns: Column[]; empty: string; reload: () => void;
+}) {
+  const [ticked, setTicked] = useState<number[]>([]);
+  const waiting: number[] = rows.filter(bulk.waiting).map((row) => row.id);
+  const chosen = waiting.filter((id) => ticked.includes(id));
+  const all = waiting.length > 0 && chosen.length === waiting.length;
+  const tick: Column = ['Tick', (row) => bulk.waiting(row) && (
+    <input type="checkbox" aria-label={`Tick ${row.handle}`} checked={ticked.includes(row.id)}
+      onChange={(e) => setTicked(e.target.checked ? [...ticked, row.id] : ticked.filter((id) => id !== row.id))} />
+  )];
+  return (
+    <>
+      {waiting.length > 0 && (
+        <div className="tools several">
+          <label><input type="checkbox" checked={all} onChange={() => setTicked(all ? [] : waiting)} /> Tick all {waiting.length} waiting</label>
+          {bulk.actions.map((a) => (
+            <Act key={a.status} label={`${a.label} (${chosen.length})`} kind={a.kind} disabled={!chosen.length} confirm={a.ask(chosen.length)} then={reload}
+              run={async () => {
+                const r = await api(`/admin/${name}/bulk`, { ids: chosen, status: a.status });
+                setTicked([]);
+                if (r.skipped) window.alert(`${r.done} done. ${r.skipped} had already been decided.`);
+              }} />
+          ))}
+        </div>
+      )}
+      <Table rows={rows} empty={empty} columns={waiting.length ? [tick, ...columns] : columns} />
+    </>
+  );
+}
+
 /** One admin list: a titled card with search, row actions and, for some, a download. */
-export function List({ name, title, help, empty, columns, file }: {
-  name: string; title: string; help?: string; empty: string; columns: (reload: () => void) => Column[]; file?: string;
+export function List({ name, title, help, empty, columns, file, bulk }: {
+  name: string; title: string; help?: string; empty: string; columns: (reload: () => void) => Column[]; file?: string; bulk?: Bulk;
 }) {
   const q = useData(`/admin/list/${name}`);
   const [find, setFind] = useState('');
@@ -50,7 +88,10 @@ export function List({ name, title, help, empty, columns, file }: {
     )}>
       <Load q={q}>{(rows: any[]) => {
         const shown = words ? rows.filter((row) => JSON.stringify(Object.values(row)).toLowerCase().includes(words)) : rows;
-        return <Table rows={shown} empty={words ? 'Nothing matches your search.' : empty} columns={columns(q.reload)} />;
+        const none = words ? 'Nothing matches your search.' : empty;
+        return bulk
+          ? <Several name={name} rows={shown} bulk={bulk} empty={none} columns={columns(q.reload)} reload={q.reload} />
+          : <Table rows={shown} empty={none} columns={columns(q.reload)} />;
       }}</Load>
     </Card>
   );
