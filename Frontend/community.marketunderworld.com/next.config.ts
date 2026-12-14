@@ -49,6 +49,23 @@ const nextConfig: NextConfig = {
     ignoreDuringBuilds: false,
   },
 
+  // Sent with every response. The policy limits framing, plugins and <base> only, so analytics and
+  // payment scripts keep working.
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        ],
+      },
+    ];
+  },
+
   async redirects() {
     return [
       // One canonical address for search engines and visitors: www goes to the bare domain in a single hop.

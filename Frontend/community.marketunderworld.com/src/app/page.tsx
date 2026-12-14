@@ -315,7 +315,7 @@ function SiteEntryWarning({ onEnter }: { onEnter: () => void }) {
               className="text-center mb-8"
             >
               <div className="text-[11px] tracking-[0.4em] text-red-600 uppercase mb-2">⚠ SECURITY ALERT ⚠</div>
-              <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-widest">YOU ARE BEING MONITORED</h1>
+              <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-widest">YOU ARE BEING MONITORED</h2>
               <div className="mt-2 text-[11px] tracking-[0.3em] text-gray-500 uppercase">This site actively scans every visitor</div>
             </motion.div>
 
