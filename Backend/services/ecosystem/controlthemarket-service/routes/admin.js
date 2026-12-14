@@ -15,7 +15,8 @@ r.use(signedIn, staff());
 
 const paise = z.number().int().min(0).max(100_000_000_000);
 
-r.get('/me', (req, res) => res.json({ role: req.staffRole }));
+r.get('/me', (req, res) => res.json({ role: req.staffRole, user_id: req.auth.userId }));
+r.use(require('./people'));
 
 r.get('/overview', async (req, res) => {
   const money = await one(`

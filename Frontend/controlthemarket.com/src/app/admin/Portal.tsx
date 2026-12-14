@@ -1,28 +1,14 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { api, auth, useData } from '@/lib/client';
+import { link, List, words } from './List';
+import { BrandDecision, CompanyPage, CreatorPage, Enquiries, Staff } from './People';
 import { count, day, PLATFORM_NAMES, price, rupees } from '@/lib/site';
-import { Act, Column, Form, Invoices, Load, Notifications, Table, VersionMaker, versionLook, VideoFile } from '@/components/ui';
+import { Act, Form, Invoices, Load, Notifications, Table, VersionMaker, versionLook, VideoFile } from '@/components/ui';
 import { Badge, Card, go, many, NavItem, PlatformBars, Segments, Shell, Stats, Step, Todos, two, useLive, useRoute } from '@/components/kit';
 
 type Reload = () => void;
 
-/** One admin list: a titled card with search and row actions. */
-export function List({ name, title, help, empty, columns }: { name: string; title: string; help?: string; empty: string; columns: (reload: () => void) => Column[] }) {
-  const q = useData(`/admin/list/${name}`);
-  const [find, setFind] = useState('');
-  const words = find.trim().toLowerCase();
-  return (
-    <Card title={title} help={help} action={(q.data?.length ?? 0) > 5 && <input type="search" className="find" placeholder="Search" aria-label={`Search ${title}`} value={find} onChange={(e) => setFind(e.target.value)} />}>
-      <Load q={q}>{(rows: any[]) => {
-        const shown = words ? rows.filter((row) => JSON.stringify(Object.values(row)).toLowerCase().includes(words)) : rows;
-        return <Table rows={shown} empty={words ? 'Nothing matches your search.' : empty} columns={columns(q.reload)} />;
-      }}</Load>
-    </Card>
-  );
-}
-
-const link = (url: string, text = 'Open') => <a href={url} target="_blank" rel="noreferrer">{text}</a>;
 const post = (path: string, body: object) => () => api(`/admin${path}`, body);
 /** Asks for a line of text before sending; cancelling sends nothing. */
 const ask = (question: string, send: (answer: string) => Promise<unknown>) => async () => {
@@ -63,8 +49,6 @@ const poolBar = (c: any) => (
   </>
 );
 
-/** "campaign.price_approved" reads "Campaign price approved"; "campaign:3" reads "Campaign 3". */
-const words = (code: string) => code.replace(/[._]/g, ' ').replace(':', ' ').replace(/^./, (l) => l.toUpperCase());
 const details = (detail: Record<string, unknown> | null) => Object.entries(detail ?? {})
   .map(([k, v]) => (k.endsWith('_paise') ? `${words(k.slice(0, -6))}: ${rupees(Number(v))}` : `${words(k)}: ${v}`)).join(' · ');
 
@@ -411,8 +395,8 @@ const REVIEW: [string, string, () => React.ReactNode, string][] = [
 /* ---------- People ---------- */
 
 const Creators = () => (
-  <List name="creators" title="Creators" empty="No creators." columns={(reload) => [
-    ['Creator', (c) => two(c.handle, c.display_name)], ['Email', (c) => c.email], ['Country', (c) => c.country], ['Status', (c) => <Badge status={c.status} />],
+  <List name="creators" file="creators" title="Creators" help="Press a name to see everything about that creator." empty="No creators." columns={(reload) => [
+    ['Creator', (c) => <button className="name" onClick={() => go(`creator/${c.user_id}`)}>{two(c.handle, c.display_name)}</button>], ['Email', (c) => c.email], ['Country', (c) => c.country], ['Status', (c) => <Badge status={c.status} />],
     ['Payout check', (c) => <Badge status={c.kyc_status} label={({ none: 'Not sent', submitted: 'To check', verified: 'Verified', rejected: 'Refused' } as Record<string, string>)[c.kyc_status]} />],
     ['', (c) => <>
       {c.kyc_status === 'submitted' && <>
@@ -436,9 +420,9 @@ const Accounts = () => (
 );
 
 const Companies = () => (
-  <List name="brands" title="Companies" empty="No companies." columns={(reload) => [
-    ['Brand', (b) => two(b.name, b.legal_name)], ['Email', (b) => b.contact_email], ['Website', (b) => b.website && link(b.website)], ['Status', (b) => <Badge status={b.status} />],
-    ['', (b) => b.status !== 'verified' && <Act label="Verify" kind="primary" run={post(`/brands/${b.id}`, { status: 'verified' })} then={reload} />],
+  <List name="brands" file="companies" title="Companies" help="Press a name to see its campaigns, team and payments." empty="No companies." columns={(reload) => [
+    ['Brand', (b) => <button className="name" onClick={() => go(`company/${b.id}`)}>{two(b.name, b.legal_name)}</button>], ['Email', (b) => b.contact_email], ['Website', (b) => b.website && link(b.website)], ['Status', (b) => <Badge status={b.status} />],
+    ['', (b) => <BrandDecision brand={b} done={reload} />],
   ]} />
 );
 
@@ -458,7 +442,7 @@ function Payouts() {
         ['Creator', (b) => b.handle], ['Not yet paid', (b) => <strong>{rupees(b.unpaid_paise)}</strong>], ['Payout check', (b) => <Badge status={b.kyc_status} />],
         ['', (b) => <Act label="Prepare payout" kind="primary" run={post('/payouts', { creator_id: b.user_id })} then={all} />],
       ]} />
-      <List name="payouts" title="Payouts" help={`The person who prepares a payout cannot approve it. ${settings.data?.gateway_payouts ? 'An approved payout can be sent through the gateway, or paid by bank and recorded.' : 'Send the money from the bank yourself, then record the reference.'}`} empty="No payouts." columns={() => [
+      <List name="payouts" file="payouts" title="Payouts" help={`The person who prepares a payout cannot approve it. ${settings.data?.gateway_payouts ? 'An approved payout can be sent through the gateway, or paid by bank and recorded.' : 'Send the money from the bank yourself, then record the reference.'}`} empty="No payouts." columns={() => [
         ['Creator', (p) => two(p.handle, p.payout_hint)], ['Amount', (p) => rupees(p.amount_paise)], ['Tax held', (p) => rupees(p.tds_paise)], ['To pay', (p) => <strong>{rupees(p.amount_paise - p.tds_paise)}</strong>],
         ['Status', (p) => <><Badge status={p.status} />{p.provider_status && <div className="sub">{p.provider_status}</div>}</>], ['Reference', (p) => p.reference ?? ''],
         ['', (p) => <>
@@ -488,7 +472,7 @@ function Bills() {
 
 function MoneyIn() {
   return (
-    <List name="funding" title="Money in and refunds" help="Record new money from the campaign’s own page." empty="No entries." columns={(reload) => [
+    <List name="funding" file="payments" title="Money in and refunds" help="Record new money from the campaign’s own page." empty="No entries." columns={(reload) => [
       ['Date', (f) => day(f.created_at)], ['Campaign', (f) => f.campaign], ['Type', (f) => (f.kind === 'receipt' ? 'Received' : 'Refund')], ['Amount', (f) => <strong>{rupees(f.amount_paise)}</strong>], ['Reference', (f) => f.reference], ['Status', (f) => <Badge status={f.status} />],
       ['', (f) => f.kind === 'refund' && f.status === 'pending' && <>
         <Act label="Approve" kind="primary" run={post(`/refunds/${f.id}`, { decision: 'approve' })} then={reload} />
@@ -538,33 +522,10 @@ function Plans() {
   );
 }
 
-const STAGES = ['new', 'contacted', 'proposal', 'won', 'lost'];
-const Enquiries = () => (
-  <List name="enquiries" title="Enquiries" help="Move each one along as you talk to the person." empty="No enquiries." columns={(reload) => [
-    ['From', (e) => two(e.name, <>{e.email}<br />{e.company}</>)], ['About', (e) => two(words(e.topic), day(e.created_at))],
-    ['Message', (e) => <>{e.message}{e.note && <div className="sub">{e.note}</div>}</>],
-    ['Stage', (e) => (
-      <select aria-label={`Stage for ${e.name}`} value={e.status} onChange={(event) => api(`/admin/enquiries/${e.id}`, { status: event.target.value }).then(() => { reload(); window.dispatchEvent(new Event('ctm:changed')); }, (error) => window.alert(error.message))}>
-        {STAGES.map((s) => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
-      </select>
-    )],
-  ]} />
-);
-
-function Team() {
-  const [version, setVersion] = useState(0);
+function Team({ me }: { me?: string }) {
   return (
     <>
-      <div className="two">
-        <List key={version} name="staff" title="Staff" empty="Only platform super admins have access." columns={() => [['Name', (s) => s.name], ['Role', (s) => <Badge status={s.role} />], ['User ID', (s) => <code>{s.user_id}</code>]]} />
-        <Card title="Add or change a staff member">
-          <Form submit="Save staff member" done="Saved." onSubmit={async (v) => { await api('/admin/staff', v); setVersion((n) => n + 1); }} fields={[
-            { name: 'user_id', label: 'User ID from the central login', required: true },
-            { name: 'name', label: 'Name', required: true },
-            { name: 'role', label: 'Role', type: 'select', options: [['campaign_manager', 'Campaign manager'], ['moderator', 'Moderator'], ['finance', 'Finance'], ['admin', 'Admin']] },
-          ]} />
-        </Card>
-      </div>
+      <Staff me={me} />
       <List name="audit" title="Activity log" help="Every change made by staff. Entries cannot be edited or deleted." empty="Nothing recorded yet." columns={() => [
         ['When', (a) => new Date(a.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })], ['What happened', (a) => <strong>{words(a.action)}</strong>], ['On', (a) => words(a.subject)],
         ['Detail', (a) => <span className="sub">{details(a.detail)}</span>], ['Who', (a) => (a.actor_id === 'public' ? 'Visitor' : <code title={a.actor_id}>User {String(a.actor_id).slice(0, 8)}</code>)],
@@ -597,6 +558,7 @@ export default function AdminPortal() {
   const [page, part] = useRoute();
   const overview = useLive('/admin/overview');
   const work = overview.data?.work;
+  const who = useLive<{ role: string; user_id: string }>('/admin/me');
   const sum = (...keys: string[]) => keys.reduce((n, key) => n + (work?.[key] ?? 0), 0);
   const groups: [string, NavItem[]][] = [
     ['', [{ id: 'home', label: 'Home', icon: 'home' }]],
@@ -614,12 +576,14 @@ export default function AdminPortal() {
     campaigns: part ? ['Campaign', 'One campaign, step by step.', <Campaign key={part} id={Number(part)} />] : ['Campaigns', 'Every video and campaign sent to you.', <Campaigns key="all" />],
     review: ['Review queue', 'Everything waiting for a yes or no.', <Sections key="review" page="review" part={part} sections={REVIEW} work={work} />],
     people: ['People', 'Creators, their accounts, and companies.', <Sections key="people" page="people" part={part} sections={PEOPLE} work={work} />],
-    enquiries: ['Enquiries', 'Messages from the contact form.', <Enquiries key="enquiries" />],
+    enquiries: ['Enquiries', 'Messages from the contact form.', <Enquiries key="enquiries" role={who.data?.role} />],
+    creator: ['Creator', 'Everything about one creator.', <CreatorPage key={part} userId={part} role={who.data?.role} />],
+    company: ['Company', 'Everything about one company.', <CompanyPage key={part} id={Number(part)} />],
     money: ['Payments', 'What you pay out and what you received.', <Sections key="money" page="money" part={part} sections={MONEY} />],
     plans: ['Plans and credits', 'What brands can buy.', <Plans key="plans" />],
-    team: ['Staff and activity', 'Who can use this panel, and what they did.', <Team key="team" />],
+    team: ['Staff and activity', 'Who can use this panel, and what they did.', <Team key="team" me={who.data?.user_id} />],
     security: ['Security', 'Protect your sign-in.', <Security key="security" />],
   };
   const [title, help, screen] = screens[page] ?? screens.home;
-  return <Shell tag="Admin" path="/admin" groups={groups} page={screens[page] ? page : 'home'} title={title} help={help}>{screen}</Shell>;
+  return <Shell tag="Admin" path="/admin" groups={groups} page={page === 'creator' || page === 'company' ? 'people' : screens[page] ? page : 'home'} title={title} help={help}>{screen}</Shell>;
 }
