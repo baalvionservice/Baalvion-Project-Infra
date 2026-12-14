@@ -41,7 +41,7 @@ const channelUrl = z.string().trim().max(200).transform((v, ctx) => {
 
 const sellerSchema = z.object({
     handle: z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9-]{2,29}$/, 'Use 3 to 30 letters, numbers or hyphens')
-        .refine((h) => !['sell', 'listing', 'certificate', 'terms'].includes(h), 'That store address is reserved'),
+        .refine((h) => !['sell', 'listing', 'certificate', 'terms', 'orders'].includes(h), 'That store address is reserved'),
     displayName: text(2, 80),
     country: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/, 'Pick a country'),
     about: z.string().trim().max(600).optional().default(''),
@@ -68,6 +68,16 @@ const listingSchema = z.object({
 
 const MAX_PROOF_BYTES = 2_000_000;
 const proofSchema = z.object({ image: z.string().max(2_800_000) });
+const checkoutSchema = z.object({
+    googleEmail: z.string().trim().toLowerCase().email('Enter the Google account email that should receive the channel').max(160),
+    acceptTerms: z.literal(true, { errorMap: () => ({ message: 'Accept the terms' }) }),
+});
+const verifySchema = z.object({ paymentId: z.string().regex(/^pay_[A-Za-z0-9]+$/), signature: z.string().regex(/^[a-f0-9]{64}$/) });
+const problemSchema = z.object({ note: z.string().trim().min(5, 'Say what went wrong').max(600) });
+const payoutAccountSchema = z.object({ accountId: z.string().trim().regex(/^acc_[A-Za-z0-9]{8,30}$/, 'Enter the Razorpay linked account id, starting acc_') });
+const EXTRA_PLATFORMS = ['instagram', 'facebook', 'tiktok'];
+const platformRequestSchema = z.object({ platform: z.enum(EXTRA_PLATFORMS) });
+const platformDecisionSchema = z.object({ platform: z.enum(EXTRA_PLATFORMS), enabled: z.boolean() });
 const listingStatusSchema = z.object({ status: z.enum(['withdrawn', 'sold']) });
 const requestSchema = z.object({ message: z.string().trim().max(600).optional().default('') });
 const sellerReviewSchema = z.object({
@@ -82,6 +92,6 @@ const listingReviewSchema = z.object({
 const requestStatusSchema = z.object({ status: z.enum(['new', 'contacted', 'closed']) });
 
 module.exports = {
-    CURRENCIES, CATEGORIES, MAX_PROOF_BYTES, proofSchema, platformOf, sellerSchema, listingSchema, listingStatusSchema, requestSchema,
+    platformRequestSchema, platformDecisionSchema, checkoutSchema, verifySchema, problemSchema, payoutAccountSchema, CURRENCIES, CATEGORIES, MAX_PROOF_BYTES, proofSchema, platformOf, sellerSchema, listingSchema, listingStatusSchema, requestSchema,
     sellerReviewSchema, listingReviewSchema, requestStatusSchema,
 };

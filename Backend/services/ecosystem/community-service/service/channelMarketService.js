@@ -11,6 +11,7 @@ const { platformOf, MAX_PROOF_BYTES } = require('../validators/channelMarket');
 const { parseImage } = require('./channelProofImage');
 const events = require('./notifyEvents');
 const youtube = require('./youtubeCheck');
+const { canBuyNow } = require('./channelOrderService');
 
 const REQUESTS_PER_DAY = 20;
 const LISTINGS_PER_SELLER = 100;
@@ -23,7 +24,10 @@ const toSeller = (r, { own = false } = {}) => ({
     id: r.id, handle: r.handle, displayName: r.display_name, country: r.country, about: r.about,
     status: r.status, certificateNo: r.status === 'verified' ? r.certificate_no : null,
     verifiedAt: r.status === 'verified' ? r.reviewed_at : null,
-    ...(own ? { reviewNote: r.review_note } : {}),
+    ...(own ? {
+        reviewNote: r.review_note, razorpayAccountId: r.razorpay_account_id,
+        requestedPlatforms: r.requested_platforms || [], enabledPlatforms: r.enabled_platforms || [],
+    } : {}),
 });
 const toListing = (r, { own = false } = {}) => ({
     id: r.id, platform: r.platform, category: r.category, channelUrl: r.channel_url, title: r.title, niche: r.niche, language: r.language,
@@ -58,6 +62,12 @@ function assertAllowedForCountry(platform, country) {
     if (platform === 'tiktok' && country === 'IN') throw new AppError('PLATFORM_NOT_ALLOWED', 'TikTok accounts cannot be listed by sellers in India', 422);
 }
 
+function assertPlatformEnabled(platform, seller) {
+    if (platform !== 'youtube' && !seller.enabled_platforms.includes(platform)) {
+        throw new AppError('PLATFORM_NOT_ENABLED', 'Ask Hell Road to enable this platform on your store first', 403);
+    }
+}
+
 async function mySeller(userId) {
     const row = await db.ChannelSeller.findOne({ where: { user_id: userId } });
     if (!row) throw new AppError('SELLER_REQUIRED', 'Apply as a seller first', 403);
@@ -79,7 +89,7 @@ async function listPublic({ niche, category, minSubscribers, limit, offset }) {
 async function getPublicListing(id) {
     const row = await db.ChannelListing.findOne({ where: { id, status: 'approved' }, include: [sellerInclude()] });
     if (!row) throw new AppError('NOT_FOUND', 'Listing not found', 404);
-    return toListing(row);
+    return { ...toListing(row), buyNow: canBuyNow(row, row.seller) };
 }
 
 async function getStore(handle) {
@@ -150,6 +160,7 @@ async function createListing(userId, data) {
     await assertChannelFree(data.channelUrl);
     const platform = platformOf(data.channelUrl);
     assertAllowedForCountry(platform, seller.country);
+    assertPlatformEnabled(platform, seller);
     const row = await db.ChannelListing.create({ ...listingColumns(data), platform, seller_id: seller.id });
     events.channelListingSubmitted(row);
     return toListing(row, { own: true });
@@ -159,9 +170,51 @@ async function setMyListingStatus(userId, id, status) {
     const seller = await mySeller(userId);
     const row = await db.ChannelListing.findOne({ where: { id, seller_id: seller.id } });
     if (!row) throw new AppError('NOT_FOUND', 'Listing not found', 404);
+    if (row.status === 'reserved') throw new AppError('CONFLICT', 'A buyer has paid for this channel', 409);
     if (status === 'sold' && row.status !== 'approved') throw new AppError('CONFLICT', 'Only a live listing can be marked sold', 409);
     await row.update({ status });
     return toListing(row, { own: true });
+}
+
+// ── Extra platforms ──────────────────────────────────────────────────────────
+async function requestPlatform(userId, platform) {
+    const seller = await mySeller(userId);
+    if (seller.status !== 'verified') throw new AppError('SELLER_NOT_VERIFIED', 'Your seller account is awaiting approval', 403);
+    assertAllowedForCountry(platform, seller.country);
+    if (seller.enabled_platforms.includes(platform)) throw new AppError('CONFLICT', 'This platform is already enabled', 409);
+    if (!seller.requested_platforms.includes(platform)) {
+        await seller.update({ requested_platforms: [...seller.requested_platforms, platform] });
+        events.channelPlatformRequested(seller, platform);
+    }
+    return toSeller(seller, { own: true });
+}
+
+// Enabling or refusing answers the request. Switching a platform off also takes its listings down.
+async function decidePlatform(adminId, id, { platform, enabled }) {
+    const seller = await db.ChannelSeller.findByPk(id);
+    if (!seller) throw new AppError('NOT_FOUND', 'Seller not found', 404);
+    if (enabled) assertAllowedForCountry(platform, seller.country);
+    const others = (list) => list.filter((p) => p !== platform);
+    await seller.update({
+        requested_platforms: others(seller.requested_platforms),
+        enabled_platforms: enabled ? [...others(seller.enabled_platforms), platform] : others(seller.enabled_platforms),
+    });
+    if (!enabled) {
+        await db.ChannelListing.update(
+            { status: 'rejected', review_note: 'This platform is not enabled on your store', reviewed_by: adminId, reviewed_at: new Date() },
+            { where: { seller_id: id, platform, status: { [Op.in]: ['pending', 'approved'] } } },
+        );
+    }
+    events.channelPlatformDecided(seller, platform, enabled);
+    return toSeller(seller, { own: true });
+}
+
+async function platformRequests() {
+    const rows = await db.ChannelSeller.findAll({
+        where: db.sequelize.where(db.sequelize.fn('cardinality', db.sequelize.col('requested_platforms')), { [Op.gt]: 0 }),
+        order: [['updated_at', 'ASC']], limit: PAGE_MAX,
+    });
+    return rows.map((r) => toSeller(r, { own: true }));
 }
 
 // ── Screenshots ──────────────────────────────────────────────────────────────
@@ -254,6 +307,13 @@ async function reviewSeller(adminId, id, { status, note }) {
     return toSeller(row, { own: true });
 }
 
+async function setPayoutAccount(id, accountId) {
+    const row = await db.ChannelSeller.findByPk(id);
+    if (!row) throw new AppError('NOT_FOUND', 'Seller not found', 404);
+    await row.update({ razorpay_account_id: accountId });
+    return toSeller(row, { own: true });
+}
+
 async function adminListings({ status, limit, offset }) {
     const rows = await db.ChannelListing.findAll({
         where: status ? { status } : {}, include: [{ model: db.ChannelSeller, as: 'seller' }, proofIds()],
@@ -265,11 +325,12 @@ async function adminListings({ status, limit, offset }) {
 async function reviewListing(adminId, id, { status, note, statsChecked }) {
     const row = await db.ChannelListing.findByPk(id);
     if (!row) throw new AppError('NOT_FOUND', 'Listing not found', 404);
-    if (row.status === 'withdrawn' || row.status === 'sold') throw new AppError('CONFLICT', 'The seller has closed this listing', 409);
+    if (['withdrawn', 'sold', 'reserved'].includes(row.status)) throw new AppError('CONFLICT', 'This listing is closed or has a paid order', 409);
     const seller = await db.ChannelSeller.findByPk(row.seller_id);
     if (status === 'approved') {
         if (!await db.ChannelProof.count({ where: { listing_id: id } })) throw new AppError('PROOF_REQUIRED', 'The seller has not uploaded any screenshot yet', 409);
         assertAllowedForCountry(row.platform, seller.country);
+        assertPlatformEnabled(row.platform, seller);
         await assertChannelFree(row.channel_url, row.id);
     }
     await row.update({
@@ -313,6 +374,7 @@ async function setRequestStatus(id, status) {
 module.exports = {
     listPublic, getPublicListing, getStore, getCertificate, getMine, saveSeller, myListings, createListing,
     setMyListingStatus, requestToBuy, sellerRequests, adminSellers, reviewSeller, adminListings, reviewListing,
-    adminRequests, setRequestStatus, adminYoutubeCheck,
+    adminRequests, setRequestStatus, adminYoutubeCheck, setPayoutAccount,
+    requestPlatform, decidePlatform, platformRequests,
     addProof, removeProof, myProof, readProof,
 };

@@ -22,7 +22,7 @@ module.exports = (sequelize) => sequelize.define('ChannelListing', {
     monetised: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
     price: { type: DataTypes.BIGINT, allowNull: false },
     currency: { type: DataTypes.STRING(3), allowNull: false, defaultValue: 'INR' },
-    status: { type: DataTypes.ENUM('pending', 'approved', 'rejected', 'withdrawn', 'sold'), allowNull: false, defaultValue: 'pending' },
+    status: { type: DataTypes.ENUM('pending', 'approved', 'reserved', 'rejected', 'withdrawn', 'sold'), allowNull: false, defaultValue: 'pending' },
     stats_checked: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
     review_note: { type: DataTypes.STRING(500), allowNull: true },
     reviewed_by: { type: DataTypes.STRING(64), allowNull: true },

@@ -9,6 +9,7 @@ const LABELS: Record<string, string> = {
   "/about": "About",
   "/channels": "Channels",
   "/channels/terms": "Marketplace terms",
+  "/channels/orders": "My orders",
   "/access": "Access",
   "/contact": "Contact",
   "/dating": "Dating",

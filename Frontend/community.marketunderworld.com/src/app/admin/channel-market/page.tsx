@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { channelMarket, count, money, platformName, proofUrl, type BuyRequest, type Listing, type Seller, type YoutubeCheck } from "@/lib/api/channel-market";
+import { channelMarket, count, money, platformName, proofUrl, type BuyRequest, type ChannelOrder, type Listing, type Seller, type YoutubeCheck } from "@/lib/api/channel-market";
 
 const box = "bg-white text-gray-900 rounded-xl border border-gray-100 p-5";
 const btn = "rounded-lg border border-gray-200 px-3 py-1.5 text-sm hover:bg-gray-50 disabled:opacity-50";
@@ -10,6 +10,8 @@ export default function AdminChannelMarketPage() {
   const [sellers, setSellers] = useState<Seller[]>([]);
   const [listings, setListings] = useState<Listing[]>([]);
   const [requests, setRequests] = useState<BuyRequest[]>([]);
+  const [orders, setOrders] = useState<ChannelOrder[]>([]);
+  const [platformAsks, setPlatformAsks] = useState<Seller[]>([]);
   const [view, setView] = useState<"pending" | "live">("pending");
   const [checks, setChecks] = useState<Record<string, boolean>>({});
   const [error, setError] = useState("");
@@ -18,14 +20,18 @@ export default function AdminChannelMarketPage() {
   const load = useCallback(async () => {
     try {
       setError("");
-      const [s, l, r] = await Promise.all([
+      const [s, l, r, o, a] = await Promise.all([
         channelMarket.admin.sellers(view === "pending" ? "pending" : "verified"),
         channelMarket.admin.listings(view === "pending" ? "pending" : "approved"),
         channelMarket.admin.requests(),
+        channelMarket.admin.orders(),
+        channelMarket.admin.platformRequests(),
       ]);
       setSellers(s);
       setListings(l);
       setRequests(r);
+      setOrders(o);
+      setPlatformAsks(a);
     } catch (e) {
       setError((e as Error).message);
     }
@@ -63,11 +69,39 @@ export default function AdminChannelMarketPage() {
       </div>
       {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
+      {platformAsks.length > 0 && (
+        <div role="status" className="rounded-xl border-2 border-amber-400 bg-amber-50 p-5 text-gray-900">
+          <h2 className="text-lg font-bold">Platform requests waiting ({platformAsks.length})</h2>
+          {platformAsks.map((s) => (s.requestedPlatforms ?? []).map((p) => (
+            <div key={s.id + p} className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <span><b>{s.displayName}</b> /{s.handle} wants to sell on <b>{platformName(p)}</b></span>
+              <span className="flex gap-2">
+                <button className={btn} onClick={() => run(() => channelMarket.admin.decidePlatform(s.id, p, true))}>Enable</button>
+                <button className={btn} onClick={() => run(() => channelMarket.admin.decidePlatform(s.id, p, false))}>Refuse</button>
+              </span>
+            </div>
+          )))}
+        </div>
+      )}
+
       <h2 className="text-xl font-bold text-white">Sellers ({sellers.length})</h2>
       {sellers.map((s) => (
         <div key={s.id} className={box}>
           <b>{s.displayName}</b> <span className="text-sm text-gray-500">/{s.handle} · {s.country} · KYC {s.kycApproved ? "approved" : "not approved"}</span>
           {s.about && <p className="text-sm text-gray-600">{s.about}</p>}
+          {(s.enabledPlatforms ?? []).map((p) => (
+            <p key={p} className="text-sm text-gray-500">
+              {platformName(p)} enabled{" "}
+              <button className="underline" onClick={() => { if (window.confirm(`Turn off ${platformName(p)} for ${s.displayName}? Those listings are taken down.`)) run(() => channelMarket.admin.decidePlatform(s.id, p, false)); }}>Turn off</button>
+            </p>
+          ))}
+          <p className="text-sm text-gray-500">
+            Razorpay payout account: {s.razorpayAccountId ?? "not set (Buy now is off for this seller)"}{" "}
+            <button className="underline" onClick={() => {
+              const id = window.prompt("Razorpay linked account id (starts acc_):", s.razorpayAccountId ?? "")?.trim();
+              if (id) run(() => channelMarket.admin.setPayoutAccount(s.id, id));
+            }}>Set</button>
+          </p>
           <div className="mt-3 flex gap-2">
             {view === "pending" ? (
               <>
@@ -119,6 +153,23 @@ export default function AdminChannelMarketPage() {
           ) : (
             <button className={`${btn} mt-3`} onClick={() => withReason((note) => channelMarket.admin.reviewListing(l.id, { status: "rejected", note }))}>Take down</button>
           )}
+        </div>
+      ))}
+
+      <h2 className="text-xl font-bold text-white">Paid orders ({orders.length})</h2>
+      {orders.map((o) => (
+        <div key={o.id} className={box}>
+          <b>{o.listingTitle}</b> <span className="text-sm text-gray-500">{money(o.amount, "INR")} · commission {money(o.commission, "INR")} · {o.status.replace("_", " ")}</span>
+          {o.problemNote && <p className="text-sm text-red-700">Problem: {o.problemNote}</p>}
+          <p className="text-sm text-gray-600">Buyer&apos;s Google account: {o.buyerGoogleEmail}</p>
+          <div className="mt-2 flex gap-2">
+            {(o.status === "handed_over" || o.status === "disputed") && (
+              <button className={btn} onClick={() => { if (window.confirm(`Pay the seller ${money(o.sellerAmount, "INR")}? This cannot be undone.`)) run(() => channelMarket.admin.release(o.id)); }}>Pay seller</button>
+            )}
+            {(o.status === "paid" || o.status === "handed_over" || o.status === "disputed") && (
+              <button className={btn} onClick={() => { if (window.confirm(`Refund ${money(o.amount, "INR")} to the buyer? This cannot be undone.`)) run(() => channelMarket.admin.refund(o.id)); }}>Refund buyer</button>
+            )}
+          </div>
         </div>
       ))}
 

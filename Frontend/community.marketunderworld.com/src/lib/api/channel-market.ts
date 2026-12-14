@@ -34,6 +34,9 @@ export interface Seller {
   reviewNote?: string | null;
   userId?: string;
   kycApproved?: boolean;
+  razorpayAccountId?: string | null;
+  requestedPlatforms?: string[];
+  enabledPlatforms?: string[];
 }
 
 export interface Listing {
@@ -54,10 +57,11 @@ export interface Listing {
   monetised: boolean;
   price: number;
   currency: string;
-  status: "pending" | "approved" | "rejected" | "withdrawn" | "sold";
+  status: "pending" | "approved" | "reserved" | "rejected" | "withdrawn" | "sold";
   statsChecked: boolean;
   listedAt: string;
   seller?: Seller;
+  buyNow?: boolean;
   proofIds?: string[];
   reviewNote?: string | null;
 }
@@ -90,6 +94,30 @@ export const PLATFORM_NAMES: Record<string, string> = { youtube: "YouTube", inst
 export const platformName = (p: string) => PLATFORM_NAMES[p] ?? p;
 export const audienceWord = (p: string) => (p === "youtube" ? "subscribers" : "followers");
 
+export interface ChannelOrder {
+  id: string;
+  listingId: string;
+  listingTitle: string | null;
+  status: "created" | "paid" | "handed_over" | "disputed" | "releasing" | "completed" | "refunding" | "refunded";
+  amount: number;
+  commission: number;
+  sellerAmount: number;
+  paidAt: string | null;
+  handoverDueAt: string | null;
+  confirmDueAt: string | null;
+  problemNote: string | null;
+  buyerGoogleEmail?: string;
+}
+
+export interface Checkout {
+  orderId: string;
+  providerOrderId: string;
+  keyId: string;
+  amount: number;
+  currency: string;
+  title: string;
+}
+
 export interface BuyRequest {
   id: string;
   listingId: string;
@@ -113,12 +141,20 @@ export const channelMarket = {
   store: (handle: string) => call<{ seller: Seller; listings: Listing[] }>("GET", `${root}/stores/${encodeURIComponent(handle)}`),
   certificate: (no: string) => call<Certificate>("GET", `${root}/certificates/${encodeURIComponent(no)}`),
   requestToBuy: (id: string, message: string) => call<unknown>("POST", `${root}/listings/${id}/requests`, { message }),
+  checkout: (id: string, googleEmail: string) => call<Checkout>("POST", `${root}/listings/${id}/checkout`, { googleEmail, acceptTerms: true }),
+  verifyPayment: (orderId: string, paymentId: string, signature: string) =>
+    call<ChannelOrder>("POST", `${root}/orders/${orderId}/verify`, { paymentId, signature }),
+  orders: () => call<{ bought: ChannelOrder[]; sold: ChannelOrder[] }>("GET", `${root}/orders`),
+  handedOver: (id: string) => call<ChannelOrder>("POST", `${root}/orders/${id}/handed-over`),
+  confirmReceipt: (id: string) => call<ChannelOrder>("POST", `${root}/orders/${id}/confirm`),
+  reportProblem: (id: string, note: string) => call<ChannelOrder>("POST", `${root}/orders/${id}/problem`, { note }),
   me: () => call<{ kyc: { approved: boolean; status: string }; seller: Seller | null }>("GET", `${root}/seller/me`),
   saveSeller: (data: { handle: string; displayName: string; country: string; about: string; acceptTerms: boolean }) =>
     call<Seller>("PUT", `${root}/seller/me`, data),
   myListings: () => call<Listing[]>("GET", `${root}/seller/listings`),
   createListing: (data: Record<string, unknown>) => call<Listing>("POST", `${root}/seller/listings`, data),
   closeListing: (id: string, status: "withdrawn" | "sold") => call<Listing>("PATCH", `${root}/seller/listings/${id}`, { status }),
+  requestPlatform: (platform: string) => call<Seller>("POST", `${root}/seller/platforms`, { platform }),
   myRequests: () => call<BuyRequest[]>("GET", `${root}/seller/requests`),
   admin: {
     sellers: (status: string) => call<Seller[]>("GET", `${admin}/sellers?status=${status}`),
@@ -126,6 +162,13 @@ export const channelMarket = {
     listings: (status: string) => call<Listing[]>("GET", `${admin}/listings?status=${status}`),
     reviewListing: (id: string, data: { status: string; note?: string; statsChecked?: boolean }) =>
       call<Listing>("PATCH", `${admin}/listings/${id}`, data),
+    platformRequests: () => call<Seller[]>("GET", `${admin}/platform-requests`),
+    decidePlatform: (sellerId: string, platform: string, enabled: boolean) =>
+      call<Seller>("PUT", `${admin}/sellers/${sellerId}/platforms`, { platform, enabled }),
+    orders: () => call<ChannelOrder[]>("GET", `${admin}/orders`),
+    release: (id: string) => call<ChannelOrder>("POST", `${admin}/orders/${id}/release`),
+    refund: (id: string) => call<ChannelOrder>("POST", `${admin}/orders/${id}/refund`),
+    setPayoutAccount: (sellerId: string, accountId: string) => call<Seller>("PUT", `${admin}/sellers/${sellerId}/payout-account`, { accountId }),
     youtubeCheck: (id: string) => call<YoutubeCheck>("GET", `${admin}/listings/${id}/youtube`),
     requests: () => call<BuyRequest[]>("GET", `${admin}/requests`),
     setRequest: (id: string, status: string) => call<unknown>("PATCH", `${admin}/requests/${id}`, { status }),

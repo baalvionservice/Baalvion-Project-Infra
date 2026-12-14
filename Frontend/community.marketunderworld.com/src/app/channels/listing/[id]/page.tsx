@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BuyButton } from "@/components/channels/buy-button";
+import { BuyNow } from "@/components/channels/buy-now";
 import { ApiError, audienceWord, channelMarket, count, money, platformName } from "@/lib/api/channel-market";
 
 type Props = { params: Promise<{ id: string }> };
@@ -67,6 +68,7 @@ export default async function ListingPage({ params }: Props) {
           {l.platform === "tiktok" && "TikTok is banned in India. "}
           <Link href="/channels/terms" className="underline">Read the terms</Link> before you ask to buy.
         </p>
+        {l.buyNow && <BuyNow listingId={l.id} price={money(l.price, l.currency)} />}
         <BuyButton listingId={l.id} />
       </div>
     </main>

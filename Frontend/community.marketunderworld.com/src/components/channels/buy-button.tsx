@@ -37,7 +37,7 @@ export function BuyButton({ listingId }: { listingId: string }) {
       </button>
       {signedOut && <p className="text-sm text-gray-400"><Link href="/auth/login" className="underline">Sign in</Link> to send a request.</p>}
       {error && !signedOut && <p role="alert" className="text-sm text-red-400">{error.message}</p>}
-      <p className="text-xs text-gray-500">No payment is taken here. Never pay a seller before Hell Road has contacted you.</p>
+      <p className="text-xs text-gray-500">A request takes no payment. Never pay a seller directly.</p>
     </div>
   );
 }

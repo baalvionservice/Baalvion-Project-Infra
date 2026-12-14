@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ApiError, CATEGORIES, channelMarket, money, proofUrl, type BuyRequest, type Listing, type Seller } from "@/lib/api/channel-market";
+import { ApiError, CATEGORIES, channelMarket, money, platformName, proofUrl, type BuyRequest, type Listing, type Seller } from "@/lib/api/channel-market";
 
 const input = "mt-1 w-full rounded-lg border border-white/10 bg-black p-2.5 text-white";
 const card = "rounded-xl border border-white/10 bg-white/[0.03] p-5";
@@ -10,7 +10,7 @@ const primary = "rounded-lg bg-green-500 px-4 py-2 font-bold text-black disabled
 
 type Field = [name: string, label: string, type?: "number" | "text", placeholder?: string];
 const FIELDS: Field[] = [
-  ["channelUrl", "Profile address (YouTube, Instagram, Facebook, TikTok)", "text", "https://youtube.com/@yourname"],
+  ["channelUrl", "Channel or profile address (only platforms enabled for you)", "text", "https://youtube.com/@yourname"],
   ["title", "Channel or page name"],
   ["niche", "Niche", "text", "Gaming, finance, cooking…"],
   ["language", "Main language"],
@@ -130,6 +130,23 @@ export default function SellPage() {
               </p>
             )}
           </form>
+        )}
+
+        {seller?.status === "verified" && (
+          <div className={card}>
+            <h2 className="font-bold text-white">Platforms you can sell</h2>
+            <p className="mt-1 text-sm text-gray-400">YouTube is open. Ask us to enable the others; you can list them once we do.</p>
+            <ul className="mt-3 space-y-2 text-sm">
+              {["instagram", "facebook", "tiktok"].filter((p) => p !== "tiktok" || seller.country !== "IN").map((p) => (
+                <li key={p} className="flex items-center justify-between gap-3">
+                  <span>{platformName(p)}</span>
+                  {seller.enabledPlatforms?.includes(p) ? <span className="text-green-400">Enabled</span>
+                    : seller.requestedPlatforms?.includes(p) ? <span className="text-yellow-300">Waiting for approval</span>
+                    : <button disabled={busy} className="underline" onClick={() => run(() => channelMarket.requestPlatform(p))}>Request to enable</button>}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
 
         {seller?.status === "verified" && (

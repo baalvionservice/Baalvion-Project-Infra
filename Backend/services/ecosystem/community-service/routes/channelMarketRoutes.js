@@ -1,6 +1,7 @@
 'use strict';
 const { Router } = require('express');
 const svc = require('../service/channelMarketService');
+const orders = require('../service/channelOrderService');
 const v = require('../validators/channelMarket');
 const { authMiddleware } = require('../middleware/authMiddleware');
 const { rememberContact } = require('../middleware/rememberContact');
@@ -52,6 +53,24 @@ router.post('/channel-market/seller/listings/:id/proofs', auth, h((req) => svc.a
 router.delete('/channel-market/seller/listings/:id/proofs/:proofId', auth, h((req) => svc.removeProof(uid(req), req.params.id, req.params.proofId)));
 router.get('/channel-market/seller/listings/:id/proofs/:proofId', auth, image((req) => svc.myProof(uid(req), req.params.id, req.params.proofId)));
 router.get('/admin/channel-market/listings/:id/proofs/:proofId', ...staff, image((req) => svc.readProof(req.params.id, req.params.proofId)));
+// Razorpay calls this; the signature over the raw body is the only authentication.
+router.post('/channel-market/payments/webhook', h((req) => orders.webhook(req.body, req.get('x-razorpay-signature'))));
+router.post('/channel-market/listings/:id/checkout', auth, h((req) => orders.checkout(uid(req), req.params.id, parse(v.checkoutSchema, req.body)), 201));
+router.get('/channel-market/orders', auth, h((req) => orders.mine(uid(req))));
+router.post('/channel-market/orders/:id/verify', auth, h((req) => orders.verify(uid(req), req.params.id, parse(v.verifySchema, req.body))));
+router.post('/channel-market/orders/:id/handed-over', auth, h((req) => orders.handedOver(uid(req), req.params.id)));
+router.post('/channel-market/orders/:id/confirm', auth, h((req) => orders.confirm(uid(req), req.params.id)));
+router.post('/channel-market/orders/:id/problem', auth, h((req) => orders.reportProblem(uid(req), req.params.id, parse(v.problemSchema, req.body))));
+// Moving money is for the top staff tier only.
+const money = [auth, requirePerm('staff.manage')];
+router.get('/admin/channel-market/orders', ...staff, h(() => orders.adminList()));
+router.post('/admin/channel-market/orders/:id/release', ...money, h((req) => orders.adminRelease(req.params.id)));
+router.post('/admin/channel-market/orders/:id/refund', ...money, h((req) => orders.adminRefund(req.params.id)));
+router.put('/admin/channel-market/sellers/:id/payout-account', ...money, h((req) => svc.setPayoutAccount(req.params.id, parse(v.payoutAccountSchema, req.body).accountId)));
+router.post('/channel-market/seller/platforms', auth, h((req) => svc.requestPlatform(uid(req), parse(v.platformRequestSchema, req.body).platform)));
+router.get('/admin/channel-market/platform-requests', ...staff, h(() => svc.platformRequests()));
+// Only the main admin switches a platform on or off.
+router.put('/admin/channel-market/sellers/:id/platforms', auth, requirePerm('staff.manage'), h((req) => svc.decidePlatform(uid(req), req.params.id, parse(v.platformDecisionSchema, req.body))));
 router.get('/channel-market/seller/requests', auth, h((req) => svc.sellerRequests(uid(req))));
 
 router.get('/admin/channel-market/sellers', ...staff, h((req) => svc.adminSellers(req.query)));

@@ -31,6 +31,7 @@ export default async function ChannelsPage({ searchParams }: Props) {
         </p>
         <Link href="/channels/sell" className="mt-4 inline-block rounded-lg bg-green-500 px-4 py-2 font-bold text-black">Sell your channel</Link>
         <Link href="/channels/terms" className="ml-4 text-sm underline">Seller and buyer terms</Link>
+        <Link href="/channels/orders" className="ml-4 text-sm underline">My purchases and sales</Link>
         <form method="get" className="mt-8 flex flex-wrap items-end gap-3 text-sm">
           <label className="text-gray-400">Category
             <select name="category" defaultValue={category} className="ml-2 rounded-lg border border-white/10 bg-black p-2 text-white">
