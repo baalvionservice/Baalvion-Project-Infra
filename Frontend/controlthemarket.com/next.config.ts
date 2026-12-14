@@ -1,0 +1,39 @@
+import type { NextConfig } from 'next';
+import path from 'node:path';
+
+const dev = process.env.NODE_ENV !== 'production';
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "media-src 'self' blob:",
+  `connect-src 'self'${dev ? ' ws:' : ''}`,
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
+const config: NextConfig = {
+  poweredByHeader: false,
+  // Self-contained server for the container image. Off elsewhere: it needs symlinks, which Windows refuses.
+  output: process.env.CTM_STANDALONE === 'true' ? 'standalone' : undefined,
+  outputFileTracingRoot: path.join(__dirname, '../..'),
+  async rewrites() {
+    return [{ source: '/api/:path*', destination: `${process.env.CTM_API_URL || 'http://127.0.0.1:3120'}/v1/:path*` }];
+  },
+  async headers() {
+    return [{
+      source: '/:path*',
+      headers: [
+        { key: 'Content-Security-Policy', value: csp },
+        { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'X-Frame-Options', value: 'DENY' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+      ],
+    }];
+  },
+};
+export default config;

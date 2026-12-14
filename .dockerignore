@@ -159,3 +159,12 @@ Frontend/sales-admin.baalvion.com/.turbo
 Frontend/sales-admin.baalvion.com/.env
 Frontend/sales-admin.baalvion.com/.env.local
 Frontend/sales-admin.baalvion.com/.env.*.local
+!Frontend/controlthemarket.com
+Frontend/controlthemarket.com/node_modules
+Frontend/controlthemarket.com/.next
+Frontend/controlthemarket.com/.turbo
+Frontend/controlthemarket.com/.local
+Frontend/controlthemarket.com/.env
+Frontend/controlthemarket.com/.env.local
+Frontend/controlthemarket.com/.env.*.local
+Backend/services/ecosystem/controlthemarket-service/.local
