@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { CountUp } from '@/components/ui/count-up';
 import { cn, formatCurrency } from '@/lib/utils';
+import { isHiddenAtLaunch } from '@/lib/launch-scope';
 import { motion } from 'framer-motion';
 import {
   ShieldCheck, Loader2, Lock, Users, Activity, Building2, Gavel, FileCheck,
@@ -106,6 +107,11 @@ const GROUPS: ModuleGroup[] = [
   },
 ];
 
+/** A switched-off module answers "Page not found", so it gets no card. */
+const VISIBLE_GROUPS = GROUPS
+  .map((group) => ({ ...group, items: group.items.filter((item) => !isHiddenAtLaunch(item.href)) }))
+  .filter((group) => group.items.length > 0);
+
 export default function GovernanceOverviewPage() {
   const [stats, setStats] = useState<PlatformStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -166,7 +172,7 @@ export default function GovernanceOverviewPage() {
       </div>
 
       {/* Module map */}
-      {GROUPS.map((group, gi) => {
+      {VISIBLE_GROUPS.map((group, gi) => {
         const gs = GROUP_STYLES[group.color];
         return (
           <motion.section

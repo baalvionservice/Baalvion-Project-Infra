@@ -191,7 +191,10 @@ export async function getSellerResponses(rfqId: string): Promise<RFQResponse[]> 
 export async function acceptQuote(quote: RFQResponse, rfq: RFQ): Promise<string> {
   logger.info('RFQService', `Accepting quote ${quote.id} for RFQ ${rfq.id}`);
 
-  await apiClient.patch(`/quotations/${quote.id}`, { status: 'accepted' });
+  const accepted = await apiClient.patch<any>(`/quotations/${quote.id}/accept`, {});
+  if (!accepted.success) {
+    throw new Error(accepted.error?.message || 'Failed to accept the quotation.');
+  }
 
   // The trade-service Deal model is flat snake_case.
   const qty = (rfq.quantity as any)?.value ?? Number(rfq.quantity) ?? 0;

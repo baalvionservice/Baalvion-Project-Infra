@@ -12,10 +12,10 @@ const { createContainerSchema, updateContainerSchema } = require('../validators/
 const { auditLogistics } = require('../utils/logisticsAudit');
 const { emitLogisticsEvent } = require('../service/events/logisticsEvents');
 const { indexContainer } = require('../service/search/logisticsIndexer');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || [];
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 
 function callerTenantId(req) {

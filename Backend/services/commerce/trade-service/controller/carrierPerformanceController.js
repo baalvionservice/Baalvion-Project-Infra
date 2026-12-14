@@ -10,10 +10,10 @@ const carrierPerformance = require('../service/freight/carrierPerformance');
 const { sendSuccess, sendPaginated } = require('../utils/response');
 const { AppError } = require('../utils/errors');
 const { parseListQuery } = require('../utils/pagination');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || [];
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 
 function toApi(r) {

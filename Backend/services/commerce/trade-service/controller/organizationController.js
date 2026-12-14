@@ -4,6 +4,8 @@ const db = require('../models');
 const { sendSuccess, sendPaginated } = require('../utils/response');
 const { AppError } = require('../utils/errors');
 const { getOrCreateLedgerAccount } = require('../lib/accountProvisioning');
+const { isPlatformStaff, hasCrossTenantAccess } = require('../utils/platformAccess');
+const { isReservedCode } = require('../utils/partyAccess');
 
 // Resolve an org by integer PK or by external code ('COMP-101').
 const resolveOrg = (idOrCode) =>
@@ -24,11 +26,17 @@ const ORG_UPDATABLE_FIELDS = ['name', 'type', 'country', 'registration_number', 
 const pick = (obj, fields) =>
     fields.reduce((acc, f) => (obj && obj[f] !== undefined ? { ...acc, [f]: obj[f] } : acc), {});
 
-const isPlatformAdmin = (req) => req.auth && req.auth.role === 'super_admin';
+const isPlatformAdmin = (req) => isPlatformStaff(req.auth);
 
 // True when the caller's tenant owns this org. Platform super_admin owns all.
 const ownsOrg = (req, org) =>
     isPlatformAdmin(req) || String(org.tenant_id) === String(req.auth && req.auth.tenantId);
+
+// What one company may learn about another. Contact details, registration numbers, KYC state,
+// risk score and ledger account stay with the company itself.
+const PUBLIC_PROFILE_FIELDS = ['id', 'code', 'name', 'type', 'country', 'status', 'verified_badge', ...COMPANY_PROFILE_FIELDS];
+const seesAll = (req, org) => hasCrossTenantAccess(req.auth) || ownsOrg(req, org);
+const profileFor = (req, org) => (seesAll(req, org) ? org.toJSON() : pick(org.toJSON(), PUBLIC_PROFILE_FIELDS));
 
 const listOrgs = async (req, res, next) => {
     try {
@@ -39,11 +47,16 @@ const listOrgs = async (req, res, next) => {
         if (status) where.status = status;
         if (industry) where.industry = industry;
         if (search) where.name = { [Op.iLike]: `%${search}%` };
+        // The list is "my company" unless the supplier directory is asked for. Screens take the
+        // first entry to be the caller's own, so it must never be someone else's by default.
+        if (!hasCrossTenantAccess(req.auth) && req.query.directory !== 'true') {
+            where.tenant_id = req.auth.tenantId || '__no-company__';
+        }
         const offset = (Number(page) - 1) * Number(limit);
         const { count, rows } = await db.Organization.findAndCountAll({
             where, limit: Number(limit), offset, order: [['created_at', 'DESC']],
         });
-        return sendPaginated(req, res, { items: rows, total: count, page: Number(page), limit: Number(limit) });
+        return sendPaginated(req, res, { items: rows.map((o) => profileFor(req, o)), total: count, page: Number(page), limit: Number(limit) });
     } catch (err) {
         return next(err);
     }
@@ -57,7 +70,7 @@ const getOrg = async (req, res, next) => {
         // level / reputation surfaced alongside the existing profile fields — no
         // change to any field already returned here.
         const verification = await require('../service/verification/badge').getPublicSummary(org.id);
-        return sendSuccess(req, res, { ...org.toJSON(), verification });
+        return sendSuccess(req, res, { ...profileFor(req, org), verification });
     } catch (err) {
         return next(err);
     }
@@ -69,6 +82,9 @@ const createOrg = async (req, res, next) => {
         // Non-platform admins may only create orgs within their own tenant; never trust a
         // client-supplied tenant_id from them.
         if (!isPlatformAdmin(req)) data.tenant_id = req.auth.tenantId;
+        if (data.code && !isPlatformAdmin(req) && isReservedCode(data.code)) {
+            return next(new AppError('BAD_REQUEST', 'This company code is reserved. Use letters in the code.', 400));
+        }
         const org = await db.Organization.create(data);
         return sendSuccess(req, res, org, 201);
     } catch (err) {

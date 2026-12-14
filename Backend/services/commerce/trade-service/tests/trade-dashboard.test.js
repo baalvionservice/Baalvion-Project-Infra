@@ -97,10 +97,15 @@ describe('readiness.compute (pure, deterministic)', () => {
 // 1b. PURE — RBAC MATRIX + SCOPE PREDICATE
 // ───────────────────────────────────────────────────────────────────────────
 describe('rbac.resolve (pure)', () => {
-    test('admin / super_admin / owner → full access, tenant-wide scope', () => {
-        for (const role of ['admin', 'super_admin', 'owner']) {
-            const a = rbac.resolve([role]);
-            expect(a).toMatchObject({ allowed: true, canComment: true, scope: 'all', isAdmin: true });
+    test('platform staff → full access, admin', () => {
+        for (const role of ['super_admin', 'platform_admin']) {
+            expect(rbac.resolve([role])).toMatchObject({ allowed: true, canComment: true, scope: 'all', isAdmin: true });
+        }
+    });
+
+    test('company owner / admin → all of their own company, never platform admin', () => {
+        for (const role of ['owner', 'admin']) {
+            expect(rbac.resolve([role])).toMatchObject({ allowed: true, canComment: true, scope: 'all', isAdmin: false });
         }
     });
 
@@ -128,7 +133,7 @@ describe('rbac.resolve (pure)', () => {
 
     test('bank cannot see internal-only document types; admin can', () => {
         const bank = rbac.resolve(['bank']);
-        const admin = rbac.resolve(['admin']);
+        const admin = rbac.resolve(['super_admin']);
         expect(rbac.canSeeDocument(bank, 'compliance_note')).toBe(false);
         expect(rbac.canSeeDocument(bank, 'bill_of_lading')).toBe(true);
         expect(rbac.canSeeDocument(admin, 'compliance_note')).toBe(true);

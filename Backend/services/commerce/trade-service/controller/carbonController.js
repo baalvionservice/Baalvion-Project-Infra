@@ -8,14 +8,14 @@ const db = require('../models');
 const carbon = require('../providers/carbon');
 const { sendSuccess } = require('../utils/response');
 const { AppError } = require('../utils/errors');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 const genId = () => `CF-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
 const num = (x) => (x == null ? 0 : Number(x));
 
 // ── Tenant helpers ────────────────────────────────────────────────────────────
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || [];
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 
 function callerTenantId(req) {

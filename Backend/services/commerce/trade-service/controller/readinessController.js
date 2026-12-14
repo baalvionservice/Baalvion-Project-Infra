@@ -8,10 +8,10 @@ const engine = require('../service/readiness/readinessEngine');
 const scoring = require('../service/readiness/scoring');
 const { sendSuccess, sendPaginated } = require('../utils/response');
 const { AppError } = require('../utils/errors');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || [];
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 function callerTenantId(req) {
     return (req.auth && (req.auth.tenantId || req.auth.orgId)) || null;

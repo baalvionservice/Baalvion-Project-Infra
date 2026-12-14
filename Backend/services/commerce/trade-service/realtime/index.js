@@ -13,6 +13,7 @@ const { WebSocketServer } = require('ws');
 const IORedis = require('ioredis');
 const jwtserver = require('../utils/jwtserver');
 const db = require('../models');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 const REPLAY_MAX = 50;
 const HEARTBEAT_MS = 30000;
@@ -78,7 +79,7 @@ async function publish(room, event, data) {
 // --- Room authorization -----------------------------------------------------
 async function canJoin(ctx, room) {
     if (!room || typeof room !== 'string') return false;
-    if (ctx.role === 'admin') return true;
+    if (hasCrossTenantAccess(ctx)) return true;
     const [kind, id] = room.split(':');
     if (kind === 'org') return ctx.orgCode && ctx.orgCode === id;
     if (kind === 'tenant') return ctx.tenantId && ctx.tenantId === id;
@@ -119,7 +120,7 @@ function initRealtime(httpServer) {
         let ctx;
         try {
             const d = jwtserver.verifyAccessToken(String(token || ''));
-            ctx = { userId: d.id, tenantId: d.tenantId || null, orgCode: d.orgCode || null, role: d.role || 'client' };
+            ctx = { userId: d.id, tenantId: d.tenantId || null, orgCode: d.orgCode || null, role: d.role || 'client', roles: d.roles, orgType: d.org_type || d.orgType || null };
         } catch {
             metrics.rejected += 1;
             ws.close(4401, 'unauthorized');

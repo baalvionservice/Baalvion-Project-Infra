@@ -44,6 +44,8 @@ export const PATHS = {
 
   // --- CORE OPERATIONAL COMMAND ---
   DASHBOARD: '/dashboard',
+  ACCOUNT_UNAVAILABLE: '/account-unavailable',
+  GOVERNANCE: '/governance',
   BUYER_DASHBOARD: '/buyer/dashboard',
   SELLER_DASHBOARD: '/seller/dashboard',
   

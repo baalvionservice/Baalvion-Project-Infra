@@ -8,12 +8,12 @@ const { sendSuccess, sendPaginated } = require('../utils/response');
 const { AppError } = require('../utils/errors');
 const { parseListQuery } = require('../utils/pagination');
 const { auditLogistics } = require('../utils/logisticsAudit');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 const MOVEMENT_TYPES = ['inbound', 'outbound', 'transfer', 'adjustment'];
 
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || [];
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 
 function callerTenantId(req) {

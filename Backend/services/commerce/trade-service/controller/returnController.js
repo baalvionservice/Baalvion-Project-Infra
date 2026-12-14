@@ -13,6 +13,7 @@ const { createReturnSchema } = require('../validators/return.schema');
 const { auditLogistics } = require('../utils/logisticsAudit');
 const { Money } = require('@baalvion/money');
 const { evaluateDualControl } = require('../utils/financialControls');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 const VALID = {
     requested: ['approved', 'rejected'],
@@ -31,8 +32,7 @@ function assertTransition(ret, to) {
 }
 
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || [];
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 
 function callerTenantId(req) {

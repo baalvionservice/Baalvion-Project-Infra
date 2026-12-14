@@ -7,10 +7,10 @@
 // fetchDocumentOwned pattern established in tradeDocumentController.js.
 const db = require('../../models');
 const { AppError } = require('../../utils/errors');
+const { isReviewer } = require('../../utils/platformAccess');
 
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || (req.auth && req.auth.role ? [req.auth.role] : []);
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner' || r === 'operator' || r === 'reviewer');
+    return isReviewer(req.auth);
 }
 
 function callerTenantId(req) {
