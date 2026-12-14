@@ -1,0 +1,26 @@
+apiVersion: baalvion.io/v1
+kind: Service
+metadata:
+  name: controlthemarket-service
+  description: Control The Market creator campaigns - brands, creator participation, verified views, capped rewards and payouts.
+  domain: ecosystem
+  division: shared-developer-platform
+  context: controlthemarket
+  owner: "@baalvion/ecosystem"
+  tier: tier-3
+  repo: baalvion-platform
+  path: Backend/services/ecosystem/controlthemarket-service
+spec:
+  lifecycle: experimental
+  language: node
+  datastores: [postgres]
+  dependsOn: [auth-service]
+  consumesEvents: []
+  producesEvents: []
+  apis: ["/v1/controlthemarket"]
+  slo: { availability: 0.99, latencyP95Ms: 400 }
+  runtime:
+    deployment: consolidated-box
+    port: 3120
+    healthPath: /health
+    container: app-controlthemarket

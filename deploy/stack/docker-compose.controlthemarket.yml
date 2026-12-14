@@ -1,0 +1,54 @@
+# controlthemarket.com: the service and its website. Its own file, so applying it
+# never touches any other container:
+#   docker compose -p baalvion -f docker-compose.data.yml -f docker-compose.app.yml \
+#     -f docker-compose.controlthemarket.yml up -d --no-deps app-controlthemarket app-controlthemarket-web
+# Images are built off the server and loaded with "docker load".
+# ctm.env (mode 0600, never in git) holds CTM_PAYOUT_KEY and the company details for invoices.
+services:
+  app-controlthemarket:
+    image: controlthemarket-service:local
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: 1536m
+    cpus: 2            # video rendering must not starve the other sites
+    env_file:
+      - path: ctm.env
+        required: true
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3120"
+      TRUST_PROXY_HOPS: "1"    # the web server calls /api on this service directly
+      SITE_URL: https://controlthemarket.com
+      AUTH_API_URL: http://app-identity:3001/v1/auth
+      CTM_MAX_UPLOAD_BYTES: "99614720"    # 95 MB; Cloudflare refuses bodies over 100 MB
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_SSL: ${DB_SSL:-false}
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
+      JWT_ISSUER: ${JWT_ISSUER:-baalvion-auth}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-baalvion-platform}
+      JWKS_URI: ${JWKS_URI:-}
+      CMS_INTERNAL_URL: ${CMS_INTERNAL_URL:-}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-}
+    volumes:
+      - ctm_media:/data/media
+
+  app-controlthemarket-web:
+    image: controlthemarket-web:local
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      NODE_ENV: production
+      SITE_URL: https://controlthemarket.com
+      AUTH_PROXY_TARGET: http://app-identity:3001/v1/auth
+      CTM_API_URL: http://app-controlthemarket:3120
+      # /creator, /brand and /admin live on their own subdomains; one sign-in covers them all.
+      CTM_PORTAL_SUBDOMAINS: ${CTM_PORTAL_SUBDOMAINS:-true}
+
+volumes:
+  ctm_media:
