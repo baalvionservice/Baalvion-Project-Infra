@@ -1,13 +1,7 @@
-import { Page } from '@/components/Chrome';
-import { Login } from '@/components/AuthForms';
+import { AuthPage } from '@/components/AuthPage';
 
 export const metadata = { title: 'Sign in', description: 'Sign in on Control The Market.', robots: { index: false }, referrer: 'no-referrer' as const };
 
-export default function Screen() {
-  return (
-    <Page>
-      <h1>Sign in</h1>
-      <Login />
-    </Page>
-  );
+export default async function Screen({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  return <AuthPage mode="signin" next={(await searchParams).next} />;
 }

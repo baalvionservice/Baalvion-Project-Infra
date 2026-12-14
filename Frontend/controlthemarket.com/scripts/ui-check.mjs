@@ -101,7 +101,7 @@ check('no sideways scrolling on a phone', wide <= 390, wide);
 await phone.screenshot({ path: path.join(shots, 'creator-phone.png'), fullPage: true });
 await phone.getByRole('button', { name: 'Menu', exact: true }).click();
 await phone.getByRole('button', { name: 'Sign out' }).click();
-await phone.waitForURL('**/login');
+await phone.waitForURL('**/login?next=/*');
 await phone.goto(`${BASE}/creator`);
 await phone.waitForURL('**/login?next=/creator', { timeout: 10000 });
 check('signed out people are sent to sign in', true);

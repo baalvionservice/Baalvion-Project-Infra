@@ -87,7 +87,7 @@ export function Shell({ tag, path, groups, page, title, help, notice, children }
   useEffect(() => { restore().then((ok) => (ok ? setReady(true) : window.location.replace(`/login?next=${path}`))); }, [path]);
   useEffect(() => setOpen(false), [page]);
   return (
-    <div className="app">
+    <div className={`app ${tag === 'Brand' ? 'for-brand' : ''}`}>
       <a href="#content" className="skip">Skip to content</a>
       <aside className={`side ${open ? 'open' : ''}`}>
         <div className="brand"><Link href="/" className="logo">Control<span>The</span>Market</Link><span className="tag">{tag}</span></div>

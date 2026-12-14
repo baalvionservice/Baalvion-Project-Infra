@@ -150,6 +150,14 @@
 @media (max-width:480px) { .app .cards { grid-template-columns:minmax(0,1fr); } .app .panel { padding:16px 14px; } .app .scroll { margin:0 -14px; } .app th:first-child, .app td:first-child { padding-left:14px; } }
 .app .rate .sub, .app .facts-row dd .sub, .app .sub strong { font-weight:400; }
 
+/* the brand side is blue, so it is never mistaken for the creator side */
+.app.for-brand { --canvas:#f5f7fc; }
+.app.for-brand .side nav button[aria-current="page"] { background:#eaf0fe; }
+.app.for-brand .side { border-top:4px solid var(--accent); }
+.app.for-brand .welcome { background:linear-gradient(120deg,#0d1533,#27389a); }
+.app.for-brand .welcome p { color:#cdd6f6; }
+.app .welcome.hello .buttons { margin:0; }
+
 /* creator home */
 .app .profile form.form { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:none; align-items:end; }
 .app .profile form.form > fieldset, .app .profile form.form > .check, .app .profile form.form > p, .app .profile form.form > div { grid-column:1 / -1; }
