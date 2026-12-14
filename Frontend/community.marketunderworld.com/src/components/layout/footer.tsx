@@ -20,6 +20,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
       ['Locals', '/locals'],
       ['Calendar', '/calendar'],
       ['Live sessions', '/live-sessions'],
+      ['Channels for sale', '/channels'],
       ['Forum', '/forum'],
     ],
   },

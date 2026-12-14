@@ -207,8 +207,9 @@ function SiteEntryWarning({ onEnter }: { onEnter: () => void }) {
     let i = 0;
     const interval = setInterval(() => {
       if (i < SCAN_MESSAGES.length) {
-        setScanLines(prev => [...prev, SCAN_MESSAGES[i]]);
-        i++;
+        // Read the message now: the state updater can run after i has moved on.
+        const message = SCAN_MESSAGES[i++];
+        setScanLines(prev => [...prev, message]);
       } else {
         clearInterval(interval);
         setPhase(1);

@@ -21,6 +21,10 @@ app.use(express.urlencoded({ extended: true }));
 app.use(['/v1/community/kyc', '/api/v1/community/kyc'], express.json({ limit: '6mb' }));
 // Image uploads are one base64 image (<= 1 MB raw, ~1.4 MB encoded).
 app.use(['/v1/community/media', '/api/v1/community/media'], express.json({ limit: '2mb' }));
+// Listing screenshots are one base64 image (<= 2 MB raw, ~2.7 MB encoded).
+app.use(['/v1/community/channel-market/seller/listings/:id/proofs', '/api/v1/community/channel-market/seller/listings/:id/proofs'], express.json({ limit: '3mb' }));
+// The payment webhook is verified over the exact bytes received, so it is read before the JSON parser.
+app.use(['/v1/community/channel-market/payments/webhook', '/api/v1/community/channel-market/payments/webhook'], express.raw({ type: '*/*', limit: '1mb' }));
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 app.use(requestContext);
@@ -58,6 +62,10 @@ const start = async () => {
     const server = app.listen(config.port, () =>
         console.log(`Baalvion Community Service running on port ${config.port}`)
     );
+
+    // Refunds missed handovers and releases orders whose check window has ended.
+    const { sweep } = require('./service/channelOrderService');
+    setInterval(() => sweep().catch((err) => console.error(JSON.stringify({ evt: 'channel.sweep_failed', msg: err.message }))), 60 * 60 * 1000).unref();
 
     registerShutdown('db', async () => { if (db.sequelize && db.sequelize.close) await db.sequelize.close(); });
     initGracefulShutdown(server);

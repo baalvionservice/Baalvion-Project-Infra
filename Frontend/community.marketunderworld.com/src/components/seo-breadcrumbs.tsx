@@ -7,6 +7,9 @@ import { usePathname } from 'next/navigation';
 // Public pages that have no trail of their own. A path not listed here gets none.
 const LABELS: Record<string, string> = {
   "/about": "About",
+  "/channels": "Channels",
+  "/channels/terms": "Marketplace terms",
+  "/channels/orders": "My orders",
   "/access": "Access",
   "/contact": "Contact",
   "/dating": "Dating",
@@ -30,7 +33,7 @@ const LABELS: Record<string, string> = {
 };
 
 // Sections whose second part is a name, such as a country.
-const SECTIONS: Record<string, string> = { forum: 'Forum' };
+const SECTIONS: Record<string, string> = { forum: 'Forum', channels: 'Channels' };
 
 // These pages have their own bar under the site header, so they place the trail themselves.
 const IN_PAGE = ['/forum', '/shop'];

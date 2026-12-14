@@ -20,6 +20,7 @@ const eliteGuestRoutes = require('./eliteGuestRoutes');
 const datingRoutes = require('./datingRoutes');
 const sitePageRoutes = require('./sitePageRoutes');
 
+const channelMarketRoutes = require('./channelMarketRoutes');
 const { auditAdmin } = require('../middleware/auditAdmin');
 
 const router = Router();
@@ -48,5 +49,6 @@ router.use('/community', notificationRoutes);
 router.use('/community', mediaRoutes);
 router.use('/community', consoleRoutes);
 router.use('/community', profileRoutes);
+router.use('/community', channelMarketRoutes);
 
 module.exports = router;

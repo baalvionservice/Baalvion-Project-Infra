@@ -7,7 +7,7 @@ const path = require('path');
 
 const FILES = [
     'service/nightlifeService.js', 'service/gigsService.js', 'service/bountyService.js', 'service/eduService.js',
-    'service/kycService.js', 'service/notifyEvents.js', 'service/notify.js', 'service/mediaService.js',
+    'service/kycService.js', 'service/channelMarketService.js', 'service/notifyEvents.js', 'service/notify.js', 'service/mediaService.js',
     'routes/notificationRoutes.js', 'routes/mediaRoutes.js',
 ];
 

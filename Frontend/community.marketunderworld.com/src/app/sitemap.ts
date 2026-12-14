@@ -5,6 +5,7 @@ import { getDraws } from '@/lib/api/draws-server';
 import { listWrittenPages } from '@/lib/cms';
 import { allIndexablePeople } from '@/lib/people';
 import { groupByCity } from '@/lib/clubs-seo';
+import { channelMarket } from '@/lib/api/channel-market';
 
 // Deliberately NOT process.env.NEXT_PUBLIC_APP_URL — that var exists purely for internal
 // same-origin SSR fetches (community.ts/giftcards.ts absoluteUrl()) and .env.local pins it to
@@ -40,7 +41,19 @@ async function getForumSlugs(): Promise<string[]> {
   }
 }
 
+// Listed accounts and their stores. Left out if the marketplace cannot be reached.
+async function getChannelPaths(): Promise<string[]> {
+  try {
+    const { items } = await channelMarket.listings();
+    const stores = new Set(items.flatMap((l) => (l.seller ? [`/channels/${l.seller.handle}`] : [])));
+    return [...stores, ...items.map((l) => `/channels/listing/${l.id}`)];
+  } catch {
+    return [];
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const channelPaths = await getChannelPaths();
   const [forumSlugs, categories, products, clubs, draws, events, listings, written, people] = await Promise.all([
     getForumSlugs(),
     getStorefrontCategories(),
@@ -61,6 +74,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/shop`, priority: 0.9, changeFrequency: 'daily' },
     { url: `${SITE_URL}/access`, priority: 0.7, changeFrequency: 'weekly' },
     { url: `${SITE_URL}/marketplace`, priority: 0.6, changeFrequency: 'daily' },
+    { url: `${SITE_URL}/channels`, priority: 0.6, changeFrequency: 'daily' },
+    { url: `${SITE_URL}/channels/terms`, priority: 0.2, changeFrequency: 'yearly' },
+    ...channelPaths.map((p) => ({ url: `${SITE_URL}${p}`, priority: 0.5, changeFrequency: 'weekly' as const })),
     { url: `${SITE_URL}/education`, priority: 0.6, changeFrequency: 'weekly' },
     { url: `${SITE_URL}/gift-cards`, priority: 0.6, changeFrequency: 'weekly' },
     { url: `${SITE_URL}/live-sessions`, priority: 0.5, changeFrequency: 'weekly' },

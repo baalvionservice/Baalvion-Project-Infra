@@ -88,6 +88,7 @@ const ADMIN_NAV = [
     items: [
       { name: "People (buyers, sellers, staff)", path: "/admin/users", icon: Users },
       { name: "Identity KYC", path: "/admin/kyc", icon: Fingerprint },
+      { name: "Channel Marketplace", path: "/admin/channel-market", icon: ShieldCheck },
       { name: "Department Requests", path: "/admin/access-requests", icon: MessageSquare },
       { name: "Dating Profiles", path: "/admin/dating", icon: MessageSquare },
       { name: "Investment Listings", path: "/admin/investments", icon: Tag },

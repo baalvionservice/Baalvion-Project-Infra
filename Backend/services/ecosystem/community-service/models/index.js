@@ -65,7 +65,19 @@ db.BountyParticipant = require('./bounty_participant')(sequelize);
 db.BountyReport = require('./bounty_report')(sequelize);
 db.BountyMessage = require('./bounty_message')(sequelize);
 
+db.ChannelSeller = require('./channel_seller')(sequelize);
+db.ChannelListing = require('./channel_listing')(sequelize);
+db.ChannelBuyRequest = require('./channel_buy_request')(sequelize);
+db.ChannelProof = require('./channel_proof')(sequelize);
+db.ChannelOrder = require('./channel_order')(sequelize);
+
 // Associations
+db.ChannelOrder.belongsTo(db.ChannelListing, { foreignKey: 'listing_id', as: 'listing' });
+db.ChannelListing.hasMany(db.ChannelProof, { foreignKey: 'listing_id', as: 'proofs' });
+db.ChannelSeller.hasMany(db.ChannelListing, { foreignKey: 'seller_id', as: 'listings' });
+db.ChannelListing.belongsTo(db.ChannelSeller, { foreignKey: 'seller_id', as: 'seller' });
+db.ChannelListing.hasMany(db.ChannelBuyRequest, { foreignKey: 'listing_id', as: 'requests' });
+db.ChannelBuyRequest.belongsTo(db.ChannelListing, { foreignKey: 'listing_id', as: 'listing' });
 db.Community.hasMany(db.CommunityMembership, { foreignKey: 'community_id', as: 'memberships' });
 db.CommunityMembership.belongsTo(db.Community, { foreignKey: 'community_id', as: 'community' });
 db.ForumTopic.belongsTo(db.Community, { foreignKey: 'community_id', as: 'community' });

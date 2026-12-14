@@ -9,6 +9,56 @@ const who = (r) => `${r.first_name || ''} ${r.last_name || ''}`.trim() || 'A gue
 const DEPT = { clubs_team: 'Clubs team', marketplace_team: 'Marketplace team', support_team: 'Support team', forum_moderation: 'Forum moderation', education_team: 'Education team', events_team: 'Events team', account_access: 'Account access', other: 'the team' };
 
 module.exports = {
+    // ── Channel marketplace ──────────────────────────────────────────────────
+    channelSellerSubmitted(seller) {
+        fire(alertAdmins({ key: `ch-seller-${seller.id}-${+new Date(seller.updatedAt || Date.now())}`, title: 'Channel seller to verify', body: `${seller.display_name} (${seller.country}).`, url: '/admin/channel-market' }));
+    },
+    channelSellerDecided(seller) {
+        fire(notify({
+            userId: seller.user_id, type: 'application', key: `ch-seller-${seller.status}-${seller.id}-${+new Date(seller.reviewed_at)}`,
+            title: `Your seller account was ${seller.status === 'verified' ? 'approved' : seller.status}`,
+            body: seller.review_note || 'You can now list your channels.', url: '/channels/sell',
+        }));
+    },
+    channelListingSubmitted(listing) {
+        fire(alertAdmins({ key: `ch-listing-${listing.id}`, title: 'Channel listing to check', body: `${listing.title} (${listing.platform}).`, url: '/admin/channel-market' }));
+    },
+    channelListingDecided(listing, seller) {
+        fire(notify({
+            userId: seller.user_id, type: 'application', key: `ch-listing-${listing.status}-${listing.id}-${+new Date(listing.reviewed_at)}`,
+            title: `Your listing was ${listing.status}: ${listing.title}`,
+            body: listing.review_note || 'It is now visible to buyers.', url: '/channels/sell',
+        }));
+    },
+    channelBuyRequested(request, listing) {
+        fire(alertAdmins({ key: `ch-buy-${request.id}`, title: `Buy request: ${listing.title}`, body: String(request.message || 'No message').slice(0, 160), url: '/admin/channel-market' }));
+        fire(notify({ userId: listing.seller.user_id, type: 'application', key: `ch-buy-seller-${request.id}`, title: `Someone wants to buy ${listing.title}`, body: 'Hell Road will follow up with the buyer.', url: '/channels/sell' }));
+    },
+
+    channelPlatformRequested(seller, platform) {
+        fire(alertAdmins({ key: `ch-platform-${seller.id}-${platform}-${Date.now()}`, title: `${seller.display_name} asks to sell on ${platform}`, body: 'Enable or refuse it in the channel marketplace.', url: '/admin/channel-market' }));
+    },
+    channelPlatformDecided(seller, platform, enabled) {
+        fire(notify({ userId: seller.user_id, type: 'application', key: `ch-platform-${seller.id}-${platform}-${Date.now()}`, title: enabled ? `You can now list ${platform} accounts` : `${platform} listing is not enabled on your store`, body: enabled ? 'Add your listing from the seller panel.' : 'Contact support if you have questions.', url: '/channels/sell' }));
+    },
+    channelOrderPaid(order, seller) {
+        fire(alertAdmins({ key: `ch-paid-${order.id}`, title: 'Channel purchase paid', body: 'The seller has 3 days to hand over.', url: '/admin/channel-market' }));
+        fire(notify({ userId: seller.user_id, type: 'application', key: `ch-paid-seller-${order.id}`, title: 'Your channel was bought', body: 'Payment is held. Hand over within 3 days, then mark it handed over.', url: '/channels/orders' }));
+        fire(notify({ userId: order.buyer_id, type: 'application', key: `ch-paid-buyer-${order.id}`, title: 'Payment received', body: 'The money is held until you confirm you have the channel.', url: '/channels/orders' }));
+    },
+    channelOrderHandedOver(order) {
+        fire(notify({ userId: order.buyer_id, type: 'application', key: `ch-handed-${order.id}`, title: 'The seller says the channel is handed over', body: 'Check it, then confirm or report a problem. After the check window the seller is paid.', url: '/channels/orders' }));
+    },
+    channelOrderCompleted(order, seller) {
+        fire(notify({ userId: seller.user_id, type: 'application', key: `ch-done-${order.id}`, title: 'Sale completed', body: 'Your share has been released to your bank account by Razorpay.', url: '/channels/orders' }));
+    },
+    channelOrderRefunded(order) {
+        fire(notify({ userId: order.buyer_id, type: 'application', key: `ch-refund-${order.id}`, title: 'Your payment was refunded', body: 'It can take a few working days to reach your account.', url: '/channels/orders' }));
+    },
+    channelOrderDisputed(order, note) {
+        fire(alertAdmins({ key: `ch-dispute-${order.id}`, title: 'Problem reported on a channel purchase', body: String(note).slice(0, 160), url: '/admin/channel-market' }));
+    },
+
     // ── Access requests ──────────────────────────────────────────────────────
     accessRequested(req) {
         fire(alertAdmins({ key: `access-req-${req.id}`, title: `New access request: ${DEPT[req.department] || req.department}`, body: `${req.requester_label || 'A member'}: ${String(req.message || '').slice(0, 160)}`, url: '/admin/access-requests' }));
