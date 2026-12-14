@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 
 // Public pages that have no trail of their own. A path not listed here gets none.
 const LABELS: Record<string, string> = {
+  '/escrow/intermediaries': 'Intermediaries',
   "/about": "About",
   "/channels": "Channels",
   "/channels/terms": "Marketplace terms",

@@ -6,7 +6,7 @@ import { CATEGORIES, PLATFORM_NAMES, channelMarket, type Listing } from "@/lib/a
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Creator channels and pages for sale | Hell Road",
+  title: "Creator channels and pages for sale",
   description: "Browse YouTube, Instagram, Facebook and TikTok accounts listed by approved creators, with niche, audience and 3 months of figures.",
   alternates: { canonical: "https://community.marketunderworld.com/channels" },
 };
