@@ -62,7 +62,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <Footer />
           </AuthProvider>
         </I18nProvider>
-        <script src="/consent-analytics.js" defer nonce={nonce} suppressHydrationWarning data-privacy="/privacy" data-private="/explore,/shorts,/long-form,/hidden,/micro-niches,/publishing-time,/channels,/protect,/workspace,/business,/plan,/tracking,/gap,/compare,/seo-check,/reports,/welcome,/waitlist,/shared,/extension,/ai,/analyzer,/thumbnails,/clips"></script>
+        <script src="/consent-analytics.js" defer nonce={nonce} suppressHydrationWarning data-privacy="/privacy" data-private="/explore,/shorts,/long-form,/hidden,/micro-niches,/publishing-time,/channels,/protect,/workspace,/business,/plan,/tracking,/gap,/compare,/seo-check,/reports,/welcome,/shared,/extension,/ai,/analyzer,/thumbnails,/clips"></script>
       </body>
     </html>
   );

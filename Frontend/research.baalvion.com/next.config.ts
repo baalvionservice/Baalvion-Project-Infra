@@ -31,6 +31,10 @@ const nextConfig: NextConfig = {
       { source: '/auth-bff/:path*', destination: `${authTarget}/:path*` },
     ];
   },
+  async redirects() {
+    // The access application page is gone: research is open to everyone who signs in.
+    return [{ source: '/waitlist', destination: '/dashboard', statusCode: 301 }];
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

@@ -79,7 +79,6 @@ services:
       RESEARCH_AUTO: ${RESEARCH_AUTO:-false}
       RESEARCH_TITLE_WATCH: ${RESEARCH_TITLE_WATCH:-false}
       # New research accounts wait for staff approval (the switch in the admin panel overrides this).
-      RESEARCH_WAITLIST: ${RESEARCH_WAITLIST:-true}
       RESEARCH_SITE_URL: ${RESEARCH_SITE_URL:-https://research.baalvion.com}
       RESEARCH_TOKEN_KEY: ${RESEARCH_TOKEN_KEY:-}
       GOOGLE_OAUTH_CLIENT_ID: ${RESEARCH_GOOGLE_CLIENT_ID:-}

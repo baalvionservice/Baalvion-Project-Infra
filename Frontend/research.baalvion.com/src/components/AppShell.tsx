@@ -5,7 +5,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { authed } from '@/lib/auth';
 import { useAuth } from './Auth';
-import { isClosedPage, isWaiting, type AccessState } from '@/lib/access';
 import { LocaleSwitcher, useI18n } from './I18n';
 import { MenuIcon } from './Icon';
 import type { Key } from '@/i18n';
@@ -43,17 +42,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { status, email, signOut } = useAuth();
   const { t } = useI18n();
   const signedIn = status === 'in';
-  // Whether this account is open. null while we are still asking.
-  const [access, setAccess] = useState<AccessState | null>(null);
-  const waiting = access !== null && isWaiting(access);
-  const on = signedIn && access !== null && !waiting;
-  useEffect(() => {
-    if (!signedIn) { setAccess(null); return; }
-    if (access !== null && !isWaiting(access)) return;
-    // If the question cannot be asked, the pages still open: the service itself refuses anyone who is not approved.
-    authed<{ state: AccessState }>('/api/account/access').then((a) => setAccess(a.state), () => setAccess('open'));
-  }, [signedIn, path]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (signedIn && waiting && isClosedPage(path)) router.replace('/waitlist'); }, [signedIn, waiting, path, router]);
   const [brief, setBrief] = useState<Brief | null>(null);
   const [menu, setMenu] = useState(false);
   const [q, setQ] = useState('');
@@ -75,7 +63,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
   }, [openArea]);
   useEffect(() => {
-    if (!on) return;
+    if (!signedIn) return;
     const key = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       const typing = !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
@@ -84,15 +72,15 @@ export function AppShell({ children }: { children: ReactNode }) {
     };
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
-  }, [on]);
+  }, [signedIn]);
 
   // The marketing header and footer give way to the app's own chrome.
   useEffect(() => {
-    if (!on) return;
+    if (!signedIn) return;
     document.body.classList.add('in-app');
     return () => document.body.classList.remove('in-app');
-  }, [on]);
-  useEffect(() => { if (on) authed<Brief>('/api/account/plan').then(setBrief, () => setBrief(null)); }, [on]);
+  }, [signedIn]);
+  useEffect(() => { if (signedIn) authed<Brief>('/api/account/plan').then(setBrief, () => setBrief(null)); }, [signedIn]);
   useEffect(() => {
     if (!menu) return;
     const close = (e: MouseEvent) => { if (!menuRef.current?.contains(e.target as Node)) setMenu(false); };
@@ -101,8 +89,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); };
   }, [menu]);
 
-  if (signedIn && !on && isClosedPage(path)) return <div className="wrap section"><p className="note">Loading…</p></div>;
-  if (!on) return <>{children}</>;
+  if (!signedIn) return <>{children}</>;
   const left = brief ? Math.max(0, brief.limits.ai_credits - brief.usage.ai_credits) : null;
   const initial = (email ?? '?').slice(0, 1).toUpperCase();
   const active = (href: string) => path === href || (href !== '/dashboard' && path.startsWith(`${href}/`));
