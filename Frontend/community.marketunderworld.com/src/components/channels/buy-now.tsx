@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { ApiError, channelMarket, type Checkout } from "@/lib/api/channel-market";
 
@@ -25,6 +26,7 @@ function loadRazorpay(): Promise<boolean> {
 }
 
 export function BuyNow({ listingId, price }: { listingId: string; price: string }) {
+  const path = usePathname();
   const [email, setEmail] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -88,7 +90,7 @@ export function BuyNow({ listingId, price }: { listingId: string; price: string 
       <button disabled={busy} className="w-full rounded-lg bg-green-500 py-3 font-bold text-black disabled:opacity-60">
         {busy ? "Opening payment…" : `Buy now for ${price}`}
       </button>
-      {signedOut && <p className="text-sm text-gray-400"><Link href="/auth/login" className="underline">Sign in</Link> to buy.</p>}
+      {signedOut && <p className="text-sm text-gray-400"><Link href={`/auth/signin?redirect=${encodeURIComponent(path)}`} className="underline">Sign in</Link> to buy.</p>}
       {error && !signedOut && <p role="alert" className="text-sm text-red-400">{error.message}</p>}
       <p className="text-xs text-gray-500">Your money is held until you confirm you have the channel.</p>
     </form>

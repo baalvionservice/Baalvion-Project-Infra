@@ -37,7 +37,7 @@ export default function OrdersPage() {
     <main className="min-h-screen bg-[#050508] px-4 py-24 text-gray-200">
       <div className="mx-auto max-w-3xl space-y-4">
         <h1 className="text-3xl font-black text-white">My channel orders</h1>
-        {signedOut && <p className={card}><Link href="/auth/login" className="underline">Sign in</Link> to see your orders.</p>}
+        {signedOut && <p className={card}><Link href="/auth/signin?redirect=/channels/orders" className="underline">Sign in</Link> to see your orders.</p>}
         {error && !signedOut && <p role="alert" className="rounded-lg border border-red-500/40 p-3 text-red-400">{error.message}</p>}
         {!orders && !error && <p className="text-gray-500">Loading…</p>}
         {orders && !orders.bought.length && !orders.sold.length && <p className="text-gray-500">No orders yet.</p>}

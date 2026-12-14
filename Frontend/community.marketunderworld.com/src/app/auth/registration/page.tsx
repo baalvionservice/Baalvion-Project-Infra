@@ -41,7 +41,9 @@ export default function Registration() {
     try {
       await register(email, password, fullName)
       toast({ title: "Access Authorized", description: "Your node is now live." })
-      router.push('/onboarding')
+      // Someone who came to sell a channel goes straight back to the seller page.
+      const redirect = new URLSearchParams(window.location.search).get('redirect')
+      router.push(redirect && redirect.startsWith('/channels/') ? redirect : '/onboarding')
     } catch (err) {
       const message = err instanceof ApiError ? err.message : "Could not create your account. Try again.";
       toast({ variant: 'destructive', title: "Registration Failed", description: message })

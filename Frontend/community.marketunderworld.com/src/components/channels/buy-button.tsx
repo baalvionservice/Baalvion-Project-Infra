@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { ApiError, channelMarket } from "@/lib/api/channel-market";
 
 export function BuyButton({ listingId }: { listingId: string }) {
+  const path = usePathname();
   const [message, setMessage] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<Error | null>(null);
@@ -35,7 +37,7 @@ export function BuyButton({ listingId }: { listingId: string }) {
       <button onClick={send} disabled={state === "sending"} className="w-full rounded-lg bg-green-500 py-3 font-bold text-black disabled:opacity-60">
         {state === "sending" ? "Sending…" : "Request to buy"}
       </button>
-      {signedOut && <p className="text-sm text-gray-400"><Link href="/auth/login" className="underline">Sign in</Link> to send a request.</p>}
+      {signedOut && <p className="text-sm text-gray-400"><Link href={`/auth/signin?redirect=${encodeURIComponent(path)}`} className="underline">Sign in</Link> to send a request.</p>}
       {error && !signedOut && <p role="alert" className="text-sm text-red-400">{error.message}</p>}
       <p className="text-xs text-gray-500">A request takes no payment. Never pay a seller directly.</p>
     </div>

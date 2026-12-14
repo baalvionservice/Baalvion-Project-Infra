@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, CATEGORIES, channelMarket, money, platformName, proofUrl, type BuyRequest, type KycState, type Listing, type Seller } from "@/lib/api/channel-market";
+import { prepareImage } from "@/lib/api/media";
 
 const input = "mt-1 w-full rounded-lg border border-white/10 bg-black p-2.5 text-white";
 const card = "rounded-xl border border-white/10 bg-white/[0.03] p-5";
@@ -72,14 +73,8 @@ export default function SellPage() {
     input.value = "";
     await run(async () => {
       for (const file of files) {
-        if (file.size > 2_000_000) throw new Error(`${file.name} is larger than 2 MB`);
-        const image = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
-          reader.readAsDataURL(file);
-        });
-        await channelMarket.addProof(listingId, image);
+        // Shrinks big phone screenshots before sending them.
+        await channelMarket.addProof(listingId, await prepareImage(file));
       }
     });
   };
@@ -90,7 +85,22 @@ export default function SellPage() {
     <main className="min-h-screen bg-[#050508] px-4 py-24 text-gray-200">
       <div className="mx-auto max-w-3xl space-y-6">
         <h1 className="text-3xl font-black text-white">Sell your channel</h1>
-        {signedOut && <p className={card}><Link href="/auth/login" className="underline">Sign in</Link> to open your seller panel.</p>}
+        {signedOut && (
+          <div className={card}>
+            <h2 className="font-bold text-white">Sell your YouTube channel or social account in 4 steps</h2>
+            <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-gray-300">
+              <li>Create a free account, or sign in.</li>
+              <li>Fill in your store name and country, then tap Apply to sell.</li>
+              <li>After Hell Road approves you, add your channel and its price.</li>
+              <li>Upload screenshots of your dashboard. We check them and publish your listing.</li>
+            </ol>
+            <p className="mt-3 text-sm text-gray-400">YouTube is open to every approved seller. For Instagram, Facebook or TikTok, ask from your seller panel.</p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link href="/auth/registration?redirect=/channels/sell" className={primary}>Create account</Link>
+              <Link href="/auth/signin?redirect=/channels/sell" className="rounded-lg border border-white/20 px-4 py-2 text-sm font-semibold">Sign in</Link>
+            </div>
+          </div>
+        )}
         {error && !signedOut && <p role="alert" className="rounded-lg border border-red-500/40 p-3 text-red-400">{error.message}</p>}
         {!kyc && !error && <p className="text-gray-500">Loading…</p>}
 
@@ -198,7 +208,7 @@ export default function SellPage() {
                     </div>
                   ))}
                 </div>
-                <label className="block">Add screenshots (JPEG, PNG or WebP, up to 2 MB each, 8 in total)
+                <label className="block">Add screenshots (JPEG, PNG or WebP, 8 in total)
                   <input type="file" accept="image/png,image/jpeg,image/webp" multiple disabled={busy} className={input}
                     onChange={(e) => upload(l.id, e.currentTarget)} />
                 </label>

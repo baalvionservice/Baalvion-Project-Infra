@@ -73,6 +73,7 @@ export async function pathAfterLogin(redirect: string | null, isAdmin: boolean):
   resetSetup()
   try {
     const s = await loadSetup()
+    if (safe?.startsWith("/channels/")) return safe // sellers and buyers go straight to the marketplace page
     if (!s.profileReady) return `/onboarding${safe ? `?next=${encodeURIComponent(safe)}` : ""}`
     if (safe) return safe
     const first = s.interests.find((i) => DESTINATIONS[i])
