@@ -12,4 +12,13 @@ function evaluate({ now = Date.now(), deadlineAt, rowState, kycStatus, exempt })
     return { state: 'open', daysLeft: Math.max(1, Math.ceil(left / DAY)) };
 }
 
-module.exports = { evaluate, DAY };
+// What to change on a member's clock when the period is now longer than the one they started with. A clock the
+// team reopened is left alone.
+function extension({ started_at: started, deadline_at: deadline, renewals }, graceDays, now = Date.now()) {
+    if (renewals || !started) return null;
+    const due = new Date(started).getTime() + graceDays * DAY;
+    if (due <= new Date(deadline).getTime() || due <= now) return null;
+    return { deadline_at: new Date(due), state: 'open', blocked_at: null };
+}
+
+module.exports = { evaluate, extension, DAY };

@@ -210,10 +210,8 @@ function Wizard() {
             <ol className="mt-4 space-y-3 text-sm text-gray-200 list-decimal pl-5">
               <li>Open <b>community.marketunderworld.com</b> in your browser.</li>
               <li>Tap <b>Sign in</b>. On a phone it is in the top bar or the menu.</li>
-              <li>Enter the access code if it asks. Your access code is <b className="font-mono tracking-widest text-red-300">UNDERGROUND</b> (capital letters do not matter). Your device remembers it for 30 days, a new device or browser asks again.</li>
               <li>Type your email and password, then tap Sign in. If you forgot your password, tap <b>Forgot password</b> and we email you a link.</li>
             </ol>
-            <p className="text-xs text-gray-500 mt-3">Keep the code private. It is for members only.</p>
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
             <button onClick={() => setStep(1)} className="border border-white/20 px-5 py-2.5 rounded-lg">Back</button>
