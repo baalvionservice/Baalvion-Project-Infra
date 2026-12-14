@@ -23,7 +23,7 @@ export default async function Pricing() {
             <h2 style={{ marginTop: 0 }}>{p.name}</h2>
             <div className="figure">{price(p.price_minor, p.currency)}</div>
             <p className="muted">{count(p.credits)} credits, {count(Math.floor(p.credits / Math.max(1, data.credits_per_version)))} video versions. One-time payment.</p>
-            <Link className="btn primary" href="/brand">Get started</Link>
+            <a className="btn primary" href="/brand">Get started</a>
           </article>
         ))}
       </div>

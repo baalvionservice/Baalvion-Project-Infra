@@ -9,7 +9,7 @@ export default function ForBrands() {
     <Page trail={[['For brands', '/for-brands']]}>
       <h1>Put your video in front of new audiences</h1>
       <p className="lead">You set the brief and the budget. We review it, open it to eligible creators, check what they post and report the views we can verify.</p>
-      <div className="row"><Link className="btn primary" href="/brand">Start a campaign</Link><Link className="btn" href="/contact">Ask for a pilot</Link></div>
+      <div className="row"><a className="btn primary" href="/brand">Start a campaign</a><Link className="btn" href="/contact">Ask for a pilot</Link></div>
       <h2>What you get</h2>
       <div className="grid">
         <div className="card"><h3>A fixed budget</h3><p>You approve the price before paying. Creator rewards stop at the pool you funded.</p></div>

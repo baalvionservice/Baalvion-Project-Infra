@@ -131,6 +131,7 @@ export const POLICIES: Record<string, { title: string; summary: string; contents
     ['Only what sign-in needs', [
       '- baalvion_refresh: keeps you signed in. It lasts up to 7 days and page scripts cannot read it.',
       '- baalvion-csrf: protects your sign-in from requests made by other sites. It lasts up to 1 day.',
+      'Both work on controlthemarket.com and on its creators, brands and admin addresses, so you sign in once.',
       'If you open a team invitation before signing in, your browser also remembers the invitation until you join or dismiss it.',
     ]],
     ['No tracking', ['This site loads no analytics or advertising cookies. If that changes, we will ask for your consent first. Removing the two cookies signs you out.']],
