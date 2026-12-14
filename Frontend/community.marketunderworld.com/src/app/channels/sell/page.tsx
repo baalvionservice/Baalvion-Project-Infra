@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ApiError, CATEGORIES, channelMarket, money, platformName, proofUrl, type BuyRequest, type Listing, type Seller } from "@/lib/api/channel-market";
+import { ApiError, CATEGORIES, channelMarket, money, platformName, proofUrl, type BuyRequest, type KycState, type Listing, type Seller } from "@/lib/api/channel-market";
 
 const input = "mt-1 w-full rounded-lg border border-white/10 bg-black p-2.5 text-white";
 const card = "rounded-xl border border-white/10 bg-white/[0.03] p-5";
@@ -24,7 +24,7 @@ const FIELDS: Field[] = [
 ];
 
 export default function SellPage() {
-  const [kyc, setKyc] = useState<{ approved: boolean; status: string } | null>(null);
+  const [kyc, setKyc] = useState<KycState | null>(null);
   const [seller, setSeller] = useState<Seller | null>(null);
   const [listings, setListings] = useState<Listing[]>([]);
   const [requests, setRequests] = useState<BuyRequest[]>([]);
@@ -94,18 +94,20 @@ export default function SellPage() {
         {error && !signedOut && <p role="alert" className="rounded-lg border border-red-500/40 p-3 text-red-400">{error.message}</p>}
         {!kyc && !error && <p className="text-gray-500">Loading…</p>}
 
-        {kyc && !kyc.approved && (
+        {kyc && !kyc.approved && (kyc.required || kyc.requiredFrom) && (
           <div className={card}>
-            <h2 className="font-bold text-white">Step 1: verify your identity</h2>
+            <h2 className="font-bold text-white">
+              {kyc.required ? "Verify your identity to sell" : `Please verify your identity by ${new Date(kyc.requiredFrom as string).toLocaleDateString("en-IN", { dateStyle: "long" })}`}
+            </h2>
             <p className="mt-1 text-sm text-gray-400">
-              {kyc.status === "submitted" ? "Your documents are being reviewed." : "Sellers must complete KYC before applying."}{" "}
+              {kyc.status === "submitted" ? "Your documents are being reviewed." : "Sellers need KYC (identity verification)."}{" "}
               Use your PAN card, passport or driving licence. Please do not upload your Aadhaar card.
             </p>
             <Link href="/kyc" className={`${primary} mt-3 inline-block`}>Open KYC</Link>
           </div>
         )}
 
-        {kyc?.approved && (
+        {kyc && (kyc.approved || !kyc.required) && (
           <form onSubmit={saveProfile} className={`${card} space-y-3`} key={seller?.status ?? "new"}>
             <h2 className="font-bold text-white">Your store {seller && <span className="text-xs uppercase text-gray-400">· {seller.status}</span>}</h2>
             {seller?.reviewNote && <p className="text-sm text-yellow-300">{seller.reviewNote}</p>}

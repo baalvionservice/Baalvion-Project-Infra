@@ -11,7 +11,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
       <h2 className="mt-2 text-lg font-bold text-white">{listing.title}</h2>
       <p className="mt-1 text-sm text-gray-400">{count(listing.subscribers)} {audienceWord(listing.platform)} · {count(listing.views90d)} views in 3 months</p>
       <p className="mt-3 text-xl font-black text-green-400">{money(listing.price, listing.currency)}</p>
-      {listing.seller && <p className="mt-2 text-xs text-gray-500">Verified seller: {listing.seller.displayName}</p>}
+      {listing.seller && <p className="mt-2 text-xs text-gray-500">Seller: {listing.seller.displayName}</p>}
     </Link>
   );
 }

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Creator channels and pages for sale | Hell Road",
-  description: "Browse YouTube, Instagram, Facebook and TikTok accounts listed by identity-verified creators, with niche, audience and 3 months of figures.",
+  description: "Browse YouTube, Instagram, Facebook and TikTok accounts listed by approved creators, with niche, audience and 3 months of figures.",
   alternates: { canonical: "https://community.marketunderworld.com/channels" },
 };
 
@@ -27,7 +27,7 @@ export default async function ChannelsPage({ searchParams }: Props) {
       <div className="mx-auto max-w-5xl">
         <h1 className="text-3xl font-black text-white">Creator channels for sale</h1>
         <p className="mt-2 max-w-2xl text-gray-400">
-          Every seller has passed identity verification and every listing is reviewed by Hell Road before it appears here.
+          Every seller and every listing is reviewed by Hell Road before it appears here.
         </p>
         <Link href="/channels/sell" className="mt-4 inline-block rounded-lg bg-green-500 px-4 py-2 font-bold text-black">Sell your channel</Link>
         <Link href="/channels/terms" className="ml-4 text-sm underline">Seller and buyer terms</Link>

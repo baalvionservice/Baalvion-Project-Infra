@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { seller } = await load(handle);
   return {
     title: `${seller.displayName}: channels for sale | Hell Road`,
-    description: `Channels listed by ${seller.displayName}, an identity-verified seller on Hell Road.`,
+    description: `Channels listed by ${seller.displayName}, an approved seller on Hell Road.`,
     alternates: { canonical: `https://community.marketunderworld.com/channels/${seller.handle}` },
   };
 }
@@ -34,7 +34,7 @@ export default async function StorePage({ params }: Props) {
         <Link href="/channels" className="text-sm text-gray-500">← All channels</Link>
         <h1 className="mt-3 text-3xl font-black text-white">{seller.displayName}</h1>
         <p className="mt-2 text-sm text-green-400">
-          ✔ Verified seller · {seller.country}
+          {seller.identityVerified ? "✔ ID verified seller" : "Approved seller · identity not verified"} · {seller.country}
           {seller.certificateNo && (
             <> · <Link className="underline" href={`/channels/certificate/${seller.certificateNo}`}>Certificate {seller.certificateNo}</Link></>
           )}

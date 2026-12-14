@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const { Op } = require('sequelize');
 const db = require('../models');
 const kyc = require('./kycService');
+const kycRule = require('./channelKycRule');
 const { AppError } = require('../utils/errors');
 const { platformOf, MAX_PROOF_BYTES } = require('../validators/channelMarket');
 const { parseImage } = require('./channelProofImage');
@@ -46,13 +47,20 @@ const listingColumns = (d) => ({
     price: d.price, currency: d.currency,
 });
 
-const sellerInclude = () => ({ model: db.ChannelSeller, as: 'seller', where: { status: 'verified' }, required: true });
+// Once KYC is required, sellers without it drop out of public view.
+async function publicSellerWhere() {
+    if (!kycRule.required()) return { status: 'verified' };
+    const rows = await db.KycVerification.findAll({ where: { status: 'approved', expires_at: { [Op.gt]: new Date() } }, attributes: ['user_id'] });
+    return { status: 'verified', user_id: { [Op.in]: rows.map((r) => r.user_id) } };
+}
+const sellerInclude = async () => ({ model: db.ChannelSeller, as: 'seller', where: await publicSellerWhere(), required: true });
 
 // Ids only: the image bytes are read one at a time.
 const proofIds = () => ({ model: db.ChannelProof, as: 'proofs', attributes: ['id'] });
 const PROOFS_PER_LISTING = 8;
 
 async function requireKyc(userId) {
+    if (!kycRule.required()) return;
     const { approved } = await kyc.statusForUser(userId);
     if (!approved) throw new AppError('KYC_REQUIRED', 'Complete identity verification (KYC) first', 403);
 }
@@ -81,33 +89,36 @@ async function listPublic({ niche, category, minSubscribers, limit, offset }) {
     if (Number(minSubscribers) > 0) where.subscribers = { [Op.gte]: Math.floor(Number(minSubscribers)) };
     if (niche) where.niche = { [Op.iLike]: String(niche).slice(0, 60).replace(/[\\%_]/g, (m) => `\\${m}`) };
     const { rows, count } = await db.ChannelListing.findAndCountAll({
-        where, include: [sellerInclude()], order: [['created_at', 'DESC']], ...pageOf({ limit, offset }),
+        where, include: [await sellerInclude()], order: [['created_at', 'DESC']], ...pageOf({ limit, offset }),
     });
     return { items: rows.map((r) => toListing(r)), total: count };
 }
 
 async function getPublicListing(id) {
-    const row = await db.ChannelListing.findOne({ where: { id, status: 'approved' }, include: [sellerInclude()] });
+    const row = await db.ChannelListing.findOne({ where: { id, status: 'approved' }, include: [await sellerInclude()] });
     if (!row) throw new AppError('NOT_FOUND', 'Listing not found', 404);
     return { ...toListing(row), buyNow: canBuyNow(row, row.seller) };
 }
 
 async function getStore(handle) {
-    const seller = await db.ChannelSeller.findOne({ where: { handle: String(handle).toLowerCase(), status: 'verified' } });
+    const seller = await db.ChannelSeller.findOne({ where: { ...await publicSellerWhere(), handle: String(handle).toLowerCase() } });
     if (!seller) throw new AppError('NOT_FOUND', 'Store not found', 404);
     const rows = await db.ChannelListing.findAll({
         where: { seller_id: seller.id, status: { [Op.in]: ['approved', 'sold'] } }, order: [['created_at', 'DESC']],
     });
-    return { seller: toSeller(seller), listings: rows.map((r) => toListing(r)) };
+    const { approved } = await kyc.statusForUser(seller.user_id);
+    return { seller: { ...toSeller(seller), identityVerified: approved }, listings: rows.map((r) => toListing(r)) };
 }
 
-// A certificate is valid only while the seller is verified and their KYC has not lapsed.
+// A certificate is valid while the seller is approved (and, once KYC is required, has it). It says
+// identity was verified only when it actually was.
 async function getCertificate(certificateNo) {
     const seller = await db.ChannelSeller.findOne({ where: { certificate_no: String(certificateNo).toUpperCase() } });
     if (!seller) throw new AppError('NOT_FOUND', 'No certificate with this number', 404);
     const { approved } = await kyc.statusForUser(seller.user_id);
     return {
-        certificateNo: seller.certificate_no, valid: approved && seller.status === 'verified',
+        certificateNo: seller.certificate_no, identityVerified: approved,
+        valid: seller.status === 'verified' && (approved || !kycRule.required()),
         displayName: seller.display_name, handle: seller.handle, country: seller.country, issuedAt: seller.reviewed_at,
     };
 }
@@ -116,7 +127,7 @@ async function getCertificate(certificateNo) {
 async function getMine(userId) {
     const seller = await db.ChannelSeller.findOne({ where: { user_id: userId } });
     const { approved, status } = await kyc.statusForUser(userId);
-    return { kyc: { approved, status }, seller: seller ? toSeller(seller, { own: true }) : null };
+    return { kyc: { approved, status, required: kycRule.required(), requiredFrom: kycRule.requiredFrom() }, seller: seller ? toSeller(seller, { own: true }) : null };
 }
 
 // Any change goes back to review: the badge vouches for the name and handle that were checked.
@@ -262,7 +273,7 @@ async function myProof(userId, listingId, proofId) {
 
 // ── Buyer ────────────────────────────────────────────────────────────────────
 async function requestToBuy(userId, listingId, { message }) {
-    const listing = await db.ChannelListing.findOne({ where: { id: listingId, status: 'approved' }, include: [sellerInclude()] });
+    const listing = await db.ChannelListing.findOne({ where: { id: listingId, status: 'approved' }, include: [await sellerInclude()] });
     if (!listing) throw new AppError('NOT_FOUND', 'Listing not found', 404);
     if (listing.seller.user_id === userId) throw new AppError('CONFLICT', 'This is your own listing', 409);
     if (await db.ChannelBuyRequest.findOne({ where: { listing_id: listingId, buyer_id: userId } })) {
