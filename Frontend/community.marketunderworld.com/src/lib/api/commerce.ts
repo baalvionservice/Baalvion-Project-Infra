@@ -99,7 +99,8 @@ export async function getStorefrontProducts(
       `/storefront/${MARKET_UNDERWORLD_STORE_ID}/products`,
       params
     );
-    return res.data.items;
+    // A product with no price is not on sale, so it is never shown.
+    return res.data.items.filter((p) => Number(p.price) > 0);
   } catch {
     return [];
   }

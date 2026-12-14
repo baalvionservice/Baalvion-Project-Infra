@@ -98,7 +98,7 @@ export const Navbar = ({ isMarketplace: _isMarketplace }: { isMarketplace?: bool
                 onClick={(e) => handleScaryClick(e, item.path)}
                 className={cn(
                   "relative px-1.5 min-[1720px]:px-3 py-2 text-[11px] font-bold uppercase tracking-normal min-[1720px]:tracking-widest transition-colors min-h-[44px] flex items-center rounded-md hover:bg-white/5 cursor-pointer whitespace-nowrap",
-                  pathname === item.path ? "text-brand-green bg-brand-green/5" : "text-text-muted hover:text-white"
+                  pathname === item.path ? "text-red-500 bg-red-500/5" : "text-text-muted hover:text-white"
                 )}
               >
                 {item.name}
@@ -237,7 +237,7 @@ export const Navbar = ({ isMarketplace: _isMarketplace }: { isMarketplace?: bool
                       className={cn(
                         "flex items-center justify-between px-4 py-3.5 rounded-xl font-bold uppercase tracking-wider text-sm transition-colors group",
                         pathname === item.path
-                          ? "text-brand-green bg-brand-green/10 border border-brand-green/20"
+                          ? "text-red-500 bg-red-500/10 border border-red-500/20"
                           : "text-white/70 hover:text-white hover:bg-white/5 border border-transparent"
                       )}
                     >
@@ -252,7 +252,7 @@ export const Navbar = ({ isMarketplace: _isMarketplace }: { isMarketplace?: bool
                       className={cn(
                         "flex items-center justify-between px-4 py-3.5 rounded-xl font-bold uppercase tracking-wider text-sm transition-colors group border",
                         pathname === '/dashboard'
-                          ? "text-brand-green bg-brand-green/10 border-brand-green/20"
+                          ? "text-red-500 bg-red-500/10 border-red-500/20"
                           : "text-white/70 hover:text-white hover:bg-white/5 border-transparent"
                       )}
                     >
@@ -305,7 +305,7 @@ export const Navbar = ({ isMarketplace: _isMarketplace }: { isMarketplace?: bool
               <div className="px-4 py-5 border-t border-[#252A33] space-y-3">
                 {identity && (
                   <div className="flex items-center gap-3 px-4 py-3 bg-white/3 rounded-xl border border-white/8">
-                    <Globe className="w-4 h-4 text-brand-green flex-shrink-0" />
+                    <Globe className="w-4 h-4 text-red-500 flex-shrink-0" />
                     <div>
                       <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Your Region</div>
                       <div className="text-sm font-bold text-white">{identity.region || 'Global Hub'}</div>
@@ -317,7 +317,7 @@ export const Navbar = ({ isMarketplace: _isMarketplace }: { isMarketplace?: bool
                     onClick={() => { setIsMobileOpen(false); logout(); }}
                     className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm font-bold uppercase tracking-widest text-white hover:bg-white/10 transition-all flex items-center gap-2 justify-center"
                   >
-                    <span className="w-2 h-2 rounded-full bg-brand-green" />
+                    <span className="w-2 h-2 rounded-full bg-red-500" />
                     Sign Out
                   </button>
                 ) : (

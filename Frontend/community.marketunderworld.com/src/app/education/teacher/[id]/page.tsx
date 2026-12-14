@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const t = await getTeacher(id)
   if (!t) return { title: "Teacher not found" }
-  return { title: `${t.name} — ${t.subject} | Market Underworld`, description: t.bio }
+  return { title: `${t.name} — ${t.subject}`, description: t.bio }
 }
 
 export default async function TeacherPage({ params }: Props) {

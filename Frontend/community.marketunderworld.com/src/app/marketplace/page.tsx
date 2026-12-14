@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, ShieldCheck, Zap, Globe2, Tag, BookOpen, Key, Terminal, UserSquare, RefreshCw, ShoppingCart, CheckCircle2 } from "lucide-react";
+import { Search, ShieldCheck, Globe2, Tag, BookOpen, Key, Terminal, UserSquare, RefreshCw, ShoppingCart, CheckCircle2 } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { GiftCardTile } from "@/components/giftcards/giftcard-tile";
@@ -110,11 +110,8 @@ export default function MarketplacePage() {
             items={[{ label: "Marketplace" }]} 
             className="mb-8"
           />
-          <div className="inline-flex items-center gap-2 text-[11px] font-bold text-fuchsia-400 uppercase tracking-[0.3em] border border-fuchsia-500/20 rounded-full px-4 py-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-fuchsia-400 animate-pulse" /> Virtual Marketplace
-          </div>
-          <h1 className="text-5xl md:text-7xl font-black tracking-tight leading-[1.1]">
-            The Underground <span className="text-fuchsia-400">Storefront.</span>
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
+            Marketplace
           </h1>
           <p className="text-xl text-gray-400 max-w-2xl font-medium">
             Products from verified sellers, plus gift cards for 7 countries. Listings appear here as soon as they are approved.
@@ -122,7 +119,6 @@ export default function MarketplacePage() {
 
           <div className="flex flex-wrap gap-4 pt-2">
             {[
-              { icon: Zap, label: "Instant delivery" },
               { icon: ShieldCheck, label: "Crypto checkout" },
               { icon: Tag, label: "Promo Codes Accepted" },
             ].map((b) => (

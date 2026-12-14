@@ -47,9 +47,9 @@ type Invite = { title: string; text: string; cta: string; href: string; external
 const INVITES: Invite[] = [
   {
     title: 'Club and event ticket sellers',
-    text: 'Selling tickets in Dubai, India, pool parties, rooftop nights and more? List your events here and reach buyers who are already looking.',
-    cta: 'Start selling tickets',
-    href: '/seller/onboarding',
+    text: 'Pool parties, rooftop nights and club events in India, Dubai and beyond. List your event and sell to members.',
+    cta: 'Post your event',
+    href: '/clubs/events/submit',
   },
   {
     title: 'Marketplace sellers',
@@ -64,14 +64,14 @@ const INVITES: Invite[] = [
     href: '/clubs/elite-host',
   },
   {
-    title: 'Women: free to join',
+    title: 'Private profiles',
     text: 'Joining is free. You get a private profile under a display name of your choice, so you decide how much of yourself is shown. Go to the nights you like, skip the ones you do not.',
     cta: 'Create a free profile',
     href: '/auth/registration',
   },
   {
-    title: 'Red teams and bug hunters',
-    text: 'Security researchers who test things properly. Find a flaw in our platform and tell us first. Bring your methods and trade notes with others who do the same.',
+    title: 'Security researchers',
+    text: 'Security researchers who test things properly. Find a flaw in our platform and tell us first.',
     cta: 'Report or join on Discord',
     href: COMMUNITY_LINKS.find((l) => l.id === 'discord')!.href,
     external: true,
@@ -84,8 +84,8 @@ export function InviteSection() {
     <section className="py-16 sm:py-20 px-4 sm:px-6" style={{ background: '#0a0a0a' }}>
       <div className="max-w-[1100px] mx-auto">
         <div className="text-center mb-10">
-          <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#cc2200] mb-3">By invitation, open to those who qualify</p>
-          <h2 className="text-3xl sm:text-4xl font-black text-white">Who we want in the room.</h2>
+          <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#cc2200] mb-3">Take part</p>
+          <h2 className="text-3xl sm:text-4xl font-black text-white">Find your place</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {INVITES.map((i) => (

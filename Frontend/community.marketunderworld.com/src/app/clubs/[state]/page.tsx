@@ -7,7 +7,7 @@ import { INDIAN_NIGHTLIFE_STATES } from "@/data/clubs-data";
 const toSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, "");
 
 export const metadata: Metadata = {
-  title: "Premium Nightclubs | Market Underworld",
+  title: "Premium Nightclubs",
   description: "Get on the free guest list for top nightclubs. Book VIP bottle service, check lineups, dress codes & prices.",
 };
 

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { getStorefrontDepartments, getStorefrontCategories } from "@/lib/api/commerce";
 
 const defaultMetadata: Metadata = {
-  title: "Shop | Market Underworld",
+  title: "Shop",
   description: "Browse verified sellers and real inventory on Market Underworld.",
   alternates: { canonical: "/shop" },
 };

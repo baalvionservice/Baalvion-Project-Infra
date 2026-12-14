@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
 
-export const metadata: Metadata = { title: 'Platform stats | Market Underworld' };
+export const metadata: Metadata = { title: 'Platform stats' };
 
 interface Stats { clubs: number; cities: number; openListings: number; upcomingEvents: number }
 

@@ -16,11 +16,9 @@ export default function LiveSessionsPage() {
       
       <main className="container max-w-7xl mx-auto px-6 pt-44 pb-32">
         <header className="mb-20 space-y-6">
-          <Badge variant="live" className="px-4 py-1">REAL-TIME BROADCASTS</Badge>
-          <h1 className="text-5xl md:text-7xl font-bold tracking-tight uppercase italic font-display">
-            Operational <span className="text-semantic-error">Streams.</span>
-          </h1>
-          <p className="text-text-secondary text-xl max-w-2xl font-mono uppercase text-sm tracking-widest">
+          <Badge variant="live" className="px-4 py-1">Live</Badge>
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight">Live sessions</h1>
+          <p className="text-text-secondary max-w-2xl">
             Live sessions appear here while they are running.
           </p>
         </header>
@@ -53,16 +51,16 @@ export default function LiveSessionsPage() {
                   <h3 className="text-xl font-bold text-white group-hover:text-brand-green transition-colors leading-tight italic">
                     {session.title}
                   </h3>
-                  <p className="text-[10px] font-bold text-text-muted uppercase tracking-[0.2em] mt-2">Operator: {session.teacherName}</p>
+                  <p className="text-[10px] font-bold text-text-muted uppercase tracking-[0.2em] mt-2">Host: {session.teacherName}</p>
                 </div>
                 
                 <div className="p-4 bg-brand-void rounded border border-brand-border flex items-center justify-between">
-                  <div className="text-[9px] font-bold text-text-muted uppercase">Intelligence Segment:</div>
+                  <div className="text-[9px] font-bold text-text-muted uppercase">Topic:</div>
                   <div className="text-[9px] font-bold text-brand-green uppercase font-mono">{session.product}</div>
                 </div>
 
                 <AppButton className="w-full font-mono text-[10px] uppercase h-10 tracking-[0.2em]">
-                  Join Command Channel <ArrowRight className="ml-2 w-3 h-3" />
+                  Join session <ArrowRight className="ml-2 w-3 h-3" />
                 </AppButton>
               </div>
             </ListingCard>
@@ -71,8 +69,8 @@ export default function LiveSessionsPage() {
 
         {LIVE_ACTIVITY_MOCK.activeSessions.length === 0 && (
           <ListingCard className="p-12 bg-brand-void border-brand-border flex flex-col items-center text-center space-y-4">
-            <h3 className="text-xl font-bold uppercase italic">No live sessions right now</h3>
-            <p className="text-text-muted font-mono text-[10px] uppercase tracking-widest">Nothing is streaming. Scheduled sessions will be listed here.</p>
+            <h3 className="text-xl font-bold">No live sessions right now</h3>
+            <p className="text-text-muted text-sm">Nothing is streaming. Scheduled sessions will be listed here.</p>
           </ListingCard>
         )}
       </main>
