@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T21:05:36.107Z",
+  "generatedAt": "2026-12-14T15:39:51.018Z",
   "services": [
     "about-service",
     "account-service",
@@ -19,6 +19,7 @@
     "cms-service",
     "commerce-service",
     "community-service",
+    "controlthemarket-service",
     "credit-service",
     "crm-service",
     "ctm-service",
@@ -123,6 +124,9 @@
       "auth-service"
     ],
     "community-service": [
+      "auth-service"
+    ],
+    "controlthemarket-service": [
       "auth-service"
     ],
     "credit-service": [
@@ -500,6 +504,18 @@
       "datastores": [
         "postgres",
         "redis"
+      ]
+    },
+    "controlthemarket-service": {
+      "deployment": "consolidated-box",
+      "port": 3120,
+      "healthPath": "/health",
+      "container": "app-controlthemarket",
+      "tier": "tier-3",
+      "domain": "ecosystem",
+      "lifecycle": "experimental",
+      "datastores": [
+        "postgres"
       ]
     },
     "credit-service": {
