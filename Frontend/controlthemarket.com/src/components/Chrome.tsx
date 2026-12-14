@@ -45,7 +45,7 @@ export function Footer() {
         {FOOTER.map(([title, links]) => (
           <nav key={title} aria-label={title}>
             <p className="head">{title}</p>
-            {links.map(([href, label]) => <div key={href}><Link href={href}>{label}</Link></div>)}
+            {links.map(([href, label]) => <div key={href}>{/^\/(creator|brand)$/.test(href) ? <a href={href}>{label}</a> : <Link href={href}>{label}</Link>}</div>)}
           </nav>
         ))}
       </div>

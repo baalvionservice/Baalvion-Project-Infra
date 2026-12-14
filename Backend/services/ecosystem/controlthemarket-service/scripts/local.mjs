@@ -18,6 +18,8 @@ const local = path.join(service, '.local');
 const CONTAINER = 'ctm-local-pg';
 const PG_PORT = 55433;
 const DB = 'ctm_local';
+// The address of the local website. Set CTM_LOCAL_SITE=http://ctm.localhost:3130 to try the portal subdomains.
+const SITE = process.env.CTM_LOCAL_SITE || 'http://localhost:3130';
 
 const docker = (args, options = {}) => spawnSync('docker', args, { encoding: 'utf8', ...options });
 const psql = (sql, db = DB) => {
@@ -107,10 +109,10 @@ start('auth', auth, ['index.js'], {
   // do email links come here. The others point nowhere, so a wrong link shows up.
   FRONTEND_URL: 'http://localhost:9',
   AUTH_PORTAL_URL: 'http://localhost:9',
-  FRONTEND_URL_CTM: 'http://localhost:3130',
-  BRAND_HOST_OVERRIDES: 'localhost:3130=ctm',
+  FRONTEND_URL_CTM: SITE,
+  BRAND_HOST_OVERRIDES: `${new URL(SITE).host}=ctm`,
   RESET_PAGE_BRANDS: 'brand-connector,media-admin,ctm',
-  CORS_ORIGINS: 'http://localhost:3130',
+  CORS_ORIGINS: SITE,
   EMAIL_REQUIRE_MX: 'false',
   // No mail leaves this computer. A test can receive the sign-in emails by naming a local port.
   SMTP_HOST: process.env.CTM_LOCAL_SMTP_PORT ? '127.0.0.1' : '',
@@ -118,7 +120,7 @@ start('auth', auth, ['index.js'], {
   AWS_SES_REGION: '', SES_REGION: '',
   RATE_LIMIT_IP_MAX: '500',
 });
-start('api', service, ['index.js'], { ...base, SITE_URL: 'http://localhost:3130', PORT: '3120', JWT_PUBLIC_KEY: publicKey, CTM_PAYOUT_KEY: secrets.payout });
+start('api', service, ['index.js'], { ...base, SITE_URL: SITE, PORT: '3120', JWT_PUBLIC_KEY: publicKey, CTM_PAYOUT_KEY: secrets.payout });
 if (command !== '--no-web') {
   const next = path.join(web, 'node_modules/next/dist/bin/next');
   start('web', web, [next, 'dev', '-p', '3130'], {
