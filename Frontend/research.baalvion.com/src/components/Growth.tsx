@@ -21,9 +21,9 @@ export function ReferralClaim() {
     let code: string | null = null;
     try { code = localStorage.getItem(REF_KEY); } catch { return; }
     if (!code) return;
-    // A refused or already-used code must not be retried on every page. One refused only because the account is still waiting is kept for later.
+    // A refused or already-used code must not be retried on every page.
     const forget = () => { try { localStorage.removeItem(REF_KEY); } catch { /* ignore */ } };
-    authed('/api/account/referrals/claim', { method: 'POST', body: JSON.stringify({ code }) }).then(forget, (err) => { if ((err as { code?: string })?.code !== 'WAITLIST') forget(); });
+    authed('/api/account/referrals/claim', { method: 'POST', body: JSON.stringify({ code }) }).then(forget, forget);
   }, [status, verified]);
   return null;
 }
