@@ -29,9 +29,10 @@
  *   - 'none'   → no access.
  */
 
-const ADMIN_ROLES = Object.freeze(['admin', 'super_admin', 'owner']);
-const ALL_SCOPE_ROLES = Object.freeze(['logistics', 'bank']); // tenant-wide read
-const DASHBOARD_ROLES = Object.freeze(['admin', 'super_admin', 'owner', 'logistics', 'bank', 'buyer', 'seller']);
+const ADMIN_ROLES = Object.freeze(['super_admin', 'platform_admin']); // Baalvion staff
+// Tenant-wide read, still inside the caller's own company (tenant isolation applies).
+const ALL_SCOPE_ROLES = Object.freeze(['logistics', 'bank', 'owner', 'admin']);
+const DASHBOARD_ROLES = Object.freeze(['admin', 'super_admin', 'platform_admin', 'owner', 'logistics', 'bank', 'buyer', 'seller']);
 
 const intersects = (a, b) => a.some((x) => b.includes(x));
 
@@ -46,7 +47,6 @@ function resolve(roles = []) {
         return { allowed: true, canComment: true, scope: 'all', isAdmin: true };
     }
     if (intersects(r, ALL_SCOPE_ROLES)) {
-        // logistics + bank both get tenant-wide visibility and may comment.
         return { allowed: true, canComment: true, scope: 'all', isAdmin: false };
     }
 

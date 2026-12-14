@@ -3,10 +3,11 @@ const { Op } = require('sequelize');
 const db = require('../models');
 const { sendSuccess, sendPaginated } = require('../utils/response');
 const { AppError } = require('../utils/errors');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
+const { visibleWhere, findVisible } = require('../utils/partyAccess');
 
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || [];
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 
 function callerTenantId(req) {
@@ -24,16 +25,23 @@ async function fetchDisputeOwned(id, req, next) {
     return dispute;
 }
 
+// Both companies in a dispute may read it and add evidence; only its creator may change or close it.
+const PARTIES = ['claimant_org_id', 'respondent_org_id'];
+
+async function fetchDisputeVisible(id, req, next) {
+    if (isAdmin(req)) return fetchDisputeOwned(id, req, next);
+    const dispute = await findVisible(db.Dispute, id, req.auth, PARTIES);
+    if (!dispute) next(new AppError('NOT_FOUND', 'Dispute not found', 404));
+    return dispute;
+}
+
 const listDisputes = async (req, res, next) => {
     try {
         const { status, order_id, page = 1, limit = 20 } = req.query;
         const where = {};
         if (status) where.status = status;
         if (order_id) where.order_id = order_id;
-        if (!isAdmin(req)) {
-            const tenantId = callerTenantId(req);
-            if (tenantId) where.tenant_id = tenantId;
-        }
+        if (!isAdmin(req)) Object.assign(where, await visibleWhere(req.auth, PARTIES));
         const offset = (Number(page) - 1) * Number(limit);
         const { count, rows } = await db.Dispute.findAndCountAll({
             where, limit: Number(limit), offset, order: [['created_at', 'DESC']],
@@ -46,7 +54,7 @@ const listDisputes = async (req, res, next) => {
 
 const getDispute = async (req, res, next) => {
     try {
-        const dispute = await fetchDisputeOwned(req.params.id, req, next);
+        const dispute = await fetchDisputeVisible(req.params.id, req, next);
         if (!dispute) return undefined;
         return sendSuccess(req, res, dispute);
     } catch (err) {
@@ -79,9 +87,10 @@ const updateDispute = async (req, res, next) => {
 
 const addEvidence = async (req, res, next) => {
     try {
-        const dispute = await fetchDisputeOwned(req.params.id, req, next);
+        const dispute = await fetchDisputeVisible(req.params.id, req, next);
         if (!dispute) return undefined;
-        const item = { ...req.body, submitted_at: req.body.submitted_at || new Date().toISOString() };
+        // Who submitted it comes from the session, so neither side can file evidence as the other.
+        const item = { ...req.body, submitted_at: new Date().toISOString(), submitted_by_org: callerTenantId(req) };
         const evidence = [...(dispute.evidence || []), item];
         await dispute.update({ evidence });
         return sendSuccess(req, res, dispute, 201);

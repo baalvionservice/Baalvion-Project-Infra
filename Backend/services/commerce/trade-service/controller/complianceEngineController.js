@@ -10,6 +10,7 @@ const compliance = require('../service/compliance');
 const norm = require('../service/compliance/normalize');
 const { sendSuccess, sendPaginated } = require('../utils/response');
 const { AppError } = require('../utils/errors');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 const { schema, dataset } = compliance;
 
@@ -25,8 +26,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 // a cross-tenant bypass: compliance officers are tenant-scoped like everyone else,
 // so a tenant's screening data + blacklist/whitelist stay isolated to that tenant.
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || [];
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 function callerTenantId(req) {
     return (req.auth && (req.auth.tenantId || req.auth.orgId)) || null;

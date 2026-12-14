@@ -11,6 +11,7 @@ const { parseListQuery } = require('../utils/pagination');
 const { createShipmentChargeSchema } = require('../validators/shipmentCharge.schema');
 const { auditLogistics } = require('../utils/logisticsAudit');
 const { emitLogisticsEvent } = require('../service/events/logisticsEvents');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 const VALID = {
     pending: ['approved', 'disputed'],
@@ -28,8 +29,7 @@ function assertTransition(charge, to) {
 }
 
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || [];
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 
 function callerTenantId(req) {

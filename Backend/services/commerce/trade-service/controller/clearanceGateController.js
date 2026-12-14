@@ -6,10 +6,10 @@
 const gateEngine = require('../service/clearance/gateEngine');
 const gate = require('../service/clearance/gate');
 const { sendSuccess } = require('../utils/response');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || [];
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 function callerTenantId(req) {
     return (req.auth && (req.auth.tenantId || req.auth.orgId)) || null;

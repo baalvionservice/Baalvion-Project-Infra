@@ -13,6 +13,7 @@ const { parseListQuery } = require('../utils/pagination');
 const { createFleetAssignmentSchema } = require('../validators/fleetAssignment.schema');
 const { auditLogistics } = require('../utils/logisticsAudit');
 const { emitLogisticsEvent } = require('../service/events/logisticsEvents');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 const VALID = {
     assigned: ['in_progress', 'cancelled'],
@@ -29,8 +30,7 @@ function assertTransition(a, to) {
 }
 
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || [];
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 
 function callerTenantId(req) {

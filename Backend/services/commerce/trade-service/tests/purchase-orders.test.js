@@ -3,8 +3,8 @@ const request = require('supertest');
 const app = require('../index');
 const { gatewayHeaders } = require('./helpers/gatewayAuth');
 
-const buyer = gatewayHeaders({ userId: 'u-buyer', orgId: 'T-JEST-PO-BUYER', roles: ['client'] });
-const seller = gatewayHeaders({ userId: 'u-seller', orgId: 'T-JEST-PO-SELLER', roles: ['client'] });
+const buyer = { ...gatewayHeaders({ userId: 'u-buyer', orgId: 'T-JEST-PO-BUYER', roles: ['client'] }), 'x-org-type': 'buyer' };
+const seller = { ...gatewayHeaders({ userId: 'u-seller', orgId: 'T-JEST-PO-SELLER', roles: ['client'] }), 'x-org-type': 'seller' };
 const other = gatewayHeaders({ userId: 'u-other', orgId: 'T-JEST-PO-OTHER', roles: ['client'] });
 const admin = gatewayHeaders({ userId: 'u-admin', orgId: 'T-JEST-PO-ADMIN', roles: ['admin'] });
 
@@ -84,8 +84,14 @@ describe('purchase orders (Phase 1 lifecycle + tenant isolation)', () => {
         expect(r.status).toBe(409);
     });
 
-    it('lets admin bypass tenant scoping', async () => {
+    it('keeps another company\'s admin out', async () => {
         const r = await request(app).get(`/v1/purchase_orders/${poId}`).set(admin);
+        expect(r.status).toBe(404);
+    });
+
+    it('lets platform staff read across companies', async () => {
+        const staff = gatewayHeaders({ userId: 'u-staff', orgId: 'T-JEST-PO-ADMIN', roles: ['super_admin'] });
+        const r = await request(app).get(`/v1/purchase_orders/${poId}`).set(staff);
         expect(r.status).toBe(200);
     });
 

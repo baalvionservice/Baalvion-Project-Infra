@@ -8,13 +8,13 @@
  */
 const { Op } = require('sequelize');
 const db = require('../models');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 function callerTenantId(req) {
     return (req.auth && (req.auth.tenantId || req.auth.orgId)) || null;
 }
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || [];
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 function tenantWhere(req) {
     if (isAdmin(req)) return {};

@@ -5,19 +5,10 @@
  * granted to members of either participant org, or to platform admins.
  */
 const { Op } = require('sequelize');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
-// Platform-admin roles get unrestricted (cross-participant) visibility — identical to the
-// tenant-isolation bypass set in tenantContext.js / collectionController.js. The gateway maps
-// canonical identity to req.auth with both a scalar `role` (highest) and a `roles[]` array;
-// check both so an 'owner'/'super_admin' caller (whose scalar role isn't literally 'admin') is
-// still treated as a platform admin.
-const ADMIN_ROLES = new Set(['admin', 'owner', 'super_admin']);
-const isAdmin = (req) => {
-    const a = req && req.auth;
-    if (!a) return false;
-    if (a.role && ADMIN_ROLES.has(a.role)) return true;
-    return Array.isArray(a.roles) && a.roles.some((r) => ADMIN_ROLES.has(r));
-};
+// Unrestricted (cross-participant) visibility, decided in one place.
+const isAdmin = (req) => hasCrossTenantAccess(req && req.auth);
 const callerOrg = (req) => (req.auth && (req.auth.orgCode || req.auth.orgId)) || null;
 
 // Sequelize WHERE limiting Deals to the caller's participant orgs.

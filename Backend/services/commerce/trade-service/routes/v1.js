@@ -1,5 +1,6 @@
 'use strict';
 const router = require('express').Router();
+const { authMiddleware } = require('../middleware/authMiddleware');
 
 router.use('/auth',          require('./authRoutes'));
 router.use('/organizations', require('./organizationRoutes'));
@@ -45,8 +46,8 @@ router.use('/order_journeys', require('./orderJourneyRoutes'));
 // Logistics — Freight Booking: carrier marketplace + quote engine + selection (typed; shadow the store).
 const freightController = require('../controller/freightController');
 router.use('/carriers', require('./carrierRoutes'));
-router.get('/shipping_quotes',      freightController.getQuotes);
-router.post('/shipping_selections', freightController.selectCarrier);
+router.get('/shipping_quotes',      authMiddleware, freightController.getQuotes);
+router.post('/shipping_selections', authMiddleware, freightController.selectCarrier);
 
 // Freight Management (Phase 3, Prompt 2): dynamic Carrier Directory, persisted Rate
 // Engine, persisted Quote Requests (with per-carrier charge breakdown + scored

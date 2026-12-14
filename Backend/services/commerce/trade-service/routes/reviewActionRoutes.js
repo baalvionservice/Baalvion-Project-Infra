@@ -2,11 +2,12 @@
 // Manual Review Console — mounted at /v1/review_actions (Phase 2, Step 15).
 // Admin/reviewer-only throughout.
 const router = require('express').Router();
-const { authMiddleware, requireRole } = require('../middleware/authMiddleware');
+const { authMiddleware } = require('../middleware/authMiddleware');
+const { requireReviewer } = require('../utils/platformAccess');
 const ctrl = require('../controller/reviewActionController');
 
 router.use(authMiddleware);
-router.use(requireRole('admin', 'operator', 'reviewer'));
+router.use(requireReviewer);
 
 router.get('/queue', ctrl.getQueue);
 router.get('/', ctrl.getHistory);
