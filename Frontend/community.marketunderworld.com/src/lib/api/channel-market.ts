@@ -84,6 +84,18 @@ export interface Certificate {
   issuedAt: string | null;
 }
 
+export interface MyRequest {
+  id: string;
+  listingId: string;
+  listingTitle: string | null;
+  price: number | null;
+  currency: string | null;
+  listingLive: boolean;
+  status: "new" | "contacted" | "closed";
+  message: string | null;
+  createdAt: string;
+}
+
 export interface YoutubeCheck {
   title: string;
   subscribers: number | null;
@@ -162,13 +174,20 @@ export const channelMarket = {
     call<Seller>("PUT", `${root}/seller/me`, data),
   myListings: () => call<Listing[]>("GET", `${root}/seller/listings`),
   createListing: (data: Record<string, unknown>) => call<Listing>("POST", `${root}/seller/listings`, data),
+  createListings: (rows: Record<string, unknown>[]) =>
+    call<{ created: number; failed: { index: number; message: string }[] }>("POST", `${root}/seller/listings/bulk`, { rows }),
+  updateListing: (id: string, data: Record<string, unknown>) => call<Listing>("PUT", `${root}/seller/listings/${id}`, data),
+  buyerRequests: () => call<MyRequest[]>("GET", `${root}/requests`),
   closeListing: (id: string, status: "withdrawn" | "sold") => call<Listing>("PATCH", `${root}/seller/listings/${id}`, { status }),
   requestPlatform: (platform: string) => call<Seller>("POST", `${root}/seller/platforms`, { platform }),
   myRequests: () => call<BuyRequest[]>("GET", `${root}/seller/requests`),
   admin: {
-    sellers: (status: string) => call<Seller[]>("GET", `${admin}/sellers?status=${status}`),
+    sellers: (status: string) => call<Seller[]>("GET", `${admin}/sellers?status=${status}&limit=100`),
     reviewSeller: (id: string, data: { status: string; note?: string }) => call<Seller>("PATCH", `${admin}/sellers/${id}`, data),
-    listings: (status: string) => call<Listing[]>("GET", `${admin}/listings?status=${status}`),
+    listings: (status: string, sellerId: string, offset: number, limit: number, ready = false) =>
+      call<{ items: Listing[]; total: number }>("GET", `${admin}/listings?${new URLSearchParams({ status, sellerId, offset: String(offset), limit: String(limit), ...(ready && { ready: "1" }) })}`),
+    approveListings: (items: { id: string; statsChecked: boolean }[]) =>
+      call<{ approved: number; failed: { id: string; message: string }[] }>("POST", `${admin}/listings/approve`, { items }),
     reviewListing: (id: string, data: { status: string; note?: string; statsChecked?: boolean }) =>
       call<Listing>("PATCH", `${admin}/listings/${id}`, data),
     platformRequests: () => call<Seller[]>("GET", `${admin}/platform-requests`),

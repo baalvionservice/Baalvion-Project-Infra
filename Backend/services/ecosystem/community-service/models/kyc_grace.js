@@ -1,7 +1,7 @@
 'use strict';
 const { DataTypes } = require('sequelize');
 
-// The 7 days a new member has to verify their identity. When it runs out without a KYC submission the account is blocked
+// The time (90 days) a new member has to verify their identity. When it runs out without a KYC submission the account is blocked
 // until the team approves a new access request.
 module.exports = (sequelize) => sequelize.define('KycGrace', {
     user_id: { type: DataTypes.STRING(64), primaryKey: true },

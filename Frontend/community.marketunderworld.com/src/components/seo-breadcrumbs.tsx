@@ -26,6 +26,7 @@ const LABELS: Record<string, string> = {
   "/people": "People",
   "/privacy": "Privacy policy",
   "/refund-policy": "Refund policy",
+  "/sell": "Sell",
   "/services": "Services",
   "/shipping-policy": "Delivery policy",
   "/shop": "Shop",

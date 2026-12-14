@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ApiError, channelMarket, money, type ChannelOrder } from "@/lib/api/channel-market";
+import { ApiError, channelMarket, money, type ChannelOrder, type MyRequest } from "@/lib/api/channel-market";
 
 const card = "rounded-xl border border-white/10 bg-white/[0.03] p-5";
 const primary = "rounded-lg bg-green-500 px-4 py-2 font-bold text-black disabled:opacity-60";
@@ -10,15 +10,21 @@ const LABELS: Record<ChannelOrder["status"], string> = {
   created: "Not paid", paid: "Paid, waiting for handover", handed_over: "Handed over, buyer checking", disputed: "Problem under review",
   releasing: "Paying the seller", completed: "Completed", refunding: "Refunding", refunded: "Refunded",
 };
+const REQUEST_STATE: Record<MyRequest["status"], string> = { new: "Sent. Hell Road will contact you by email.", contacted: "Hell Road has contacted you", closed: "Closed" };
 const date = (value: string | null) => (value ? new Date(value).toLocaleDateString("en-IN", { dateStyle: "long" }) : "");
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<{ bought: ChannelOrder[]; sold: ChannelOrder[] } | null>(null);
+  const [requests, setRequests] = useState<MyRequest[]>([]);
   const [error, setError] = useState<Error | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    try { setOrders(await channelMarket.orders()); } catch (e) { setError(e as Error); }
+    try {
+      const [o, r] = await Promise.all([channelMarket.orders(), channelMarket.buyerRequests()]);
+      setOrders(o);
+      setRequests(r);
+    } catch (e) { setError(e as Error); }
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -36,11 +42,25 @@ export default function OrdersPage() {
   return (
     <main className="min-h-screen bg-[#050508] px-4 py-24 text-gray-200">
       <div className="mx-auto max-w-3xl space-y-4">
-        <h1 className="text-3xl font-black text-white">My channel orders</h1>
+        <h1 className="text-3xl font-black text-white">My channel purchases and sales</h1>
         {signedOut && <p className={card}><Link href="/auth/signin?redirect=/channels/orders" className="underline">Sign in</Link> to see your orders.</p>}
         {error && !signedOut && <p role="alert" className="rounded-lg border border-red-500/40 p-3 text-red-400">{error.message}</p>}
         {!orders && !error && <p className="text-gray-500">Loading…</p>}
-        {orders && !orders.bought.length && !orders.sold.length && <p className="text-gray-500">No orders yet.</p>}
+        {orders && !orders.bought.length && !orders.sold.length && !requests.length && (
+          <p className="text-gray-500">Nothing here yet. <Link href="/channels" className="underline">Browse channels for sale</Link></p>
+        )}
+
+        {!!requests.length && <h2 className="font-bold text-white">My requests to buy</h2>}
+        {requests.map((r) => (
+          <div key={r.id} className={card}>
+            <b className="text-white">{r.listingTitle}</b>
+            <p className="text-sm text-gray-400">{r.price !== null && r.currency ? `${money(r.price, r.currency)} · ` : ""}{REQUEST_STATE[r.status]} · {date(r.createdAt)}</p>
+            {r.message && <p className="text-sm text-gray-500">You wrote: {r.message}</p>}
+            {r.listingLive
+              ? <Link href={`/channels/listing/${r.listingId}`} className="text-sm underline">View the channel</Link>
+              : <p className="text-sm text-gray-500">This channel is no longer listed.</p>}
+          </div>
+        ))}
 
         {!!orders?.bought.length && <h2 className="font-bold text-white">Purchases</h2>}
         {orders?.bought.map((o) => (

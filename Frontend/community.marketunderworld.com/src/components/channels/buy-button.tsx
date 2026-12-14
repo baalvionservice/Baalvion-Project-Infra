@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ApiError, channelMarket } from "@/lib/api/channel-market";
 
 export function BuyButton({ listingId }: { listingId: string }) {
@@ -11,6 +11,10 @@ export function BuyButton({ listingId }: { listingId: string }) {
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<Error | null>(null);
   const signedOut = error instanceof ApiError && error.status === 401;
+  useEffect(() => {
+    // Signed-out visitors get an error here, which only means there is nothing to show.
+    channelMarket.buyerRequests().then((all) => { if (all.some((r) => r.listingId === listingId)) setState("sent"); }).catch(() => {});
+  }, [listingId]);
 
   const send = async () => {
     setState("sending");
@@ -25,7 +29,11 @@ export function BuyButton({ listingId }: { listingId: string }) {
   };
 
   if (state === "sent") {
-    return <p role="status" className="rounded-lg border border-green-500/40 p-4 text-green-400">Request sent. Hell Road will contact you by email.</p>;
+    return (
+      <p role="status" className="rounded-lg border border-green-500/40 p-4 text-green-400">
+        Request sent. Hell Road will contact you by email. <Link href="/channels/orders" className="underline">See your requests</Link>
+      </p>
+    );
   }
   return (
     <div className="space-y-3">

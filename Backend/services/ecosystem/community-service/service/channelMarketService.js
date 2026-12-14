@@ -8,14 +8,14 @@ const db = require('../models');
 const kyc = require('./kycService');
 const kycRule = require('./channelKycRule');
 const { AppError } = require('../utils/errors');
-const { platformOf, MAX_PROOF_BYTES } = require('../validators/channelMarket');
+const { platformOf, listingSchema, priceSchema, MAX_PROOF_BYTES, REQUIRED_FIGURES } = require('../validators/channelMarket');
 const { parseImage } = require('./channelProofImage');
 const events = require('./notifyEvents');
 const youtube = require('./youtubeCheck');
 const { canBuyNow } = require('./channelOrderService');
 
 const REQUESTS_PER_DAY = 20;
-const LISTINGS_PER_SELLER = 100;
+const LISTINGS_PER_SELLER = 500;
 const PAGE_MAX = 100;
 const code = (prefix) => `${prefix}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 const num = (v) => Number(v);
@@ -83,13 +83,18 @@ async function mySeller(userId) {
 }
 
 // ── Public ───────────────────────────────────────────────────────────────────
-async function listPublic({ niche, category, minSubscribers, limit, offset }) {
+const SORTS = { price_low: ['price', 'ASC'], price_high: ['price', 'DESC'], audience: ['subscribers', 'DESC'] };
+
+async function listPublic({ niche, category, platform, maxPrice, sort, minSubscribers, limit, offset }) {
     const where = { status: 'approved' };
+    if (platform) where.platform = String(platform).slice(0, 20);
+    // A price ceiling only makes sense within one currency.
+    if (Number(maxPrice) > 0) Object.assign(where, { price: { [Op.lte]: Math.floor(Number(maxPrice)) }, currency: 'INR' });
     if (category) where.category = String(category).slice(0, 30);
     if (Number(minSubscribers) > 0) where.subscribers = { [Op.gte]: Math.floor(Number(minSubscribers)) };
     if (niche) where.niche = { [Op.iLike]: String(niche).slice(0, 60).replace(/[\\%_]/g, (m) => `\\${m}`) };
     const { rows, count } = await db.ChannelListing.findAndCountAll({
-        where, include: [await sellerInclude()], order: [['created_at', 'DESC']], ...pageOf({ limit, offset }),
+        where, include: [await sellerInclude()], order: [Object.hasOwn(SORTS, sort) ? SORTS[sort] : ['created_at', 'DESC'], ['id', 'ASC']], ...pageOf({ limit, offset }),
     });
     return { items: rows.map((r) => toListing(r)), total: count };
 }
@@ -158,13 +163,14 @@ async function assertChannelFree(channelUrl, exceptId) {
     if (await db.ChannelListing.findOne({ where })) throw new AppError('CONFLICT', 'This channel is already listed', 409);
 }
 
-async function createListing(userId, data) {
+async function listingSeller(userId) {
     await requireKyc(userId);
     const seller = await mySeller(userId);
     if (seller.status !== 'verified') throw new AppError('SELLER_NOT_VERIFIED', 'Your seller account is awaiting approval', 403);
-    if (await db.ChannelListing.count({ where: { seller_id: seller.id } }) >= LISTINGS_PER_SELLER) {
-        throw new AppError('LIMIT_REACHED', 'Listing limit reached', 429);
-    }
+    return seller;
+}
+
+async function addListing(seller, data) {
     if (await db.ChannelListing.findOne({ where: { seller_id: seller.id, channel_url: data.channelUrl, status: { [Op.in]: ['pending', 'approved'] } } })) {
         throw new AppError('CONFLICT', 'You already listed this channel', 409);
     }
@@ -172,9 +178,47 @@ async function createListing(userId, data) {
     const platform = platformOf(data.channelUrl);
     assertAllowedForCountry(platform, seller.country);
     assertPlatformEnabled(platform, seller);
-    const row = await db.ChannelListing.create({ ...listingColumns(data), platform, seller_id: seller.id });
+    return db.ChannelListing.create({ ...listingColumns(data), platform, seller_id: seller.id });
+}
+
+const spaceLeft = async (seller) => LISTINGS_PER_SELLER - await db.ChannelListing.count({ where: { seller_id: seller.id } });
+const limitReached = () => new AppError('LIMIT_REACHED', `Listing limit reached (${LISTINGS_PER_SELLER} per seller)`, 429);
+
+async function createListing(userId, data) {
+    const seller = await listingSeller(userId);
+    if (await spaceLeft(seller) <= 0) throw limitReached();
+    const row = await addListing(seller, data);
     events.channelListingSubmitted(row);
     return toListing(row, { own: true });
+}
+
+// One spreadsheet row per channel. A bad row is reported and the rest are still added.
+async function createListings(userId, rows) {
+    const seller = await listingSeller(userId);
+    let space = await spaceLeft(seller);
+    let created = 0;
+    const failed = [];
+    for (const [index, raw] of rows.entries()) {
+        try {
+            // An empty cell must not silently become 0.
+            const empty = REQUIRED_FIGURES.find((k) => String(raw[k] ?? '').trim() === '');
+            if (empty) throw new AppError('VALIDATION_ERROR', `${empty} is empty`, 422);
+            const parsed = listingSchema.safeParse(raw);
+            if (!parsed.success) {
+                const issue = parsed.error.issues[0];
+                throw new AppError('VALIDATION_ERROR', `${issue.path.join('.')}: ${issue.message}`, 422);
+            }
+            if (space <= 0) throw limitReached();
+            await addListing(seller, parsed.data);
+            created += 1;
+            space -= 1;
+        } catch (err) {
+            if (!(err instanceof AppError)) throw err;
+            failed.push({ index, message: err.message });
+        }
+    }
+    if (created) events.channelListingsSubmitted(seller, created);
+    return { created, failed };
 }
 
 async function setMyListingStatus(userId, id, status) {
@@ -184,6 +228,35 @@ async function setMyListingStatus(userId, id, status) {
     if (row.status === 'reserved') throw new AppError('CONFLICT', 'A buyer has paid for this channel', 409);
     if (status === 'sold' && row.status !== 'approved') throw new AppError('CONFLICT', 'Only a live listing can be marked sold', 409);
     await row.update({ status });
+    return toListing(row, { own: true });
+}
+
+// A live listing can only change its price: everything else was what staff approved. A waiting or refused
+// one can be corrected, which sends it back for review.
+async function updateListing(userId, id, body) {
+    const seller = await listingSeller(userId);
+    const row = await db.ChannelListing.findOne({ where: { id, seller_id: seller.id } });
+    if (!row) throw new AppError('NOT_FOUND', 'Listing not found', 404);
+    const check = (schema, value) => {
+        const r = schema.safeParse(value);
+        if (!r.success) throw new AppError('VALIDATION_ERROR', `${r.error.issues[0].path.join('.')}: ${r.error.issues[0].message}`, 422);
+        return r.data;
+    };
+    if (row.status === 'approved') {
+        await row.update(check(priceSchema, body));
+    } else if (row.status === 'pending' || row.status === 'rejected') {
+        const data = check(listingSchema, { ...body, channelUrl: row.channel_url });
+        if (row.status === 'rejected') {
+            const twin = await db.ChannelListing.findOne({ where: { id: { [Op.ne]: id }, seller_id: seller.id, channel_url: row.channel_url, status: { [Op.in]: ['pending', 'approved'] } } });
+            if (twin) throw new AppError('CONFLICT', 'You already listed this channel', 409);
+            assertPlatformEnabled(row.platform, seller);
+        }
+        const resubmitted = row.status === 'rejected';
+        await row.update({ ...listingColumns(data), status: 'pending', stats_checked: false, review_note: null });
+        if (resubmitted) events.channelListingSubmitted(row);
+    } else {
+        throw new AppError('CONFLICT', 'This listing is closed', 409);
+    }
     return toListing(row, { own: true });
 }
 
@@ -288,6 +361,18 @@ async function requestToBuy(userId, listingId, { message }) {
     return { id: row.id, status: row.status, createdAt: row.createdAt };
 }
 
+async function buyerRequests(userId) {
+    const rows = await db.ChannelBuyRequest.findAll({
+        where: { buyer_id: userId }, include: [{ model: db.ChannelListing, as: 'listing' }],
+        order: [['created_at', 'DESC']], limit: PAGE_MAX,
+    });
+    return rows.map((r) => ({
+        id: r.id, listingId: r.listing_id, status: r.status, message: r.message, createdAt: r.createdAt,
+        listingTitle: r.listing ? r.listing.title : null, price: r.listing ? num(r.listing.price) : null,
+        currency: r.listing ? r.listing.currency : null, listingLive: !!r.listing && r.listing.status === 'approved',
+    }));
+}
+
 // The seller sees that someone asked and what they wrote; contact details stay with staff.
 async function sellerRequests(userId) {
     const seller = await mySeller(userId);
@@ -300,7 +385,7 @@ async function sellerRequests(userId) {
 
 // ── Staff ────────────────────────────────────────────────────────────────────
 async function adminSellers({ status, limit, offset }) {
-    const rows = await db.ChannelSeller.findAll({ where: status ? { status } : {}, order: [['created_at', 'ASC']], ...pageOf({ limit, offset }) });
+    const rows = await db.ChannelSeller.findAll({ where: status ? { status: { [Op.in]: String(status).split(',') } } : {}, order: [['created_at', 'ASC']], ...pageOf({ limit, offset }) });
     return Promise.all(rows.map(async (r) => ({
         ...toSeller(r, { own: true }), userId: r.user_id, kycApproved: (await kyc.statusForUser(r.user_id)).approved,
     })));
@@ -325,15 +410,41 @@ async function setPayoutAccount(id, accountId) {
     return toSeller(row, { own: true });
 }
 
-async function adminListings({ status, limit, offset }) {
-    const rows = await db.ChannelListing.findAll({
-        where: status ? { status } : {}, include: [{ model: db.ChannelSeller, as: 'seller' }, proofIds()],
-        order: [['created_at', 'ASC']], ...pageOf({ limit, offset }),
+async function adminListings({ status, sellerId, ready, limit, offset }) {
+    const where = { ...(status ? { status } : {}), ...(/^[0-9a-f-]{36}$/i.test(sellerId || '') ? { seller_id: sellerId } : {}) };
+    if (ready === '1') where.id = { [Op.in]: db.sequelize.literal('(SELECT listing_id FROM community.channel_proofs)') };
+    const { rows, count } = await db.ChannelListing.findAndCountAll({
+        where, include: [{ model: db.ChannelSeller, as: 'seller' }, proofIds()], distinct: true,
+        order: [['created_at', 'ASC'], ['id', 'ASC']], ...pageOf({ limit, offset }),
     });
-    return rows.map((r) => toListing(r, { own: true }));
+    return { items: rows.map((r) => toListing(r, { own: true })), total: count };
 }
 
-async function reviewListing(adminId, id, { status, note, statsChecked }) {
+// Several listings decided together. The seller gets one notification, not one per channel.
+async function approveListings(adminId, items) {
+    const approved = [];
+    const failed = [];
+    for (const { id, statsChecked } of items) {
+        try {
+            approved.push(await decideListing(adminId, id, { status: 'approved', statsChecked }));
+        } catch (err) {
+            if (!(err instanceof AppError)) throw err;
+            failed.push({ id, message: err.message });
+        }
+    }
+    const bySeller = new Map();
+    for (const { seller } of approved) bySeller.set(seller.id, { seller, n: (bySeller.get(seller.id)?.n || 0) + 1 });
+    for (const { seller, n } of bySeller.values()) events.channelListingsApproved(seller, n);
+    return { approved: approved.length, failed };
+}
+
+async function reviewListing(adminId, id, decision) {
+    const { row, seller } = await decideListing(adminId, id, decision);
+    events.channelListingDecided(row, seller);
+    return toListing(row, { own: true });
+}
+
+async function decideListing(adminId, id, { status, note, statsChecked }) {
     const row = await db.ChannelListing.findByPk(id);
     if (!row) throw new AppError('NOT_FOUND', 'Listing not found', 404);
     if (['withdrawn', 'sold', 'reserved'].includes(row.status)) throw new AppError('CONFLICT', 'This listing is closed or has a paid order', 409);
@@ -348,8 +459,7 @@ async function reviewListing(adminId, id, { status, note, statsChecked }) {
         status, review_note: note || null, reviewed_by: adminId, reviewed_at: new Date(),
         stats_checked: status === 'approved' && statsChecked,
     });
-    events.channelListingDecided(row, seller);
-    return toListing(row, { own: true });
+    return { row, seller };
 }
 
 // What YouTube shows publicly right now, to help staff decide. Nothing is stored.
@@ -386,6 +496,6 @@ module.exports = {
     listPublic, getPublicListing, getStore, getCertificate, getMine, saveSeller, myListings, createListing,
     setMyListingStatus, requestToBuy, sellerRequests, adminSellers, reviewSeller, adminListings, reviewListing,
     adminRequests, setRequestStatus, adminYoutubeCheck, setPayoutAccount,
-    requestPlatform, decidePlatform, platformRequests,
+    requestPlatform, decidePlatform, platformRequests, createListings, approveListings, buyerRequests, updateListing,
     addProof, removeProof, myProof, readProof,
 };

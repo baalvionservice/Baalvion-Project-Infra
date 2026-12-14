@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { ChevronDown, Handshake, LifeBuoy, LayoutDashboard, LogOut, Settings, ShieldCheck, ShoppingBag, UserRound, Wallet } from "lucide-react"
+import { ChevronDown, Handshake, LifeBuoy, LayoutDashboard, LogOut, Settings, ShieldCheck, ShoppingBag, UserRound, Wallet, Store } from "lucide-react"
 import { useAuth } from "@/context/auth-context"
 import { getMyProfile, photoUrl, type MyProfile } from "@/lib/api/profile"
 import { useSetup } from "@/lib/setup"
@@ -14,6 +14,7 @@ const loadProfile = () => (profileOnce ??= getMyProfile().catch(() => null))
 const ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/dashboard#profile", label: "My profile and photo", icon: UserRound },
+  { href: "/channels/sell", label: "Seller panel", icon: Store },
   { href: "/kyc", label: "Identity verification (KYC)", icon: ShieldCheck },
   { href: "/wallet", label: "Wallet", icon: Wallet },
   { href: "/invoices", label: "My orders", icon: ShoppingBag },

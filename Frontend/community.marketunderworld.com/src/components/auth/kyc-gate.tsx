@@ -7,7 +7,7 @@ import { ShieldCheck } from "lucide-react"
 import { useAuth } from "@/context/auth-context"
 import { loadKycWindow, type KycWindow } from "@/lib/kyc-status"
 
-const OPEN_PATHS = ["/", "/access-blocked", "/access-code", "/kyc", "/auth", "/support", "/contact", "/terms", "/privacy", "/onboarding", "/reset-password", "/forgot-password"]
+const OPEN_PATHS = ["/", "/access-blocked", "/kyc", "/auth", "/support", "/contact", "/terms", "/privacy", "/onboarding", "/reset-password", "/forgot-password"]
 const isOpen = (p: string) => OPEN_PATHS.some((o) => (o === "/" ? p === "/" : p === o || p.startsWith(o + "/")))
 
 // Sends a member whose 7 days ran out to the "ask for access again" page, and nudges everyone else who still has days left.
