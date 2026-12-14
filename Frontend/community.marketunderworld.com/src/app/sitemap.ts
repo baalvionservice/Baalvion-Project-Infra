@@ -74,6 +74,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/shop`, priority: 0.9, changeFrequency: 'daily' },
     { url: `${SITE_URL}/access`, priority: 0.7, changeFrequency: 'weekly' },
     { url: `${SITE_URL}/marketplace`, priority: 0.6, changeFrequency: 'daily' },
+    { url: `${SITE_URL}/sell`, priority: 0.7, changeFrequency: 'weekly' },
     { url: `${SITE_URL}/channels`, priority: 0.6, changeFrequency: 'daily' },
     { url: `${SITE_URL}/channels/terms`, priority: 0.2, changeFrequency: 'yearly' },
     ...channelPaths.map((p) => ({ url: `${SITE_URL}${p}`, priority: 0.5, changeFrequency: 'weekly' as const })),

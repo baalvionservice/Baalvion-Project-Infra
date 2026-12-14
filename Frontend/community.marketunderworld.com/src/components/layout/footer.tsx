@@ -30,7 +30,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
       ['Buyer pass', '/buyer-pass'],
       ['Load your wallet', '/payments'],
       ['Intermediaries', '/escrow/intermediaries'],
-      ['Become a seller', '/seller/onboarding'],
+      ['Sell on Hell Road', '/sell'],
       ['Become an intermediary', '/escrow/apply-agent'],
       ['Gift cards', '/gift-cards'],
     ],

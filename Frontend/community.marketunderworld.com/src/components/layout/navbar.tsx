@@ -23,6 +23,7 @@ const NAV_ITEMS: { name: string; path: string; authOnly?: boolean }[] = [
   { name: 'Calendar', path: '/calendar' },
   { name: 'Live Sessions', path: '/live-sessions' },
   { name: 'Channels', path: '/channels' },
+  { name: 'Sell', path: '/sell' },
   { name: 'Dating', path: '/dating' },
   { name: 'Intermediaries', path: '/escrow/intermediaries' },
 ];
@@ -89,14 +90,14 @@ export const Navbar = ({ isMarketplace: _isMarketplace }: { isMarketplace?: bool
           </Link>
 
           {/* ── Desktop Nav Links (lg+) ── */}
-          <div className="hidden xl:flex items-center gap-0.5 flex-1 justify-center px-4">
+          <div className="hidden xl:flex items-center gap-0 min-[1720px]:gap-0.5 flex-1 justify-center px-1 min-[1720px]:px-4">
             {NAV_ITEMS.filter((item) => !item.authOnly || isAuthenticated).map((item) => (
               <a
                 key={item.name}
                 href={item.path}
                 onClick={(e) => handleScaryClick(e, item.path)}
                 className={cn(
-                  "relative px-2 2xl:px-3 py-2 text-[11px] font-bold uppercase tracking-widest transition-colors min-h-[44px] flex items-center rounded-md hover:bg-white/5 cursor-pointer whitespace-nowrap",
+                  "relative px-1.5 min-[1720px]:px-3 py-2 text-[11px] font-bold uppercase tracking-normal min-[1720px]:tracking-widest transition-colors min-h-[44px] flex items-center rounded-md hover:bg-white/5 cursor-pointer whitespace-nowrap",
                   pathname === item.path ? "text-brand-green bg-brand-green/5" : "text-text-muted hover:text-white"
                 )}
               >
