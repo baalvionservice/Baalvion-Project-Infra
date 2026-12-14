@@ -23,6 +23,12 @@ module.exports = {
     channelListingSubmitted(listing) {
         fire(alertAdmins({ key: `ch-listing-${listing.id}`, title: 'Channel listing to check', body: `${listing.title} (${listing.platform}).`, url: '/admin/channel-market' }));
     },
+    channelListingsSubmitted(seller, count) {
+        fire(alertAdmins({ key: `ch-bulk-${seller.id}-${Date.now()}`, title: 'Channel listings to check', body: `${seller.display_name} added ${count}.`, url: '/admin/channel-market' }));
+    },
+    channelListingsApproved(seller, count) {
+        fire(notify({ userId: seller.user_id, type: 'application', key: `ch-bulk-ok-${seller.id}-${Date.now()}`, title: count === 1 ? 'A listing was approved' : `${count} listings were approved`, body: 'Now visible to buyers.', url: '/channels/sell' }));
+    },
     channelListingDecided(listing, seller) {
         fire(notify({
             userId: seller.user_id, type: 'application', key: `ch-listing-${listing.status}-${listing.id}-${+new Date(listing.reviewed_at)}`,

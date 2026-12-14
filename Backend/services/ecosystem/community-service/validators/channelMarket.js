@@ -66,6 +66,13 @@ const listingSchema = z.object({
     currency: z.enum(CURRENCIES).default('INR'),
 });
 
+// Spreadsheet upload and "approve selected". Each row is checked on its own with listingSchema.
+const REQUIRED_FIGURES = ['subscribers', 'videos', 'views90d', 'subscribersGained90d', 'price'];
+const bulkListingSchema = z.object({ rows: z.array(z.record(z.unknown())).min(1).max(50) });
+const bulkApproveSchema = z.object({
+    items: z.array(z.object({ id: z.string().uuid(), statsChecked: z.boolean().optional().default(false) })).min(1).max(20),
+});
+
 const MAX_PROOF_BYTES = 2_000_000;
 const proofSchema = z.object({ image: z.string().max(2_800_000) });
 const checkoutSchema = z.object({
@@ -92,6 +99,7 @@ const listingReviewSchema = z.object({
 const requestStatusSchema = z.object({ status: z.enum(['new', 'contacted', 'closed']) });
 
 module.exports = {
+    REQUIRED_FIGURES, bulkListingSchema, bulkApproveSchema,
     platformRequestSchema, platformDecisionSchema, checkoutSchema, verifySchema, problemSchema, payoutAccountSchema, CURRENCIES, CATEGORIES, MAX_PROOF_BYTES, proofSchema, platformOf, sellerSchema, listingSchema, listingStatusSchema, requestSchema,
     sellerReviewSchema, listingReviewSchema, requestStatusSchema,
 };

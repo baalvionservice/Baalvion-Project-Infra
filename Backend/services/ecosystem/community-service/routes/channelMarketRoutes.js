@@ -39,6 +39,7 @@ router.get('/channel-market/seller/me', auth, h((req) => svc.getMine(uid(req))))
 router.put('/channel-market/seller/me', auth, h((req) => svc.saveSeller(uid(req), parse(v.sellerSchema, req.body))));
 router.get('/channel-market/seller/listings', auth, h((req) => svc.myListings(uid(req))));
 router.post('/channel-market/seller/listings', auth, h((req) => svc.createListing(uid(req), parse(v.listingSchema, req.body)), 201));
+router.post('/channel-market/seller/listings/bulk', auth, h((req) => svc.createListings(uid(req), parse(v.bulkListingSchema, req.body).rows), 201));
 router.patch('/channel-market/seller/listings/:id', auth, h((req) => svc.setMyListingStatus(uid(req), req.params.id, parse(v.listingStatusSchema, req.body).status)));
 const UUIDISH = (req, res, next, id) => (UUID.test(id) ? next() : next(new AppError('NOT_FOUND', 'Not found', 404)));
 router.param('proofId', UUIDISH);
@@ -76,6 +77,7 @@ router.get('/channel-market/seller/requests', auth, h((req) => svc.sellerRequest
 router.get('/admin/channel-market/sellers', ...staff, h((req) => svc.adminSellers(req.query)));
 router.patch('/admin/channel-market/sellers/:id', ...staff, h((req) => svc.reviewSeller(uid(req), req.params.id, parse(v.sellerReviewSchema, req.body))));
 router.get('/admin/channel-market/listings', ...staff, h((req) => svc.adminListings(req.query)));
+router.post('/admin/channel-market/listings/approve', ...staff, h((req) => svc.approveListings(uid(req), parse(v.bulkApproveSchema, req.body).items)));
 router.patch('/admin/channel-market/listings/:id', ...staff, h((req) => svc.reviewListing(uid(req), req.params.id, parse(v.listingReviewSchema, req.body))));
 router.get('/admin/channel-market/listings/:id/youtube', ...staff, h((req) => svc.adminYoutubeCheck(req.params.id)));
 router.get('/admin/channel-market/requests', ...staff, h((req) => svc.adminRequests(req.query)));

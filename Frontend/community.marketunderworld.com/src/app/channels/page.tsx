@@ -11,14 +11,22 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://community.marketunderworld.com/channels" },
 };
 
-type Props = { searchParams: Promise<{ category?: string; minSubscribers?: string }> };
+const PAGE = 48;
+
+type Props = { searchParams: Promise<{ category?: string; minSubscribers?: string; page?: string }> };
 
 export default async function ChannelsPage({ searchParams }: Props) {
-  const { category = "", minSubscribers = "" } = await searchParams;
-  const query = new URLSearchParams({ ...(category && { category }), ...(minSubscribers && { minSubscribers }) }).toString();
+  const { category = "", minSubscribers = "", page = "1" } = await searchParams;
+  const filters = { ...(category && { category }), ...(minSubscribers && { minSubscribers }) };
+  const query = new URLSearchParams(filters).toString();
+  const current = Math.max(1, Math.floor(Number(page)) || 1);
+  const pageHref = (n: number) => `/channels?${new URLSearchParams({ ...filters, page: String(n) })}`;
   let listings: Listing[] | null = null;
+  let total = 0;
   try {
-    listings = (await channelMarket.listings(query ? `?${query}` : "")).items;
+    const found = await channelMarket.listings(`?${new URLSearchParams({ ...filters, limit: String(PAGE), offset: String((current - 1) * PAGE) })}`);
+    listings = found.items;
+    total = found.total;
   } catch {
     listings = null;
   }
@@ -55,6 +63,13 @@ export default async function ChannelsPage({ searchParams }: Props) {
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {listings?.map((l) => <ListingCard key={l.id} listing={l} />)}
         </div>
+        {total > PAGE && (
+          <nav aria-label="Result pages" className="mt-8 flex items-center justify-center gap-4 text-sm">
+            {current > 1 && <Link href={pageHref(current - 1)} className="underline">Previous</Link>}
+            <span>Page {current} of {Math.ceil(total / PAGE)}</span>
+            {current * PAGE < total && <Link href={pageHref(current + 1)} className="underline">Next</Link>}
+          </nav>
+        )}
       </div>
     </main>
   );

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { ApiError, CATEGORIES, channelMarket, money, platformName, proofUrl, type BuyRequest, type KycState, type Listing, type Seller } from "@/lib/api/channel-market";
 import { prepareImage } from "@/lib/api/media";
+import { BulkUpload } from "@/components/channels/bulk-upload";
 
 const input = "mt-1.5 w-full h-11 rounded-lg border border-white/15 bg-black/60 px-3 text-white placeholder:text-gray-600 outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500";
 const area = `${input} h-auto py-2.5`;
@@ -24,6 +25,14 @@ const SELLER_STATE: Record<string, [string, string]> = {
   suspended: ["Suspended", "border-red-500/40 text-red-300"],
 };
 const LISTING_STATE: Record<string, string> = { pending: "Waiting for review", approved: "Live", reserved: "Reserved by a buyer", rejected: "Not approved", withdrawn: "Removed", sold: "Sold" };
+
+const PAGE = 20;
+const FILTERS: [string, string, (l: Listing) => boolean][] = [
+  ["all", "All", () => true],
+  ["screens", "Need screenshots", (l) => l.status === "pending" && !(l.proofIds ?? []).length],
+  ["pending", "Waiting for review", (l) => l.status === "pending" && !!(l.proofIds ?? []).length],
+  ["approved", "Live", (l) => l.status === "approved"],
+];
 
 type Field = [name: string, label: string, type: "number" | "text", placeholder: string, help?: string];
 const CHANNEL_FIELDS: Field[] = [
@@ -75,6 +84,8 @@ export default function SellPage() {
   const [requests, setRequests] = useState<BuyRequest[]>([]);
   const [error, setError] = useState<Error | null>(null);
   const [busy, setBusy] = useState(false);
+  const [filter, setFilter] = useState("all");
+  const [page, setPage] = useState(0);
 
   const load = useCallback(async () => {
     try {
@@ -128,6 +139,10 @@ export default function SellPage() {
   const step = !seller ? 0 : !approved ? 1 : listings.length === 0 ? 2 : 3;
   const state = seller ? SELLER_STATE[seller.status] : null;
   const mayApply = kyc && (kyc.approved || !kyc.required);
+  const matching = listings.filter(FILTERS.find(([key]) => key === filter)![2]);
+  const pages = Math.max(1, Math.ceil(matching.length / PAGE));
+  const current = Math.min(page, pages - 1);
+  const visible = matching.slice(current * PAGE, (current + 1) * PAGE);
 
   return (
     <main className="min-h-screen bg-[#0B0C0F] px-4 pb-24 pt-28 text-gray-200">
@@ -193,7 +208,20 @@ export default function SellPage() {
           </div>
         )}
 
-        {listings.map((l) => (
+        {approved && <BulkUpload onDone={load} />}
+
+        {listings.length > 1 && (
+          <div className="flex flex-wrap gap-2">
+            {FILTERS.map(([key, text, test]) => (
+              <button key={key} aria-pressed={filter === key} onClick={() => { setFilter(key); setPage(0); }}
+                className={`rounded-lg border px-3 py-1.5 text-sm ${filter === key ? "border-red-500 bg-red-500/10 text-white" : "border-white/15 text-gray-400"}`}>
+                {text} ({listings.filter(test).length})
+              </button>
+            ))}
+          </div>
+        )}
+
+        {visible.map((l) => (
           <div key={l.id} className={card}>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <h2 className={heading}>{l.title}</h2>
@@ -211,7 +239,7 @@ export default function SellPage() {
                     {(l.proofIds ?? []).map((p, i) => (
                       <div key={p} className="text-center">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={proofUrl(l.id, p)} alt={`Screenshot ${i + 1} for ${l.title}`} className="h-24 rounded-lg border border-white/10" />
+                        <img src={proofUrl(l.id, p)} loading="lazy" alt={`Screenshot ${i + 1} for ${l.title}`} className="h-24 rounded-lg border border-white/10" />
                         <button disabled={busy} className="mt-1 underline" onClick={() => run(() => channelMarket.removeProof(l.id, p))}>Remove</button>
                       </div>
                     ))}
@@ -233,6 +261,14 @@ export default function SellPage() {
             )}
           </div>
         ))}
+
+        {pages > 1 && (
+          <nav aria-label="Listing pages" className="flex items-center justify-center gap-3 text-sm">
+            <button className={secondary} disabled={current === 0} onClick={() => setPage(current - 1)}>Previous</button>
+            <span>Page {current + 1} of {pages}</span>
+            <button className={secondary} disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>Next</button>
+          </nav>
+        )}
 
         {approved && (
           <form onSubmit={addListing} className={`${card} space-y-6`}>
