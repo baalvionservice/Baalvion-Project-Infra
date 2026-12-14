@@ -47,7 +47,8 @@ services:
       SITE_URL: https://controlthemarket.com
       AUTH_PROXY_TARGET: http://app-identity:3001/v1/auth
       CTM_API_URL: http://app-controlthemarket:3120
-      # Set to "true" once creators., brands. and admin. point at this server.
+      # Keep "false": "true" moves /brand, /creator and /admin to subdomains, and the sign-in
+      # cookie belongs to one address, so people would have to sign in twice.
       CTM_PORTAL_SUBDOMAINS: ${CTM_PORTAL_SUBDOMAINS:-false}
 
 volumes:
