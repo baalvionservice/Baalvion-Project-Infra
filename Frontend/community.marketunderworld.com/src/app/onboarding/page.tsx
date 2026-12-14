@@ -58,10 +58,12 @@ function Wizard() {
   const [busy, setBusy] = useState(false)
   const [photoBusy, setPhotoBusy] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
 
   useEffect(() => {
     Promise.all([getMyMember().catch(() => null), getMyProfile().catch(() => null), kyc.mine().catch(() => null)]).then(([m, p, k]) => {
       setMember(m); setProfile(p); setKycCase(k)
+      if (!m || !p) setLoadFailed(true)
       if (m?.customName) setName(m.displayName)
       if (p) { setGender(p.gender || ""); const pp = parsePlace(p.city); if (pp.country && pp.state && !PLACES[pp.country][pp.state].includes(pp.city)) { setOtherCity(pp.city); pp.city = OTHER_CITY } setPlace(pp); setBio(p.bio); setPicked(p.interests); setLearn(p.learnGoal) }
     })
@@ -95,6 +97,16 @@ function Wizard() {
     router.push(next && next.startsWith("/") && !next.startsWith("//") ? next : first ? DESTINATIONS[first].href : "/dashboard")
   }
 
+  if (loadFailed) return (
+    <div role="alert" className="max-w-md mx-auto px-4 pt-40 pb-20 text-center space-y-4">
+      <h1 className="text-2xl font-bold">We could not load your profile</h1>
+      <p className="text-gray-400">Check your connection and try again. If it keeps happening, sign in again.</p>
+      <div className="flex justify-center gap-3">
+        <button onClick={() => window.location.reload()} className="rounded-lg bg-red-600 hover:bg-red-700 px-5 py-2.5 font-semibold text-white">Try again</button>
+        <Link href="/auth/signin?redirect=/onboarding" className="rounded-lg border border-white/20 px-5 py-2.5 font-semibold">Sign in again</Link>
+      </div>
+    </div>
+  )
   if (!member || !profile) return <div className="pt-40 flex justify-center text-gray-500"><Loader2 className="w-5 h-5 animate-spin" /></div>
   const photo = photoUrl(profile.photoPath)
 
