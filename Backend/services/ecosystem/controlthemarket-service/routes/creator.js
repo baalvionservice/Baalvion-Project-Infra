@@ -92,7 +92,7 @@ r.get('/campaigns', async (req, res) => {
 r.post('/campaigns/:id/apply', limit(60, 60), async (req, res) => {
   await activeMe(req);
   const campaignId = id(req.params.id);
-  const input = body({ accept_campaign_terms: z.literal(true, { errorMap: () => ({ message: 'Accept the campaign rules to apply' }) }), allow_auto_post: z.boolean().default(false) }, req);
+  const input = body({ accept_campaign_terms: z.literal(true, { error: 'Accept the campaign rules to apply' }), allow_auto_post: z.boolean().default(false) }, req);
   const campaign = found(await one("SELECT platforms FROM ctmarket.campaigns WHERE id=$1 AND status IN ('funded','active') AND ends_at>now()", [campaignId]), 'Open campaign');
   const account = await one("SELECT 1 FROM ctmarket.social_accounts WHERE creator_id=$1 AND status='verified' AND platform = ANY($2)", [req.auth.userId, campaign.platforms]);
   if (!account) fail(409, 'NO_VERIFIED_ACCOUNT', 'You need a verified account on one of the campaign platforms');

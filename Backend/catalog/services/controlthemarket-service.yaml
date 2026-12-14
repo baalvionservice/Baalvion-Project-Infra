@@ -19,3 +19,8 @@ spec:
   producesEvents: []
   apis: ["/v1/controlthemarket"]
   slo: { availability: 0.99, latencyP95Ms: 400 }
+  runtime:
+    deployment: consolidated-box
+    port: 3120
+    healthPath: /health
+    container: app-controlthemarket

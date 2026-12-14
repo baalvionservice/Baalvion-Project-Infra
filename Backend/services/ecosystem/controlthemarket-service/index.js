@@ -11,7 +11,7 @@ app.disable('x-powered-by');
 app.use(helmet());
 const studio = require('./routes/studio');
 // Before the JSON reader: the signature is over the raw bytes.
-app.post('/v1/public/payments/webhook', studio.webhook);
+app.post('/v1/public/payments/webhook', limit(1, 300), studio.webhook);
 app.use(express.json({ limit: '100kb' }));
 app.use(limit(1, 600));
 
