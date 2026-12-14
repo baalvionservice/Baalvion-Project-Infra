@@ -31,6 +31,13 @@ test('a member with an active pass (or an active seller category) may buy', asyn
     await assertCanBuy(MARKET, { userId: 7, roles: ['owner'] }, { query: rowsFor([{ '?column?': 1 }]) });
 });
 
+test('a paid member may buy', async () => {
+    let calls = 0;
+    const query = async (sql) => { calls += 1; return sql.includes('community_memberships') ? [{ '?column?': 1 }] : []; };
+    await assertCanBuy(MARKET, { userId: 7, roles: ['owner'] }, { query });
+    assert.equal(calls, 2);
+});
+
 test('everyone else gets 402 and the price', async () => {
-    await assert.rejects(assertCanBuy(MARKET, { userId: 7, roles: ['owner'] }, { query: rowsFor([]) }), (e) => e.code === 'ACCESS_PASS_REQUIRED' && e.statusCode === 402 && e.details.priceUsd === 50);
+    await assert.rejects(assertCanBuy(MARKET, { userId: 7, roles: ['owner'] }, { query: rowsFor([]) }), (e) => e.code === 'ACCESS_PASS_REQUIRED' && e.statusCode === 402 && e.details.priceUsd === 100);
 });

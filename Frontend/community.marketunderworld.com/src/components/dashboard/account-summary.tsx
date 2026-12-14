@@ -62,7 +62,7 @@ export function AccountSummary({ orders }: { orders: Order[] }) {
             {s.waiting.map((p) => (
               <li key={p.id} className="py-3 flex flex-wrap items-center justify-between gap-2">
                 <span><span className="text-white font-medium">{KIND[p.kind ?? "category"] ?? "Payment"}</span> · ${Number(p.amountUsd).toLocaleString()} · {p.status === "payment_submitted" ? <span className="text-amber-300">sent, waiting for the team to confirm{p.review ? ` (about ${p.review.waitMinutes} minutes)` : ""}</span> : <span className="text-gray-400">started, waiting for your payment and screenshot</span>}</span>
-                <Link className="text-cyan-400 underline" href={p.kind === "buyer_access" ? "/buyer-pass" : p.kind === "wallet_topup" ? "/wallet" : p.kind === "community_tier" ? `/access/pay?tier=${p.tierSlug}` : "/seller/access"}>Open</Link>
+                <Link className="text-cyan-400 underline" href={p.kind === "buyer_access" ? "/access" : p.kind === "wallet_topup" ? "/wallet" : p.kind === "community_tier" ? `/access/pay?tier=${p.tierSlug}` : "/seller/access"}>Open</Link>
               </li>
             ))}
             {s.pendingOrders.map((o) => (

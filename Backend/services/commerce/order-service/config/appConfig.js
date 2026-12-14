@@ -24,8 +24,8 @@ module.exports = {
     // listings), so on this store the store-wide order routes need full store-admin capability.
     marketplace: {
         storeId: process.env.MARKETPLACE_STORE_ID || '84d4dedc-be2e-43d7-adf3-82d54e7bdb2c',
-        // Buyers pay this once (USD) to enter the marketplace and buy. Mirrors commerce-service BUYER_ACCESS_USD.
-        buyerAccessUsd: Number(process.env.BUYER_ACCESS_USD || 50),
+        // The cheapest membership level (USD), quoted when someone may not buy. Mirrors commerce-service TIER_MARKETPLACE_USD.
+        buyerAccessUsd: Number(process.env.TIER_MARKETPLACE_USD || 100),
     },
     // Buyers pay with wallet points (default 100 points = $1). Mirrors commerce-service POINTS_PER_USD.
     points: { perUsd: Number(process.env.POINTS_PER_USD || 100) },

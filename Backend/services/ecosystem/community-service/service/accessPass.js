@@ -4,13 +4,15 @@ const config = require('../config/appConfig');
 
 const ADMIN_ROLES = new Set(['super_admin', 'platform_admin', 'country_admin']);
 const CACHE_MS = 60 * 1000;
+// The four paid membership levels ($100 to $3,000). Any one of them counts.
+const MEMBERSHIP_SLUGS = ['marketplace-access', 'global-elite', 'vip-access', 'exclusive-member'];
 const cache = new Map();
 
 /**
- * Whether this user may post, register or demand things: platform admins, or anyone holding an active
- * access pass or seller category bond (confirmed by an admin in commerce-service). Same rule order-service
- * applies to buying, so one payment unlocks both. A pass only turns on after an admin confirms it, so the
- * short cache delays a freshly paid user by at most a minute and never keeps a lapsed pass alive for long.
+ * Whether this user may post, register or demand things: platform admins, paid members, or anyone holding an
+ * active seller category payment (or an older access pass). Same rule commerce-service and order-service apply
+ * to buying, so one payment unlocks all of it. Only a "yes" is cached, so someone whose payment was just
+ * confirmed gets in straight away.
  */
 async function hasAccessPass(userId, roles = []) {
     if (userId == null) return false;
@@ -18,15 +20,23 @@ async function hasAccessPass(userId, roles = []) {
 
     const key = String(userId);
     const hit = cache.get(key);
-    if (hit && hit.until > Date.now()) return hit.ok;
+    if (hit && hit.until > Date.now()) return true;
 
     const { sequelize } = require('../models');
-    const rows = await sequelize.query(
+    let rows = await sequelize.query(
         `SELECT 1 FROM commerce.commerce_seller_category_bonds WHERE seller_user_id::text = :u AND status = 'active' LIMIT 1`,
         { type: QueryTypes.SELECT, replacements: { u: key } },
     );
+    if (rows.length === 0) {
+        rows = await sequelize.query(
+            `SELECT 1 FROM community.community_memberships m JOIN community.communities c ON c.id = m.community_id
+     WHERE m.user_id = :u AND m.status IN ('paid', 'approved') AND c.slug IN (:slugs)
+       AND (m.expires_at IS NULL OR m.expires_at > now()) LIMIT 1`,
+            { type: QueryTypes.SELECT, replacements: { u: key, slugs: MEMBERSHIP_SLUGS } },
+        );
+    }
     const ok = rows.length > 0;
-    cache.set(key, { ok, until: Date.now() + CACHE_MS });
+    if (ok) cache.set(key, { until: Date.now() + CACHE_MS });
     return ok;
 }
 
