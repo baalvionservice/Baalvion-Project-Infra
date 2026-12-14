@@ -22,6 +22,7 @@ const ICONS: Record<string, string> = {
   posts: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
   company: 'M4 21V4a1 1 0 011-1h9a1 1 0 011 1v17M15 9h4a1 1 0 011 1v11M2 21h20M8 7h3M8 11h3M8 15h3',
   link: 'M10 14a4 4 0 006 .5l3-3a4 4 0 00-5.500-5.500L12 7.500M14 10a4 4 0 00-6-.5l-3 3A4 4 0 0010.500 18l1.500-1.500',
+  help: 'M12 21a9 9 0 100-18 9 9 0 000 18zm-2.500-11.500a2.500 2.500 0 115 0c0 1.700-2.500 2-2.500 3.500m0 3.500h.01',
   user: 'M12 12a4 4 0 100-8 4 4 0 000 8zm-8 9a8 8 0 0116 0',
 };
 export const Icon = ({ name }: { name: string }) => (
@@ -68,7 +69,7 @@ function VerifyEmail() {
   if (email === undefined) return null;
   return (
     <div className="note warn" role="status">
-      <p><strong>Verify your email first.</strong> Baalvion, the company behind this site, sent a link to {email || 'your email address'}. Open it, then come back here. You cannot save your details until you do.</p>
+      <p><strong>Verify your email first.</strong> We sent a link to {email || 'your email address'} from Control The Market (noreply@baalvion.com). Check your spam folder too. Open the link, then come back here. You cannot save your details until you do.</p>
       <p>
         <button type="button" className="btn small primary" onClick={() => window.location.reload()}>I have opened the link</button>{' '}
         {email && <button type="button" className="btn small" onClick={() => auth('resend-verification', { email }).then(() => setSent('Sent. Check your inbox and spam folder.'), (e) => setSent(e.message))}>Send the link again</button>}{' '}

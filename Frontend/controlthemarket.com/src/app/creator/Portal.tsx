@@ -2,31 +2,40 @@
 import { useEffect, useState } from 'react';
 import { api, useData } from '@/lib/client';
 import { count, day, PLATFORM_NAMES, rupees } from '@/lib/site';
-import { Act, Form, Load, Notifications, Table, VideoFile } from '@/components/ui';
-import { Badge, Card, go, many, NavItem, PlatformBars, Shell, Stats, Todo, Todos, two, useLive, useRoute } from '@/components/kit';
+import { Act, Form, Load, Table, VideoFile } from '@/components/ui';
+import { Badge, Card, go, NavItem, Shell, Stats, two, useLive, useRoute } from '@/components/kit';
+import { HelpScreen, Home, Welcome } from './Home';
 
 const platforms = Object.entries(PLATFORM_NAMES);
 const changed = () => window.dispatchEvent(new Event('ctm:changed'));
 const KYC: Record<string, string> = { none: 'Not sent', submitted: 'Being checked', verified: 'Verified', rejected: 'Not accepted' };
 
+// The service stores a two-letter code; people pick the name.
+const COUNTRIES = 'IN AE AF AR AT AU BD BE BH BR BT CA CH CL CN CO CZ DE DK DZ EG ES ET FI FR GB GH GR HK HU ID IE IL IQ IR IT JM JO JP KE KH KR KW LB LK MA MM MU MV MX MY NG NL NO NP NZ OM PE PH PK PL PT QA RO RU SA SE SG TH TN TR TW TZ UA UG US VN ZA ZW'.split(' ');
+const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+const countryOptions = (current?: string) => [...new Set([...COUNTRIES, ...(current ? [current] : [])])]
+  .map((code) => [code, regionNames.of(code) ?? code] as [string, string]).sort((a, b) => a[1].localeCompare(b[1]));
+const LANGUAGES = ['English', 'Hindi', 'Hinglish', 'Assamese', 'Bengali', 'Gujarati', 'Kannada', 'Malayalam', 'Marathi', 'Odia', 'Punjabi', 'Tamil', 'Telugu', 'Urdu', 'Arabic', 'Chinese', 'French', 'German', 'Indonesian', 'Japanese', 'Korean', 'Portuguese', 'Russian', 'Spanish', 'Thai', 'Turkish', 'Vietnamese'];
+const languageOptions = (current?: string): [string, string][] => [['', 'Choose…'], ...[...new Set([...LANGUAGES, ...(current ? [current] : [])])].map((l) => [l, l] as [string, string])];
+
 function Profile() {
   const q = useData('/creator/me');
   return (
     <Load q={q}>{({ profile: p }) => (
-      <Card title={p ? 'Your profile' : 'Create your profile'} help={p ? undefined : 'You need it before you can join campaigns.'}
+      <div className="profile"><Card title={p ? 'Your profile' : 'Create your profile'} help={p ? undefined : 'You need it before you can join campaigns.'}
         action={p && <Badge status={p.status} label={p.status === 'active' ? 'Account active' : 'Account suspended'} />}>
         <Form submit="Save profile" done="Profile saved." onSubmit={async (v) => { await api('/creator/me', v, 'PUT'); q.reload(); changed(); }} fields={[
           { name: 'display_name', label: 'Creator name', required: true, value: p?.display_name },
           { name: 'handle', label: 'Handle (shown to brands)', required: true, value: p?.handle },
           { name: 'email', label: 'Contact email', type: 'email', required: true, value: p?.email },
           { name: 'phone', label: 'Phone (optional)', type: 'tel', value: p?.phone },
-          { name: 'country', label: 'Country (two letters, such as IN)', required: true, value: p?.country ?? 'IN' },
-          { name: 'language', label: 'Main content language', required: true, value: p?.language },
+          { name: 'country', label: 'Country', type: 'select', options: countryOptions(p?.country), required: true, value: p?.country ?? 'IN' },
+          { name: 'language', label: 'Main content language', type: 'select', options: languageOptions(p?.language), required: true, value: p?.language },
           { name: 'categories', label: 'Categories', type: 'multi', options: ['Fashion', 'Beauty', 'Food', 'Electronics', 'Lifestyle', 'Home', 'Gaming', 'Education'], value: p?.categories },
           { name: 'adult', label: 'I am 18 or older.', type: 'check', value: Boolean(p) },
           { name: 'accept_terms', label: 'I accept the creator terms, reward policy, content policy and privacy policy (see the links on the public site).', type: 'check', value: Boolean(p) },
         ]} />
-      </Card>
+      </Card></div>
     )}</Load>
   );
 }
@@ -281,39 +290,6 @@ function Payout({ kyc, hint }: { kyc: string; hint?: string }) {
   );
 }
 
-/* ---------- Home ---------- */
-
-function Home({ profile, campaigns, queue }: { profile: any; campaigns: any[]; queue: number }) {
-  const reach = useData('/creator/reach');
-  const earnings = useData('/creator/earnings');
-  const accounts = useData('/creator/accounts');
-  const open = campaigns.filter((c) => !c.my_status);
-  const mine = campaigns.filter((c) => c.my_status === 'accepted' && c.status === 'active');
-  const todo: Todo[] = [];
-  if (accounts.data && accounts.data.length === 0) todo.push({ key: 'add', to: 'accounts', label: 'Add a social account', help: 'You need one to join a campaign.' });
-  const unchecked = accounts.data?.filter((a: any) => a.status === 'pending').length ?? 0;
-  if (unchecked) todo.push({ key: 'bio', to: 'accounts', label: 'Put your code in your bio', help: 'We check it, then the account can be used.', n: unchecked });
-  if (queue) todo.push({ key: 'queue', to: 'videos', label: 'Videos ready for you to post', help: 'Post them before the time runs out.', n: queue });
-  if (open.length) todo.push({ key: 'open', to: 'campaigns', label: 'Campaigns you can join', help: 'Read the brief and apply.', n: open.length });
-  if (mine.length && !queue) todo.push({ key: 'get', to: 'videos', label: 'Get a video to post', help: many(mine.length, 'campaign') + ' you are in is running.' });
-  if (['none', 'rejected'].includes(profile.kyc_status) && earnings.data?.approved_paise > 0) todo.push({ key: 'kyc', to: 'payout', label: 'Add your payout details', help: 'You cannot be paid without them.' });
-  return (
-    <>
-      <Notifications />
-      <Stats items={[
-        ['Verified views', reach.data ? count(reach.data.verified) : '…', reach.data ? many(reach.data.posts, 'post') : ''],
-        ['Payable now', earnings.data ? rupees(earnings.data.payable_paise) : '…', earnings.data ? `${rupees(earnings.data.approved_paise)} approved` : ''],
-        ['Paid to you', earnings.data ? rupees(earnings.data.paid_paise) : '…', 'all time'],
-        ['Campaigns you are in', count(campaigns.filter((c) => c.my_status === 'accepted').length), many(open.length, 'campaign') + ' open to join'],
-      ]} />
-      <Todos items={todo} />
-      <Card title="Your views by platform" help="Reported is what the platform says. Checked is what our team confirmed.">
-        <Load q={reach}>{(r) => <PlatformBars reach={r} />}</Load>
-      </Card>
-    </>
-  );
-}
-
 /* ---------- The portal ---------- */
 
 const NeedsProfile = () => (
@@ -341,7 +317,7 @@ export default function CreatorPortal() {
       { id: 'posts', label: 'My posts', icon: 'posts' },
     ]],
     ['Money', [{ id: 'earnings', label: 'Earnings', icon: 'money' }, { id: 'payout', label: 'Payout details', icon: 'security' }]],
-    ['Account', [{ id: 'accounts', label: 'Social accounts', icon: 'link' }, { id: 'profile', label: 'Profile', icon: 'user' }]],
+    ['Account', [{ id: 'accounts', label: 'Social accounts', icon: 'link' }, { id: 'profile', label: 'Profile', icon: 'user' }, { id: 'help', label: 'Help', icon: 'help' }]],
   ];
 
   const gate = (screen: React.ReactNode) => (me.data ? (profile ? screen : <NeedsProfile />) : <Load q={me}>{() => null}</Load>);
@@ -349,7 +325,7 @@ export default function CreatorPortal() {
   const home = (
     <Load q={me}>{({ profile: p }) => (p
       ? <Load q={campaigns}>{(rows) => <Home profile={p} campaigns={rows} queue={waiting} />}</Load>
-      : <><div className="welcome"><h2>Get paid to post</h2><p>Create your profile, add your accounts and join a campaign.</p></div><Profile /></>)}</Load>
+      : <Welcome form={<Profile />} />)}</Load>
   );
   const screens: Record<string, [string, string, React.ReactNode]> = {
     home: ['Home', 'What needs you, and what you have earned.', home],
@@ -360,6 +336,7 @@ export default function CreatorPortal() {
     payout: ['Payout details', 'Where we send your money.', gate(<Payout key="payout" kyc={profile?.kyc_status} hint={profile?.payout_hint} />)],
     accounts: ['Social accounts', 'The accounts you post from.', gate(<Accounts key="accounts" />)],
     profile: ['Profile', 'Your details.', <Profile key="profile" />],
+    help: ['Help', 'How joining, checking and payment work.', <HelpScreen key="help" />],
   };
   const [title, help, screen] = screens[page] ?? screens.home;
   return <Shell tag="Creator" path="/creator" groups={groups} page={screens[page] ? page : 'home'} title={title} help={help}>{screen}</Shell>;

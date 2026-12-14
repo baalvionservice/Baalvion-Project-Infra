@@ -150,6 +150,32 @@
 @media (max-width:480px) { .app .cards { grid-template-columns:minmax(0,1fr); } .app .panel { padding:16px 14px; } .app .scroll { margin:0 -14px; } .app th:first-child, .app td:first-child { padding-left:14px; } }
 .app .rate .sub, .app .facts-row dd .sub, .app .sub strong { font-weight:400; }
 
+/* creator home */
+.app .profile form.form { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:none; align-items:end; }
+.app .profile form.form > fieldset, .app .profile form.form > .check, .app .profile form.form > p, .app .profile form.form > div { grid-column:1 / -1; }
+.app .welcome.hello { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+.app .welcome.hello .btn { background:#fff; color:var(--ink); border-color:#fff; }
+.app .steps, .app .list, .app .plain { list-style:none; margin:0; padding:0; }
+.app .steps li { display:flex; gap:12px; padding:10px 0; }
+.app .steps li > b { flex:none; width:26px; height:26px; border-radius:99px; background:#f2f4f7; color:#475467; display:grid; place-items:center; font-size:.8rem; }
+.app .steps li.done > b { background:#e7f6ec; color:#067647; }
+.app .steps li.wait > b { background:#fff4e5; color:#b54708; }
+.app .steps li > div { display:grid; justify-items:start; }
+.app .steps small { color:var(--dim); }
+.app .steps .back { color:var(--accent); font-size:.82rem; }
+.app .list li { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; }
+.app .list li + li { border-top:1px solid var(--rule); }
+.app .list .btn { flex:none; }
+.app .plain li { padding:4px 0 4px 16px; position:relative; color:#475467; }
+.app .plain li::before { content:""; position:absolute; left:2px; top:.85em; width:5px; height:5px; border-radius:99px; background:var(--accent); }
+.app .links { display:flex; gap:16px; flex-wrap:wrap; margin:12px 0 0; font-weight:600; font-size:.86rem; }
+.app .links .back { color:var(--accent); }
+.app .qa { padding:10px 0; border-bottom:1px solid var(--rule); }
+.app .qa:last-child { border-bottom:0; }
+.app .qa summary { color:var(--ink); }
+.app .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+@media (max-width:600px) { .app .profile form.form { grid-template-columns:minmax(0,1fr); } }
+
 /* A printed report is the page content only. */
 @media print {
   .app { background:#fff; min-height:0; }

@@ -105,7 +105,7 @@ try {
   await creator.getByLabel('Creator name').fill('New Creator');
   await creator.getByLabel('Handle (shown to brands)').fill(`new${run}`.slice(0, 30));
   await creator.getByLabel('Contact email').fill(creatorEmail);
-  await creator.getByLabel('Main content language').fill('English');
+  await creator.getByLabel('Main content language').selectOption('English');
   await creator.getByLabel('I am 18 or older.').check();
   await creator.getByLabel(/I accept the creator terms/).check();
   await button(creator, 'Save profile').click();
