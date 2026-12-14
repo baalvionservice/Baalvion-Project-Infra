@@ -81,7 +81,7 @@ check('sign up lands in the creator portal', true);
 await phone.getByLabel('Creator name').fill('Browser Creator');
 await phone.getByLabel('Handle (shown to brands)').fill(`ui_${Date.now() % 1e8}`);
 await phone.getByLabel('Contact email').fill(email);
-await phone.getByLabel('Main content language').fill('English');
+await phone.getByLabel('Main content language').selectOption('English');
 await phone.getByLabel('I am 18 or older.').check();
 await phone.getByLabel(/I accept the creator terms/).check();
 await phone.getByRole('button', { name: 'Save profile' }).click();
@@ -91,7 +91,7 @@ await phone.screenshot({ path: path.join(shots, 'creator-home-phone.png'), fullP
 await phone.reload();
 await phone.getByRole('heading', { name: 'Needs your action' }).waitFor({ timeout: 10000 });
 check('session survives a reload', true);
-for (const tab of ['Social accounts', 'Campaigns', 'My videos', 'My posts', 'Earnings', 'Payout details', 'Profile', 'Home']) {
+for (const tab of ['Social accounts', 'Campaigns', 'My videos', 'My posts', 'Earnings', 'Payout details', 'Profile', 'Help', 'Home']) {
   await menu(phone, tab).click();
   await phone.waitForTimeout(600);
   check(`creator screen ${tab} loads without an error`, (await phone.locator('.note.bad').count()) === 0, await phone.locator('.note.bad').allTextContents());
@@ -101,7 +101,7 @@ check('no sideways scrolling on a phone', wide <= 390, wide);
 await phone.screenshot({ path: path.join(shots, 'creator-phone.png'), fullPage: true });
 await phone.getByRole('button', { name: 'Menu', exact: true }).click();
 await phone.getByRole('button', { name: 'Sign out' }).click();
-await phone.waitForURL('**/login');
+await phone.waitForURL('**/login?next=/*');
 await phone.goto(`${BASE}/creator`);
 await phone.waitForURL('**/login?next=/creator', { timeout: 10000 });
 check('signed out people are sent to sign in', true);

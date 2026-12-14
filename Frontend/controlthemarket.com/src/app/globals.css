@@ -14,6 +14,20 @@ h2 { font-size:1.5rem; margin:2em 0 .6em; letter-spacing:-.02em; } h3 { font-siz
 .muted { color:var(--muted); } .small { font-size:.85rem; }
 .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); }
 .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; }
+/* sign in and sign up: green for creators, blue for brands */
+.for-brand { --accent:#1d4ed8; --grad:linear-gradient(100deg,#1d4ed8,#4338ca); }
+.auth { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; align-items:stretch; max-width:920px; margin:32px auto; }
+.auth aside { border-radius:18px; padding:32px; color:#fff; background:linear-gradient(150deg,#0f1713,#0b5c33); }
+.auth.for-brand aside { background:linear-gradient(150deg,#0d1533,#27389a); }
+.auth .kicker { margin:0; font-size:.72rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; opacity:.75; }
+.auth .pitch { margin:10px 0 18px; font-size:1.55rem; font-weight:800; line-height:1.25; letter-spacing:-.02em; }
+.auth aside ul { margin:0; padding-left:18px; display:grid; gap:10px; }
+.auth section h1 { margin:0 0 16px; font-size:1.4rem; }
+.auth.for-brand .btn.primary { box-shadow:0 8px 22px rgba(29,78,216,.24); }
+.choose { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; max-width:720px; margin:0 0 40px; }
+.pick { display:grid; gap:6px; text-decoration:none; border-top:4px solid var(--accent); }
+.pick strong { font-size:1.25rem; } .pick em { font-style:normal; font-weight:700; color:var(--accent); }
+@media (max-width:700px) { .auth, .choose { grid-template-columns:minmax(0,1fr); } .auth aside { padding:22px; } }
 .total { text-align:center; } .big { font-size:clamp(2.2rem,7vw,3.6rem); font-weight:800; color:var(--accent); line-height:1.15; font-variant-numeric:tabular-nums; }
 .figure { font-size:1.6rem; font-weight:800; font-variant-numeric:tabular-nums; }
 .pill { display:inline-block; background:#e6f6ec; color:var(--accent); border-radius:999px; padding:2px 12px; font-size:.8rem; font-weight:600; }

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { api, upload, useData } from '@/lib/client';
-import { count, day, PLATFORM_NAMES, price as money, rupees } from '@/lib/site';
+import { count, day, PLATFORM_NAMES, price as money, rupees, SITE } from '@/lib/site';
 import { Act, Form, Invoices, Load, Notifications, Table, VersionMaker, versionLook, VideoFile } from '@/components/ui';
 import { Badge, Card, go, many, NavItem, PlatformBars, Segments, Shell, Stats, Step, Todo, Todos, two, useLive, useRoute } from '@/components/kit';
 
@@ -313,6 +313,32 @@ function Campaign({ id, owner }: { id: number; owner: boolean }) {
 
 /* ---------- Home ---------- */
 
+const BRAND_STEPS: [string, string][] = [
+  ['Send your video', 'Say where it should go and your budget.'],
+  ['Get a price', 'We reply before anything is charged.'],
+  ['Approve and pay', 'The campaign starts after your approval.'],
+  ['Creators post it', 'Each post is reviewed and labelled as advertising.'],
+  ['See checked views', 'Our team confirms the views. Views are not guaranteed.'],
+];
+
+/** What happens after a video is sent, and where to ask. */
+function BrandGuide() {
+  return (
+    <>
+      <Card title="How a campaign runs">
+        <ol className="steps">
+          {BRAND_STEPS.map(([title, help], i) => <li key={title}><b aria-hidden="true">{i + 1}</b><div><strong>{title}</strong><small>{help}</small></div></li>)}
+        </ol>
+        <p className="links"><a href="/policies/brand-terms">Brand terms</a><a href="/policies/disputes-and-refunds">Disputes and refunds</a></p>
+      </Card>
+      <Card title="Need help?">
+        <p className="quiet">Write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a> from the email of your account.</p>
+        <p className="links"><a href="/contact">Contact us</a></p>
+      </Card>
+    </>
+  );
+}
+
 function Home({ campaigns, brand, owner }: { campaigns: any[]; brand: any; owner: boolean }) {
   const reach = useData('/brand/reach');
   const credits = useData('/brand/credits');
@@ -325,6 +351,13 @@ function Home({ campaigns, brand, owner }: { campaigns: any[]; brand: any; owner
   }
   return (
     <>
+      <div className="welcome hello">
+        <div><h2>{brand.name}</h2><p>{running ? `${many(running, 'campaign')} running now.` : 'No campaign is running right now.'}</p></div>
+        <p className="buttons">
+          <button type="button" className="btn small" onClick={() => go('promote')}>Promote a video</button>
+          <button type="button" className="btn small" onClick={() => go('new')}>New campaign</button>
+        </p>
+      </div>
       <Notifications />
       <Stats items={[
         ['Verified views', reach.data ? count(reach.data.verified) : '…', reach.data ? `${count(reach.data.reported)} reported by platforms` : ''],
@@ -332,17 +365,22 @@ function Home({ campaigns, brand, owner }: { campaigns: any[]; brand: any; owner
         ['Running campaigns', count(running), many(campaigns.length, 'campaign') + ' in total'],
         ['Credits', credits.data ? count(credits.data.balance) : '…', 'for making versions'],
       ]} />
+      <div className="two">
+      <div>
       <Todos items={todo} />
-      <Card title="Views by platform" help="Reported is what the platform says. Checked is what our team confirmed.">
-        <Load q={reach}>{(r) => <PlatformBars reach={r} />}</Load>
-      </Card>
-      <Card title="Latest campaigns" help={brand.name} action={<button className="btn small primary" onClick={() => go('promote')}>Promote a video</button>}>
+      <Card title="Latest campaigns">
         <Table rows={campaigns.slice(0, 5)} empty="No campaigns yet. Send your first video." columns={[
           ['Campaign', (c) => <button className="name" onClick={() => go(`campaigns/${c.id}`)}>{two(c.title, `${day(c.starts_at)} to ${day(c.ends_at)}`)}</button>],
           ['Stage', (c) => <Stage c={c} />],
           ['Verified views', (c) => <strong>{count(c.views)}</strong>],
         ]} />
       </Card>
+      <Card title="Views by platform" help="Reported is what the platform says. Checked is what our team confirmed.">
+        <Load q={reach}>{(r) => <PlatformBars reach={r} />}</Load>
+      </Card>
+      </div>
+      <div><BrandGuide /></div>
+      </div>
     </>
   );
 }
@@ -485,7 +523,8 @@ export default function BrandPortal() {
   const home = (
     <Load q={me}>{({ brand: b }) => (b
       ? <Load q={list}>{(rows) => <Home campaigns={rows} brand={b} owner={owner} />}</Load>
-      : <><div className="welcome"><h2>Get your video seen</h2><p>Send one video. We reply with a price before anything is charged.</p></div><Promote /></>)}</Load>
+      : <><div className="welcome"><h2>Get your video seen</h2><p>Send one video. We reply with a price before anything is charged.</p></div>
+        <div className="two"><div><Promote /></div><div><BrandGuide /></div></div></>)}</Load>
   );
   const screens: Record<string, [string, string, React.ReactNode]> = {
     home: ['Home', 'Your results and what needs you.', home],

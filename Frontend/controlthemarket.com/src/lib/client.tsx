@@ -45,7 +45,8 @@ export async function api<T = any>(path: string, body?: unknown, method = body =
 export async function signOut() {
   await send('/auth-bff/logout', {}).catch(() => null);
   token = null;
-  window.location.href = '/login';
+  const side = window.location.pathname.split('/')[1];
+  window.location.href = ['creator', 'brand', 'admin'].includes(side) ? `/login?next=/${side}` : '/login';
 }
 
 /** Loads a resource and lets the page reload it after a change. */

@@ -105,7 +105,7 @@ try {
   await creator.getByLabel('Creator name').fill('New Creator');
   await creator.getByLabel('Handle (shown to brands)').fill(`new${run}`.slice(0, 30));
   await creator.getByLabel('Contact email').fill(creatorEmail);
-  await creator.getByLabel('Main content language').fill('English');
+  await creator.getByLabel('Main content language').selectOption('English');
   await creator.getByLabel('I am 18 or older.').check();
   await creator.getByLabel(/I accept the creator terms/).check();
   await button(creator, 'Save profile').click();
@@ -146,7 +146,7 @@ try {
 
   // ---- Signing in again, and a forgotten password ----
   const page = await open();
-  await page.goto(`${BASE}/register`);
+  await page.goto(`${BASE}/register?next=/creator`);
   await page.getByLabel('Your name').fill('Again');
   await page.getByLabel('Email').fill(creatorEmail);
   await page.getByLabel('Password').fill(PASSWORD);
@@ -174,7 +174,7 @@ try {
   await page.waitForURL('**/creator');
   check('signs in with the new password', await says(page, 'Social accounts'));
   await page.getByRole('button', { name: /Sign out/ }).first().click();
-  await page.waitForURL('**/login');
+  await page.waitForURL('**/login?next=/*');
   await page.goto(`${BASE}/creator`);
   await page.waitForURL('**/login?next=/creator');
   check('after signing out the portal asks to sign in', true);
