@@ -46,8 +46,14 @@ describe('tasks (tenant isolation + lifecycle)', () => {
         expect(complete.body.data.completed_at).toBeTruthy();
     });
 
-    it('lets admin bypass tenant scoping', async () => {
+    it('keeps another company\'s admin out', async () => {
         const r = await request(app).get(`/v1/tasks/${taskId}`).set(admin);
+        expect(r.status).toBe(404);
+    });
+
+    it('lets platform staff read across companies', async () => {
+        const staff = gatewayHeaders({ userId: 'u-staff', orgId: 'T-JEST-ADMIN', roles: ['super_admin'] });
+        const r = await request(app).get(`/v1/tasks/${taskId}`).set(staff);
         expect(r.status).toBe(200);
     });
 

@@ -36,7 +36,8 @@ module.exports = {
     // unlocks buying; it lives in commerce-service's bonds table). Browsing never does.
     accessPass: {
         enforce: process.env.POSTING_REQUIRES_PASS !== 'false',
-        priceUsd: Number(process.env.BUYER_ACCESS_USD || 50),
+        // The cheapest membership level; mirrors commerce-service TIER_MARKETPLACE_USD.
+        priceUsd: Number(process.env.TIER_MARKETPLACE_USD || 100),
     },
     internal: {
         serviceSecret: process.env.INTERNAL_SERVICE_SECRET || 'baalvion-internal-dev-secret',

@@ -1,6 +1,7 @@
 'use strict';
 const router = require('express').Router();
-const { authMiddleware, requireRole } = require('../middleware/authMiddleware');
+const { authMiddleware } = require('../middleware/authMiddleware');
+const { requirePlatformStaff } = require('../utils/platformAccess');
 const {
     dashboard, analytics, listAdminOrgs,
     listAdminUsers, updateAdminUser,
@@ -11,7 +12,7 @@ const {
 } = require('../controller/adminController');
 
 router.use(authMiddleware);
-router.use(requireRole('admin', 'operator'));
+router.use(requirePlatformStaff);
 
 router.get('/dashboard',    dashboard);
 router.get('/analytics',    analytics);

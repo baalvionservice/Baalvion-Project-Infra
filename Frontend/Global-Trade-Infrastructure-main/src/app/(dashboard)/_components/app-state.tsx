@@ -15,13 +15,13 @@ import { mobilityGovernance } from '@/modules/mobility/services/mobility-governa
 import { authApi, clearToken } from '@/lib/api-client';
 import { MfaRequiredError } from '@/app/login/_components/mfa-login';
 import { resolveTradeAuthority } from '@/core/authority-mapping';
-import { getPersona, getPersonaHome } from '@/core/personas';
+import { getPersona } from '@/core/personas';
+import { resolveLandingPath } from '@/lib/landing';
 import {
   OrgType,
   MembershipRole,
   resolveOrgType,
   resolveMembershipRole,
-  getDashboardForOrgType,
   isPlatformOrgType,
   MEMBERSHIP_ROLES,
 } from '@/core/organizations';
@@ -235,7 +235,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setAuthResolved(true);
     // Route by ORGANIZATION TYPE (the dashboard surface). Legacy sessions with no org type fall
     // back to the persona home so existing accounts keep working.
-    return nextOrgType ? getDashboardForOrgType(nextOrgType) : getPersonaHome(resolvedRole);
+    return resolveLandingPath(nextOrgType, resolvedRole);
   };
 
   const logout = async (): Promise<void> => {
@@ -270,7 +270,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const isPlatformAdmin = getPersona(authorityRole).godView === true || isPlatformOrgType(orgType);
   const authz: AuthzContext = { orgType, role: membershipRole, isPlatformAdmin };
   // Dashboard landing: organization type first (the new model), persona home as the legacy fallback.
-  const homePath = orgType ? getDashboardForOrgType(orgType) : getPersonaHome(role);
+  const homePath = resolveLandingPath(orgType, role);
 
   const value = useMemo(() => ({
     role,

@@ -33,6 +33,7 @@ const placement = require('../service/insurance/placement');
 const { sendSuccess } = require('../utils/response');
 const { AppError } = require('../utils/errors');
 const { Money } = require('@baalvion/money');
+const { isPlatformStaff, hasCrossTenantAccess } = require('../utils/platformAccess');
 
 const pid = () => `INS-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
 const cid = () => `CLM-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
@@ -93,11 +94,8 @@ function remainingCapacity(limit, used, currency) {
 // cross-tenant bypass below is only correct for the org that actually underwrites — i.e. the
 // insurer itself, or a genuine platform operator — never a policyholder's own admin.
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || [];
-    const hasAdminRole = roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
-    if (!hasAdminRole) return false;
-    const orgType = req.auth && req.auth.orgType;
-    return orgType === 'insurance_provider' || orgType === 'platform_owner';
+    if (isPlatformStaff(req.auth)) return true;
+    return !!req.auth && req.auth.orgType === 'insurance_provider' && hasCrossTenantAccess(req.auth);
 }
 
 function callerTenantId(req) {

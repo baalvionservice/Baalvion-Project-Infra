@@ -6,10 +6,10 @@ const { AppError } = require('../utils/errors');
 const { parseListQuery } = require('../utils/pagination');
 const { createPackageSchema, updatePackageSchema } = require('../validators/package.schema');
 const { auditLogistics } = require('../utils/logisticsAudit');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || [];
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 
 function callerTenantId(req) {

@@ -25,7 +25,7 @@ class SupplierService {
    * Retrieves high-fidelity supplier registry with intelligence enrichment.
    */
   async getSuppliers(params: any = {}): Promise<SupplierProfile[]> {
-    const res = await apiClient.get<any[]>('/organizations', { type: 'seller', ...params });
+    const res = await apiClient.get<any[]>('/organizations', { type: 'seller', directory: 'true', ...params });
     return toList<any>(res).map(this.mapToProfile);
   }
 

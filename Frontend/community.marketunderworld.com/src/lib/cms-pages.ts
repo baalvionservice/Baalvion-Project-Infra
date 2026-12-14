@@ -20,7 +20,7 @@ export const CMS_PAGES: CmsPage[] = [
   { slug: "nightlife/employer", label: "Hire people (employers)", hint: "How to register a business and post a job." },
   { slug: "education", label: "Education", hint: "Courses, teachers, live sessions and how to enrol." },
   { slug: "live-sessions", label: "Live sessions", hint: "What live sessions are, how to join, who teaches." },
-  { slug: "marketplace", label: "Marketplace", hint: "What can be bought and sold, buyer pass, how payments work." },
+  { slug: "marketplace", label: "Marketplace", hint: "What can be bought and sold, membership, how payments work." },
   { slug: "shop", label: "Shop", hint: "What the shop sells and how orders and wallet points work." },
   { slug: "gift-cards", label: "Gift cards", hint: "How gift cards work, delivery, expiry and refunds." },
   { slug: "leaderboard", label: "Leaderboard", hint: "What the ranking measures and how often it updates." },

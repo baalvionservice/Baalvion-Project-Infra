@@ -2,28 +2,39 @@
 const db = require('../models');
 const { sendSuccess, sendPaginated } = require('../utils/response');
 const { AppError } = require('../utils/errors');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
+const { callerOrg } = require('../middleware/participantAuth');
 
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || [];
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 
 function callerTenantId(req) {
     return (req.auth && (req.auth.tenantId || req.auth.orgId)) || null;
 }
 
+// Quotations are not tenant-scoped by the database layer (two companies share each one), so every
+// read and write here decides for itself: the quoting seller, or the buyer whose RFQ it answers.
+async function ownsRfq(req, rfqId) {
+    const tenantId = callerTenantId(req);
+    if (!tenantId || !/^\d+$/.test(String(rfqId || ''))) return false;
+    const rfq = await db.Rfq.findByPk(rfqId);
+    return !!rfq && rfq.tenant_id === tenantId;
+}
+
+const isQuotingSeller = (req, quotation) => !!callerOrg(req) && quotation.sellerId === String(callerOrg(req));
+
+// Set by the server or by the buyer's accept/reject/counter actions, never by the seller's body.
+const sellerFields = ({ id, sellerId, tenantId, status, ...rest } = {}) => rest;
+
 // Accept/reject/counter are buyer actions: only the org that owns the RFQ the
 // quotation responds to may act on it (mirrors rfqController.fetchRfqOwned).
 async function fetchQuotationForBuyerAction(id, req, next) {
     const quotation = await db.Quotation.findByPk(id);
     if (!quotation) { next(new AppError('NOT_FOUND', 'Quotation not found', 404)); return null; }
-    if (isAdmin(req)) return quotation;
-    const rfq = quotation.rfqId ? await db.Rfq.findByPk(quotation.rfqId) : null;
-    const tenantId = callerTenantId(req);
-    if (rfq && rfq.tenant_id && tenantId && rfq.tenant_id !== tenantId) {
-        next(new AppError('FORBIDDEN', 'Only the RFQ owner can act on this quotation', 403)); return null;
-    }
-    return quotation;
+    if (isAdmin(req) || await ownsRfq(req, quotation.rfqId)) return quotation;
+    next(new AppError('FORBIDDEN', 'Only the RFQ owner can act on this quotation', 403));
+    return null;
 }
 
 async function notifySeller(quotation, { type, title, message }) {
@@ -37,18 +48,15 @@ async function notifySeller(quotation, { type, title, message }) {
 const listQuotations = async (req, res, next) => {
     try {
         const { rfqId, sellerId, status, page = 1, limit = 50 } = req.query;
-        const org = req.auth && req.auth.orgCode;
-        const isAdmin = req.auth && req.auth.role === 'admin';
         const where = {};
         if (rfqId) where.rfqId = rfqId;            // buyer viewing responses to an RFQ
         if (status) where.status = status;
-        // Seller-ownership: a sellerId filter must match the caller's own org.
-        if (sellerId) {
-            if (!isAdmin && org && sellerId !== org) return next(new AppError('FORBIDDEN', 'Cannot view another seller\'s quotations', 403));
-            where.sellerId = sellerId;
-        } else if (!rfqId && !isAdmin) {
-            // No rfq context + not admin → restrict to the caller's own quotes.
-            where.sellerId = org || '__none__';
+        if (sellerId) where.sellerId = sellerId;
+        // Only the RFQ's owner sees every seller's answer. Anyone else sees their own quotes.
+        if (!isAdmin(req) && !(rfqId && await ownsRfq(req, rfqId))) {
+            const org = String(callerOrg(req) || '__none__');
+            if (sellerId && sellerId !== org) return next(new AppError('FORBIDDEN', 'Cannot view another seller\'s quotations', 403));
+            where.sellerId = org;
         }
         const offset = (Number(page) - 1) * Number(limit);
         const { count, rows } = await db.Quotation.findAndCountAll({
@@ -63,7 +71,8 @@ const listQuotations = async (req, res, next) => {
 const getQuotation = async (req, res, next) => {
     try {
         const quotation = await db.Quotation.findByPk(req.params.id);
-        if (!quotation) return next(new AppError('NOT_FOUND', 'Quotation not found', 404));
+        const visible = quotation && (isAdmin(req) || isQuotingSeller(req, quotation) || await ownsRfq(req, quotation.rfqId));
+        if (!visible) return next(new AppError('NOT_FOUND', 'Quotation not found', 404));
         return sendSuccess(req, res, quotation);
     } catch (err) {
         return next(err);
@@ -72,7 +81,7 @@ const getQuotation = async (req, res, next) => {
 
 const createQuotation = async (req, res, next) => {
     try {
-        const payload = { ...req.body };
+        const payload = sellerFields(req.body);
         // Stamp the submitting seller's org so participant filtering is reliable.
         if (req.auth?.orgCode) payload.sellerId = String(req.auth.orgCode);
         else if (req.auth?.orgId) payload.sellerId = String(req.auth.orgId);
@@ -100,8 +109,11 @@ const createQuotation = async (req, res, next) => {
 const updateQuotation = async (req, res, next) => {
     try {
         const quotation = await db.Quotation.findByPk(req.params.id);
-        if (!quotation) return next(new AppError('NOT_FOUND', 'Quotation not found', 404));
-        await quotation.update(req.body);
+        if (!quotation || !(isAdmin(req) || isQuotingSeller(req, quotation))) {
+            return next(new AppError('NOT_FOUND', 'Quotation not found', 404));
+        }
+        const { rfqId: _rfq, ...changes } = sellerFields(req.body);
+        await quotation.update(changes);
         return sendSuccess(req, res, quotation);
     } catch (err) {
         return next(err);
@@ -189,7 +201,7 @@ const createQuotationsBatch = async (req, res, next) => {
 
         const results = await Promise.all(items.map(async (item, index) => {
             try {
-                const payload = { ...item };
+                const payload = sellerFields(item);
                 if (sellerId) payload.sellerId = sellerId;
                 const quotation = await db.Quotation.create(payload);
                 if (quotation.rfqId) {

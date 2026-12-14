@@ -11,6 +11,7 @@ const db = require('../models');
 const providers = require('../providers');
 const { sendSuccess, sendPaginated } = require('../utils/response');
 const { AppError } = require('../utils/errors');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 // Allowed status transitions.
 const VALID = {
@@ -39,8 +40,7 @@ const holderName = (party) => (party && (party.name || party.org || party.orgId)
 
 // ── Tenant helpers ────────────────────────────────────────────────────────────
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || [];
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 
 function callerTenantId(req) {

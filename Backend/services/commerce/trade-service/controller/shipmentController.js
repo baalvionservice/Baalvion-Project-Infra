@@ -4,12 +4,12 @@ const db = require('../models');
 const providers = require('../providers');
 const { sendSuccess, sendPaginated } = require('../utils/response');
 const { AppError } = require('../utils/errors');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 const DWELL_HOURS = Number(process.env.SHIPMENT_DWELL_HOURS || 72);
 
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || [];
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 
 function callerTenantId(req) {
@@ -215,11 +215,11 @@ async function applyTracking(shipment, view) {
     return { shipment, changes };
 }
 
-// GET /shipments/:id/track — read-only current tracking view (public, no authMiddleware on this route).
+// GET /shipments/:id/track — read-only current tracking view (owning company or staff).
 const trackShipment = async (req, res, next) => {
     try {
-        const shipment = await db.Shipment.findByPk(req.params.id);
-        if (!shipment) return next(new AppError('NOT_FOUND', 'Shipment not found', 404));
+        const shipment = await fetchShipmentOwned(req.params.id, req, next);
+        if (!shipment) return undefined;
         const view = await providers.tracking.track(shipment.toJSON());
         return sendSuccess(req, res, {
             shipmentId: shipment.id,
@@ -232,18 +232,18 @@ const trackShipment = async (req, res, next) => {
     } catch (err) { return next(err); }
 };
 
-// POST /shipments/:id/track/refresh — pull provider, advance the shipment, detect exceptions (public).
+// POST /shipments/:id/track/refresh — pull provider, advance the shipment, detect exceptions.
 const refreshTracking = async (req, res, next) => {
     try {
-        const shipment = await db.Shipment.findByPk(req.params.id);
-        if (!shipment) return next(new AppError('NOT_FOUND', 'Shipment not found', 404));
+        const shipment = await fetchShipmentOwned(req.params.id, req, next);
+        if (!shipment) return undefined;
         const view = await providers.tracking.track(shipment.toJSON());
         const { changes } = await applyTracking(shipment, view);
         return sendSuccess(req, res, { shipment, tracking: view, changes });
     } catch (err) { return next(err); }
 };
 
-// POST /shipments/tracking/sweep — refresh all active shipments (callable by a scheduler/worker).
+// POST /shipments/tracking/sweep — refresh all active shipments (platform staff).
 const sweepTracking = async (req, res, next) => {
     try {
         const ACTIVE = ['booked', 'picked_up', 'in_transit', 'port_processing', 'customs_clearance', 'customs_hold', 'released', 'delayed', 're_routed'];

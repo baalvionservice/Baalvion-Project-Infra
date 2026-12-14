@@ -10,6 +10,7 @@ const db = require('../models');
 const agentSvc = require('../service/complianceAgent');
 const { sendSuccess, sendPaginated } = require('../utils/response');
 const { AppError } = require('../utils/errors');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 const { agent, schema, aiAnalyzer, signals } = agentSvc;
 
@@ -21,8 +22,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 // dispatch controllers. A `compliance` role is NOT a cross-tenant bypass: a
 // tenant's assessments stay isolated to that tenant.
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || [];
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 function callerTenantId(req) {
     return (req.auth && (req.auth.tenantId || req.auth.orgId)) || null;

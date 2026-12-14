@@ -8,7 +8,7 @@ const cards = [
   { href: "/escrow/disputes", title: "Disputes", body: "Something went wrong? See the status of a dispute and the admin's decision." },
 ];
 
-// Marketplace access (seller category payment, buyer pass, wallet) is handled in /seller/access, /buyer-pass and /wallet.
+// Marketplace access (seller category payment, membership, wallet) is handled in /seller/access, /access and /wallet.
 export default function EscrowHubPage() {
   return (
     <div className="max-w-4xl mx-auto p-6 text-white min-h-screen">

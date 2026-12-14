@@ -101,8 +101,8 @@ export default async function MemberProfilePage({ params }: Props) {
                 )
               ) : (
                 <NexusCard className="p-8 bg-white/[0.02] border-white/5 text-sm text-gray-400 space-y-3">
-                  <p>{listings?.status === "pass" ? "Listings are visible to marketplace members. Get your one-time access pass to browse." : listings?.status === "signin" ? "Sign in to see this seller's listings." : "Listings can't be shown right now."}</p>
-                  {listings?.status === "pass" && <Link href="/buyer-pass" className="inline-block text-[11px] font-bold text-cyan-400 uppercase tracking-widest">Get access</Link>}
+                  <p>{listings?.status === "pass" ? "Listings are visible to marketplace members. Get a membership to browse." : listings?.status === "signin" ? "Sign in to see this seller's listings." : "Listings can't be shown right now."}</p>
+                  {listings?.status === "pass" && <Link href="/access" className="inline-block text-[11px] font-bold text-cyan-400 uppercase tracking-widest">Get access</Link>}
                   {listings?.status === "signin" && <Link href={`/auth/signin?redirect=${encodeURIComponent(member.profilePath)}`} className="inline-block text-[11px] font-bold text-cyan-400 uppercase tracking-widest">Sign in</Link>}
                 </NexusCard>
               )}

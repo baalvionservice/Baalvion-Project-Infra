@@ -13,10 +13,10 @@ const config = require('../config/appConfig');
 const { sendSuccess, sendPaginated } = require('../utils/response');
 const { AppError } = require('../utils/errors');
 const { recordAudit } = require('../utils/audit');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || (req.auth && req.auth.role ? [req.auth.role] : []);
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 function callerTenantId(req) {
     return (req.auth && (req.auth.tenantId || req.auth.orgId)) || req.tenantId || null;

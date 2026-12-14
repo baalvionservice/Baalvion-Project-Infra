@@ -3,7 +3,7 @@ const { Op } = require('sequelize');
 const db = require('../models');
 const { sendSuccess, sendPaginated } = require('../utils/response');
 const { AppError } = require('../utils/errors');
-const { dealWhereForCaller, isDealParticipant } = require('../middleware/participantAuth');
+const { dealWhereForCaller, isDealParticipant, isAdmin, callerOrg } = require('../middleware/participantAuth');
 
 const listDeals = async (req, res, next) => {
     try {
@@ -45,7 +45,16 @@ const getDeal = async (req, res, next) => {
 
 const createDeal = async (req, res, next) => {
     try {
-        const deal = await db.Deal.create(req.body);
+        const data = { ...req.body };
+        if (!isAdmin(req)) {
+            // Deals are read by their two parties, so the caller has to be one of them.
+            const org = String(callerOrg(req) || '');
+            if (!data.buyer_org_id && String(data.seller_org_id) !== org) data.buyer_org_id = org;
+            if (!org || (String(data.buyer_org_id) !== org && String(data.seller_org_id) !== org)) {
+                return next(new AppError('FORBIDDEN', 'You can only create a deal your own company is part of', 403));
+            }
+        }
+        const deal = await db.Deal.create(data);
         return sendSuccess(req, res, deal, 201);
     } catch (err) {
         return next(err);
@@ -56,7 +65,9 @@ const updateDeal = async (req, res, next) => {
     try {
         const deal = await db.Deal.findByPk(req.params.id);
         if (!deal || !isDealParticipant(req, deal)) return next(new AppError('NOT_FOUND', 'Deal not found', 404));
-        await deal.update(req.body);
+        // Who the parties are is fixed once the deal exists.
+        const { buyer_org_id, seller_org_id, ...changes } = req.body || {};
+        await deal.update(isAdmin(req) ? req.body : changes);
         return sendSuccess(req, res, deal);
     } catch (err) {
         return next(err);

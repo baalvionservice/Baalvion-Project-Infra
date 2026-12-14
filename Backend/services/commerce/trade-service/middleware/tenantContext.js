@@ -10,13 +10,13 @@
  *   - RS256 (auth-service):  canonical `org_id` is mapped to `tenantId` (compat layer).
  * Async because RS256 verification fetches JWKS. HS256 issuance + utils/jwtserver.js UNCHANGED.
  *
- *  - role admin/owner/super_admin/reviewer -> bypass (sees all tenants; reviewer
- *    added for the Phase 2 Manual Review Console, which is inherently cross-org)
+ *  - bypass (sees all tenants) is decided by utils/platformAccess.js, never by a company role
  *  - no/invalid token             -> no tenant (no auto-scoping; protected routes still 401 in authMiddleware)
  */
 const { AsyncLocalStorage } = require('async_hooks');
 const { verify } = require('./dualTokenVerifier');
 const { bffBridge } = require('./bffBridge');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 const als = new AsyncLocalStorage();
 
@@ -36,7 +36,7 @@ async function tenantContext(req, res, next) {
             ctx.role = (a.roles && a.roles[0]) || null;
             ctx.userId = a.userId;
             ctx.orgCode = (a.claims && a.claims.orgCode) || null;
-            ctx.bypass = (a.roles || []).some((r) => r === 'admin' || r === 'owner' || r === 'super_admin' || r === 'reviewer');
+            ctx.bypass = hasCrossTenantAccess({ roles: a.roles, orgType: a.orgType || (a.claims && a.claims.org_type) });
             ctx.source = a.source;
         } catch { /* invalid token → anonymous (no scoping); protected routes still 401 in authMiddleware */ }
     } else {
@@ -49,10 +49,12 @@ async function tenantContext(req, res, next) {
             ctx.tenantId = a.orgId || null;
             ctx.role = (a.roles && a.roles[0]) || null;
             ctx.userId = a.userId;
-            ctx.bypass = (a.roles || []).some((r) => r === 'admin' || r === 'owner' || r === 'super_admin' || r === 'reviewer');
+            ctx.bypass = hasCrossTenantAccess(a);
             ctx.source = 'gateway';
         }
     }
+    // Signed in but in no company: match nothing. Without a tenant the database hooks add no filter.
+    if (ctx.source && !ctx.bypass && !ctx.tenantId) ctx.tenantId = '__no-company__';
     req.tenant = ctx;
     req.tenantId = ctx.tenantId;                                          // Phase 3C normalized field
     req.tenantContext = { tenantId: ctx.tenantId, source: ctx.source };   // Phase 3C

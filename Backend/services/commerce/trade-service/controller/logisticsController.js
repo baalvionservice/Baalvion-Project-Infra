@@ -8,11 +8,10 @@ const logistics = require('../service/logistics');
 const engine = require('../service/logistics/logisticsEngine');
 const { sendSuccess, sendPaginated } = require('../utils/response');
 const { AppError } = require('../utils/errors');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 function isAdmin(req) {
-    const role = req.auth && req.auth.role;
-    const roles = (req.auth && req.auth.roles) || (role ? [role] : []);
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 function callerTenantId(req) {
     return (req.auth && (req.auth.tenantId || req.auth.orgId)) || null;

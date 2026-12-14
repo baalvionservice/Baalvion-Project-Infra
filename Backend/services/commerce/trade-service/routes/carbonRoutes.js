@@ -2,9 +2,11 @@
 // Carbon Footprint — CO2e estimate per shipment + offset + ESG report. Relies on tenantContext.
 const router = require('express').Router();
 const c = require('../controller/carbonController');
+const { authMiddleware } = require('../middleware/authMiddleware');
 
 // utilities (precede /:id)
-router.get('/estimate', c.estimate);
+router.get('/estimate', c.estimate); // pure calculation, stores and reads nothing
+router.use(authMiddleware);
 router.get('/report', c.report);
 
 router.get('/', c.list);

@@ -16,10 +16,10 @@ const {
 const { auditLogistics } = require('../utils/logisticsAudit');
 const { generateGrnNumber } = require('../service/warehouse/grnNumber');
 const { assertTransition } = require('../service/warehouse/receivingLifecycle');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || [];
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 
 function callerTenantId(req) {

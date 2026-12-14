@@ -8,10 +8,10 @@ const { createWarehouseBinSchema, updateWarehouseBinSchema } = require('../valid
 const { auditLogistics } = require('../utils/logisticsAudit');
 const { generateLocationCode } = require('../service/warehouse/locationCode');
 const { renderLabelSvg } = require('../service/warehouse/qrLabel');
+const { hasCrossTenantAccess } = require('../utils/platformAccess');
 
 function isAdmin(req) {
-    const roles = (req.auth && req.auth.roles) || [];
-    return roles.some((r) => r === 'admin' || r === 'super_admin' || r === 'owner');
+    return hasCrossTenantAccess(req.auth);
 }
 
 function callerTenantId(req) {

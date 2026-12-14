@@ -163,7 +163,7 @@ export const PERSONAS: PersonaDef[] = [
     accent: 'text-primary',
     nav: [
       '/executive/command', '/dashboard', ...NAV_TRADE_CORE, ...NAV_FINANCE,
-      '/governance/organizations', '/governance/identity', '/settings',
+      '/settings',
     ],
   },
   {

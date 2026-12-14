@@ -27,7 +27,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
   {
     title: 'Trade and wallet',
     links: [
-      ['Buyer pass', '/buyer-pass'],
+      ['Membership', '/access'],
       ['Load your wallet', '/payments'],
       ['Intermediaries', '/escrow/intermediaries'],
       ['Sell on Hell Road', '/sell'],

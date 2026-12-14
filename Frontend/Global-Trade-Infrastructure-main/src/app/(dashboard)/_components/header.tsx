@@ -13,7 +13,8 @@ import Link from 'next/link';
 import { Menu, Landmark, ChevronDown, Search, LogOut, User, FileText } from 'lucide-react';
 import { useAppState } from './app-state';
 import { SidebarNav } from './sidebar-nav';
-import { getPersona, getPersonaHome } from '@/core/personas';
+import { getPersona } from '@/core/personas';
+import { resolveLandingPath } from '@/lib/landing';
 import { getOrgTypeLabel } from '@/core/organizations';
 import { PATHS } from '@/lib/paths';
 import { NotificationCenter } from '@/components/notification-center';
@@ -49,7 +50,7 @@ export function DashboardHeader() {
   // gated (a non-god authority is a no-op), so this is defense-in-depth, not the only check.
   const switchPersona = (nextRole: typeof role) => {
     setRole(nextRole);
-    router.push(getPersonaHome(nextRole));
+    router.push(resolveLandingPath(orgType, nextRole));
   };
 
   const handleLogout = async () => {

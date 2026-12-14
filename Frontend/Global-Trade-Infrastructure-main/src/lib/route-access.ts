@@ -20,6 +20,7 @@
 
 export const AUTH_REQUIRED_PREFIXES: readonly string[] = [
   '/dashboard',
+  '/account-unavailable',
   '/buyer',
   '/seller',
   '/agent', // singular: /agent/dashboard, /agent/requests (was previously unguarded — only /agents existed)
