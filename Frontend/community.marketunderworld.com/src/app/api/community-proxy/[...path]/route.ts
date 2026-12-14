@@ -10,7 +10,10 @@ import { NextRequest, NextResponse } from 'next/server';
 const COMMUNITY_API_BASE = process.env.COMMUNITY_UPSTREAM_URL ?? '';
 
 async function proxy(request: NextRequest, path: string[]) {
-  const target = new URL(`${COMMUNITY_API_BASE}/${path.join('/')}`);
+  // Optional: serve the channel marketplace from another community-service (used to test it locally).
+  const isChannelMarket = path[0] === 'channel-market' || path[1] === 'channel-market';
+  const base = (isChannelMarket && process.env.CHANNEL_MARKET_UPSTREAM_URL) || COMMUNITY_API_BASE;
+  const target = new URL(`${base}/${path.join('/')}`);
   request.nextUrl.searchParams.forEach((v, k) => target.searchParams.set(k, v));
 
   const headers = new Headers();

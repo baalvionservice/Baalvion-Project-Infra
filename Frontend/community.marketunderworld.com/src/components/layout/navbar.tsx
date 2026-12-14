@@ -22,6 +22,7 @@ const NAV_ITEMS: { name: string; path: string; authOnly?: boolean }[] = [
   { name: 'Locals', path: '/locals' },
   { name: 'Calendar', path: '/calendar' },
   { name: 'Live Sessions', path: '/live-sessions' },
+  { name: 'Channels', path: '/channels' },
   { name: 'Dating', path: '/dating' },
   { name: 'Intermediaries', path: '/escrow/intermediaries' },
 ];
@@ -95,7 +96,7 @@ export const Navbar = ({ isMarketplace: _isMarketplace }: { isMarketplace?: bool
                 href={item.path}
                 onClick={(e) => handleScaryClick(e, item.path)}
                 className={cn(
-                  "relative px-3 py-2 text-[11px] font-bold uppercase tracking-widest transition-colors min-h-[44px] flex items-center rounded-md hover:bg-white/5 cursor-pointer whitespace-nowrap",
+                  "relative px-2 2xl:px-3 py-2 text-[11px] font-bold uppercase tracking-widest transition-colors min-h-[44px] flex items-center rounded-md hover:bg-white/5 cursor-pointer whitespace-nowrap",
                   pathname === item.path ? "text-brand-green bg-brand-green/5" : "text-text-muted hover:text-white"
                 )}
               >

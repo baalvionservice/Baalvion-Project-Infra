@@ -21,6 +21,8 @@ app.use(express.urlencoded({ extended: true }));
 app.use(['/v1/community/kyc', '/api/v1/community/kyc'], express.json({ limit: '6mb' }));
 // Image uploads are one base64 image (<= 1 MB raw, ~1.4 MB encoded).
 app.use(['/v1/community/media', '/api/v1/community/media'], express.json({ limit: '2mb' }));
+// Listing screenshots are one base64 image (<= 2 MB raw, ~2.7 MB encoded).
+app.use(['/v1/community/channel-market/seller/listings/:id/proofs', '/api/v1/community/channel-market/seller/listings/:id/proofs'], express.json({ limit: '3mb' }));
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 app.use(requestContext);

@@ -1,0 +1,318 @@
+'use strict';
+// Creator channel marketplace. Trust model: a seller needs approved KYC and a staff decision, each
+// listing needs screenshots and its own staff decision, and nothing is public until both are
+// approved. Screenshots are not proof of ownership. No money moves here: a buy request is followed up by staff.
+const crypto = require('crypto');
+const { Op } = require('sequelize');
+const db = require('../models');
+const kyc = require('./kycService');
+const { AppError } = require('../utils/errors');
+const { platformOf, MAX_PROOF_BYTES } = require('../validators/channelMarket');
+const { parseImage } = require('./channelProofImage');
+const events = require('./notifyEvents');
+const youtube = require('./youtubeCheck');
+
+const REQUESTS_PER_DAY = 20;
+const LISTINGS_PER_SELLER = 100;
+const PAGE_MAX = 100;
+const code = (prefix) => `${prefix}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+const num = (v) => Number(v);
+const pageOf = ({ limit, offset }) => ({ limit: Math.min(Number(limit) || 50, PAGE_MAX), offset: Number(offset) || 0 });
+
+const toSeller = (r, { own = false } = {}) => ({
+    id: r.id, handle: r.handle, displayName: r.display_name, country: r.country, about: r.about,
+    status: r.status, certificateNo: r.status === 'verified' ? r.certificate_no : null,
+    verifiedAt: r.status === 'verified' ? r.reviewed_at : null,
+    ...(own ? { reviewNote: r.review_note } : {}),
+});
+const toListing = (r, { own = false } = {}) => ({
+    id: r.id, platform: r.platform, category: r.category, channelUrl: r.channel_url, title: r.title, niche: r.niche, language: r.language,
+    description: r.description, subscribers: num(r.subscribers), videos: r.videos, views90d: num(r.views_90d),
+    watchHours90d: num(r.watch_hours_90d), subscribersGained90d: num(r.subscribers_gained_90d),
+    revenue90d: num(r.revenue_90d), monetised: r.monetised, price: num(r.price), currency: r.currency,
+    status: r.status, statsChecked: r.stats_checked, listedAt: r.createdAt,
+    seller: r.seller ? toSeller(r.seller) : undefined,
+    ...(own ? { reviewNote: r.review_note, proofIds: (r.proofs || []).map((p) => p.id) } : {}),
+});
+const listingColumns = (d) => ({
+    category: d.category,
+    channel_url: d.channelUrl, title: d.title, niche: d.niche, language: d.language, description: d.description || null,
+    subscribers: d.subscribers, videos: d.videos, views_90d: d.views90d, watch_hours_90d: d.watchHours90d,
+    subscribers_gained_90d: d.subscribersGained90d, revenue_90d: d.revenue90d, monetised: d.monetised,
+    price: d.price, currency: d.currency,
+});
+
+const sellerInclude = () => ({ model: db.ChannelSeller, as: 'seller', where: { status: 'verified' }, required: true });
+
+// Ids only: the image bytes are read one at a time.
+const proofIds = () => ({ model: db.ChannelProof, as: 'proofs', attributes: ['id'] });
+const PROOFS_PER_LISTING = 8;
+
+async function requireKyc(userId) {
+    const { approved } = await kyc.statusForUser(userId);
+    if (!approved) throw new AppError('KYC_REQUIRED', 'Complete identity verification (KYC) first', 403);
+}
+
+// TikTok is banned in India, so sellers there cannot offer TikTok accounts.
+function assertAllowedForCountry(platform, country) {
+    if (platform === 'tiktok' && country === 'IN') throw new AppError('PLATFORM_NOT_ALLOWED', 'TikTok accounts cannot be listed by sellers in India', 422);
+}
+
+async function mySeller(userId) {
+    const row = await db.ChannelSeller.findOne({ where: { user_id: userId } });
+    if (!row) throw new AppError('SELLER_REQUIRED', 'Apply as a seller first', 403);
+    return row;
+}
+
+// ── Public ───────────────────────────────────────────────────────────────────
+async function listPublic({ niche, category, minSubscribers, limit, offset }) {
+    const where = { status: 'approved' };
+    if (category) where.category = String(category).slice(0, 30);
+    if (Number(minSubscribers) > 0) where.subscribers = { [Op.gte]: Math.floor(Number(minSubscribers)) };
+    if (niche) where.niche = { [Op.iLike]: String(niche).slice(0, 60).replace(/[\\%_]/g, (m) => `\\${m}`) };
+    const { rows, count } = await db.ChannelListing.findAndCountAll({
+        where, include: [sellerInclude()], order: [['created_at', 'DESC']], ...pageOf({ limit, offset }),
+    });
+    return { items: rows.map((r) => toListing(r)), total: count };
+}
+
+async function getPublicListing(id) {
+    const row = await db.ChannelListing.findOne({ where: { id, status: 'approved' }, include: [sellerInclude()] });
+    if (!row) throw new AppError('NOT_FOUND', 'Listing not found', 404);
+    return toListing(row);
+}
+
+async function getStore(handle) {
+    const seller = await db.ChannelSeller.findOne({ where: { handle: String(handle).toLowerCase(), status: 'verified' } });
+    if (!seller) throw new AppError('NOT_FOUND', 'Store not found', 404);
+    const rows = await db.ChannelListing.findAll({
+        where: { seller_id: seller.id, status: { [Op.in]: ['approved', 'sold'] } }, order: [['created_at', 'DESC']],
+    });
+    return { seller: toSeller(seller), listings: rows.map((r) => toListing(r)) };
+}
+
+// A certificate is valid only while the seller is verified and their KYC has not lapsed.
+async function getCertificate(certificateNo) {
+    const seller = await db.ChannelSeller.findOne({ where: { certificate_no: String(certificateNo).toUpperCase() } });
+    if (!seller) throw new AppError('NOT_FOUND', 'No certificate with this number', 404);
+    const { approved } = await kyc.statusForUser(seller.user_id);
+    return {
+        certificateNo: seller.certificate_no, valid: approved && seller.status === 'verified',
+        displayName: seller.display_name, handle: seller.handle, country: seller.country, issuedAt: seller.reviewed_at,
+    };
+}
+
+// ── Seller ───────────────────────────────────────────────────────────────────
+async function getMine(userId) {
+    const seller = await db.ChannelSeller.findOne({ where: { user_id: userId } });
+    const { approved, status } = await kyc.statusForUser(userId);
+    return { kyc: { approved, status }, seller: seller ? toSeller(seller, { own: true }) : null };
+}
+
+// Any change goes back to review: the badge vouches for the name and handle that were checked.
+async function saveSeller(userId, data) {
+    await requireKyc(userId);
+    const existing = await db.ChannelSeller.findOne({ where: { user_id: userId } });
+    if (existing && existing.status === 'suspended') throw new AppError('SELLER_SUSPENDED', 'Your seller account is suspended', 403);
+    const clash = await db.ChannelSeller.findOne({ where: { handle: data.handle, user_id: { [Op.ne]: userId } } });
+    if (clash) throw new AppError('CONFLICT', 'That store address is taken', 409);
+    const fields = {
+        handle: data.handle, display_name: data.displayName, country: data.country, about: data.about || null,
+        status: 'pending', review_note: null, reviewed_by: null, reviewed_at: null, terms_accepted_at: new Date(),
+    };
+    const row = existing ? await existing.update(fields) : await db.ChannelSeller.create({ ...fields, user_id: userId });
+    events.channelSellerSubmitted(row);
+    return toSeller(row, { own: true });
+}
+
+async function myListings(userId) {
+    const seller = await mySeller(userId);
+    const rows = await db.ChannelListing.findAll({ where: { seller_id: seller.id }, include: [proofIds()], order: [['created_at', 'DESC']] });
+    return rows.map((r) => toListing(r, { own: true }));
+}
+
+async function assertChannelFree(channelUrl, exceptId) {
+    const where = { channel_url: channelUrl, status: 'approved' };
+    if (exceptId) where.id = { [Op.ne]: exceptId };
+    if (await db.ChannelListing.findOne({ where })) throw new AppError('CONFLICT', 'This channel is already listed', 409);
+}
+
+async function createListing(userId, data) {
+    await requireKyc(userId);
+    const seller = await mySeller(userId);
+    if (seller.status !== 'verified') throw new AppError('SELLER_NOT_VERIFIED', 'Your seller account is awaiting approval', 403);
+    if (await db.ChannelListing.count({ where: { seller_id: seller.id } }) >= LISTINGS_PER_SELLER) {
+        throw new AppError('LIMIT_REACHED', 'Listing limit reached', 429);
+    }
+    if (await db.ChannelListing.findOne({ where: { seller_id: seller.id, channel_url: data.channelUrl, status: { [Op.in]: ['pending', 'approved'] } } })) {
+        throw new AppError('CONFLICT', 'You already listed this channel', 409);
+    }
+    await assertChannelFree(data.channelUrl);
+    const platform = platformOf(data.channelUrl);
+    assertAllowedForCountry(platform, seller.country);
+    const row = await db.ChannelListing.create({ ...listingColumns(data), platform, seller_id: seller.id });
+    events.channelListingSubmitted(row);
+    return toListing(row, { own: true });
+}
+
+async function setMyListingStatus(userId, id, status) {
+    const seller = await mySeller(userId);
+    const row = await db.ChannelListing.findOne({ where: { id, seller_id: seller.id } });
+    if (!row) throw new AppError('NOT_FOUND', 'Listing not found', 404);
+    if (status === 'sold' && row.status !== 'approved') throw new AppError('CONFLICT', 'Only a live listing can be marked sold', 409);
+    await row.update({ status });
+    return toListing(row, { own: true });
+}
+
+// ── Screenshots ──────────────────────────────────────────────────────────────
+async function myPendingListing(userId, listingId) {
+    const seller = await mySeller(userId);
+    const listing = await db.ChannelListing.findOne({ where: { id: listingId, seller_id: seller.id } });
+    if (!listing) throw new AppError('NOT_FOUND', 'Listing not found', 404);
+    return listing;
+}
+
+// Only while waiting for review, so what was approved cannot be swapped afterwards.
+function assertPending(listing) {
+    if (listing.status !== 'pending') throw new AppError('CONFLICT', 'Screenshots can only be changed while the listing is waiting for review', 409);
+}
+
+async function addProof(userId, listingId, { image }) {
+    const listing = await myPendingListing(userId, listingId);
+    assertPending(listing);
+    const file = parseImage(image, MAX_PROOF_BYTES);
+    if (!file) throw new AppError('VALIDATION_ERROR', 'Upload a JPEG, PNG or WebP image under 2 MB', 422);
+    if (await db.ChannelProof.count({ where: { listing_id: listingId } }) >= PROOFS_PER_LISTING) {
+        throw new AppError('LIMIT_REACHED', `Up to ${PROOFS_PER_LISTING} screenshots per listing`, 429);
+    }
+    const row = await db.ChannelProof.create({ listing_id: listingId, mime: file.mime, bytes: file.bytes });
+    return { id: row.id };
+}
+
+async function removeProof(userId, listingId, proofId) {
+    assertPending(await myPendingListing(userId, listingId));
+    const removed = await db.ChannelProof.destroy({ where: { id: proofId, listing_id: listingId } });
+    if (!removed) throw new AppError('NOT_FOUND', 'Screenshot not found', 404);
+    return { id: proofId };
+}
+
+async function readProof(listingId, proofId) {
+    const row = await db.ChannelProof.findOne({ where: { id: proofId, listing_id: listingId } });
+    if (!row) throw new AppError('NOT_FOUND', 'Screenshot not found', 404);
+    return { mime: row.mime, bytes: row.bytes };
+}
+
+async function myProof(userId, listingId, proofId) {
+    await myPendingListing(userId, listingId);
+    return readProof(listingId, proofId);
+}
+
+// ── Buyer ────────────────────────────────────────────────────────────────────
+async function requestToBuy(userId, listingId, { message }) {
+    const listing = await db.ChannelListing.findOne({ where: { id: listingId, status: 'approved' }, include: [sellerInclude()] });
+    if (!listing) throw new AppError('NOT_FOUND', 'Listing not found', 404);
+    if (listing.seller.user_id === userId) throw new AppError('CONFLICT', 'This is your own listing', 409);
+    if (await db.ChannelBuyRequest.findOne({ where: { listing_id: listingId, buyer_id: userId } })) {
+        throw new AppError('CONFLICT', 'You already asked to buy this channel', 409);
+    }
+    const since = new Date(Date.now() - 86400000);
+    if (await db.ChannelBuyRequest.count({ where: { buyer_id: userId, created_at: { [Op.gte]: since } } }) >= REQUESTS_PER_DAY) {
+        throw new AppError('LIMIT_REACHED', 'Too many requests today. Try again tomorrow.', 429);
+    }
+    const row = await db.ChannelBuyRequest.create({ listing_id: listingId, buyer_id: userId, message: message || null });
+    events.channelBuyRequested(row, listing);
+    return { id: row.id, status: row.status, createdAt: row.createdAt };
+}
+
+// The seller sees that someone asked and what they wrote; contact details stay with staff.
+async function sellerRequests(userId) {
+    const seller = await mySeller(userId);
+    const rows = await db.ChannelBuyRequest.findAll({
+        include: [{ model: db.ChannelListing, as: 'listing', where: { seller_id: seller.id }, required: true }],
+        order: [['created_at', 'DESC']], limit: PAGE_MAX,
+    });
+    return rows.map((r) => ({ id: r.id, listingId: r.listing_id, listingTitle: r.listing.title, message: r.message, status: r.status, createdAt: r.createdAt }));
+}
+
+// ── Staff ────────────────────────────────────────────────────────────────────
+async function adminSellers({ status, limit, offset }) {
+    const rows = await db.ChannelSeller.findAll({ where: status ? { status } : {}, order: [['created_at', 'ASC']], ...pageOf({ limit, offset }) });
+    return Promise.all(rows.map(async (r) => ({
+        ...toSeller(r, { own: true }), userId: r.user_id, kycApproved: (await kyc.statusForUser(r.user_id)).approved,
+    })));
+}
+
+async function reviewSeller(adminId, id, { status, note }) {
+    const row = await db.ChannelSeller.findByPk(id);
+    if (!row) throw new AppError('NOT_FOUND', 'Seller not found', 404);
+    if (status === 'verified') await requireKyc(row.user_id);
+    await row.update({
+        status, review_note: note || null, reviewed_by: adminId, reviewed_at: new Date(),
+        certificate_no: row.certificate_no || (status === 'verified' ? code('HRC') : null),
+    });
+    events.channelSellerDecided(row);
+    return toSeller(row, { own: true });
+}
+
+async function adminListings({ status, limit, offset }) {
+    const rows = await db.ChannelListing.findAll({
+        where: status ? { status } : {}, include: [{ model: db.ChannelSeller, as: 'seller' }, proofIds()],
+        order: [['created_at', 'ASC']], ...pageOf({ limit, offset }),
+    });
+    return rows.map((r) => toListing(r, { own: true }));
+}
+
+async function reviewListing(adminId, id, { status, note, statsChecked }) {
+    const row = await db.ChannelListing.findByPk(id);
+    if (!row) throw new AppError('NOT_FOUND', 'Listing not found', 404);
+    if (row.status === 'withdrawn' || row.status === 'sold') throw new AppError('CONFLICT', 'The seller has closed this listing', 409);
+    const seller = await db.ChannelSeller.findByPk(row.seller_id);
+    if (status === 'approved') {
+        if (!await db.ChannelProof.count({ where: { listing_id: id } })) throw new AppError('PROOF_REQUIRED', 'The seller has not uploaded any screenshot yet', 409);
+        assertAllowedForCountry(row.platform, seller.country);
+        await assertChannelFree(row.channel_url, row.id);
+    }
+    await row.update({
+        status, review_note: note || null, reviewed_by: adminId, reviewed_at: new Date(),
+        stats_checked: status === 'approved' && statsChecked,
+    });
+    events.channelListingDecided(row, seller);
+    return toListing(row, { own: true });
+}
+
+// What YouTube shows publicly right now, to help staff decide. Nothing is stored.
+async function adminYoutubeCheck(id) {
+    const row = await db.ChannelListing.findByPk(id);
+    if (!row) throw new AppError('NOT_FOUND', 'Listing not found', 404);
+    if (row.platform !== 'youtube') throw new AppError('CONFLICT', 'Only YouTube channels can be checked automatically', 409);
+    return youtube.inspect(row.channel_url);
+}
+
+async function adminRequests({ limit, offset }) {
+    const rows = await db.ChannelBuyRequest.findAll({
+        include: [{ model: db.ChannelListing, as: 'listing', include: [{ model: db.ChannelSeller, as: 'seller' }] }],
+        order: [['created_at', 'DESC']], ...pageOf({ limit, offset }),
+    });
+    const contacts = await db.NotificationContact.findAll({ where: { user_id: rows.map((r) => r.buyer_id) } });
+    const email = new Map(contacts.map((c) => [c.user_id, c.email]));
+    return rows.map((r) => ({
+        id: r.id, status: r.status, message: r.message, createdAt: r.createdAt,
+        buyerId: r.buyer_id, buyerEmail: email.get(r.buyer_id) || null,
+        listingId: r.listing_id, listingTitle: r.listing ? r.listing.title : null,
+        sellerName: r.listing && r.listing.seller ? r.listing.seller.display_name : null,
+    }));
+}
+
+async function setRequestStatus(id, status) {
+    const row = await db.ChannelBuyRequest.findByPk(id);
+    if (!row) throw new AppError('NOT_FOUND', 'Request not found', 404);
+    await row.update({ status });
+    return { id: row.id, status: row.status };
+}
+
+module.exports = {
+    listPublic, getPublicListing, getStore, getCertificate, getMine, saveSeller, myListings, createListing,
+    setMyListingStatus, requestToBuy, sellerRequests, adminSellers, reviewSeller, adminListings, reviewListing,
+    adminRequests, setRequestStatus, adminYoutubeCheck,
+    addProof, removeProof, myProof, readProof,
+};

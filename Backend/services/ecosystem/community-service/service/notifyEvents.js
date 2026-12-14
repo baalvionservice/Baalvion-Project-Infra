@@ -9,6 +9,32 @@ const who = (r) => `${r.first_name || ''} ${r.last_name || ''}`.trim() || 'A gue
 const DEPT = { clubs_team: 'Clubs team', marketplace_team: 'Marketplace team', support_team: 'Support team', forum_moderation: 'Forum moderation', education_team: 'Education team', events_team: 'Events team', account_access: 'Account access', other: 'the team' };
 
 module.exports = {
+    // ── Channel marketplace ──────────────────────────────────────────────────
+    channelSellerSubmitted(seller) {
+        fire(alertAdmins({ key: `ch-seller-${seller.id}-${+new Date(seller.updatedAt || Date.now())}`, title: 'Channel seller to verify', body: `${seller.display_name} (${seller.country}).`, url: '/admin/channel-market' }));
+    },
+    channelSellerDecided(seller) {
+        fire(notify({
+            userId: seller.user_id, type: 'application', key: `ch-seller-${seller.status}-${seller.id}-${+new Date(seller.reviewed_at)}`,
+            title: `Your seller account was ${seller.status === 'verified' ? 'approved' : seller.status}`,
+            body: seller.review_note || 'You can now list your channels.', url: '/channels/sell',
+        }));
+    },
+    channelListingSubmitted(listing) {
+        fire(alertAdmins({ key: `ch-listing-${listing.id}`, title: 'Channel listing to check', body: `${listing.title} (${listing.platform}).`, url: '/admin/channel-market' }));
+    },
+    channelListingDecided(listing, seller) {
+        fire(notify({
+            userId: seller.user_id, type: 'application', key: `ch-listing-${listing.status}-${listing.id}-${+new Date(listing.reviewed_at)}`,
+            title: `Your listing was ${listing.status}: ${listing.title}`,
+            body: listing.review_note || 'It is now visible to buyers.', url: '/channels/sell',
+        }));
+    },
+    channelBuyRequested(request, listing) {
+        fire(alertAdmins({ key: `ch-buy-${request.id}`, title: `Buy request: ${listing.title}`, body: String(request.message || 'No message').slice(0, 160), url: '/admin/channel-market' }));
+        fire(notify({ userId: listing.seller.user_id, type: 'application', key: `ch-buy-seller-${request.id}`, title: `Someone wants to buy ${listing.title}`, body: 'Hell Road will follow up with the buyer.', url: '/channels/sell' }));
+    },
+
     // ── Access requests ──────────────────────────────────────────────────────
     accessRequested(req) {
         fire(alertAdmins({ key: `access-req-${req.id}`, title: `New access request: ${DEPT[req.department] || req.department}`, body: `${req.requester_label || 'A member'}: ${String(req.message || '').slice(0, 160)}`, url: '/admin/access-requests' }));
