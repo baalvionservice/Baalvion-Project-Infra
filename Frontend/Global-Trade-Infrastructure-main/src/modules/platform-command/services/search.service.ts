@@ -34,7 +34,7 @@ class UniversalSearchService {
     // search supported by the generic store; typed resources fall back to client filtering).
     const [rfqsRes, orgsRes, shipmentsRes, escrowsRes] = await Promise.all([
       apiClient.get<any[]>('/rfqs', { search: query }),
-      apiClient.get<any[]>('/organizations', { search: query }),
+      apiClient.get<any[]>('/organizations', { search: query, directory: 'true' }),
       apiClient.get<any[]>('/shipments', { search: query }),
       apiClient.get<any[]>('/escrows', { search: query }),
     ]);

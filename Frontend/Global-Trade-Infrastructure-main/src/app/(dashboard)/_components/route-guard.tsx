@@ -44,7 +44,7 @@ export function RouteGuard({ children }: { children: ReactNode }) {
     ? canAccessDashboard(authz, pathname) || pathname === homePath
     : personaAllowsPath(persona, pathname) || pathname === persona.home;
   // The landing dashboard a denied user is bounced back to (org dashboard, or persona home in legacy mode).
-  const redirectHome = homePath || persona.home;
+  const redirectHome = homePath;
 
   const decision: Decision = !guarded
     ? 'allow'
