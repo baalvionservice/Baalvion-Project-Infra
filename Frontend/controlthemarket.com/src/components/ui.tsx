@@ -96,10 +96,10 @@ export function Load({ q, children }: { q: { data?: any; error?: string; reload:
 }
 
 /** A button that runs a change, shows what went wrong, then refreshes. */
-export function Act({ label, run, then, confirm, kind }: { label: string; run: () => Promise<unknown>; then?: () => void; confirm?: string; kind?: 'primary' | 'danger' }) {
+export function Act({ label, run, then, confirm, kind, disabled }: { label: string; run: () => Promise<unknown>; then?: () => void; confirm?: string; kind?: 'primary' | 'danger'; disabled?: boolean }) {
   const [busy, setBusy] = useState(false);
   return (
-    <button className={`btn small ${kind ?? ''}`} style={{ marginRight: 4 }} disabled={busy} onClick={async () => {
+    <button className={`btn small ${kind ?? ''}`} style={{ marginRight: 4 }} disabled={busy || disabled} onClick={async () => {
       if (confirm && !window.confirm(confirm)) return;
       setBusy(true);
       try { await run(); then?.(); window.dispatchEvent(new Event('ctm:changed')); } catch (e) { window.alert((e as Error).message); } finally { setBusy(false); }

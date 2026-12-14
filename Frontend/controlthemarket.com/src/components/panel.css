@@ -160,6 +160,9 @@
 
 /* admin pages about one person or company */
 .app .tools { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.app .several { margin-bottom:10px; }
+.app .several label { display:flex; gap:6px; align-items:center; margin:0 8px 0 0; }
+.app input[type=checkbox] { width:auto; }
 .app .lines.about div:last-child { font-weight:400; }
 .app .danger-zone .btn.primary { background:#b42318; }
 .app .lines.about dd { text-align:right; overflow-wrap:anywhere; }

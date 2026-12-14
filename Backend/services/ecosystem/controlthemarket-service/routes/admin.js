@@ -92,11 +92,30 @@ r.get('/list/:name', async (req, res) => {
 
 const act = async (req, action, subject, detail) => audit(db, req.auth.userId, action, subject, detail);
 
+const accountNews = (platform, status) => [`${platform} account ${status}`, status === 'verified' ? 'You can now apply to campaigns on it.' : 'We could not confirm you own it.'];
+
+// Deciding several at once changes only what is still waiting, so an earlier decision is never overwritten.
+const picked = (req, decisions) => body({ ids: z.array(z.number().int().positive()).min(1).max(500), status: z.enum(decisions) }, req);
+const tally = (ids, done) => ({ done, skipped: new Set(ids).size - done });
+
+r.post('/accounts/bulk', staff('moderator', 'campaign_manager'), async (req, res) => {
+  const { ids, status } = picked(req, ['verified', 'rejected']);
+  const done = await tx(async (t) => {
+    const rows = await t.q("UPDATE ctmarket.social_accounts SET status=$2 WHERE id = ANY($1) AND status='pending' RETURNING id, creator_id, platform", [ids, status]);
+    for (const row of rows) {
+      await audit(t, req.auth.userId, `account.${status}`, `account:${row.id}`);
+      await notify(t, row.creator_id, ...accountNews(row.platform, status));
+    }
+    return rows.length;
+  });
+  res.json(tally(ids, done));
+});
+
 r.post('/accounts/:id', staff('moderator', 'campaign_manager'), async (req, res) => {
   const { status } = body({ status: z.enum(['verified', 'rejected']) }, req);
   const row = found(await one('UPDATE ctmarket.social_accounts SET status=$2 WHERE id=$1 RETURNING creator_id, platform', [id(req.params.id), status]), 'Account');
   await act(req, `account.${status}`, `account:${req.params.id}`);
-  await notify(db, row.creator_id, `${row.platform} account ${status}`, status === 'verified' ? 'You can now apply to campaigns on it.' : 'We could not confirm you own it.');
+  await notify(db, row.creator_id, ...accountNews(row.platform, status));
   res.json({ status });
 });
 
@@ -242,6 +261,20 @@ r.post('/campaigns/:id/costs', staff('finance'), async (req, res) => {
     [id(req.params.id), input.amount_paise, input.note, req.auth.userId]);
   await act(req, 'cost.recorded', `campaign:${req.params.id}`, input);
   res.status(201).json({ recorded: true });
+});
+
+r.post('/applications/bulk', staff('campaign_manager'), async (req, res) => {
+  const { ids, status } = picked(req, ['accepted', 'rejected']);
+  const done = await tx(async (t) => {
+    const rows = await t.q(`UPDATE ctmarket.participations p SET status=$2 FROM ctmarket.campaigns c
+      WHERE c.id=p.campaign_id AND p.id = ANY($1) AND p.status='applied' RETURNING p.id, p.creator_id, c.title`, [ids, status]);
+    for (const row of rows) {
+      await audit(t, req.auth.userId, `application.${status}`, `participation:${row.id}`);
+      await notify(t, row.creator_id, `Application ${status}`, row.title);
+    }
+    return rows.length;
+  });
+  res.json(tally(ids, done));
 });
 
 r.post('/applications/:id', staff('campaign_manager'), async (req, res) => {
