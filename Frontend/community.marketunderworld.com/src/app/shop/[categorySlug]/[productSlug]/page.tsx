@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // seoMetadata.title/description (set by the seller in the listing-edit SEO panel) take
   // priority; fall back to the listing's own name/description so every PDP still gets sane
   // metadata even when a seller hasn't filled in the SEO fields.
-  const title = product.seoTitle || `${product.name} | Market Underworld`;
+  const title = product.seoTitle || `${product.name}`;
   const description = product.seoDescription || product.description?.slice(0, 160) || `${product.name} — available now on Market Underworld.`;
   const canonicalPath = `/shop/${categorySlug}/${productSlug}`;
 

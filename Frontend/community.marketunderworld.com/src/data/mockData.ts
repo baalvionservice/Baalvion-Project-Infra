@@ -54,7 +54,7 @@ export const REGIONS: Region[] = [
   { 
     id: 'mena', 
     name: 'Middle East & North Africa', 
-    icon: '🇲🇦', 
+    icon: '🌍', 
     description: 'Strategic node for global energy insights and wealth management channels.',
     teachers: 832, 
     sessions: 19, 

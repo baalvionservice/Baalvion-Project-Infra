@@ -53,7 +53,7 @@ export function CookieBanner() {
           <div className="bg-[#1A1D24] border border-gray-700 rounded-xl p-4 shadow-2xl max-w-4xl w-full flex flex-col sm:flex-row items-center justify-between gap-4 pointer-events-auto">
             <div className="text-sm text-gray-300 flex-1">
               <strong className="text-white block mb-1">We value your privacy</strong>
-              We use Google Analytics and PostHog to understand how you use Market Underworld. We also offer AI Voice features that process your voice data via OpenAI when you use them. You can opt out of analytics tracking at any time.
+              We use Google Analytics and PostHog to understand how you use Hell Road. We also offer AI Voice features that process your voice data via OpenAI when you use them. You can opt out of analytics tracking at any time.
             </div>
             <div className="flex items-center gap-3 shrink-0">
               <button

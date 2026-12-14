@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     default: "Hell Road",
     template: "%s | Hell Road"
   },
-  description: "The world's premier secure intelligence node for global knowledge exchange and commodity trade. Verified operators only.",
+  description: "Hell Road brings a marketplace, club nights, classes and a forum together in one account. Free to join for adults 18 and over.",
   // This app deploys to community.marketunderworld.com (wrangler worker
   // `market-underworld-community`). The apex marketunderworld.com is a DIFFERENT property —
   // Baalvion Insiders, served by the Vite app — so basing absolute URLs on it pointed this
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
   openGraph: {
     title: "Hell Road",
-    description: "Underground community",
+    description: "Marketplace, clubs, classes and forum in one place.",
     type: "website",
     url: "https://community.marketunderworld.com",
     siteName: "Hell Road",

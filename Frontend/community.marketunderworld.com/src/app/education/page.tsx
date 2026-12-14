@@ -6,7 +6,7 @@ import { getTeachers, getUpcomingSessions } from "@/lib/api/education"
 import { EducationClient } from "./education-client"
 
 const defaultMetadata: Metadata = {
-  title: "Education | Market Underworld",
+  title: "Education",
   description: "Learn from approved teachers in live sessions. Browse teachers by subject and region and request a place.",
 }
 

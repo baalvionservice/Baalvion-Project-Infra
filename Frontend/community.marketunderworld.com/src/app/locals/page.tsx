@@ -4,7 +4,7 @@ import { LocalsClient } from "./locals-client";
 import { getListings } from "@/lib/api/nightlife";
 
 const defaultMetadata: Metadata = {
-  title: "Mumbai Locals Hub - Casting Calls, Events & Jobs | Market Underworld",
+  title: "Mumbai Locals Hub - Casting Calls, Events & Jobs",
   description: "Find the latest casting calls, dance shows, acting jobs, and local events in Mumbai, Delhi, and Goa. Connect with directors, event managers, and match with verified locals.",
   keywords: ["Mumbai casting calls", "Dancer jobs Mumbai", "Acting auditions Delhi", "Clubbing events Mumbai", "Local dating Mumbai", "Goa shows", "UGC video shoot Mumbai"],
   openGraph: { images: ['/og-image.png'],

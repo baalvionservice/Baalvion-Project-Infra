@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : "";
   const genderNote = listing.gender && listing.gender !== "Any" ? ` · ${listing.gender} Only` : "";
 
-  const title = `${listing.title} — ${listing.city}${ageRange}${genderNote} | Market Underworld Locals`;
+  const title = `${listing.title} — ${listing.city}${ageRange}${genderNote} | Locals`;
   const description = `${listing.description.slice(0, 155).trim()}... Apply now on Market Underworld Locals Hub.`;
 
   return {

@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { categorySlug } = await params;
   const { category } = await loadCategory(categorySlug);
   const name = category?.name ?? categorySlug;
-  const title = `${name} — Shop | Market Underworld`;
+  const title = `${name} — Shop`;
   const description = `Browse ${name} listings on Market Underworld — verified sellers, real inventory.`;
   return {
     title,
