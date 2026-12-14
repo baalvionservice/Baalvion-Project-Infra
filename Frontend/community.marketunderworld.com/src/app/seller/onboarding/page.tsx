@@ -44,11 +44,12 @@ interface Form {
   yearsSelling: string; stockLevel: string; phone: string; contactEmail: string; website: string; instagram: string; address: string
   samples: { name: string; price: string; note: string }[]
   shippingMethod: string; handlingDays: string; shipsTo: string; returns: string
+  nothingToShip: boolean
   legalFullName: string; dateOfBirth: string; idLast4: string; payoutCoin: string; payoutWallet: string; agreed: boolean
 }
 const EMPTY: Form = {
   storeName: "", sellsWhat: "", productTypes: [], country: "IN", city: "", businessType: "", yearsSelling: "", stockLevel: "", phone: "", contactEmail: "", website: "", instagram: "", address: "",
-  samples: [{ name: "", price: "", note: "" }], shippingMethod: "", handlingDays: "", shipsTo: "", returns: "",
+  samples: [{ name: "", price: "", note: "" }], nothingToShip: false, shippingMethod: "", handlingDays: "", shipsTo: "", returns: "",
   legalFullName: "", dateOfBirth: "", idLast4: "", payoutCoin: "USDT", payoutWallet: "", agreed: false,
 }
 const adult = (dob: string) => { const d = new Date(dob); if (isNaN(+d)) return false; const t = new Date(); t.setFullYear(t.getFullYear() - 18); return d <= t }
@@ -81,7 +82,7 @@ export default function SellerOnboardingPage() {
     { ok: !!f.city.trim() && !!f.businessType, label: "City and whether you sell as a person or a business", sec: 1 },
     { ok: f.phone.trim().length >= 7, label: "Phone or WhatsApp number", sec: 2 },
     { ok: !!f.samples[0]?.name.trim(), label: "At least one sample product", sec: 3 },
-    { ok: !!f.shippingMethod && f.handlingDays !== "" && !!f.returns, label: "How you ship and your returns", sec: 4 },
+    { ok: f.nothingToShip || (!!f.shippingMethod && f.handlingDays !== "" && !!f.returns), label: "How you ship and your returns", sec: 4 },
     { ok: f.legalFullName.trim().length >= 3 && adult(f.dateOfBirth), label: "Your legal name and date of birth (18 or older)", sec: 5 },
     { ok: f.agreed, label: "Accept the seller terms", sec: 5 },
   ], [f])
@@ -91,14 +92,19 @@ export default function SellerOnboardingPage() {
   const submit = async () => {
     setBusy(true)
     const country = COUNTRIES.find((c) => c.code === f.country) ?? COUNTRIES[0]
+    const shipping: Pick<SellerDetails, "shippingMethod" | "handlingDays" | "shipsTo" | "returns"> = f.nothingToShip ? {} : {
+      shippingMethod: f.shippingMethod as SellerDetails["shippingMethod"], handlingDays: Number(f.handlingDays), shipsTo: f.shipsTo.trim() || undefined,
+      returns: f.returns as SellerDetails["returns"],
+    }
+    // The reviewer sees why there are no delivery details.
+    const productTypes = f.nothingToShip ? ["Services or digital", ...f.productTypes].slice(0, 12) : f.productTypes
     const details: SellerDetails = {
       businessType: f.businessType || undefined, city: f.city.trim() || undefined, address: f.address.trim() || undefined, contactEmail: f.contactEmail.trim() || undefined,
       whatsapp: f.phone.trim() || undefined, website: f.website.trim() || undefined, instagram: f.instagram.trim() || undefined,
-      yearsSelling: (f.yearsSelling || undefined) as SellerDetails["yearsSelling"], sellsWhat: f.sellsWhat.trim(), productTypes: f.productTypes,
+      yearsSelling: (f.yearsSelling || undefined) as SellerDetails["yearsSelling"], sellsWhat: f.sellsWhat.trim(), productTypes,
       stockLevel: (f.stockLevel || undefined) as SellerDetails["stockLevel"],
       sampleProducts: f.samples.filter((s) => s.name.trim()).map((s) => ({ name: s.name.trim(), price: s.price.trim() || undefined, note: s.note.trim() || undefined })),
-      shippingMethod: f.shippingMethod as SellerDetails["shippingMethod"], handlingDays: Number(f.handlingDays), shipsTo: f.shipsTo.trim() || undefined,
-      returns: f.returns as SellerDetails["returns"], idNumberLast4: f.idLast4.trim() || undefined,
+      ...shipping, idNumberLast4: f.idLast4.trim() || undefined,
     }
     try {
       const app = await submitSellerApplication({
@@ -206,12 +212,16 @@ export default function SellerOnboardingPage() {
         </Section>
 
         <Section n={4} title="Shipping and returns" hint="So buyers know what to expect." done={secDone(4)}>
-          <div className="grid sm:grid-cols-2 gap-4">
+          <label className="flex items-center gap-2 text-sm text-gray-300">
+            <input type="checkbox" checked={f.nothingToShip} onChange={(e) => set("nothingToShip", e.target.checked)} className="h-4 w-4 accent-red-600" />
+            I sell services or digital products, so there is nothing to ship
+          </label>
+          {!f.nothingToShip && <div className="grid sm:grid-cols-2 gap-4">
             <Field label="How do you deliver?" required><select className={box} value={f.shippingMethod} onChange={(e) => set("shippingMethod", e.target.value)}><option value="">Choose</option><option value="courier">I ship with a courier</option><option value="self">I deliver myself</option><option value="pickup">Buyer collects</option></select></Field>
             <Field label="Days to prepare an order" required><input className={box} inputMode="numeric" value={f.handlingDays} onChange={(e) => set("handlingDays", e.target.value.replace(/\D/g, "").slice(0, 2))} placeholder="e.g. 2" /></Field>
             <Field label="Where do you deliver?"><input className={box} value={f.shipsTo} onChange={(e) => set("shipsTo", e.target.value)} placeholder="e.g. All India" /></Field>
             <Field label="Returns" required><select className={box} value={f.returns} onChange={(e) => set("returns", e.target.value)}><option value="">Choose</option><option value="7_days">7 days</option><option value="14_days">14 days</option><option value="30_days">30 days</option><option value="none">No returns</option></select></Field>
-          </div>
+          </div>}
         </Section>
 
         <Section n={5} title="Who you are and how you get paid" hint="We check your identity before approving. You will also verify with an ID photo under KYC." done={secDone(5)}>
