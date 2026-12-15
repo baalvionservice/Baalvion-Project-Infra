@@ -167,8 +167,7 @@ export function EliteHostClient() {
         {/* Hero Header */}
         <div className="relative pt-20 pb-16 overflow-hidden">
           <div className="absolute inset-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="https://images.unsplash.com/photo-1574365561657-3f820253f545?q=80&w=2000" alt="VIP Night" className="w-full h-full object-cover opacity-20 grayscale" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(245,158,11,0.12),transparent_60%)]" />
             <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a] via-transparent to-[#0a0a0a]" />
           </div>
           
@@ -213,11 +212,11 @@ export function EliteHostClient() {
           {/* ── GUEST VIEW ── */}
           {activeTab === "guest" && (
             <div>
-              <div className="flex items-center justify-between mb-8">
+              <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
                 <h2 className="text-2xl font-bold">Upcoming Elite Parties</h2>
-                <div className="relative">
+                <div className="relative w-full sm:w-auto">
                   <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
-                  <input type="text" placeholder="Search by city..." className="bg-white/5 border border-white/10 rounded-full pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-amber-500 text-white w-64" />
+                  <input type="text" placeholder="Search by city..." className="bg-white/5 border border-white/10 rounded-full pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-amber-500 text-white w-full sm:w-64" />
                 </div>
               </div>
 

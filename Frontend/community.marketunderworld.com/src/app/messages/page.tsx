@@ -106,7 +106,7 @@ function MessagesInner() {
       <main className="flex-1 flex pt-20 overflow-hidden">
         <div className="w-[280px] shrink-0 h-full border-r border-white/5 overflow-y-auto">
           <div className="p-4 border-b border-white/5">
-            <h2 className="text-sm font-bold text-white uppercase tracking-widest">Messages</h2>
+            <h1 className="text-sm font-bold text-white uppercase tracking-widest">Messages</h1>
           </div>
           {loadingList ? (
             <div className="p-6 flex justify-center text-gray-600"><Loader2 className="w-4 h-4 animate-spin" /></div>

@@ -102,7 +102,7 @@ export default function MatchQuiz() {
               className="space-y-12"
             >
               <div className="space-y-2">
-                <h2 className="text-4xl font-bold">🎯 What do you want to achieve?</h2>
+                <h1 className="text-4xl font-bold">🎯 What do you want to achieve?</h1>
                 <p className="text-gray-500">Question 1 of 3 — Learning Goals</p>
               </div>
 
@@ -169,7 +169,7 @@ export default function MatchQuiz() {
               className="space-y-12"
             >
               <div className="space-y-2">
-                <h2 className="text-4xl font-bold">🧠 How do you learn best?</h2>
+                <h1 className="text-4xl font-bold">🧠 How do you learn best?</h1>
                 <p className="text-gray-500">Question 2 of 3 — Teaching Style</p>
               </div>
 
@@ -231,7 +231,7 @@ export default function MatchQuiz() {
               className="space-y-12"
             >
               <div className="space-y-2">
-                <h2 className="text-4xl font-bold">📅 Schedule & Budget</h2>
+                <h1 className="text-4xl font-bold">📅 Schedule & Budget</h1>
                 <p className="text-gray-500">Question 3 of 3 — Logistics</p>
               </div>
 

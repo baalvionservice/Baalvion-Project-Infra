@@ -33,7 +33,7 @@ export default function ForgotPassword() {
     <div className="min-h-screen bg-[#0A0A0F] flex flex-col items-center justify-center p-6 relative overflow-hidden">
       <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#39FF14 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
 
-      <Link href="/auth/signin" className="absolute top-8 left-8 flex items-center gap-2 text-gray-500 hover:text-white transition-colors text-xs font-bold uppercase tracking-widest z-10">
+      <Link href="/auth/signin" className="absolute top-8 left-8 flex min-h-11 items-center gap-2 text-gray-500 hover:text-white transition-colors text-xs font-bold uppercase tracking-widest z-10">
         <ChevronLeft className="w-4 h-4" /> Back to Sign In
       </Link>
 

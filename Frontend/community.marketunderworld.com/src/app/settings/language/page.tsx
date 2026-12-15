@@ -120,26 +120,26 @@ export default function LanguageSettingsPage() {
 
         {/* RTL Preview */}
         <section className="space-y-8">
-          <div className="p-8 bg-amber-500/5 border border-amber-500/20 rounded-3xl flex gap-6">
+          <div className="p-5 sm:p-8 bg-amber-500/5 border border-amber-500/20 rounded-3xl flex gap-4 sm:gap-6">
             <Info className="w-6 h-6 text-amber-500 shrink-0" />
-            <div className="space-y-4">
+            <div className="space-y-4 min-w-0">
               <h3 className="font-bold text-amber-500">RTL Layout Support</h3>
               <p className="text-sm text-gray-400 leading-relaxed">
                 The site fully supports Right-to-Left (RTL) reading directions. Selecting Arabic will automatically mirror the navigation, sidebars, and data visualizations for an authentic native experience.
               </p>
-              <div className="flex gap-4">
+              <div className="flex flex-col sm:flex-row gap-4">
                 <div className="p-4 bg-black/40 rounded-2xl border border-white/5 flex-1">
                   <div className="text-[10px] font-bold text-gray-500 uppercase mb-4">LTR Layout (EN)</div>
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-lg bg-cyan-500/20" />
-                    <div className="h-2 w-24 bg-white/10 rounded-full" />
+                    <div className="h-2 w-16 sm:w-24 bg-white/10 rounded-full" />
                   </div>
                 </div>
                 <div className="p-4 bg-black/40 rounded-2xl border border-white/5 flex-1" dir="rtl">
                   <div className="text-[10px] font-bold text-gray-500 uppercase mb-4 text-right">RTL Layout (AR)</div>
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-lg bg-cyan-500/20" />
-                    <div className="h-2 w-24 bg-white/10 rounded-full" />
+                    <div className="h-2 w-16 sm:w-24 bg-white/10 rounded-full" />
                   </div>
                 </div>
               </div>

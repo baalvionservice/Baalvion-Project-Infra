@@ -139,7 +139,7 @@ export function XenCategoryTable({ category }: { category: BoardGroup }) {
                     >
                       {node.name}
                     </Link>
-                    {ACCESS_NOTE[node.accessModel] && <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-950/50 border border-amber-800/50 text-amber-300">{ACCESS_NOTE[node.accessModel]}</span>}
+                    {ACCESS_NOTE[node.accessModel] && <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-amber-950/50 border border-amber-800/50 text-amber-300">{ACCESS_NOTE[node.accessModel]}</span>}
                   </div>
 
                   <p className="text-xs text-[#8c8c9e] mt-1 leading-relaxed line-clamp-2">
@@ -152,7 +152,7 @@ export function XenCategoryTable({ category }: { category: BoardGroup }) {
               {/* Middle Column: Threads & Messages Stats */}
               <div className="flex items-center gap-6 lg:w-44 shrink-0 px-2 lg:px-4 py-1.5 lg:py-0 border-t lg:border-t-0 border-[#242430]">
                 <div className="flex flex-col items-center">
-                  <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-0.5">
+                  <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-0.5">
                     Threads
                   </span>
                   <span className="px-2 py-0.5 text-xs font-bold rounded bg-[#21212b] text-[#d6d6e2] border border-[#2f2f3d]">
@@ -160,7 +160,7 @@ export function XenCategoryTable({ category }: { category: BoardGroup }) {
                   </span>
                 </div>
                 <div className="flex flex-col items-center">
-                  <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-0.5">
+                  <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-0.5">
                     Messages
                   </span>
                   <span className="px-2 py-0.5 text-xs font-bold rounded bg-[#21212b] text-[#d6d6e2] border border-[#2f2f3d]">
@@ -176,7 +176,7 @@ export function XenCategoryTable({ category }: { category: BoardGroup }) {
                     <div className="w-9 h-9 shrink-0 rounded flex items-center justify-center text-white font-bold text-sm shadow bg-[#c0392b]">{node.latest.by[0]?.toUpperCase()}</div>
                     <div className="flex-1 min-w-0">
                       <Link href={`/forum/thread/${node.latest.tid}?c=${node.slug}`} className="block text-xs font-semibold text-[#cfcfdc] hover:text-red-400 transition-colors truncate" title={node.latest.title}>{node.latest.title}</Link>
-                      <div className="text-[11px] text-gray-400 mt-0.5 truncate"><span>{ago(node.latest.at)}</span><span className="mx-1.5 opacity-60">·</span><span className="text-gray-300">{node.latest.by}</span></div>
+                      <div className="text-xs text-gray-400 mt-0.5 truncate"><span>{ago(node.latest.at)}</span><span className="mx-1.5 opacity-60">·</span><span className="text-gray-300">{node.latest.by}</span></div>
                     </div>
                   </>
                 ) : (

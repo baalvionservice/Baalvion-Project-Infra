@@ -7,7 +7,7 @@ import { ChevronRight, LogOut, Monitor, Moon, PanelLeft, Search, Store, Sun } fr
 import { useAuth } from "@/context/auth-context"
 import { useAdminAccess } from "@/components/admin/admin-access"
 import { AdminNotificationBell } from "@/components/admin/admin-notifications"
-import { navEntry } from "@/components/admin/admin-nav"
+import { adminTrail } from "@/components/admin/admin-nav"
 
 const TIER_LABEL = { super: "Super admin", admin: "Admin", moderator: "Moderator" } as const
 export type AdminTheme = "light" | "dark" | "system"
@@ -38,22 +38,26 @@ export const AdminTopBar = ({ onToggleMenu, onSearch, theme, onTheme }: {
 }) => {
   const { user, logout } = useAuth()
   const { tier } = useAdminAccess()
-  const entry = navEntry(usePathname())
+  const trail = adminTrail(usePathname())
   const email = user?.email ?? ""
 
   return (
     <header className="hr-topbar flex h-14 shrink-0 items-center gap-2 border-b px-3 sm:px-4">
       <button type="button" onClick={onToggleMenu} aria-label="Toggle the menu" className="hr-icon"><PanelLeft className="h-4 w-4" /></button>
       <nav aria-label="Where you are" className="flex min-w-0 items-center gap-1.5 text-sm">
-        <Link href="/admin" className="hidden opacity-60 hover:opacity-100 sm:inline">Admin</Link>
-        {entry && entry.path !== "/admin" && (
+        <Link href="/admin" className="hidden opacity-60 hover:opacity-100 sm:inline-block py-3 -my-3">Admin</Link>
+        {trail.group && (
           <>
             <ChevronRight className="hidden h-3.5 w-3.5 opacity-40 sm:inline" />
-            <span className="hidden opacity-60 md:inline">{entry.group}</span>
-            <ChevronRight className="hidden h-3.5 w-3.5 opacity-40 md:inline" />
+            <span className="hidden opacity-60 md:inline">{trail.group}</span>
           </>
         )}
-        {entry && <span className="truncate font-medium">{entry.name}</span>}
+        {trail.steps.map((step, i) => (
+          <span key={i} className={`flex min-w-0 items-center gap-1.5 ${i < trail.steps.length - 1 ? "hidden md:flex" : ""}`}>
+            <ChevronRight className="hidden h-3.5 w-3.5 opacity-40 sm:inline" />
+            {step.href ? <Link href={step.href} className="truncate opacity-60 hover:opacity-100">{step.name}</Link> : <span className="truncate font-medium" aria-current="page">{step.name}</span>}
+          </span>
+        ))}
       </nav>
 
       <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
