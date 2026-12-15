@@ -32,7 +32,7 @@ export function NextSteps() {
       )}
       {goals.length > 0 && (
         <div>
-          <p className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em] mb-3">Where you wanted to go</p>
+          <p className="text-xs font-bold text-gray-500 uppercase tracking-[0.2em] mb-3">Where you wanted to go</p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {goals.map((g) => (
               <Link key={g} href={DESTINATIONS[g].href} className="rounded-xl border border-white/10 hover:border-red-500/60 p-4 block">

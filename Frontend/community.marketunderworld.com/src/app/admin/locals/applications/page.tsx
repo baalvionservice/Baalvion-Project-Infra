@@ -134,7 +134,7 @@ export default function AdminLocalsApplicationsPage() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-bold text-white text-lg">{app.fullName}</span>
                       <span className="text-sm text-gray-400">{d.age ? ` · Age ${d.age}` : ""}{d.gender ? ` · ${d.gender}` : ""}</span>
-                      <span className={cn("text-[10px] font-bold px-2 py-1 rounded-full border uppercase tracking-wider", cfg.color)}>
+                      <span className={cn("text-xs font-bold px-2 py-1 rounded-full border uppercase tracking-wider", cfg.color)}>
                         {cfg.label}
                       </span>
                     </div>

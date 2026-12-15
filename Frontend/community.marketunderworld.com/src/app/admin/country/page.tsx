@@ -65,9 +65,9 @@ export default function CountryDashboard() {
               <div className="p-2.5 bg-white/5 rounded-xl">
                 <stat.icon className={cn("w-5 h-5", stat.color)} />
               </div>
-              <div className="text-[10px] font-bold text-emerald-500">{stat.sub}</div>
+              <div className="text-xs font-bold text-emerald-500">{stat.sub}</div>
             </div>
-            <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">{stat.label}</div>
+            <div className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">{stat.label}</div>
             <div className="text-2xl font-bold text-white">{stat.val}</div>
           </NexusCard>
         ))}
@@ -95,7 +95,7 @@ export default function CountryDashboard() {
                   <div>
                     <h3 className="text-xl font-bold flex items-center gap-2">
                       {teacher.name}
-                      {teacher.status === 'live' && <NexusBadge variant="live" className="text-[8px] py-0">LIVE NOW</NexusBadge>}
+                      {teacher.status === 'live' && <NexusBadge variant="live" className="text-xs py-0">LIVE NOW</NexusBadge>}
                     </h3>
                     <div className="text-xs text-gray-500 font-bold uppercase tracking-widest">{teacher.subject} • {teacher.rating}⭐</div>
                   </div>
@@ -103,26 +103,26 @@ export default function CountryDashboard() {
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 flex-[2]">
                   <div>
-                    <div className="text-[9px] font-bold text-gray-500 uppercase mb-1 tracking-widest">Students</div>
+                    <div className="text-xs font-bold text-gray-500 uppercase mb-1 tracking-widest">Students</div>
                     <div className="font-bold text-sm">{teacher.students}/10</div>
                   </div>
                   <div>
-                    <div className="text-[9px] font-bold text-gray-500 uppercase mb-1 tracking-widest">Classes</div>
+                    <div className="text-xs font-bold text-gray-500 uppercase mb-1 tracking-widest">Classes</div>
                     <div className="font-bold text-sm">{teacher.classes}</div>
                   </div>
                   <div>
-                    <div className="text-[9px] font-bold text-gray-500 uppercase mb-1 tracking-widest">Revenue</div>
+                    <div className="text-xs font-bold text-gray-500 uppercase mb-1 tracking-widest">Revenue</div>
                     <div className="font-bold text-sm">{teacher.earned}</div>
                   </div>
                   <div>
-                    <div className="text-[9px] font-bold text-gray-500 uppercase mb-1 tracking-widest">Next Class</div>
+                    <div className="text-xs font-bold text-gray-500 uppercase mb-1 tracking-widest">Next Class</div>
                     <div className={cn("font-bold text-sm", teacher.status === 'live' ? 'text-red-500' : 'text-white')}>{teacher.next}</div>
                   </div>
                 </div>
 
                 <div className="flex gap-2">
-                  <NexusButton variant="outline" className="h-10 px-4 text-[10px] uppercase font-bold border-white/10">Message</NexusButton>
-                  <NexusButton variant="ghost" className="h-10 px-4 text-[10px] uppercase font-bold border border-white/5">Details</NexusButton>
+                  <NexusButton variant="outline" className="h-10 px-4 text-xs uppercase font-bold border-white/10">Message</NexusButton>
+                  <NexusButton variant="ghost" className="h-10 px-4 text-xs uppercase font-bold border border-white/5">Details</NexusButton>
                 </div>
               </div>
             </NexusCard>
@@ -151,7 +151,7 @@ export default function CountryDashboard() {
                         <div className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">{item.subject}</div>
                         <div className="font-bold">{item.teacher}</div>
                       </div>
-                      <div className="text-[10px] font-bold uppercase">{item.status}</div>
+                      <div className="text-xs font-bold uppercase">{item.status}</div>
                     </div>
                   </div>
                 </div>

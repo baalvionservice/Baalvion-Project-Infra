@@ -116,7 +116,7 @@ export function PhotoUploadField({ storeId, productId, media, onChange }: PhotoU
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={m.thumbnailUrl ?? m.url} alt={m.altText ?? ""} className="w-full h-full object-cover" />
               {m.isFeatured && (
-                <div className="absolute top-2 left-2 bg-cyan-500 text-black text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded">
+                <div className="absolute top-2 left-2 bg-cyan-500 text-black text-xs font-bold uppercase tracking-widest px-2 py-0.5 rounded">
                   Featured
                 </div>
               )}

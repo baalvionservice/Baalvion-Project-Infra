@@ -58,7 +58,7 @@ export function QuotePanel({ d, isCustomer, isInt, run, busy }: { d: TradeDetail
         <p className="text-sm font-semibold">{d.intermediary.name} sent you this price. Check every line, then accept it.</p>
         <QuoteBreakdown q={q} />
         <button disabled={busy} onClick={() => run(() => acceptTradeQuote(d.id), "Price accepted")} className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 px-5 py-3 rounded-lg text-sm font-bold">Accept this price and show the scanner</button>
-        <p className="text-[11px] text-zinc-500">Not right? Say so in the chat and ask for a new price. Nothing is paid until you scan.</p>
+        <p className="text-xs text-zinc-500">Not right? Say so in the chat and ask for a new price. Nothing is paid until you scan.</p>
       </div>
     )
     if (!d.quoteLive) return (

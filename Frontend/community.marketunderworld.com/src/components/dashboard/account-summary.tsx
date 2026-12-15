@@ -47,7 +47,7 @@ export function AccountSummary({ orders }: { orders: Order[] }) {
         {tiles.map((t) => (
           <NexusCard key={t.label} className="p-5 bg-white/[0.02] border-white/5">
             <t.icon className={`w-5 h-5 ${t.color} mb-3`} />
-            <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">{t.label}</div>
+            <div className="text-xs font-bold text-gray-500 uppercase tracking-widest">{t.label}</div>
             <div className="text-xl sm:text-2xl font-bold mt-1 break-words">{t.value}</div>
             {t.sub && <div className="text-xs text-gray-500 mt-0.5">{t.sub}</div>}
           </NexusCard>

@@ -86,7 +86,7 @@ export const AIChatWidget = () => {
                     <button 
                       key={btn}
                       onClick={() => handleSend(btn)}
-                      className="text-[10px] font-bold text-cyan-400 px-3 py-1.5 rounded-full bg-cyan-400/10 border border-cyan-400/20 hover:bg-cyan-400/20 transition-all"
+                      className="text-xs font-bold text-cyan-400 px-3 py-1.5 rounded-full bg-cyan-400/10 border border-cyan-400/20 hover:bg-cyan-400/20 transition-all"
                     >
                       {btn}
                     </button>

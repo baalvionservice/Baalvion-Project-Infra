@@ -132,8 +132,8 @@ function CandidatesTab() {
               <div className="mb-4">
                 <div className="text-xs text-gray-500 font-bold uppercase mb-1">Roles</div>
                 <div className="flex flex-wrap gap-1.5">
-                  {c.roles.slice(0, 3).map((r) => <span key={r} className="text-[10px] bg-white/10 px-2 py-0.5 rounded text-gray-300">{r}</span>)}
-                  {c.roles.length > 3 && <span className="text-[10px] bg-white/10 px-2 py-0.5 rounded text-gray-300">+{c.roles.length - 3}</span>}
+                  {c.roles.slice(0, 3).map((r) => <span key={r} className="text-xs bg-white/10 px-2 py-0.5 rounded text-gray-300">{r}</span>)}
+                  {c.roles.length > 3 && <span className="text-xs bg-white/10 px-2 py-0.5 rounded text-gray-300">+{c.roles.length - 3}</span>}
                 </div>
               </div>
               <div className="mt-auto pt-4 flex gap-2">

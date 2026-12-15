@@ -55,14 +55,14 @@ export default async function PublicProfile({ params }: { params: Promise<{ hand
             </div>
             {links.length > 0 && (
               <div>
-                <h2 className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.25em] mb-2">Find me</h2>
+                <h2 className="text-xs font-bold text-gray-500 uppercase tracking-[0.25em] mb-2">Find me</h2>
                 <ul className="flex flex-wrap gap-2">
                   {links.map(([k, u]) => <li key={k}><a href={u} target="_blank" rel="noopener noreferrer nofollow ugc" className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full border border-white/15 hover:border-red-500/60 text-sm">{socialLabel(k)} <ExternalLink className="w-3.5 h-3.5 text-gray-500" /></a></li>)}
                 </ul>
               </div>
             )}
-            {p.knownFor && <div><h2 className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.25em] mb-2">Known for</h2><p className="text-gray-200 whitespace-pre-line">{p.knownFor}</p></div>}
-            {p.bio && <div><h2 className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.25em] mb-2">About</h2><p className="text-gray-300 whitespace-pre-line">{p.bio}</p></div>}
+            {p.knownFor && <div><h2 className="text-xs font-bold text-gray-500 uppercase tracking-[0.25em] mb-2">Known for</h2><p className="text-gray-200 whitespace-pre-line">{p.knownFor}</p></div>}
+            {p.bio && <div><h2 className="text-xs font-bold text-gray-500 uppercase tracking-[0.25em] mb-2">About</h2><p className="text-gray-300 whitespace-pre-line">{p.bio}</p></div>}
           </div>
         </div>
         <p className="text-sm text-center mt-6"><Link href="/founders" className="underline text-gray-300">Founders</Link> · <Link href="/people" className="underline text-gray-300">All people</Link></p>

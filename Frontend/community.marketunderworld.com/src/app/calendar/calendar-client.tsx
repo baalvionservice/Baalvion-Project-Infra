@@ -146,11 +146,11 @@ export function CalendarClient({ events }: { events: ClubEvent[] }) {
                   <div className="mt-auto">
                     <Link 
                       href={`/calendar/${event.id}`}
-                      className="block w-full bg-[#f96a30] hover:bg-[#e05520] text-[#000] text-center font-bold py-2 text-[11px] mb-2 transition-colors uppercase tracking-wide"
+                      className="block w-full bg-[#f96a30] hover:bg-[#e05520] text-[#000] text-center font-bold py-2 text-xs mb-2 transition-colors uppercase tracking-wide"
                     >
                       VIEW EVENT DETAILS
                     </Link>
-                    <p className="text-center text-[10px] font-bold uppercase tracking-wider text-[#555]">
+                    <p className="text-center text-xs font-bold uppercase tracking-wider text-[#555]">
                       {event.tag === "FREE ON GUEST LIST" && <span className="mr-1">🔥</span>}
                       {event.tag}
                     </p>

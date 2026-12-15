@@ -120,7 +120,7 @@ export function VipTablesClient({ club, state }: { club: Club; state: string }) 
                     }`}
                   >
                     {pkg.popular && (
-                      <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#ed6c2a] text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1">
+                      <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#ed6c2a] text-white text-xs font-bold uppercase tracking-widest px-3 py-1">
                         Most Popular
                       </span>
                     )}

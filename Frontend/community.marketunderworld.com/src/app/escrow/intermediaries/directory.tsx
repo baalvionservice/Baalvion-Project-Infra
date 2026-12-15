@@ -56,14 +56,14 @@ export default function Directory() {
                   <div>
                     <h3 className="font-bold">{i.displayName}</h3>
                     {i.verified && (
-                      <span className="flex items-center gap-1 text-[10px] text-emerald-400 font-bold uppercase tracking-wider">
+                      <span className="flex items-center gap-1 text-xs text-emerald-400 font-bold uppercase tracking-wider">
                         <ShieldCheck className="w-3 h-3" /> Verified{i.depositUsd > 0 ? ` · protected up to $${i.depositUsd.toLocaleString()}` : ""}
                       </span>
                     )}
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1 mb-4">
-                  {i.services.map((s) => <span key={s} className="bg-zinc-950 text-zinc-300 border border-zinc-800 text-[10px] px-2 py-0.5 rounded">{SERVICE_LABEL[s]}</span>)}
+                  {i.services.map((s) => <span key={s} className="bg-zinc-950 text-zinc-300 border border-zinc-800 text-xs px-2 py-0.5 rounded">{SERVICE_LABEL[s]}</span>)}
                 </div>
                 <div className="space-y-1.5 text-xs text-zinc-300 mb-4">
                   {i.commissionNote && <div className="flex justify-between gap-3"><span className="text-zinc-500">Fee</span><span className="text-right">{i.commissionNote}</span></div>}

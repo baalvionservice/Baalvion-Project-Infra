@@ -103,17 +103,17 @@ export function ProductReviews({ productId }: { productId: string }) {
                 </div>
                 <span className="text-sm font-bold text-white">{r.author}</span>
                 {r.isVerifiedPurchase && (
-                  <span className="flex items-center gap-1 text-[10px] text-emerald-400 font-bold uppercase">
+                  <span className="flex items-center gap-1 text-xs text-emerald-400 font-bold uppercase">
                     <ShieldCheck className="w-3 h-3" /> Verified Purchase
                   </span>
                 )}
-                <span className="text-[10px] text-gray-600 ml-auto">{new Date(r.createdAt).toLocaleDateString()}</span>
+                <span className="text-xs text-gray-600 ml-auto">{new Date(r.createdAt).toLocaleDateString()}</span>
               </div>
               {r.title && <p className="text-sm font-bold text-white">{r.title}</p>}
               {r.body && <p className="text-sm text-gray-400">{r.body}</p>}
               {r.reply && (
                 <div className="ml-4 mt-2 p-3 rounded-lg bg-white/[0.02] border-l-2 border-cyan-500/30">
-                  <p className="text-[10px] font-bold text-cyan-400 uppercase mb-1">Seller Reply</p>
+                  <p className="text-xs font-bold text-cyan-400 uppercase mb-1">Seller Reply</p>
                   <p className="text-xs text-gray-400">{r.reply}</p>
                 </div>
               )}

@@ -131,7 +131,7 @@ export default function AdminDiscountsPage() {
               <div>
                 <div className="flex items-center gap-3">
                   <span className="font-mono text-sm font-bold text-white">{d.code}</span>
-                  <Badge variant={d.isActive ? "success" : "default"} className="text-[8px]">{d.isActive ? "active" : "inactive"}</Badge>
+                  <Badge variant={d.isActive ? "success" : "default"} className="text-xs">{d.isActive ? "active" : "inactive"}</Badge>
                 </div>
                 <p className="text-xs text-text-muted mt-1">
                   {d.name} · {d.type === "percentage" ? `${d.value}% off` : d.type === "fixed_amount" ? `${d.value} off` : "Free shipping"}

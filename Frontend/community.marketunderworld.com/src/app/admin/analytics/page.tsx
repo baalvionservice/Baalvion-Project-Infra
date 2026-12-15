@@ -56,7 +56,7 @@ export default function AnalyticsIntelligencePage() {
             <div className="flex items-center justify-between mb-4">
               <stat.icon className={cn("w-5 h-5", stat.color)} />
             </div>
-            <div className="text-[10px] font-bold text-text-muted uppercase tracking-widest">{stat.label}</div>
+            <div className="text-xs font-bold text-text-muted uppercase tracking-widest">{stat.label}</div>
             <div className="text-2xl font-bold text-white mt-1 font-mono">{stat.val}</div>
           </ListingCard>
         ))}

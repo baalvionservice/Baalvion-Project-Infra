@@ -79,7 +79,7 @@ function DestinationCard({ d, onSaved }: { d: PaymentDestination; onSaved: () =>
       <div className="flex items-center gap-3 flex-wrap">
         <Wallet className="w-5 h-5 text-brand-green" />
         <h3 className="text-lg font-bold text-white">{d.label}</h3>
-        <Badge variant={anyLive ? 'success' : 'warning'} className="text-[8px]">{anyLive ? 'live' : 'not set'}</Badge>
+        <Badge variant={anyLive ? 'success' : 'warning'} className="text-xs">{anyLive ? 'live' : 'not set'}</Badge>
       </div>
       <div className="space-y-6 divide-y divide-brand-border">
         {d.entries.map((e) => <EntryEditor key={e.network || 'default'} d={d} e={e} onSaved={onSaved} />)}
@@ -113,15 +113,15 @@ function EntryEditor({ d, e, onSaved }: { d: PaymentDestination; e: PaymentDesti
       <div className="flex items-center gap-2 flex-wrap">
         {e.networkLabel && <span className="text-sm font-bold text-white">{e.networkLabel}</span>}
         {e.configured
-          ? <Badge variant={e.isActive ? 'success' : 'warning'} className="text-[8px]">{e.isActive ? 'live' : 'switched off'}</Badge>
-          : <Badge variant="default" className="text-[8px]">not set</Badge>}
-        {e.source === 'env' && <Badge variant="default" className="text-[8px]">from server settings</Badge>}
+          ? <Badge variant={e.isActive ? 'success' : 'warning'} className="text-xs">{e.isActive ? 'live' : 'switched off'}</Badge>
+          : <Badge variant="default" className="text-xs">not set</Badge>}
+        {e.source === 'env' && <Badge variant="default" className="text-xs">from server settings</Badge>}
       </div>
       <div className="text-sm">
         <span className="text-text-muted">Current: </span>
         {e.address ? <code className="text-brand-green break-all select-all">{e.address}</code> : <span className="text-text-ghost">none — sellers cannot pay this way</span>}
         {e.label && <span className="text-text-muted"> · recipient “{e.label}”</span>}
-        {e.updatedAt && <div className="text-[11px] text-text-ghost mt-1">Last changed {new Date(e.updatedAt).toLocaleString()} by admin #{e.updatedBy ?? '?'}</div>}
+        {e.updatedAt && <div className="text-xs text-text-ghost mt-1">Last changed {new Date(e.updatedAt).toLocaleString()} by admin #{e.updatedBy ?? '?'}</div>}
       </div>
       <div className="grid md:grid-cols-2 gap-3">
         <input value={address} onChange={(ev) => setAddress(ev.target.value)} placeholder={`New ${d.method === "BINANCE" ? "Binance ID (UID)" : d.idLabel}`} aria-label={`New ${name} address`} autoComplete="off" spellCheck={false}

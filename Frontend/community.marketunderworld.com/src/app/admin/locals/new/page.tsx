@@ -324,7 +324,7 @@ export default function AdminLocalsNewPage() {
             <div className="flex items-center justify-between w-full p-3 rounded-xl bg-green-500/5 border border-green-500/20">
               <div>
                 <div className="font-bold text-sm text-white">Mark as Verified</div>
-                <div className="text-[11px] text-gray-500 mt-0.5">Shows green ✓ badge</div>
+                <div className="text-xs text-gray-500 mt-0.5">Shows green ✓ badge</div>
               </div>
               <button
                 onClick={() => setForm({ ...form, verified: !form.verified })}

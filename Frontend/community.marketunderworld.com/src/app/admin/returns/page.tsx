@@ -69,10 +69,10 @@ export default function AdminReturnsPage() {
                 <div>
                   <div className="flex items-center gap-3">
                     <span className="font-mono text-sm font-bold text-white">{r.returnNumber}</span>
-                    <Badge variant={STATUS_BADGE[r.status]} className="text-[8px]">{r.status}</Badge>
+                    <Badge variant={STATUS_BADGE[r.status]} className="text-xs">{r.status}</Badge>
                   </div>
                   <p className="text-sm text-text-muted mt-1">{r.reason}</p>
-                  <p className="text-[10px] text-text-ghost font-mono mt-1">{r.items.length} item(s) · Refund: {r.totalRefund} {r.currencyCode}</p>
+                  <p className="text-xs text-text-ghost font-mono mt-1">{r.items.length} item(s) · Refund: {r.totalRefund} {r.currencyCode}</p>
                 </div>
                 <select
                   value={r.status}

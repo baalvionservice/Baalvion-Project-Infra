@@ -215,7 +215,7 @@ export function EventClient({ event }: { event: ClubEvent }) {
                         >
                           {submitting ? "Sending..." : "Send Enquiry"}
                         </button>
-                        <p className="text-[11px] text-gray-500 text-center mt-2">
+                        <p className="text-xs text-gray-500 text-center mt-2">
                           Your information is secure and will never be shared.
                         </p>
                       </form>

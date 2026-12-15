@@ -20,7 +20,7 @@ const FILTERS: { key: Filter; label: string; test: (p: Person) => boolean }[] = 
   { key: 'suspended', label: 'Suspended', test: (p) => p.user.status === 'suspended' },
 ];
 
-const chip = 'inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full border';
+const chip = 'inline-block text-xs font-semibold px-2 py-0.5 rounded-full border';
 function Tags({ p }: { p: Person }) {
   return (
     <div className="flex flex-wrap gap-1.5">

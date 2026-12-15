@@ -65,10 +65,10 @@ export default function SellerDashboardOverview() {
           <p className="text-text-muted font-mono text-xs uppercase tracking-widest">Gift Card Store • Reloadly Supplier Node</p>
         </div>
         <div className="flex flex-col items-end gap-2">
-          <AppButton onClick={handleSync} disabled={syncing} className="h-12 px-8 font-bold font-mono text-[11px] uppercase">
+          <AppButton onClick={handleSync} disabled={syncing} className="h-12 px-8 font-bold font-mono text-xs uppercase">
             <RefreshCw className={cn("w-4 h-4 mr-2", syncing && "animate-spin")} /> {syncing ? 'Syncing…' : 'Sync Catalog'}
           </AppButton>
-          {syncMessage && <span className="text-[10px] font-mono text-text-muted">{syncMessage}</span>}
+          {syncMessage && <span className="text-xs font-mono text-text-muted">{syncMessage}</span>}
         </div>
       </header>
 
@@ -79,7 +79,7 @@ export default function SellerDashboardOverview() {
               <stat.icon className={cn("w-5 h-5", stat.color)} />
               <ArrowUpRight className="w-4 h-4 text-text-muted" />
             </div>
-            <div className="text-[10px] font-bold text-text-muted uppercase tracking-widest">{stat.label}</div>
+            <div className="text-xs font-bold text-text-muted uppercase tracking-widest">{stat.label}</div>
             <div className="text-2xl font-bold text-white mt-1 font-mono">{loading ? '—' : stat.val}</div>
           </ListingCard>
         ))}
@@ -95,7 +95,7 @@ export default function SellerDashboardOverview() {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left font-mono">
-              <thead className="bg-brand-void text-[10px] text-text-muted uppercase tracking-widest">
+              <thead className="bg-brand-void text-xs text-text-muted uppercase tracking-widest">
                 <tr>
                   <th className="p-4 border-b border-brand-border">Order ID</th>
                   <th className="p-4 border-b border-brand-border">Brand</th>

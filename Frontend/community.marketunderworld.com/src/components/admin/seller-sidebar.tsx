@@ -40,11 +40,11 @@ export const SellerSidebar = () => {
           <div className="w-12 h-12 rounded-xl bg-brand-green flex items-center justify-center text-black font-bold">NX</div>
           <div>
             <h3 className="font-bold text-white leading-none">Global Merchant</h3>
-            <span className="text-[10px] font-bold text-brand-green uppercase tracking-widest">Merchant Node</span>
+            <span className="text-xs font-bold text-brand-green uppercase tracking-widest">Merchant Node</span>
           </div>
         </Link>
         <Link href="/seller-dashboard/inventory">
-          <AppButton className="w-full h-10 text-[10px] uppercase font-mono tracking-widest">
+          <AppButton className="w-full h-10 text-xs uppercase font-mono tracking-widest">
             <RefreshCw className="w-3 h-3 mr-2" /> Sync Catalog
           </AppButton>
         </Link>
@@ -53,7 +53,7 @@ export const SellerSidebar = () => {
       <nav className="flex-1 overflow-y-auto p-6 space-y-8 no-scrollbar">
         {SELLER_NAV.map((group) => (
           <div key={group.group}>
-            <h4 className="text-[10px] font-bold text-gray-600 uppercase tracking-widest mb-4 px-4">{group.group}</h4>
+            <h4 className="text-xs font-bold text-gray-600 uppercase tracking-widest mb-4 px-4">{group.group}</h4>
             <div className="space-y-1">
               {group.items.map((item) => (
                 <Link

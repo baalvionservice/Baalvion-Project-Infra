@@ -113,7 +113,7 @@ export default function NotificationSettings() {
                   <p className="text-xs text-gray-500">{channel.desc}</p>
                 </div>
                 {channel.locked && (
-                  <div className="text-[8px] font-bold text-blue-400 uppercase tracking-widest">Core Feature • Locked</div>
+                  <div className="text-xs font-bold text-blue-400 uppercase tracking-widest">Core Feature • Locked</div>
                 )}
               </NexusCard>
             ))}
@@ -135,7 +135,7 @@ export default function NotificationSettings() {
             <div className="flex items-center gap-6">
               <div className="text-right hidden sm:block">
                 <div className="text-xs font-bold text-white">10:00 PM — 07:00 AM</div>
-                <div className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Auto-Active Every Day</div>
+                <div className="text-xs text-gray-500 uppercase font-bold tracking-widest">Auto-Active Every Day</div>
               </div>
               <Switch defaultChecked />
             </div>
@@ -169,7 +169,7 @@ export default function NotificationSettings() {
                       className="overflow-hidden bg-white/[0.01] border-t border-white/5"
                     >
                       <div className="p-6 space-y-6">
-                        <div className="grid grid-cols-4 text-[10px] font-bold text-gray-600 uppercase tracking-widest px-2">
+                        <div className="grid grid-cols-4 text-xs font-bold text-gray-600 uppercase tracking-widest px-2">
                           <span className="col-span-1">Alert Type</span>
                           <span className="text-center">In-App</span>
                           <span className="text-center">Push</span>

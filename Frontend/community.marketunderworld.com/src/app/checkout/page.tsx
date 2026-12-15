@@ -363,7 +363,7 @@ export default function CheckoutPage() {
                 {Object.entries(cryptoStep.intent.wallets || {}).filter(([, addr]) => addr).map(([coin, addr]) => (
                   <div key={coin} className="flex items-center justify-between gap-3 p-4 bg-brand-void border border-brand-border rounded-lg">
                     <div className="min-w-0">
-                      <div className="text-[10px] font-bold text-text-muted uppercase">{coin}</div>
+                      <div className="text-xs font-bold text-text-muted uppercase">{coin}</div>
                       <div className="font-mono text-sm text-white break-all">{addr}</div>
                     </div>
                     <button onClick={() => copyAddress(addr)} aria-label={`Copy ${coin} address`} className="p-3 text-text-ghost hover:text-brand-green shrink-0">

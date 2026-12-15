@@ -116,15 +116,15 @@ export default function SellerNoticePage() {
 
       <NexusCard className="p-6 bg-white/[0.02] border-white/10 space-y-5">
         <div>
-          <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2">Headline</label>
+          <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Headline</label>
           <input className={input} value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. New week, new rules" />
         </div>
         <div>
-          <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2">Message</label>
+          <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Message</label>
           <textarea className={input} rows={3} value={body} maxLength={900} onChange={(e) => setBody(e.target.value)} placeholder="What do you want every seller to know?" />
         </div>
         <div>
-          <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2">Tone</label>
+          <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Tone</label>
           <div className="flex flex-wrap gap-2">
             {SEVERITIES.map((s) => (
               <button key={s.id} type="button" onClick={() => setSeverity(s.id)}
@@ -135,7 +135,7 @@ export default function SellerNoticePage() {
           </div>
         </div>
         <div>
-          <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2">Link (optional)</label>
+          <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Link (optional)</label>
           <input className={input} value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="/seller/access or https://…" />
         </div>
         <div className="flex flex-wrap gap-3">
@@ -148,7 +148,7 @@ export default function SellerNoticePage() {
 
       {ready && (
         <section aria-label="Preview" className="space-y-2">
-          <p className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">Preview, as a seller sees it</p>
+          <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">Preview, as a seller sees it</p>
           <div className={`border rounded-xl px-4 py-3 flex items-start gap-3 ${severity === "critical" ? "bg-red-950/60 border-red-500/40 text-red-50" : severity === "warning" ? "bg-amber-950/60 border-amber-500/40 text-amber-50" : "bg-cyan-950/60 border-cyan-500/30 text-cyan-50"}`}>
             <Megaphone className="w-4 h-4 mt-0.5 shrink-0" />
             <div className="text-sm"><strong className="mr-2">{title}</strong><span className="opacity-90">{body}</span>{linkUrl && <span className="ml-2 underline font-semibold">Details</span>}</div>

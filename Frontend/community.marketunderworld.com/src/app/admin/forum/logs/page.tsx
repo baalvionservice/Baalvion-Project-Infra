@@ -60,7 +60,7 @@ export default function ModerationLogsPage() {
                     </div>
                   </div>
                 </div>
-                <div className="text-[10px] text-gray-500 font-bold uppercase tracking-widest shrink-0">
+                <div className="text-xs text-gray-500 font-bold uppercase tracking-widest shrink-0">
                   {new Date(log.created_at).toLocaleString()}
                 </div>
               </div>

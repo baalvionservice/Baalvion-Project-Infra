@@ -68,21 +68,21 @@ export const RegionSidebar = () => {
           <div className="text-4xl">🌿</div>
           <div>
             <h3 className="font-bold text-white leading-none">South Asia</h3>
-            <span className="text-[10px] font-bold text-orange-500 uppercase tracking-widest">Region Admin</span>
+            <span className="text-xs font-bold text-orange-500 uppercase tracking-widest">Region Admin</span>
           </div>
         </div>
         
         <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/5">
-          <div className="text-[10px] font-bold text-gray-500 uppercase mb-2">Admin Context</div>
+          <div className="text-xs font-bold text-gray-500 uppercase mb-2">Admin Context</div>
           <div className="font-bold text-sm text-white">Raj Patel</div>
-          <div className="text-[9px] text-emerald-500 font-bold uppercase mt-1">🟢 Region Online</div>
+          <div className="text-xs text-emerald-500 font-bold uppercase mt-1">🟢 Region Online</div>
         </div>
       </div>
 
       <nav className="flex-1 overflow-y-auto p-6 space-y-8 no-scrollbar">
         {REGION_NAV.map((group) => (
           <div key={group.group}>
-            <h4 className="text-[10px] font-bold text-gray-600 uppercase tracking-widest mb-4 px-4">{group.group}</h4>
+            <h4 className="text-xs font-bold text-gray-600 uppercase tracking-widest mb-4 px-4">{group.group}</h4>
             <div className="space-y-1">
               {group.items.map((item) => (
                 <Link
@@ -97,7 +97,7 @@ export const RegionSidebar = () => {
                     {item.flag ? <span className="text-lg">{item.flag}</span> : <item.icon className="w-4 h-4" />}
                     <span className="text-sm font-bold">{item.name}</span>
                   </div>
-                  {item.count && <span className="text-[10px] font-bold bg-white/5 px-2 py-0.5 rounded-full">{item.count}</span>}
+                  {item.count && <span className="text-xs font-bold bg-white/5 px-2 py-0.5 rounded-full">{item.count}</span>}
                 </Link>
               ))}
             </div>
@@ -107,7 +107,7 @@ export const RegionSidebar = () => {
 
       <div className="p-6 border-t border-white/5">
         <Link href="/admin/super" className="flex items-center justify-between p-4 rounded-2xl bg-white/5 hover:bg-white/10 transition-all group">
-          <span className="text-[10px] font-bold text-gray-400 uppercase">Report to Super Admin</span>
+          <span className="text-xs font-bold text-gray-400 uppercase">Report to Super Admin</span>
           <ArrowUpRight className="w-4 h-4 text-gray-500 group-hover:text-white transition-colors" />
         </Link>
       </div>

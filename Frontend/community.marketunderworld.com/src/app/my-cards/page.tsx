@@ -21,7 +21,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="space-y-1">
-      <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">{label}</p>
+      <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">{label}</p>
       <div className="flex items-center gap-2 bg-black/40 border border-white/10 rounded-lg p-3">
         <code className="text-sm text-white flex-1 break-all">{value}</code>
         <button
@@ -88,7 +88,7 @@ export default function MyCardsPage() {
                         <p className="text-xs text-gray-500">{order.currencyCode} {order.denominationValue}</p>
                       </div>
                     </div>
-                    <span className={cn("text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-full border", status.className)}>
+                    <span className={cn("text-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-full border", status.className)}>
                       {status.label}
                     </span>
                   </div>

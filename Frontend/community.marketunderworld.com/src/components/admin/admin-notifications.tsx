@@ -119,7 +119,7 @@ export function AdminNotificationBell() {
       <button onClick={() => setOpen(!open)} aria-haspopup="dialog" aria-expanded={open} aria-label={unseen > 0 ? `${unseen} new things are waiting for you` : total > 0 ? `${total} things are waiting, all seen` : "Notifications"}
         className="relative p-2.5 rounded-xl bg-white/5 text-gray-300 hover:text-white hover:bg-white/10 transition-colors">
         <Bell className="w-5 h-5" />
-        {unseen > 0 && <span className="absolute -top-1 -right-1 min-w-[1.25rem] h-5 px-1 rounded-full bg-red-600 text-white text-[11px] font-bold flex items-center justify-center border-2 border-[#070710]">{unseen > 99 ? "99+" : unseen}</span>}
+        {unseen > 0 && <span className="absolute -top-1 -right-1 min-w-[1.25rem] h-5 px-1 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center border-2 border-[#070710]">{unseen > 99 ? "99+" : unseen}</span>}
         {unseen === 0 && total > 0 && <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-gray-500 border-2 border-[#070710]" aria-hidden />}
       </button>
       {open && (

@@ -41,7 +41,7 @@ export const NexusBadge = ({ children, variant = 'default', className }: { child
 
   return (
     <span className={cn(
-      "px-2 py-0.5 rounded-[4px] text-[10px] font-bold uppercase tracking-widest inline-flex items-center justify-center min-h-[20px]",
+      "px-2 py-0.5 rounded-[4px] text-xs font-bold uppercase tracking-widest inline-flex items-center justify-center min-h-[20px]",
       variants[variant] || variants.default,
       className
     )}>

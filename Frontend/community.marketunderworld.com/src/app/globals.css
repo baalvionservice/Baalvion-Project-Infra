@@ -98,7 +98,30 @@ body { font-size: 16px; line-height: 1.6; letter-spacing: 0; }
 h1, h2, h3, h4, .font-display { font-style: normal; letter-spacing: -0.01em; }
 .italic { font-style: normal; }
 .font-mono:not(code):not(pre):not(kbd):not(samp) { font-family: var(--font-inter), system-ui, sans-serif; font-variant-numeric: tabular-nums; }
-[class*="text-[8px]"], [class*="text-[9px]"], [class*="text-[10px]"] { font-size: 0.75rem; line-height: 1.4; }
-[class*="text-[11px]"] { font-size: 0.8125rem; line-height: 1.45; }
+[class*="text-xs"], [class*="text-xs"], [class*="text-xs"] { font-size: 0.75rem; line-height: 1.4; }
+[class*="text-xs"] { font-size: 0.8125rem; line-height: 1.45; }
 [class*="tracking-[0.3em]"], [class*="tracking-[0.25em]"], [class*="tracking-[0.2em]"], [class*="tracking-[0.15em]"], .tracking-widest, .tracking-wider { letter-spacing: 0.04em; }
 
+
+/* iOS Safari zooms the whole page when a field's text is under 16px.
+   On touch screens, keep every text field at 16px so the page never jumps. */
+@media (pointer: coarse) {
+  html input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+  html select,
+  html textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Touch screens: links get an invisible, larger tap area (about 44px tall)
+   so a thumb can hit them. The look does not change. */
+@media (pointer: coarse) {
+  a:not([class*="absolute"]):not([class*="fixed"]):not([class*="sticky"]):not([class*="inset-"]) {
+    position: relative;
+  }
+  a:not([class*="absolute"]):not([class*="fixed"]):not([class*="sticky"]):not([class*="inset-"])::after {
+    content: "";
+    position: absolute;
+    inset: -12px -6px;
+  }
+}

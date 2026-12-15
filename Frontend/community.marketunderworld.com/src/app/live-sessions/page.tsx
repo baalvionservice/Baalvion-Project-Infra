@@ -33,16 +33,16 @@ export default function LiveSessionsPage() {
                 </div>
                 <div className="absolute top-4 left-4 z-20 flex gap-2">
                   <Badge variant="live">LIVE</Badge>
-                  <Badge variant="info" className="font-mono text-[8px]">{session.region.toUpperCase()}</Badge>
+                  <Badge variant="info" className="font-mono text-xs">{session.region.toUpperCase()}</Badge>
                 </div>
                 <div className="absolute bottom-4 left-4 z-20 flex items-center gap-4">
                   <div className="flex items-center gap-1.5">
                     <Users className="w-3 h-3 text-white" />
-                    <span className="text-[10px] font-bold text-white uppercase tracking-widest">{session.viewers}</span>
+                    <span className="text-xs font-bold text-white uppercase tracking-widest">{session.viewers}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Zap className="w-3 h-3 text-brand-green" />
-                    <span className="text-[10px] font-bold text-brand-green uppercase tracking-widest">{session.duration}</span>
+                    <span className="text-xs font-bold text-brand-green uppercase tracking-widest">{session.duration}</span>
                   </div>
                 </div>
               </div>
@@ -51,15 +51,15 @@ export default function LiveSessionsPage() {
                   <h3 className="text-xl font-bold text-white group-hover:text-brand-green transition-colors leading-tight italic">
                     {session.title}
                   </h3>
-                  <p className="text-[10px] font-bold text-text-muted uppercase tracking-[0.2em] mt-2">Host: {session.teacherName}</p>
+                  <p className="text-xs font-bold text-text-muted uppercase tracking-[0.2em] mt-2">Host: {session.teacherName}</p>
                 </div>
                 
                 <div className="p-4 bg-brand-void rounded border border-brand-border flex items-center justify-between">
-                  <div className="text-[9px] font-bold text-text-muted uppercase">Topic:</div>
-                  <div className="text-[9px] font-bold text-brand-green uppercase font-mono">{session.product}</div>
+                  <div className="text-xs font-bold text-text-muted uppercase">Topic:</div>
+                  <div className="text-xs font-bold text-brand-green uppercase font-mono">{session.product}</div>
                 </div>
 
-                <AppButton className="w-full font-mono text-[10px] uppercase h-10 tracking-[0.2em]">
+                <AppButton className="w-full font-mono text-xs uppercase h-10 tracking-[0.2em]">
                   Join session <ArrowRight className="ml-2 w-3 h-3" />
                 </AppButton>
               </div>

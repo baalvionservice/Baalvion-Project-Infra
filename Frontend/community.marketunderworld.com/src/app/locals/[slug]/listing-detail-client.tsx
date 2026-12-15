@@ -62,16 +62,16 @@ export function ListingDetailClient({ listing }: { listing: LocalListing }) {
           <div className="relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-6 mb-8">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-4">
-                <span className="px-3 py-1 bg-fuchsia-500/10 border border-fuchsia-500/20 rounded-full text-[10px] font-bold uppercase tracking-wider text-fuchsia-400">
+                <span className="px-3 py-1 bg-fuchsia-500/10 border border-fuchsia-500/20 rounded-full text-xs font-bold uppercase tracking-wider text-fuchsia-400">
                   {listing.type}
                 </span>
                 {listing.gender && listing.gender !== "Any" && (
-                  <span className="px-3 py-1 bg-blue-500/10 border border-blue-500/20 rounded-full text-[10px] font-bold uppercase tracking-wider text-blue-400">
+                  <span className="px-3 py-1 bg-blue-500/10 border border-blue-500/20 rounded-full text-xs font-bold uppercase tracking-wider text-blue-400">
                     {listing.gender} Only
                   </span>
                 )}
                 {listing.minAge && (
-                  <span className="px-3 py-1 bg-amber-500/10 border border-amber-500/20 rounded-full text-[10px] font-bold uppercase tracking-wider text-amber-400">
+                  <span className="px-3 py-1 bg-amber-500/10 border border-amber-500/20 rounded-full text-xs font-bold uppercase tracking-wider text-amber-400">
                     Age {listing.minAge}{listing.maxAge ? `–${listing.maxAge}` : "+"}
                   </span>
                 )}

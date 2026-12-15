@@ -93,13 +93,13 @@ export default function PayoutsManager() {
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
-                      <span className="px-1.5 py-0.5 bg-white/10 rounded text-[10px] font-bold text-gray-300">{payout.network}</span>
+                      <span className="px-1.5 py-0.5 bg-white/10 rounded text-xs font-bold text-gray-300">{payout.network}</span>
                       <span className="font-mono text-xs text-gray-400 truncate max-w-[150px]">{payout.address}</span>
                       <ArrowUpRight className="w-3 h-3 text-blue-400 shrink-0" />
                     </div>
                   </td>
                   <td className="px-6 py-4">
-                    <span className={`px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider ${statusClass(payout.status)}`}>
+                    <span className={`px-2 py-1 rounded text-xs font-bold uppercase tracking-wider ${statusClass(payout.status)}`}>
                       {payout.status}
                     </span>
                   </td>

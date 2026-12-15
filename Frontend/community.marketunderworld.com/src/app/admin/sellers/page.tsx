@@ -54,7 +54,7 @@ export default function SellerMarketplacePage() {
           <p className="text-text-muted font-medium">Global merchant registry — real stores from commerce-service.</p>
         </div>
         <Link href="/admin/seller-applications">
-          <AppButton className="bg-brand-green text-black px-8 h-12 font-bold uppercase text-[11px] tracking-widest gap-2">
+          <AppButton className="bg-brand-green text-black px-8 h-12 font-bold uppercase text-xs tracking-widest gap-2">
             <ClipboardCheck className="w-4 h-4" /> Pending Applications ({pendingApplications})
           </AppButton>
         </Link>
@@ -70,7 +70,7 @@ export default function SellerMarketplacePage() {
             <div className="flex items-center justify-between mb-4">
               <stat.icon className={cn("w-5 h-5", stat.color)} />
             </div>
-            <div className="text-[10px] font-bold text-text-muted uppercase tracking-widest">{stat.label}</div>
+            <div className="text-xs font-bold text-text-muted uppercase tracking-widest">{stat.label}</div>
             <div className="text-2xl font-bold text-white mt-1 font-mono">{stat.val}</div>
           </ListingCard>
         ))}
@@ -100,7 +100,7 @@ export default function SellerMarketplacePage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left font-mono">
-              <thead className="bg-brand-void/80 text-[10px] text-text-muted uppercase tracking-widest">
+              <thead className="bg-brand-void/80 text-xs text-text-muted uppercase tracking-widest">
                 <tr>
                   <th className="p-6">Store</th>
                   <th className="p-6">Code</th>

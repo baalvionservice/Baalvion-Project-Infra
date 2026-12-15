@@ -28,7 +28,7 @@ function StatCard({
         <Icon className={`w-5 h-5 ${tone}`} />
       </div>
       <div>
-        <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">{label}</div>
+        <div className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">{label}</div>
         <div className={`text-2xl font-bold ${tone}`}>{value}</div>
         {sub && <div className="text-xs text-gray-600 mt-1">{sub}</div>}
       </div>
@@ -158,7 +158,7 @@ export default function SellerPayoutsPage() {
 
         {/* Header */}
         <header>
-          <p className="text-cyan-400 font-bold text-[11px] uppercase tracking-[0.2em] mb-3">Seller · Payouts</p>
+          <p className="text-cyan-400 font-bold text-xs uppercase tracking-[0.2em] mb-3">Seller · Payouts</p>
           <h1 className="text-4xl font-bold tracking-tight mb-2">Earnings & Payouts</h1>
           <p className="text-gray-500 text-lg">Your revenue, platform fees, and payout history.</p>
         </header>
@@ -242,12 +242,12 @@ export default function SellerPayoutsPage() {
               <table className="w-full text-left">
                 <thead className="bg-white/[0.02] border-b border-white/5">
                   <tr>
-                    <th className="px-6 py-4 text-[10px] font-bold text-gray-500 uppercase tracking-widest">Period</th>
-                    <th className="px-6 py-4 text-[10px] font-bold text-gray-500 uppercase tracking-widest text-right">Orders</th>
-                    <th className="px-6 py-4 text-[10px] font-bold text-gray-500 uppercase tracking-widest text-right">Gross</th>
-                    <th className="px-6 py-4 text-[10px] font-bold text-gray-500 uppercase tracking-widest text-right">Fee (5%)</th>
-                    <th className="px-6 py-4 text-[10px] font-bold text-gray-500 uppercase tracking-widest text-right">Net Payout</th>
-                    <th className="px-6 py-4 text-[10px] font-bold text-gray-500 uppercase tracking-widest text-center">Status</th>
+                    <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-widest">Period</th>
+                    <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-widest text-right">Orders</th>
+                    <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-widest text-right">Gross</th>
+                    <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-widest text-right">Fee (5%)</th>
+                    <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-widest text-right">Net Payout</th>
+                    <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-widest text-center">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5">

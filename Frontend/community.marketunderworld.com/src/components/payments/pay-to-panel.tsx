@@ -82,7 +82,7 @@ export function PayToPanel({ payment, amountUsd, busy, onSubmit }: {
     <div className="space-y-4 p-4 rounded-lg bg-black/40 border border-white/10">
       {methods.filter((m) => m.available).length > 1 && (
         <div role="group" aria-label="Pay with" className="space-y-2">
-          <p className="text-[11px] text-gray-500 uppercase tracking-widest font-bold">Pay with</p>
+          <p className="text-xs text-gray-500 uppercase tracking-widest font-bold">Pay with</p>
           <div className="flex flex-wrap gap-2">
             {methods.filter((m) => m.available).map((m) => (
               <button key={m.method} type="button" onClick={() => chooseMethod(m.method)} disabled={!!switching} aria-pressed={currency === m.method}
@@ -91,7 +91,7 @@ export function PayToPanel({ payment, amountUsd, busy, onSubmit }: {
               </button>
             ))}
           </div>
-          <p className="text-[11px] text-gray-500">Changing this changes the address or QR below. Use only what is shown after you change it.</p>
+          <p className="text-xs text-gray-500">Changing this changes the address or QR below. Use only what is shown after you change it.</p>
         </div>
       )}
       <IntermediaryHelp amountUsd={amountUsd} networkLabel={isUsdt ? pay.networkLabel : null} address={isBinance ? null : pay.address} />
@@ -107,7 +107,7 @@ export function PayToPanel({ payment, amountUsd, busy, onSubmit }: {
             <span>Send USDT <strong>only on the {pay.networkLabel || pay.network || "network shown"}</strong> network. If you send on any other network, the money is lost and cannot be recovered.</span></p>
           {networks.length > 1 && (
             <div>
-              <p className="text-[11px] text-gray-400 mb-2">Your wallet or exchange sends on a different network? Choose it here. The address below changes with it.</p>
+              <p className="text-xs text-gray-400 mb-2">Your wallet or exchange sends on a different network? Choose it here. The address below changes with it.</p>
               <div className="flex flex-wrap gap-2">
                 {networks.map((n) => (
                   <button key={n.network} type="button" onClick={() => chooseNetwork(n.network)} disabled={!!switching} aria-pressed={pay.network === n.network}
@@ -118,7 +118,7 @@ export function PayToPanel({ payment, amountUsd, busy, onSubmit }: {
               </div>
             </div>
           )}
-          {netError && <p role="alert" className="text-[11px] text-red-400">{netError}</p>}
+          {netError && <p role="alert" className="text-xs text-red-400">{netError}</p>}
         </div>
       )}
 
@@ -132,14 +132,14 @@ export function PayToPanel({ payment, amountUsd, busy, onSubmit }: {
         </a>
       )}
       {isBinance && pay.address && (
-        <p className="text-[11px] text-gray-400">Binance ID (UID) for this account: <code className="text-emerald-400 select-all">{pay.address}</code>
+        <p className="text-xs text-gray-400">Binance ID (UID) for this account: <code className="text-emerald-400 select-all">{pay.address}</code>
           {pay.recipient ? <> — the name Binance shows must be <strong className="text-white">{pay.recipient}</strong>. If it is a different name, stop and use the QR.</> : null}</p>
       )}
       {!isBinance && pay.address && (pay.qrImageUrl || qr) && (
         <figure className="mx-auto w-fit space-y-2 text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={pay.qrImageUrl || qr!} alt={`QR code of the ${pay.label}${pay.networkLabel ? ` ${pay.networkLabel}` : ""} address`} className="mx-auto w-52 h-52 sm:w-60 sm:h-60 rounded-lg bg-white p-2" />
-          <figcaption className="text-[11px] text-gray-400">Scan with your wallet to fill in the address. <strong className="text-white">{pay.label}{pay.networkLabel && currency === "USDT" ? ` · ${pay.networkLabel}` : ""}</strong></figcaption>
+          <figcaption className="text-xs text-gray-400">Scan with your wallet to fill in the address. <strong className="text-white">{pay.label}{pay.networkLabel && currency === "USDT" ? ` · ${pay.networkLabel}` : ""}</strong></figcaption>
         </figure>
       )}
       {!isBinance && pay.address && (
@@ -148,11 +148,11 @@ export function PayToPanel({ payment, amountUsd, busy, onSubmit }: {
           <button aria-label="Copy address" onClick={() => navigator.clipboard?.writeText(pay.address ?? "")} className="text-gray-500 hover:text-white"><Copy className="w-4 h-4" /></button>
         </div>
       )}
-      {pay.recipient && <p className="text-[11px] text-gray-400">Recipient name shown by Binance: <strong className="text-white">{pay.recipient}</strong></p>}
-      {pay.address && !isBinance && <p className="text-[11px] text-gray-500">Check the address ends in <strong className="text-white font-mono">{pay.address.slice(-6)}</strong> before you send. A wrong network or address means the money is lost.</p>}
+      {pay.recipient && <p className="text-xs text-gray-400">Recipient name shown by Binance: <strong className="text-white">{pay.recipient}</strong></p>}
+      {pay.address && !isBinance && <p className="text-xs text-gray-500">Check the address ends in <strong className="text-white font-mono">{pay.address.slice(-6)}</strong> before you send. A wrong network or address means the money is lost.</p>}
 
       <div className="space-y-2 pt-1 border-t border-white/10">
-        <p className="text-[11px] text-gray-400">After you pay, attach a screenshot of the payment{isBinance ? "" : " (and the transaction hash if you have it)"}.
+        <p className="text-xs text-gray-400">After you pay, attach a screenshot of the payment{isBinance ? "" : " (and the transaction hash if you have it)"}.
           {wait ? <> An admin checks it within about <strong className="text-white">{wait} minutes</strong>.</> : null}</p>
         <div className="flex flex-wrap gap-2">
           {shots.map((s, i) => (
@@ -164,13 +164,13 @@ export function PayToPanel({ payment, amountUsd, busy, onSubmit }: {
             </div>
           ))}
           {shots.length < MAX_SHOTS && (
-            <button onClick={() => fileRef.current?.click()} className="h-20 w-16 flex flex-col items-center justify-center gap-1 rounded-md border border-dashed border-white/20 text-gray-400 hover:text-white hover:border-white/40 text-[10px]">
+            <button onClick={() => fileRef.current?.click()} className="h-20 w-16 flex flex-col items-center justify-center gap-1 rounded-md border border-dashed border-white/20 text-gray-400 hover:text-white hover:border-white/40 text-xs">
               <ImagePlus className="w-5 h-5" /> Add
             </button>
           )}
           <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => void addFiles(e.target.files)} aria-label="Attach payment screenshot" />
         </div>
-        {shotError && <p className="text-[11px] text-red-400">{shotError}</p>}
+        {shotError && <p className="text-xs text-red-400">{shotError}</p>}
         {isUsdt && (
           <label className="flex items-start gap-2 text-[12px] text-gray-200">
             <input type="checkbox" className="mt-0.5 accent-emerald-500" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />

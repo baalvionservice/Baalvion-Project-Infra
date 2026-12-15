@@ -49,10 +49,10 @@ export default function SellerInventoryPage() {
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-8">
         <div>
           <h1 className="text-4xl font-bold tracking-tight mb-2 text-white">Catalog Inventory</h1>
-          <p className="text-text-muted font-medium uppercase tracking-widest text-[10px]">Real gift-card catalog synced from Reloadly.</p>
+          <p className="text-text-muted font-medium uppercase tracking-widest text-xs">Real gift-card catalog synced from Reloadly.</p>
         </div>
         <div className="flex gap-4">
-          <AppButton onClick={handleSync} disabled={syncing} className="bg-brand-green text-black px-8 h-12 font-bold uppercase text-[11px]">
+          <AppButton onClick={handleSync} disabled={syncing} className="bg-brand-green text-black px-8 h-12 font-bold uppercase text-xs">
             <RefreshCw className={cn("w-4 h-4 mr-2", syncing && "animate-spin")} /> {syncing ? 'Syncing…' : 'Sync Catalog'}
           </AppButton>
         </div>
@@ -68,7 +68,7 @@ export default function SellerInventoryPage() {
             <div className="flex items-center justify-between mb-4">
               <stat.icon className={cn("w-5 h-5", stat.color)} />
             </div>
-            <div className="text-[10px] font-bold text-text-muted uppercase tracking-widest">{stat.label}</div>
+            <div className="text-xs font-bold text-text-muted uppercase tracking-widest">{stat.label}</div>
             <div className="text-2xl font-bold text-white mt-1 font-mono">{stat.val}</div>
           </ListingCard>
         ))}
@@ -88,7 +88,7 @@ export default function SellerInventoryPage() {
         </div>
 
         <table className="w-full text-left font-mono">
-          <thead className="bg-brand-void text-[10px] text-text-muted uppercase tracking-widest">
+          <thead className="bg-brand-void text-xs text-text-muted uppercase tracking-widest">
             <tr>
               <th className="p-6">Brand</th>
               <th className="p-6">Country</th>
@@ -113,7 +113,7 @@ export default function SellerInventoryPage() {
                 </td>
                 <td className="p-6 text-text-muted capitalize">{b.supplier}</td>
                 <td className="p-6 text-right">
-                  <Badge variant={b.isActive ? 'success' : 'default'} className="text-[8px]">{b.isActive ? 'Active' : 'Inactive'}</Badge>
+                  <Badge variant={b.isActive ? 'success' : 'default'} className="text-xs">{b.isActive ? 'Active' : 'Inactive'}</Badge>
                 </td>
               </tr>
             ))}

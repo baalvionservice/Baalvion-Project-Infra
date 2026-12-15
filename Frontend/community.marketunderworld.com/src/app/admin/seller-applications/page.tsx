@@ -147,30 +147,30 @@ export default function SellerApplicationsPage() {
                 <div className="space-y-2 min-w-0">
                   <div className="flex items-center gap-3 flex-wrap">
                     <h3 className="text-lg font-bold text-white">{app.storeName}</h3>
-                    <Badge variant={app.status === 'approved' ? 'success' : app.status === 'rejected' ? 'warning' : 'default'} className="text-[8px]">
+                    <Badge variant={app.status === 'approved' ? 'success' : app.status === 'rejected' ? 'warning' : 'default'} className="text-xs">
                       {app.status}
                     </Badge>
-                    <span className="text-[10px] text-text-muted font-mono uppercase">{app.countryCode} · {app.currencyCode}</span>
+                    <span className="text-xs text-text-muted font-mono uppercase">{app.countryCode} · {app.currencyCode}</span>
                   </div>
                   {app.description && <p className="text-sm text-text-muted max-w-2xl">{app.description}</p>}
-                  <p className="text-[10px] text-text-ghost font-mono">
+                  <p className="text-xs text-text-ghost font-mono">
                     Applicant #{app.applicantUserId} · Submitted {new Date(app.createdAt).toLocaleString()}
                   </p>
                   {(app.legalFullName || app.dateOfBirth || app.phoneNumber) && (
                     <div className="mt-2 p-3 rounded-lg bg-brand-void/50 border border-brand-border space-y-1 max-w-md">
                       <div className="flex items-center gap-2">
-                        <span className="text-[9px] font-bold text-text-muted uppercase">Identity</span>
+                        <span className="text-xs font-bold text-text-muted uppercase">Identity</span>
                         <Badge variant={app.identityVerified ? 'success' : 'default'} className="text-[7px]">
                           {app.identityVerified ? 'verified' : 'not verified'}
                         </Badge>
                       </div>
-                      <p className="text-[11px] text-text-secondary">
+                      <p className="text-xs text-text-secondary">
                         {app.legalFullName || '—'} · DOB {app.dateOfBirth || '—'} · {app.phoneNumber || '—'}
                       </p>
                     </div>
                   )}
                   {app.payoutWalletAddress && (
-                    <p className="text-[10px] text-text-ghost font-mono">
+                    <p className="text-xs text-text-ghost font-mono">
                       Payout: {app.payoutCurrency} → {app.payoutWalletAddress}
                     </p>
                   )}
@@ -186,7 +186,7 @@ export default function SellerApplicationsPage() {
                     </div>
                   )}
                   {app.status === 'rejected' && app.rejectionReason && (
-                    <p className="text-[11px] text-semantic-error">Reason: {app.rejectionReason}</p>
+                    <p className="text-xs text-semantic-error">Reason: {app.rejectionReason}</p>
                   )}
                 </div>
 

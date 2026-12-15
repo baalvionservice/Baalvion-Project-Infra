@@ -129,14 +129,14 @@ export default function SellerAccessPage() {
 
         {currency === 'USDT' && (methods.find((m) => m.method === 'USDT')?.networks.length ?? 0) > 0 && (
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[11px] text-text-muted uppercase tracking-widest font-bold">Network</span>
+            <span className="text-xs text-text-muted uppercase tracking-widest font-bold">Network</span>
             {methods.find((m) => m.method === 'USDT')!.networks.map((n) => (
               <button key={n.network} onClick={() => setNetwork(n.network)} disabled={!n.available}
                 className={`px-3 h-8 rounded-lg text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed ${network === n.network ? 'bg-white text-black' : 'bg-brand-void border border-brand-border text-text-muted'}`}>
                 {n.label}
               </button>
             ))}
-            <span className="text-[11px] text-text-ghost">Pick the network you will send on, then press Unlock. This only applies to a payment you have not started yet. Once a payment is open, change its network inside that payment's box, where the address changes with it. Sending on a different network loses the funds.</span>
+            <span className="text-xs text-text-ghost">Pick the network you will send on, then press Unlock. This only applies to a payment you have not started yet. Once a payment is open, change its network inside that payment's box, where the address changes with it. Sending on a different network loses the funds.</span>
           </div>
         )}
 
@@ -153,10 +153,10 @@ export default function SellerAccessPage() {
               <div className="flex items-center justify-between gap-4 flex-wrap">
                 <div>
                   <h3 className="text-white font-bold">{cat.name}</h3>
-                  <p className="text-[11px] text-text-ghost">${CATEGORY_PRICE_USD.toLocaleString()} one-time · covers every sub-category</p>
+                  <p className="text-xs text-text-ghost">${CATEGORY_PRICE_USD.toLocaleString()} one-time · covers every sub-category</p>
                 </div>
                 {pay ? (
-                  <Badge variant={pay.status === 'active' ? 'success' : 'default'} className="text-[8px]">{STATUS_LABEL[pay.status]}</Badge>
+                  <Badge variant={pay.status === 'active' ? 'success' : 'default'} className="text-xs">{STATUS_LABEL[pay.status]}</Badge>
                 ) : (
                   <AppButton onClick={() => begin(cat.id)} disabled={busy === cat.id}>
                     {busy === cat.id ? 'Starting…' : `Unlock for $${CATEGORY_PRICE_USD.toLocaleString()}`}
@@ -173,7 +173,7 @@ export default function SellerAccessPage() {
         })}
 
         {payments.filter((p) => p.status === 'rejected' || p.status === 'forfeited').map((p) => (
-          <p key={p.id} className="text-[11px] text-semantic-error">{STATUS_LABEL[p.status]}{p.note ? ` — ${p.note}` : ''}</p>
+          <p key={p.id} className="text-xs text-semantic-error">{STATUS_LABEL[p.status]}{p.note ? ` — ${p.note}` : ''}</p>
         ))}
       </section>
     </div>
@@ -200,11 +200,11 @@ function WalletPanel({ wallet, onChange }: { wallet: SellerWallet | null; onChan
     <ListingCard className="p-6 border-brand-border bg-brand-surface space-y-5">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <p className="text-[10px] uppercase tracking-widest text-text-muted font-bold flex items-center gap-1.5"><Lock className="w-3 h-3" /> Tokens · not withdrawable</p>
+          <p className="text-xs uppercase tracking-widest text-text-muted font-bold flex items-center gap-1.5"><Lock className="w-3 h-3" /> Tokens · not withdrawable</p>
           <p className="text-4xl font-bold text-white">{wallet?.balance ?? 0}</p>
         </div>
         {live ? (
-          <Badge variant="success" className="text-[9px]"><Timer className="w-3 h-3 inline mr-1" />{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')} left</Badge>
+          <Badge variant="success" className="text-xs"><Timer className="w-3 h-3 inline mr-1" />{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')} left</Badge>
         ) : (
           <AppButton onClick={start} disabled={starting || (wallet?.balance ?? 0) < (wallet?.adminChat.costTokens ?? 5)}>
             <MessageSquare className="w-4 h-4 mr-2 inline" />

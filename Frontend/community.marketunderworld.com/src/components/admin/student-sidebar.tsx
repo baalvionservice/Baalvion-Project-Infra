@@ -37,7 +37,7 @@ export const StudentSidebar = () => {
           <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center font-bold text-white">{name.charAt(0).toUpperCase()}</div>
           <div>
             <h3 className="font-bold text-white leading-none">{name}</h3>
-            <span className="text-[10px] font-bold text-cyan-500 uppercase tracking-widest">Student</span>
+            <span className="text-xs font-bold text-cyan-500 uppercase tracking-widest">Student</span>
           </div>
         </div>
       </div>
@@ -45,7 +45,7 @@ export const StudentSidebar = () => {
       <nav className="flex-1 overflow-y-auto p-6 space-y-8 no-scrollbar">
         {STUDENT_NAV.map((group) => (
           <div key={group.group}>
-            <h4 className="text-[10px] font-bold text-gray-600 uppercase tracking-widest mb-4 px-4">{group.group}</h4>
+            <h4 className="text-xs font-bold text-gray-600 uppercase tracking-widest mb-4 px-4">{group.group}</h4>
             <div className="space-y-1">
               {group.items.map((item) => (
                 <Link

@@ -76,7 +76,7 @@ export function LocalsClient({ initialListings }: { initialListings: LocalListin
         {/* Hero */}
         <header className="mb-16 space-y-8 relative">
           <div className="absolute top-0 right-10 w-96 h-96 bg-fuchsia-600/10 blur-[120px] rounded-full pointer-events-none" />
-          <div className="inline-flex items-center gap-2 text-[11px] font-bold text-fuchsia-400 uppercase tracking-[0.3em] border border-fuchsia-500/20 rounded-full px-4 py-2">
+          <div className="inline-flex items-center gap-2 text-xs font-bold text-fuchsia-400 uppercase tracking-[0.3em] border border-fuchsia-500/20 rounded-full px-4 py-2">
             <span className="w-1.5 h-1.5 rounded-full bg-fuchsia-400 animate-pulse" /> Locals Hub · Mumbai & Beyond
           </div>
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
@@ -169,11 +169,11 @@ export function LocalsClient({ initialListings }: { initialListings: LocalListin
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           {listing.verified && (
-                            <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-green-950/60 border border-green-800/60 text-green-400">
+                            <span className="inline-block px-1.5 py-0.5 rounded text-xs font-bold bg-green-950/60 border border-green-800/60 text-green-400">
                               VERIFIED
                             </span>
                           )}
-                          <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-fuchsia-950/60 border border-fuchsia-800/60 text-fuchsia-300">
+                          <span className="inline-block px-1.5 py-0.5 rounded text-xs font-bold bg-fuchsia-950/60 border border-fuchsia-800/60 text-fuchsia-300">
                             {listing.type.toUpperCase()}
                           </span>
                           
@@ -221,7 +221,7 @@ export function LocalsClient({ initialListings }: { initialListings: LocalListin
                         <div className="block text-xs font-semibold text-[#cfcfdc] truncate">
                           Thread Started By
                         </div>
-                        <div className="text-[11px] text-gray-400 mt-0.5 truncate">
+                        <div className="text-xs text-gray-400 mt-0.5 truncate">
                           <span>{listing.postedAt}</span>
                           <span className="mx-1.5 opacity-60">·</span>
                           <span className="text-gray-300 hover:text-white cursor-pointer font-bold">

@@ -32,7 +32,7 @@ export function ChannelsBox() {
   return (
     <section className="space-y-3">
       <h2 className="text-xl font-bold">Channels</h2>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <NexusCard className="space-y-3 border-white/5 bg-white/[0.02] p-5">
           <div className="flex items-center gap-2 font-bold text-white"><Youtube className="h-5 w-5 text-red-400" /> Buy a channel</div>
           <p className="text-sm text-gray-400">{mine ? `You have asked to buy ${mine} ${mine === 1 ? "channel" : "channels"}.` : "YouTube channels and social accounts listed by approved creators."}</p>

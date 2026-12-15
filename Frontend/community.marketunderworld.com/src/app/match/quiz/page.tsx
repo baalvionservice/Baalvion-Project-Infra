@@ -86,7 +86,7 @@ export default function MatchQuiz() {
             ))}
           </div>
         </div>
-        <button onClick={prevStep} className="flex items-center gap-2 text-xs font-bold text-gray-500 hover:text-white">
+        <button onClick={prevStep} className="flex min-h-11 items-center gap-2 text-xs font-bold text-gray-500 hover:text-white">
           <ChevronLeft className="w-4 h-4" /> Back
         </button>
       </div>
@@ -187,7 +187,7 @@ export default function MatchQuiz() {
                       step={1}
                       onValueChange={(v) => setAnswers({ ...answers, level: v[0] })}
                     />
-                    <div className="flex justify-between mt-4 text-[10px] font-bold text-gray-600 uppercase tracking-widest">
+                    <div className="flex justify-between mt-4 text-xs font-bold text-gray-600 uppercase tracking-widest">
                       <span>Beginner</span>
                       <span>Expert</span>
                     </div>

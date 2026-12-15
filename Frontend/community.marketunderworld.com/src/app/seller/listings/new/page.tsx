@@ -14,7 +14,7 @@ import { listingReadiness } from "@/lib/seller-listing"
 import { pickMarketStore, publicListingPath } from "@/lib/seller-store"
 
 const field = "w-full h-12 px-4 rounded-xl bg-black/40 border border-white/10 text-base text-white outline-none focus:border-cyan-500/60"
-const label = "block text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2"
+const label = "block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2"
 const MAX_PHOTOS = 8
 const slugify = (s: string) => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
 
@@ -146,7 +146,7 @@ export default function NewListingPage() {
           <p className="text-gray-400">{live ? "Members can see it in the marketplace now." : done.product.status === "draft" ? "Only you can see it. Open it any time to finish and publish." : "An admin is checking it. It goes live at the link below as soon as it is approved."}</p>
           {done.link && (
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-left space-y-3">
-              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">{live ? "Your public link" : "Your public link (works once approved)"}</p>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">{live ? "Your public link" : "Your public link (works once approved)"}</p>
               <p className="break-all font-mono text-sm text-cyan-300">{typeof window !== "undefined" ? window.location.origin : ""}{done.link}</p>
               <div className="flex flex-wrap gap-2">
                 <button onClick={() => copyLink(done.link!)} className="h-11 px-5 rounded-lg bg-cyan-400 text-black font-bold flex items-center gap-2">{copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copied ? "Copied" : "Copy link"}</button>
@@ -225,7 +225,7 @@ export default function NewListingPage() {
                 <li key={s.url} className="relative aspect-square rounded-xl overflow-hidden border border-white/10">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={s.url} alt="" className="w-full h-full object-cover" />
-                  {i === 0 && <span className="absolute top-1.5 left-1.5 bg-cyan-400 text-black text-[9px] font-bold uppercase px-1.5 py-0.5 rounded">Main</span>}
+                  {i === 0 && <span className="absolute top-1.5 left-1.5 bg-cyan-400 text-black text-xs font-bold uppercase px-1.5 py-0.5 rounded">Main</span>}
                   <button type="button" onClick={() => removeShot(i)} aria-label="Remove photo" className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-black/70 flex items-center justify-center"><X className="w-4 h-4" /></button>
                 </li>
               ))}

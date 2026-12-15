@@ -56,7 +56,7 @@ export default function SellerOrdersPage() {
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-8">
         <div>
           <h1 className="text-4xl font-bold tracking-tight mb-2 text-white">Orders</h1>
-          <p className="text-text-muted font-medium uppercase tracking-widest text-[10px]">Real gift-card orders and supplier fulfillment status.</p>
+          <p className="text-text-muted font-medium uppercase tracking-widest text-xs">Real gift-card orders and supplier fulfillment status.</p>
         </div>
         <div className="flex gap-4">
           <Badge variant="live">{total} Total</Badge>
@@ -73,7 +73,7 @@ export default function SellerOrdersPage() {
             <div className="flex items-center justify-between mb-4">
               <stat.icon className={cn("w-5 h-5", stat.color)} />
             </div>
-            <div className="text-[10px] font-bold text-text-muted uppercase tracking-widest">{stat.label}</div>
+            <div className="text-xs font-bold text-text-muted uppercase tracking-widest">{stat.label}</div>
             <div className="text-2xl font-bold text-white mt-1 font-mono">{loading ? '—' : stat.val}</div>
           </ListingCard>
         ))}
@@ -96,7 +96,7 @@ export default function SellerOrdersPage() {
                 key={f.value}
                 onClick={() => setStatusFilter(f.value)}
                 className={cn(
-                  "px-3 py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest border transition-all",
+                  "px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest border transition-all",
                   statusFilter === f.value
                     ? "bg-brand-green border-brand-green text-black"
                     : "bg-brand-void border-brand-border text-text-muted hover:text-white"
@@ -109,7 +109,7 @@ export default function SellerOrdersPage() {
         </div>
 
         <table className="w-full text-left font-mono">
-          <thead className="bg-brand-void text-[10px] text-text-muted uppercase tracking-widest">
+          <thead className="bg-brand-void text-xs text-text-muted uppercase tracking-widest">
             <tr>
               <th className="p-6">Order ID</th>
               <th className="p-6">Buyer</th>
@@ -136,7 +136,7 @@ export default function SellerOrdersPage() {
                     <div className="flex items-center gap-2">
                       <Badge variant={badge.variant}>{badge.label}</Badge>
                       {o.status === 'failed' && o.fulfillmentError && (
-                        <span className="text-[10px] text-semantic-error truncate max-w-[160px]" title={o.fulfillmentError}>{o.fulfillmentError}</span>
+                        <span className="text-xs text-semantic-error truncate max-w-[160px]" title={o.fulfillmentError}>{o.fulfillmentError}</span>
                       )}
                     </div>
                   </td>
