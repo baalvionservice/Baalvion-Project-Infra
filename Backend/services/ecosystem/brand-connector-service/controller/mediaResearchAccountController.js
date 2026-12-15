@@ -130,6 +130,7 @@ exports.erase = handler(async (req, res) => {
     await require('./mediaResearchReportController').erase(me(req));
     await require('./mediaResearchAccessController').erase(me(req));
     await require('../service/researchWeekly').erase(me(req));
+    await require('../service/researchVisits').erase(me(req));
     await require('../service/researchRegion').forget(me(req));
     return sendSuccess(req, res, { removed });
 });

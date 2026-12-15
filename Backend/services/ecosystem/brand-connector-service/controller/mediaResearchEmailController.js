@@ -36,6 +36,13 @@ exports.preview = handler(async (req, res) => {
     return sendSuccess(req, res, { available: true, subject: mail.subject, text: mail.body, digest });
 });
 
+/** Called when the signed-in site opens: records today once and returns the streak. */
+exports.visit = handler(async (req, res) => {
+    const visits = require('../service/researchVisits');
+    await visits.record(me(req));
+    return sendSuccess(req, res, await visits.streak(me(req)));
+});
+
 /** Public: the link in every email. The token is the proof; nothing else is revealed. */
 exports.unsubscribe = async (req, res, next) => {
     try {

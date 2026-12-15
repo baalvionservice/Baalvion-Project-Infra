@@ -79,6 +79,9 @@ const startResearchJobs = () => {
         setTimeout(watch, 90_000).unref();
         setInterval(watch, 12 * HOUR).unref();
     }
+    const visits = () => require('./researchVisits').purge().catch((err) => console.error('[BaalvionMedia] visit purge:', err.message));
+    visits();
+    setInterval(visits, 6 * HOUR).unref();
     // One-time payments whose buyer never came back to the site are still applied.
     setInterval(() => require('../controller/mediaResearchPassController').recheck().catch((err) => console.error('[BaalvionMedia] pass job:', err.message)), HOUR / 6).unref();
     // Weekly summaries go only to people who switched them on, and only when RESEARCH_WEEKLY_EMAIL=on.
