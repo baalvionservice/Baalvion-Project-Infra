@@ -34,8 +34,16 @@ function isOAuthServiceAuthorizeUrl(url: string): boolean {
   }
 }
 
-function isOwnOAuthBridgePath(path: string): boolean {
-  return path.startsWith('/api/oauth-bridge?') || path === '/api/oauth-bridge'
+// The bridge address rebuilt from its parsed parts, or null when the value is anything else. Only this site's own
+// /api/oauth-bridge qualifies, so the browser is never sent to a value taken straight from the address bar.
+function ownOAuthBridgeTarget(path: string): string | null {
+  try {
+    const parsed = new URL(path, window.location.origin)
+    if (parsed.origin !== window.location.origin || parsed.pathname !== '/api/oauth-bridge') return null
+    return `/api/oauth-bridge${parsed.search}`
+  } catch {
+    return null
+  }
 }
 
 const FORWARDED_OAUTH_PARAMS = ['client_id', 'redirect_uri', 'scope', 'state', 'code_challenge', 'code_challenge_method', 'nonce']
@@ -74,8 +82,9 @@ export default function SignIn() {
       window.location.href = toBridgeUrl(redirect)
       return
     }
-    if (redirect && isOwnOAuthBridgePath(redirect)) {
-      window.location.href = redirect
+    const bridgeTarget = redirect ? ownOAuthBridgeTarget(redirect) : null
+    if (bridgeTarget) {
+      window.location.href = bridgeTarget
       return
     }
 
