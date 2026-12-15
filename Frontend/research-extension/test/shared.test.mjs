@@ -132,3 +132,54 @@ test('tracking compares the last saved score with the check just made', () => {
   assert.match(S.trackingLine({ score: null }, d), /first score is recorded/);
   assert.equal(S.trackingLine(null, d), null);
 });
+
+test('the niche view keeps to what the answers hold, six at most, and drops bad video ids', () => {
+  const rising = { items: Array.from({ length: 8 }, (_, i) => ({ q: `  niche ${i} `, from: { score: 40 }, to: { score: 60, small_wins: 3 }, days: 9, wins_change: 2, score_change: 20 })) };
+  const niches = { items: [{ q: 'a', verdict: 'enter', score: 70, small_wins: 5 }, { q: 'b', verdict: 'avoid', score: 20, small_wins: 0 }, { q: 'c', verdict: 'enter', score: 66, small_wins: 3 }] };
+  const outliers = { items: [{ id: 'aaaaaaaaaaa', title: 'x'.repeat(200), channel: 'c', subs: 900, views: 20000, times_channel_size: 22, keyword: 'k' }, { id: 'bad id', title: 't', channel: 'c', subs: 1, views: 1, times_channel_size: 3, keyword: 'k' }] };
+  const v = S.nicheSections({ rising, niches, outliers });
+  assert.equal(v.rising.length, 6);
+  assert.equal(v.rising[0].q, 'niche 0');
+  assert.equal(v.rising[0].from, 40);
+  assert.deepEqual(v.open.map((o) => o.q), ['a', 'c']);
+  assert.equal(v.judged, 3);
+  assert.equal(v.winners.length, 1);
+  assert.equal(v.winners[0].title.length, 90);
+  assert.deepEqual(S.nicheSections({}), { rising: [], open: [], winners: [], judged: 0 });
+});
+
+// 2026-12-15 12:00 UTC, so no daylight saving in the US and India is plainly +5:30.
+const AT = Date.UTC(2026, 11, 15, 12);
+
+test('a video is shown in its own country and in the reader time, in plain words', () => {
+  const v = { published: '2026-12-15T09:00:00Z', country: 'US' };
+  assert.equal(S.postedLine(v, 'Asia/Kolkata', AT), 'Posted Tue 4:00 AM (night) in the US (Eastern time) = Tue 2:30 PM your time.');
+  assert.equal(S.postedLine({ published: '2026-12-15T09:00:00Z', country: null }, 'Asia/Kolkata', AT), 'Posted Tue 2:30 PM your time (afternoon).');
+  assert.equal(S.postedLine({ published: 'nope', country: 'US' }, 'UTC', AT), '');
+  assert.match(S.postedLine({ published: '2026-12-15T09:00:00Z', country: 'IN' }, 'Asia/Kolkata', AT), /in India and for you/);
+});
+
+test('an hour in UTC is moved into any zone, with the day shift', () => {
+  assert.deepEqual(S.utcHourIn(22, 'Asia/Kolkata', AT), { text: '3:30 AM', shift: 1, hour: 3 });
+  assert.deepEqual(S.utcHourIn(9, 'America/New_York', AT), { text: '4:00 AM', shift: 0, hour: 4 });
+});
+
+test('best posting time is given for the country and on the reader clock, with the honest nudge', () => {
+  const d = { times: { enough: true, local_offset_hours: -6, days: [{ day: 'Tuesday' }, { day: 'Thursday' }], hours: [{ hour: 18, videos: 5 }, { hour: 12, videos: 3 }] } };
+  const a = S.bestTimeAdvice(d, 'US', 'Asia/Kolkata', AT);
+  assert.match(a.lines[0], /Winners in the US \(Eastern time\) most often posted on Tue and Thu around 6:00 PM or 12:00 PM their time/);
+  assert.match(a.lines[1], /5:30 AM or 11:30 PM/);
+  assert.match(a.nudge, /does not guarantee views|it does not guarantee views/i);
+  assert.equal(S.bestTimeAdvice({ times: { enough: false } }, 'US', 'UTC', AT), null);
+  assert.equal(S.bestTimeAdvice(d, 'XX', 'UTC', AT), null);
+});
+
+test('a channel pattern reads in plain sentences with its own country time and the reader time', () => {
+  const p = { enough: true, sample: 20, span_days: 70, per_week: 2, hours_utc: [{ hour: 9 }], best_hours_utc: [{ hour: 9 }], days_utc: [{ day: 2 }, { day: 5 }], shorts_share: 20, long: { median_minutes: 10 }, shapes: [{ label: 'A number in the title', times: 2.5, videos: 10 }], note: 'n' };
+  const lines = S.patternLines(p, 'IN', 'America/New_York', AT);
+  assert.equal(lines[0], 'Posts about 2 videos a week (20 videos over 70 days).');
+  assert.equal(lines[1], 'Mostly on Tue and Fri, around 2:30 PM in India = 4:00 AM your time.');
+  assert.equal(lines[2], '80% long videos, usually about 10 min; 20% Shorts.');
+  assert.equal(lines[3], 'A number in the title: 2.5× the middle views of its other videos (10 videos).');
+  assert.deepEqual(S.patternLines({ enough: false, note: 'too few' }, 'IN', 'UTC', AT), ['too few']);
+});

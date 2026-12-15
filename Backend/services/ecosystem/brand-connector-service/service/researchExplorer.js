@@ -142,24 +142,27 @@ const opportunityScore = (rows) => {
     return Math.round(100 * (0.55 * Math.min(1, smallWins * 2) + 0.3 * (1 - bigShare) + 0.15 * (long.length / rows.length)));
 };
 
-const videoRow = (v, subs, now, rank) => ({
+const videoRow = (v, subs, now, rank, countries = new Map()) => ({
     rank, id: v.id, title: v.snippet.title, channel: v.snippet.channelTitle, channel_id: v.snippet.channelId,
     subs: subs.get(v.snippet.channelId) ?? null, views: Number(v.statistics?.viewCount ?? 0), seconds: seconds(v.contentDetails?.duration ?? 'PT0S'),
     published: v.snippet.publishedAt, tags: (v.snippet.tags ?? []).slice(0, 20).map((t) => String(t).slice(0, 40)),
     hashtags: [...new Set([...hashtagsOf(v.snippet.title), ...hashtagsOf(v.snippet.description)])].slice(0, 15),
     fresh: now - Date.parse(v.snippet.publishedAt) <= 30 * DAY,
+    country: countries.get(v.snippet.channelId) ?? null,
 });
 
 const channelSubs = async (api, videos, withUploads = false) => {
     const subs = new Map();
     const uploads = new Map();
+    const countries = new Map();
     for (const group of chunk([...new Set(videos.map((v) => v.snippet.channelId))], 50)) {
-        for (const c of (await api('channels', { part: withUploads ? 'statistics,contentDetails' : 'statistics', id: group.join(',') })).items ?? []) {
+        for (const c of (await api('channels', { part: withUploads ? 'snippet,statistics,contentDetails' : 'snippet,statistics', id: group.join(',') })).items ?? []) {
+            if (/^[A-Z]{2}$/.test(c.snippet?.country ?? '')) countries.set(c.id, c.snippet.country);
             subs.set(c.id, c.statistics.hiddenSubscriberCount ? null : Number(c.statistics.subscriberCount ?? 0));
             if (c.contentDetails?.relatedPlaylists?.uploads) uploads.set(c.id, c.contentDetails.relatedPlaylists.uploads);
         }
     }
-    return { subs, uploads };
+    return { subs, uploads, countries };
 };
 
 
@@ -343,9 +346,9 @@ const exploreKeyword = async (api, { q, region = 'US', language = 'en', days = 9
     const videos = [];
     for (const group of chunk(ids, 50)) videos.push(...((await api('videos', { part: 'snippet,statistics,contentDetails', id: group.join(',') })).items ?? []));
     const byId = new Map(videos.map((v) => [v.id, v]));
-    const { subs, uploads } = await channelSubs(api, videos, baseline);
+    const { subs, uploads, countries } = await channelSubs(api, videos, baseline);
     // Kept in the order YouTube ranked them for this search.
-    const rows = ids.filter((id) => byId.has(id)).map((id, i) => videoRow(byId.get(id), subs, now, i + 1));
+    const rows = ids.filter((id) => byId.has(id)).map((id, i) => videoRow(byId.get(id), subs, now, i + 1, countries));
     const usual = baseline ? await baselines(api, rows, uploads) : new Map();
     const long = rows.filter((r) => r.seconds > SHORT_SECONDS);
     const smallWins = long.filter(isSmallWin).length;

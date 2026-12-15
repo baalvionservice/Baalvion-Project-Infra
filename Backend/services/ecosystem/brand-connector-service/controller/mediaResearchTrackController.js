@@ -124,6 +124,13 @@ exports.niches = handler(async (req, res) => {
     return sendSuccess(req, res, { days: NICHE_DAYS, items: board(rows).slice(0, 120) });
 });
 
+/** Niches whose score or small-channel wins rose between two checks at least a week apart. Empty until the same keyword has been checked twice. */
+exports.rising = handler(async (req, res) => {
+    const region = regionOf(req);
+    const rows = await savedSearches(region, NICHE_DAYS, 3000);
+    return sendSuccess(req, res, { region, days: NICHE_DAYS, items: require('../service/nicheRising').rising(rows), note: 'Compares the newest saved check of a keyword with its oldest one from the last 30 days, at least a week apart. A reading of saved searches, not of all of YouTube.' });
+});
+
 // Marks are kept with their letters, so words in Hindi and other scripts stay whole.
 const wordsOf = (text) => String(text).toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter((w) => w.length > 1);
 const FILLER = new Set('a an the and or of to in on at for with from is are my your how what why'.split(' '));
