@@ -44,7 +44,7 @@ async function apply(payoutId, { id, status, utr }) {
       await db.q("UPDATE ctmarket.payouts SET status='paid', reference=$2, paid_at=now() WHERE id=$1", [payoutId, utr || id]);
       await notify(db, payout.creator_id, 'Payout sent', `${rupees(payout.amount_paise - payout.tds_paise)}, reference ${utr || id}`);
       await audit(db, 'razorpayx', 'payout.paid', `payout:${payoutId}`, { provider: id });
-      await referrals.firstPaid(db, payout);
+      await referrals.onPaid(db, payout);
     } else if (FAILED.has(status)) {
       await db.q("UPDATE ctmarket.payouts SET status='failed', note=$2 WHERE id=$1", [payoutId, `Provider: ${status}`]);
       await db.q('UPDATE ctmarket.reward_entries SET payout_id=NULL WHERE payout_id=$1', [payoutId]);

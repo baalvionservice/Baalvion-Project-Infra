@@ -1,7 +1,7 @@
 'use strict';
-// Creator referrals: the link, attribution, the flat bonus on the friend's first paid payout, the hold,
+// Creator referrals: the link, attribution, the 25% share of the friend's paid rewards for 30 days, the hold,
 // payment with the inviter's other earnings, cancelling, and the ways it cannot be abused.
-// Start the stack with CTM_REFERRAL_BONUS_RUPEES=1000, then: node e2e/referrals.js
+// Start the stack with the default settings, then: node e2e/referrals.js
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 
@@ -38,8 +38,22 @@ const profile = (user, extra = {}) => api(user, '/creator/me', {
   display_name: `Creator ${user.name}`, handle: `${user.name.replace(/-/g, "_")}_${String(run).slice(-5)}`, email: user.email, country: 'IN', language: 'English',
   categories: [], adult: true, accept_terms: true, ...extra,
 }, 'PUT');
-// A payout of the friend's, already approved by two people: only the "paid" step is done through the app.
-const approvedPayout = (user, amount) => Number(sql(`INSERT INTO ctmarket.payouts (creator_id, amount_paise, status, prepared_by, approved_by) VALUES ('${userId(user)}', ${amount}, 'approved', 'p-one', 'p-two') RETURNING id`));
+let seq = 0;
+// A payout already approved by two people, holding rewards earned on the given days ago (only the "paid" step is done through the app).
+function approvedPayout(user, rewards) {
+  const total = rewards.reduce((n, r) => n + r.amount, 0) || 100_000; // a payout with no rewards in it stands for an offer payout
+  const payout = Number(sql(`INSERT INTO ctmarket.payouts (creator_id, amount_paise, status, prepared_by, approved_by) VALUES ('${userId(user)}', ${total}, 'approved', 'p-one', 'p-two') RETURNING id`));
+  for (const r of rewards) {
+    seq += 1;
+    sql(`WITH b AS (INSERT INTO ctmarket.brands (owner_user_id, name, legal_name, contact_email) VALUES ('rf-brand-${seq}','B${seq}','B${seq}','b${seq}@example.com') RETURNING id),
+      c AS (INSERT INTO ctmarket.campaigns (brand_id, slug, title, objective, brief, platforms, starts_at, ends_at, requested_budget_paise, status) SELECT id, 'rf-c-${seq}-${run}', 'C', 'o', 'b', '{instagram}', now() - interval '90 days', now() - interval '1 day', 100, 'completed' FROM b RETURNING id),
+      p AS (INSERT INTO ctmarket.posts (campaign_id, creator_id, platform, url, external_id, published_at, status) SELECT id, '${userId(user)}', 'instagram', 'https://example.com/p${seq}', 'rf-${seq}-${run}', now() - interval '30 days', 'approved' FROM c RETURNING id, campaign_id),
+      s AS (INSERT INTO ctmarket.snapshots (post_id, views, source, status, recorded_by) SELECT id, 1, 'staff_checked', 'verified', 'x' FROM p RETURNING id, post_id)
+      INSERT INTO ctmarket.reward_entries (campaign_id, creator_id, post_id, snapshot_id, amount_paise, views, rate_paise_per_million, formula_version, approved_by, created_at, payout_id)
+      SELECT p.campaign_id, '${userId(user)}', p.id, s.id, ${r.amount}, 1, 1, 1, 'x', now() - interval '${r.days || 0} days', ${payout} FROM p JOIN s ON s.post_id=p.id`);
+  }
+  return payout;
+}
 
 (async () => {
   const boss = await account('rf-boss');
@@ -53,11 +67,12 @@ const approvedPayout = (user, amount) => Number(sql(`INSERT INTO ctmarket.payout
   ];
 
   // ---- the link ----
-  check('the program is open and the bonus is public', (await api(null, '/public/rules')).data.creator_referral_bonus_paise === 100_000);
+  const rules = (await api(null, '/public/rules')).data;
+  check('the program is open and the terms are public', rules.creator_referral_percent === 25 && rules.creator_referral_window_days === 30 && rules.creator_referral_hold_days === 14, rules);
   check('the page needs a profile first', (await api(alice, '/creator/referral')).code === 'NO_PROFILE');
   await profile(alice);
   const card = (await api(alice, '/creator/referral')).data;
-  check('a creator gets a link code', /^[a-z0-9]{9,20}$/.test(card.code) && card.link.endsWith(`/r/${card.code}`) && card.open === true && card.bonus_paise === 100_000, card);
+  check('a creator gets a link code', /^[a-z0-9]{9,20}$/.test(card.code) && card.link.endsWith(`/r/${card.code}`) && card.open === true && card.percent === 25 && card.window_days === 30, card);
   check('the code stays the same', (await api(alice, '/creator/referral')).data.code === card.code);
   check('a real code is valid', (await api(null, `/public/creator-referrals/${card.code}/visit`, {})).data.valid === true);
   check('a made-up code is not', (await api(null, '/public/creator-referrals/nosuchcode99/visit', {})).data.valid === false);
@@ -66,7 +81,7 @@ const approvedPayout = (user, amount) => Number(sql(`INSERT INTO ctmarket.payout
 
   // ---- joining ----
   check('a friend joins with the code', (await profile(bob, { ref: card.code })).status === 200);
-  check('the join is recorded with the bonus amount', sql(`SELECT referred_by='${userId(alice)}' AND referral_bonus_paise=100000 FROM ctmarket.creators WHERE user_id='${userId(bob)}'`) === 't');
+  check('the join is recorded with the percentage', sql(`SELECT referred_by='${userId(alice)}' AND referral_bps=2500 FROM ctmarket.creators WHERE user_id='${userId(bob)}'`) === 't');
   check('a bad code does not stop sign-up', (await profile(dave, { ref: 'nosuchcode99' })).status === 200 && sql(`SELECT referred_by IS NULL FROM ctmarket.creators WHERE user_id='${userId(dave)}'`) === 't');
   await profile(bob, { ref: (await api(dave, '/creator/referral')).data.code });
   check('saving the profile again never changes who invited you', sql(`SELECT referred_by='${userId(alice)}' FROM ctmarket.creators WHERE user_id='${userId(bob)}'`) === 't');
@@ -77,22 +92,19 @@ const approvedPayout = (user, amount) => Number(sql(`INSERT INTO ctmarket.payout
 
   // ---- what the inviter sees ----
   const seen = (await api(alice, '/creator/referral')).data;
-  check('one friend joined, not yet paid', seen.invited.length === 1 && seen.invited[0].bonus_status === null && seen.paid_paise === 0, seen);
+  check('one friend joined, not yet paid', seen.invited.length === 1 && seen.invited[0].earned_paise === 0 && seen.invited[0].window_ends === null && seen.paid_paise === 0, seen);
   check('the friend is never named', !/rf-bob|Creator rf|email|handle/.test(JSON.stringify(seen)), seen);
 
   // ---- the first payout of the friend ----
-  const first = approvedPayout(bob, 200_000);
+  const first = approvedPayout(bob, [{ amount: 400_000 }]);
   const paid = await api(boss, `/admin/payouts/${first}`, { action: 'paid', reference: 'BANK-RF-1' });
   check('the friend is paid', paid.status === 200, paid.raw);
   const bonus = sql(`SELECT amount_paise || ',' || status || ',' || (releases_at > now() + interval '13 days') FROM ctmarket.creator_referral_bonuses WHERE referrer_id='${userId(alice)}'`);
-  check('a Rs 1,000 bonus is held for the inviter', bonus === '100000,held,true', bonus);
-  const second1 = approvedPayout(bob, 200_000);
-  await api(boss, `/admin/payouts/${second1}`, { action: 'paid', reference: 'BANK-RF-2' });
-  check('a second payout earns nothing more', sql(`SELECT count(*) FROM ctmarket.creator_referral_bonuses WHERE referrer_id='${userId(alice)}'`) === '1');
+  check('25% of the Rs 4,000 reward is held for the inviter', bonus === '100000,held,true', bonus);
   const earnings = (await api(alice, '/creator/earnings')).data;
   check('it shows as approved but not payable yet', earnings.approved_paise === 100_000 && earnings.payable_paise === 0, earnings);
-  check('the inviter was told', sql(`SELECT count(*) FROM ctmarket.notifications WHERE user_id='${userId(alice)}' AND title='You earned a referral bonus'`) === '1');
-  check('staff see it in the referral list', (await api(boss, '/admin/list/creator_referrals')).data.some((r) => r.bonus_status === 'held' && r.amount_paise === 100_000));
+  check('the inviter was told', sql(`SELECT count(*) FROM ctmarket.notifications WHERE user_id='${userId(alice)}' AND title='You earned a referral share'`) === '1');
+  check('staff see it in the referral list', (await api(boss, '/admin/list/creator_referral_bonuses')).data.some((r) => r.status === 'held' && r.amount_paise === 100_000 && r.base_paise === 400_000 && r.percent_bps === 2500) && (await api(boss, '/admin/list/creator_referrals')).data.some((r) => r.earned_paise === 100_000));
   check('only finance sees the list', (await api(alice, '/admin/list/creator_referrals')).status === 403);
 
   // ---- paying it out ----
@@ -121,6 +133,15 @@ const approvedPayout = (user, amount) => Number(sql(`INSERT INTO ctmarket.payout
   const done = (await api(alice, '/creator/earnings')).data;
   check('the inviter sees it as paid', done.paid_paise >= 100_000 && done.payable_paise === 0 && done.approved_paise === 0, done);
   check('the dashboard agrees', (await api(alice, '/creator/referral')).data.paid_paise === 100_000);
+  await api(boss, `/admin/payouts/${approvedPayout(bob, [{ amount: 200_000 }])}`, { action: 'paid', reference: 'BANK-RF-2' });
+  check('a later payout inside the window earns another share', sql(`SELECT string_agg(amount_paise::text, ',' ORDER BY id) FROM ctmarket.creator_referral_bonuses WHERE referrer_id='${userId(alice)}'`) === '100000,50000');
+  const seen2 = (await api(alice, '/creator/referral')).data;
+  check('the window end is shown and the friend earned in total', seen2.invited[0].earned_paise === 150_000 && Boolean(seen2.invited[0].window_ends), seen2.invited);
+  await api(boss, `/admin/payouts/${approvedPayout(same, [{ amount: 400_000 }])}`, { action: 'paid', reference: 'BANK-RF-6' });
+  check('a creator nobody invited earns nobody a share', sql('SELECT count(*) FROM ctmarket.creator_referral_bonuses') === '2');
+  const offerOnly = approvedPayout(bob, []);
+  await api(boss, `/admin/payouts/${offerOnly}`, { action: 'paid', reference: 'BANK-RF-7' });
+  check('a payout with no rewards in it earns nothing', sql('SELECT count(*) FROM ctmarket.creator_referral_bonuses') === '2');
 
   // ---- cancelling, and limits ----
   await profile(dave, { ref: card.code });
@@ -128,13 +149,15 @@ const approvedPayout = (user, amount) => Number(sql(`INSERT INTO ctmarket.payout
   await profile(eve, { ref: (await api(frank, '/creator/referral').then(async (r) => (r.code === 'NO_PROFILE' ? (await profile(frank), api(frank, '/creator/referral')) : r))).data.code });
   check('another friend is linked to a different inviter', sql(`SELECT referred_by='${userId(frank)}' FROM ctmarket.creators WHERE user_id='${userId(eve)}'`) === 't');
   sql(`UPDATE ctmarket.creators SET status='suspended' WHERE user_id='${userId(frank)}'`);
-  await api(boss, `/admin/payouts/${approvedPayout(eve, 200_000)}`, { action: 'paid', reference: 'BANK-RF-4' });
+  await api(boss, `/admin/payouts/${approvedPayout(eve, [{ amount: 400_000 }])}`, { action: 'paid', reference: 'BANK-RF-4' });
   check('a suspended inviter earns nothing', sql(`SELECT count(*) FROM ctmarket.creator_referral_bonuses WHERE referrer_id='${userId(frank)}'`) === '0');
 
   const gcode = (await (async () => { await profile(gina); return api(gina, '/creator/referral'); })()).data.code;
   const hank = await account('rf-hank');
   await profile(hank, { ref: gcode });
-  await api(boss, `/admin/payouts/${approvedPayout(hank, 200_000)}`, { action: 'paid', reference: 'BANK-RF-5' });
+  await api(boss, `/admin/payouts/${approvedPayout(hank, [{ amount: 400_000, days: 40 }])}`, { action: 'paid', reference: 'BANK-RF-5' });
+  await api(boss, `/admin/payouts/${approvedPayout(hank, [{ amount: 400_000, days: 5 }])}`, { action: 'paid', reference: 'BANK-RF-8' });
+  check('rewards earned after the 30 days earn nothing', sql(`SELECT string_agg(amount_paise::text, ',') FROM ctmarket.creator_referral_bonuses WHERE referrer_id='${userId(gina)}'`) === '100000');
   const gb = Number(sql(`SELECT id FROM ctmarket.creator_referral_bonuses WHERE referrer_id='${userId(gina)}'`));
   check('a reason is needed to cancel', (await api(boss, `/admin/creator-referrals/${gb}/void`, { reason: '' })).status === 400);
   check('a held bonus can be cancelled', (await api(boss, `/admin/creator-referrals/${gb}/void`, { reason: 'Fake sign-up' })).data?.status === 'void');

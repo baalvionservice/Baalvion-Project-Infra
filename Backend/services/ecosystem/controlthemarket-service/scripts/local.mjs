@@ -115,6 +115,10 @@ if (psql("SELECT NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE tabl
   psql(fs.readFileSync(path.join(service, 'migrations/012_creator_referrals.sql'), 'utf8'));
 }
 
+if (psql("SELECT NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='ctmarket' AND table_name='creators' AND column_name='referral_bps')") === 't') {
+  psql(fs.readFileSync(path.join(service, 'migrations/013_referral_percent.sql'), 'utf8'));
+}
+
 const db = { DB_HOST: '127.0.0.1', DB_PORT: String(PG_PORT), DB_NAME: DB, DB_USER: 'postgres', DB_PASSWORD: secrets.db };
 const base = { ...process.env, ...db, NODE_ENV: 'development' };
 const children = [];

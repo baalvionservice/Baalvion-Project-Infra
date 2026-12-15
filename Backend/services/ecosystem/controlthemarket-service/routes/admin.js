@@ -97,13 +97,17 @@ const LISTS = {
                 FROM ctmarket.affiliate_commissions c JOIN ctmarket.affiliates a ON a.id=c.affiliate_id JOIN ctmarket.brands b ON b.id=c.brand_id ORDER BY c.id DESC LIMIT 500`,
   affiliate_balances: `SELECT a.id, a.name, a.payout_hint, sum(c.amount_paise)::bigint AS payable_paise FROM ctmarket.affiliate_commissions c
                 JOIN ctmarket.affiliates a ON a.id=c.affiliate_id WHERE ${affiliates.PAYABLE} GROUP BY a.id ORDER BY 4 DESC`,
-  creator_referrals: `SELECT k.user_id AS id, k.handle AS friend, i.handle AS inviter, k.referred_at AS joined_at, k.referral_bonus_paise, b.id AS bonus_id, b.amount_paise, b.status AS bonus_status, b.releases_at, b.payout_id, b.void_reason
-                FROM ctmarket.creators k JOIN ctmarket.creators i ON i.user_id=k.referred_by LEFT JOIN ctmarket.creator_referral_bonuses b ON b.referred_id=k.user_id ORDER BY k.referred_at DESC LIMIT 500`,
+  creator_referrals: `SELECT k.user_id AS id, k.handle AS friend, i.handle AS inviter, k.referred_at AS joined_at, k.referral_bps,
+                coalesce(sum(b.amount_paise) FILTER (WHERE b.status='held'),0)::bigint AS earned_paise
+                FROM ctmarket.creators k JOIN ctmarket.creators i ON i.user_id=k.referred_by LEFT JOIN ctmarket.creator_referral_bonuses b ON b.referred_id=k.user_id
+                GROUP BY k.user_id, i.user_id ORDER BY k.referred_at DESC LIMIT 500`,
+  creator_referral_bonuses: `SELECT b.id, i.handle AS inviter, k.handle AS friend, b.base_paise, b.percent_bps, b.amount_paise, b.status, b.releases_at, b.payout_id, b.void_reason, b.created_at
+                FROM ctmarket.creator_referral_bonuses b JOIN ctmarket.creators i ON i.user_id=b.referrer_id JOIN ctmarket.creators k ON k.user_id=b.referred_id ORDER BY b.id DESC LIMIT 500`,
   affiliate_payouts: `SELECT y.*, a.name, a.payout_hint FROM ctmarket.affiliate_payouts y JOIN ctmarket.affiliates a ON a.id=y.affiliate_id ORDER BY y.id DESC LIMIT 500`,
 };
 const LIST_ROLES = {
   funding: ['finance'], payouts: ['finance'], balances: ['finance'], invoices: ['finance'], staff: [], audit: [],
-  affiliates: ['campaign_manager', 'finance'], affiliate_commissions: ['finance'], affiliate_balances: ['finance'], affiliate_payouts: ['finance'], creator_referrals: ['finance'],
+  affiliates: ['campaign_manager', 'finance'], affiliate_commissions: ['finance'], affiliate_balances: ['finance'], affiliate_payouts: ['finance'], creator_referrals: ['finance'], creator_referral_bonuses: ['finance'],
 };
 
 r.get('/list/:name', async (req, res) => {

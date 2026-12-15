@@ -37,7 +37,7 @@ function Invite() {
   return (
     <Load q={q}>{(r) => (r.open ? (
       <>
-        <Card title="Your invite link" help={`When a creator joins through your link and is paid for the first time, you earn ${rupees(r.bonus_paise)}. It is held for ${r.hold_days} days, then added to your payable balance. You can earn it for up to ${r.max} creators.`}>
+        <Card title="Your invite link" help={`When a creator joins through your link, you earn ${r.percent}% of the rewards they are paid for ${r.window_days} days, counted from their first reward. Each share is held for ${r.hold_days} days, then added to your payable balance. This works for up to ${r.max} creators.`}>
           <div className="link-box">
             <input readOnly value={r.link} aria-label="Your invite link" onFocus={(e) => e.currentTarget.select()} />
             <button className="btn primary" onClick={() => navigator.clipboard.writeText(r.link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); })}>{copied ? 'Copied' : 'Copy link'}</button>
@@ -49,15 +49,15 @@ function Invite() {
           ['Ready to pay out', rupees(r.payable_paise), 'paid with your other earnings'],
           ['Paid to you', rupees(r.paid_paise)],
         ]} />
-        <Card title="Creators you invited" help="Names are private, so each one shows only when they joined.">
+        <Card title="Creators you invited" help="Names are private. A share is counted when the creator’s payout is paid.">
           <Table rows={r.invited} empty="Nobody has joined through your link yet." columns={[
             ['Joined', (i) => day(i.joined_at)],
-            ['Status', (i) => (i.bonus_status === 'held' ? <Badge status="paid" label="Paid for the first time" /> : i.bonus_status === 'void' ? <Badge status="rejected" label="Not counted" /> : <Badge status="pending" label="Waiting for their first payout" />)],
-            ['You earn', (i) => (i.bonus_status === 'held' ? <strong>{rupees(i.amount_paise)}</strong> : '—')],
+            ['Status', (i) => (!i.window_ends ? <Badge status="pending" label="Waiting for their first reward" /> : new Date(i.window_ends) > new Date() ? <Badge status="paid" label={`Earning until ${day(i.window_ends)}`} /> : <Badge status="ready" label="Window over" />)],
+            ['You earned', (i) => (i.earned_paise > 0 ? <strong>{rupees(i.earned_paise)}</strong> : '—')],
           ]} />
         </Card>
       </>
-    ) : <Card title="Invite creators"><p className="note">The referral bonus is not open yet. Your link will appear here when it is.</p></Card>)}</Load>
+    ) : <Card title="Invite creators"><p className="note">Creator referrals are not open yet. Your link will appear here when it is.</p></Card>)}</Load>
   );
 }
 
@@ -381,7 +381,7 @@ export default function CreatorPortal() {
     posts: ['My posts', 'Your published videos, their views and rewards.', gate(<Posts key="posts" />)],
     offers: part ? ['Offer', 'One offer from a brand.', gate(<OffersScreen key={part} role="creator" part={part} />)] : ['Offers', 'Brands that want to work with you directly.', gate(<OffersScreen key="all" role="creator" part="" intro={profile ? <OpenToOffers profile={profile} /> : null} />)],
     earnings: ['Earnings', 'What is approved, payable and paid.', gate(<Earnings key="earnings" />)],
-    invite: ['Invite creators', 'Earn a bonus when a creator you invite is paid for the first time.', gate(<Invite key="invite" />)],
+    invite: ['Invite creators', 'Earn a share of the rewards creators you invite are paid.', gate(<Invite key="invite" />)],
     payout: ['Payout details', 'Where we send your money.', gate(<Payout key="payout" kyc={profile?.kyc_status} hint={profile?.payout_hint} />)],
     accounts: ['Social accounts', 'The accounts you post from.', gate(<Accounts key="accounts" />)],
     profile: ['Profile', 'Your details.', <Profile key="profile" />],
