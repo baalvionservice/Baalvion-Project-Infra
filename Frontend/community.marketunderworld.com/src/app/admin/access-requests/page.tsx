@@ -31,7 +31,7 @@ export default function AdminAccessRequestsPage() {
         <p className="text-sm text-gray-400 mt-1">Members asking to join a team. Approving records your decision and tells the member. To give the person actual permissions, add them in Staff.</p>
       </header>
       <div className="flex gap-2">
-        {STATUSES.map((s) => <button key={s} onClick={() => setStatus(s)} className={`px-3 py-1.5 rounded-lg text-sm border ${status === s ? "bg-red-600 border-red-600 text-white" : "border-white/15 text-gray-300"}`}>{s}</button>)}
+        {STATUSES.map((s) => <button key={s} onClick={() => setStatus(s)} className={`px-3 py-1.5 rounded-lg text-sm border ${status === s ? "bg-blue-600 border-blue-600 text-white" : "border-white/15 text-gray-300"}`}>{s}</button>)}
       </div>
       {error && <div className="p-3 rounded-lg border border-red-500/40 bg-red-950/30 text-sm text-red-200">{error}</div>}
       {items.length === 0 && <p className="text-sm text-gray-500">Nothing here.</p>}
@@ -49,7 +49,7 @@ export default function AdminAccessRequestsPage() {
           {r.status === "pending" ? (
             <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
               <input value={note[r.id] || ""} onChange={(e) => setNote({ ...note, [r.id]: e.target.value })} maxLength={300} placeholder="Note to the member (optional)" className="flex-1 min-w-[12rem] bg-black/40 border border-white/10 rounded-lg p-2 text-white" />
-              <button disabled={busy === r.id} onClick={() => decide(r.id, true)} className="bg-red-600 text-white px-4 py-2 rounded-lg">Approve</button>
+              <button disabled={busy === r.id} onClick={() => decide(r.id, true)} className="bg-blue-600 text-white px-4 py-2 rounded-lg">Approve</button>
               <button disabled={busy === r.id} onClick={() => decide(r.id, false)} className="border border-white/20 text-white px-4 py-2 rounded-lg">Decline</button>
             </div>
           ) : <p className="text-xs text-gray-500 mt-3">{r.status}{r.decisionNote ? `: ${r.decisionNote}` : ""}</p>}

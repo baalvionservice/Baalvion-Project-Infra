@@ -85,7 +85,7 @@ export function TradeGuide({ item, onLock, locking }: { item: Intermediary; onLo
 
       <ul className="space-y-2 text-sm max-w-2xl">
         <Need done={isAuthenticated} text={isAuthenticated ? "You are signed in." : <><Link href={`/auth/signin?redirect=/escrow/intermediaries/${item.slug}`} className="underline text-red-300">Sign in</Link> first so we can save your trade.</>} />
-        <Need done text={<>No access pass or deposit is needed. Up to {OPEN_TRADES} trades can be open at once.{limit !== null ? <> One trade can be up to ${limit.toLocaleString()}.</> : null}</>} />
+        <Need done text={<>No membership or deposit is needed. Up to {OPEN_TRADES} trades can be open at once.{limit !== null ? <> One trade can be up to ${limit.toLocaleString()}.</> : null}</>} />
       </ul>
     </section>
   )

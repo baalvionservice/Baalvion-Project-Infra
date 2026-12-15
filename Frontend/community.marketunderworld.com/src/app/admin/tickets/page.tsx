@@ -7,7 +7,7 @@ import { adminTickets, rupees, type AdminTicketEvent, type PayMethod, type Ticke
 const message = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong")
 const box = "rounded-xl border border-white/10 bg-white/[0.03] p-5"
 const input = "rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm text-white"
-const button = "rounded-lg bg-red-700 px-4 py-2 text-sm font-bold text-white hover:bg-red-600 disabled:opacity-50"
+const button = "rounded-lg bg-blue-700 px-4 py-2 text-sm font-bold text-white hover:bg-blue-600 disabled:opacity-50"
 const quiet = "rounded-lg border border-white/20 px-3 py-1.5 text-xs font-bold text-white hover:border-white/40"
 
 function AddType({ eventId, onDone }: { eventId: string; onDone: (error?: string) => void }) {

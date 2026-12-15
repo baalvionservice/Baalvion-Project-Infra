@@ -58,13 +58,13 @@ export default function AdminCartsPage() {
       <div className="flex gap-2 p-1 bg-white/5 border border-white/10 rounded-lg w-fit">
         <button
           onClick={() => setTab("live")}
-          className={`px-5 py-2 rounded-md text-xs font-bold uppercase tracking-widest transition-all ${tab === "live" ? "bg-cyan-500 text-black" : "text-gray-400 hover:text-white"}`}
+          className={`px-5 py-2 rounded-md text-xs font-bold uppercase tracking-widest transition-all ${tab === "live" ? "bg-blue-600 text-white" : "text-gray-400 hover:text-white"}`}
         >
           Live
         </button>
         <button
           onClick={() => setTab("abandoned")}
-          className={`px-5 py-2 rounded-md text-xs font-bold uppercase tracking-widest transition-all ${tab === "abandoned" ? "bg-cyan-500 text-black" : "text-gray-400 hover:text-white"}`}
+          className={`px-5 py-2 rounded-md text-xs font-bold uppercase tracking-widest transition-all ${tab === "abandoned" ? "bg-blue-600 text-white" : "text-gray-400 hover:text-white"}`}
         >
           Abandoned (30m+)
         </button>

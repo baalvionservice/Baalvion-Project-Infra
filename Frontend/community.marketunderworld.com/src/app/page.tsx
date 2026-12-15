@@ -69,7 +69,7 @@ interface PublicStats {
   // Head counts; null (or missing, on an older API) means the figure could not be read, so it is left out.
   members?: number | null;
   sellers?: number | null;
-  passHolders?: number | null;
+  paidMembers?: number | null;
   staff?: number | null;
 }
 

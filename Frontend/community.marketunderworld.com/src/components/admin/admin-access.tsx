@@ -30,6 +30,7 @@ export const PAGE_REQUIREMENTS: [string, Permission | "platform"][] = [
   ["/admin/system/announcements", "announce.publish"],
   ["/admin/seller-notice", "announce.publish"],
   ["/admin/system/audit", "audit.view"],
+  ["/admin/tickets", "content.handle"],
   ["/admin/users", "platform"],
   ["/admin/sellers", "platform"],
   ["/admin/seller-applications", "platform"],

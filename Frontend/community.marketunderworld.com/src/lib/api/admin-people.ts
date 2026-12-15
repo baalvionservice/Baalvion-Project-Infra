@@ -1,11 +1,12 @@
 // Who each person is on the platform, put together from the services that know: sign-up details from the user service,
-// then seller applications, payments (buyer pass, categories, tiers), intermediaries, staff and KYC. A source that cannot be
+// then seller applications, payments (membership, categories, old pass), intermediaries, staff and KYC. A source that cannot be
 // read (for example a moderator without access to payments) is skipped, so the list still works.
 import { listUsers, type AdminUser } from "./admin-users"
 
 export interface Person {
   user: AdminUser
   seller: { status: "pending" | "approved" | "rejected"; storeName: string } | null
+  /** Holds an older one-time pass, which is no longer sold. */
   buyerPass: boolean
   categories: number
   tiers: string[]

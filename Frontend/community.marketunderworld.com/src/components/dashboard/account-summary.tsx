@@ -10,7 +10,7 @@ import { getPointsWallet, type PointsWallet } from "@/lib/api/points"
 import { listMyPayments, type CategoryPayment } from "@/lib/api/seller-access"
 
 const money = (n: number, cur = "USD") => `${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cur}`
-const KIND: Record<string, string> = { category: "Seller category payment", buyer_access: "Marketplace buyer pass", wallet_topup: "Wallet load", agent_activation: "Intermediary deposit", community_tier: "Access tier" }
+const KIND: Record<string, string> = { category: "Seller category payment", buyer_access: "Old buyer pass", wallet_topup: "Wallet load", agent_activation: "Intermediary deposit", community_tier: "Membership" }
 
 // One place for a member to see their money and what is waiting: spent, deposited, wallet, average order, wishlist, pending, and a way to ask the team.
 export function AccountSummary({ orders }: { orders: Order[] }) {
