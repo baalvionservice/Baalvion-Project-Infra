@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { authed } from '@/lib/auth';
 import { useAuth } from './Auth';
@@ -48,6 +49,7 @@ export function AccessBanner({ access }: { access: Access }) {
       <br />
       When it ends you move to the Free plan: {limitsAfter.saved} saved keywords, {limitsAfter.tracked} tracked channels, {limitsAfter.connected} connected channel{limitsAfter.connected === 1 ? '' : 's'}{limitsAfter.ai_credits > 0 ? ` and ${limitsAfter.ai_credits} AI credits a month` : '. AI tools are part of the Pro plans'}.
       Everything you saved stays; if you are over a Free limit you keep what you have but cannot add more.
+      {access.expiring_soon && <p style={{ marginTop: 10 }}><b>{access.remaining_ms < 24 * 3_600_000 ? 'Last day of Pro access.' : 'Pro access ends in under two days.'}</b> Choose a plan to keep the AI tools and the higher limits. <Link className="btn btn-primary btn-sm" href="/plan">Choose a plan</Link></p>}
       </div>
     </div>
   );
@@ -113,5 +115,25 @@ export function CouponBox({ onRedeemed }: { onRedeemed: () => void }) {
       </p>
       {msg && <p role={msg.ok ? 'status' : 'alert'} className={`alert${msg.ok ? '' : ' bad'}`} style={{ marginTop: 10 }}>{msg.text}</p>}
     </form>
+  );
+}
+
+interface Grant { id: number; source: string; ends_at: string }
+
+/** For someone back on the Free plan after free days ran out: what they keep and what Pro adds. Nothing is shown to people who never had free days or who are paying. */
+export function TrialEnded({ onFree, limits }: { onFree: boolean; limits: Access['limits_after'] | null }) {
+  const [ended, setEnded] = useState<Grant | null>(null);
+  useEffect(() => {
+    if (!onFree) return;
+    authed<Grant[]>('/api/account/grants').then((g) => setEnded((Array.isArray(g) ? g : []).filter((x) => new Date(x.ends_at).getTime() < Date.now()).sort((a, b) => b.ends_at.localeCompare(a.ends_at))[0] ?? null), () => setEnded(null));
+  }, [onFree]);
+  if (!onFree || !ended) return null;
+  return (
+    <section className="dcard" role="status" aria-label="Your free days have ended">
+      <header><h2>Your free Pro days ended on {new Date(ended.ends_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}</h2></header>
+      <p><b>You keep:</b> everything you saved and your connected channel, with the Free plan{limits ? ` (${limits.saved} saved keywords, ${limits.tracked} tracked channels, ${limits.connected} connected channel${limits.connected === 1 ? '' : 's'})` : ''}.</p>
+      <p><b>Pro adds:</b> the AI tools (title ideas, 30-day plan, coach, thumbnail review, clip finding) and higher limits.</p>
+      <p><Link className="btn btn-primary btn-sm" href="/plan">See the Pro plans</Link></p>
+    </section>
   );
 }
