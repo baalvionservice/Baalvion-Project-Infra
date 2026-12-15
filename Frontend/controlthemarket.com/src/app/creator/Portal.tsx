@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { api, useData } from '@/lib/client';
+import { api, creatorReferral, useData } from '@/lib/client';
 import { count, day, PLATFORM_NAMES, rupees } from '@/lib/site';
 import { Act, Form, Load, Table, VideoFile } from '@/components/ui';
 import { Badge, Card, go, NavItem, Shell, Stats, two, useLive, useRoute } from '@/components/kit';
@@ -19,13 +19,55 @@ const countryOptions = (current?: string) => [...new Set([...COUNTRIES, ...(curr
 const LANGUAGES = ['English', 'Hindi', 'Hinglish', 'Assamese', 'Bengali', 'Gujarati', 'Kannada', 'Malayalam', 'Marathi', 'Odia', 'Punjabi', 'Tamil', 'Telugu', 'Urdu', 'Arabic', 'Chinese', 'French', 'German', 'Indonesian', 'Japanese', 'Korean', 'Portuguese', 'Russian', 'Spanish', 'Thai', 'Turkish', 'Vietnamese'];
 const languageOptions = (current?: string): [string, string][] => [['', 'Choose…'], ...[...new Set([...LANGUAGES, ...(current ? [current] : [])])].map((l) => [l, l] as [string, string])];
 
+/** Appear on the public leaderboard, or not. Off until the creator says yes. */
+function LeaderboardSwitch({ profile }: { profile: any }) {
+  return (
+    <Card title="Public leaderboard" help="Show your handle, country and verified views on the public leaderboard. Nothing else about you is shown. You can leave at any time.">
+      <Form submit="Save" done="Saved." fields={[{ name: 'show', label: 'Show me on the leaderboard', type: 'check', value: Boolean(profile.on_leaderboard) }]}
+        onSubmit={async (v) => { await api('/creator/leaderboard', { show: Boolean(v.show) }, 'PUT'); changed(); }} />
+      <p className="quiet"><a href="/leaderboard" target="_blank" rel="noreferrer">See the leaderboard</a></p>
+    </Card>
+  );
+}
+
+/** The creator's own invite link, and what it has earned. Friends are never named. */
+function Invite() {
+  const q = useData('/creator/referral');
+  const [copied, setCopied] = useState(false);
+  return (
+    <Load q={q}>{(r) => (r.open ? (
+      <>
+        <Card title="Your invite link" help={`When a creator joins through your link and is paid for the first time, you earn ${rupees(r.bonus_paise)}. It is held for ${r.hold_days} days, then added to your payable balance. You can earn it for up to ${r.max} creators.`}>
+          <div className="link-box">
+            <input readOnly value={r.link} aria-label="Your invite link" onFocus={(e) => e.currentTarget.select()} />
+            <button className="btn primary" onClick={() => navigator.clipboard.writeText(r.link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); })}>{copied ? 'Copied' : 'Copy link'}</button>
+          </div>
+        </Card>
+        <Stats items={[
+          ['Creators joined', count(r.invited.length), `${count(r.visits)} opened your link`],
+          ['Held', rupees(r.holding_paise), `released after ${r.hold_days} days`],
+          ['Ready to pay out', rupees(r.payable_paise), 'paid with your other earnings'],
+          ['Paid to you', rupees(r.paid_paise)],
+        ]} />
+        <Card title="Creators you invited" help="Names are private, so each one shows only when they joined.">
+          <Table rows={r.invited} empty="Nobody has joined through your link yet." columns={[
+            ['Joined', (i) => day(i.joined_at)],
+            ['Status', (i) => (i.bonus_status === 'held' ? <Badge status="paid" label="Paid for the first time" /> : i.bonus_status === 'void' ? <Badge status="rejected" label="Not counted" /> : <Badge status="pending" label="Waiting for their first payout" />)],
+            ['You earn', (i) => (i.bonus_status === 'held' ? <strong>{rupees(i.amount_paise)}</strong> : '—')],
+          ]} />
+        </Card>
+      </>
+    ) : <Card title="Invite creators"><p className="note">The referral bonus is not open yet. Your link will appear here when it is.</p></Card>)}</Load>
+  );
+}
+
 function Profile() {
   const q = useData('/creator/me');
   return (
     <Load q={q}>{({ profile: p }) => (
       <div className="profile"><Card title={p ? 'Your profile' : 'Create your profile'} help={p ? undefined : 'You need it before you can join campaigns.'}
         action={p && <Badge status={p.status} label={p.status === 'active' ? 'Account active' : 'Account suspended'} />}>
-        <Form submit="Save profile" done="Profile saved." onSubmit={async (v) => { await api('/creator/me', v, 'PUT'); q.reload(); changed(); }} fields={[
+        <Form submit="Save profile" done="Profile saved." onSubmit={async (v) => { await api('/creator/me', p ? v : { ...v, ref: creatorReferral() }, 'PUT'); q.reload(); changed(); }} fields={[
           { name: 'display_name', label: 'Creator name', required: true, value: p?.display_name },
           { name: 'handle', label: 'Handle (shown to brands)', required: true, value: p?.handle },
           { name: 'email', label: 'Contact email', type: 'email', required: true, value: p?.email },
@@ -36,7 +78,7 @@ function Profile() {
           { name: 'adult', label: 'I am 18 or older.', type: 'check', value: Boolean(p) },
           { name: 'accept_terms', label: 'I accept the creator terms, reward policy, content policy and privacy policy (see the links on the public site).', type: 'check', value: Boolean(p) },
         ]} />
-      </Card></div>
+      </Card>{p && <LeaderboardSwitch profile={p} />}</div>
     )}</Load>
   );
 }
@@ -321,7 +363,7 @@ export default function CreatorPortal() {
       { id: 'posts', label: 'My posts', icon: 'posts' },
       { id: 'offers', label: 'Offers', icon: 'enquiries', waiting: offersWaiting },
     ]],
-    ['Money', [{ id: 'earnings', label: 'Earnings', icon: 'money' }, { id: 'payout', label: 'Payout details', icon: 'security' }]],
+    ['Money', [{ id: 'earnings', label: 'Earnings', icon: 'money' }, { id: 'payout', label: 'Payout details', icon: 'security' }, { id: 'invite', label: 'Invite creators', icon: 'link' }]],
     ['Account', [{ id: 'accounts', label: 'Social accounts', icon: 'link' }, { id: 'profile', label: 'Profile', icon: 'user' }, { id: 'help', label: 'Help', icon: 'help' }]],
   ];
 
@@ -339,6 +381,7 @@ export default function CreatorPortal() {
     posts: ['My posts', 'Your published videos, their views and rewards.', gate(<Posts key="posts" />)],
     offers: part ? ['Offer', 'One offer from a brand.', gate(<OffersScreen key={part} role="creator" part={part} />)] : ['Offers', 'Brands that want to work with you directly.', gate(<OffersScreen key="all" role="creator" part="" intro={profile ? <OpenToOffers profile={profile} /> : null} />)],
     earnings: ['Earnings', 'What is approved, payable and paid.', gate(<Earnings key="earnings" />)],
+    invite: ['Invite creators', 'Earn a bonus when a creator you invite is paid for the first time.', gate(<Invite key="invite" />)],
     payout: ['Payout details', 'Where we send your money.', gate(<Payout key="payout" kyc={profile?.kyc_status} hint={profile?.payout_hint} />)],
     accounts: ['Social accounts', 'The accounts you post from.', gate(<Accounts key="accounts" />)],
     profile: ['Profile', 'Your details.', <Profile key="profile" />],

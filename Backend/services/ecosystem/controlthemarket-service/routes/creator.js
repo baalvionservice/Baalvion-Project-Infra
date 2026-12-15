@@ -7,6 +7,7 @@ const { postId, profileUrl, PLATFORMS } = require('../lib/platforms');
 const { accrualCap, rewardFor } = require('../lib/money');
 const { PAYABLE, GRACE_HOURS } = require('../services/rewards');
 const flags = require('../services/flags');
+const referrals = require('../services/referrals');
 
 const DAY = 86_400_000;
 
@@ -14,7 +15,7 @@ const r = router();
 r.use(signedIn);
 
 const profile = (userId) => one(
-  `SELECT user_id, display_name, handle, email, phone, country, language, categories, status, kyc_status, payout_hint, terms_version, open_to_offers, offer_bio
+  `SELECT user_id, display_name, handle, email, phone, country, language, categories, status, kyc_status, payout_hint, terms_version, open_to_offers, offer_bio, on_leaderboard
    FROM ctmarket.creators WHERE user_id=$1`, [userId]);
 const me = async (req) => (await profile(req.auth.userId)) || fail(409, 'NO_PROFILE', 'Create your creator profile first');
 const activeMe = async (req) => {
@@ -25,24 +26,42 @@ const activeMe = async (req) => {
 
 r.get('/me', async (req, res) => res.json({ profile: (await profile(req.auth.userId)) || null }));
 
+// Shows the handle and the verified views on the public leaderboard, or takes them off again.
+r.put('/leaderboard', limit(60, 30), async (req, res) => {
+  await activeMe(req);
+  const { show } = body({ show: z.boolean() }, req);
+  await q('UPDATE ctmarket.creators SET on_leaderboard=$2 WHERE user_id=$1', [req.auth.userId, show]);
+  await audit(db, req.auth.userId, show ? 'leaderboard.joined' : 'leaderboard.left', `creator:${req.auth.userId}`);
+  res.json({ on_leaderboard: show });
+});
+
 r.put('/me', limit(60, 30), async (req, res) => {
   const input = body({
     display_name: text(100), handle: z.string().trim().regex(/^[A-Za-z0-9_.]{3,30}$/, '3 to 30 letters, numbers, dot or underscore'),
     email: z.string().trim().email().max(200), phone: text(20, 0).optional(), country: z.string().trim().length(2),
     language: text(40), categories: z.array(text(40)).max(8).default([]),
     adult: z.boolean(), accept_terms: z.boolean(),
+    ref: z.string().trim().regex(/^[a-z0-9]{3,30}$/i).optional(), // creator link code, used only when the profile is first created
   }, req);
   if (!input.adult) fail(400, 'AGE', 'You must be 18 or older to join');
   if (!input.accept_terms) fail(400, 'TERMS', 'Accept the creator terms to join');
   if (config.requireVerifiedEmail && req.auth.emailVerified !== true) fail(403, 'VERIFY_EMAIL', 'Verify your email address first');
   const clash = await one('SELECT 1 FROM ctmarket.creators WHERE lower(handle)=lower($1) AND user_id<>$2', [input.handle, req.auth.userId]);
   if (clash) fail(409, 'HANDLE_TAKEN', 'That handle is taken');
-  await q(
+  const saved = await one(
     `INSERT INTO ctmarket.creators (user_id, display_name, handle, email, phone, country, language, categories, terms_accepted_at, terms_version)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,now(),$9)
-     ON CONFLICT (user_id) DO UPDATE SET display_name=$2, handle=$3, email=$4, phone=$5, country=$6, language=$7, categories=$8, terms_accepted_at=now(), terms_version=$9`,
+     ON CONFLICT (user_id) DO UPDATE SET display_name=$2, handle=$3, email=$4, phone=$5, country=$6, language=$7, categories=$8, terms_accepted_at=now(), terms_version=$9
+     RETURNING user_id, email, phone, (xmax = 0) AS created`,
     [req.auth.userId, input.display_name, input.handle, input.email, input.phone || null, input.country.toUpperCase(), input.language, input.categories, config.termsVersion]);
+  if (saved.created && input.ref) await referrals.attribute({ q, one }, saved, input.ref);
   res.json({ profile: await profile(req.auth.userId) });
+});
+
+// The creator's own link, and what it has earned. Friends are never named.
+r.get('/referral', async (req, res) => {
+  await me(req);
+  res.json(await referrals.dashboard(req.auth.userId));
 });
 
 r.get('/accounts', async (req, res) => {
@@ -178,7 +197,7 @@ r.post('/posts/:id/views', limit(60, 60), async (req, res) => {
 r.get('/earnings', async (req, res) => {
   await me(req);
   const userId = req.auth.userId;
-  const [sums, payable, pendingRows, payouts] = await Promise.all([
+  const [sums, payable, pendingRows, payouts, bonus] = await Promise.all([
     one(`SELECT coalesce(sum(e.amount_paise),0)::bigint AS approved,
                 coalesce(sum(e.amount_paise) FILTER (WHERE y.status='paid'),0)::bigint AS paid,
                 coalesce(sum(e.amount_paise) FILTER (WHERE y.status IN ('prepared','approved','sending')),0)::bigint AS processing
@@ -189,15 +208,20 @@ r.get('/earnings', async (req, res) => {
        FROM ctmarket.snapshots s JOIN ctmarket.posts p ON p.id=s.post_id JOIN ctmarket.campaigns c ON c.id=p.campaign_id
        WHERE p.creator_id=$1 AND s.status='pending'`, [userId]),
     q('SELECT id, amount_paise, tds_paise, status, reference, created_at, paid_at FROM ctmarket.payouts WHERE creator_id=$1 ORDER BY id DESC', [userId]),
+    one(`SELECT coalesce(sum(b.amount_paise) FILTER (WHERE b.status='held' AND b.payout_id IS NULL),0)::bigint AS open,
+                coalesce(sum(b.amount_paise) FILTER (WHERE ${referrals.RELEASED}),0)::bigint AS payable,
+                coalesce(sum(b.amount_paise) FILTER (WHERE b.status='held' AND y.status IN ('prepared','approved','sending')),0)::bigint AS processing,
+                coalesce(sum(b.amount_paise) FILTER (WHERE y.status='paid'),0)::bigint AS paid
+         FROM ctmarket.creator_referral_bonuses b LEFT JOIN ctmarket.payouts y ON y.id=b.payout_id WHERE b.referrer_id=$1`, [userId]),
   ]);
   const estimate = pendingRows.reduce((sum, row) => sum + Math.max(0,
     Math.min(rewardFor(row.views, row.rate_paise_per_million) - row.earned, accrualCap(row) - row.accrued_paise)), 0);
   res.json({
     estimated_unverified_paise: estimate,
-    approved_paise: sums.approved - sums.paid - sums.processing,
-    payable_paise: payable.total,
-    processing_paise: sums.processing,
-    paid_paise: sums.paid,
+    approved_paise: sums.approved - sums.paid - sums.processing + bonus.open,
+    payable_paise: payable.total + bonus.payable,
+    processing_paise: sums.processing + bonus.processing,
+    paid_paise: sums.paid + bonus.paid,
     min_payout_paise: config.minPayoutPaise,
     payouts,
   });

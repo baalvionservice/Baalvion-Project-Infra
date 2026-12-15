@@ -72,4 +72,6 @@ export const upload = (path: string, file: File) =>
 export const blob = (path: string) => raw(path, {}).then((r) => r.blob());
 
 /** The affiliate code a visitor arrived with, if any. It only says who to credit; the server checks it. */
+/** The creator invite code a visitor arrived with, if any. The server checks it. */
+export const creatorReferral = () => (typeof document === 'undefined' ? undefined : document.cookie.match(/(?:^|; )ctm_cref=([a-z0-9]{3,30})/i)?.[1]);
 export const referral = () => (typeof document === 'undefined' ? undefined : document.cookie.match(/(?:^|; )ctm_ref=([a-z0-9]{3,30})/i)?.[1]);
