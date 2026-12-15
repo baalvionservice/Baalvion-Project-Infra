@@ -14,7 +14,7 @@ export function VenueList({ clubs, showCity = false }: { clubs: Club[]; showCity
           <Link href={`/clubs/venue/${c.id}`} className="group flex flex-col h-full bg-white border border-gray-200 rounded-2xl p-5 hover:border-gray-900 hover:shadow-md transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black">
             <div className="flex items-start justify-between gap-3">
               <h3 className="font-bold text-lg text-gray-900 leading-snug group-hover:underline underline-offset-2">{c.name}</h3>
-              {c.venueType && <span className={`shrink-0 text-[11px] font-semibold uppercase tracking-wide border rounded-full px-2.5 py-0.5 ${BADGE[c.venueType] ?? "bg-gray-50 text-gray-600 border-gray-200"}`}>{typeWord(c)}</span>}
+              {c.venueType && <span className={`shrink-0 text-xs font-semibold uppercase tracking-wide border rounded-full px-2.5 py-0.5 ${BADGE[c.venueType] ?? "bg-gray-50 text-gray-600 border-gray-200"}`}>{typeWord(c)}</span>}
             </div>
             <p className="text-sm text-gray-500 mt-1">{c.suburb ?? ""}{c.suburb && showCity ? ", " : ""}{showCity ? c.city : ""}</p>
             {c.address && <p className="text-sm text-gray-600 mt-3 flex gap-2"><MapPin className="w-4 h-4 shrink-0 mt-0.5 text-gray-400" /><span>{c.address}</span></p>}

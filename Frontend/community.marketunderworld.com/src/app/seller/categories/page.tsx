@@ -166,7 +166,7 @@ export default function SellerCategoriesPage() {
                   <span className="text-xs text-gray-500">{cat.productCount} products</span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <NexusButton size="sm" variant="outline" onClick={() => startEdit(cat)} className="gap-2 text-[10px] h-8">
+                  <NexusButton size="sm" variant="outline" onClick={() => startEdit(cat)} className="gap-2 text-xs h-8">
                     <Pencil className="w-3 h-3" /> Edit
                   </NexusButton>
                   <NexusButton
@@ -174,7 +174,7 @@ export default function SellerCategoriesPage() {
                     variant="danger"
                     isLoading={busyId === cat.id}
                     onClick={() => handleDelete(cat)}
-                    className="gap-2 text-[10px] h-8"
+                    className="gap-2 text-xs h-8"
                   >
                     <Trash2 className="w-3 h-3" /> Delete
                   </NexusButton>

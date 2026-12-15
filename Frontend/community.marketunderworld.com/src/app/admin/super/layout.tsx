@@ -46,7 +46,7 @@ export default function SuperAdminLayout({ children }: { children: React.ReactNo
             <div className="w-10 h-10 rounded-xl bg-[#39FF14] flex items-center justify-center text-black font-bold">MU</div>
             <div>
               <div className="font-bold text-lg">Control</div>
-              <div className="text-[10px] text-[#39FF14] font-bold uppercase tracking-widest">Super Admin</div>
+              <div className="text-xs text-[#39FF14] font-bold uppercase tracking-widest">Super Admin</div>
             </div>
           </Link>
         </div>
@@ -54,7 +54,7 @@ export default function SuperAdminLayout({ children }: { children: React.ReactNo
         <nav className="p-6 space-y-10 overflow-y-auto no-scrollbar h-[calc(100vh-100px)]">
           {SIDEBAR_ITEMS.map((group) => (
             <div key={group.group} className="space-y-4">
-              <h4 className="text-[10px] font-bold text-[#6B7280] uppercase tracking-[0.2em] px-4">{group.group}</h4>
+              <h4 className="text-xs font-bold text-[#6B7280] uppercase tracking-[0.2em] px-4">{group.group}</h4>
               <div className="space-y-1">
                 {group.items.map((item) => (
                   <Link 
@@ -87,7 +87,7 @@ export default function SuperAdminLayout({ children }: { children: React.ReactNo
         <div className="h-14 border-b border-[#252A33] bg-[#0B0C0F]/80 backdrop-blur-md sticky top-0 z-40 flex items-center justify-between px-10">
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-[#39FF14] animate-pulse" />
-            <span className="text-[10px] font-bold text-[#C8CDD8] uppercase tracking-widest">Global Payouts Operational</span>
+            <span className="text-xs font-bold text-[#C8CDD8] uppercase tracking-widest">Global Payouts Operational</span>
           </div>
           <div className="flex items-center gap-6">
             <span className="font-mono text-xs text-[#6B7280]">Key: MU-ADMIN-8472</span>

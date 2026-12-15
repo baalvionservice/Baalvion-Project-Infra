@@ -124,7 +124,7 @@ export function DepositModal({
 
           {stage === "select-asset" && (
             <motion.div key="select" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-3 pt-2">
-              <p className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">Pay With</p>
+              <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">Pay With</p>
               {ASSET_OPTIONS.map((opt) => (
                 <button
                   key={opt.asset}
@@ -177,7 +177,7 @@ export function DepositModal({
           )}
         </AnimatePresence>
 
-        <div className="flex items-center gap-2 pt-2 text-[10px] text-gray-600">
+        <div className="flex items-center gap-2 pt-2 text-xs text-gray-600">
           <ShieldCheck className="w-3.5 h-3.5" />
           Non-custodial — this deposit goes directly to our wallet, never held by a third party.
         </div>

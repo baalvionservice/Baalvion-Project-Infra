@@ -39,7 +39,7 @@ export const AppBadge = ({ children, variant = 'default', className }: { childre
 
   return (
     <span className={cn(
-      "px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider",
+      "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider",
       variants[variant] || variants.default,
       className
     )}>

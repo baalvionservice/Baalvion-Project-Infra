@@ -100,7 +100,7 @@ export default function ThreadQueueManager() {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <span className={`px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider ${statusClass(report.state)}`}>
+                      <span className={`px-2 py-1 rounded text-xs font-bold uppercase tracking-wider ${statusClass(report.state)}`}>
                         {report.state}
                       </span>
                     </td>

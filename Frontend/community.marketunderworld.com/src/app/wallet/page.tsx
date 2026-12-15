@@ -86,7 +86,7 @@ export default function WalletPage() {
 
           <NexusCard className="p-8 bg-white/[0.02] border-white/10 flex items-center justify-between gap-6 flex-wrap">
             <div>
-              <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 flex items-center gap-2"><Coins className="w-3.5 h-3.5 text-amber-400" /> Balance</p>
+              <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 flex items-center gap-2"><Coins className="w-3.5 h-3.5 text-amber-400" /> Balance</p>
               <p className="text-5xl font-bold">{wallet.points.toLocaleString()} <span className="text-lg text-gray-500 font-medium">pts</span></p>
               <p className="text-sm text-gray-500 mt-1">≈ ${wallet.usdValue.toFixed(2)}</p>
             </div>
@@ -106,7 +106,7 @@ export default function WalletPage() {
             <NexusCard className="p-8 bg-white/[0.02] border-white/10 space-y-6">
               <h2 className="text-xl font-bold">Load your wallet</h2>
               <div className="space-y-3">
-                <p className="text-[11px] text-gray-500 uppercase tracking-widest font-bold">Amount (USD)</p>
+                <p className="text-xs text-gray-500 uppercase tracking-widest font-bold">Amount (USD)</p>
                 <div className="flex gap-2 flex-wrap items-center">
                   {PRESETS.map((p) => (
                     <button key={p} onClick={() => setAmount(p)} className={`px-4 h-9 rounded-lg text-sm font-bold ${amount === p ? "bg-[#39FF14] text-black" : "bg-black border border-white/10 text-gray-300"}`}>${p}</button>
@@ -117,7 +117,7 @@ export default function WalletPage() {
                 <p className="text-xs text-gray-500">{inRange ? <>You&apos;ll get <strong className="text-white">{youGet.toLocaleString()} points</strong>.</> : <>Load between ${wallet.minTopupUsd} and ${wallet.maxTopupUsd.toLocaleString()}.</>}</p>
               </div>
               <div className="space-y-3">
-                <p className="text-[11px] text-gray-500 uppercase tracking-widest font-bold">Pay with</p>
+                <p className="text-xs text-gray-500 uppercase tracking-widest font-bold">Pay with</p>
                 <div className="flex gap-2 flex-wrap">
                   {methods.map((m) => (
                     <button key={m.method} onClick={() => setMethod(m.method)} disabled={!m.available}
@@ -157,7 +157,7 @@ export default function WalletPage() {
                         <Icon className={`w-4 h-4 shrink-0 ${h.delta >= 0 ? "text-emerald-400" : "text-gray-400"}`} />
                         <div className="min-w-0">
                           <div className="text-sm font-bold">{r.label}{h.orderNumber ? ` · ${h.orderNumber}` : ""}</div>
-                          <div className="text-[11px] text-gray-500 truncate">{new Date(h.createdAt).toLocaleString()}{h.note ? ` · ${h.note}` : ""}</div>
+                          <div className="text-xs text-gray-500 truncate">{new Date(h.createdAt).toLocaleString()}{h.note ? ` · ${h.note}` : ""}</div>
                         </div>
                       </div>
                       <div className={`font-mono font-bold ${h.delta >= 0 ? "text-emerald-400" : "text-white"}`}>{h.delta >= 0 ? "+" : ""}{h.delta.toLocaleString()}</div>

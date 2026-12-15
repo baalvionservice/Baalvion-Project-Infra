@@ -17,7 +17,7 @@ export default function NightlifeJoinPage() {
 
   return (
     <div className="min-h-screen bg-[#0A0A0F] flex flex-col items-center justify-center p-6 relative overflow-hidden">
-      <Link href="/clubs" className="absolute top-8 left-8 flex items-center gap-2 text-gray-500 hover:text-white transition-colors text-xs font-bold uppercase tracking-widest z-10">
+      <Link href="/clubs" className="min-h-11 absolute top-8 left-8 flex items-center gap-2 text-gray-500 hover:text-white transition-colors text-xs font-bold uppercase tracking-widest z-10">
         <ChevronLeft className="w-4 h-4" /> Back to Clubs
       </Link>
 

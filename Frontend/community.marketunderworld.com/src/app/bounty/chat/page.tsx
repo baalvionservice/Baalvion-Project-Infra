@@ -56,12 +56,12 @@ export default function BountyChatPage() {
             <Skull className="w-5 h-5 text-red-500 animate-pulse" />
           </div>
           <div className="flex-1 min-w-0">
-            <div className="font-bold text-white text-sm truncate">Admin — Bug Bounty HQ</div>
+            <h1 className="font-bold text-white text-sm truncate">Admin — Bug Bounty HQ</h1>
             <span className="text-xs text-gray-500">Replies are not instant</span>
           </div>
           <div className="flex items-center gap-2 px-3 py-1.5 bg-red-500/10 border border-red-500/30 rounded-lg shrink-0">
             <Shield className="w-3.5 h-3.5 text-red-400" />
-            <span className="text-[10px] font-bold text-red-400 uppercase tracking-wider">Private</span>
+            <span className="text-xs font-bold text-red-400 uppercase tracking-wider">Private</span>
           </div>
         </div>
 
@@ -90,7 +90,7 @@ export default function BountyChatPage() {
               className={`flex gap-3 ${msg.fromAdmin ? "flex-row" : "flex-row-reverse"}`}
             >
               {/* Avatar */}
-              <div className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-[10px] font-bold
+              <div className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-xs font-bold
                 ${msg.fromAdmin
                   ? "bg-red-950 border border-red-600 text-red-400"
                   : "bg-[#1A1D24] border border-[#252A33] text-gray-300"}`}>
@@ -105,7 +105,7 @@ export default function BountyChatPage() {
                     : "bg-red-600/20 border border-red-500/30 text-white rounded-tr-sm"}`}>
                   {msg.content}
                 </div>
-                <span className="text-[11px] text-gray-500 px-1">{timeOf(msg.createdAt)}</span>
+                <span className="text-xs text-gray-500 px-1">{timeOf(msg.createdAt)}</span>
               </div>
             </motion.div>
           ))}
@@ -133,7 +133,7 @@ export default function BountyChatPage() {
             <Send className="w-4 h-4" />
           </button>
         </form>
-        <p className="text-center text-[11px] text-gray-600 mt-2 max-w-4xl mx-auto">
+        <p className="text-center text-xs text-gray-600 mt-2 max-w-4xl mx-auto">
           Messages are logged. Only you and the admin team can see this chat.
         </p>
       </footer>

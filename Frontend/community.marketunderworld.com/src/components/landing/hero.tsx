@@ -104,11 +104,11 @@ export const Hero = () => {
                 </div>
                 <div>
                   <h3 className="font-bold text-xl text-gray-900">Yuki Tanaka</h3>
-                  <NexusBadge variant="live" className="text-[10px] py-1">Online Now</NexusBadge>
+                  <NexusBadge variant="live" className="text-xs py-1">Online Now</NexusBadge>
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-1">Session Starts</div>
+                <div className="text-xs text-gray-400 font-bold uppercase tracking-widest mb-1">Session Starts</div>
                 <div className="font-mono text-2xl font-bold text-blue-600">00:14:32</div>
               </div>
             </div>
@@ -117,18 +117,18 @@ export const Hero = () => {
               <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100">
                 <div className="flex items-center gap-2 mb-3">
                   <Wallet className="w-4 h-4 text-blue-500" />
-                  <span className="text-[10px] font-bold text-gray-400 uppercase">Balance</span>
+                  <span className="text-xs font-bold text-gray-400 uppercase">Balance</span>
                 </div>
                 <div className="text-xl font-bold text-gray-900">0.42 ETH</div>
-                <div className="text-[11px] text-gray-400 font-semibold">$1,240.00 USD</div>
+                <div className="text-xs text-gray-400 font-semibold">$1,240.00 USD</div>
               </div>
               <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100">
                 <div className="flex items-center gap-2 mb-3">
                   <TrendingUp className="w-4 h-4 text-emerald-500" />
-                  <span className="text-[10px] font-bold text-gray-400 uppercase">Growth</span>
+                  <span className="text-xs font-bold text-gray-400 uppercase">Growth</span>
                 </div>
                 <div className="text-xl font-bold text-gray-900">+12.4%</div>
-                <div className="text-[11px] text-emerald-500 font-bold">Stable Trend</div>
+                <div className="text-xs text-emerald-500 font-bold">Stable Trend</div>
               </div>
             </div>
 
@@ -139,7 +139,7 @@ export const Hero = () => {
                     <img src={`https://picsum.photos/seed/stud-${i}/100/100`} alt="student" />
                   </div>
                 ))}
-                <div className="w-10 h-10 rounded-full border-4 border-white bg-blue-600 flex items-center justify-center text-[10px] font-bold text-white shadow-sm">
+                <div className="w-10 h-10 rounded-full border-4 border-white bg-blue-600 flex items-center justify-center text-xs font-bold text-white shadow-sm">
                   +127
                 </div>
               </div>

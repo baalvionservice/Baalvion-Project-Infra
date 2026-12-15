@@ -67,7 +67,7 @@ export default function MatchResults() {
         </div>
       )}
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {ranked.map(({ teacher, matched }) => (
           <NexusCard key={teacher.id} className="p-6 space-y-4">
             <div className="flex items-start gap-4">

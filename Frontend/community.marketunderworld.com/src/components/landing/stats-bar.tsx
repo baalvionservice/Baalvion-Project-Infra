@@ -38,7 +38,7 @@ const StatCounter = ({ value, label, prefix = "" }: { value: string, label: stri
         <span>{value.includes('.') ? count.toFixed(1) : Math.floor(count).toLocaleString()}</span>
         <span className="text-blue-600 ml-1">{value.includes('+') ? '+' : value.includes('M') ? 'M+' : ''}</span>
       </div>
-      <div className="text-gray-400 font-bold uppercase tracking-[0.2em] text-[11px]">{label}</div>
+      <div className="text-gray-400 font-bold uppercase tracking-[0.2em] text-xs">{label}</div>
     </div>
   )
 }

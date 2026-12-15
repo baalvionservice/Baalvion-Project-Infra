@@ -132,7 +132,7 @@ export default function AdminOrdersPage() {
               <button
                 key={s || "all"}
                 onClick={() => handleStatusFilter(s)}
-                className={`px-3 h-9 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-colors ${statusFilter === s ? "bg-brand-green text-black" : "bg-brand-void border border-brand-border text-text-muted hover:text-white"}`}
+                className={`px-3 h-9 rounded-lg text-xs font-bold uppercase tracking-widest transition-colors ${statusFilter === s ? "bg-brand-green text-black" : "bg-brand-void border border-brand-border text-text-muted hover:text-white"}`}
               >
                 {s || "All"}
               </button>
@@ -163,11 +163,11 @@ export default function AdminOrdersPage() {
                   <button onClick={() => setExpandedId(expanded ? null : order.id)} className="w-full p-6 flex items-center justify-between gap-4 text-left hover:bg-brand-void/30 transition-colors">
                     <div className="min-w-0">
                       <div className="font-bold text-white font-mono text-sm">{order.orderNumber}</div>
-                      <div className="text-[10px] text-text-muted">{new Date(order.createdAt).toLocaleString()} · {order.items.length} items</div>
+                      <div className="text-xs text-text-muted">{new Date(order.createdAt).toLocaleString()} · {order.items.length} items</div>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
-                      <Badge variant={STATUS_BADGE[order.status]} className="text-[8px]">{order.status}</Badge>
-                      <Badge variant={order.paymentStatus === "paid" ? "success" : "warning"} className="text-[8px]">{order.paymentStatus}</Badge>
+                      <Badge variant={STATUS_BADGE[order.status]} className="text-xs">{order.status}</Badge>
+                      <Badge variant={order.paymentStatus === "paid" ? "success" : "warning"} className="text-xs">{order.paymentStatus}</Badge>
                       <span className="text-sm font-bold text-white font-mono">{order.totalAmount} {order.currencyCode}</span>
                     </div>
                   </button>
@@ -214,8 +214,8 @@ export default function AdminOrdersPage() {
           <div className="p-6 border-t border-brand-border flex items-center justify-between text-xs text-text-muted font-mono">
             <span>Page {page} of {Math.ceil(total / PAGE_SIZE)}</span>
             <div className="flex gap-2">
-              <AppButton disabled={page <= 1} onClick={() => load({ page: page - 1, search, status: statusFilter })} className="bg-brand-void border border-brand-border text-white px-4 h-9 text-[10px] font-bold uppercase disabled:opacity-40">Prev</AppButton>
-              <AppButton disabled={!hasMore} onClick={() => load({ page: page + 1, search, status: statusFilter })} className="bg-brand-void border border-brand-border text-white px-4 h-9 text-[10px] font-bold uppercase disabled:opacity-40">Next</AppButton>
+              <AppButton disabled={page <= 1} onClick={() => load({ page: page - 1, search, status: statusFilter })} className="bg-brand-void border border-brand-border text-white px-4 h-9 text-xs font-bold uppercase disabled:opacity-40">Prev</AppButton>
+              <AppButton disabled={!hasMore} onClick={() => load({ page: page + 1, search, status: statusFilter })} className="bg-brand-void border border-brand-border text-white px-4 h-9 text-xs font-bold uppercase disabled:opacity-40">Next</AppButton>
             </div>
           </div>
         )}

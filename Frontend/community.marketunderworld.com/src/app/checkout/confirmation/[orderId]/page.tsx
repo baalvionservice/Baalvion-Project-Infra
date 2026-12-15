@@ -106,7 +106,7 @@ export default function OrderConfirmationPage({ params }: { params: Promise<{ or
                 <span className="font-bold">{itemCount} {itemCount === 1 ? 'Product' : 'Products'}</span>
               </div>
               {order.payments[0]?.transactionId && (
-                <div className="pt-4 border-t border-white/5 text-[10px] font-mono text-gray-600 break-all">
+                <div className="pt-4 border-t border-white/5 text-xs font-mono text-gray-600 break-all">
                   TX: {order.payments[0].transactionId}
                 </div>
               )}
@@ -120,12 +120,12 @@ export default function OrderConfirmationPage({ params }: { params: Promise<{ or
                 <div className="relative">
                   <div className="absolute -left-8 w-4 h-4 rounded-full bg-emerald-500 border-4 border-[#050508]" />
                   <div className="font-bold text-sm">Order Placed</div>
-                  <div className="text-[10px] text-gray-500 uppercase">{new Date(order.createdAt).toLocaleString()}</div>
+                  <div className="text-xs text-gray-500 uppercase">{new Date(order.createdAt).toLocaleString()}</div>
                 </div>
                 <div className="relative">
                   <div className={`absolute -left-8 w-4 h-4 rounded-full border-4 border-[#050508] ${order.status !== 'pending' ? 'bg-emerald-500' : 'bg-white/10'}`} />
                   <div className={`font-bold text-sm ${order.status === 'pending' ? 'text-gray-500' : ''}`}>Seller Processing</div>
-                  <div className="text-[10px] text-gray-600 uppercase capitalize">{order.status}</div>
+                  <div className="text-xs text-gray-600 uppercase capitalize">{order.status}</div>
                 </div>
               </div>
             </div>

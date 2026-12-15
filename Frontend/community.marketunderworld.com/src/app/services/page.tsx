@@ -88,7 +88,7 @@ export default async function ServicesPage() {
 
         <dl className="mt-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-[#ef4444]/25 border border-[#ef4444]/25">
           {stats.map(([n, l]) => (
-            <div key={l} className="bg-[#0a0a0f] py-5 text-center"><dt className="sr-only">{l}</dt><dd className="text-3xl text-[#ffffff]">{n}</dd><dd className="text-[10px] tracking-widest uppercase text-[#6b7280] mt-1">{l}</dd></div>
+            <div key={l} className="bg-[#0a0a0f] py-5 text-center"><dt className="sr-only">{l}</dt><dd className="text-3xl text-[#ffffff]">{n}</dd><dd className="text-xs tracking-widest uppercase text-[#6b7280] mt-1">{l}</dd></div>
           ))}
         </dl>
 
@@ -110,7 +110,7 @@ export default async function ServicesPage() {
                   <h3 className="text-xl tracking-wide text-[#ffffff]">{d.title}</h3>
                   <p className="mt-3 text-[15px] leading-relaxed text-[#9ca3af]">{d.text}</p>
                   <div className="mt-5 flex items-center justify-between gap-3">
-                    <span className="text-[10px] tracking-widest uppercase text-[#ef4444]">{d.access}</span>
+                    <span className="text-xs tracking-widest uppercase text-[#ef4444]">{d.access}</span>
                     <Link href={d.href} className="text-sm tracking-widest uppercase text-[#ffffff] border-b border-[#ef4444] hover:text-[#ef4444]">{d.cta} →</Link>
                   </div>
                 </li>

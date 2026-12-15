@@ -107,7 +107,7 @@ export function XenCategoryTable({ category }: { category: BoardGroup }) {
         </Link>
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className="w-7 h-7 flex items-center justify-center rounded bg-black/40 hover:bg-black/70 text-gray-400 hover:text-white transition-colors"
+          className="w-11 h-11 md:w-7 md:h-7 flex items-center justify-center rounded bg-black/40 hover:bg-black/70 text-gray-400 hover:text-white transition-colors"
           title={collapsed ? "Expand category" : "Collapse category"}
         >
           {collapsed ? <Plus className="w-4 h-4" /> : <Minus className="w-4 h-4" />}

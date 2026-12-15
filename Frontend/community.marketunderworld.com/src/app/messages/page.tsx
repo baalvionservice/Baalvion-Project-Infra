@@ -149,7 +149,7 @@ function MessagesInner() {
                       <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                         <div className={`max-w-md px-4 py-3 rounded-2xl text-sm ${mine ? "bg-cyan-500/20 text-white" : "bg-white/5 text-gray-300"}`}>
                           {m.content}
-                          <div className="text-[9px] text-gray-500 mt-1">{new Date(m.createdAt).toLocaleTimeString()}</div>
+                          <div className="text-xs text-gray-500 mt-1">{new Date(m.createdAt).toLocaleTimeString()}</div>
                         </div>
                       </div>
                     );

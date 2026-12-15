@@ -100,11 +100,11 @@ export default function AdminCartsPage() {
                 </div>
                 <div className="flex flex-wrap gap-1.5 max-w-md">
                   {cart.items.slice(0, 4).map((item, i) => (
-                    <span key={i} className="text-[10px] bg-white/5 text-gray-400 px-2 py-1 rounded">
+                    <span key={i} className="text-xs bg-white/5 text-gray-400 px-2 py-1 rounded">
                       {item.quantity}× {item.name}
                     </span>
                   ))}
-                  {cart.items.length > 4 && <span className="text-[10px] text-gray-600">+{cart.items.length - 4} more</span>}
+                  {cart.items.length > 4 && <span className="text-xs text-gray-600">+{cart.items.length - 4} more</span>}
                 </div>
               </div>
             </NexusCard>

@@ -63,7 +63,7 @@ export default function PaymentSettingsPage() {
 
       <ListingCard className="p-8 space-y-8 border-brand-border bg-brand-surface">
         <div className="space-y-4">
-          <label className="text-[10px] font-bold text-text-muted uppercase tracking-widest">Checkout Mode</label>
+          <label className="text-xs font-bold text-text-muted uppercase tracking-widest">Checkout Mode</label>
           <div className="grid grid-cols-3 gap-4">
             <button
               onClick={() => setMode('points')}
@@ -99,7 +99,7 @@ export default function PaymentSettingsPage() {
         )}
 
         <div className="space-y-4">
-          <label className="text-[10px] font-bold text-text-muted uppercase tracking-widest flex items-center gap-2">
+          <label className="text-xs font-bold text-text-muted uppercase tracking-widest flex items-center gap-2">
             <Wallet className="w-3.5 h-3.5" /> Wallet Addresses (shown to buyers when Crypto Only is active)
           </label>
           {(['BTC', 'ETH', 'USDT'] as const).map((coin) => (

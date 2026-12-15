@@ -127,7 +127,7 @@ export default function GiftCardsPage() {
 
                   <div className="space-y-10">
                     <section className="space-y-6">
-                      <label className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em]">1. Select Amount</label>
+                      <label className="text-xs font-bold text-gray-500 uppercase tracking-[0.2em]">1. Select Amount</label>
                       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                         {['0.01', '0.03', '0.05', '0.1', '0.25', 'Custom'].map(amt => (
                           <button
@@ -139,14 +139,14 @@ export default function GiftCardsPage() {
                             )}
                           >
                             <div className="font-bold text-lg">{amt === 'Custom' ? 'Custom' : `${amt} ETH`}</div>
-                            <div className="text-[10px] font-bold text-gray-600 mt-1">≈ ${amt === 'Custom' ? '??' : (Number(amt) * 2900).toFixed(0)} USDT</div>
+                            <div className="text-xs font-bold text-gray-600 mt-1">≈ ${amt === 'Custom' ? '??' : (Number(amt) * 2900).toFixed(0)} USDT</div>
                           </button>
                         ))}
                       </div>
                     </section>
 
                     <section className="space-y-6">
-                      <label className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em]">2. Choose a Design</label>
+                      <label className="text-xs font-bold text-gray-500 uppercase tracking-[0.2em]">2. Choose a Design</label>
                       <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
                         {CARD_DESIGNS.map(design => (
                           <button
@@ -165,7 +165,7 @@ export default function GiftCardsPage() {
                     </section>
 
                     <section className="space-y-6">
-                      <label className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em]">3. Recipient Details</label>
+                      <label className="text-xs font-bold text-gray-500 uppercase tracking-[0.2em]">3. Recipient Details</label>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <Input 
                           placeholder="Recipient Name" 
@@ -186,7 +186,7 @@ export default function GiftCardsPage() {
                             <button 
                               key={qm.label}
                               onClick={() => setMessage(qm.text)}
-                              className="px-4 py-2 rounded-xl bg-white/5 border border-white/5 text-[10px] font-bold text-gray-500 hover:bg-white/10 hover:text-white transition-all"
+                              className="px-4 py-2 rounded-xl bg-white/5 border border-white/5 text-xs font-bold text-gray-500 hover:bg-white/10 hover:text-white transition-all"
                             >
                               {qm.label}
                             </button>
@@ -213,7 +213,7 @@ export default function GiftCardsPage() {
                 <div className="lg:col-span-5">
                   <div className="sticky top-44 space-y-12">
                     <div className="text-center space-y-2">
-                      <label className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em]">Live Preview</label>
+                      <label className="text-xs font-bold text-gray-500 uppercase tracking-[0.2em]">Live Preview</label>
                       <p className="text-xs text-gray-600">Hover to see 3D tilt effect</p>
                     </div>
 
@@ -238,24 +238,24 @@ export default function GiftCardsPage() {
                       <div className="relative z-10 flex justify-between items-start">
                         <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white font-bold text-lg">NX</div>
                         <div className="text-right">
-                          <div className="text-[10px] font-bold text-white/60 uppercase tracking-widest">NEXUS GIFT CARD</div>
+                          <div className="text-xs font-bold text-white/60 uppercase tracking-widest">NEXUS GIFT CARD</div>
                           <div className="font-mono text-xs text-white/40 mt-1 tracking-tighter">XXXX-XXXX-XXXX</div>
                         </div>
                       </div>
 
                       <div className="relative z-10 text-center space-y-2">
-                        <div className="text-[10px] font-bold text-white/60 uppercase tracking-[0.3em]">Amount</div>
+                        <div className="text-xs font-bold text-white/60 uppercase tracking-[0.3em]">Amount</div>
                         <div className="text-6xl font-bold tracking-tighter drop-shadow-2xl">{amount} <span className="text-2xl opacity-60">ETH</span></div>
                         <div className="text-sm font-bold text-white/40">≈ ${(Number(amount) * 2900).toFixed(0)} USDT</div>
                       </div>
 
                       <div className="relative z-10 flex justify-between items-end">
                         <div>
-                          <div className="text-[8px] font-bold text-white/40 uppercase tracking-widest mb-1">Recipient</div>
+                          <div className="text-xs font-bold text-white/40 uppercase tracking-widest mb-1">Recipient</div>
                           <div className="font-bold text-sm truncate max-w-[180px]">{recipient || 'Full Name'}</div>
                         </div>
                         <div className="text-right">
-                          <div className="text-[8px] font-bold text-white/40 uppercase tracking-widest mb-1">From</div>
+                          <div className="text-xs font-bold text-white/40 uppercase tracking-widest mb-1">From</div>
                           <div className="font-bold text-sm">Aryan Mehta</div>
                         </div>
                       </div>
@@ -263,14 +263,14 @@ export default function GiftCardsPage() {
 
                     {/* Email Mockup */}
                     <div className="p-8 bg-white/5 border border-white/10 rounded-[2.5rem] space-y-6">
-                      <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest text-center">Recipient's Email View</div>
+                      <div className="text-xs font-bold text-gray-500 uppercase tracking-widest text-center">Recipient's Email View</div>
                       <div className="bg-[#050508] rounded-2xl p-6 space-y-4 border border-white/5">
                         <div className="flex items-center gap-3 border-b border-white/5 pb-4">
                           <div className="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-500"><Gift className="w-4 h-4" /></div>
                           <div className="text-sm font-bold">You received a Gift Card!</div>
                         </div>
                         <p className="text-xs text-gray-400 italic">"{message || 'Your message will appear here...'}"</p>
-                        <NexusButton size="sm" className="w-full bg-white/5 border border-white/10 text-[10px]">Claim My 0.05 ETH →</NexusButton>
+                        <NexusButton size="sm" className="w-full bg-white/5 border border-white/10 text-xs">Claim My 0.05 ETH →</NexusButton>
                       </div>
                     </div>
                   </div>
@@ -293,7 +293,7 @@ export default function GiftCardsPage() {
                   <p className="text-gray-500 text-lg">Recipient will receive it at their email in seconds.</p>
                 </div>
                 <div className="p-8 bg-white/5 border border-white/10 rounded-[2.5rem] space-y-6">
-                  <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Your Transaction Record</div>
+                  <div className="text-xs font-bold text-gray-500 uppercase tracking-widest">Your Transaction Record</div>
                   <div className="font-mono text-lg font-bold text-amber-500 tracking-widest uppercase">NEXUS-5XK2-8JM4-9PL7</div>
                   <NexusButton variant="outline" className="w-full border-white/10 h-12 font-bold"><Copy className="w-4 h-4 mr-2" /> Copy Card Code</NexusButton>
                 </div>
@@ -333,7 +333,7 @@ export default function GiftCardsPage() {
             </div>
 
             <div className="pt-24 space-y-8 text-left">
-              <h3 className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em] border-b border-white/5 pb-4">Transaction History</h3>
+              <h3 className="text-xs font-bold text-gray-500 uppercase tracking-[0.2em] border-b border-white/5 pb-4">Transaction History</h3>
               <div className="space-y-4">
                 {[1, 2].map(i => (
                   <div key={i} className="flex items-center justify-between p-6 rounded-3xl bg-white/[0.02] border border-white/5">
@@ -341,12 +341,12 @@ export default function GiftCardsPage() {
                       <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-500"><Gift className="w-5 h-5" /></div>
                       <div>
                         <div className="font-bold text-sm">Redeemed Card — Mar {10-i}</div>
-                        <div className="text-[10px] text-gray-500 font-bold uppercase">From: Teacher Reward</div>
+                        <div className="text-xs text-gray-500 font-bold uppercase">From: Teacher Reward</div>
                       </div>
                     </div>
                     <div className="text-right">
                       <div className="font-bold text-emerald-400">+0.02 ETH</div>
-                      <div className="text-[10px] text-gray-600">✅ COMPLETED</div>
+                      <div className="text-xs text-gray-600">✅ COMPLETED</div>
                     </div>
                   </div>
                 ))}

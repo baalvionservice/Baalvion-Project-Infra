@@ -97,7 +97,7 @@ export const Navbar = ({ isMarketplace: _isMarketplace }: { isMarketplace?: bool
                 href={item.path}
                 onClick={(e) => handleScaryClick(e, item.path)}
                 className={cn(
-                  "relative px-1.5 min-[1720px]:px-3 py-2 text-[11px] font-bold uppercase tracking-normal min-[1720px]:tracking-widest transition-colors min-h-[44px] flex items-center rounded-md hover:bg-white/5 cursor-pointer whitespace-nowrap",
+                  "relative px-1.5 min-[1720px]:px-3 py-2 text-xs font-bold uppercase tracking-normal min-[1720px]:tracking-widest transition-colors min-h-[44px] flex items-center rounded-md hover:bg-white/5 cursor-pointer whitespace-nowrap",
                   pathname === item.path ? "text-red-500 bg-red-500/5" : "text-text-muted hover:text-white"
                 )}
               >
@@ -157,7 +157,7 @@ export const Navbar = ({ isMarketplace: _isMarketplace }: { isMarketplace?: bool
             >
               <ShoppingCart className="w-4 h-4" />
               {itemCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-fuchsia-500 text-black text-[9px] font-bold rounded-full flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-fuchsia-500 text-black text-xs font-bold rounded-full flex items-center justify-center">
                   {itemCount}
                 </span>
               )}
@@ -169,7 +169,7 @@ export const Navbar = ({ isMarketplace: _isMarketplace }: { isMarketplace?: bool
             ) : (
               <button
                 onClick={() => { window.location.href = '/auth/signin'; }}
-                className="px-3 sm:px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all min-h-[40px] border"
+                className="px-3 sm:px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-widest transition-all min-h-[40px] border"
                 style={{ background: 'rgba(180,0,0,0.15)', borderColor: 'rgba(180,0,0,0.4)', color: '#cc4444' }}
               >
                 Sign In
@@ -283,7 +283,7 @@ export const Navbar = ({ isMarketplace: _isMarketplace }: { isMarketplace?: bool
                   <Bell className="w-4 h-4" />
                   Notifications
                   {unreadCount > 0 && (
-                    <span className="ml-auto w-5 h-5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                    <span className="ml-auto w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
                       {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
                   )}
@@ -307,7 +307,7 @@ export const Navbar = ({ isMarketplace: _isMarketplace }: { isMarketplace?: bool
                   <div className="flex items-center gap-3 px-4 py-3 bg-white/3 rounded-xl border border-white/8">
                     <Globe className="w-4 h-4 text-red-500 flex-shrink-0" />
                     <div>
-                      <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Your Region</div>
+                      <div className="text-xs font-bold text-gray-500 uppercase tracking-widest">Your Region</div>
                       <div className="text-sm font-bold text-white">{identity.region || 'Global Hub'}</div>
                     </div>
                   </div>
@@ -332,7 +332,7 @@ export const Navbar = ({ isMarketplace: _isMarketplace }: { isMarketplace?: bool
                     Sign In
                   </button>
                 )}
-                <p className="text-[9px] font-bold text-gray-700 uppercase tracking-[0.3em] text-center">
+                <p className="text-xs font-bold text-gray-700 uppercase tracking-[0.3em] text-center">
                   V2.4.0 · SECURE · OPERATIONAL
                 </p>
               </div>

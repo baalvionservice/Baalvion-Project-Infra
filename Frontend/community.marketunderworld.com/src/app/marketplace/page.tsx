@@ -253,7 +253,7 @@ export default function MarketplacePage() {
                           <Link href={`/seller/listings/${p.id}/edit`} className="absolute top-3 right-3 z-10 inline-flex items-center min-h-[36px] px-3 rounded-lg bg-black/80 border border-fuchsia-500/50 text-fuchsia-300 text-xs font-bold hover:bg-fuchsia-500 hover:text-black">Edit</Link>
                         )}
                         <div className="p-5 flex flex-col flex-1">
-                          <div className="text-[10px] text-gray-500 uppercase font-bold tracking-widest mb-1">{p.categoryName}</div>
+                          <div className="text-xs text-gray-500 uppercase font-bold tracking-widest mb-1">{p.categoryName}</div>
                           <Link href={href}><h3 className="font-bold text-lg mb-4 group-hover:text-fuchsia-400 transition-colors line-clamp-2">{p.name}</h3></Link>
                           <div className="flex items-end justify-between mt-auto">
                             <div>

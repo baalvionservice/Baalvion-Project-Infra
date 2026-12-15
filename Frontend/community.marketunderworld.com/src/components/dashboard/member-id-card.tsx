@@ -34,7 +34,7 @@ export function MemberIdCard({ member, onChange }: { member: MyMember; onChange:
     <NexusCard className="p-6 bg-white/[0.02] border-white/5">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2 min-w-0">
-          <p className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em]">Your member ID</p>
+          <p className="text-xs font-bold text-gray-500 uppercase tracking-[0.2em]">Your member ID</p>
           <div className="flex items-center gap-3">
             <span className="font-mono text-3xl font-bold text-white tracking-wider">{member.memberNumber}</span>
             <button onClick={copy} aria-label="Copy member ID" className="text-gray-500 hover:text-white transition-colors">
@@ -63,13 +63,13 @@ export function MemberIdCard({ member, onChange }: { member: MyMember; onChange:
         <div className="flex flex-col items-start md:items-end gap-1 shrink-0">
           {link ? (
             <>
-              <Link href={link} className="inline-flex items-center gap-2 text-[11px] font-bold text-cyan-400 uppercase tracking-widest hover:text-cyan-300">
+              <Link href={link} className="inline-flex items-center gap-2 text-xs font-bold text-cyan-400 uppercase tracking-widest hover:text-cyan-300">
                 View public profile <ExternalLink className="w-3.5 h-3.5" />
               </Link>
-              <span className="font-mono text-[11px] text-gray-500">{link}</span>
+              <span className="font-mono text-xs text-gray-500">{link}</span>
             </>
           ) : (
-            <span className="text-[11px] text-gray-400 md:text-right max-w-[16rem]">Your public link is not set up yet. Choose a link name and switch your public page on in &ldquo;Your public page&rdquo; below.</span>
+            <span className="text-xs text-gray-400 md:text-right max-w-[16rem]">Your public link is not set up yet. Choose a link name and switch your public page on in &ldquo;Your public page&rdquo; below.</span>
           )}
         </div>
       </div>

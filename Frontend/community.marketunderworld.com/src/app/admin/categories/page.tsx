@@ -221,10 +221,10 @@ export default function AdminCategoriesPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <NexusButton size="sm" variant="outline" isLoading={busyId === cat.id} onClick={() => handleToggle(cat)} className="text-[10px] h-9 min-w-[88px]">
+                  <NexusButton size="sm" variant="outline" isLoading={busyId === cat.id} onClick={() => handleToggle(cat)} className="text-xs h-9 min-w-[88px]">
                     {cat.isActive ? "Hide" : "Show"}
                   </NexusButton>
-                  <NexusButton size="sm" variant="outline" onClick={() => startEdit(cat)} className="gap-2 text-[10px] h-9">
+                  <NexusButton size="sm" variant="outline" onClick={() => startEdit(cat)} className="gap-2 text-xs h-9">
                     <Pencil className="w-3.5 h-3.5" /> Edit
                   </NexusButton>
                   <NexusButton
@@ -232,7 +232,7 @@ export default function AdminCategoriesPage() {
                     variant="danger"
                     isLoading={busyId === cat.id}
                     onClick={() => handleDelete(cat)}
-                    className="gap-2 text-[10px] h-9"
+                    className="gap-2 text-xs h-9"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Delete
                   </NexusButton>

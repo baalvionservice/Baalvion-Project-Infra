@@ -161,13 +161,13 @@ export default function AdminLocalsPage() {
                 <div className="min-w-0">
                   <div className="font-bold text-sm text-white line-clamp-1">{listing.title}</div>
                   <div className="flex items-center gap-2 mt-1">
-                    <span className="text-[10px] font-bold text-gray-500 uppercase">{listing.type}</span>
+                    <span className="text-xs font-bold text-gray-500 uppercase">{listing.type}</span>
                     {listing.verified && <CheckCircle2 className="w-3 h-3 text-green-400" />}
                     {listing.gender && listing.gender !== "Any" && (
-                      <span className="text-[10px] font-bold text-blue-400">{listing.gender}</span>
+                      <span className="text-xs font-bold text-blue-400">{listing.gender}</span>
                     )}
                     {listing.minAge && (
-                      <span className="text-[10px] font-bold text-amber-400">
+                      <span className="text-xs font-bold text-amber-400">
                         Age {listing.minAge}{listing.maxAge ? `–${listing.maxAge}` : "+"}
                       </span>
                     )}

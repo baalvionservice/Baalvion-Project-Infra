@@ -46,7 +46,7 @@ export const FilterSidebar = ({ onFilterChange }: FilterSidebarProps) => {
       <div className="space-y-8">
         {/* Geographic Node */}
         <section className="space-y-4">
-          <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest pl-2">Geographic Node</label>
+          <label className="text-xs font-bold text-gray-500 uppercase tracking-widest pl-2">Geographic Node</label>
           <div className="space-y-3">
             <div className="relative">
               <select 
@@ -122,7 +122,7 @@ export const FilterSidebar = ({ onFilterChange }: FilterSidebarProps) => {
         {/* Pricing Protocol */}
         <section className="space-y-4 px-2">
           <div className="flex justify-between items-center">
-            <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Pricing Protocol</label>
+            <label className="text-xs font-bold text-gray-500 uppercase tracking-widest">Pricing Protocol</label>
             <span className="text-xs font-bold text-brand-green">${priceRange}/hr</span>
           </div>
           <input 
@@ -136,7 +136,7 @@ export const FilterSidebar = ({ onFilterChange }: FilterSidebarProps) => {
 
         {/* Requirements */}
         <section className="space-y-4">
-          <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest pl-2">System Requirements</label>
+          <label className="text-xs font-bold text-gray-500 uppercase tracking-widest pl-2">System Requirements</label>
           <div className="space-y-3">
             <label className="flex items-center justify-between p-4 rounded-2xl bg-white/[0.02] border border-white/5 cursor-pointer hover:bg-white/5 transition-all group">
               <div className="flex items-center gap-3">
@@ -162,7 +162,7 @@ export const FilterSidebar = ({ onFilterChange }: FilterSidebarProps) => {
 
         <button 
           onClick={handleApply}
-          className="w-full h-12 nexus-gradient-bg text-black font-bold uppercase tracking-widest text-[11px] rounded-xl shadow-xl hover:scale-[1.02] transition-all"
+          className="w-full h-12 nexus-gradient-bg text-black font-bold uppercase tracking-widest text-xs rounded-xl shadow-xl hover:scale-[1.02] transition-all"
         >
           Initialize Filters
         </button>

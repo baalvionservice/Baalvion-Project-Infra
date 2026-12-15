@@ -38,7 +38,7 @@ export function DashboardGiftCardGrid({ walletBalance }: { walletBalance?: numbe
     <section className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-bold text-white">Shop Gift Cards</h2>
-        <Link href="/marketplace" className="text-[11px] font-bold text-cyan-400 uppercase tracking-widest hover:text-cyan-300">
+        <Link href="/marketplace" className="text-xs font-bold text-cyan-400 uppercase tracking-widest hover:text-cyan-300">
           View All
         </Link>
       </div>

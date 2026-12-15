@@ -105,7 +105,7 @@ export function CommoditiesPageClient({ products }: CommoditiesPageClientProps) 
               </div>
               <div>
                 <div className="font-bold text-sm">{item.label}</div>
-                <div className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">{item.sub}</div>
+                <div className="text-xs text-gray-500 font-bold uppercase tracking-widest">{item.sub}</div>
               </div>
             </div>
           ))}
@@ -142,9 +142,9 @@ export function CommoditiesPageClient({ products }: CommoditiesPageClientProps) 
           <aside className="lg:w-64 shrink-0 space-y-10">
             <div className="sticky top-32 space-y-10">
               <div>
-                <h3 className="text-[11px] font-bold uppercase tracking-widest text-gray-500 mb-6 flex items-center justify-between">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-6 flex items-center justify-between">
                   <span>📂 Refine Results</span>
-                  <button onClick={() => setSelectedDept("All")} className="text-[#00E676] hover:underline capitalize">Clear</button>
+                  <button onClick={() => setSelectedDept("All")} className="-my-3 inline-flex min-h-11 items-center px-2 text-[#00E676] hover:underline capitalize">Clear</button>
                 </h3>
                 <div className="space-y-4">
                   {DEPARTMENTS.map(dept => (
@@ -205,7 +205,7 @@ export function CommoditiesPageClient({ products }: CommoditiesPageClientProps) 
                             </button>
                           </div>
                           <div className="absolute top-3 left-3">
-                            <NexusBadge className="bg-[#00E676]/10 text-[#00E676] border-none text-[8px]">{product.categoryName.toUpperCase()}</NexusBadge>
+                            <NexusBadge className="bg-[#00E676]/10 text-[#00E676] border-none text-xs">{product.categoryName.toUpperCase()}</NexusBadge>
                           </div>
                         </div>
                         <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
@@ -216,19 +216,19 @@ export function CommoditiesPageClient({ products }: CommoditiesPageClientProps) 
                                 <div className="flex gap-0.5">
                                   {[1, 2, 3, 4, 5].map(s => <Star key={s} className={`w-2.5 h-2.5 ${s <= Math.round(product.ratingAverage) ? 'text-yellow-500 fill-yellow-500' : 'text-gray-700'}`} />)}
                                 </div>
-                                <span className="text-[10px] font-bold text-gray-500">({product.ratingCount})</span>
+                                <span className="text-xs font-bold text-gray-500">({product.ratingCount})</span>
                               </div>
                             )}
                           </div>
                           <div className="pt-4 border-t border-white/5 space-y-4">
                             <div>
                               <div className="text-lg font-bold text-white">{product.price} {product.currencyCode}</div>
-                              <div className="text-[9px] text-gray-500 font-bold">{product.inStock ? `${product.stock} in stock` : 'Out of stock'}</div>
+                              <div className="text-xs text-gray-500 font-bold">{product.inStock ? `${product.stock} in stock` : 'Out of stock'}</div>
                             </div>
                             <NexusButton
                               onClick={() => handleAddToCart(product)}
                               disabled={!product.inStock}
-                              className="w-full bg-white/5 border border-white/10 text-white hover:bg-[#00E676] hover:text-black hover:border-[#00E676] h-10 text-[10px] font-bold"
+                              className="w-full bg-white/5 border border-white/10 text-white hover:bg-[#00E676] hover:text-black hover:border-[#00E676] h-10 text-xs font-bold"
                             >
                               Add to Cart
                             </NexusButton>

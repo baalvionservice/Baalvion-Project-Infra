@@ -94,7 +94,7 @@ export default function ApplyAgentPage() {
         </p>
       </div>
 
-      <ol className="grid grid-cols-4 gap-2 mb-6 text-center text-[11px]" aria-label="Onboarding steps">
+      <ol className="grid grid-cols-4 gap-2 mb-6 text-center text-xs" aria-label="Onboarding steps">
         {["Apply", `Pay $${DEPOSIT_USD.toLocaleString()} deposit`, "Admin review", "You are listed"].map((label, i) => (
           <li key={label} className={`rounded-lg border px-2 py-3 ${i + 1 < step ? "border-emerald-700 bg-emerald-950/40 text-emerald-300" : i + 1 === step ? "border-red-500 bg-red-950/40 text-white font-bold" : "border-zinc-800 text-zinc-500"}`}>
             <div className="text-base">{i + 1 < step ? "✓" : i + 1}</div>{label}

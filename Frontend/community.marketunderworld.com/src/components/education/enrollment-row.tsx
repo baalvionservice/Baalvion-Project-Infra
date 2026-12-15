@@ -19,7 +19,7 @@ export function EnrollmentRow({ enrollment, onCancel }: { enrollment: Enrollment
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-bold text-white">{s.title}</span>
-          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${STATUS_STYLE[enrollment.status]}`}>{enrollment.status}</span>
+          <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase border ${STATUS_STYLE[enrollment.status]}`}>{enrollment.status}</span>
         </div>
         <div className="text-xs text-gray-500 mt-1">
           <Link href={`/education/teacher/${s.teacherId}`} className="hover:text-white">{s.teacher?.name}</Link> · {formatWhen(s.startAt)} · {s.durationMin} min

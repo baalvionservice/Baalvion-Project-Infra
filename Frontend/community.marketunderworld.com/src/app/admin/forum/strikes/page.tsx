@@ -161,7 +161,7 @@ export default function WarnAndStrikeManager() {
                 className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-red-500/50"
                 required
               />
-              <p className="text-[10px] text-gray-500 mt-1">
+              <p className="text-xs text-gray-500 mt-1">
                 Find user IDs in <a href="/admin/forum/members" className="text-red-400 hover:underline">Forum Members</a>.
               </p>
             </div>

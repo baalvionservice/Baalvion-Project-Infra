@@ -83,11 +83,11 @@ export default function ModerationQueuePage() {
                 <div className="space-y-2 min-w-0">
                   <div className="flex items-center gap-3 flex-wrap">
                     <h3 className="text-lg font-bold text-white">{item.name}</h3>
-                    <Badge variant="warning" className="text-[8px]">pending review</Badge>
-                    {item.store && <span className="text-[10px] text-text-muted font-mono uppercase">{item.store.name} · {item.store.countryCode}</span>}
+                    <Badge variant="warning" className="text-xs">pending review</Badge>
+                    {item.store && <span className="text-xs text-text-muted font-mono uppercase">{item.store.name} · {item.store.countryCode}</span>}
                   </div>
                   {item.shortDescription && <p className="text-sm text-text-muted max-w-2xl">{item.shortDescription}</p>}
-                  <p className="text-[10px] text-text-ghost font-mono">SKU: {item.sku || '—'}</p>
+                  <p className="text-xs text-text-ghost font-mono">SKU: {item.sku || '—'}</p>
                 </div>
 
                 <div className="flex flex-col gap-3 shrink-0">

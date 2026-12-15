@@ -160,7 +160,7 @@ export function ProductDetailClient({ product, related, categorySlug }: ProductD
                 </div>
                 <div className="p-2">
                   <p className="text-xs font-bold text-white line-clamp-2">{p.name}</p>
-                  <p className="text-[10px] text-gray-500">{p.price} {p.currencyCode}</p>
+                  <p className="text-xs text-gray-500">{p.price} {p.currencyCode}</p>
                 </div>
               </Link>
             ))}

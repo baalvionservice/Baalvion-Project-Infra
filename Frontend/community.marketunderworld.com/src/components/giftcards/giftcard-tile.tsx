@@ -30,7 +30,7 @@ export function GiftCardTile({ brand, onSelect }: { brand: GiftCardBrand; onSele
       </div>
 
       <div className="p-6 space-y-3">
-        <div className="flex items-center gap-1.5 text-[9px] font-bold text-emerald-400 uppercase tracking-widest">
+        <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-400 uppercase tracking-widest">
           <Zap className="w-3 h-3" /> Instant delivery
         </div>
         <h3 className="text-lg font-bold text-white leading-tight">{brand.name} Gift Card</h3>
@@ -39,7 +39,7 @@ export function GiftCardTile({ brand, onSelect }: { brand: GiftCardBrand; onSele
         )}
         <div className="pt-2 flex items-center justify-between">
           <span className="text-xl font-black text-white">{priceLabel}</span>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-fuchsia-400 group-hover:translate-x-1 transition-transform">
+          <span className="text-xs font-bold uppercase tracking-widest text-fuchsia-400 group-hover:translate-x-1 transition-transform">
             Buy →
           </span>
         </div>

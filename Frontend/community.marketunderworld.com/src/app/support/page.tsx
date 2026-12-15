@@ -100,7 +100,7 @@ export default function SupportPage() {
                 <button key={t.id} onClick={() => show(t.id)} className={`w-full text-left p-4 rounded-xl border bg-white/[0.03] hover:bg-white/[0.06] ${open?.id === t.id ? "border-cyan-500/50" : "border-white/10"}`}>
                   <div className="font-bold line-clamp-1">{t.subject}</div>
                   <div className="flex items-center gap-2 mt-1">
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${STATUS_STYLE[t.status]}`}>{STATUS_LABEL[t.status]}</span>{t.priority === "high" && <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border border-amber-500/40 text-amber-300">Priority</span>}
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-bold uppercase border ${STATUS_STYLE[t.status]}`}>{STATUS_LABEL[t.status]}</span>{t.priority === "high" && <span className="px-2 py-0.5 rounded-full text-xs font-bold uppercase border border-amber-500/40 text-amber-300">Priority</span>}
                     <span className="text-xs text-gray-500">{new Date(t.lastMessageAt).toLocaleDateString("en-IN")}</span>
                   </div>
                 </button>
@@ -111,7 +111,7 @@ export default function SupportPage() {
               {open ? (
                 <div className="p-6 rounded-2xl border border-white/10 bg-white/[0.02] space-y-4">
                   <div className="flex items-start justify-between gap-3">
-                    <div><h2 className="text-xl font-bold">{open.subject}</h2><span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${STATUS_STYLE[open.status]}`}>{STATUS_LABEL[open.status]}</span></div>
+                    <div><h2 className="text-xl font-bold">{open.subject}</h2><span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-bold uppercase border ${STATUS_STYLE[open.status]}`}>{STATUS_LABEL[open.status]}</span></div>
                     {open.status !== "closed" && <button onClick={close} className="text-sm text-gray-400 hover:text-white underline">Close ticket</button>}
                   </div>
                   <TicketThread ticket={open} onSend={(body) => support.reply(open.id, body)} disabled={open.status === "closed"} />

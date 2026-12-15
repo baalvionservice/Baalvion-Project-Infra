@@ -22,7 +22,7 @@ export function TeacherTile({ teacher }: { teacher: Teacher }) {
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h3 className="font-bold text-white truncate">{teacher.name}</h3>
-              {teacher.isLive && <span className="px-2 py-0.5 rounded bg-red-500/10 border border-red-500/30 text-red-400 text-[9px] font-bold uppercase">Live now</span>}
+              {teacher.isLive && <span className="px-2 py-0.5 rounded bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-bold uppercase">Live now</span>}
             </div>
             <p className="text-sm text-brand-green">{teacher.subject}</p>
             <p className="text-xs text-text-muted flex items-center gap-1 mt-1"><MapPin className="w-3 h-3" /> {teacher.country}</p>

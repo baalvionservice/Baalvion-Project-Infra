@@ -99,7 +99,7 @@ export default function LanguageSettingsPage() {
                 </div>
                 <div className="mt-6 flex items-center justify-between">
                   <div className="flex-1 max-w-[120px] space-y-1.5">
-                    <div className="flex justify-between text-[8px] font-bold text-gray-600 uppercase tracking-widest">
+                    <div className="flex justify-between text-xs font-bold text-gray-600 uppercase tracking-widest">
                       <span>Translated</span>
                       <span>{lang.progress}%</span>
                     </div>
@@ -110,8 +110,8 @@ export default function LanguageSettingsPage() {
                       />
                     </div>
                   </div>
-                  {lang.beta && <NexusBadge className="bg-amber-500/10 text-amber-500 border-none text-[8px]">BETA</NexusBadge>}
-                  {lang.rtl && <NexusBadge className="bg-blue-500/10 text-blue-400 border-none text-[8px]">RTL SUPPORT</NexusBadge>}
+                  {lang.beta && <NexusBadge className="bg-amber-500/10 text-amber-500 border-none text-xs">BETA</NexusBadge>}
+                  {lang.rtl && <NexusBadge className="bg-blue-500/10 text-blue-400 border-none text-xs">RTL SUPPORT</NexusBadge>}
                 </div>
               </button>
             ))}
@@ -129,14 +129,14 @@ export default function LanguageSettingsPage() {
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <div className="p-4 bg-black/40 rounded-2xl border border-white/5 flex-1">
-                  <div className="text-[10px] font-bold text-gray-500 uppercase mb-4">LTR Layout (EN)</div>
+                  <div className="text-xs font-bold text-gray-500 uppercase mb-4">LTR Layout (EN)</div>
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-lg bg-cyan-500/20" />
                     <div className="h-2 w-16 sm:w-24 bg-white/10 rounded-full" />
                   </div>
                 </div>
                 <div className="p-4 bg-black/40 rounded-2xl border border-white/5 flex-1" dir="rtl">
-                  <div className="text-[10px] font-bold text-gray-500 uppercase mb-4 text-right">RTL Layout (AR)</div>
+                  <div className="text-xs font-bold text-gray-500 uppercase mb-4 text-right">RTL Layout (AR)</div>
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-lg bg-cyan-500/20" />
                     <div className="h-2 w-16 sm:w-24 bg-white/10 rounded-full" />
@@ -161,11 +161,11 @@ export default function LanguageSettingsPage() {
               <div className="flex items-center gap-8">
                 <div className="text-center">
                   <div className="text-xl font-bold">47</div>
-                  <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Contributors</div>
+                  <div className="text-xs font-bold text-gray-500 uppercase tracking-widest">Contributors</div>
                 </div>
                 <div className="text-center">
                   <div className="text-xl font-bold">12.8k</div>
-                  <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Strings Done</div>
+                  <div className="text-xs font-bold text-gray-500 uppercase tracking-widest">Strings Done</div>
                 </div>
               </div>
             </div>

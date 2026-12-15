@@ -169,9 +169,9 @@ export default function AccessPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-white/[0.03] text-left">
-                <th className="p-4 font-bold text-gray-400 uppercase text-[11px] tracking-widest">What you get</th>
+                <th className="p-4 font-bold text-gray-400 uppercase text-xs tracking-widest">What you get</th>
                 {TIERS.map((t) => (
-                  <th key={t.slug} className="p-4 font-bold text-gray-300 text-[11px] tracking-widest text-center">{t.priceLabel.replace(" USD", "")}</th>
+                  <th key={t.slug} className="p-4 font-bold text-gray-300 text-xs tracking-widest text-center">{t.priceLabel.replace(" USD", "")}</th>
                 ))}
               </tr>
             </thead>

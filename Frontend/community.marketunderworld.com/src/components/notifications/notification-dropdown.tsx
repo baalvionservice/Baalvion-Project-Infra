@@ -36,13 +36,13 @@ export const NotificationDropdown = ({ onClose }: { onClose: () => void }) => {
           <Bell className="w-5 h-5 text-gray-400" />
           <h3 className="font-bold text-white">Notifications</h3>
           {unreadCount > 0 && (
-            <span className="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{unreadCount} unread</span>
+            <span className="bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">{unreadCount} unread</span>
           )}
         </div>
         <div className="flex items-center gap-3">
           <button 
             onClick={markAllAsRead}
-            className="text-[10px] font-bold text-gray-500 uppercase tracking-widest hover:text-white transition-colors"
+            className="text-xs font-bold text-gray-500 uppercase tracking-widest hover:text-white transition-colors"
           >
             Mark all read
           </button>
@@ -73,7 +73,7 @@ export const NotificationDropdown = ({ onClose }: { onClose: () => void }) => {
               <div className="flex-1 space-y-1 min-w-0">
                 <div className="flex justify-between items-start gap-2">
                   <h4 className={cn("text-sm font-bold truncate", n.read ? "text-gray-400" : "text-white")}>{n.title}</h4>
-                  <span className="text-[9px] font-bold text-gray-600 uppercase shrink-0 mt-1">
+                  <span className="text-xs font-bold text-gray-600 uppercase shrink-0 mt-1">
                     {formatDistanceToNow(n.timestamp, { addSuffix: true }).replace('about ', '')}
                   </span>
                 </div>
@@ -95,7 +95,7 @@ export const NotificationDropdown = ({ onClose }: { onClose: () => void }) => {
       <Link 
         href="/notifications" 
         onClick={onClose}
-        className="block p-4 text-center text-[10px] font-bold text-blue-400 uppercase tracking-[0.2em] bg-white/[0.02] border-t border-white/5 hover:bg-white/5 transition-all"
+        className="block p-4 text-center text-xs font-bold text-blue-400 uppercase tracking-[0.2em] bg-white/[0.02] border-t border-white/5 hover:bg-white/5 transition-all"
       >
         View All Notifications ↗
       </Link>

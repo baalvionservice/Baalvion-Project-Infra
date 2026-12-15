@@ -50,9 +50,9 @@ const inputCls = "w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="block space-y-1.5">
-      <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">{label}</span>
+      <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">{label}</span>
       {children}
-      {hint && <span className="block text-[11px] text-gray-600">{hint}</span>}
+      {hint && <span className="block text-xs text-gray-600">{hint}</span>}
     </label>
   );
 }
@@ -215,7 +215,7 @@ export default function EditListingPage() {
           <div className="min-w-0">
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-2 break-words">{form.name || "Untitled listing"}</h1>
             <p className="text-gray-500 font-medium">{copy.next}</p>
-            {member && <p className="text-[11px] text-gray-600 mt-1">Your listing · <span className="font-mono">{member.memberNumber}</span></p>}
+            {member && <p className="text-xs text-gray-600 mt-1">Your listing · <span className="font-mono">{member.memberNumber}</span></p>}
             {product.status === "rejected" && typeof product.customFields?.moderationRejectionReason === "string" && (
               <p className="text-sm text-red-400 mt-2 max-w-xl">Reason: {product.customFields.moderationRejectionReason}</p>
             )}
@@ -236,7 +236,7 @@ export default function EditListingPage() {
         {categorySlug && product.slug && (
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 flex flex-wrap items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">{product.status === "published" ? "Your public link" : "Your public link (works once it is live)"}</p>
+              <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">{product.status === "published" ? "Your public link" : "Your public link (works once it is live)"}</p>
               <p className="font-mono text-xs sm:text-sm text-cyan-300 break-all">{typeof window !== "undefined" ? window.location.origin : ""}/shop/{categorySlug}/{product.slug}</p>
             </div>
             <button type="button" onClick={() => navigator.clipboard?.writeText(`${window.location.origin}/shop/${categorySlug}/${product.slug}`).then(() => toast({ title: "Link copied" }))} className="h-10 px-4 rounded-lg border border-white/15 text-sm font-semibold flex items-center gap-2"><Copy className="w-4 h-4" /> Copy</button>
@@ -267,7 +267,7 @@ export default function EditListingPage() {
 
       {canSubmit && !readiness.ready && (
         <NexusCard className="p-5 border-white/10 bg-white/[0.02] space-y-2">
-          <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">Before you can submit</p>
+          <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Before you can submit</p>
           <ul className="space-y-1">
             {readiness.missing.map((m) => <li key={m} className="text-sm text-gray-300 flex items-center gap-2"><Circle className="w-3 h-3 text-gray-600" /> {m}</li>)}
           </ul>

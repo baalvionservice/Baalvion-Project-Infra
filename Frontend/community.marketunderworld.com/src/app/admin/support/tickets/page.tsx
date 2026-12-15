@@ -63,9 +63,9 @@ export default function SupportTicketsPage() {
           {items.map((t) => (
             <button key={t.id} onClick={() => show(t.id)} className={`w-full text-left p-4 hover:bg-gray-50 ${open?.id === t.id ? "bg-fuchsia-50" : ""}`}>
               <div className="flex justify-between gap-2"><span className="font-medium line-clamp-1">{t.subject}</span>{t.priority === "high" && <span className="text-xs font-semibold text-red-600">HIGH</span>}</div>
-              {t.memberLevel && <span className="mt-1 inline-block rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-800">Member · {t.memberLevel}</span>}
+              {t.memberLevel && <span className="mt-1 inline-block rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-semibold uppercase text-amber-800">Member · {t.memberLevel}</span>}
               <div className="text-xs text-gray-500 mt-0.5">{t.user ?? "Member"} · {t.category} · {new Date(t.lastMessageAt).toLocaleString("en-IN")}</div>
-              <div className="flex items-center gap-2 mt-1"><span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase ${STATUS_STYLE[t.status]}`}>{t.status}</span>{t.assignedLabel && <span className="text-xs text-gray-400">→ {t.assignedLabel}</span>}</div>
+              <div className="flex items-center gap-2 mt-1"><span className={`px-2 py-0.5 rounded-md text-xs font-semibold uppercase ${STATUS_STYLE[t.status]}`}>{t.status}</span>{t.assignedLabel && <span className="text-xs text-gray-400">→ {t.assignedLabel}</span>}</div>
             </button>
           ))}
         </div>

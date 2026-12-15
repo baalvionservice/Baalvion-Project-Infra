@@ -69,9 +69,9 @@ export function ClothingPageClient({ products }: ClothingPageClientProps) {
           <aside className="lg:w-64 shrink-0 space-y-10">
             <div className="sticky top-32 space-y-10">
               <div>
-                <h3 className="text-[11px] font-bold uppercase tracking-widest text-gray-500 mb-6">💰 Price Range</h3>
+                <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-6">💰 Price Range</h3>
                 <div className="space-y-4">
-                  <div className="flex justify-between text-[10px] font-bold text-gray-400 uppercase">
+                  <div className="flex justify-between text-xs font-bold text-gray-400 uppercase">
                     <span>0 USD</span>
                     <span>500 USD</span>
                   </div>
@@ -93,8 +93,8 @@ export function ClothingPageClient({ products }: ClothingPageClientProps) {
               <h2 className="text-xl font-bold">Showing {filteredProducts.length} Products</h2>
               <div className="flex items-center gap-4">
                 <div className="flex p-1 bg-white/5 rounded-xl border border-white/5">
-                  <button onClick={() => setViewMode('grid')} className={`p-2 rounded-lg ${viewMode === 'grid' ? 'bg-white/10 text-white' : 'text-gray-500'}`}><Grid className="w-4 h-4" /></button>
-                  <button onClick={() => setViewMode('list')} className={`p-2 rounded-lg ${viewMode === 'list' ? 'bg-white/10 text-white' : 'text-gray-500'}`}><List className="w-4 h-4" /></button>
+                  <button onClick={() => setViewMode('grid')} className={`p-3 rounded-lg ${viewMode === 'grid' ? 'bg-white/10 text-white' : 'text-gray-500'}`}><Grid className="w-4 h-4" /></button>
+                  <button onClick={() => setViewMode('list')} className={`p-3 rounded-lg ${viewMode === 'list' ? 'bg-white/10 text-white' : 'text-gray-500'}`}><List className="w-4 h-4" /></button>
                 </div>
                 <NexusButton variant="outline" size="sm" className="h-10 border-white/5 text-gray-500">
                   <SlidersHorizontal className="w-4 h-4 mr-2" /> Sort: Featured
@@ -137,7 +137,7 @@ export function ClothingPageClient({ products }: ClothingPageClientProps) {
                         </div>
                         <div className="p-6 space-y-3">
                           <div>
-                            <div className="text-[10px] font-bold text-purple-400 uppercase tracking-widest mb-1">{product.categoryName}</div>
+                            <div className="text-xs font-bold text-purple-400 uppercase tracking-widest mb-1">{product.categoryName}</div>
                             <h4 className="font-bold text-white line-clamp-1 group-hover:text-purple-400 transition-colors">{product.name}</h4>
                           </div>
                           {product.ratingCount > 0 && (
@@ -149,7 +149,7 @@ export function ClothingPageClient({ products }: ClothingPageClientProps) {
                           <div className="pt-4 border-t border-white/5 flex items-end justify-between">
                             <div>
                               <div className="text-xl font-bold text-white">{product.price} {product.currencyCode}</div>
-                              <div className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">{product.inStock ? `${product.stock} in stock` : 'Out of stock'}</div>
+                              <div className="text-xs text-gray-500 font-bold uppercase tracking-widest">{product.inStock ? `${product.stock} in stock` : 'Out of stock'}</div>
                             </div>
                             <Link href={`/marketplace/clothing/product/${product.slug}`}>
                               <button className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center hover:bg-purple-600 transition-all">

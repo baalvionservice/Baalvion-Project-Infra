@@ -42,7 +42,7 @@ export const MarketplacePreview = () => {
                   
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="text-2xl font-bold">{cat.title}</h3>
-                    <span className="text-[10px] font-bold text-blue-500 bg-blue-500/10 px-2 py-0.5 rounded-full">{cat.count}</span>
+                    <span className="text-xs font-bold text-blue-500 bg-blue-500/10 px-2 py-0.5 rounded-full">{cat.count}</span>
                   </div>
                   
                   <p className="text-gray-500 font-medium mb-10 leading-relaxed">

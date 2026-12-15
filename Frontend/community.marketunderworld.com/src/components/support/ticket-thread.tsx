@@ -42,7 +42,7 @@ export function TicketThread({ ticket, onSend, tone = "dark", disabled }: {
         {messages.map((m) => (
           <div key={m.id} className={`flex ${m.fromStaff ? "justify-end" : "justify-start"}`}>
             <div className={`max-w-[80%] rounded-xl px-3 py-2 text-sm whitespace-pre-wrap break-words ${m.fromStaff ? (light ? "bg-fuchsia-600 text-white" : "bg-cyan-500/20 border border-cyan-500/30 text-white") : (light ? "bg-gray-100" : "bg-white/5 border border-white/10 text-gray-100")}`}>
-              <div className={`text-[10px] mb-0.5 ${light && !m.fromStaff ? "text-gray-500" : "opacity-60"}`}>{m.sender ?? "Member"} · {new Date(m.createdAt).toLocaleString("en-IN")}</div>
+              <div className={`text-xs mb-0.5 ${light && !m.fromStaff ? "text-gray-500" : "opacity-60"}`}>{m.sender ?? "Member"} · {new Date(m.createdAt).toLocaleString("en-IN")}</div>
               {m.body}
             </div>
           </div>

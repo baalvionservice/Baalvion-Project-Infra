@@ -20,7 +20,7 @@ export const AdminNavbar = () => {
             exit={{ height: 0, opacity: 0 }}
             className="bg-gradient-to-r from-red-600 via-rose-600 to-amber-600 flex items-center justify-between px-8"
           >
-            <div className="flex items-center gap-3 text-white text-[11px] font-bold uppercase tracking-widest">
+            <div className="flex items-center gap-3 text-white text-xs font-bold uppercase tracking-widest">
               <ShieldAlert className="w-4 h-4" />
               SECURE OPERATIONAL ACCESS — All activity is audited by the central protocol.
             </div>
@@ -53,7 +53,7 @@ export const AdminNavbar = () => {
           <div className="flex items-center gap-2 sm:gap-4">
             <div className="text-right hidden sm:block">
               <div className="text-sm font-bold text-white leading-none mb-1 max-w-[12rem] truncate">{user?.email ?? "Signed in"}</div>
-              <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Signed in</div>
+              <div className="text-xs font-bold text-gray-500 uppercase tracking-widest">Signed in</div>
             </div>
             <button onClick={async () => { await logout(); window.location.href = "/" }} title="Sign out" aria-label="Sign out" className="p-2.5 rounded-xl bg-white/5 text-gray-500 hover:text-white hover:bg-red-500/10 transition-all">
               <LogOut className="w-5 h-5" />

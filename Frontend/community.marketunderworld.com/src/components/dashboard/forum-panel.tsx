@@ -40,7 +40,7 @@ export function ForumPanel() {
                   <li key={b.slug}>
                     <Link href={`/forum/${b.slug}`} className="flex items-center justify-between gap-3 text-sm text-gray-200 hover:text-white rounded px-2 py-1.5 hover:bg-white/5">
                       <span className="truncate">{b.name}</span>
-                      <span className="text-[11px] text-gray-500 shrink-0">{b.topicCount} thread{b.topicCount === 1 ? "" : "s"}</span>
+                      <span className="text-xs text-gray-500 shrink-0">{b.topicCount} thread{b.topicCount === 1 ? "" : "s"}</span>
                     </Link>
                   </li>
                 ))}

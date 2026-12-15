@@ -112,7 +112,7 @@ export function PaymentModal({ plan, open, onOpenChange }: { plan: AccessTierPla
         <AnimatePresence mode="wait">
           {stage === "select-asset" && (
             <motion.div key="select" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-3 pt-2">
-              <p className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">Payment Method</p>
+              <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">Payment Method</p>
               {ASSET_OPTIONS.map((opt) => (
                 <button
                   key={opt.asset}
@@ -145,19 +145,19 @@ export function PaymentModal({ plan, open, onOpenChange }: { plan: AccessTierPla
 
               <div className="grid grid-cols-2 gap-4 text-xs">
                 <div className="space-y-1">
-                  <p className="text-gray-600 uppercase tracking-widest text-[10px]">Amount</p>
+                  <p className="text-gray-600 uppercase tracking-widest text-xs">Amount</p>
                   <p className="font-bold text-white">{checkout.amountDisplay}</p>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-gray-600 uppercase tracking-widest text-[10px]">Network</p>
+                  <p className="text-gray-600 uppercase tracking-widest text-xs">Network</p>
                   <p className="font-bold text-white">{checkout.network}</p>
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <p className="text-gray-600 uppercase tracking-widest text-[10px]">Address</p>
+                <p className="text-gray-600 uppercase tracking-widest text-xs">Address</p>
                 <div className="flex items-center gap-2 bg-black/50 border border-emerald-500/20 rounded-lg p-3">
-                  <code className="text-[11px] text-emerald-300 break-all flex-1">{checkout.address}</code>
+                  <code className="text-xs text-emerald-300 break-all flex-1">{checkout.address}</code>
                   <button onClick={copyAddress} className="shrink-0 text-gray-500 hover:text-emerald-400 transition-colors">
                     {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
                   </button>
@@ -167,7 +167,7 @@ export function PaymentModal({ plan, open, onOpenChange }: { plan: AccessTierPla
               <div className="border-t border-white/5 pt-4 space-y-2">
                 <div className="flex items-center gap-2 text-emerald-400">
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <p className="text-[11px] uppercase tracking-widest">Waiting for blockchain confirmation…</p>
+                  <p className="text-xs uppercase tracking-widest">Waiting for blockchain confirmation…</p>
                 </div>
                 <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
                   <motion.div
@@ -177,7 +177,7 @@ export function PaymentModal({ plan, open, onOpenChange }: { plan: AccessTierPla
                     style={{ width: "40%" }}
                   />
                 </div>
-                <p className="text-[10px] text-gray-600">This updates automatically — no need to refresh.</p>
+                <p className="text-xs text-gray-600">This updates automatically — no need to refresh.</p>
               </div>
             </motion.div>
           )}
@@ -200,7 +200,7 @@ export function PaymentModal({ plan, open, onOpenChange }: { plan: AccessTierPla
           )}
         </AnimatePresence>
 
-        <div className="flex items-center gap-2 pt-2 text-[10px] text-gray-600">
+        <div className="flex items-center gap-2 pt-2 text-xs text-gray-600">
           <ShieldCheck className="w-3.5 h-3.5" />
           Non-custodial — this deposit goes directly to our wallet, never held by a third party.
         </div>

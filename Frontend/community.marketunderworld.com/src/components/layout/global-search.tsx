@@ -102,7 +102,7 @@ export const GlobalSearch = () => {
                 className="w-full h-20 bg-[#111318] border border-white/10 rounded-[2rem] pl-16 pr-24 text-xl text-white outline-none focus:border-[#39FF14]/50 transition-all shadow-2xl"
               />
               <div className="absolute right-6 top-1/2 -translate-y-1/2 flex items-center gap-2">
-                <div className="px-2 py-1 bg-white/5 rounded border border-white/10 text-[10px] font-bold text-[#5A5A7A]">ESC</div>
+                <div className="px-2 py-1 bg-white/5 rounded border border-white/10 text-xs font-bold text-[#5A5A7A]">ESC</div>
               </div>
             </div>
 
@@ -114,7 +114,7 @@ export const GlobalSearch = () => {
                   exit={{ opacity: 0, y: -10 }}
                   className="mt-4 p-4 bg-[#111318] border border-white/10 rounded-[2rem] shadow-3xl overflow-hidden"
                 >
-                  <div className="text-[10px] font-bold text-[#5A5A7A] uppercase tracking-widest px-4 mb-4 flex items-center gap-2">
+                  <div className="text-xs font-bold text-[#5A5A7A] uppercase tracking-widest px-4 mb-4 flex items-center gap-2">
                     Product Results ({results.length})
                     {searching && <Loader2 className="w-3 h-3 animate-spin" />}
                   </div>
@@ -131,7 +131,7 @@ export const GlobalSearch = () => {
                           </div>
                           <div>
                             <div className="text-sm font-bold text-white">{res.name}</div>
-                            <div className="text-[10px] font-bold text-[#5A5A7A] uppercase">{res.sub} • {res.type}</div>
+                            <div className="text-xs font-bold text-[#5A5A7A] uppercase">{res.sub} • {res.type}</div>
                           </div>
                         </div>
                         <ArrowRight className="w-4 h-4 text-[#5A5A7A] opacity-0 group-hover:opacity-100 transition-all" />
@@ -156,7 +156,7 @@ export const GlobalSearch = () => {
                   <button 
                     key={item.label} 
                     onClick={() => handleResultClick(item.href)}
-                    className="p-6 bg-white/5 border border-white/10 rounded-[2rem] text-[10px] font-bold text-[#5A5A7A] uppercase tracking-widest hover:border-[#39FF14]/50 hover:text-white transition-all flex flex-col items-center gap-3"
+                    className="p-6 bg-white/5 border border-white/10 rounded-[2rem] text-xs font-bold text-[#5A5A7A] uppercase tracking-widest hover:border-[#39FF14]/50 hover:text-white transition-all flex flex-col items-center gap-3"
                   >
                     <item.icon className="w-5 h-5" />
                     {item.label}

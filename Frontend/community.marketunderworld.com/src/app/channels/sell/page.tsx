@@ -11,7 +11,7 @@ import { BulkUpload } from "@/components/channels/bulk-upload";
 const input = "mt-1.5 w-full h-11 rounded-lg border border-white/15 bg-black/60 px-3 text-white placeholder:text-gray-600 outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500";
 const area = `${input} h-auto py-2.5`;
 const label = "block text-sm font-medium text-gray-200";
-const hint = "mt-1 block text-xs font-normal text-gray-500";
+const hint = "mt-1 block text-xs font-normal text-gray-500 [overflow-wrap:anywhere]";
 const card = "rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-7";
 const heading = "text-lg font-bold text-white";
 const primary = "inline-flex items-center justify-center rounded-lg bg-red-600 hover:bg-red-700 px-5 py-2.5 font-semibold text-white disabled:opacity-60";
@@ -77,7 +77,7 @@ function EditForm({ listing, busy, onSave, onCancel }: { listing: Listing; busy:
     <form onSubmit={submit} className="mt-4 space-y-4 border-t border-white/10 pt-4">
       {!live && (
         <>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Inputs fields={CHANNEL_FIELDS.slice(1)} values={listing} />
             <label className={label}>Category
               <select name="category" required defaultValue={listing.category} className={input}>
@@ -360,7 +360,7 @@ export default function SellPage() {
         {approved && (
           <form onSubmit={addListing} className={`${card} space-y-6`}>
             <h2 className={heading}>{listings.length ? "Add another channel" : "Add a channel"}</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Inputs fields={CHANNEL_FIELDS} />
               <label className={label}>Category
                 <select name="category" required defaultValue="" className={input}>
@@ -376,7 +376,7 @@ export default function SellPage() {
               </div>
               <label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" name="monetised" className="h-4 w-4 accent-red-600" /> This account is monetised</label>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className={label}>Your price<input name="price" type="number" min={0} required placeholder="0" className={input} /></label>
               <label className={label}>Currency
                 <select name="currency" defaultValue="INR" className={input}>
@@ -415,7 +415,7 @@ export default function SellPage() {
           <details className={card} open={!approved} key={seller?.status ?? "new"}>
           <summary className={`${heading} cursor-pointer`}>{seller ? "Edit store details" : "Set up your store"}</summary>
           <form onSubmit={saveProfile} className="mt-4 space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className={label}>Creator name<input name="displayName" required maxLength={80} defaultValue={seller?.displayName} placeholder="Name buyers will see" className={input} /></label>
               <label className={label}>Store link name
                 <input name="handle" required minLength={3} maxLength={30} defaultValue={seller?.handle} placeholder="yourname" className={input} />
