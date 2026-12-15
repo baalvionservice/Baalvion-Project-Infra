@@ -87,6 +87,8 @@ const startResearchJobs = () => {
     setInterval(() => require('../controller/mediaResearchPassController').recheck().catch((err) => console.error('[BaalvionMedia] pass job:', err.message)), HOUR / 6).unref();
     // Weekly summaries go only to people who switched them on, and only when RESEARCH_WEEKLY_EMAIL=on.
     if (require('./researchWeekly').enabled()) setInterval(() => require('./researchWeekly').runDue().catch((err) => console.error('[BaalvionMedia] weekly email:', err.message)), HOUR).unref();
+    // Every country's most-popular list, once an hour. Spends about 2,700 YouTube units a day, so it has its own switch.
+    require('./trendingSync').start();
     if (process.env.RESEARCH_AUTO !== 'true') return null;
     // Stored YouTube data is trimmed to what YouTube's policies allow. Only with RESEARCH_AUTO, since that is also what refreshes it.
     setTimeout(() => require('./researchRetention').runLogged(), 60_000).unref();

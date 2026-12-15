@@ -456,7 +456,7 @@ const trending = async (api, { region = 'US', category = '', now = Date.now() })
     return {
         q: category ? `trending:${category}` : 'trending', region, taken_at: new Date(now).toISOString(), results: rows.length,
         tags: tagUse(rows),
-        items: rows.slice(0, 25).map(({ tags, hashtags, ...rest }) => ({ ...rest, hashtags: hashtags.slice(0, 5) })),
+        items: rows.slice(0, 50).map(({ tags, hashtags, ...rest }) => ({ ...rest, hashtags: hashtags.slice(0, 5), views_per_hour: Math.round(rest.views / Math.max(1, (now - Date.parse(rest.published)) / 3_600_000)) })),
         note: 'YouTube’s own most-popular chart for this country, as it was when checked.',
     };
 };
