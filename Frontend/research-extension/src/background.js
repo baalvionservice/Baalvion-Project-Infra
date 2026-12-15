@@ -122,6 +122,12 @@ const handlers = {
     const got = await account('GET', '/api/ext/ai/usage');
     return got.ok ? { ok: true, data: { enabled: got.data.enabled, locked: got.data.locked, remaining: got.data.remaining } } : got;
   },
+  // Video ideas for a keyword, built from its real search result. A Pro feature: the server refuses it on plans without AI.
+  async ideas({ q, region, language }) {
+    if (!valid({ q, region, language })) return { ok: false, message: 'Type a keyword of at least two letters.' };
+    const got = await account('POST', '/api/ext/ai/ideas', { q, region, language, mode: 'any' });
+    return got.ok ? { ok: true, data: got.data } : { ...got, locked: got.code === 'PLAN_REQUIRED' };
+  },
   // Sends the title and keyword the person chose to improve, and nothing else. A Pro feature: the server refuses it on plans without AI.
   async titlecheck({ title, q, region, language }) {
     if (typeof title !== 'string' || title.trim().length < 5 || title.length > 100) return { ok: false, message: 'Type a title of at least 5 characters.' };

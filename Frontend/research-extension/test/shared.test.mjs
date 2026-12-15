@@ -183,3 +183,27 @@ test('a channel pattern reads in plain sentences with its own country time and t
   assert.equal(lines[3], 'A number in the title: 2.5× the middle views of its other videos (10 videos).');
   assert.deepEqual(S.patternLines({ enough: false, note: 'too few' }, 'IN', 'UTC', AT), ['too few']);
 });
+
+const exp = (phrase, videos, wins, med, opening = 'open') => ({ phrase, videos, small_wins: wins, median_views: med, opening });
+
+test('gaps are the open phrases with at least three videos, most small-channel wins first, five at most', () => {
+  const d = { expansion: { items: [exp('a b', 3, 1, 100), exp('c d', 4, 3, 50), exp('e f', 2, 2, 999), exp('g h', 5, 3, 900, 'crowded'), ...Array.from({ length: 6 }, (_, i) => exp(`x${i} y`, 3, 1, 10 + i))] } };
+  const g = S.gapPhrases(d);
+  assert.equal(g.length, 5);
+  assert.equal(g[0].phrase, 'c d');
+  assert.ok(!g.some((x) => x.phrase === 'e f' || x.phrase === 'g h'));
+  assert.deepEqual(S.gapPhrases({}), []);
+});
+
+test('the speed window reads in plain sentences from the counts, and never from nothing', () => {
+  const pulling = [{ id: 'aaaaaaaaaaa', title: 'hot video', channel: 'c', views: 4000, published: '2026-12-13T09:00:00Z', country: null }];
+  const open = S.windowView({ window: { state: 'open', uploads_7d: 3, pulling, note: 'n' } }, 'UTC', AT);
+  assert.equal(open.headline, 'Speed window: open');
+  assert.match(open.lines[0], /at least 3×.*only 3 new videos went out in the last 7 days/);
+  assert.match(open.lines[1], /one of about 4 new ones/);
+  assert.equal(open.videos.length, 1);
+  assert.equal(S.windowView({ window: { state: 'crowded', uploads_7d: 9, pulling } }, 'UTC', AT).headline, 'Strong pull, crowded week');
+  assert.match(S.windowView({ window: { state: 'quiet', uploads_7d: 1, pulling: [] } }, 'UTC', AT).lines[0], /No video from the last 7 days is pulling/);
+  assert.equal(S.windowView({ window: { state: 'not_enough', note: 'Too few' } }, 'UTC', AT).lines[0], 'Too few');
+  assert.equal(S.windowView({}, 'UTC', AT), null);
+});

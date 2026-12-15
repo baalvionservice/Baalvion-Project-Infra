@@ -208,6 +208,7 @@ exports.ideas = handler(async (req, res) => {
         narrower_phrases_with_room: open,
         related_keywords: (r.related || []).slice(0, 8).map((x) => x.phrase), shared_tags: (r.tags || []).slice(0, 10).map((t) => t.tag),
         typical_minutes: r.typical_minutes, shorts_share_percent: r.shorts_share,
+        ...(r.window && r.window.state !== 'not_enough' ? { speed_window: { state: r.window.state, new_videos_in_last_7_days: r.window.uploads_7d, recent_videos_pulling_views: (r.window.pulling || []).map((p) => ({ title: p.title, views: p.views, channel_subscribers: p.subs })) } } : {}),
     };
     const out = await run(req, 'ideas', {
         maxTokens: 7000,

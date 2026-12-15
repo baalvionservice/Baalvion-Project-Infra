@@ -81,7 +81,7 @@
     const host = el('div', { id: 'baalvion-research-root' });
     const root = host.attachShadow({ mode: 'open' });
     root.append(el('style', { textContent: CSS }));
-    const state = { open: false, region: 'US', q: '', status: 'idle', data: null, message: '', acct: { status: 'idle', me: null, ideas: null, notice: '', entering: false, busy: false, error: '' }, patterns: {}, mode: 'check', niche: { status: 'idle', region: '', data: null, message: '' }, tracked: [], channel: { status: 'idle', data: null }, ai: { status: 'idle', usage: null, result: null, message: '' }, saved: { status: 'idle', message: '' } };
+    const state = { open: false, region: 'US', q: '', status: 'idle', data: null, message: '', acct: { status: 'idle', me: null, ideas: null, notice: '', entering: false, busy: false, error: '' }, ideas: { status: 'idle', key: '', result: null, message: '' }, patterns: {}, mode: 'check', niche: { status: 'idle', region: '', data: null, message: '' }, tracked: [], channel: { status: 'idle', data: null }, ai: { status: 'idle', usage: null, result: null, message: '' }, saved: { status: 'idle', message: '' } };
 
     const stored = chrome.storage && chrome.storage.sync ? chrome.storage.sync.get('region') : Promise.resolve({});
     Promise.resolve(stored).then((v) => { if (v && S.COUNTRIES.some((c) => c[0] === v.region)) { state.region = v.region; render(); } }).catch(() => {});
@@ -103,7 +103,7 @@
       if (answer && answer.ok && answer.data) { state.acct.me = answer.data.me; state.acct.ideas = answer.data.suggestions; state.acct.notice = ''; }
       else { state.acct.me = null; state.acct.ideas = null; state.acct.notice = (answer && (answer.notice || (!answer.ok && answer.message))) || ''; }
       state.acct.status = 'ready'; render();
-      if (state.acct.me) { loadChannel(); loadTracked(); if (context === 'studio') loadAi(); }
+      if (state.acct.me) { loadChannel(); loadTracked(); loadAi(); }
     }
     async function loadTracked() {
       const answer = await chrome.runtime.sendMessage({ type: 'savedlist' }).catch(() => null);
@@ -163,7 +163,7 @@
       state.acct.busy = true; state.acct.error = ''; render();
       const answer = await chrome.runtime.sendMessage({ type: 'connect', code }).catch(() => null);
       state.acct.busy = false;
-      if (answer && answer.ok && answer.data) { state.acct.me = answer.data.me; state.acct.ideas = answer.data.suggestions; state.acct.entering = false; state.acct.notice = ''; loadChannel(); loadTracked(); if (context === 'studio') loadAi(); }
+      if (answer && answer.ok && answer.data) { state.acct.me = answer.data.me; state.acct.ideas = answer.data.suggestions; state.acct.entering = false; state.acct.notice = ''; loadChannel(); loadTracked(); loadAi(); }
       else state.acct.error = (answer && answer.message) || 'Could not connect. Please try again.';
       render();
     }
@@ -292,6 +292,53 @@
       if (!advice) return el('div', { className: 'muted', textContent: (d.times && d.times.note) || '' });
       return el('div', { className: 'verdict' }, el('b', { textContent: 'When to post' }), ...advice.lines.map((t) => el('p', { textContent: t })), el('p', { className: 'muted', textContent: advice.nudge }));
     }
+    async function getIdeas(d) {
+      const key = `${d.q}|${d.region}`;
+      state.ideas = { status: 'loading', key, result: null, message: '' }; render();
+      const answer = await chrome.runtime.sendMessage({ type: 'ideas', q: d.q, region: d.region, language: d.language }).catch(() => null);
+      state.ideas = answer && answer.ok ? { status: 'done', key, result: answer.data, message: '' } : { status: answer && answer.locked ? 'locked' : 'error', key, result: null, message: (answer && answer.message) || 'Something went wrong.' };
+      if (answer && answer.ok) loadAi();
+      render();
+    }
+    /** Is there a window, where are the gaps, and (Pro) what to make. Every line comes from this keyword's own result. */
+    function makeNextBlock(d) {
+      const tz = S.viewerZone();
+      const win = S.windowView(d, tz, Date.now());
+      const gaps = S.gapPhrases(d);
+      const parts = [];
+      if (win) {
+        parts.push(el('div', { className: 'verdict' }, el('b', { textContent: win.headline, style: win.state === 'open' ? 'color:#0b7a54' : win.state === 'crowded' ? 'color:#8f5200' : '' }),
+          ...win.lines.map((t) => el('p', { textContent: t })),
+          ...win.videos.map((v) => el('div', { className: 'win' }, el('a', { href: `https://www.youtube.com/watch?v=${v.id}`, target: '_blank', rel: 'noopener noreferrer', textContent: v.title }), el('div', { className: 'muted', textContent: v.line }))),
+          el('div', { className: 'muted', textContent: (d.window && d.window.note) || '' })));
+      }
+      if (gaps.length) {
+        parts.push(el('div', {}, el('h4', { textContent: 'Gaps: small channels win, few videos' }),
+          el('div', { className: 'chips' }, ...gaps.map((g) => { const c = el('button', { className: 'chip', type: 'button', textContent: g.phrase, title: `${g.videos} videos use it, ${g.small_wins} are small-channel wins, middle views ${S.short(g.median_views)}`, style: 'border:0;cursor:pointer' }); c.addEventListener('click', () => { state.q = g.phrase; check(); }); return c; })),
+          el('div', { className: 'muted', textContent: 'Phrases from these results where small channels already win. Not search volume.' })));
+      }
+      parts.push(ideasBlock2(d));
+      return el('div', { style: 'display:grid;gap:10px' }, ...parts.filter(Boolean));
+    }
+    function ideasBlock2(d) {
+      const upgrade = `${BAALVION_CONFIG.siteBase}/plan`;
+      const lock = (text) => el('div', { className: 'lockcard' }, el('p', {}, el('span', { textContent: '🔒 ' }), el('b', { textContent: 'AI video ideas for this are part of the Pro plans. ' }), text), el('a', { className: 'link', href: upgrade, target: '_blank', rel: 'noopener noreferrer', textContent: 'See the Pro plans ↗' }));
+      const u = state.ai.usage;
+      const mine = state.ideas.key === `${d.q}|${d.region}`;
+      if (!state.acct.me) return lock('Connect your account to see whether your plan includes it.');
+      if ((mine && state.ideas.status === 'locked') || (u && u.locked)) return lock('Your plan does not include AI yet.');
+      if (u && !u.enabled) return el('div', { className: 'muted', textContent: 'AI video ideas are not switched on yet.' });
+      if (!u) return null;
+      const go = el('button', { className: 'btn primary', type: 'button', textContent: mine && state.ideas.status === 'loading' ? 'Working…' : 'What should I make? (AI)', disabled: mine && state.ideas.status === 'loading' });
+      go.addEventListener('click', () => getIdeas(d));
+      const out = [go, el('div', { className: 'muted', textContent: `Pressing this sends the keyword and country to Baalvion. ${typeof u.remaining === 'number' ? `${u.remaining} AI credits left this month.` : ''}` })];
+      if (mine && state.ideas.status === 'error') out.push(el('div', { className: 'err', role: 'alert', textContent: state.ideas.message }));
+      if (mine && state.ideas.status === 'done' && state.ideas.result) {
+        for (const i of (state.ideas.result.ideas || []).slice(0, 3)) out.push(el('div', { className: 'win' }, el('b', { textContent: String(i.title).slice(0, 100), style: 'font-size:13px' }), el('div', { textContent: String(i.concept).slice(0, 300), style: 'font-size:13px' }), el('div', { className: 'muted', textContent: `${String(i.format).slice(0, 60)} · for ${String(i.audience).slice(0, 80)}` }), copyButton('Copy title', String(i.title).slice(0, 100))));
+        out.push(el('div', { className: 'muted', textContent: state.ideas.result.based_on || '' }));
+      }
+      return el('div', {}, el('h4', { textContent: 'What to make' }), ...out);
+    }
     /** Phrases from the result to check next. Pressing one fills the box and checks it. */
     function relatedBlock(d) {
       const list = S.relatedPhrases(d);
@@ -326,6 +373,7 @@
       return [
         el('div', { className: 'score' }, ring(d.score, color), el('div', {}, el('div', { className: 'pill', textContent: (S.plainVerdict(d) || {}).headline || label, style: `color:${{ enter: '#0b7a54', wait: '#8f5200', avoid: '#b02a22' }[(S.plainVerdict(d) || {}).verdict] || '#62627a'}` }), el('div', { className: 'muted', textContent: d.cached ? 'Saved result' : 'Checked just now', style: 'margin-top:4px' }))),
         verdictBlock(d),
+        makeNextBlock(d),
         el('div', { className: 'tiles' },
           ...[['Small-channel wins', String(d.small_wins)], ["Winners' middle views", S.short(S.winnerViews(d))], ['Typical length', d.typical_minutes ? `${d.typical_minutes} min` : '—'], ['Shorts in results', `${d.shorts_share}%`]]
             .map(([k, v]) => el('div', { className: 'tile' }, el('small', { textContent: k }), el('b', { textContent: v })))),
