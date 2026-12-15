@@ -18,7 +18,7 @@ async function queue(actor, brand, campaignId, videoId, { hooks, captions, shape
   const price = free ? 0 : config.creditsPerVersion;
   return tx(async (db) => {
     await db.q('SELECT 1 FROM ctmarket.brands WHERE id=$1 FOR UPDATE', [brand.id]); // one spend at a time
-    const source = found(await db.one('SELECT * FROM ctmarket.videos WHERE id=$1 AND campaign_id=$2', [videoId, campaignId]), 'Video');
+    const source = found(await db.one('SELECT * FROM ctmarket.videos WHERE id=$1 AND campaign_id=$2 AND removed_at IS NULL', [videoId, campaignId]), 'Video');
     const count = hooks.length * styles.length * shapes.length * offsets.length;
     if (count > MAX_AT_ONCE) fail(400, 'TOO_MANY', `Ask for at most ${MAX_AT_ONCE} versions at a time`);
     if (offsets.some((s) => s >= Number(source.duration_seconds) - 1)) fail(400, 'START', 'A starting point is past the end of the video');
@@ -66,11 +66,33 @@ async function renderNext() {
   return true;
 }
 
+const REMIND_AFTER_HOURS = HOLD_HOURS - 24;
+/** Tells a creator once, a day before a video they hold goes to someone else. The deadline in the text is what marks it as sent. */
+async function remindHolds() {
+  await q(
+    `WITH due AS (
+       SELECT DISTINCT v.assigned_to AS user_id,
+              c.title || ': post it before ' || to_char((v.assigned_at + make_interval(hours => $1)) AT TIME ZONE 'Asia/Kolkata', 'FMDD Mon, FMHH12:MI AM') || ' India time, or it goes to another creator.' AS body
+       FROM ctmarket.versions v JOIN ctmarket.campaigns c ON c.id=v.campaign_id
+       WHERE c.status='active' AND v.status='ready' AND v.assigned_to IS NOT NULL
+         AND v.assigned_at > now() - make_interval(hours => $1) AND v.assigned_at <= now() - make_interval(hours => $2)
+         AND NOT EXISTS (SELECT 1 FROM ctmarket.posts p WHERE p.version_id=v.id AND p.status<>'rejected'))
+     INSERT INTO ctmarket.notifications (user_id, title, body, email_state)
+     SELECT user_id, 'One day left to post your video', body, $3 FROM due
+     WHERE NOT EXISTS (SELECT 1 FROM ctmarket.notifications n WHERE n.user_id=due.user_id AND n.body=due.body)`,
+    [HOLD_HOURS, REMIND_AFTER_HOURS, config.email.on ? 'queued' : 'none']);
+}
+
 /** One render at a time, so video work never crowds out the rest of the service. */
 function startWorker() {
   let stopped = false;
+  let reminded = 0;
   const loop = async () => {
     if (stopped) return;
+    if (Date.now() - reminded > 60_000) {
+      reminded = Date.now();
+      await remindHolds().catch((err) => console.error(`video reminder failed: ${err.message}`));
+    }
     const busy = await renderNext().catch((err) => { console.error(err.message); return false; });
     setTimeout(loop, busy ? 100 : 2000).unref();
   };
@@ -93,7 +115,7 @@ async function claim(creatorId, campaignId) {
       [creatorId, HOLD_HOURS]);
     if (held.n >= HOLD_LIMIT) fail(409, 'HOLD_LIMIT', `Post the ${HOLD_LIMIT} videos you already have first`);
     const free = await db.one(
-      `SELECT v.id FROM ctmarket.versions v WHERE v.campaign_id=$1 AND v.status='ready' AND v.review='approved'
+      `SELECT v.id FROM ctmarket.versions v WHERE v.campaign_id=$1 AND v.status='ready' AND v.file IS NOT NULL AND v.review='approved'
          AND (v.assigned_to IS NULL OR v.assigned_at <= now() - make_interval(hours => $2)) AND ${unposted}
        ORDER BY v.id FOR UPDATE SKIP LOCKED LIMIT 1`, [campaignId, HOLD_HOURS]);
     if (!free) fail(409, 'NONE_LEFT', 'No videos are waiting right now');

@@ -9,6 +9,19 @@ const RULES = {
   tiktok: [/^(?:www\.|m\.|vm\.)?tiktok\.com$/],
 };
 
+/** One spelling for a profile link, so the same account cannot be claimed twice. Null when it is not a profile there. */
+function profileUrl(platform, link) {
+  let url;
+  // People often paste "instagram.com/name" without the https:// in front.
+  try { url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(link.trim()) ? link.trim() : `https://${link.trim()}`); } catch { return null; }
+  const host = url.hostname.toLowerCase();
+  if (!RULES[platform]?.some((r) => r.test(host)) || ['youtu.be', 'fb.watch', 'vm.tiktok.com'].includes(host)) return null;
+  const path = url.pathname.replace(/\/+$/, '');
+  if (!path) return null;
+  const id = path === '/profile.php' ? url.searchParams.get('id') : null;
+  return `https://www.${host.replace(/^(www|m|web)\./, '')}${path}${id ? `?id=${encodeURIComponent(id)}` : ''}`;
+}
+
 function postId(platform, link) {
   let url;
   try { url = new URL(link); } catch { return null; }
@@ -22,9 +35,9 @@ function postId(platform, link) {
     return /^[\w-]{6,}$/.test(v || '') ? v : null;
   }
   if (platform === 'instagram') return match(/^\/(?:[\w.]+\/)?(?:reel|reels|p|tv)\/([\w-]+)$/);
-  if (platform === 'tiktok') return match(/\/video\/(\d+)$/) || (host === 'vm.tiktok.com' ? match(/^\/(\w+)$/) : null);
-  if (host === 'fb.watch') return match(/^\/([\w-]+)$/);
+  if (platform === 'tiktok') return match(/\/video\/(\d+)$/);
+  if (host === 'fb.watch') return null;
   return url.searchParams.get('v') || match(/\/(?:videos|reel|reels)\/(?:[^/]+\/)?(\d+)$/);
 }
 
-module.exports = { postId, PLATFORMS: Object.keys(RULES) };
+module.exports = { postId, profileUrl, PLATFORMS: Object.keys(RULES) };

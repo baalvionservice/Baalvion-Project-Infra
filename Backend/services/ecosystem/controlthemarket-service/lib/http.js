@@ -64,11 +64,25 @@ const staff = (...allowed) => async (req, res, next) => {
   return next();
 };
 
+// Said the way a person filling in the form would understand it.
+const explain = (issue) => {
+  const field = String(issue.path[0] ?? 'value');
+  const money = /_(paise|minor)$/.test(field);
+  const label = field.replace(/_(paise|minor)$/, '').replace(/_/g, ' ').replace(/^./, (l) => l.toUpperCase());
+  const amount = (n) => (money ? (n / 100).toLocaleString('en-IN') : n);
+  if (/received undefined/.test(issue.message)) return `${label} is required`;
+  const small = issue.code === 'too_small';
+  if (!small && issue.code !== 'too_big') return `${label}: ${issue.message}`;
+  const n = small ? issue.minimum : issue.maximum;
+  if (issue.origin === 'string') return small && n === 1 ? `${label} is required` : `${label} must be ${small ? 'at least' : 'at most'} ${n} characters`;
+  if (issue.origin === 'array') return `${label}: choose ${small ? 'at least' : 'at most'} ${n}`;
+  return `${label} must be ${small ? 'at least' : 'at most'} ${amount(n)}`;
+};
+
 const body = (schema, req) => {
   const result = z.object(schema).safeParse(req.body ?? {});
   if (!result.success) {
-    const issue = result.error.issues[0];
-    fail(400, 'INVALID', `${issue.path.join('.')}: ${issue.message}`);
+    fail(400, 'INVALID', explain(result.error.issues[0]));
   }
   return result.data;
 };

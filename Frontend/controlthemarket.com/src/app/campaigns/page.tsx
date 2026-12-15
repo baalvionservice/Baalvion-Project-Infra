@@ -20,7 +20,7 @@ export default async function Campaigns() {
           <article className="card" key={c.slug}>
             <h2 style={{ marginTop: 0, fontSize: '1.15rem' }}><Link href={`/campaigns/${c.slug}`}>{c.brand}: {c.title}</Link></h2>
             <div className="figure">{count(c.views)} views</div>
-            <p className="muted small">{c.videos} videos · {c.creators} creators · {day(c.starts_at)} to {day(c.ends_at)}</p>
+            <p className="muted small">{c.videos} {c.videos === 1 ? 'video' : 'videos'} · {c.creators} {c.creators === 1 ? 'creator' : 'creators'} · {day(c.starts_at)} to {day(c.ends_at)}</p>
           </article>
         ))}
       </div>

@@ -3,10 +3,12 @@ const crypto = require('crypto');
 const config = require('../config');
 const { q, one, tx, fail, found, db, audit, encrypt } = require('../lib/core');
 const { router, signedIn, body, id, limit, text, webUrl, z } = require('../lib/http');
-const { postId, PLATFORMS } = require('../lib/platforms');
+const { postId, profileUrl, PLATFORMS } = require('../lib/platforms');
 const { accrualCap, rewardFor } = require('../lib/money');
-const { PAYABLE } = require('../services/rewards');
+const { PAYABLE, GRACE_HOURS } = require('../services/rewards');
 const flags = require('../services/flags');
+
+const DAY = 86_400_000;
 
 const r = router();
 r.use(signedIn);
@@ -51,14 +53,24 @@ r.get('/accounts', async (req, res) => {
 // the creator puts a code in their public bio and staff look for it.
 r.post('/accounts', limit(60, 20), async (req, res) => {
   await activeMe(req);
-  const input = body({ platform: z.enum(PLATFORMS), url: webUrl }, req);
-  if (await one("SELECT 1 FROM ctmarket.social_accounts WHERE lower(url)=lower($1) AND status<>'rejected'", [input.url])) {
+  const input = body({ platform: z.enum(PLATFORMS), url: z.string().trim().min(3).max(500) }, req);
+  const url = profileUrl(input.platform, input.url) || fail(400, 'LINK', 'Paste the link to your profile on the platform you chose');
+  if (await one("SELECT 1 FROM ctmarket.social_accounts WHERE lower(url)=lower($1) AND status<>'rejected'", [url])) {
     fail(409, 'ACCOUNT_TAKEN', 'That account is already registered');
   }
   const code = `BR-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
   res.status(201).json(await one(
     'INSERT INTO ctmarket.social_accounts (creator_id, platform, url, check_code) VALUES ($1,$2,$3,$4) RETURNING id, platform, url, check_code, status',
-    [req.auth.userId, input.platform, input.url, code]));
+    [req.auth.userId, input.platform, url, code]));
+});
+
+// Added by mistake, or no longer theirs. Posts already sent keep their own records.
+r.delete('/accounts/:id', limit(60, 30), async (req, res) => {
+  await activeMe(req);
+  const row = found(await one('DELETE FROM ctmarket.social_accounts WHERE id=$1 AND creator_id=$2 RETURNING id, platform', [id(req.params.id), req.auth.userId]), 'Account');
+  // The link is left out: the log is kept after personal data is deleted.
+  await audit(db, req.auth.userId, 'account.removed', `account:${row.id}`, { platform: row.platform });
+  res.json({ removed: true });
 });
 
 r.put('/payout-details', limit(60, 10), async (req, res) => {
@@ -122,7 +134,9 @@ r.post('/campaigns/:id/posts', limit(60, 60), async (req, res) => {
     [campaignId, req.auth.userId]), 'Campaign you were accepted into');
   if (campaign.status !== 'active') fail(409, 'CAMPAIGN_STATE', `This campaign is ${campaign.status}`);
   if (!campaign.platforms.includes(input.platform)) fail(400, 'PLATFORM', 'The campaign does not run on that platform');
-  if (input.published_at < campaign.starts_at || input.published_at > campaign.ends_at || input.published_at > new Date()) {
+  // Only the day is asked for, so a video posted on the first day counts, whatever the hour or time zone.
+  const at = input.published_at.getTime();
+  if (at + DAY <= campaign.starts_at.getTime() || at > campaign.ends_at.getTime() || at > Date.now() + 14 * 3_600_000) {
     fail(400, 'WINDOW', 'The post must be published inside the campaign dates');
   }
   if (!await one("SELECT 1 FROM ctmarket.social_accounts WHERE creator_id=$1 AND platform=$2 AND status='verified'", [req.auth.userId, input.platform])) {
@@ -145,6 +159,11 @@ r.post('/posts/:id/views', limit(60, 60), async (req, res) => {
   const input = body({ views: z.number().int().min(0).max(5_000_000_000), evidence_url: webUrl }, req);
   const post = found(await one('SELECT * FROM ctmarket.posts WHERE id=$1 AND creator_id=$2', [id(req.params.id), req.auth.userId]), 'Post');
   if (post.status === 'rejected') fail(409, 'POST_REJECTED', 'This post was not accepted');
+  // A count nobody can confirm any more would sit in the queue and stop the campaign from being closed.
+  const open = await one(
+    "SELECT 1 FROM ctmarket.campaigns WHERE id=$1 AND status IN ('active','paused','capped','completed') AND now() <= ends_at + make_interval(hours => $2)",
+    [post.campaign_id, GRACE_HOURS]);
+  if (!open) fail(409, 'CAMPAIGN_STATE', 'This campaign is closed to new view counts');
   await tx(async (t) => {
     await t.q('SELECT 1 FROM ctmarket.posts WHERE id=$1 FOR UPDATE', [post.id]);
     // One report waits at a time: a newer one replaces it.
@@ -185,7 +204,8 @@ r.get('/earnings', async (req, res) => {
 });
 
 r.post('/disputes', limit(60, 10), async (req, res) => {
-  await activeMe(req);
+  // Open to a suspended creator too: it is how they question a decision.
+  await me(req);
   const input = body({ post_id: z.number().int().positive(), message: text(2000, 10) }, req);
   found(await one('SELECT 1 FROM ctmarket.posts WHERE id=$1 AND creator_id=$2', [input.post_id, req.auth.userId]), 'Post');
   res.status(201).json(await one('INSERT INTO ctmarket.disputes (creator_id, post_id, message) VALUES ($1,$2,$3) RETURNING id, status',

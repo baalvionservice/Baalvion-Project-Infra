@@ -63,11 +63,13 @@ export const Forgot = () => (
 
 const linkToken = () => new URLSearchParams(window.location.search).get('token') || '';
 
+const SignInLink = () => <p><Link href="/login">Go to sign in</Link></p>;
+
 export const Reset = () => (
-  <Form fields={[{ name: 'password', label: 'New password', type: 'password', required: true, autoComplete: 'new-password' }]} submit="Set password"
-    done="Password changed. You can sign in now." onSubmit={(v) => auth('reset-password', { token: linkToken(), password: v.password, newPassword: v.password })} />
+  <><Form fields={[{ name: 'password', label: 'New password', type: 'password', required: true, autoComplete: 'new-password' }]} submit="Set password"
+    done="Password changed. You can sign in now." onSubmit={(v) => auth('reset-password', { token: linkToken(), password: v.password, newPassword: v.password })} /><SignInLink /></>
 );
 
 export const Verify = () => (
-  <Form fields={[]} submit="Verify my email" done="Email verified. You can sign in now." onSubmit={() => auth('verify-email', { token: linkToken() })} />
+  <><Form fields={[]} submit="Verify my email" done="Email verified. You can sign in now." onSubmit={() => auth('verify-email', { token: linkToken() })} /><SignInLink /></>
 );

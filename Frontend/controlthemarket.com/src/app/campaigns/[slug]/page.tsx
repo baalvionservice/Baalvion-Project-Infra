@@ -9,7 +9,7 @@ const load = async (params: Props['params']) => publicData<CaseStudy>(`/campaign
 
 export async function generateMetadata({ params }: Props) {
   const c = await load(params);
-  return c ? meta(`${c.brand}: ${c.title}`, `${count(c.views)} checked views from ${c.videos} videos by ${c.creators} creators.`, `/campaigns/${c.slug}`) : {};
+  return c ? meta(`${c.brand}: ${c.title}`, `${count(c.views)} checked views from ${c.videos} ${c.videos === 1 ? 'video' : 'videos'} by ${c.creators} ${c.creators === 1 ? 'creator' : 'creators'}.`, `/campaigns/${c.slug}`) : {};
 }
 
 export default async function Case({ params }: Props) {
