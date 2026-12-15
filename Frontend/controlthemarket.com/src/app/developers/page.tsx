@@ -36,7 +36,7 @@ curl -X POST "${BASE}/campaigns/12/videos?name=launch.mp4&rights=1" \\
 # Make versions: 2 opening lines x 3 shapes = 6 versions
 curl -X POST ${BASE}/campaigns/12/videos/34/versions \\
   -H "Authorization: Bearer $CTM_API_KEY" \\
-  -H "Idempotency-Key: 7c1f2d84-order-1001" \\
+  -H "Idempotency-Key: order-1001-attempt-1" \\
   -H "Content-Type: application/json" \\
   -d '{"hooks":["Watch this first","Our best seller"],"shapes":["9:16","1:1","16:9"]}'`;
 

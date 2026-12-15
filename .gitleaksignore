@@ -93,3 +93,7 @@ b6f9b5f95d9ec54848e6174860fe29b8b5b79e1c:Frontend/controlthemarket-main/LIVE_SER
 # Support desk integration test: SUPPORT_INBOUND_SECRET is a literal, self-describing
 # fixture ("test-inbound-secret-...") set only inside the test process. Read and verified.
 4bc5141b1b42c29a8c0a8361c72340143a230906:Backend/services/platform/admin-service/test/supportDesk.integration.test.js:generic-api-key:23
+
+# Developer guide: the example "Idempotency-Key" header in a curl sample is a made-up label, not a secret.
+# The sample was reworded in the next commit. Read and verified.
+3a9b409b2bb089d417e5215ef7fc5e1597b98e5f:Frontend/controlthemarket.com/src/app/developers/page.tsx:generic-api-key:39
