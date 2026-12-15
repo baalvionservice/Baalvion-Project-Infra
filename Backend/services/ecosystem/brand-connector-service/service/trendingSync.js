@@ -47,7 +47,11 @@ const run = async ({ now = Date.now(), fetcher } = {}) => {
 
 const start = () => {
     if (process.env.RESEARCH_TRENDING_SYNC !== 'on') return;
-    const go = () => run().then((r) => console.log('[BaalvionMedia] trending sync:', JSON.stringify(r))).catch((err) => console.error('[BaalvionMedia] trending sync:', err.message));
+    const go = () => run().then(async (r) => {
+        console.log('[BaalvionMedia] trending sync:', JSON.stringify(r));
+        // Once a day, work out the week's fastest-growing videos from the lists just saved.
+        try { const w = await require('./trendingWeekly').maybeBuild(); if (!w.skipped) console.log('[BaalvionMedia] weekly fastest:', JSON.stringify(w)); } catch (err) { console.error('[BaalvionMedia] weekly fastest:', err.message); }
+    }).catch((err) => console.error('[BaalvionMedia] trending sync:', err.message));
     setTimeout(go, 120_000).unref();
     setInterval(go, HOUR).unref();
 };

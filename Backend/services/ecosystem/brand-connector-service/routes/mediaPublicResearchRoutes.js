@@ -19,6 +19,7 @@ const limited = (max, message) => rateLimit({
 router.get('/explore', limited(30, 'Too many searches, try again in a minute'), ctrl.explore);
 router.get('/shorts', limited(30, 'Too many searches, try again in a minute'), ctrl.shorts);
 router.get('/trending', limited(120, 'Too many requests, try again in a minute'), ctrl.trending);
+router.get('/trending-weekly', limited(120, 'Too many requests, try again in a minute'), track.weeklyFastest);
 router.get('/outliers', limited(30, 'Too many requests, try again in a minute'), track.outliers);
 router.get('/title-changes', limited(30, 'Too many requests, try again in a minute'), track.titleChanges);
 router.get('/niches', limited(30, 'Too many requests, try again in a minute'), track.niches);

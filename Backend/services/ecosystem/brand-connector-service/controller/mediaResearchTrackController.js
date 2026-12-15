@@ -147,3 +147,6 @@ exports.proven = handler(async (req, res) => {
     return sendSuccess(req, res, { region, q, days: OUTLIER_DAYS, items });
 });
 
+
+/** The week's fastest-growing videos, built once a day from the saved trending lists. `data` is null until the first build. */
+exports.weeklyFastest = handler(async (req, res) => sendSuccess(req, res, await require('../service/trendingWeekly').latest()));
