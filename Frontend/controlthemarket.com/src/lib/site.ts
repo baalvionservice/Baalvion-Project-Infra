@@ -7,7 +7,7 @@ export const SITE = {
   // The company GST number, the same one printed on tax invoices.
   gstin: '21AANCB3490M1ZF',
   // Shown on the contact page and in the footer once set.
-  phone: '',
+  phone: '+91 89512 84770',
 };
 
 export const rupees = (paise: number) =>
