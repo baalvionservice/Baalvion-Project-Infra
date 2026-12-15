@@ -32,8 +32,8 @@ export default function OnboardEntryPage() {
 
         <div className="grid md:grid-cols-2 gap-8">
           {[
-            { role: 'buyer', title: 'I am a Buyer', desc: 'Source verified suppliers, send RFQs, finance and receive goods.', steps: '5-step verification', icon: ShoppingCart, href: PATHS.ONBOARD_BUYER },
-            { role: 'seller', title: 'I am a Seller', desc: 'Reach global buyers, respond to RFQs, get paid reliably and fast.', steps: '6-step verification', icon: Store, href: PATHS.ONBOARD_SELLER },
+            { role: 'buyer', title: 'I am a Buyer', desc: 'Source verified suppliers, send RFQs, finance and receive goods.', steps: 'Create an account', icon: ShoppingCart, href: PATHS.REGISTER },
+            { role: 'seller', title: 'I am a Seller', desc: 'Reach global buyers, respond to RFQs, get paid reliably and fast.', steps: 'Create an account', icon: Store, href: PATHS.REGISTER },
           ].map((opt) => (
             <Card key={opt.role} className="group border-2 hover:border-primary/50 transition-all rounded-[32px] overflow-hidden bg-background shadow-xl hover:shadow-2xl">
               <CardContent className="p-10 space-y-8">

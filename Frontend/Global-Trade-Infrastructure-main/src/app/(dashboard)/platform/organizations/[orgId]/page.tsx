@@ -499,6 +499,8 @@ function DetailConsole({ orgId }: { orgId: string }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [statusBusy, setStatusBusy] = useState(false);
+  const [ownerEmail, setOwnerEmail] = useState('');
+  const [inviteBusy, setInviteBusy] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -511,6 +513,7 @@ function DetailConsole({ orgId }: { orgId: string }) {
         return;
       }
       setOrg(res.data);
+      setOwnerEmail((cur) => cur || res.data?.contactEmail || '');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unexpected error loading organization.');
       setOrg(null);
@@ -549,6 +552,21 @@ function DetailConsole({ orgId }: { orgId: string }) {
       });
     } finally {
       setStatusBusy(false);
+    }
+  };
+
+  const handleInviteOwner = async () => {
+    if (!org || !ownerEmail.trim()) return;
+    setInviteBusy(true);
+    try {
+      const res = await platformApi.inviteOwner(org.id, ownerEmail.trim());
+      if (!res.success) {
+        toast({ title: 'Invitation failed', description: res.error?.message ?? 'Could not send the invitation.', variant: 'destructive' });
+        return;
+      }
+      toast({ title: 'Invitation sent', description: `${ownerEmail.trim()} can now set a password and sign in as owner.` });
+    } finally {
+      setInviteBusy(false);
     }
   };
 
@@ -650,11 +668,39 @@ function DetailConsole({ orgId }: { orgId: string }) {
               ) : (
                 <CheckCircle2 className="mr-2 h-4 w-4" />
               )}
-              Reactivate organization
+              {org.status === 'pending' ? 'Approve application' : 'Reactivate organization'}
             </Button>
           )}
         </div>
       </header>
+
+      {!org.owner && org.status !== 'rejected' && org.status !== 'suspended' && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm font-black uppercase tracking-widest">Owner</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              This organization has no owner yet, so nobody can sign in for it. Approve the application, then email the owner an
+              invitation. They set their own password from the link.
+            </p>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Input
+                type="email"
+                value={ownerEmail}
+                onChange={(e) => setOwnerEmail(e.target.value)}
+                placeholder="owner@company.com"
+                aria-label="Owner email"
+                className="sm:max-w-sm"
+              />
+              <Button onClick={() => void handleInviteOwner()} disabled={inviteBusy || !ownerEmail.trim()}>
+                {inviteBusy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Invite owner
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <Tabs defaultValue="profile" className="space-y-6">
         <TabsList>

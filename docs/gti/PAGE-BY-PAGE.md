@@ -5,8 +5,8 @@ An item is finished only when it works end to end; code waiting on a partner or 
 
 | # | Item | State |
 |---|------|-------|
-| 1 | No screen pretends to work | Done locally and tested 2026-12-15 (not committed, not deployed) |
-| 2 | The "Who are you?" choices all lead somewhere | Not started |
+| 1 | No screen pretends to work | Live 2026-12-15 (PR #1085) |
+| 2 | The "Who are you?" choices all lead somewhere | Done locally and tested 2026-12-15; waiting for deploy approval |
 | 3 | One complete order: quote, deal, order, shared order screen | Not started |
 | 4 | Documents and product quality on the order | Not started |
 | 5 | Truck and container request to a partner | Not started |
@@ -20,6 +20,23 @@ An item is finished only when it works end to end; code waiting on a partner or 
 - Invented figures, buttons that did nothing and made-up company names were removed from the pages that
   stayed.
 - Pages with nothing real behind them are switched off in `src/lib/launch-scope.ts`. No code was deleted.
+
+## Item 2 — what changed
+
+- Each "Who are you?" choice now links to a real form: buyer and seller to `/register`, brokers and carriers to
+  `/onboard/logistics`, banks, insurers and customs to `/onboard`, regulators to `/onboard/government`. Baalvion staff
+  accounts are created by the platform team (the choice says so).
+- Institution applications used to ask for a password and throw it away, so an approved organization had no owner and
+  nobody could sign in. The password field is gone. New staff action: **Invite owner** on the organization page
+  (`POST /platform/organizations/:orgId/owner-invite`). The owner gets an email and sets their own password.
+- The fake "compliance screening" animation and the document step that never uploaded anything are removed from the
+  institution form. The review team asks for documents by email.
+- The old buyer and seller wizards played made-up verification steps. They are switched off; `/register` is the sign-up.
+- Banks, insurers, customs bodies and regulators land on `/institution`, a page that says what is open to them today,
+  instead of "This account type is not available yet".
+- Bug fixed: opening or refreshing `/platform/organizations/...` (the staff approval queue) showed "Please sign in"
+  because `/platform` is a public marketing prefix.
+- Still open: a `customs_broker` organization type, and role-specific consoles for these institutions (they need item 3).
 
 ## Switched off, and what brings each back
 

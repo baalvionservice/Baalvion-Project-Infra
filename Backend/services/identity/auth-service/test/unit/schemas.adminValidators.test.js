@@ -10,6 +10,7 @@ import {
     platformCreateOrg,
     updateOrg,
     setOrgStatus,
+    platformInviteOwner,
     transferOwnership,
 } from '../../validators/schemas.js';
 
@@ -450,5 +451,17 @@ describe('transferOwnership', () => {
         const input = { newOwnerUserId: null };
         // Act + Assert
         mustFail(transferOwnership, input);
+    });
+});
+
+describe('platformInviteOwner', () => {
+    it('lower-cases and trims the email', () => {
+        const data = mustPass(platformInviteOwner, { email: '  Owner@Bank.Example ', fullName: 'A Person' });
+        expect(data.email).toBe('owner@bank.example');
+    });
+
+    it('rejects a missing or malformed email', () => {
+        mustFail(platformInviteOwner, {});
+        mustFail(platformInviteOwner, { email: 'not-an-email' });
     });
 });

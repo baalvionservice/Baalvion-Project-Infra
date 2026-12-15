@@ -77,6 +77,9 @@ export const LAUNCH_HIDDEN_PREFIXES: readonly string[] = [
   '/messages',
   '/negotiations/contracts',
   '/settings/integrations',
+  // Old buyer and seller wizards that play made-up verification steps; /register is the real sign-up.
+  '/onboard/buyer',
+  '/onboard/seller',
   '/governance/ai-oversight',
   '/governance/approvals',
   '/governance/business-units',

@@ -24,9 +24,9 @@ describe('landing page after sign-in', () => {
   });
 
   it.each(['bank', 'insurance_provider', 'customs_authority', 'regulator'] as OrgType[])(
-    'tells a %s organization its workspace is not open',
+    'sends a %s organization to the institution workspace',
     (orgType) => {
-      expect(resolveLandingPath(orgType, USER_ROLES.MEMBER, undefined)).toBe(PATHS.ACCOUNT_UNAVAILABLE);
+      expect(resolveLandingPath(orgType, USER_ROLES.MEMBER, undefined)).toBe(PATHS.INSTITUTION);
     },
   );
 

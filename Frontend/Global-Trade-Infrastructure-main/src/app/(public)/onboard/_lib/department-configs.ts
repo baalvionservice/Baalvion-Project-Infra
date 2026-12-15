@@ -54,10 +54,9 @@ const ACCOUNT_STEP = (placeholder: string): WizardStep => ({
   nav: 'Account',
   icon: UserCircle,
   title: 'Create your account',
-  sub: 'Your secure institutional identity. This becomes the primary administrator.',
+  sub: 'The person we contact. After approval we email this address an invitation, and you set your password from it.',
   fields: [
     { key: 'email', label: 'Work Email', type: 'email', placeholder },
-    { key: 'password', label: 'Password', type: 'password', placeholder: '••••••••••' },
     { key: 'fullName', label: 'Full Name', type: 'text', placeholder: 'Jane Doe' },
     { key: 'phone', label: 'Phone', type: 'tel', placeholder: '+1 202 555 0104' },
     { key: 'role', label: 'Role / Title', type: 'text', placeholder: 'Head of Trade Finance' },

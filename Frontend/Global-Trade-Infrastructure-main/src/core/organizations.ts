@@ -67,6 +67,7 @@ export const VIEWER_CAPABILITIES: RoleCapabilities = ROLE_CAPABILITIES.viewer;
 // ── Shared org self-administration paths (visible to every org type) ───────────
 /** Routes every organization's members can reach to self-administer their org. */
 const ORG_SELF_ADMIN_NAV: string[] = [
+  '/institution',
   '/organization/settings',
   '/organization/users',
   '/organization/audit',
