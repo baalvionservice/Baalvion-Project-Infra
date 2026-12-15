@@ -29,6 +29,7 @@ const errCode = (r) => r.error && r.error.code;
   const a0 = expect('plan', await get(anna, `${me}/plan`, 2), 200);
   check('verified: Pro for 3 days', a0.plan === 'creator' && a0.access.source === 'trial' && a0.access.remaining_ms > 2.99 * 86_400_000 && a0.access.remaining_ms <= 3 * 86_400_000);
   check('trial lifts limits', a0.limits.saved === 200);
+  check('trial never gives the paid AI allowance: only the Free plan allowance', a0.limits.ai_credits === old.data.limits.ai_credits && a0.limits.ai_credits < 500);
   const a1 = await get(anna, `${me}/plan`, 2);
   check('trial is only once', a1.data.access.ends_at === a0.access.ends_at);
   const ledger = (await get(anna, `${me}/grants`)).data;
