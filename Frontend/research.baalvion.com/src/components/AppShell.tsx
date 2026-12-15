@@ -138,7 +138,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </form>
           <div className="app-top-right">
             <LocaleSwitcher />
-            {left != null && <Link href="/ai" className="chip" title="AI credits left this month">✦ {t('app.credits', { n: left.toLocaleString() })}</Link>}
+            {brief && brief.limits.ai_credits === 0 && <Link href="/plan" className="chip" title="AI tools are part of the Pro plans">✦ AI · Pro</Link>}
+            {left != null && brief && brief.limits.ai_credits > 0 && <Link href="/ai" className="chip" title="AI credits left this month">✦ {t('app.credits', { n: left.toLocaleString() })}</Link>}
             {brief && <Link href="/plan" className="chip chip-plan">{brief.name}</Link>}
             {brief?.can_upgrade && <Link href="/plan" className="btn btn-primary btn-sm">{t('app.upgrade')}</Link>}
             <div className="app-menu" ref={menuRef}>

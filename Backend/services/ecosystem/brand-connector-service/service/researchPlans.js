@@ -5,7 +5,7 @@ const db = require('../models');
 const num = (v, d) => Number(v) || d;
 const free = () => ({
     id: 'free', name: 'Free', saved: num(process.env.RESEARCH_SAVED_LIMIT, 50), tracked: num(process.env.RESEARCH_TRACK_LIMIT, 5),
-    connect: num(process.env.RESEARCH_CONNECT_LIMIT, 1), aiCredits: num(process.env.RESEARCH_AI_MONTHLY_CREDITS, 50), freshPerHour: 20, riskChecks: num(process.env.RESEARCH_RISK_MONTHLY_CHECKS, 10),
+    connect: num(process.env.RESEARCH_CONNECT_LIMIT, 1), aiCredits: num(process.env.RESEARCH_AI_MONTHLY_CREDITS, 0), freshPerHour: 20, riskChecks: num(process.env.RESEARCH_RISK_MONTHLY_CHECKS, 10),
     workspaces: 1, seats: 1, plannerItems: num(process.env.RESEARCH_PLANNER_ITEMS, 100), businessDeals: num(process.env.RESEARCH_BUSINESS_DEALS, 10), projects: 2, reports: 3, rankTracks: num(process.env.RESEARCH_RANK_LIMIT, 3),
 });
 const PAID = {
@@ -33,7 +33,7 @@ const planFor = async (userId, now = Date.now()) => {
     // Free days (trial, referral, coupon, ledger in researchGrowth) give the Creator plan's limits until they run out.
     const grant = await require('./researchGrowth').activeGrant(userId, now);
     // Free days keep the Creator plan's limits, but never its paid AI allowance: that stays with paying members. AI during free days is the
-    // Free plan's own allowance unless RESEARCH_TRIAL_AI_CREDITS sets a different number (it can never go above the Creator plan's).
+    // Free plan's own allowance (none unless RESEARCH_AI_MONTHLY_CREDITS gives one); RESEARCH_TRIAL_AI_CREDITS can set a number, never above the Creator plan's.
     if (grant) { const c = plans.creator || PAID.creator; return { ...c, aiCredits: Math.min(c.aiCredits, num(process.env.RESEARCH_TRIAL_AI_CREDITS, free().aiCredits)), period_end: grant.ends_at, via: grant.source }; }
     return { ...free(), period_end: null, via: null };
 };

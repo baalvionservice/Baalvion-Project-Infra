@@ -50,7 +50,7 @@ test('the plan page learns when free access ends, and warns in the last two days
     assert.strictEqual(accessInfo({ via: 'coupon', period_end: new Date(now + 10 * DAY) }, now).expiring_soon, false);
 });
 
-test('the defaults are the agreed ones: 3 trial days, 3 referral days', () => {
-    assert.strictEqual(DEFAULTS.trial_days, 3);
+test('the defaults are the agreed ones: 7 trial days, 3 referral days', () => {
+    assert.strictEqual(DEFAULTS.trial_days, 7);
     assert.strictEqual(DEFAULTS.referral_reward_days, 3);
 });

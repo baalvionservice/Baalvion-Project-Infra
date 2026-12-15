@@ -46,7 +46,7 @@ export function AccessBanner({ access }: { access: Access }) {
       <div>
       <b>{SOURCE[access.source]}: Pro access for {left(access.remaining_ms)} more</b> (until {new Date(access.ends_at).toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}).
       <br />
-      When it ends you move to the Free plan: {limitsAfter.saved} saved keywords, {limitsAfter.tracked} tracked channels, {limitsAfter.connected} connected channel{limitsAfter.connected === 1 ? '' : 's'} and {limitsAfter.ai_credits} AI credits a month.
+      When it ends you move to the Free plan: {limitsAfter.saved} saved keywords, {limitsAfter.tracked} tracked channels, {limitsAfter.connected} connected channel{limitsAfter.connected === 1 ? '' : 's'}{limitsAfter.ai_credits > 0 ? ` and ${limitsAfter.ai_credits} AI credits a month` : '. AI tools are part of the Pro plans'}.
       Everything you saved stays; if you are over a Free limit you keep what you have but cannot add more.
       </div>
     </div>

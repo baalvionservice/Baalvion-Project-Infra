@@ -1,5 +1,6 @@
 'use client';
 
+import { ProLock } from './ProLock';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -15,7 +16,7 @@ const MAX_FILE = 60 * 1024 * 1024;
 const TONE = { good: 'good', watch: 'warn', info: '' } as const;
 
 interface Made { media_type: string; image: string; credits_charged: number; based_on: string }
-interface Usage { enabled: boolean; pictures?: { enabled: boolean; credits: number; member: boolean }; monthly_credits: number; used: number; remaining: number }
+interface Usage { enabled: boolean; locked?: boolean; pictures?: { enabled: boolean; credits: number; member: boolean }; monthly_credits: number; used: number; remaining: number }
 interface Review { summary: string; text_on_picture: string; strengths: string[]; problems: string[]; suggestions: string[]; credits_charged: number; credits_remaining: number; based_on: string }
 interface Picture { image: ImageBitmap | HTMLCanvasElement; width: number; height: number; bytes: number | null; type: string | null }
 interface Design { text: string; size: number; color: string; outline: string; from: string; to: string; across: 'left' | 'center' | 'right'; down: 'top' | 'middle' | 'bottom'; shade: number }
@@ -278,7 +279,7 @@ export function Thumbnails() {
               ))}
             </div>
             <h3 style={{ marginTop: 24 }}>AI review</h3>
-            {off ? <p className="alert warn" style={{ marginTop: 10 }}>The AI review is not switched on yet. The checks above work without it.</p> : (
+            {usage?.locked ? <ProLock what="The AI review" /> : off ? <p className="alert warn" style={{ marginTop: 10 }}>The AI review is not switched on yet. The checks above work without it.</p> : (
               <>
                 <p className="note">Sends a smaller copy of this picture and the title to our AI provider. We do not keep the picture. It uses AI credits{usage ? ` (${usage.remaining} of ${usage.monthly_credits} left this month)` : ''}.</p>
                 <div className="form-grid" style={{ marginTop: 10 }}>
