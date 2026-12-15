@@ -100,6 +100,8 @@ export interface Ticket {
   user?: string | null;
   assignedTo?: string | null;
   assignedLabel?: string | null;
+  /** Staff only: the highest paid membership level the member holds, if any. */
+  memberLevel?: string | null;
 }
 export interface TicketMessage {
   id: string;

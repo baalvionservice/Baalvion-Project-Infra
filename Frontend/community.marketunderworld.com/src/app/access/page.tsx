@@ -23,6 +23,8 @@ const TIERS: (TierCardData & { slug: string; redirectTo: string })[] = [
       "Buy from marketplace sellers",
       "Post and reply in the forum and community chat",
       "Apply to casting calls and jobs",
+      "A member badge on your public profile and forum posts",
+      "Priority support: your tickets go to the top of our queue",
     ],
   },
   {
@@ -50,7 +52,7 @@ const TIERS: (TierCardData & { slug: string; redirectTo: string })[] = [
     badge: "VIP",
     features: [
       "Everything in Global Elite Access, plus:",
-      "Priority on your account from our team",
+      "VIP Access shown on your badge",
     ],
   },
   {
@@ -65,7 +67,6 @@ const TIERS: (TierCardData & { slug: string; redirectTo: string })[] = [
     features: [
       "Everything in VIP Access, plus:",
       "First invitation to new elite parties and events",
-      "Priority line to the Hell Road team",
     ],
   },
 ];
@@ -75,10 +76,10 @@ const COMPARE: [string, boolean, boolean, boolean, boolean][] = [
   ["Buy from marketplace sellers", true, true, true, true],
   ["Post in the forum and community chat", true, true, true, true],
   ["Apply to casting calls and jobs", true, true, true, true],
+  ["Member badge on your public profile and forum posts", true, true, true, true],
+  ["Priority support: tickets go to the top of the queue", true, true, true, true],
   ["Early access to new marketplace features", false, true, true, true],
-  ["Priority on your account", false, false, true, true],
   ["First invitation to new elite parties and events", false, false, false, true],
-  ["Priority line to the team", false, false, false, true],
 ];
 
 const FAQS = [
