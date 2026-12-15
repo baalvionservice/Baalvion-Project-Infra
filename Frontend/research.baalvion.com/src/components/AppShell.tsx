@@ -9,6 +9,7 @@ import { LocaleSwitcher, useI18n } from './I18n';
 import { MenuIcon , LogoMark } from './Icon';
 import type { Key } from '@/i18n';
 import { ToolSearch } from './ToolSearch';
+import { PageHelpDialog } from './Dialogs';
 import { AREAS, TOOLS, groupsOf, toolFor, type Tool, type AreaId } from '@/lib/tools';
 
 interface NavItem { href: string; label: string; icon: string }
@@ -49,6 +50,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [openArea, setOpenArea] = useState<AreaId | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [palette, setPalette] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const railRef = useRef<HTMLElement>(null);
   useEffect(() => { try { setCollapsed(localStorage.getItem('bv-rail') === 'collapsed'); } catch { /* storage blocked: keep expanded */ } }, []);
   const toggleRail = () => setCollapsed((v) => { try { localStorage.setItem('bv-rail', v ? 'open' : 'collapsed'); } catch { /* ignore */ } return !v; });
@@ -161,7 +163,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
         <div className="app-main">{children}</div>
         <ToolSearch open={palette} onClose={() => setPalette(false)} labelOf={labelOf} />
-        <Link href="/help" className="help-fab" aria-label={t('app.helpFab')} title={t('app.helpFab')}>?</Link>
+        <button type="button" className="help-fab" aria-label={t('app.helpFab')} title={t('app.helpFab')} onClick={() => setHelpOpen(true)}>?</button>
+        {helpOpen && <PageHelpDialog path={path} title={toolFor(path)?.label ?? 'Help'} onClose={() => setHelpOpen(false)} />}
       </div>
     </div>
   );
