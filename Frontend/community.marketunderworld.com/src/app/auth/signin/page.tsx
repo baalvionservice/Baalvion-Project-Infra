@@ -22,7 +22,7 @@ import { pathAfterLogin } from '@/lib/setup'
 //  2. our own /api/oauth-bridge (same-origin, relative) — the bridge's loop-back when it
 //     found no cookie the first time (e.g. cookie expired mid-flow); just re-enter it as-is.
 // Anything else is treated as an open-redirect attempt and ignored.
-function isOAuthServiceAuthorizeUrl(url: string): boolean {
+function isProviderConsentUrl(url: string): boolean {
   try {
     const parsed = new URL(url)
     return (
@@ -35,13 +35,14 @@ function isOAuthServiceAuthorizeUrl(url: string): boolean {
 }
 
 // Where the OAuth bounce-back goes, or null when the value is neither of the two allowed shapes.
-function oauthBounceBackTarget(redirect: string): string | null {
-  return isOAuthServiceAuthorizeUrl(redirect) ? toBridgeUrl(redirect) : ownOAuthBridgeTarget(redirect)
+function returnTarget(redirect: string | null): string | null {
+  if (!redirect) return null
+  return isProviderConsentUrl(redirect) ? toBridgeUrl(redirect) : ownBridgeTarget(redirect)
 }
 
 // The bridge address rebuilt from its parsed parts, or null when the value is anything else. Only this site's own
 // /api/oauth-bridge qualifies, so the browser is never sent to a value taken straight from the address bar.
-function ownOAuthBridgeTarget(path: string): string | null {
+function ownBridgeTarget(path: string): string | null {
   try {
     const parsed = new URL(path, window.location.origin)
     if (parsed.origin !== window.location.origin || parsed.pathname !== '/api/oauth-bridge') return null
@@ -85,7 +86,7 @@ export default function SignIn() {
     // where the browser goes; the usual landing page is worked out first either way.
     const redirect = new URLSearchParams(window.location.search).get('redirect')
     const landing = await pathAfterLogin(redirect, isAdminIdentity(identity))
-    const bounceBack = redirect ? oauthBounceBackTarget(redirect) : null
+    const bounceBack = returnTarget(redirect)
     if (bounceBack) window.location.href = bounceBack
     else router.push(landing)
   }
