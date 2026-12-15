@@ -4,6 +4,10 @@ import Link from 'next/link';
 import { Expansion } from './Expansion';
 import { Heatmap } from './Heatmap';
 import { Trend } from './Trend';
+import { MakeNext } from './MakeNext';
+import { ChannelPattern } from './ChannelPattern';
+import { bestTimeAdvice, postedLine } from '@/lib/timing';
+import { useViewerClock } from '@/lib/useNow';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ApiProblem, explore, type Exploration } from '@/lib/api';
 import { countryByCode } from '@/lib/countries';
@@ -41,6 +45,8 @@ export function ResultView({ r: whole, as: Heading = 'h1', sample = false, actio
   // The long-form view keeps the numbers that were already judged on long videos and drops every Shorts row and tile.
   const r = view === 'long' ? { ...whole, ranking: whole.ranking.filter((v) => v.seconds > 180) } : whole;
   const [tab, setTab] = useState<TabId>('overview');
+  const clock = useViewerClock();
+  const advice = clock ? bestTimeAdvice(r.times, r.region, clock.tz, clock.now) : null;
   const [label, tone] = OPENING[r.opening];
   const hashtags = [...new Set(r.tags.map((t) => t.tag.replace(/\s+/g, '')))].slice(0, 10).map((t) => `#${t}`).join(' ');
   const country = countryByCode(r.region)?.name ?? r.region;
@@ -116,6 +122,7 @@ export function ResultView({ r: whole, as: Heading = 'h1', sample = false, actio
             </section>
           )}
         </div>
+        {!sample && <MakeNext r={r} />}
         {!sample && (
           <section className="dcard ex-next" aria-label="Next steps">
             <h2>Next step</h2>
@@ -162,7 +169,10 @@ export function ResultView({ r: whole, as: Heading = 'h1', sample = false, actio
                           <img src={`https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/default.jpg`} alt="" width={96} height={54} loading="lazy" />
                           <span>{v.title}</span>
                         </a>
-                      )}</td>
+                      )}
+                        {!sample && clock && v.published && <small className="ex-posted">{postedLine(v, clock.tz)}</small>}
+                        {!sample && v.channel_id && <ChannelPattern channelId={v.channel_id} channel={v.channel} />}
+                      </td>
                       <td>{v.channel}</td>
                       <td className="num">{short(v.subs)}</td>
                       <td className="num">{short(v.views)}</td>
@@ -202,6 +212,12 @@ export function ResultView({ r: whole, as: Heading = 'h1', sample = false, actio
               <p className="note">From {r.times.sample} videos that beat their own channel’s size. {r.times.note}</p>
             </>
           ) : <p className="note">{r.times.note} ({plural(r.times.sample, 'winning video')} found.)</p>}
+          {advice && (
+            <div className="ex-advice">
+              {advice.lines.map((l) => <p key={l}>{l}</p>)}
+              <p className="note">{advice.nudge}</p>
+            </div>
+          )}
           {r.heatmap && <Heatmap data={r.heatmap} />}
         </section>
       </div>

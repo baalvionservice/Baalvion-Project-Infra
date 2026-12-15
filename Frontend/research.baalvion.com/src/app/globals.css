@@ -1047,3 +1047,22 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .ch-dots li { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: rgba(127,127,127,.15); }
 .ch-dots li.is-on { background: currentColor; }
 .ch-dots li.is-on span[aria-hidden] { color: #fff; }
+
+/* Speed window, gaps, posted times and channel patterns */
+.mk-next .mk-sub { margin: 4px 0 8px; font-size: 14px; letter-spacing: 0; }
+.mk-window { display: grid; gap: 8px; }
+.mk-window p { margin: 0; }
+.mk-videos { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 10px; }
+.mk-videos li { display: grid; gap: 2px; padding-left: 12px; border-left: 3px solid var(--line-strong); }
+.mk-videos small, .ex-posted { color: var(--muted); font-size: 13px; }
+.ex-posted { display: block; margin-top: 4px; }
+.cp-btn { margin-top: 6px; }
+.cp-err { color: var(--bad); }
+.cp-box { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 4px; font-size: 14px; }
+.cp-box ul { margin: 0; padding-left: 18px; }
+.cp-box small { color: var(--muted); }
+.ex-advice { display: grid; gap: 6px; margin: 10px 0; }
+.ex-advice p { margin: 0; }
+.nb-rising { margin: 0 0 22px; }
+.nb-rising ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.nb-rising li { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 4px; }
