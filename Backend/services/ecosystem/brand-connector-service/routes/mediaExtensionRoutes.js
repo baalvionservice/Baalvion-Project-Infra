@@ -12,7 +12,11 @@ router.use(
     ext.extAuth,
     planCtl.suspendedCheck,
 );
+const aiHelp = require('../controller/mediaResearchAiController');
 router.get('/me', ext.me);
+router.get('/channel', ext.channel);
+router.get('/ai/usage', aiHelp.usage);
+router.post('/ai/title-check', aiHelp.needCredits, aiHelp.titleCheck);
 router.get('/saved', account.list);
 router.post('/saved', account.save);
 router.get('/suggestions', ext.suggestions);

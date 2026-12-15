@@ -79,6 +79,14 @@ exports.extAuth = async (req, res, next) => {
     } catch (err) { return next(err); }
 };
 
+/** The person's own connected channel in three numbers, so the panel can set it beside a keyword. Public YouTube figures only; nothing private. */
+exports.channel = handler(async (req, res) => {
+    const conn = await db.MediaResearchConnection.findOne({ where: { user_id: me(req) }, order: [['id', 'ASC']], attributes: ['youtube_channel_id', 'title'], raw: true });
+    if (!conn) return sendSuccess(req, res, { connected: false });
+    const o = await require('./mediaResearchOverviewController').lookup(require('../service/research').parseChannelRef(conn.youtube_channel_id));
+    return sendSuccess(req, res, { connected: true, title: o.title || conn.title, subs: o.subs ? o.subs.value : null, typical_views: o.pace ? o.pace.typical_per_video : null, uploads_30d: o.pace ? o.pace.uploads_30d : null });
+});
+
 const siteBase = () => (process.env.RESEARCH_SITE_URL || 'https://research.baalvion.com').replace(/\/$/, '');
 
 exports.me = handler(async (req, res) => {

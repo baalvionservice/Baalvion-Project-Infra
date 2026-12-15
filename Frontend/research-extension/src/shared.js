@@ -93,7 +93,51 @@
   /** True when the account is within 10% of, or at, its saved-keyword limit: the moment to mention upgrading. */
   const nearLimit = (me) => Boolean(me) && me.saved_limit > 0 && me.saved_used >= Math.floor(me.saved_limit * 0.9);
 
-  const api = { cleanCode, accountLine, nearLimit, titleChecks, saveLink, COUNTRIES, normalise, languageFor, queryFromUrl, studioTitle, watchTitle, keywordFromTitle, short, hashtagLine, OPENING };
+  const SMALL_CHANNEL = 100000;
+  /** Videos from channels under 100K subscribers that already have 10,000 views or more, longest-running first by views. Same rule the site uses. */
+  const smallWinners = (d) => ((d && d.ranking) || [])
+    .filter((r) => r && r.seconds > 180 && typeof r.subs === 'number' && r.subs < SMALL_CHANNEL && r.views >= 10000 && /^[\w-]{11}$/.test(String(r.id)))
+    .sort((a, b) => b.views - a.views);
+
+  const HEAD = { enter: 'Worth a try', wait: 'Possible, with a catch', avoid: 'Hard right now', unclear: 'Not enough to judge' };
+  /** A few plain sentences about a result, each built from a number in it. Nothing is added that the result does not say. */
+  function plainVerdict(d) {
+    if (!d) return null;
+    const v = (d.verdict && d.verdict.verdict) || 'unclear';
+    const lines = [];
+    const wins = smallWinners(d).length;
+    lines.push(wins > 0
+      ? `${wins} ${wins === 1 ? 'video' : 'videos'} from channels under 100K subscribers already have 10,000+ views here.`
+      : 'No channel under 100K subscribers has broken through with 10,000+ views here yet.');
+    if (typeof d.shorts_share === 'number' && d.shorts_share >= 50) lines.push(`About ${d.shorts_share}% of the results are Shorts, so a Short is a fair first test.`);
+    else if (d.typical_minutes) lines.push(`Long videos here run about ${d.typical_minutes} minutes.`);
+    const failed = ((d.verdict && d.verdict.checks) || []).find((c) => !c.ok && c.id !== 'sample');
+    if (v !== 'enter' && v !== 'unclear' && failed) lines.push(`What holds it back: ${failed.title.toLowerCase()}. ${failed.detail}`);
+    const narrow = (d.related || []).find((r) => r && r.phrase);
+    const next = v === 'enter' ? 'Next: make one video on this and compare its views with the winners below.'
+      : narrow ? `Next: try a narrower phrase, such as "${narrow.phrase}".` : v === 'unclear' ? 'Next: try a more specific phrase.' : 'Next: look at the winners below before you decide.';
+    return { headline: HEAD[v] || HEAD.unclear, verdict: v, lines, next };
+  }
+
+  const midOf = (list) => { const s = list.slice().sort((a, b) => a - b); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); };
+  /** The person's own channel set beside the small-channel winners of a keyword. Null when either side lacks the numbers. */
+  function compareWithChannel(d, ch) {
+    const winners = smallWinners(d);
+    if (!ch || !ch.connected || winners.length < 2) return null;
+    const lines = [];
+    const win = midOf(winners.map((w) => w.views));
+    if (ch.typical_views > 0) {
+      const ratio = win / ch.typical_views;
+      lines.push(`Your usual video gets about ${short(ch.typical_views)} views. The small-channel winners here got a middle figure of ${short(win)}${ratio >= 1.2 ? `, about ${ratio.toFixed(1)}× yours.` : ratio <= 0.8 ? ', less than you usually get.' : ', about what you usually get.'}`);
+    }
+    if (typeof ch.subs === 'number') {
+      const lo = Math.min(...winners.map((w) => w.subs)); const hi = Math.max(...winners.map((w) => w.subs));
+      lines.push(`These winners have ${short(lo)} to ${short(hi)} subscribers; you have ${short(ch.subs)}${ch.subs < lo ? ', fewer than any of them.' : ch.subs > hi ? ', more than any of them.' : ', inside that range.'}`);
+    }
+    return lines.length ? { title: ch.title, lines } : null;
+  }
+
+  const api = { smallWinners, plainVerdict, compareWithChannel, cleanCode, accountLine, nearLimit, titleChecks, saveLink, COUNTRIES, normalise, languageFor, queryFromUrl, studioTitle, watchTitle, keywordFromTitle, short, hashtagLine, OPENING };
   root.BaalvionShared = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

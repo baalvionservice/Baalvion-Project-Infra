@@ -103,6 +103,17 @@ const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
   expect('the extension can disconnect itself', await ext(tokens[1], 'POST', '/disconnect', {}), 200);
   expect('and is then signed out', await ext(tokens[1], 'GET', '/me'), 401);
 
+  // ---- channel summary and AI title help (0.4) ----
+  const noChannel = expect('channel summary without a connected channel', await ext(tokens[2], 'GET', '/channel'), 200);
+  check('says no channel is connected', noChannel.connected === false);
+  expect('the channel summary needs a device token', await ext(null, 'GET', '/channel'), 401);
+  const aiPlan = expect('ai status', await ext(tokens[2], 'GET', '/ai/usage'), 200);
+  check('free plan sees AI as locked', aiPlan.locked === true && aiPlan.monthly_credits === 0);
+  const refused = await ext(tokens[2], 'POST', '/ai/title-check', { title: 'How to stop overspending in a week' });
+  check('AI title help is refused on a plan without AI, before any work', refused.status === 403 && refused.error && refused.error.code === 'PLAN_REQUIRED');
+  expect('AI title help needs a device token', await ext(null, 'POST', '/ai/title-check', { title: 'How to stop overspending' }), 401);
+  expect('the extension still cannot reach the rest of the AI tools', await ext(tokens[2], 'POST', '/ai/coach', {}), 401);
+
   // ---- privacy: export and erase ----
   const mine = expect('export', await call(anna, 'GET', `${me}/export`), 200);
   check('the export lists connected browsers, never tokens', Array.isArray(mine.connected_browsers) && mine.connected_browsers.length >= 3 && !JSON.stringify(mine).includes('bvx_') && !JSON.stringify(mine.connected_browsers).includes('token_hash'));

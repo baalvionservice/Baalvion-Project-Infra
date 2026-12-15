@@ -52,3 +52,11 @@ The extension still works with no account. Connecting adds: saving a keyword str
 - **Not included:** suggestions are drawn only from keywords you saved (no guessing about your channel, no other people's data). Channel-specific opportunities that use your channel's analytics need the Google channel connection on the site and are not in the extension.
 
 Tests: `node --test test/` (helpers) and `scripts/e2e-account.cjs` (runs the real background worker against a running service; instructions at the top of the file). The panel's on-page look was not exercised in a real browser for this version: load `dist-dev` and click through connect, save and disconnect once.
+
+## Version 0.4: a plain verdict, proof, and your own channel
+
+- **Plain verdict.** Above the numbers, a few sentences built only from the result: how many small channels already win, whether Shorts dominate, what holds the keyword back, and a next step.
+- **Small channels that won.** Up to three real videos from channels under 100K subscribers with 10,000+ views, each opening on YouTube.
+- **Your channel vs this keyword.** After connecting the browser and connecting a YouTube channel on the site, the panel sets your usual views and subscriber count beside the winners. It uses the channel's public YouTube figures, nothing private. New call: `GET /api/ext/channel`, sent when the panel opens while connected.
+- **AI title help in Studio (Pro).** A button that sends the typed title and keyword to Baalvion and returns a short reading and up to three rewrites. Plans without AI see a locked card with a link to the plans. Sent only when the button is pressed: `GET /api/ext/ai/usage` (plan status) and `POST /api/ext/ai/title-check`.
+- Permissions are unchanged (`storage`; host research.baalvion.com only). Update the store listing text: the extension now sends a title to Baalvion when the person presses the AI button.

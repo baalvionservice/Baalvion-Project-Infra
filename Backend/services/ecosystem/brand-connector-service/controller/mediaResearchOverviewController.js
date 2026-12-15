@@ -10,11 +10,11 @@ const { handler } = require('../utils/handler');
 const TTL = 3_600_000;
 const cache = new Map();
 
-exports.get = handler(async (req, res) => {
-    const ref = research.parseChannelRef(req.query.channel);
+/** The headline numbers of one public channel, kept for an hour. */
+const lookup = async (ref) => {
     const key = (ref.id || ref.handle).toLowerCase();
     const hit = cache.get(key);
-    if (hit && hit.until > Date.now()) return sendSuccess(req, res, hit.data);
+    if (hit && hit.until > Date.now()) return hit.data;
     let data;
     try {
         const api = research.makeApi(db, { scope: 'public' });
@@ -26,8 +26,11 @@ exports.get = handler(async (req, res) => {
     }
     if (cache.size > 500) cache.clear();
     cache.set(key, { until: Date.now() + TTL, data });
-    return sendSuccess(req, res, data);
-});
+    return data;
+};
+exports.lookup = lookup;
+
+exports.get = handler(async (req, res) => sendSuccess(req, res, await lookup(research.parseChannelRef(req.query.channel))));
 
 // What viewers wrote under one video. 1 YouTube unit, kept for an hour, never stored.
 exports.comments = handler(async (req, res) => {
