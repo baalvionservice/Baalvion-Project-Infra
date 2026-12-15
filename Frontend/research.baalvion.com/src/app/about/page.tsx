@@ -15,15 +15,15 @@ export default function About() {
   return (
     <>
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'AboutPage', name: `About ${site.name}`, publisher: { '@type': 'Organization', name: site.company, url: site.companyUrl, identifier: site.cin, email: site.contactEmail } }} />
-      <section className="wrap about-hero">
+      <section className="page-hero"><div className="wrap about-hero">
         <span className="kicker">About</span>
         <h1>Research that tells you where it is weak</h1>
         <p>
           {site.name} started as an internal tool at <a href={site.companyUrl}>{site.company}</a>, where we run YouTube channels of our own. Before making a video we needed to know whether a small channel had a real chance on a topic, which tags the winners used, and when to post. We wanted the answer to show its limits plainly, and to be useful to channels our size. So we built it, and opened it to everyone.
         </p>
-      </section>
+      </div></section>
 
-      <section className="section soft">
+      <section className="section">
         <div className="wrap">
           <div className="head-center"><span className="kicker">What we believe</span><h2>Four rules we build by</h2></div>
           <div className="grid g2">

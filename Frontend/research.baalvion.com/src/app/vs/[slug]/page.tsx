@@ -24,9 +24,10 @@ export default async function Vs({ params }: { params: Promise<{ slug: string }>
   const r = rivals.find((x) => x.slug === slug);
   if (!r) notFound();
   return (
+    <>
+    <section className="page-hero"><div className="wrap about-hero"><span className="kicker">Compare</span><h1>Baalvion Research vs {r.name}</h1><p>Facts checked {FACTS_CHECKED}. We say where {r.name} is stronger.</p></div></section>
     <div className="wrap narrow prose section">
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'WebPage', name: `Baalvion Research vs ${r.name}`, dateModified: '2026-12-15', publisher: { '@type': 'Organization', name: site.company, url: site.companyUrl } }} />
-      <h1>Baalvion Research vs {r.name}</h1>
       <p className="muted">Facts checked {FACTS_CHECKED}. We wrote this ourselves, so we say where {r.name} is stronger. Prices are left out because they change often; check <a href={r.site} rel="noopener noreferrer nofollow">{r.name}’s own site</a>.</p>
       <h2>What {r.name} is</h2>
       <p>{r.what}</p>
@@ -42,5 +43,6 @@ export default async function Vs({ params }: { params: Promise<{ slug: string }>
       <p>Many creators use more than one tool. You can <Link href="/explore">try Baalvion Research free</Link> and compare for yourself. See also our <Link href="/methodology">methodology</Link> and <Link href="/features">features</Link>.</p>
       <p className="muted">Spotted something out of date? Tell us at <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> and we will fix it.</p>
     </div>
+    </>
   );
 }

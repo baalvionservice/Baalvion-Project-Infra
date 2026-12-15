@@ -27,13 +27,13 @@ export default function Features() {
   return (
     <>
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: site.name, applicationCategory: 'BusinessApplication', operatingSystem: 'Web, Chrome', description: site.description, url: site.url, publisher: { '@type': 'Organization', name: site.company, url: site.companyUrl }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', description: 'Free plan' } }} />
-      <section className="wrap about-hero">
+      <section className="page-hero"><div className="wrap about-hero">
         <span className="kicker">Features</span>
         <h1>Everything you check before you hit record</h1>
         <p>{site.name} helps YouTube creators, especially small channels, decide what to make next, using official YouTube data.</p>
         <p style={{ marginTop: 24 }}><Link href="/explore" className="btn btn-primary btn-lg">Try it free</Link> <Link href="/vs" className="btn btn-lg">Compare with other tools</Link></p>
-      </section>
-      <section className="section soft">
+      </div></section>
+      <section className="section">
         <div className="wrap">
           <div className="grid g2">
             {features.map((x, i) => (

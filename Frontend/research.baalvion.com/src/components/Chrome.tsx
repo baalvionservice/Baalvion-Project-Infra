@@ -18,7 +18,25 @@ const NAV: { href: string; key: Key }[] = [
 
 /** BAALVION in heavy spaced capitals, RESEARCH beneath it in a lighter weight: the same shape as a broadcaster or studio lockup. */
 export function Wordmark() {
-  return <span className="wm" aria-hidden="true"><b>BAALVION</b><i>RESEARCH</i></span>;
+  // Hand-built monoline capitals so the name looks the same on every device, with no font to load.
+  const L = [
+    ['M3 2V26 M3 2H12a5.5 5.5 0 0 1 0 11H3 M3 13H13.5a6.5 6.5 0 0 1 0 13H3', 0],
+    ['M2 26 11 2 20 26 M5.6 18H16.4', 27],
+    ['M2 26 11 2 20 26 M5.6 18H16.4', 54],
+    ['M3 2V26H17', 81],
+    ['M2 2 11 26 20 2', 102],
+    ['M3 2V26', 129],
+    ['M11 2a8.5 12 0 1 0 .01 0Z', 143],
+    ['M3 26V2L19 26V2', 172],
+  ] as const;
+  return (
+    <span className="wm" aria-hidden="true">
+      <svg viewBox="0 0 194 28" height="17" fill="none" stroke="currentColor" strokeWidth="5.2" strokeLinecap="butt" strokeLinejoin="miter">
+        {L.map(([d, x]) => <path key={x} d={d} transform={`translate(${x} 0)`} />)}
+      </svg>
+      <i>RESEARCH</i>
+    </span>
+  );
 }
 
 export function Header() {
