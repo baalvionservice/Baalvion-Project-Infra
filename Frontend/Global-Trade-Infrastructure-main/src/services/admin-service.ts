@@ -8,7 +8,8 @@ import { toList } from '@/lib/api-list';
 import { seaRouteIntelligenceService } from './sea-route-intelligence-service';
 
 export interface PlatformStats {
-  volume: {
+  /** Not reported: trade-service holds no escrow or settlement ledger to total. */
+  volume?: {
     total: number;
     escrow: number;
   };
@@ -21,7 +22,7 @@ export interface PlatformStats {
   operations: {
     activeDeals: number;
     shipmentsInTransit: number;
-    settlementsProcessed: number;
+    settlementsProcessed?: number;
   };
 }
 
@@ -90,28 +91,19 @@ export const adminService = {
    * Aggregates live global metrics for the Operational Command Center.
    */
   async getPlatformOverview(): Promise<PlatformStats> {
-    const [companiesRes, escrowsRes, dealsRes, shipmentsRes, settlementsRes] = await Promise.all([
+    const [companiesRes, dealsRes, shipmentsRes] = await Promise.all([
       apiClient.get<any[]>('/organizations'),
-      apiClient.get<any[]>('/escrows'),
       apiClient.get<any[]>('/deals', { status: 'negotiation' }),
       apiClient.get<any[]>('/shipments', { status: 'in_transit' }),
-      apiClient.get<any[]>('/settlements'),
     ]);
 
     const companies = toList<any>(companiesRes);
-    const escrows = toList<any>(escrowsRes);
     const deals = toList<any>(dealsRes);
     const shipments = toList<any>(shipmentsRes);
-    const settlements = toList<any>(settlementsRes);
 
-    const totalVolume = escrows.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
     const activeTenants = companies.filter(c => c.status === 'active' || c.status === 'verified').length;
 
     return {
-      volume: {
-        total: totalVolume,
-        escrow: totalVolume,
-      },
       entities: {
         total: companies.length,
         highRisk: companies.filter(c => c.riskLevel === 'high').length,
@@ -121,7 +113,6 @@ export const adminService = {
       operations: {
         activeDeals: deals.length,
         shipmentsInTransit: shipments.length,
-        settlementsProcessed: settlements.length,
       },
     };
   },

@@ -67,6 +67,41 @@ export const LAUNCH_HIDDEN_PREFIXES: readonly string[] = [
   '/governance/interoperability',
   '/governance/workflow-builder',
   '/governance/observability',
+  // No working feature behind the screen: it saved to a store that nothing reads, or showed invented
+  // figures. Each one comes off this list when its real backend and tests exist.
+  // Tracked in docs/gti/PAGE-BY-PAGE.md.
+  '/agents',
+  '/agent/requests',
+  '/collaboration',
+  '/field',
+  '/messages',
+  '/negotiations/contracts',
+  '/settings/integrations',
+  '/governance/ai-oversight',
+  '/governance/approvals',
+  '/governance/business-units',
+  '/governance/certification',
+  '/governance/collaboration',
+  '/governance/compliance-admin/risk',
+  '/governance/design',
+  '/governance/ecosystem',
+  '/governance/identity',
+  '/governance/master-data',
+  '/governance/organizations',
+  '/governance/permissions',
+  '/governance/platform-admin',
+  '/governance/platform-status',
+  '/governance/policies',
+  '/governance/records',
+  '/governance/security/rbac',
+  '/governance/security/tenants',
+  '/governance/sla',
+  '/governance/soc',
+];
+
+/** Hidden on their own; pages underneath them stay reachable. */
+const LAUNCH_HIDDEN_PAGES: readonly string[] = [
+  '/governance/security',
 ];
 
 export function launchScopeActive(scope: string | undefined = process.env.NEXT_PUBLIC_LAUNCH_SCOPE): boolean {
@@ -80,5 +115,5 @@ export function isHiddenAtLaunch(
 ): boolean {
   if (!launchScopeActive(scope)) return false;
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-  return LAUNCH_HIDDEN_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
+  return LAUNCH_HIDDEN_PAGES.includes(path) || LAUNCH_HIDDEN_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
 }

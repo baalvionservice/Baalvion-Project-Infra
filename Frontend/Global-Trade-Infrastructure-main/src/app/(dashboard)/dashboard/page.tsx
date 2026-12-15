@@ -155,35 +155,6 @@ export default function DashboardPage() {
         <div className="lg:col-span-3 flex flex-col h-full gap-6">
            <InsightsPanel />
            
-           <Card className="shadow-2xl border-none bg-primary text-primary-foreground flex-1 relative overflow-hidden group rounded-2xl">
-              <div className="absolute top-0 right-0 p-6 opacity-10 rotate-12 scale-150 group-hover:scale-[1.7] transition-transform duration-1000">
-                 <Globe className="h-64 w-64 brightness-0 invert" />
-              </div>
-              <CardHeader className="pb-6 relative border-b border-white/10 px-6 pt-6">
-                 <CardTitle className="text-[10px] font-black uppercase tracking-widest opacity-80 flex items-center gap-3">
-                    <TrendingUp className="h-5 w-5" />
-                    Global Infrastructure Status
-                 </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6 pt-6 px-6 relative">
-                 <p className="text-lg leading-relaxed font-bold italic opacity-95">
-                    "All platform nodes are operating at optimal finality. 14 trade corridors are verified. No systemic anomalies detected in current execution pulse."
-                 </p>
-                 <div className="grid grid-cols-2 gap-6 pt-6 border-t border-white/10">
-                    <div className="space-y-1">
-                       <span className="text-[10px] font-black uppercase tracking-wide opacity-60">System Uptime</span>
-                       <p className="text-3xl font-black tracking-tighter">99.999%</p>
-                    </div>
-                    <div className="space-y-1">
-                       <span className="text-[10px] font-black uppercase tracking-wide opacity-60">Oracle Sync</span>
-                       <p className="text-3xl font-black text-emerald-300 tracking-tighter">LOCKED</p>
-                    </div>
-                 </div>
-                 <Button variant="secondary" className="w-full h-12 font-black uppercase text-[11px] tracking-wide shadow-md bg-white text-primary border-none rounded-xl hover:scale-[1.02] transition-transform">
-                    VIEW NETWORK TOPOLOGY <ArrowRight className="ml-2 h-4 w-4" />
-                 </Button>
-              </CardContent>
-           </Card>
         </div>
       </div>
     </main>

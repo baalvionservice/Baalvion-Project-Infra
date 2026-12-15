@@ -1,6 +1,6 @@
 /**
  * @file governance/page.tsx
- * @description Sovereign Governance & Administration overview — the landing for the admin cluster.
+ * @description Administration & Administration overview — the landing for the admin cluster.
  * Surfaces live platform KPIs (real trade-service aggregates) and a navigable map of every
  * governance / oversight / administration module.
  */
@@ -126,7 +126,6 @@ export default function GovernanceOverviewPage() {
   }, []);
 
   const kpis = [
-    { label: 'Global Liquidity', value: stats ? formatCurrency(stats.volume.total) : null, sub: 'Escrow-backed', icon: Lock, color: 'text-emerald-400', chip: 'bg-emerald-500/10', glow: 'hover:shadow-[0_0_30px_-10px_rgba(52,211,153,0.5)]' },
     { label: 'Institutions', num: stats?.entities.total, sub: `${stats?.entities.activeTenants ?? 0} active`, icon: Building2, color: 'text-sky-400', chip: 'bg-sky-500/10', glow: 'hover:shadow-[0_0_30px_-10px_rgba(56,189,248,0.5)]' },
     { label: 'Active Deals', num: stats?.operations.activeDeals, sub: 'In negotiation', icon: Activity, color: 'text-violet-400', chip: 'bg-violet-500/10', glow: 'hover:shadow-[0_0_30px_-10px_rgba(167,139,250,0.5)]' },
     { label: 'In Transit', num: stats?.operations.shipmentsInTransit, sub: 'Live shipments', icon: Ship, color: 'text-gold', chip: 'bg-gold/10', glow: 'hover:shadow-[0_0_30px_-10px_hsl(var(--gold)/0.5)]' },
@@ -137,10 +136,10 @@ export default function GovernanceOverviewPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-black uppercase tracking-tighter flex items-center gap-3">
-            <ShieldCheck className="h-8 w-8 text-primary" /> Sovereign Governance
+            <ShieldCheck className="h-8 w-8 text-primary" /> Administration
           </h1>
           <p className="text-sm text-muted-foreground font-medium mt-1">
-            Authoritative oversight across commerce, compliance, identity, and infrastructure.
+            The platform records and the queues that need a decision.
           </p>
         </div>
         <Badge variant="outline" className="gap-2 font-bold">
@@ -150,7 +149,7 @@ export default function GovernanceOverviewPage() {
       </div>
 
       {/* Live KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid gap-4 sm:grid-cols-3">
         {kpis.map((k, i) => (
           <motion.div key={k.label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
             <Card className={cn('transition-all duration-300 hover:-translate-y-0.5', k.glow)}>
@@ -162,7 +161,7 @@ export default function GovernanceOverviewPage() {
                   </div>
                 </div>
                 <div className="text-2xl font-black mt-2">
-                  {k.value ?? (typeof k.num === 'number' ? <CountUp value={k.num} /> : '—')}
+                  {(typeof k.num === 'number' ? <CountUp value={k.num} /> : '—')}
                 </div>
                 <div className="text-[11px] text-muted-foreground font-medium">{k.sub}</div>
               </CardContent>

@@ -76,9 +76,6 @@ export default function OrderExecutionPipeline() {
 
   const stats = [
     { label: 'Active Pipeline', val: orders.length, icon: Boxes, color: 'text-primary' },
-    { label: 'Avg. Fulfillment', val: '12.4 Days', icon: Activity, color: 'text-emerald-600' },
-    { label: 'Production Load', val: '84%', icon: Zap, color: 'text-orange-600' },
-    { label: 'Settlement Finality', val: '99.9%', icon: ShieldCheck, color: 'text-blue-600' },
   ];
 
   return (
@@ -90,13 +87,6 @@ export default function OrderExecutionPipeline() {
           <p className="text-muted-foreground font-medium italic">High-authority management of trade mandates, fulfillment nodes, and multi-party finality.</p>
         </div>
         <div className="flex gap-4">
-           <Button
-             variant="outline"
-             className="font-black border-2 bg-background h-14 px-8 text-[10px] uppercase tracking-widest shadow-md"
-             onClick={() => router.push(PATHS.GOVERNANCE_AUDIT)}
-           >
-              <History className="mr-2 h-4 w-4" /> Audit Ledger
-           </Button>
            <InitiateProductionDialog onCreated={loadOrders} />
         </div>
       </div>

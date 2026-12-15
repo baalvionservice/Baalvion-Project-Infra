@@ -6,7 +6,6 @@
  * (real trade-service /marketplace_listings resource, public + paginated).
  */
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { marketplaceService, MarketplaceListing } from '@/services/marketplace-service';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -79,8 +78,8 @@ export default function BuyerProductsPage() {
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {listings.map((l) => (
-            <Link key={l.id} href={`/marketplace/listing/${l.id}`}>
-              <Card className="h-full border-2 rounded-2xl hover:border-primary/40 transition-all cursor-pointer">
+            <div key={l.id}>
+              <Card className="h-full border-2 rounded-2xl">
                 <CardContent className="p-6 space-y-4">
                   <div className="flex items-start justify-between gap-2">
                     <Badge variant="outline" className="text-[9px] font-black uppercase">{l.category}</Badge>
@@ -103,7 +102,7 @@ export default function BuyerProductsPage() {
                   </div>
                 </CardContent>
               </Card>
-            </Link>
+            </div>
           ))}
         </div>
       )}
