@@ -1265,3 +1265,23 @@ h1, h2 { word-spacing: 0.06em; }
 .frame { box-shadow: 0 1px 0 var(--line), 0 28px 50px -34px rgb(10 16 32 / 35%); border-radius: 6px; }
 .step-no { background: transparent; padding: 0; border-radius: 0; color: var(--muted); letter-spacing: .1em; border-bottom: 2px solid var(--signal); padding-bottom: 6px; }
 .hero + .facts + section { padding-top: 72px; }
+
+/* Side panel, refined: quiet navy, hairlines, one thin gold marker. No filled blocks. */
+.rail { background: #090e1c; border-right: 1px solid rgb(255 255 255 / 7%); }
+.rail-brand .logo-mark { background: #14234d; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%); }
+.rail-brand { font-weight: 600; letter-spacing: .04em; color: rgb(255 255 255 / 80%); }
+.rail-area, .rail-collapse { color: rgb(255 255 255 / 55%); font-weight: 550; letter-spacing: .02em; border-radius: 4px; }
+.rail-area:hover, .rail-collapse:hover { background: rgb(255 255 255 / 5%); color: rgb(255 255 255 / 90%); }
+.rail-area[aria-expanded="true"], .rail-area[aria-current="true"] { background: rgb(255 255 255 / 6%); color: #fff; }
+.rail-area[aria-current="true"]::before, .rail-area[aria-expanded="true"]::before { background: var(--signal); width: 2px; top: 10px; bottom: 10px; left: -6px; border-radius: 0; }
+.rail-fly { background: #0c1326; border-right: 1px solid rgb(255 255 255 / 7%); box-shadow: none; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 18%) transparent; }
+.rail-fly h2 { font-size: 12px; letter-spacing: .2em; color: rgb(255 255 255 / 92%); border-bottom: 1px solid rgb(255 255 255 / 8%); }
+.rail-group h3 { color: rgb(255 255 255 / 38%); font-size: 10.5px; letter-spacing: .16em; margin-bottom: 2px; }
+.rail-fly a { color: rgb(255 255 255 / 66%); font-weight: 500; font-size: 14px; border-radius: 3px; padding: 8px 10px; }
+.rail-fly a .app-ico { opacity: .55; }
+.rail-fly a:hover { background: rgb(255 255 255 / 5%); color: #fff; }
+.rail-fly a:hover .app-ico { opacity: .9; }
+.rail-fly a[aria-current="page"] { background: transparent; color: #fff; font-weight: 600; box-shadow: inset 2px 0 0 var(--signal); }
+.rail-fly a[aria-current="page"] .app-ico { color: var(--signal); opacity: 1; }
+.rail-fly a:focus-visible, .rail-area:focus-visible, .rail-collapse:focus-visible, .rail-brand:focus-visible { outline: 1px solid rgb(255 255 255 / 45%); outline-offset: -1px; border-radius: 3px; }
+.rail-collapse { border-top: 1px solid rgb(255 255 255 / 8%); border-radius: 0; }
