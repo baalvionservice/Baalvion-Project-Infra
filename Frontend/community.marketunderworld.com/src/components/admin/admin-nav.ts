@@ -16,7 +16,6 @@ import {
   Tag,
   CreditCard,
   Bitcoin,
-  Percent,
   Users,
   Fingerprint,
   Scale,
@@ -71,7 +70,6 @@ export const ADMIN_NAV = [
       { name: "Payment Addresses", path: "/admin/payment-addresses", icon: Bitcoin },
       { name: "Wallet Receipts", path: "/admin/points", icon: Wallet },
       { name: "Intermediary Oversight", path: "/escrow/admin-dashboard", icon: ShieldCheck },
-      { name: "Commission Tiers", path: "/admin/marketplace/commissions", icon: Percent },
     ]
   },
   {
