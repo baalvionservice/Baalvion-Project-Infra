@@ -11,6 +11,7 @@ import { MARKET_UNDERWORLD_STORE_ID } from '@/lib/api/commerce'
 import { listStoreCategories, type CommerceCategory } from '@/lib/api/commerce-admin'
 import {
   getMyChat,
+  CATEGORY_PRICE_USD,
   listPaymentMethods,
   getWallet,
   listMyPayments,
@@ -26,7 +27,6 @@ import {
   type SellerWallet,
 } from '@/lib/api/seller-access'
 
-const CATEGORY_PRICE_USD = 2000
 
 const STATUS_LABEL: Record<CategoryPayment['status'], string> = {
   awaiting_payment: 'Awaiting your payment',
