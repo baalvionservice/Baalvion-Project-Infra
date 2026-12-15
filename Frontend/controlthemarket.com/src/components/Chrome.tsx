@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import { LEGAL_ENTITY_NAME, CIN, OPERATING_ADDRESS as A } from '@baalvion/company';
 import { SITE } from '@/lib/site';
+import { Mark } from './Mark';
 
-export const Logo = () => <Link href="/" className="logo">Control<span>The</span>Market</Link>;
+export const Logo = () => <Link href="/" className="logo"><Mark /><span className="word">Control<span>The</span>Market</span></Link>;
 
 const NAV = [
   ['/campaigns', 'Explore'], ['/for-brands', 'For brands'], ['/for-creators', 'For creators'],
-  ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'],
+  ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'], ['/enterprise', 'Enterprise'],
 ];
 const Links = () => <>{NAV.map(([href, label]) => <li key={href}><Link href={href}>{label}</Link></li>)}</>;
 
@@ -31,9 +32,10 @@ export function Header() {
 }
 
 const FOOTER: [string, [string, string][]][] = [
-  ['Product', [['/campaigns', 'Campaigns'], ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'], ['/faq', 'Questions']]],
-  ['For brands', [['/for-brands', 'Why campaigns'], ['/brand', 'Brand portal'], ['/policies/brand-terms', 'Brand terms']]],
+  ['Product', [['/campaigns', 'Campaigns'], ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'], ['/developers', 'Developer API'], ['/faq', 'Questions']]],
+  ['For brands', [['/for-brands', 'Why campaigns'], ['/brand', 'Brand portal'], ['/enterprise', 'Enterprise'], ['/policies/brand-terms', 'Brand terms']]],
   ['For creators', [['/for-creators', 'Get paid to post'], ['/creator', 'Creator portal'], ['/policies/creator-terms', 'Creator terms'], ['/policies/reward-policy', 'Reward policy']]],
+  ['Earn', [['/affiliates', 'Affiliate program'], ['/affiliate', 'Affiliate sign-in'], ['/policies/affiliate-terms', 'Affiliate terms']]],
   ['Company', [['/about', 'About'], ['/contact', 'Contact and support']]],
   ['Legal', [['/policies/terms', 'Terms and conditions'], ['/policies/content-policy', 'Content and disclosure'], ['/policies/disputes-and-refunds', 'Refund and cancellation'], ['/policies/privacy', 'Privacy'], ['/policies/cookies', 'Cookies']]],
 ];
@@ -45,7 +47,7 @@ export function Footer() {
         {FOOTER.map(([title, links]) => (
           <nav key={title} aria-label={title}>
             <p className="head">{title}</p>
-            {links.map(([href, label]) => <div key={href}>{/^\/(creator|brand)$/.test(href) ? <a href={href}>{label}</a> : <Link href={href}>{label}</Link>}</div>)}
+            {links.map(([href, label]) => <div key={href}>{/^\/(creator|brand|affiliate)$/.test(href) ? <a href={href}>{label}</a> : <Link href={href}>{label}</Link>}</div>)}
           </nav>
         ))}
       </div>

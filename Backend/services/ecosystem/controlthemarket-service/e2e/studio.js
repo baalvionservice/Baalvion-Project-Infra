@@ -104,10 +104,12 @@ const waitForVersions = async (brand, cid) => {
   await api(boss, `/admin/campaigns/${cid}/move`, { action: 'activate' });
 
   // Plans, credits, card payment
-  const plan = (await api(boss, '/admin/plans', { name: `Starter ${run}`, price_minor: 5000, currency: 'USD', credits: 4 })).data;
+  const plan = (await api(boss, '/admin/plans', { name: `Starter ${run}`, price_minor: 5000, currency: 'USD', credits: 4, kind: 'pack' })).data;
   check('staff create a plan', plan.id > 0);
   check('a brand cannot create a plan', (await api(brand, '/admin/plans', { name: 'x', price_minor: 100, currency: 'USD', credits: 9 })).code === 'NOT_STAFF');
   check('plan is public', (await api(null, '/public/plans')).data.plans.some((p) => p.id === plan.id));
+  check('a pack needs a monthly plan first', (await api(brand, '/brand/orders', { plan_id: plan.id })).code === 'NEEDS_PLAN');
+  execFileSync('docker', ['exec', 'ctm-local-pg', 'psql', '-U', 'postgres', '-d', 'ctm_local', '-Atc', `INSERT INTO ctmarket.subscriptions (brand_id, plan_id, provider_id, status) VALUES (${brandId}, ${plan.id}, 'sub_${run}', 'active')`]);
   const order = await api(brand, '/brand/orders', { plan_id: plan.id });
   check('checkout gives the provider page', order.data.url === 'https://pay.example/abc', order.data);
   const balance = async () => (await api(brand, '/brand/credits')).data.balance;

@@ -6,12 +6,14 @@ const { createAuthMiddleware } = require('@baalvion/auth-node');
 const config = require('../config');
 const { one, tx, audit, fail, HttpError } = require('./core');
 
-const verify = createAuthMiddleware({
+const verifyToken = createAuthMiddleware({
   jwksUri: config.jwt.jwksUri,
   issuer: config.jwt.issuer,
   audience: config.jwt.audience,
   staticPublicKey: config.jwt.publicKey,
 });
+// A request that came in with an API key was already checked by routes/developer.js, which alone sets viaApiKey.
+const verify = (req, res, next) => (req.viaApiKey === true ? next() : verifyToken(req, res, next));
 
 const signedIn = (req, res, next) =>
   verify(req, res, (err) => (err ? next(new HttpError(401, 'UNAUTHORIZED', 'Please sign in again')) : next()));

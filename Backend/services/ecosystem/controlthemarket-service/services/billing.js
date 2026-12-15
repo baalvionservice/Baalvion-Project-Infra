@@ -9,6 +9,7 @@ const { peopleOf } = require('../lib/brands');
 const invoices = require('./invoices');
 const bankpayouts = require('./bankpayouts');
 const offers = require('./offers');
+const affiliates = require('./affiliates');
 
 const enabled = () => Boolean(config.razorpay.keyId && config.razorpay.keySecret);
 
@@ -21,6 +22,10 @@ const signatureOk = (secret, payload, given) => {
 async function checkout(actor, brand, planId) {
   if (!enabled()) fail(503, 'PAYMENTS_OFF', 'Card payments are not open yet. Contact us to pay by bank transfer.');
   const plan = found(await one('SELECT * FROM ctmarket.plans WHERE id=$1 AND active', [planId]), 'Plan');
+  // A top-up pack is for a company that already has a monthly plan running.
+  if (plan.kind !== 'pack') fail(409, 'NOT_A_PACK', 'Choose a monthly plan to subscribe');
+  const running = await current(brand.id);
+  if (!running || running.status !== 'active') fail(409, 'NEEDS_PLAN', 'Credit packs are for companies on a monthly plan');
   const order = await one(
     'INSERT INTO ctmarket.orders (brand_id, plan_id, amount_minor, currency, credits) VALUES ($1,$2,$3,$4,$5) RETURNING *',
     [brand.id, plan.id, plan.price_minor, plan.currency, plan.credits]);
@@ -135,6 +140,7 @@ async function subscribe(actor, brand, planId) {
   // A checkout that was never finished is replaced.
   if (running) await one("UPDATE ctmarket.subscriptions SET status='cancelled' WHERE id=$1 RETURNING id", [running.id]);
   const plan = found(await one('SELECT * FROM ctmarket.plans WHERE id=$1 AND active', [planId]), 'Plan');
+  if (plan.kind !== 'monthly') fail(409, 'NOT_MONTHLY', 'That is a credit pack, not a monthly plan');
   let providerPlan = plan.provider_plan_id;
   if (!providerPlan) {
     providerPlan = (await gateway('/plans', { period: 'monthly', interval: 1, item: { name: `Control The Market: ${plan.name}`, amount: plan.price_minor, currency: plan.currency } })).id;
@@ -175,6 +181,12 @@ async function subscriptionEvent(name, event) {
         [sub.brand_id, plan.credits, 'Monthly plan', `subscription-payment:${payment.id}`]);
       // A late repeat must not bring back a plan that has since been cancelled.
       if (!added) return;
+      // The first paid month also brings the plan's welcome bonus, once.
+      if (plan.bonus_credits > 0) {
+        await db.q('INSERT INTO ctmarket.credit_entries (brand_id, credits, reason, reference) VALUES ($1,$2,$3,$4) ON CONFLICT (reference) DO NOTHING', [sub.brand_id, plan.bonus_credits, 'First month bonus', `subscription-bonus:${sub.id}`]);
+      }
+      // Only a company's first monthly payment earns its affiliate anything.
+      await affiliates.firstPayment(db, sub.brand_id, payment.id, plan.price_minor, plan.currency);
       await db.q("UPDATE ctmarket.subscriptions SET status='active', current_end=coalesce($2,current_end) WHERE id=$1", [sub.id, end]);
       if (plan.currency === 'INR') {
         await invoices.issue(db, { source: `subscription-payment:${payment.id}`, brandId: sub.brand_id, totalPaise: plan.price_minor, description: `Monthly plan: ${plan.name} (${plan.credits} credits)` });

@@ -247,14 +247,14 @@ const signed = (route, secret, event) => {
   check('a reversal puts the money back', earnings.payable_paise === 2_000_000 && earnings.paid_paise === 0, earnings);
 
   // ---- Monthly plan ----
-  const plan = (await api(boss, '/admin/plans', { name: 'Monthly test', price_minor: 118_000, currency: 'INR', credits: 40 })).data;
+  const plan = (await api(boss, '/admin/plans', { name: 'Monthly test', price_minor: 118_000, currency: 'INR', credits: 40, bonus_credits: 10 })).data;
   check('only the owner can start a monthly plan', (await api(member, '/brand/subscription', { plan_id: plan.id })).code === 'OWNER_ONLY');
   check('the monthly payment page opens', (await api(owner, '/brand/subscription', { plan_id: plan.id })).data.url === 'https://pay.example/sub');
   const charge = { event: 'subscription.charged', payload: { subscription: { entity: { id: `sub_${run}`, current_end: Math.floor(Date.now() / 1000) + 2_592_000 } }, payment: { entity: { id: `pay_sub_${run}`, amount: 118_000, currency: 'INR' } } } };
   await signed('subscription', 'hook', charge);
   await signed('subscription', 'hook', charge);
   const credits = (await api(owner, '/brand/credits')).data;
-  check('each monthly payment adds credits once', credits.balance === 40 && credits.subscription.status === 'active', credits);
+  check('a monthly payment adds credits once, with the welcome bonus once', credits.balance === 50 && credits.subscription.status === 'active', credits);
   check('a second plan cannot be started', (await api(owner, '/brand/subscription', { plan_id: plan.id })).code === 'SUBSCRIBED');
   const stopped = (await api(owner, '/brand/subscription', undefined, 'DELETE')).data;
   check('cancelling stops renewal at the end of the month', stopped.at_period_end === true && cancels[0].cancel_at_cycle_end === 1, stopped);

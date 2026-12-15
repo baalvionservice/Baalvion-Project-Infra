@@ -41,13 +41,14 @@ r.get('/campaigns/:slug', async (req, res) => {
 });
 
 r.get('/rules', (req, res) => {
-  res.json({ rate_paise_per_million: 1_000_000, min_payout_paise: config.minPayoutPaise, terms_version: config.termsVersion });
+  res.json({ rate_paise_per_million: 1_000_000, min_payout_paise: config.minPayoutPaise, terms_version: config.termsVersion,
+    affiliate_percent: config.affiliateBps / 100, affiliate_hold_days: config.affiliateHoldDays });
 });
 
 r.post('/enquiries', limit(60, 5), async (req, res) => {
   const input = body({
     name: text(100), email: z.string().trim().email().max(200), company: text(150, 0).optional(),
-    topic: z.enum(['brand', 'creator', 'support', 'privacy']), message: text(4000, 10),
+    topic: z.enum(['brand', 'creator', 'support', 'privacy', 'enterprise']), message: text(4000, 10),
     website: z.string().max(200).optional(), // left empty by people, filled in by bots
   }, req);
   if (!input.website) {

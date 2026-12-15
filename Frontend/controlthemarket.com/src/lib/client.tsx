@@ -46,7 +46,7 @@ export async function signOut() {
   await send('/auth-bff/logout', {}).catch(() => null);
   token = null;
   const side = window.location.pathname.split('/')[1];
-  window.location.href = ['creator', 'brand', 'admin'].includes(side) ? `/login?next=/${side}` : '/login';
+  window.location.href = ['creator', 'brand', 'admin', 'affiliate'].includes(side) ? `/login?next=/${side}` : '/login';
 }
 
 /** Loads a resource and lets the page reload it after a change. */
@@ -70,3 +70,6 @@ async function raw(path: string, init: RequestInit): Promise<Response> {
 export const upload = (path: string, file: File) =>
   raw(path, { method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' } }).then((r) => r.json());
 export const blob = (path: string) => raw(path, {}).then((r) => r.blob());
+
+/** The affiliate code a visitor arrived with, if any. It only says who to credit; the server checks it. */
+export const referral = () => (typeof document === 'undefined' ? undefined : document.cookie.match(/(?:^|; )ctm_ref=([a-z0-9]{3,30})/i)?.[1]);

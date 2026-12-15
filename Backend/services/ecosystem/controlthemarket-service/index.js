@@ -35,8 +35,14 @@ app.get('/v1/account', signedIn, async (req, res) => {
   res.json({ email_needed, email: email_needed ? (await loginProfile(req))?.email ?? null : null });
 });
 
+const developer = require('./routes/developer');
+app.use(developer.gate); // /v1/api/... with an API key becomes the matching portal call
+app.use('/v1/brand/api-keys', developer.manage);
 app.use('/v1', studio.router);
 app.use('/v1/public', require('./routes/public'));
+const affiliates = require('./routes/affiliates');
+app.use('/v1/public/affiliates', affiliates.open);
+app.use('/v1/affiliate', affiliates.me);
 app.use('/v1/notifications', notifications);
 const offers = require('./routes/offers');
 app.use('/v1/creator/offers', offers.creator);

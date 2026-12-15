@@ -114,6 +114,9 @@ module.exports = {
   // The fee Control The Market adds on top of a creator's fee in a direct offer, in percent. The brand pays it.
   offerAutoApproveDays: Math.max(1, Number(process.env.CTM_OFFER_AUTO_APPROVE_DAYS || 5)),
   offerFeeBps: Math.round(Number(process.env.CTM_OFFER_FEE_PERCENT || 15) * 100),
+  // Affiliate program: share of a referred company's first monthly payment, and days it is held before it can be paid.
+  affiliateBps: Math.round(Number(process.env.CTM_AFFILIATE_PERCENT || 25) * 100),
+  affiliateHoldDays: Math.max(0, Number(process.env.CTM_AFFILIATE_HOLD_DAYS || 14)),
   // Smallest balance that can be paid out, across all of a creator's campaigns. Rs 1,000 (owner, 2026-12-14).
   minPayoutPaise: Number(process.env.CTM_MIN_PAYOUT_PAISE || 100_000),
   termsVersion: process.env.CTM_TERMS_VERSION || '2026-12-14',

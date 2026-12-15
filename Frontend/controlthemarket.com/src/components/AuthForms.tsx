@@ -7,7 +7,7 @@ import { Form } from './ui';
 const go = () => {
   const next = new URLSearchParams(window.location.search).get('next') || '';
   // Only a path on this site: never follow a link to somewhere else after signing in.
-  window.location.href = /^\/(creator|brand|admin)$/.test(next) ? next : '/creator';
+  window.location.href = /^\/(creator|brand|admin|affiliate)$/.test(next) ? next : '/creator';
 };
 
 /** The part of the address that says where to go afterwards. */
