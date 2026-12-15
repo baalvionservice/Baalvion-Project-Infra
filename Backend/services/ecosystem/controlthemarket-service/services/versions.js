@@ -92,6 +92,7 @@ function startWorker() {
     if (Date.now() - reminded > 60_000) {
       reminded = Date.now();
       await remindHolds().catch((err) => console.error(`video reminder failed: ${err.message}`));
+      await require('./offers').sweep().catch((err) => console.error(`offer sweep failed: ${err.message}`));
     }
     const busy = await renderNext().catch((err) => { console.error(err.message); return false; });
     setTimeout(loop, busy ? 100 : 2000).unref();

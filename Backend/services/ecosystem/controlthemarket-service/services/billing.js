@@ -8,6 +8,7 @@ const { one, tx, fail, found, audit, notify } = require('../lib/core');
 const { peopleOf } = require('../lib/brands');
 const invoices = require('./invoices');
 const bankpayouts = require('./bankpayouts');
+const offers = require('./offers');
 
 const enabled = () => Boolean(config.razorpay.keyId && config.razorpay.keySecret);
 
@@ -24,6 +25,17 @@ async function checkout(actor, brand, planId) {
     'INSERT INTO ctmarket.orders (brand_id, plan_id, amount_minor, currency, credits) VALUES ($1,$2,$3,$4,$5) RETURNING *',
     [brand.id, plan.id, plan.price_minor, plan.currency, plan.credits]);
   return paymentLink(actor, order, `Control The Market: ${plan.name} (${plan.credits} credits)`);
+}
+
+/** Pays an accepted direct offer: the creator fee plus our fee, in one payment. */
+async function checkoutOffer(actor, brand, offerId) {
+  if (!enabled()) fail(503, 'PAYMENTS_OFF', 'Card payments are not open yet. Contact us to pay by bank transfer.');
+  const o = offers.shape(found(await one('SELECT * FROM ctmarket.offers WHERE id=$1 AND brand_id=$2', [offerId, brand.id]), 'Offer'));
+  if (o.status !== 'accepted') fail(409, 'STATE', 'This offer is not waiting for payment');
+  const order = await one(
+    "INSERT INTO ctmarket.orders (brand_id, offer_id, amount_minor, currency, credits) VALUES ($1,$2,$3,'INR',0) RETURNING *",
+    [brand.id, o.id, o.total_paise]);
+  return paymentLink(actor, order, `Control The Market: creator offer ${o.title}`.slice(0, 200));
 }
 
 /** Pays what is still owed on an approved campaign price. */
@@ -82,16 +94,17 @@ async function settle(linkId, paymentId) {
     const order = await db.one('SELECT * FROM ctmarket.orders WHERE provider_link_id=$1 FOR UPDATE', [linkId]);
     if (!order || order.status === 'paid') return false;
     await db.q("UPDATE ctmarket.orders SET status='paid', provider_payment_id=$2, paid_at=now() WHERE id=$1", [order.id, paymentId]);
-    if (order.campaign_id) await fundCampaign(db, order, paymentId);
+    if (order.offer_id) await offers.cardPaid(db, order, paymentId);
+    else if (order.campaign_id) await fundCampaign(db, order, paymentId);
     else {
       await db.q('INSERT INTO ctmarket.credit_entries (brand_id, credits, reason, reference) VALUES ($1,$2,$3,$4)',
         [order.brand_id, order.credits, 'Plan purchase', `order:${order.id}`]);
     }
     if (order.currency === 'INR') {
       await invoices.issue(db, { source: `order:${order.id}`, brandId: order.brand_id, totalPaise: order.amount_minor,
-        description: order.campaign_id ? `Creator campaign #${order.campaign_id}` : `Video version credits (${order.credits})` });
+        description: order.offer_id ? `Creator offer #${order.offer_id}` : order.campaign_id ? `Creator campaign #${order.campaign_id}` : `Video version credits (${order.credits})` });
     }
-    for (const userId of await peopleOf(db, order.brand_id)) {
+    for (const userId of order.offer_id ? [] : await peopleOf(db, order.brand_id)) {
       await notify(db, userId, 'Payment received', order.campaign_id ? 'Your campaign payment is received.' : `${order.credits} credits added.`);
     }
     await audit(db, 'razorpay', 'order.paid', `order:${order.id}`, { payment: paymentId });
@@ -197,4 +210,4 @@ async function fromWebhook(raw, signature) {
   await settle(link.id, event.payload?.payment?.entity?.id ?? null);
 }
 
-module.exports = { enabled, checkout, checkoutCampaign, subscribe, unsubscribe, current, fromReturn, fromWebhook, signatureOk };
+module.exports = { enabled, checkout, checkoutOffer, checkoutCampaign, subscribe, unsubscribe, current, fromReturn, fromWebhook, signatureOk };

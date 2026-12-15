@@ -122,6 +122,7 @@ export function Home({ profile, campaigns, queue }: { profile: any; campaigns: a
   const earnings = useLive('/creator/earnings');
   const accounts = useLive<any[]>('/creator/accounts');
   const posts = useLive<any[]>('/creator/posts');
+  const offers = useLive<any[]>('/creator/offers');
   const steps = useSteps(profile, campaigns);
 
   const open = campaigns.filter((c) => !c.my_status);
@@ -131,6 +132,10 @@ export function Home({ profile, campaigns, queue }: { profile: any; campaigns: a
   const unchecked = accounts.data?.filter((a) => a.status === 'pending').length ?? 0;
   if (unchecked) todo.push({ key: 'bio', to: 'accounts', label: 'Put your code in your bio', help: 'We check it, then the account can be used.', n: unchecked });
   if (queue) todo.push({ key: 'queue', to: 'videos', label: 'Videos ready for you to post', help: 'Post them before the time runs out.', n: queue });
+  const toAnswer = offers.data?.filter((o) => o.status === 'sent' && !o.expired).length ?? 0;
+  if (toAnswer) todo.push({ key: 'offer', to: 'offers', label: 'Offers from brands', help: 'Accept, decline or ask for a different fee.', n: toAnswer });
+  const toPost = offers.data?.filter((o) => ['paid', 'changes'].includes(o.status)).length ?? 0;
+  if (toPost) todo.push({ key: 'offerpost', to: 'offers', label: 'Offers to deliver', help: 'The brand has paid. Send your post link.', n: toPost });
   if (open.length) todo.push({ key: 'open', to: 'campaigns', label: 'Campaigns you can join', help: 'Read the brief and apply.', n: open.length });
   if (mine.length && !queue) todo.push({ key: 'get', to: 'videos', label: 'Get a video to post', help: `${many(mine.length, 'campaign')} you are in is running.` });
   if (['none', 'rejected'].includes(profile.kyc_status) && earnings.data?.approved_paise > 0) todo.push({ key: 'kyc', to: 'payout', label: 'Add your payout details', help: 'You cannot be paid without them.' });

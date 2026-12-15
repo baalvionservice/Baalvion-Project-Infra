@@ -111,6 +111,9 @@ module.exports = {
   // Staff pages approve money, so they need two-factor sign-in (always in production).
   requireStaffMfa: process.env.CTM_REQUIRE_STAFF_MFA ? process.env.CTM_REQUIRE_STAFF_MFA === 'true' : production,
   authApiUrl: process.env.AUTH_API_URL || 'http://127.0.0.1:3101/v1/auth',
+  // The fee Control The Market adds on top of a creator's fee in a direct offer, in percent. The brand pays it.
+  offerAutoApproveDays: Math.max(1, Number(process.env.CTM_OFFER_AUTO_APPROVE_DAYS || 5)),
+  offerFeeBps: Math.round(Number(process.env.CTM_OFFER_FEE_PERCENT || 15) * 100),
   // Smallest balance that can be paid out, across all of a creator's campaigns. Rs 1,000 (owner, 2026-12-14).
   minPayoutPaise: Number(process.env.CTM_MIN_PAYOUT_PAISE || 100_000),
   termsVersion: process.env.CTM_TERMS_VERSION || '2026-12-14',
