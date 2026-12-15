@@ -7,7 +7,7 @@ const { requireBrand, requireOwner } = require('../lib/brands');
 const offers = require('../services/offers');
 
 const creatorSide = router();
-creatorSide.use(signedIn);
+creatorSide.use(limit(1, 240), signedIn);
 const me = async (req) => {
   const creator = found(await one('SELECT user_id, status FROM ctmarket.creators WHERE user_id=$1', [req.auth.userId]), 'Creator profile');
   if (creator.status !== 'active') fail(403, 'SUSPENDED', 'Your creator account is suspended');
@@ -40,7 +40,7 @@ creatorSide.post('/:id/deliver', limit(60, 30), async (req, res) => {
 });
 
 const brandSide = router();
-brandSide.use(signedIn);
+brandSide.use(limit(1, 240), signedIn);
 brandSide.get('/', async (req, res) => res.json(await offers.forBrand((await requireBrand(req)).id)));
 brandSide.post('/', limit(60, 30), async (req, res) => {
   // An offer commits money, so it is the owner's to send, like approving a price.
@@ -71,7 +71,7 @@ brandSide.post('/:id/pay', limit(60, 20), async (req, res) => {
 });
 
 const directory = router();
-directory.use(signedIn);
+directory.use(limit(1, 240), signedIn);
 directory.get('/', limit(60, 120), async (req, res) => {
   await requireBrand(req);
   const f = z.object({
