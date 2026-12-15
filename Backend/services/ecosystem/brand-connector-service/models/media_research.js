@@ -101,6 +101,10 @@ module.exports = (sequelize) => ({
         user_id: { type: T.STRING(64), primaryKey: true }, email: may(T.STRING(254)), weekly_summary: { type: T.BOOLEAN, allowNull: false, defaultValue: false },
         consented_at: may(T.DATE), unsubscribe_token: { type: T.STRING(64), allowNull: false, unique: true }, last_sent_at: may(T.DATE),
     }, options('media_research_email_prefs')),
+    // One row per person per day they opened the site signed in; powers the visit streak.
+    MediaResearchVisit: sequelize.define('media_research_visits', {
+        user_id: { type: T.STRING(64), primaryKey: true }, day: { type: T.DATEONLY, primaryKey: true },
+    }, { schema: 'brand', tableName: 'media_research_visits', timestamps: false }),
     MediaResearchExtensionCode: sequelize.define('media_research_extension_codes', {
         code_hash: { type: T.STRING(64), primaryKey: true }, user_id: need(T.STRING(64)), email_verified: { type: T.BOOLEAN, allowNull: false, defaultValue: false },
         expires_at: need(T.DATE), used_at: may(T.DATE),

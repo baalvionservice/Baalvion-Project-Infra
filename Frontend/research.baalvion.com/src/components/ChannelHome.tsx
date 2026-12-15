@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { WeeklySummary } from './WeeklySummary';
 import { SetupScore } from './SetupScore';
+import { StreakCard } from './StreakCard';
 import { authed } from '@/lib/auth';
 import { explore } from '@/lib/api';
 import { short } from '@/lib/format';
@@ -227,6 +228,8 @@ export function ChannelHome({ channel, revenueBusy, onRevenue, onRefresh }: { ch
           { done: weeklyOn, label: 'Turn on the weekly summary', action: <a className="btn btn-sm" href="#weekly">Turn it on</a> },
         ]} />
       )}
+
+      <StreakCard />
 
       <WeeklySummary />
 
