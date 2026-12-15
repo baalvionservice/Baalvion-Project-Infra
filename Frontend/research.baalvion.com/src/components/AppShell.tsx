@@ -52,12 +52,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   const railRef = useRef<HTMLElement>(null);
   useEffect(() => { try { setCollapsed(localStorage.getItem('bv-rail') === 'collapsed'); } catch { /* storage blocked: keep expanded */ } }, []);
   const toggleRail = () => setCollapsed((v) => { try { localStorage.setItem('bv-rail', v ? 'open' : 'collapsed'); } catch { /* ignore */ } return !v; });
-  useEffect(() => { setOpenArea(null); }, [path]);
+  // On a wide screen the panel stays open while you move between its pages. On a phone it closes after a choice, so it does not cover the page.
+  const wide = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 901px)').matches;
+  useEffect(() => { setOpenArea((cur) => (cur && wide() && toolFor(path)?.area === cur ? cur : null)); }, [path]);
   // When a flyout opens, move focus to its first link so keyboard users can reach it with the next Tab.
   useEffect(() => { if (openArea) requestAnimationFrame(() => railRef.current?.querySelector<HTMLElement>('.rail-fly a')?.focus()); }, [openArea]);
   useEffect(() => {
     if (!openArea) return;
-    const away = (e: MouseEvent) => { if (!railRef.current?.contains(e.target as Node)) setOpenArea(null); };
+    const away = (e: MouseEvent) => { if (!wide() && !railRef.current?.contains(e.target as Node)) setOpenArea(null); };
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpenArea(null); railRef.current?.querySelector<HTMLElement>(`[data-area="${openArea}"]`)?.focus(); } };
     document.addEventListener('mousedown', away); document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
@@ -119,7 +121,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {g.title && <h3>{g.title}</h3>}
                 <ul>
                   {g.items.map((x) => (
-                    <li key={x.href}><Link href={x.href} aria-current={isHere(x) ? 'page' : undefined} onClick={() => setOpenArea(null)}><span aria-hidden="true" className="app-ico"><MenuIcon of={x.href} /></span><span>{labelOf(x)}</span></Link></li>
+                    <li key={x.href}><Link href={x.href} aria-current={isHere(x) ? 'page' : undefined} onClick={() => { if (!wide()) setOpenArea(null); }}><span aria-hidden="true" className="app-ico"><MenuIcon of={x.href} /></span><span>{labelOf(x)}</span></Link></li>
                   ))}
                 </ul>
               </div>
