@@ -55,8 +55,26 @@ async function account(method, path, body, { auth = true } = {}) {
   }
 }
 
+// Niches for one country, from the same public site answers the website's boards use. Nothing about the person is sent, only the country.
+async function niche({ region }) {
+  if (!/^[A-Z]{2}$/.test(region)) return { ok: false, message: 'Choose a country.' };
+  try {
+    const get = async (name) => {
+      const res = await fetch(`${BAALVION_CONFIG.apiBase}/api/research/${name}?${new URLSearchParams({ region })}`, { credentials: 'omit' });
+      const body = await res.json().catch(() => null);
+      return res.ok && body && body.success ? body.data : null;
+    };
+    const [rising, niches, outliers] = await Promise.all([get('rising'), get('niches'), get('outliers')]);
+    if (!rising && !niches && !outliers) return { ok: false, message: 'Could not read niches just now. Please try again.' };
+    return { ok: true, data: { rising, niches, outliers } };
+  } catch {
+    return { ok: false, message: 'Could not reach Baalvion Research. Check your connection and try again.' };
+  }
+}
+
 const handlers = {
   explore,
+  niche,
   // The summary shown when the panel opens. Without a token nothing is sent anywhere.
   async account() {
     if (!(await getToken())) return { ok: true, data: null };

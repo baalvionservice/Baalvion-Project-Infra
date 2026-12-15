@@ -132,3 +132,18 @@ test('tracking compares the last saved score with the check just made', () => {
   assert.match(S.trackingLine({ score: null }, d), /first score is recorded/);
   assert.equal(S.trackingLine(null, d), null);
 });
+
+test('the niche view keeps to what the answers hold, six at most, and drops bad video ids', () => {
+  const rising = { items: Array.from({ length: 8 }, (_, i) => ({ q: `  niche ${i} `, from: { score: 40 }, to: { score: 60, small_wins: 3 }, days: 9, wins_change: 2, score_change: 20 })) };
+  const niches = { items: [{ q: 'a', verdict: 'enter', score: 70, small_wins: 5 }, { q: 'b', verdict: 'avoid', score: 20, small_wins: 0 }, { q: 'c', verdict: 'enter', score: 66, small_wins: 3 }] };
+  const outliers = { items: [{ id: 'aaaaaaaaaaa', title: 'x'.repeat(200), channel: 'c', subs: 900, views: 20000, times_channel_size: 22, keyword: 'k' }, { id: 'bad id', title: 't', channel: 'c', subs: 1, views: 1, times_channel_size: 3, keyword: 'k' }] };
+  const v = S.nicheSections({ rising, niches, outliers });
+  assert.equal(v.rising.length, 6);
+  assert.equal(v.rising[0].q, 'niche 0');
+  assert.equal(v.rising[0].from, 40);
+  assert.deepEqual(v.open.map((o) => o.q), ['a', 'c']);
+  assert.equal(v.judged, 3);
+  assert.equal(v.winners.length, 1);
+  assert.equal(v.winners[0].title.length, 90);
+  assert.deepEqual(S.nicheSections({}), { rising: [], open: [], winners: [], judged: 0 });
+});

@@ -45,6 +45,7 @@
     .verdict { border: 1px solid #ececf4; border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; background: #fbfbfe; }
     .verdict b { font-size: 14px; } .verdict p { margin: 0; font-size: 13px; line-height: 1.45; }
     .win { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid #ececf4; }
+    .win .chip { justify-self: start; margin-top: 4px; }
     .win a { color: #0a0a14; font-weight: 600; font-size: 13px; text-decoration: none; } .win a:hover { text-decoration: underline; }
     .lockcard { border: 1px dashed #b9b0f5; border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; background: #f8f6ff; }
     .lockcard p { margin: 0; font-size: 13px; line-height: 1.45; }
@@ -80,7 +81,7 @@
     const host = el('div', { id: 'baalvion-research-root' });
     const root = host.attachShadow({ mode: 'open' });
     root.append(el('style', { textContent: CSS }));
-    const state = { open: false, region: 'US', q: '', status: 'idle', data: null, message: '', acct: { status: 'idle', me: null, ideas: null, notice: '', entering: false, busy: false, error: '' }, tracked: [], channel: { status: 'idle', data: null }, ai: { status: 'idle', usage: null, result: null, message: '' }, saved: { status: 'idle', message: '' } };
+    const state = { open: false, region: 'US', q: '', status: 'idle', data: null, message: '', acct: { status: 'idle', me: null, ideas: null, notice: '', entering: false, busy: false, error: '' }, mode: 'check', niche: { status: 'idle', region: '', data: null, message: '' }, tracked: [], channel: { status: 'idle', data: null }, ai: { status: 'idle', usage: null, result: null, message: '' }, saved: { status: 'idle', message: '' } };
 
     const stored = chrome.storage && chrome.storage.sync ? chrome.storage.sync.get('region') : Promise.resolve({});
     Promise.resolve(stored).then((v) => { if (v && S.COUNTRIES.some((c) => c[0] === v.region)) { state.region = v.region; render(); } }).catch(() => {});
@@ -107,6 +108,38 @@
     async function loadTracked() {
       const answer = await chrome.runtime.sendMessage({ type: 'savedlist' }).catch(() => null);
       state.tracked = answer && answer.ok && answer.data ? answer.data.items : []; render();
+    }
+    /** Niches for the chosen country: what is blooming, what is open, and the small channels beating their size. */
+    async function fetchNiche(region) {
+      const answer = await chrome.runtime.sendMessage({ type: 'niche', region }).catch(() => null);
+      if (state.niche.region !== region) return; // the person changed country meanwhile
+      state.niche = answer && answer.ok ? { status: 'done', region, data: S.nicheSections(answer.data), message: '' } : { status: 'error', region, data: null, message: (answer && answer.message) || 'Something went wrong.' };
+      render();
+    }
+    function goCheck(q) { state.mode = 'check'; state.q = q; check(); }
+    /** The niche view. Each line is something a person can press to check it. */
+    function nicheView() {
+      const n = state.niche;
+      const country = (S.COUNTRIES.find((c) => c[0] === state.region) || [])[1] || state.region;
+      if (n.status === 'idle' || n.region !== state.region) { const region = state.region; state.niche = { status: 'loading', region, data: null, message: '' }; setTimeout(() => fetchNiche(region), 0); return [el('div', { className: 'skeleton' })]; }
+      if (n.status === 'loading') return [el('div', { className: 'skeleton' })];
+      if (n.status === 'error') return [el('div', { className: 'err', role: 'alert', textContent: n.message })];
+      const d = n.data;
+      const chip = (q, title) => { const c = el('button', { className: 'chip', type: 'button', textContent: q, title, style: 'border:0;cursor:pointer' }); c.addEventListener('click', () => goCheck(q)); return c; };
+      const out = [el('div', { className: 'muted', textContent: `From searches made on Baalvion Research in the last 30 days in ${country}. A snapshot of those searches, not all of YouTube.` })];
+      out.push(el('h4', { textContent: 'Blooming now' }));
+      out.push(d.rising.length
+        ? el('div', {}, ...d.rising.map((r) => el('div', { className: 'win' }, chip(r.q, 'Check this keyword'), el('div', { className: 'muted', textContent: `Score ${r.from} → ${r.to} over ${r.days} days · ${r.wins} small-channel ${r.wins === 1 ? 'win' : 'wins'}${r.wins_change > 0 ? ` (+${r.wins_change})` : ''}` }))))
+        : el('div', { className: 'muted', textContent: 'No niche here has been checked twice, a week apart, with a clear rise yet. This fills in as keywords are checked again over the weeks.' }));
+      out.push(el('h4', { textContent: 'Open niches' }));
+      out.push(d.open.length
+        ? el('div', { className: 'chips' }, ...d.open.map((o) => chip(o.q, `Score ${o.score}, ${o.small_wins} small-channel wins`)))
+        : el('div', { className: 'muted', textContent: d.judged ? `${d.judged} keywords checked here so far; none is a clear opening yet.` : 'No keyword has been checked here yet.' }));
+      out.push(el('h4', { textContent: 'Small channels beating their size' }));
+      out.push(d.winners.length
+        ? el('div', {}, ...d.winners.map((v) => el('div', { className: 'win' }, el('a', { href: `https://www.youtube.com/watch?v=${v.id}`, target: '_blank', rel: 'noopener noreferrer', textContent: v.title }), el('div', { className: 'muted', textContent: `${v.channel} · ${S.short(v.subs)} subscribers · ${S.short(v.views)} views · ${v.times}× its size` }), chip(v.keyword, 'Check this keyword'))))
+        : el('div', { className: 'muted', textContent: 'None found in the saved searches for this country yet.' }));
+      return out;
     }
     /** The person's own channel numbers, asked for once after connecting. */
     async function loadChannel() {
@@ -315,6 +348,11 @@
       return el('div', {}, ...out);
     }
 
+    function modeTabs() {
+      const tab = (mode, text) => { const b = el('button', { className: `btn small${state.mode === mode ? ' primary' : ''}`, type: 'button', textContent: text }); b.addEventListener('click', () => { state.mode = mode; render(); }); return b; };
+      return el('div', { className: 'row' }, tab('check', 'Check a keyword'), tab('niche', 'Find a niche'));
+    }
+
     function render() {
       root.querySelectorAll('.fab, .panel').forEach((n) => n.remove());
       if (!state.open) {
@@ -335,12 +373,14 @@
 
       const body = [
         accountBlock(),
-        el('div', { className: 'row' }, input, go),
+        modeTabs(),
+        state.mode === 'niche' ? null : el('div', { className: 'row' }, input, go),
         select,
-        state.status === 'idle' ? ideasBlock() : null,
-        state.status === 'loading' ? el('div', { className: 'skeleton' }) : null,
-        state.status === 'error' ? el('div', { className: 'err', role: 'alert', textContent: state.message }) : null,
-        state.status === 'done' && state.data ? result(state.data) : null,
+        ...(state.mode === 'niche' ? nicheView() : []),
+        state.mode === 'niche' ? null : state.status === 'idle' ? ideasBlock() : null,
+        state.mode === 'niche' ? null : state.status === 'loading' ? el('div', { className: 'skeleton' }) : null,
+        state.mode === 'niche' ? null : state.status === 'error' ? el('div', { className: 'err', role: 'alert', textContent: state.message }) : null,
+        state.mode === 'niche' ? null : state.status === 'done' && state.data ? result(state.data) : null,
         context === 'studio' ? titleBlock() : null,
         context === 'studio' ? aiTitleBlock() : null,
         state.status === 'idle' ? el('div', { className: 'muted', textContent: context === 'studio' ? 'The title you type is read on your computer to suggest a keyword and check it. Only a keyword you press Check on, or a title you press AI help on, is sent.' : 'Only the keyword you press Check on is sent to Baalvion Research.' }) : null,

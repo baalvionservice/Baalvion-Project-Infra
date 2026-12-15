@@ -150,7 +150,17 @@
     return diff === 0 ? `Tracking. Score now ${d.score}, the same as when last saved.` : `Tracking. Score was ${item.score} when last saved, now ${d.score} (${diff > 0 ? '+' : ''}${diff}).`;
   }
 
-  const api = { winnerViews, relatedPhrases, sameKeyword, trackingLine, smallWinners, plainVerdict, compareWithChannel, cleanCode, accountLine, nearLimit, titleChecks, saveLink, COUNTRIES, normalise, languageFor, queryFromUrl, studioTitle, watchTitle, keywordFromTitle, short, hashtagLine, OPENING };
+  /** What the niche view shows from the three site answers: at most six of each, only what each answer actually holds. */
+  function nicheSections({ rising, niches, outliers }) {
+    const risingItems = ((rising && rising.items) || []).slice(0, 6).map((r) => ({ q: normalise(r.q), from: r.from.score, to: r.to.score, days: r.days, wins: r.to.small_wins, wins_change: r.wins_change, score_change: r.score_change }));
+    const open = ((niches && niches.items) || []).filter((n) => n.verdict === 'enter').slice(0, 6).map((n) => ({ q: normalise(n.q), score: n.score, small_wins: n.small_wins }));
+    const judged = ((niches && niches.items) || []).length;
+    const winners = ((outliers && outliers.items) || []).filter((v) => /^[\w-]{11}$/.test(String(v.id))).slice(0, 6)
+      .map((v) => ({ id: v.id, title: String(v.title).slice(0, 90), channel: String(v.channel).slice(0, 40), subs: v.subs, views: v.views, times: v.times_channel_size, keyword: normalise(v.keyword) }));
+    return { rising: risingItems, open, winners, judged };
+  }
+
+  const api = { nicheSections, winnerViews, relatedPhrases, sameKeyword, trackingLine, smallWinners, plainVerdict, compareWithChannel, cleanCode, accountLine, nearLimit, titleChecks, saveLink, COUNTRIES, normalise, languageFor, queryFromUrl, studioTitle, watchTitle, keywordFromTitle, short, hashtagLine, OPENING };
   root.BaalvionShared = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
