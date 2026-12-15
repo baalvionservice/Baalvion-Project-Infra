@@ -62,6 +62,17 @@ async function gatewayPost(path: string, body: unknown): Promise<{ message: stri
   return json?.data ?? json;
 }
 
+// Only ask the sign-in service about a visitor who holds a sign-in cookie. Asking everyone makes it answer
+// "401 Unauthorized" for every signed-out page view. If the check itself fails we ask as before, so nobody who is
+// signed in is ever treated as signed out because of it.
+async function mayBeSignedIn(): Promise<boolean> {
+  try {
+    const r = await fetch('/api/session-hint', { cache: 'no-store', credentials: 'same-origin' });
+    if (!r.ok) return true;
+    return (await r.json())?.hint !== false;
+  } catch { return true; }
+}
+
 export const gatewayAuth = {
   async login(email: string, password: string): Promise<GatewayIdentity | null> {
     await session.login(email, password);
@@ -69,8 +80,8 @@ export const gatewayAuth = {
   },
   register,
   logout: () => session.logout(),
-  getCurrentUser: async () => toIdentity(await session.getSession()),
-  isAuthenticated: async () => (await session.getSession()).authenticated,
+  getCurrentUser: async () => ((await mayBeSignedIn()) ? toIdentity(await session.getSession()) : null),
+  isAuthenticated: async () => ((await mayBeSignedIn()) ? (await session.getSession()).authenticated : false),
   forgotPassword: (email: string) => gatewayPost('/auth/forgot-password', { email }),
   resetPassword: (token: string, newPassword: string) => gatewayPost('/auth/reset-password', { token, newPassword }),
   verifyEmail: async (token: string): Promise<{ message: string }> => {

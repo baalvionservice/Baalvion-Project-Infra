@@ -80,22 +80,31 @@ export function IdentityProvider({ children }: { children: React.ReactNode }) {
       setIdentity(mockIdentity);
       setIsLoading(false);
 
-      // Track the visitor in the background
-      try {
-        await fetch('/api/track', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            ip: realIp,
-            country: mockIdentity.country,
-            region: mockIdentity.region,
-            userAgent: navigator.userAgent,
-            device: /Mobi|Android/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop',
-            path: window.location.pathname
-          })
-        });
-      } catch (e) {
-        console.warn('Failed to track visitor', e);
+      // Count the visit only once the visitor has said yes to analytics. Without a yes (or after a no) nothing is sent.
+      const send = async () => {
+        try {
+          await fetch('/api/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ip: realIp,
+              country: mockIdentity.country,
+              region: mockIdentity.region,
+              userAgent: navigator.userAgent,
+              device: /Mobi|Android/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop',
+              path: window.location.pathname
+            })
+          });
+        } catch (e) {
+          console.warn('Failed to track visitor', e);
+        }
+      };
+      let consent: string | null = null;
+      try { consent = localStorage.getItem('mu_cookie_consent'); } catch { /* storage blocked: treat as no consent */ }
+      if (consent === 'granted') await send();
+      else if (consent !== 'denied') {
+        // No answer yet: wait for it, once.
+        window.addEventListener('mu-consent-granted', () => { void send(); }, { once: true });
       }
     };
 

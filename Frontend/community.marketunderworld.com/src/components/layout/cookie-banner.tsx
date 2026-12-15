@@ -28,6 +28,7 @@ export function CookieBanner() {
     localStorage.setItem("mu_cookie_consent", "granted");
     posthog.opt_in_capturing();
     window.baalvionConsent?.set(true);
+    window.dispatchEvent(new Event('mu-consent-granted'));
     setShow(false);
   };
 
