@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { LEGAL_ENTITY_NAME, CIN, OPERATING_ADDRESS as A } from '@baalvion/company';
 import { SITE } from '@/lib/site';
+import { Mark } from './Mark';
 
-export const Logo = () => <Link href="/" className="logo">Control<span>The</span>Market</Link>;
+export const Logo = () => <Link href="/" className="logo"><Mark /><span className="word">Control<span>The</span>Market</span></Link>;
 
 const NAV = [
   ['/campaigns', 'Explore'], ['/for-brands', 'For brands'], ['/for-creators', 'For creators'],

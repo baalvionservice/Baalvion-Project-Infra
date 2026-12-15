@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Page, Json } from '@/components/Chrome';
 import { Showcase } from '@/components/Showcase';
 import { NetworkStats } from '@/components/Stats';
+import { Ico } from '@/components/Mark';
 import { meta } from '@/lib/meta';
 import { publicData, type Stats } from '@/lib/public';
 import { count, SITE } from '@/lib/site';
@@ -37,7 +38,7 @@ export default async function Home() {
           <a href="#how" className="btn big-btn">Watch how it works →</a>
         </div>
         <p className="eyebrow">Campaigns for</p>
-        <ul className="apps" aria-label="Platforms">{['YouTube', 'Instagram', 'Facebook', 'TikTok'].map((p) => <li key={p}>{p}</li>)}</ul>
+        <ul className="platforms" aria-label="Platforms">{['YouTube', 'Instagram', 'Facebook', 'TikTok'].map((p) => <li key={p}><i />{p}</li>)}</ul>
       </section>
 
       <section className="facts" aria-label="At a glance">
@@ -45,6 +46,17 @@ export default async function Home() {
           ? <div><strong className="grad">{count(stats.views)}</strong><span>Verified video views</span></div>
           : <div><strong className="grad">12 looks</strong><span>Each in vertical, square and wide, from one video</span></div>}
         <div><strong>2 people</strong><span>Approve every payout before money moves</span></div>
+      </section>
+
+      <section className="band">
+        <p className="eyebrow-s">Built for trust</p>
+        <h2>Every step is <span className="grad">checked</span></h2>
+        <div className="trust">
+          <article><div className="ic"><Ico name="eye" /></div><h3>Only checked views earn</h3><p>Rewards are paid for views we verify, never for numbers a creator reports.</p></article>
+          <article><div className="ic"><Ico name="layers" /></div><h3>You approve every version</h3><p>Nothing reaches a creator until you have approved it.</p></article>
+          <article><div className="ic"><Ico name="label" /></div><h3>Labelled paid promotion</h3><p>Every post carries the advertising label the campaign names.</p></article>
+          <article><div className="ic"><Ico name="shield" /></div><h3>Two people approve payouts</h3><p>No single person can both prepare and approve a payout.</p></article>
+        </div>
       </section>
 
       <section className="band">
