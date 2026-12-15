@@ -29,6 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('/refund-policy', 0.2, 'yearly'),
     page('/shipping-policy', 0.2, 'yearly'),
     page('/grievance', 0.2, 'yearly'),
+    page('/trending/weekly', 0.7, 'daily'),
     ...COUNTRIES.map((c) => page(`/trending/${c.slug}`, 0.6, 'daily')),
     ...big.flatMap((c) => TREND_CATEGORIES.map((k) => page(`/trending/${c.slug}/${k.slug}`, 0.5, 'daily'))),
   ];

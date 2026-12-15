@@ -161,3 +161,17 @@ export async function offersOnServer(): Promise<Offers | null> {
   } catch { return null; }
 }
 export const offers = () => fetch('/api/research/plans').then((r) => unwrap<Offers>(r));
+
+export interface WeeklyVideo { id: string; title: string; channel: string; published: string | null; views: number; gained: number; hours: number; per_hour: number; regions: string[]; seen_in: number }
+export interface Weekly {
+  generated_at: string; from: string | null; to: string | null; lists: number; videos_seen: number; videos_with_growth: number;
+  world: WeeklyVideo[]; regions: Record<string, WeeklyVideo[]>; note: string;
+}
+/** The week's fastest-growing videos, or null before the first one is built or when the service is not reachable. */
+export async function weeklyOnServer(): Promise<Weekly | null> {
+  const base = process.env.BRAND_API_URL || 'http://localhost:3006';
+  try {
+    const res = await fetch(`${base}/api/v1/media/public/research/trending-weekly`, { next: { revalidate: 1800 }, signal: AbortSignal.timeout(15_000) });
+    return await unwrap<Weekly | null>(res);
+  } catch { return null; }
+}

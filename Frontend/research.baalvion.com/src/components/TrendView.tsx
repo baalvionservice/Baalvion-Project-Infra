@@ -111,7 +111,7 @@ export function TrendView({ c, category, data }: { c: Country; category: string;
         <div><h3 style={{ margin: 0 }}>Turn a trend into a plan</h3><p style={{ marginTop: 6 }}>Search any keyword to see whether a small channel can win it in {c.name}.</p></div>
         <Link href={`/explore?country=${c.code}`} className="btn btn-primary btn-lg">Explore a keyword <Icon name="arrow" size={18} /></Link>
       </div>
-      <p className="note" style={{ marginTop: 16 }}>{site.name} is not affiliated with YouTube.</p>
+      <p className="note" style={{ marginTop: 16 }}><Link href="/trending/weekly">Fastest-growing videos this week</Link> · {site.name} is not affiliated with YouTube.</p>
     </div>
   );
 }
