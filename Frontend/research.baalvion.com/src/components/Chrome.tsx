@@ -56,6 +56,9 @@ export function Footer() {
               <li><Link href="/explore"><T k="footer.explorer" /></Link></li>
               <li><Link href="/trending/united-states"><T k="footer.trending" /></Link></li>
               <li><Link href="/pricing"><T k="footer.pricing" /></Link></li>
+              <li><Link href="/features">Features</Link></li>
+              <li><Link href="/vs">Compare tools</Link></li>
+              <li><Link href="/changelog">What is new</Link></li>
             </ul>
           </div>
           <div>
