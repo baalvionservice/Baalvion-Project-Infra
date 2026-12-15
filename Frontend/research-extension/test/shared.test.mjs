@@ -72,3 +72,39 @@ test('the account line and the near-limit prompt use only what the server said',
   assert.equal(S.nearLimit(null), false);
   assert.equal(S.nearLimit({ saved_used: 0, saved_limit: 0 }), false);
 });
+
+const row = (id, subs, views, seconds = 600) => ({ id, title: `t ${id}`, channel: 'c', subs, views, seconds });
+const result = (over = {}) => ({ small_wins: 3, shorts_share: 20, typical_minutes: 12, related: [{ phrase: 'budget for beginners' }], verdict: { verdict: 'enter', checks: [] }, ranking: [row('aaaaaaaaaaa', 5000, 40000), row('bbbbbbbbbbb', 90000, 12000), row('ccccccccccc', 2000000, 900000), row('ddddddddddd', 3000, 500), row('eeeeeeeeeee', 8000, 20000, 90)], ...over });
+
+test('winners are small channels with real views on long videos, biggest first, and need a valid video id', () => {
+  const w = S.smallWinners(result());
+  assert.deepEqual(w.map((x) => x.id), ['aaaaaaaaaaa', 'bbbbbbbbbbb']);
+  assert.deepEqual(S.smallWinners(result({ ranking: [row('bad id', 5000, 40000)] })), []);
+  assert.deepEqual(S.smallWinners(null), []);
+});
+
+test('the plain verdict only says what the result says', () => {
+  const v = S.plainVerdict(result());
+  assert.equal(v.headline, 'Worth a try');
+  assert.match(v.lines[0], /^2 videos from channels under 100K/);
+  assert.match(v.lines[1], /12 minutes/);
+  assert.match(v.next, /make one video/);
+  const shorts = S.plainVerdict(result({ shorts_share: 60 }));
+  assert.match(shorts.lines[1], /60% of the results are Shorts/);
+  const hard = S.plainVerdict(result({ verdict: { verdict: 'avoid', checks: [{ id: 'giants', ok: false, title: 'Not owned by giants', detail: '70% of the top 10 are over 1M.' }] }, ranking: [row('ccccccccccc', 2000000, 900000)] }));
+  assert.match(hard.lines[0], /^No channel under 100K/);
+  assert.match(hard.lines.join(' '), /What holds it back: not owned by giants/);
+  assert.match(hard.next, /"budget for beginners"/);
+  assert.equal(S.plainVerdict(null), null);
+});
+
+test('a channel is set beside the winners with plain facts, and nothing is said without numbers', () => {
+  const c = S.compareWithChannel(result(), { connected: true, title: 'Mine', subs: 18000, typical_views: 4000 });
+  assert.equal(c.title, 'Mine');
+  assert.match(c.lines[0], /usual video gets about 4K views.*middle figure of 26K, about 6\.5× yours/);
+  assert.match(c.lines[1], /5K to 90K subscribers; you have 18K, inside that range/);
+  assert.match(S.compareWithChannel(result(), { connected: true, title: 'M', subs: 1000, typical_views: 90000 }).lines.join(' '), /less than you usually get.*fewer than any/);
+  assert.equal(S.compareWithChannel(result(), { connected: false }), null);
+  assert.equal(S.compareWithChannel(result({ ranking: [row('aaaaaaaaaaa', 5000, 40000)] }), { connected: true, title: 'M', subs: 1, typical_views: 1 }), null, 'one winner is too few to compare against');
+  assert.equal(S.compareWithChannel(result(), { connected: true, title: 'M', subs: null, typical_views: null }), null);
+});

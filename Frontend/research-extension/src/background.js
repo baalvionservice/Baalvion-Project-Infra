@@ -72,6 +72,26 @@ const handlers = {
     await setToken(got.data.token);
     return handlers.account();
   },
+  // The person's own channel in a few numbers, for the "your channel vs this keyword" panel. Only when connected.
+  async channel() {
+    if (!(await getToken())) return { ok: true, data: null };
+    const got = await account('GET', '/api/ext/channel');
+    return got.ok ? { ok: true, data: got.data } : got;
+  },
+  // Whether AI is part of this plan, and whether it is switched on. Only when connected.
+  async aiusage() {
+    if (!(await getToken())) return { ok: true, data: null };
+    const got = await account('GET', '/api/ext/ai/usage');
+    return got.ok ? { ok: true, data: { enabled: got.data.enabled, locked: got.data.locked, remaining: got.data.remaining } } : got;
+  },
+  // Sends the title and keyword the person chose to improve, and nothing else. A Pro feature: the server refuses it on plans without AI.
+  async titlecheck({ title, q, region, language }) {
+    if (typeof title !== 'string' || title.trim().length < 5 || title.length > 100) return { ok: false, message: 'Type a title of at least 5 characters.' };
+    const body = { title: title.trim(), region, language };
+    if (valid({ q, region, language })) body.q = q;
+    const got = await account('POST', '/api/ext/ai/title-check', body);
+    return got.ok ? { ok: true, data: got.data } : { ...got, locked: got.code === 'PLAN_REQUIRED' };
+  },
   async save({ q, region, language }) {
     if (!valid({ q, region, language })) return { ok: false, message: 'Type a keyword of at least two letters.' };
     const got = await account('POST', '/api/ext/saved', { q, region, language });

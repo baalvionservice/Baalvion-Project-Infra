@@ -42,6 +42,12 @@
     .acct b { flex: 1; font-size: 12.5px; }
     .ok { color: #0b7a54; font-weight: 600; font-size: 12.5px; }
     .btn.small { padding: 4px 9px; font-size: 12px; }
+    .verdict { border: 1px solid #ececf4; border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; background: #fbfbfe; }
+    .verdict b { font-size: 14px; } .verdict p { margin: 0; font-size: 13px; line-height: 1.45; }
+    .win { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid #ececf4; }
+    .win a { color: #0a0a14; font-weight: 600; font-size: 13px; text-decoration: none; } .win a:hover { text-decoration: underline; }
+    .lockcard { border: 1px dashed #b9b0f5; border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; background: #f8f6ff; }
+    .lockcard p { margin: 0; font-size: 13px; line-height: 1.45; }
     .skeleton { height: 74px; border-radius: 12px; background: linear-gradient(90deg, #f1f1f8 25%, #e6e6f2 37%, #f1f1f8 63%); background-size: 400% 100%; animation: sh 1.4s ease infinite; }
     @keyframes sh { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
     @media (prefers-color-scheme: dark) { .acct { background: #1c1c2a; border-color: #2a2a3d; } .ok { color: #5fd3a6; } .panel, .head { background: #15151f; color: #f4f4fb; border-color: #2a2a3d; } input, select, .btn { background: #1c1c2a; color: #f4f4fb; border-color: #33334f; } .tile { background: #1c1c2a; border-color: #2a2a3d; } .tile small, h4, .muted { color: #9a9ab2; } .chip { background: #231f46; color: #b6a9ff; } .pill { background: #23233a; } .x:hover { background: #23233a; } .link { color: #b6a9ff; } }
@@ -74,7 +80,7 @@
     const host = el('div', { id: 'baalvion-research-root' });
     const root = host.attachShadow({ mode: 'open' });
     root.append(el('style', { textContent: CSS }));
-    const state = { open: false, region: 'US', q: '', status: 'idle', data: null, message: '', acct: { status: 'idle', me: null, ideas: null, notice: '', entering: false, busy: false, error: '' }, saved: { status: 'idle', message: '' } };
+    const state = { open: false, region: 'US', q: '', status: 'idle', data: null, message: '', acct: { status: 'idle', me: null, ideas: null, notice: '', entering: false, busy: false, error: '' }, channel: { status: 'idle', data: null }, ai: { status: 'idle', usage: null, result: null, message: '' }, saved: { status: 'idle', message: '' } };
 
     const stored = chrome.storage && chrome.storage.sync ? chrome.storage.sync.get('region') : Promise.resolve({});
     Promise.resolve(stored).then((v) => { if (v && S.COUNTRIES.some((c) => c[0] === v.region)) { state.region = v.region; render(); } }).catch(() => {});
@@ -96,17 +102,37 @@
       if (answer && answer.ok && answer.data) { state.acct.me = answer.data.me; state.acct.ideas = answer.data.suggestions; state.acct.notice = ''; }
       else { state.acct.me = null; state.acct.ideas = null; state.acct.notice = (answer && (answer.notice || (!answer.ok && answer.message))) || ''; }
       state.acct.status = 'ready'; render();
+      if (state.acct.me) { loadChannel(); if (context === 'studio') loadAi(); }
+    }
+    /** The person's own channel numbers, asked for once after connecting. */
+    async function loadChannel() {
+      if (state.channel.status !== 'idle') return;
+      state.channel.status = 'loading';
+      const answer = await chrome.runtime.sendMessage({ type: 'channel' }).catch(() => null);
+      state.channel = { status: 'ready', data: answer && answer.ok ? answer.data : null }; render();
+    }
+    async function loadAi() {
+      const answer = await chrome.runtime.sendMessage({ type: 'aiusage' }).catch(() => null);
+      state.ai.usage = answer && answer.ok ? answer.data : null; render();
+    }
+    async function improveTitle(title) {
+      state.ai.status = 'loading'; state.ai.message = ''; render();
+      const answer = await chrome.runtime.sendMessage({ type: 'titlecheck', title, q: S.normalise(state.q), region: state.region, language: S.languageFor(state.region) }).catch(() => null);
+      if (answer && answer.ok) { state.ai.status = 'done'; state.ai.result = answer.data; loadAi(); }
+      else { state.ai.status = answer && answer.locked ? 'locked' : 'error'; state.ai.message = (answer && answer.message) || 'Something went wrong. Please try again.'; }
+      render();
     }
     async function connect(code) {
       state.acct.busy = true; state.acct.error = ''; render();
       const answer = await chrome.runtime.sendMessage({ type: 'connect', code }).catch(() => null);
       state.acct.busy = false;
-      if (answer && answer.ok && answer.data) { state.acct.me = answer.data.me; state.acct.ideas = answer.data.suggestions; state.acct.entering = false; state.acct.notice = ''; }
+      if (answer && answer.ok && answer.data) { state.acct.me = answer.data.me; state.acct.ideas = answer.data.suggestions; state.acct.entering = false; state.acct.notice = ''; loadChannel(); if (context === 'studio') loadAi(); }
       else state.acct.error = (answer && answer.message) || 'Could not connect. Please try again.';
       render();
     }
     async function disconnect() {
       await chrome.runtime.sendMessage({ type: 'disconnect' }).catch(() => null);
+      state.channel = { status: 'idle', data: null }; state.ai = { status: 'idle', usage: null, result: null, message: '' };
       state.acct = { status: 'ready', me: null, ideas: null, notice: 'Disconnected. This browser can no longer reach your account.', entering: false, busy: false, error: '' };
       state.saved = { status: 'idle', message: '' }; render();
     }
@@ -182,15 +208,49 @@
       return button;
     }
 
+    /** A few plain sentences, each from a number in this result. */
+    function verdictBlock(d) {
+      const v = S.plainVerdict(d);
+      if (!v) return null;
+      return el('div', { className: 'verdict' }, el('b', { textContent: v.headline }), ...v.lines.map((t) => el('p', { textContent: t })), el('p', { textContent: v.next, style: 'font-weight:600' }));
+    }
+    /** The videos that prove it: small channels with real views. Each opens on YouTube. */
+    function winnersBlock(d) {
+      const list = S.smallWinners(d).slice(0, 3);
+      if (!list.length) return null;
+      return el('div', {}, el('h4', { textContent: 'Small channels that won here' }),
+        ...list.map((w) => el('div', { className: 'win' },
+          el('a', { href: `https://www.youtube.com/watch?v=${w.id}`, target: '_blank', rel: 'noopener noreferrer', textContent: String(w.title).slice(0, 90) }),
+          el('div', { className: 'muted', textContent: `${String(w.channel).slice(0, 40)} · ${S.short(w.subs)} subscribers · ${S.short(w.views)} views` }))));
+    }
+    /** Your channel beside these winners. Free for any connected account with a channel; otherwise it says what to do. */
+    function compareBlock(d) {
+      const a = state.acct;
+      if (!a.me) {
+        const open = el('button', { className: 'btn small', type: 'button', textContent: 'Connect account' });
+        open.addEventListener('click', () => { state.acct.entering = true; render(); });
+        return el('div', { className: 'lockcard' }, el('p', {}, el('b', { textContent: 'How does your channel compare? ' }), 'Connect your account to set your own usual views and size beside these winners.'), open);
+      }
+      if (state.channel.status !== 'ready') return el('div', { className: 'muted', textContent: 'Reading your channel…' });
+      const ch = state.channel.data;
+      if (!ch || !ch.connected) return el('div', { className: 'lockcard' }, el('p', {}, el('b', { textContent: 'How does your channel compare? ' }), 'Connect your YouTube channel on the site and it will show here.'), el('a', { className: 'link', href: `${BAALVION_CONFIG.siteBase}/channels`, target: '_blank', rel: 'noopener noreferrer', textContent: 'Connect your channel ↗' }));
+      const cmp = S.compareWithChannel(d, ch);
+      if (!cmp) return el('div', { className: 'muted', textContent: 'Too few small-channel winners here to compare your channel fairly.' });
+      return el('div', { className: 'verdict' }, el('b', { textContent: `Your channel: ${String(cmp.title).slice(0, 40)}` }), ...cmp.lines.map((t) => el('p', { textContent: t })));
+    }
+
     function result(d) {
       const [label, color] = S.OPENING[d.opening] || ['', '#62627a'];
       const hashtags = S.hashtagLine(d.tags);
       const link = `${BAALVION_CONFIG.siteBase}/explore?${new URLSearchParams({ q: d.q, country: d.region, lang: d.language })}`;
       return [
-        el('div', { className: 'score' }, ring(d.score, color), el('div', {}, el('div', { className: 'pill', textContent: label, style: `color:${color}` }), el('div', { className: 'muted', textContent: d.cached ? 'Saved result' : 'Checked just now', style: 'margin-top:4px' }))),
+        el('div', { className: 'score' }, ring(d.score, color), el('div', {}, el('div', { className: 'pill', textContent: (S.plainVerdict(d) || {}).headline || label, style: `color:${{ enter: '#0b7a54', wait: '#8f5200', avoid: '#b02a22' }[(S.plainVerdict(d) || {}).verdict] || '#62627a'}` }), el('div', { className: 'muted', textContent: d.cached ? 'Saved result' : 'Checked just now', style: 'margin-top:4px' }))),
+        verdictBlock(d),
         el('div', { className: 'tiles' },
           ...[['Small-channel wins', String(d.small_wins)], ['Typical views', S.short(d.median_views)], ['Typical length', d.typical_minutes ? `${d.typical_minutes} min` : '—'], ['Shorts in results', `${d.shorts_share}%`]]
             .map(([k, v]) => el('div', { className: 'tile' }, el('small', { textContent: k }), el('b', { textContent: v })))),
+        winnersBlock(d),
+        compareBlock(d),
         d.tags.length ? el('div', {}, el('h4', { textContent: 'Tags winners share' }), el('div', { className: 'chips' }, ...d.tags.slice(0, 10).map((t) => el('span', { className: 'chip', textContent: t.tag })))) : el('div', { className: 'muted', textContent: 'No tag repeats across these videos.' }),
         d.tags.length ? el('div', { className: 'row' }, copyButton('Copy tags', d.tags.slice(0, 10).map((t) => t.tag).join(', ')), copyButton('Copy hashtags', hashtags)) : null,
         d.times && d.times.enough
@@ -210,6 +270,29 @@
       return el('div', {}, el('h4', { textContent: 'Title check (on your computer)' }),
         ...checks.map((c) => el('div', { style: 'margin:4px 0' }, el('b', { textContent: `${c.ok ? '✓' : '!'} ${c.label}`, style: `color:${c.ok ? '#0b7a54' : '#8f5200'}` }), el('div', { className: 'muted', textContent: c.detail }))),
         el('div', { className: 'muted', textContent: 'Good habits, not ranking rules. Nobody outside YouTube knows exactly how it ranks.' }));
+    }
+
+    /** In Studio: AI rewrites of the typed title. A Pro feature, shown as such on plans without it. Sends the title only when pressed. */
+    function aiTitleBlock() {
+      const title = S.studioTitle(document);
+      if (title.length < 5) return null;
+      const upgrade = `${BAALVION_CONFIG.siteBase}/plan`;
+      const lock = (text) => el('div', { className: 'lockcard' }, el('p', {}, el('span', { textContent: '🔒 ' }), el('b', { textContent: 'AI title rewrites are part of the Pro plans. ' }), text), el('a', { className: 'link', href: upgrade, target: '_blank', rel: 'noopener noreferrer', textContent: 'See the Pro plans ↗' }));
+      const u = state.ai.usage;
+      if (!state.acct.me) return lock('Connect your account to see whether your plan includes it.');
+      if (state.ai.status === 'locked' || (u && u.locked)) return lock('Your plan does not include AI yet.');
+      if (u && !u.enabled) return el('div', { className: 'muted', textContent: 'AI title rewrites are not switched on yet.' });
+      if (!u) return null;
+      const out = [];
+      const go = el('button', { className: 'btn primary', type: 'button', textContent: state.ai.status === 'loading' ? 'Working…' : 'Improve this title with AI', disabled: state.ai.status === 'loading' });
+      go.addEventListener('click', () => improveTitle(title));
+      out.push(el('h4', { textContent: 'AI title help' }), go, el('div', { className: 'muted', textContent: `Pressing this sends your title and keyword to Baalvion. ${typeof u.remaining === 'number' ? `${u.remaining} AI credits left this month.` : ''}` }));
+      if (state.ai.status === 'error') out.push(el('div', { className: 'err', role: 'alert', textContent: state.ai.message }));
+      if (state.ai.status === 'done' && state.ai.result) {
+        out.push(el('p', { textContent: String(state.ai.result.summary || '').slice(0, 400), style: 'margin:6px 0;font-size:13px' }));
+        for (const t of (state.ai.result.rewrites || []).slice(0, 3)) out.push(el('div', { className: 'row', style: 'align-items:center' }, el('span', { textContent: String(t).slice(0, 100), style: 'flex:1;font-size:13px' }), copyButton('Copy', String(t).slice(0, 100))));
+      }
+      return el('div', {}, ...out);
     }
 
     function render() {
@@ -239,7 +322,8 @@
         state.status === 'error' ? el('div', { className: 'err', role: 'alert', textContent: state.message }) : null,
         state.status === 'done' && state.data ? result(state.data) : null,
         context === 'studio' ? titleBlock() : null,
-        state.status === 'idle' ? el('div', { className: 'muted', textContent: context === 'studio' ? 'The title you type is read on your computer only to suggest a keyword. Only the keyword you press Check on is sent.' : 'Only the keyword you press Check on is sent to Baalvion Research.' }) : null,
+        context === 'studio' ? aiTitleBlock() : null,
+        state.status === 'idle' ? el('div', { className: 'muted', textContent: context === 'studio' ? 'The title you type is read on your computer to suggest a keyword and check it. Only a keyword you press Check on, or a title you press AI help on, is sent.' : 'Only the keyword you press Check on is sent to Baalvion Research.' }) : null,
       ];
       root.append(el('div', { className: 'panel', role: 'dialog', ariaLabel: 'Baalvion Research' }, el('div', { className: 'head' }, el('b', { textContent: 'Baalvion Research' }), close), el('div', { className: 'body' }, ...body)));
       if (state.status !== 'loading') input.focus({ preventScroll: true });
