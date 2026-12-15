@@ -74,6 +74,10 @@ export default function Home() {
         </div>
       </section>
 
+      <div className="ticker" role="list" aria-label="What we stand on">
+        <span role="listitem">Official YouTube data</span><span role="listitem">30+ countries</span><span role="listitem">Dated snapshots</span><span role="listitem">No scraping</span><span role="listitem">Built for small channels</span>
+      </div>
+
       <section className="wrap" aria-labelledby="sample-title" style={{ paddingBottom: 96 }}>
         <h2 id="sample-title" className="sr-only">An example result</h2>
         <div className="frame">

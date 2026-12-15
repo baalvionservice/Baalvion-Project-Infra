@@ -16,11 +16,16 @@ const NAV: { href: string; key: Key }[] = [
   { href: '/help', key: 'nav.help' },
 ];
 
+/** BAALVION in heavy spaced capitals, RESEARCH beneath it in a lighter weight: the same shape as a broadcaster or studio lockup. */
+export function Wordmark() {
+  return <span className="wm" aria-hidden="true"><b>BAALVION</b><i>RESEARCH</i></span>;
+}
+
 export function Header() {
   return (
     <header className="header">
       <div className="wrap">
-        <Link href="/" className="logo" aria-label={`${site.name}, home`}><LogoMark />{site.name}</Link>
+        <Link href="/" className="logo" aria-label={`${site.name}, home`}><LogoMark /><Wordmark /></Link>
         <nav className="nav" aria-label="Main">
           {NAV.map((n) => <Link key={n.href} href={n.href}><T k={n.key} /></Link>)}
         </nav>
@@ -47,7 +52,7 @@ export function Footer() {
       <div className="wrap">
         <div className="footer-grid">
           <div>
-            <Link href="/" className="logo"><LogoMark />{site.name}</Link>
+            <Link href="/" className="logo"><LogoMark /><Wordmark /></Link>
             <p className="note" style={{ marginTop: 14, maxWidth: 320 }}>{site.tagline}. Built by <a href={site.companyUrl}>{site.company}</a>.</p>
           </div>
           <div>
