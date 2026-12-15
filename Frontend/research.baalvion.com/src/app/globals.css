@@ -1365,3 +1365,31 @@ body:has(.app) .seo-bc { position: absolute; width: 1px; height: 1px; margin: -1
 .nb-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .nb-chips .chip { text-decoration: none; }
 .nb-chips .chip:hover { border-color: #0a1020; color: #0a1020; }
+
+/* Trending list */
+.trend-live { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-weight: 600; font-size: 14.5px; color: var(--ink-2); }
+.trend-live small { color: var(--muted); font-weight: 500; }
+.trend-live .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 18%, transparent); }
+.chip[aria-current='page'] { border-color: transparent; }
+.trend-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.trend-row { display: grid; grid-template-columns: 34px 168px minmax(0, 1fr) 92px; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.trend-rank { font-family: var(--serif); font-size: 24px; font-weight: 600; color: var(--muted); text-align: center; }
+.trend-row:nth-child(-n+3) .trend-rank { color: var(--signal); }
+.trend-thumb { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: var(--bg-tint); }
+.trend-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.trend-len { position: absolute; right: 5px; bottom: 5px; padding: 1px 5px; border-radius: 3px; background: rgb(0 0 0 / 80%); color: #fff; font-size: 12px; font-weight: 600; }
+.trend-body { min-width: 0; }
+.trend-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 650; color: var(--ink); text-decoration: none; line-height: 1.3; }
+.trend-title:hover { color: var(--brand-ink); text-decoration: underline; }
+.trend-meta { margin-top: 4px; font-size: 13.5px; color: var(--muted); }
+.trend-tags { margin-top: 4px; font-size: 12.5px; color: var(--brand-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trend-nums { display: grid; text-align: right; line-height: 1.15; }
+.trend-nums b { font-size: 16px; }
+.trend-nums .hot { color: var(--signal); margin-top: 6px; }
+.trend-nums span { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+@media (max-width: 640px) {
+  .trend-row { grid-template-columns: 26px 112px minmax(0, 1fr); gap: 10px; }
+  .trend-nums { grid-column: 3; text-align: left; grid-template-columns: auto auto auto auto; justify-content: start; column-gap: 6px; align-items: baseline; }
+  .trend-nums .hot { margin-top: 0; }
+  .trend-rank { font-size: 18px; }
+}
