@@ -34,9 +34,15 @@ describe('launch scope', () => {
     for (const path of [
       '/agents', '/messages', '/negotiations/contracts', '/governance/approvals', '/governance/policies',
       '/governance/permissions', '/governance/platform-admin', '/governance/security',
-      '/governance/security/rbac', '/governance/compliance-admin/risk',
+      '/governance/security/rbac', '/governance/compliance-admin/risk', '/onboard/buyer', '/onboard/seller',
     ]) {
       expect(isHiddenAtLaunch(path, undefined), path).toBe(true);
+    }
+  });
+
+  it('keeps the institution sign-up paths open', () => {
+    for (const path of ['/onboard', '/onboard/logistics', '/onboard/banking', '/onboard/customs', '/onboard/government', '/institution']) {
+      expect(isHiddenAtLaunch(path, undefined), path).toBe(false);
     }
   });
 

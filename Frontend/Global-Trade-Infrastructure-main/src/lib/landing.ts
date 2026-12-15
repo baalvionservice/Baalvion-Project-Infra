@@ -28,5 +28,8 @@ export function resolveLandingPath(
   // Older role-based accounts that may already use the general dashboard keep it.
   if (!orgType && personaAllowsPath(persona, PATHS.DASHBOARD)) return PATHS.DASHBOARD;
 
+  // Institutions get a workspace page that states plainly what is open to them today.
+  if (orgType) return PATHS.INSTITUTION;
+
   return PATHS.ACCOUNT_UNAVAILABLE;
 }

@@ -4,12 +4,11 @@
  * @file department-wizard.tsx
  * @description Config-driven onboarding wizard shared by every department persona
  * (banking, customs, logistics, enterprise). Reads a DepartmentConfig and renders
- * its form/docs steps, a compliance-screening animation, and a "submitted for
- * review" terminal state. No client-side access is ever granted — verification
+ * its form steps and a "submitted for review" terminal state. No client-side access is ever granted — verification
  * routes to the governance review queue; real access comes from a backend session.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { PATHS } from '@/lib/paths';
@@ -19,11 +18,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Progress } from '@/components/ui/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, ArrowLeft, Loader2, CheckCircle2, Globe, FileText, ScanFace, Clock, AlertTriangle } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Loader2, CheckCircle2, FileText, ScanFace, Clock, AlertTriangle } from 'lucide-react';
 import { getDepartmentConfig, type WizardField, type WizardStep } from '../_lib/department-configs';
 import { onboardingService } from '@/services/onboarding-service';
 
@@ -36,34 +34,17 @@ export function DepartmentWizard({ department }: { department: string }) {
   const [step, setStep] = useState(0);
   const [values, setValues] = useState<Values>({});
   const [docs, setDocs] = useState<Values>({});
-  const [checkIndex, setCheckIndex] = useState(0);
   const [submitRef, setSubmitRef] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const inputSteps = config?.steps ?? [];
+  // Document steps only recorded file names in the browser and never uploaded anything, so
+  // they are left out; the review team asks for documents by email.
+  const inputSteps = (config?.steps ?? []).filter((s) => s.kind === 'form');
   const screeningStep = inputSteps.length;
   const doneStep = screeningStep + 1;
-  const checks = config?.screening.checks ?? [];
-
-  // Screening phase: walk the compliance checklist, then advance to "submitted".
-  useEffect(() => {
-    if (step !== screeningStep || !config) return;
-    setCheckIndex(0);
-    const interval = setInterval(() => {
-      setCheckIndex((prev) => {
-        if (prev >= checks.length - 1) {
-          clearInterval(interval);
-          setTimeout(() => setStep(doneStep), 700);
-          return prev;
-        }
-        return prev + 1;
-      });
-    }, 850);
-    return () => clearInterval(interval);
-  }, [step, screeningStep, doneStep, checks.length, config]);
 
   const stepperLabels = useMemo(
-    () => [...inputSteps.map((s) => s.nav), 'Screening', 'Done'],
+    () => [...inputSteps.map((s) => s.nav), 'Sending', 'Done'],
     [inputSteps]
   );
 
@@ -90,8 +71,7 @@ export function DepartmentWizard({ department }: { department: string }) {
   const next = () => setStep((s) => Math.min(s + 1, doneStep));
   const back = () => setStep((s) => Math.max(s - 1, 0));
 
-  // Submit the application to the backend (creates a pending org for review), then
-  // run the screening animation. Optimistic: the animation proceeds in parallel.
+  // Submit the application to the backend, which creates a pending organization for review.
   const handleSubmit = async () => {
     setStep(screeningStep);
     setSubmitError(null);
@@ -106,9 +86,11 @@ export function DepartmentWizard({ department }: { department: string }) {
         jurisdiction: values.jurisdiction,
       });
       setSubmitRef(result.reference);
+      setStep(doneStep);
       try { sessionStorage.setItem('onboarding_application', JSON.stringify({ reference: result.reference, department: config!.slug })); } catch { /* ignore */ }
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Submission could not be recorded');
+      setStep(doneStep);
     }
   };
 
@@ -151,32 +133,10 @@ export function DepartmentWizard({ department }: { department: string }) {
                   </div>
                 )}
 
-                {current?.kind === 'docs' && (
-                  <div className="space-y-6">
-                    <StepHeader icon={current.icon} title={current.title} sub={current.sub} />
-                    <div className="space-y-3">
-                      {current.docs.map((doc) => (
-                        <DocRow key={doc.key} label={doc.label} hint={doc.hint} fileName={docs[doc.key]} onPick={(name) => setDocs((d) => ({ ...d, [doc.key]: name }))} />
-                      ))}
-                    </div>
-                  </div>
-                )}
-
                 {step === screeningStep && (
-                  <div className="space-y-8 py-4">
-                    <StepHeader icon={ScanFace} title={config.screening.title} sub={config.screening.sub} />
-                    <div className="space-y-4">
-                      {checks.map((label, i) => (
-                        <div key={label} className="flex items-center gap-4">
-                          <div className={cn('h-7 w-7 rounded-full flex items-center justify-center shrink-0 transition-all',
-                            i < checkIndex ? 'bg-emerald-500 text-white' : i === checkIndex ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground')}>
-                            {i < checkIndex ? <CheckCircle2 className="h-4 w-4" /> : i === checkIndex ? <Loader2 className="h-4 w-4 animate-spin" /> : <span className="text-[9px] font-black">{i + 1}</span>}
-                          </div>
-                          <span className={cn('text-sm font-bold', i <= checkIndex ? 'text-foreground' : 'text-muted-foreground opacity-50')}>{label}</span>
-                        </div>
-                      ))}
-                    </div>
-                    <Progress value={((checkIndex + 1) / checks.length) * 100} className="h-1.5 bg-muted rounded-full" />
+                  <div className="flex flex-col items-center gap-4 py-16 text-center">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
+                    <p className="text-sm font-bold text-muted-foreground">Sending your application…</p>
                   </div>
                 )}
 
@@ -208,7 +168,7 @@ export function DepartmentWizard({ department }: { department: string }) {
                       </div>
                     )}
                     <div className="p-5 rounded-3xl border-2 bg-muted/20 max-w-lg mx-auto">
-                      <p className="text-xs font-bold text-muted-foreground leading-relaxed">{config.success.reviewNote}</p>
+                      <p className="text-xs font-bold text-muted-foreground leading-relaxed">{config.success.reviewNote} If we need documents, we will ask for them by email. After approval, an invitation to set your password goes to the email you gave.</p>
                     </div>
                   </div>
                 )}
@@ -231,11 +191,10 @@ export function DepartmentWizard({ department }: { department: string }) {
                 </Button>
               )}
               {step === screeningStep && (
-                <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2"><Globe className="h-4 w-4 animate-pulse" /> Screening in progress…</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Please wait</span>
               )}
               {step === doneStep && (
                 <div className="ml-auto flex gap-3">
-                  <Button variant="outline" onClick={() => router.push(PATHS.LOGIN)} className="h-12 px-6 font-black uppercase text-[11px] tracking-widest rounded-2xl">Sign In</Button>
                   <Button onClick={() => router.push(PATHS.ACCESS_PENDING)} className="h-12 px-8 font-black uppercase text-[11px] tracking-widest rounded-2xl">
                     Track Application <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>

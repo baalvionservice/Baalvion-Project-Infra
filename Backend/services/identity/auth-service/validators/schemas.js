@@ -142,10 +142,11 @@ const updateOrg = z.object({
 });
 
 const setOrgStatus = z.object({ status: orgStatusEnum });
+const platformInviteOwner = z.object({ email: z.string().trim().toLowerCase().email().max(255), fullName: z.string().trim().max(255).optional() });
 
 module.exports = {
     register, login, clientCredentials, forgotPassword, resetPassword, verifyEmail, resendVerification, updateMe, mfaVerify, mfaChallenge,
     mfaEnrollStart, mfaEnroll, phoneOtpRequest, phoneOtpVerify, emailOtpRequest, emailOtpVerify,
     createOrg, inviteMember, bulkInvite, updateMemberRole, acceptInvite, transferOwnership,
-    platformCreateOrg, updateOrg, setOrgStatus,
+    platformCreateOrg, updateOrg, setOrgStatus, platformInviteOwner,
 };

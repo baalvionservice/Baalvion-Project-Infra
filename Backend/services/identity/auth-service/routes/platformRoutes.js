@@ -14,6 +14,7 @@ router.post('/platform/organizations', ctrl.createOrganization);
 router.get('/platform/organizations/:orgId', ctrl.getOrganization);
 router.patch('/platform/organizations/:orgId', ctrl.updateOrganization);
 router.post('/platform/organizations/:orgId/status', ctrl.setOrganizationStatus);
+router.post('/platform/organizations/:orgId/owner-invite', ctrl.inviteOwner);
 router.get('/platform/organizations/:orgId/users', ctrl.listOrganizationUsers);
 router.get('/platform/organizations/:orgId/audit', ctrl.getOrganizationAudit);
 

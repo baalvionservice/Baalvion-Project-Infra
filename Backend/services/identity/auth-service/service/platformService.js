@@ -54,6 +54,19 @@ async function createOrganization({ requesterId, data, ipAddress }) {
     return { org: teamService.presentOrg(org), ownerInvite: ownerInvite ? { id: ownerInvite.id, email: ownerInvite.email, expiresAt: ownerInvite.expiresAt } : null };
 }
 
+async function inviteOwner({ requesterId, orgId, email, fullName, ipAddress }) {
+    await assertPlatformAuthority(requesterId);
+    const org = await orgRepo.findById(orgId);
+    if (!org) throw new AppError('NOT_FOUND', 'Organization not found', 404);
+    if (org.owner_id) throw new AppError('CONFLICT', 'This organization already has an owner', 409);
+    if (org.status === 'rejected' || org.status === 'suspended') {
+        throw new AppError('INVALID_REQUEST', `A ${org.status} organization cannot be given an owner`, 400);
+    }
+    const invite = await teamService.issueInvitation({ orgId, email, role: 'owner', fullName, invitedBy: requesterId, ipAddress });
+    await auditService.log({ userId: requesterId, orgId, action: 'org.platform_invite_owner', resourceType: 'organization', resourceId: orgId, metadata: { email }, ipAddress });
+    return { id: invite.id, email: invite.email, expiresAt: invite.expiresAt };
+}
+
 async function listOrganizations({ requesterId, search, type, status, page = 1, limit = 25 }) {
     await assertPlatformAuthority(requesterId);
     const { total, rows } = await orgRepo.listPaginated({ search, type, status, page, limit });
@@ -158,6 +171,7 @@ module.exports = {
     getOrganization,
     updateOrganization,
     setOrganizationStatus,
+    inviteOwner,
     listOrganizationUsers,
     getOrganizationAudit,
     getMetrics,

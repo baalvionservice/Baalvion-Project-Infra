@@ -19,7 +19,7 @@ const BFF = '/trade-bff';           // same-origin gateway proxy (public auth en
 
 // ── Domain types ────────────────────────────────────────────────────────────────
 
-export type OrgStatus = 'active' | 'suspended';
+export type OrgStatus = 'active' | 'suspended' | 'pending' | 'rejected';
 
 export interface Organization {
   id: string;
@@ -113,6 +113,9 @@ export const platformApi = {
 
   setStatus: (orgId: string, status: OrgStatus) =>
     apiClient.post<Organization>(`${SVC}/platform/organizations/${orgId}/status`, { status }),
+
+  inviteOwner: (orgId: string, email: string, fullName?: string) =>
+    apiClient.post<{ id: string; email: string; expiresAt: string }>(`${SVC}/platform/organizations/${orgId}/owner-invite`, { email, fullName }),
 
   listUsers: (orgId: string) =>
     apiClient.get<OrgMember[]>(`${SVC}/platform/organizations/${orgId}/users`),

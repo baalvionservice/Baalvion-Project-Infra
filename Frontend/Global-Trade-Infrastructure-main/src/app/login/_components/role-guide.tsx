@@ -40,7 +40,7 @@ export const AUDIENCES: readonly Audience[] = [
     who: 'Trade agents, freight forwarders and carriers',
     lands: 'your Agent or Logistics console',
     icon: Handshake,
-    next: { label: 'Apply to join', href: PATHS.ONBOARD },
+    next: { label: 'Apply as a logistics partner', href: `${PATHS.ONBOARD}/logistics` },
   },
   {
     id: 'institution',
@@ -56,7 +56,7 @@ export const AUDIENCES: readonly Audience[] = [
     who: 'Regulators, auditors and adjudicators',
     lands: 'your Oversight console',
     icon: Eye,
-    next: { label: 'Request access', href: 'mailto:hello@baalvion.com?subject=Oversight%20access', external: true },
+    next: { label: 'Request access', href: `${PATHS.ONBOARD}/government` },
   },
   {
     id: 'team',
