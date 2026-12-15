@@ -6,8 +6,8 @@ An item is finished only when it works end to end; code waiting on a partner or 
 | # | Item | State |
 |---|------|-------|
 | 1 | No screen pretends to work | Live 2026-12-15 (PR #1085) |
-| 2 | The "Who are you?" choices all lead somewhere | Done locally and tested 2026-12-15; waiting for deploy approval |
-| 3 | One complete order: quote, deal, order, shared order screen | Not started |
+| 2 | The "Who are you?" choices all lead somewhere | Live 2026-12-16 (PR #1100) |
+| 3 | One complete order: quote, deal, order, shared order screen | In progress: order service linked to the trade service on live 2026-12-16; owner is testing with a buyer and a seller account; order messaging still to do |
 | 4 | Documents and product quality on the order | Not started |
 | 5 | Truck and container request to a partner | Not started |
 | 6 | Customs broker and product rules | Not started |
