@@ -7,8 +7,17 @@ const db = require('../models');
 const rzp = require('./channelRazorpay');
 const events = require('./notifyEvents');
 const { AppError } = require('../utils/errors');
+const profiles = require('./profileService');
 
+// What Hell Road keeps from a channel sale, by the seller's membership level. Without a paid level it is 10%.
 const COMMISSION_PERCENT = 10;
+const COMMISSION_BY_LEVEL = { 'marketplace-access': 10, 'global-elite': 7, 'vip-access': 5, 'exclusive-member': 3 };
+// The lowest rate among the levels the seller holds (a seller with two levels gets the better one).
+const percentForLevels = (slugs) => Math.min(COMMISSION_PERCENT, ...(slugs || []).map((slug) => COMMISSION_BY_LEVEL[slug]).filter((p) => p !== undefined));
+async function commissionPercentFor(userId) {
+    const levels = (await profiles.tiersOf(userId))[String(userId)] || [];
+    return percentForLevels(levels.map((l) => l.slug));
+}
 const HANDOVER_DAYS = 3;
 // YouTube makes a newly added owner wait 7 days before they can become primary owner, so the
 // buyer's check window has to be longer than that.
@@ -16,9 +25,9 @@ const CONFIRM_DAYS = 14;
 const HOLDING = ['paid', 'handed_over', 'disputed', 'releasing', 'refunding'];
 
 const daysFromNow = (n) => new Date(Date.now() + n * 86400000);
-const split = (rupees) => {
+const split = (rupees, percent = COMMISSION_PERCENT) => {
     const amount = Number(rupees) * 100;
-    const commission = Math.round(amount * COMMISSION_PERCENT / 100);
+    const commission = Math.round(amount * percent / 100);
     return { amount, commission, sellerAmount: amount - commission };
 };
 
@@ -48,7 +57,8 @@ async function checkout(buyerId, listingId, { googleEmail }) {
     if (listing.seller.user_id === buyerId) throw new AppError('CONFLICT', 'This is your own listing', 409);
     if (!canBuyNow(listing, listing.seller)) throw new AppError('PAYMENTS_OFF', 'This listing cannot be bought online. Use Request to buy.', 409);
 
-    const money = split(listing.price);
+    // The rate is fixed here, when the order is made, and stored with it.
+    const money = split(listing.price, await commissionPercentFor(listing.seller.user_id));
     const order = await rzp.createOrder({
         amount: money.amount, sellerAccount: listing.seller.razorpay_account_id, sellerAmount: money.sellerAmount,
         receipt: `ch_${Date.now()}`,
@@ -233,6 +243,6 @@ async function sweep(now = new Date()) {
 }
 
 module.exports = {
-    COMMISSION_PERCENT, HANDOVER_DAYS, CONFIRM_DAYS, split, canBuyNow,
+    COMMISSION_PERCENT, COMMISSION_BY_LEVEL, percentForLevels, commissionPercentFor, HANDOVER_DAYS, CONFIRM_DAYS, split, canBuyNow,
     checkout, verify, webhook, markPaid, mine, handedOver, confirm, reportProblem, adminList, adminRelease, adminRefund, sweep,
 };
