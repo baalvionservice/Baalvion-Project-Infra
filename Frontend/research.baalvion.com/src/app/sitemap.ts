@@ -2,11 +2,14 @@ import type { MetadataRoute } from 'next';
 import { site } from '@/config/site';
 import { articles } from '@/content/help';
 import { rivals } from '@/content/visibility';
+import { BIG_MARKETS, TREND_CATEGORIES } from '@/content/trendCategories';
 import { COUNTRIES } from '@/lib/countries';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   const page = (path: string, priority: number, changeFrequency: 'daily' | 'weekly' | 'monthly' | 'yearly') => ({ url: `${site.url}${path}`, lastModified: now, changeFrequency, priority });
+  const big = COUNTRIES.filter((c) => BIG_MARKETS.includes(c.code));
+  // The category pages of the biggest markets. A page with too few videos marks itself noindex, so listing it is harmless.
   return [
     page('/', 1, 'weekly'),
     page('/outliers', 0.6, 'daily'),
@@ -27,5 +30,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('/shipping-policy', 0.2, 'yearly'),
     page('/grievance', 0.2, 'yearly'),
     ...COUNTRIES.map((c) => page(`/trending/${c.slug}`, 0.6, 'daily')),
+    ...big.flatMap((c) => TREND_CATEGORIES.map((k) => page(`/trending/${c.slug}/${k.slug}`, 0.5, 'daily'))),
   ];
 }
