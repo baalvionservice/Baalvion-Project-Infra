@@ -18,7 +18,7 @@ const dayAgo = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(
   await new Promise((resolve) => auth.listen(3998, '127.0.0.1', resolve));
   const ann = token('ann'); const bob = token('bob'); const cy = token('cy');
   for (const u of ['ann', 'bob', 'cy']) {
-    const c = await db.MediaResearchConnection.create({ user_id: u, youtube_channel_id: `UC${u}`.padEnd(24, 'x'), title: `${u} channel`, token_enc: 'x', scopes: '', monetary: false });
+    const c = await db.MediaResearchConnection.create({ user_id: u, youtube_channel_id: `UC${u}`.padEnd(24, 'x'), title: `${u} channel`, token_enc: 'x', scopes: '', monetary: false, last_synced_at: u === 'cy' ? new Date(Date.now() - 6 * 86_400_000) : new Date() });
     for (let d = 1; d <= 14; d += 1) await db.MediaResearchConnectionDay.create({ connection_id: c.id, day: dayAgo(d), views: d <= 7 ? 200 : 100, subs_gained: 2, subs_lost: 1 });
   }
 
@@ -29,6 +29,8 @@ const dayAgo = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(
   check('preview has the stop link and address', /unsubscribe\?token=/.test(prev.text) && /Koraput/.test(prev.text));
   check('preview does not create a record', (await db.MediaResearchEmailPref.count({ where: { user_id: 'ann' } })) === 0);
 
+  const stale = expect('stale preview', await call(cy, 'GET', `${me}/weekly-preview`), 200);
+  check('numbers older than 4 days are not reported', stale.available === false);
   expect('turning on needs a clear yes', await call(ann, 'PUT', `${me}/email-prefs`, { weekly_summary: true }), 400);
   const on = expect('turn on', await call(ann, 'PUT', `${me}/email-prefs`, { weekly_summary: true, consent: true }), 200);
   check('on with sign-in email', on.weekly_summary === true && on.email === 'ann@example.com');
@@ -45,6 +47,8 @@ const dayAgo = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(
   check('mail has numbers and stop link', /1,400 views/.test(rows[0].body) && /unsubscribe\?token=/.test(rows[0].body));
   check('not queued again the same week', (await weekly.runDue()).queued === 0);
 
+  // A week on, the channels have been read again.
+  await db.MediaResearchConnection.update({ last_synced_at: new Date(Date.now() + 8 * 86_400_000) }, { where: {} });
   // Someone with nothing to report is skipped even if opted in.
   await db.MediaResearchEmailPref.create({ user_id: 'dee', email: 'dee@example.com', weekly_summary: true, consented_at: new Date(), unsubscribe_token: 'd'.repeat(48) });
   check('a week later only ann is mailed again', (await weekly.runDue({ now: Date.now() + 8 * 86_400_000 })).queued === 1);

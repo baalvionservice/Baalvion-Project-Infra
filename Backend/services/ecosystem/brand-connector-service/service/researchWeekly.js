@@ -7,6 +7,7 @@ const db = require('../models');
 
 const DAY = 86_400_000;
 const LOCK = 918_274;
+const FRESH_DAYS = 4;
 const SITE = () => process.env.RESEARCH_SITE_URL || 'https://research.baalvion.com';
 const OFFICE = 'Baalvion Industries Pvt Ltd, C/o Dilip Kumar Kuldeep, Upper Mania, PO Pakjhola, Semiliguda, Koraput, Odisha 764036, India';
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -15,9 +16,11 @@ const change = (now, before) => (before > 0 ? Math.round(((now - before) / befor
 
 /** Last 7 days against the 7 before them, per connected channel. Null when there is nothing to say. */
 const build = async (userId, now = Date.now()) => {
-    const conns = await db.MediaResearchConnection.findAll({ where: { user_id: userId }, attributes: ['id', 'title'], order: [['id', 'ASC']], raw: true });
+    const conns = await db.MediaResearchConnection.findAll({ where: { user_id: userId }, attributes: ['id', 'title', 'last_synced_at'], order: [['id', 'ASC']], raw: true });
     const channels = [];
     for (const c of conns) {
+        // Numbers older than this would be reported as this week's, so a channel that has not been read recently is left out.
+        if (!c.last_synced_at || now - new Date(c.last_synced_at).getTime() > FRESH_DAYS * DAY) continue;
         const rows = await db.MediaResearchConnectionDay.findAll({ where: { connection_id: c.id, day: { [Op.gte]: iso(now - 14 * DAY), [Op.lte]: iso(now - DAY) } }, raw: true });
         if (!rows.length) continue;
         const cut = iso(now - 8 * DAY);
