@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { api, auth, restore, signOut } from '@/lib/client';
 import { count, PLATFORM_NAMES } from '@/lib/site';
+import { Mark } from './Mark';
 import './panel.css';
 
 const ICONS: Record<string, string> = {
@@ -90,7 +91,7 @@ export function Shell({ tag, path, groups, page, title, help, notice, children }
     <div className={`app ${tag === 'Brand' ? 'for-brand' : ''}`}>
       <a href="#content" className="skip">Skip to content</a>
       <aside className={`side ${open ? 'open' : ''}`}>
-        <div className="brand"><Link href="/" className="logo">Control<span>The</span>Market</Link><span className="tag">{tag}</span></div>
+        <div className="brand"><Link href="/" className="logo"><Mark size={22} /><span className="word">Control<span>The</span>Market</span></Link><span className="tag">{tag}</span></div>
         <nav aria-label={tag}>
           {groups.map(([name, items]) => (
             <div key={name || 'top'}>

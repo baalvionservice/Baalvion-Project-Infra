@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { api, upload, useData } from '@/lib/client';
+import { api, referral, upload, useData } from '@/lib/client';
 import { count, day, PLATFORM_NAMES, price as money, rupees, SITE } from '@/lib/site';
 import { Act, Form, Invoices, Load, Notifications, Table, VersionMaker, versionLook, VideoFile, type Field } from '@/components/ui';
 import { Badge, Card, go, many, NavItem, PlatformBars, Segments, Shell, Stats, Step, Todo, Todos, two, useLive, useRoute } from '@/components/kit';
@@ -104,7 +104,7 @@ function Promote() {
           <Form submit="Send my video" onSubmit={async (v) => {
             if (!file) throw new Error('Choose your video first');
             if (!rights) throw new Error('Confirm that the video is yours to use');
-            if (!brand) await api('/brand/me', { name: v.name, legal_name: v.name, contact_email: v.contact_email }, 'PUT');
+            if (!brand) await api('/brand/me', { name: v.name, legal_name: v.name, contact_email: v.contact_email, ref: referral() }, 'PUT');
             let id = draft;
             if (!id) {
               id = (await api('/brand/campaigns', {
@@ -469,7 +469,7 @@ function Company() {
     ) : (
       <Card title="Company details" help={b ? undefined : 'Add your company to create a campaign.'} action={b && <Badge status={b.status} label={({ pending: 'Being checked', verified: 'Verified', rejected: 'Not verified' } as Record<string, string>)[b.status]} />}>
         {b?.status === 'rejected' && <p className="note warn">We could not verify your company. Correct the details, or keep them as they are, and send them again.</p>}
-        <Form submit={b?.status === 'rejected' ? 'Send again' : 'Save company'} done="Saved." onSubmit={async (v) => { await api('/brand/me', v, 'PUT'); q.reload(); changed(); }} fields={[
+        <Form submit={b?.status === 'rejected' ? 'Send again' : 'Save company'} done="Saved." onSubmit={async (v) => { await api('/brand/me', { ...v, ref: referral() }, 'PUT'); q.reload(); changed(); }} fields={[
           { name: 'name', label: 'Brand name', required: true, value: b?.name },
           { name: 'legal_name', label: 'Legal company name', required: true, value: b?.legal_name },
           { name: 'website', label: 'Website', type: 'url', value: b?.website },

@@ -9,6 +9,7 @@ const { peopleOf } = require('../lib/brands');
 const invoices = require('./invoices');
 const bankpayouts = require('./bankpayouts');
 const offers = require('./offers');
+const affiliates = require('./affiliates');
 
 const enabled = () => Boolean(config.razorpay.keyId && config.razorpay.keySecret);
 
@@ -184,6 +185,8 @@ async function subscriptionEvent(name, event) {
       if (plan.bonus_credits > 0) {
         await db.q('INSERT INTO ctmarket.credit_entries (brand_id, credits, reason, reference) VALUES ($1,$2,$3,$4) ON CONFLICT (reference) DO NOTHING', [sub.brand_id, plan.bonus_credits, 'First month bonus', `subscription-bonus:${sub.id}`]);
       }
+      // Only a company's first monthly payment earns its affiliate anything.
+      await affiliates.firstPayment(db, sub.brand_id, payment.id, plan.price_minor, plan.currency);
       await db.q("UPDATE ctmarket.subscriptions SET status='active', current_end=coalesce($2,current_end) WHERE id=$1", [sub.id, end]);
       if (plan.currency === 'INR') {
         await invoices.issue(db, { source: `subscription-payment:${payment.id}`, brandId: sub.brand_id, totalPaise: plan.price_minor, description: `Monthly plan: ${plan.name} (${plan.credits} credits)` });

@@ -35,6 +35,7 @@ const FOOTER: [string, [string, string][]][] = [
   ['Product', [['/campaigns', 'Campaigns'], ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'], ['/faq', 'Questions']]],
   ['For brands', [['/for-brands', 'Why campaigns'], ['/brand', 'Brand portal'], ['/enterprise', 'Enterprise'], ['/policies/brand-terms', 'Brand terms']]],
   ['For creators', [['/for-creators', 'Get paid to post'], ['/creator', 'Creator portal'], ['/policies/creator-terms', 'Creator terms'], ['/policies/reward-policy', 'Reward policy']]],
+  ['Earn', [['/affiliates', 'Affiliate program'], ['/affiliate', 'Affiliate sign-in'], ['/policies/affiliate-terms', 'Affiliate terms']]],
   ['Company', [['/about', 'About'], ['/contact', 'Contact and support']]],
   ['Legal', [['/policies/terms', 'Terms and conditions'], ['/policies/content-policy', 'Content and disclosure'], ['/policies/disputes-and-refunds', 'Refund and cancellation'], ['/policies/privacy', 'Privacy'], ['/policies/cookies', 'Cookies']]],
 ];
@@ -46,7 +47,7 @@ export function Footer() {
         {FOOTER.map(([title, links]) => (
           <nav key={title} aria-label={title}>
             <p className="head">{title}</p>
-            {links.map(([href, label]) => <div key={href}>{/^\/(creator|brand)$/.test(href) ? <a href={href}>{label}</a> : <Link href={href}>{label}</Link>}</div>)}
+            {links.map(([href, label]) => <div key={href}>{/^\/(creator|brand|affiliate)$/.test(href) ? <a href={href}>{label}</a> : <Link href={href}>{label}</Link>}</div>)}
           </nav>
         ))}
       </div>

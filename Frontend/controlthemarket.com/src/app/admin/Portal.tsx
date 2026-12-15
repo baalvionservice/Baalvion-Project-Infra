@@ -499,6 +499,63 @@ function MoneyIn() {
 
 const MONEY: [string, string, () => React.ReactNode][] = [['payouts', 'Creator payouts', Payouts], ['received', 'Money in and refunds', MoneyIn], ['invoices', 'Invoices', Bills]];
 
+/* ---------- Affiliates ---------- */
+
+function AffiliateApplications() {
+  return (
+    <List name="affiliates" title="Affiliates" help="Approve a person to give them a link. A link can be switched off at any time." empty="Nobody has applied yet." columns={(reload) => [
+      ['Person', (a) => two(a.name, a.email)], ['How they will promote', (a) => <span className="sub">{a.channel}{a.website && <> · {link(a.website, 'Site')}</>}</span>],
+      ['Status', (a) => <Badge status={a.status === 'suspended' ? 'rejected' : a.status} label={({ pending: 'To decide', approved: 'Active', rejected: 'Refused', suspended: 'Switched off' } as Record<string, string>)[a.status]} />],
+      ['Visits / sign-ups / paid', (a) => a.code ? `${count(a.visits)} / ${count(a.signups)} / ${count(a.paying)}` : '—'],
+      ['', (a) => (
+        <>
+          {a.status !== 'approved' && <Act label="Approve" kind="primary" run={post(`/affiliates/${a.id}`, { status: 'approved' })} then={reload} />}
+          {a.status === 'pending' && <Act label="Refuse" kind="danger" run={ask('Reason shown to the person', (note) => api(`/admin/affiliates/${a.id}`, { status: 'rejected', note }))} then={reload} />}
+          {a.status === 'approved' && <Act label="Switch off" kind="danger" run={ask('Reason shown to the person', (note) => api(`/admin/affiliates/${a.id}`, { status: 'suspended', note }))} then={reload} />}
+        </>
+      )],
+    ]} />
+  );
+}
+
+function AffiliatePayouts() {
+  const [version, setVersion] = useState(0);
+  const all = () => setVersion((v) => v + 1);
+  return (
+    <div key={version}>
+      <List name="affiliate_balances" title="Waiting to be paid" help="Commissions past their hold. Prepare a payout; a second person approves it." empty="Nothing is ready to pay." columns={() => [
+        ['Affiliate', (b) => two(b.name, b.payout_hint ?? 'No payout details yet')], ['Ready', (b) => <strong>{rupees(b.payable_paise)}</strong>],
+        ['', (b) => <Act label="Prepare payout" kind="primary" run={post('/affiliate-payouts', { affiliate_id: b.id })} then={all} />],
+      ]} />
+      <List name="affiliate_payouts" title="Affiliate payouts" help="The person who prepares a payout cannot approve it. Send the money from the bank yourself, then record the reference." empty="No payouts." columns={() => [
+        ['Affiliate', (p) => two(p.name, p.payout_hint)], ['Amount', (p) => <strong>{rupees(p.amount_paise)}</strong>], ['Status', (p) => <Badge status={p.status} />], ['Reference', (p) => p.reference ?? '—'],
+        ['', (p) => (
+          <>
+            <Act label="View account" run={async () => { const d = await api(`/admin/affiliates/${p.affiliate_id}/payout-details`); window.alert(Object.entries(d).map(([k, v]) => `${k}: ${v}`).join('\n')); }} />
+            {p.status === 'prepared' && <Act label="Approve" kind="primary" run={post(`/affiliate-payouts/${p.id}`, { action: 'approve' })} then={all} />}
+            {p.status === 'approved' && <Act label="Mark paid" run={ask('Bank or UPI transaction reference', (reference) => api(`/admin/affiliate-payouts/${p.id}`, { action: 'paid', reference }))} then={all} />}
+            {['prepared', 'approved'].includes(p.status) && <Act label="Failed" kind="danger" run={ask('What happened?', (note) => api(`/admin/affiliate-payouts/${p.id}`, { action: 'fail', note }))} then={all} />}
+          </>
+        )],
+      ]} />
+    </div>
+  );
+}
+
+function AffiliateCommissions() {
+  return (
+    <List name="affiliate_commissions" title="Commissions" help="One per company, on its first monthly payment. Cancel one if the company is refunded or the sign-up is not genuine." empty="No commissions yet." columns={(reload) => [
+      ['Affiliate', (c) => c.affiliate], ['Company', (c) => c.company], ['First payment', (c) => rupees(c.base_paise)], ['Commission', (c) => <strong>{rupees(c.amount_paise)}</strong>],
+      ['Status', (c) => (c.status === 'void' ? <Badge status="rejected" label="Cancelled" /> : c.payout_id ? <Badge status="prepared" label="In a payout" /> : <Badge status={new Date(c.releases_at) > new Date() ? 'pending' : 'ready'} label={new Date(c.releases_at) > new Date() ? `Held until ${day(c.releases_at)}` : 'Ready'} />)],
+      ['', (c) => c.status === 'held' && !c.payout_id && <Act label="Cancel" kind="danger" run={ask('Why is this cancelled?', (reason) => api(`/admin/affiliate-commissions/${c.id}/void`, { reason }))} then={reload} />],
+    ]} />
+  );
+}
+
+const AFFILIATES: [string, string, () => React.ReactNode, string?][] = [
+  ['people', 'Affiliates', AffiliateApplications, 'affiliates_to_decide'], ['commissions', 'Commissions', AffiliateCommissions], ['payouts', 'Payouts', AffiliatePayouts, 'affiliates_to_pay'],
+];
+
 /* ---------- Plans, enquiries, team, security ---------- */
 
 function Plans() {
@@ -586,7 +643,7 @@ export default function AdminPortal() {
       { id: 'offers', label: 'Direct offers', icon: 'posts', waiting: sum('offers_to_pay', 'offers_to_payout') },
       { id: 'enquiries', label: 'Enquiries', icon: 'enquiries', waiting: sum('new_enquiries') },
     ]],
-    ['Money', [{ id: 'money', label: 'Payments', icon: 'money' }, { id: 'plans', label: 'Plans and credits', icon: 'plans' }]],
+    ['Money', [{ id: 'money', label: 'Payments', icon: 'money' }, { id: 'plans', label: 'Plans and credits', icon: 'plans' }, { id: 'affiliates', label: 'Affiliates', icon: 'link', waiting: sum('affiliates_to_decide', 'affiliates_to_pay') }]],
     ['Settings', [{ id: 'team', label: 'Staff and activity', icon: 'team' }, { id: 'security', label: 'Security', icon: 'security' }]],
   ];
   const screens: Record<string, [string, string, React.ReactNode]> = {
@@ -600,6 +657,7 @@ export default function AdminPortal() {
     company: ['Company', 'Everything about one company.', <CompanyPage key={part} id={Number(part)} />],
     money: ['Payments', 'What you pay out and what you received.', <Sections key="money" page="money" part={part} sections={MONEY} />],
     plans: ['Plans and credits', 'What brands can buy.', <Plans key="plans" />],
+    affiliates: ['Affiliates', 'People who refer companies, and what they earn.', <Sections key="affiliates" page="affiliates" part={part} sections={AFFILIATES} work={work} />],
     team: ['Staff and activity', 'Who can use this panel, and what they did.', <Team key="team" me={who.data?.user_id} />],
     security: ['Security', 'Protect your sign-in.', <Security key="security" />],
   };

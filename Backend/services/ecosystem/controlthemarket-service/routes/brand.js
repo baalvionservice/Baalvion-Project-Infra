@@ -7,6 +7,7 @@ const { loginProfile, router, signedIn, body, id, limit, text, webUrl, z } = req
 const { PLATFORMS } = require('../lib/platforms');
 const { brandFor, requireBrand, requireOwner } = require('../lib/brands');
 const mail = require('../services/mail');
+const affiliates = require('../services/affiliates');
 const { mediaPath } = require('../services/versions');
 
 const r = router();
@@ -18,16 +19,20 @@ r.put('/me', limit(60, 30), async (req, res) => {
   const input = body({
     name: text(100), legal_name: text(200), website: webUrl.optional(), gstin: text(15, 15).optional(),
     contact_email: z.string().trim().email().max(200), contact_phone: text(20, 0).optional(),
+    ref: z.string().trim().regex(/^[a-z0-9]{3,30}$/i).optional(), // affiliate link code, used only when the company is first created
   }, req);
   if (config.requireVerifiedEmail && req.auth.emailVerified !== true) fail(403, 'VERIFY_EMAIL', 'Verify your email address first');
   if ((await brandFor(req.auth.userId))?.my_role === 'member') fail(403, 'OWNER_ONLY', 'Only the account owner can change the company');
   const values = [req.auth.userId, input.name, input.legal_name, input.website || null, input.gstin || null, input.contact_email, input.contact_phone || null];
-  res.json({ brand: await one(
+  const saved = await one(
     `INSERT INTO ctmarket.brands (owner_user_id, name, legal_name, website, gstin, contact_email, contact_phone) VALUES ($1,$2,$3,$4,$5,$6,$7)
      ON CONFLICT (owner_user_id) DO UPDATE SET name=$2, legal_name=$3, website=$4, gstin=$5, contact_email=$6, contact_phone=$7,
        -- Saving after a refusal is applying again.
        status = CASE WHEN ctmarket.brands.status='rejected' OR ctmarket.brands.legal_name IS DISTINCT FROM $3 OR ctmarket.brands.gstin IS DISTINCT FROM $5 THEN 'pending' ELSE ctmarket.brands.status END
-     RETURNING *`, values) });
+     RETURNING *, (xmax = 0) AS created`, values);
+  const { created, ...brand } = saved;
+  if (created && input.ref) await affiliates.attribute({ q, one }, brand, input.ref);
+  res.json({ brand });
 });
 
 const campaignFields = {

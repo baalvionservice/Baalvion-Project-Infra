@@ -26,7 +26,7 @@ const address = (mode: Mode, path: string) => `/${mode === 'signin' ? 'login' : 
 export function AuthPage({ mode, next }: { mode: Mode; next?: string }) {
   const Fields = mode === 'signin' ? Login : Register;
   const title = mode === 'signin' ? 'Sign in' : 'Create your account';
-  if (next === '/admin') return <Page><h1>{title}</h1><Fields /></Page>;
+  if (next === '/admin' || next === '/affiliate') return <Page><h1>{title}</h1><Fields /></Page>;
 
   const role = next === '/brand' ? ROLES.brand : next === '/creator' ? ROLES.creator : null;
   if (!role) {

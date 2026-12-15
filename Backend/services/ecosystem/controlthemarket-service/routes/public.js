@@ -41,7 +41,8 @@ r.get('/campaigns/:slug', async (req, res) => {
 });
 
 r.get('/rules', (req, res) => {
-  res.json({ rate_paise_per_million: 1_000_000, min_payout_paise: config.minPayoutPaise, terms_version: config.termsVersion });
+  res.json({ rate_paise_per_million: 1_000_000, min_payout_paise: config.minPayoutPaise, terms_version: config.termsVersion,
+    affiliate_percent: config.affiliateBps / 100, affiliate_hold_days: config.affiliateHoldDays });
 });
 
 r.post('/enquiries', limit(60, 5), async (req, res) => {

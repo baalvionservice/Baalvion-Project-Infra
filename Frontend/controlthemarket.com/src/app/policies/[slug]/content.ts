@@ -33,6 +33,30 @@ export const POLICIES: Record<string, { title: string; summary: string; contents
     ['Not allowed', ['Illegal products, adult content, hate, harassment, impersonation, false or unproven health or financial claims, unlicensed music or footage, and content aimed at children for restricted products.']],
     ['Takedown', ['Report a post through the contact page. We may remove it from a campaign and hold related rewards while we check.']],
   ] },
+  // DRAFT for the owner to approve. A lawyer and a CA have not reviewed it.
+  'affiliate-terms': { title: 'Affiliate program terms', summary: 'The terms for people who refer companies to Control The Market and earn a commission.', sections: [
+    ['Joining', ['You must be 18 or older. Apply from the Affiliate page. We may accept or decline an application, and we may switch off a link at any time. One person may have one affiliate account.']],
+    ['What earns a commission', [
+      'You earn a commission when a company opens its account through your link and then pays for its first monthly plan. The commission is currently 25% of that first payment, before any tax.',
+      'The link remembers a visitor for 30 days. If the company is not created within 30 days, or was created without your link, it is not credited to you.',
+      'Only the first monthly plan payment counts. Later months, credit packs, creator campaigns and direct offers do not earn a commission. There is no limit on the number of companies you can refer.',
+    ]],
+    ['Holding period and cancellation', ['A commission is held for 14 days after the company pays. If the company is refunded, or the payment is reversed or found to be fraudulent, we cancel the commission. A commission already paid out in error can be taken from your next payout.']],
+    ['What does not count', ['Your own company, a company you or your family own or control, a company that uses your email address, test accounts, and any sign-up made by fraud or by paying or tricking people to sign up.']],
+    ['How you promote', [
+      '- Say clearly that you are an affiliate and earn a commission, as the law in your country requires for paid promotion.',
+      '- Do not promise views, sales, income or any result that we have not promised in writing. Do not invent reviews or figures.',
+      '- Do not send spam, and do not pretend to be Control The Market or to speak for us.',
+      '- Do not buy search ads on our name or on spellings close to it.',
+      '- Follow the content policy and the law, and the rules of each platform you use.',
+    ]],
+    ['Payouts and tax', [
+      'Your balance becomes payable after the holding period. A payout needs at least ₹1,000, and payout details saved in your dashboard. We pay by UPI or bank transfer after two members of our staff approve it.',
+      'We deduct tax where the law requires it and may ask for your PAN or other identity details. You are responsible for any other tax on what you earn.',
+    ]],
+    ['Changes and ending', ['We may change the program or these terms and will show the new version here. You or we may end your participation at any time. Commissions already earned and not cancelled are still paid. We may cancel commissions and close your account for a breach of these terms.']],
+    ['Your status', ['You are not our employee, agent or partner, and cannot make promises on our behalf. The laws of India apply.']],
+  ] },
   terms: { title: 'Terms and conditions', summary: 'The general terms for using Control The Market. The terms for brands and creators add to these.', sections: [
     ['Who we are', [`Control The Market is run by ${LEGAL_ENTITY_NAME} (CIN ${CIN}, GSTIN 21AANCB3490M1ZF), registered office ${REGISTERED}. Write to us at support@baalvion.com or through the contact page.`]],
     ['What we do', ['We help brands promote videos through creators, and we let a brand send a fixed-fee offer to one creator. We report views we can verify. We do not guarantee views, sales or reach.']],

@@ -37,6 +37,9 @@ app.get('/v1/account', signedIn, async (req, res) => {
 
 app.use('/v1', studio.router);
 app.use('/v1/public', require('./routes/public'));
+const affiliates = require('./routes/affiliates');
+app.use('/v1/public/affiliates', affiliates.open);
+app.use('/v1/affiliate', affiliates.me);
 app.use('/v1/notifications', notifications);
 const offers = require('./routes/offers');
 app.use('/v1/creator/offers', offers.creator);

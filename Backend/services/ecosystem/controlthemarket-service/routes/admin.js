@@ -9,6 +9,7 @@ const bankpayouts = require('../services/bankpayouts');
 const ai = require('../services/ai');
 const cleanup = require('../services/cleanup');
 const { peopleOf } = require('../lib/brands');
+const affiliates = require('../services/affiliates');
 
 const r = router();
 r.use(signedIn, staff());
@@ -50,7 +51,9 @@ r.get('/overview', async (req, res) => {
            (SELECT count(*)::int FROM ctmarket.creators WHERE status='active') AS creators,
            (SELECT count(*)::int FROM ctmarket.brands WHERE status='verified') AS brands,
            (SELECT count(*)::int FROM ctmarket.offers WHERE status='accepted') AS offers_to_pay,
-           (SELECT count(*)::int FROM ctmarket.offers o WHERE status='approved' AND NOT EXISTS (SELECT 1 FROM ctmarket.payouts y WHERE y.offer_id=o.id AND y.status<>'failed')) AS offers_to_payout`);
+           (SELECT count(*)::int FROM ctmarket.offers o WHERE status='approved' AND NOT EXISTS (SELECT 1 FROM ctmarket.payouts y WHERE y.offer_id=o.id AND y.status<>'failed')) AS offers_to_payout,
+           (SELECT count(*)::int FROM ctmarket.affiliates WHERE status='pending') AS affiliates_to_decide,
+           (SELECT count(DISTINCT c.affiliate_id)::int FROM ctmarket.affiliate_commissions c WHERE ${affiliates.PAYABLE}) AS affiliates_to_pay`);
   const seesMoney = ['admin', 'finance'].includes(req.staffRole);
   res.json({ money: seesMoney ? { ...money, contribution_paise: money.earned_fees_paise - money.recorded_costs_paise } : null, work });
 });
@@ -83,8 +86,20 @@ const LISTS = {
           JOIN ctmarket.campaigns c ON c.id=p.campaign_id JOIN ctmarket.creators k ON k.user_id=p.creator_id
           ORDER BY f.status='open' DESC, f.id DESC LIMIT 500`,
   invoices: 'SELECT * FROM ctmarket.invoices ORDER BY id DESC LIMIT 500',
+  affiliates: `SELECT a.id, a.name, a.email, a.channel, a.website, a.code, a.status, a.status_note, a.visits, a.payout_hint, a.created_at,
+                (SELECT count(*)::int FROM ctmarket.brands WHERE referred_by=a.id) AS signups,
+                (SELECT count(*)::int FROM ctmarket.affiliate_commissions WHERE affiliate_id=a.id AND status='held') AS paying
+                FROM ctmarket.affiliates a ORDER BY a.status='pending' DESC, a.id DESC LIMIT 500`,
+  affiliate_commissions: `SELECT c.id, c.amount_paise, c.base_paise, c.status, c.releases_at, c.payout_id, c.void_reason, c.created_at, a.name AS affiliate, b.name AS company
+                FROM ctmarket.affiliate_commissions c JOIN ctmarket.affiliates a ON a.id=c.affiliate_id JOIN ctmarket.brands b ON b.id=c.brand_id ORDER BY c.id DESC LIMIT 500`,
+  affiliate_balances: `SELECT a.id, a.name, a.payout_hint, sum(c.amount_paise)::bigint AS payable_paise FROM ctmarket.affiliate_commissions c
+                JOIN ctmarket.affiliates a ON a.id=c.affiliate_id WHERE ${affiliates.PAYABLE} GROUP BY a.id ORDER BY 4 DESC`,
+  affiliate_payouts: `SELECT y.*, a.name, a.payout_hint FROM ctmarket.affiliate_payouts y JOIN ctmarket.affiliates a ON a.id=y.affiliate_id ORDER BY y.id DESC LIMIT 500`,
 };
-const LIST_ROLES = { funding: ['finance'], payouts: ['finance'], balances: ['finance'], invoices: ['finance'], staff: [], audit: [] };
+const LIST_ROLES = {
+  funding: ['finance'], payouts: ['finance'], balances: ['finance'], invoices: ['finance'], staff: [], audit: [],
+  affiliates: ['campaign_manager', 'finance'], affiliate_commissions: ['finance'], affiliate_balances: ['finance'], affiliate_payouts: ['finance'],
+};
 
 r.get('/list/:name', async (req, res) => {
   const { name } = req.params;
@@ -323,6 +338,30 @@ r.post('/payouts', staff('finance'), async (req, res) => {
 r.post('/payouts/:id', staff('finance'), async (req, res) => {
   const input = body({ action: z.enum(['approve', 'paid', 'fail']), reference: text(100, 4).optional(), note: text(1000, 0).optional() }, req);
   res.json(await rewards.movePayout(req.auth.userId, id(req.params.id), input));
+});
+
+r.post('/affiliates/:id', staff('campaign_manager'), async (req, res) => {
+  const input = body({ status: z.enum(['approved', 'rejected', 'suspended']), note: text(1000, 0).optional() }, req);
+  const a = await affiliates.decide(req.auth.userId, id(req.params.id), input);
+  res.json({ status: a.status, code: a.code });
+});
+r.get('/affiliates/:id/payout-details', staff('finance'), async (req, res) => {
+  const a = found(await one('SELECT payout_encrypted FROM ctmarket.affiliates WHERE id=$1', [id(req.params.id)]), 'Affiliate');
+  if (!a.payout_encrypted) fail(404, 'NOT_FOUND', 'No payout details saved');
+  await act(req, 'affiliate_payout_details.viewed', `affiliate:${req.params.id}`);
+  res.set('Cache-Control', 'no-store').json(decrypt(a.payout_encrypted));
+});
+r.post('/affiliate-commissions/:id/void', staff('finance'), async (req, res) => {
+  const { reason } = body({ reason: text(500, 5) }, req);
+  res.json(await affiliates.voidCommission(req.auth.userId, id(req.params.id), reason));
+});
+r.post('/affiliate-payouts', staff('finance'), async (req, res) => {
+  const { affiliate_id: affiliateId } = body({ affiliate_id: z.number().int().positive() }, req);
+  res.status(201).json(await affiliates.preparePayout(req.auth.userId, affiliateId));
+});
+r.post('/affiliate-payouts/:id', staff('finance'), async (req, res) => {
+  const input = body({ action: z.enum(['approve', 'paid', 'fail']), reference: text(100, 4).optional(), note: text(1000, 0).optional() }, req);
+  res.json(await affiliates.movePayout(req.auth.userId, id(req.params.id), input));
 });
 
 // Dismiss: the numbers are fine. Confirm: they are not, and the post's money stays held.

@@ -99,6 +99,10 @@ if (psql("SELECT NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE tabl
   psql(fs.readFileSync(path.join(service, 'migrations/008_plans_packs.sql'), 'utf8'));
 }
 
+if (psql("SELECT to_regclass('ctmarket.affiliates') IS NULL") === 't') {
+  psql(fs.readFileSync(path.join(service, 'migrations/009_affiliates.sql'), 'utf8'));
+}
+
 const db = { DB_HOST: '127.0.0.1', DB_PORT: String(PG_PORT), DB_NAME: DB, DB_USER: 'postgres', DB_PASSWORD: secrets.db };
 const base = { ...process.env, ...db, NODE_ENV: 'development' };
 const children = [];
