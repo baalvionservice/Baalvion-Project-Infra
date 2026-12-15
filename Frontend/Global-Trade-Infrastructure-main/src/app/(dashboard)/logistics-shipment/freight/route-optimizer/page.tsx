@@ -76,7 +76,7 @@ export default function RouteOptimizerPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Lane Network</CardTitle>
-          <CardDescription>{network ? `${network.hubs.length} hubs · ${network.carriers.length} carriers · ${network.lane_count} lanes` : 'Loading network…'}</CardDescription>
+          <CardDescription>{network?.hubs ? `${network.hubs.length} hubs · ${network.carriers?.length ?? 0} carriers · ${network.lane_count} lanes` : 'Loading network…'}</CardDescription>
         </CardHeader>
       </Card>
 

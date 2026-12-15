@@ -122,24 +122,7 @@ export default function SupplierPerformancePage() {
                               ))}
                            </div>
 
-                           <div className="p-8 rounded-2xl bg-muted/20 border-2 border-dashed space-y-4">
-                              <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                                 <span>Execution Reliability Index</span>
-                                 <span className="text-primary">99.8% CONFIDENCE</span>
-                              </div>
-                              <Progress value={94} className="h-1.5 bg-muted" />
-                              <p className="text-[10px] font-medium italic opacity-60">"Behavioral patterns indicate high resilience to corridor volatility. Optimal settlement finality verified."</p>
-                           </div>
-
                            <div className="flex justify-between items-center pt-2">
-                              <div className="flex items-center gap-6">
-                                 <div className="flex -space-x-3">
-                                    {[1, 2, 3].map(i => (
-                                       <div key={i} className="h-8 w-8 rounded-full border-2 border-background bg-muted flex items-center justify-center text-[9px] font-black shadow-sm">v{i}</div>
-                                    ))}
-                                 </div>
-                                 <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground opacity-40">3 Certified Audit Nodes Active</span>
-                              </div>
                               <Button variant="ghost" className="font-black text-[10px] uppercase tracking-wide group h-12 rounded-2xl" onClick={() => router.push(`/company/${s.id}`)}>
                                  FORENSIC DRILLDOWN <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
                               </Button>
@@ -153,59 +136,7 @@ export default function SupplierPerformancePage() {
         </div>
 
         <div className="lg:col-span-4 space-y-8">
-           <Card className="shadow-lg border-none bg-primary text-primary-foreground relative overflow-hidden group rounded-2xl">
-              <div className="absolute top-0 right-0 p-6 opacity-10 rotate-12 scale-125 group-hover:scale-150 transition-transform duration-1000">
-                 <BarChart3 className="h-80 w-80 brightness-0 invert" />
-              </div>
-              <CardHeader className="pb-6 border-b border-white/10 p-6 relative">
-                 <CardTitle className="text-[10px] font-black uppercase tracking-widest opacity-80 flex items-center gap-4 text-white">
-                    <Zap className="h-5 w-5 text-yellow-400 animate-pulse" />
-                    Strategy Oracle
-                 </CardTitle>
-              </CardHeader>
-              <CardContent className="p-6 relative space-y-8">
-                 <p className="text-3xl font-bold italic leading-tight opacity-95 tracking-tighter">
-                    "AI Analysis: Systemic rebalancing detected in the electronic subsystem tier. 4 preferred sellers are at peak capacity. Recommend diversifying sourcing to the Singapore node cluster."
-                 </p>
-                 <div className="grid grid-cols-2 gap-8">
-                    <div className="p-8 rounded-2xl bg-white/10 border border-white/10 shadow-inner backdrop-blur-md">
-                       <span className="text-[10px] font-black uppercase tracking-widest opacity-60 text-white">Ecosystem Load</span>
-                       <span className="text-4xl font-black text-emerald-300 tracking-tighter block mt-2">HIGH</span>
-                    </div>
-                    <div className="p-8 rounded-2xl bg-white/10 border border-white/10 shadow-inner backdrop-blur-md">
-                       <span className="text-[10px] font-black uppercase tracking-widest opacity-60 text-white">Reliability Delta</span>
-                       <span className="text-4xl font-black text-blue-300 tracking-tighter block mt-2">99.8%</span>
-                    </div>
-                 </div>
-                 <Button variant="secondary" className="w-full h-14 font-black uppercase text-[12px] tracking-widest shadow-md bg-white text-primary border-none rounded-xl hover:scale-[1.02] transition-transform">
-                    REBALANCE PARTNER ECOSYSTEM
-                 </Button>
-              </CardContent>
-           </Card>
 
-           <Card className="shadow-none border-2 bg-background p-6 space-y-8 rounded-2xl">
-              <div className="flex items-center justify-between">
-                 <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground ml-1">Reliability Pulse</h4>
-                 <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              </div>
-              <div className="space-y-6">
-                 {[
-                   { label: 'Network Finality', val: '99.98%', icon: ShieldCheck, color: 'text-emerald-500' },
-                   { label: 'Settlement Depth', val: '$1.24B', icon: Landmark, color: 'text-blue-500' },
-                   { label: 'Audit Readiness', val: 'Optimal', icon: History, color: 'text-indigo-500' }
-                 ].map(stat => (
-                   <div key={stat.label} className="flex items-center justify-between group cursor-default">
-                      <div className="flex items-center gap-6">
-                         <div className="p-4 rounded-3xl bg-muted border-2 shadow-inner group-hover:bg-primary/5 transition-colors">
-                            <stat.icon className={cn("h-6 w-6", stat.color)} />
-                         </div>
-                         <span className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{stat.label}</span>
-                      </div>
-                      <span className="text-2xl font-black tracking-tighter text-foreground">{stat.val}</span>
-                   </div>
-                 ))}
-              </div>
-           </Card>
         </div>
       </div>
     </main>

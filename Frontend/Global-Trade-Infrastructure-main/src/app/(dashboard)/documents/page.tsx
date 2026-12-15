@@ -9,9 +9,6 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { PATHS } from '@/lib/paths';
 import { documentService, TradeDocument, DocumentType, DocumentClassification } from '@/services/document-service';
-import { apiClient } from '@/lib/api-client';
-import { toList } from '@/lib/api-list';
-import { resolveSessionOrgId } from '@/services/session-org';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -67,11 +64,6 @@ export default function InstitutionalVaultPage() {
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [encryptionOpen, setEncryptionOpen] = useState(false);
-  const [retentionOpen, setRetentionOpen] = useState(false);
-  const [retentionDays, setRetentionDays] = useState<Record<DocumentClassification, string>>({
-    CONFIDENTIAL: '3650', RESTRICTED: '3650', OPERATIONAL: '1825', GOVERNANCE: '3650',
-  });
-  const [savingRetention, setSavingRetention] = useState(false);
   const [previewDoc, setPreviewDoc] = useState<TradeDocument | null>(null);
   const [lineageDoc, setLineageDoc] = useState<TradeDocument | null>(null);
   const [lineageVersions, setLineageVersions] = useState<TradeDocument[]>([]);
@@ -89,40 +81,7 @@ export default function InstitutionalVaultPage() {
 
   useEffect(() => {
     fetchData();
-    apiClient.get<any[]>('/document_retention_policies', { companyId }).then((res) => {
-      const saved = toList<any>(res);
-      if (saved.length > 0) {
-        setRetentionDays((prev) => {
-          const next = { ...prev };
-          for (const s of saved) if (s.classification in next) next[s.classification as DocumentClassification] = String(s.retentionDays);
-          return next;
-        });
-      }
-    }).catch(() => {});
   }, []);
-
-  async function saveRetentionPolicy() {
-    setSavingRetention(true);
-    try {
-      const orgId = (await resolveSessionOrgId()) || companyId;
-      await Promise.all(
-        (Object.keys(retentionDays) as DocumentClassification[]).map((cls) =>
-          apiClient.post('/document_retention_policies', {
-            companyId: orgId,
-            classification: cls,
-            retentionDays: Math.max(1, Number(retentionDays[cls]) || 1),
-            updatedAt: new Date().toISOString(),
-          })
-        )
-      );
-      toast({ title: 'Retention policy updated', description: 'New retention windows apply to all future archival cycles.' });
-      setRetentionOpen(false);
-    } catch (e) {
-      toast({ variant: 'destructive', title: 'Update failed', description: e instanceof Error ? e.message : 'Could not persist retention policy.' });
-    } finally {
-      setSavingRetention(false);
-    }
-  }
 
   async function openLineage(doc: TradeDocument) {
     setLineageDoc(doc);
@@ -378,68 +337,9 @@ export default function InstitutionalVaultPage() {
 
       {/* RECORDS GOVERNANCE FOOTER */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-8 shadow-lg border-none bg-primary text-primary-foreground relative overflow-hidden group rounded-2xl">
-           <div className="absolute top-0 right-0 p-16 opacity-10 rotate-12 scale-150 group-hover:scale-[1.7] transition-transform duration-1000">
-              <FileStack className="h-64 w-64 brightness-0 invert" />
-           </div>
-           <CardContent className="p-16 relative z-10 space-y-6 max-w-4xl">
-              <h4 className="text-[11px] font-black uppercase tracking-widest opacity-60">Identity Integrity Standard v4.2</h4>
-              <h3 className="text-4xl font-black uppercase tracking-tighter leading-[0.9]">Sovereign <br />Digital Dossiers.</h3>
-              <p className="text-2xl font-medium leading-relaxed italic opacity-80">
-                "Baalvion transforms static documents into operational intelligence. Every artifact is cryptographically resolved, version-locked, and indexed across the Global Knowledge Graph for absolute audit finality."
-              </p>
-              <div className="flex gap-16 pt-8">
-                 <div className="space-y-1">
-                    <p className="text-[10px] font-black uppercase opacity-60 tracking-widest">Vault Capacity</p>
-                    <p className="text-3xl font-black tracking-tighter text-emerald-400">UNLIMITED</p>
-                 </div>
-                 <div className="space-y-1 border-l pl-16 border-white/10">
-                    <p className="text-[10px] font-black uppercase opacity-60 tracking-widest">Sync Finality</p>
-                    <p className="text-3xl font-black tracking-tighter">450ms</p>
-                 </div>
-                 <div className="space-y-1 border-l pl-16 border-white/10">
-                    <p className="text-[10px] font-black uppercase opacity-60 tracking-widest">Redundancy</p>
-                    <p className="text-3xl font-black tracking-tighter">TRIPLE_NODE</p>
-                 </div>
-              </div>
-           </CardContent>
-        </Card>
 
         <div className="lg:col-span-4 space-y-6">
-           <Card className="shadow-none border-2 bg-background p-6 space-y-8 rounded-2xl">
-              <div className="flex items-center justify-between">
-                 <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground ml-1">Records Health</h4>
-                 <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              </div>
-              <div className="space-y-6">
-                 {[
-                   { label: 'Audit Readiness', val: '99.98%', icon: ShieldCheck, color: 'text-emerald-500' },
-                   { label: 'Signature Success', val: '100%', icon: Landmark, color: 'text-blue-500' },
-                   { label: 'Ingestion Latency', val: '140ms', icon: Activity, color: 'text-indigo-500' }
-                 ].map(stat => (
-                   <div key={stat.label} className="flex items-center justify-between group cursor-default">
-                      <div className="flex items-center gap-6">
-                         <div className="p-4 rounded-3xl bg-muted border-2 shadow-inner group-hover:bg-primary/5 transition-colors">
-                            <stat.icon className={cn("h-6 w-6", stat.color)} />
-                         </div>
-                         <span className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{stat.label}</span>
-                      </div>
-                      <span className="text-2xl font-black tracking-tighter text-foreground">{stat.val}</span>
-                   </div>
-                 ))}
-              </div>
-           </Card>
 
-           <Card className="shadow-none border-2 bg-background p-6 text-center space-y-8 rounded-2xl border-dashed group hover:border-primary/20 transition-all duration-700">
-              <Archive className="h-12 w-16 mx-auto text-muted-foreground opacity-10 group-hover:text-primary group-hover:opacity-30 transition-all duration-1000" />
-              <div className="space-y-3">
-                 <p className="text-sm font-black uppercase tracking-wide text-muted-foreground">Archival Governance</p>
-                 <p className="text-xs font-medium italic leading-relaxed px-4 opacity-60">
-                    "Historical dossiers are programmatically archived to the cold-storage layer following the 10-year jurisdictional retention window. Zero data-loss verified."
-                 </p>
-              </div>
-              <Button variant="outline" onClick={() => setRetentionOpen(true)} className="w-full h-12 border-2 font-black uppercase text-[9px] tracking-wide bg-background">CONFIGURE RETENTION</Button>
-           </Card>
         </div>
       </div>
 
@@ -456,31 +356,6 @@ export default function InstitutionalVaultPage() {
             <p className="text-xs text-muted-foreground italic pt-2">Every stored object is encrypted server-side; the file hash above is the tamper-evident fingerprint recorded at vault time.</p>
           </div>
           <DialogFooter><Button variant="outline" onClick={() => setEncryptionOpen(false)}>Close</Button></DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={retentionOpen} onOpenChange={setRetentionOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader><DialogTitle>Configure Retention Policy</DialogTitle></DialogHeader>
-          <div className="space-y-3 py-2">
-            {(Object.keys(retentionDays) as DocumentClassification[]).map((cls) => (
-              <div key={cls} className="space-y-1.5">
-                <Label className="text-xs">{cls} — Retention (days)</Label>
-                <Input
-                  type="number"
-                  min={1}
-                  value={retentionDays[cls]}
-                  onChange={(e) => setRetentionDays((prev) => ({ ...prev, [cls]: e.target.value }))}
-                />
-              </div>
-            ))}
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setRetentionOpen(false)} disabled={savingRetention}>Cancel</Button>
-            <Button onClick={saveRetentionPolicy} disabled={savingRetention}>
-              {savingRetention ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null} Save Policy
-            </Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
 

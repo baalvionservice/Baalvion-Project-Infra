@@ -241,27 +241,6 @@ export default function DocumentReviewPage() {
               </CardContent>
            </Card>
 
-           <Card className="shadow-none border-2 bg-background p-6 space-y-6 rounded-2xl">
-              <div className="flex items-center justify-between">
-                 <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Verification Telemetry</h4>
-                 <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              </div>
-              <div className="space-y-8">
-                 {[
-                   { label: 'Audit Accuracy', val: '99.8%', icon: ShieldCheck },
-                   { label: 'Throughput', val: '42 docs/h', icon: ActivityIcon },
-                   { label: 'Lineage Integrity', val: 'Verified', icon: Lock }
-                 ].map(stat => (
-                   <div key={stat.label} className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                         <div className="p-2 rounded-lg bg-muted/50 border shadow-inner"><stat.icon className="h-4 w-4 text-primary" /></div>
-                         <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{stat.label}</span>
-                      </div>
-                      <span className="text-xl font-black tracking-tighter">{stat.val}</span>
-                   </div>
-                 ))}
-              </div>
-           </Card>
         </div>
       </div>
     </main>
