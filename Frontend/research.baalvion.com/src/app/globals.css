@@ -1288,3 +1288,49 @@ h1, h2 { word-spacing: 0.06em; }
 /* small red text on navy needs a lighter tint to stay readable */
 .hero-kicker, .page-hero .kicker, .dp-score i, .wm i { color: #f2757f; }
 .dp-score i { border-color: #f2757f; }
+
+/* ===== Signed-in pages, institutional pass: flat panels, hairlines, serif titles, quiet controls ===== */
+.app { --soft: #f3f5f9; --edge: #dde2ec; background: var(--soft); }
+.app h1, .app .dhero h1, .ob-card h1 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.012em; color: #0a1020; }
+.app .dhero h1 { font-size: clamp(26px, 2.6vw, 34px); }
+.app .dcard, .app .card, .app .kpi, .app .ov-card, .app .tool { border-radius: 4px; border: 1px solid var(--edge); box-shadow: none; background: #fff; }
+.app .kpi:hover { border-color: #0a1020; box-shadow: none; }
+.app .dcard h2, .app .card h2 { font-family: var(--font); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #5b667c; font-weight: 700; }
+.app .dcard > header { padding-bottom: 10px; border-bottom: 1px solid var(--edge); }
+.app .dcard > header a { font-size: 12.5px; letter-spacing: .02em; }
+.app .kpi-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; color: #5b667c; }
+.app .kpi-value { font-family: var(--serif); font-size: 34px; font-weight: 600; letter-spacing: -0.01em; color: #0a1020; }
+.app .kpi-sub { font-size: 12.5px; }
+.app .btn { border-radius: 3px; font-weight: 600; box-shadow: none; transition: background .15s, border-color .15s, color .15s; }
+.app .btn:not(.btn-primary):not(.btn-quiet) { background: #fff; border-color: #c9cfdc; color: #0a1020; }
+.app .btn:not(.btn-primary):not(.btn-quiet):hover:not(:disabled) { border-color: #0a1020; background: #fff; }
+.app .btn-primary { background: #0a1020; border-color: #0a1020; color: #fff; }
+.app .btn-primary:hover:not(:disabled) { background: #17409a; border-color: #17409a; }
+.app .seg { border-radius: 3px; border-color: #c9cfdc; padding: 2px; }
+.app .seg button { border-radius: 2px; font-size: 13px; }
+.app .seg button[aria-pressed="true"] { background: #0a1020; }
+.app .input, .app input[type="text"], .app input[type="search"], .app select, .app textarea { border-radius: 3px; border-color: #c9cfdc; }
+.app .input:focus, .app input:focus, .app select:focus, .app textarea:focus { border-color: #17409a; box-shadow: 0 0 0 3px rgb(23 64 154 / 14%); outline: 0; }
+.app-top { background: #fff; border-bottom: 1px solid var(--edge); padding-block: 8px; }
+.app-top .chip, .app-top .chip-plan { border-radius: 2px; background: transparent; border: 1px solid #c9cfdc; color: #33405a; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 6px 10px; }
+.avatar { background: #0a1020; }
+.app-search, .app .search { border-radius: 3px; }
+.dash .alert:not(.bad), .dash > div > .alert:not(.bad) { border-radius: 4px; border-left: 3px solid #d8404c; background: #fff; }
+.app .alert { border-radius: 4px; }
+.app .insights li, .app .audit-list li, .app .ov-miles li { border-radius: 2px; border-left-width: 2px; }
+.app .chip { border-radius: 2px; }
+.ktable thead th, .app table thead th { font-size: 11px; letter-spacing: .1em; color: #5b667c; font-weight: 700; background: transparent; }
+.ktable tbody tr, .app table tbody tr { transition: background .12s; }
+.ktable tbody tr:hover, .app table tbody tr:hover { background: #f7f8fb; }
+.app td, .app .num { font-variant-numeric: tabular-nums; }
+.chart .line { stroke: #17409a; stroke-width: 2; } .chart .dot { fill: #17409a; }
+.chart-empty { border-radius: 3px; border-color: #c9cfdc; }
+.app .ov-head { border-radius: 4px; background: #0a1020; }
+.app .skeleton { background: linear-gradient(90deg, #e9ecf3 25%, #f4f6fa 37%, #e9ecf3 63%); background-size: 400% 100%; animation: bv-shimmer 1.4s ease infinite; border-radius: 3px; }
+@keyframes bv-shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+@media (prefers-reduced-motion: no-preference) {
+  .app-main > * { animation: bv-rise .35s ease both; }
+  @keyframes bv-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) { .app .skeleton { animation: none; } }
+.app .chip:not(.chip-plan) { background: #f3f5f9; color: #33405a; border: 1px solid #dde2ec; font-weight: 600; }
