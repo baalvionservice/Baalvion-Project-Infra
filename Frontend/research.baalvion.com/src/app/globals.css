@@ -1340,3 +1340,21 @@ body:has(.app) .seo-bc { position: absolute; width: 1px; height: 1px; margin: -1
 .phelp ul, .phelp ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 .phelp li { font-size: 14.5px; }
 .help-fab { border: 0; cursor: pointer; }
+
+/* "Go to tool" palette: dark command bar, quiet rows, one thin red marker */
+.ts-back { background: rgb(6 11 26 / 62%); backdrop-filter: blur(2px); }
+.ts-box { background: #0c1326; border: 1px solid rgb(255 255 255 / 12%); border-radius: 6px; box-shadow: 0 30px 70px rgb(0 0 0 / 50%); }
+.ts-field { border-bottom: 1px solid rgb(255 255 255 / 10%); padding: 14px 16px; color: rgb(255 255 255 / 55%); }
+.ts-field input { color: #fff; font-size: 16px; }
+.ts-field input::placeholder { color: rgb(255 255 255 / 42%); }
+.ts-field input:focus, .ts-field input:focus-visible { outline: 0; box-shadow: none; }
+.ts-field kbd { background: transparent; border: 1px solid rgb(255 255 255 / 22%); color: rgb(255 255 255 / 60%); border-radius: 2px; }
+.ts-box ul { padding: 6px 0; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 20%) transparent; }
+.ts-box li[role="option"] { border-radius: 0; padding: 10px 16px; color: rgb(255 255 255 / 72%); border-left: 2px solid transparent; }
+.ts-box li.on { background: rgb(255 255 255 / 6%); color: #fff; border-left-color: #d8404c; }
+.ts-name { font-weight: 550; }
+.ts-ico { color: rgb(255 255 255 / 38%); font-size: 13px; } .ts-box li.on .ts-ico { color: rgb(255 255 255 / 80%); }
+.ts-box small { color: rgb(255 255 255 / 40%); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.ts-none { color: rgb(255 255 255 / 60%); }
+.ts-hint { border-top: 1px solid rgb(255 255 255 / 10%); color: rgb(255 255 255 / 42%); letter-spacing: .02em; }
+.modal { border-radius: 6px; }
