@@ -72,6 +72,12 @@ const handlers = {
     await setToken(got.data.token);
     return handlers.account();
   },
+  // The keywords this person already tracks, to show how a score has moved. Only when connected.
+  async savedlist() {
+    if (!(await getToken())) return { ok: true, data: null };
+    const got = await account('GET', '/api/ext/saved');
+    return got.ok ? { ok: true, data: { items: (got.data.items || []).map((i) => ({ q: i.q, region: i.region, language: i.language, score: i.score, change: i.change })) } } : got;
+  },
   // The person's own channel in a few numbers, for the "your channel vs this keyword" panel. Only when connected.
   async channel() {
     if (!(await getToken())) return { ok: true, data: null };

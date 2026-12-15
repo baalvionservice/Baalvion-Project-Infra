@@ -137,7 +137,20 @@
     return lines.length ? { title: ch.title, lines } : null;
   }
 
-  const api = { smallWinners, plainVerdict, compareWithChannel, cleanCode, accountLine, nearLimit, titleChecks, saveLink, COUNTRIES, normalise, languageFor, queryFromUrl, studioTitle, watchTitle, keywordFromTitle, short, hashtagLine, OPENING };
+  /** The middle views figure of the small-channel winners, or null with fewer than two. This replaces the all-results median, which a pile of tiny videos drags far below what winners get. */
+  const winnerViews = (d) => { const w = smallWinners(d); return w.length >= 2 ? midOf(w.map((x) => x.views)) : null; };
+  /** Phrases from the result worth checking next, most videos first, at most six. Each is plain text, never markup. */
+  const relatedPhrases = (d) => ((d && d.related) || []).filter((r) => r && typeof r.phrase === 'string' && r.phrase.trim().length >= 2).slice(0, 6).map((r) => ({ phrase: normalise(r.phrase), videos: r.videos || 0, small_wins: r.small_wins || 0 }));
+  const sameKeyword = (item, d) => Boolean(item) && Boolean(d) && normalise(item.q).toLowerCase() === normalise(d.q).toLowerCase() && item.region === d.region && item.language === d.language;
+  /** How a saved keyword's last recorded score compares with the check just made. Null when there is nothing to compare. */
+  function trackingLine(item, d) {
+    if (!item || !d || typeof d.score !== 'number') return null;
+    if (typeof item.score !== 'number') return 'Tracking. Your first score is recorded when you update it.';
+    const diff = d.score - item.score;
+    return diff === 0 ? `Tracking. Score now ${d.score}, the same as when last saved.` : `Tracking. Score was ${item.score} when last saved, now ${d.score} (${diff > 0 ? '+' : ''}${diff}).`;
+  }
+
+  const api = { winnerViews, relatedPhrases, sameKeyword, trackingLine, smallWinners, plainVerdict, compareWithChannel, cleanCode, accountLine, nearLimit, titleChecks, saveLink, COUNTRIES, normalise, languageFor, queryFromUrl, studioTitle, watchTitle, keywordFromTitle, short, hashtagLine, OPENING };
   root.BaalvionShared = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

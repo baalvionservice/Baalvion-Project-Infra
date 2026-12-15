@@ -80,7 +80,7 @@
     const host = el('div', { id: 'baalvion-research-root' });
     const root = host.attachShadow({ mode: 'open' });
     root.append(el('style', { textContent: CSS }));
-    const state = { open: false, region: 'US', q: '', status: 'idle', data: null, message: '', acct: { status: 'idle', me: null, ideas: null, notice: '', entering: false, busy: false, error: '' }, channel: { status: 'idle', data: null }, ai: { status: 'idle', usage: null, result: null, message: '' }, saved: { status: 'idle', message: '' } };
+    const state = { open: false, region: 'US', q: '', status: 'idle', data: null, message: '', acct: { status: 'idle', me: null, ideas: null, notice: '', entering: false, busy: false, error: '' }, tracked: [], channel: { status: 'idle', data: null }, ai: { status: 'idle', usage: null, result: null, message: '' }, saved: { status: 'idle', message: '' } };
 
     const stored = chrome.storage && chrome.storage.sync ? chrome.storage.sync.get('region') : Promise.resolve({});
     Promise.resolve(stored).then((v) => { if (v && S.COUNTRIES.some((c) => c[0] === v.region)) { state.region = v.region; render(); } }).catch(() => {});
@@ -102,7 +102,11 @@
       if (answer && answer.ok && answer.data) { state.acct.me = answer.data.me; state.acct.ideas = answer.data.suggestions; state.acct.notice = ''; }
       else { state.acct.me = null; state.acct.ideas = null; state.acct.notice = (answer && (answer.notice || (!answer.ok && answer.message))) || ''; }
       state.acct.status = 'ready'; render();
-      if (state.acct.me) { loadChannel(); if (context === 'studio') loadAi(); }
+      if (state.acct.me) { loadChannel(); loadTracked(); if (context === 'studio') loadAi(); }
+    }
+    async function loadTracked() {
+      const answer = await chrome.runtime.sendMessage({ type: 'savedlist' }).catch(() => null);
+      state.tracked = answer && answer.ok && answer.data ? answer.data.items : []; render();
     }
     /** The person's own channel numbers, asked for once after connecting. */
     async function loadChannel() {
@@ -126,13 +130,13 @@
       state.acct.busy = true; state.acct.error = ''; render();
       const answer = await chrome.runtime.sendMessage({ type: 'connect', code }).catch(() => null);
       state.acct.busy = false;
-      if (answer && answer.ok && answer.data) { state.acct.me = answer.data.me; state.acct.ideas = answer.data.suggestions; state.acct.entering = false; state.acct.notice = ''; loadChannel(); if (context === 'studio') loadAi(); }
+      if (answer && answer.ok && answer.data) { state.acct.me = answer.data.me; state.acct.ideas = answer.data.suggestions; state.acct.entering = false; state.acct.notice = ''; loadChannel(); loadTracked(); if (context === 'studio') loadAi(); }
       else state.acct.error = (answer && answer.message) || 'Could not connect. Please try again.';
       render();
     }
     async function disconnect() {
       await chrome.runtime.sendMessage({ type: 'disconnect' }).catch(() => null);
-      state.channel = { status: 'idle', data: null }; state.ai = { status: 'idle', usage: null, result: null, message: '' };
+      state.tracked = []; state.channel = { status: 'idle', data: null }; state.ai = { status: 'idle', usage: null, result: null, message: '' };
       state.acct = { status: 'ready', me: null, ideas: null, notice: 'Disconnected. This browser can no longer reach your account.', entering: false, busy: false, error: '' };
       state.saved = { status: 'idle', message: '' }; render();
     }
@@ -140,7 +144,8 @@
       state.saved = { status: 'busy', message: '' }; render();
       const answer = await chrome.runtime.sendMessage({ type: 'save', q: d.q, region: d.region, language: d.language }).catch(() => null);
       if (answer && answer.ok) {
-        state.saved = { status: 'done', message: 'Saved to your account.' };
+        state.saved = { status: 'done', message: 'Tracking this keyword.' };
+        loadTracked();
         loadAccount();
       } else if (answer && answer.signedOut) { state.saved = { status: 'error', message: 'This browser is disconnected. Connect it again.' }; state.acct.me = null; render(); }
       else state.saved = { status: answer && answer.limit ? 'limit' : 'error', message: (answer && answer.message) || 'Could not save.' };
@@ -192,9 +197,12 @@
     function saveBlock(d) {
       const a = state.acct;
       if (!a.me) return el('a', { className: 'link', href: S.saveLink(BAALVION_CONFIG.siteBase, d.q, d.region, d.language), target: '_blank', rel: 'noopener noreferrer', textContent: 'Save this keyword to my account ↗' });
-      const btn = el('button', { className: 'btn', type: 'button', textContent: state.saved.status === 'busy' ? 'Saving…' : 'Save to my account', disabled: state.saved.status === 'busy' || state.saved.status === 'done' });
+      const item = state.tracked.find((t) => S.sameKeyword(t, d));
+      const line = item ? S.trackingLine(item, d) : null;
+      const btn = el('button', { className: 'btn', type: 'button', textContent: state.saved.status === 'busy' ? 'Saving…' : item ? 'Update tracking' : 'Track this keyword', disabled: state.saved.status === 'busy' || state.saved.status === 'done' });
       btn.addEventListener('click', () => saveToAccount(d));
-      return el('div', {}, btn,
+      return el('div', {}, line ? el('div', { className: 'ok', textContent: line, style: 'margin-bottom:6px' }) : null, btn,
+        !item && state.saved.status === 'idle' ? el('div', { className: 'muted', textContent: 'Saves it to your account so you can see its score move when you check again.' }) : null,
         state.saved.status === 'done' ? el('div', { className: 'ok', textContent: state.saved.message }) : null,
         state.saved.status === 'error' ? el('div', { className: 'err', role: 'alert', textContent: state.saved.message }) : null,
         state.saved.status === 'limit' ? el('div', { className: 'err', role: 'alert' }, state.saved.message, ' ', el('a', { className: 'link', href: a.me.upgrade_url, target: '_blank', rel: 'noopener noreferrer', textContent: 'See plans ↗' })) : null);
@@ -223,6 +231,17 @@
           el('a', { href: `https://www.youtube.com/watch?v=${w.id}`, target: '_blank', rel: 'noopener noreferrer', textContent: String(w.title).slice(0, 90) }),
           el('div', { className: 'muted', textContent: `${String(w.channel).slice(0, 40)} · ${S.short(w.subs)} subscribers · ${S.short(w.views)} views` }))));
     }
+    /** Phrases from the result to check next. Pressing one fills the box and checks it. */
+    function relatedBlock(d) {
+      const list = S.relatedPhrases(d);
+      if (!list.length) return null;
+      return el('div', {}, el('h4', { textContent: 'Check next' }),
+        el('div', { className: 'chips' }, ...list.map((r) => {
+          const chip = el('button', { className: 'chip', type: 'button', textContent: r.phrase, title: `${r.videos} ${r.videos === 1 ? 'video' : 'videos'} use this phrase`, style: 'border:0;cursor:pointer' });
+          chip.addEventListener('click', () => { state.q = r.phrase; check(); });
+          return chip;
+        })));
+    }
     /** Your channel beside these winners. Free for any connected account with a channel; otherwise it says what to do. */
     function compareBlock(d) {
       const a = state.acct;
@@ -247,10 +266,11 @@
         el('div', { className: 'score' }, ring(d.score, color), el('div', {}, el('div', { className: 'pill', textContent: (S.plainVerdict(d) || {}).headline || label, style: `color:${{ enter: '#0b7a54', wait: '#8f5200', avoid: '#b02a22' }[(S.plainVerdict(d) || {}).verdict] || '#62627a'}` }), el('div', { className: 'muted', textContent: d.cached ? 'Saved result' : 'Checked just now', style: 'margin-top:4px' }))),
         verdictBlock(d),
         el('div', { className: 'tiles' },
-          ...[['Small-channel wins', String(d.small_wins)], ['Typical views', S.short(d.median_views)], ['Typical length', d.typical_minutes ? `${d.typical_minutes} min` : '—'], ['Shorts in results', `${d.shorts_share}%`]]
+          ...[['Small-channel wins', String(d.small_wins)], ["Winners' middle views", S.short(S.winnerViews(d))], ['Typical length', d.typical_minutes ? `${d.typical_minutes} min` : '—'], ['Shorts in results', `${d.shorts_share}%`]]
             .map(([k, v]) => el('div', { className: 'tile' }, el('small', { textContent: k }), el('b', { textContent: v })))),
         winnersBlock(d),
         compareBlock(d),
+        relatedBlock(d),
         d.tags.length ? el('div', {}, el('h4', { textContent: 'Tags winners share' }), el('div', { className: 'chips' }, ...d.tags.slice(0, 10).map((t) => el('span', { className: 'chip', textContent: t.tag })))) : el('div', { className: 'muted', textContent: 'No tag repeats across these videos.' }),
         d.tags.length ? el('div', { className: 'row' }, copyButton('Copy tags', d.tags.slice(0, 10).map((t) => t.tag).join(', ')), copyButton('Copy hashtags', hashtags)) : null,
         d.times && d.times.enough
