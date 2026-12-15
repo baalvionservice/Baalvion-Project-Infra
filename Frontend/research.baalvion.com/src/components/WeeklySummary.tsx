@@ -28,7 +28,7 @@ export function WeeklySummary() {
 
   if (!prefs) return null;
   return (
-    <section className="dcard ch-weekly" aria-label="Weekly summary email">
+    <section id="weekly" className="dcard ch-weekly" aria-label="Weekly summary email">
       <header><h2>Your weekly summary</h2></header>
       <p className="muted">A short email each week with how your connected channel did. It is off until you turn it on, and nothing is sent to you before that.</p>
       {preview?.available && preview.text

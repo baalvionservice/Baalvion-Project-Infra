@@ -1039,3 +1039,7 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .ch-list li:first-child { border-top: 0; padding-top: 0; }
 .ch-hero h2 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -0.03em; }
 .ch-mail { white-space: pre-wrap; background: var(--surface-2, rgba(127,127,127,.08)); border-radius: 8px; padding: 14px; font: inherit; font-size: 14px; line-height: 1.55; margin: 8px 0 14px; }
+.ch-bar { height: 8px; border-radius: 99px; background: rgba(127,127,127,.2); overflow: hidden; margin: 6px 0 12px; }
+.ch-bar span { display: block; height: 100%; background: currentColor; opacity: .75; border-radius: 99px; }
+.ch-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.ch-steps li.is-done { opacity: .7; }

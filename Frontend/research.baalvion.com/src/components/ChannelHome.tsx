@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { WeeklySummary } from './WeeklySummary';
+import { SetupScore } from './SetupScore';
 import { authed } from '@/lib/auth';
 import { explore } from '@/lib/api';
 import { short } from '@/lib/format';
@@ -54,6 +55,7 @@ export function ChannelHome({ channel, revenueBusy, onRevenue, onRefresh }: { ch
   const [plan, setPlan] = useState<PlanBrief | null>(null);
   const [tracked, setTracked] = useState<number | null>(null);
   const [saved, setSaved] = useState<number | null>(null);
+  const [weeklyOn, setWeeklyOn] = useState<boolean | null>(null);
   const synced = Boolean(channel.last_synced_at);
 
   // The first read from Google takes a moment: ask again every few seconds, for about a minute, until it has landed.
@@ -73,6 +75,7 @@ export function ChannelHome({ channel, revenueBusy, onRevenue, onRefresh }: { ch
     authed<PlanBrief>('/api/account/plan').then(setPlan, () => setPlan(null));
     authed<{ items: unknown[] }>('/api/account/tracked').then((r) => setTracked(r.items.length), () => setTracked(null));
     authed<{ items?: unknown[] } | unknown[]>('/api/account/saved').then((r) => setSaved(Array.isArray(r) ? r.length : (r.items?.length ?? 0)), () => setSaved(null));
+    authed<{ weekly_summary: boolean }>('/api/account/email-prefs').then((r) => setWeeklyOn(r.weekly_summary), () => setWeeklyOn(null));
   }, []);
 
   useEffect(() => {
@@ -212,6 +215,17 @@ export function ChannelHome({ channel, revenueBusy, onRevenue, onRefresh }: { ch
         ))}
         {similar && <p className="note">Found by searching “{topic}”. This shows who YouTube returns for the topic, not a verdict on who is similar to you.</p>}
       </section>
+
+      {tracked !== null && saved !== null && weeklyOn !== null && (
+        <SetupScore steps={[
+          { done: true, label: 'Connect your channel' },
+          { done: synced, label: 'Read your numbers from YouTube' },
+          { done: channel.revenue_allowed, label: 'Show your real earnings', action: <button className="btn btn-sm" disabled={revenueBusy} onClick={onRevenue}>Show my earnings</button> },
+          { done: tracked > 0, label: 'Follow a channel in your topic', action: <a className="btn btn-sm" href="#topic">Find channels</a> },
+          { done: saved > 0, label: 'Check a keyword', action: <Link className="btn btn-sm" href="/explore">Check a keyword</Link> },
+          { done: weeklyOn, label: 'Turn on the weekly summary', action: <a className="btn btn-sm" href="#weekly">Turn it on</a> },
+        ]} />
+      )}
 
       <WeeklySummary />
 
