@@ -81,6 +81,7 @@ services:
       RESEARCH_WEEKLY_EMAIL: ${RESEARCH_WEEKLY_EMAIL:-off}
       RESEARCH_CHANNEL_SYNC: ${RESEARCH_CHANNEL_SYNC:-off}
       RESEARCH_TRENDING_SYNC: ${RESEARCH_TRENDING_SYNC:-off}
+      RESEARCH_NICHE_SCAN: ${RESEARCH_NICHE_SCAN:-off}
       RESEARCH_CHANNEL_ESTIMATES: ${RESEARCH_CHANNEL_ESTIMATES:-false}
       # New research accounts wait for staff approval (the switch in the admin panel overrides this).
       RESEARCH_SITE_URL: ${RESEARCH_SITE_URL:-https://research.baalvion.com}
