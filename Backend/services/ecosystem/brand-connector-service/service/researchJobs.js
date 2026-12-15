@@ -65,7 +65,8 @@ const runOnce = async ({ now = Date.now(), fetcher } = {}) => {
 const startResearchJobs = () => {
     // Saved YouTube results are deleted after 30 days whether or not the automatic check is switched on.
     const syncChannels = () => require('../controller/mediaResearchChannelsController').syncDue().catch((err) => console.error('[BaalvionMedia] channel sync job:', err.message));
-    if (process.env.RESEARCH_AUTO === 'true') setInterval(syncChannels, HOUR).unref();
+    // Refreshing connected channels' own numbers can run without the rest of RESEARCH_AUTO (which also deletes stored data and spends YouTube search quota).
+    if (process.env.RESEARCH_AUTO === 'true' || process.env.RESEARCH_CHANNEL_SYNC === 'on') setInterval(syncChannels, HOUR).unref();
     const purge = () => require('../controller/mediaResearchController').purgeOld().catch((err) => console.error('[BaalvionMedia] research purge:', err.message));
     purge();
     setInterval(purge, 6 * HOUR).unref();
