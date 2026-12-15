@@ -8,7 +8,7 @@ import { Eye, EyeOff, Lock, Loader2 } from 'lucide-react'
 import { AuthShell, authButton, authInput, authLabel } from '@/components/auth/auth-shell'
 import { useToast } from '@/hooks/use-toast'
 import { useAuth } from '@/context/auth-context'
-import { isAdminIdentity } from '@/lib/auth/gateway-session'
+import { isAdminIdentity, type GatewayIdentity, type MfaSetup } from '@/lib/auth/gateway-session'
 import { ApiError } from '@baalvion/auth-sdk'
 import { pathAfterLogin } from '@/lib/setup'
 
@@ -56,34 +56,100 @@ export default function SignIn() {
   const [password, setPassword] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { toast } = useToast()
-  const { login } = useAuth()
+  const { login, completeMfa, mfaEnrollStart, mfaEnroll } = useAuth()
+  // 'password' first. Accounts with two-step sign-in then ask for a code ('code'), or for first-time set-up ('enroll').
+  const [step, setStep] = useState<'password' | 'code' | 'enroll'>('password')
+  const [challenge, setChallenge] = useState('')
+  const [code, setCode] = useState('')
+  const [setup, setSetup] = useState<MfaSetup | null>(null)
   const router = useRouter()
+
+  // Where to go once a session exists.
+  const finish = async (identity: GatewayIdentity | null) => {
+    toast({ title: "Access Granted", description: "Welcome back to the network." })
+
+    // OAuth bounce-back — see the allowlist functions above for the two legitimate shapes.
+    const redirect = new URLSearchParams(window.location.search).get('redirect')
+    if (redirect && isOAuthServiceAuthorizeUrl(redirect)) {
+      window.location.href = toBridgeUrl(redirect)
+      return
+    }
+    if (redirect && isOwnOAuthBridgePath(redirect)) {
+      window.location.href = redirect
+      return
+    }
+
+    router.push(await pathAfterLogin(redirect, isAdminIdentity(identity)))
+  }
+
+  const fail = (err: unknown, fallback: string) => {
+    const message = err instanceof ApiError ? err.message : fallback;
+    toast({ variant: 'destructive', title: "Authentication Failed", description: message })
+  }
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
     try {
-      const identity = await login(email, password)
-      toast({ title: "Access Granted", description: "Welcome back to the network." })
-
-      // OAuth bounce-back — see the allowlist functions above for the two legitimate shapes.
-      const redirect = new URLSearchParams(window.location.search).get('redirect')
-      if (redirect && isOAuthServiceAuthorizeUrl(redirect)) {
-        window.location.href = toBridgeUrl(redirect)
-        return
-      }
-      if (redirect && isOwnOAuthBridgePath(redirect)) {
-        window.location.href = redirect
-        return
-      }
-
-      router.push(await pathAfterLogin(redirect, isAdminIdentity(identity)))
+      const outcome = await login(email, password)
+      if (outcome.kind === 'signedIn') { await finish(outcome.identity); return }
+      setChallenge(outcome.challengeToken)
+      setCode('')
+      if (outcome.kind === 'enroll') { setSetup(await mfaEnrollStart(outcome.challengeToken)); setStep('enroll') } else setStep('code')
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : "Invalid credentials. Try again.";
-      toast({ variant: 'destructive', title: "Authentication Failed", description: message })
+      fail(err, "Invalid credentials. Try again.")
     } finally {
       setIsSubmitting(false)
     }
+  }
+
+  const handleCode = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsSubmitting(true)
+    try {
+      await finish(step === 'enroll' ? await mfaEnroll(challenge, code.trim()) : await completeMfa(challenge, code.trim()))
+    } catch (err) {
+      fail(err, "That code was not accepted. Check the code and try again.")
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const back = () => { setStep('password'); setChallenge(''); setCode(''); setSetup(null) }
+
+  if (step !== 'password') {
+    return (
+      <AuthShell title={step === 'enroll' ? "Set up two-step sign-in" : "Enter your code"}
+        subtitle={step === 'enroll' ? "This account needs an authenticator app before it can sign in." : "Open your authenticator app and enter the 6-digit code for this account."}
+        footer={<button type="button" onClick={back} className="font-semibold text-red-400 hover:underline underline-offset-4">Use a different account</button>}>
+        <form onSubmit={handleCode} className="space-y-5">
+          {step === 'enroll' && setup && (
+            <div className="space-y-4 text-sm text-gray-300">
+              <ol className="list-decimal pl-5 space-y-1">
+                <li>Install an authenticator app (Google Authenticator, Microsoft Authenticator or similar).</li>
+                <li>Scan this code, or type the key in by hand.</li>
+                <li>Save the recovery codes somewhere safe. Each works once if you lose the phone.</li>
+                <li>Enter the 6-digit code the app shows.</li>
+              </ol>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={setup.qrCodeUrl} alt="Authenticator QR code" className="mx-auto h-44 w-44 rounded-lg bg-white p-2" />
+              <p>Key: <code className="break-all rounded bg-black/60 px-2 py-1 text-white">{setup.secret}</code></p>
+              <div>
+                <p className="mb-1 font-semibold text-white">Recovery codes</p>
+                <ul className="grid grid-cols-2 gap-1 font-mono text-xs text-white">{setup.recoveryCodes.map((c) => <li key={c} className="rounded bg-black/60 px-2 py-1">{c}</li>)}</ul>
+              </div>
+            </div>
+          )}
+          <label htmlFor="code" className={authLabel}>6-digit code
+            <input id="code" required autoFocus autoComplete="one-time-code" inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value)} placeholder="123456" className={authInput} />
+          </label>
+          <button type="submit" disabled={isSubmitting || code.trim().length < 6} className={authButton}>
+            {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
+            {isSubmitting ? "Checking..." : step === 'enroll' ? "Turn on and sign in" : "Sign in"}
+          </button>
+        </form>
+      </AuthShell>
+    )
   }
 
   return (

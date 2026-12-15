@@ -32,6 +32,15 @@ const toIdentity = (s: {
 }): GatewayIdentity | null =>
   s.userId ? { id: s.userId, email: s.email ?? '', roles: s.roles, permissions: s.permissions, orgId: s.orgId } : null;
 
+// What a password sign-in leads to. Accounts with two-step sign-in get no session yet: the service sends a short-lived
+// challenge, and the session starts only after the code (or the first-time set-up) is confirmed.
+export type LoginOutcome =
+  | { kind: 'signedIn'; identity: GatewayIdentity | null }
+  | { kind: 'code'; challengeToken: string }
+  | { kind: 'enroll'; challengeToken: string };
+
+export interface MfaSetup { qrCodeUrl: string; secret: string; recoveryCodes: string[] }
+
 async function register(email: string, password: string, fullName?: string): Promise<GatewayIdentity | null> {
   const base = GATEWAY_URL.replace(/\/$/, '');
   const r = await fetch(`${base}/auth/register`, {
@@ -74,8 +83,21 @@ async function mayBeSignedIn(): Promise<boolean> {
 }
 
 export const gatewayAuth = {
-  async login(email: string, password: string): Promise<GatewayIdentity | null> {
-    await session.login(email, password);
+  async login(email: string, password: string): Promise<LoginOutcome> {
+    const out = (await session.login(email, password)) as { mfaRequired?: boolean; mfaEnrollmentRequired?: boolean; challengeToken?: string } | null;
+    if (out?.mfaRequired && out.challengeToken) return { kind: 'code', challengeToken: out.challengeToken };
+    if (out?.mfaEnrollmentRequired && out.challengeToken) return { kind: 'enroll', challengeToken: out.challengeToken };
+    return { kind: 'signedIn', identity: toIdentity(await session.getSession(true)) };
+  },
+  /** Second step: the 6-digit code from the authenticator app (or a recovery code). */
+  async completeMfa(challengeToken: string, code: string): Promise<GatewayIdentity | null> {
+    await gatewayPost('/auth/mfa-challenge', { challengeToken, code });
+    return toIdentity(await session.getSession(true));
+  },
+  /** First-time set-up: the QR code, the key to type in by hand and the recovery codes. */
+  mfaEnrollStart: (challengeToken: string) => gatewayPost('/auth/mfa-enroll/start', { challengeToken }) as unknown as Promise<MfaSetup>,
+  async mfaEnroll(challengeToken: string, code: string): Promise<GatewayIdentity | null> {
+    await gatewayPost('/auth/mfa-enroll', { challengeToken, code });
     return toIdentity(await session.getSession(true));
   },
   register,

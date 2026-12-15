@@ -7,6 +7,7 @@ import { Camera, Check, CheckCircle2, Circle, Loader2 } from "lucide-react"
 import { Navbar } from "@/components/layout/navbar"
 import { Footer } from "@/components/layout/footer"
 import { useAuth } from "@/context/auth-context"
+import { isAdminIdentity } from "@/lib/auth/gateway-session"
 import { useToast } from "@/hooks/use-toast"
 import { INTERESTS, GROUPS } from "@/lib/interests"
 import { DESTINATIONS, resetSetup } from "@/lib/setup"
@@ -41,6 +42,9 @@ const STEPS = ["About you", "What you want", "Your next steps"]
 
 function Wizard() {
   const router = useRouter()
+  const { user } = useAuth()
+  // Staff accounts are not members to onboard: send them to the admin area.
+  useEffect(() => { if (isAdminIdentity(user)) router.replace("/admin") }, [user, router])
   const params = useSearchParams()
   const next = params.get("next")
   const { toast } = useToast()
