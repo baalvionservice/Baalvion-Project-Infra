@@ -35,7 +35,7 @@ const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString();
 
 /** Starts the server and returns a function that sends one request and waits for its reply. */
 function start(env) {
-  const child = spawn(process.execPath, [server], { env: { ...process.env, ...env }, stdio: ['pipe', 'pipe', 'inherit'] });
+  const child = spawn(process.execPath, [server], { env: { ...process.env, CTM_FILES_DIR: os.tmpdir(), ...env }, stdio: ['pipe', 'pipe', 'inherit'] });
   const waiting = new Map();
   let n = 0;
   readline.createInterface({ input: child.stdout }).on('line', (line) => { const m = JSON.parse(line); waiting.get(m.id)?.(m); });
@@ -109,6 +109,9 @@ function start(env) {
   check('it downloads the finished video to a file', !saved.error && fs.statSync(target).size > 10_000 && JSON.parse(saved.text).bytes === fs.statSync(target).size, saved);
   check('it approves the version', JSON.parse((await s.tool('review_versions', { campaign_id: cid, ids: [videos.versions[0].id], decision: 'approved' })).text).changed === 1);
   check('a version that is not yours cannot be downloaded', (await s.tool('download_version', { version_id: 999999, save_to: path.join(work, 'x.mp4') })).error);
+  check('a file outside the chosen folder is refused', /inside/.test((await s.tool('upload_video', { campaign_id: cid, file_path: path.resolve(__dirname, 'mcp.js'), confirm_rights: true })).text || ''));
+  check('a download never replaces a file', /already exists/.test((await s.tool('download_version', { version_id: videos.versions[0].id, save_to: target })).text || ''));
+  check('a download must be an mp4', /mp4/.test((await s.tool('download_version', { version_id: videos.versions[0].id, save_to: path.join(work, 'x.txt') })).text || ''));
   s.child.kill();
 
   console.log(`\n${passed} passed, ${failures} failed`);

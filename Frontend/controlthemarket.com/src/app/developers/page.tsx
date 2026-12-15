@@ -99,7 +99,7 @@ export default async function Developers() {
           </ol>
           <pre>{mcpConfig}</pre>
           <p>In Claude Code you can run: <code>claude mcp add controlthemarket -e CTM_API_KEY=ctm_your_key_here -- node /full/path/to/ctm-mcp.mjs</code></p>
-          <p>The assistant gets these tools: <code>get_credits</code>, <code>list_campaigns</code>, <code>get_campaign</code>, <code>create_campaign</code>, <code>list_videos</code>, <code>upload_video</code>, <code>make_versions</code>, <code>review_versions</code> and <code>download_version</code>. Your key stays on your computer and is sent only to {SITE.url}. Making versions spends credits, so keep your assistant set to ask before it runs a tool.</p>
+          <p>The assistant gets these tools: <code>get_credits</code>, <code>list_campaigns</code>, <code>get_campaign</code>, <code>create_campaign</code>, <code>list_videos</code>, <code>upload_video</code>, <code>make_versions</code>, <code>review_versions</code> and <code>download_version</code>. Your key stays on your computer and is sent only to {SITE.url}. Files are read and saved only inside one folder: the folder where the server starts, or the one you name in <code>CTM_FILES_DIR</code>. Uploads must be MP4 or MOV, and a download never replaces an existing file. Making versions spends credits, so keep your assistant set to ask before it runs a tool.</p>
         </section>
 
         <section id="safe"><h2>Sending a request twice safely</h2>

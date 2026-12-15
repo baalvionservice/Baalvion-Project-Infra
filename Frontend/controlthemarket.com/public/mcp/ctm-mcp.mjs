@@ -7,6 +7,7 @@
 //
 // CTM_API_URL changes the API address (default https://controlthemarket.com/api/v1).
 // The key stays on your computer and is sent only to that address.
+// Files are read and saved only inside one folder: CTM_FILES_DIR (default: the folder the server was started in).
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
@@ -14,6 +15,14 @@ import readline from 'node:readline';
 const KEY = process.env.CTM_API_KEY || '';
 const BASE = (process.env.CTM_API_URL || 'https://controlthemarket.com/api/v1').replace(/\/+$/, '');
 const VERSION = '1.0.0';
+const FOLDER = fs.realpathSync(path.resolve(process.env.CTM_FILES_DIR || process.cwd()));
+// A file the assistant names must sit inside the chosen folder, so a bad instruction cannot reach other files.
+function inFolder(p, { mustExist }) {
+  const full = path.resolve(FOLDER, String(p));
+  const real = mustExist ? fs.realpathSync(full) : path.join(fs.realpathSync(path.dirname(full)), path.basename(full));
+  if (real !== FOLDER && !real.startsWith(FOLDER + path.sep)) throw new Error(`Files must be inside ${FOLDER}. Set CTM_FILES_DIR to use another folder.`);
+  return real;
+}
 const SUPPORTED = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
 async function call(method, route, { json, file, query, headers } = {}) {
@@ -62,8 +71,10 @@ const TOOLS = [
     } },
     run: async (a) => {
       if (a.confirm_rights !== true) throw new Error('Ask the company first. confirm_rights must be true to upload.');
-      const file = fs.readFileSync(a.file_path);
-      return data('POST', `/campaigns/${a.campaign_id}/videos`, { file, query: { name: path.basename(a.file_path), rights: 1, ai: a.ai_content ? 1 : undefined } });
+      const from = inFolder(a.file_path, { mustExist: true });
+      if (!/\.(mp4|mov)$/i.test(from)) throw new Error('Only MP4 or MOV files can be uploaded.');
+      const file = fs.readFileSync(from);
+      return data('POST', `/campaigns/${a.campaign_id}/videos`, { file, query: { name: path.basename(from), rights: 1, ai: a.ai_content ? 1 : undefined } });
     } },
   { name: 'make_versions', description: 'Make versions of an uploaded video: one for every opening line, look, shape and starting point. Each version costs credits, so check the balance and tell the company the cost first.',
     inputSchema: { type: 'object', required: ['campaign_id', 'video_id', 'hooks', 'shapes'], properties: {
@@ -79,11 +90,14 @@ const TOOLS = [
   { name: 'download_version', description: 'Download a finished version (MP4) to a file on this computer.', inputSchema: { type: 'object', required: ['version_id', 'save_to'], properties: {
     version_id: id, save_to: { type: 'string', description: 'Where to save the .mp4 file' } } },
     run: async (a) => {
+      const to = inFolder(a.save_to, { mustExist: false });
+      if (!/\.mp4$/i.test(to)) throw new Error('Save to a file name ending in .mp4.');
+      if (fs.existsSync(to)) throw new Error('That file already exists. Choose a new name.');
       const res = await call('GET', `/versions/${a.version_id}/file`);
       if (!res.ok) throw new Error(`Could not download (${res.status}). The version may not be ready yet.`);
       const bytes = Buffer.from(await res.arrayBuffer());
-      fs.writeFileSync(a.save_to, bytes);
-      return { saved: a.save_to, bytes: bytes.length };
+      fs.writeFileSync(to, bytes, { flag: 'wx' });
+      return { saved: to, bytes: bytes.length };
     } },
 ];
 
