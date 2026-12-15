@@ -14,6 +14,7 @@ interface Card {
 const VERDICT = { enter: ['Enter now', 'good'], wait: ['Wait', 'warn'], avoid: ['Avoid', 'bad'] } as const;
 const SORTS = { score: 'Highest score', small_wins: 'Most small-channel wins', median_views: 'Most views', ease: 'Easiest to rank', checked_at: 'Newest' } as const;
 type Sort = keyof typeof SORTS;
+interface Rise { q: string; region: string; language: string; days: number; score_change: number; wins_change: number; from: { score: number; small_wins: number }; to: { score: number; small_wins: number } }
 
 /** Every keyword searched lately with its verdict, so a creator can pick a topic without guessing what to type. */
 export function NicheBoard() {
@@ -23,12 +24,19 @@ export function NicheBoard() {
   const [sort, setSort] = useState<Sort>('score');
   const [items, setItems] = useState<Card[] | null>(null);
   const [error, setError] = useState('');
+  const [rising, setRising] = useState<{ items: Rise[]; note: string } | null>(null);
 
   useEffect(() => {
     setItems(null); setError('');
     fetch(`/api/research/niches?${new URLSearchParams({ region })}`)
       .then((r) => r.json())
       .then((b) => (b.success ? setItems(b.data.items) : setError(b.error?.message ?? 'Could not load the niches.')), () => setError('Could not load the niches.'));
+  }, [region]);
+  useEffect(() => {
+    setRising(null);
+    fetch(`/api/research/rising?${new URLSearchParams({ region: region === 'ALL' ? 'US' : region })}`)
+      .then((r) => r.json())
+      .then((b) => setRising(b.success ? b.data : { items: [], note: '' }), () => setRising({ items: [], note: '' }));
   }, [region]);
 
   const found = (items ?? []).filter((c) => c.q.includes(find.trim().toLowerCase()));
@@ -55,6 +63,25 @@ export function NicheBoard() {
           {Object.entries(SORTS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>
       </div>
+      {rising && (
+        <section className="dcard nb-rising" aria-labelledby="rising-h">
+          <h2 id="rising-h">Rising now in {region === 'ALL' ? 'the US' : countryByCode(region)?.name ?? region}</h2>
+          {rising.items.length === 0 ? <p className="note">Nothing is clearly rising yet. A topic is listed once the same keyword has been checked at least a week apart and its score or its small-channel wins went up. {rising.note}</p> : (
+            <>
+              <ul>
+                {rising.items.map((x) => (
+                  <li key={`${x.q}|${x.region}`}>
+                    <b>{x.q}</b>
+                    <small>Score {x.from.score} to {x.to.score} over {x.days} days · {x.to.small_wins} small-channel wins now{x.wins_change > 0 ? ` (+${x.wins_change})` : ''}</small>
+                    <Link className="btn btn-sm" href={`/explore?${new URLSearchParams({ q: x.q, country: x.region, lang: x.language })}`}>Open research</Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="note">{rising.note}</p>
+            </>
+          )}
+        </section>
+      )}
       {error && <p role="alert" className="alert bad">{error}</p>}
       {!items && !error && <div className="skeleton" style={{ height: 320 }} />}
       {items && shown.length === 0 && (

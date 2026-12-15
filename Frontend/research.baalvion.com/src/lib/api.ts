@@ -1,3 +1,4 @@
+import type { SpeedWindow } from './timing';
 // What the research service sends back. The browser talks only to this site (/api/research/…), which forwards to the service.
 export interface RankedVideo {
   rank: number;
@@ -11,6 +12,10 @@ export interface RankedVideo {
   /** Views an hour since it was published. Absent on results saved before this existed. */
   views_per_hour?: number;
   /** What the same channel's other recent uploads of the same kind usually get, how many were used, and how many times that this video got. */
+  published?: string;
+  /** The channel’s own country, when it has set one. */
+  country?: string | null;
+  channel_id?: string;
   usual_views?: number;
   usual_from?: number;
   times_usual?: number;
@@ -35,6 +40,7 @@ export interface Verdict { verdict: 'enter' | 'wait' | 'avoid' | 'unclear'; chec
 export interface TagUse { tag: string; videos: number; avg_views: number }
 export interface Times {
   enough: boolean;
+  local_offset_hours?: number | null;
   sample: number;
   note: string;
   days?: { day: string; videos: number }[];
@@ -67,6 +73,8 @@ export interface Exploration {
   /** Phrases the winners also use for this topic, from their own titles and tags. Absent on results saved before this existed. */
   related?: { phrase: string; videos: number; avg_views: number }[];
   times: Times;
+  /** Are newer videos pulling views while few were uploaded. Absent on results saved before this existed. */
+  window?: SpeedWindow;
   ranking: RankedVideo[];
   note: string;
 }
