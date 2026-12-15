@@ -23,6 +23,7 @@ const TIERS: (TierCardData & { slug: string; redirectTo: string })[] = [
       "Buy from marketplace sellers",
       "Post and reply in the forum and community chat",
       "Apply to casting calls and jobs",
+      "10% commission on your channel sales",
       "A member badge on your public profile and forum posts",
       "Priority support: your tickets go to the top of our queue",
     ],
@@ -39,6 +40,7 @@ const TIERS: (TierCardData & { slug: string; redirectTo: string })[] = [
     features: [
       "Everything in Marketplace Access, plus:",
       "Early access to new marketplace features",
+      "7% commission on your channel sales (10% at Marketplace Access)",
     ],
   },
   {
@@ -52,7 +54,7 @@ const TIERS: (TierCardData & { slug: string; redirectTo: string })[] = [
     badge: "VIP",
     features: [
       "Everything in Global Elite Access, plus:",
-      "VIP Access shown on your badge",
+      "5% commission on your channel sales",
     ],
   },
   {
@@ -67,17 +69,19 @@ const TIERS: (TierCardData & { slug: string; redirectTo: string })[] = [
     features: [
       "Everything in VIP Access, plus:",
       "First invitation to new elite parties and events",
+      "3% commission on your channel sales",
     ],
   },
 ];
 
 /** What each level includes, in the order of TIERS. */
-const COMPARE: [string, boolean, boolean, boolean, boolean][] = [
+const COMPARE: [string, boolean | string, boolean | string, boolean | string, boolean | string][] = [
   ["Buy from marketplace sellers", true, true, true, true],
   ["Post in the forum and community chat", true, true, true, true],
   ["Apply to casting calls and jobs", true, true, true, true],
   ["Member badge on your public profile and forum posts", true, true, true, true],
   ["Priority support: tickets go to the top of the queue", true, true, true, true],
+  ["Our commission on your channel sales", "10%", "7%", "5%", "3%"],
   ["Early access to new marketplace features", false, true, true, true],
   ["First invitation to new elite parties and events", false, false, false, true],
 ];
@@ -177,7 +181,7 @@ export default function AccessPage() {
                   <td className="p-4 text-gray-300">{label}</td>
                   {included.map((yes, i) => (
                     <td key={TIERS[i].slug} className="p-4 text-center">
-                      {yes ? <Check className="w-4 h-4 text-emerald-400 mx-auto" aria-label="Included" /> : <X className="w-4 h-4 text-gray-700 mx-auto" aria-label="Not included" />}
+                      {typeof yes === "string" ? <span className="font-semibold text-emerald-400">{yes}</span> : yes ? <Check className="w-4 h-4 text-emerald-400 mx-auto" aria-label="Included" /> : <X className="w-4 h-4 text-gray-700 mx-auto" aria-label="Not included" />}
                     </td>
                   ))}
                 </tr>

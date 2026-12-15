@@ -36,7 +36,7 @@ const SECTIONS: [string, string[]][] = [
   ["Buy now: payment", [
     "Buy now is offered only on some YouTube listings by sellers in India, in Indian rupees. Where a listing has no Buy now button, no payment is taken on this site.",
     "Payments are processed by Razorpay. The seller's share is held until the sale is completed.",
-    "Hell Road keeps a commission of 10% of the price from the seller's share. The buyer pays the listed price.",
+    "Hell Road keeps a commission from the seller's share. It is 10% of the price, or less if the seller holds a paid membership: 7% for Global Elite, 5% for VIP and 3% for Exclusive. The rate is fixed when the order is made. The buyer pays the listed price.",
   ]],
   ["Buy now: handover", [
     "The seller has 3 days after payment to add the buyer's Google account as an owner of the channel and mark it handed over.",
