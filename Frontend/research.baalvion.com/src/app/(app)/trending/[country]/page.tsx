@@ -6,6 +6,7 @@ import { site } from '@/config/site';
 import { trendingOnServer } from '@/lib/api';
 import { COUNTRIES, countryBySlug } from '@/lib/countries';
 import { ageText, plural, short } from '@/lib/format';
+import { trendFacts } from '@/lib/trendSummary';
 
 type Params = { country: string };
 type Search = { category?: string };
@@ -37,10 +38,17 @@ export default async function Trending({ params, searchParams }: { params: Promi
   const label = CATEGORIES.find(([id]) => id === category)?.[1] ?? 'All';
   const hashtags = data ? [...new Set(data.tags.map((t) => t.tag.replace(/\s+/g, '')))].slice(0, 10).map((t) => `#${t}`).join(' ') : '';
   const minutes = data ? Math.max(0, Math.round((Date.now() - Date.parse(data.taken_at)) / 60_000)) : 0;
+  const summary = data ? trendFacts(c.name, data.items) : null;
   const href = (code: string, id: string) => `/trending/${code}${id ? `?category=${id}` : ''}`;
 
   return (
     <div className="wrap page-top" style={{ paddingBottom: 96 }}>
+      {data && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          '@context': 'https://schema.org', '@type': 'ItemList', name: `Trending on YouTube in ${c.name}`, dateModified: data.taken_at,
+          itemListElement: data.items.slice(0, 20).map((v) => ({ '@type': 'ListItem', position: v.rank, url: `https://www.youtube.com/watch?v=${v.id}`, name: v.title })),
+        }).replace(/</g, '\\u003c') }} />
+      )}
       <span className="kicker">Trending now</span>
       <h1 style={{ fontSize: 'clamp(32px, 5vw, 52px)', marginTop: 10, letterSpacing: '-0.04em' }}>Trending on YouTube in {c.name}</h1>
       <p className="lede" style={{ marginTop: 14, color: 'var(--muted)', fontSize: 18, maxWidth: 680 }}>
@@ -69,6 +77,13 @@ export default async function Trending({ params, searchParams }: { params: Promi
         </div>
       ) : (
         <>
+          {summary && (
+            <section aria-labelledby="today" className="trend-sum">
+              <h2 className="h4" id="today" style={{ marginTop: 0 }}>Today in {c.name}</h2>
+              <p>{summary.intro}</p>
+              <dl>{summary.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.text}</dd></div>)}</dl>
+            </section>
+          )}
           <h2 className="h4">Tags and hashtags most used in the list</h2>
           <div className="chips">{data.tags.map((t) => <span key={t.tag} className="chip">{t.tag}<small>{plural(t.videos, 'video')}</small></span>)}</div>
           {hashtags && <p className="note" style={{ marginTop: 14 }}>{hashtags}</p>}
