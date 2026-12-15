@@ -7,7 +7,7 @@ export const Logo = () => <Link href="/" className="logo"><Mark /><span classNam
 
 const NAV = [
   ['/campaigns', 'Explore'], ['/for-brands', 'For brands'], ['/for-creators', 'For creators'],
-  ['/pricing', 'Pricing'], ['/enterprise', 'Enterprise'], ['/developers', 'API'], ['/affiliates', 'Affiliates'],
+  ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'], ['/enterprise', 'Enterprise'],
 ];
 const Links = () => <>{NAV.map(([href, label]) => <li key={href}><Link href={href}>{label}</Link></li>)}</>;
 

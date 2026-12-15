@@ -554,25 +554,17 @@ function AffiliateCommissions() {
 
 function CreatorReferrals() {
   return (
-    <List name="creator_referrals" title="Creator referrals" help="A creator invited another creator. The inviter earns a share of the friend's paid rewards for a set time." empty="No creator has joined through an invite yet." columns={() => [
-      ['Inviter', (c) => c.inviter], ['Friend', (c) => c.friend], ['Joined', (c) => day(c.joined_at)], ['Share', (c) => `${c.referral_bps / 100}%`], ['Earned so far', (c) => (c.earned_paise > 0 ? <strong>{rupees(c.earned_paise)}</strong> : '—')],
-    ]} />
-  );
-}
-
-function CreatorReferralShares() {
-  return (
-    <List name="creator_referral_bonuses" title="Referral shares" help="One per paid payout of an invited creator. Each is held, then paid with the inviter's other earnings. Cancel one if the sign-up is not genuine." empty="Nothing earned yet." columns={(reload) => [
-      ['Inviter', (c) => c.inviter], ['Friend', (c) => c.friend], ['Friend was paid', (c) => rupees(c.base_paise)], ['Share', (c) => <strong>{rupees(c.amount_paise)}</strong>],
-      ['Status', (c) => (c.status === 'void' ? <Badge status="rejected" label="Cancelled" /> : c.payout_id ? <Badge status="prepared" label="In a payout" /> : <Badge status={new Date(c.releases_at) > new Date() ? 'pending' : 'ready'} label={new Date(c.releases_at) > new Date() ? `Held until ${day(c.releases_at)}` : 'Ready'} />)],
-      ['', (c) => c.status === 'held' && !c.payout_id && <Act label="Cancel" kind="danger" run={ask('Why is this cancelled?', (reason) => api(`/admin/creator-referrals/${c.id}/void`, { reason }))} then={reload} />],
+    <List name="creator_referrals" title="Creator referrals" help="A creator invited another creator. The bonus is earned when the friend is first paid, held, then paid with the inviter's other earnings. Cancel one if the sign-up is not genuine." empty="No creator has joined through an invite yet." columns={(reload) => [
+      ['Inviter', (c) => c.inviter], ['Friend', (c) => c.friend], ['Joined', (c) => day(c.joined_at)], ['Bonus', (c) => (c.amount_paise ? <strong>{rupees(c.amount_paise)}</strong> : `${rupees(c.referral_bonus_paise)} on first payout`)],
+      ['Status', (c) => (!c.bonus_id ? <Badge status="pending" label="Waiting for first payout" /> : c.bonus_status === 'void' ? <Badge status="rejected" label="Cancelled" /> : c.payout_id ? <Badge status="prepared" label="In a payout" /> : <Badge status={new Date(c.releases_at) > new Date() ? 'pending' : 'ready'} label={new Date(c.releases_at) > new Date() ? `Held until ${day(c.releases_at)}` : 'Ready'} />)],
+      ['', (c) => c.bonus_id && c.bonus_status === 'held' && !c.payout_id && <Act label="Cancel" kind="danger" run={ask('Why is this cancelled?', (reason) => api(`/admin/creator-referrals/${c.bonus_id}/void`, { reason }))} then={reload} />],
     ]} />
   );
 }
 
 const AFFILIATES: [string, string, () => React.ReactNode, string?][] = [
   ['people', 'Affiliates', AffiliateApplications, 'affiliates_to_decide'], ['commissions', 'Commissions', AffiliateCommissions], ['payouts', 'Payouts', AffiliatePayouts, 'affiliates_to_pay'],
-  ['creators', 'Creator referrals', CreatorReferrals], ['shares', 'Referral shares', CreatorReferralShares],
+  ['creators', 'Creator referrals', CreatorReferrals],
 ];
 
 /* ---------- Plans, enquiries, team, security ---------- */

@@ -78,7 +78,7 @@ export interface Exploration {
   ranking: RankedVideo[];
   note: string;
 }
-export interface TrendItem { rank: number; id: string; title: string; channel: string; views: number; hashtags: string[] }
+export interface TrendItem { rank: number; id: string; title: string; channel: string; views: number; hashtags: string[]; seconds?: number; published?: string; views_per_hour?: number }
 export interface Trending {
   cached: boolean;
   region: string;
@@ -119,7 +119,7 @@ export async function trendingOnServer(region: string, category = ''): Promise<T
   const base = process.env.BRAND_API_URL || 'http://localhost:3006';
   try {
     const res = await fetch(`${base}/api/v1/media/public/research/trending?${new URLSearchParams({ region, ...(category ? { category } : {}) })}`, {
-      next: { revalidate: 3600 },
+      next: { revalidate: 600 },
       signal: AbortSignal.timeout(15_000),
     });
     return await unwrap<Trending>(res);
