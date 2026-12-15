@@ -91,7 +91,7 @@ const regionOf = (req) => {
 };
 
 // Searches by visitors and customers. The team's own searches are never listed.
-const listed = { [Op.or]: [{ created_by: 'public' }, { created_by: { [Op.like]: 'user:%' } }] };
+const listed = { [Op.or]: [{ created_by: 'public' }, { created_by: 'auto' }, { created_by: { [Op.like]: 'user:%' } }] };
 const savedSearches = (region, days, limit) => db.MediaResearchExplore.findAll({
     where: { kind: 'keyword', ...(region === 'ALL' ? {} : { region }), explored_at: { [Op.gte]: new Date(Date.now() - days * 86_400_000) }, ...listed },
     order: [['explored_at', 'DESC']], limit,
