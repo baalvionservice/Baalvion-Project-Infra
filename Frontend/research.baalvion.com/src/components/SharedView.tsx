@@ -48,7 +48,7 @@ export function SharedView({ token }: { token: string }) {
           <section className="dcard span3" aria-label="Channel">
             <header><h2>{c.titles.join(', ') || 'Channel'} · last 30 days</h2></header>
             <MultiChart label="Channel views and subscribers" empty="No channel data yet."
-              series={[{ key: 'v', label: 'Views', color: '#5b3df5', data: c.views.series }, { key: 's', label: 'Net subscribers', color: '#0b7a54', data: c.subs.series }]} />
+              series={[{ key: 'v', label: 'Views', color: '#17409a', data: c.views.series }, { key: 's', label: 'Net subscribers', color: '#0b7a54', data: c.subs.series }]} />
             <p className="note">{short(c.views.total)} views · {c.subs.total >= 0 ? '+' : ''}{c.subs.total} subscribers · {c.watch_hours.toLocaleString('en-US')} watch hours</p>
           </section>
         )}
