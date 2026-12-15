@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { blob, useData } from '@/lib/client';
+import { api, blob, useData } from '@/lib/client';
 import { day, rupees } from '@/lib/site';
 
 export type Field = {
@@ -83,7 +83,7 @@ export function Table({ rows, columns, empty }: { rows: any[]; columns: Column[]
   return (
     <div className="scroll"><table>
       <thead><tr>{columns.map(([h]) => <th key={h}>{h}</th>)}</tr></thead>
-      <tbody>{rows.map((row, i) => <tr key={row.id ?? row.user_id ?? i}>{columns.map(([h, cell]) => <td key={h}>{cell(row)}</td>)}</tr>)}</tbody>
+      <tbody>{rows.map((row, i) => <tr key={row.id ?? row.user_id ?? i}>{columns.map(([h, cell]) => <td key={h} data-label={h}>{cell(row)}</td>)}</tr>)}</tbody>
     </table></div>
   );
 }
@@ -112,7 +112,7 @@ export function Notifications() {
   const unread = q.data?.filter((n) => !n.read_at).length ?? 0;
   if (!q.data?.length) return null;
   return (
-    <details className="card" style={{ marginBottom: 16 }}>
+    <details className="card" style={{ marginBottom: 16 }} onToggle={(e) => { if (e.currentTarget.open && unread) api('/notifications/read', {}).catch(() => {}); }}>
       <summary>Notifications{unread ? ` (${unread} new)` : ''}</summary>
       {q.data.slice(0, 15).map((n) => <p key={n.id}><strong>{n.title}</strong><br /><span className="muted">{n.body}</span></p>)}
     </details>

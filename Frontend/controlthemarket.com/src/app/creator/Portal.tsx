@@ -79,12 +79,13 @@ function Accounts() {
           ['Platform', (a) => <strong>{PLATFORM_NAMES[a.platform]}</strong>],
           ['Account', (a) => <a href={a.url} rel="noreferrer" target="_blank">{a.url}</a>],
           ['Status', (a) => (a.status === 'pending' ? <>Put <code>{a.check_code}</code> in your public bio. We will check it.</> : <Badge status={a.status} />)],
+          ['', (a) => <Act label="Remove" kind="danger" confirm={`Remove ${a.url}?`} run={() => api(`/creator/accounts/${a.id}`, undefined, 'DELETE')} then={q.reload} />],
         ]} />}</Load>
       </Card>
       <Card title="Add an account" help="Where connecting is not open yet, add the profile link and we confirm it with a code in your bio.">
         <Form submit="Add account" onSubmit={async (v) => { await api('/creator/accounts', v); q.reload(); changed(); }} fields={[
           { name: 'platform', label: 'Platform', type: 'select', options: platforms },
-          { name: 'url', label: 'Public profile link', type: 'url', required: true },
+          { name: 'url', label: 'Public profile link', required: true, hint: 'For example instagram.com/yourname' },
         ]} />
       </Card>
     </>
@@ -176,7 +177,7 @@ function Videos() {
         <>
           {d.videos.length === 0 && <Card><p className="quiet">You have no videos waiting. Join a campaign, then ask for a video here.</p></Card>}
           {d.videos.map((v: any) => (
-            <Card key={v.id} title={`${v.campaign}: ${v.hook}`} help={`Post within ${d.hold_hours} hours. Label it ${v.disclosure_tag}.${v.caption ? ` Suggested caption: ${v.caption}` : ''}`}>
+            <Card key={v.id} title={`${v.campaign}: ${v.hook}`} help={`Post before ${new Date(Date.parse(v.assigned_at) + d.hold_hours * 3_600_000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}, or it goes to another creator. Label it ${v.disclosure_tag}.${v.caption ? ` Suggested caption: ${v.caption}` : ''}`}>
               <VideoFile id={v.id} />
               {v.platforms.filter((p: string) => d.connections[p]?.available && d.connections[p].account).map((p: string) => (
                 <div key={p}>

@@ -48,7 +48,8 @@ r.get('/overview', async (req, res) => {
            (SELECT count(*)::int FROM ctmarket.campaigns WHERE status='active') AS active_campaigns,
            (SELECT count(*)::int FROM ctmarket.creators WHERE status='active') AS creators,
            (SELECT count(*)::int FROM ctmarket.brands WHERE status='verified') AS brands`);
-  res.json({ money: { ...money, contribution_paise: money.earned_fees_paise - money.recorded_costs_paise }, work });
+  const seesMoney = ['admin', 'finance'].includes(req.staffRole);
+  res.json({ money: seesMoney ? { ...money, contribution_paise: money.earned_fees_paise - money.recorded_costs_paise } : null, work });
 });
 
 const LISTS = {
@@ -212,6 +213,7 @@ r.post('/campaigns/:id/funds', staff('finance'), async (req, res) => {
   await tx(async (t) => {
     const c = await lockCampaign(t, req);
     if (input.kind === 'receipt') {
+      if (['rejected', 'cancelled'].includes(c.status)) fail(409, 'STATE', `Money cannot be received for a ${c.status} campaign`);
       if (!c.brand_approved_at) fail(409, 'NOT_APPROVED', 'The brand has not approved the price yet');
       if (c.funded_paise + input.amount_paise > c.creator_pool_paise + c.service_fee_paise + c.operations_paise) fail(409, 'OVERPAID', 'That is more than the agreed budget');
     }
@@ -295,6 +297,10 @@ r.post('/posts/:id', staff('moderator', 'campaign_manager'), async (req, res) =>
     }
     if (post.status === 'rejected') fail(409, 'STATE', 'This post was already rejected');
     await t.q('UPDATE ctmarket.posts SET status=$2, review_note=$3 WHERE id=$1', [post.id, status, note || null]);
+    if (status === 'rejected') {
+      await t.q("UPDATE ctmarket.snapshots SET status='rejected', reviewed_by=$2, reviewed_at=now(), review_note='the post was not accepted' WHERE post_id=$1 AND status='pending'",
+        [post.id, req.auth.userId]);
+    }
     await audit(t, req.auth.userId, `post.${status}`, `post:${post.id}`, { note });
     return post;
   });

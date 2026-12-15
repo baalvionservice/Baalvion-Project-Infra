@@ -130,4 +130,4 @@ async function movePayout(actor, payoutId, { action, reference, note }) {
   });
 }
 
-module.exports = { reviewSnapshot, preparePayout, movePayout, PAYABLE };
+module.exports = { reviewSnapshot, preparePayout, movePayout, PAYABLE, GRACE_HOURS };

@@ -6,7 +6,8 @@ const { pipeline } = require('stream/promises');
 const { Transform } = require('stream');
 const express = require('express');
 const config = require('../config');
-const { q, one, fail, found, audit, db } = require('../lib/core');
+const { q, one, tx, fail, found, audit, db } = require('../lib/core');
+const invoices = require('../services/invoices');
 const { router, signedIn, staff, body, id, limit, text, z } = require('../lib/http');
 const video = require('../lib/video');
 const versions = require('../services/versions');
@@ -62,12 +63,35 @@ r.post('/brand/campaigns/:id/videos', signedIn, limit(60, 30), async (req, res) 
   }
 });
 
+// Takes an uploaded video back, with the versions made from it. Not once a creator holds or has posted one.
+r.delete('/brand/campaigns/:id/videos/:videoId', signedIn, limit(60, 30), async (req, res) => {
+  const { campaign } = await ownCampaign(req);
+  const videoId = id(req.params.videoId);
+  const files = await tx(async (t) => {
+    const source = found(await t.one('SELECT id, file FROM ctmarket.videos WHERE id=$1 AND campaign_id=$2 AND removed_at IS NULL FOR UPDATE', [videoId, campaign.id]), 'Video');
+    const made = await t.q('SELECT id, file, status, assigned_to, assigned_at FROM ctmarket.versions WHERE video_id=$1 FOR UPDATE', [source.id]);
+    if (made.some((v) => ['queued', 'rendering'].includes(v.status))) fail(409, 'BUSY', 'Versions are still being made from this video. Try again in a few minutes.');
+    const used = await t.one(
+      `SELECT 1 FROM ctmarket.versions v WHERE v.video_id=$1 AND (v.assigned_at > now() - make_interval(hours => $2)
+         OR EXISTS (SELECT 1 FROM ctmarket.posts p WHERE p.version_id=v.id AND p.status<>'rejected'))`, [source.id, versions.HOLD_HOURS]);
+    if (used) fail(409, 'IN_USE', 'A creator already holds or has posted a version of this video, so it cannot be removed. Write to support.');
+    await t.q("UPDATE ctmarket.versions SET file=NULL, review='rejected', assigned_to=NULL, assigned_at=NULL WHERE video_id=$1", [source.id]);
+    await t.q('UPDATE ctmarket.videos SET removed_at=now() WHERE id=$1', [source.id]);
+    await audit(t, req.auth.userId, 'video.removed', `video:${source.id}`);
+    return [source.file, ...made.map((v) => v.file)].filter(Boolean);
+  });
+  for (const file of files) fs.rmSync(versions.mediaPath(file), { force: true });
+  res.json({ removed: true });
+});
+
 const listing = async (campaignId) => {
   const [videos, list] = await Promise.all([
     q('SELECT id, original_name, duration_seconds, ai_content, rights_confirmed_at, created_at FROM ctmarket.videos WHERE campaign_id=$1 AND removed_at IS NULL ORDER BY id DESC', [campaignId]),
-    q(`SELECT v.id, v.shape, v.style, v.hook, v.caption, v.status, v.review, v.error, k.handle AS held_by, (v.status='ready' AND v.file IS NULL) AS removed,
+    q(`SELECT v.id, v.shape, v.style, v.hook, v.caption, v.status, v.review, v.error, (v.status='ready' AND v.file IS NULL) AS removed,
+              CASE WHEN v.assigned_at > now() - make_interval(hours => $2)
+                     OR EXISTS (SELECT 1 FROM ctmarket.posts p WHERE p.version_id=v.id AND p.status<>'rejected') THEN k.handle END AS held_by,
               (SELECT url FROM ctmarket.posts p WHERE p.version_id=v.id AND p.status<>'rejected') AS post_url
-       FROM ctmarket.versions v LEFT JOIN ctmarket.creators k ON k.user_id=v.assigned_to WHERE v.campaign_id=$1 ORDER BY v.id DESC`, [campaignId]),
+       FROM ctmarket.versions v LEFT JOIN ctmarket.creators k ON k.user_id=v.assigned_to WHERE v.campaign_id=$1 ORDER BY v.id DESC`, [campaignId, versions.HOLD_HOURS]),
   ]);
   const styles = Object.entries(video.STYLES).map(([id, s]) => [id, s.label]);
   return { videos, versions: list, styles, max_versions: versions.MAX_AT_ONCE, suggestions: await ai.enabled() };
@@ -87,8 +111,11 @@ const review = async (req, campaign) => {
   const { ids, decision } = body({ ids: z.array(z.number().int().positive()).min(1).max(1000), decision: z.enum(['approved', 'rejected']) }, req);
   // A video a creator already holds cannot be withdrawn from under them.
   const rows = await q(
-    "UPDATE ctmarket.versions SET review=$3 WHERE campaign_id=$1 AND id = ANY($2) AND status='ready' AND assigned_to IS NULL RETURNING id",
-    [campaign.id, ids, decision]);
+    `UPDATE ctmarket.versions v SET review=$3, assigned_to=NULL, assigned_at=NULL
+     WHERE v.campaign_id=$1 AND v.id = ANY($2) AND v.status='ready' AND v.file IS NOT NULL AND (v.assigned_to IS NULL OR v.assigned_at <= now() - make_interval(hours => $4))
+       AND NOT EXISTS (SELECT 1 FROM ctmarket.posts p WHERE p.version_id=v.id AND p.status<>'rejected')
+     RETURNING v.id`,
+    [campaign.id, ids, decision, versions.HOLD_HOURS]);
   await audit(db, req.auth.userId, `versions.${decision}`, `campaign:${campaign.id}`, { count: rows.length });
   return { changed: rows.length };
 };
@@ -278,7 +305,7 @@ r.post('/admin/views/verify-platform', signedIn, handlers, async (req, res) => {
 
 // ---- Plans and credits ----
 r.get('/public/plans', async (req, res) => {
-  res.json({ plans: await q('SELECT id, name, price_minor, currency, credits FROM ctmarket.plans WHERE active ORDER BY price_minor'), card_payments: billing.enabled(), credits_per_version: config.creditsPerVersion });
+  res.json({ plans: await q('SELECT id, name, price_minor, currency, credits FROM ctmarket.plans WHERE active ORDER BY price_minor'), card_payments: billing.enabled(), tax_included: invoices.enabled(), credits_per_version: config.creditsPerVersion });
 });
 r.get('/brand/credits', signedIn, async (req, res) => {
   const brand = await requireBrand(req);

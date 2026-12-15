@@ -1,11 +1,13 @@
 'use strict';
 const crypto = require('crypto');
+const fs = require('fs');
 const config = require('../config');
 const { q, one, tx, fail, found, audit, notify } = require('../lib/core');
 const { loginProfile, router, signedIn, body, id, limit, text, webUrl, z } = require('../lib/http');
 const { PLATFORMS } = require('../lib/platforms');
 const { brandFor, requireBrand, requireOwner } = require('../lib/brands');
 const mail = require('../services/mail');
+const { mediaPath } = require('../services/versions');
 
 const r = router();
 r.use(signedIn);
@@ -23,7 +25,8 @@ r.put('/me', limit(60, 30), async (req, res) => {
   res.json({ brand: await one(
     `INSERT INTO ctmarket.brands (owner_user_id, name, legal_name, website, gstin, contact_email, contact_phone) VALUES ($1,$2,$3,$4,$5,$6,$7)
      ON CONFLICT (owner_user_id) DO UPDATE SET name=$2, legal_name=$3, website=$4, gstin=$5, contact_email=$6, contact_phone=$7,
-       status = CASE WHEN ctmarket.brands.legal_name IS DISTINCT FROM $3 OR ctmarket.brands.gstin IS DISTINCT FROM $5 THEN 'pending' ELSE ctmarket.brands.status END
+       -- Saving after a refusal is applying again.
+       status = CASE WHEN ctmarket.brands.status='rejected' OR ctmarket.brands.legal_name IS DISTINCT FROM $3 OR ctmarket.brands.gstin IS DISTINCT FROM $5 THEN 'pending' ELSE ctmarket.brands.status END
      RETURNING *`, values) });
 });
 
@@ -80,7 +83,44 @@ r.get('/campaigns/:id', async (req, res) => {
               (SELECT views FROM ctmarket.snapshots s WHERE s.post_id=p.id AND s.status='verified' ORDER BY taken_at DESC LIMIT 1) AS views
        FROM ctmarket.posts p JOIN ctmarket.creators k ON k.user_id=p.creator_id WHERE p.campaign_id=$1 ORDER BY p.id DESC`, [campaign.id]),
   ]);
-  res.json({ ...report, brief: campaign.brief, objective: campaign.objective, content });
+  const fields = Object.fromEntries(COLUMNS.map((c) => [c, campaign[c]]));
+  res.json({ ...report, ...fields, content });
+});
+
+// Until it is sent for review a campaign is the brand's own draft, to change or throw away.
+const draftOf = async (req, t) => {
+  const brand = await requireBrand(req);
+  const campaign = found(await t.one('SELECT * FROM ctmarket.campaigns WHERE id=$1 AND brand_id=$2 FOR UPDATE', [id(req.params.id), brand.id]), 'Campaign');
+  if (campaign.status !== 'draft') fail(409, 'STATE', 'Only a draft can be changed or deleted');
+  return campaign;
+};
+
+r.put('/campaigns/:id', limit(60, 60), async (req, res) => {
+  const input = body(campaignFields, req);
+  checkDates(input);
+  await tx(async (t) => {
+    const campaign = await draftOf(req, t);
+    await t.q(`UPDATE ctmarket.campaigns SET ${COLUMNS.map((c, i) => `${c}=$${i + 2}`).join(', ')} WHERE id=$1`, [campaign.id, ...COLUMNS.map((c) => input[c] ?? null)]);
+  });
+  res.json({ saved: true });
+});
+
+r.delete('/campaigns/:id', limit(60, 30), async (req, res) => {
+  const files = await tx(async (t) => {
+    const campaign = await draftOf(req, t);
+    const busy = await t.one("SELECT 1 FROM ctmarket.versions WHERE campaign_id=$1 AND status IN ('queued','rendering')", [campaign.id]);
+    if (busy) fail(409, 'BUSY', 'Videos are still being made. Try again in a few minutes.');
+    const rows = [
+      ...await t.q('DELETE FROM ctmarket.versions WHERE campaign_id=$1 RETURNING file', [campaign.id]),
+      ...await t.q('DELETE FROM ctmarket.videos WHERE campaign_id=$1 RETURNING file', [campaign.id]),
+    ];
+    await t.q('DELETE FROM ctmarket.campaigns WHERE id=$1', [campaign.id]);
+    await audit(t, req.auth.userId, 'campaign.draft_deleted', `campaign:${campaign.id}`, { title: campaign.title });
+    return rows.map((row) => row.file).filter(Boolean);
+  });
+  // Only after the records are gone for good.
+  for (const file of files) fs.rmSync(mediaPath(file), { force: true });
+  res.json({ deleted: true });
 });
 
 r.post('/campaigns/:id/submit', async (req, res) => {
@@ -99,7 +139,7 @@ r.post('/campaigns/:id/approve-price', async (req, res) => {
     if (campaign.status !== 'priced') fail(409, 'STATE', `Campaign is ${campaign.status}`);
     await t.q('UPDATE ctmarket.campaigns SET brand_approved_at=now(), public_listed=$2 WHERE id=$1', [campaign.id, input.allow_public_case_study]);
     await audit(t, req.auth.userId, 'campaign.price_approved', `campaign:${campaign.id}`, {
-      pool: campaign.creator_pool_paise, fee: campaign.service_fee_paise, operations: campaign.operations_paise, terms: config.termsVersion,
+      pool_paise: campaign.creator_pool_paise, fee_paise: campaign.service_fee_paise, operations_paise: campaign.operations_paise, terms: config.termsVersion,
     });
   });
   res.json({ approved: true });

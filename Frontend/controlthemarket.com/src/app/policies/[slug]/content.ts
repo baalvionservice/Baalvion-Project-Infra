@@ -11,7 +11,7 @@ export const POLICIES: Record<string, { title: string; summary: string; contents
   ] },
   'brand-terms': { title: 'Brand terms', summary: 'The terms for brands and agencies that run campaigns.', sections: [
     ['Your brief', ['You confirm you have the rights to the assets you supply and that claims about your product are true and lawful.', 'By sending a video you allow us to edit it into versions and have creators post them as paid promotion for your campaign.']],
-    ['Price and payment', ['We send a price showing the creator reward pool, service fee and operations cost. The campaign starts after you approve it and the agreed payment is received.', 'Prices include tax. Where we issue a tax invoice or credit note, you can read and print it in your portal.']],
+    ['Price and payment', ['We send a price showing the creator reward pool, service fee and operations cost. The campaign starts after you approve it and the agreed payment is received.', 'The price we show is the full amount you pay: no tax is added on top. Where we issue a tax invoice or credit note, you can read and print it in your portal.']],
     ['Monthly credit plans', ['A monthly plan charges the plan price every month and adds its credits after each successful payment.', 'You can cancel in your portal at any time. It then stops at the end of the month already paid.']],
     ['Your team', ['The account owner may invite others to work on campaigns and videos, and is responsible for what they do. Only the owner can approve prices, pay, read invoices and manage the team.']],
     ['Results', ['We report views we can verify. We do not guarantee views, sales or unique reach.']],

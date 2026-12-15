@@ -50,7 +50,7 @@ const poolBar = (c: any) => (
 );
 
 const details = (detail: Record<string, unknown> | null) => Object.entries(detail ?? {})
-  .map(([k, v]) => (k.endsWith('_paise') ? `${words(k.slice(0, -6))}: ${rupees(Number(v))}` : `${words(k)}: ${v}`)).join(' · ');
+  .map(([k, v]) => (k === 'rate_paise_per_million' ? `Rate per 10,00,000 views: ${rupees(Number(v))}` : k.endsWith('_paise') ? `${words(k.slice(0, -6))}: ${rupees(Number(v))}` : `${words(k)}: ${v}`)).join(' · ');
 
 /* ---------- Home ---------- */
 
@@ -107,8 +107,10 @@ function Home({ overview }: { overview: { data?: any; error?: string; reload: Re
       const todo = TODO.filter(([key]) => w[key] > 0);
       const stats: [string, string, string][] = [
         ['Checked views', reach.data ? count(reach.data.verified) : '…', reach.data ? `${count(reach.data.reported)} reported by platforms` : ''],
-        ['Cash collected', rupees(m.cash_collected_paise), `${rupees(m.refunds_paise)} refunded`],
-        ['Owed to creators', rupees(m.reward_liability_paise), `${rupees(m.payouts_paid_paise)} already paid`],
+        ...(m ? [
+          ['Cash collected', rupees(m.cash_collected_paise), `${rupees(m.refunds_paise)} refunded`],
+          ['Owed to creators', rupees(m.reward_liability_paise), `${rupees(m.payouts_paid_paise)} already paid`],
+        ] as [string, string, string][] : []),
         ['Running campaigns', count(w.active_campaigns), `${many(w.creators, 'creator')} · ${many(w.brands, 'verified brand')}`],
       ];
       return (
@@ -127,14 +129,16 @@ function Home({ overview }: { overview: { data?: any; error?: string; reload: Re
               <ViewTotals />
             </div>
             <div>
-              <Card title="Money" help="Before tax and company overhead. Not accounting statements.">
-                <dl className="lines">
-                  {([['Bookings (approved prices)', m.bookings_paise], ['Cash collected', m.cash_collected_paise], ['Refunds', m.refunds_paise], ['Owed to creators', m.reward_liability_paise],
-                    ['Reserved pool, not yet earned', m.unearned_pool_paise], ['Paid to creators', m.payouts_paid_paise], ['Tax held from creators', m.tax_deducted_paise],
-                    ['Fees on finished campaigns', m.earned_fees_paise], ['Recorded costs', m.recorded_costs_paise], ['Contribution (fees less costs)', m.contribution_paise]] as [string, number][])
-                    .map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{rupees(value)}</dd></div>)}
-                </dl>
-              </Card>
+              {m && (
+                <Card title="Money" help="Before tax and company overhead. Not accounting statements.">
+                  <dl className="lines">
+                    {([['Bookings (approved prices)', m.bookings_paise], ['Cash collected', m.cash_collected_paise], ['Refunds', m.refunds_paise], ['Owed to creators', m.reward_liability_paise],
+                      ['Reserved pool, not yet earned', m.unearned_pool_paise], ['Paid to creators', m.payouts_paid_paise], ['Tax held from creators', m.tax_deducted_paise],
+                      ['Fees on finished campaigns', m.earned_fees_paise], ['Recorded costs', m.recorded_costs_paise], ['Contribution (fees less costs)', m.contribution_paise]] as [string, number][])
+                      .map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{rupees(value)}</dd></div>)}
+                  </dl>
+                </Card>
+              )}
               <Switches />
             </div>
           </div>
@@ -202,7 +206,7 @@ function Videos({ c }: { c: any }) {
             <div className="videos">
               {d.videos.map((x: any) => (
                 <div key={x.id}>
-                  <p>{two(x.original_name, `${Math.round(x.duration_seconds)} seconds · sent ${day(x.created_at)}${x.ai_content ? ' · AI-generated content' : ''}${x.rights_confirmed_at ? ' · ownership confirmed' : ''}`)}</p>
+                  <div style={{ marginBottom: 8 }}>{two(x.original_name, `${Math.round(x.duration_seconds)} seconds · sent ${day(x.created_at)}${x.ai_content ? ' · AI-generated content' : ''}${x.rights_confirmed_at ? ' · ownership confirmed' : ''}`)}</div>
                   <VideoFile id={x.id} source />
                 </div>
               ))}
@@ -215,7 +219,7 @@ function Videos({ c }: { c: any }) {
             </Step>
           )}
           <Step n={3} title="Check and approve" help="Only approved versions can be posted.">
-            {waiting.length > 0 && <p><Act label={`Approve all ${waiting.length} ready versions`} kind="primary" run={post(`/campaigns/${c.id}/versions/review`, { ids: waiting, decision: 'approved' })} then={both} /></p>}
+            {waiting.length > 0 && <p><Act label={`Approve all ${waiting.length} ready versions`} kind="primary" run={post(`/campaigns/${c.id}/versions/review`, { ids: waiting.slice(0, 1000), decision: 'approved' })} then={both} /></p>}
             <Table rows={d.versions} empty="No versions yet." columns={[
               ['Version', (v) => two(v.hook, `${versionLook(d.styles, v)}${v.caption ? ` · ${v.caption}` : ''}`)],
               ['Video', (v) => (v.removed ? <span className="quiet">Removed</span> : v.status === 'ready' ? <VideoFile id={v.id} /> : v.status === 'failed' ? <span className="quiet">Failed: {v.error}</span> : 'Being made…')],
@@ -229,7 +233,7 @@ function Videos({ c }: { c: any }) {
                 {p.platforms.length === 0 && <p className="note warn">Automatic posting is not set up yet for this campaign’s platforms. It needs each platform’s keys and approval.</p>}
                 <p><strong>{count(p.waiting_accounts)}</strong> accounts gave permission and are waiting. <strong>{count(p.ready_videos)}</strong> approved videos are free.</p>
                 <p className="sub">Posted {count(p.jobs.done ?? 0)} · waiting {count((p.jobs.queued ?? 0) + (p.jobs.posting ?? 0))} · failed {count(p.jobs.failed ?? 0)}</p>
-                <p><Act label="Publish now" kind="primary" confirm={`Post to up to ${Math.min(p.waiting_accounts, p.ready_videos)} creator accounts now? This is public.`}
+                <p><Act label="Publish now" kind="primary" disabled={!p.platforms.length || !Math.min(p.waiting_accounts, p.ready_videos)} confirm={`Post to up to ${Math.min(p.waiting_accounts, p.ready_videos)} creator accounts now? This is public.`}
                   run={async () => { const r = await api(`/admin/campaigns/${c.id}/publish`, {}); if (r.without_video) window.alert(`${r.queued} queued. ${r.without_video} accounts need more approved versions.`); }} then={both} /></p>
                 {p.failures.length > 0 && <Table rows={p.failures} empty="" columns={[['Creator', (f) => f.handle], ['Platform', (f) => PLATFORM_NAMES[f.platform]], ['Why it failed', (f) => f.error]]} />}
               </>
