@@ -1334,3 +1334,5 @@ h1, h2 { word-spacing: 0.06em; }
 }
 @media (prefers-reduced-motion: reduce) { .app .skeleton { animation: none; } }
 .app .chip:not(.chip-plan) { background: #f3f5f9; color: #33405a; border: 1px solid #dde2ec; font-weight: 600; }
+/* The signed-in shell has its own header and rail. The public breadcrumb strip stays in the page for search and screen readers, but must not push the shell down or scroll away from it. */
+body:has(.app) .seo-bc { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0 !important; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
