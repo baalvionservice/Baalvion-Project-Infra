@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { authed } from '@/lib/auth';
 import { useAuth } from './Auth';
 import { LocaleSwitcher, useI18n } from './I18n';
-import { MenuIcon } from './Icon';
+import { MenuIcon , LogoMark } from './Icon';
 import type { Key } from '@/i18n';
 import { ToolSearch } from './ToolSearch';
 import { AREAS, TOOLS, groupsOf, toolFor, type Tool, type AreaId } from '@/lib/tools';
@@ -100,7 +100,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className={`app app-rail${collapsed ? ' rail-collapsed' : ''}`}>
       <nav className="rail" aria-label={t('app.navLabel')} ref={railRef}>
-        <Link href="/dashboard" className="rail-brand" aria-label="Baalvion Research, dashboard"><b aria-hidden="true">B</b><span className="rail-label">Baalvion Research</span></Link>
+        <Link href="/dashboard" className="rail-brand" aria-label="Baalvion Research, dashboard"><LogoMark /><span className="rail-label">Baalvion Research</span></Link>
         <ul className="rail-areas">
           {AREAS.map((a) => (
             <li key={a.id}>

@@ -443,7 +443,7 @@ body.in-app .header, body.in-app .footer { display: none; }
 .stack { display: flex; height: 14px; border-radius: 99px; overflow: hidden; background: var(--bg-soft); }
 .stack i, .legend i { display: block; } .legend { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--ink-2); }
 .legend li { display: flex; gap: 6px; align-items: center; } .legend i { width: 9px; height: 9px; border-radius: 3px; }
-.t1 { background: #b9aef9; } .t2 { background: #8f7df6; } .t3 { background: #6a54f0; } .t4 { background: #4a35c9; } .t5 { background: #2a7fd9; } .t6 { background: #0b7a54; }
+.t1 { background: #bcd0ff; } .t2 { background: #86a8f5; } .t3 { background: #4c7ae0; } .t4 { background: #17409a; } .t5 { background: #2a7fd9; } .t6 { background: #0b7a54; }
 .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
 .tool { display: grid; gap: 2px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--ink); }
 .tool:hover { border-color: var(--brand); background: var(--bg-soft); } .tool span { font-size: 20px; color: var(--brand-ink); } .tool small { color: var(--muted); }
@@ -469,7 +469,7 @@ body.in-app .header, body.in-app .footer { display: none; }
 .ob-brand { font-weight: 800; letter-spacing: -0.02em; font-size: 18px; color: var(--ink); text-decoration: none; margin-bottom: 36px; }
 .ob-brand span { color: var(--brand-ink); }
 .ob-dots { display: flex; gap: 6px; } .ob-dots i { width: 8px; height: 8px; border-radius: 99px; background: var(--line-strong); }
-.ob-dots i.on { width: 26px; background: var(--brand); } .ob-dots i.done { background: #b9aef9; }
+.ob-dots i.on { width: 26px; background: var(--brand); } .ob-dots i.done { background: #bcd0ff; }
 .ob-kicker { margin: 0; font-size: 14px; }
 .ob-card { border: 0; padding: 0; margin: 8px 0 0; display: grid; gap: 10px; min-width: 0; }
 .ob-card h1 { font-size: clamp(26px, 3vw, 34px); letter-spacing: -0.03em; margin: 8px 0 6px; line-height: 1.15; }
@@ -521,7 +521,7 @@ body.in-app .header, body.in-app .footer { display: none; }
 /* ---- signed-in look. One rule for colour: indigo means "you can act on this"; green, amber and red only report a status. ---- */
 .app, .ob { --soft: #f5f6fa; --edge: #e3e6ef; }
 @media (prefers-color-scheme: light) {
-  .app, .ob { --brand: #4338ca; --brand-hover: #3730a3; --brand-ink: #3730a3; --bg-soft: #f5f6fa; --bg-tint: #eef0ff; --ink: #0f172a; --ink-2: #334155; --muted: #55617a; --line: #e3e6ef; --line-strong: #cbd1e0; }
+  .app, .ob { --brand: #17409a; --brand-hover: #10327a; --brand-ink: #17409a; --bg-soft: #f5f6fa; --bg-tint: #eaf0ff; --ink: #0f172a; --ink-2: #334155; --muted: #55617a; --line: #e3e6ef; --line-strong: #cbd1e0; }
 }
 .app { background: var(--soft); }
 .app .btn-primary, .ob .btn-primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); box-shadow: none; }
@@ -742,9 +742,9 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .ov-private { margin: 44px 0 4px; font-size: 18px; font-weight: 600; }
 .ov { display: grid; gap: 16px; margin-top: 18px; }
 .ov-form { display: flex; gap: 10px; flex-wrap: wrap; } .ov-form .input { max-width: 420px; }
-.ov-head { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 22px 24px; border-radius: 16px; color: #fff; background: radial-gradient(120% 160% at 100% 0%, #4f46e5 0%, #1e1b4b 55%, #0f102b 100%); }
+.ov-head { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 22px 24px; border-radius: 16px; color: #fff; background: radial-gradient(120% 160% at 100% 0%, #2a5bd0 0%, #0f2a66 55%, #060b1a 100%); }
 .ov-head img { border-radius: 50%; border: 3px solid rgba(255, 255, 255, .25); }
-.ov-head div { flex: 1; min-width: 200px; } .ov-head h2 { margin: 0; font-size: 24px; font-weight: 650; color: #fff; } .ov-head p { margin: 2px 0 0; color: #c7cbf5; font-size: 14px; }
+.ov-head div { flex: 1; min-width: 200px; } .ov-head h2 { margin: 0; font-size: 24px; font-weight: 650; color: #fff; } .ov-head p { margin: 2px 0 0; color: #c3d3ff; font-size: 14px; }
 .ov-head .btn { background: rgba(255, 255, 255, .10); border-color: rgba(255, 255, 255, .28); color: #fff; }
 .ov-stats { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .ov-stat { display: grid; gap: 8px; padding: 18px 20px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
@@ -1179,3 +1179,5 @@ h1, h2 { word-spacing: 0.06em; }
 .footer p, .footer .muted, .footer small { color: rgb(255 255 255 / 62%); }
 .footer [class*="legal"], .footer-bottom { color: rgb(255 255 255 / 62%); }
 .card { border-radius: 8px; }
+
+.rail-brand .logo-mark { width: 34px; height: 34px; border-radius: 10px; box-shadow: none; }
