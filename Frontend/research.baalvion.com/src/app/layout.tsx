@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
-import { Inter } from 'next/font/google';
+import { Inter, Inter_Tight } from 'next/font/google';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import { AuthProvider } from '@/components/Auth';
@@ -13,6 +13,7 @@ import './globals.css';
 import { SeoBreadcrumbs } from '@/components/seo-breadcrumbs';
 
 const inter = Inter({ subsets: ['latin', 'latin-ext'], variable: '--font-inter', display: 'swap' });
+const display = Inter_Tight({ subsets: ['latin', 'latin-ext'], variable: '--font-display', display: 'swap', weight: ['600', '700', '800'] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -38,7 +39,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   await connection();
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${inter.variable} ${display.variable}`}>
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <JsonLd data={{

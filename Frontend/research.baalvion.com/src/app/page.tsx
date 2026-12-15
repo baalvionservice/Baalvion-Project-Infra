@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
 import { JsonLd } from '@/components/JsonLd';
@@ -20,6 +21,12 @@ const MEMBERS = [
   { icon: 'trend', title: 'Proven thumbnails', text: 'See real thumbnails from videos that did at least three times their channel’s size on your topic, beside your own.' },
   { icon: 'clock', title: 'Short clips from your video', text: 'Cut the best moments from your own video on your own device, with captions you already have.' },
   { icon: 'users', title: 'Brand deals and media kit', text: 'A public media kit, an enquiry inbox and a deal tracker, so sponsors can find and reach you.' },
+] as const;
+
+const SEE = [
+  { f: '2-verdict-and-opening', title: 'A plain verdict before you commit', text: 'A clear verdict and the opening a small channel has, from official YouTube data. When the data is thin, it says so, like here: not enough to judge.', alt: 'Baalvion Research panel showing a verdict and an opening for a small channel' },
+  { f: '3-speed-window-and-gaps', title: 'How fast the topic moves, and what you are missing', text: 'The speed window shows how quickly new videos are winning. Gaps list the tags and subtopics competitors use that you do not.', alt: 'Baalvion Research panel showing the speed window and topic gaps' },
+  { f: '4-winners-and-posting-times', title: 'Who won, and when they posted', text: 'The winning videos, with posted times in your time zone and the channel country’s time zone.', alt: 'Baalvion Research panel listing winning videos and posting times' },
 ] as const;
 
 const STEPS = [
@@ -90,7 +97,25 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section" id="features">
+
+      <section className="section" id="see">
+        <div className="wrap">
+          <div className="head-center">
+            <span className="kicker">On YouTube itself</span>
+            <h2>The answer sits next to the video you are about to copy</h2>
+            <p className="lede">The browser extension puts the same verdict, speed window and topic gaps on YouTube search and watch pages. Real screenshots.</p>
+          </div>
+          {SEE.map((s, i) => (
+            <div className={`see-row${i % 2 ? ' flip' : ''}`} key={s.f}>
+              <div className="see-text"><span className="step-no">0{i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></div>
+              <figure className="see-shot"><Image src={`/screens/${s.f}.webp`} alt={s.alt} width={1280} height={800} loading="lazy" unoptimized /></figure>
+            </div>
+          ))}
+          <p style={{ textAlign: 'center', marginTop: 12 }}><Link href="/features" className="btn">All features <Icon name="arrow" size={17} /></Link> <Link href="/vs" className="btn">Compare with other tools</Link></p>
+        </div>
+      </section>
+
+      <section className="section soft" id="features">
         <div className="wrap">
           <div className="head-center">
             <span className="kicker">What you get</span>
