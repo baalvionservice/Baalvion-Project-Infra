@@ -105,7 +105,7 @@ export function EliteHostAdminClient() {
               <button
                 onClick={() => setActiveTab("applications")}
                 className={`px-6 py-2.5 rounded-lg font-bold text-sm transition-all ${
-                  activeTab === "applications" ? "bg-amber-500 text-black" : "text-gray-400 hover:text-white"
+                  activeTab === "applications" ? "bg-blue-600 text-white" : "text-gray-400 hover:text-white"
                 }`}
               >
                 Host Applications
@@ -113,7 +113,7 @@ export function EliteHostAdminClient() {
               <button
                 onClick={() => setActiveTab("banners")}
                 className={`px-6 py-2.5 rounded-lg font-bold text-sm transition-all ${
-                  activeTab === "banners" ? "bg-amber-500 text-black" : "text-gray-400 hover:text-white"
+                  activeTab === "banners" ? "bg-blue-600 text-white" : "text-gray-400 hover:text-white"
                 }`}
               >
                 Promotional Banners

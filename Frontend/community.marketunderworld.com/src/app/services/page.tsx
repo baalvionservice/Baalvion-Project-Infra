@@ -38,7 +38,7 @@ const CHAPTERS: { id: string; numeral: string; name: string; line: string; doors
   {
     id: "exchange", numeral: "IV", name: "The Exchange", line: "Value moves here, in the open.",
     doors: [
-      { numeral: "i", title: "The marketplace", text: "Buy from sellers the team has reviewed. A one-time buyer pass opens every category.", access: "Buyer pass", href: "/marketplace", cta: "Enter the market" },
+      { numeral: "i", title: "The marketplace", text: "Buy from sellers the team has reviewed. A paid membership opens every category.", access: "Membership", href: "/marketplace", cta: "Enter the market" },
       { numeral: "ii", title: "Sell here", text: "Apply once in a single page. Approved sellers unlock a category with a payment and list their products.", access: "By application", href: "/seller/onboarding", cta: "Apply to sell" },
       { numeral: "iii", title: "Wallet points", text: "Load your wallet with crypto and it becomes points (100 points = $1) that pay for draws, pledges and the marketplace.", access: "Members", href: "/wallet", cta: "Open your wallet" },
       { numeral: "iv", title: "Intermediaries", text: "Pick a listed intermediary to help with a crypto trade. Disputes are decided by the team.", access: "Members", href: "/escrow/intermediaries", cta: "Find an intermediary" },

@@ -40,7 +40,7 @@ export default function EscrowManager() {
           </h1>
           <p className="text-sm text-gray-400 mt-1">Resolve disputes and release funds held in escrow.</p>
         </div>
-        <Link href="/escrow/admin-dashboard" className="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition-colors flex items-center gap-1.5 shadow-lg shadow-red-950/40">
+        <Link href="/escrow/admin-dashboard" className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition-colors flex items-center gap-1.5 shadow-lg shadow-red-950/40">
           Intermediary & $1k Collateral Admin <ExternalLink className="w-3.5 h-3.5" />
         </Link>
       </div>

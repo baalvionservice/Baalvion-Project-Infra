@@ -143,7 +143,7 @@ function isDashboardPath(pathname: string | null) {
 /** Persistent join bar shown on every dashboard route. */
 export function DashboardCommunityBar() {
   const pathname = usePathname();
-  if (!isDashboardPath(pathname)) return null;
+  if (!isDashboardPath(pathname) || pathname?.startsWith('/admin')) return null;
 
   return (
     <>

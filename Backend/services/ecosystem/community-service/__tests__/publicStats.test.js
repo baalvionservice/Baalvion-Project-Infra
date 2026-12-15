@@ -12,7 +12,7 @@ describe('publicStats people counts', () => {
     it('reports real head counts alongside the club numbers', async () => {
         db.sequelize.query.mockResolvedValue([[{ n: 7 }]]);
         const s = await publicStats();
-        expect(s).toMatchObject({ clubs: 3, openListings: 2, upcomingEvents: 1, members: 7, sellers: 7, passHolders: 7, staff: 7 });
+        expect(s).toMatchObject({ clubs: 3, openListings: 2, upcomingEvents: 1, members: 7, sellers: 7, paidMembers: 7, staff: 7 });
     });
 
     it('returns null for a count it cannot read instead of inventing one', async () => {

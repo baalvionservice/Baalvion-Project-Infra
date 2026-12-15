@@ -27,7 +27,7 @@ const bookingMw = [softAuth, rememberContact];
 
 router.get('/nightlife/stats', ctrl.stats);
 
-// Clubs: reads and booking requests (guest list, VIP table) are public. Applying to a local listing needs an account and the access pass.
+// Clubs: reads and booking requests (guest list, VIP table) are public. Applying to a local listing needs an account and a membership.
 router.get('/nightlife/clubs', ctrl.listClubs);
 router.get('/nightlife/clubs/:id', ctrl.getClub);
 router.get('/nightlife/events', ctrl.listEvents);

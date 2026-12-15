@@ -5,10 +5,10 @@ import { Percent, Save, Info } from 'lucide-react';
 
 const INITIAL_TIERS = [
   { id: 1, name: "New Seller", minSales: 0, maxSales: 9, commission: 15, color: "#6b7280", perks: "Basic listing, email support" },
-  { id: 2, name: "Rising Seller", minSales: 10, maxSales: 49, commission: 12, color: "#3b82f6", perks: "Priority listing, chat support" },
-  { id: 3, name: "Pro Seller", minSales: 50, maxSales: 199, commission: 10, color: "#a855f7", perks: "Featured listing, dedicated support" },
-  { id: 4, name: "Elite Seller", minSales: 200, maxSales: 999, commission: 7, color: "#eab308", perks: "Homepage feature, account manager" },
-  { id: 5, name: "Legend Seller", minSales: 1000, maxSales: 999999, commission: 5, color: "#22c55e", perks: "Zero-fee months, VIP badge, direct line" },
+  { id: 2, name: "Rising Seller", minSales: 10, maxSales: 49, commission: 12, color: "#2563eb", perks: "Priority listing, chat support" },
+  { id: 3, name: "Pro Seller", minSales: 50, maxSales: 199, commission: 10, color: "#9333ea", perks: "Featured listing, dedicated support" },
+  { id: 4, name: "Elite Seller", minSales: 200, maxSales: 999, commission: 7, color: "#b45309", perks: "Homepage feature, account manager" },
+  { id: 5, name: "Legend Seller", minSales: 1000, maxSales: 999999, commission: 5, color: "#15803d", perks: "Zero-fee months, VIP badge, direct line" },
 ];
 
 export default function CommissionTiers() {

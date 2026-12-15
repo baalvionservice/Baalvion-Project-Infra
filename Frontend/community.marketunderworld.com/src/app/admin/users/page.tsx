@@ -7,12 +7,12 @@ import { useToast } from '@/hooks/use-toast';
 import { suspendUser, unsuspendUser } from '@/lib/api/admin-users';
 import { loadPeople, type Person } from '@/lib/api/admin-people';
 
-type Filter = 'all' | 'sellers' | 'sellers_pending' | 'buyers' | 'intermediaries' | 'staff' | 'kyc' | 'payments' | 'suspended';
+type Filter = 'all' | 'sellers' | 'sellers_pending' | 'members' | 'intermediaries' | 'staff' | 'kyc' | 'payments' | 'suspended';
 const FILTERS: { key: Filter; label: string; test: (p: Person) => boolean }[] = [
   { key: 'all', label: 'Everyone', test: () => true },
   { key: 'sellers', label: 'Sellers', test: (p) => p.seller?.status === 'approved' },
   { key: 'sellers_pending', label: 'Applying to sell', test: (p) => p.seller?.status === 'pending' },
-  { key: 'buyers', label: 'Buyers (marketplace pass)', test: (p) => p.buyerPass },
+  { key: 'members', label: 'Members (paid)', test: (p) => p.tiers.length > 0 || p.buyerPass },
   { key: 'intermediaries', label: 'Intermediaries', test: (p) => !!p.intermediary },
   { key: 'staff', label: 'Staff', test: (p) => !!p.staff },
   { key: 'kyc', label: 'KYC to review', test: (p) => p.kyc === 'submitted' },
@@ -28,8 +28,8 @@ function Tags({ p }: { p: Person }) {
       {p.seller?.status === 'approved' && <span className={`${chip} border-emerald-500/40 text-emerald-300`}>Seller{p.categories ? ` · ${p.categories} categor${p.categories === 1 ? 'y' : 'ies'}` : ''}</span>}
       {p.seller?.status === 'pending' && <span className={`${chip} border-amber-500/40 text-amber-300`}>Applying to sell</span>}
       {p.seller?.status === 'rejected' && <span className={`${chip} border-red-500/40 text-red-300`}>Seller not approved</span>}
-      {p.buyerPass && <span className={`${chip} border-cyan-500/40 text-cyan-300`}>Buyer</span>}
-      {p.tiers.map((t) => <span key={t} className={`${chip} border-yellow-500/40 text-yellow-300`}>{t.replace('-', ' ')}</span>)}
+      {p.buyerPass && <span className={`${chip} border-cyan-500/40 text-cyan-300`}>Old buyer pass</span>}
+      {p.tiers.map((t) => <span key={t} className={`${chip} border-yellow-500/40 text-yellow-300`}>Member · {t.replace(/-/g, ' ')}</span>)}
       {p.intermediary && <span className={`${chip} border-fuchsia-500/40 text-fuchsia-300`}>Intermediary · {p.intermediary.status.replace('_', ' ')}</span>}
       {p.kyc && <span className={`${chip} ${p.kyc === 'approved' ? 'border-emerald-500/40 text-emerald-300' : p.kyc === 'submitted' ? 'border-amber-500/40 text-amber-300' : 'border-red-500/40 text-red-300'}`}>KYC {p.kyc}</span>}
       {p.waitingPayments > 0 && <span className={`${chip} border-red-500/60 text-red-300`}>{p.waitingPayments} payment waiting</span>}
@@ -75,13 +75,13 @@ export default function PeoplePage() {
     <div className="max-w-6xl mx-auto space-y-6">
       <header>
         <h1 className="text-3xl font-bold text-white">People</h1>
-        <p className="text-gray-400 mt-1 text-sm">Everyone on the platform and what they are: buyers, sellers, intermediaries, staff. Search by email, name, store name or user number, or pick a group.</p>
+        <p className="text-gray-400 mt-1 text-sm">Everyone on the platform and what they are: members, sellers, intermediaries, staff. Search by email, name, store name or user number, or pick a group.</p>
       </header>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Show">
         {FILTERS.map((f) => (
           <button key={f.key} onClick={() => setFilter(f.key)} aria-pressed={filter === f.key}
-            className={`px-3.5 py-2 rounded-lg text-sm border ${filter === f.key ? 'bg-red-600 border-red-600 text-white' : 'border-white/15 text-gray-300 hover:border-white/30'}`}>
+            className={`px-3.5 py-2 rounded-lg text-sm border ${filter === f.key ? 'bg-blue-600 border-blue-600 text-white' : 'border-white/15 text-gray-300 hover:border-white/30'}`}>
             {f.label}{people ? <span className={`ml-2 text-xs ${filter === f.key ? 'text-white/80' : 'text-gray-500'}`}>{counts[f.key]}</span> : null}
           </button>
         ))}

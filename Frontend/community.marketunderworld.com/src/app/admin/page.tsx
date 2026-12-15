@@ -101,7 +101,7 @@ export default function AdminHome() {
     <div className="max-w-6xl mx-auto space-y-10 pt-2">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold text-red-400">Hell Road Admin</p>
+          <p className="text-sm font-semibold text-gray-400">Hell Road Admin</p>
           <h1 className="text-3xl font-bold text-white mt-1">{greeting}</h1>
           <p className="text-gray-400 mt-1">
             {items === null ? "Checking what needs you…" : notices.total === 0 ? "Nothing is waiting. You are all caught up." : `${notices.total} thing${notices.total === 1 ? "" : "s"} waiting for you${notices.unseen > 0 ? `, ${notices.unseen} new` : ""}.`}
