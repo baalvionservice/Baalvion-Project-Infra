@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarDays, GraduationCap, Package, MonitorPlay } from "lucide-react";
+import { getSellerTypesOnServer, type SellerType } from "@/lib/api/seller-types";
 
 const URL = "https://community.marketunderworld.com/sell";
 
@@ -10,8 +11,9 @@ export const metadata: Metadata = {
   alternates: { canonical: URL },
 };
 
-const OPTIONS = [
+const OPTIONS: { type: SellerType; icon: typeof Package; title: string; need: string; approval: string; start: { href: string; label: string }; panel: { href: string; label: string } | null }[] = [
   {
+    type: "channels",
     icon: MonitorPlay,
     title: "YouTube channel or social account",
     need: "Your store name and country, then your channel details and dashboard screenshots. No charge to list.",
@@ -20,6 +22,7 @@ const OPTIONS = [
     panel: { href: "/channels/sell", label: "Open your seller panel" },
   },
   {
+    type: "products",
     icon: Package,
     title: "Physical products",
     need: "A short application: what you sell, a sample product, shipping and returns. You must be 18 or older. There is a one-time payment for each category you sell in.",
@@ -28,6 +31,7 @@ const OPTIONS = [
     panel: { href: "/seller/listings", label: "Manage your products" },
   },
   {
+    type: "tickets",
     icon: CalendarDays,
     title: "Event tickets",
     need: "Your event's date, poster and ticket link. Your venue must be in our directory.",
@@ -36,6 +40,7 @@ const OPTIONS = [
     panel: null,
   },
   {
+    type: "classes",
     icon: GraduationCap,
     title: "Classes and live sessions",
     need: "A teacher profile.",
@@ -45,7 +50,10 @@ const OPTIONS = [
   },
 ];
 
-export default function SellPage() {
+export const dynamic = "force-dynamic";
+
+export default async function SellPage() {
+  const types = await getSellerTypesOnServer();
   return (
     <main className="min-h-screen bg-[#0B0C0F] px-4 pb-24 pt-28 text-gray-200">
       <div className="mx-auto max-w-4xl">
@@ -59,7 +67,9 @@ export default function SellPage() {
               <p className="mt-2 text-sm text-gray-300"><span className="font-semibold text-white">What you need: </span>{o.need}</p>
               <p className="mt-2 text-sm text-gray-400">{o.approval}</p>
               <div className="mt-auto flex flex-wrap items-center gap-4 pt-5">
-                <Link href={o.start.href} className="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700">{o.start.label}</Link>
+                {types[o.type].open
+                  ? <Link href={o.start.href} className="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700">{o.start.label}</Link>
+                  : <span className="text-sm text-amber-300">Not taking new sellers right now{types[o.type].note ? `. ${types[o.type].note}` : "."}</span>}
                 {o.panel && <Link href={o.panel.href} className="text-sm text-gray-400 underline">{o.panel.label}</Link>}
               </div>
             </li>

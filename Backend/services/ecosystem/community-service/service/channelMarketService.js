@@ -8,6 +8,7 @@ const db = require('../models');
 const kyc = require('./kycService');
 const kycRule = require('./channelKycRule');
 const { AppError } = require('../utils/errors');
+const sellerTypes = require('./sellerTypeService');
 const { platformOf, listingSchema, priceSchema, MAX_PROOF_BYTES, REQUIRED_FIGURES } = require('../validators/channelMarket');
 const { parseImage } = require('./channelProofImage');
 const events = require('./notifyEvents');
@@ -139,6 +140,8 @@ async function getMine(userId) {
 async function saveSeller(userId, data) {
     await requireKyc(userId);
     const existing = await db.ChannelSeller.findOne({ where: { user_id: userId } });
+    // Closed to new sellers; a store that already exists can still be edited.
+    if (!existing) await sellerTypes.assertOpen('channels');
     if (existing && existing.status === 'suspended') throw new AppError('SELLER_SUSPENDED', 'Your seller account is suspended', 403);
     const clash = await db.ChannelSeller.findOne({ where: { handle: data.handle, user_id: { [Op.ne]: userId } } });
     if (clash) throw new AppError('CONFLICT', 'That store address is taken', 409);

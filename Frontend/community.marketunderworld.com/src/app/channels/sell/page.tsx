@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Check } from "lucide-react";
+import { useSellerType, SellerTypeClosed } from "@/components/seller/seller-type-closed";
 import { ApiError, CATEGORIES, channelMarket, money, platformName, proofUrl, type BuyRequest, type KycState, type Listing, type Seller } from "@/lib/api/channel-market";
 import { prepareImage } from "@/lib/api/media";
 import { BulkUpload } from "@/components/channels/bulk-upload";
@@ -118,6 +119,7 @@ function Steps({ current }: { current: number }) {
 export default function SellPage() {
   const [kyc, setKyc] = useState<KycState | null>(null);
   const [seller, setSeller] = useState<Seller | null>(null);
+  const channelsType = useSellerType("channels");
   const [listings, setListings] = useState<Listing[]>([]);
   const [requests, setRequests] = useState<BuyRequest[]>([]);
   const [error, setError] = useState<Error | null>(null);
@@ -187,6 +189,7 @@ export default function SellPage() {
   const step = !seller ? 0 : !approved ? 1 : listings.length === 0 ? 2 : listings.some((l) => l.status === "approved" || l.status === "sold") ? STEPS.length : 3;
   const state = seller ? SELLER_STATE[seller.status] : null;
   const mayApply = kyc && (kyc.approved || !kyc.required);
+  const closedToNew = !channelsType.open && !seller;
   const matching = listings.filter(FILTERS.find(([key]) => key === filter)![2]);
   const pages = Math.max(1, Math.ceil(matching.length / PAGE));
   const current = Math.min(page, pages - 1);
@@ -406,7 +409,9 @@ export default function SellPage() {
           </div>
         )}
 
-        {mayApply && (
+        {closedToNew && <SellerTypeClosed what="channels" note={channelsType.note} />}
+
+        {mayApply && !closedToNew && (
           <details className={card} open={!approved} key={seller?.status ?? "new"}>
           <summary className={`${heading} cursor-pointer`}>{seller ? "Edit store details" : "Set up your store"}</summary>
           <form onSubmit={saveProfile} className="mt-4 space-y-4">

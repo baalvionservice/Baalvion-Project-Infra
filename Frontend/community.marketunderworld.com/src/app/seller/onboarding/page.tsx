@@ -8,6 +8,7 @@ import { useAuth } from "@/context/auth-context"
 import { useToast } from "@/hooks/use-toast"
 import { CATEGORY_PRICE_USD } from "@/lib/api/seller-access"
 import { listMySellerApplications, submitSellerApplication, type SellerApplication, type SellerDetails } from "@/lib/api/commerce-admin"
+import { useSellerType, SellerTypeClosed } from "@/components/seller/seller-type-closed"
 
 const DRAFT_KEY = "hr_seller_application_draft_v1"
 const COUNTRIES = [
@@ -78,6 +79,7 @@ const EMPTY: Form = {
 const adult = (dob: string) => { const d = new Date(dob); if (isNaN(+d)) return false; const t = new Date(); t.setFullYear(t.getFullYear() - 18); return d <= t }
 
 export default function SellerOnboardingPage() {
+  const productsType = useSellerType("products")
   const router = useRouter()
   const { toast } = useToast()
   const { isAuthenticated, isLoading: authLoading, user } = useAuth()
@@ -183,6 +185,12 @@ export default function SellerOnboardingPage() {
         </div>
         <div className="max-w-xl mx-auto mt-6"><HowSellingWorks current={pending ? 2 : 3} /></div>
       </div>
+    )
+  }
+
+  if (!productsType.open) {
+    return (
+      <div className="min-h-screen bg-[#050508] text-white px-5 pt-28 pb-24"><div className="max-w-xl mx-auto"><SellerTypeClosed what="products" note={productsType.note} /></div></div>
     )
   }
 

@@ -5,6 +5,7 @@
 const { Op } = require('sequelize');
 const db = require('../models');
 const { AppError } = require('../utils/errors');
+const sellerTypes = require('./sellerTypeService');
 const { slugify } = require('../utils/slug');
 const events = require('./notifyEvents');
 
@@ -211,6 +212,7 @@ const eventColumns = (d) => ({
 
 // A member's own event. It stays hidden until the events team approves it (status becomes 'active').
 async function submitEvent(userId, data) {
+    await sellerTypes.assertOpen('tickets');
     const uid = String(userId);
     if (!(await db.NightClub.findByPk(data.clubId))) throw new AppError('VALIDATION_ERROR', 'clubId: pick a club from the list', 422);
     const open = await db.ClubEvent.count({ where: { submitted_by: uid, status: 'pending_review' } });

@@ -14,6 +14,7 @@ export const PAGE_REQUIREMENTS: [string, Permission | "platform"][] = [
   ["/admin/kyc", "kyc.review"],
   ["/admin/dating", "content.handle"],
   ["/admin/content", "content.manage"],
+  ["/admin/seller-types", "content.manage"],
   ["/admin/bounty", "bounty.manage"],
   ["/admin/investments", "content.manage"],
   ["/admin/clubs/bookings", "content.handle"],
