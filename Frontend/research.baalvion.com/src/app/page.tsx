@@ -54,28 +54,43 @@ export default function Home() {
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }} />
 
       <section className="hero">
-        <div className="wrap">
-          <span className="eyebrow"><span className="dot" />Free · Official YouTube data · 30+ countries</span>
-          <h1>Know what to make next, <span>in any niche.</span></h1>
-          <p className="sub">Type a keyword and a country. See who ranks, which hashtags the winners use, when they posted, and whether a small channel has a real chance.</p>
-          <SearchForm />
-          <p className="try">
-            Try
-            <Link href="/explore?q=budget+tips&country=US&lang=en">budget tips</Link>
-            <Link href="/explore?q=passkeys+explained&country=US&lang=en">passkeys explained</Link>
-            <Link href="/explore?q=ramayan+story&country=IN&lang=en">ramayan story</Link>
-            <Link href="/explore?q=meal+prep&country=GB&lang=en">meal prep</Link>
-          </p>
-          <div className="trust">
-            <span><Icon name="check" size={16} />No sign-up</span>
-            <span><Icon name="check" size={16} />No scraping</span>
-            <span><Icon name="check" size={16} />Saved results load instantly</span>
+        <div className="wrap hero-grid">
+          <div className="hero-copy">
+            <span className="hero-kicker">YouTube research · Free to start</span>
+            <h1>Know what to make next, in any niche.</h1>
+            <p className="sub">Type a keyword and a country. See who ranks, which hashtags the winners use, when they posted, and whether a small channel has a real chance.</p>
+            <SearchForm />
+            <p className="try">
+              Try
+              <Link href="/explore?q=budget+tips&country=US&lang=en">budget tips</Link>
+              <Link href="/explore?q=passkeys+explained&country=US&lang=en">passkeys explained</Link>
+              <Link href="/explore?q=ramayan+story&country=IN&lang=en">ramayan story</Link>
+              <Link href="/explore?q=meal+prep&country=GB&lang=en">meal prep</Link>
+            </p>
           </div>
+          <aside className="datapanel" aria-label="Example result">
+            <div className="dp-head"><span>EXAMPLE RESULT</span><span>{SAMPLE.region} · checked 1 Dec 2026</span></div>
+            <p className="dp-q">{SAMPLE.q}</p>
+            <div className="dp-score"><b>{SAMPLE.score}</b><span>/ 100</span><i>Possible opening</i></div>
+            <dl className="dp-rows">
+              <div><dt>Small-channel wins</dt><dd>{SAMPLE.small_wins}</dd></div>
+              <div><dt>Typical views</dt><dd>{SAMPLE.median_views}</dd></div>
+              <div><dt>Typical length</dt><dd>{SAMPLE.typical_minutes} min</dd></div>
+              <div><dt>Shorts in results</dt><dd>{SAMPLE.shorts_share}%</dd></div>
+              <div><dt>Posted last 30 days</dt><dd>{SAMPLE.fresh_share}%</dd></div>
+            </dl>
+            <p className="dp-foot">A real result from our tool. The score is our own rule of thumb, not a YouTube number.</p>
+          </aside>
         </div>
       </section>
 
-      <div className="ticker" role="list" aria-label="What we stand on">
-        <span role="listitem">Official YouTube data</span><span role="listitem">30+ countries</span><span role="listitem">Dated snapshots</span><span role="listitem">No scraping</span><span role="listitem">Built for small channels</span>
+      <div className="facts" role="list" aria-label="What we stand on">
+        <div className="wrap">
+          <div role="listitem"><b>Official data</b><span>YouTube Data API, never scraped</span></div>
+          <div role="listitem"><b>30+ countries</b><span>Any keyword, any language</span></div>
+          <div role="listitem"><b>Dated snapshots</b><span>Every result shows when it was checked</span></div>
+          <div role="listitem"><b>Built for small channels</b><span>Scores favour openings you can win</span></div>
+        </div>
       </div>
 
       <section className="wrap" aria-labelledby="sample-title" style={{ paddingBottom: 96 }}>
