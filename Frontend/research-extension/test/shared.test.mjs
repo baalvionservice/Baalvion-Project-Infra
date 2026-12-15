@@ -108,3 +108,27 @@ test('a channel is set beside the winners with plain facts, and nothing is said 
   assert.equal(S.compareWithChannel(result({ ranking: [row('aaaaaaaaaaa', 5000, 40000)] }), { connected: true, title: 'M', subs: 1, typical_views: 1 }), null, 'one winner is too few to compare against');
   assert.equal(S.compareWithChannel(result(), { connected: true, title: 'M', subs: null, typical_views: null }), null);
 });
+
+test('winner views replace the all-results median, and need two winners', () => {
+  assert.equal(S.winnerViews(result()), 26000);
+  assert.equal(S.winnerViews(result({ ranking: [row('aaaaaaaaaaa', 5000, 40000)] })), null);
+});
+
+test('related phrases are plain text, trimmed and capped at six', () => {
+  const many = Array.from({ length: 9 }, (_, i) => ({ phrase: ` phrase ${i} `, videos: i + 1, small_wins: 0 }));
+  const out = S.relatedPhrases({ related: [{ phrase: '' }, null, ...many] });
+  assert.equal(out.length, 6);
+  assert.equal(out[0].phrase, 'phrase 0');
+  assert.deepEqual(S.relatedPhrases({}), []);
+});
+
+test('tracking compares the last saved score with the check just made', () => {
+  const d = { q: 'Meal Prep', region: 'US', language: 'en', score: 55 };
+  assert.equal(S.sameKeyword({ q: 'meal  prep', region: 'US', language: 'en' }, d), true);
+  assert.equal(S.sameKeyword({ q: 'meal prep', region: 'GB', language: 'en' }, d), false);
+  assert.match(S.trackingLine({ score: 51 }, d), /was 51 when last saved, now 55 \(\+4\)/);
+  assert.match(S.trackingLine({ score: 55 }, d), /the same as when last saved/);
+  assert.match(S.trackingLine({ score: 60 }, d), /\(-5\)/);
+  assert.match(S.trackingLine({ score: null }, d), /first score is recorded/);
+  assert.equal(S.trackingLine(null, d), null);
+});
