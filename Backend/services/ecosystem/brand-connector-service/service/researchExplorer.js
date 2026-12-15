@@ -112,6 +112,29 @@ const postingTimes = (rows, region) => {
  * Each grid is 7 days (Sunday first) by 24 hours of local time for known countries, otherwise UTC. A kind with fewer than 8 winners gets
  * no grid at all, and confidence only reaches "high" with 25 or more. It describes past uploads and does not predict anything.
  */
+/**
+ * Is there a window right now? Compares videos from the last 7 days with this keyword's usual video. A recent video counts as "pulling"
+ * when it is at least a day old, has 1,000+ views and gets at least 3 times the views per hour of the usual older video here (3 times,
+ * because any new video starts fast). Few new uploads this week plus pulling videos means room; many means a crowded week. It describes
+ * the results YouTube returned and promises nothing.
+ */
+const speedWindow = (rows, now = Date.now()) => {
+    const hours = (r) => Math.max(1, (now - Date.parse(r.published)) / 3_600_000);
+    const vph = (r) => r.views / hours(r);
+    const recent = rows.filter((r) => hours(r) <= 168);
+    const older = rows.filter((r) => hours(r) > 720);
+    if (rows.length < 15 || older.length < 8) return { state: 'not_enough', uploads_7d: recent.length, note: 'Too few videos in this snapshot to judge whether there is a window.' };
+    const usual = median(older.map(vph));
+    const pulling = recent.filter((r) => hours(r) >= 24 && r.views >= 1000 && usual > 0 && vph(r) >= 3 * usual)
+        .sort((a, b) => vph(b) - vph(a)).slice(0, 3)
+        .map((r) => ({ id: r.id, title: r.title, channel: r.channel, channel_id: r.channel_id, subs: r.subs, views: r.views, published: r.published, country: r.country ?? null, views_per_hour: Math.round(vph(r)) }));
+    const state = !pulling.length ? 'quiet' : recent.length <= 4 ? 'open' : 'crowded';
+    return {
+        state, uploads_7d: recent.length, uploads_8_to_30d: rows.filter((r) => hours(r) > 168 && hours(r) <= 720).length, pulling, usual_views_per_hour: Math.round(usual),
+        note: 'Read from the videos YouTube returned for this search. A new video that does well in its first days does not mean the next one will.',
+    };
+};
+
 const heatmapOf = (rows, region) => {
     const offset = REGION_OFFSET[region] ?? null;
     const one = (list) => {
@@ -362,6 +385,7 @@ const exploreKeyword = async (api, { q, region = 'US', language = 'en', days = 9
         verdict: verdictOf(rows, opportunityScore(rows)),
         breakdown: breakdown(rows, opportunityScore(rows)),
         expansion: expandKeywords(rows, q),
+        window: speedWindow(rows, now),
         modes: modesOf(rows),
         ranking: rows.slice(0, 15).map(({ tags, hashtags, ...rest }) => {
             const own = usual.get(rest.id);
@@ -437,4 +461,4 @@ const trending = async (api, { region = 'US', category = '', now = Date.now() })
     };
 };
 
-module.exports = { shortsReading, exploreShorts, heatmapOf, expandKeywords, intentOf, breakdown, modesOf, verdictOf, baselines, REGION_OFFSET, relatedPhrases, tagUse, postingTimes, opportunityScore, exploreKeyword, trending };
+module.exports = { speedWindow, shortsReading, exploreShorts, heatmapOf, expandKeywords, intentOf, breakdown, modesOf, verdictOf, baselines, REGION_OFFSET, relatedPhrases, tagUse, postingTimes, opportunityScore, exploreKeyword, trending };

@@ -245,7 +245,25 @@
     return lines;
   }
 
-  const api = { viewerZone, zoneOf, postedLine, bestTimeAdvice, patternLines, utcHourIn, stamp, nicheSections, winnerViews, relatedPhrases, sameKeyword, trackingLine, smallWinners, plainVerdict, compareWithChannel, cleanCode, accountLine, nearLimit, titleChecks, saveLink, COUNTRIES, normalise, languageFor, queryFromUrl, studioTitle, watchTitle, keywordFromTitle, short, hashtagLine, OPENING };
+  /** Phrases inside a keyword where small channels already win and few videos exist: the under-served corners. Best first, at most five. */
+  const gapPhrases = (d) => (((d && d.expansion && d.expansion.items) || []).filter((i) => i && i.opening === 'open' && i.videos >= 3 && typeof i.phrase === 'string')
+    .sort((a, b) => b.small_wins - a.small_wins || b.median_views - a.median_views).slice(0, 5)
+    .map((i) => ({ phrase: normalise(i.phrase), videos: i.videos, small_wins: i.small_wins, median_views: i.median_views })));
+
+  /** Is there a speed window? Plain words from the counts in d.window, nothing added. */
+  function windowView(d, tz, now) {
+    const w = d && d.window;
+    if (!w) return null;
+    if (w.state === 'not_enough') return { state: w.state, headline: 'Window: not enough to judge', lines: [w.note || ''], videos: [] };
+    const n = w.uploads_7d;
+    const newOnes = `${n} new ${n === 1 ? 'video' : 'videos'}`;
+    const videos = (w.pulling || []).filter((v) => /^[\w-]{11}$/.test(String(v.id))).slice(0, 2).map((v) => ({ id: v.id, title: String(v.title).slice(0, 90), line: `${String(v.channel).slice(0, 40)} · ${short(v.views)} views. ${postedLine(v, tz, now)}` }));
+    if (w.state === 'open') return { state: w.state, headline: 'Speed window: open', videos, lines: [`Newer videos here are pulling at least 3× the views per hour of this keyword's usual video, and only ${newOnes} went out in the last 7 days.`, `A video made in the next 2 to 3 days would be one of about ${n + 1} new ones this week.`] };
+    if (w.state === 'crowded') return { state: w.state, headline: 'Strong pull, crowded week', videos, lines: [`Newer videos are pulling well, but ${newOnes} went out in the last 7 days.`, 'A narrower phrase below is a better place to be early.'] };
+    return { state: w.state, headline: 'Speed window: quiet', videos: [], lines: [`No video from the last 7 days is pulling unusually well here (${newOnes} went out).`] };
+  }
+
+  const api = { gapPhrases, windowView, viewerZone, zoneOf, postedLine, bestTimeAdvice, patternLines, utcHourIn, stamp, nicheSections, winnerViews, relatedPhrases, sameKeyword, trackingLine, smallWinners, plainVerdict, compareWithChannel, cleanCode, accountLine, nearLimit, titleChecks, saveLink, COUNTRIES, normalise, languageFor, queryFromUrl, studioTitle, watchTitle, keywordFromTitle, short, hashtagLine, OPENING };
   root.BaalvionShared = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -16,6 +16,7 @@ const aiHelp = require('../controller/mediaResearchAiController');
 router.get('/me', ext.me);
 router.get('/channel', ext.channel);
 router.get('/ai/usage', aiHelp.usage);
+router.post('/ai/ideas', aiHelp.needCredits, aiHelp.ideas);
 router.post('/ai/title-check', aiHelp.needCredits, aiHelp.titleCheck);
 router.get('/saved', account.list);
 router.post('/saved', account.save);
