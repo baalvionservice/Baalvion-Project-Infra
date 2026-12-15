@@ -35,6 +35,7 @@ router.post('/extension/redeem', limited(8, 'Too many attempts, try again in a m
 router.post('/billing/webhook', limited(120, 'Too many requests'), planCtl.webhook);
 router.get('/kits/:handle', limited(60, 'Too many requests, try again in a minute'), require('../service/researchFeatures').requireOn('business'), require('../controller/mediaResearchBusinessController').publicKit);
 router.post('/kits/:handle/enquiries', limited(10, 'Too many attempts, try again in a minute'), require('../service/researchFeatures').requireOn('business'), require('../controller/mediaResearchBusinessController').sendEnquiry);
+router.post('/unsubscribe', limited(20, 'Too many attempts, try again in a minute'), require('../controller/mediaResearchEmailController').unsubscribe);
 router.post('/waitlist', limited(5, 'Too many attempts, try again in a minute'), ctrl.waitlist);
 
 module.exports = router;

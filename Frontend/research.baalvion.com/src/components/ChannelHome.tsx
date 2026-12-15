@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { WeeklySummary } from './WeeklySummary';
 import { authed } from '@/lib/auth';
 import { explore } from '@/lib/api';
 import { short } from '@/lib/format';
@@ -211,6 +212,8 @@ export function ChannelHome({ channel, revenueBusy, onRevenue, onRefresh }: { ch
         ))}
         {similar && <p className="note">Found by searching “{topic}”. This shows who YouTube returns for the topic, not a verdict on who is similar to you.</p>}
       </section>
+
+      <WeeklySummary />
 
       <section className="dcard" aria-label="What to do next">
         <header><h2>What to do next</h2></header>

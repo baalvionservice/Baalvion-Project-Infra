@@ -1038,3 +1038,4 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .ch-list li { display: flex; justify-content: space-between; gap: 14px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 10px; }
 .ch-list li:first-child { border-top: 0; padding-top: 0; }
 .ch-hero h2 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -0.03em; }
+.ch-mail { white-space: pre-wrap; background: var(--surface-2, rgba(127,127,127,.08)); border-radius: 8px; padding: 14px; font: inherit; font-size: 14px; line-height: 1.55; margin: 8px 0 14px; }

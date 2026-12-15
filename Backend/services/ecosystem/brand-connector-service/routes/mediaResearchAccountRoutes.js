@@ -23,6 +23,9 @@ const limit = rateLimit({
 // Every route needs a signed-in user, and works only on that user's own rows.
 router.use(limit, authMiddleware, require('../service/researchRegion').remember, planCtl.suspendedCheck, growthCtl.trial, require('../service/researchFeatures').guard);
 router.get('/plan', planCtl.plan);
+router.get('/email-prefs', require('../controller/mediaResearchEmailController').get);
+router.put('/email-prefs', require('../controller/mediaResearchEmailController').save);
+router.get('/weekly-preview', require('../controller/mediaResearchEmailController').preview);
 router.get('/profile', require('../controller/mediaResearchProfileController').get);
 router.put('/profile', require('../controller/mediaResearchProfileController').save);
 const shareCtl = require('../controller/mediaResearchShareController');
