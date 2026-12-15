@@ -72,9 +72,23 @@ async function niche({ region }) {
   }
 }
 
+// How one public channel posts, from its latest videos. Only the channel id is sent.
+async function pattern({ channel }) {
+  if (typeof channel !== 'string' || !/^UC[\w-]{22}$/.test(channel)) return { ok: false, message: 'That channel could not be read.' };
+  try {
+    const res = await fetch(`${BAALVION_CONFIG.apiBase}/api/research/channel-patterns?${new URLSearchParams({ channel })}`, { credentials: 'omit' });
+    const body = await res.json().catch(() => null);
+    if (!res.ok || !body || !body.success) return { ok: false, message: (body && body.error && body.error.message) || 'Could not read this channel just now.' };
+    return { ok: true, data: body.data };
+  } catch {
+    return { ok: false, message: 'Could not reach Baalvion Research. Check your connection and try again.' };
+  }
+}
+
 const handlers = {
   explore,
   niche,
+  pattern,
   // The summary shown when the panel opens. Without a token nothing is sent anywhere.
   async account() {
     if (!(await getToken())) return { ok: true, data: null };

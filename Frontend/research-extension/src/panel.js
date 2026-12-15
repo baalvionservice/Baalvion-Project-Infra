@@ -81,7 +81,7 @@
     const host = el('div', { id: 'baalvion-research-root' });
     const root = host.attachShadow({ mode: 'open' });
     root.append(el('style', { textContent: CSS }));
-    const state = { open: false, region: 'US', q: '', status: 'idle', data: null, message: '', acct: { status: 'idle', me: null, ideas: null, notice: '', entering: false, busy: false, error: '' }, mode: 'check', niche: { status: 'idle', region: '', data: null, message: '' }, tracked: [], channel: { status: 'idle', data: null }, ai: { status: 'idle', usage: null, result: null, message: '' }, saved: { status: 'idle', message: '' } };
+    const state = { open: false, region: 'US', q: '', status: 'idle', data: null, message: '', acct: { status: 'idle', me: null, ideas: null, notice: '', entering: false, busy: false, error: '' }, patterns: {}, mode: 'check', niche: { status: 'idle', region: '', data: null, message: '' }, tracked: [], channel: { status: 'idle', data: null }, ai: { status: 'idle', usage: null, result: null, message: '' }, saved: { status: 'idle', message: '' } };
 
     const stored = chrome.storage && chrome.storage.sync ? chrome.storage.sync.get('region') : Promise.resolve({});
     Promise.resolve(stored).then((v) => { if (v && S.COUNTRIES.some((c) => c[0] === v.region)) { state.region = v.region; render(); } }).catch(() => {});
@@ -262,7 +262,35 @@
       return el('div', {}, el('h4', { textContent: 'Small channels that won here' }),
         ...list.map((w) => el('div', { className: 'win' },
           el('a', { href: `https://www.youtube.com/watch?v=${w.id}`, target: '_blank', rel: 'noopener noreferrer', textContent: String(w.title).slice(0, 90) }),
-          el('div', { className: 'muted', textContent: `${String(w.channel).slice(0, 40)} · ${S.short(w.subs)} subscribers · ${S.short(w.views)} views` }))));
+          el('div', { className: 'muted', textContent: `${String(w.channel).slice(0, 40)} · ${S.short(w.subs)} subscribers · ${S.short(w.views)} views` }),
+          el('div', { className: 'muted', textContent: S.postedLine(w, S.viewerZone(), Date.now()) }),
+          patternBlock(w))));
+    }
+    /** How the winner's channel posts. Read from its latest public videos only when the person presses the button. */
+    function patternBlock(w) {
+      const id = String(w.channel_id || '');
+      if (!/^UC[\w-]{22}$/.test(id)) return null;
+      const st = state.patterns[id];
+      if (!st) {
+        const b = el('button', { className: 'btn small', type: 'button', textContent: "See this channel's pattern", style: 'justify-self:start;margin-top:4px' });
+        b.addEventListener('click', async () => {
+          state.patterns[id] = { status: 'loading' }; render();
+          const answer = await chrome.runtime.sendMessage({ type: 'pattern', channel: id }).catch(() => null);
+          state.patterns[id] = answer && answer.ok ? { status: 'done', data: answer.data } : { status: 'error', message: (answer && answer.message) || 'Something went wrong.' };
+          render();
+        });
+        return b;
+      }
+      if (st.status === 'loading') return el('div', { className: 'muted', textContent: 'Reading this channel…' });
+      if (st.status === 'error') return el('div', { className: 'err', role: 'alert', textContent: st.message });
+      const lines = S.patternLines(st.data, st.data.country || w.country, S.viewerZone(), Date.now());
+      return el('div', { className: 'verdict', style: 'margin-top:6px' }, ...lines.map((t) => el('p', { textContent: t })), el('div', { className: 'muted', textContent: st.data.note || '' }));
+    }
+    /** When winners posted, in the country's time and the reader's own. */
+    function timeBlock(d) {
+      const advice = S.bestTimeAdvice(d, state.region, S.viewerZone(), Date.now());
+      if (!advice) return el('div', { className: 'muted', textContent: (d.times && d.times.note) || '' });
+      return el('div', { className: 'verdict' }, el('b', { textContent: 'When to post' }), ...advice.lines.map((t) => el('p', { textContent: t })), el('p', { className: 'muted', textContent: advice.nudge }));
     }
     /** Phrases from the result to check next. Pressing one fills the box and checks it. */
     function relatedBlock(d) {
@@ -306,9 +334,7 @@
         relatedBlock(d),
         d.tags.length ? el('div', {}, el('h4', { textContent: 'Tags winners share' }), el('div', { className: 'chips' }, ...d.tags.slice(0, 10).map((t) => el('span', { className: 'chip', textContent: t.tag })))) : el('div', { className: 'muted', textContent: 'No tag repeats across these videos.' }),
         d.tags.length ? el('div', { className: 'row' }, copyButton('Copy tags', d.tags.slice(0, 10).map((t) => t.tag).join(', ')), copyButton('Copy hashtags', hashtags)) : null,
-        d.times && d.times.enough
-          ? el('div', {}, el('h4', { textContent: 'When winners posted' }), el('div', { textContent: `${d.times.days.map((x) => x.day).join(' · ')} — ${d.times.hours.map((h) => `${String(h.hour).padStart(2, '0')}:00`).join(' · ')}` }), el('div', { className: 'muted', textContent: d.times.note }))
-          : el('div', { className: 'muted', textContent: (d.times && d.times.note) || '' }),
+        timeBlock(d),
         el('div', { className: 'muted', textContent: d.note }),
         saveBlock(d),
         el('a', { className: 'link', href: link, target: '_blank', rel: 'noopener noreferrer', textContent: 'Open the full report ↗' }),

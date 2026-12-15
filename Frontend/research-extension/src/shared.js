@@ -160,7 +160,92 @@
     return { rising: risingItems, open, winners, judged };
   }
 
-  const api = { nicheSections, winnerViews, relatedPhrases, sameKeyword, trackingLine, smallWinners, plainVerdict, compareWithChannel, cleanCode, accountLine, nearLimit, titleChecks, saveLink, COUNTRIES, normalise, languageFor, queryFromUrl, studioTitle, watchTitle, keywordFromTitle, short, hashtagLine, OPENING };
+  // ---- when things were posted, in the reader's own time ----
+  // One main time zone per country (large countries have several, so the label says which). Used only to show a clock time.
+  const ZONES = {
+    IN: ['Asia/Kolkata', 'India'], US: ['America/New_York', 'the US (Eastern time)'], GB: ['Europe/London', 'the UK'], CA: ['America/Toronto', 'Canada (Eastern time)'],
+    AU: ['Australia/Sydney', 'Australia (Sydney time)'], DE: ['Europe/Berlin', 'Germany'], FR: ['Europe/Paris', 'France'], ES: ['Europe/Madrid', 'Spain'], IT: ['Europe/Rome', 'Italy'],
+    BR: ['America/Sao_Paulo', 'Brazil'], MX: ['America/Mexico_City', 'Mexico'], AR: ['America/Argentina/Buenos_Aires', 'Argentina'], ID: ['Asia/Jakarta', 'Indonesia'],
+    PH: ['Asia/Manila', 'the Philippines'], VN: ['Asia/Ho_Chi_Minh', 'Vietnam'], TH: ['Asia/Bangkok', 'Thailand'], MY: ['Asia/Kuala_Lumpur', 'Malaysia'], SG: ['Asia/Singapore', 'Singapore'],
+    PK: ['Asia/Karachi', 'Pakistan'], BD: ['Asia/Dhaka', 'Bangladesh'], NG: ['Africa/Lagos', 'Nigeria'], ZA: ['Africa/Johannesburg', 'South Africa'], EG: ['Africa/Cairo', 'Egypt'],
+    SA: ['Asia/Riyadh', 'Saudi Arabia'], AE: ['Asia/Dubai', 'the UAE'], TR: ['Europe/Istanbul', 'Turkey'], RU: ['Europe/Moscow', 'Russia (Moscow time)'], JP: ['Asia/Tokyo', 'Japan'],
+    KR: ['Asia/Seoul', 'South Korea'], NZ: ['Pacific/Auckland', 'New Zealand'],
+  };
+  const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const viewerZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } };
+
+  /** Minutes a zone is ahead of UTC at a moment (handles daylight saving). */
+  function zoneOffsetMinutes(tz, at) {
+    const p = {};
+    for (const x of new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(new Date(at))) p[x.type] = Number(x.value);
+    return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(at / 1000) * 1000) / 60000);
+  }
+  const clock = (h, m) => `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+  const partOfDay = (h) => (h >= 5 && h < 12 ? 'morning' : h >= 12 && h < 17 ? 'afternoon' : h >= 17 && h < 21 ? 'evening' : 'night');
+
+  /** A moment as "Tue 9:00 AM" in a zone, plus the part of the day. */
+  function stamp(at, tz) {
+    const off = zoneOffsetMinutes(tz, at);
+    const local = new Date(at + off * 60000);
+    const h = local.getUTCHours(); const m = local.getUTCMinutes();
+    return { text: `${DAY_NAMES[local.getUTCDay()]} ${clock(h, m)}`, part: partOfDay(h), day: local.getUTCDay() };
+  }
+  /** A clock hour in UTC, shown in a zone: { text, shift } where shift is -1, 0 or +1 days against UTC. */
+  function utcHourIn(hourUtc, tz, at) {
+    const total = hourUtc * 60 + zoneOffsetMinutes(tz, at);
+    const shift = Math.floor(total / 1440);
+    const mins = ((total % 1440) + 1440) % 1440;
+    return { text: clock(Math.floor(mins / 60), mins % 60), shift, hour: Math.floor(mins / 60) };
+  }
+  const zoneOf = (country) => (country && ZONES[country]) || null;
+
+  /** One plain line for a video: when it went out in its own country and in the reader's time. */
+  function postedLine(video, tz, now) {
+    const at = Date.parse(video && video.published);
+    if (!Number.isFinite(at)) return '';
+    const yours = stamp(at, tz);
+    const theirs = zoneOf(video.country);
+    if (!theirs) return `Posted ${yours.text} your time (${yours.part}).`;
+    const there = stamp(at, theirs[0]);
+    return there.text === yours.text ? `Posted ${yours.text} (${yours.part}) in ${theirs[1]} and for you.` : `Posted ${there.text} (${there.part}) in ${theirs[1]} = ${yours.text} your time.`;
+  }
+
+  const NUDGE = "Posting around then puts your video out when this country's viewers are most often online, as far as these winners show. It helps; it does not guarantee views.";
+  /** When the winners of a keyword posted (their country's time, approximate), and what that is on the reader's clock. Null without enough winners. */
+  function bestTimeAdvice(d, region, tz, now) {
+    const t = d && d.times;
+    const zone = zoneOf(region);
+    if (!t || !t.enough || !zone || typeof t.local_offset_hours !== 'number' || !t.hours || !t.hours.length) return null;
+    const lines = [];
+    const days = (t.days || []).map((x) => String(x.day).slice(0, 3)).join(' and ');
+    const slots = t.hours.slice(0, 2).map((h) => {
+      const utc = (h.hour - t.local_offset_hours + 24) % 24; // local hour back to UTC (fractional offsets give half hours)
+      const theirs = clock(h.hour, 0);
+      const mine = utcHourIn(utc + (((h.hour - t.local_offset_hours) % 1) + 1) % 1, tz, now);
+      return { theirs, mine: mine.text, shift: mine.shift };
+    });
+    lines.push(`Winners in ${zone[1]} most often posted${days ? ` on ${days}` : ''} around ${slots.map((s) => s.theirs).join(' or ')} their time.`);
+    lines.push(`On your clock that is ${slots.map((s) => s.mine).join(' or ')}.`);
+    return { lines, nudge: NUDGE };
+  }
+
+  /** A channel's posting pattern in plain sentences, with its usual hour shown in its own country's time and the reader's. */
+  function patternLines(p, country, tz, now) {
+    if (!p) return [];
+    if (!p.enough) return [p.note];
+    const lines = [];
+    lines.push(`Posts about ${p.per_week} ${p.per_week === 1 ? 'video' : 'videos'} a week (${p.sample} videos over ${p.span_days} days).`);
+    const hour = p.best_hours_utc && p.best_hours_utc.length ? p.best_hours_utc[0].hour : p.hours_utc[0].hour;
+    const theirs = zoneOf(country);
+    const mine = utcHourIn(hour, tz, now).text;
+    const days = (p.days_utc || []).map((x) => DAY_NAMES[x.day]).join(' and ');
+    lines.push(`Mostly on ${days}${theirs ? `, around ${utcHourIn(hour, theirs[0], now).text} in ${theirs[1]}` : ''} = ${mine} your time.`);
+    lines.push(`${100 - p.shorts_share}% long videos${p.long.median_minutes ? `, usually about ${p.long.median_minutes} min` : ''}; ${p.shorts_share}% Shorts.`);
+    for (const s of (p.shapes || []).slice(0, 2)) lines.push(`${s.label}: ${s.times}× the middle views of its other videos (${s.videos} videos).`);
+    return lines;
+  }
+
+  const api = { viewerZone, zoneOf, postedLine, bestTimeAdvice, patternLines, utcHourIn, stamp, nicheSections, winnerViews, relatedPhrases, sameKeyword, trackingLine, smallWinners, plainVerdict, compareWithChannel, cleanCode, accountLine, nearLimit, titleChecks, saveLink, COUNTRIES, normalise, languageFor, queryFromUrl, studioTitle, watchTitle, keywordFromTitle, short, hashtagLine, OPENING };
   root.BaalvionShared = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
