@@ -33,7 +33,21 @@ export const POLICIES: Record<string, { title: string; summary: string; contents
     ['Not allowed', ['Illegal products, adult content, hate, harassment, impersonation, false or unproven health or financial claims, unlicensed music or footage, and content aimed at children for restricted products.']],
     ['Takedown', ['Report a post through the contact page. We may remove it from a campaign and hold related rewards while we check.']],
   ] },
-  'disputes-and-refunds': { title: 'Disputes, cancellation and refunds', summary: 'How to challenge a decision and when a brand is refunded.', sections: [
+  terms: { title: 'Terms and conditions', summary: 'The general terms for using Control The Market. The terms for brands and creators add to these.', sections: [
+    ['Who we are', [`Control The Market is run by ${LEGAL_ENTITY_NAME} (CIN ${CIN}, GSTIN 21AANCB3490M1ZF), registered office ${REGISTERED}. Write to us at support@baalvion.com or through the contact page.`]],
+    ['What we do', ['We help brands promote videos through creators, and we let a brand send a fixed-fee offer to one creator. We report views we can verify. We do not guarantee views, sales or reach.']],
+    ['Accounts', ['You must be 18 or older. Give true information and keep your sign-in safe. You are responsible for what happens under your account. We may suspend an account for false information, bought or automated views, or breach of these terms.']],
+    ['Brands and creators', ['Brands also accept the brand terms. Creators also accept the creator terms, the reward policy and the content and disclosure policy. If they differ from these general terms, the more specific terms apply.']],
+    ['Prices and payment', ['Prices are shown in rupees on the pricing page or in the quote we send you. A campaign price is shown before you pay. Direct offers show the creator fee, our fee on top and the total before you send them. Payment is by card or bank transfer.']],
+    ['Refunds and cancellation', ['Read the refund and cancellation policy. Approved refunds reach the original payment account within 5 to 7 working days.']],
+    ['Your content', ['You keep the rights to what you supply. You allow us to edit it into versions and have creators post it for the campaign you asked for. You confirm you have the rights to it.']],
+    ['Privacy', ['How we use personal data is in the privacy policy.']],
+    ['Changes and law', ['We may change these terms and will show the new version here. The laws of India apply.']],
+  ] },
+  'disputes-and-refunds': { title: 'Refund and cancellation policy', summary: 'How to cancel, when a brand is refunded, how long a refund takes, and how to challenge a decision.', sections: [
+    ['How to ask', ['Write to support@baalvion.com or use the contact page. Give the campaign, plan or offer name.']],
+    ['How long a refund takes', ['Once a refund is approved it reaches the original payment account within 5 to 7 working days. Your bank may need extra days to show it. For card payments, the card network sets that last step.']],
+    ['Monthly plans', ['You can cancel a monthly plan in your portal at any time. It stops at the end of the month already paid. A month already paid is not refunded, and credits already added stay in your account.']],
     ['Creators', ['Raise a dispute from your content tab. Rewards on a disputed post are not paid until it is answered. We aim to answer within 7 days.']],
     ['Brands', ['Before a campaign goes live you may cancel and receive back money paid, less payment charges. After it goes live, money already earned by creators and work already done is not refunded; the unused creator pool is.']],
     ['Direct offers', ['If we cancel an offer after the brand has paid, the money is returned to the brand. A second member of our staff approves every refund.']],

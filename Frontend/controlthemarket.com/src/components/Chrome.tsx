@@ -35,7 +35,7 @@ const FOOTER: [string, [string, string][]][] = [
   ['For brands', [['/for-brands', 'Why campaigns'], ['/brand', 'Brand portal'], ['/policies/brand-terms', 'Brand terms']]],
   ['For creators', [['/for-creators', 'Get paid to post'], ['/creator', 'Creator portal'], ['/policies/creator-terms', 'Creator terms'], ['/policies/reward-policy', 'Reward policy']]],
   ['Company', [['/about', 'About'], ['/contact', 'Contact and support']]],
-  ['Legal', [['/policies/content-policy', 'Content and disclosure'], ['/policies/disputes-and-refunds', 'Disputes and refunds'], ['/policies/privacy', 'Privacy'], ['/policies/cookies', 'Cookies']]],
+  ['Legal', [['/policies/terms', 'Terms and conditions'], ['/policies/content-policy', 'Content and disclosure'], ['/policies/disputes-and-refunds', 'Refund and cancellation'], ['/policies/privacy', 'Privacy'], ['/policies/cookies', 'Cookies']]],
 ];
 
 export function Footer() {
@@ -51,8 +51,8 @@ export function Footer() {
       </div>
       <div className="wrap base">
         <p><Logo /><br />{SITE.tagline} {SITE.poweredBy}.</p>
-        <p>{LEGAL_ENTITY_NAME}, CIN {CIN}<br />{A.street}, {A.locality}, {A.region} {A.postalCode}, India<br />
-          <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+        <p>{LEGAL_ENTITY_NAME}, CIN {CIN}, GSTIN {SITE.gstin}<br />{A.street}, {A.locality}, {A.region} {A.postalCode}, India<br />
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>{SITE.phone && <> · <a href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a></>}</p>
       </div>
     </footer>
   );
