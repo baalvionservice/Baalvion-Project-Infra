@@ -16,6 +16,8 @@ const { handler, invalid, notFound, idOf } = require('../utils/handler');
 const plans = require('../service/researchPlans');
 const monthly = async (userId) => (await plans.planFor(userId)).aiCredits;
 // Pictures cost real money each, so they are for people who pay: not the Free plan, and not free days from a trial, referral or coupon.
+// AI help is part of the paid plans: a plan with no AI credits (Free, free days) is locked and told so, before anything else is checked.
+const locked = () => new AppError('PLAN_REQUIRED', 'AI tools are part of the Pro plans. Choose a plan to use them. Nothing was charged.', 403);
 const paying = async (userId) => { const p = await plans.planFor(userId); return p.id !== 'free' && !p.via; };
 const me = (req) => String(req.auth.userId);
 const parse = (schema, value) => { const p = schema.safeParse(value); if (!p.success) throw invalid(p); return p.data; };
@@ -45,8 +47,9 @@ const reserve = (userId, feature, allowance, { cost = 1, model = ai.config().mod
 const run = async (req, feature, { system, user, check, maxTokens }) => {
     verified(req);
     const userId = me(req);
-    if (!(await ai.enabled())) throw new AppError('UNAVAILABLE', 'The AI features are not switched on yet', 503);
     const allowance = await monthly(userId);
+    if (allowance <= 0) throw locked();
+    if (!(await ai.enabled())) throw new AppError('UNAVAILABLE', 'The AI features are not switched on yet', 503);
     const slot = await reserve(userId, feature, allowance);
     let answer;
     try { answer = await ai.complete({ system, user, maxTokens }); } catch (err) {
@@ -444,11 +447,16 @@ exports.audit = handler(async (req, res) => {
     return sendSuccess(req, res, { based_on: 'Rules applied to your channel\'s own YouTube Analytics numbers. Not AI.', channel: conn.title, enough: true, period_days: half, findings: f });
 });
 
+/** Route guard for the AI tools: a plan with no AI credits is told it is a Pro feature before any search or other work is done. */
+exports.needCredits = async (req, res, next) => {
+    try { if ((await monthly(me(req))) <= 0) return next(locked()); return next(); } catch (err) { return next(err); }
+};
+
 exports.usage = handler(async (req, res) => {
     const rows = await db.MediaResearchAiUsage.findAll({ where: { user_id: me(req) }, order: [['created_at', 'DESC']], limit: 20, raw: true });
     const used = await creditsUsed(me(req));
     return sendSuccess(req, res, {
-        enabled: await ai.enabled(), pictures: { enabled: images.enabled(), credits: images.config().credits, member: await paying(me(req)) }, monthly_credits: await monthly(me(req)), used, remaining: Math.max(0, (await monthly(me(req))) - used),
+        enabled: await ai.enabled(), pictures: { enabled: images.enabled(), credits: images.config().credits, member: await paying(me(req)) }, monthly_credits: await monthly(me(req)), locked: (await monthly(me(req))) <= 0, used, remaining: Math.max(0, (await monthly(me(req))) - used),
         recent: rows.map((r) => ({ feature: r.feature, credits: r.credits, ok: r.ok, at: r.created_at ?? r.createdAt })),
     });
 });

@@ -1,5 +1,6 @@
 'use client';
 
+import { ProLock } from './ProLock';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { authed } from '@/lib/auth';
@@ -8,7 +9,7 @@ import { useAuth } from './Auth';
 import { CopyButton } from './CopyButton';
 import { VerifyNotice } from './VerifyNotice';
 
-interface Usage { enabled: boolean; monthly_credits: number; used: number; remaining: number }
+interface Usage { enabled: boolean; locked?: boolean; monthly_credits: number; used: number; remaining: number }
 interface Channel { id: number; title: string }
 interface Titles { titles: string[]; description: string; tags: string[]; credits_charged: number; credits_remaining: number; based_on: string }
 interface Idea { title: string; concept: string; angle: string; audience: string; format: string; keywords: string[]; hashtags: string[]; why: string }
@@ -77,10 +78,11 @@ export function AiTools() {
       <h1 style={{ fontSize: 'clamp(30px, 4.5vw, 46px)', marginTop: 10, letterSpacing: '-0.04em' }}>Titles, coaching and your channel audit</h1>
       <p style={{ marginTop: 12, color: 'var(--muted)', maxWidth: 720 }}>
         The AI only uses real data shown to it (a real search result, or your own channel numbers) and is told never to invent figures or promise results. Treat its output as ideas.
-        {usage && usage.enabled ? ` You have used ${usage.used} of ${usage.monthly_credits} AI credits this month.` : ''}
+        {usage && usage.enabled && !usage.locked ? ` You have used ${usage.used} of ${usage.monthly_credits} AI credits this month.` : ''}
       </p>
       <VerifyNotice />
-      {off && <p className="alert warn" style={{ marginTop: 18 }}>The AI features are not switched on yet. The channel audit works without AI.</p>}
+      {usage?.locked && <ProLock what="AI help" />}
+      {off && !usage?.locked && <p className="alert warn" style={{ marginTop: 18 }}>The AI features are not switched on yet. The channel audit works without AI.</p>}
       {error && <p role="alert" className="alert bad" style={{ marginTop: 18 }}>{error}</p>}
 
       <section className="card" style={{ marginTop: 28 }}>
