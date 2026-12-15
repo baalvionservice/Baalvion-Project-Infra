@@ -4,6 +4,10 @@ export const SITE = {
   url: (process.env.SITE_URL || 'https://controlthemarket.com').replace(/\/$/, ''),
   poweredBy: 'Powered by Baalvion',
   email: 'support@baalvion.com',
+  // The company GST number, the same one printed on tax invoices.
+  gstin: '21AANCB3490M1ZF',
+  // Shown on the contact page and in the footer once set.
+  phone: '',
 };
 
 export const rupees = (paise: number) =>

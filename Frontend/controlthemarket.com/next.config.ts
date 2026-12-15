@@ -22,6 +22,15 @@ const config: NextConfig = {
   async rewrites() {
     return [{ source: '/api/:path*', destination: `${process.env.CTM_API_URL || 'http://127.0.0.1:3120'}/v1/:path*` }];
   },
+  // The names payment providers and people look for first.
+  async redirects() {
+    return [
+      { source: '/terms', destination: '/policies/terms', permanent: true },
+      { source: '/privacy', destination: '/policies/privacy', permanent: true },
+      { source: '/refund-policy', destination: '/policies/disputes-and-refunds', permanent: true },
+      { source: '/refunds', destination: '/policies/disputes-and-refunds', permanent: true },
+    ];
+  },
   async headers() {
     return [{
       source: '/:path*',

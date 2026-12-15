@@ -9,7 +9,7 @@ export default function Contact() {
   return (
     <Page trail={[['Contact', '/contact']]}>
       <h1>Contact and support</h1>
-      <p className="lead">Use the form, or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+      <p className="lead">Use the form, or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>{SITE.phone && <>, or call <a href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a></>}.</p>
       <ContactForm />
     </Page>
   );

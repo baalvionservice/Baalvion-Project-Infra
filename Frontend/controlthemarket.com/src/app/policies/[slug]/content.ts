@@ -33,7 +33,21 @@ export const POLICIES: Record<string, { title: string; summary: string; contents
     ['Not allowed', ['Illegal products, adult content, hate, harassment, impersonation, false or unproven health or financial claims, unlicensed music or footage, and content aimed at children for restricted products.']],
     ['Takedown', ['Report a post through the contact page. We may remove it from a campaign and hold related rewards while we check.']],
   ] },
-  'disputes-and-refunds': { title: 'Disputes, cancellation and refunds', summary: 'How to challenge a decision and when a brand is refunded.', sections: [
+  terms: { title: 'Terms and conditions', summary: 'The general terms for using Control The Market. The terms for brands and creators add to these.', sections: [
+    ['Who we are', [`Control The Market is run by ${LEGAL_ENTITY_NAME} (CIN ${CIN}, GSTIN 21AANCB3490M1ZF), registered office ${REGISTERED}. Write to us at support@baalvion.com or through the contact page.`]],
+    ['What we do', ['We help brands promote videos through creators, and we let a brand send a fixed-fee offer to one creator. We report views we can verify. We do not guarantee views, sales or reach.']],
+    ['Accounts', ['You must be 18 or older. Give true information and keep your sign-in safe. You are responsible for what happens under your account. We may suspend an account for false information, bought or automated views, or breach of these terms.']],
+    ['Brands and creators', ['Brands also accept the brand terms. Creators also accept the creator terms, the reward policy and the content and disclosure policy. If they differ from these general terms, the more specific terms apply.']],
+    ['Prices and payment', ['Prices are shown in rupees on the pricing page or in the quote we send you. A campaign price is shown before you pay. Direct offers show the creator fee, our fee on top and the total before you send them. Payment is by card or bank transfer.']],
+    ['Refunds and cancellation', ['Read the refund and cancellation policy. Approved refunds reach the original payment account within 5 to 7 working days.']],
+    ['Your content', ['You keep the rights to what you supply. You allow us to edit it into versions and have creators post it for the campaign you asked for. You confirm you have the rights to it.']],
+    ['Privacy', ['How we use personal data is in the privacy policy.']],
+    ['Changes and law', ['We may change these terms and will show the new version here. The laws of India apply.']],
+  ] },
+  'disputes-and-refunds': { title: 'Refund and cancellation policy', summary: 'How to cancel, when a brand is refunded, how long a refund takes, and how to challenge a decision.', sections: [
+    ['How to ask', ['Write to support@baalvion.com or use the contact page. Give the campaign, plan or offer name.']],
+    ['How long a refund takes', ['Once a refund is approved it reaches the original payment account within 5 to 7 working days. Your bank may need extra days to show it. For card payments, the card network sets that last step.']],
+    ['Monthly plans', ['You can cancel a monthly plan in your portal at any time. It stops at the end of the month already paid. A month already paid is not refunded, and credits already added stay in your account.']],
     ['Creators', ['Raise a dispute from your content tab. Rewards on a disputed post are not paid until it is answered. We aim to answer within 7 days.']],
     ['Brands', ['Before a campaign goes live you may cancel and receive back money paid, less payment charges. After it goes live, money already earned by creators and work already done is not refunded; the unused creator pool is.']],
     ['Direct offers', ['If we cancel an offer after the brand has paid, the money is returned to the brand. A second member of our staff approves every refund.']],
@@ -121,14 +135,32 @@ export const POLICIES: Record<string, { title: string; summary: string; contents
       'Posts already published stay on the platform until you remove them there.',
     ]],
     ['Your rights', [
-      'You may ask what data we hold about you, have it corrected or completed, have it erased, withdraw consent, and name someone to act for you if you die or cannot act.',
-      `Write to ${SITE.email}. If our answer does not solve the problem, you may complain to the Data Protection Board of India, or to the data protection authority where you live.`,
+      'Everyone can ask us for a copy of their data, to correct it, to delete it, and to object to or limit how we use it. You can also withdraw consent you gave us, such as connecting a social account.',
+      'EU and UK: you also have the right to receive your data in a common format, and to complain to your local data protection authority.',
+      'California and other US states: you can ask what we hold, ask us to delete it, and opt out of sale or sharing. We do not sell personal data and we do not share it for advertising. We will not treat you worse for using these rights.',
+      'India: you can ask for access, correction and deletion, and you can name someone to act for you if you die or cannot act. You may complain to the Data Protection Board of India after you have used our grievance contact below.',
+      `To use a right, write to ${SITE.email} from your account email with the subject "Privacy request". We confirm it is you and answer within 30 days. We tell you if we need longer or cannot do part of it, and why.`,
+    ]],
+    ['Why we may use your data', [
+      '- To run your account and campaigns, and to pay you or bill you: this is needed to carry out our contract with you.',
+      '- To keep the service safe, stop fraud, and check views and posts: our legitimate interest in running a safe service.',
+      '- To keep tax and payment records, and to answer legal requests: a legal duty.',
+      '- To connect your YouTube, Instagram, Facebook or TikTok account, and to send optional emails: your consent. You can withdraw it at any time.',
+    ]],
+    ['Transfers outside your country', ['We are based in India. Some companies that work for us process data in other countries. When data about people in the EU or UK is moved outside those regions, we rely on safeguards such as standard contract clauses, or on the other country’s legal adequacy decision. Ask us for details.']],
+    ['Grievance contact', [`Grievance Officer, ${LEGAL_ENTITY_NAME}, registered office as shown in the footer. Email ${SITE.email} with the subject "Privacy grievance". We acknowledge it in 2 working days and answer within 30 days.`]],
+    ['Companies that process your data', [
+      '- Razorpay: card payments and creator payouts.',
+      '- Google (YouTube): signing in, connecting YouTube, reading view counts.',
+      '- Meta (Instagram, Facebook) and TikTok: connecting accounts, reading view counts, posting videos you choose.',
+      '- Anthropic: writing opening lines and captions when a brand or staff member asks. No creator details or videos are sent.',
+      '- Hosting and email providers: running the site and sending our emails.',
     ]],
     ['Security', [
       'The site uses HTTPS. Payout details and access keys are encrypted. Staff accounts need a second sign-in step, and no one person can both prepare and approve a payout. No system is perfectly safe: if a breach affects you, we will tell you and the authority as the law requires.',
     ]],
     ['Children', ['This service is for people aged 18 or older. If you believe a child has given us data, write to us and we will delete it.']],
-    ['Changes', ['If we change this policy in an important way, we will tell account holders before the change applies.']],
+    ['Changes', ['If we change this policy in an important way, we will tell account holders before the change applies. Last updated: 15 December 2026.']],
   ] },
   cookies: { title: 'Cookie policy', summary: 'The two cookies this site uses, and nothing else.', sections: [
     ['Only what sign-in needs', [
