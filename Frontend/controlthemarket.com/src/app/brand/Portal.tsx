@@ -50,6 +50,38 @@ function JoinTeam() {
   );
 }
 
+/* ---------- Developers ---------- */
+
+function Developers() {
+  const q = useData('/brand/api-keys');
+  const [fresh, setFresh] = useState<{ name: string; key: string }>();
+  const [copied, setCopied] = useState(false);
+  return (
+    <>
+      <Card title="API keys" help="A key lets your own program upload videos, make versions and read results. Keep it secret: anyone with it can spend your credits. It cannot change your company, team or payments.">
+        {fresh && (
+          <div className="note warn" role="status">
+            <p><strong>Copy your key now.</strong> It is shown only this once. If you lose it, revoke it and make a new one.</p>
+            <div className="link-box">
+              <input readOnly value={fresh.key} aria-label="New API key" onFocus={(e) => e.currentTarget.select()} />
+              <button className="btn primary" onClick={() => navigator.clipboard.writeText(fresh.key).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); })}>{copied ? 'Copied' : 'Copy key'}</button>
+            </div>
+          </div>
+        )}
+        <Load q={q}>{(rows: any[]) => <Table rows={rows} empty="No keys yet." columns={[
+          ['Name', (k) => <strong>{k.name}</strong>], ['Starts with', (k) => <code>{k.prefix}…</code>], ['Made', (k) => day(k.created_at)],
+          ['Last used', (k) => (k.last_used_at ? day(k.last_used_at) : 'Never')],
+          ['', (k) => (k.revoked_at ? <Badge status="rejected" label="Revoked" /> : <Act label="Revoke" kind="danger" confirm={`Revoke "${k.name}"? Programs using it stop working at once.`} run={() => api(`/brand/api-keys/${k.id}`, undefined, 'DELETE')} then={q.reload} />)],
+        ]} />}</Load>
+      </Card>
+      <Card title="Make a key" help="Up to five at a time. Give each program its own key, so you can revoke one without stopping the others.">
+        <Form submit="Make key" onSubmit={async (v) => { setFresh(await api('/brand/api-keys', v)); setCopied(false); q.reload(); }} fields={[{ name: 'name', label: 'Name (for example "Production server")', required: true }]} />
+        <p className="quiet"><a href="/developers" target="_blank" rel="noreferrer">Read the API guide</a></p>
+      </Card>
+    </>
+  );
+}
+
 /* ---------- Sending a video ---------- */
 
 /** The two things a person must tell us about a video they send. */
@@ -552,6 +584,7 @@ export default function BrandPortal() {
     ['Account', [
       { id: 'credits', label: 'Credits', icon: 'plans' },
       ...(brand && owner ? [{ id: 'invoices', label: 'Invoices', icon: 'money' }] : []),
+      ...(brand && owner ? [{ id: 'developers', label: 'Developers', icon: 'link' }] : []),
       { id: 'company', label: 'Company', icon: 'company' },
       { id: 'team', label: 'Team', icon: 'people' },
     ]],
@@ -573,6 +606,7 @@ export default function BrandPortal() {
     offers: part ? ['Offer', 'One offer to a creator.', gate(<OffersScreen key={part} role="brand" part={part} />)] : ['Offers', 'Offers you sent to creators.', gate(<OffersScreen key="offers" role="brand" part="" />)],
     new: ['New campaign', 'For a detailed brief with dates and rules.', gate(<NewCampaign key="new" />)],
     credits: ['Credits', 'Credits pay for making video versions.', gate(<Credits key="credits" owner={owner} />)],
+    developers: ['Developers', 'API keys for your own programs.', gate(<Developers key="developers" />)],
     invoices: ['Invoices', 'Tax invoices for money we received.', gate(<Bills key="invoices" />)],
     company: ['Company', 'Who we invoice and contact.', <Company key="company" />],
     team: ['Team', 'People who can work on your campaigns.', gate(<Members key="team" owner={owner} />)],

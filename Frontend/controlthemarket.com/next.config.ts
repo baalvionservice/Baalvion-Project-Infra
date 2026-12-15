@@ -20,7 +20,11 @@ const config: NextConfig = {
   output: process.env.CTM_STANDALONE === 'true' ? 'standalone' : undefined,
   outputFileTracingRoot: path.join(__dirname, '../..'),
   async rewrites() {
-    return [{ source: '/api/:path*', destination: `${process.env.CTM_API_URL || 'http://127.0.0.1:3120'}/v1/:path*` }];
+    return [
+      // The public developer API lives at /api/v1/..., a shorter address than the portal's own.
+      { source: '/api/v1/:path*', destination: `${process.env.CTM_API_URL || 'http://127.0.0.1:3120'}/v1/api/:path*` },
+      { source: '/api/:path*', destination: `${process.env.CTM_API_URL || 'http://127.0.0.1:3120'}/v1/:path*` },
+    ];
   },
   // The names payment providers and people look for first.
   async redirects() {

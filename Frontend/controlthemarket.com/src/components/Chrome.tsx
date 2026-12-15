@@ -32,7 +32,7 @@ export function Header() {
 }
 
 const FOOTER: [string, [string, string][]][] = [
-  ['Product', [['/campaigns', 'Campaigns'], ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'], ['/faq', 'Questions']]],
+  ['Product', [['/campaigns', 'Campaigns'], ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'], ['/developers', 'Developer API'], ['/faq', 'Questions']]],
   ['For brands', [['/for-brands', 'Why campaigns'], ['/brand', 'Brand portal'], ['/enterprise', 'Enterprise'], ['/policies/brand-terms', 'Brand terms']]],
   ['For creators', [['/for-creators', 'Get paid to post'], ['/creator', 'Creator portal'], ['/policies/creator-terms', 'Creator terms'], ['/policies/reward-policy', 'Reward policy']]],
   ['Earn', [['/affiliates', 'Affiliate program'], ['/affiliate', 'Affiliate sign-in'], ['/policies/affiliate-terms', 'Affiliate terms']]],

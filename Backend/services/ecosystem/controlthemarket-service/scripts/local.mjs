@@ -103,6 +103,10 @@ if (psql("SELECT to_regclass('ctmarket.affiliates') IS NULL") === 't') {
   psql(fs.readFileSync(path.join(service, 'migrations/009_affiliates.sql'), 'utf8'));
 }
 
+if (psql("SELECT to_regclass('ctmarket.api_keys') IS NULL") === 't') {
+  psql(fs.readFileSync(path.join(service, 'migrations/010_api_keys.sql'), 'utf8'));
+}
+
 const db = { DB_HOST: '127.0.0.1', DB_PORT: String(PG_PORT), DB_NAME: DB, DB_USER: 'postgres', DB_PASSWORD: secrets.db };
 const base = { ...process.env, ...db, NODE_ENV: 'development' };
 const children = [];

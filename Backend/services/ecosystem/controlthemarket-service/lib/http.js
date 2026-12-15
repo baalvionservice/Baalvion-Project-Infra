@@ -13,8 +13,11 @@ const verify = createAuthMiddleware({
   staticPublicKey: config.jwt.publicKey,
 });
 
-const signedIn = (req, res, next) =>
-  verify(req, res, (err) => (err ? next(new HttpError(401, 'UNAUTHORIZED', 'Please sign in again')) : next()));
+// A request that came in with an API key was already checked by routes/developer.js, which alone sets viaApiKey.
+const signedIn = (req, res, next) => {
+  if (req.viaApiKey === true) return next();
+  return verify(req, res, (err) => (err ? next(new HttpError(401, 'UNAUTHORIZED', 'Please sign in again')) : next()));
+};
 
 // The login token carries neither the email address nor whether a second factor is set up, so ask
 // the login service. Null when it cannot say, so every check that uses this fails closed.
