@@ -78,6 +78,7 @@ services:
       RESEARCH_IMAGE_COST_USD: ${RESEARCH_IMAGE_COST_USD:-}
       RESEARCH_AUTO: ${RESEARCH_AUTO:-false}
       RESEARCH_TITLE_WATCH: ${RESEARCH_TITLE_WATCH:-false}
+      RESEARCH_WEEKLY_EMAIL: ${RESEARCH_WEEKLY_EMAIL:-off}
       # New research accounts wait for staff approval (the switch in the admin panel overrides this).
       RESEARCH_SITE_URL: ${RESEARCH_SITE_URL:-https://research.baalvion.com}
       RESEARCH_TOKEN_KEY: ${RESEARCH_TOKEN_KEY:-}

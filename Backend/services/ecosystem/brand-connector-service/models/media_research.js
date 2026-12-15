@@ -96,6 +96,11 @@ module.exports = (sequelize) => ({
     MediaResearchUserRegion: sequelize.define('media_research_user_regions', {
         user_id: { type: T.STRING(64), primaryKey: true }, country: need(T.STRING(2)), first_seen_at: need(T.DATE), last_seen_at: need(T.DATE),
     }, { schema: 'brand', tableName: 'media_research_user_regions', timestamps: false }),
+    // Weekly summary email choice. weekly_summary stays false until the person switches it on.
+    MediaResearchEmailPref: sequelize.define('media_research_email_prefs', {
+        user_id: { type: T.STRING(64), primaryKey: true }, email: may(T.STRING(254)), weekly_summary: { type: T.BOOLEAN, allowNull: false, defaultValue: false },
+        consented_at: may(T.DATE), unsubscribe_token: { type: T.STRING(64), allowNull: false, unique: true }, last_sent_at: may(T.DATE),
+    }, options('media_research_email_prefs')),
     MediaResearchExtensionCode: sequelize.define('media_research_extension_codes', {
         code_hash: { type: T.STRING(64), primaryKey: true }, user_id: need(T.STRING(64)), email_verified: { type: T.BOOLEAN, allowNull: false, defaultValue: false },
         expires_at: need(T.DATE), used_at: may(T.DATE),
