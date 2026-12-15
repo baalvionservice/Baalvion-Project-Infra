@@ -38,7 +38,7 @@ Unit tests: `node --test test/`.
 - Single purpose: show whether a YouTube keyword is open to a small channel, with tags, hashtags and posting times from public search results.
 - Permission justification: `storage` remembers the chosen country; host access to research.baalvion.com sends only the keyword the person presses Check on.
 - Data: no personal data collected by the extension; no remote code; see https://research.baalvion.com/privacy.
-- Reviewers' note: the extension runs on youtube.com and studio.youtube.com to show a button; it does not read video or account data.
+- Reviewers' note: the extension runs on youtube.com and studio.youtube.com to show a button and a panel. It reads only the search text or the title of the video you are viewing to fill in the keyword, and sends a title only when you press a title or AI button. Full current listing text: `store/LISTING.md`.
 
 ## Version 0.3: connect to your account (optional)
 
