@@ -4,6 +4,7 @@ import { api, upload, useData } from '@/lib/client';
 import { count, day, PLATFORM_NAMES, price as money, rupees, SITE } from '@/lib/site';
 import { Act, Form, Invoices, Load, Notifications, Table, VersionMaker, versionLook, VideoFile, type Field } from '@/components/ui';
 import { Badge, Card, go, many, NavItem, PlatformBars, Segments, Shell, Stats, Step, Todo, Todos, two, useLive, useRoute } from '@/components/kit';
+import { FindCreators, OffersScreen } from '@/components/offers';
 
 const INVITE = 'ctm_invite';
 const changed = () => window.dispatchEvent(new Event('ctm:changed'));
@@ -359,12 +360,18 @@ function Home({ campaigns, brand, owner }: { campaigns: any[]; brand: any; owner
   const reach = useData('/brand/reach');
   const credits = useData('/brand/credits');
   const tax = useData('/public/plans').data?.tax_included;
+  const offerList = useData<any[]>('/brand/offers');
   const running = campaigns.filter((c) => ['active', 'paused', 'capped'].includes(c.status)).length;
   const todo: Todo[] = [];
   for (const c of campaigns) {
     if (c.status === 'draft') todo.push({ key: `d${c.id}`, to: `campaigns/${c.id}`, label: `Send “${c.title}” to us`, help: 'It is still a draft.' });
     if (owner && c.status === 'priced' && !c.brand_approved_at) todo.push({ key: `p${c.id}`, to: `campaigns/${c.id}`, label: `Approve the price for “${c.title}”`, help: `${rupees(priceOf(c))}${tax ? ', tax included' : ''}.` });
     if (owner && owes(c)) todo.push({ key: `m${c.id}`, to: `campaigns/${c.id}`, label: `Pay for “${c.title}”`, help: `${rupees(priceOf(c) - c.funded_paise)} still to be paid.` });
+  }
+  for (const o of offerList.data ?? []) {
+    if (owner && o.status === 'countered' && !o.expired) todo.push({ key: `oc${o.id}`, to: `offers/${o.id}`, label: `@${o.handle} asked for a new fee`, help: o.title });
+    if (owner && o.status === 'accepted') todo.push({ key: `op${o.id}`, to: `offers/${o.id}`, label: `Pay for the offer “${o.title}”`, help: `${rupees(o.total_paise)} to Control The Market.` });
+    if (o.status === 'delivered') todo.push({ key: `od${o.id}`, to: `offers/${o.id}`, label: `Check the post for “${o.title}”`, help: 'Approve it or ask for a change.' });
   }
   return (
     <>
@@ -528,6 +535,8 @@ export default function BrandPortal() {
   const owner = brand?.my_role !== 'member';
   const list = useLive<any[]>(brand ? '/brand/campaigns' : null);
   const campaigns = list.data ?? [];
+  const offerRows = useLive<any[]>(brand ? '/brand/offers' : null);
+  const offersWaiting = offerRows.data?.filter((o) => !o.expired && (o.status === 'countered' || o.status === 'accepted' || o.status === 'delivered')).length ?? 0;
 
   const groups: [string, NavItem[]][] = [
     ['', [{ id: 'home', label: 'Home', icon: 'home' }]],
@@ -535,6 +544,10 @@ export default function BrandPortal() {
       { id: 'promote', label: 'Promote a video', icon: 'upload' },
       { id: 'campaigns', label: 'Campaigns', icon: 'campaigns', waiting: campaigns.filter(FILTERS[1][2]).length },
       { id: 'new', label: 'New campaign', icon: 'add' },
+    ]],
+    ['Direct offers', [
+      { id: 'creators', label: 'Find creators', icon: 'people' },
+      { id: 'offers', label: 'Offers', icon: 'enquiries', waiting: offersWaiting },
     ]],
     ['Account', [
       { id: 'credits', label: 'Credits', icon: 'plans' },
@@ -556,6 +569,8 @@ export default function BrandPortal() {
     home: ['Home', 'Your results and what needs you.', home],
     promote: ['Promote a video', 'One form: your video, where it goes and your budget.', <Promote key="promote" />],
     campaigns: part ? ['Campaign', 'Price, videos and results.', gate(<Campaign key={part} id={Number(part)} owner={owner} />)] : ['Campaigns', 'Everything you have sent us.', gate(<Campaigns key="all" />)],
+    creators: ['Find creators', 'Creators who want direct offers from brands.', gate(<FindCreators key="creators" owner={owner} />)],
+    offers: part ? ['Offer', 'One offer to a creator.', gate(<OffersScreen key={part} role="brand" part={part} />)] : ['Offers', 'Offers you sent to creators.', gate(<OffersScreen key="offers" role="brand" part="" />)],
     new: ['New campaign', 'For a detailed brief with dates and rules.', gate(<NewCampaign key="new" />)],
     credits: ['Credits', 'Credits pay for making video versions.', gate(<Credits key="credits" owner={owner} />)],
     invoices: ['Invoices', 'Tax invoices for money we received.', gate(<Bills key="invoices" />)],

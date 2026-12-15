@@ -118,6 +118,7 @@ async function movePayout(actor, payoutId, { action, reference, note }) {
       if (payout.status !== 'approved') fail(409, 'STATE', `Payout is ${payout.status}`);
       if (!reference) fail(400, 'INVALID', 'Enter the bank or UPI transaction reference');
       await db.q("UPDATE ctmarket.payouts SET status='paid', reference=$2, paid_at=now() WHERE id=$1", [payoutId, reference]);
+      await require('./offers').payoutPaid(db, payout); // an offer closes when its creator is paid
       await notify(db, payout.creator_id, 'Payout sent', `${rupees(payout.amount_paise - payout.tds_paise)}, reference ${reference}${payout.tds_paise ? `, after ${rupees(payout.tds_paise)} tax deducted` : ''}`);
     } else {
       if (!['prepared', 'approved'].includes(payout.status)) fail(409, 'STATE', `Payout is ${payout.status}`);
@@ -130,4 +131,4 @@ async function movePayout(actor, payoutId, { action, reference, note }) {
   });
 }
 
-module.exports = { reviewSnapshot, preparePayout, movePayout, PAYABLE, GRACE_HOURS };
+module.exports = { reviewSnapshot, preparePayout, movePayout, taxFor, PAYABLE, GRACE_HOURS };

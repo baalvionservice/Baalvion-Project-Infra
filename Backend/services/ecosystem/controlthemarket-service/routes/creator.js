@@ -14,7 +14,7 @@ const r = router();
 r.use(signedIn);
 
 const profile = (userId) => one(
-  `SELECT user_id, display_name, handle, email, phone, country, language, categories, status, kyc_status, payout_hint, terms_version
+  `SELECT user_id, display_name, handle, email, phone, country, language, categories, status, kyc_status, payout_hint, terms_version, open_to_offers, offer_bio
    FROM ctmarket.creators WHERE user_id=$1`, [userId]);
 const me = async (req) => (await profile(req.auth.userId)) || fail(409, 'NO_PROFILE', 'Create your creator profile first');
 const activeMe = async (req) => {

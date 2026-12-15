@@ -1,0 +1,12 @@
+BEGIN;
+DELETE FROM ctmarket.orders WHERE offer_id IS NOT NULL;
+ALTER TABLE ctmarket.orders DROP CONSTRAINT IF EXISTS orders_one_thing;
+ALTER TABLE ctmarket.orders DROP COLUMN IF EXISTS offer_id;
+ALTER TABLE ctmarket.orders ADD CONSTRAINT orders_one_thing CHECK ((plan_id IS NULL) <> (campaign_id IS NULL));
+DROP INDEX IF EXISTS ctmarket.payouts_one_per_offer;
+ALTER TABLE ctmarket.payouts DROP COLUMN IF EXISTS offer_id;
+DROP TABLE IF EXISTS ctmarket.offer_payments;
+DROP TABLE IF EXISTS ctmarket.offer_events;
+DROP TABLE IF EXISTS ctmarket.offers;
+ALTER TABLE ctmarket.creators DROP COLUMN IF EXISTS open_to_offers, DROP COLUMN IF EXISTS offer_bio;
+COMMIT;

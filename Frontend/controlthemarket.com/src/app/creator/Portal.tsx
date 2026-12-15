@@ -5,6 +5,7 @@ import { count, day, PLATFORM_NAMES, rupees } from '@/lib/site';
 import { Act, Form, Load, Table, VideoFile } from '@/components/ui';
 import { Badge, Card, go, NavItem, Shell, Stats, two, useLive, useRoute } from '@/components/kit';
 import { HelpScreen, Home, Welcome } from './Home';
+import { OffersScreen, OpenToOffers } from '@/components/offers';
 
 const platforms = Object.entries(PLATFORM_NAMES);
 const changed = () => window.dispatchEvent(new Event('ctm:changed'));
@@ -301,7 +302,7 @@ const NeedsProfile = () => (
 );
 
 export default function CreatorPortal() {
-  const [page] = useRoute();
+  const [page, part] = useRoute();
   // Platforms send people back with ?connect=; show them their accounts.
   useEffect(() => { if (new URLSearchParams(window.location.search).has('connect') && !window.location.hash) go('accounts'); }, []);
   const me = useLive('/creator/me');
@@ -309,6 +310,8 @@ export default function CreatorPortal() {
   const campaigns = useLive<any[]>(profile ? '/creator/campaigns' : null);
   const queue = useLive(profile ? '/creator/queue' : null);
   const waiting = queue.data?.videos.length ?? 0;
+  const offerList = useLive<any[]>(profile ? '/creator/offers' : null);
+  const offersWaiting = offerList.data?.filter((o) => !o.expired && (o.status === 'sent' || o.status === 'paid' || o.status === 'changes')).length ?? 0;
 
   const groups: [string, NavItem[]][] = [
     ['', [{ id: 'home', label: 'Home', icon: 'home' }]],
@@ -316,6 +319,7 @@ export default function CreatorPortal() {
       { id: 'campaigns', label: 'Campaigns', icon: 'campaigns', waiting: campaigns.data?.filter((c) => !c.my_status).length },
       { id: 'videos', label: 'My videos', icon: 'video', waiting },
       { id: 'posts', label: 'My posts', icon: 'posts' },
+      { id: 'offers', label: 'Offers', icon: 'enquiries', waiting: offersWaiting },
     ]],
     ['Money', [{ id: 'earnings', label: 'Earnings', icon: 'money' }, { id: 'payout', label: 'Payout details', icon: 'security' }]],
     ['Account', [{ id: 'accounts', label: 'Social accounts', icon: 'link' }, { id: 'profile', label: 'Profile', icon: 'user' }, { id: 'help', label: 'Help', icon: 'help' }]],
@@ -333,6 +337,7 @@ export default function CreatorPortal() {
     campaigns: ['Campaigns', 'Campaigns you can join and the ones you are in.', gate(<Campaigns key="campaigns" />)],
     videos: ['My videos', 'Ready versions for you to post.', gate(<Videos key="videos" />)],
     posts: ['My posts', 'Your published videos, their views and rewards.', gate(<Posts key="posts" />)],
+    offers: part ? ['Offer', 'One offer from a brand.', gate(<OffersScreen key={part} role="creator" part={part} />)] : ['Offers', 'Brands that want to work with you directly.', gate(<OffersScreen key="all" role="creator" part="" intro={profile ? <OpenToOffers profile={profile} /> : null} />)],
     earnings: ['Earnings', 'What is approved, payable and paid.', gate(<Earnings key="earnings" />)],
     payout: ['Payout details', 'Where we send your money.', gate(<Payout key="payout" kyc={profile?.kyc_status} hint={profile?.payout_hint} />)],
     accounts: ['Social accounts', 'The accounts you post from.', gate(<Accounts key="accounts" />)],

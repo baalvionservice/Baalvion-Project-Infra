@@ -6,6 +6,7 @@ import { BrandDecision, CompanyPage, CreatorPage, Enquiries, Staff } from './Peo
 import { count, day, PLATFORM_NAMES, price, rupees } from '@/lib/site';
 import { Act, Form, Invoices, Load, Notifications, Table, VersionMaker, versionLook, VideoFile } from '@/components/ui';
 import { Badge, Card, go, many, NavItem, PlatformBars, Segments, Shell, Stats, Step, Todos, two, useLive, useRoute } from '@/components/kit';
+import { OffersScreen } from '@/components/offers';
 
 type Reload = () => void;
 
@@ -61,6 +62,8 @@ const TODO: [string, string, string, string][] = [
   ['unusual_views', 'review/unusual', 'Unusual views to check', 'Their reward is held until you decide.'],
   ['applications', 'review/applications', 'Creators asking to join', 'Accept or decline them.'],
   ['open_disputes', 'review/disputes', 'Open disputes', 'A creator is waiting for your answer.'],
+  ['offers_to_pay', 'offers', 'Direct offers waiting for money', 'A brand agreed to pay. Record the payment when it arrives.'],
+  ['offers_to_payout', 'offers', 'Direct offers ready for payout', 'The brand approved the post. Prepare the creator payout.'],
   ['kyc_to_check', 'people/creators', 'Payout details to check', 'A creator cannot be paid until this is done.'],
   ['accounts_to_check', 'people/accounts', 'Social accounts to check', 'Look for the code in the profile bio.'],
   ['brands_to_check', 'people/companies', 'Companies to verify', 'A campaign cannot start before this.'],
@@ -578,6 +581,7 @@ export default function AdminPortal() {
       { id: 'campaigns', label: 'Campaigns', icon: 'campaigns', waiting: sum('campaigns_to_price') },
       { id: 'review', label: 'Review queue', icon: 'review', waiting: sum('posts_to_review', 'views_to_verify', 'unusual_views', 'applications', 'open_disputes') },
       { id: 'people', label: 'People', icon: 'people', waiting: sum('kyc_to_check', 'accounts_to_check', 'brands_to_check') },
+      { id: 'offers', label: 'Direct offers', icon: 'posts', waiting: sum('offers_to_pay', 'offers_to_payout') },
       { id: 'enquiries', label: 'Enquiries', icon: 'enquiries', waiting: sum('new_enquiries') },
     ]],
     ['Money', [{ id: 'money', label: 'Payments', icon: 'money' }, { id: 'plans', label: 'Plans and credits', icon: 'plans' }]],
@@ -588,6 +592,7 @@ export default function AdminPortal() {
     campaigns: part ? ['Campaign', 'One campaign, step by step.', <Campaign key={part} id={Number(part)} />] : ['Campaigns', 'Every video and campaign sent to you.', <Campaigns key="all" />],
     review: ['Review queue', 'Everything waiting for a yes or no.', <Sections key="review" page="review" part={part} sections={REVIEW} work={work} />],
     people: ['People', 'Creators, their accounts, and companies.', <Sections key="people" page="people" part={part} sections={PEOPLE} work={work} />],
+    offers: part ? ['Direct offer', 'One offer between a brand and a creator.', <OffersScreen key={part} role="admin" part={part} />] : ['Direct offers', 'Brand to creator offers: record payments, then pay the creator.', <OffersScreen key="offers" role="admin" part="" />],
     enquiries: ['Enquiries', 'Messages from the contact form.', <Enquiries key="enquiries" role={who.data?.role} />],
     creator: ['Creator', 'Everything about one creator.', <CreatorPage key={part} userId={part} role={who.data?.role} />],
     company: ['Company', 'Everything about one company.', <CompanyPage key={part} id={Number(part)} />],

@@ -91,6 +91,9 @@ if (psql("SELECT 1 FROM information_schema.columns WHERE table_schema='ctmarket'
 if (psql("SELECT to_regclass('ctmarket.staff_invites') IS NULL") === 't') {
   psql(fs.readFileSync(path.join(service, 'migrations/006_staff_invites.sql'), 'utf8'));
 }
+if (psql("SELECT to_regclass('ctmarket.offers') IS NULL") === 't') {
+  psql(fs.readFileSync(path.join(service, 'migrations/007_offers.sql'), 'utf8'));
+}
 
 const db = { DB_HOST: '127.0.0.1', DB_PORT: String(PG_PORT), DB_NAME: DB, DB_USER: 'postgres', DB_PASSWORD: secrets.db };
 const base = { ...process.env, ...db, NODE_ENV: 'development' };

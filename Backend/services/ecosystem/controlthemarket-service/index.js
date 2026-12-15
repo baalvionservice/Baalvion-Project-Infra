@@ -38,6 +38,10 @@ app.get('/v1/account', signedIn, async (req, res) => {
 app.use('/v1', studio.router);
 app.use('/v1/public', require('./routes/public'));
 app.use('/v1/notifications', notifications);
+const offers = require('./routes/offers');
+app.use('/v1/creator/offers', offers.creator);
+app.use('/v1/brand/offers', offers.brand);
+app.use('/v1/brand/creators', offers.directory);
 app.use('/v1/creator', require('./routes/creator'));
 app.use('/v1/brand', require('./routes/brand'));
 app.use('/v1/admin', require('./routes/admin'));

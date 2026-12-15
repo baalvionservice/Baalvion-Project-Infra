@@ -17,6 +17,7 @@ const paise = z.number().int().min(0).max(100_000_000_000);
 
 r.get('/me', (req, res) => res.json({ role: req.staffRole, user_id: req.auth.userId }));
 r.use(require('./people'));
+r.use('/offers', require('./offers').admin);
 
 r.get('/overview', async (req, res) => {
   const money = await one(`
@@ -47,7 +48,9 @@ r.get('/overview', async (req, res) => {
            (SELECT count(*)::int FROM ctmarket.enquiries WHERE status='new') AS new_enquiries,
            (SELECT count(*)::int FROM ctmarket.campaigns WHERE status='active') AS active_campaigns,
            (SELECT count(*)::int FROM ctmarket.creators WHERE status='active') AS creators,
-           (SELECT count(*)::int FROM ctmarket.brands WHERE status='verified') AS brands`);
+           (SELECT count(*)::int FROM ctmarket.brands WHERE status='verified') AS brands,
+           (SELECT count(*)::int FROM ctmarket.offers WHERE status='accepted') AS offers_to_pay,
+           (SELECT count(*)::int FROM ctmarket.offers o WHERE status='approved' AND NOT EXISTS (SELECT 1 FROM ctmarket.payouts y WHERE y.offer_id=o.id AND y.status<>'failed')) AS offers_to_payout`);
   const seesMoney = ['admin', 'finance'].includes(req.staffRole);
   res.json({ money: seesMoney ? { ...money, contribution_paise: money.earned_fees_paise - money.recorded_costs_paise } : null, work });
 });
