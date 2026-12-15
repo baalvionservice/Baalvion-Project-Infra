@@ -92,11 +92,10 @@ const TOOLS = [
     run: async (a) => {
       const to = inFolder(a.save_to, { mustExist: false });
       if (!/\.mp4$/i.test(to)) throw new Error('Save to a file name ending in .mp4.');
-      if (fs.existsSync(to)) throw new Error('That file already exists. Choose a new name.');
       const res = await call('GET', `/versions/${a.version_id}/file`);
       if (!res.ok) throw new Error(`Could not download (${res.status}). The version may not be ready yet.`);
       const bytes = Buffer.from(await res.arrayBuffer());
-      fs.writeFileSync(to, bytes, { flag: 'wx' });
+      try { fs.writeFileSync(to, bytes, { flag: 'wx' }); } catch (err) { throw new Error(err.code === 'EEXIST' ? 'That file already exists. Choose a new name.' : err.message); } // 'wx' refuses to replace a file, with no check-then-write gap
       return { saved: to, bytes: bytes.length };
     } },
 ];
