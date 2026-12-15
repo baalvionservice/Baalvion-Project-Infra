@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { ChevronDown, Handshake, LifeBuoy, LayoutDashboard, LogOut, Settings, ShieldCheck, ShoppingBag, UserRound, Wallet, Store } from "lucide-react"
 import { useAuth } from "@/context/auth-context"
+import { isAdminIdentity } from "@/lib/auth/gateway-session"
 import { getMyProfile, photoUrl, type MyProfile } from "@/lib/api/profile"
 import { useSetup } from "@/lib/setup"
 
@@ -29,7 +30,9 @@ export function UserMenu() {
   const [open, setOpen] = useState(false)
   const [profile, setProfile] = useState<MyProfile | null>(null)
   const ref = useRef<HTMLDivElement>(null)
-  const { setup } = useSetup()
+  const { setup: memberSetup } = useSetup()
+  // Staff accounts have no member set-up to finish.
+  const setup = isAdminIdentity(user) ? null : memberSetup
 
   useEffect(() => { loadProfile().then(setProfile) }, [])
   useEffect(() => {
