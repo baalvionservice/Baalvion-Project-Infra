@@ -41,6 +41,9 @@ body:has(.hr-shell) .hr-pop { background: hsl(var(--a-card)); color: hsl(var(--a
 .hr-sidebar { background: hsl(var(--a-side)); color: hsl(210 40% 98%); border-right: 1px solid hsl(var(--a-side-accent)); }
 .hr-brand { border-bottom: 1px solid hsl(var(--a-side-accent)); }
 .hr-group { color: hsl(210 40% 98% / 0.45); }
+button.hr-group { background: transparent; border: 0; cursor: pointer; }
+button.hr-group:hover:not(:disabled) { color: hsl(210 40% 98% / 0.8); background: hsl(210 40% 98% / 0.06); }
+button.hr-group:disabled { cursor: default; }
 .hr-link { color: hsl(210 40% 98% / 0.72); }
 .hr-link:hover { background: hsl(var(--a-side-accent)); color: hsl(210 40% 98%); }
 .hr-link[aria-current="page"] { background: hsl(var(--a-primary)); color: #fff; }

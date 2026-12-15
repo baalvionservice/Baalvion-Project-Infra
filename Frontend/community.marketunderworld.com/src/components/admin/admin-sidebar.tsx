@@ -2,8 +2,8 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useMemo } from "react"
-import { Shield } from "lucide-react"
+import { useEffect, useMemo, useState } from "react"
+import { ChevronDown, Shield } from "lucide-react"
 import { useAdminAccess, requirementFor } from "@/components/admin/admin-access"
 import { ADMIN_NAV, navEntry } from "@/components/admin/admin-nav"
 import { cn } from "@/lib/utils"
@@ -12,7 +12,18 @@ import { cn } from "@/lib/utils"
 export const AdminSidebar = ({ collapsed = false }: { collapsed?: boolean }) => {
   const pathname = usePathname()
   const { can } = useAdminAccess()
-  const active = navEntry(pathname)?.path
+  const entry = navEntry(pathname)
+  const active = entry?.path
+  // Groups the person has opened or closed by hand. The group of the page being viewed always shows, so the menu never hides where you are.
+  const [chosen, setChosen] = useState<Record<string, boolean>>({})
+  useEffect(() => {
+    try { setChosen(JSON.parse(localStorage.getItem("hr_admin_menu_groups") || "{}")) } catch { /* private mode: all groups start closed */ }
+  }, [])
+  const toggle = (group: string, open: boolean) => setChosen((c) => {
+    const next = { ...c, [group]: !open }
+    try { localStorage.setItem("hr_admin_menu_groups", JSON.stringify(next)) } catch { /* private mode */ }
+    return next
+  })
 
   const visible = useMemo(
     () => ADMIN_NAV.map((g) => ({ ...g, items: g.items.filter((i) => can(requirementFor(i.path))) })).filter((g) => g.items.length > 0),
@@ -26,10 +37,19 @@ export const AdminSidebar = ({ collapsed = false }: { collapsed?: boolean }) => 
         {!collapsed && <span className="font-bold">Hell Road</span>}
       </Link>
       <nav aria-label="Admin menu" className="no-scrollbar flex-1 space-y-6 overflow-y-auto px-2 py-4">
-        {visible.map((g) => (
+        {visible.map((g) => {
+          const here = entry?.group === g.group
+          const open = collapsed || here || (chosen[g.group] ?? g.group === "Overview")
+          return (
           <div key={g.group}>
-            {!collapsed && <p className="hr-group mb-2 px-3 text-xs font-semibold uppercase tracking-wider">{g.group}</p>}
-            <div className="space-y-0.5">
+            {!collapsed && (
+              <button type="button" onClick={() => toggle(g.group, open)} aria-expanded={open} disabled={here}
+                className="hr-group mb-1 flex w-full items-center justify-between rounded-md px-3 py-1.5 text-left text-xs font-semibold uppercase tracking-wider">
+                <span>{g.group}</span>
+                <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", !open && "-rotate-90")} aria-hidden />
+              </button>
+            )}
+            <div className={cn("space-y-0.5", !open && "hidden")}>
               {g.items.map((item) => (
                 <Link key={item.path} href={item.path} title={collapsed ? item.name : undefined} aria-label={collapsed ? item.name : undefined}
                   aria-current={active === item.path ? "page" : undefined}
@@ -40,7 +60,8 @@ export const AdminSidebar = ({ collapsed = false }: { collapsed?: boolean }) => 
               ))}
             </div>
           </div>
-        ))}
+          )
+        })}
       </nav>
     </div>
   )
