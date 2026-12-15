@@ -5,8 +5,8 @@
   const CSS = `
     :host { all: initial; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    .fab { position: fixed; right: 18px; bottom: 18px; z-index: 2147483000; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 0; border-radius: 999px; background: #5b3df5; color: #fff; font-weight: 650; font-size: 13.5px; cursor: pointer; box-shadow: 0 8px 24px rgb(40 30 120 / 35%); }
-    .fab:hover { background: #4a2fe0; }
+    .fab { position: fixed; right: 18px; bottom: 18px; z-index: 2147483000; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 0; border-radius: 999px; background: #17409a; color: #fff; font-weight: 650; font-size: 13.5px; cursor: pointer; box-shadow: 0 8px 24px rgb(40 30 120 / 35%); }
+    .fab:hover { background: #10327a; }
     .panel { position: fixed; right: 18px; bottom: 18px; z-index: 2147483001; width: 380px; max-width: calc(100vw - 24px); max-height: calc(100vh - 36px); overflow: auto; background: #fff; color: #0a0a14; border: 1px solid #e3e3ee; border-radius: 16px; box-shadow: 0 24px 70px rgb(30 20 110 / 28%); font-size: 13.5px; line-height: 1.45; }
     .head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #ececf4; position: sticky; top: 0; background: #fff; }
     .head b { flex: 1; font-size: 14px; }
@@ -15,11 +15,11 @@
     .body { padding: 14px; display: grid; gap: 12px; }
     .row { display: flex; gap: 8px; }
     input, select { width: 100%; padding: 9px 10px; border: 1px solid #d5d5e2; border-radius: 10px; font-size: 14px; color: #0a0a14; background: #fff; }
-    input:focus, select:focus { outline: 2px solid #5b3df5; outline-offset: 1px; }
+    input:focus, select:focus { outline: 2px solid #17409a; outline-offset: 1px; }
     .btn { border: 1px solid #d5d5e2; background: #fff; color: #0a0a14; padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; }
     .btn:hover { border-color: #62627a; }
-    .btn.primary { background: #5b3df5; border-color: #5b3df5; color: #fff; }
-    .btn.primary:hover { background: #4a2fe0; }
+    .btn.primary { background: #17409a; border-color: #17409a; color: #fff; }
+    .btn.primary:hover { background: #10327a; }
     .btn:disabled { opacity: .55; cursor: default; }
     .score { display: flex; align-items: center; gap: 14px; }
     .ring { position: relative; width: 74px; height: 74px; flex: none; }
@@ -32,10 +32,10 @@
     .tile b { font-size: 17px; }
     h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #62627a; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip { background: #f1efff; color: #3d24c7; border-radius: 99px; padding: 4px 10px; font-weight: 600; font-size: 12.5px; }
+    .chip { background: #eaf0ff; color: #17409a; border-radius: 99px; padding: 4px 10px; font-weight: 600; font-size: 12.5px; }
     .muted { color: #62627a; font-size: 12px; }
     .err { background: #fdf0d5; color: #8f5200; padding: 10px 12px; border-radius: 10px; }
-    .link { color: #3d24c7; font-weight: 650; text-decoration: none; }
+    .link { color: #17409a; font-weight: 650; text-decoration: none; }
     .link:hover { text-decoration: underline; }
     .acct { background: #f6f6fb; border: 1px solid #ececf4; border-radius: 10px; padding: 8px 10px; display: grid; gap: 6px; }
     .acct .row { align-items: center; }
@@ -47,11 +47,12 @@
     .win { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid #ececf4; }
     .win .chip { justify-self: start; margin-top: 4px; }
     .win a { color: #0a0a14; font-weight: 600; font-size: 13px; text-decoration: none; } .win a:hover { text-decoration: underline; }
-    .lockcard { border: 1px dashed #b9b0f5; border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; background: #f8f6ff; }
+    .lockcard { border: 1px dashed #a9c0f5; border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; background: #f3f6ff; }
     .lockcard p { margin: 0; font-size: 13px; line-height: 1.45; }
     .skeleton { height: 74px; border-radius: 12px; background: linear-gradient(90deg, #f1f1f8 25%, #e6e6f2 37%, #f1f1f8 63%); background-size: 400% 100%; animation: sh 1.4s ease infinite; }
     @keyframes sh { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
-    @media (prefers-color-scheme: dark) { .acct { background: #1c1c2a; border-color: #2a2a3d; } .ok { color: #5fd3a6; } .panel, .head { background: #15151f; color: #f4f4fb; border-color: #2a2a3d; } input, select, .btn { background: #1c1c2a; color: #f4f4fb; border-color: #33334f; } .tile { background: #1c1c2a; border-color: #2a2a3d; } .tile small, h4, .muted { color: #9a9ab2; } .chip { background: #231f46; color: #b6a9ff; } .pill { background: #23233a; } .x:hover { background: #23233a; } .link { color: #b6a9ff; } }
+    /* Dark follows the page’s own theme (YouTube sets a dark attribute on the page), not the computer setting. */
+    :host(.dk) .acct { background: #1c1c2a; border-color: #2a2a3d; } :host(.dk) .ok { color: #5fd3a6; } :host(.dk) .panel, :host(.dk) .head { background: #15151f; color: #f4f4fb; border-color: #2a2a3d; } :host(.dk) input, :host(.dk) select, :host(.dk) .btn { background: #1c1c2a; color: #f4f4fb; border-color: #33334f; } :host(.dk) .tile { background: #1c1c2a; border-color: #2a2a3d; } :host(.dk) .tile small, :host(.dk) h4, :host(.dk) .muted { color: #9a9ab2; } :host(.dk) .chip { background: #17223f; color: #9dbaff; } :host(.dk) .pill { background: #23233a; } :host(.dk) .x:hover { background: #23233a; } :host(.dk) .link { color: #9dbaff; } :host(.dk) .verdict { background: #1c1c2a; border-color: #2a2a3d; } :host(.dk) .lockcard { background: #17223f; border-color: #2c3d6b; } :host(.dk) .win { border-top-color: #2a2a3d; } :host(.dk) .win a { color: #f4f4fb; } :host(.dk) .err { background: #3a2a0c; color: #ffd48a; } :host(.dk) .skeleton { background: linear-gradient(90deg, #1c1c2a 25%, #26263a 37%, #1c1c2a 63%); background-size: 400% 100%; } :host(.dk) .pill { color: #f4f4fb; } :host(.dk) .btn.primary { background: #3b6fe0; border-color: #3b6fe0; color: #fff; } :host(.dk) .btn.primary:hover { background: #4d7fee; }
   `;
 
   const el = (tag, props, ...kids) => {
@@ -65,7 +66,7 @@
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('width', '74'); svg.setAttribute('height', '74'); svg.setAttribute('viewBox', '0 0 74 74'); svg.setAttribute('aria-hidden', 'true');
-    for (const [stroke, dash] of [['#e6e6f2', `${c} ${c}`], [color, `${(score / 100) * c} ${c}`]]) {
+    for (const [stroke, dash] of [['rgb(128 128 160 / 28%)', `${c} ${c}`], [color, `${(score / 100) * c} ${c}`]]) {
       const circle = document.createElementNS(ns, 'circle');
       for (const [k, v] of Object.entries({ cx: 37, cy: 37, r, fill: 'none', stroke, 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-dasharray': dash })) circle.setAttribute(k, String(v));
       svg.append(circle);
@@ -81,6 +82,9 @@
     const host = el('div', { id: 'baalvion-research-root' });
     const root = host.attachShadow({ mode: 'open' });
     root.append(el('style', { textContent: CSS }));
+    const syncTheme = () => host.classList.toggle('dk', document.documentElement.hasAttribute('dark'));
+    syncTheme();
+    new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['dark'] });
     const state = { open: false, region: 'US', q: '', status: 'idle', data: null, message: '', acct: { status: 'idle', me: null, ideas: null, notice: '', entering: false, busy: false, error: '' }, ideas: { status: 'idle', key: '', result: null, message: '' }, patterns: {}, mode: 'check', niche: { status: 'idle', region: '', data: null, message: '' }, tracked: [], channel: { status: 'idle', data: null }, ai: { status: 'idle', usage: null, result: null, message: '' }, saved: { status: 'idle', message: '' } };
 
     const stored = chrome.storage && chrome.storage.sync ? chrome.storage.sync.get('region') : Promise.resolve({});

@@ -8,14 +8,14 @@ export const contentType = 'image/png';
 export default function OpenGraphImage() {
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 72, color: 'white', background: 'linear-gradient(135deg, #1a1244 0%, #0e0b24 55%, #11324a 100%)' }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 72, color: 'white', background: 'linear-gradient(135deg, #0e2a5c 0%, #0b1631 60%, #0f3b4a 100%)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18, fontSize: 34, fontWeight: 700 }}>
-          <div style={{ width: 56, height: 56, borderRadius: 16, background: 'linear-gradient(135deg, #7a5cff, #4a2fe0)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}><div style={{ width: 6, height: 16, background: '#fff', borderRadius: 3 }} /><div style={{ width: 6, height: 28, background: '#fff', borderRadius: 3 }} /><div style={{ width: 6, height: 22, background: '#fff', borderRadius: 3 }} /></div>
+          <svg width="56" height="56" viewBox="0 0 128 128"><rect width="128" height="128" rx="30" fill="#17409a" /><rect x="35" y="21" width="16" height="85" rx="8" fill="#fff" /><circle cx="75" cy="78" r="21" fill="none" stroke="#fff" strokeWidth="15" /><rect x="43" y="62" width="14" height="32" fill="#fff" /><circle cx="75" cy="78" r="13.5" fill="#2fd08a" /></svg>
           {site.name}
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
           <div style={{ fontSize: 84, fontWeight: 800, lineHeight: 1.02, letterSpacing: -3, maxWidth: 980 }}>Know what to make next, in any niche.</div>
-          <div style={{ fontSize: 32, color: '#c9c4ee', maxWidth: 900 }}>Keywords, hashtags, posting times and trends. Free, with official YouTube data.</div>
+          <div style={{ fontSize: 32, color: '#c4d3f2', maxWidth: 900 }}>Keywords, hashtags, posting times and trends. Free, with official YouTube data.</div>
         </div>
       </div>
     ),

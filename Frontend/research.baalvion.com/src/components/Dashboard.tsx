@@ -302,7 +302,7 @@ export function Dashboard() {
                   ))}
                 </div>
                 <MultiChart label={`Channel metrics, last ${range} days`} empty="Gathering your channel data. Your first sync usually lands within a few minutes; open My channels to sync now."
-                  series={[{ key: 'views', label: 'Views', color: '#5b3df5', data: d.channels.views.series }, { key: 'subs', label: 'Net subscribers', color: '#0b7a54', data: d.channels.subs.series }, { key: 'watch', label: 'Watch hours', color: '#2a7fd9', data: d.channels.watch.series }].filter((x) => metrics.includes(x.key))} />
+                  series={[{ key: 'views', label: 'Views', color: '#17409a', data: d.channels.views.series }, { key: 'subs', label: 'Net subscribers', color: '#0b7a54', data: d.channels.subs.series }, { key: 'watch', label: 'Watch hours', color: '#2a7fd9', data: d.channels.watch.series }].filter((x) => metrics.includes(x.key))} />
               </>
             )}
         </Card>
