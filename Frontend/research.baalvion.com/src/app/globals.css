@@ -1181,3 +1181,29 @@ h1, h2 { word-spacing: 0.06em; }
 .card { border-radius: 8px; }
 
 .rail-brand .logo-mark { width: 34px; height: 34px; border-radius: 10px; box-shadow: none; }
+
+/* Signed-in side panel: same near-black and green signal as the public pages */
+.rail { background: #060b1a; border-right: 1px solid rgb(255 255 255 / 8%); }
+.rail-brand { color: #fff; }
+.rail-brand .logo-mark { background: #17409a; box-shadow: 0 0 0 1px rgb(255 255 255 / 14%); }
+.rail-area, .rail-collapse { color: rgb(255 255 255 / 72%); border-radius: 6px; position: relative; }
+.rail-area:hover, .rail-collapse:hover { background: rgb(255 255 255 / 8%); color: #fff; }
+.rail-area[aria-expanded="true"] { background: rgb(255 255 255 / 10%); box-shadow: none; color: #fff; }
+.rail-area[aria-current="true"] { background: rgb(47 208 138 / 12%); color: #fff; }
+.rail-area[aria-current="true"]::before, .rail-area[aria-expanded="true"]::before { content: ""; position: absolute; left: -6px; top: 8px; bottom: 8px; width: 3px; background: #2fd08a; border-radius: 0 3px 3px 0; }
+.rail-collapse { border-top-color: rgb(255 255 255 / 12%); }
+.rail-area:focus-visible, .rail-collapse:focus-visible, .rail-brand:focus-visible { outline-color: #2fd08a; }
+.rail-fly { background: #0c1530; border-right: 1px solid rgb(255 255 255 / 8%); box-shadow: 10px 0 30px rgb(0 0 0 / 28%); color: #fff; }
+.rail-fly h2 { color: #fff; font-family: var(--font-display), var(--font); font-size: 15px; letter-spacing: .14em; text-transform: uppercase; padding-bottom: 10px; border-bottom: 1px solid rgb(255 255 255 / 10%); margin-bottom: 14px; }
+.rail-group h3 { color: rgb(255 255 255 / 48%); letter-spacing: .12em; }
+.rail-fly a { color: rgb(255 255 255 / 78%); border-radius: 6px; }
+.rail-fly a:hover { background: rgb(255 255 255 / 8%); color: #fff; }
+.rail-fly a[aria-current="page"] { background: rgb(47 208 138 / 14%); color: #fff; font-weight: 700; box-shadow: inset 3px 0 0 #2fd08a; }
+.rail-fly a[aria-current="page"] .app-ico { color: #2fd08a; }
+.rail-fly::-webkit-scrollbar { width: 8px; } .rail-fly::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 18%); border-radius: 8px; }
+@media (max-width: 900px) {
+  .rail { border-bottom: 0; border-top: 1px solid rgb(255 255 255 / 10%); }
+  .rail-fly, .rail-collapsed .rail-fly { border-bottom: 0; box-shadow: 0 -16px 36px rgb(0 0 0 / 40%); }
+  .rail-area[aria-current="true"]::before, .rail-area[aria-expanded="true"]::before { left: 20%; right: 20%; top: 0; bottom: auto; width: auto; height: 3px; border-radius: 0 0 3px 3px; }
+}
+@media (max-width: 900px) { .rail-fly, .rail-collapsed .rail-fly { left: 0; right: 0; width: auto; max-width: none; } }
