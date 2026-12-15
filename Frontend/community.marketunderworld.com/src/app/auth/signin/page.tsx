@@ -34,6 +34,11 @@ function isOAuthServiceAuthorizeUrl(url: string): boolean {
   }
 }
 
+// Where the OAuth bounce-back goes, or null when the value is neither of the two allowed shapes.
+function oauthBounceBackTarget(redirect: string): string | null {
+  return isOAuthServiceAuthorizeUrl(redirect) ? toBridgeUrl(redirect) : ownOAuthBridgeTarget(redirect)
+}
+
 // The bridge address rebuilt from its parsed parts, or null when the value is anything else. Only this site's own
 // /api/oauth-bridge qualifies, so the browser is never sent to a value taken straight from the address bar.
 function ownOAuthBridgeTarget(path: string): string | null {
@@ -76,19 +81,13 @@ export default function SignIn() {
   const finish = async (identity: GatewayIdentity | null) => {
     toast({ title: "Access Granted", description: "Welcome back to the network." })
 
-    // OAuth bounce-back — see the allowlist functions above for the two legitimate shapes.
+    // OAuth bounce-back — see the allowlist functions above for the two legitimate shapes. The address bar only picks
+    // where the browser goes; the usual landing page is worked out first either way.
     const redirect = new URLSearchParams(window.location.search).get('redirect')
-    if (redirect && isOAuthServiceAuthorizeUrl(redirect)) {
-      window.location.href = toBridgeUrl(redirect)
-      return
-    }
-    const bridgeTarget = redirect ? ownOAuthBridgeTarget(redirect) : null
-    if (bridgeTarget) {
-      window.location.href = bridgeTarget
-      return
-    }
-
-    router.push(await pathAfterLogin(redirect, isAdminIdentity(identity)))
+    const landing = await pathAfterLogin(redirect, isAdminIdentity(identity))
+    const bounceBack = redirect ? oauthBounceBackTarget(redirect) : null
+    if (bounceBack) window.location.href = bounceBack
+    else router.push(landing)
   }
 
   const fail = (err: unknown, fallback: string) => {
