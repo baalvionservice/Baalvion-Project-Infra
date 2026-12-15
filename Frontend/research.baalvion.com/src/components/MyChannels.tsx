@@ -34,7 +34,12 @@ const PROBLEMS: Record<string, string> = {
   limit: 'You have reached the number of channels you can connect. Disconnect one first.',
   failed: 'Something went wrong while connecting. Please try again.',
 };
-const ago = (at: string | null) => (at ? `${Math.max(0, Math.floor((Date.now() - new Date(at).getTime()) / 3_600_000))} hours ago` : 'not yet');
+const ago = (at: string | null) => {
+  if (!at) return 'not yet';
+  const h = Math.max(0, Math.floor((Date.now() - new Date(at).getTime()) / 3_600_000));
+  return h < 48 ? `${h} hours ago` : `${Math.floor(h / 24)} days ago`;
+};
+const staleDays = (at: string | null) => (at ? Math.floor((Date.now() - new Date(at).getTime()) / 86_400_000) : 0);
 
 function Daily({ rows }: { rows: Detail['daily'] }) {
   if (rows.length < 2) return null;
@@ -132,10 +137,14 @@ export function MyChannels() {
         <section key={c.id} className="card" style={{ marginTop: 24 }}>
           <h2 style={{ fontSize: 22, marginTop: 0 }}>{c.title}</h2>
           <p className="note">{c.last_synced_at ? `${c.note ? `${c.note} ` : ''}Last updated ${ago(c.last_synced_at)}.` : `${c.note ?? 'Not synced yet.'} Reading your numbers from YouTube now.`}</p>
+          {staleDays(c.last_synced_at) >= 3 && (
+            <p className="alert warn" role="status">These numbers have not updated for {staleDays(c.last_synced_at)} days. Press Refresh now. If they still do not update, Google may have ended our access: press Reconnect and allow it again.</p>
+          )}
           <p className="note">Permissions: channel and analytics (read-only). Revenue: <b>{c.revenue_allowed ? 'allowed' : 'not allowed'}</b>.{!c.revenue_allowed && ' Revenue stays blank unless you allow it.'}</p>
           <p style={{ marginTop: 14, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <button className="btn" onClick={() => open(c)}>{detail?.id === c.id ? 'Hide daily views' : 'Daily views'}</button>
             <button className="btn" disabled={busy === c.id} onClick={() => act(c, 'sync')}>Refresh now</button>
+            {staleDays(c.last_synced_at) >= 3 && <button className="btn btn-primary" disabled={busy === 'connect'} onClick={() => connect()}>Reconnect</button>}
             {!c.revenue_allowed && <button className="btn" disabled={busy === 'connect'} onClick={() => connect(true)}>Also show my revenue</button>}
             <button className="btn btn-quiet" disabled={busy === c.id} onClick={() => { if (window.confirm(`Disconnect ${c.title}? This removes our access at Google and deletes the numbers saved here.`)) act(c, 'disconnect', () => setDetail(null)); }}>Disconnect</button>
           </p>

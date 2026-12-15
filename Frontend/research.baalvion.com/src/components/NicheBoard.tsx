@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { COUNTRIES, countryByCode } from '@/lib/countries';
 import { short } from '@/lib/format';
+import { NICHE_IDEAS, nicheCount } from '@/content/nicheIdeas';
 
 interface Card {
   q: string; region: string; language: string; verdict: 'enter' | 'wait' | 'avoid'; score: number; passed: number; total: number;
@@ -39,6 +40,8 @@ export function NicheBoard() {
       .then((b) => setRising(b.success ? b.data : { items: [], note: '' }), () => setRising({ items: [], note: '' }));
   }, [region]);
 
+  const [area, setArea] = useState(NICHE_IDEAS[0].area);
+  const ideaRegion = region === 'ALL' ? 'US' : region;
   const found = (items ?? []).filter((c) => c.q.includes(find.trim().toLowerCase()));
   const count = (v: Card['verdict']) => found.filter((c) => c.verdict === v).length;
   const shown = found.filter((c) => verdict === 'all' || c.verdict === verdict)
@@ -50,6 +53,18 @@ export function NicheBoard() {
         <h1>Niche board</h1>
         <p className="muted">Topics searched here in the last 30 days, each with our verdict and the videos behind it. A reading of up to 50 search results per topic, not of all of YouTube, and never a promise of views.</p>
       </header>
+      <section className="nb-ideas" aria-labelledby="nb-ideas-h">
+        <h2 id="nb-ideas-h">Start from an idea</h2>
+        <p className="muted">The board below lists only topics searched here in the last 30 days, so it grows as people search. These {nicheCount} starting topics cover the main areas of YouTube. Pick one to run a real check now. They are ideas, not verdicts: no score is attached until you check. The ideas are in English; in the explorer you can type a keyword in any language.</p>
+        <div className="seg nb-areas" role="group" aria-label="Area">
+          {NICHE_IDEAS.map((a) => <button key={a.area} type="button" aria-pressed={area === a.area} onClick={() => setArea(a.area)}>{a.area}</button>)}
+        </div>
+        <ul className="nb-chips">
+          {(NICHE_IDEAS.find((a) => a.area === area)?.topics ?? []).map((t) => (
+            <li key={t}><Link className="chip" href={`/explore?${new URLSearchParams({ q: t, country: ideaRegion, lang: 'en' })}`}>{t}</Link></li>
+          ))}
+        </ul>
+      </section>
       <div className="nb-bar">
         <input className="input" type="search" aria-label="Find a niche" placeholder="Find a niche" value={find} onChange={(e) => setFind(e.target.value)} />
         <div className="seg" role="group" aria-label="Verdict">
@@ -86,8 +101,12 @@ export function NicheBoard() {
       {!items && !error && <div className="skeleton" style={{ height: 320 }} />}
       {items && shown.length === 0 && (
         <div className="card" style={{ textAlign: 'center' }}>
-          <p>No niche matches yet. Search a topic and it appears here once there are enough videos to judge it.</p>
-          <p style={{ marginTop: 14 }}><Link href="/explore" className="btn btn-primary">Search a topic</Link></p>
+          <p>{region === 'ALL' || find ? 'No niche matches yet. Search a topic and it appears here once there are enough videos to judge it.' : `Nobody has searched a topic for ${countryByCode(region)?.name ?? region} in the last 30 days yet, so there is nothing to show here.`}</p>
+          <p style={{ marginTop: 14, display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+            {region !== 'ALL' && <button type="button" className="btn" onClick={() => setRegion('ALL')}>Show all countries</button>}
+            <Link href={`/explore?country=${ideaRegion}`} className="btn btn-primary">Search a topic{region !== 'ALL' ? ` in ${countryByCode(region)?.name ?? region}` : ''}</Link>
+          </p>
+          {region !== 'ALL' && <p className="note" style={{ marginTop: 10 }}>Or pick an idea above: it runs a real check for {countryByCode(region)?.name ?? region} and the topic joins this board.</p>}
         </div>
       )}
       <div className="nb-grid">

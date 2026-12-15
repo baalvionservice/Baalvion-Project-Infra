@@ -16,14 +16,16 @@ export default async function Pricing() {
   const live = payable.length ? payable : (offered?.plans ?? []).filter((p) => p.prices.length);
   const open = payable.length > 0;
   return (
-    <div className="wrap section">
-      <div className="head-center">
+    <>
+    <section className="page-hero"><div className="wrap head-center">
         <span className="kicker"><T k="pricing.kicker" /></span>
         <h1 style={{ fontSize: "clamp(30px, 4vw, 46px)", marginTop: 12, letterSpacing: "-0.035em" }}><T k="pricing.title" /></h1>
         <p className="lede"><T k={open ? 'pricing.ledeLive' : live.length ? 'pricing.ledeListed' : 'pricing.ledeSoon'} /></p>
-      </div>
+      </div></section>
+    <div className="wrap section">
       <PricingCards live={live} open={open} rupees={Boolean(offered?.pass_providers?.length)} />
       {live.length > 0 && <p className="note" style={{ textAlign: 'center', marginTop: 18 }}><T k={open ? 'pricing.note' : 'pricing.noteListed'} /></p>}
     </div>
+    </>
   );
 }

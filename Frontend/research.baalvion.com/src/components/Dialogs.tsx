@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { helpFor } from '@/content/toolHelp';
 import { authed } from '@/lib/auth';
 
-function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
@@ -93,6 +94,51 @@ export function FeedbackDialog({ onClose, page }: { onClose: () => void; page: s
           <div className="modal-row end"><span className="muted">{text.length}/1000</span><button className="btn btn-primary" disabled={text.trim().length < 3 || state === 'sending'} onClick={send}>Send</button></div>
         </>
       )}
+    </Modal>
+  );
+}
+
+/** The ? button: what this page does, what you get and do not get, and a one-step way to tell us something is wrong. */
+export function PageHelpDialog({ path, title, onClose }: { path: string; title: string; onClose: () => void }) {
+  const h = helpFor(path);
+  const [tab, setTab] = useState<'about' | 'report'>('about');
+  const [text, setText] = useState('');
+  const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [problem, setProblem] = useState('');
+  const send = async () => {
+    setState('sending'); setProblem('');
+    // The page and the screen size travel with the message so the team can find and fix it without asking you.
+    const where = `${window.innerWidth}x${window.innerHeight} · ${navigator.userAgent.slice(0, 110)}`;
+    const message = `[Problem] ${text.trim().slice(0, 700)}\n— ${path} · ${where}`.slice(0, 1000);
+    try { await authed('/api/account/feedback', { method: 'POST', body: JSON.stringify({ message, page: path }) }); setState('sent'); }
+    catch (e) { setProblem(e instanceof Error ? e.message : 'Could not send. Please try again.'); setState('idle'); }
+  };
+  return (
+    <Modal title={title} onClose={onClose}>
+      <div className="seg" role="group" aria-label="Help sections" style={{ marginBottom: 14 }}>
+        <button aria-pressed={tab === 'about'} onClick={() => setTab('about')}>About this page</button>
+        <button aria-pressed={tab === 'report'} onClick={() => setTab('report')}>Report a problem</button>
+      </div>
+      {tab === 'about' && (
+        <>
+          {h ? (
+            <div className="phelp">
+              <h3>How to use it</h3><ol>{h.how.map((x) => <li key={x}>{x}</li>)}</ol>
+              <h3>What you get</h3><ul>{h.get.map((x) => <li key={x}>{x}</li>)}</ul>
+              <h3>What you will not get</h3><ul>{h.not.map((x) => <li key={x}>{x}</li>)}</ul>
+            </div>
+          ) : <p className="muted">There is no guide for this page yet. Use Report a problem if something is unclear.</p>}
+          <p className="muted" style={{ marginTop: 14 }}>Something wrong here? <button className="btn btn-sm" onClick={() => setTab('report')}>Report it</button> <a href="/help">All help articles</a></p>
+        </>
+      )}
+      {tab === 'report' && (state === 'sent' ? <><p>Thank you. Your report is with our team, with this page attached.</p><button className="btn btn-primary" onClick={onClose}>Close</button></> : (
+        <>
+          <p className="muted">Tell us what went wrong in a sentence or two. We attach the page and your screen size for you. We never ask for your password.</p>
+          <textarea rows={5} maxLength={700} value={text} onChange={(e) => setText(e.target.value)} placeholder="For example: the list stays empty after I press Search" aria-label="What went wrong" />
+          {problem && <p role="alert" className="alert bad">{problem}</p>}
+          <div className="modal-row end"><span className="muted">{text.length}/700</span><button className="btn btn-primary" disabled={text.trim().length < 3 || state === 'sending'} onClick={send}>Send to our team</button></div>
+        </>
+      ))}
     </Modal>
   );
 }

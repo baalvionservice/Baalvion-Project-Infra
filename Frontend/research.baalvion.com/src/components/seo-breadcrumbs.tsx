@@ -40,7 +40,7 @@ export function SeoBreadcrumbs() {
   };
 
   return (
-    <nav aria-label="Breadcrumb" style={{ width: '100%', maxWidth: '80rem', margin: '0 auto', padding: '0.75rem 1.25rem 0', fontSize: '0.75rem', opacity: 0.7 }}>
+    <nav aria-label="Breadcrumb" className="seo-bc" style={{ width: '100%', maxWidth: '80rem', margin: '0 auto', padding: '0.75rem 1.25rem 0', fontSize: '0.75rem', opacity: 0.7 }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />
       <ol style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', listStyle: 'none', margin: 0, padding: 0 }}>
         <li>
