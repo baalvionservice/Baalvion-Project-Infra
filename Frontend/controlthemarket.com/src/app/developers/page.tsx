@@ -40,6 +40,16 @@ curl -X POST ${BASE}/campaigns/12/videos/34/versions \\
   -H "Content-Type: application/json" \\
   -d '{"hooks":["Watch this first","Our best seller"],"shapes":["9:16","1:1","16:9"]}'`;
 
+const mcpConfig = `{
+  "mcpServers": {
+    "controlthemarket": {
+      "command": "node",
+      "args": ["/full/path/to/ctm-mcp.mjs"],
+      "env": { "CTM_API_KEY": "ctm_your_key_here" }
+    }
+  }
+}`;
+
 const body = `{
   "hooks": ["Watch this first"],          // 1 to 50 opening lines shown on the video
   "captions": [],                          // optional, up to 50
@@ -79,6 +89,17 @@ export default async function Developers() {
 
         <section id="examples"><h2>Examples</h2>
           <pre>{sh}</pre>
+        </section>
+
+        <section id="mcp"><h2>Use it from an AI assistant (MCP)</h2>
+          <p>An AI assistant that supports the Model Context Protocol, such as Claude Desktop or Claude Code, can work with your campaigns for you: upload a video, make versions, check the results and download the finished videos. It uses the same API and the same key.</p>
+          <ol>
+            <li>Download <a href="/mcp/ctm-mcp.mjs" download>ctm-mcp.mjs</a>. It is one file with nothing to install. You need Node 18 or newer.</li>
+            <li>Add it to your assistant’s MCP settings, with your key:</li>
+          </ol>
+          <pre>{mcpConfig}</pre>
+          <p>In Claude Code you can run: <code>claude mcp add controlthemarket -e CTM_API_KEY=ctm_your_key_here -- node /full/path/to/ctm-mcp.mjs</code></p>
+          <p>The assistant gets these tools: <code>get_credits</code>, <code>list_campaigns</code>, <code>get_campaign</code>, <code>create_campaign</code>, <code>list_videos</code>, <code>upload_video</code>, <code>make_versions</code>, <code>review_versions</code> and <code>download_version</code>. Your key stays on your computer and is sent only to {SITE.url}. Making versions spends credits, so keep your assistant set to ask before it runs a tool.</p>
         </section>
 
         <section id="safe"><h2>Sending a request twice safely</h2>

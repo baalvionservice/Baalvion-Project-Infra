@@ -129,6 +129,16 @@ async function makeAdmin(name) {
   check('public figures carry no money', !/paise|amount/.test(JSON.stringify(stats)));
   check('public case study listed', (await api(null, '/public/campaigns')).data[0]?.views === 5_000_000);
 
+  // Leaderboard: only creators who choose it, only verified views
+  check('nobody is listed until they choose', (await api(null, '/public/leaderboard')).data.length === 0);
+  check('a creator can join the leaderboard', (await api(creator, '/creator/leaderboard', { show: true }, 'PUT')).data.on_leaderboard === true);
+  const board = (await api(null, '/public/leaderboard')).data;
+  check('the leaderboard shows the handle and verified views', board.length === 1 && board[0].views === 5_000_000 && board[0].videos === 1, board);
+  check('it shows nothing private', !/email|phone|payout|user_id|paise/.test(JSON.stringify(board)), board);
+  check('the 30 day view works', (await api(null, '/public/leaderboard?period=30d')).data.length === 1);
+  check('a creator can leave the leaderboard', (await api(creator, '/creator/leaderboard', { show: false }, 'PUT')).status === 200 && (await api(null, '/public/leaderboard')).data.length === 0);
+  check('the choice must be yes or no', (await api(creator, '/creator/leaderboard', { show: 'maybe' }, 'PUT')).status === 400);
+
   // Payout
   const userId = () => JSON.parse(Buffer.from(creator.token.split('.')[1], 'base64url')).sub;
   const prepare = () => api(boss, '/admin/payouts', { creator_id: userId() });

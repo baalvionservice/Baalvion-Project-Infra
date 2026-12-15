@@ -40,9 +40,27 @@ r.get('/campaigns/:slug', async (req, res) => {
   res.json(found(await one(`${CASE} AND c.slug=$1 GROUP BY c.id, b.name`, [req.params.slug]), 'Campaign'));
 });
 
+// Creators who chose to be listed, ranked by verified views. Handle, country and counts only.
+// No sign-in: a visitor opened a creator's invite link. The website asks whether the code is real.
+r.post('/creator-referrals/:code/visit', limit(1, 120), async (req, res) => {
+  if (!/^[a-z0-9]{3,30}$/i.test(req.params.code)) return res.json({ valid: false });
+  return res.json({ valid: await require('../services/referrals').visit(req.params.code) });
+});
+
+r.get('/leaderboard', limit(1, 120), async (req, res) => {
+  const recent = req.query.period === '30d';
+  res.json(await q(
+    `SELECT k.handle, k.country, count(v.post_id)::int AS videos, sum(v.views)::bigint AS views
+     FROM (${VERIFIED}) v JOIN ctmarket.creators k ON k.user_id=v.creator_id
+     JOIN ctmarket.posts p ON p.id=v.post_id
+     WHERE k.on_leaderboard AND k.status='active' AND (NOT $1::boolean OR p.published_at > now() - interval '30 days')
+     GROUP BY k.user_id, k.handle, k.country HAVING sum(v.views) > 0 ORDER BY views DESC, k.handle LIMIT 50`, [recent]));
+});
+
 r.get('/rules', (req, res) => {
   res.json({ rate_paise_per_million: 1_000_000, min_payout_paise: config.minPayoutPaise, terms_version: config.termsVersion,
-    affiliate_percent: config.affiliateBps / 100, affiliate_hold_days: config.affiliateHoldDays });
+    affiliate_percent: config.affiliateBps / 100, affiliate_hold_days: config.affiliateHoldDays,
+    creator_referral_bonus_paise: config.referralBonusPaise, creator_referral_hold_days: config.referralHoldDays });
 });
 
 r.post('/enquiries', limit(60, 5), async (req, res) => {

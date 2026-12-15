@@ -4,6 +4,7 @@
 // stays 'sending' until a status check or the webhook settles it.
 const config = require('../config');
 const { q, one, tx, fail, found, audit, notify, decrypt } = require('../lib/core');
+const referrals = require('./referrals');
 
 const enabled = () => Boolean(config.razorpayx.keyId && config.razorpayx.keySecret && config.razorpayx.accountNumber);
 const FAILED = new Set(['rejected', 'cancelled', 'reversed', 'failed']);
@@ -43,9 +44,11 @@ async function apply(payoutId, { id, status, utr }) {
       await db.q("UPDATE ctmarket.payouts SET status='paid', reference=$2, paid_at=now() WHERE id=$1", [payoutId, utr || id]);
       await notify(db, payout.creator_id, 'Payout sent', `${rupees(payout.amount_paise - payout.tds_paise)}, reference ${utr || id}`);
       await audit(db, 'razorpayx', 'payout.paid', `payout:${payoutId}`, { provider: id });
+      await referrals.firstPaid(db, payout);
     } else if (FAILED.has(status)) {
       await db.q("UPDATE ctmarket.payouts SET status='failed', note=$2 WHERE id=$1", [payoutId, `Provider: ${status}`]);
       await db.q('UPDATE ctmarket.reward_entries SET payout_id=NULL WHERE payout_id=$1', [payoutId]);
+      await db.q('UPDATE ctmarket.creator_referral_bonuses SET payout_id=NULL WHERE payout_id=$1', [payoutId]);
       await notify(db, payout.creator_id, 'Payout did not go through', 'The amount is back in your balance.');
       await audit(db, 'razorpayx', 'payout.failed', `payout:${payoutId}`, { provider: id, status });
     }
