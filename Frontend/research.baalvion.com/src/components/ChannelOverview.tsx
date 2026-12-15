@@ -257,7 +257,7 @@ function Videos({ list, rpm }: { list: Video[]; rpm: number }) {
 type Tab = 'overview' | 'compare' | 'videos' | 'comments' | 'milestones';
 const TABS: [Tab, string][] = [['overview', 'Overview'], ['compare', 'Compare'], ['videos', 'Videos'], ['comments', 'Comments'], ['milestones', 'Milestones']];
 
-export function ChannelOverview() {
+export function ChannelOverview({ initial }: { initial?: string }) {
   const [input, setInput] = useState('');
   const [data, setData] = useState<Overview | null>(null);
   const [busy, setBusy] = useState(false);
@@ -278,10 +278,11 @@ export function ChannelOverview() {
     finally { setBusy(false); }
   }
   useEffect(() => {
-    let saved: string | null = null;
-    try { saved = localStorage.getItem(KEY); } catch { /* ignore */ }
+    // A connected channel opens first, so nobody has to paste their own link; otherwise the last channel looked at.
+    let saved: string | null = initial ?? null;
+    if (!saved) { try { saved = localStorage.getItem(KEY); } catch { /* ignore */ } }
     if (saved) { setInput(saved); load(saved); }
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const submit = (e: FormEvent) => { e.preventDefault(); if (input.trim()) load(input.trim()); };
 
   const milestones = data ? ([['Subscribers', data.subs], ['Total views', data.views], ['Videos', data.videos]] as const).filter(([, p]) => p && p.passed > 0) : [];
