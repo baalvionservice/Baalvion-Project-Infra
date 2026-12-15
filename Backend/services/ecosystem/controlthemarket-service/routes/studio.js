@@ -305,7 +305,7 @@ r.post('/admin/views/verify-platform', signedIn, handlers, async (req, res) => {
 
 // ---- Plans and credits ----
 r.get('/public/plans', async (req, res) => {
-  res.json({ plans: await q('SELECT id, name, price_minor, currency, credits FROM ctmarket.plans WHERE active ORDER BY price_minor'), card_payments: billing.enabled(), tax_included: invoices.enabled(), credits_per_version: config.creditsPerVersion });
+  res.json({ plans: await q('SELECT id, name, price_minor, currency, credits, kind, bonus_credits FROM ctmarket.plans WHERE active ORDER BY kind, price_minor'), card_payments: billing.enabled(), tax_included: invoices.enabled(), credits_per_version: config.creditsPerVersion });
 });
 r.get('/brand/credits', signedIn, async (req, res) => {
   const brand = await requireBrand(req);
@@ -338,8 +338,8 @@ r.post('/admin/payouts/:id/check', signedIn, staff('finance'), async (req, res) 
 
 r.get('/admin/plans', signedIn, staff('finance'), async (req, res) => res.json(await q('SELECT * FROM ctmarket.plans ORDER BY id DESC')));
 r.post('/admin/plans', signedIn, staff('finance'), async (req, res) => {
-  const input = body({ name: text(60), price_minor: z.number().int().min(100).max(100_000_000_00), currency: z.enum(['USD', 'INR']), credits: z.number().int().min(1).max(1_000_000) }, req);
-  const plan = await one('INSERT INTO ctmarket.plans (name, price_minor, currency, credits) VALUES ($1,$2,$3,$4) RETURNING *', [input.name, input.price_minor, input.currency, input.credits]);
+  const input = body({ name: text(60), price_minor: z.number().int().min(100).max(100_000_000_00), currency: z.enum(['USD', 'INR']), credits: z.number().int().min(1).max(1_000_000), kind: z.enum(['monthly', 'pack']).default('monthly'), bonus_credits: z.number().int().min(0).max(1_000_000).default(0) }, req);
+  const plan = await one('INSERT INTO ctmarket.plans (name, price_minor, currency, credits, kind, bonus_credits) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *', [input.name, input.price_minor, input.currency, input.credits, input.kind, input.bonus_credits]);
   await audit(db, req.auth.userId, 'plan.created', `plan:${plan.id}`, input);
   res.status(201).json(plan);
 });

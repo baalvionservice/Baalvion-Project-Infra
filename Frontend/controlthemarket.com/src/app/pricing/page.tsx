@@ -8,7 +8,7 @@ import { count } from '@/lib/site';
 export const revalidate = 60;
 export const metadata = meta('Pricing', 'Monthly plans for making video versions, quoted campaigns for paying creators, and direct offers to one creator.', '/pricing');
 
-type Plans = { plans: { id: number; name: string; price_minor: number; currency: string; credits: number }[]; credits_per_version: number };
+type Plans = { plans: { id: number; name: string; price_minor: number; currency: string; credits: number; kind: "monthly" | "pack"; bonus_credits: number }[]; credits_per_version: number };
 
 const money = (minor: number, currency: string) => {
   const value = minor / 100;
@@ -25,7 +25,9 @@ const INCLUDED = [
 
 export default async function Pricing() {
   const data = await publicData<Plans>('/plans');
-  const middle = data && data.plans.length === 3 ? 1 : -1;
+  const monthly = data?.plans.filter((p) => p.kind === 'monthly') ?? [];
+  const packs = data?.plans.filter((p) => p.kind === 'pack') ?? [];
+  const middle = monthly.length === 3 ? 1 : -1;
   return (
     <Page trail={[['Pricing', '/pricing']]}>
       <section className="pricing-head">
@@ -35,8 +37,8 @@ export default async function Pricing() {
       </section>
       {!data && <p className="note warn">Prices are temporarily unavailable.</p>}
       <div className="plans">
-        {data?.plans.map((p, i) => {
-          const versions = Math.floor(p.credits / Math.max(1, data.credits_per_version));
+        {monthly.map((p, i) => {
+          const versions = Math.floor(p.credits / Math.max(1, data?.credits_per_version ?? 1));
           return (
             <article className={`plan ${i === middle ? 'featured' : ''}`} key={p.id}>
               {i === middle && <span className="ribbon">Recommended</span>}
@@ -48,6 +50,7 @@ export default async function Pricing() {
               <hr />
               <p className="credits"><strong>{count(p.credits)}</strong> credits</p>
               <p className="chip">{count(versions)} video versions a month</p>
+              {p.bonus_credits > 0 && <p className="welcome-bonus">+ {count(p.bonus_credits)} bonus credits in your first month</p>}
               <ul>{INCLUDED.slice(0, 4).map((x) => <li key={x}><Ico name="check" size={18} />{x}</li>)}</ul>
             </article>
           );
@@ -64,6 +67,22 @@ export default async function Pricing() {
           <ul>{['Everything in the monthly plans', 'Help setting up your campaigns', 'One contact on our team'].map((x) => <li key={x}><Ico name="check" size={18} />{x}</li>)}</ul>
         </article>
       </div>
+      {packs.length > 0 && (
+        <section className="fees" style={{ display: 'block' }}>
+          <h2 style={{ marginTop: 0 }}>Need more credits?</h2>
+          <p className="muted">Top up any time while you are on a monthly plan. Packs cost more per version than a plan, and the bigger packs come with free credits.</p>
+          <div className="packs">
+            {packs.map((k) => (
+              <article className="pack" key={k.id}>
+                <h3>{k.name}</h3>
+                <p className="amount">{money(k.price_minor, k.currency)}</p>
+                <p className="muted small" style={{ margin: 0 }}>{money(Math.round(k.price_minor / Math.floor(k.credits / Math.max(1, data!.credits_per_version))), k.currency)} per video version</p>
+                <p className="chip">{count(k.credits)} credits{k.bonus_credits > 0 ? `, ${count(k.bonus_credits)} free` : ''}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
       <p className="small muted center">Credits are added after each successful monthly payment. A plan stops at the end of the month already paid. Prices are in rupees.</p>
 
       <section className="fees">

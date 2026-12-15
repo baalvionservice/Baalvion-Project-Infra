@@ -178,3 +178,7 @@ footer.site a { text-decoration:none; }
 .trust h3 { margin:0 0 6px; font-size:1.05rem; } .trust p { margin:0; color:var(--muted); font-size:.93rem; }
 .facts div { border:1px solid var(--line); background:linear-gradient(180deg,#fafcfb,#f1f5f3); }
 .cta { background:radial-gradient(600px 260px at 20% 0%, rgba(14,164,94,.28), transparent 70%), #08100c; }
+.enterprise-form { max-width:640px; margin:48px auto 0; } .enterprise-form h2 { margin-top:0; }
+.packs { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-top:14px; }
+.pack { border:1px solid var(--line); border-radius:20px; padding:22px; background:var(--panel); } .pack h3 { margin:0; color:var(--muted); font-size:.95rem; } .pack .amount { font-size:1.9rem; font-weight:800; letter-spacing:-.03em; margin:8px 0 2px; } .pack .chip { margin:8px 0 0; }
+.welcome-bonus { display:inline-block; margin:0 0 14px; background:#fff4d6; color:#7a5200; border-radius:999px; padding:4px 12px; font-size:.8rem; font-weight:700; }

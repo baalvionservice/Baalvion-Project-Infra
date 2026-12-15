@@ -47,7 +47,7 @@ r.get('/rules', (req, res) => {
 r.post('/enquiries', limit(60, 5), async (req, res) => {
   const input = body({
     name: text(100), email: z.string().trim().email().max(200), company: text(150, 0).optional(),
-    topic: z.enum(['brand', 'creator', 'support', 'privacy']), message: text(4000, 10),
+    topic: z.enum(['brand', 'creator', 'support', 'privacy', 'enterprise']), message: text(4000, 10),
     website: z.string().max(200).optional(), // left empty by people, filled in by bots
   }, req);
   if (!input.website) {

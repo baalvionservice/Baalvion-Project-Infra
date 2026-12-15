@@ -508,7 +508,7 @@ function Plans() {
     <>
       <Card title="Credit plans" help="Plans appear on the public pricing page as soon as you save them.">
         <Load q={q}>{(rows) => <Table rows={rows} empty="No plans yet." columns={[
-          ['Name', (p) => <strong>{p.name}</strong>], ['Price', (p) => price(p.price_minor, p.currency)], ['Credits', (p) => count(p.credits)],
+          ['Name', (p) => <strong>{p.name}</strong>], ['Type', (p) => (p.kind === 'pack' ? 'Credit pack' : 'Monthly plan')], ['Price', (p) => price(p.price_minor, p.currency)], ['Credits', (p) => `${count(p.credits)}${p.bonus_credits ? ` (${count(p.bonus_credits)} bonus)` : ''}`],
           ['On the site', (p) => <Badge status={p.active ? 'active' : 'hidden'} label={p.active ? 'Shown' : 'Hidden'} />],
           ['', (p) => <Act label={p.active ? 'Hide' : 'Show'} run={post(`/plans/${p.id}`, { active: !p.active })} then={q.reload} />],
         ]} />}</Load>
@@ -519,7 +519,9 @@ function Plans() {
             { name: 'name', label: 'Plan name', required: true },
             { name: 'price_minor', label: 'Price', type: 'money', required: true },
             { name: 'currency', label: 'Currency', type: 'select', options: ['USD', 'INR'] },
-            { name: 'credits', label: 'Credits', type: 'number', required: true },
+            { name: 'credits', label: 'Credits (for a pack: the total the company receives)', type: 'number', required: true },
+            { name: 'kind', label: 'Type', type: 'select', options: [['monthly', 'Monthly plan'], ['pack', 'Credit pack (top-up)']] },
+            { name: 'bonus_credits', label: 'Bonus credits (monthly plan: added once in the first month; pack: the free part)', type: 'number' },
           ]} />
         </Card>
         <Card title="Add credits to a company" help="For money received by bank.">

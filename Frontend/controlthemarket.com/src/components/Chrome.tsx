@@ -7,7 +7,7 @@ export const Logo = () => <Link href="/" className="logo"><Mark /><span classNam
 
 const NAV = [
   ['/campaigns', 'Explore'], ['/for-brands', 'For brands'], ['/for-creators', 'For creators'],
-  ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'],
+  ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'], ['/enterprise', 'Enterprise'],
 ];
 const Links = () => <>{NAV.map(([href, label]) => <li key={href}><Link href={href}>{label}</Link></li>)}</>;
 
@@ -33,7 +33,7 @@ export function Header() {
 
 const FOOTER: [string, [string, string][]][] = [
   ['Product', [['/campaigns', 'Campaigns'], ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'], ['/faq', 'Questions']]],
-  ['For brands', [['/for-brands', 'Why campaigns'], ['/brand', 'Brand portal'], ['/policies/brand-terms', 'Brand terms']]],
+  ['For brands', [['/for-brands', 'Why campaigns'], ['/brand', 'Brand portal'], ['/enterprise', 'Enterprise'], ['/policies/brand-terms', 'Brand terms']]],
   ['For creators', [['/for-creators', 'Get paid to post'], ['/creator', 'Creator portal'], ['/policies/creator-terms', 'Creator terms'], ['/policies/reward-policy', 'Reward policy']]],
   ['Company', [['/about', 'About'], ['/contact', 'Contact and support']]],
   ['Legal', [['/policies/terms', 'Terms and conditions'], ['/policies/content-policy', 'Content and disclosure'], ['/policies/disputes-and-refunds', 'Refund and cancellation'], ['/policies/privacy', 'Privacy'], ['/policies/cookies', 'Cookies']]],
