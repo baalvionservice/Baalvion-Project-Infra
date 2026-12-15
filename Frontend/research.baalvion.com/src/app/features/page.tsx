@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { Icon } from '@/components/Icon';
 import { JsonLd } from '@/components/JsonLd';
 import { site } from '@/config/site';
 import { features, principles } from '@/content/visibility';
@@ -20,26 +21,47 @@ const shots = [
   { f: '6-find-a-niche', alt: 'Baalvion Research niche finder on YouTube', cap: 'Find a niche with a clear verdict.' },
 ];
 
+const ICONS = ['search', 'spark', 'sprout', 'hash', 'check', 'clock', 'play', 'pen'] as const;
+
 export default function Features() {
   return (
-    <div className="wrap section prose">
+    <>
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: site.name, applicationCategory: 'BusinessApplication', operatingSystem: 'Web, Chrome', description: site.description, url: site.url, publisher: { '@type': 'Organization', name: site.company, url: site.companyUrl }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', description: 'Free plan' } }} />
-      <h1>What {site.name} does</h1>
-      <p>{site.name} helps YouTube creators, especially small channels, decide what to make next, using official YouTube data.</p>
-      <ul>{features.map((x) => <li key={x.name}><b><Link href={x.href}>{x.name}</Link>.</b> {x.text}</li>)}</ul>
-      <h2>How we work</h2>
-      <ul>{principles.map((p) => <li key={p}>{p}</li>)}</ul>
-      <h2>See it</h2>
-      <p>Real screenshots of the extension on YouTube.</p>
-      <div style={{ display: 'grid', gap: 24, gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
-        {shots.map((s) => (
-          <figure key={s.f} style={{ margin: 0 }}>
-            <Image src={`/screens/${s.f}.webp`} alt={s.alt} width={1280} height={800} loading="lazy" style={{ width: '100%', height: 'auto', borderRadius: 12 }} unoptimized />
-            <figcaption className="muted">{s.cap}</figcaption>
-          </figure>
-        ))}
-      </div>
-      <p style={{ marginTop: 32 }}><Link href="/explore">Try it free</Link> · <Link href="/vs">Compare with other tools</Link> · <Link href="/changelog">What is new</Link></p>
-    </div>
+      <section className="wrap about-hero">
+        <span className="kicker">Features</span>
+        <h1>Everything you check before you hit record</h1>
+        <p>{site.name} helps YouTube creators, especially small channels, decide what to make next, using official YouTube data.</p>
+        <p style={{ marginTop: 24 }}><Link href="/explore" className="btn btn-primary btn-lg">Try it free</Link> <Link href="/vs" className="btn btn-lg">Compare with other tools</Link></p>
+      </section>
+      <section className="section soft">
+        <div className="wrap">
+          <div className="grid g2">
+            {features.map((x, i) => (
+              <div className="card" key={x.name}><div className="icon-box"><Icon name={ICONS[i % ICONS.length] as never} size={22} /></div><h3><Link href={x.href}>{x.name}</Link></h3><p>{x.text}</p></div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="section">
+        <div className="wrap">
+          <div className="head-center"><span className="kicker">See it</span><h2>Real screenshots of the extension on YouTube</h2></div>
+          <div style={{ display: 'grid', gap: 28, gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', marginTop: 40 }}>
+            {shots.map((s) => (
+              <figure key={s.f} style={{ margin: 0 }}>
+                <div className="see-shot"><Image src={`/screens/${s.f}.webp`} alt={s.alt} width={1280} height={800} loading="lazy" unoptimized /></div>
+                <figcaption className="muted" style={{ marginTop: 10 }}>{s.cap}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="section soft">
+        <div className="wrap">
+          <div className="head-center"><span className="kicker">How we work</span><h2>Honest by design</h2></div>
+          <ul className="prose" style={{ maxWidth: 720, margin: '32px auto 0' }}>{principles.map((p) => <li key={p}>{p}</li>)}</ul>
+          <p style={{ textAlign: 'center', marginTop: 28 }}><Link href="/changelog" className="btn">What is new</Link></p>
+        </div>
+      </section>
+    </>
   );
 }
