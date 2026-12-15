@@ -87,17 +87,17 @@ function PostCard({
           )}
           <div className="flex flex-wrap md:justify-center gap-1">
             {u.verified ? (
-              <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border font-bold text-emerald-300 border-emerald-800/60 bg-emerald-950/30"><BadgeCheck className="w-3 h-3" /> Verified</span>
+              <span className="inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded border font-bold text-emerald-300 border-emerald-800/60 bg-emerald-950/30"><BadgeCheck className="w-3 h-3" /> Verified</span>
             ) : (
-              <span className="text-[10px] px-1.5 py-0.5 rounded border font-bold uppercase tracking-wider text-gray-400 border-gray-700 bg-black/20">Member</span>
+              <span className="text-xs px-1.5 py-0.5 rounded border font-bold uppercase tracking-wider text-gray-400 border-gray-700 bg-black/20">Member</span>
             )}
-            {u.isFounder && <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border font-bold text-cyan-300 border-cyan-800/60 bg-cyan-950/30"><Crown className="w-3 h-3" /> Founder</span>}
-            {(u.tiers ?? []).map((t) => <span key={t.slug} className="text-[10px] px-1.5 py-0.5 rounded border font-bold text-amber-300 border-amber-800/60 bg-amber-950/30">{t.name}</span>)}
+            {u.isFounder && <span className="inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded border font-bold text-cyan-300 border-cyan-800/60 bg-cyan-950/30"><Crown className="w-3 h-3" /> Founder</span>}
+            {(u.tiers ?? []).map((t) => <span key={t.slug} className="text-xs px-1.5 py-0.5 rounded border font-bold text-amber-300 border-amber-800/60 bg-amber-950/30">{t.name}</span>)}
           </div>
-          {(u.role || u.company) && <div className="text-[11px] text-gray-300 flex items-center gap-1 md:justify-center"><Briefcase className="w-3 h-3 text-gray-500 shrink-0" /><span className="truncate">{[u.role, u.company].filter(Boolean).join(" at ")}</span></div>}
-          {u.headline && <div className="text-[11px] text-gray-400 line-clamp-2">{u.headline}</div>}
-          {u.city && <div className="text-[11px] text-gray-400 flex items-center gap-1 md:justify-center"><MapPin className="w-3 h-3 text-gray-500" />{u.city}</div>}
-          <div className="text-[11px] text-gray-500 md:mt-1 md:pt-2 md:border-t md:border-[#242432] md:w-full">
+          {(u.role || u.company) && <div className="text-xs text-gray-300 flex items-center gap-1 md:justify-center"><Briefcase className="w-3 h-3 text-gray-500 shrink-0" /><span className="truncate">{[u.role, u.company].filter(Boolean).join(" at ")}</span></div>}
+          {u.headline && <div className="text-xs text-gray-400 line-clamp-2">{u.headline}</div>}
+          {u.city && <div className="text-xs text-gray-400 flex items-center gap-1 md:justify-center"><MapPin className="w-3 h-3 text-gray-500" />{u.city}</div>}
+          <div className="text-xs text-gray-500 md:mt-1 md:pt-2 md:border-t md:border-[#242432] md:w-full">
             {since(u.memberSince) && <div>Joined {since(u.memberSince)}</div>}
             <div>{(u.postCount ?? 0).toLocaleString()} post{u.postCount === 1 ? "" : "s"}</div>
           </div>

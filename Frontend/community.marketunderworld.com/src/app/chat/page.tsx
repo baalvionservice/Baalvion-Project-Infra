@@ -216,7 +216,7 @@ export default function ChatPage() {
             <div className="flex-1 flex items-center justify-center p-10">
               <div className="max-w-md w-full space-y-6">
                 <div className="text-center space-y-2">
-                  <h2 className="text-xl font-bold text-white"># {activeDetail.name}</h2>
+                  <h1 className="text-xl font-bold text-white"># {activeDetail.name}</h1>
                   <p className="text-xs text-brand-green/60">Join this channel to see and send messages.</p>
                 </div>
                 <AccessGate community={activeDetail} onJoined={() => getCommunity(activeSlug).then(setActiveDetail)} />

@@ -254,7 +254,7 @@ export default function SellerOnboardingPage() {
               {i > 0 && <button type="button" onClick={() => set("samples", f.samples.filter((_, idx) => idx !== i))} className="text-xs text-red-300 underline justify-self-start">Remove</button>}
             </div>
           ))}
-          {f.samples.length < 3 && <button type="button" onClick={() => set("samples", [...f.samples, { name: "", price: "", note: "" }])} className="text-sm text-cyan-400">+ Add another product</button>}
+          {f.samples.length < 3 && <button type="button" onClick={() => set("samples", [...f.samples, { name: "", price: "", note: "" }])} className="text-sm text-cyan-400 inline-flex min-h-11 items-center">+ Add another product</button>}
         </Section>
 
         <Section n={4} title="Shipping and returns" hint="So buyers know what to expect." done={secDone(4)}>

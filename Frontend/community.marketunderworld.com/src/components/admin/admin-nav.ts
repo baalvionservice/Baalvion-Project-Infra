@@ -139,3 +139,24 @@ export function navEntry(pathname: string) {
   }
   return best
 }
+
+const sentence = (slug: string) => { const t = slug.replace(/[-_]+/g, " ").trim(); return t.charAt(0).toUpperCase() + t.slice(1) }
+const looksLikeId = (s: string) => /^\d+$/.test(s) || /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(s) || /^[0-9a-f]{16,}$/i.test(s)
+
+/**
+ * Where an admin page sits: the menu group (if it has a menu entry) and the steps after "Admin".
+ * A page with no menu entry of its own still gets a trail built from its address, so no page shows a bare title.
+ */
+export function adminTrail(pathname: string): { group: string | null; steps: { name: string; href: string | null }[] } {
+  const entry = navEntry(pathname)
+  const steps: { name: string; href: string | null }[] = []
+  let base = "/admin"
+  if (entry && entry.path !== "/admin") { steps.push({ name: entry.name, href: entry.path }); base = entry.path }
+  else if (entry) { return { group: null, steps: [{ name: entry.name, href: null }] } }
+  const rest = pathname.slice(base.length).split("/").filter(Boolean)
+  let href = base
+  rest.forEach((seg) => { href += "/" + seg; steps.push({ name: looksLikeId(seg) ? "Details" : sentence(seg), href }) })
+  const last = steps[steps.length - 1]
+  if (last) steps[steps.length - 1] = { ...last, href: null }
+  return { group: entry?.group ?? null, steps }
+}

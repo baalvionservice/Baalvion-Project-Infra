@@ -54,7 +54,7 @@ function ThreadRow({ thread, communitySlug }: { thread: ForumThread; communitySl
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             {thread.threadType === "question" && (
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold border tracking-wide uppercase bg-blue-950/70 border-blue-800/80 text-blue-400">
+              <span className="px-1.5 py-0.5 rounded text-xs font-bold border tracking-wide uppercase bg-blue-950/70 border-blue-800/80 text-blue-400">
                 Q&amp;A
               </span>
             )}
@@ -68,7 +68,7 @@ function ThreadRow({ thread, communitySlug }: { thread: ForumThread; communitySl
               {thread.title}
             </Link>
           </div>
-          <div className="flex items-center gap-2 text-[11px] text-gray-400 mt-1">
+          <div className="flex items-center gap-2 text-xs text-gray-400 mt-1">
             <span className="text-gray-300 font-medium">{thread.user?.username ?? "Unknown"}</span>
             <span className="opacity-40">·</span>
             <span>{date}</span>
@@ -80,9 +80,9 @@ function ThreadRow({ thread, communitySlug }: { thread: ForumThread; communitySl
       <div className="md:col-span-2 flex md:flex-col items-center justify-center gap-4 md:gap-0 text-center text-xs">
         <div className="text-gray-300 font-semibold flex items-center gap-1 md:block">
           <span>{Math.max(0, thread.postcount - 1)}</span>
-          <span className="text-[10px] text-gray-500 md:block ml-1 md:ml-0 uppercase">Replies</span>
+          <span className="text-xs text-gray-500 md:block ml-1 md:ml-0 uppercase">Replies</span>
         </div>
-        <div className="text-gray-400 text-[11px] hidden md:block mt-0.5">
+        <div className="text-gray-400 text-xs hidden md:block mt-0.5">
           {thread.viewcount.toLocaleString()} views
         </div>
       </div>
@@ -91,11 +91,11 @@ function ThreadRow({ thread, communitySlug }: { thread: ForumThread; communitySl
       <div className="md:col-span-3 flex items-center md:justify-end gap-2.5 text-right w-full md:w-auto pt-2 md:pt-0 border-t md:border-t-0 border-[#22222e]">
         <div className="flex-1 md:flex-initial text-left md:text-right">
           <div className="text-xs text-gray-300 font-medium">{date}</div>
-          <div className="text-[11px] text-gray-400 truncate">
+          <div className="text-xs text-gray-400 truncate">
             By <span className="text-red-400/90 font-medium">{thread.user?.username ?? "Unknown"}</span>
           </div>
         </div>
-        <div className="w-7 h-7 shrink-0 rounded flex items-center justify-center text-white font-bold text-[10px] shadow bg-[#c0392b]">
+        <div className="w-7 h-7 shrink-0 rounded flex items-center justify-center text-white font-bold text-xs shadow bg-[#c0392b]">
           {avatar}
         </div>
       </div>
@@ -335,7 +335,7 @@ export default function CommunityForumPage({
             <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight flex items-center gap-3">
               {name}
               {isMod && (
-                <span className="text-[10px] px-2 py-0.5 bg-purple-900/60 border border-purple-700/60 text-purple-300 rounded font-bold uppercase tracking-wider">
+                <span className="text-xs px-2 py-0.5 bg-purple-900/60 border border-purple-700/60 text-purple-300 rounded font-bold uppercase tracking-wider">
                   {membership.role}
                 </span>
               )}
@@ -395,7 +395,7 @@ export default function CommunityForumPage({
 
         {/* Thread table */}
         <div className="rounded-lg overflow-hidden border border-[#272734] bg-[#121217] shadow-xl">
-          <div className="hidden md:grid grid-cols-12 px-5 py-3 bg-[#181822] border-b border-[#272734] text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+          <div className="hidden md:grid grid-cols-12 px-5 py-3 bg-[#181822] border-b border-[#272734] text-xs font-bold text-gray-400 uppercase tracking-wider">
             <div className="col-span-7">Title / Thread Starter</div>
             <div className="col-span-2 text-center">Replies / Views</div>
             <div className="col-span-3 text-right">Last Message</div>
@@ -466,7 +466,7 @@ function ForumHeader({ name, desc, accessModel }: {
     <div className="mb-8 p-6 rounded-lg bg-gradient-to-r from-[#171420] via-[#1a1725] to-[#14121c] border border-[#2b2538] shadow-xl">
       <h1 className="text-3xl font-bold text-white">{name}</h1>
       <p className="text-sm text-gray-400 mt-2 mb-3">{desc}</p>
-      <span className="text-[10px] px-2 py-1 bg-white/5 border border-white/10 text-gray-300 rounded font-bold uppercase tracking-wider">
+      <span className="text-xs px-2 py-1 bg-white/5 border border-white/10 text-gray-300 rounded font-bold uppercase tracking-wider">
         {badge[accessModel] ?? "Community"}
       </span>
     </div>

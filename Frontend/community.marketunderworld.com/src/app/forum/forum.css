@@ -101,7 +101,7 @@
   align-items: center;
   gap: 8px;
   font-family: 'Inter', sans-serif;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.3em;
   text-transform: uppercase;
@@ -316,7 +316,7 @@
 }
 
 .baal-attr-sub {
-  font-size: 11px;
+  font-size: 12px;
   color: #7c6a8a;
   letter-spacing: 0.05em;
 }
@@ -353,7 +353,7 @@
 }
 
 .baal-section-eyebrow {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.35em;
   text-transform: uppercase;
@@ -426,7 +426,7 @@
 }
 
 .baal-tag {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: #a78bfa;
   background: #7c3aed15;
@@ -487,7 +487,7 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  font-size: 11px;
+  font-size: 12px;
   color: #5c4e6e;
   text-align: center;
   letter-spacing: 0.05em;
@@ -599,7 +599,7 @@
 }
 
 .forum-category-access {
-  font-size: 11px !important;
+  font-size: 12px !important;
   color: #5c4e6e !important;
 }
 

@@ -48,12 +48,12 @@ export function CommunityCard({ community }: Props) {
           {community.name}
           <span className={badge.cls}>{badge.label}</span>
           {isApproved && (
-            <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 bg-emerald-900/40 border border-emerald-700/40 text-emerald-400 rounded font-bold ml-1">
+            <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 bg-emerald-900/40 border border-emerald-700/40 text-emerald-400 rounded font-bold ml-1">
               <CheckCircle2 className="w-2.5 h-2.5" /> Member
             </span>
           )}
           {isPending && (
-            <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 bg-amber-900/40 border border-amber-700/40 text-amber-400 rounded font-bold ml-1">
+            <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 bg-amber-900/40 border border-amber-700/40 text-amber-400 rounded font-bold ml-1">
               <Clock className="w-2.5 h-2.5" /> Pending
             </span>
           )}

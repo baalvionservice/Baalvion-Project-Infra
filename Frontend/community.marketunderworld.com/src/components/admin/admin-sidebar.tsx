@@ -44,7 +44,7 @@ export const AdminSidebar = ({ collapsed = false }: { collapsed?: boolean }) => 
           <div key={g.group}>
             {!collapsed && (
               <button type="button" onClick={() => toggle(g.group, open)} aria-expanded={open} disabled={here}
-                className="hr-group mb-1 flex w-full items-center justify-between rounded-md px-3 py-1.5 text-left text-xs font-semibold uppercase tracking-wider">
+                className="hr-group mb-1 flex w-full items-center justify-between rounded-md px-3 py-3 lg:py-1.5 text-left text-xs font-semibold uppercase tracking-wider">
                 <span>{g.group}</span>
                 <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", !open && "-rotate-90")} aria-hidden />
               </button>

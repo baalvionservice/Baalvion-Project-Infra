@@ -12,7 +12,7 @@ export const authButton = "w-full h-12 rounded-lg bg-red-600 hover:bg-red-700 te
 export function AuthShell({ title, subtitle, children, footer }: { title: string; subtitle: string; children: React.ReactNode; footer: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[#0B0C0F] text-white px-4 pt-14 pb-24">
-      <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-white">
+      <Link href="/" className="inline-flex min-h-11 items-center gap-1.5 text-sm text-gray-400 hover:text-white">
         <ChevronLeft className="w-4 h-4" /> Back to Hell Road
       </Link>
       <div className="mx-auto mt-4 w-full max-w-md">
