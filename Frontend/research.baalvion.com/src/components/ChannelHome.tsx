@@ -7,7 +7,7 @@ import { SetupScore } from './SetupScore';
 import { authed } from '@/lib/auth';
 import { explore } from '@/lib/api';
 import { short } from '@/lib/format';
-import { AccessBanner, type Access } from './Growth';
+import { AccessBanner, TrialEnded, type Access } from './Growth';
 
 /* The first screen after a channel is connected. Every figure is the person's own, read from YouTube Analytics and YouTube's public data.
    Anything we cannot know is left out and the page says what would unlock it. Nothing here is estimated or invented. */
@@ -137,6 +137,7 @@ export function ChannelHome({ channel, revenueBusy, onRevenue, onRefresh }: { ch
       </section>
 
       {plan?.access && <AccessBanner access={plan.access} />}
+      {plan && !plan.access && <TrialEnded onFree={plan.plan === 'free'} limits={null} />}
 
       {!synced && (
         <section className="dcard" role="status" aria-live="polite">
