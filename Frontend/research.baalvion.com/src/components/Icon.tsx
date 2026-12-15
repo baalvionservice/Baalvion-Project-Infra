@@ -44,7 +44,7 @@ export function Icon({ name, size = 20, label }: { name: keyof typeof PATHS; siz
 export function LogoMark() {
   return (
     <span className="logo-mark" aria-hidden="true">
-      <svg width="24" height="24" viewBox="14 14 100 100" fill="none"><rect x="35" y="21" width="16" height="85" rx="8" fill="#fff" /><circle cx="75" cy="78" r="21" stroke="#fff" strokeWidth="15" /><rect x="43" y="62" width="14" height="32" fill="#fff" /><circle cx="75" cy="78" r="13.5" fill="#2fd08a" /></svg>
+      <svg width="24" height="24" viewBox="14 14 100 100" fill="none"><rect x="35" y="21" width="16" height="85" rx="8" fill="#fff" /><circle cx="75" cy="78" r="21" stroke="#fff" strokeWidth="15" /><rect x="43" y="62" width="14" height="32" fill="#fff" /><circle cx="75" cy="78" r="13.5" fill="#d6b35f" /></svg>
     </span>
   );
 }

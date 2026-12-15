@@ -10,7 +10,7 @@ export default function OpenGraphImage() {
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 72, color: 'white', background: 'linear-gradient(135deg, #0e2a5c 0%, #0b1631 60%, #0f3b4a 100%)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18, fontSize: 34, fontWeight: 700 }}>
-          <svg width="56" height="56" viewBox="0 0 128 128"><rect width="128" height="128" rx="30" fill="#17409a" /><rect x="35" y="21" width="16" height="85" rx="8" fill="#fff" /><circle cx="75" cy="78" r="21" fill="none" stroke="#fff" strokeWidth="15" /><rect x="43" y="62" width="14" height="32" fill="#fff" /><circle cx="75" cy="78" r="13.5" fill="#2fd08a" /></svg>
+          <svg width="56" height="56" viewBox="0 0 128 128"><rect width="128" height="128" rx="30" fill="#17409a" /><rect x="35" y="21" width="16" height="85" rx="8" fill="#fff" /><circle cx="75" cy="78" r="21" fill="none" stroke="#fff" strokeWidth="15" /><rect x="43" y="62" width="14" height="32" fill="#fff" /><circle cx="75" cy="78" r="13.5" fill="#d6b35f" /></svg>
           {site.name}
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
