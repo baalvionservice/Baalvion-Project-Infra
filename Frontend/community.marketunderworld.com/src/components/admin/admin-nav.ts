@@ -33,6 +33,7 @@ import {
   Lock,
   Database,
   Ticket,
+  ToggleRight,
 } from "lucide-react"
 
 /** Every admin page, grouped as in the menu. The menu, the search and the breadcrumb all read this. */
@@ -48,6 +49,7 @@ export const ADMIN_NAV = [
     group: "Sellers & listings",
     items: [
       { name: "Add a Listing", path: "/seller/listings/new", icon: PlusCircle },
+      { name: "Seller Types", path: "/admin/seller-types", icon: ToggleRight },
       { name: "Seller Applications", path: "/admin/seller-applications", icon: ClipboardCheck },
       { name: "Listing Moderation", path: "/admin/moderation", icon: FileCheck },
       { name: "Seller Marketplace", path: "/admin/sellers", icon: ShieldCheck },

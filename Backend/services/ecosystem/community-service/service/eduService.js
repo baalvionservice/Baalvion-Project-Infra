@@ -6,6 +6,7 @@
 const { Op, QueryTypes } = require('sequelize');
 const db = require('../models');
 const { AppError } = require('../utils/errors');
+const sellerTypes = require('./sellerTypeService');
 const events = require('./notifyEvents');
 
 const PAGE_MAX = 200;
@@ -120,6 +121,7 @@ async function saveMyTeacher(userId, data) {
     const existing = await db.EduTeacher.findOne({ where: { user_id: userId } });
     if (existing && existing.status === 'suspended') throw new AppError('SUSPENDED', 'Your teacher account is suspended', 403);
     if (!existing) {
+        await sellerTypes.assertOpen('classes');
         const created = await db.EduTeacher.create({ ...defined(teacherColumns(data)), user_id: userId });
         events.teacherSubmitted(created);
         return toTeacher(created);

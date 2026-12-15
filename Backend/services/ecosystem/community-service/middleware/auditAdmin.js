@@ -38,6 +38,7 @@ const RULES = [
     ['POST', '/admin/support/tickets/:id/messages', 'info', (r) => `Replied to support ticket ${short(r.params.id)}`],
     ['POST', '/admin/announcements', 'warning', () => 'Created an announcement'],
     ['PATCH', '/admin/announcements/:id', 'warning', (r) => `Changed announcement ${short(r.params.id)}${r.body && r.body.status ? ` (now ${r.body.status})` : ''}`],
+    ['PUT', '/admin/seller-types/:type', 'warning', (r) => `Turned ${r.params.type} sellers ${r.body && r.body.enabled ? 'on' : 'off'} for new applications`],
     ['POST', '/admin/notify', 'info', (r) => `Sent a ${r.body && r.body.type} notification to ${short(r.body && r.body.userId)}`],
 ];
 

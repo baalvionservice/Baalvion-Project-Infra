@@ -19,6 +19,7 @@ const profileRoutes = require('./profileRoutes');
 const eliteGuestRoutes = require('./eliteGuestRoutes');
 const datingRoutes = require('./datingRoutes');
 const sitePageRoutes = require('./sitePageRoutes');
+const sellerTypeRoutes = require('./sellerTypeRoutes');
 
 const channelMarketRoutes = require('./channelMarketRoutes');
 const ticketRoutes = require('./ticketRoutes');
@@ -41,6 +42,7 @@ router.use('/community', directMessageRoutes);
 router.use('/community', eliteGuestRoutes);
 router.use('/community', datingRoutes);
 router.use('/community', sitePageRoutes);
+router.use('/community', sellerTypeRoutes);
 router.use('/community', nightlifeRoutes);
 router.use('/community', gigsRoutes);
 router.use('/community', bountyRoutes);
