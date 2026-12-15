@@ -26,12 +26,13 @@ const present = (p) => ({
     socialLinks: (p && p.social_links) || {},
 });
 
-// The paid access tiers a member holds (Marketplace, Global Elite, VIP, Exclusive), highest first.
+// The paid access tiers a member holds (Marketplace, Global Elite, VIP, Exclusive), highest first. Same rule as the access check:
+// paid or approved by the team, and not run out.
 async function tiersOf(userIds) {
     const ids = [].concat(userIds).map(String);
     if (!ids.length) return {};
     const rows = await db.CommunityMembership.findAll({
-        where: { user_id: { [Op.in]: ids }, status: 'paid' },
+        where: { user_id: { [Op.in]: ids }, status: { [Op.in]: ['paid', 'approved'] }, [Op.or]: [{ expires_at: null }, { expires_at: { [Op.gt]: new Date() } }] },
         include: [{ model: db.Community, as: 'community', where: { is_platform_tier: true, is_active: true }, attributes: ['slug', 'name', 'price_usd_cents'] }],
     });
     const out = {};
