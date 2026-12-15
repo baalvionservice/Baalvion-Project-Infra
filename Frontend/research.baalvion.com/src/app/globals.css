@@ -1358,3 +1358,10 @@ body:has(.app) .seo-bc { position: absolute; width: 1px; height: 1px; margin: -1
 .ts-none { color: rgb(255 255 255 / 60%); }
 .ts-hint { border-top: 1px solid rgb(255 255 255 / 10%); color: rgb(255 255 255 / 42%); letter-spacing: .02em; }
 .modal { border-radius: 6px; }
+.nb-ideas { margin: 22px 0 30px; padding: 22px 24px; background: #fff; border: 1px solid var(--edge, #dde2ec); border-radius: 4px; }
+.nb-ideas h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #5b667c; margin: 0 0 8px; font-family: var(--font); }
+.nb-areas { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0; max-width: 100%; }
+.nb-areas button { white-space: nowrap; }
+.nb-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.nb-chips .chip { text-decoration: none; }
+.nb-chips .chip:hover { border-color: #0a1020; color: #0a1020; }
