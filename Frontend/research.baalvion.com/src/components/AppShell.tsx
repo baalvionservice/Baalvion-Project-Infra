@@ -147,6 +147,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {menu && (
                 <div className="acct-menu" role="menu">
                   <small title={email ?? ''}>{email}</small>
+                  <div className="acct-lang"><LocaleSwitcher /></div>
                   <Link role="menuitem" href="/account" onClick={() => setMenu(false)}>{t('app.saved')}</Link>
                   <Link role="menuitem" href="/plan" onClick={() => setMenu(false)}>{t('app.plan')}</Link>
                   <Link role="menuitem" href="/" onClick={() => setMenu(false)}>{t('app.publicSite')}</Link>

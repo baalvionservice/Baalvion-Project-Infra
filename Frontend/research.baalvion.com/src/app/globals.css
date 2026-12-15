@@ -1066,3 +1066,31 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .nb-rising { margin: 0 0 22px; }
 .nb-rising ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
 .nb-rising li { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 4px; }
+
+/* Phones and small tablets: the tool menu becomes a bottom tab bar (thumb reach, like a native app), its list opens as a sheet above it,
+   and the top bar stays one slim row so the page itself gets the screen. */
+@media (max-width: 900px) {
+  .rail { position: fixed; inset: auto 0 0 0; top: auto; z-index: 60; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); border-bottom: 0; border-top: 1px solid var(--line); background: var(--bg); box-shadow: 0 -6px 20px rgba(15, 23, 42, .06); overflow: visible; }
+  .rail-area { padding: 6px 2px 5px; font-size: 10.5px; min-height: 48px; }
+  .rail-ico svg { width: 22px; height: 22px; }
+  .rail-fly, .rail-collapsed .rail-fly { position: fixed; z-index: 59; top: auto; left: 0; right: 0; bottom: calc(58px + env(safe-area-inset-bottom)); max-height: min(72vh, 640px); overscroll-behavior: contain; border: 0; border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; box-shadow: 0 -14px 34px rgba(15, 23, 42, .16); padding: 16px 12px 20px; }
+  .rail-fly a { min-height: 44px; font-size: 15.5px; }
+  .app-body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .app-top { position: sticky; top: 0; flex-wrap: nowrap; gap: 8px; padding: 8px 12px; z-index: 40; }
+  .app-top .app-back { padding: 0; width: 40px; height: 40px; display: grid; place-items: center; font-size: 0; flex: none; }
+  .app-top .app-back span { font-size: 18px; }
+  .app-top .ts-open { display: none; }
+  .app-search { order: 0; flex: 1 1 auto; min-width: 0; }
+  .app-top-right { flex: none; gap: 6px; }
+  .app-top-right > .chip, .app-top-right > .btn, .app-top-right > .lang-switch { display: none; }
+  .acct-menu .acct-lang { display: block; padding: 6px 10px 8px; }
+  .acct-lang select { width: 100%; min-height: 40px; }
+  .help-fab { bottom: calc(74px + env(safe-area-inset-bottom)); }
+  .app-main { padding: 0 14px; }
+  .app-main .table-wrap, .app-main .tbl-wrap { -webkit-overflow-scrolling: touch; }
+}
+@media (max-width: 380px) { .rail-area { font-size: 10px; } .app-top .app-search input { font-size: 16px; } }
+/* iOS zooms into any field under 16px; keep fields readable and steady on touch screens. */
+@media (hover: none) and (pointer: coarse) { .app .app-main :is(input, select, textarea) { font-size: 16px !important; } .btn, .chip { min-height: 40px; } }
+
+.acct-lang { display: none; }
