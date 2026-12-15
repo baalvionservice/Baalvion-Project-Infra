@@ -161,14 +161,6 @@ export default function DealRoomPage() {
              AI Strategy
           </Button>
           <Button 
-            variant="outline"
-            className="h-14 px-8 border-2 font-black text-[10px] uppercase tracking-widest bg-background rounded-2xl shadow-sm"
-            onClick={() => router.push(PATHS.CONTRACT_WORKSPACE)}
-          >
-             <FileSignature className="mr-2 h-4 w-4 text-indigo-500" />
-             Draft Contract
-          </Button>
-          <Button 
             size="lg" 
             disabled={isFinalized || finalizing}
             onClick={handleFinalize}

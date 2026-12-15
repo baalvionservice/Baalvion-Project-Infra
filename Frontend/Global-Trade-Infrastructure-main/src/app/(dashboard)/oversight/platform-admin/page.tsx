@@ -85,7 +85,7 @@ export default function PlatformControlTowerPage() {
             <Zap className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-black">{formatCurrency(stats?.volume.total || 0)}</div>
+            <div className="text-2xl font-black">{formatCurrency(stats?.volume?.total || 0)}</div>
             <p className="text-[10px] text-muted-foreground font-bold mt-1 uppercase tracking-tighter">Escrow-backed</p>
           </CardContent>
         </Card>

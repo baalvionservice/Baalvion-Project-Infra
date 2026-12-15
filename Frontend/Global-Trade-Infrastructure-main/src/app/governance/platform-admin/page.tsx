@@ -111,7 +111,7 @@ export default function PlatformMasterControlPage() {
       <div className="grid gap-6 md:grid-cols-4">
         {[
           { title: 'Provisioned Tenants', val: stats?.entities.total || 0, icon: Users, color: 'text-blue-600', sub: 'Institutional Nodes' },
-          { title: 'Global Liquidity', val: formatCurrency(stats?.volume.total || 0), icon: Lock, color: 'text-emerald-600', sub: 'Escrow Depth' },
+          { title: 'Global Liquidity', val: formatCurrency(stats?.volume?.total || 0), icon: Lock, color: 'text-emerald-600', sub: 'Escrow Depth' },
           { title: 'Compute Finality', val: '99.99%', icon: Zap, color: 'text-orange-600', sub: 'Cluster Availability' },
           { title: 'Network Pulse', val: health?.status?.toUpperCase(), icon: Activity, color: 'text-purple-600', sub: 'Oracle Sync: Active' },
         ].map((stat, i) => (

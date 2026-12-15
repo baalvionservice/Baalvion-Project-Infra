@@ -63,7 +63,7 @@ export default function OrganizationAuditPage() {
     setError(null);
     const res = await orgAdminApi.audit({ page: targetPage, limit: PAGE_SIZE });
     if (res.success && res.data) {
-      setLogs(res.data.logs);
+      setLogs(res.data.logs ?? []);
       setTotal(res.data.total);
       setPage(res.data.page);
     } else {

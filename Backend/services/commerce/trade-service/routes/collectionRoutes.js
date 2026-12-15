@@ -1,7 +1,7 @@
 'use strict';
 // mergeParams so :collection from the catch-all mount is visible here.
 const router = require('express').Router({ mergeParams: true });
-const { authMiddleware, optionalAuth } = require('../middleware/authMiddleware');
+const { authMiddleware } = require('../middleware/authMiddleware');
 const { AppError } = require('../utils/errors');
 const {
     listDocs, getDoc, createDoc, updateDoc, deleteDoc,
@@ -34,11 +34,24 @@ router.use((req, res, next) => {
     ));
 });
 
-router.get('/',       optionalAuth, listDocs);
-router.get('/:id',    optionalAuth, getDoc);
-router.post('/',      authMiddleware, createDoc);
-router.put('/:id',    authMiddleware, updateDoc);
-router.patch('/:id',  authMiddleware, updateDoc);
-router.delete('/:id', authMiddleware, deleteDoc);
+// The store is closed to the browser. It used to accept any name and any JSON, so screens with no
+// feature behind them looked as if they saved and sent things. Only the lists the server itself
+// writes are reachable; everything else says plainly that it does not exist.
+const SERVED = {
+    alerts: ['list', 'read', 'update'],   // shipment exceptions, raised by shipmentController
+    finance_events: ['list', 'read'],     // signed finance events, written by internalController
+};
+
+const served = (operation) => (req, res, next) => {
+    if ((SERVED[req.params.collection] || []).includes(operation)) return next();
+    return next(new AppError('NOT_AVAILABLE', 'This feature is not available yet.', 501));
+};
+
+router.get('/',       authMiddleware, served('list'),   listDocs);
+router.get('/:id',    authMiddleware, served('read'),   getDoc);
+router.post('/',      authMiddleware, served('create'), createDoc);
+router.put('/:id',    authMiddleware, served('update'), updateDoc);
+router.patch('/:id',  authMiddleware, served('update'), updateDoc);
+router.delete('/:id', authMiddleware, served('delete'), deleteDoc);
 
 module.exports = router;

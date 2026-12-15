@@ -193,36 +193,6 @@ export default function SellerRFQDetailPage() {
         <div className="space-y-6">
           <QuoteForm rfqId={rfq.id} />
           
-          <Card className="shadow-2xl border-none bg-primary text-primary-foreground relative overflow-hidden group">
-             <div className="absolute top-0 right-0 p-6 opacity-10 rotate-12 scale-125 group-hover:scale-150 transition-transform duration-1000">
-                <TrendingUp className="h-40 w-40 brightness-0 invert" />
-             </div>
-             <CardHeader className="pb-4 relative border-b border-white/10 px-8 py-8">
-                <CardTitle className="text-[10px] font-black uppercase tracking-widest opacity-80 flex items-center gap-3">
-                   <Activity className="h-5 w-5" />
-                   Market Intelligence
-                </CardTitle>
-             </CardHeader>
-             <CardContent className="p-6 relative space-y-6">
-                <p className="text-sm font-bold leading-relaxed opacity-90 italic">
-                   "Demand for {rfq.productName} in the {rfq.buyer?.region || 'Active'} corridor is currently trending +14% WoW. Bids within 5% of target price have a 92% conversion success rate for this institution."
-                </p>
-                <div className="space-y-4">
-                    <div className="flex items-center justify-between p-4 rounded-2xl bg-white/10 border border-white/10 shadow-inner">
-                       <span className="text-[10px] font-black uppercase tracking-widest opacity-60">Competition Index</span>
-                       <span className="text-sm font-black uppercase tracking-widest">Medium</span>
-                    </div>
-                    <div className="flex items-center justify-between p-4 rounded-2xl bg-white/10 border border-white/10 shadow-inner">
-                       <span className="text-[10px] font-black uppercase tracking-widest opacity-60">Conversion Depth</span>
-                       <span className="text-xl font-black text-green-300 tracking-tighter">92%</span>
-                    </div>
-                </div>
-                <div className="pt-4 flex items-center justify-center gap-2 text-[9px] font-black uppercase tracking-wide opacity-40">
-                   <div className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
-                   Model Accuracy: 98.4%
-                </div>
-             </CardContent>
-          </Card>
 
           <Card className="shadow-lg border-2 border-dashed bg-muted/10">
              <CardContent className="p-6 text-center space-y-5">

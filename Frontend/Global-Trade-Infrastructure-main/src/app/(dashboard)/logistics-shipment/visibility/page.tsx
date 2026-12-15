@@ -107,7 +107,7 @@ export default function ShipmentVisibilityPage() {
         </div>
       </div>
 
-      {clearance && clearance.stages.length > 0 && (
+      {clearance?.stages && clearance.stages.length > 0 && (
         <Card className="border-2 rounded-2xl shadow-none">
           <CardContent className="p-6 space-y-5">
             <div className="flex items-baseline justify-between gap-4 flex-wrap">

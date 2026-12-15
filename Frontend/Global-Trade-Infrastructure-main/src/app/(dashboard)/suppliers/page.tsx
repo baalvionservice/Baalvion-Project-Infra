@@ -192,26 +192,6 @@ export default function SupplierRegistryPage() {
       </div>
 
       {/* KPI OVERVIEW */}
-      <div className="grid gap-6 md:grid-cols-4">
-        {[
-          { label: 'Network Depth', val: '1,240', icon: Users, color: 'text-blue-600' },
-          { label: 'Avg. Reliability', val: '94.2%', icon: ShieldCheck, color: 'text-emerald-600' },
-          { label: 'Onboarding Velocity', val: '4.2 Days', icon: Activity, color: 'text-indigo-600' },
-          { label: 'ESG Compliance', val: 'AAA Tier', icon: Leaf, color: 'text-emerald-500' }
-        ].map((stat, i) => (
-          <motion.div key={stat.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
-             <Card className="shadow-lg border-2 border-primary/5 bg-background hover:border-primary/20 transition-all rounded-2xl group">
-                <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0 px-8 pt-8">
-                  <CardTitle className="text-[10px] font-black uppercase text-muted-foreground tracking-wide">{stat.label}</CardTitle>
-                  <stat.icon className={cn("h-4 w-4", stat.color)} />
-                </CardHeader>
-                <CardContent className="px-8 pb-8">
-                  <div className="text-4xl font-black tracking-tighter tabular-nums">{stat.val}</div>
-                </CardContent>
-             </Card>
-          </motion.div>
-        ))}
-      </div>
 
       {/* REGISTRY DISCOVERY */}
       <div className="space-y-8">
@@ -297,55 +277,6 @@ export default function SupplierRegistryPage() {
         />
       </div>
 
-      {/* ECOSYSTEM OVERLAY */}
-      <div className="p-6 rounded-2xl bg-primary text-primary-foreground relative overflow-hidden group shadow-md">
-         <div className="absolute top-0 right-0 p-16 opacity-10 rotate-12 scale-150 group-hover:scale-[1.7] transition-transform duration-1000">
-            <BarChart3 className="h-64 w-64 brightness-0 invert" />
-         </div>
-         <div className="relative z-10 max-w-4xl space-y-8">
-            <h4 className="text-[10px] font-black uppercase tracking-widest opacity-60">Identity Integrity Standard v4.2</h4>
-            <h3 className="text-4xl font-black uppercase tracking-tighter leading-[0.9]">Sovereign Trust Fabric.</h3>
-            <p className="text-xl font-medium leading-relaxed italic opacity-80">
-              "Baalvion Supplier Registry uses a cryptographically resolved identity model. Every institutional node is part of the Global Knowledge Graph, ensuring 100% visibility into corporate lineage, production finality, and settlement history."
-            </p>
-            <div className="flex gap-16 pt-6">
-               <div className="space-y-1">
-                  <p className="text-[10px] font-black uppercase opacity-60 tracking-widest">Global Reach</p>
-                  <p className="text-3xl font-black tracking-tighter text-emerald-400">124 Jurisdictions</p>
-               </div>
-               <div className="space-y-1 border-l pl-16 border-white/10">
-                  <p className="text-[10px] font-black uppercase opacity-60 tracking-widest">Active Edges</p>
-                  <p className="text-3xl font-black tracking-tighter">14,240 Nodes</p>
-               </div>
-            </div>
-         </div>
-      </div>
-
-      <Dialog open={!!inviteTarget} onOpenChange={(open) => !open && setInviteTarget(null)}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>Invite to Tender</DialogTitle></DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="space-y-2">
-              <Label>Supplier</Label>
-              <Select value={inviteTarget?.id} onValueChange={(id) => setInviteTarget(filtered.find((s) => s.id === id) ?? null)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {filtered.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>Message (optional)</Label>
-              <Textarea value={inviteMessage} onChange={(e) => setInviteMessage(e.target.value)} placeholder="Details about the tender, deadline, or requirements." />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button onClick={() => void sendInvite()} disabled={inviting || !inviteTarget}>
-              {inviting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Sending…</> : 'Send Invitation'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </main>
   );
 }

@@ -229,35 +229,6 @@ export default function RFQDetailPage() {
            {/* BID EVALUATION HUB */}
            <SellerResponses responses={responses} rfq={rfq} />
            
-           <Card className="shadow-2xl border-none bg-primary text-primary-foreground relative overflow-hidden group rounded-2xl">
-              <div className="absolute top-0 right-0 p-16 opacity-10 rotate-12 scale-125 group-hover:scale-150 transition-transform duration-1000">
-                 <Dna className="h-80 w-80 brightness-0 invert" />
-              </div>
-              <CardHeader className="pb-6 border-b border-white/10 relative p-6">
-                 <CardTitle className="text-[11px] font-black uppercase tracking-widest opacity-80 flex items-center gap-6 text-white">
-                    <Zap className="h-6 w-6 text-yellow-400 animate-pulse" />
-                    Autonomous Sourcing Oracle
-                 </CardTitle>
-              </CardHeader>
-              <CardContent className="p-6 relative space-y-8">
-                 <p className="text-3xl font-bold italic leading-[1.1] opacity-95 tracking-tighter">
-                    "AI Analysis: GPS Global's bid carries a 92% affinity match with your historical Tier-1 delivery finality. Recommend immediatePrivate Deal Room initialization."
-                 </p>
-                 <div className="grid grid-cols-2 gap-6">
-                    <div className="p-6 rounded-2xl bg-white/10 border border-white/10 shadow-inner backdrop-blur-md">
-                       <p className="text-[10px] font-black uppercase opacity-60 mb-2 text-white tracking-widest">Confidence Index</p>
-                       <p className="text-4xl font-black text-emerald-300 tabular-nums tracking-tighter">99.8%</p>
-                    </div>
-                    <div className="p-6 rounded-2xl bg-white/10 border border-white/10 shadow-inner backdrop-blur-md">
-                       <p className="text-[10px] font-black uppercase opacity-60 mb-2 text-white tracking-widest">Optimization Lift</p>
-                       <p className="text-4xl font-black text-blue-300 tabular-nums tracking-tighter">+14%</p>
-                    </div>
-                 </div>
-                 <Button variant="secondary" className="w-full h-24 font-black uppercase text-base tracking-widest shadow-lg bg-white text-primary border-none rounded-2xl hover:scale-[1.02] transition-transform">
-                    INITIATE ELITE HANDSHAKE
-                 </Button>
-              </CardContent>
-           </Card>
         </div>
       </div>
     </main>

@@ -260,39 +260,7 @@ export default function LogisticsControlTowerPage() {
               </CardContent>
            </Card>
 
-           <Card className="shadow-none border-2 bg-background p-6 space-y-8 rounded-2xl">
-              <div className="flex items-center justify-between">
-                 <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground ml-1">Corridor Pulse</h4>
-                 <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              </div>
-              <div className="space-y-6">
-                 {[
-                   { label: 'Network Finality', val: '99.98%', icon: ShieldCheck, color: 'text-emerald-500' },
-                   { label: 'Carrier Density', val: 'High', icon: Ship, color: 'text-blue-500' },
-                   { label: 'Milestone Sync', val: '140ms', icon: Activity, color: 'text-indigo-500' }
-                 ].map(stat => (
-                   <div key={stat.label} className="flex items-center justify-between group cursor-default">
-                      <div className="flex items-center gap-6">
-                         <div className="p-4 rounded-3xl bg-muted border-2 shadow-inner group-hover:bg-primary/5 transition-colors">
-                            <stat.icon className={cn("h-6 w-6", stat.color)} />
-                         </div>
-                         <span className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{stat.label}</span>
-                      </div>
-                      <span className="text-2xl font-black tracking-tighter text-foreground">{stat.val}</span>
-                   </div>
-                 ))}
-              </div>
-           </Card>
 
-           <Card className="shadow-none border-2 bg-background p-6 text-center space-y-6 rounded-2xl border-dashed group hover:border-primary/20 transition-all cursor-pointer">
-              <Activity className="h-14 w-14 mx-auto text-muted-foreground opacity-20 group-hover:text-primary transition-all duration-500" />
-              <div className="space-y-2">
-                 <p className="text-sm font-black uppercase tracking-widest text-foreground">SLA Governance</p>
-                 <p className="text-[10px] text-muted-foreground font-medium italic leading-relaxed px-4">
-                    "Platform monitors 14,240 operational commitments. Autonomous alerts are triggered upon 90% threshold expiration."
-                 </p>
-              </div>
-           </Card>
         </div>
       </div>
     </main>
