@@ -123,7 +123,7 @@ async function movePayout(actor, payoutId, { action, reference, note }) {
       if (!reference) fail(400, 'INVALID', 'Enter the bank or UPI transaction reference');
       await db.q("UPDATE ctmarket.payouts SET status='paid', reference=$2, paid_at=now() WHERE id=$1", [payoutId, reference]);
       await require('./offers').payoutPaid(db, payout); // an offer closes when its creator is paid
-      await referrals.firstPaid(db, payout); // the first payout of an invited creator earns the inviter a bonus
+      await referrals.onPaid(db, payout); // an invited creator's rewards earn the inviter a share
       await notify(db, payout.creator_id, 'Payout sent', `${rupees(payout.amount_paise - payout.tds_paise)}, reference ${reference}${payout.tds_paise ? `, after ${rupees(payout.tds_paise)} tax deducted` : ''}`);
     } else {
       if (!['prepared', 'approved'].includes(payout.status)) fail(409, 'STATE', `Payout is ${payout.status}`);

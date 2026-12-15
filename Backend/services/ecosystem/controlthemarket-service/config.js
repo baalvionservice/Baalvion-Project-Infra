@@ -117,8 +117,9 @@ module.exports = {
   // Affiliate program: share of a referred company's first monthly payment, and days it is held before it can be paid.
   affiliateBps: Math.round(Number(process.env.CTM_AFFILIATE_PERCENT || 25) * 100),
   affiliateHoldDays: Math.max(0, Number(process.env.CTM_AFFILIATE_HOLD_DAYS || 14)),
-  // Creator referrals stay off (0) until the owner sets a bonus. Rupees are turned into paise here.
-  referralBonusPaise: Math.max(0, Math.round(Number(process.env.CTM_REFERRAL_BONUS_RUPEES || 0) * 100)),
+  // Creator referrals: the inviter earns a share of what the invited creator earns for a set time. 0 switches it off.
+  referralBps: Math.round(Math.min(100, Math.max(0, Number(process.env.CTM_REFERRAL_PERCENT ?? 25))) * 100),
+  referralWindowDays: Math.max(1, Number(process.env.CTM_REFERRAL_WINDOW_DAYS || 30)),
   referralHoldDays: Math.max(0, Number(process.env.CTM_REFERRAL_HOLD_DAYS || 14)),
   referralMaxPerCreator: Math.max(1, Number(process.env.CTM_REFERRAL_MAX || 25)),
   // Smallest balance that can be paid out, across all of a creator's campaigns. Rs 1,000 (owner, 2026-12-14).

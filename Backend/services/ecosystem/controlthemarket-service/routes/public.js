@@ -60,7 +60,7 @@ r.get('/leaderboard', limit(1, 120), async (req, res) => {
 r.get('/rules', (req, res) => {
   res.json({ rate_paise_per_million: 1_000_000, min_payout_paise: config.minPayoutPaise, terms_version: config.termsVersion,
     affiliate_percent: config.affiliateBps / 100, affiliate_hold_days: config.affiliateHoldDays,
-    creator_referral_bonus_paise: config.referralBonusPaise, creator_referral_hold_days: config.referralHoldDays });
+    creator_referral_percent: config.referralBps / 100, creator_referral_window_days: config.referralWindowDays, creator_referral_hold_days: config.referralHoldDays });
 });
 
 r.post('/enquiries', limit(60, 5), async (req, res) => {
