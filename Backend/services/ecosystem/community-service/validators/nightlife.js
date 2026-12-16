@@ -124,7 +124,7 @@ const applyListingSchema = z.object({
 const applicationStatusSchema = z.object({ status: z.enum(['pending', 'shortlisted', 'accepted', 'rejected']) });
 
 const eventFields = {
-    clubId: z.string().uuid(),
+    clubId: z.string().guid(),
     eventName: z.string().trim().min(3).max(200),
     djName: z.string().trim().max(160).optional(),
     eventDate: isoDate,
@@ -135,7 +135,7 @@ const eventFields = {
 };
 const createEventSchema = z.object(eventFields);
 const submitEventSchema = z.object({
-    clubId: z.string().uuid(),
+    clubId: z.string().guid(),
     eventName: z.string().trim().min(3).max(200),
     eventDate: isoDate,
     djName: z.string().trim().max(160).optional(),

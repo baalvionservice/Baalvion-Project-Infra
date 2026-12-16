@@ -23,7 +23,7 @@ exports.applySchema = z.object({
 });
 
 exports.createTradeSchema = z.object({
-    intermediaryId: z.string().uuid(),
+    intermediaryId: z.string().guid(),
     serviceType: z.enum(SERVICES),
     amountUsdt: z.number().positive().max(1000000).optional(),
     // With an amount and a currency, an intermediary who has published a fee gets a locked price straight away.

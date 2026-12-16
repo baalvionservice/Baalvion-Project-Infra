@@ -1,5 +1,6 @@
 'use strict';
 const { z } = require('zod');
+const { withoutDefault } = require('./withoutDefaults');
 
 const moduleEnum = z.enum(['blog', 'pages', 'products', 'jobs', 'events', 'portfolio', 'news', 'docs']);
 const planEnum = z.enum(['basic', 'pro', 'enterprise']);
@@ -36,13 +37,13 @@ const websiteConfigSchema = z.object({
                 .optional(),
         })
         .optional(),
-}).default({});
+}).prefault({});
 
 const brandingSchema = z.object({
     primaryColor: z.string().max(20).optional(),
     logoUrl: z.string().url().optional(),
     faviconUrl: z.string().url().optional(),
-}).default({});
+}).prefault({});
 
 const createWebsiteSchema = z.object({
     name: z.string().min(1).max(200),
@@ -63,8 +64,8 @@ const updateWebsiteSchema = z.object({
     status: statusEnum.optional(),
     plan: planEnum.optional(),
     modules: z.array(moduleEnum).min(1).optional(),
-    config: websiteConfigSchema.optional(),
-    branding: brandingSchema.optional(),
+    config: withoutDefault(websiteConfigSchema).optional(),
+    branding: withoutDefault(brandingSchema).optional(),
 });
 
 const cmsRoleEnum = z.enum(['cms_admin', 'cms_editor', 'cms_publisher', 'cms_compliance', 'cms_reviewer', 'cms_seo_manager', 'cms_author', 'cms_contributor', 'cms_viewer']);
@@ -114,7 +115,7 @@ const grantAccessSchema = z
         userId: z.number().int().positive().optional(),
         email: z.string().email().optional(),
         role: cmsRoleEnum.default('cms_author'),
-        websiteIds: z.array(z.string().uuid()).min(1).max(50),
+        websiteIds: z.array(z.string().guid()).min(1).max(50),
         personalNote: z.string().max(600).optional(),
         expiresAt: expiresAtSchema,
     })

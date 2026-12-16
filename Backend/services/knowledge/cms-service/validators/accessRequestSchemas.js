@@ -7,7 +7,7 @@ const REQUESTABLE_ROLES = ['cms_viewer', 'cms_contributor', 'cms_author', 'cms_e
 const roleEnum = z.enum(REQUESTABLE_ROLES);
 
 const createAccessRequestSchema = z.object({
-    websiteId: z.string().uuid(),
+    websiteId: z.string().guid(),
     role: roleEnum.default('cms_author'),
     note: z.string().trim().max(1000).optional(),
 });
