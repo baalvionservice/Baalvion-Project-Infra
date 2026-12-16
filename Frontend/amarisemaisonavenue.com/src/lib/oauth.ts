@@ -66,11 +66,24 @@ function safeReturnTo(path: string): string {
   return typeof path === 'string' && path.startsWith('/') && !path.startsWith('//') ? path : '/';
 }
 
+/** The providers the auth service has keys for. Empty if that cannot be read, so no button can be a dead one. */
+export async function fetchAvailableProviders(): Promise<OAuthProvider[]> {
+  try {
+    const res = await fetch(`${BASE}/oauth-providers?app=${encodeURIComponent(window.location.origin)}`);
+    if (!res.ok) return [];
+    const body = await res.json();
+    const data = body?.data ?? body;
+    return ENABLED_OAUTH_PROVIDERS.filter((p) => data?.[p] === true);
+  } catch {
+    return [];
+  }
+}
+
 /**
  * Begin the OAuth dance. `returnTo` is the same-origin path the provider flow lands
  * back on (an `?oauth=ok` / `?oauth_error=` marker is appended by the backend).
  */
 export function startOAuthLogin(provider: OAuthProvider, returnTo: string): void {
-  const url = `${BASE}/oauth/${provider}/start?returnTo=${encodeURIComponent(safeReturnTo(returnTo))}`;
-  window.location.assign(url);
+  const query = new URLSearchParams({ app: window.location.origin, returnTo: safeReturnTo(returnTo) });
+  window.location.assign(`${BASE}/oauth/${provider}/start?${query}`);
 }
