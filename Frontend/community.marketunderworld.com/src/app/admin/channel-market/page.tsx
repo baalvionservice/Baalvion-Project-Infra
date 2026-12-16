@@ -221,7 +221,7 @@ export default function AdminChannelMarketPage() {
                 </p>
               )}
               <div className="flex gap-2">
-                <button className={btn} disabled={!(l.proofIds ?? []).length} onClick={() => run(() => channelMarket.admin.reviewListing(l.id, { status: "approved", statsChecked: !!checks[l.id] }))}>Approve</button>
+                <button className={btn} disabled={!(l.proofIds ?? []).length} onClick={() => run(() => channelMarket.admin.reviewListing(l.id, { status: "approved", statsChecked: !!checks[l.id] }))}>{l.seller?.status === "pending" ? "Approve channel and seller" : "Approve"}</button>
                 <button className={btn} onClick={() => withReason((note) => channelMarket.admin.reviewListing(l.id, { status: "rejected", note }))}>Reject</button>
               </div>
             </div>
