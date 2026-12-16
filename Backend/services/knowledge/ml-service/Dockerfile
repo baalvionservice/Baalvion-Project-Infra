@@ -13,7 +13,7 @@ ENV PYTHONUNBUFFERED=1 \
 WORKDIR /app
 
 # Build deps for numpy/scipy/scikit-learn/statsmodels wheels.
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     build-essential libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 

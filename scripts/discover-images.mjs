@@ -26,6 +26,7 @@ const SKIP = new Set(['node_modules', 'dist', '.next', '.turbo', '.git', 'build'
 const EXCLUDE = [
   /\/law-elite\/services\//,  // sub-services built inside the law-elite compose stack
   /\/nodebb\//,               // vendored upstream image
+  /financial-services-java\//,  // one image per module (SERVICE arg), built and scanned by financial-services.yml
 ];
 
 function findDockerfiles(root) {
@@ -63,9 +64,9 @@ const images = files.map((file) => {
   const domain = path.basename(path.dirname(dir));
   const name = collides.has(leaf) ? `${domain}-${leaf}` : leaf;
   const body = readFileSync(file, 'utf8');
-  // A repo-root build context is required by any Dockerfile that prunes the pnpm
-  // workspace; those cannot build from their own directory.
-  const needsRootContext = /turbo\s+prune|COPY\s+pnpm-lock\.yaml|COPY\s+pnpm-workspace/.test(body);
+  // Images build from the repo root, except a self-contained one (Python: COPY requirements.txt)
+  // whose paths are relative to its own directory.
+  const needsRootContext = !/^COPY\s+requirements\.txt/m.test(body);
   // Docker tags must be lowercase; several service directories (e.g. Imperialpedia-nextjs-main)
   // are not, so the tag CI builds under has to be derived rather than reused as `name`.
   return { name, tag: name.toLowerCase(), file, context: needsRootContext ? '.' : dir };

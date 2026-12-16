@@ -1,7 +1,8 @@
 FROM php:8.2-apache
 
 # Install required system dependencies and PHP extensions
-RUN apt-get update && apt-get install -y \
+# upgrade first: picks up Debian security fixes newer than the base image.
+RUN apt-get update && apt-get upgrade -y && apt-get install -y \
     libfreetype6-dev \
     libjpeg62-turbo-dev \
     libpng-dev \
