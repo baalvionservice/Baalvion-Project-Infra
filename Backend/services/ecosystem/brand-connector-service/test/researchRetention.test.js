@@ -24,3 +24,11 @@ test('dry run and batch size', () => {
     assert.equal(policy({ RESEARCH_RETENTION_BATCH: '1' }).batch, 100);
     assert.equal(policy({}).batch, 5000);
 });
+
+test('the deletion job has its own switch and does not need RESEARCH_AUTO', () => {
+    const { scheduled } = require('../service/researchRetention');
+    assert.equal(scheduled({}), false);
+    assert.equal(scheduled({ RESEARCH_AUTO: 'false' }), false);
+    assert.equal(scheduled({ RESEARCH_AUTO: 'false', RESEARCH_RETENTION: 'on' }), true);
+    assert.equal(scheduled({ RESEARCH_AUTO: 'true' }), true);
+});

@@ -6,7 +6,7 @@ import { Loader2 } from 'lucide-react';
 import {
   startOAuthLogin,
   oauthErrorMessage,
-  ENABLED_OAUTH_PROVIDERS,
+  fetchAvailableProviders,
   OAUTH_PROVIDER_LABELS,
   type OAuthProvider,
 } from '@/lib/oauth';
@@ -35,6 +35,8 @@ export function SocialLogin() {
   const countryCode = (country as string) || 'us';
 
   const [error, setError] = useState<string | null>(null);
+  const [providers, setProviders] = useState<OAuthProvider[]>([]);
+  useEffect(() => { fetchAvailableProviders().then(setProviders); }, []);
   const [redirecting, setRedirecting] = useState(false);
   const [pendingProvider, setPendingProvider] = useState<OAuthProvider | null>(null);
 
@@ -71,8 +73,6 @@ export function SocialLogin() {
     startOAuthLogin(provider, returnTo);
   };
 
-  if (!ENABLED_OAUTH_PROVIDERS.length) return null;
-
   if (redirecting) {
     return (
       <div className="flex items-center justify-center gap-3 py-6 text-[11px] font-bold tracking-[0.2em] uppercase text-gray-500">
@@ -82,22 +82,25 @@ export function SocialLogin() {
     );
   }
 
+  if (!providers.length && !error) return null;
+
   return (
     <div className="space-y-5">
-      {/* Divider */}
-      <div className="relative">
-        <div className="absolute inset-0 flex items-center" aria-hidden="true">
-          <div className="w-full border-t border-gray-100" />
+      {providers.length > 0 && (
+        <div className="relative">
+          <div className="absolute inset-0 flex items-center" aria-hidden="true">
+            <div className="w-full border-t border-gray-100" />
+          </div>
+          <div className="relative flex justify-center">
+            <span className="bg-white px-4 text-[10px] font-bold tracking-[0.25em] uppercase text-gray-400">
+              Or continue with
+            </span>
+          </div>
         </div>
-        <div className="relative flex justify-center">
-          <span className="bg-white px-4 text-[10px] font-bold tracking-[0.25em] uppercase text-gray-400">
-            Or continue with
-          </span>
-        </div>
-      </div>
+      )}
 
       <div className="space-y-3">
-        {ENABLED_OAUTH_PROVIDERS.map((provider) => (
+        {providers.map((provider) => (
           <button
             key={provider}
             type="button"
