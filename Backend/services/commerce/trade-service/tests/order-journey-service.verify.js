@@ -93,6 +93,7 @@ const status = async (fn) => { try { await fn(); return 200; } catch (e) { retur
     const journeys = require('../service/journey/journeys');
     const parties = require('../service/journey/parties');
     const orgDirectory = require('../service/journey/orgDirectory');
+    const messages = require('../service/journey/messages');
 
     const PROBE = 'journey_probe'; const PROBE_PW = 'probe-pw-for-tests-only';
     const adminSq = new Sequelize(ADMIN_URL, { logging: false });
@@ -104,6 +105,9 @@ const status = async (fn) => { try { await fn(); return 200; } catch (e) { retur
         `GRANT SELECT, INSERT, UPDATE ON tradeops.order_parties TO ${PROBE}`,
         `GRANT SELECT, INSERT ON tradeops.order_party_events TO ${PROBE}`,
         `GRANT SELECT ON tradeops.order_party_directory TO ${PROBE}`,
+        `GRANT SELECT, INSERT ON tradeops.order_messages TO ${PROBE}`,
+        `GRANT SELECT, INSERT, UPDATE ON tradeops.order_message_reads TO ${PROBE}`,
+        `GRANT EXECUTE ON FUNCTION tradeops.can_use_channel(uuid,text,text) TO ${PROBE}`,
         `GRANT EXECUTE ON FUNCTION tradeops.current_party_org(), tradeops.party_can(uuid,text,text), tradeops.create_journey(uuid,text,text,text,text,text,text,text,text,text,text[]) TO ${PROBE}`,
     ]) await adminSq.query(sql);
     const probeUrl = (() => { const x = new URL(ADMIN_URL); x.username = PROBE; x.password = PROBE_PW; return x.toString(); })();
@@ -227,6 +231,60 @@ const status = async (fn) => { try { await fn(); return 200; } catch (e) { retur
         await t('listing my journeys shows the right role for each organisation', async () => {
             assert.strictEqual((await journeys.listMyJourneys({ orgId: SELLER })).find((j) => j.id === jid).myRole, 'seller');
             assert.strictEqual((await journeys.listMyJourneys({ orgId: 'org-broker' })).find((j) => j.id === jid).myRole, 'customs_broker');
+        });
+
+        await t('buyer and seller talk on the private channel; the seller sees it, marked as not theirs, with the sender\'s role', async () => {
+            await messages.sendMessage({ orgId: BUYER, userId: 'u1', journeyId: jid, channel: 'private', body: '  Can you ship 20 tonnes by the 14th?  ' });
+            const seen = await messages.listMessages({ orgId: SELLER, journeyId: jid, channel: 'private' });
+            assert.strictEqual(seen.messages.length, 1);
+            assert.strictEqual(seen.messages[0].body, 'Can you ship 20 tonnes by the 14th?');
+            assert.strictEqual(seen.messages[0].senderRole, 'buyer');
+            assert.strictEqual(seen.messages[0].mine, false);
+            assert.strictEqual(seen.unread, 1);
+            const own = await messages.listMessages({ orgId: BUYER, journeyId: jid, channel: 'private' });
+            assert.strictEqual(own.messages[0].mine, true);
+            assert.strictEqual(own.unread, 0);
+        });
+        await t('reading a channel clears the unread count', async () => {
+            await messages.markRead({ orgId: SELLER, journeyId: jid, channel: 'private' });
+            assert.strictEqual((await messages.listMessages({ orgId: SELLER, journeyId: jid, channel: 'private' })).unread, 0);
+            await messages.sendMessage({ orgId: BUYER, journeyId: jid, channel: 'private', body: 'And the price holds?' });
+            assert.strictEqual((await messages.listMessages({ orgId: SELLER, journeyId: jid, channel: 'private' })).unread, 1);
+        });
+        await t('the broker uses the shared channel but never the private one (not to read, send or mark read)', async () => {
+            await messages.sendMessage({ orgId: SELLER, journeyId: jid, channel: 'shared', body: 'Cargo is ready at the factory.' });
+            const shared = await messages.listMessages({ orgId: 'org-broker', journeyId: jid, channel: 'shared' });
+            assert.strictEqual(shared.messages.length, 1);
+            assert.deepStrictEqual(shared.channels, ['shared']);
+            await messages.sendMessage({ orgId: 'org-broker', journeyId: jid, channel: 'shared', body: 'Filing the declaration today.' });
+            assert.strictEqual(await status(() => messages.listMessages({ orgId: 'org-broker', journeyId: jid, channel: 'private' })), 403);
+            assert.strictEqual(await status(() => messages.sendMessage({ orgId: 'org-broker', journeyId: jid, channel: 'private', body: 'hi' })), 403);
+            assert.strictEqual(await status(() => messages.markRead({ orgId: 'org-broker', journeyId: jid, channel: 'private' })), 403);
+        });
+        await t('shared messages are not mixed into the private channel, and the other way round', async () => {
+            const priv = await messages.listMessages({ orgId: BUYER, journeyId: jid, channel: 'private' });
+            assert.ok(priv.messages.every((m) => m.channel === 'private') && priv.messages.length === 2);
+            const shared = await messages.listMessages({ orgId: BUYER, journeyId: jid, channel: 'shared' });
+            assert.deepStrictEqual(shared.messages.map((m) => m.senderRole), ['seller', 'customs_broker']);
+        });
+        await t('an outsider and a removed party get "not found" for every message action', async () => {
+            for (const org of [OUT, 'org-fwd']) {
+                assert.strictEqual(await status(() => messages.listMessages({ orgId: org, journeyId: jid, channel: 'shared' })), 404);
+                assert.strictEqual(await status(() => messages.sendMessage({ orgId: org, journeyId: jid, channel: 'shared', body: 'let me in' })), 404);
+                assert.strictEqual(await status(() => messages.markRead({ orgId: org, journeyId: jid, channel: 'shared' })), 404);
+            }
+        });
+        await t('empty, over-long and wrong-channel messages are refused', async () => {
+            assert.strictEqual(await status(() => messages.sendMessage({ orgId: BUYER, journeyId: jid, channel: 'shared', body: '   ' })), 422);
+            assert.strictEqual(await status(() => messages.sendMessage({ orgId: BUYER, journeyId: jid, channel: 'shared', body: 'x'.repeat(4001) })), 422);
+            assert.strictEqual(await status(() => messages.sendMessage({ orgId: BUYER, journeyId: jid, channel: 'secret', body: 'hi' })), 422);
+            assert.strictEqual(await status(() => messages.listMessages({ orgId: BUYER, journeyId: 'nope' })), 404);
+        });
+        await t('a message cannot be edited or deleted, even by the platform connection', async () => {
+            assert.match(String(await code(() => adminSq.query("UPDATE tradeops.order_messages SET body = 'changed' WHERE journey_id = :j", { replacements: { j: jid } }))), /cannot be edited or deleted|SequelizeDatabaseError|Error/);
+            const e = await adminSq.query("DELETE FROM tradeops.order_messages WHERE journey_id = :j", { replacements: { j: jid } }).then(() => null, (x) => x);
+            assert.ok(e && /cannot be edited or deleted/.test(e.message), 'delete should be refused');
+            assert.strictEqual((await messages.listMessages({ orgId: BUYER, journeyId: jid, channel: 'private' })).messages.length, 2);
         });
     }
 

@@ -16,6 +16,9 @@ router.post('/:id/parties',                           authMiddleware, ctrl.invit
 router.post('/:id/parties/:partyId/respond',          authMiddleware, ctrl.respond);
 router.patch('/:id/parties/:partyId',                 authMiddleware, ctrl.grants);
 router.delete('/:id/parties/:partyId',                authMiddleware, ctrl.remove);
+router.get('/:id/messages',                          authMiddleware, ctrl.listMessages);
+router.post('/:id/messages',                         authMiddleware, ctrl.sendMessage);
+router.post('/:id/messages/read',                    authMiddleware, ctrl.readMessages);
 router.get('/:id/events',                             authMiddleware, ctrl.events);
 
 module.exports = router;
