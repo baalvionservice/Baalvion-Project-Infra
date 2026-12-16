@@ -1,4 +1,4 @@
-// One entry per audience page (/for/<slug>). Say only what the product does today.
+// One entry per audience page (/<slug>). Say only what the product does today.
 export type Audience = { slug: string; name: string; title: string; description: string; h1: string; lead: string; video: string; edits: string[]; questions: [string, string][] };
 
 const noGuarantee: [string, string] = ['Do you guarantee views?', 'No. Views depend on the video, the platform and the audience. We report the views we can check, and label any estimate as an estimate.'];

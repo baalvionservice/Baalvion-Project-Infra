@@ -29,6 +29,8 @@ const config: NextConfig = {
   // The names payment providers and people look for first.
   async redirects() {
     return [
+      // The audience pages were first published under /for/.
+      { source: '/for/:kind', destination: '/:kind', statusCode: 301 },
       { source: '/terms', destination: '/policies/terms', permanent: true },
       { source: '/privacy', destination: '/policies/privacy', permanent: true },
       { source: '/refund-policy', destination: '/policies/disputes-and-refunds', permanent: true },
