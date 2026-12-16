@@ -109,7 +109,7 @@ export default function PayoutsManager() {
                         onClick={() => approvePayout(payout.id)}
                         disabled={payout.status === 'Approved & Sent' || payout.status === 'Rejected'}
                         title="Approve & Send Crypto"
-                        className="p-2 bg-green-500/10 hover:bg-green-500/20 text-green-400 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="shrink-0 p-3 bg-green-500/10 hover:bg-green-500/20 text-green-400 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                       >
                         <CheckCircle className="w-4 h-4" />
                       </button>
@@ -117,7 +117,7 @@ export default function PayoutsManager() {
                         onClick={() => rejectPayout(payout.id)}
                         disabled={payout.status === 'Approved & Sent' || payout.status === 'Rejected'}
                         title="Reject Request"
-                        className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="shrink-0 p-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                       >
                         <XCircle className="w-4 h-4" />
                       </button>

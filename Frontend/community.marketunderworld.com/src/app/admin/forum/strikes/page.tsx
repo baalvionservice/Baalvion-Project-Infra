@@ -124,7 +124,7 @@ export default function WarnAndStrikeManager() {
           <button
             key={c.slug}
             onClick={() => setSelectedSlug(c.slug)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+            className={`px-3 py-2.5 rounded-lg text-xs font-bold border transition-colors ${
               selectedSlug === c.slug
                 ? "bg-red-600/30 border-red-600/60 text-red-300"
                 : "bg-white/5 border-white/10 text-gray-400 hover:text-white"
@@ -135,7 +135,7 @@ export default function WarnAndStrikeManager() {
         ))}
         <button
           onClick={() => { setLoading(true); getCommunityMembers(selectedSlug).then((m) => { setMembers(m); setLoading(false); }); }}
-          className="ml-auto text-gray-500 hover:text-white"
+          className="-m-3 ml-auto p-3 text-gray-500 hover:text-white"
           title="Refresh"
         >
           <RefreshCw className="w-4 h-4" />
@@ -239,14 +239,14 @@ export default function WarnAndStrikeManager() {
                       <button
                         onClick={() => handleUnban(member.userId)}
                         disabled={actionBusy === member.userId}
-                        className="text-xs text-emerald-400 hover:text-emerald-300 font-bold disabled:opacity-40 transition-colors"
+                        className="min-h-11 px-2 text-xs text-emerald-400 hover:text-emerald-300 font-bold disabled:opacity-40 transition-colors"
                       >
                         {actionBusy === member.userId ? "…" : "Unban"}
                       </button>
                       <button
                         onClick={() => handleRevoke(member.userId)}
                         disabled={actionBusy === member.userId}
-                        className="text-xs text-red-400 hover:text-red-300 font-bold disabled:opacity-40 transition-colors"
+                        className="min-h-11 px-2 text-xs text-red-400 hover:text-red-300 font-bold disabled:opacity-40 transition-colors"
                       >
                         Remove
                       </button>
