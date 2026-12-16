@@ -96,7 +96,7 @@
       "react-dom": "19.2.8",
       "@types/react": "19.3.0",
       "@types/react-dom": "19.3.0",
-      "cross-spawn": "7.1.0",
+      "cross-spawn": "7.1.1",
       "next": "15.5.29",
       "handlebars": "4.7.10",
       "protobufjs": "7.6.5",
@@ -130,7 +130,7 @@
       "path-to-regexp@<0.1.13": "0.1.13",
       "ajv@8": "8.18.0",
       "nodemailer": "10.1.4",
-      "dompurify@3": "3.4.17",
+      "dompurify@3": "3.5.0",
       "tar@7": "7.5.22",
       "tar@6": "7.5.22",
       "rollup@3": "3.30.0",
@@ -168,7 +168,7 @@
       "@grpc/grpc-js@1.9": "1.13.6",
       "markdown-it@14": "14.3.3",
       "@fastify/busboy": "3.2.7",
-      "happy-dom": "20.14.6",
+      "happy-dom": "21.0.4",
       "engine.io@6": "6.6.13",
       "body-parser@1": "1.20.9",
       "body-parser@2": "2.4.0",
@@ -180,7 +180,8 @@
       "moment": "2.31.0",
       "postcss-selector-parser@6": "6.1.5",
       "terser": "5.51.4",
-      "glob@13": "13.0.7"
+      "glob@13": "13.0.7",
+      "unzipper": "0.12.5"
     }
   }
 }
