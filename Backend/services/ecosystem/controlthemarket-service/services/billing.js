@@ -10,6 +10,9 @@ const invoices = require('./invoices');
 const bankpayouts = require('./bankpayouts');
 const offers = require('./offers');
 const affiliates = require('./affiliates');
+const { yearlyPrice } = require('../lib/money');
+
+const yearly = (plan) => yearlyPrice(plan.price_minor, config.yearlyDiscountPercent);
 
 const enabled = () => Boolean(config.razorpay.keyId && config.razorpay.keySecret);
 
@@ -129,11 +132,15 @@ async function fromReturn(query) {
 
 // ---- Plans that renew every month ----
 const LIVE = "('created','active','halted')";
-const current = (brandId) => one(
-  `SELECT s.*, p.name, p.price_minor, p.currency, p.credits FROM ctmarket.subscriptions s JOIN ctmarket.plans p ON p.id=s.plan_id
-   WHERE s.brand_id=$1 AND s.status IN ${LIVE} ORDER BY s.id DESC LIMIT 1`, [brandId]);
+const current = async (brandId) => {
+  const row = await one(
+    `SELECT s.*, p.name, p.price_minor, p.currency, p.credits FROM ctmarket.subscriptions s JOIN ctmarket.plans p ON p.id=s.plan_id
+     WHERE s.brand_id=$1 AND s.status IN ${LIVE} ORDER BY s.id DESC LIMIT 1`, [brandId]);
+  // What each payment costs, and what it adds, for the way this company pays.
+  return row && { ...row, amount_minor: row.billing_interval === 'year' ? yearly(row) : row.price_minor, credits_per_payment: row.billing_interval === 'year' ? row.credits * 12 : row.credits };
+};
 
-async function subscribe(actor, brand, planId) {
+async function subscribe(actor, brand, planId, interval = 'month') {
   if (!enabled()) fail(503, 'PAYMENTS_OFF', 'Card payments are not open yet. Contact us to pay by bank transfer.');
   const running = await current(brand.id);
   if (running && running.status !== 'created') fail(409, 'SUBSCRIBED', 'You already have a monthly plan. Cancel it first.');
@@ -141,15 +148,20 @@ async function subscribe(actor, brand, planId) {
   if (running) await one("UPDATE ctmarket.subscriptions SET status='cancelled' WHERE id=$1 RETURNING id", [running.id]);
   const plan = found(await one('SELECT * FROM ctmarket.plans WHERE id=$1 AND active', [planId]), 'Plan');
   if (plan.kind !== 'monthly') fail(409, 'NOT_MONTHLY', 'That is a credit pack, not a monthly plan');
-  let providerPlan = plan.provider_plan_id;
+  const isYear = interval === 'year';
+  // The gateway keeps one plan per price, so the yearly price has its own.
+  let providerPlan = isYear ? plan.provider_plan_yearly_id : plan.provider_plan_id;
   if (!providerPlan) {
-    providerPlan = (await gateway('/plans', { period: 'monthly', interval: 1, item: { name: `Control The Market: ${plan.name}`, amount: plan.price_minor, currency: plan.currency } })).id;
-    await one('UPDATE ctmarket.plans SET provider_plan_id=$2 WHERE id=$1 RETURNING id', [plan.id, providerPlan]);
+    providerPlan = (await gateway('/plans', {
+      period: isYear ? 'yearly' : 'monthly', interval: 1,
+      item: { name: `Control The Market: ${plan.name}${isYear ? ' (yearly)' : ''}`, amount: isYear ? yearly(plan) : plan.price_minor, currency: plan.currency },
+    })).id;
+    await one(`UPDATE ctmarket.plans SET ${isYear ? 'provider_plan_yearly_id' : 'provider_plan_id'}=$2 WHERE id=$1 RETURNING id`, [plan.id, providerPlan]);
   }
-  const made = await gateway('/subscriptions', { plan_id: providerPlan, total_count: 120, quantity: 1, customer_notify: 1 });
+  const made = await gateway('/subscriptions', { plan_id: providerPlan, total_count: isYear ? 10 : 120, quantity: 1, customer_notify: 1 });
   if (!made.short_url) fail(502, 'GATEWAY', 'The payment provider did not accept the request');
-  await one('INSERT INTO ctmarket.subscriptions (brand_id, plan_id, provider_id) VALUES ($1,$2,$3) RETURNING id', [brand.id, plan.id, made.id]);
-  await audit({ q: one }, actor, 'subscription.started', `brand:${brand.id}`, { plan: plan.id });
+  await one('INSERT INTO ctmarket.subscriptions (brand_id, plan_id, provider_id, billing_interval) VALUES ($1,$2,$3,$4) RETURNING id', [brand.id, plan.id, made.id, interval]);
+  await audit({ q: one }, actor, 'subscription.started', `brand:${brand.id}`, { plan: plan.id, interval });
   return { url: made.short_url };
 }
 
@@ -175,23 +187,28 @@ async function subscriptionEvent(name, event) {
     if (name === 'subscription.charged') {
       const payment = event.payload?.payment?.entity;
       const plan = await db.one('SELECT * FROM ctmarket.plans WHERE id=$1', [sub.plan_id]);
-      if (!payment?.id || payment.amount !== plan.price_minor || payment.currency !== plan.currency) fail(409, 'AMOUNT', 'Amount does not match the plan');
+      const isYear = sub.billing_interval === 'year';
+      const expected = isYear ? yearly(plan) : plan.price_minor;
+      const credits = isYear ? plan.credits * 12 : plan.credits; // a year pays for twelve months of credits up front
+      if (!payment?.id || payment.amount !== expected || payment.currency !== plan.currency) fail(409, 'AMOUNT', 'Amount does not match the plan');
       // The payment id can only add credits once, however often the event is repeated.
       const added = await db.one('INSERT INTO ctmarket.credit_entries (brand_id, credits, reason, reference) VALUES ($1,$2,$3,$4) ON CONFLICT (reference) DO NOTHING RETURNING id',
-        [sub.brand_id, plan.credits, 'Monthly plan', `subscription-payment:${payment.id}`]);
+        [sub.brand_id, credits, isYear ? 'Yearly plan' : 'Monthly plan', `subscription-payment:${payment.id}`]);
       // A late repeat must not bring back a plan that has since been cancelled.
       if (!added) return;
       // The first paid month also brings the plan's welcome bonus, once.
       if (plan.bonus_credits > 0) {
-        await db.q('INSERT INTO ctmarket.credit_entries (brand_id, credits, reason, reference) VALUES ($1,$2,$3,$4) ON CONFLICT (reference) DO NOTHING', [sub.brand_id, plan.bonus_credits, 'First month bonus', `subscription-bonus:${sub.id}`]);
+        // Once per company, however many times it changes or restarts its plan.
+        await db.q("INSERT INTO ctmarket.credit_entries (brand_id, credits, reason, reference) SELECT $1,$2,'First month bonus',$3 WHERE NOT EXISTS (SELECT 1 FROM ctmarket.credit_entries WHERE brand_id=$1 AND reason='First month bonus') ON CONFLICT (reference) DO NOTHING", [sub.brand_id, plan.bonus_credits, `subscription-bonus:${sub.id}`]);
       }
-      // Only a company's first monthly payment earns its affiliate anything.
-      await affiliates.firstPayment(db, sub.brand_id, payment.id, plan.price_minor, plan.currency);
+      // Only a company's first monthly payment earns its affiliate anything. A yearly payment does not.
+      if (!isYear) await affiliates.firstPayment(db, sub.brand_id, payment.id, plan.price_minor, plan.currency);
+      else await audit(db, 'system', 'affiliate.skipped', `brand:${sub.brand_id}`, { reason: 'first payment is a yearly plan' });
       await db.q("UPDATE ctmarket.subscriptions SET status='active', current_end=coalesce($2,current_end) WHERE id=$1", [sub.id, end]);
       if (plan.currency === 'INR') {
-        await invoices.issue(db, { source: `subscription-payment:${payment.id}`, brandId: sub.brand_id, totalPaise: plan.price_minor, description: `Monthly plan: ${plan.name} (${plan.credits} credits)` });
+        await invoices.issue(db, { source: `subscription-payment:${payment.id}`, brandId: sub.brand_id, totalPaise: expected, description: `${isYear ? 'Yearly' : 'Monthly'} plan: ${plan.name} (${credits} credits)` });
       }
-      for (const userId of await peopleOf(db, sub.brand_id)) await notify(db, userId, 'Monthly plan paid', `${plan.credits} credits added.`);
+      for (const userId of await peopleOf(db, sub.brand_id)) await notify(db, userId, isYear ? 'Yearly plan paid' : 'Monthly plan paid', `${credits} credits added.`);
       await audit(db, 'razorpay', 'subscription.charged', `brand:${sub.brand_id}`, { payment: payment.id });
     } else if (STATUS_OF[name] && !['cancelled', 'completed'].includes(sub.status)) {
       await db.q('UPDATE ctmarket.subscriptions SET status=$2, current_end=coalesce($3,current_end) WHERE id=$1', [sub.id, STATUS_OF[name], end]);

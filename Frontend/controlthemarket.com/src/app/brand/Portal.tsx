@@ -446,20 +446,20 @@ function Home({ campaigns, brand, owner }: { campaigns: any[]; brand: any; owner
 function Credits({ owner }: { owner: boolean }) {
   const q = useData('/brand/credits');
   const plans = useData('/public/plans');
-  const open = (path: string, planId: number) => async () => { window.location.href = (await api(path, { plan_id: planId })).url; };
+  const open = (path: string, planId: number, interval?: string) => async () => { window.location.href = (await api(path, { plan_id: planId, ...(interval ? { interval } : {}) })).url; };
   return (
     <Load q={q}>{(c) => (
       <>
         <Stats items={[['Credit balance', count(c.balance), 'for making versions']]} />
         {c.subscription && (
-          <Card title={`Monthly plan: ${c.subscription.name}`} help={`${money(c.subscription.price_minor, c.subscription.currency)} for ${count(c.subscription.credits)} credits.`}>
+          <Card title={`${c.subscription.billing_interval === 'year' ? 'Yearly' : 'Monthly'} plan: ${c.subscription.name}`} help={`${money(c.subscription.amount_minor, c.subscription.currency)} ${c.subscription.billing_interval === 'year' ? 'a year' : 'a month'} for ${count(c.subscription.credits_per_payment)} credits.`}>
             <p>
               {c.subscription.status === 'created' ? 'The payment was not finished.'
                 : c.subscription.status === 'halted' ? 'Stopped: the last payment did not go through.'
-                  : c.subscription.cancel_at_end ? `Ends ${c.subscription.current_end ? day(c.subscription.current_end) : 'after this month'}.`
-                    : `Renews ${c.subscription.current_end ? day(c.subscription.current_end) : 'every month'}.`}
+                  : c.subscription.cancel_at_end ? `Ends ${c.subscription.current_end ? day(c.subscription.current_end) : (c.subscription.billing_interval === 'year' ? 'after this year' : 'after this month')}.`
+                    : `Renews ${c.subscription.current_end ? day(c.subscription.current_end) : (c.subscription.billing_interval === 'year' ? 'every year' : 'every month')}.`}
             </p>
-            {owner && !c.subscription.cancel_at_end && <Act label="Cancel plan" kind="danger" confirm="Stop the monthly plan?" run={() => api('/brand/subscription', undefined, 'DELETE')} then={q.reload} />}
+            {owner && !c.subscription.cancel_at_end && <Act label="Cancel plan" kind="danger" confirm="Stop this plan from renewing?" run={() => api('/brand/subscription', undefined, 'DELETE')} then={q.reload} />}
           </Card>
         )}
         <Card title="Buy credits" help={owner ? undefined : 'Only the account owner can buy credits.'}>
@@ -469,10 +469,11 @@ function Credits({ owner }: { owner: boolean }) {
               {p.plans.length > 0 && !p.card_payments && <p className="note warn">Card payments are not open yet. Pay by bank transfer and we add the credits.</p>}
               <div className="cards">{p.plans.map((plan: any) => (
                 <div className="panel" key={plan.id}>
-                  <h3>{plan.name}</h3><div className="rate">{money(plan.price_minor, plan.currency)}</div><p className="quiet">{count(plan.credits)} credits</p>
+                  <h3>{plan.name}</h3><div className="rate">{money(plan.price_minor, plan.currency)}</div><p className="quiet">{count(plan.credits)} credits{plan.yearly_price_minor ? ` a month, or ${money(plan.yearly_price_minor, plan.currency)} a year for ${count(plan.yearly_credits)} credits (save ${p.yearly_discount_percent}%)` : ''}</p>
                   {p.card_payments && owner && <p className="buttons">
                     <Act label="Pay once" kind="primary" run={open('/brand/orders', plan.id)} />
-                    {(!c.subscription || c.subscription.status === 'created') && <Act label="Renew monthly" confirm={`Pay ${money(plan.price_minor, plan.currency)} every month until you cancel?`} run={open('/brand/subscription', plan.id)} />}
+                    {(!c.subscription || c.subscription.status === 'created') && plan.kind === 'monthly' && <Act label="Renew monthly" confirm={`Pay ${money(plan.price_minor, plan.currency)} every month until you cancel?`} run={open('/brand/subscription', plan.id)} />}
+                    {(!c.subscription || c.subscription.status === 'created') && plan.yearly_price_minor > 0 && <Act label={`Pay yearly (save ${p.yearly_discount_percent}%)`} confirm={`Pay ${money(plan.yearly_price_minor, plan.currency)} now for twelve months, with all ${count(plan.yearly_credits)} credits added at once, and every year until you cancel?`} run={open('/brand/subscription', plan.id, 'year')} />}
                   </p>}
                 </div>
               ))}</div>

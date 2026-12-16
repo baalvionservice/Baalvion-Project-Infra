@@ -119,6 +119,8 @@ module.exports = {
   affiliateHoldDays: Math.max(0, Number(process.env.CTM_AFFILIATE_HOLD_DAYS || 14)),
   // Creator referrals: the inviter earns a share of what the invited creator earns for a set time. 0 switches it off.
   referralBps: Math.round(Math.min(100, Math.max(0, Number(process.env.CTM_REFERRAL_PERCENT ?? 25))) * 100),
+  // Paying for twelve months at once costs this much less than twelve single months.
+  yearlyDiscountPercent: Math.min(60, Math.max(0, Number(process.env.CTM_YEARLY_DISCOUNT_PERCENT ?? 20))),
   referralWindowDays: Math.max(1, Number(process.env.CTM_REFERRAL_WINDOW_DAYS || 30)),
   referralHoldDays: Math.max(0, Number(process.env.CTM_REFERRAL_HOLD_DAYS || 14)),
   referralMaxPerCreator: Math.max(1, Number(process.env.CTM_REFERRAL_MAX || 25)),
