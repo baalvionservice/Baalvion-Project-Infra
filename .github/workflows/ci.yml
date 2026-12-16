@@ -86,6 +86,9 @@ jobs:
       - name: Install Workspace Dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Next.js font-link patch is applied
+        run: node scripts/check-next-font-patch.mjs
+
       # Shared @baalvion/* packages publish their types from a gitignored dist/
       # (tsup output). Build them before any typecheck/lint that imports them.
       - name: Build Workspace Packages
