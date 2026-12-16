@@ -10,8 +10,8 @@ import { loadPeople, type Person } from '@/lib/api/admin-people';
 type Filter = 'all' | 'sellers' | 'sellers_pending' | 'members' | 'intermediaries' | 'staff' | 'kyc' | 'payments' | 'suspended';
 const FILTERS: { key: Filter; label: string; test: (p: Person) => boolean }[] = [
   { key: 'all', label: 'Everyone', test: () => true },
-  { key: 'sellers', label: 'Sellers', test: (p) => p.seller?.status === 'approved' },
-  { key: 'sellers_pending', label: 'Applying to sell', test: (p) => p.seller?.status === 'pending' },
+  { key: 'sellers', label: 'Sellers', test: (p) => p.seller?.status === 'approved' || p.channelSeller?.status === 'verified' },
+  { key: 'sellers_pending', label: 'Applying to sell', test: (p) => p.seller?.status === 'pending' || p.channelSeller?.status === 'pending' },
   { key: 'members', label: 'Members (paid)', test: (p) => p.tiers.length > 0 || p.buyerPass },
   { key: 'intermediaries', label: 'Intermediaries', test: (p) => !!p.intermediary },
   { key: 'staff', label: 'Staff', test: (p) => !!p.staff },
@@ -28,6 +28,7 @@ function Tags({ p }: { p: Person }) {
       {p.seller?.status === 'approved' && <span className={`${chip} border-emerald-500/40 text-emerald-300`}>Seller{p.categories ? ` · ${p.categories} categor${p.categories === 1 ? 'y' : 'ies'}` : ''}</span>}
       {p.seller?.status === 'pending' && <span className={`${chip} border-amber-500/40 text-amber-300`}>Applying to sell</span>}
       {p.seller?.status === 'rejected' && <span className={`${chip} border-red-500/40 text-red-300`}>Seller not approved</span>}
+      {p.channelSeller && <span className={`${chip} ${p.channelSeller.status === 'verified' ? 'border-emerald-500/40 text-emerald-300' : p.channelSeller.status === 'pending' ? 'border-amber-500/40 text-amber-300' : 'border-red-500/40 text-red-300'}`}>Channel seller · {p.channelSeller.status === 'verified' ? 'approved' : p.channelSeller.status === 'pending' ? 'waiting' : p.channelSeller.status}</span>}
       {p.buyerPass && <span className={`${chip} border-cyan-500/40 text-cyan-300`}>Old buyer pass</span>}
       {p.tiers.map((t) => <span key={t} className={`${chip} border-yellow-500/40 text-yellow-300`}>Member · {t.replace(/-/g, ' ')}</span>)}
       {p.intermediary && <span className={`${chip} border-fuchsia-500/40 text-fuchsia-300`}>Intermediary · {p.intermediary.status.replace('_', ' ')}</span>}
@@ -50,7 +51,7 @@ export default function PeoplePage() {
 
   const load = useCallback(() => {
     setError(null);
-    loadPeople().then(setPeople).catch((e) => setError(e instanceof Error ? e.message : 'Could not load people'));
+    loadPeople().then(setPeople).catch((e) => setError(e instanceof Error && e.message !== 'USER_REGISTRY_NOT_CONNECTED' ? e.message : 'The user list is not connected on this server, so people cannot be shown.'));
   }, []);
   useEffect(load, [load]);
 
@@ -58,7 +59,7 @@ export default function PeoplePage() {
   const shown = useMemo(() => {
     const t = q.trim().toLowerCase();
     const test = FILTERS.find((f) => f.key === filter)!.test;
-    return (people ?? []).filter((p) => test(p) && (!t || p.user.email.toLowerCase().includes(t) || (p.user.full_name ?? '').toLowerCase().includes(t) || p.user.id === t || (p.seller?.storeName ?? '').toLowerCase().includes(t) || (p.intermediary?.name ?? '').toLowerCase().includes(t)));
+    return (people ?? []).filter((p) => test(p) && (!t || p.user.email.toLowerCase().includes(t) || (p.user.full_name ?? '').toLowerCase().includes(t) || p.user.id === t || (p.seller?.storeName ?? '').toLowerCase().includes(t) || (p.intermediary?.name ?? '').toLowerCase().includes(t) || (p.channelSeller?.storeName ?? '').toLowerCase().includes(t)));
   }, [people, filter, q]);
 
   const toggleSuspend = async (p: Person) => {
@@ -119,11 +120,13 @@ export default function PeoplePage() {
                     <div><dt className="inline text-gray-500">Email verified </dt><dd className="inline">{p.user.email_verified_at ? 'Yes' : 'No'}</dd></div>
                     <div><dt className="inline text-gray-500">Account </dt><dd className="inline">{p.user.status}</dd></div>
                     {p.seller && <div><dt className="inline text-gray-500">Store </dt><dd className="inline">{p.seller.storeName} ({p.seller.status})</dd></div>}
+                    {p.channelSeller && <div><dt className="inline text-gray-500">Channel store </dt><dd className="inline">{p.channelSeller.storeName}</dd></div>}
                     {p.intermediary && <div><dt className="inline text-gray-500">Intermediary </dt><dd className="inline">{p.intermediary.name} ({p.intermediary.status.replace('_', ' ')})</dd></div>}
                   </dl>
                   <div className="space-y-2">
                     <p className="text-gray-500 text-xs uppercase tracking-widest">Go to</p>
                     <div className="flex flex-wrap gap-2">
+                      {p.channelSeller && <Link className="px-3 py-1.5 rounded-lg border border-white/15 hover:border-white/30 text-gray-200" href="/admin/channel-market">Channel marketplace</Link>}
                       {p.seller && <Link className="px-3 py-1.5 rounded-lg border border-white/15 hover:border-white/30 text-gray-200" href="/admin/seller-applications">Seller application</Link>}
                       {(p.waitingPayments > 0 || p.buyerPass || p.categories > 0 || p.tiers.length > 0) && <Link className="px-3 py-1.5 rounded-lg border border-white/15 hover:border-white/30 text-gray-200" href="/admin/seller-payments">Payments</Link>}
                       {p.kyc && <Link className="px-3 py-1.5 rounded-lg border border-white/15 hover:border-white/30 text-gray-200" href="/admin/kyc">KYC</Link>}
