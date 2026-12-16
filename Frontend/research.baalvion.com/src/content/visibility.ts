@@ -63,7 +63,7 @@ export const questions = [
   { q: 'Does Baalvion Research use the official YouTube API?', a: 'Yes. All data comes from the official YouTube Data API, and connected channels use read-only Google permissions. We do not scrape YouTube.' },
   { q: 'Is there a free plan?', a: 'Yes. Keyword checks, trending by country and the explorer are free. Paid plans are listed on the pricing page; online payment is not open yet.' },
   { q: 'Can I use it inside YouTube?', a: 'Yes. The Baalvion Research browser extension shows scores, the speed window and topic gaps on YouTube pages. It needs only the storage permission and talks only to research.baalvion.com.' },
-  { q: 'Does it show how much money a channel makes?', a: 'No. Public YouTube data cannot show another channel’s earnings, and we will not present estimates as facts. You can see your own revenue after connecting your channel, if YouTube returns it.' },
+  { q: 'Does it show how much money a channel makes?', a: 'No. Public YouTube data cannot show another channel’s earnings, and we will not present estimates as facts. Your own earnings are in YouTube Studio.' },
 ] as const;
 
 export const changelog = [

@@ -57,7 +57,7 @@ export default function Home() {
       <section className="hero">
         <div className="wrap hero-grid">
           <div className="hero-copy">
-            <span className="hero-kicker">YouTube research · Free to start</span>
+            <span className="hero-kicker">Baalvion Research · YouTube research · Free to start</span>
             <h1>Know what to make next, in any niche.</h1>
             <p className="sub">Type a keyword and a country. See who ranks, which hashtags the winners use, when they posted, and whether a small channel has a real chance.</p>
             <SearchForm />
@@ -83,6 +83,18 @@ export default function Home() {
             </dl>
             <p className="dp-foot">A real result from our tool. The score is our own rule of thumb, not a YouTube number.</p>
           </aside>
+        </div>
+      </section>
+
+      <section className="section soft" id="about" aria-labelledby="about-title">
+        <div className="wrap narrow">
+          <div className="head-center">
+            <span className="kicker">About the app</span>
+            <h2 id="about-title">What is Baalvion Research?</h2>
+          </div>
+          <p style={{ marginTop: 24 }}>Baalvion Research is a web tool from {site.company} that helps YouTube creators decide what video to make next. Type a keyword and a country, and Baalvion Research shows who ranks, which tags the top videos use, and whether a small channel has a real chance. You can search without an account.</p>
+          <p style={{ marginTop: 14 }}>If you choose to connect your own YouTube channel, Baalvion Research reads it with your permission, read-only, to show your channel’s own views, watch time and subscriber changes in your private dashboard. It never posts, edits or deletes anything on your channel, and you can disconnect at any time.</p>
+          <p style={{ marginTop: 14 }}><Link href="/privacy#google">How Baalvion Research uses Google and YouTube data</Link> · <Link href="/privacy">Privacy policy</Link> · <Link href="/terms">Terms of use</Link></p>
         </div>
       </section>
 
