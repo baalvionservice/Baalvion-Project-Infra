@@ -13,15 +13,15 @@ export const generateStaticParams = () => AUDIENCES.map((a) => ({ kind: a.slug }
 
 export async function generateMetadata({ params }: Props) {
   const a = await find(params);
-  return a ? meta(a.title, a.description, `/for/${a.slug}`) : {};
+  return a ? meta(a.title, a.description, `/${a.slug}`) : {};
 }
 
 export default async function For({ params }: Props) {
   const a = await find(params);
   if (!a) notFound();
   return (
-    <Page trail={[[a.name, `/for/${a.slug}`]]}>
-      <Json data={{ '@context': 'https://schema.org', '@type': 'Service', name: a.title, description: a.description, url: `${SITE.url}/for/${a.slug}`, provider: { '@type': 'Organization', name: SITE.name, url: SITE.url } }} />
+    <Page trail={[[a.name, `/${a.slug}`]]}>
+      <Json data={{ '@context': 'https://schema.org', '@type': 'Service', name: a.title, description: a.description, url: `${SITE.url}/${a.slug}`, provider: { '@type': 'Organization', name: SITE.name, url: SITE.url } }} />
       <Json data={{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: a.questions.map(([q, text]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text } })) }} />
       <h1>{a.h1}</h1>
       <p className="lead">{a.lead}</p>
@@ -37,7 +37,7 @@ export default async function For({ params }: Props) {
       <div className="grid">{a.edits.map((text) => <div key={text} className="card"><p>{text}</p></div>)}</div>
       <h2>Questions</h2>
       {a.questions.map(([q, text]) => <section key={q} className="card" style={{ marginBottom: 12 }}><h3 style={{ margin: 0 }}>{q}</h3><p>{text}</p></section>)}
-      <p>Also for: {AUDIENCES.filter((x) => x.slug !== a.slug).map((x, i) => <span key={x.slug}>{i > 0 && ', '}<Link href={`/for/${x.slug}`}>{x.name}</Link></span>)}.</p>
+      <p>Also for: {AUDIENCES.filter((x) => x.slug !== a.slug).map((x, i) => <span key={x.slug}>{i > 0 && ', '}<Link href={`/${x.slug}`}>{x.name}</Link></span>)}.</p>
     </Page>
   );
 }

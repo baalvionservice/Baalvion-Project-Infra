@@ -37,7 +37,7 @@ const FOOTER: [string, [string, string][]][] = [
   ['For brands', [['/for-brands', 'Why campaigns'], ['/brand', 'Brand portal'], ['/enterprise', 'Enterprise'], ['/policies/brand-terms', 'Brand terms']]],
   ['For creators', [['/for-creators', 'Get paid to post'], ['/creator', 'Creator portal'], ['/leaderboard', 'Leaderboard'], ['/policies/creator-terms', 'Creator terms'], ['/policies/reward-policy', 'Reward policy']]],
   ['Earn', [['/affiliates', 'Affiliate program'], ['/affiliate', 'Affiliate sign-in'], ['/policies/affiliate-terms', 'Affiliate terms']]],
-  ['Who it is for', AUDIENCES.map((a) => [`/for/${a.slug}`, a.name])],
+  ['Who it is for', AUDIENCES.map((a) => [`/${a.slug}`, a.name])],
   ['Company', [['/about', 'About'], ['/contact', 'Contact and support']]],
   ['Legal', [['/policies/terms', 'Terms and conditions'], ['/policies/content-policy', 'Content and disclosure'], ['/policies/disputes-and-refunds', 'Refund and cancellation'], ['/policies/privacy', 'Privacy'], ['/policies/cookies', 'Cookies']]],
 ];
