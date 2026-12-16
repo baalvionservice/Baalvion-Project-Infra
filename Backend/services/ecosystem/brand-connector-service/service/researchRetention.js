@@ -5,7 +5,7 @@
 // RESEARCH_DERIVED_METRICS_APPROVED=true, never assumed. Text such as titles and tags always follows the 30-day rule.
 //
 // Safe by design: batches, idempotent, dry run (RESEARCH_RETENTION_DRY_RUN=true counts and deletes nothing), counts logged.
-// The scheduled copy runs only with RESEARCH_AUTO=true, because that is also what refreshes the data we keep.
+// The scheduled copy runs with RESEARCH_RETENTION=on, or with RESEARCH_AUTO=true.
 // Loaded on first use so the pure policy() can be unit-tested without a database or service configuration.
 const models = () => require('../models');
 
@@ -19,6 +19,9 @@ const policy = (env = process.env) => {
     const stats_days = approved ? num(env.RESEARCH_STATS_RETENTION_DAYS, 1095, storage_days, 1095) : storage_days; // 1095 days = 36 months
     return { storage_days, stats_days, approved, dry_run: env.RESEARCH_RETENTION_DRY_RUN === 'true', batch: num(env.RESEARCH_RETENTION_BATCH, 5000, 100, 50000) };
 };
+
+/** Whether the scheduled copy should run. Pure. */
+const scheduled = (env = process.env) => env.RESEARCH_RETENTION === 'on' || env.RESEARCH_AUTO === 'true';
 
 const iso = (ms) => new Date(ms).toISOString();
 
@@ -98,4 +101,4 @@ const runLogged = async () => {
     return last;
 };
 
-module.exports = { policy, run, runLogged, lastRun: () => last };
+module.exports = { policy, scheduled, run, runLogged, lastRun: () => last };

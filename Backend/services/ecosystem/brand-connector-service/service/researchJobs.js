@@ -90,10 +90,13 @@ const startResearchJobs = () => {
     // Every country's most-popular list, once an hour. Spends about 2,700 YouTube units a day, so it has its own switch.
     require('./trendingSync').start();
     require('./nicheScan').start();
+    // Stored YouTube data is trimmed to what YouTube's policies allow. It has its own switch, because the other switches above
+    // store data too, with or without RESEARCH_AUTO.
+    if (require('./researchRetention').scheduled()) {
+        setTimeout(() => require('./researchRetention').runLogged(), 60_000).unref();
+        setInterval(() => require('./researchRetention').runLogged(), 6 * HOUR).unref();
+    }
     if (process.env.RESEARCH_AUTO !== 'true') return null;
-    // Stored YouTube data is trimmed to what YouTube's policies allow. Only with RESEARCH_AUTO, since that is also what refreshes it.
-    setTimeout(() => require('./researchRetention').runLogged(), 60_000).unref();
-    setInterval(() => require('./researchRetention').runLogged(), 6 * HOUR).unref();
     const timer = setInterval(() => runOnce().catch((err) => console.error('[BaalvionMedia] research job:', err.message)), HOUR);
     timer.unref();
     return timer;

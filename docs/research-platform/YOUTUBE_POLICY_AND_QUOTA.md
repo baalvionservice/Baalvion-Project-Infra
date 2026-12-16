@@ -34,7 +34,7 @@ Prepared 2026-12-02. **How the sources were read:** the text below was gathered 
 
 - Stored YouTube text (titles, tags, channel names, rank labels) never outlives 30 days without a refresh. Channel names and rank labels are now refreshed whenever the daily job or a rank check sees the item.
 - Charts show at most 30 days of keyword scores, rank positions and analytics until Google approves the statistics exception; the pages say so and hide longer ranges (`retention_days` in the tracking and dashboard responses).
-- The retention job runs every 6 hours when `RESEARCH_AUTO=true`. Production **must** run with `RESEARCH_AUTO=true`, otherwise nothing refreshes or trims the data. It supports `RESEARCH_RETENTION_DRY_RUN=true` (counts, deletes nothing), `RESEARCH_RETENTION_DAYS` (1 to 30), `RESEARCH_RETENTION_BATCH`, `RESEARCH_DERIVED_METRICS_APPROVED` and `RESEARCH_STATS_RETENTION_DAYS` (up to 1095).
+- The retention job runs every 6 hours when `RESEARCH_RETENTION=on` (or `RESEARCH_AUTO=true`). Production **must** have it on: the trending sync, niche scan and channel sync store YouTube data without `RESEARCH_AUTO`.
 - The creator can download their own CSV of keywords and channels from Reports: data they export is theirs, not API storage by us.
 
 ## 4. Quota model (from the code)
