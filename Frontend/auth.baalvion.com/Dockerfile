@@ -42,6 +42,9 @@ RUN pnpm build
 # Minimal runner. Next's standalone output preserves the monorepo path, so root the app at /app:
 # server.js is emitted at /app/Frontend/auth.baalvion.com/server.js.
 FROM base AS runner
+# Security fixes newer than the base image; npm is not needed to run the server.
+RUN apk upgrade --no-cache \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 ENV NODE_ENV=production PORT=3055 HOSTNAME=0.0.0.0
 WORKDIR /app
 COPY --from=build /app/Frontend/auth.baalvion.com/.next/standalone ./
