@@ -64,7 +64,7 @@ export default function Privacy() {
       <p>We do not sell your information.</p>
 
       <h2>5. Browser extension</h2>
-      <p>The extension adds a small panel to YouTube and YouTube Studio. It sends a keyword and a country to {site.name} only when you press Check. In YouTube Studio it may read the title you are typing, on your computer, to suggest a keyword; the title itself is not sent. If you choose to link the extension to your account, it stores a link token in your browser so it can save keywords for you; you can remove it from the Browser extension page. Nothing else from your channel, account or videos is read or sent.</p>
+      <p>The extension adds a small panel to YouTube and YouTube Studio. It sends a keyword and a country to {site.name} only when you press Check. In YouTube Studio it may read the title you are typing, on your computer, to suggest a keyword. That title is sent to {site.name} only if you press the AI title help button (a Pro feature), together with the keyword and country you chose, so that it can write the rewrites; it is not sent in any other way. If you choose to link the extension to your account, it stores a link token in your browser so it can save keywords for you; you can remove it from the Browser extension page. Nothing else from your channel, account or videos is read or sent.</p>
 
       <h2>6. How long we keep it</h2>
       <ul>

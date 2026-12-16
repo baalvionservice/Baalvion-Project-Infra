@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { AddToChrome } from '@/components/AddToChrome';
 import { Icon } from '@/components/Icon';
 import { JsonLd } from '@/components/JsonLd';
 import { site } from '@/config/site';
@@ -31,7 +32,7 @@ export default function Features() {
         <span className="kicker">Features</span>
         <h1>Everything you check before you hit record</h1>
         <p>{site.name} helps YouTube creators, especially small channels, decide what to make next, using official YouTube data.</p>
-        <p style={{ marginTop: 24 }}><Link href="/explore" className="btn btn-primary btn-lg">Try it free</Link> <Link href="/vs" className="btn btn-lg">Compare with other tools</Link></p>
+        <p style={{ marginTop: 24 }}><Link href="/explore" className="btn btn-primary btn-lg">Try it free</Link> <AddToChrome /> <Link href="/vs" className="btn btn-lg">Compare with other tools</Link></p>
       </div></section>
       <section className="section">
         <div className="wrap">
