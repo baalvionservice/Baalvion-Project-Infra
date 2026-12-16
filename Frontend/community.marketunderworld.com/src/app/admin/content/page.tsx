@@ -79,7 +79,7 @@ export default function AdminContentPage() {
               <label className="block text-sm font-medium">Intro (the first paragraph people read)<textarea className={input} rows={3} value={page.intro} maxLength={2000} onChange={(e) => set({ intro: e.target.value })} /></label>
 
               <div>
-                <div className="flex items-center justify-between mb-2"><h3 className="text-sm font-medium">What people get (benefits)</h3><button onClick={() => set({ benefits: [...page.benefits, { title: "", text: "" }] })} className="text-sm flex items-center gap-1 underline"><Plus className="w-3.5 h-3.5" /> Add</button></div>
+                <div className="flex items-center justify-between mb-2"><h3 className="text-sm font-medium">What people get (benefits)</h3><button onClick={() => set({ benefits: [...page.benefits, { title: "", text: "" }] })} className="text-sm flex min-h-11 items-center gap-1 px-2 underline"><Plus className="w-3.5 h-3.5" /> Add</button></div>
                 <div className="space-y-2">{page.benefits.map((b, i) => (
                   <div key={i} className="grid sm:grid-cols-[1fr_2fr_auto] gap-2"><input className={input} placeholder="Benefit" value={b.title} onChange={(e) => set({ benefits: page.benefits.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)) })} /><input className={input} placeholder="One sentence of detail" value={b.text} onChange={(e) => set({ benefits: page.benefits.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)) })} /><button onClick={() => set({ benefits: page.benefits.filter((_, j) => j !== i) })} aria-label="Remove" className="p-2 text-gray-400 hover:text-red-600"><Trash2 className="w-4 h-4" /></button></div>
                 ))}</div>
@@ -88,7 +88,7 @@ export default function AdminContentPage() {
               <label className="block text-sm font-medium">Longer text<textarea className={`${input} font-mono`} rows={10} value={page.body} maxLength={20000} onChange={(e) => set({ body: e.target.value })} placeholder={"## How it works\n\nWrite in short paragraphs.\n\n- Use a dash for a list\n- Like this"} /></label>
 
               <div>
-                <div className="flex items-center justify-between mb-2"><h3 className="text-sm font-medium">Common questions (also shown to Google)</h3><button onClick={() => set({ faqs: [...page.faqs, { q: "", a: "" }] })} className="text-sm flex items-center gap-1 underline"><Plus className="w-3.5 h-3.5" /> Add</button></div>
+                <div className="flex items-center justify-between mb-2"><h3 className="text-sm font-medium">Common questions (also shown to Google)</h3><button onClick={() => set({ faqs: [...page.faqs, { q: "", a: "" }] })} className="text-sm flex min-h-11 items-center gap-1 px-2 underline"><Plus className="w-3.5 h-3.5" /> Add</button></div>
                 <div className="space-y-3">{page.faqs.map((f, i) => (
                   <div key={i} className="grid gap-2 border border-gray-100 rounded-lg p-3"><div className="flex gap-2"><input className={input} placeholder="Question" value={f.q} onChange={(e) => set({ faqs: page.faqs.map((x, j) => (j === i ? { ...x, q: e.target.value } : x)) })} /><button onClick={() => set({ faqs: page.faqs.filter((_, j) => j !== i) })} aria-label="Remove" className="p-2 text-gray-400 hover:text-red-600"><Trash2 className="w-4 h-4" /></button></div><textarea className={input} rows={2} placeholder="Answer" value={f.a} onChange={(e) => set({ faqs: page.faqs.map((x, j) => (j === i ? { ...x, a: e.target.value } : x)) })} /></div>
                 ))}</div>

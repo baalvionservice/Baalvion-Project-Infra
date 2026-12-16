@@ -107,7 +107,7 @@ export default function EscrowManager() {
                         onClick={() => releaseFunds(escrow.id)}
                         disabled={escrow.status === 'Released' || escrow.status === 'Refunded'}
                         title="Force Release to Seller"
-                        className="p-2 bg-green-500/10 hover:bg-green-500/20 text-green-400 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="shrink-0 p-3 bg-green-500/10 hover:bg-green-500/20 text-green-400 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                       >
                         <CheckCircle className="w-4 h-4" />
                       </button>
@@ -115,7 +115,7 @@ export default function EscrowManager() {
                         onClick={() => refundBuyer(escrow.id)}
                         disabled={escrow.status === 'Released' || escrow.status === 'Refunded'}
                         title="Force Refund to Buyer"
-                        className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="shrink-0 p-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                       >
                         <XCircle className="w-4 h-4" />
                       </button>
