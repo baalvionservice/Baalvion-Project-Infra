@@ -1,9 +1,9 @@
-# Chrome Web Store listing: Baalvion Research: YouTube Keyword & Niche Finder 0.5.1
+# Chrome Web Store listing: Baalvion Research: Keyword & Niche Finder 0.5.2
 
 Written for the store dashboard. The owner pastes these into the matching fields. Nothing here promises views or income.
 
 ## Name
-Baalvion Research: YouTube Keyword & Niche Finder
+Baalvion Research: Keyword & Niche Finder
 
 ## Summary (max 132 characters)
 See if a YouTube keyword is open to a small channel, when winners post, and what to make next. An account is optional.
