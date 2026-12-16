@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { AddToChrome } from '@/components/AddToChrome';
 import { Icon } from '@/components/Icon';
 import { JsonLd } from '@/components/JsonLd';
 import { ResultView } from '@/components/Results';
@@ -60,6 +61,7 @@ export default function Home() {
             <h1>Know what to make next, in any niche.</h1>
             <p className="sub">Type a keyword and a country. See who ranks, which hashtags the winners use, when they posted, and whether a small channel has a real chance.</p>
             <SearchForm />
+            <p style={{ marginTop: 14 }}><AddToChrome className="btn" label="Get the Chrome extension, free" /></p>
             <p className="try">
               Try
               <Link href="/explore?q=budget+tips&country=US&lang=en">budget tips</Link>

@@ -21,6 +21,8 @@ export const site = {
   operatingOffice: 'Yeshwant Avenue Building, NX Road, Y K Nagar, Virar West, Virar, Maharashtra 401303, India',
   phone: '+91 89512 84770',
   lastUpdated: '7 December 2026',
+  // The Chrome Web Store page. Set live to true on the day the store shows the extension, so no button points at a page that is not there yet.
+  extensionStore: { live: false, url: 'https://chromewebstore.google.com/detail/ocfhcedkdlmpldfgollgongibdmidhhj' },
 } as const;
 
 // "free" is live. The paid plans take names for a waiting list until payments are switched on, so prices stay null.
