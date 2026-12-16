@@ -40,7 +40,7 @@ export const POLICIES: Record<string, { title: string; summary: string; contents
   'affiliate-terms': { title: 'Affiliate program terms', summary: 'The terms for people who refer companies to Control The Market and earn a commission.', sections: [
     ['Joining', ['You must be 18 or older. Apply from the Affiliate page. We may accept or decline an application, and we may switch off a link at any time. One person may have one affiliate account.']],
     ['What earns a commission', [
-      'You earn a commission when a company opens its account through your link and then pays for its first monthly plan. The commission is currently 25% of that first payment, before any tax.',
+      'You earn a commission when a company opens its account through your link and then pays for its first monthly plan. The commission is currently 25% of that first payment, before any tax. It is kept and paid in rupees: for a payment in another currency, we use the rupee value the payment provider records for it.',
       'The link remembers a visitor for 30 days. If the company is not created within 30 days, or was created without your link, it is not credited to you.',
       'Only the first monthly plan payment counts. Later months, credit packs, creator campaigns and direct offers do not earn a commission. There is no limit on the number of companies you can refer.',
     ]],
@@ -65,7 +65,7 @@ export const POLICIES: Record<string, { title: string; summary: string; contents
     ['What we do', ['We help brands promote videos through creators, and we let a brand send a fixed-fee offer to one creator. We report views we can verify. We do not guarantee views, sales or reach.']],
     ['Accounts', ['You must be 18 or older. Give true information and keep your sign-in safe. You are responsible for what happens under your account. We may suspend an account for false information, bought or automated views, or breach of these terms.']],
     ['Brands and creators', ['Brands also accept the brand terms. Creators also accept the creator terms, the reward policy and the content and disclosure policy. If they differ from these general terms, the more specific terms apply.']],
-    ['Prices and payment', ['Prices are shown in rupees on the pricing page or in the quote we send you. A campaign price is shown before you pay. Direct offers show the creator fee, our fee on top and the total before you send them. Payment is by card or bank transfer.']],
+    ['Prices and payment', ['Plan and credit pack prices are shown in US dollars on the pricing page. A quote for a campaign or a direct offer is in rupees. A campaign price is shown before you pay. Direct offers show the creator fee, our fee on top and the total before you send them. Payment is by card or bank transfer.']],
     ['Refunds and cancellation', ['Read the refund and cancellation policy. Approved refunds reach the original payment account within 5 to 7 working days.']],
     ['Your content', ['You keep the rights to what you supply. You allow us to edit it into versions and have creators post it for the campaign you asked for. You confirm you have the rights to it.']],
     ['Privacy', ['How we use personal data is in the privacy policy.']],

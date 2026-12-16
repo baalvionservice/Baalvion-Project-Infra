@@ -202,7 +202,9 @@ async function subscriptionEvent(name, event) {
         await db.q("INSERT INTO ctmarket.credit_entries (brand_id, credits, reason, reference) SELECT $1,$2,'First month bonus',$3 WHERE NOT EXISTS (SELECT 1 FROM ctmarket.credit_entries WHERE brand_id=$1 AND reason='First month bonus') ON CONFLICT (reference) DO NOTHING", [sub.brand_id, plan.bonus_credits, `subscription-bonus:${sub.id}`]);
       }
       // Only a company's first monthly payment earns its affiliate anything. A yearly payment does not.
-      if (!isYear) await affiliates.firstPayment(db, sub.brand_id, payment.id, plan.price_minor, plan.currency);
+      // For a dollar plan, Razorpay sends the rupee value of the payment at its own rate (base_amount).
+      const paise = plan.currency === 'INR' ? plan.price_minor : payment.base_currency === 'INR' ? Number(payment.base_amount) || 0 : 0;
+      if (!isYear) await affiliates.firstPayment(db, sub.brand_id, payment.id, paise);
       else await audit(db, 'system', 'affiliate.skipped', `brand:${sub.brand_id}`, { reason: 'first payment is a yearly plan' });
       await db.q("UPDATE ctmarket.subscriptions SET status='active', current_end=coalesce($2,current_end) WHERE id=$1", [sub.id, end]);
       if (plan.currency === 'INR') {

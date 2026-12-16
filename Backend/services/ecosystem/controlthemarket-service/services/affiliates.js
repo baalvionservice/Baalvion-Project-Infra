@@ -80,15 +80,16 @@ async function attribute(db, brand, code) {
 }
 
 /** The company's first monthly payment. Later payments, packs, campaigns and offers earn nothing. */
-async function firstPayment(db, brandId, paymentId, basePaise, currency) {
+async function firstPayment(db, brandId, paymentId, basePaise) {
   const brand = await db.one('SELECT * FROM ctmarket.brands WHERE id=$1', [brandId]);
   if (!brand?.referred_by) return null;
   const a = await db.one('SELECT * FROM ctmarket.affiliates WHERE id=$1', [brand.referred_by]);
   if (!a || a.status !== 'approved') return null;
   // Checked again: a person cannot earn from their own company, even if it was linked some other way.
   if (a.user_id === brand.owner_user_id || a.email.toLowerCase() === String(brand.contact_email || '').toLowerCase()) return null;
-  if (currency !== 'INR') {
-    await audit(db, 'system', 'affiliate.skipped', `brand:${brandId}`, { reason: 'plan is not priced in rupees' });
+  // Commissions are in rupees. Without the rupee value of the payment, none is made up.
+  if (!basePaise) {
+    await audit(db, 'system', 'affiliate.skipped', `brand:${brandId}`, { reason: 'no rupee value for the payment', payment: paymentId });
     return null;
   }
   const amount = Math.floor((basePaise * config.affiliateBps) / 10_000);
