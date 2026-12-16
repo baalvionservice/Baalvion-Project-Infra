@@ -12,6 +12,7 @@ const { router, signedIn, staff, body, id, limit, text, z } = require('../lib/ht
 const video = require('../lib/video');
 const versions = require('../services/versions');
 const billing = require('../services/billing');
+const { yearlyPrice } = require('../lib/money');
 const rewards = require('../services/rewards');
 const social = require('../services/social');
 const publishing = require('../services/publishing');
@@ -305,7 +306,9 @@ r.post('/admin/views/verify-platform', signedIn, handlers, async (req, res) => {
 
 // ---- Plans and credits ----
 r.get('/public/plans', async (req, res) => {
-  res.json({ plans: await q('SELECT id, name, price_minor, currency, credits, kind, bonus_credits FROM ctmarket.plans WHERE active ORDER BY kind, price_minor'), card_payments: billing.enabled(), tax_included: invoices.enabled(), credits_per_version: config.creditsPerVersion });
+  const plans = (await q('SELECT id, name, price_minor, currency, credits, kind, bonus_credits FROM ctmarket.plans WHERE active ORDER BY kind, price_minor'))
+    .map((p) => (p.kind === 'monthly' ? { ...p, yearly_price_minor: yearlyPrice(p.price_minor, config.yearlyDiscountPercent), yearly_credits: p.credits * 12 } : p));
+  res.json({ plans, yearly_discount_percent: config.yearlyDiscountPercent, card_payments: billing.enabled(), tax_included: invoices.enabled(), credits_per_version: config.creditsPerVersion });
 });
 r.get('/brand/credits', signedIn, async (req, res) => {
   const brand = await requireBrand(req);
@@ -316,8 +319,8 @@ r.get('/brand/credits', signedIn, async (req, res) => {
 });
 r.post('/brand/subscription', signedIn, limit(60, 10), async (req, res) => {
   const brand = await requireOwner(req);
-  const { plan_id: planId } = body({ plan_id: z.number().int().positive() }, req);
-  res.status(201).json(await billing.subscribe(req.auth.userId, brand, planId));
+  const { plan_id: planId, interval } = body({ plan_id: z.number().int().positive(), interval: z.enum(['month', 'year']).default('month') }, req);
+  res.status(201).json(await billing.subscribe(req.auth.userId, brand, planId, interval));
 });
 r.delete('/brand/subscription', signedIn, limit(60, 10), async (req, res) => {
   res.json(await billing.unsubscribe(req.auth.userId, await requireOwner(req)));

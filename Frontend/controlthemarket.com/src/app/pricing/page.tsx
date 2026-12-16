@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Page } from '@/components/Chrome';
 import { Ico } from '@/components/Mark';
+import { PlanCards } from '@/components/PlanCards';
 import { meta } from '@/lib/meta';
 import { publicData } from '@/lib/public';
 import { count } from '@/lib/site';
@@ -8,7 +9,7 @@ import { count } from '@/lib/site';
 export const revalidate = 60;
 export const metadata = meta('Pricing', 'Monthly plans for making video versions, quoted campaigns for paying creators, and direct offers to one creator.', '/pricing');
 
-type Plans = { plans: { id: number; name: string; price_minor: number; currency: string; credits: number; kind: "monthly" | "pack"; bonus_credits: number }[]; credits_per_version: number };
+type Plans = { plans: { id: number; name: string; price_minor: number; currency: string; credits: number; kind: "monthly" | "pack"; bonus_credits: number; yearly_price_minor: number; yearly_credits: number }[]; credits_per_version: number; yearly_discount_percent: number };
 
 const money = (minor: number, currency: string) => {
   const value = minor / 100;
@@ -27,7 +28,6 @@ export default async function Pricing() {
   const data = await publicData<Plans>('/plans');
   const monthly = data?.plans.filter((p) => p.kind === 'monthly') ?? [];
   const packs = data?.plans.filter((p) => p.kind === 'pack') ?? [];
-  const middle = monthly.length === 3 ? 1 : -1;
   return (
     <Page trail={[['Pricing', '/pricing']]}>
       <section className="pricing-head">
@@ -36,25 +36,7 @@ export default async function Pricing() {
         <p className="lead">Credits make the versions of your video. Creator campaigns and direct offers are priced for you before you pay.</p>
       </section>
       {!data && <p className="note warn">Prices are temporarily unavailable.</p>}
-      <div className="plans">
-        {monthly.map((p, i) => {
-          const versions = Math.floor(p.credits / Math.max(1, data?.credits_per_version ?? 1));
-          return (
-            <article className={`plan ${i === middle ? 'featured' : ''}`} key={p.id}>
-              {i === middle && <span className="ribbon">Recommended</span>}
-              <h2>{p.name}</h2>
-              <p className="amount">{money(p.price_minor, p.currency)}<small>per month</small></p>
-              <p className="each">{money(Math.round(p.price_minor / versions), p.currency)} per video version</p>
-              <Link href="/register?next=/brand" className={`btn big-btn ${i === middle ? 'primary' : ''}`}>Get {p.name}</Link>
-              <p className="tiny">Cancel any time</p>
-              <hr />
-              <p className="credits"><strong>{count(p.credits)}</strong> credits</p>
-              <p className="chip">{count(versions)} video versions a month</p>
-              {p.bonus_credits > 0 && <p className="welcome-bonus">+ {count(p.bonus_credits)} bonus credits in your first month</p>}
-              <ul>{INCLUDED.slice(0, 4).map((x) => <li key={x}><Ico name="check" size={18} />{x}</li>)}</ul>
-            </article>
-          );
-        })}
+      <PlanCards plans={monthly} creditsPerVersion={data?.credits_per_version ?? 1} discount={data?.yearly_discount_percent ?? 0} included={INCLUDED}>
         <article className="plan">
           <h2>Enterprise</h2>
           <p className="amount">Custom<small>price set for you</small></p>
@@ -66,7 +48,7 @@ export default async function Pricing() {
           <p className="chip">For many campaigns at once</p>
           <ul>{['Everything in the monthly plans', 'Help setting up your campaigns', 'One contact on our team'].map((x) => <li key={x}><Ico name="check" size={18} />{x}</li>)}</ul>
         </article>
-      </div>
+      </PlanCards>
       {packs.length > 0 && (
         <section className="fees" style={{ display: 'block' }}>
           <h2 style={{ marginTop: 0 }}>Need more credits?</h2>
@@ -83,7 +65,7 @@ export default async function Pricing() {
           </div>
         </section>
       )}
-      <p className="small muted center">Credits are added after each successful monthly payment. A plan stops at the end of the month already paid. Prices are in rupees.</p>
+      <p className="small muted center">Credits are added after each successful payment: monthly plans every month, yearly plans all twelve months at once. A plan stops at the end of the period already paid. Prices are in rupees.</p>
 
       <section className="fees">
         <article>
