@@ -120,7 +120,7 @@ function Rpm({ rpm, setRpm, views, setViews }: { rpm: string; setRpm: (x: string
         <div><span className="muted">Per month</span><b>{ok ? cash(month) : '—'}</b></div>
         <div><span className="muted">Per year</span><b>{ok ? cash(month * 12) : '—'}</b></div>
       </div>
-      <p className="note">Estimates in your RPM&rsquo;s currency. RPM is private: copy yours from YouTube Studio (Analytics, then Revenue), or connect your channel below and allow revenue to see the real figure. This calculator uses only the rate you type.</p>
+      <p className="note">Estimates in your RPM&rsquo;s currency. RPM is private: copy yours from YouTube Studio (Analytics, then Revenue). This calculator uses only the rate you type.</p>
     </section>
   );
 }

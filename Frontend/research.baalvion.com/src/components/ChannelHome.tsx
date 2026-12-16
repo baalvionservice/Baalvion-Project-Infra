@@ -49,7 +49,7 @@ export function change(daily: Daily[]): { recent: number; before: number; percen
 
 const Skel = ({ h }: { h: number }) => <div className="skeleton" style={{ height: h, borderRadius: 12 }} />;
 
-export function ChannelHome({ channel, revenueBusy, onRevenue, onRefresh }: { channel: HomeChannel; revenueBusy: boolean; onRevenue: () => void; onRefresh: () => Promise<void> | void }) {
+export function ChannelHome({ channel, onRefresh }: { channel: HomeChannel; onRefresh: () => Promise<void> | void }) {
   const [daily, setDaily] = useState<Daily[] | null>(null);
   const [overview, setOverview] = useState<Overview | null>(null);
   const [overviewError, setOverviewError] = useState('');
@@ -118,7 +118,6 @@ export function ChannelHome({ channel, revenueBusy, onRevenue, onRefresh }: { ch
 
   const latest = overview?.latest ?? null;
   const next: { text: string; action: React.ReactNode }[] = [];
-  if (!channel.revenue_allowed) next.push({ text: 'See your real earnings and RPM, straight from YouTube.', action: <button className="btn btn-primary btn-sm" disabled={revenueBusy} onClick={onRevenue}>Show my earnings</button> });
   if (latest && !latest.too_early && latest.change_percent !== null && latest.change_percent < 0) next.push({ text: `Your newest video is ${Math.abs(latest.change_percent)}% below your usual. Check its title, description and tags.`, action: <Link className="btn btn-sm" href="#report">Open the video checklist</Link> });
   if (tracked === 0) next.push({ text: 'Follow two or three channels in your topic to see how you compare.', action: topics.length ? <a className="btn btn-sm" href="#topic">Find channels</a> : <Link className="btn btn-sm" href="/compare">Compare channels</Link> });
   if (saved === 0) next.push({ text: 'Check a keyword before your next video to see how open the topic is.', action: <Link className="btn btn-sm" href="/explore">Check a keyword</Link> });
@@ -176,21 +175,16 @@ export function ChannelHome({ channel, revenueBusy, onRevenue, onRefresh }: { ch
       )}
       {overviewError && <p className="note">{overviewError}</p>}
 
-      <section className="dcard" aria-label="Your earnings">
-        <header><h2>Your earnings</h2><span className="muted">{channel.revenue_allowed ? 'Real figures from YouTube' : 'Private to you'}</span></header>
-        {channel.revenue_allowed ? (
+      {channel.revenue_allowed && (
+        <section className="dcard" aria-label="Your earnings">
+          <header><h2>Your earnings</h2><span className="muted">Real figures from YouTube</span></header>
           <div className="tiles">
             <div className="tile"><small>Revenue, last 28 days</small><b>{channel.revenue === null ? '—' : usd(channel.revenue)}</b></div>
             <div className="tile"><small>Your RPM (per 1,000 views)</small><b>{channel.rpm === null ? '—' : usd(channel.rpm)}</b></div>
             <div className="tile"><small>If the next 28 days match</small><b>{month === null ? '—' : usd(month)}</b><small className="muted">Your last 28 days, repeated. Not a forecast.</small></div>
           </div>
-        ) : (
-          <>
-            <p>Your real RPM and revenue are in YouTube Analytics, and only you can see them. Allow one more read-only permission and we will show them here next to your views, so you can see which videos actually pay.</p>
-            <p><button className="btn btn-primary" disabled={revenueBusy} onClick={onRevenue}>{revenueBusy ? 'Opening Google…' : 'Show my real earnings'}</button> <span className="note">We never estimate revenue for you.</span></p>
-          </>
-        )}
-      </section>
+        </section>
+      )}
 
       <section className="dcard" id="topic" aria-label="Channels in your topic">
         <header><h2>Channels in your topic</h2><span className="muted">From a real YouTube search</span></header>
@@ -222,7 +216,6 @@ export function ChannelHome({ channel, revenueBusy, onRevenue, onRefresh }: { ch
         <SetupScore steps={[
           { done: true, label: 'Connect your channel' },
           { done: synced, label: 'Read your numbers from YouTube' },
-          { done: channel.revenue_allowed, label: 'Show your real earnings', action: <button className="btn btn-sm" disabled={revenueBusy} onClick={onRevenue}>Show my earnings</button> },
           { done: tracked > 0, label: 'Follow a channel in your topic', action: <a className="btn btn-sm" href="#topic">Find channels</a> },
           { done: saved > 0, label: 'Check a keyword', action: <Link className="btn btn-sm" href="/explore">Check a keyword</Link> },
           { done: weeklyOn, label: 'Turn on the weekly summary', action: <a className="btn btn-sm" href="#weekly">Turn it on</a> },
