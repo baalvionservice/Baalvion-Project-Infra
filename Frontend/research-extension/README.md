@@ -1,4 +1,4 @@
-# Baalvion Research for YouTube (browser extension)
+# Baalvion Research: Keyword & Niche Finder (browser extension)
 
 Adds a small panel to YouTube and YouTube Studio. On a YouTube search page a chip offers to check the keyword searched for; in Studio the panel
 suggests a keyword from the title being typed. Pressing **Check** sends only the keyword and country to Baalvion Research and shows the opportunity

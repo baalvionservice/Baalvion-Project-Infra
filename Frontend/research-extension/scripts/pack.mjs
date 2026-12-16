@@ -17,6 +17,8 @@ if (!/https:\/\/research\.baalvion\.com/.test(config)) problems.push('config.js 
 if (/localhost|127\.0\.0\.1/.test(JSON.stringify(manifest)) || /localhost|127\.0\.0\.1/.test(config)) problems.push('a local address is in the build');
 if (manifest.manifest_version !== 3) problems.push('not a Manifest V3 extension');
 if ((manifest.permissions || []).some((p) => !['storage'].includes(p))) problems.push(`unexpected permissions: ${manifest.permissions}`);
+if (String(manifest.description || '').length > 132) problems.push(`description is ${manifest.description.length} characters; the store allows 132`);
+if (String(manifest.name || '').length > 75) problems.push('name is longer than the 75 characters the store allows');
 for (const f of ['16', '48', '128']) if (!fs.existsSync(path.join(out, 'icons', `${f}.png`))) problems.push(`icon ${f}.png missing`);
 if (problems.length) { console.error(`NOT READY:\n- ${problems.join('\n- ')}`); process.exit(1); }
 console.log(`dist-store ready: version ${manifest.version}, permissions ${JSON.stringify(manifest.permissions)}, hosts ${JSON.stringify(manifest.host_permissions)}`);
