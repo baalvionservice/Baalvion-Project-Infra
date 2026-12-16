@@ -21,7 +21,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body>
         {children}
         <Json data={{
-          '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url, slogan: SITE.tagline,
+          '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url, slogan: SITE.tagline, logo: `${SITE.url}/logo.png`,
           email: SITE.email, parentOrganization: { '@type': 'Organization', name: LEGAL_ENTITY_NAME },
         }} />
       </body>
