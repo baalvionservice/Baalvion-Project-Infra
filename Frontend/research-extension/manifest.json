@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Baalvion Research for YouTube",
-  "version": "0.5.0",
-  "description": "See whether a keyword is open to a small channel, which tags and hashtags winners use, and when they post. Works inside YouTube and YouTube Studio.",
+  "name": "Baalvion Research: YouTube Keyword & Niche Finder",
+  "version": "0.5.1",
+  "description": "See whether a YouTube keyword is open to a small channel, which tags winners use, and when they post.",
   "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
   "permissions": ["storage"],
   "host_permissions": ["https://research.baalvion.com/*"],
