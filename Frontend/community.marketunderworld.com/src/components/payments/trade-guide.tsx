@@ -8,14 +8,14 @@ import type { Intermediary, QuoteCurrency } from "@/lib/api/intermediaries"
 
 interface Rate { ok: boolean; usd?: number; inr?: number | null; aed?: number | null; at?: string; source?: string; exact?: boolean }
 const OPEN_TRADES = 5
-const fmt = (n: number, cur: string) => new Intl.NumberFormat(cur === "INR" ? "en-IN" : "en-US", { style: "currency", currency: cur, maximumFractionDigits: cur === "USD" ? 2 : 0 }).format(n)
+const fmt = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n)
 
 // Everything a buyer should know before pressing "Request a trade": roughly what it costs at today's USDT price, and what they need.
 export function TradeGuide({ item, onLock, locking }: { item: Intermediary; onLock: (amount: number, currency: QuoteCurrency) => void; locking: boolean }) {
   const { isAuthenticated } = useAuth()
   const [rate, setRate] = useState<Rate | null>(null)
   const [amount, setAmount] = useState("100")
-  const [currency, setCurrency] = useState<"INR" | "AED" | "USD">("INR")
+  const currency: QuoteCurrency = "USD"
 
   useEffect(() => { fetch("/api/usdt-rate").then((r) => r.json()).then(setRate).catch(() => setRate({ ok: false })) }, [])
   const usdt = Math.max(0, Number(amount) || 0)
@@ -25,7 +25,7 @@ export function TradeGuide({ item, onLock, locking }: { item: Intermediary; onLo
   // A fee written as a percentage ("2%") gives an estimate. Anything else is shown as the intermediary wrote it.
   const pct = useMemo(() => (item.feePercent !== null && item.feePercent !== undefined ? item.feePercent : null), [item.feePercent])
 
-  const per = rate?.ok ? (currency === "INR" ? rate.inr : currency === "AED" ? rate.aed : rate.usd) ?? null : null
+  const per = rate?.ok ? rate.usd ?? null : null
   const value = per ? usdt * per : null
   const fee = value !== null && pct !== null ? (value * pct) / 100 : null
 
@@ -54,20 +54,16 @@ export function TradeGuide({ item, onLock, locking }: { item: Intermediary; onLo
           <label className="text-sm"><span className="text-zinc-400">How many USDT do you want?</span>
             <input value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))} inputMode="decimal" aria-label="Amount in USDT" className="mt-1 w-full bg-zinc-950 border border-zinc-800 rounded p-2.5 text-base" />
           </label>
-          <div className="flex rounded-lg overflow-hidden border border-zinc-800" role="group" aria-label="Pay in">
-            {(["INR", "AED", "USD"] as const).map((c) => (
-              <button key={c} type="button" onClick={() => setCurrency(c)} aria-pressed={currency === c} className={`px-3 h-11 text-xs font-bold ${currency === c ? "bg-white text-black" : "bg-zinc-950 text-zinc-300"}`}>{c}</button>
-            ))}
-          </div>
+          <p className="h-11 flex items-center px-3 text-xs font-bold text-zinc-300">USD</p>
         </div>
 
         {rate === null ? <p className="text-sm text-zinc-500">Getting today&apos;s USDT price…</p> : !rate.ok || !per ? (
           <p className="text-sm text-amber-300">Today&apos;s USDT price could not be loaded right now. Ask for a price below and {item.displayName} will send you the exact total.</p>
         ) : pct !== null ? (
           <dl className="space-y-2 text-sm">
-            <div className="flex justify-between gap-4"><dt className="text-zinc-400">{usdt || 0} USDT at today&apos;s price ({fmt(per, currency)} each)</dt><dd className="font-semibold">{value !== null ? fmt(value, currency) : "—"}</dd></div>
-            <div className="flex justify-between gap-4"><dt className="text-zinc-400">{item.displayName}&apos;s fee ({pct}%)</dt><dd className="font-semibold">{fee !== null ? fmt(fee, currency) : "—"}</dd></div>
-            {fee !== null && value !== null && <div className="flex justify-between gap-4 border-t border-zinc-800 pt-2"><dt className="text-zinc-200 font-semibold">You pay in total</dt><dd className="text-xl font-bold text-emerald-300">{fmt(value + fee, currency)}</dd></div>}
+            <div className="flex justify-between gap-4"><dt className="text-zinc-400">{usdt || 0} USDT at today&apos;s price ({fmt(per)} each)</dt><dd className="font-semibold">{value !== null ? fmt(value) : "—"}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-zinc-400">{item.displayName}&apos;s fee ({pct}%)</dt><dd className="font-semibold">{fee !== null ? fmt(fee) : "—"}</dd></div>
+            {fee !== null && value !== null && <div className="flex justify-between gap-4 border-t border-zinc-800 pt-2"><dt className="text-zinc-200 font-semibold">You pay in total</dt><dd className="text-xl font-bold text-emerald-300">{fmt(value + fee)}</dd></div>}
           </dl>
         ) : null}
         {overLimit && <p role="alert" className="text-sm text-red-300">{item.displayName} takes trades up to ${limit!.toLocaleString()}. Lower the amount or choose another intermediary.</p>}

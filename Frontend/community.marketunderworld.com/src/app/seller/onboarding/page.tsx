@@ -12,9 +12,9 @@ import { useSellerType, SellerTypeClosed } from "@/components/seller/seller-type
 
 const DRAFT_KEY = "hr_seller_application_draft_v1"
 const COUNTRIES = [
-  { label: "India", code: "IN", currency: "INR" }, { label: "United States", code: "US", currency: "USD" },
-  { label: "United Kingdom", code: "GB", currency: "GBP" }, { label: "United Arab Emirates", code: "AE", currency: "AED" },
-  { label: "Singapore", code: "SG", currency: "SGD" }, { label: "Germany", code: "DE", currency: "EUR" },
+  { label: "India", code: "IN", currency: "USD" }, { label: "United States", code: "US", currency: "USD" },
+  { label: "United Kingdom", code: "GB", currency: "USD" }, { label: "United Arab Emirates", code: "AE", currency: "USD" },
+  { label: "Singapore", code: "SG", currency: "USD" }, { label: "Germany", code: "DE", currency: "USD" },
 ]
 const SUGGESTED = ["Electronics", "Phones and accessories", "Fashion", "Beauty", "Home and kitchen", "Gaming", "Books and courses", "Collectibles", "Gift cards", "Services"]
 
@@ -249,7 +249,7 @@ export default function SellerOnboardingPage() {
           {f.samples.map((s, i) => (
             <div key={i} className="grid sm:grid-cols-[2fr_1fr] gap-3 p-4 rounded-xl border border-white/10">
               <Field label={`Product ${i + 1}`} required={i === 0}><input className={box} value={s.name} maxLength={120} onChange={(e) => setSample(i, { name: e.target.value })} placeholder="Product name" /></Field>
-              <Field label="Price"><input className={box} value={s.price} maxLength={40} onChange={(e) => setSample(i, { price: e.target.value })} placeholder="e.g. ₹12,999" /></Field>
+              <Field label="Price"><input className={box} value={s.price} maxLength={40} onChange={(e) => setSample(i, { price: e.target.value })} placeholder="e.g. $150" /></Field>
               <div className="sm:col-span-2"><Field label="A line about it"><input className={box} value={s.note} maxLength={300} onChange={(e) => setSample(i, { note: e.target.value })} placeholder="Condition, brand, warranty…" /></Field></div>
               {i > 0 && <button type="button" onClick={() => set("samples", f.samples.filter((_, idx) => idx !== i))} className="text-xs text-red-300 underline justify-self-start">Remove</button>}
             </div>

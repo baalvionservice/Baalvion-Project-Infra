@@ -206,7 +206,7 @@ export default function NewListingPage() {
           <h2 className="font-bold">2. Price and stock</h2>
           <div className="grid grid-cols-[1fr_120px] gap-4">
             <div><label className={label} htmlFor="p-price">Price</label><input id="p-price" type="number" inputMode="decimal" min={0} step="0.01" className={field} value={price} onChange={(e) => setPrice(e.target.value)} placeholder="0.00" /></div>
-            <div><label className={label} htmlFor="p-cur">Currency</label><select id="p-cur" className={field} value={currency} onChange={(e) => setCurrency(e.target.value)}><option>USD</option><option>INR</option><option>AED</option></select></div>
+            <div><label className={label} htmlFor="p-cur">Currency</label><select id="p-cur" className={field} value={currency} onChange={(e) => setCurrency(e.target.value)}><option>USD</option></select></div>
           </div>
           <div><label className={label} htmlFor="p-stock">How many do you have?</label><input id="p-stock" type="number" inputMode="numeric" min={0} className={field} value={stock} onChange={(e) => setStock(e.target.value)} /></div>
         </section>

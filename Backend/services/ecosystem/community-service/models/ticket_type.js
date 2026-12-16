@@ -1,7 +1,7 @@
 'use strict';
 const { DataTypes } = require('sequelize');
 
-// A ticket or pass on sale for one club event. Money is in paise.
+// A ticket or pass on sale for one club event. Money is in US cents.
 module.exports = (sequelize) => sequelize.define('TicketType', {
     id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
     event_id: { type: DataTypes.UUID, allowNull: false },

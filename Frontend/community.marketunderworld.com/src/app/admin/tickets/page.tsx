@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
-import { adminTickets, rupees, type AdminTicketEvent, type PayMethod, type TicketOrder } from "@/lib/api/tickets"
+import { adminTickets, dollars, type AdminTicketEvent, type PayMethod, type TicketOrder } from "@/lib/api/tickets"
 
 const message = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong")
 const box = "rounded-xl border border-white/10 bg-white/[0.03] p-5"
@@ -25,7 +25,7 @@ function AddType({ eventId, onDone }: { eventId: string; onDone: (error?: string
   return (
     <form onSubmit={add} className="mt-3 flex flex-wrap gap-2">
       <input aria-label="Ticket name" placeholder="Name, e.g. Couple entry" value={name} onChange={(e) => setName(e.target.value)} required className={input} />
-      <input aria-label="Price in rupees" placeholder="Price ₹" type="number" min={1} value={price} onChange={(e) => setPrice(e.target.value)} required className={`${input} w-28`} />
+      <input aria-label="Price in dollars" placeholder="Price $" type="number" min={1} value={price} onChange={(e) => setPrice(e.target.value)} required className={`${input} w-28`} />
       <input aria-label="How many to sell" placeholder="How many" type="number" min={1} value={quantity} onChange={(e) => setQuantity(e.target.value)} required className={`${input} w-28`} />
       <button className={button}>Add</button>
     </form>
@@ -92,18 +92,18 @@ export default function AdminTicketsPage() {
           {waiting.map((o) => (
             <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
               <div>
-                <p className="font-bold text-white">{o.status === "submitted" ? "Check payment" : "Refund the buyer"}: {rupees(o.amount)}</p>
+                <p className="font-bold text-white">{o.status === "submitted" ? "Check payment" : "Refund the buyer"}: {dollars(o.amount)}</p>
                 <p className="text-gray-400">{o.buyerName} · {o.buyerPhone} · {o.event?.name} · {o.quantity} x {o.type}</p>
                 <p className="font-mono text-xs text-gray-400">Order {o.code} · UTR {o.upiReference ?? "none"}</p>
               </div>
               <div className="flex gap-2">
                 {o.status === "submitted" ? (
                   <>
-                    <button onClick={() => window.confirm(`Is ${rupees(o.amount)} in your bank with reference ${o.upiReference}?`) && run(() => adminTickets.decide(o.id, "confirm"))} className={button}>Money received</button>
+                    <button onClick={() => window.confirm(`Is ${dollars(o.amount)} in your bank with reference ${o.upiReference}?`) && run(() => adminTickets.decide(o.id, "confirm"))} className={button}>Money received</button>
                     <button onClick={() => window.confirm("Reject: the money did not arrive?") && run(() => adminTickets.decide(o.id, "reject"))} className={quiet}>Not received</button>
                   </>
                 ) : (
-                  <button onClick={() => window.confirm(`Have you paid ${rupees(o.amount)} back?`) && run(() => adminTickets.decide(o.id, "refunded"))} className={button}>I have refunded</button>
+                  <button onClick={() => window.confirm(`Have you paid ${dollars(o.amount)} back?`) && run(() => adminTickets.decide(o.id, "refunded"))} className={button}>I have refunded</button>
                 )}
               </div>
             </li>
@@ -124,7 +124,7 @@ export default function AdminTicketsPage() {
             <ul className="mt-2 space-y-1 text-sm">
               {ev.types.map((t) => (
                 <li key={t.id} className="flex flex-wrap items-center justify-between gap-2">
-                  <span>{t.name} · {rupees(t.price)} · {t.quantity - t.left} of {t.quantity} taken{t.active ? "" : " · off"}</span>
+                  <span>{t.name} · {dollars(t.price)} · {t.quantity - t.left} of {t.quantity} taken{t.active ? "" : " · off"}</span>
                   <button onClick={() => run(() => adminTickets.updateType(t.id, { active: !t.active }))} className={quiet}>{t.active ? "Stop selling" : "Sell again"}</button>
                 </li>
               ))}
@@ -137,7 +137,7 @@ export default function AdminTicketsPage() {
       <section className={box}>
         <h2 className="font-bold text-white">Sold ({sold.length})</h2>
         <ul className="mt-2 space-y-1 text-sm text-gray-300">
-          {sold.map((o) => <li key={o.id}>{o.event?.name} · {o.buyerName} · {o.quantity} x {o.type} · {rupees(o.amount)} · <span className="font-mono">{o.code}</span>{o.status === "used" ? " · entered" : ""}</li>)}
+          {sold.map((o) => <li key={o.id}>{o.event?.name} · {o.buyerName} · {o.quantity} x {o.type} · {dollars(o.amount)} · <span className="font-mono">{o.code}</span>{o.status === "used" ? " · entered" : ""}</li>)}
         </ul>
       </section>
     </div>

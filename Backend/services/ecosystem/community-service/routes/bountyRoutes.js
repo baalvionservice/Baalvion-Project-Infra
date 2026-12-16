@@ -14,6 +14,8 @@ const adminAuth = [authMw];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 router.param('id', (req, res, next, id) => (UUID.test(id) ? next() : next(new AppError('NOT_FOUND', 'Not found', 404))));
+// Threads are filed under the member's user id (a number or a short code), not a UUID.
+router.param('userId', (req, res, next, id) => (/^[A-Za-z0-9_-]{1,64}$/.test(id) ? next() : next(new AppError('NOT_FOUND', 'Not found', 404))));
 
 // Everything here needs a session: task targets are not public information.
 router.get('/bounty/status', authMw, ctrl.status);
@@ -32,7 +34,7 @@ router.patch('/admin/bounty/tasks/:id', ...adminAuth, requirePerm('bounty.manage
 router.get('/admin/bounty/reports', ...adminAuth, requirePerm('bounty.manage'), ctrl.adminReports);
 router.patch('/admin/bounty/reports/:id', ...adminAuth, requirePerm('bounty.manage'), ctrl.adminReviewReport);
 router.get('/admin/bounty/threads', ...adminAuth, requirePerm('bounty.manage'), ctrl.adminThreads);
-router.get('/admin/bounty/threads/:id', ...adminAuth, requirePerm('bounty.manage'), ctrl.adminThread);
-router.post('/admin/bounty/threads/:id', ...adminAuth, requirePerm('bounty.manage'), ctrl.adminReply);
+router.get('/admin/bounty/threads/:userId', ...adminAuth, requirePerm('bounty.manage'), ctrl.adminThread);
+router.post('/admin/bounty/threads/:userId', ...adminAuth, requirePerm('bounty.manage'), ctrl.adminReply);
 
 module.exports = router;

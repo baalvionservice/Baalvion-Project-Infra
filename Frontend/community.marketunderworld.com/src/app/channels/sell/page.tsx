@@ -388,8 +388,8 @@ export default function SellPage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className={label}>Your price<input name="price" type="number" min={0} required placeholder="0" className={input} /></label>
               <label className={label}>Currency
-                <select name="currency" defaultValue="INR" className={input}>
-                  {["INR", "USD", "GBP", "EUR", "AED", "SGD", "AUD", "CAD"].map((c) => <option key={c}>{c}</option>)}
+                <select name="currency" defaultValue="USD" className={input}>
+                  {["USD"].map((c) => <option key={c}>{c}</option>)}
                 </select>
               </label>
               <label className={`${label} sm:col-span-2`}>Description<textarea name="description" maxLength={2000} rows={4} placeholder="What makes this channel worth buying?" className={area} /></label>

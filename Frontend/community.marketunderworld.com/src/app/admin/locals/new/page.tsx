@@ -407,7 +407,7 @@ export default function AdminLocalsNewPage() {
           <label className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 block">Pay / Salary <span className="text-gray-600 normal-case font-normal">(optional)</span></label>
           <input
             type="text"
-            placeholder="e.g. ₹33k/month + Stay & Food / ₹3000/night"
+            placeholder="e.g. $400/month + Stay & Food / $40/night"
             value={form.salary}
             onChange={(e) => setForm({ ...form, salary: e.target.value })}
             className="w-full h-12 bg-white/5 border border-white/10 rounded-xl px-4 outline-none focus:border-fuchsia-500/50 transition-colors"

@@ -1,7 +1,7 @@
 'use strict';
 const { z } = require('zod');
 
-const CURRENCIES = ['INR', 'USD', 'GBP', 'EUR', 'AED', 'SGD', 'AUD', 'CAD'];
+const CURRENCIES = ['USD'];
 const MAX_FIGURE = 1e12;
 const CATEGORIES = ['Gaming', 'Finance', 'Education', 'Entertainment', 'Tech', 'Music', 'Comedy', 'News', 'Lifestyle', 'Food', 'Travel',
     'Health & Fitness', 'Beauty & Fashion', 'Sports', 'Kids', 'Business', 'Automobile', 'Devotional', 'Vlogs', 'Other'];
@@ -63,7 +63,7 @@ const listingSchema = z.object({
     revenue90d: figure.optional().default(0),
     monetised: z.boolean().optional().default(false),
     price: z.coerce.number().int().min(1).max(MAX_FIGURE),
-    currency: z.enum(CURRENCIES).default('INR'),
+    currency: z.enum(CURRENCIES).default('USD'),
 });
 
 const priceSchema = z.object({ price: z.coerce.number().int().min(1).max(MAX_FIGURE) });

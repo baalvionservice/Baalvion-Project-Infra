@@ -79,7 +79,7 @@ export default async function ListingDetailPage({ params }: Props) {
           },
         },
         employmentType: "TEMPORARY",
-        ...(listing.salary ? { baseSalary: { "@type": "MonetaryAmount", currency: "INR", value: listing.salary } } : {}),
+        ...(listing.salary ? { baseSalary: { "@type": "MonetaryAmount", currency: "USD", value: listing.salary } } : {}),
         ...(listing.minAge ? { applicantLocationRequirements: { "@type": "Country", name: "India" } } : {}),
         datePosted: new Date().toISOString().split("T")[0],
         validThrough: new Date(Date.now() + 30 * 86400000).toISOString().split("T")[0],
