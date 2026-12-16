@@ -93,15 +93,10 @@ export function MyChannels() {
   }
 
   if (status !== 'in') return <div className="wrap page-top" style={{ minHeight: '60vh' }}><div className="skeleton" style={{ height: 120, marginTop: 40 }} /></div>;
-  return (
-    <div className="wrap page-top" style={{ paddingBottom: 96, minHeight: '65vh' }}>
-      <h1 className="ov-page">My channels</h1>
-      <VerifyNotice />
-      {notice && <p role="status" className="alert" style={{ marginTop: 18 }}>{notice}</p>}
-      {error && <p role="alert" className="alert bad" style={{ marginTop: 18 }}>{error}</p>}
-      {data?.items.map((c) => <ChannelHome key={c.id} channel={c} onRefresh={load} />)}
-      <h2 className="ov-private" id="report">{data && data.items.length ? 'Full report on your channel, or look up any channel' : 'Look up any channel'}</h2>
-      {data && <ChannelOverview initial={data.items[0]?.youtube_channel_id} />}
+  // Until a channel is connected, connecting comes first; afterwards it sits below the report.
+  const first = !data || data.items.length === 0;
+  const connectBlock = (
+    <>
       <h2 className="ov-private">{data && data.items.length ? 'Manage your connection' : 'Connect your channel'}</h2>
       <p className="muted" style={{ maxWidth: 720 }}>Only a channel&rsquo;s owner can see private numbers. We ask for read-only access, never change anything, and you can disconnect at any time.</p>
       {data && !data.enabled && <p className="alert warn" style={{ marginTop: 18 }}>Channel connection is not switched on yet.</p>}
@@ -126,12 +121,24 @@ export function MyChannels() {
           <ul>
             <li>Your last 28 days of views, watch hours and subscribers, and whether you are going up or down.</li>
             <li>How your newest video is doing against your usual.</li>
-            <li>Your real earnings and RPM, if you allow it.</li>
             <li>Channels in your topic that you can follow and compare against.</li>
             <li>The next three things worth doing for your channel.</li>
           </ul>
         </div>
       )}
+    </>
+  );
+  return (
+    <div className="wrap page-top" style={{ paddingBottom: 96, minHeight: '65vh' }}>
+      <h1 className="ov-page">My channels</h1>
+      <VerifyNotice />
+      {notice && <p role="status" className="alert" style={{ marginTop: 18 }}>{notice}</p>}
+      {error && <p role="alert" className="alert bad" style={{ marginTop: 18 }}>{error}</p>}
+      {data?.items.map((c) => <ChannelHome key={c.id} channel={c} onRefresh={load} />)}
+      {first && connectBlock}
+      <h2 className="ov-private" id="report">{data && data.items.length ? 'Full report on your channel, or look up any channel' : 'Look up any channel'}</h2>
+      {data && <ChannelOverview initial={data.items[0]?.youtube_channel_id} />}
+      {!first && connectBlock}
       {data && data.items.map((c) => (
         <section key={c.id} className="card" style={{ marginTop: 24 }}>
           <h2 style={{ fontSize: 22, marginTop: 0 }}>{c.title}</h2>
