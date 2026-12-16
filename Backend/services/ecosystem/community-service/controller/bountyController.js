@@ -38,7 +38,7 @@ module.exports = {
     adminReports: h(async (req, res) => sendSuccess(req, res, await svc.adminListReports({ status: req.query.status, ...page(req) }))),
     adminReviewReport: h(async (req, res) => sendSuccess(req, res, await svc.adminReviewReport(req.params.id, uid(req), parse(v.reviewReportSchema, req.body)))),
     adminThreads: h(async (req, res) => sendSuccess(req, res, await svc.adminListThreads())),
-    adminThread: h(async (req, res) => sendSuccess(req, res, await svc.getThread(req.params.id, { viewerIsAdmin: true, after: req.query.after }))),
+    adminThread: h(async (req, res) => sendSuccess(req, res, await svc.getThread(req.params.userId, { viewerIsAdmin: true, after: req.query.after }))),
     adminReply: h(async (req, res) => sendSuccess(req, res,
-        await svc.postMessage(req.params.id, { id: uid(req), isAdmin: true }, parse(v.messageSchema, req.body).content), 201)),
+        await svc.postMessage(req.params.userId, { id: uid(req), isAdmin: true }, parse(v.messageSchema, req.body).content), 201)),
 };

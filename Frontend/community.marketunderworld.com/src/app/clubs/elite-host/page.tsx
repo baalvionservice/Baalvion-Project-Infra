@@ -77,15 +77,15 @@ function EliteHostJsonLd() {
     offers: {
       "@type": "Offer",
       description: "Host a VIP nightclub party with full transport, table booking, and catering for invited guests.",
-      priceCurrency: "INR",
-      price: "500000",
+      priceCurrency: "USD",
+      price: "5000",
       eligibleRegion: {
         "@type": "Country",
         name: "India",
       },
     },
     additionalProperty: [
-      { "@type": "PropertyValue", name: "Minimum Budget", value: "₹5,00,000" },
+      { "@type": "PropertyValue", name: "Minimum Budget", value: "$5,000" },
       { "@type": "PropertyValue", name: "Services Included", value: "VIP Table, Premium Cab, Food & Drinks" },
       { "@type": "PropertyValue", name: "Safety Policy", value: "Zero Tolerance — KYC Verified Hosts Only" },
     ],

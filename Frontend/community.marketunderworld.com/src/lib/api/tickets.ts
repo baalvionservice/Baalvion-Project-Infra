@@ -1,5 +1,5 @@
 // Advance tickets and passes for club events (community-service /tickets and /admin/tickets), through
-// the same-origin bridge that turns the sign-in cookie into the Bearer header. Money is in paise.
+// the same-origin bridge that turns the sign-in cookie into the Bearer header. Money is in US cents.
 const BASE = "/api/community-proxy";
 
 export class TicketError extends Error {
@@ -37,7 +37,7 @@ export interface TicketOrder {
 }
 export interface AdminTicketEvent { id: string; name: string; date: string; status: string; venue: string | null; types: TicketType[] }
 
-export const rupees = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN")}`;
+export const dollars = (cents: number) => `$${(cents / 100).toLocaleString("en-US")}`;
 
 export const tickets = {
   forEvent: (eventId: string) => call<{ methods: PayMethod[]; cancelUntil: string; types: TicketType[] }>(`/tickets/events/${eventId}`),

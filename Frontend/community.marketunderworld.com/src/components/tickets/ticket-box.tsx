@@ -4,10 +4,10 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useAuth } from "@/context/auth-context"
-import { rupees, tickets, type PayMethod, type TicketOrder, type TicketType } from "@/lib/api/tickets"
+import { dollars, tickets, type PayMethod, type TicketOrder, type TicketType } from "@/lib/api/tickets"
 import { UpiPay, payOnline } from "./pay"
 
-const LABEL: Record<PayMethod, string> = { upi: "UPI QR", razorpay: "Card, UPI or net banking" }
+const LABEL: Record<PayMethod, string> = { upi: "UPI QR", razorpay: "Card" }
 
 /** Tickets on sale for one event. Shows nothing when the event has none. */
 export function TicketBox({ eventId }: { eventId: string }) {
@@ -53,7 +53,7 @@ export function TicketBox({ eventId }: { eventId: string }) {
       <h2 id="tickets-title" className="text-lg font-bold">Tickets and passes</h2>
       <ul className="mt-3 space-y-1 text-sm">
         {sale.types.map((t) => (
-          <li key={t.id} className="flex justify-between gap-4"><span>{t.name}</span><span className="font-semibold">{rupees(t.price)}{t.left === 0 && " · Sold out"}</span></li>
+          <li key={t.id} className="flex justify-between gap-4"><span>{t.name}</span><span className="font-semibold">{dollars(t.price)}{t.left === 0 && " · Sold out"}</span></li>
         ))}
       </ul>
 
@@ -76,7 +76,7 @@ export function TicketBox({ eventId }: { eventId: string }) {
         <form onSubmit={buy} className="mt-5 grid gap-3 sm:grid-cols-2">
           <label className="text-sm font-semibold">Ticket
             <select value={typeId} onChange={(e) => setTypeId(e.target.value)} className="mt-1 block w-full border border-gray-300 bg-white px-3 py-2 font-normal">
-              {sale.types.filter((t) => t.left > 0).map((t) => <option key={t.id} value={t.id}>{t.name} ({rupees(t.price)})</option>)}
+              {sale.types.filter((t) => t.left > 0).map((t) => <option key={t.id} value={t.id}>{t.name} ({dollars(t.price)})</option>)}
             </select>
           </label>
           <label className="text-sm font-semibold">How many
@@ -102,7 +102,7 @@ export function TicketBox({ eventId }: { eventId: string }) {
             You can cancel for a refund until {new Date(sale.cancelUntil).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })} (India time). <Link href="/refund-policy" className="underline">Refund policy</Link>
           </p>
           <button disabled={busy} className="bg-black px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50 sm:col-span-2">
-            {busy ? "Please wait…" : `Pay ${rupees(chosen.price * quantity)}`}
+            {busy ? "Please wait…" : `Pay ${dollars(chosen.price * quantity)}`}
           </button>
           {error && <p role="alert" className="text-sm text-red-700 sm:col-span-2">{error}</p>}
         </form>

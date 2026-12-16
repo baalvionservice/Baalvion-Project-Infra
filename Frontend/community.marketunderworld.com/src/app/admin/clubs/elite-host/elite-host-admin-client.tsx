@@ -27,7 +27,7 @@ import { admin } from "@/lib/api/nightlife";
 const toRow = (i: any): Application => ({
   id: i.id,
   hostName: i.hostAlias || "Member application",
-  budget: `₹${Number(i.budget).toLocaleString("en-IN")}`,
+  budget: `$${Number(i.budget).toLocaleString("en-US")}`,
   city: i.city,
   area: i.area || "",
   venue: i.clubName || "",

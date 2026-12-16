@@ -91,7 +91,7 @@ export default function TeacherProfilePage() {
             <div><label className={label}>Region</label>
               <select className={input} value={form.regionId} onChange={(e) => setForm({ ...form, regionId: e.target.value })}>{REGIONS.map((r) => <option key={r} value={r}>{r.toUpperCase()}</option>)}</select></div>
             <div><label className={label}>Country</label><input className={input} value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} /></div>
-            <div><label className={label}>Price note (optional)</label><input className={input} placeholder="e.g. ₹1,500 per hour" value={form.priceNote} onChange={(e) => setForm({ ...form, priceNote: e.target.value })} /></div>
+            <div><label className={label}>Price note (optional)</label><input className={input} placeholder="e.g. $20 per hour" value={form.priceNote} onChange={(e) => setForm({ ...form, priceNote: e.target.value })} /></div>
             <ImageUpload label="Profile photo (optional)" purpose="teacher_avatar" value={form.avatarUrl} onChange={(url) => setForm({ ...form, avatarUrl: url })} />
           </div>
           <div><label className={label}>Short bio (shown on cards)</label><textarea className={cn(input, "h-24 py-3")} maxLength={400} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} /></div>

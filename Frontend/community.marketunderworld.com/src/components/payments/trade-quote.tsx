@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { AlertTriangle, CheckCircle2, Clock, Loader2 } from "lucide-react"
 import { acceptTradeQuote, requoteTrade, sendTradeMessage, sendTradeQuote, tradeQrUrl, type QuoteCurrency, type TradeDetail, type TradeQuote } from "@/lib/api/intermediaries"
 
-export const money = (n: number, cur: string) => new Intl.NumberFormat(cur === "INR" ? "en-IN" : "en-US", { style: "currency", currency: cur, maximumFractionDigits: cur === "INR" ? 0 : 2 }).format(n)
+export const money = (n: number, cur: string) => new Intl.NumberFormat("en-US", { style: "currency", currency: cur, maximumFractionDigits: cur === "INR" ? 0 : 2 }).format(n)
 
 function useCountdown(iso: string | null) {
   const [left, setLeft] = useState(() => (iso ? Math.max(0, Math.floor((new Date(iso).getTime() - Date.now()) / 1000)) : 0))
@@ -37,7 +37,7 @@ export function QuoteBreakdown({ q }: { q: TradeQuote }) {
 // The price and the scanner for one trade. The scanner shows only after the price is locked.
 export function QuotePanel({ d, isCustomer, isInt, run, busy }: { d: TradeDetail; isCustomer: boolean; isInt: boolean; run: (fn: () => Promise<TradeDetail>, ok?: string) => void | Promise<void>; busy: boolean }) {
   const left = useCountdown(d.quoteLive ? d.quoteExpiresAt : null)
-  const [cur, setCur] = useState<QuoteCurrency>(d.quote?.currency ?? "INR")
+  const [cur, setCur] = useState<QuoteCurrency>("USD")
   const [total, setTotal] = useState("")
   const [note, setNote] = useState("")
   const [formError, setFormError] = useState("")
@@ -112,7 +112,7 @@ export function QuotePanel({ d, isCustomer, isInt, run, busy }: { d: TradeDetail
         <p className="text-sm font-semibold">Send the customer a final price</p>
         <p className="text-xs text-zinc-400">{d.amountUsdt ? `They asked for ${d.amountUsdt} USDT. ` : ""}Put in the total they must pay you, everything included. They see it, accept it, and only then does your scanner appear to them.</p>
         <div className="grid grid-cols-[auto_1fr] gap-2">
-          <select value={cur} onChange={(e) => setCur(e.target.value as QuoteCurrency)} aria-label="Currency" className="bg-zinc-900 border border-zinc-800 rounded p-2.5 text-sm"><option>INR</option><option>AED</option><option>USD</option></select>
+          <select value={cur} onChange={(e) => setCur(e.target.value as QuoteCurrency)} aria-label="Currency" className="bg-zinc-900 border border-zinc-800 rounded p-2.5 text-sm"><option>USD</option></select>
           <input value={total} onChange={(e) => setTotal(e.target.value.replace(/[^0-9.]/g, ""))} inputMode="decimal" placeholder="Total the customer pays you" aria-label="Total" className="bg-zinc-900 border border-zinc-800 rounded p-2.5 text-sm" />
         </div>
         <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder="A note for the customer (optional), e.g. rate and fee" aria-label="Note" className="w-full bg-zinc-900 border border-zinc-800 rounded p-2.5 text-sm" />

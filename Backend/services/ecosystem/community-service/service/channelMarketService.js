@@ -90,7 +90,7 @@ async function listPublic({ niche, category, platform, maxPrice, sort, minSubscr
     const where = { status: 'approved' };
     if (platform) where.platform = String(platform).slice(0, 20);
     // A price ceiling only makes sense within one currency.
-    if (Number(maxPrice) > 0) Object.assign(where, { price: { [Op.lte]: Math.floor(Number(maxPrice)) }, currency: 'INR' });
+    if (Number(maxPrice) > 0) Object.assign(where, { price: { [Op.lte]: Math.floor(Number(maxPrice)) }, currency: 'USD' });
     if (category) where.category = String(category).slice(0, 30);
     if (Number(minSubscribers) > 0) where.subscribers = { [Op.gte]: Math.floor(Number(minSubscribers)) };
     if (niche) where.niche = { [Op.iLike]: String(niche).slice(0, 60).replace(/[\\%_]/g, (m) => `\\${m}`) };

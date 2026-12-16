@@ -5,7 +5,7 @@ import Link from "next/link"
 import { Navbar } from "@/components/layout/navbar"
 import { Footer } from "@/components/layout/footer"
 import { Qr, UpiPay, payOnline } from "@/components/tickets/pay"
-import { TicketError, rupees, tickets, type OrderStatus, type TicketOrder } from "@/lib/api/tickets"
+import { TicketError, dollars, tickets, type OrderStatus, type TicketOrder } from "@/lib/api/tickets"
 
 const STATUS: Record<OrderStatus, string> = {
   pending: "Waiting for payment", submitted: "Checking your payment", paid: "Ready", used: "Used at the door",
@@ -50,7 +50,7 @@ export default function MyTicketsPage() {
                   <div>
                     <h2 className="font-bold">{o.event?.name}</h2>
                     <p className="text-sm text-gray-600">{o.event?.date} · {o.event?.venue}{o.event?.city ? `, ${o.event.city}` : ""}</p>
-                    <p className="mt-1 text-sm">{o.quantity} x {o.type} · {rupees(o.amount)}</p>
+                    <p className="mt-1 text-sm">{o.quantity} x {o.type} · {dollars(o.amount)}</p>
                   </div>
                   <span className="border border-gray-300 px-2 py-1 text-xs font-bold">{STATUS[o.status]}</span>
                 </div>

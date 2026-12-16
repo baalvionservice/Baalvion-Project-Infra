@@ -57,7 +57,7 @@ export function ClubSeoFields({ form, setForm }: { form: Form; setForm: (f: Form
         </label>
         <label className="block text-sm font-medium text-gray-700">Price range
           <select value={form.priceRange ?? ""} onChange={(e) => set({ priceRange: e.target.value || null })} className={`${box} mt-1`}>
-            <option value="">Not set</option><option value="₹">₹ (budget)</option><option value="₹₹">₹₹ (moderate)</option><option value="₹₹₹">₹₹₹ (upscale)</option><option value="₹₹₹₹">₹₹₹₹ (premium)</option>
+            <option value="">Not set</option><option value="$">$ (budget)</option><option value="$$">$$ (moderate)</option><option value="$$$">$$$ (upscale)</option><option value="$$$$">$$$$ (premium)</option>
           </select>
         </label>
         <label className="block text-sm font-medium text-gray-700">Website

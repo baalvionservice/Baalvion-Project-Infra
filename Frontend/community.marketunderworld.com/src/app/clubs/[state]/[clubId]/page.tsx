@@ -92,7 +92,7 @@ function ClubJsonLd({ club, clubId, state }: { club: any; clubId: string; state:
       opens: "20:00",
       closes: "01:30",
     },
-    priceRange: "₹₹₹",
+    priceRange: "$$$",
     servesCuisine: "Cocktails & Bar Food",
     amenityFeature: [
       { "@type": "LocationFeatureSpecification", name: "VIP Tables", value: true },
@@ -415,7 +415,7 @@ export default async function ClubDetailPage({
                 <div className="bg-gradient-to-br from-[#ed6c2a] to-[#ff9b6a] rounded-2xl p-5 text-white shadow-lg">
                   <Ticket className="w-6 h-6 mb-2 opacity-90" />
                   <h3 className="font-bold text-lg mb-1">Monthly Ticket Lottery</h3>
-                  <p className="text-white/85 text-sm mb-4">Win free VIP tickets for top venues this month. Just ₹499 to enter.</p>
+                  <p className="text-white/85 text-sm mb-4">Win free VIP tickets for top venues this month. Enter with wallet points.</p>
                   <Link href="/clubs/lottery" className="block text-center bg-white/20 hover:bg-white/30 font-bold py-2.5 rounded-xl transition-colors text-sm">
                     Enter Lottery →
                   </Link>

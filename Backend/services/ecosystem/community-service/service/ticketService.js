@@ -20,7 +20,8 @@ const salesClose = (eventDate) => new Date(`${eventDate}T23:59:59+05:30`);
 const notFound = (what) => new AppError('NOT_FOUND', `${what} not found`, 404);
 
 const upi = () => (process.env.TICKET_UPI_ID ? { id: process.env.TICKET_UPI_ID, name: process.env.TICKET_UPI_NAME || 'Hell Road' } : null);
-const methods = () => [upi() && 'upi', rzp.config().enabled && 'razorpay'].filter(Boolean);
+// Prices are in US dollars. UPI can only collect rupees, so it is not offered.
+const methods = () => [rzp.config().enabled && 'razorpay'].filter(Boolean);
 
 const toType = (t, held) => ({
     id: t.id, eventId: t.event_id, name: t.name, price: Number(t.price), quantity: t.quantity, active: t.active,
@@ -84,7 +85,7 @@ function payDetails(order) {
         const q = new URLSearchParams({ pa: target.id, pn: target.name, am: (Number(order.amount) / 100).toFixed(2), cu: 'INR', tn: order.code });
         return { upi: { ...target, link: `upi://pay?${q.toString().replace(/\+/g, '%20')}` } };
     }
-    return { razorpay: { keyId: rzp.config().keyId, orderId: order.provider_order_id, amount: Number(order.amount), currency: 'INR' } };
+    return { razorpay: { keyId: rzp.config().keyId, orderId: order.provider_order_id, amount: Number(order.amount), currency: 'USD' } };
 }
 
 async function buy(userId, typeId, { quantity, name, phone, method }) {
@@ -176,7 +177,7 @@ async function markPaid(providerOrderId, payment) {
     const order = await load({ provider_order_id: providerOrderId });
     if (!order) return null;
     if (!['pending', 'cancelled'].includes(order.status)) return order;
-    if (Number(payment.amount) !== Number(order.amount) || payment.currency !== 'INR') {
+    if (Number(payment.amount) !== Number(order.amount) || payment.currency !== 'USD') {
         throw new AppError('CONFLICT', 'The paid amount does not match the order', 409);
     }
     const outcome = await db.sequelize.transaction(async (t) => {

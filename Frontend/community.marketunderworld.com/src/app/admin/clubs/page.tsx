@@ -292,7 +292,7 @@ export default function AdminClubsPage() {
                     type="text" 
                     value={form.coverCharge ?? ""} 
                     onChange={e => setForm({...form, coverCharge: e.target.value})}
-                    placeholder="e.g. ₹3,000"
+                    placeholder="e.g. $40"
                     className="w-full border p-2.5 rounded-lg outline-none focus:border-fuchsia-500" 
                   />
                 </div>
@@ -314,7 +314,7 @@ export default function AdminClubsPage() {
                   <div key={i} className="border rounded-lg p-3 mb-2 space-y-2">
                     <div className="grid grid-cols-2 gap-2">
                       <input className="border p-2 rounded text-sm" placeholder="Name (e.g. VIP Booth)" value={p.name} onChange={(e) => updatePackage(i, { name: e.target.value })} />
-                      <input className="border p-2 rounded text-sm" placeholder="Minimum spend (e.g. ₹60,000)" value={p.minimumSpend} onChange={(e) => updatePackage(i, { minimumSpend: e.target.value })} />
+                      <input className="border p-2 rounded text-sm" placeholder="Minimum spend (e.g. $700)" value={p.minimumSpend} onChange={(e) => updatePackage(i, { minimumSpend: e.target.value })} />
                       <input className="border p-2 rounded text-sm" placeholder="Capacity (optional)" value={p.capacity ?? ""} onChange={(e) => updatePackage(i, { capacity: e.target.value })} />
                       <input className="border p-2 rounded text-sm" placeholder="Bottles (optional)" value={p.bottles ?? ""} onChange={(e) => updatePackage(i, { bottles: e.target.value })} />
                     </div>

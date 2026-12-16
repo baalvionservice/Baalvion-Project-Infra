@@ -102,7 +102,7 @@ export default async function GigDetailPage({ params }: { params: Promise<{ gigI
             <div className="bg-fuchsia-600/5 border border-fuchsia-500/20 rounded-3xl p-6 sticky top-24">
               <div className="text-center mb-6">
                 <p className="text-xs font-bold text-fuchsia-400 uppercase tracking-widest mb-2">Compensation</p>
-                <div className="text-4xl font-black text-white mb-2">₹{gig.payAmount.toLocaleString("en-IN")}</div>
+                <div className="text-4xl font-black text-white mb-2">${gig.payAmount.toLocaleString("en-IN")}</div>
                 <div className="flex items-center justify-center gap-2 text-sm text-gray-400">
                   <CreditCard className="w-4 h-4" /> {gig.payCycle}
                 </div>

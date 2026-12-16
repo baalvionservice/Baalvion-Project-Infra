@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import QRCode from "qrcode"
-import { rupees, tickets, type TicketOrder } from "@/lib/api/tickets"
+import { dollars, tickets, type TicketOrder } from "@/lib/api/tickets"
 
 export function Qr({ value, label }: { value: string; label: string }) {
   const [src, setSrc] = useState("")
@@ -32,8 +32,8 @@ export function UpiPay({ order, onDone }: { order: TicketOrder; onDone: (o: Tick
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-gray-700">Pay <strong>{rupees(order.amount)}</strong> to <strong>{upi.name}</strong> ({upi.id}). Order {order.reference}.</p>
-      <Qr value={upi.link} label={`UPI QR to pay ${rupees(order.amount)}`} />
+      <p className="text-sm text-gray-700">Pay <strong>{dollars(order.amount)}</strong> to <strong>{upi.name}</strong> ({upi.id}). Order {order.reference}.</p>
+      <Qr value={upi.link} label={`UPI QR to pay ${dollars(order.amount)}`} />
       <a href={upi.link} className="inline-block text-sm underline">Open my UPI app</a>
       <form onSubmit={send} className="space-y-2">
         <label className="block text-sm font-semibold">After paying, enter the UPI reference (UTR)

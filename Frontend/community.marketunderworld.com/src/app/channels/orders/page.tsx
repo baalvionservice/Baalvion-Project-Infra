@@ -66,7 +66,7 @@ export default function OrdersPage() {
         {orders?.bought.map((o) => (
           <div key={o.id} className={card}>
             <b className="text-white">{o.listingTitle}</b>
-            <p className="text-sm text-gray-400">{money(o.amount, "INR")} · {LABELS[o.status]}</p>
+            <p className="text-sm text-gray-400">{money(o.amount, "USD")} · {LABELS[o.status]}</p>
             {o.status === "paid" && <p className="text-sm">The seller has until {date(o.handoverDueAt)}, or you are refunded.</p>}
             {o.status === "handed_over" && (
               <p className="text-sm">
@@ -86,7 +86,7 @@ export default function OrdersPage() {
         {orders?.sold.map((o) => (
           <div key={o.id} className={card}>
             <b className="text-white">{o.listingTitle}</b>
-            <p className="text-sm text-gray-400">{money(o.amount, "INR")} · you receive {money(o.sellerAmount, "INR")} · {LABELS[o.status]}</p>
+            <p className="text-sm text-gray-400">{money(o.amount, "USD")} · you receive {money(o.sellerAmount, "USD")} · {LABELS[o.status]}</p>
             {o.status === "paid" && (
               <>
                 <p className="text-sm">
