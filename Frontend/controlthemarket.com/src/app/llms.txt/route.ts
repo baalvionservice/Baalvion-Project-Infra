@@ -25,7 +25,7 @@ export function GET() {
 - It does not post automatically on anyone's account today.
 
 ## Who it is for
-${AUDIENCES.map((a) => `${link(`/for/${a.slug}`, a.name)}: ${a.description}`).join('\n')}
+${AUDIENCES.map((a) => `${link(`/${a.slug}`, a.name)}: ${a.description}`).join('\n')}
 
 ## Pages
 ${[['/how-it-works', 'How it works'], ['/pricing', 'Pricing'], ['/for-brands', 'For brands'], ['/for-creators', 'For creators'], ['/affiliates', 'Affiliate program'], ['/developers', 'Developer API'], ['/faq', 'Questions and answers'], ['/about', 'About'], ['/contact', 'Contact']].map(([path, text]) => link(path, text)).join('\n')}
