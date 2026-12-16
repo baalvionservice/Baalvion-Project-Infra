@@ -18,7 +18,7 @@ const money = (minor: number, currency: string) => {
 export default async function Affiliates() {
   const [rules, data] = await Promise.all([publicData<Rules>('/rules'), publicData<Plans>('/plans')]);
   const percent = rules?.affiliate_percent;
-  const monthly = (data?.plans ?? []).filter((p) => p.kind === 'monthly' && p.currency === 'INR');
+  const monthly = (data?.plans ?? []).filter((p) => p.kind === 'monthly');
   return (
     <Page trail={[['Affiliate program', '/affiliates']]}>
       <section className="pricing-head">
@@ -41,7 +41,7 @@ export default async function Affiliates() {
       {percent && monthly.length > 0 && (
         <section className="aff-earn">
           <h2>What a referral earns</h2>
-          <p className="lead">The commission is {percent}% of the company’s first monthly payment. These are our plans today.</p>
+          <p className="lead">The commission is {percent}% of the company’s first monthly payment. These are our plans today. You are paid in rupees, at the rate the payment provider uses on the day.</p>
           <div className="fees">
             {monthly.map((p) => (
               <article key={p.id}><h3>{p.name}</h3><p className="big">{money(Math.floor((p.price_minor * percent) / 100), p.currency)}</p><p>for each company that starts on this plan at {money(p.price_minor, p.currency)} a month</p></article>
