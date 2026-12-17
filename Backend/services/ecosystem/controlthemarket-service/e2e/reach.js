@@ -87,6 +87,7 @@ const stub = http.createServer((req, res) => {
       const who = token();
       return send(200, { data: [{ id: `page-${who}`, name: `Page ${who}`, access_token: who, instagram_business_account: { id: `ig-${who}`, username: `ig_${who}` } }] });
     }
+    if (p === '/v23.0/me/assigned_instagram_accounts') { const who = token(); return send(200, { data: [{ id: `ig-${who}`, username: `ig_${who}` }] }); }
     if (p === '/v23.0/me/permissions') return send(200, { success: true });
     if (/^\/v23\.0\/page-[^/]+\/videos$/.test(p)) {
       if (facebookFails) return send(400, { error: { message: 'Page cannot post right now' } });

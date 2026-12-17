@@ -56,6 +56,8 @@ module.exports = {
   meta: {
     appId: process.env.META_APP_ID || '',
     appSecret: process.env.META_APP_SECRET || '',
+    // Login configuration for Instagram ("Unified login"): the id of a configuration made in the Meta dashboard.
+    instagramConfigId: process.env.INSTAGRAM_CONFIG_ID || '',
     version: process.env.META_API_VERSION || 'v23.0',
     graphBase: (!production && process.env.META_GRAPH_BASE) || 'https://graph.facebook.com',
     dialogUrl: (!production && process.env.META_DIALOG_URL) || 'https://www.facebook.com',
