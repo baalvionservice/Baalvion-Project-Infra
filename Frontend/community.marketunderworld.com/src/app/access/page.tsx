@@ -22,7 +22,6 @@ const TIERS: (TierCardData & { slug: string; redirectTo: string })[] = [
     features: [
       "Buy from marketplace sellers",
       "Post and reply in the forum and community chat",
-      "Apply to casting calls and jobs",
       "10% commission on your channel sales",
       "A member badge on your public profile and forum posts",
       "Priority support: your tickets go to the top of our queue",
@@ -78,7 +77,6 @@ const TIERS: (TierCardData & { slug: string; redirectTo: string })[] = [
 const COMPARE: [string, boolean | string, boolean | string, boolean | string, boolean | string][] = [
   ["Buy from marketplace sellers", true, true, true, true],
   ["Post in the forum and community chat", true, true, true, true],
-  ["Apply to casting calls and jobs", true, true, true, true],
   ["Member badge on your public profile and forum posts", true, true, true, true],
   ["Priority support: tickets go to the top of the queue", true, true, true, true],
   ["Our commission on your channel sales", "10%", "7%", "5%", "3%"],
@@ -146,7 +144,7 @@ export default function AccessPage() {
       <section className="container mx-auto px-6 pt-32 pb-14 text-center max-w-3xl">
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-5">Membership</h1>
         <p className="text-base md:text-lg text-gray-300 leading-relaxed">
-          Looking around is free. A membership lets you buy in the marketplace, post in the forum and apply to casting calls and jobs.
+          Looking around is free. A membership lets you buy in the marketplace and post in the forum.
         </p>
         <p className="mt-3 text-sm text-gray-500 leading-relaxed">
           Choose a level, pay once, and our team switches your access on after checking the payment.

@@ -11,6 +11,7 @@
 const fs = require('fs');
 const config = require('../config');
 const { fail } = require('../lib/core');
+const { mediaLink } = require('../lib/media-link');
 
 const TIMEOUT = 10 * 60_000;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -156,18 +157,81 @@ const facebook = {
   revoke: metaRevoke,
 };
 
+// ---- Instagram ----
+// With its own keys, a creator signs in on Instagram itself. Without them, Instagram is reached through
+// the Facebook Page it is linked to. Accounts connected the second way keep working either way.
+const direct = () => Boolean(config.instagram.appId && config.instagram.appSecret);
+const ig = (url, options) => call('Instagram', url, options);
+const igGraph = (route) => `${config.instagram.graphBase}/${config.meta.version}${route}`;
+const igGet = async (url, params) => (await ig(`${url}?${form(params)}`)).json;
+const igPost = async (route, access, fields) => (await ig(igGraph(route), { method: 'POST', body: form({ ...fields, access_token: access }) })).json;
+// Some of these answers arrive wrapped in a list.
+const first = (json) => json.data?.[0] ?? json;
+const DAY = 86_400_000;
+const RENEW_AFTER = 7 * DAY; // the token lasts 60 days and each renewal starts them again
+
+const igTokens = (long, igId) => ({ direct: true, ig_id: igId, access_token: long.access_token, issued_at: Date.now(), expires_at: Date.now() + Number(long.expires_in || 0) * 1000 });
+
+async function igConnect(code, redirect) {
+  const short = first((await ig(`${config.instagram.tokenBase}/oauth/access_token`, {
+    method: 'POST', body: form({ client_id: config.instagram.appId, client_secret: config.instagram.appSecret, grant_type: 'authorization_code', redirect_uri: redirect, code }),
+  })).json);
+  const long = await igGet(`${config.instagram.graphBase}/access_token`, { grant_type: 'ig_exchange_token', client_secret: config.instagram.appSecret, access_token: short.access_token });
+  const me = first(await igGet(igGraph('/me'), { fields: 'user_id,username', access_token: long.access_token }));
+  if (!me.user_id) fail(400, 'NO_INSTAGRAM', 'Instagram posting needs a Business or Creator account.');
+  return { externalId: String(me.user_id), title: `@${me.username}`, url: `https://www.instagram.com/${me.username}`, tokens: igTokens(long, String(me.user_id)) };
+}
+
+async function igOpen(tokens) {
+  if (Date.now() - tokens.issued_at < RENEW_AFTER) return tokens;
+  try {
+    const long = await igGet(`${config.instagram.graphBase}/refresh_access_token`, { grant_type: 'ig_refresh_token', access_token: tokens.access_token });
+    const renewed = igTokens(long, tokens.ig_id);
+    return { ...renewed, renewed };
+  } catch (err) {
+    // A failed renewal does not stop the work while the old token is still good.
+    if (Date.now() < tokens.expires_at) return tokens;
+    return fail(409, 'RECONNECT', 'Your Instagram sign-in has ended. Connect Instagram again.');
+  }
+}
+
+async function igPublish(session, video) {
+  const container = await igPost(`/${session.ig_id}/media`, session.access_token, { media_type: 'REELS', video_url: mediaLink(video.file), caption: video.description });
+  if (!container.id) fail(502, 'INSTAGRAM', 'Instagram did not start the upload');
+  for (let i = 0; ; i += 1) {
+    const state = await igGet(igGraph(`/${container.id}`), { fields: 'status_code', access_token: session.access_token });
+    if (state.status_code === 'FINISHED') break;
+    if (state.status_code === 'ERROR' || state.status_code === 'EXPIRED' || i >= 60) fail(502, 'INSTAGRAM', 'Instagram could not process the video');
+    await pause();
+  }
+  const media = await igPost(`/${session.ig_id}/media_publish`, session.access_token, { creation_id: container.id });
+  if (!media.id) fail(502, 'INSTAGRAM', 'Instagram did not confirm the post');
+  const info = await igGet(igGraph(`/${media.id}`), { fields: 'permalink', access_token: session.access_token }).catch(() => ({}));
+  return { apiId: media.id, url: info.permalink || 'https://www.instagram.com/' };
+}
+
+const facebookInstagramUrl = metaAuthUrl('instagram_basic,instagram_content_publish,instagram_manage_insights,pages_show_list,pages_read_engagement,business_management');
+
 const instagram = {
   label: 'Instagram',
-  enabled: metaEnabled,
-  authUrl: metaAuthUrl('instagram_basic,instagram_content_publish,instagram_manage_insights,pages_show_list,pages_read_engagement,business_management'),
+  enabled: () => direct() || metaEnabled(),
+  authUrl(state, redirect) {
+    if (!direct()) return facebookInstagramUrl(state, redirect);
+    return `${config.instagram.dialogUrl}/oauth/authorize?${form({
+      client_id: config.instagram.appId, redirect_uri: redirect, response_type: 'code', state, enable_fb_login: 'false',
+      scope: 'instagram_business_basic,instagram_business_content_publish,instagram_business_manage_insights',
+    })}`;
+  },
   async connect(code, redirect) {
+    if (direct()) return igConnect(code, redirect);
     const page = (await metaPages(code, redirect)).find((p) => p.instagram_business_account);
     if (!page) fail(400, 'NO_INSTAGRAM', 'Instagram posting needs a Business or Creator account linked to a Facebook Page.');
     const ig = page.instagram_business_account;
     return { externalId: ig.id, title: `@${ig.username}`, url: `https://www.instagram.com/${ig.username}`, tokens: { ig_id: ig.id, page_token: page.access_token } };
   },
-  open: metaOpen,
+  open: (tokens) => (tokens.direct ? igOpen(tokens) : metaOpen(tokens)),
   async publish(session, video) {
+    if (session.direct) return igPublish(session, video);
     const file = fs.readFileSync(video.file);
     const container = await graphPost(`/${session.ig_id}/media`, session.page_token, { media_type: 'REELS', upload_type: 'resumable', caption: video.description });
     if (!container.id || !container.uri) fail(502, 'META', 'Instagram did not start the upload');
@@ -189,14 +253,18 @@ const instagram = {
   async views(session, posts) {
     const found = new Map();
     for (const post of posts) {
-      const info = await graphGet(`/${post.api_id}/insights`, session.page_token, { metric: 'views,likes,comments' });
+      const metric = 'views,likes,comments';
+      const info = session.direct
+        ? await igGet(igGraph(`/${post.api_id}/insights`), { metric, access_token: session.access_token })
+        : await graphGet(`/${post.api_id}/insights`, session.page_token, { metric });
       const value = (name) => info.data?.find((m) => m.name === name)?.values?.[0]?.value;
       const optional = (v) => (v == null ? null : Number(v));
       found.set(post.id, { views: Number(value('views') ?? info.data?.[0]?.values?.[0]?.value), likes: optional(value('likes')), comments: optional(value('comments')) });
     }
     return found;
   },
-  revoke: metaRevoke,
+  // Instagram's own sign-in has no documented way to withdraw the permission; we delete the token.
+  revoke: async (tokens) => (tokens.direct ? undefined : metaRevoke(tokens)),
 };
 
 // ---- TikTok ----

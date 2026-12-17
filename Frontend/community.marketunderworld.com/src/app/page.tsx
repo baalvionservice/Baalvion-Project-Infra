@@ -49,7 +49,8 @@ const PATHS = [
     gets: [
       { text: 'Read the forum and local listings', cost: 'Free' },
       { text: 'Dating: message only when you both like each other', cost: 'Free account' },
-      { text: 'Post in the forum and apply to casting calls and jobs', cost: 'Membership' },
+      { text: 'Apply to casting calls and jobs', cost: 'Free account' },
+      { text: 'Post in the forum', cost: 'Membership' },
     ],
     cta: 'Open the forum', href: '/forum',
   },
@@ -57,8 +58,8 @@ const PATHS = [
 
 const PLANS = [
   { name: 'Just looking', price: 'Free', note: 'No account needed', items: ['Browse clubs, channels and the marketplace', 'Ask for a guest list spot or VIP table', 'Read the forum'], cta: 'Browse clubs', href: '/clubs' },
-  { name: 'Member', price: 'Free', note: 'With an account', items: ['Everything above', 'List your channel, post events, apply to teach', 'Ask to buy a channel', 'Private profile and dating'], cta: 'Create free account', href: '/auth/registration' },
-  { name: 'Membership', price: '$100 to $3,000', note: 'Paid once. Four levels: $100, $250, $1,000 and $3,000', items: ['Everything above', 'Buy from marketplace sellers', 'Post in the forum and community chat', 'Apply to casting calls and jobs'], cta: 'See membership levels', href: '/access' },
+  { name: 'Member', price: 'Free', note: 'With an account', items: ['Everything above', 'List your channel, post events, apply to teach', 'Apply to casting calls and jobs', 'Ask to buy a channel', 'Private profile and dating'], cta: 'Create free account', href: '/auth/registration' },
+  { name: 'Membership', price: '$100 to $3,000', note: 'Paid once. Four levels: $100, $250, $1,000 and $3,000', items: ['Everything above', 'Buy from marketplace sellers', 'Post in the forum and community chat'], cta: 'See membership levels', href: '/access' },
 ];
 
 interface PublicStats {

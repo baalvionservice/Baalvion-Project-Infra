@@ -15,6 +15,7 @@ const billing = require('../services/billing');
 const { yearlyPrice } = require('../lib/money');
 const rewards = require('../services/rewards');
 const social = require('../services/social');
+const { validMediaLink } = require('../lib/media-link');
 const publishing = require('../services/publishing');
 const bankpayouts = require('../services/bankpayouts');
 const ai = require('../services/ai');
@@ -229,6 +230,13 @@ r.get('/public/social/:platform/callback', limit(60, 30), async (req, res) => {
     outcome = 'failed';
   }
   res.clearCookie(STATE_COOKIE, stateCookie).redirect(302, `${config.siteUrl}/creator?connect=${outcome}`);
+});
+// Instagram downloads the video from here. The link is signed and lasts an hour.
+r.get('/public/media/:name', limit(60, 120), (req, res) => {
+  if (!validMediaLink(req.params.name, req.query.expires, req.query.sig)) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Not found' } });
+  res.sendFile(versions.mediaPath(req.params.name), { dotfiles: 'allow', headers: { 'Content-Type': 'video/mp4' } }, (err) => {
+    if (err && !res.headersSent) res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Not found' } });
+  });
 });
 r.delete('/creator/social/:platform', signedIn, async (req, res) => {
   await social.disconnect(req.auth.userId, req.params.platform);

@@ -60,6 +60,14 @@ module.exports = {
     graphBase: (!production && process.env.META_GRAPH_BASE) || 'https://graph.facebook.com',
     dialogUrl: (!production && process.env.META_DIALOG_URL) || 'https://www.facebook.com',
   },
+  // Instagram's own sign-in (no Facebook Page needed). Without these keys Instagram connects through Facebook.
+  instagram: {
+    appId: process.env.INSTAGRAM_APP_ID || '',
+    appSecret: process.env.INSTAGRAM_APP_SECRET || '',
+    dialogUrl: (!production && process.env.INSTAGRAM_DIALOG_URL) || 'https://www.instagram.com',
+    tokenBase: (!production && process.env.INSTAGRAM_API_BASE) || 'https://api.instagram.com',
+    graphBase: (!production && process.env.INSTAGRAM_API_BASE) || 'https://graph.instagram.com',
+  },
   tiktok: {
     clientKey: process.env.TIKTOK_CLIENT_KEY || '',
     clientSecret: process.env.TIKTOK_CLIENT_SECRET || '',

@@ -29,7 +29,7 @@ const CHAPTERS: { id: string; numeral: string; name: string; line: string; doors
   {
     id: "work", numeral: "III", name: "The Work", line: "Earn, learn, and be found.",
     doors: [
-      { numeral: "i", title: "Local jobs and gigs", text: "Casting calls, dance shows and event work. Candidates and employers are reviewed before they can contact each other.", access: "Members, reviewed", href: "/locals", cta: "Find work" },
+      { numeral: "i", title: "Local jobs and gigs", text: "Casting calls, dance shows and event work. Candidates and employers are reviewed before they can contact each other.", access: "Free account", href: "/locals", cta: "Find work" },
       { numeral: "ii", title: "Hire people", text: "Register a business or venue and post local jobs. See who applies.", access: "Employers, reviewed", href: "/nightlife/employer", cta: "Post a job" },
       { numeral: "iii", title: "Education", text: "Live sessions with approved teachers. Browse by subject, request a place, and keep your classes in one classroom.", access: "Members", href: "/education", cta: "Start learning" },
       { numeral: "iv", title: "Bounty tasks", text: "Listed security tasks with their rewards. You are paid only for reports the team accepts, after review.", access: "Verified members", href: "/bounty", cta: "See the tasks" },

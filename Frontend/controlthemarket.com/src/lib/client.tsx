@@ -17,11 +17,13 @@ async function send(url: string, body?: unknown, method = 'POST') {
 const problem = (r: { json: any }) => new Error(r.json?.error?.message || 'Something went wrong. Please try again.');
 
 export function restore(): Promise<boolean> {
-  refreshing ??= send('/auth-bff/refresh', {})
-    .then((r) => {
-      token = (r.json?.data ?? r.json)?.accessToken ?? null;
-      return Boolean(token);
-    })
+  const renew = async () => {
+    const r = await send('/auth-bff/refresh', {});
+    token = (r.json?.data ?? r.json)?.accessToken ?? null;
+    return Boolean(token);
+  };
+  // One tab at a time: the login service signs the person out if the same cookie is used twice.
+  refreshing ??= Promise.resolve(navigator.locks ? navigator.locks.request('ctm-refresh', renew) : renew())
     .catch(() => false)
     .finally(() => { refreshing = null; });
   return refreshing;

@@ -10,6 +10,7 @@ import CaseList from '@/components/case/CaseList';
 import RecommendationFeed from '@/components/dashboard/RecommendationFeed';
 import BookingCard from '@/components/cards/BookingCard';
 import CreateCaseModal from '@/components/case/CreateCaseModal';
+import MemberPanel from '@/components/dashboard/MemberPanel';
 import EmptyDashboard from '@/components/dashboard/EmptyDashboard';
 import NextBestAction from '@/components/dashboard/NextBestAction';
 import CaseProgressTracker from '@/components/dashboard/CaseProgressTracker';
@@ -49,6 +50,7 @@ export default function DashboardPage() {
   return (
     <ProtectedRoute>
       <DashboardShell>
+        <MemberPanel />
         <DashboardContent />
       </DashboardShell>
     </ProtectedRoute>

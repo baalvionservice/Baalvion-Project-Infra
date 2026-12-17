@@ -8,7 +8,7 @@ An item is finished only when it works end to end; code waiting on a partner or 
 | 1 | No screen pretends to work | Live 2026-12-15 (PR #1085) |
 | 2 | The "Who are you?" choices all lead somewhere | Live 2026-12-16 (PR #1100) |
 | 3 | One complete order: quote, deal, order, shared order screen | In progress: order service linked to the trade service on live 2026-12-16; owner is testing with a buyer and a seller account; order messaging live 2026-12-17 (PR #1138, migration 091) |
-| 4 | Documents and product quality on the order | Built and tested on my computer (migration 092); waiting for owner's yes to deploy. Live storage/scan/encryption settings need the owner (see below) |
+| 5 | Truck and container request to a partner | Not started |
 | 5 | Truck and container request to a partner | Built and tested on my computer (migration 093); waiting for owner's yes to deploy. Needs a real logistics company to answer; no alerts are sent to partners yet (they see requests in their inbox) |
 | 6 | Customs broker and product rules | Not started |
 | 7 | Shipping line, ship tracking, payment | Not started |
