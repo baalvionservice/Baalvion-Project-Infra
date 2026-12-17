@@ -10,6 +10,16 @@ import { MARKET_UNDERWORLD_STORE_ID } from "@/lib/api/commerce"
 
 const STATUS_OPTIONS: Order["status"][] = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled", "refunded"];
 
+// Mirrors the server: orders only move forward, and money moves only through Mark Paid and Refund.
+const NEXT: Record<Order["status"], Order["status"][]> = {
+  pending: ["confirmed", "cancelled"], confirmed: ["processing", "cancelled"], processing: ["shipped", "cancelled"],
+  shipped: ["delivered"], delivered: ["refunded"], cancelled: [], refunded: [],
+};
+const allowedStatuses = (order: Order) => {
+  const paid = order.paymentStatus === "paid" || order.paymentStatus === "partially_paid";
+  return NEXT[order.status].filter((s) => !(paid && (s === "cancelled" || s === "refunded")));
+};
+
 const STATUS_BADGE: Record<Order["status"], "default" | "success" | "warning" | "info"> = {
   pending: "warning",
   confirmed: "info",
@@ -77,14 +87,14 @@ export default function AdminOrdersPage() {
   const handleMarkPaid = async (order: Order) => {
     setBusyId(order.id);
     try {
-      const updated = await recordPayment(MARKET_UNDERWORLD_STORE_ID, order.id, {
-        provider: order.payments[0]?.provider || "manual",
+      await recordPayment(MARKET_UNDERWORLD_STORE_ID, order.id, {
+        provider: order.payments?.[0]?.provider || "manual",
         amount: Number(order.totalAmount),
         currencyCode: order.currencyCode,
         status: "captured",
         paidAt: new Date().toISOString(),
       });
-      setOrders((prev) => prev.map((o) => (o.id === order.id ? updated : o)));
+      load({ page, search, status: statusFilter }); // the server answers with the payment, not the order
       toast({ title: "Payment recorded" });
     } catch (err) {
       toast({ variant: "destructive", title: "Couldn't record payment", description: err instanceof Error ? err.message : "Please try again." });
@@ -94,11 +104,11 @@ export default function AdminOrdersPage() {
   };
 
   const handleRefund = async (order: Order) => {
-    if (!window.confirm(`Refund order ${order.orderNumber} for ${order.totalAmount} ${order.currencyCode}?`)) return;
+    if (!window.confirm(`Refund order ${order.orderNumber} for ${order.totalAmount} ${order.currencyCode}? Wallet points go back automatically. If it was paid outside the site, send the money back yourself.`)) return;
     setBusyId(order.id);
     try {
-      const updated = await refundOrder(MARKET_UNDERWORLD_STORE_ID, order.id);
-      setOrders((prev) => prev.map((o) => (o.id === order.id ? updated : o)));
+      await refundOrder(MARKET_UNDERWORLD_STORE_ID, order.id);
+      load({ page, search, status: statusFilter });
       toast({ title: "Order refunded" });
     } catch (err) {
       toast({ variant: "destructive", title: "Couldn't refund", description: err instanceof Error ? err.message : "Please try again." });
@@ -189,9 +199,9 @@ export default function AdminOrdersPage() {
                           disabled={busyId === order.id}
                           className="bg-brand-void border border-brand-border rounded-lg h-9 px-3 text-xs text-white outline-none"
                         >
-                          {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+                          {STATUS_OPTIONS.filter((s) => s === order.status || allowedStatuses(order).includes(s)).map((s) => <option key={s} value={s}>{s}</option>)}
                         </select>
-                        {order.paymentStatus !== "paid" && (
+                        {order.paymentStatus === "pending" && order.status !== "cancelled" && (
                           <AppButton size="sm" onClick={() => handleMarkPaid(order)} isLoading={busyId === order.id} className="bg-brand-green text-black text-xs">
                             Mark Paid
                           </AppButton>

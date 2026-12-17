@@ -14,7 +14,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 router.param('id', (req, res, next, id) => (UUID.test(id) ? next() : next(new AppError('NOT_FOUND', 'Not found', 404))));
 const parse = (schema, body) => {
     const r = schema.safeParse(body || {});
-    if (!r.success) throw new AppError('VALIDATION_ERROR', `${r.error.issues[0].path.join('.') || 'body'}: ${r.error.issues[0].message}`, 422);
+    if (!r.success) throw new AppError('VALIDATION_ERROR', `${r.error.issues[0].path.length ? `${r.error.issues[0].path.join('.')}: ` : ''}${r.error.issues[0].message}`, 422);
     return r.data;
 };
 const h = (fn, status) => async (req, res, next) => { try { return sendSuccess(req, res, await fn(req), status); } catch (err) { return next(err); } };

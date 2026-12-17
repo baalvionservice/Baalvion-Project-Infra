@@ -118,6 +118,12 @@ export async function listMyOrders(storeId: string): Promise<Order[]> {
   return orderFetch<Order[]>(`/stores/${storeId}/orders/mine`);
 }
 
+/** Gateways the server can really charge with right now. */
+export async function listPaymentGateways(storeId: string): Promise<string[]> {
+  const data = await orderFetch<{ gateways: string[] }>(`/stores/${storeId}/orders/payment-gateways`);
+  return data.gateways ?? [];
+}
+
 export async function createPaymentIntent(storeId: string, orderId: string, gateway?: 'stripe' | 'razorpay' | 'payu' | 'bank' | 'crypto'): Promise<PaymentIntent> {
   return orderFetch<PaymentIntent>(`/stores/${storeId}/orders/${orderId}/payments/intent`, {
     method: 'POST',
@@ -204,6 +210,7 @@ export interface ReturnItem {
   quantity: number;
   reason?: string;
   condition: 'new' | 'like_new' | 'good' | 'fair' | 'poor';
+  refundAmount?: string | number;
   name?: string;
   variantName?: string | null;
 }

@@ -6,7 +6,7 @@ const mediaCtrl = require('../controller/productMediaController');
 const { validate } = require('../middleware/validate');
 const { loadStoreRole, requireStoreRole, requireProductOwner } = require('../middleware/commerceAccess');
 const { createProductSchema, updateProductSchema, bulkUpdateSchema, importProductsSchema } = require('../validators/productSchemas');
-const { createVariantSchema, updateVariantSchema, pricingSchema } = require('../validators/variantSchemas');
+const { createVariantSchema, updateVariantSchema, pricingSchema, optionsSchema } = require('../validators/variantSchemas');
 const { updateMediaSchema, reorderMediaSchema } = require('../validators/mediaSchemas');
 
 const { ownProductOnMarketplace } = require('../middleware/marketplaceGuard');
@@ -24,6 +24,7 @@ router.delete('/:productId', loadStoreRole, requireStoreRole('commerce_manager')
 router.post('/:productId/publish', loadStoreRole, requireStoreRole('commerce_manager'), requireProductOwner(), productCtrl.publishProduct);
 router.post('/:productId/duplicate', loadStoreRole, requireStoreRole('content_editor'), requireProductOwner(), productCtrl.duplicateProduct);
 
+router.put('/:productId/options', loadStoreRole, requireStoreRole('content_editor'), requireProductOwner(), validate(optionsSchema), variantCtrl.saveOptions);
 router.get('/:productId/variants', loadStoreRole, ownProductOnMarketplace, variantCtrl.listVariants);
 router.post('/:productId/variants', loadStoreRole, requireStoreRole('content_editor'), requireProductOwner(), validate(createVariantSchema), variantCtrl.createVariant);
 router.patch('/:productId/variants/:variantId', loadStoreRole, requireStoreRole('content_editor'), requireProductOwner(), validate(updateVariantSchema), variantCtrl.updateVariant);

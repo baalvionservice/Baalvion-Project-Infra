@@ -42,7 +42,7 @@ export function EliteHostClient() {
           hostAlias: i.hostAlias || "Anonymous host",
           clubName: i.clubName || "Venue shared on approval",
           city: i.city,
-          date: i.date ? new Date(i.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Date to be announced",
+          date: i.date ? new Date(i.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "Date to be announced",
           budget: `$${Number(i.budget).toLocaleString("en-US")}`,
           slots: i.guests || null,
           slotsLeft: i.slotsLeft ?? null,

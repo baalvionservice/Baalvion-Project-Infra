@@ -130,7 +130,8 @@ async function createReview(storeId, productId, userId, body) {
     });
 
     const author = await resolveAuthorName(storeId, userId, isVerifiedPurchase);
-    return serializeReview(result, author);
+    // The author is told whether it is live or waiting, so their own reply carries the status.
+    return serializeReview(result, author, { includeStatus: true });
 }
 
 // Public per-product listing — APPROVED only, newest first, paginated, privacy-safe authors.

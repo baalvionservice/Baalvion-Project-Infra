@@ -112,9 +112,12 @@ export default function SellerListingsPage() {
             {member ? <><span className="font-mono text-gray-400">{member.memberNumber}</span> · <Link href={member.profilePath} className="text-cyan-400 hover:text-cyan-300">View your public shop</Link></> : "Everything you sell, in one place."}
           </p>
         </div>
-        <NexusButton onClick={handleCreate} isLoading={creating} disabled={!storeId} className="gap-2">
-          <Plus className="w-4 h-4" /> Add product
-        </NexusButton>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/seller/listings/bulk"><NexusButton variant="outline" disabled={!storeId}>Add many</NexusButton></Link>
+          <NexusButton onClick={handleCreate} isLoading={creating} disabled={!storeId} className="gap-2">
+            <Plus className="w-4 h-4" /> Add product
+          </NexusButton>
+        </div>
       </header>
 
       {products.length > 0 && (

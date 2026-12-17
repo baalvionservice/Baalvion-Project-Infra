@@ -73,6 +73,11 @@ export async function getCart(storeId: string, cartId: string): Promise<Cart> {
   return cartFetch<Cart>(`/stores/${storeId}/carts/${cartId}`);
 }
 
+/** The signed-in shopper's latest cart, or null (always null for guests). */
+export async function getMyCart(storeId: string): Promise<Cart | null> {
+  return cartFetch<Cart | null>(`/stores/${storeId}/carts/mine`);
+}
+
 export async function addCartItem(storeId: string, cartId: string, item: Omit<CartItem, 'metadata'> & { metadata?: Record<string, unknown> }): Promise<Cart> {
   return cartFetch<Cart>(`/stores/${storeId}/carts/${cartId}/items`, { method: 'POST', body: JSON.stringify(item) });
 }

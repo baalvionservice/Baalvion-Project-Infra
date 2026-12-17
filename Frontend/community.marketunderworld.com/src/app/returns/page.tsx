@@ -39,10 +39,10 @@ export default function ReturnsPage() {
       listMyOrders(MARKET_UNDERWORLD_STORE_ID).catch(() => []),
     ]).then(([r, orders]) => {
       setReturns(r);
-      // Only orders that have actually been paid are return-eligible, and only ones without an
+      // Only paid orders the seller has sent can be returned (the server refuses others), and only ones without an
       // existing return request already (avoid duplicate requests for the same order).
       const returnedOrderIds = new Set(r.map((x) => x.orderId));
-      setEligibleOrders(orders.filter((o) => o.paymentStatus === "paid" && !returnedOrderIds.has(o.id)));
+      setEligibleOrders(orders.filter((o) => o.paymentStatus === "paid" && (o.status === "shipped" || o.status === "delivered") && !returnedOrderIds.has(o.id)));
     }).finally(() => setLoading(false));
   }, [authLoading, isAuthenticated, router]);
 
@@ -80,7 +80,7 @@ export default function ReturnsPage() {
     <div className="min-h-screen bg-[#0A0A0F] text-[#e5e7eb] px-6 py-12 pt-32 max-w-4xl mx-auto space-y-12">
       <header>
         <h1 className="text-4xl font-bold text-white tracking-tight mb-2">Returns</h1>
-        <p className="text-gray-500">Request a return on a paid order, or check the status of one you&apos;ve already submitted.</p>
+        <p className="text-gray-500">Request a return once an order has been sent, or check the status of one you&apos;ve already submitted.</p>
       </header>
 
       {eligibleOrders.length > 0 && (

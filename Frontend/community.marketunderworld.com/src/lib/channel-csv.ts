@@ -23,7 +23,7 @@ export const MAX_ROWS = 500;
 // The leading mark makes Excel read the file as UTF-8.
 export const template = () => `\uFEFF${COLUMNS.map(([header]) => header).join(",")}\r\n`;
 
-function cells(text: string, separator: string): string[][] {
+export function cells(text: string, separator: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";
@@ -58,7 +58,8 @@ export function readChannelCsv(text: string): Record<string, unknown>[] {
     if (field === "monetised") return [field, /^(yes|y|true|1)$/i.test(value)];
     if (field === "category") return [field, CATEGORIES.find((c) => c.toLowerCase() === value.toLowerCase()) ?? value];
     if (field === "currency") return [field, value.toUpperCase() || undefined];
-    // "1,25,000" is how many spreadsheets write figures.
-    return [field, number ? value.replace(/[,\s]/g, "") : value];
+    // "1,25,000" and "$1,500" are how many spreadsheets write figures. Only the dollar sign is dropped:
+    // another currency's sign stays, so a rupee price is refused instead of being read as dollars.
+    return [field, number ? value.replace(/[,\s$]|usd/gi, "") : value];
   })));
 }

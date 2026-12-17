@@ -8,6 +8,11 @@ const getCart = async (req, res, next) => {
     catch (err) { return next(err); }
 };
 
+const findMyCart = async (req, res, next) => {
+    try { return sendSuccess(req, res, await cartService.findMyCart(req.params.storeId, actorOf(req))); }
+    catch (err) { return next(err); }
+};
+
 const createCart = async (req, res, next) => {
     // Authenticated → bound to userId; guest → response includes a signed `sessionToken`.
     try { return sendSuccess(req, res, await cartService.createCart(req.params.storeId, { currencyCode: req.validated.currencyCode, customerId: req.validated.customerId, userId: req.auth?.userId }), 201); }
@@ -41,4 +46,4 @@ const claimCart = async (req, res, next) => {
     catch (err) { return next(err); }
 };
 
-module.exports = { getCart, createCart, addItem, updateItem, removeItem, clearCart, claimCart };
+module.exports = { findMyCart, getCart, createCart, addItem, updateItem, removeItem, clearCart, claimCart };

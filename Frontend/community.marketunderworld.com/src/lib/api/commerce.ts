@@ -29,13 +29,18 @@ export interface StorefrontProduct {
   stock: number;
   inStock: boolean;
   status: string;
+  // Sizes or colours to choose from: such a product is added from its own page.
+  hasOptions?: boolean;
 }
 
 // Detail-only fields serializeProductDetail() adds on top of the list-item shape (see
 // commerce-service/utils/storefrontSerializer.js) — seoTitle/seoDescription are sourced from
 // seoMetadata.title/seoMetadata.description (the key names the seller listing-edit form writes;
 // NOT metaTitle/metaDescription, despite that being the more obvious guess).
+export interface ProductOption { id: string; name: string; size: string; colour: string; price: number; stock: number }
+
 export interface StorefrontProductDetail extends StorefrontProduct {
+  options?: ProductOption[];
   description: string;
   // PDFs and a link the seller attached for buyers (https only).
   documents?: { url: string; name: string }[];
@@ -187,8 +192,8 @@ export interface DiscountPreview {
 }
 
 export async function previewDiscount(code: string, orderAmount: number): Promise<DiscountPreview> {
-  const url = new URL(`${COMMERCE_API_BASE}/storefront/${MARKET_UNDERWORLD_STORE_ID}/discounts/validate`);
-  const res = await fetch(url.toString(), {
+  // Runs in the browser, so it goes through the same-origin proxy (the upstream address is server-only).
+  const res = await fetch(`${PROXY_BASE}/storefront/${MARKET_UNDERWORLD_STORE_ID}/discounts/validate`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ code, orderAmount }),

@@ -119,7 +119,6 @@ export default function MarketplacePage() {
 
           <div className="flex flex-wrap gap-4 pt-2">
             {[
-              { icon: ShieldCheck, label: "Crypto checkout" },
               { icon: Tag, label: "Promo Codes Accepted" },
             ].map((b) => (
               <div key={b.label} className="flex items-center gap-2 text-xs font-bold text-gray-400 border border-white/10 rounded-full px-4 py-2">
@@ -268,6 +267,7 @@ export default function MarketplacePage() {
                               disabled={!p.inStock}
                               aria-label={`Add ${p.name} to cart`}
                               onClick={() => {
+                                if (p.hasOptions) { window.location.assign(`/shop/${(p.categoryName || "general").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "general"}/${p.slug}`); return }
                                 addItem({ sku: p.slug, name: p.name, price: Number(finalPrice), productId: p.id, quantity: 1 })
                                   .then(() => toast({ title: "Added to cart", description: `${p.name} has been added to your cart.` }))
                                   .catch((err) => toast({ variant: "destructive", title: "Couldn't add", description: err.message || "Please try again." }))

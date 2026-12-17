@@ -203,6 +203,9 @@ r.post('/creator/campaigns/:id/claim', signedIn, limit(60, 60), async (req, res)
 
 // ---- Creator: connected accounts ----
 const STATE_COOKIE = 'ctm_oauth_state';
+// People connect from creators.<site>, and the platform answers on <site>, so both must receive the cookie.
+const siteHost = new URL(config.siteUrl).hostname;
+const stateCookie = { path: '/', ...(siteHost.includes('.') && !/^[\d.]+$/.test(siteHost) ? { domain: siteHost } : {}) };
 const cookieOf = (req, name) => (req.headers.cookie || '').split(';').map((c) => c.trim().split('=')).find(([k]) => k === name)?.[1];
 r.get('/creator/social', signedIn, async (req, res) => {
   await creatorOf(req);
@@ -212,7 +215,7 @@ r.post('/creator/social/:platform/connect', signedIn, limit(60, 20), async (req,
   await creatorOf(req);
   const { url, state } = await social.start(req.auth.userId, req.params.platform);
   // Ties the platform's answer to this browser, so a link sent to someone else cannot join their account to this one.
-  res.cookie(STATE_COOKIE, state, { httpOnly: true, secure: config.production, sameSite: 'lax', maxAge: 600_000, path: '/' });
+  res.cookie(STATE_COOKIE, state, { httpOnly: true, secure: config.production, sameSite: 'lax', maxAge: 600_000, ...stateCookie });
   res.json({ url });
 });
 r.get('/public/social/:platform/callback', limit(60, 30), async (req, res) => {
@@ -225,7 +228,7 @@ r.get('/public/social/:platform/callback', limit(60, 30), async (req, res) => {
     console.error(JSON.stringify({ level: 'warn', message: `${req.params.platform} connect failed: ${err.message}` }));
     outcome = 'failed';
   }
-  res.clearCookie(STATE_COOKIE, { path: '/' }).redirect(302, `${config.siteUrl}/creator?connect=${outcome}`);
+  res.clearCookie(STATE_COOKIE, stateCookie).redirect(302, `${config.siteUrl}/creator?connect=${outcome}`);
 });
 r.delete('/creator/social/:platform', signedIn, async (req, res) => {
   await social.disconnect(req.auth.userId, req.params.platform);

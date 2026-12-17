@@ -1,6 +1,7 @@
 import { pageMetadata } from "@/lib/cms";
 import type { Metadata } from 'next';
 import { Footer } from '@/components/layout/footer';
+import { ContactForm } from './contact-form';
 
 const defaultMetadata: Metadata = {
   title: "Contact Us",
@@ -18,6 +19,7 @@ export default function ContactPage() {
         <p className="mt-3 text-sm text-[#9CA3AF]">How to reach us about orders, payments, or anything else.</p>
         <p className="mt-1 text-xs font-bold uppercase tracking-[0.3em] text-[#6B7280]">Last updated: October 4, 2026</p>
         <div className="mt-12 space-y-10">
+          <ContactForm />
           <section className="space-y-3">
             <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-white border-b border-[#1F232B] pb-2">Support</h2>
             <p className="text-sm text-[#9CA3AF] leading-relaxed">Orders, returns, account access and anything else about the platform: support@baalvion.com. We reply within 2 business days.</p>

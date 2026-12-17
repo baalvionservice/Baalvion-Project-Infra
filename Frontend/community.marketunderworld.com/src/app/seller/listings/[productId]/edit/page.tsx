@@ -14,6 +14,7 @@ import {
   getStoreProduct,
   updateStoreProduct,
   updateStoreProductPricing,
+  saveProductOptions,
   listStoreCategories,
   listProductMedia,
   type CommerceProduct,
@@ -23,6 +24,7 @@ import {
 import { getMyMember, type MyMember } from "@/lib/api/members"
 import { pickMarketStore } from "@/lib/seller-store"
 import { STATUS_COPY, defaultVariantPrice, listingReadiness } from "@/lib/seller-listing"
+import { OptionsEditor, readOptions, type OptionRow } from "@/components/seller/options-editor";
 
 interface FormState {
   name: string;
@@ -57,6 +59,10 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 
+const optionRows = (p: CommerceProduct): OptionRow[] => ((p.variants ?? []) as { isDefault?: boolean; isActive?: boolean; attributeValues?: { size?: string; colour?: string; stock?: number; ownPrice?: number | null }[] }[])
+  .filter((v) => !v.isDefault && v.isActive !== false && v.attributeValues?.[0]?.stock !== undefined)
+  .map((v) => { const a = v.attributeValues![0]; return { size: a.size ?? "", colour: a.colour ?? "", stock: String(a.stock), price: a.ownPrice ? String(a.ownPrice) : "" }; });
+
 const STEPS: { key: "draft" | "review" | "live"; label: string }[] = [
   { key: "draft", label: "Draft" },
   { key: "review", label: "In review" },
@@ -78,6 +84,8 @@ export default function EditListingPage() {
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [blocker, setBlocker] = useState<string | null>(null);
+  const [options, setOptions] = useState<OptionRow[]>([]);
+  const [hadOptions, setHadOptions] = useState(false);
 
   useEffect(() => { getMyMember().then(setMember).catch(() => {}); }, []);
   useEffect(() => {
@@ -99,6 +107,8 @@ export default function EditListingPage() {
         setMedia(mediaRows);
         const seo = (p.seoMetadata ?? {}) as Record<string, unknown>;
         const current = defaultVariantPrice(p);
+        setOptions(optionRows(p));
+        setHadOptions(optionRows(p).length > 0);
         setForm({
           name: p.name,
           slug: p.slug,
@@ -137,6 +147,8 @@ export default function EditListingPage() {
   // Returns true when everything was saved, so submit never continues after a failed save.
   const handleSave = async (): Promise<boolean> => {
     if (!storeId || !productId) return false;
+    const choices = readOptions(options);
+    if ("problem" in choices) { toast({ variant: "destructive", title: choices.problem }); return false; }
     setSaving(true);
     try {
       // A listing that still has its placeholder web address follows the name the seller gave it.
@@ -156,6 +168,7 @@ export default function EditListingPage() {
       if (priceNumber && priceNumber > 0) {
         await updateStoreProductPricing(storeId, productId, { price: priceNumber, currencyCode: form.currencyCode });
       }
+      if (choices.options.length || hadOptions) await saveProductOptions(storeId, productId, choices.options);
       toast({ title: "Listing saved", description: product?.status === "published" ? "Your changes are live." : "Saved as a draft — only you can see it until you submit it." });
       load();
       return true;
@@ -298,7 +311,8 @@ export default function EditListingPage() {
         </Field>
         <div className="grid md:grid-cols-3 gap-4">
           <Field label="SKU (optional)"><input value={form.sku} onChange={(e) => setForm((f) => ({ ...f, sku: e.target.value }))} className={inputCls} /></Field>
-          <Field label="Units in stock"><input type="number" min={0} value={form.stockQuantity} onChange={(e) => setForm((f) => ({ ...f, stockQuantity: Number(e.target.value) }))} className={inputCls} /></Field>
+          {options.length === 0 ? <Field label="Units in stock"><input type="number" min={0} value={form.stockQuantity} onChange={(e) => setForm((f) => ({ ...f, stockQuantity: Number(e.target.value) }))} className={inputCls} /></Field> : <p className="text-sm text-gray-400 self-end">Stock is set for each size or colour below.</p>}
+          <div className="col-span-full"><OptionsEditor rows={options} onChange={setOptions} /></div>
           <Field label="Tags (optional)" hint="Comma-separated."><input value={form.tags} onChange={(e) => setForm((f) => ({ ...f, tags: e.target.value }))} className={inputCls} /></Field>
         </div>
       </NexusCard>

@@ -10,7 +10,12 @@ const RULES = {
 };
 
 /** One spelling for a profile link, so the same account cannot be claimed twice. Null when it is not a profile there. */
-function profileUrl(platform, link) {
+// A bare username, with or without "@", is turned into the profile address.
+const PROFILE = { instagram: 'instagram.com/', youtube: 'youtube.com/@', facebook: 'facebook.com/', tiktok: 'tiktok.com/@' };
+function profileUrl(platform, input) {
+  const typed = input.trim();
+  const bare = /^@?[A-Za-z0-9_.-]{2,30}$/.test(typed) && !/\.(com|be|watch|in|net|org)$/i.test(typed);
+  const link = bare && PROFILE[platform] ? PROFILE[platform] + typed.replace(/^@/, '') : typed;
   let url;
   // People often paste "instagram.com/name" without the https:// in front.
   try { url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(link.trim()) ? link.trim() : `https://${link.trim()}`); } catch { return null; }

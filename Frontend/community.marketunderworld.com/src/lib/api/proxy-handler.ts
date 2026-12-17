@@ -70,7 +70,7 @@ export function createProxy(apiBase: string, opts: { edgeKey?: boolean; scrub?: 
     if (opts.scrub && responseContentType.includes('json')) {
       try { responseBody = JSON.stringify(scrub(JSON.parse(responseBody))); } catch { /* not JSON after all: pass it through */ }
     }
-    return new NextResponse(responseBody, {
+    return new NextResponse(responseBody || null, {
       status: upstream.status,
       headers: { 'content-type': responseContentType || 'application/json' },
     });
