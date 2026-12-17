@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#39FF14]">Legal</p>
         <h1 className="mt-3 text-4xl font-bold uppercase tracking-tight font-display">Privacy Policy</h1>
         <p className="mt-3 text-sm text-[#9CA3AF]">What the Market Underworld Community collects, why, who sees it, and the rights you have over it.</p>
-        <p className="mt-1 text-xs font-bold uppercase tracking-[0.3em] text-[#6B7280]">Last updated: December 7, 2026</p>
+        <p className="mt-1 text-xs font-bold uppercase tracking-[0.3em] text-[#6B7280]">Last updated: December 17, 2026</p>
         <div className="mt-12 space-y-10">
           <section className="space-y-3">
             <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-white border-b border-[#1F232B] pb-2">1. Who is responsible</h2>
@@ -30,6 +30,7 @@ export default function PrivacyPage() {
               <li>Content you post: forum posts, messages, listings, reviews</li>
               <li>Technical data: device and browser type, IP address, pages viewed, and error logs</li>
               <li>Seller verification data where you sell: identity and business details</li>
+              <li>Casting applications you send: name, phone number, email, age, gender, location, height, social profile, introduction video link and any message</li>
             </ul>
           </section>
           <section className="space-y-3">
@@ -43,7 +44,7 @@ export default function PrivacyPage() {
           </section>
           <section className="space-y-3">
             <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-white border-b border-[#1F232B] pb-2">4. Who we share it with</h2>
-            <p className="text-sm text-[#9CA3AF] leading-relaxed">We share data only as needed with payment gateways, logistics carriers, identity-verification and email providers acting for us under contract, with the seller of an order you place, and with authorities when the law requires it. We do not sell personal data.</p>
+            <p className="text-sm text-[#9CA3AF] leading-relaxed">We share data only as needed with payment gateways, logistics carriers, identity-verification and email providers acting for us under contract, with the seller of an order you place, with the client who posted a casting call you applied to (only the details needed to arrange the booking, and only if your application is taken forward), and with authorities when the law requires it. We do not sell personal data.</p>
           </section>
           <section className="space-y-3">
             <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-white border-b border-[#1F232B] pb-2">5. Cross-border transfers</h2>

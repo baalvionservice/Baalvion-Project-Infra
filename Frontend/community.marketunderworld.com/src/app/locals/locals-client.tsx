@@ -90,6 +90,9 @@ export function LocalsClient({ initialListings }: { initialListings: LocalListin
               <p className="text-xl text-gray-400 max-w-2xl font-medium mt-6">
                 Verified casting calls, UGC shoots, dancer requirements, wedding shows, and exclusive local events in Mumbai, Delhi, and Goa.
               </p>
+              <p className="text-sm text-gray-400 max-w-2xl mt-4">
+                New to casting? Read the <Link href="/jobs" className="text-white underline underline-offset-2">guides to Mumbai casting, modelling and talent roles</Link> and the <Link href="/casting-terms" className="text-white underline underline-offset-2">Casting and Talent Terms</Link>.
+              </p>
             </div>
           </div>
 
