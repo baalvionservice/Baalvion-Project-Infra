@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Transport requests on an order journey. Needs a throwaway Postgres with migrations 089 to 093 applied.
+ * Transport requests on an order journey. Needs a throwaway Postgres with migrations 089 to 095 applied.
  *
  *   JOURNEY_TEST_DB=postgres://postgres:pw@localhost:55441/scratch node tests/order-transport.verify.js
  *
@@ -51,6 +51,8 @@ const GOOD = { service: 'container_booking', containerType: '40HC', containerCou
         'org-fwd-3': { orgId: 'org-fwd-3', type: 'logistics_provider', status: 'active', name: 'Third Carrier' },
         'org-fwd-susp': { orgId: 'org-fwd-susp', type: 'logistics_provider', status: 'suspended', name: 'Paused Co' },
         'org-bank': { orgId: 'org-bank', type: 'bank', status: 'active', name: 'A Bank' },
+        'org-cb-1': { orgId: 'org-cb-1', type: 'customs_broker', status: 'active', name: 'Dubai Customs Brokers LLC' },
+        'org-cb-2': { orgId: 'org-cb-2', type: 'customs_broker', status: 'active', name: 'Second Broker' },
         'org-broker': { orgId: 'org-broker', type: 'trade_agent', status: 'active', name: 'A Broker' },
     };
     orgDirectory.lookup = async (id) => DIR[id] || null;
@@ -213,6 +215,76 @@ const GOOD = { service: 'container_booking', containerType: '40HC', containerCou
         await t('the audit trail records the partner being added by the seller', async () => {
             const ev = await parties.listEvents({ orgId: SELLER, journeyId: jid });
             assert.ok(ev.some((e) => e.action === 'party.added' && e.actorOrgId === SELLER && JSON.stringify(e.detail).includes('transport request awarded')));
+        });
+
+        // ── customs broker requests ──────────────────────────────────────────────────────────────
+        let cReq; let cQ1;
+        await t('customs: the seller asks for import clearance in the UAE, open to every broker', async () => {
+            cReq = await transport.createRequest({ orgId: SELLER, userId: 'u-s', journeyId: jid, input: { service: 'customs_clearance', customsSide: 'import', customsCountry: 'ae', cargo: 'Basmati rice, 25 kg bags', hsCode: '1006.30' } });
+            assert.strictEqual(cReq.kind, 'customs'); assert.strictEqual(cReq.status, 'open');
+            assert.strictEqual(cReq.customsCountry, 'AE'); assert.strictEqual(cReq.hsCode, '100630');
+        });
+        await t('customs: bad requests are refused in plain words', async () => {
+            const bad = (patch) => status(() => transport.createRequest({ orgId: SELLER, journeyId: jid, input: { service: 'customs_clearance', customsSide: 'import', customsCountry: 'AE', cargo: 'Rice', ...patch } }));
+            assert.strictEqual(await bad({ customsSide: 'sideways' }), 422);
+            assert.strictEqual(await bad({ customsSide: undefined }), 422);
+            assert.strictEqual(await bad({ customsCountry: 'UAE' }), 422);
+            assert.strictEqual(await bad({ cargo: '' }), 422);
+            assert.strictEqual(await bad({ hsCode: '10' }), 422);
+            assert.strictEqual(await bad({ partnerOrgId: 'org-bank' }), 422);
+            assert.strictEqual(await bad({ partnerOrgId: 'nobody' }), 422);
+            assert.strictEqual(await status(() => transport.createRequest({ orgId: OUT, journeyId: jid, input: { service: 'customs_clearance', customsSide: 'both', customsCountry: 'AE', cargo: 'Rice' } })), 404);
+        });
+        await t('customs: a broker sees customs requests only, and not who is asking', async () => {
+            await transport.createRequest({ orgId: SELLER, journeyId: jid, input: GOOD });
+            const inbox = await transport.partnerInbox({ orgId: 'org-cb-1' });
+            assert.ok(inbox.requests.some((r) => r.id === cReq.id));
+            assert.ok(inbox.requests.every((r) => r.kind === 'customs'));
+            const row = inbox.requests.find((r) => r.id === cReq.id);
+            assert.strictEqual(row.journeyId, undefined); assert.strictEqual(row.notes, undefined);
+            assert.ok(!JSON.stringify(inbox).includes(SELLER));
+        });
+        await t('customs: a logistics company sees both kinds; a bank sees neither', async () => {
+            const inbox = await transport.partnerInbox({ orgId: 'org-fwd-3' });
+            assert.ok(inbox.requests.some((r) => r.id === cReq.id));
+            assert.ok(inbox.requests.some((r) => r.kind === 'transport'));
+            assert.strictEqual(await status(() => transport.partnerInbox({ orgId: 'org-bank' })), 403);
+        });
+        await t('customs: a broker cannot quote on a transport request, and a broker can on a customs one', async () => {
+            const open = (await transport.partnerInbox({ orgId: 'org-fwd-3' })).requests.find((r) => r.kind === 'transport');
+            assert.strictEqual(await status(() => transport.submitQuote({ orgId: 'org-cb-1', requestId: open.id, price: '10', currency: 'USD' })), 404);
+            cQ1 = await transport.submitQuote({ orgId: 'org-cb-1', userId: 'u-c', requestId: cReq.id, price: '350', currency: 'AED' });
+            await transport.submitQuote({ orgId: 'org-cb-2', requestId: cReq.id, price: '420', currency: 'AED' });
+            assert.strictEqual(cQ1.status, 'submitted');
+        });
+        await t('customs: choosing a quote adds that broker as customs broker, without prices or payments', async () => {
+            assert.strictEqual(await status(() => journeys.getJourney({ orgId: 'org-cb-1', journeyId: jid })), 404);
+            const out = await transport.acceptQuote({ orgId: SELLER, userId: 'u-s', journeyId: jid, requestId: cReq.id, quoteId: cQ1.id });
+            assert.strictEqual(out.status, 'awarded'); assert.strictEqual(out.partner, 'added');
+            const j = await journeys.getJourney({ orgId: 'org-cb-1', journeyId: jid });
+            assert.strictEqual(j.me.role, 'customs_broker');
+            assert.ok(j.me.permissions.includes('customs.manage'));
+            assert.ok(!j.me.permissions.includes('commercial.view') && !j.me.permissions.includes('payment.view'));
+            assert.strictEqual(await status(() => journeys.getJourney({ orgId: 'org-cb-2', journeyId: jid })), 404);
+        });
+        await t('customs: the winner sees the order and the notes; the loser does not', async () => {
+            const won = (await transport.partnerInbox({ orgId: 'org-cb-1' })).requests.find((r) => r.id === cReq.id);
+            assert.strictEqual(won.awardedToMe, true); assert.strictEqual(won.journeyId, jid);
+            const lost = (await transport.partnerInbox({ orgId: 'org-cb-2' })).requests.find((r) => r.id === cReq.id);
+            assert.strictEqual(lost.awardedToMe, false); assert.strictEqual(lost.journeyId, undefined);
+        });
+        await t('customs: a request sent to one trade agent is seen only by that agent, and they can win it', async () => {
+            const r = await transport.createRequest({ orgId: BUYER, journeyId: jid, input: { service: 'customs_clearance', customsSide: 'export', customsCountry: 'IN', cargo: 'Basmati rice', partnerOrgId: 'org-broker' } });
+            assert.ok(!(await transport.partnerInbox({ orgId: 'org-cb-2' })).requests.some((x) => x.id === r.id));
+            const inbox = await transport.partnerInbox({ orgId: 'org-broker' });
+            assert.ok(inbox.requests.some((x) => x.id === r.id));
+            const q = await transport.submitQuote({ orgId: 'org-broker', requestId: r.id, price: '5000', currency: 'INR' });
+            const out = await transport.acceptQuote({ orgId: BUYER, journeyId: jid, requestId: r.id, quoteId: q.id });
+            assert.strictEqual(out.partner, 'already_on_order');
+        });
+        await t('customs: the audit trail says it was a customs broker request', async () => {
+            const ev = await parties.listEvents({ orgId: SELLER, journeyId: jid });
+            assert.ok(ev.some((e) => e.action === 'party.added' && JSON.stringify(e.detail).includes('customs broker request awarded')));
         });
     }
 

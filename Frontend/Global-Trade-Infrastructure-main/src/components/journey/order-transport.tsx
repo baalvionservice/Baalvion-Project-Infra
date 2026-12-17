@@ -20,7 +20,7 @@ import { EmptyState, InlineError, Panel, PanelSkeleton } from '@/components/dash
 const today = () => new Date().toISOString().slice(0, 10);
 const selectClass = 'flex min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-base md:text-sm';
 
-function RequestCard({ r, journeyId, onChanged }: { r: OrderTransportRequest; journeyId: string; onChanged: () => void }) {
+export function RequestCard({ r, journeyId, onChanged }: { r: OrderTransportRequest; journeyId: string; onChanged: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const accept = useMutation({ mutationFn: (quoteId: string) => journeyService.acceptQuote(journeyId, r.id, quoteId), onSuccess: onChanged, onError: (e: Error) => setError(e.message) });
   const cancel = useMutation({ mutationFn: () => journeyService.cancelTransport(journeyId, r.id), onSuccess: onChanged, onError: (e: Error) => setError(e.message) });
@@ -31,19 +31,21 @@ function RequestCard({ r, journeyId, onChanged }: { r: OrderTransportRequest; jo
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="text-base font-semibold">{transportSummary(r)}</h3>
-          <p className="text-sm text-muted-foreground">{r.cargo} · {r.weightKg ? `${Number(r.weightKg).toLocaleString()} kg` : ''} · from {r.pickupCity}, {r.pickupCountry}{r.deliverTo ? ` to ${r.deliverTo}` : ''} · ready {r.readyDate}</p>
+          {r.kind === 'customs'
+            ? <p className="text-sm text-muted-foreground">{r.cargo}{r.hsCode ? ` · HS ${r.hsCode}` : ''}</p>
+            : <p className="text-sm text-muted-foreground">{r.cargo} · {r.weightKg ? `${Number(r.weightKg).toLocaleString()} kg` : ''} · from {r.pickupCity}, {r.pickupCountry}{r.deliverTo ? ` to ${r.deliverTo}` : ''} · ready {r.readyDate}</p>}
         </div>
         <span className={cn('text-sm font-medium', r.status === 'awarded' && 'text-emerald-700 dark:text-emerald-300', r.status === 'cancelled' && 'text-muted-foreground')}>{statusLabel(r.status)}</span>
       </div>
       <p className="mt-1 text-sm text-muted-foreground">Sent to {r.sentTo}{r.targetName ? ` (${r.targetName})` : ''}.</p>
 
-      {r.quotes.length === 0 && open && <p className="mt-3 text-sm">No prices yet. They appear here when a logistics company answers.{r.declinedCount > 0 ? ` ${r.declinedCount} declined.` : ''}</p>}
+      {r.quotes.length === 0 && open && <p className="mt-3 text-sm">No prices yet. They appear here when a {r.kind === 'customs' ? 'customs broker' : 'logistics company'} answers.{r.declinedCount > 0 ? ` ${r.declinedCount} declined.` : ''}</p>}
       {r.quotes.length > 0 && (
         <ul className="mt-3 space-y-2" aria-label="Prices received">
           {r.quotes.map((q) => (
             <li key={q.id} className={cn('flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/50 px-3 py-2 text-sm', q.status === 'accepted' && 'ring-1 ring-emerald-600/50')}>
               <div className="min-w-0">
-                <p className="font-medium">{moneyText(q.price, q.currency)} <span className="font-normal text-muted-foreground">· {q.partnerName || 'Logistics company'}</span></p>
+                <p className="font-medium">{moneyText(q.price, q.currency)} <span className="font-normal text-muted-foreground">· {q.partnerName || (r.kind === 'customs' ? 'Customs broker' : 'Logistics company')}</span></p>
                 {(q.validUntil || q.note) && <p className="text-muted-foreground">{q.validUntil ? `Valid until ${q.validUntil}. ` : ''}{q.note}</p>}
               </div>
               {open && q.status === 'submitted' && (
@@ -150,7 +152,8 @@ export function OrderTransport({ journeyId, origin }: { journeyId: string; origi
     void qc.invalidateQueries({ queryKey: ['journeys', journeyId, 'detail'] });
     void qc.invalidateQueries({ queryKey: ['journeys', journeyId, 'steps'] });
   };
-  if (q.data && !q.data.canRequest && q.data.requests.length === 0) return null;
+  const mine = q.data ? q.data.requests.filter((r) => r.kind !== 'customs') : [];
+  if (q.data && !q.data.canRequest && mine.length === 0) return null;
 
   return (
     <Panel title="Truck and container" description="Ask logistics companies for a price. Choose one and it joins this order as your freight forwarder.">
@@ -158,9 +161,9 @@ export function OrderTransport({ journeyId, origin }: { journeyId: string; origi
       {q.isError && <InlineError message="We couldn't load the transport requests." onRetry={() => void q.refetch()} />}
       {q.data && (
         <div className="space-y-4">
-          {q.data.requests.length === 0
+          {mine.length === 0
             ? <EmptyState icon={Truck} title="No transport requested yet" description="Fill in the form below to ask for a truck, a container or both." />
-            : <ul className="space-y-3">{q.data.requests.map((r) => <RequestCard key={r.id} r={r} journeyId={journeyId} onChanged={refresh} />)}</ul>}
+            : <ul className="space-y-3">{mine.map((r) => <RequestCard key={r.id} r={r} journeyId={journeyId} onChanged={refresh} />)}</ul>}
           {q.data.canRequest && <RequestForm journeyId={journeyId} origin={origin} onSent={refresh} />}
         </div>
       )}

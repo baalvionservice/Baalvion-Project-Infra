@@ -92,7 +92,7 @@ export interface OrgTypeConfig {
 export const ORG_TYPE_CONFIG: Readonly<Record<OrgType, OrgTypeConfig>> = {
   buyer:              { label: 'Buyer',              home: '/buyer/dashboard',                  personaId: 'buyer',               extraNav: [...ORG_SELF_ADMIN_NAV] },
   seller:             { label: 'Seller',             home: '/seller/dashboard',                 personaId: 'seller',              extraNav: [...ORG_SELF_ADMIN_NAV] },
-  trade_agent:        { label: 'Trade Agent',        home: '/agent/dashboard',                  personaId: 'agent',               extraNav: [...ORG_SELF_ADMIN_NAV] },
+  trade_agent:        { label: 'Trade Agent',        home: '/agent/dashboard',                  personaId: 'agent',               extraNav: [...ORG_SELF_ADMIN_NAV, '/transport-requests'] },
   logistics_provider: { label: 'Logistics Provider', home: '/logistics-shipment/control-tower', personaId: 'operations-director', extraNav: [...ORG_SELF_ADMIN_NAV, '/transport-requests'] },
   customs_authority:  { label: 'Customs Authority',  home: '/governance/customs',               personaId: 'customs-agent',       extraNav: [...ORG_SELF_ADMIN_NAV] },
   bank:               { label: 'Bank',               home: '/governance/bank-admin',            personaId: 'bank-admin',          extraNav: [...ORG_SELF_ADMIN_NAV] },

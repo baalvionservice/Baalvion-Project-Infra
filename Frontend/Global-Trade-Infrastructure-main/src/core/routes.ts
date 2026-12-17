@@ -101,7 +101,7 @@ export const ROUTE_REGISTRY: RouteMetadata[] = [
   { path: '/field/operations', label: 'Field Operations', icon: Crosshair, roles: ADMIN, category: 'EXECUTION' },
 
   // ── LOGISTICS ──
-  { path: '/transport-requests', label: 'Transport requests', icon: Truck, roles: [USER_ROLES.OPERATIONS_DIRECTOR, ...ADMIN], category: 'LOGISTICS' },
+  { path: '/transport-requests', label: 'Partner requests', icon: Truck, roles: [USER_ROLES.OPERATIONS_DIRECTOR, USER_ROLES.AGENT, ...ADMIN], category: 'LOGISTICS' },
   { path: '/logistics-shipment', label: 'Global Tracking', icon: Truck, roles: [...TRADE, ...ADMIN], category: 'LOGISTICS' },
   { path: '/logistics-shipment/control-tower', label: 'Control Tower', icon: Radar, roles: ADMIN, category: 'LOGISTICS' },
   { path: '/logistics-shipment/ports', label: 'Port Network', icon: Anchor, roles: [...TRADE, ...ADMIN], category: 'LOGISTICS' },

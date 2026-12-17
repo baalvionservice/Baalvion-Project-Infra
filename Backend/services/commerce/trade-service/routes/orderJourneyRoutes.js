@@ -26,6 +26,7 @@ router.get('/:id/documents',                         authMiddleware, ctrl.listDo
 router.post('/:id/documents',                        authMiddleware, ctrl.addDoc);
 router.get('/:id/documents/:docId/download',         authMiddleware, ctrl.downloadDoc);
 router.post('/:id/documents/:docId/review',          authMiddleware, ctrl.reviewDoc);
+router.get('/:id/product-rules',                      authMiddleware, ctrl.productRules);
 router.get('/:id/transport-requests',                authMiddleware, ctrl.listTransport);
 router.post('/:id/transport-requests',               authMiddleware, ctrl.createTransport);
 router.post('/:id/transport-requests/:rid/cancel',   authMiddleware, ctrl.cancelTransport);

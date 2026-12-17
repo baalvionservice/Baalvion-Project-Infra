@@ -108,7 +108,14 @@ export const TRUCK_LABEL: Record<string, string> = {
   trailer: 'Trailer',
 };
 
-export function transportSummary(r: { service: string; containerType: string | null; containerCount: number | null; truckType: string | null }): string {
+export const CUSTOMS_SIDE_LABEL: Record<string, string> = {
+  export: 'Export clearance',
+  import: 'Import clearance',
+  both: 'Export and import clearance',
+};
+
+export function transportSummary(r: { service: string; containerType: string | null; containerCount: number | null; truckType: string | null; customsSide?: string | null; customsCountry?: string | null }): string {
+  if (r.service === 'customs_clearance') return `${CUSTOMS_SIDE_LABEL[r.customsSide || ''] || 'Customs clearance'}${r.customsCountry ? ` in ${r.customsCountry}` : ''}`;
   const parts: string[] = [];
   if (r.service !== 'container_booking') parts.push(`Truck${r.truckType ? `, ${(TRUCK_LABEL[r.truckType] || r.truckType).toLowerCase()}` : ''}`);
   if (r.service !== 'truck_pickup' && r.containerType) parts.push(`${r.containerCount ?? 1} × ${CONTAINER_LABEL[r.containerType] || r.containerType}`);

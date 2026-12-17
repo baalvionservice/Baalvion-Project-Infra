@@ -53,7 +53,9 @@ function Row({ r, onChanged }: { r: PartnerRequest; onChanged: () => void }) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="text-base font-semibold">{transportSummary(r)}</h3>
-          <p className="text-sm text-muted-foreground">{r.cargo} · {r.weightKg ? `${Number(r.weightKg).toLocaleString()} kg` : ''} · from {r.pickupCity}, {r.pickupCountry}{r.deliverTo ? ` to ${r.deliverTo}` : ''} · ready {r.readyDate}</p>
+          {r.kind === 'customs'
+            ? <p className="text-sm text-muted-foreground">{r.cargo}{r.hsCode ? ` · HS ${r.hsCode}` : ''}</p>
+            : <p className="text-sm text-muted-foreground">{r.cargo} · {r.weightKg ? `${Number(r.weightKg).toLocaleString()} kg` : ''} · from {r.pickupCity}, {r.pickupCountry}{r.deliverTo ? ` to ${r.deliverTo}` : ''} · ready {r.readyDate}</p>}
         </div>
         <span className={cn('text-sm font-medium', r.awardedToMe && 'text-emerald-700 dark:text-emerald-300')}>
           {r.awardedToMe ? 'You won this job' : r.quote?.status === 'declined' ? 'You declined' : r.status !== 'open' ? statusLabel(r.status) : r.quote?.status === 'submitted' ? 'Price sent' : r.sentToMe ? 'Sent to you' : 'Open'}
@@ -62,7 +64,7 @@ function Row({ r, onChanged }: { r: PartnerRequest; onChanged: () => void }) {
       {r.quote?.status === 'submitted' && <p className="mt-1 text-sm">Your price: <strong>{moneyText(r.quote.price, r.quote.currency)}</strong>{r.quote.validUntil ? ` · valid until ${r.quote.validUntil}` : ''}</p>}
       {r.awardedToMe && (
         <div className="mt-2 space-y-1 text-sm">
-          <p><strong>Pickup address:</strong> {r.pickupAddress}</p>
+          {r.kind !== 'customs' && <p><strong>Pickup address:</strong> {r.pickupAddress}</p>}
           {r.notes && <p><strong>Notes:</strong> {r.notes}</p>}
           {r.journeyId && <Button asChild variant="outline" size="sm" className="mt-1 min-h-11"><Link href={`/journeys/${r.journeyId}`}>Open the order</Link></Button>}
         </div>
@@ -81,13 +83,13 @@ export default function TransportRequestsPage() {
   const items = q.data?.requests ?? [];
   const won = items.filter((r) => r.awardedToMe);
   const rest = items.filter((r) => !r.awardedToMe);
-  const forbidden = q.isError && /logistics company|cannot answer/i.test((q.error as Error)?.message || '');
+  const forbidden = q.isError && /logistics company|customs broker|cannot answer/i.test((q.error as Error)?.message || '');
 
   return (
     <main id="transport-requests" className="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-6">
-      <PageHeader title="Transport requests" description="Trucks and containers that traders need. Send a price, and if you win you are added to the order." />
+      <PageHeader title="Partner requests" description="Trucks, containers and customs clearance that traders need. Send a price, and if you win you are added to the order." />
       {q.isLoading && <PanelSkeleton rows={4} />}
-      {forbidden && <EmptyState icon={Truck} title="This page is for logistics companies" description="Only an active logistics organisation can answer transport requests." />}
+      {forbidden && <EmptyState icon={Truck} title="This page is for logistics companies and customs brokers" description="Only an active logistics company, customs broker or trade agent can answer these requests." />}
       {q.isError && !forbidden && <InlineError message="We couldn't load the requests." onRetry={() => void q.refetch()} />}
       {q.data && items.length === 0 && <EmptyState icon={Truck} title="No requests right now" description="New requests from traders appear here. Check back soon." />}
       {won.length > 0 && <Panel title="Jobs you won"><ul className="space-y-3">{won.map((r) => <Row key={r.id} r={r} onChanged={refresh} />)}</ul></Panel>}
