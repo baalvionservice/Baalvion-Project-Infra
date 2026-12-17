@@ -98,11 +98,10 @@ const stub = http.createServer((req, res) => {
       serial += 1;
       sent.instagram.push({ caption: form().get('caption'), type: form().get('media_type') });
       const link = form().get('video_url');
-      if (link && link.startsWith('http://localhost:3130/api/public/media/')) {
-        // Instagram downloads the file; the website would pass this address on to the service.
-        const entry = sent.instagram.at(-1);
-        entry.link = link.replace(/^.*\/api\//, `${API}/`);
-        return fetch(entry.link).then((r) => r.arrayBuffer()).then((file) => { entry.bytes = file.byteLength; send(200, { id: `container${serial}` }); });
+      if (link) {
+        // Instagram downloads the file; the test fetches the same link afterwards.
+        sent.instagram.at(-1).link = link;
+        return send(200, { id: `container${serial}` });
       }
       return send(200, { id: `container${serial}`, uri: `${STUB}/ig-put` });
     }
@@ -241,6 +240,12 @@ const psql = (sql) => execFileSync('docker', ['exec', 'ctm-local-pg', 'psql', '-
   const done = await until('publishing', state, (s) => !s.jobs.queued && !s.jobs.posting);
   check('three posts went out', done.jobs.done === 3 && !done.jobs.failed, done);
   check('YouTube upload is marked paid and AI-made', sent.youtube.length === 1 && sent.youtube[0].metadata.paidProductPlacementDetails.hasPaidProductPlacement && sent.youtube[0].metadata.status.containsSyntheticMedia === true && sent.youtube[0].bytes > 1000, sent.youtube);
+  if (DIRECT) {
+    // The service builds the link from the public address; here the website's /api maps to the service.
+    const match = /\/api\/public\/media\/([\w.-]+)\?expires=(\d+)&sig=([0-9a-f]{64})$/.exec(sent.instagram[0].link || '');
+    const file = match && await fetch(`${API}/public/media/${match[1]}?expires=${match[2]}&sig=${match[3]}`).then((r) => r.arrayBuffer());
+    sent.instagram[0].bytes = file ? file.byteLength : 0;
+  }
   check('Instagram Reel uploaded with the ad label', sent.instagram.length === 1 && sent.instagram[0].type === 'REELS' && sent.instagram[0].caption.includes('#Ad') && sent.instagram[0].bytes > 1000, sent.instagram.map((x) => x.caption));
   check('Facebook video uploaded with the ad label', sent.facebook.length === 1 && sent.facebook[0].bytes > 1000 && sent.facebook[0].text.includes('#Ad'));
   check('TikTok is never posted by staff', sent.tiktok.length === 0);
@@ -289,7 +294,7 @@ const psql = (sql) => execFileSync('docker', ['exec', 'ctm-local-pg', 'psql', '-
   check('rewards follow the checked views', spent.accrued_paise === total, spent.accrued_paise);
 
   if (DIRECT) {
-    const { link } = sent.instagram[0];
+    const link = `${API}${sent.instagram[0].link.replace(/^.*\/api\//, '/')}`;
     check('Instagram was given a signed link to the video', /sig=[0-9a-f]{64}/.test(link || ''), link);
     check('a changed link is refused', (await fetch(link.replace(/sig=../, 'sig=zz'))).status === 404 && (await fetch(link.replace(/expires=\d+/, 'expires=1'))).status === 404);
   }
