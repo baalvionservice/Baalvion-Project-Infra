@@ -70,6 +70,9 @@ if (require.main === module) {
   const stopCleanup = require('./services/cleanup').startWorker();
   const social = require('./services/social');
   if (social.anyEnabled()) {
+    const keep = () => social.keepConnected().catch((err) => console.error(`renewal failed: ${err.message}`));
+    setTimeout(keep, 60_000).unref();
+    setInterval(keep, 24 * 3_600_000).unref();
     setInterval(() => social.syncViews().catch((err) => console.error(`view sync failed: ${err.message}`)), config.viewSyncHours * 3_600_000).unref();
   }
   const stopWorker = () => { stopRender(); stopPublish(); stopMail(); stopCleanup(); };

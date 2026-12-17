@@ -62,6 +62,7 @@ A platform is off until its keys are set. Redirect address for each:
 |---|---|
 | YouTube | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `CTM_YOUTUBE_PRIVACY` (default public) |
 | Instagram, Facebook | `META_APP_ID`, `META_APP_SECRET`, `META_API_VERSION` (default v23.0; check it is still supported) |
+| Instagram (sign in on Instagram itself) | `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET`: the Instagram app id and secret, not the Meta ones. Redirect: `<site>/api/public/social/instagram/callback` |
 | TikTok | `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` |
 
 - Staff publish in one click to YouTube, Instagram and Facebook, only for creators who joined the campaign
