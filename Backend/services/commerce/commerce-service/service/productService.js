@@ -7,6 +7,7 @@ const cache = require('./cacheService');
 const config = require('../config/appConfig');
 const sellerBondService = require('./sellerBondService');
 const { slugify } = require('../utils/slugify');
+const { assertStoreCurrency } = require('./usdStore');
 const { parsePagination, buildPaginated } = require('../utils/pagination');
 
 async function listProducts(storeId, query = {}) {
@@ -71,6 +72,7 @@ async function uniqueVariantSku(base) {
 }
 
 async function createProduct(storeId, userId, body) {
+    assertStoreCurrency(storeId, body.currencyCode);
     const slug = await uniqueSlug(storeId, body.slug || slugify(body.name));
 
     const product = await sequelize.transaction(async (t) => {

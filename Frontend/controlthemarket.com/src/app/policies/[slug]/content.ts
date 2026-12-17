@@ -40,7 +40,7 @@ export const POLICIES: Record<string, { title: string; summary: string; contents
   'affiliate-terms': { title: 'Affiliate program terms', summary: 'The terms for people who refer companies to Control The Market and earn a commission.', sections: [
     ['Joining', ['You must be 18 or older. Apply from the Affiliate page. We may accept or decline an application, and we may switch off a link at any time. One person may have one affiliate account.']],
     ['What earns a commission', [
-      'You earn a commission when a company opens its account through your link and then pays for its first monthly plan. The commission is currently 25% of that first payment, before any tax.',
+      'You earn a commission when a company opens its account through your link and then pays for its first monthly plan. The commission is currently 25% of that first payment, before any tax. It is kept and paid in rupees: for a payment in another currency, we use the rupee value the payment provider records for it.',
       'The link remembers a visitor for 30 days. If the company is not created within 30 days, or was created without your link, it is not credited to you.',
       'Only the first monthly plan payment counts. Later months, credit packs, creator campaigns and direct offers do not earn a commission. There is no limit on the number of companies you can refer.',
     ]],
@@ -65,7 +65,7 @@ export const POLICIES: Record<string, { title: string; summary: string; contents
     ['What we do', ['We help brands promote videos through creators, and we let a brand send a fixed-fee offer to one creator. We report views we can verify. We do not guarantee views, sales or reach.']],
     ['Accounts', ['You must be 18 or older. Give true information and keep your sign-in safe. You are responsible for what happens under your account. We may suspend an account for false information, bought or automated views, or breach of these terms.']],
     ['Brands and creators', ['Brands also accept the brand terms. Creators also accept the creator terms, the reward policy and the content and disclosure policy. If they differ from these general terms, the more specific terms apply.']],
-    ['Prices and payment', ['Prices are shown in rupees on the pricing page or in the quote we send you. A campaign price is shown before you pay. Direct offers show the creator fee, our fee on top and the total before you send them. Payment is by card or bank transfer.']],
+    ['Prices and payment', ['Plan and credit pack prices are shown in US dollars on the pricing page. A quote for a campaign or a direct offer is in rupees. A campaign price is shown before you pay. Direct offers show the creator fee, our fee on top and the total before you send them. Payment is by card or bank transfer.']],
     ['Refunds and cancellation', ['Read the refund and cancellation policy. Approved refunds reach the original payment account within 5 to 7 working days.']],
     ['Your content', ['You keep the rights to what you supply. You allow us to edit it into versions and have creators post it for the campaign you asked for. You confirm you have the rights to it.']],
     ['Privacy', ['How we use personal data is in the privacy policy.']],
@@ -178,6 +178,7 @@ export const POLICIES: Record<string, { title: string; summary: string; contents
     ['Grievance contact', [`Grievance Officer, ${LEGAL_ENTITY_NAME}, registered office as shown in the footer. Email ${SITE.email} with the subject "Privacy grievance". We acknowledge it in 2 working days and answer within 30 days.`]],
     ['Companies that process your data', [
       '- Razorpay: card payments and creator payouts.',
+      '- Google Analytics: counting visits, only if you accept. Google sets cookies and receives details such as the page address, your browser and device type and your approximate location. We have turned off Google signals and advertising personalisation.',
       '- Google (YouTube): signing in, connecting YouTube, reading view counts.',
       '- Meta (Instagram, Facebook) and TikTok: connecting accounts, reading view counts, posting videos you choose.',
       '- Anthropic: writing opening lines and captions when a brand or staff member asks. No creator details or videos are sent.',
@@ -187,15 +188,19 @@ export const POLICIES: Record<string, { title: string; summary: string; contents
       'The site uses HTTPS. Payout details and access keys are encrypted. Staff accounts need a second sign-in step, and no one person can both prepare and approve a payout. No system is perfectly safe: if a breach affects you, we will tell you and the authority as the law requires.',
     ]],
     ['Children', ['This service is for people aged 18 or older. If you believe a child has given us data, write to us and we will delete it.']],
-    ['Changes', ['If we change this policy in an important way, we will tell account holders before the change applies. Last updated: 15 December 2026.']],
+    ['Changes', ['If we change this policy in an important way, we will tell account holders before the change applies. Last updated: 16 December 2026.']],
   ] },
-  cookies: { title: 'Cookie policy', summary: 'The two cookies this site uses, and nothing else.', sections: [
+  cookies: { title: 'Cookie policy', summary: 'The sign-in cookies this site needs, and analytics cookies only if you accept them.', sections: [
     ['Only what sign-in needs', [
       '- baalvion_refresh: keeps you signed in. It lasts up to 7 days and page scripts cannot read it.',
       '- baalvion-csrf: protects your sign-in from requests made by other sites. It lasts up to 1 day.',
       'Both work on controlthemarket.com and on its creators, brands and admin addresses, so you sign in once.',
       'If you open a team invitation before signing in, your browser also remembers the invitation until you join or dismiss it.',
     ]],
-    ['No tracking', ['This site loads no analytics or advertising cookies. If that changes, we will ask for your consent first. Removing the two cookies signs you out.']],
+    ['Analytics, only if you accept', [
+      'If you accept in the cookie banner, we use Google Analytics to count visits to our public pages and see which pages are useful. It sets cookies whose names start with _ga. Signed-in pages are not measured. Nothing is loaded unless you accept.',
+      '- bv_analytics: remembers your yes or no for up to 6 months.',
+      'To change your answer, choose "Cookie settings" at the bottom of any page. We use no advertising cookies. Removing the sign-in cookies signs you out.',
+    ]],
   ] },
 };

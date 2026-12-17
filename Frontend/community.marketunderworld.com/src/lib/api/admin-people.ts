@@ -12,6 +12,8 @@ export interface Person {
   tiers: string[]
   waitingPayments: number
   intermediary: { status: string; name: string } | null
+  /** Store for selling channels and social accounts. */
+  channelSeller: { status: string; storeName: string } | null
   staff: string | null
   kyc: string | null
 }
@@ -32,12 +34,13 @@ export async function loadPeople(): Promise<Person[]> {
     users.push(...r.items)
     if (!r.hasMore) break
   }
-  const [apps, bonds, inter, staff, kyc] = await Promise.all([
+  const [apps, bonds, inter, staff, kyc, stores] = await Promise.all([
     get<unknown>("commerce", "/seller-applications?limit=100"),
     get<unknown>("commerce", "/seller-bonds?limit=100"),
     get<unknown>("commerce", "/intermediaries/admin"),
     get<unknown>("community", "/admin/staff"),
     get<unknown>("community", "/admin/kyc"),
+    get<unknown>("community", "/admin/channel-market/sellers?limit=100"),
   ])
   const byUser = <T extends Record<string, unknown>>(list: T[], key: string) => { const m = new Map<string, T[]>(); for (const x of list) { const k = String(x[key] ?? ""); if (k) m.set(k, [...(m.get(k) ?? []), x]) } return m }
   const A = byUser(rows<Record<string, unknown>>(apps), "applicantUserId")
@@ -46,8 +49,11 @@ export async function loadPeople(): Promise<Person[]> {
   const S = byUser(rows<Record<string, unknown>>(staff), "userId")
   const K = byUser(rows<Record<string, unknown>>(kyc), "userId")
 
+  const C = byUser(rows<Record<string, unknown>>(stores), "userId")
+
   return users.map((user) => {
-    const a = A.get(user.id) ?? []
+    const c = (C.get(String(user.id)) ?? [])[0]
+    const a = A.get(String(user.id)) ?? []
     const best = a.find((x) => x.status === "approved") ?? a.find((x) => x.status === "pending") ?? a[0]
     const b = B.get(user.id) ?? []
     const i = (I.get(user.id) ?? [])[0]
@@ -61,6 +67,7 @@ export async function loadPeople(): Promise<Person[]> {
       tiers: b.filter((x) => x.kind === "community_tier" && x.status === "active").map((x) => String(x.tierSlug)),
       waitingPayments: b.filter((x) => x.status === "payment_submitted").length,
       intermediary: i ? { status: String(i.status), name: String(i.displayName ?? "") } : null,
+      channelSeller: c ? { status: String(c.status), storeName: String(c.displayName ?? "") } : null,
       staff: st ? String(st.tier ?? "staff") : null,
       kyc: k ? String(k.status) : null,
     }

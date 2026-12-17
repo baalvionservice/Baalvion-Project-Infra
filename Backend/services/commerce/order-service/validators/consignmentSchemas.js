@@ -43,7 +43,7 @@ exports.updateConsignmentStatusSchema = z.object({
     payoutType: z.enum(PAYOUT_TYPES).optional().nullable(),
     commissionRate: z.number().min(0).max(100).optional().nullable(),
     reviewerNotes: z.string().max(2000).optional().nullable(),
-    listedProductId: z.string().uuid().optional().nullable(),
+    listedProductId: z.string().guid().optional().nullable(),
 });
 
 // Record / update an item's authentication outcome (admin/authenticator). The certificate's
@@ -62,7 +62,7 @@ exports.recordAuthenticationSchema = z.object({
 exports.issueCertificateSchema = z.object({
     issuerName: z.string().max(200).optional().nullable(),
     serialNumber: z.string().max(120).optional().nullable(),
-    productId: z.string().uuid().optional().nullable(),
+    productId: z.string().guid().optional().nullable(),
 });
 
 // Self-service seller profile upsert (authenticated). Money totals (totalPaidOut/totalConsignments)
@@ -72,7 +72,7 @@ exports.upsertSellerProfileSchema = z.object({
     email: z.string().email().max(254).optional(),
     phone: z.string().max(30).optional().nullable(),
     payoutMethod: z.string().max(50).optional().nullable(),
-    payoutDetails: z.record(z.unknown()).optional().nullable(),
+    payoutDetails: z.record(z.string(), z.unknown()).optional().nullable(),
 });
 
 exports.CONDITION_GRADES = CONDITION_GRADES;

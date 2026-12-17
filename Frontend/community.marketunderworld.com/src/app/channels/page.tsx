@@ -53,7 +53,7 @@ export default async function ChannelsPage({ searchParams }: Props) {
               <option value="">Any size</option>
               <option value="1000">1,000 or more</option>
               <option value="10000">10,000 or more</option>
-              <option value="100000">1,00,000 or more</option>
+              <option value="2000">Up to $2,000</option>
               <option value="1000000">10,00,000 or more</option>
             </select>
           </label>
@@ -66,10 +66,10 @@ export default async function ChannelsPage({ searchParams }: Props) {
           <label className="text-gray-400">Price
             <select name="maxPrice" defaultValue={maxPrice} className={SELECT}>
               <option value="">Any</option>
-              <option value="5000">Up to ₹5,000</option>
-              <option value="25000">Up to ₹25,000</option>
-              <option value="100000">Up to ₹1,00,000</option>
-              <option value="500000">Up to ₹5,00,000</option>
+              <option value="100">Up to $100</option>
+              <option value="500">Up to $500</option>
+              <option value="2000">Up to $2,000</option>
+              <option value="10000">Up to $10,000</option>
             </select>
           </label>
           <label className="text-gray-400">Sort

@@ -46,7 +46,7 @@ const matches = (secret, value, signature) => {
 
 module.exports = {
     config,
-    createOrder: ({ amount, receipt }) => call('POST', '/orders', { amount, currency: 'INR', receipt, payment_capture: 1 }),
+    createOrder: ({ amount, receipt }) => call('POST', '/orders', { amount, currency: 'USD', receipt, payment_capture: 1 }),
     getPayment: (id) => call('GET', `/payments/${encodeURIComponent(id)}`),
     refund: (paymentId, amount) => call('POST', `/payments/${encodeURIComponent(paymentId)}/refund`, { amount }),
     checkoutSignatureValid: (orderId, paymentId, signature) => config().enabled && matches(config().keySecret, `${orderId}|${paymentId}`, signature),

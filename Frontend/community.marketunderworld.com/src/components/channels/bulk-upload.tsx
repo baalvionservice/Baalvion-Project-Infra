@@ -49,7 +49,7 @@ export function BulkUpload({ onDone }: { onDone: () => Promise<void> | void }) {
 
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-7">
-      <h2 className="text-lg font-bold text-white">Many channels? Add them from one spreadsheet</h2>
+      <h2 className="text-lg font-bold text-white">Add your channels from a spreadsheet</h2>
       <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-gray-300">
         <li>Download the template and open it in Excel or Google Sheets.</li>
         <li>Fill one row for each channel. Use your real dashboard numbers.</li>

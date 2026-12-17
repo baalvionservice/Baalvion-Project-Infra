@@ -1,5 +1,6 @@
 'use strict';
 const crypto = require('crypto');
+const { isUsdStore } = require('./usdStore');
 const { OrdersCart, sequelize } = require('../models');
 const { AppError } = require('../utils/errors');
 const cache = require('./cacheService');
@@ -57,6 +58,7 @@ async function createCart(storeId, { userId, customerId, currencyCode = 'USD' })
         sessionId = sessionToken.newSessionId();      // not the cartId, not guessable
         sessionTokenValue = sessionToken.sign(sessionId); // throws 503 if guest sessions are disabled
     }
+    if (isUsdStore(storeId)) currencyCode = 'USD';
     const cart = await OrdersCart.create({ storeId, userId: userId ?? null, customerId, sessionId, currencyCode, items: [], subtotal: 0, discountAmount: 0, totalAmount: 0, expiresAt });
     const data = cart.toJSON();
     delete data.sessionId; // never expose the raw session id; only the signed token

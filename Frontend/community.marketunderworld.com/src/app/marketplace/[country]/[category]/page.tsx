@@ -167,11 +167,11 @@ export default function CategoryMarketplace({ params }: { params: Promise<{ coun
                       <div className="p-5 bg-red-500/5 rounded-2xl border border-red-500/20 space-y-4 relative z-10">
                         <div className="flex justify-between items-center text-xs font-bold uppercase tracking-widest">
                           <span className="text-text-muted">Investment</span>
-                          <span className="text-white">₹{item.investment_amount?.toLocaleString()}</span>
+                          <span className="text-white">${item.investment_amount?.toLocaleString()}</span>
                         </div>
                         <div className="flex justify-between items-center text-xs font-bold uppercase tracking-widest">
                           <span className="text-text-muted">Expected Rev.</span>
-                          <span className="text-brand-green">₹{item.expected_revenue?.toLocaleString()}</span>
+                          <span className="text-brand-green">${item.expected_revenue?.toLocaleString()}</span>
                         </div>
                         <div className="flex justify-between items-center text-xs font-bold uppercase tracking-widest">
                           <span className="text-text-muted">Profit Share</span>
@@ -194,7 +194,7 @@ export default function CategoryMarketplace({ params }: { params: Promise<{ coun
                     <div className="pt-6 border-t border-brand-border flex items-center justify-between relative z-10">
                       <div className="space-y-1">
                         <div className="text-xs font-bold text-text-muted uppercase tracking-widest">Settlement Value</div>
-                        <div className="text-2xl font-bold text-white font-mono leading-none">{item.price?.toLocaleString()} <span className="text-xs opacity-40">{isYoutube ? "INR" : "USDT"}</span></div>
+                        <div className="text-2xl font-bold text-white font-mono leading-none">{item.price?.toLocaleString()} <span className="text-xs opacity-40">{isYoutube ? "USD" : "USDT"}</span></div>
                       </div>
                       <Link href={`/marketplace/${country}/${category}/${item.id}`}>
                         <AppButton className="h-12 px-8 text-xs uppercase font-mono tracking-widest shadow-xl shadow-brand-green/10 group-hover:scale-105 transition-all">

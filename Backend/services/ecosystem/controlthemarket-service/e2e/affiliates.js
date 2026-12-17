@@ -35,8 +35,8 @@ async function account(name) {
   if (!r.data?.accessToken) throw new Error(`sign up failed for ${name}: ${JSON.stringify(r.raw)}`);
   return { email, token: r.data.accessToken };
 }
-const charge = (subId, paymentId, amount) => {
-  const raw = JSON.stringify({ event: 'subscription.charged', payload: { subscription: { entity: { id: subId, current_end: Math.floor(Date.now() / 1000) + 2_592_000 } }, payment: { entity: { id: paymentId, amount, currency: 'INR' } } } });
+const charge = (subId, paymentId, amount, extra = { currency: 'INR' }) => {
+  const raw = JSON.stringify({ event: 'subscription.charged', payload: { subscription: { entity: { id: subId, current_end: Math.floor(Date.now() / 1000) + 2_592_000 } }, payment: { entity: { id: paymentId, amount, ...extra } } } });
   return call(`${API}/public/payments/webhook`, { raw, headers: { 'Content-Type': 'application/json', 'x-razorpay-signature': crypto.createHmac('sha256', 'hook').update(raw).digest('hex') } });
 };
 
@@ -127,6 +127,22 @@ const charge = (subId, paymentId, amount) => {
   subscribe(brand2, `sub_a2_${run}`);
   await charge(`sub_a2_${run}`, `pay_a2_${run}`, 1_000_000);
   check('a company without a link earns nothing', sql(`SELECT count(*) FROM ctmarket.affiliate_commissions WHERE brand_id=${brand2}`) === '0');
+
+  // ---- a plan priced in dollars ----
+  const usd = (await api(boss, '/admin/plans', { name: `Dollar plan ${run}`, price_minor: 5900, currency: 'USD', credits: 60 })).data.id;
+  const dollar = async (tag, extra) => {
+    const id = (await company(await account(`af-${tag}`), `Dollar ${tag}`, code)).data.brand.id;
+    sql(`INSERT INTO ctmarket.subscriptions (brand_id, plan_id, provider_id, status) VALUES (${id}, ${usd}, 'sub_${tag}_${run}', 'created') RETURNING id`);
+    const paid = await charge(`sub_${tag}_${run}`, `pay_${tag}_${run}`, 5900, extra);
+    return { id, paid, amount: sql(`SELECT coalesce(max(amount_paise),0) FROM ctmarket.affiliate_commissions WHERE brand_id=${id}`) };
+  };
+  const withRupees = await dollar('usd1', { currency: 'USD', base_currency: 'INR', base_amount: 500_000 });
+  check('a dollar payment is accepted', withRupees.paid.status === 200, withRupees.paid.raw);
+  check('its commission is 25 percent of the rupee value', withRupees.amount === '125000', withRupees.amount);
+  const without = await dollar('usd2', { currency: 'USD' });
+  check('without a rupee value the payment still works and no commission is invented', without.paid.status === 200 && without.amount === '0', without.amount);
+  sql(`DELETE FROM ctmarket.affiliate_commissions WHERE brand_id=${withRupees.id}`);
+  sql(`UPDATE ctmarket.brands SET referred_by=NULL WHERE id IN (${withRupees.id}, ${without.id})`);
 
   // ---- payout rules ----
   check('nothing is payable while it is held', (await api(boss, '/admin/affiliate-payouts', { affiliate_id: aid })).code === 'DETAILS');

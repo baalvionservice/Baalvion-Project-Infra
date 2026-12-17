@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import { listMyStores } from "@/lib/api/commerce-admin";
+import { channelMarket } from "@/lib/api/channel-market";
 
 type AccessState = "checking" | "allowed" | "denied";
 
@@ -33,7 +34,11 @@ export function StoreAccessGuard({ children }: { children: React.ReactNode }) {
   }, [authLoading, isAuthenticated]);
 
   useEffect(() => {
-    if (access === "denied") router.replace("/seller/onboarding");
+    if (access !== "denied") return;
+    // Channel sellers have no product store: their dashboard is the channel panel, not the product application.
+    channelMarket.me()
+      .then((me) => router.replace(me.seller ? "/channels/sell" : "/sell"))
+      .catch(() => router.replace("/sell"));
   }, [access, router]);
 
   if (authLoading || access === "checking") {
@@ -48,8 +53,8 @@ export function StoreAccessGuard({ children }: { children: React.ReactNode }) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#050508] text-center px-6">
         <ShieldAlert className="w-8 h-8 text-red-400" />
-        <p className="text-white font-bold">No store access on this account yet.</p>
-        <p className="text-gray-500 text-sm">Redirecting to seller onboarding&hellip;</p>
+        <p className="text-white font-bold">This account has no product shop.</p>
+        <p className="text-gray-500 text-sm">Taking you to your seller page&hellip;</p>
       </div>
     );
   }

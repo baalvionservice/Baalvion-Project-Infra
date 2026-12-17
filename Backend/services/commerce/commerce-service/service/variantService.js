@@ -2,6 +2,7 @@
 const { CommerceProduct, CommerceProductVariant, CommerceProductPricing } = require('../models');
 const { AppError } = require('../utils/errors');
 const cache = require('./cacheService');
+const { assertStoreCurrency } = require('./usdStore');
 
 async function listVariants(storeId, productId) {
     const product = await CommerceProduct.findOne({ where: { id: productId, storeId } });
@@ -10,6 +11,7 @@ async function listVariants(storeId, productId) {
 }
 
 async function createVariant(storeId, productId, body) {
+    assertStoreCurrency(storeId, body.currencyCode);
     const product = await CommerceProduct.findOne({ where: { id: productId, storeId } });
     if (!product) throw new AppError('NOT_FOUND', 'Product not found', 404);
     const existing = await CommerceProductVariant.findOne({ where: { sku: body.sku } });
@@ -20,6 +22,7 @@ async function createVariant(storeId, productId, body) {
 }
 
 async function updateVariant(storeId, productId, variantId, body) {
+    assertStoreCurrency(storeId, body.currencyCode);
     const product = await CommerceProduct.findOne({ where: { id: productId, storeId } });
     if (!product) throw new AppError('NOT_FOUND', 'Product not found', 404);
     const variant = await CommerceProductVariant.findOne({ where: { id: variantId, productId } });
@@ -42,6 +45,7 @@ async function deleteVariant(storeId, productId, variantId) {
 }
 
 async function upsertPricing(storeId, productId, variantId, body) {
+    assertStoreCurrency(storeId, body.currencyCode);
     // Explicit cross-store isolation boundary (mirrors listVariants/createVariant): never
     // create or mutate pricing for a product that does not belong to the addressed store.
     const product = await CommerceProduct.findOne({ where: { id: productId, storeId } });

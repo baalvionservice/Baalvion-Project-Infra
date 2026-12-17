@@ -18,7 +18,7 @@ const metadataSchema = z
     .refine((m) => Object.keys(m).length <= METADATA_MAX_KEYS, {
         message: `metadata may not exceed ${METADATA_MAX_KEYS} keys`,
     })
-    .default({});
+    .prefault({});
 
 const addressSchema = z.object({
     firstName: z.string().min(1).max(100),
@@ -40,8 +40,8 @@ const addressSchema = z.object({
 });
 
 const orderItemSchema = z.object({
-    productId: z.string().uuid().optional().nullable(),
-    variantId: z.string().uuid().optional().nullable(),
+    productId: z.string().guid().optional().nullable(),
+    variantId: z.string().guid().optional().nullable(),
     // sku/name/price are SERVER-AUTHORITATIVE (re-derived from commerce data in createOrder);
     // optional on input so clients send only product/variant refs + quantity.
     sku: z.string().min(1).max(200).optional(),
@@ -61,7 +61,7 @@ const SUPPORTED_MARKETS = ['us', 'uk', 'ae', 'in', 'sg'];
 const TAX_TYPES = ['SALES_TAX', 'VAT', 'GST'];
 
 exports.createOrderSchema = z.object({
-    customerId: z.string().uuid().optional().nullable(),
+    customerId: z.string().guid().optional().nullable(),
     currencyCode: z.string().length(3).default('USD'),
     // Market context (optional, backward-compatible): which market the order was placed in
     // and the tax shape that applied. Persisted for auditability; defaults preserve legacy behaviour.
@@ -100,7 +100,7 @@ exports.recordPaymentSchema = z.object({
     amount: z.number().min(0),
     currencyCode: z.string().length(3),
     status: z.enum(['pending', 'authorized', 'captured', 'refunded', 'voided', 'failed']),
-    metadata: z.record(z.unknown()).default({}),
+    metadata: z.record(z.string(), z.unknown()).default({}),
     paidAt: z.string().datetime().optional().nullable(),
 });
 
@@ -139,17 +139,17 @@ exports.confirmPaymentSchema = z.object({
 // order; intentId (optional) targets the specific payment row.
 exports.paymentWebhookSchema = z.object({
     event: z.enum(['payment.failed', 'payment.cancelled']),
-    orderId: z.string().uuid(),
+    orderId: z.string().guid(),
     intentId: z.string().min(1).max(200).optional().nullable(),
     reason: z.string().max(500).optional().nullable(),
 });
 
 exports.createReturnSchema = z.object({
-    orderId: z.string().uuid(),
+    orderId: z.string().guid(),
     reason: z.string().min(1).max(200),
     notes: z.string().max(2000).optional(),
     items: z.array(z.object({
-        orderItemId: z.string().uuid(),
+        orderItemId: z.string().guid(),
         quantity: z.number().int().min(1),
         reason: z.string().max(200).optional(),
         condition: z.enum(['new', 'like_new', 'good', 'fair', 'poor']).default('good'),

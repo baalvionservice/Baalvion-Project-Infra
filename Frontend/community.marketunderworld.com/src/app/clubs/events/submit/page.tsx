@@ -85,7 +85,7 @@ export default function SubmitEventPage() {
               <ImageUpload label="4. Event poster (optional)" purpose="event_poster" value={f.image} onChange={(url) => setF({ ...f, image: url })} />
               <div className="grid sm:grid-cols-2 gap-4">
                 <div><label className={label}>5. Ticket link (optional)</label><input className={field} value={f.ticketUrl} placeholder="https://" onChange={(e) => setF({ ...f, ticketUrl: e.target.value })} /></div>
-                <div><label className={label}>Ticket price (optional)</label><input className={field} value={f.ticketPriceText} maxLength={60} placeholder="e.g. ₹1,500 per person" onChange={(e) => setF({ ...f, ticketPriceText: e.target.value })} /></div>
+                <div><label className={label}>Ticket price (optional)</label><input className={field} value={f.ticketPriceText} maxLength={60} placeholder="e.g. $20 per person" onChange={(e) => setF({ ...f, ticketPriceText: e.target.value })} /></div>
               </div>
               {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
               <button onClick={submit} disabled={busy} className="w-full h-14 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 disabled:opacity-60 font-bold text-lg">{busy ? "Sending…" : "Send for review"}</button>

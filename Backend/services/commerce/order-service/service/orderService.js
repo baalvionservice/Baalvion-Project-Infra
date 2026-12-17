@@ -2,6 +2,7 @@
 const crypto = require('crypto');
 const { Op, QueryTypes } = require('sequelize');
 const { ensureBuyerCustomer } = require('./buyerCustomer');
+const { isUsdStore } = require('./usdStore');
 const buyerAccess = require('./buyerAccess');
 const { OrdersOrder, OrdersOrderItem, OrdersOrderPayment, OrdersInvoice, OrdersCustomer, OrdersShipment, sequelize } = require('../models');
 const { AppError } = require('../utils/errors');
@@ -430,9 +431,11 @@ async function createOrder(storeId, body, actor) {
     // falls back to `country` (the storefront sends ?country=). For a known market the order is
     // priced in that market's currency (base USD × FX, matching the storefront); for an unknown/
     // absent market the legacy USD path applies (currencyCode from the request, default USD).
-    const resolvedMarket = markets.getMarket(body.market || body.country);
+    // The Hell Road marketplace is priced in dollars: its prices are never converted and the buyer cannot pick the currency.
+    const usdStore = isUsdStore(storeId);
+    const resolvedMarket = usdStore ? null : markets.getMarket(body.market || body.country);
     const market = resolvedMarket ? resolvedMarket.country : null;
-    const currencyCode = resolvedMarket ? resolvedMarket.currency : (body.currencyCode || 'USD');
+    const currencyCode = resolvedMarket ? resolvedMarket.currency : ((!usdStore && body.currencyCode) || 'USD');
     const taxType = resolvedMarket ? resolvedMarket.taxType : (body.taxType || null);
     const taxInclusive = resolvedMarket ? resolvedMarket.taxInclusive : (body.taxInclusive === true);
     const orderTaxRate = (body.taxRate != null && Number.isFinite(Number(body.taxRate))) ? Number(body.taxRate) : null;

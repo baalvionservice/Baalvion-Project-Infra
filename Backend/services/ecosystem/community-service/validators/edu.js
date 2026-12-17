@@ -1,5 +1,6 @@
 'use strict';
 const { z } = require('zod');
+const { withoutDefaults } = require('./withoutDefaults');
 const { httpUrl, optionalHttpUrl } = require('./httpUrl');
 
 const httpsUrl = z.string().trim().url().max(600).refine((u) => /^https:\/\//i.test(u), 'Must be an https link');
@@ -32,7 +33,7 @@ const sessionSchema = z.object({
     capacity: z.coerce.number().int().min(1).max(500).default(20),
     meetingUrl: httpsUrl,
 });
-const sessionUpdateSchema = z.object({ ...sessionSchema.shape, status: z.enum(['scheduled', 'cancelled']) }).partial()
+const sessionUpdateSchema = withoutDefaults(z.object({ ...sessionSchema.shape, status: z.enum(['scheduled', 'cancelled']) })).partial()
     .refine((d) => Object.keys(d).length > 0, { message: 'No fields to update' });
 
 const enrollSchema = z.object({ note: z.string().trim().max(1000).optional() });
