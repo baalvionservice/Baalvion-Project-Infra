@@ -1076,8 +1076,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -1137,8 +1137,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -1195,8 +1195,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -1323,8 +1323,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       nodemon:
         specifier: ^3.1.14
@@ -1820,8 +1820,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       jest:
         specifier: 30.5.1
@@ -3326,8 +3326,8 @@ importers:
         specifier: 11.1.1
         version: 11.1.1
       zod:
-        specifier: ^3.24.2
-        version: 3.25.76
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@types/express':
         specifier: ^5.0.0

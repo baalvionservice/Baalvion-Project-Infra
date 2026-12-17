@@ -2,7 +2,7 @@
 const { z } = require('zod');
 
 exports.createBondSchema = z.object({
-    categoryId: z.string().uuid(),
+    categoryId: z.string().guid(),
     currency: z.enum(['BTC', 'USDT', 'BINANCE']),
     // USDT only: which chain the seller will pay on.
     network: z.enum(['TRC20', 'BEP20', 'ERC20', 'SOLANA']).optional(),

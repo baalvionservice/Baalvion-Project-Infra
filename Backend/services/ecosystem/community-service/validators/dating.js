@@ -11,7 +11,7 @@ exports.profileSchema = z.object({
     roleTitle: z.string().trim().max(80).optional(),
     lookingFor: z.enum(['dating', 'relationship', 'friendship', 'networking']).optional(),
     interests: z.array(z.string().trim().min(1).max(40)).max(10).optional(),
-    photoAssetId: z.string().uuid().nullable().optional(),
+    photoAssetId: z.string().guid().nullable().optional(),
     active: z.boolean().optional(),
 });
 exports.actSchema = z.object({ action: z.enum(['like', 'pass']) });

@@ -8,8 +8,8 @@ const categoryEnum = z.enum(['api', 'payment', 'sms', 'ai', 'webhook', 'oauth', 
 const upsertIntegrationSchema = z.object({
     category: categoryEnum.default('other'),
     label: z.string().max(120).optional(),
-    config: z.record(z.unknown()).default({}),
-    secrets: z.record(z.string()).optional(),
+    config: z.record(z.string(), z.unknown()).default({}),
+    secrets: z.record(z.string(), z.string()).optional(),
     enabled: z.boolean().optional(),
 });
 
