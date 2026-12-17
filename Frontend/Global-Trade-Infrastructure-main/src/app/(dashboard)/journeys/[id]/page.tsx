@@ -17,6 +17,8 @@ import { Button } from '@/components/ui/button';
 import { OrderDocuments } from '@/components/journey/order-documents';
 import { OrderMessages } from '@/components/journey/order-messages';
 import { OrderTransport } from '@/components/journey/order-transport';
+import { OrderCustoms } from '@/components/journey/order-customs';
+import { OrderRules } from '@/components/journey/order-rules';
 import { cn } from '@/lib/utils';
 import { EmptyState, InlineError, PageHeader, Panel, PanelSkeleton } from '@/components/dashboard/dashboard-kit';
 
@@ -124,6 +126,10 @@ export default function JourneyPage() {
           <div id="order-documents" className="scroll-mt-20"><OrderDocuments journeyId={id} /></div>
 
           <div id="order-transport" className="scroll-mt-20"><OrderTransport journeyId={id} origin={data.origin} /></div>
+
+          <div id="order-rules" className="scroll-mt-20"><OrderRules journeyId={id} /></div>
+
+          <div id="order-customs" className="scroll-mt-20"><OrderCustoms key={detail.data ? 'ready' : 'loading'} journeyId={id} origin={data.origin} destination={data.destination} commodity={detail.data?.commodity ?? null} hsCode={detail.data?.hs_code ?? null} /></div>
 
           <OrderMessages journeyId={id} />
 

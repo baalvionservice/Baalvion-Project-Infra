@@ -1,0 +1,54 @@
+{
+  "_about": "Source: APEDA page 'Requirements for Export of Rice'. Only the general India export requirements are loaded. Importing-country rules (for example the UAE) are not loaded until an official page for them has been read.",
+  "rules": [
+    {
+      "sourceName": "APEDA, Requirements for Export of Rice",
+      "sourceUrl": "https://apeda.gov.in/node/6866",
+      "checkedOn": "2026-12-17",
+      "status": "verified",
+      "hsPrefix": "1006",
+      "country": "IN",
+      "direction": "export",
+      "kind": "licence",
+      "title": "Import Export Code (IEC)",
+      "detail": "The exporter needs an Import Export Code issued by DGFT. APEDA says this is indicative only and that the exporter is responsible for following the rules; check the latest APEDA and DGFT notices before filing."
+    },
+    {
+      "sourceName": "APEDA, Requirements for Export of Rice",
+      "sourceUrl": "https://apeda.gov.in/node/6866",
+      "checkedOn": "2026-12-17",
+      "status": "verified",
+      "hsPrefix": "1006",
+      "country": "IN",
+      "direction": "export",
+      "kind": "licence",
+      "title": "APEDA e-RCMC membership",
+      "detail": "The exporter needs an APEDA e-Registration cum Membership Certificate (e-RCMC). APEDA says it can be applied for on the DGFT portal. APEDA says this is indicative only and that the exporter is responsible for following the rules; check the latest APEDA and DGFT notices before filing."
+    },
+    {
+      "sourceName": "APEDA, Requirements for Export of Rice",
+      "sourceUrl": "https://apeda.gov.in/node/6866",
+      "checkedOn": "2026-12-17",
+      "status": "verified",
+      "hsPrefix": "1006",
+      "country": "IN",
+      "direction": "export",
+      "kind": "document",
+      "title": "Phytosanitary certificate",
+      "documentType": "phytosanitary_certificate",
+      "detail": "A phytosanitary certificate issued by the Directorate of Plant Protection, Quarantine and Storage (DPPQS) is needed for rice exports. APEDA says this is indicative only and that the exporter is responsible for following the rules; check the latest APEDA and DGFT notices before filing."
+    },
+    {
+      "sourceName": "APEDA, Requirements for Export of Rice",
+      "sourceUrl": "https://apeda.gov.in/node/6866",
+      "checkedOn": "2026-12-17",
+      "status": "verified",
+      "hsPrefix": "1006",
+      "country": "IN",
+      "direction": "export",
+      "kind": "licence",
+      "title": "APEDA RCAC for the export contract",
+      "detail": "APEDA issues a Registration-cum-Allocation Certificate (RCAC) for basmati and non-basmati rice when the export contract is registered. The steps are in APEDA's trade notices. APEDA says this is indicative only and that the exporter is responsible for following the rules; check the latest APEDA and DGFT notices before filing."
+    }
+  ]
+}

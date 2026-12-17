@@ -44,6 +44,7 @@ export interface JourneySummary {
   destination_country: string | null;
   incoterm: string | null;
   commodity: string | null;
+  hs_code?: string | null;
   status: string;
   myRole: string;
   created_at: string;
@@ -94,7 +95,9 @@ export interface OrderDocuments {
   documents: OrderDocument[];
 }
 
-export type TransportService = 'truck_pickup' | 'container_booking' | 'truck_and_container';
+export type TransportService = 'truck_pickup' | 'container_booking' | 'truck_and_container' | 'customs_clearance';
+export type RequestKind = 'transport' | 'customs';
+export type CustomsSide = 'export' | 'import' | 'both';
 
 export interface TransportQuote {
   id: string;
@@ -110,19 +113,23 @@ export interface TransportQuote {
 
 export interface TransportRequest {
   id: string;
+  kind: RequestKind;
   service: TransportService;
   status: 'open' | 'awarded' | 'cancelled';
   createdAt: string;
+  customsSide: CustomsSide | null;
+  customsCountry: string | null;
+  hsCode: string | null;
   pickupAddress?: string;
-  pickupCity: string;
-  pickupCountry: string;
+  pickupCity: string | null;
+  pickupCountry: string | null;
   deliverTo: string | null;
   cargo: string;
   weightKg: string | null;
   containerType: string | null;
   containerCount: number | null;
   truckType: string | null;
-  readyDate: string;
+  readyDate: string | null;
   notes?: string | null;
 }
 
@@ -157,6 +164,42 @@ export interface TransportRequestInput {
   partnerOrgId?: string;
 }
 
+export interface CustomsRequestInput {
+  service: 'customs_clearance';
+  customsSide: CustomsSide;
+  customsCountry: string;
+  cargo: string;
+  hsCode?: string;
+  notes?: string;
+  partnerOrgId?: string;
+}
+
+export type RuleOnOrder = 'not_provided' | 'submitted' | 'verified' | 'rejected' | null;
+
+export interface ProductRule {
+  id: string;
+  kind: 'document' | 'licence' | 'inspection' | 'restriction' | 'duty' | 'note';
+  title: string;
+  detail: string;
+  documentType: string | null;
+  sourceName: string;
+  sourceUrl: string;
+  checkedOn: string;
+  onOrder: RuleOnOrder;
+}
+
+export interface ProductRules {
+  hsCode: string | null;
+  commodity: string | null;
+  origin: string | null;
+  destination: string | null;
+  crossBorder: boolean;
+  covered: boolean;
+  reason: 'same_country' | 'no_hs_code' | 'no_rules_loaded' | null;
+  export: ProductRule[];
+  import: ProductRule[];
+}
+
 async function get<T>(path: string): Promise<T> {
   const res = await apiClient.get<T>(path);
   // A failed call must throw so a screen can say "couldn't load" instead of showing an empty order.
@@ -189,7 +232,8 @@ export const journeyService = {
   },
   downloadDocument: (id: string, documentId: string) => apiClient.download(`/order_journeys/${encodeURIComponent(id)}/documents/${encodeURIComponent(documentId)}/download`),
   transport: (id: string) => get<{ canRequest: boolean; requests: OrderTransportRequest[] }>(`/order_journeys/${encodeURIComponent(id)}/transport-requests`),
-  requestTransport: async (id: string, input: TransportRequestInput) => {
+  productRules: (id: string) => get<ProductRules>(`/order_journeys/${encodeURIComponent(id)}/product-rules`),
+  requestTransport: async (id: string, input: TransportRequestInput | CustomsRequestInput) => {
     const res = await apiClient.post<{ id: string }>(`/order_journeys/${encodeURIComponent(id)}/transport-requests`, input);
     if (!res.success) throw new Error(res.error?.message || 'The request was not sent');
     return res.data;
