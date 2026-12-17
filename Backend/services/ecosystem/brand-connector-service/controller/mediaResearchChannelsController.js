@@ -2,6 +2,7 @@
 // A signed-in creator's own connected YouTube channels and their real analytics. Everything is limited to the caller's own rows.
 const db = require('../models');
 const google = require('../service/googleChannels');
+const { accountOf } = require('../service/accountEmail');
 const { AppError } = require('../utils/errors');
 const { sendSuccess } = require('../utils/response');
 const { handler, notFound, idOf } = require('../utils/handler');
@@ -68,7 +69,9 @@ exports.start = handler(async (req, res) => {
     const limit = await connectLimit(me(req));
     // Adding revenue to a channel that is already connected is an upgrade, not a new connection, so it is allowed at the limit.
     if (!revenue && (await db.MediaResearchConnection.count({ where: { user_id: me(req) } })) >= limit) throw new AppError('LIMIT', `You can connect up to ${limit} channels on your plan. Disconnect one to add another.`, 409);
-    const { url, nonce } = google.authorizeUrl(me(req), { mode: revenue ? 'revenue' : 'base' });
+    // Only a convenience: if the address cannot be read, Google simply asks which account to use.
+    const { email } = await accountOf(req, '').catch(() => ({ email: '' }));
+    const { url, nonce } = google.authorizeUrl(me(req), { mode: revenue ? 'revenue' : 'base', loginHint: email });
     res.append('Set-Cookie', google.nonceCookie(nonce)); // binds Google's answer to this browser
     return sendSuccess(req, res, { url });
 });
