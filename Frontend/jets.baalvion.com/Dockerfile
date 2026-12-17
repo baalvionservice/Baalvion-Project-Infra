@@ -1,6 +1,6 @@
 # Baalvion Jets (jets.baalvion.com). Standalone app (own lockfile, outside the root workspace).
 # Repo-root context (CI):   docker build -f Frontend/jets.baalvion.com/Dockerfile .
-# App-folder context (server): docker build --build-arg APP_DIR=. .
+# The repo-root context is the supported one; Dockerfile.dockerignore keeps it small.
 FROM node:26.13-alpine AS base
 RUN apk add --no-cache libc6-compat && npm install -g corepack && corepack enable
 WORKDIR /app
