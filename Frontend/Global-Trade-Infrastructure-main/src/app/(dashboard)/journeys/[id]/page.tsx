@@ -16,6 +16,7 @@ import { STATE_LABEL, STEP_ACTION, roleLabel, routeLabel, statusLabel } from '@/
 import { Button } from '@/components/ui/button';
 import { OrderDocuments } from '@/components/journey/order-documents';
 import { OrderMessages } from '@/components/journey/order-messages';
+import { OrderTransport } from '@/components/journey/order-transport';
 import { cn } from '@/lib/utils';
 import { EmptyState, InlineError, PageHeader, Panel, PanelSkeleton } from '@/components/dashboard/dashboard-kit';
 
@@ -121,6 +122,8 @@ export default function JourneyPage() {
           </Panel>
 
           <div id="order-documents" className="scroll-mt-20"><OrderDocuments journeyId={id} /></div>
+
+          <div id="order-transport" className="scroll-mt-20"><OrderTransport journeyId={id} origin={data.origin} /></div>
 
           <OrderMessages journeyId={id} />
 

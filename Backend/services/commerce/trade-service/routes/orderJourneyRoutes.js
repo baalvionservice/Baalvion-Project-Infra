@@ -8,6 +8,9 @@ const ctrl = require('../controller/orderJourneyController');
 router.get('/',                                       authMiddleware, ctrl.mine);
 router.get('/_status',                                authMiddleware, ctrl.status);
 router.get('/_rules',                                 authMiddleware, ctrl.rules);
+router.get('/_transport/inbox',                      authMiddleware, ctrl.transportInbox);
+router.post('/_transport/requests/:rid/quote',       authMiddleware, ctrl.transportQuote);
+router.post('/_transport/requests/:rid/decline',     authMiddleware, ctrl.transportDecline);
 router.get('/by_order/:orderId',                      authMiddleware, ctrl.byOrder);
 router.get('/:id',                                    authMiddleware, ctrl.one);
 router.get('/:id/steps',                              authMiddleware, ctrl.steps);
@@ -23,6 +26,10 @@ router.get('/:id/documents',                         authMiddleware, ctrl.listDo
 router.post('/:id/documents',                        authMiddleware, ctrl.addDoc);
 router.get('/:id/documents/:docId/download',         authMiddleware, ctrl.downloadDoc);
 router.post('/:id/documents/:docId/review',          authMiddleware, ctrl.reviewDoc);
+router.get('/:id/transport-requests',                authMiddleware, ctrl.listTransport);
+router.post('/:id/transport-requests',               authMiddleware, ctrl.createTransport);
+router.post('/:id/transport-requests/:rid/cancel',   authMiddleware, ctrl.cancelTransport);
+router.post('/:id/transport-requests/:rid/quotes/:qid/accept', authMiddleware, ctrl.acceptTransport);
 router.get('/:id/events',                             authMiddleware, ctrl.events);
 
 module.exports = router;

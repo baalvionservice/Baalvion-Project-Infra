@@ -30,7 +30,7 @@ export function statusLabel(status: string | null | undefined): string {
 /** Where a party goes to do the work of a step. Only offered when it is that party's turn. */
 export const STEP_ACTION: Record<string, { label: string; href: string }> = {
   documents: { label: 'Add documents', href: '#order-documents' },
-  transport_booking: { label: 'Book transport', href: '/logistics-shipment' },
+  transport_booking: { label: 'Book transport', href: '#order-transport' },
   customs: { label: 'Open customs', href: '/customs' },
   in_transit: { label: 'Track the shipment', href: '/shipments' },
   delivery_payment: { label: 'See payments', href: '/payments' },
@@ -83,4 +83,40 @@ export function fileSizeText(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+export const TRANSPORT_SERVICE_LABEL: Record<string, string> = {
+  truck_pickup: 'A truck to collect the goods',
+  container_booking: 'A container',
+  truck_and_container: 'A truck and a container',
+};
+
+export const CONTAINER_LABEL: Record<string, string> = {
+  '20GP': '20 ft standard',
+  '40GP': '40 ft standard',
+  '40HC': '40 ft high cube',
+  '20RF': '20 ft refrigerated',
+  '40RF': '40 ft refrigerated',
+};
+
+export const TRUCK_LABEL: Record<string, string> = {
+  open_body: 'Open body',
+  closed_body: 'Closed body',
+  flatbed: 'Flatbed',
+  refrigerated: 'Refrigerated',
+  tipper: 'Tipper',
+  trailer: 'Trailer',
+};
+
+export function transportSummary(r: { service: string; containerType: string | null; containerCount: number | null; truckType: string | null }): string {
+  const parts: string[] = [];
+  if (r.service !== 'container_booking') parts.push(`Truck${r.truckType ? `, ${(TRUCK_LABEL[r.truckType] || r.truckType).toLowerCase()}` : ''}`);
+  if (r.service !== 'truck_pickup' && r.containerType) parts.push(`${r.containerCount ?? 1} × ${CONTAINER_LABEL[r.containerType] || r.containerType}`);
+  return parts.join(' + ');
+}
+
+export function moneyText(price: string | null, currency: string | null): string {
+  if (!price) return 'No price';
+  const n = Number(price);
+  return `${currency ?? ''} ${Number.isFinite(n) ? n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : price}`.trim();
 }
