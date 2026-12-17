@@ -182,6 +182,10 @@
       "terser": "5.51.4",
       "glob@13": "13.0.7",
       "unzipper": "0.12.5"
+    },
+    "allowNonAppliedPatches": true,
+    "patchedDependencies": {
+      "next@15.5.29": "patches/next@15.5.29.patch"
     }
   }
 }

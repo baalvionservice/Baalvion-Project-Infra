@@ -14,6 +14,7 @@ import { AlertTriangle, ArrowLeft, CheckCircle2, Circle, Clock, Loader2, MinusCi
 import { journeyService, type JourneyStep, type StepState } from '@/services/journey-service';
 import { STATE_LABEL, STEP_ACTION, roleLabel, routeLabel, statusLabel } from '@/lib/journey-labels';
 import { Button } from '@/components/ui/button';
+import { OrderMessages } from '@/components/journey/order-messages';
 import { cn } from '@/lib/utils';
 import { EmptyState, InlineError, PageHeader, Panel, PanelSkeleton } from '@/components/dashboard/dashboard-kit';
 
@@ -117,6 +118,8 @@ export default function JourneyPage() {
               {data.steps.map((s) => <StepRow key={s.key} step={s} current={s.key === data.currentStep} />)}
             </ol>
           </Panel>
+
+          <OrderMessages journeyId={id} />
 
           <Panel title="Who is on this order">
             {detail.isLoading && <PanelSkeleton rows={2} />}

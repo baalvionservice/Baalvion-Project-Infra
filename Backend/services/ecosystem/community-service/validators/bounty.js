@@ -15,7 +15,7 @@ const updateTaskSchema = z.object({ ...taskFields, status: z.enum(['draft', 'ope
     .refine((d) => Object.keys(d).length > 0, { message: 'No fields to update' });
 
 const reportSchema = z.object({
-    taskId: z.string().uuid(),
+    taskId: z.string().guid(),
     title: z.string().trim().min(5).max(200),
     description: z.string().trim().min(30, 'Describe the issue and how to reproduce it (30+ characters)').max(10000),
     evidenceLinks: z.array(httpUrl(600)).max(10).optional().default([]),

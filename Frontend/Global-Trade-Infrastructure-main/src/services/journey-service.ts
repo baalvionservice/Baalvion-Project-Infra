@@ -53,6 +53,24 @@ export interface JourneyDetail extends JourneySummary {
   parties: { role: string; orgId: string | null; externalName: string | null; status: string }[];
 }
 
+export type MessageChannel = 'private' | 'shared';
+
+export interface OrderMessage {
+  id: string;
+  channel: MessageChannel;
+  senderRole: string;
+  mine: boolean;
+  body: string;
+  createdAt: string;
+}
+
+export interface MessageThread {
+  channel: MessageChannel;
+  channels: MessageChannel[];
+  messages: OrderMessage[];
+  unread: number;
+}
+
 async function get<T>(path: string): Promise<T> {
   const res = await apiClient.get<T>(path);
   // A failed call must throw so a screen can say "couldn't load" instead of showing an empty order.
@@ -64,4 +82,13 @@ export const journeyService = {
   list: () => get<JourneySummary[]>('/order_journeys'),
   detail: (id: string) => get<JourneyDetail>(`/order_journeys/${encodeURIComponent(id)}`),
   steps: (id: string) => get<JourneySteps>(`/order_journeys/${encodeURIComponent(id)}/steps`),
+  messages: (id: string, channel: MessageChannel) => get<MessageThread>(`/order_journeys/${encodeURIComponent(id)}/messages?channel=${channel}`),
+  send: async (id: string, channel: MessageChannel, body: string): Promise<OrderMessage> => {
+    const res = await apiClient.post<OrderMessage>(`/order_journeys/${encodeURIComponent(id)}/messages`, { channel, body });
+    if (!res.success || res.data == null) throw new Error(res.error?.message || 'Your message was not sent');
+    return res.data;
+  },
+  markRead: async (id: string, channel: MessageChannel): Promise<void> => {
+    await apiClient.post(`/order_journeys/${encodeURIComponent(id)}/messages/read`, { channel });
+  },
 };

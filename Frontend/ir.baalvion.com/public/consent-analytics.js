@@ -21,7 +21,8 @@
     'baalvionstack.com': 'G-84WB216H1C',
     'lawelitenetwork.com': 'G-YDEXLY25XW',
     'amarisemaisonavenue.com': 'G-LRPS70VSD4',
-    'imperialpedia.com': 'G-5WVH95P61Z'
+    'imperialpedia.com': 'G-5WVH95P61Z',
+    'controlthemarket.com': 'G-GKXQTH8BN0'
   };
 
   // Subdomains that are a business of their own get their own property.
@@ -38,7 +39,7 @@
   var domain = Object.keys(IDS).filter(function (d) {
     return host === d || host.slice(-d.length - 1) === '.' + d;
   })[0];
-  if (!domain || /^(admin|auth)\./.test(host) || window.baalvionConsent) return;
+  if (!domain || /^(admin|auth|creators|brands)\./.test(host) || window.baalvionConsent) return;
 
   var id = SITES[host.replace(/^www\./, '')] || IDS[domain];
   var tag = document.currentScript;

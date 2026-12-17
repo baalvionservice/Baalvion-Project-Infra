@@ -9,6 +9,7 @@ WORKDIR /app
 # workspace deps, so the full lockfile + its own manifest is enough for a frozen install.
 FROM base AS build
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
 COPY Frontend/auth.baalvion.com/package.json Frontend/auth.baalvion.com/package.json
 # auth-baalvion DOES have a @baalvion/* workspace dep now — @baalvion/design, which it imports
 # as `@baalvion/design/base.css`. Its manifest must be present for the filtered install to

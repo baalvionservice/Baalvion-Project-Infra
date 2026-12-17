@@ -1,5 +1,6 @@
 'use strict';
 const { z } = require('zod');
+const { withoutDefault } = require('./withoutDefaults');
 
 const contentTypeEnum = z.enum(['page', 'post', 'article', 'product', 'event', 'job_listing', 'portfolio_item', 'news', 'doc']);
 const visibilityEnum = z.enum(['public', 'private', 'password']);
@@ -9,7 +10,7 @@ const contentBlockSchema = z.object({
     id: z.string(),
     type: z.enum(['paragraph', 'heading', 'image', 'video', 'gallery', 'code', 'quote', 'divider', 'html', 'callout', 'table', 'embed', 'button', 'columns']),
     order: z.number().int().min(0),
-    content: z.record(z.unknown()),
+    content: z.record(z.string(), z.unknown()),
 });
 
 const seoMetadataSchema = z.object({
@@ -22,11 +23,11 @@ const seoMetadataSchema = z.object({
     canonicalUrl: z.string().url().optional(),
     noIndex: z.boolean().optional(),
     noFollow: z.boolean().optional(),
-}).default({});
+}).prefault({});
 
 const createContentSchema = z.object({
-    categoryId: z.string().uuid().optional().nullable(),
-    categoryIds: z.array(z.string().uuid()).optional(),
+    categoryId: z.string().guid().optional().nullable(),
+    categoryIds: z.array(z.string().guid()).optional(),
     title: z.string().min(1).max(500),
     slug: z.string().min(1).max(500).regex(/^[a-z0-9-]+$/).optional(),
     excerpt: z.string().max(2000).optional().nullable(),
@@ -44,16 +45,16 @@ const createContentSchema = z.object({
     externalSourceUrl: z.string().url().optional().nullable(),
     contentType: contentTypeEnum.default('post'),
     contentBlocks: z.array(contentBlockSchema).default([]),
-    tagIds: z.array(z.string().uuid()).default([]),
+    tagIds: z.array(z.string().guid()).default([]),
     seoMetadata: seoMetadataSchema,
     visibility: visibilityEnum.default('public'),
     scheduledAt: z.string().datetime().optional().nullable(),
-    customFields: z.record(z.unknown()).default({}),
+    customFields: z.record(z.string(), z.unknown()).default({}),
 });
 
 const updateContentSchema = z.object({
-    categoryId: z.string().uuid().optional().nullable(),
-    categoryIds: z.array(z.string().uuid()).optional(),
+    categoryId: z.string().guid().optional().nullable(),
+    categoryIds: z.array(z.string().guid()).optional(),
     title: z.string().min(1).max(500).optional(),
     slug: z.string().min(1).max(500).regex(/^[a-z0-9-]+$/).optional(),
     excerpt: z.string().max(2000).optional().nullable(),
@@ -70,8 +71,8 @@ const updateContentSchema = z.object({
     externalSourceName: z.string().max(200).optional().nullable(),
     externalSourceUrl: z.string().url().optional().nullable(),
     contentBlocks: z.array(contentBlockSchema).optional(),
-    tagIds: z.array(z.string().uuid()).optional(),
-    seoMetadata: seoMetadataSchema.optional(),
+    tagIds: z.array(z.string().guid()).optional(),
+    seoMetadata: withoutDefault(seoMetadataSchema).optional(),
     visibility: visibilityEnum.optional(),
     scheduledAt: z.string().datetime().optional().nullable(),
     // Normally set once, automatically, by the "publish" workflow transition
@@ -82,14 +83,14 @@ const updateContentSchema = z.object({
     // other field on this schema. Only meaningful on already-published
     // content; it doesn't publish a draft on its own.
     publishedAt: z.string().datetime().optional().nullable(),
-    customFields: z.record(z.unknown()).optional(),
+    customFields: z.record(z.string(), z.unknown()).optional(),
 });
 
 const autosaveContentSchema = z.object({
     title: z.string().min(1).max(500).optional(),
     contentBlocks: z.array(contentBlockSchema).optional(),
     excerpt: z.string().max(2000).optional().nullable(),
-    seoMetadata: seoMetadataSchema.optional(),
+    seoMetadata: withoutDefault(seoMetadataSchema).optional(),
 });
 
 // Raised from 100 -> 1000: bulkUpdate() (contentService.js) applies archive/delete
@@ -98,9 +99,9 @@ const autosaveContentSchema = z.object({
 // above this size client-side (see content/page.tsx), so 1000 is a per-request cap,
 // not a hard ceiling on how many items one bulk action can cover.
 const bulkUpdateSchema = z.object({
-    ids: z.array(z.string().uuid()).min(1).max(1000),
+    ids: z.array(z.string().guid()).min(1).max(1000),
     action: z.enum(['publish', 'archive', 'delete', 'assign_category']),
-    categoryId: z.string().uuid().optional(),
+    categoryId: z.string().guid().optional(),
 });
 
 const requestDeletionSchema = z.object({
