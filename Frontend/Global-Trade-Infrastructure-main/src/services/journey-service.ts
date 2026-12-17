@@ -94,6 +94,69 @@ export interface OrderDocuments {
   documents: OrderDocument[];
 }
 
+export type TransportService = 'truck_pickup' | 'container_booking' | 'truck_and_container';
+
+export interface TransportQuote {
+  id: string;
+  requestId: string;
+  partnerOrgId: string;
+  partnerName?: string | null;
+  status: 'submitted' | 'accepted' | 'declined' | 'withdrawn';
+  price: string | null;
+  currency: string | null;
+  validUntil: string | null;
+  note: string | null;
+}
+
+export interface TransportRequest {
+  id: string;
+  service: TransportService;
+  status: 'open' | 'awarded' | 'cancelled';
+  createdAt: string;
+  pickupAddress?: string;
+  pickupCity: string;
+  pickupCountry: string;
+  deliverTo: string | null;
+  cargo: string;
+  weightKg: string | null;
+  containerType: string | null;
+  containerCount: number | null;
+  truckType: string | null;
+  readyDate: string;
+  notes?: string | null;
+}
+
+export interface OrderTransportRequest extends TransportRequest {
+  targetName: string | null;
+  sentTo: string;
+  awardedQuoteId: string | null;
+  quotes: TransportQuote[];
+  declinedCount: number;
+}
+
+export interface PartnerRequest extends TransportRequest {
+  sentToMe: boolean;
+  awardedToMe: boolean;
+  journeyId?: string;
+  quote: TransportQuote | null;
+}
+
+export interface TransportRequestInput {
+  service: TransportService;
+  containerType?: string;
+  containerCount?: number;
+  truckType?: string;
+  pickupAddress: string;
+  pickupCity: string;
+  pickupCountry: string;
+  deliverTo?: string;
+  cargo: string;
+  weightKg: number;
+  readyDate: string;
+  notes?: string;
+  partnerOrgId?: string;
+}
+
 async function get<T>(path: string): Promise<T> {
   const res = await apiClient.get<T>(path);
   // A failed call must throw so a screen can say "couldn't load" instead of showing an empty order.
@@ -125,6 +188,29 @@ export const journeyService = {
     if (!res.success) throw new Error(res.error?.message || 'The review was not saved');
   },
   downloadDocument: (id: string, documentId: string) => apiClient.download(`/order_journeys/${encodeURIComponent(id)}/documents/${encodeURIComponent(documentId)}/download`),
+  transport: (id: string) => get<{ canRequest: boolean; requests: OrderTransportRequest[] }>(`/order_journeys/${encodeURIComponent(id)}/transport-requests`),
+  requestTransport: async (id: string, input: TransportRequestInput) => {
+    const res = await apiClient.post<{ id: string }>(`/order_journeys/${encodeURIComponent(id)}/transport-requests`, input);
+    if (!res.success) throw new Error(res.error?.message || 'The request was not sent');
+    return res.data;
+  },
+  cancelTransport: async (id: string, requestId: string) => {
+    const res = await apiClient.post(`/order_journeys/${encodeURIComponent(id)}/transport-requests/${encodeURIComponent(requestId)}/cancel`, {});
+    if (!res.success) throw new Error(res.error?.message || 'The request was not cancelled');
+  },
+  acceptQuote: async (id: string, requestId: string, quoteId: string) => {
+    const res = await apiClient.post(`/order_journeys/${encodeURIComponent(id)}/transport-requests/${encodeURIComponent(requestId)}/quotes/${encodeURIComponent(quoteId)}/accept`, {});
+    if (!res.success) throw new Error(res.error?.message || 'The quote was not accepted');
+  },
+  partnerInbox: () => get<{ requests: PartnerRequest[] }>('/order_journeys/_transport/inbox'),
+  submitQuote: async (requestId: string, input: { price: string; currency: string; validUntil?: string; note?: string }) => {
+    const res = await apiClient.post(`/order_journeys/_transport/requests/${encodeURIComponent(requestId)}/quote`, input);
+    if (!res.success) throw new Error(res.error?.message || 'The quote was not sent');
+  },
+  declineRequest: async (requestId: string) => {
+    const res = await apiClient.post(`/order_journeys/_transport/requests/${encodeURIComponent(requestId)}/decline`, {});
+    if (!res.success) throw new Error(res.error?.message || 'Could not decline');
+  },
   markRead: async (id: string, channel: MessageChannel): Promise<void> => {
     await apiClient.post(`/order_journeys/${encodeURIComponent(id)}/messages/read`, { channel });
   },

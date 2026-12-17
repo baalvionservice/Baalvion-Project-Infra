@@ -218,7 +218,7 @@ export const PERSONAS: PersonaDef[] = [
     home: '/logistics-shipment/control-tower',
     icon: Truck,
     accent: 'text-blue-400',
-    nav: ['/logistics-shipment', ...NAV_LOGISTICS, '/sourcing', '/orders'],
+    nav: ['/logistics-shipment', ...NAV_LOGISTICS, '/transport-requests', '/sourcing', '/orders'],
   },
 
   // ============ TRADE PARTICIPANTS ============

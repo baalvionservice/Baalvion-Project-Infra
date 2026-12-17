@@ -9,6 +9,7 @@ const journeys = require('../service/journey/journeys');
 const parties = require('../service/journey/parties');
 const messages = require('../service/journey/messages');
 const documents = require('../service/journey/documents');
+const transport = require('../service/journey/transport');
 const db = require('../service/journey/db');
 const internalAuth = require('../service/journey/internalAuth');
 const { ROLES, PERMISSIONS, DEFAULT_PERMISSIONS, DEFAULT_DOCUMENT_SCOPES, DOCUMENT_SCOPES } = require('../service/journey/permissions');
@@ -45,6 +46,14 @@ const downloadDoc = wrap(async (req, res) => {
     return res.status(200).end(out.bytes);
 });
 const reviewDoc = wrap(async (req, res) => sendSuccess(req, res, await documents.reviewDocument({ ...who(req), journeyId: req.params.id, documentId: req.params.docId, decision: (req.body || {}).decision, reason: (req.body || {}).reason })));
+
+const listTransport = wrap(async (req, res) => sendSuccess(req, res, await transport.listForOrder({ ...who(req), journeyId: req.params.id })));
+const createTransport = wrap(async (req, res) => sendSuccess(req, res, await transport.createRequest({ ...who(req), journeyId: req.params.id, input: req.body || {} }), 201));
+const cancelTransport = wrap(async (req, res) => sendSuccess(req, res, await transport.cancelRequest({ ...who(req), journeyId: req.params.id, requestId: req.params.rid })));
+const acceptTransport = wrap(async (req, res) => sendSuccess(req, res, await transport.acceptQuote({ ...who(req), journeyId: req.params.id, requestId: req.params.rid, quoteId: req.params.qid })));
+const transportInbox = wrap(async (req, res) => sendSuccess(req, res, await transport.partnerInbox(who(req))));
+const transportQuote = wrap(async (req, res) => { const b = req.body || {}; return sendSuccess(req, res, await transport.submitQuote({ ...who(req), requestId: req.params.rid, price: b.price, currency: b.currency, validUntil: b.validUntil, note: b.note }), 201); });
+const transportDecline = wrap(async (req, res) => sendSuccess(req, res, await transport.declineRequest({ ...who(req), requestId: req.params.rid })));
 
 const invite = wrap(async (req, res) => {
     const b = req.body || {};
@@ -86,4 +95,4 @@ const openFromOrder = wrap(async (req, res) => {
     return sendSuccess(req, res, out, 201);
 });
 
-module.exports = { listDocs, addDoc, downloadDoc, reviewDoc, listMessages, sendMessage, readMessages, steps, mine, byOrder, one, listParties, events, invite, respond, grants, remove, rules, status, openFromOrder };
+module.exports = { listTransport, createTransport, cancelTransport, acceptTransport, transportInbox, transportQuote, transportDecline, listDocs, addDoc, downloadDoc, reviewDoc, listMessages, sendMessage, readMessages, steps, mine, byOrder, one, listParties, events, invite, respond, grants, remove, rules, status, openFromOrder };

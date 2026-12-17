@@ -30,6 +30,7 @@ export const AUTH_REQUIRED_PREFIXES: readonly string[] = [
   '/deals',
   '/orders',
   '/journeys',
+  '/transport-requests',
   '/logistics-shipment',
   '/payments',
   '/finance-settlement',

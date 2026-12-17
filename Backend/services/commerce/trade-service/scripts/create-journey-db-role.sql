@@ -20,3 +20,6 @@ GRANT EXECUTE ON FUNCTION tradeops.journey_records(uuid, text) TO baalvion_journ
 GRANT SELECT, INSERT ON tradeops.order_messages TO baalvion_journey;
 GRANT SELECT, INSERT, UPDATE ON tradeops.order_message_reads TO baalvion_journey;
 GRANT EXECUTE ON FUNCTION tradeops.can_use_channel(uuid, text, text) TO baalvion_journey;
+GRANT SELECT, INSERT, UPDATE ON tradeops.transport_requests TO baalvion_journey;
+GRANT SELECT, INSERT, UPDATE ON tradeops.transport_quotes TO baalvion_journey;
+GRANT EXECUTE ON FUNCTION tradeops.transport_request_owner(uuid), tradeops.transport_partner_involved(uuid, text), tradeops.transport_open_requests() TO baalvion_journey;
