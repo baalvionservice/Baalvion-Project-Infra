@@ -43,7 +43,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
       <Navbar />
       <main className="max-w-[1100px] mx-auto px-5 sm:px-8 pt-28 pb-20">
         <JsonLdScript data={jsonLd} />
-        <Breadcrumbs items={[{ label: "Jobs", href: "/jobs" }, { label: c.name }]} />
+        <Breadcrumbs className="[&_[aria-current=page]]:text-gray-700" items={[{ label: "Jobs", href: "/jobs" }, { label: c.name }]} />
         <header className="mt-8 max-w-3xl">
           <h1 className="text-3xl md:text-5xl font-bold tracking-tight leading-tight">{c.name} roles in Mumbai</h1>
           <p className="mt-4 text-lg text-gray-600 leading-relaxed">{c.intro}</p>

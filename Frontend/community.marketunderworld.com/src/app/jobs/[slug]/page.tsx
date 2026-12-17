@@ -4,10 +4,10 @@ import { notFound } from "next/navigation";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { Breadcrumbs } from "@/components/ui/breadcrumb";
-import { ApplyCta, BulletList, JsonLdScript, RoleLinkList } from "@/components/jobs/jobs-ui";
+import { ApplyCta, JsonLdScript, RoleLinkList } from "@/components/jobs/jobs-ui";
 import { TALENT_ROLES } from "@/data/talent-roles";
 import { SITE } from "@/lib/clubs-seo";
-import { HOW_TO_APPLY, SAFETY_RULES, breadcrumbLd, categoryBySlug, categoryUrl, faqLd, relatedRoles, roleBySlug, roleFaqs, roleUrl, webPageLd } from "@/lib/talent-guides";
+import { breadcrumbLd, categoryBySlug, categoryUrl, faqLd, relatedRoles, roleBySlug, roleFaqs, roleUrl, webPageLd } from "@/lib/talent-guides";
 
 // Only the roles in the data file exist. Anything else is a real 404.
 export const dynamicParams = false;
@@ -36,7 +36,7 @@ export default async function RolePage({ params }: { params: Promise<{ slug: str
   const role = roleBySlug(slug);
   if (!role) notFound();
   const category = categoryBySlug(role.category)!;
-  const faqs = roleFaqs(role, category);
+  const faqs = roleFaqs(role);
   const related = relatedRoles(role);
   const jsonLd = [
     webPageLd(role.metaTitle, role.metaDescription, roleUrl(role)),
@@ -49,7 +49,7 @@ export default async function RolePage({ params }: { params: Promise<{ slug: str
       <Navbar />
       <main className="max-w-[1000px] mx-auto px-5 sm:px-8 pt-28 pb-20">
         <JsonLdScript data={jsonLd} />
-        <Breadcrumbs items={[{ label: "Jobs", href: "/jobs" }, { label: category.name, href: categoryUrl(category) }, { label: role.title }]} />
+        <Breadcrumbs className="[&_[aria-current=page]]:text-gray-700" items={[{ label: "Jobs", href: "/jobs" }, { label: category.name, href: categoryUrl(category) }, { label: role.title }]} />
 
         <header className="mt-8 max-w-3xl">
           <p className="text-xs font-bold uppercase tracking-widest text-red-700">{category.name}</p>
@@ -74,42 +74,25 @@ export default async function RolePage({ params }: { params: Promise<{ slug: str
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold">About {category.name} work in Mumbai</h2>
-            <p className="mt-3 text-gray-700 leading-relaxed max-w-3xl">{category.intro}</p>
-            <div className="mt-6 grid md:grid-cols-2 gap-8">
-              <div>
-                <h3 className="font-bold mb-3">What the work involves</h3>
-                <BulletList items={category.involves} />
-              </div>
-              <div>
-                <h3 className="font-bold mb-3">Who can apply</h3>
-                <BulletList items={category.whoCanApply} />
-              </div>
-            </div>
+            <h2 className="text-2xl font-bold">What the work involves</h2>
+            <p className="mt-3 text-gray-700 leading-relaxed max-w-3xl">{role.involves}</p>
+            <p className="mt-3 text-sm text-gray-600">More about <Link href={categoryUrl(category)} className="underline underline-offset-2 font-semibold">{category.name} work in Mumbai</Link>.</p>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-bold">How to prepare</h2>
+            <p className="mt-3 text-gray-700 leading-relaxed max-w-3xl">{role.prepare}</p>
           </section>
 
           <section>
             <h2 className="text-2xl font-bold">Eligibility and safety</h2>
             <p className="mt-3 text-gray-700 leading-relaxed max-w-3xl">{role.safetyNote}</p>
-            <div className="mt-5"><BulletList items={SAFETY_RULES} /></div>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-bold">What to prepare</h2>
-            <div className="mt-4"><BulletList items={category.prepare} /></div>
+            <p className="mt-3 text-gray-700 leading-relaxed max-w-3xl">Never pay a fee to be considered, and get the dates, payment, usage rights and consent in writing before you commit. Read the full <Link href="/casting-terms" className="underline underline-offset-2 font-semibold">Casting and Talent Terms</Link>.</p>
           </section>
 
           <section>
             <h2 className="text-2xl font-bold">How to apply</h2>
-            <ol className="mt-5 grid md:grid-cols-3 gap-4">
-              {HOW_TO_APPLY.map((s, i) => (
-                <li key={s.title} className="rounded-xl border border-gray-200 bg-white p-5">
-                  <span className="text-xs font-bold text-red-700">Step {i + 1}</span>
-                  <h3 className="mt-1 font-bold">{s.title}</h3>
-                  <p className="mt-2 text-sm text-gray-600 leading-relaxed">{s.text}</p>
-                </li>
-              ))}
-            </ol>
+            <p className="mt-3 text-gray-700 leading-relaxed max-w-3xl">Create a free account, open a live casting call on the <Link href="/locals" className="underline underline-offset-2 font-semibold">Locals page</Link> and send the form. The team reviews each application and contacts you using the details you gave.</p>
           </section>
 
           <ApplyCta />

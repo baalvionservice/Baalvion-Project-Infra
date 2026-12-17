@@ -16,7 +16,7 @@ export default function TermsPage() {
         <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#39FF14]">Legal</p>
         <h1 className="mt-3 text-4xl font-bold uppercase tracking-tight font-display">Terms of Service</h1>
         <p className="mt-3 text-sm text-[#9CA3AF]">The rules for using the Market Underworld Community: accounts, the marketplace, content, and payments.</p>
-        <p className="mt-1 text-xs font-bold uppercase tracking-[0.3em] text-[#6B7280]">Last updated: October 4, 2026</p>
+        <p className="mt-1 text-xs font-bold uppercase tracking-[0.3em] text-[#6B7280]">Last updated: December 17, 2026</p>
         <div className="mt-12 space-y-10">
           <section className="space-y-3">
             <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-white border-b border-[#1F232B] pb-2">1. Who we are and who you are contracting with</h2>
@@ -34,6 +34,7 @@ export default function TermsPage() {
             <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-white border-b border-[#1F232B] pb-2">3. The marketplace</h2>
             <p className="text-sm text-[#9CA3AF] leading-relaxed">The marketplace lets independent sellers list goods and services. Unless an order says otherwise, the sale contract is between the buyer and the seller. We provide the platform, take payment and, where applicable, handle returns and refunds under our Refund &amp; Cancellation Policy.</p>
             <p className="text-sm text-[#9CA3AF] leading-relaxed">Sellers are responsible for the accuracy of their listings, for lawful sale of what they list, for dispatching on time, and for any licences, taxes and invoices the law requires.</p>
+            <p className="text-sm text-[#9CA3AF] leading-relaxed">Casting calls and talent bookings are covered by our <a href="/casting-terms" className="text-white underline underline-offset-2">Casting and Talent Terms</a>.</p>
           </section>
           <section className="space-y-3">
             <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-white border-b border-[#1F232B] pb-2">4. Prohibited goods, services and conduct</h2>

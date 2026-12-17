@@ -173,16 +173,16 @@ export function relatedRoles(role: TalentRole, limit = 6): TalentRole[] {
   return same.slice(0, limit);
 }
 
-export function roleFaqs(role: TalentRole, category: TalentCategory): Faq[] {
+export function roleFaqs(role: TalentRole): Faq[] {
   const who = role.adultOnly
     ? "This role is for adults aged 18 or over only. The brief must be lawful, and you should give informed consent in writing before you accept."
     : "Each brief states the age range and other requirements. Confirm your eligibility in the brief, then agree consent, written terms, usage rights and payment before you work.";
   return [
     { q: `Is there a ${role.title} opening in Mumbai right now?`, a: "Openings change often. The Locals page lists every casting call that is open today. If nothing matches yet, check back, because new briefs are posted as clients send them." },
     { q: `Who can apply for ${role.title} roles?`, a: who },
+    { q: role.faq.q, a: role.faq.a },
     { q: "Does it cost anything to apply?", a: "No. Applying to a casting post on Hell Road is free with a free account. Never pay anyone for a guaranteed role." },
     { q: "How is the work booked and paid?", a: `${role.engagement}. The client sets the fee, and it should be agreed in writing, with the payment date, before work starts.` },
-    ...category.faqs,
   ];
 }
 

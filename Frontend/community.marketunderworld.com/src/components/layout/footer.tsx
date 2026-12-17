@@ -51,6 +51,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
     links: [
       ['About', '/about'],
       ['Terms of use', '/terms'],
+      ['Casting and talent terms', '/casting-terms'],
       ['Privacy policy', '/privacy'],
       ['Refund policy', '/refund-policy'],
       ['Shipping policy', '/shipping-policy'],
