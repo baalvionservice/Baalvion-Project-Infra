@@ -8,7 +8,7 @@ const config = require('../config/appConfig');
 const mailer = require('./mailer');
 
 const SITE = process.env.NEWSLETTER_SITE_URL || 'https://lawelitenetwork.com';
-const API_PUBLIC = process.env.NEWSLETTER_API_PUBLIC_URL || 'https://api.baalvion.com/api/v1/law/v1';
+const API_PUBLIC = process.env.NEWSLETTER_API_PUBLIC_URL || 'https://api.baalvion.com/api/v1/knowledge/law/v1';
 const CMS = (process.env.NEWSLETTER_CMS_URL || 'http://127.0.0.1:3018/api/v1/public').replace(/\/$/, '');
 const CMS_SLUG = process.env.CMS_WEBSITE_SLUG || 'law-elite-network';
 const LOCK_KEY = 728195;
