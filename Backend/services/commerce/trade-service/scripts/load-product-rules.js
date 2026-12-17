@@ -40,4 +40,5 @@ async function main() {
     await sequelize.close();
 }
 
-main().catch((e) => { console.error(e.message || e); process.exit(1); });
+// The model layer keeps connections and timers open, so exit once the work is done.
+main().then(() => process.exit(0)).catch((e) => { console.error(e.message || e); process.exit(1); });
