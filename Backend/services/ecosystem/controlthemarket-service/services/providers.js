@@ -212,10 +212,35 @@ async function igPublish(session, video) {
 
 const facebookInstagramUrl = metaAuthUrl('instagram_basic,instagram_content_publish,instagram_manage_insights,pages_show_list,pages_read_engagement,business_management');
 
+// "Unified login": a login configuration made in the Meta dashboard decides what is asked. The token may belong to the
+// person or to a business system user, so the account is read from whichever list the token can see.
+async function unifiedConnect(code, redirect) {
+  const app = { client_id: config.meta.appId, client_secret: config.meta.appSecret };
+  const exchange = (extra) => meta(`${graph('/oauth/access_token')}?${form({ ...app, ...extra, code })}`);
+  const got = (await exchange({ redirect_uri: redirect }).catch(() => exchange({}))).json;
+  let token = got.access_token;
+  if (!token) fail(502, 'META', 'Instagram did not give a sign-in');
+  // A person's token can be swapped for a longer one; a system-user token cannot, and keeps working as it is.
+  const longer = await meta(`${graph('/oauth/access_token')}?${form({ ...app, grant_type: 'fb_exchange_token', fb_exchange_token: token })}`).catch(() => null);
+  if (longer?.json?.access_token) token = longer.json.access_token;
+  let account = (await graphGet('/me/assigned_instagram_accounts', token, { fields: 'id,username' }).catch(() => ({}))).data?.[0];
+  if (!account) {
+    const pages = (await graphGet('/me/accounts', token, { fields: 'instagram_business_account{id,username}', limit: '50' }).catch(() => ({}))).data ?? [];
+    account = pages.find((p) => p.instagram_business_account)?.instagram_business_account;
+  }
+  if (!account) fail(400, 'NO_INSTAGRAM', 'Instagram posting needs a Business or Creator account. Choose it when Instagram asks.');
+  return { externalId: String(account.id), title: `@${account.username}`, url: `https://www.instagram.com/${account.username}`, tokens: { ig_id: String(account.id), page_token: token } };
+}
+
 const instagram = {
   label: 'Instagram',
   enabled: () => direct() || metaEnabled(),
   authUrl(state, redirect) {
+    if (!direct() && config.meta.instagramConfigId) {
+      const url = new URL(`${config.meta.dialogUrl}/${config.meta.version}/dialog/oauth`);
+      url.search = form({ client_id: config.meta.appId, config_id: config.meta.instagramConfigId, redirect_uri: redirect, response_type: 'code', override_default_response_type: 'true', state }).toString();
+      return url.toString();
+    }
     if (!direct()) return facebookInstagramUrl(state, redirect);
     return `${config.instagram.dialogUrl}/oauth/authorize?${form({
       client_id: config.instagram.appId, redirect_uri: redirect, response_type: 'code', state, enable_fb_login: 'false',
@@ -224,6 +249,7 @@ const instagram = {
   },
   async connect(code, redirect) {
     if (direct()) return igConnect(code, redirect);
+    if (config.meta.instagramConfigId) return unifiedConnect(code, redirect);
     const page = (await metaPages(code, redirect)).find((p) => p.instagram_business_account);
     if (!page) fail(400, 'NO_INSTAGRAM', 'Instagram posting needs a Business or Creator account linked to a Facebook Page.');
     const ig = page.instagram_business_account;
