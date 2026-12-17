@@ -37,7 +37,10 @@ r.put('/leaderboard', limit(60, 30), async (req, res) => {
 
 r.put('/me', limit(60, 30), async (req, res) => {
   const input = body({
-    display_name: text(100), handle: z.string().trim().regex(/^[A-Za-z0-9_.]{3,30}$/, '3 to 30 letters, numbers, dot or underscore'),
+    display_name: text(100),
+    // Written like an Instagram name. "@Allen Krewzz" or a pasted profile link becomes "allenkrewzz".
+    handle: z.string().trim().transform((s) => s.replace(/^(https?:\/\/)?(www\.)?(instagram|youtube|facebook|tiktok)\.com\//i, '').split(/[?#]/)[0]
+      .replace(/^@+|\/+$/g, '').replace(/\s+/g, '').toLowerCase()).pipe(z.string().regex(/^[a-z0-9_.]{3,30}$/, '3 to 30 letters, numbers, dot or underscore')),
     email: z.string().trim().email().max(200), phone: text(20, 0).optional(), country: z.string().trim().length(2),
     language: text(40), categories: z.array(text(40)).max(8).default([]),
     adult: z.boolean(), accept_terms: z.boolean(),

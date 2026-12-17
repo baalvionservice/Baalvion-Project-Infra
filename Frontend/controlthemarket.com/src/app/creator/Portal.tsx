@@ -65,11 +65,11 @@ function Profile() {
   const q = useData('/creator/me');
   return (
     <Load q={q}>{({ profile: p }) => (
-      <div className="profile"><Card title={p ? 'Your profile' : 'Create your profile'} help={p ? undefined : 'You need it before you can join campaigns.'}
+      <div className="profile"><Card title={p ? 'Your profile' : 'Create your profile'} help={p ? undefined : 'You need it before you can join campaigns. Next, you connect your accounts.'}
         action={p && <Badge status={p.status} label={p.status === 'active' ? 'Account active' : 'Account suspended'} />}>
-        <Form submit="Save profile" done="Profile saved." onSubmit={async (v) => { await api('/creator/me', p ? v : { ...v, ref: creatorReferral() }, 'PUT'); q.reload(); changed(); }} fields={[
+        <Form submit="Save profile" done="Profile saved." onSubmit={async (v) => { await api('/creator/me', p ? v : { ...v, ref: creatorReferral() }, 'PUT'); q.reload(); changed(); if (!p) go('accounts'); }} fields={[
           { name: 'display_name', label: 'Creator name', required: true, value: p?.display_name },
-          { name: 'handle', label: 'Handle (shown to brands)', required: true, value: p?.handle },
+          { name: 'handle', label: 'Username (shown to brands)', required: true, value: p?.handle, hint: 'Like on Instagram, for example allen.krewzz. You can type @ too.' },
           { name: 'email', label: 'Contact email', type: 'email', required: true, value: p?.email },
           { name: 'phone', label: 'Phone (optional)', type: 'tel', value: p?.phone },
           { name: 'country', label: 'Country', type: 'select', options: countryOptions(p?.country), required: true, value: p?.country ?? 'IN' },
@@ -98,7 +98,7 @@ function Connections({ reload }: { reload: () => void }) {
           ['Account', (r) => r.account ?? <Badge status="none" label={r.available ? 'Not connected' : 'Not open yet'} />],
           ['', (r) => (r.account
             ? <Act label="Disconnect" kind="danger" confirm={`Disconnect your ${PLATFORM_NAMES[r.platform]} account?`} run={() => api(`/creator/social/${r.platform}`, undefined, 'DELETE')} then={done} />
-            : r.available && <Act label="Connect" kind="primary" run={async () => { window.location.href = (await api(`/creator/social/${r.platform}/connect`, {})).url; }} />)],
+            : r.available && <Act label="Connect" kind="primary" run={() => connect(r.platform)} />)],
         ]} />
       )}</Load>
       {q.data?.facebook?.pages?.length > 1 && (
@@ -108,6 +108,22 @@ function Connections({ reload }: { reload: () => void }) {
           </select>
         </label>
       )}
+    </Card>
+  );
+}
+
+const connect = async (platform: string) => { window.location.href = (await api(`/creator/social/${platform}/connect`, {})).url; };
+
+/** One button for each platform that is open and not connected yet. */
+function QuickConnect() {
+  const q = useData('/creator/social');
+  const open = Object.entries(q.data ?? {}).filter(([, x]: [string, any]) => x.available && !x.account).map(([platform]) => platform);
+  if (!open.length) return null;
+  return (
+    <Card title="Connect your accounts" help="One click. You sign in on the platform itself, and we never see your password.">
+      <p className="buttons">{open.map((platform) => (
+        <Act key={platform} label={`Connect ${PLATFORM_NAMES[platform]}`} kind="primary" run={() => connect(platform)} />
+      ))}</p>
     </Card>
   );
 }
@@ -128,7 +144,7 @@ function Accounts() {
       <Card title="Add an account" help="Where connecting is not open yet, add the profile link and we confirm it with a code in your bio.">
         <Form submit="Add account" onSubmit={async (v) => { await api('/creator/accounts', v); q.reload(); changed(); }} fields={[
           { name: 'platform', label: 'Platform', type: 'select', options: platforms },
-          { name: 'url', label: 'Public profile link', required: true, hint: 'For example instagram.com/yourname' },
+          { name: 'url', label: 'Username or profile link', required: true, hint: 'For example @yourname' },
         ]} />
       </Card>
     </>
@@ -371,7 +387,7 @@ export default function CreatorPortal() {
   // Someone new starts with the profile form.
   const home = (
     <Load q={me}>{({ profile: p }) => (p
-      ? <Load q={campaigns}>{(rows) => <Home profile={p} campaigns={rows} queue={waiting} />}</Load>
+      ? <Load q={campaigns}>{(rows) => <><QuickConnect /><Home profile={p} campaigns={rows} queue={waiting} /></>}</Load>
       : <Welcome form={<Profile />} />)}</Load>
   );
   const screens: Record<string, [string, string, React.ReactNode]> = {
