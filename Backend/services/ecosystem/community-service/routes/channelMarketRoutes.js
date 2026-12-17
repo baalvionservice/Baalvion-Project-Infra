@@ -20,7 +20,7 @@ const parse = (schema, body) => {
     const r = schema.safeParse(body || {});
     if (!r.success) {
         const issue = r.error.issues[0];
-        throw new AppError('VALIDATION_ERROR', `${issue.path.join('.') || 'body'}: ${issue.message}`, 422);
+        throw new AppError('VALIDATION_ERROR', `${issue.path.length ? `${issue.path.join('.')}: ` : ''}${issue.message}`, 422);
     }
     return r.data;
 };

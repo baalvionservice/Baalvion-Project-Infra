@@ -1,5 +1,6 @@
 'use client';
 
+import { ProLock } from './ProLock';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { authed } from '@/lib/auth';
@@ -9,7 +10,7 @@ import { useAuth } from './Auth';
 import { VerifyNotice } from './VerifyNotice';
 
 interface Clip { id: number; start: number; end: number; title: string; why: string; file?: { url: string; name: string; mb: string } }
-interface Usage { enabled: boolean; monthly_credits: number; remaining: number }
+interface Usage { enabled: boolean; locked?: boolean; monthly_credits: number; remaining: number }
 interface Moments { moments: { start: number; end: number; title: string; why: string }[]; credits_charged: number; based_on: string }
 
 /** Draws one moment of the video, with its caption, in the chosen shape. */
@@ -211,9 +212,9 @@ export function Clips() {
           <h2 id="clip-h" style={{ fontSize: 22, marginTop: 0 }}>3. Choose and cut</h2>
           <p style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
             <button className="btn" disabled={busy || !duration || clips.length >= 20} onClick={addHere}>Add a clip from here</button>
-            {usage?.enabled && <button className="btn btn-primary" disabled={!verified || busy || finding || !cues.length || !duration} onClick={find}>{finding ? 'Reading…' : 'Find moments with AI'}</button>}
+            {usage?.enabled && !usage.locked && <button className="btn btn-primary" disabled={!verified || busy || finding || !cues.length || !duration} onClick={find}>{finding ? 'Reading…' : 'Find moments with AI'}</button>}
           </p>
-          {usage?.enabled
+          {usage?.locked ? <ProLock what="Finding moments with AI" /> : usage?.enabled
             ? <p className="note">AI reads your captions and suggests moments. It uses AI credits by length, about 1 for each minute or two of talking ({usage.remaining} of {usage.monthly_credits} left this month).{cues.length ? '' : ' Add a captions file first.'}</p>
             : usage && <p className="note">Finding moments with AI is not switched on yet. Choosing and cutting clips yourself works without it.</p>}
           <p className="note">Cutting plays the part once, silently, and takes as long as the clip. Keep this tab in front until it finishes. Clips can be up to {MAX_CLIP / 60} minutes.</p>

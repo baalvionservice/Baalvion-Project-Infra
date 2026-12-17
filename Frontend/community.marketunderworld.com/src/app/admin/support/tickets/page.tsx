@@ -43,7 +43,7 @@ export default function SupportTicketsPage() {
     <div className="p-8 space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Support tickets</h1>
-        <p className="text-gray-500 mt-2">A reply moves the ticket to &ldquo;pending&rdquo; and emails the member. When the member writes back it returns to &ldquo;open&rdquo;.</p>
+        <p className="text-gray-500 mt-2">Tickets from paid members start as high priority and are listed first. A reply moves the ticket to &ldquo;pending&rdquo; and emails the member. When the member writes back it returns to &ldquo;open&rdquo;.</p>
       </div>
       <div className="flex flex-wrap gap-2 items-center">
         {(["open", "pending", "resolved", "closed", "all"] as const).map((s) => (
@@ -63,8 +63,9 @@ export default function SupportTicketsPage() {
           {items.map((t) => (
             <button key={t.id} onClick={() => show(t.id)} className={`w-full text-left p-4 hover:bg-gray-50 ${open?.id === t.id ? "bg-fuchsia-50" : ""}`}>
               <div className="flex justify-between gap-2"><span className="font-medium line-clamp-1">{t.subject}</span>{t.priority === "high" && <span className="text-xs font-semibold text-red-600">HIGH</span>}</div>
+              {t.memberLevel && <span className="mt-1 inline-block rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-semibold uppercase text-amber-800">Member · {t.memberLevel}</span>}
               <div className="text-xs text-gray-500 mt-0.5">{t.user ?? "Member"} · {t.category} · {new Date(t.lastMessageAt).toLocaleString("en-IN")}</div>
-              <div className="flex items-center gap-2 mt-1"><span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase ${STATUS_STYLE[t.status]}`}>{t.status}</span>{t.assignedLabel && <span className="text-xs text-gray-400">→ {t.assignedLabel}</span>}</div>
+              <div className="flex items-center gap-2 mt-1"><span className={`px-2 py-0.5 rounded-md text-xs font-semibold uppercase ${STATUS_STYLE[t.status]}`}>{t.status}</span>{t.assignedLabel && <span className="text-xs text-gray-400">→ {t.assignedLabel}</span>}</div>
             </button>
           ))}
         </div>
@@ -73,7 +74,7 @@ export default function SupportTicketsPage() {
           {!open ? <p className="text-sm text-gray-400 text-center py-16">Select a ticket.</p> : (
             <div className="space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div><h2 className="text-lg font-semibold">{open.subject}</h2><div className="text-xs text-gray-500">{open.user} · {open.category} · opened {new Date(open.createdAt).toLocaleDateString("en-IN")}</div></div>
+                <div><h2 className="text-lg font-semibold">{open.subject}</h2><div className="text-xs text-gray-500">{open.user}{open.memberLevel ? ` · Member · ${open.memberLevel}` : ""} · {open.category} · opened {new Date(open.createdAt).toLocaleDateString("en-IN")}</div></div>
                 <div className="flex flex-wrap gap-2">
                   <select value={open.priority} onChange={(e) => update({ priority: e.target.value as "low" | "normal" | "high" })} className="border rounded-lg px-2 py-1.5 text-sm"><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select>
                   <select value={open.status} onChange={(e) => update({ status: e.target.value as TicketStatus })} className="border rounded-lg px-2 py-1.5 text-sm"><option value="open">Open</option><option value="pending">Pending</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select>

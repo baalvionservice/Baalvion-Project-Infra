@@ -2,8 +2,8 @@
 // Browser calls go through the same-origin /api/community-proxy bridge (it turns the httpOnly
 // access_token cookie into the Bearer header). Server Components skip the bridge and call the
 // API directly — public reads need no cookie, and a Worker fetching its own origin is fragile.
-// Public reads fall back to the bundled snapshot so a backend outage degrades the directory
-// instead of blanking it; writes never fall back — a failed submit must say so.
+// The club directory falls back to a bundled snapshot when the backend is down; casting
+// listings show nothing instead. Writes never fall back — a failed submit must say so.
 
 import { notifyPassRequired } from "@/lib/access-pass-event";
 import { INDIAN_CLUBS, type Club, type VipPackage } from "@/data/clubs-data";
@@ -12,7 +12,7 @@ import { MUMBAI_CLUBS } from "@/data/mumbai-clubs";
 
 // All static clubs combined — used as fallback when backend is unreachable
 const ALL_STATIC_CLUBS: Club[] = [...INDIAN_CLUBS, ...MUMBAI_CLUBS];
-import { ALL_LISTINGS, type LocalListing } from "@/data/locals-listings";
+import type { LocalListing } from "@/data/locals-listings";
 import type { RoleRequirement, RoleCategory } from "@/data/locals-roles";
 
 const PROXY_BASE = "/api/community-proxy";
@@ -330,7 +330,8 @@ export async function getListings(): Promise<LocalListing[]> {
     const { items } = await call<{ items: ApiListing[] }>("/nightlife/locals?limit=200");
     return items.map(toListing);
   } catch {
-    return ALL_LISTINGS;
+    // Never show listings that are not in the database.
+    return [];
   }
 }
 
@@ -339,7 +340,7 @@ export async function getListing(slug: string): Promise<LocalListing | null> {
     return toListing(await call<ApiListing>(`/nightlife/locals/${encodeURIComponent(slug)}`));
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) return null;
-    return ALL_LISTINGS.find((l) => l.slug === slug) ?? null;
+    return null;
   }
 }
 

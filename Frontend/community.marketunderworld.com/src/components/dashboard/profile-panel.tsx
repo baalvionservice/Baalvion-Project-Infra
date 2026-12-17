@@ -83,7 +83,7 @@ export function ProfilePanel({ displayName, memberNumber }: { displayName: strin
           </div>
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => pickPhoto(e.target.files?.[0])} />
           <button onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-400 uppercase tracking-widest"><Camera className="w-3.5 h-3.5" /> {profile.photoPath ? "Change photo" : "Add photo"}</button>
-          <p className="text-[10px] text-gray-600 text-center max-w-[10rem]">Only you and the Hell Road team can see your photo.</p>
+          <p className="text-xs text-gray-600 text-center max-w-[10rem]">Only you and the Hell Road team can see your photo.</p>
         </div>
 
         <div className="flex-1 min-w-0 space-y-3">
@@ -110,7 +110,7 @@ export function ProfilePanel({ displayName, memberNumber }: { displayName: strin
       </div>
 
       <div>
-        <p className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em] mb-2">What you want here</p>
+        <p className="text-xs font-bold text-gray-500 uppercase tracking-[0.2em] mb-2">What you want here</p>
         <div className="flex flex-wrap gap-2">
           {INTERESTS.map((i) => (
             <button key={i.id} onClick={() => toggle(i.id)} aria-pressed={interests.includes(i.id)}
@@ -122,7 +122,7 @@ export function ProfilePanel({ displayName, memberNumber }: { displayName: strin
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em] mb-2">Your profile: {doneCount} of {checklist.length}</p>
+          <p className="text-xs font-bold text-gray-500 uppercase tracking-[0.2em] mb-2">Your profile: {doneCount} of {checklist.length}</p>
           <ul className="space-y-1 text-sm">
             {checklist.map((c) => (
               <li key={c.label} className={`flex items-center gap-2 ${c.done ? "text-gray-500" : "text-gray-200"}`}>

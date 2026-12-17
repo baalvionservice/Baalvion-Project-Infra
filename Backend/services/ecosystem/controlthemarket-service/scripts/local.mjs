@@ -88,6 +88,40 @@ if (psql("SELECT 1 FROM information_schema.columns WHERE table_schema='ctmarket'
   psql(fs.readFileSync(path.join(service, 'migrations/005_version_styles.sql'), 'utf8'));
   console.log('Database ready.');
 }
+if (psql("SELECT to_regclass('ctmarket.staff_invites') IS NULL") === 't') {
+  psql(fs.readFileSync(path.join(service, 'migrations/006_staff_invites.sql'), 'utf8'));
+}
+if (psql("SELECT to_regclass('ctmarket.offers') IS NULL") === 't') {
+  psql(fs.readFileSync(path.join(service, 'migrations/007_offers.sql'), 'utf8'));
+}
+
+if (psql("SELECT NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='ctmarket' AND table_name='plans' AND column_name='kind')") === 't') {
+  psql(fs.readFileSync(path.join(service, 'migrations/008_plans_packs.sql'), 'utf8'));
+}
+
+if (psql("SELECT to_regclass('ctmarket.affiliates') IS NULL") === 't') {
+  psql(fs.readFileSync(path.join(service, 'migrations/009_affiliates.sql'), 'utf8'));
+}
+
+if (psql("SELECT to_regclass('ctmarket.api_keys') IS NULL") === 't') {
+  psql(fs.readFileSync(path.join(service, 'migrations/010_api_keys.sql'), 'utf8'));
+}
+
+if (psql("SELECT NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='ctmarket' AND table_name='creators' AND column_name='on_leaderboard')") === 't') {
+  psql(fs.readFileSync(path.join(service, 'migrations/011_leaderboard.sql'), 'utf8'));
+}
+
+if (psql("SELECT NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='ctmarket' AND table_name='creators' AND column_name='referral_code')") === 't') {
+  psql(fs.readFileSync(path.join(service, 'migrations/012_creator_referrals.sql'), 'utf8'));
+}
+
+if (psql("SELECT NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='ctmarket' AND table_name='creators' AND column_name='referral_bps')") === 't') {
+  psql(fs.readFileSync(path.join(service, 'migrations/013_referral_percent.sql'), 'utf8'));
+}
+
+if (psql("SELECT NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='ctmarket' AND table_name='subscriptions' AND column_name='billing_interval')") === 't') {
+  psql(fs.readFileSync(path.join(service, 'migrations/014_yearly_billing.sql'), 'utf8'));
+}
 
 const db = { DB_HOST: '127.0.0.1', DB_PORT: String(PG_PORT), DB_NAME: DB, DB_USER: 'postgres', DB_PASSWORD: secrets.db };
 const base = { ...process.env, ...db, NODE_ENV: 'development' };

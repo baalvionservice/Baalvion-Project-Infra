@@ -49,6 +49,7 @@ export default function WishlistPage() {
   };
 
   const handleAddToCart = async (product: StorefrontProductDetail) => {
+    if (product.hasOptions) { window.location.assign(`/shop/${slugifyCategory(product.categoryName || "general")}/${product.slug}`); return; }
     try {
       await addItem({ productId: product.id, sku: product.id, name: product.name, price: product.price });
       toast({ title: "Added to cart" });
@@ -81,7 +82,7 @@ export default function WishlistPage() {
               <Link href={`/shop/${slugifyCategory(p.categoryName || "general")}/${p.slug}`}>
                 <div className="aspect-square bg-gray-900/50 overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.imageUrl?.[0] || "https://picsum.photos/seed/mu/300/300"} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                  <img src={p.imageUrl?.[0] || "/no-image.svg"} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                 </div>
               </Link>
               <div className="p-4 space-y-3">

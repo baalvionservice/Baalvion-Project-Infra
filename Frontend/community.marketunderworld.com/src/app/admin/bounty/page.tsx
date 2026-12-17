@@ -131,7 +131,7 @@ function ReportsTab({ onError }: { onError: (m: string) => void }) {
               <div className="grid md:grid-cols-4 gap-2">
                 <select className={input} value={payout.method} onChange={(e) => setPayout({ ...payout, method: e.target.value as PayoutMethod })}>{(["usdt", "btc", "bank_transfer", "upi", "other"] as const).map((m) => <option key={m} value={m}>{m.replace("_", " ")}</option>)}</select>
                 <input className={input} type="number" placeholder="Amount" value={payout.amount} onChange={(e) => setPayout({ ...payout, amount: e.target.value })} />
-                <input className={input} placeholder="Currency (USDT, INR…)" value={payout.currency} onChange={(e) => setPayout({ ...payout, currency: e.target.value })} />
+                <input className={input} placeholder="Currency (USD, USDT…)" value={payout.currency} onChange={(e) => setPayout({ ...payout, currency: e.target.value })} />
                 <input className={input} placeholder="Transaction id / receipt ref" value={payout.reference} onChange={(e) => setPayout({ ...payout, reference: e.target.value })} />
               </div>
               <div className="flex gap-2">

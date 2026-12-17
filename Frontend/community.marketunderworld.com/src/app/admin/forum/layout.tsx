@@ -23,7 +23,7 @@ export default function ForumAdminLayout({ children }: { children: React.ReactNo
           const on = pathname === t.path
           return (
             <Link key={t.path} href={t.path} aria-current={on ? "page" : undefined}
-              className={`shrink-0 px-4 py-2 rounded-lg text-sm font-medium border ${on ? "bg-red-600 border-red-600 text-white" : "border-white/10 text-gray-300 hover:text-white hover:border-white/25"}`}>{t.name}</Link>
+              className={`shrink-0 px-4 py-2 rounded-lg text-sm font-medium border ${on ? "bg-blue-600 border-blue-600 text-white" : "border-white/10 text-gray-300 hover:text-white hover:border-white/25"}`}>{t.name}</Link>
           )
         })}
       </nav>

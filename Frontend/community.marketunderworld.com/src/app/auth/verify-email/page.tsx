@@ -52,7 +52,7 @@ function VerifyEmailStatus() {
       <XCircle className="w-10 h-10 text-semantic-error mx-auto" />
       <p className="text-white font-bold">Verification failed</p>
       <p className="text-sm text-gray-500">{error}</p>
-      <Link href="/auth/signin" className="inline-block text-brand-green text-xs font-bold uppercase tracking-widest hover:underline underline-offset-4">
+      <Link href="/auth/signin" className="inline-flex min-h-11 items-center text-brand-green text-xs font-bold uppercase tracking-widest hover:underline underline-offset-4">
         Back to Sign In
       </Link>
     </div>
@@ -64,7 +64,7 @@ export default function VerifyEmail() {
     <div className="min-h-screen bg-[#0A0A0F] flex flex-col items-center justify-center p-6 relative overflow-hidden">
       <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#39FF14 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
 
-      <Link href="/" className="absolute top-8 left-8 flex items-center gap-2 text-gray-500 hover:text-white transition-colors text-xs font-bold uppercase tracking-widest z-10">
+      <Link href="/" className="min-h-11 absolute top-8 left-8 flex items-center gap-2 text-gray-500 hover:text-white transition-colors text-xs font-bold uppercase tracking-widest z-10">
         <ChevronLeft className="w-4 h-4" /> Home
       </Link>
 

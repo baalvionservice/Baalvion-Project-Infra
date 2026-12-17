@@ -111,17 +111,17 @@ export default function CandidateDashboard() {
           </p>
         </div>
 
-        <div className="flex items-center justify-between mb-10">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
           <div>
             <h1 className="text-4xl font-black">Candidate Dashboard</h1>
             <p className="text-gray-400 mt-2">Manage your profile and find gigs.</p>
           </div>
-          <div className="flex bg-white/5 p-1 rounded-xl">
+          <div className="flex bg-white/5 p-1 rounded-xl max-w-full">
             {(["profile", "gigs"] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={cn("px-6 py-2.5 rounded-lg font-bold text-sm transition-colors", activeTab === tab ? "bg-fuchsia-600 text-white" : "text-gray-400 hover:text-white")}
+                className={cn("px-4 sm:px-6 py-2.5 rounded-lg font-bold text-sm transition-colors", activeTab === tab ? "bg-fuchsia-600 text-white" : "text-gray-400 hover:text-white")}
               >
                 {tab === "profile" ? "My Profile" : "Available Gigs"}
               </button>
@@ -244,7 +244,7 @@ export default function CandidateDashboard() {
                     <h3 className="text-xl font-bold mb-2">{gig.title}</h3>
                     <div className="flex flex-wrap gap-4 text-sm text-gray-400 mb-4">
                       <span className="flex items-center gap-1"><MapPin className="w-4 h-4 text-fuchsia-500" /> {gig.venueAddress}</span>
-                      <span className="text-green-400 font-bold">₹{gig.payAmount.toLocaleString("en-IN")} ({gig.payCycle})</span>
+                      <span className="text-green-400 font-bold">${gig.payAmount.toLocaleString("en-IN")} ({gig.payCycle})</span>
                       <span>Date: {gig.eventDate}</span>
                     </div>
                     <div className="flex gap-2 flex-wrap">

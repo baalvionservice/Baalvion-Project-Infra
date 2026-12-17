@@ -97,12 +97,12 @@ export function CryptoCheckout({ slug, onPaid }: { slug: string; onPaid?: () => 
       </div>
 
       <div className="space-y-2">
-        <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Send exactly</p>
+        <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">Send exactly</p>
         <p className="text-2xl font-bold text-white">{checkout.amountDisplay}</p>
       </div>
 
       <div className="space-y-2">
-        <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">To this {checkout.network} address</p>
+        <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">To this {checkout.network} address</p>
         <div className="flex items-center gap-2 bg-black/40 border border-white/10 rounded-xl p-4">
           <code className="text-xs text-gray-300 break-all flex-1">{checkout.address}</code>
           <button onClick={copyAddress} className="shrink-0 text-gray-500 hover:text-white transition-colors">

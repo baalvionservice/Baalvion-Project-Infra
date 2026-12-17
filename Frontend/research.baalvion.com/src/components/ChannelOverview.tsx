@@ -69,8 +69,8 @@ const dash = (n: number | null) => (n === null ? '—' : short(n));
 function PaceRow({ p }: { p: Pace }) {
   const cells: [string, string, string][] = [
     ['Views per video', dash(p.typical_per_video), `Typical recent upload. All-time average ${dash(p.average_per_video)}.`],
-    ['Views per day', short(p.day_views), `From uploads of the last 30 days. All-time average ${dash(p.lifetime_per_day)}.`],
-    ['Views per month', `${short(p.month_views)}${p.uploads_capped ? '+' : ''}`, `From uploads of the last 30 days. Older videos are not counted.`],
+    ['Views per day', p.uploads_30d ? short(p.day_views) : '—', `${p.uploads_30d ? 'From uploads of the last 30 days.' : 'No uploads in the last 30 days.'} All-time average ${dash(p.lifetime_per_day)}.`],
+    ['Views per month', p.uploads_30d ? `${short(p.month_views)}${p.uploads_capped ? '+' : ''}` : '—', p.uploads_30d ? 'From uploads of the last 30 days. Older videos are not counted.' : 'No uploads in the last 30 days. Older videos are not counted.'],
     ['Uploads per month', `${p.uploads_30d}${p.uploads_capped ? '+' : ''}`, p.shorts_share === null ? 'Last 30 days.' : `Last 30 days. ${p.shorts_share}% of recent uploads are Shorts.`],
   ];
   return <div className="ov-pace">{cells.map(([l, v, d]) => <div key={l}><span>{l}</span><b>{v}</b><small>{d}</small></div>)}</div>;
@@ -82,24 +82,28 @@ const RATES: Record<string, string> = { finance: 'finance', tech: 'technology', 
 /** Our tag for the channel, and our range for what its ads might bring. Both are labelled as ours, never as YouTube's. */
 function NicheCard({ niche, revenue }: { niche: Niche; revenue: Revenue | null }) {
   return (
-    <section className="dcard" aria-label="Niche and estimated revenue">
-      <header><h2>Niche and estimated ad revenue</h2><span className="muted">Baalvion estimate, not YouTube data</span></header>
+    <section className="dcard" aria-label={revenue ? 'Niche and estimated revenue' : 'Niche'}>
+      <header><h2>{revenue ? 'Niche and estimated ad revenue' : 'Niche'}</h2><span className="muted">{revenue ? 'Baalvion estimate, not YouTube data' : 'Our tag, not YouTube data'}</span></header>
       <div className="ov-niche">
         <div>
           <span>Niche (our tag)</span>
           <b>{niche.name ?? 'Mixed or not clear'}</b>
           <small>{niche.name ? `${niche.clear ? 'Clear match' : 'Likely'}: ${niche.matched} of ${niche.of} recent titles and tags use its words.` : 'No one subject stands out in the recent titles and tags.'}{niche.youtube_topics.length > 0 && ` YouTube lists: ${niche.youtube_topics.join(', ')}.`}</small>
         </div>
-        <div>
-          <span>Per month</span>
-          <b>{revenue ? `${usd(revenue.month_low)} – ${usd(revenue.month_high)}` : '—'}</b>
-          <small>{revenue ? `On ${short(revenue.views)} views of uploads from the last 30 days.` : 'No uploads in the last 30 days to base it on.'}</small>
-        </div>
-        <div>
-          <span>Per year at this pace</span>
-          <b>{revenue ? `${usd(revenue.year_low)} – ${usd(revenue.year_high)}` : '—'}</b>
-          <small>Twelve times the month.</small>
-        </div>
+        {revenue && (
+          <>
+            <div>
+              <span>Per month</span>
+              <b>{usd(revenue.month_low)} – {usd(revenue.month_high)}</b>
+              <small>On {short(revenue.views)} views of uploads from the last 30 days.</small>
+            </div>
+            <div>
+              <span>Per year at this pace</span>
+              <b>{usd(revenue.year_low)} – {usd(revenue.year_high)}</b>
+              <small>Twelve times the month.</small>
+            </div>
+          </>
+        )}
       </div>
       {revenue && <p className="note">We assume {RATES[revenue.priced_as] ?? 'general'} rates: ${revenue.rpm_long[0]}–${revenue.rpm_long[1]} per 1,000 views on videos and ${revenue.rpm_short[0]}–${revenue.rpm_short[1]} on Shorts. Real earnings can be far outside this range. Views of older videos, sponsorships and memberships are not counted. YouTube does not publish or approve this figure.</p>}
     </section>
@@ -120,7 +124,7 @@ function Rpm({ rpm, setRpm, views, setViews }: { rpm: string; setRpm: (x: string
         <div><span className="muted">Per month</span><b>{ok ? cash(month) : '—'}</b></div>
         <div><span className="muted">Per year</span><b>{ok ? cash(month * 12) : '—'}</b></div>
       </div>
-      <p className="note">Estimates in your RPM&rsquo;s currency. RPM is private: copy yours from YouTube Studio (Analytics, then Revenue), or connect your channel below and allow revenue to see the real figure. This calculator uses only the rate you type.</p>
+      <p className="note">Estimates in your RPM&rsquo;s currency. RPM is private: copy yours from YouTube Studio (Analytics, then Revenue). This calculator uses only the rate you type.</p>
     </section>
   );
 }
@@ -257,7 +261,7 @@ function Videos({ list, rpm }: { list: Video[]; rpm: number }) {
 type Tab = 'overview' | 'compare' | 'videos' | 'comments' | 'milestones';
 const TABS: [Tab, string][] = [['overview', 'Overview'], ['compare', 'Compare'], ['videos', 'Videos'], ['comments', 'Comments'], ['milestones', 'Milestones']];
 
-export function ChannelOverview() {
+export function ChannelOverview({ initial }: { initial?: string }) {
   const [input, setInput] = useState('');
   const [data, setData] = useState<Overview | null>(null);
   const [busy, setBusy] = useState(false);
@@ -278,10 +282,11 @@ export function ChannelOverview() {
     finally { setBusy(false); }
   }
   useEffect(() => {
-    let saved: string | null = null;
-    try { saved = localStorage.getItem(KEY); } catch { /* ignore */ }
+    // A connected channel opens first, so nobody has to paste their own link; otherwise the last channel looked at.
+    let saved: string | null = initial ?? null;
+    if (!saved) { try { saved = localStorage.getItem(KEY); } catch { /* ignore */ } }
     if (saved) { setInput(saved); load(saved); }
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const submit = (e: FormEvent) => { e.preventDefault(); if (input.trim()) load(input.trim()); };
 
   const milestones = data ? ([['Subscribers', data.subs], ['Total views', data.views], ['Videos', data.videos]] as const).filter(([, p]) => p && p.passed > 0) : [];

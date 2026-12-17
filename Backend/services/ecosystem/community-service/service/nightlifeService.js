@@ -5,6 +5,7 @@
 const { Op } = require('sequelize');
 const db = require('../models');
 const { AppError } = require('../utils/errors');
+const sellerTypes = require('./sellerTypeService');
 const { slugify } = require('../utils/slug');
 const events = require('./notifyEvents');
 
@@ -211,6 +212,7 @@ const eventColumns = (d) => ({
 
 // A member's own event. It stays hidden until the events team approves it (status becomes 'active').
 async function submitEvent(userId, data) {
+    await sellerTypes.assertOpen('tickets');
     const uid = String(userId);
     if (!(await db.NightClub.findByPk(data.clubId))) throw new AppError('VALIDATION_ERROR', 'clubId: pick a club from the list', 422);
     const open = await db.ClubEvent.count({ where: { submitted_by: uid, status: 'pending_review' } });
@@ -278,13 +280,20 @@ async function count(sql) {
 }
 
 async function peopleCounts() {
-    const [members, sellers, passHolders, staff] = await Promise.all([
+    const [members, sellers, paidMembers, staff] = await Promise.all([
+        // Paid members: anyone with a membership in one of the four paid levels, plus holders of the older pass.
         count('SELECT COUNT(*)::int AS n FROM auth.users'),
         count("SELECT COUNT(DISTINCT applicant_user_id)::int AS n FROM commerce.commerce_seller_applications WHERE status = 'approved'"),
-        count("SELECT COUNT(DISTINCT seller_user_id)::int AS n FROM commerce.commerce_seller_category_bonds WHERE kind = 'buyer_access' AND status = 'active'"),
+        count(`SELECT COUNT(*)::int AS n FROM (
+            SELECT m.user_id::text AS u FROM community.community_memberships m JOIN community.communities c ON c.id = m.community_id
+             WHERE m.status IN ('paid', 'approved') AND c.slug IN ('marketplace-access', 'global-elite', 'vip-access', 'exclusive-member')
+               AND (m.expires_at IS NULL OR m.expires_at > now())
+            UNION
+            SELECT seller_user_id::text FROM commerce.commerce_seller_category_bonds WHERE kind = 'buyer_access' AND status = 'active'
+        ) paid`),
         count('SELECT COUNT(*)::int AS n FROM community.staff_members'),
     ]);
-    return { members, sellers, passHolders, staff };
+    return { members, sellers, paidMembers, staff };
 }
 
 // ── Locals listings ──────────────────────────────────────────────────────────

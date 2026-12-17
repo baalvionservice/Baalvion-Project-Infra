@@ -31,7 +31,7 @@ export default function AdminDjDemandsPage() {
         <p className="text-sm text-gray-400 mt-1">Approve a proposal to open it for pledges. Confirm once the booking is agreed (held points become used). Closing refunds every held pledge.</p>
       </header>
       <div className="flex flex-wrap gap-2">
-        {STATUSES.map((s) => <button key={s} onClick={() => setStatus(s)} className={`px-3 py-1.5 rounded-lg text-sm border ${status === s ? "bg-red-600 border-red-600 text-white" : "border-white/15 text-gray-300"}`}>{s}</button>)}
+        {STATUSES.map((s) => <button key={s} onClick={() => setStatus(s)} className={`px-3 py-1.5 rounded-lg text-sm border ${status === s ? "bg-blue-600 border-blue-600 text-white" : "border-white/15 text-gray-300"}`}>{s}</button>)}
       </div>
       {error && <div className="p-3 rounded-lg border border-red-500/40 bg-red-950/30 text-sm text-red-200">{error}</div>}
       {items.length === 0 && <p className="text-sm text-gray-500">Nothing here.</p>}
@@ -45,13 +45,13 @@ export default function AdminDjDemandsPage() {
             {d.status === "pending" && (
               <>
                 <input className={`${input} w-40`} inputMode="numeric" placeholder="Target points" value={target[d.id] || ""} onChange={(e) => setTarget({ ...target, [d.id]: e.target.value.replace(/\D/g, "") })} />
-                <button disabled={busy === d.id} onClick={() => run(d.id, () => adminApi.approve(d.id, { targetPoints: Number(target[d.id] || 0) }))} className="bg-red-600 text-white px-4 py-2 rounded-lg">Approve and open</button>
+                <button disabled={busy === d.id} onClick={() => run(d.id, () => adminApi.approve(d.id, { targetPoints: Number(target[d.id] || 0) }))} className="bg-blue-600 text-white px-4 py-2 rounded-lg">Approve and open</button>
                 <button disabled={busy === d.id} onClick={() => run(d.id, () => adminApi.demandAction(d.id, "reject", window.prompt("Reason (shown to the member)") || undefined))} className="border border-white/20 text-white px-4 py-2 rounded-lg">Reject</button>
               </>
             )}
             {d.status === "open" && (
               <>
-                <button disabled={busy === d.id} onClick={() => run(d.id, () => adminApi.demandAction(d.id, "confirm"), "Confirm the booking? Held pledges become used and can no longer be refunded here.")} className="bg-red-600 text-white px-4 py-2 rounded-lg">Confirm booking</button>
+                <button disabled={busy === d.id} onClick={() => run(d.id, () => adminApi.demandAction(d.id, "confirm"), "Confirm the booking? Held pledges become used and can no longer be refunded here.")} className="bg-blue-600 text-white px-4 py-2 rounded-lg">Confirm booking</button>
                 <button disabled={busy === d.id} onClick={() => run(d.id, () => adminApi.demandAction(d.id, "close", "Closed by admin"), "Close and refund every held pledge?")} className="border border-red-500/40 text-red-300 px-4 py-2 rounded-lg">Close and refund</button>
               </>
             )}

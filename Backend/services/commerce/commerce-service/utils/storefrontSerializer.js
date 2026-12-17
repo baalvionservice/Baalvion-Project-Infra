@@ -127,6 +127,7 @@ function serializeProductListItem(p, opts = {}) {
         regions: Array.isArray(cf.regions) ? cf.regions : [],
         status: p.status === 'published' ? 'published' : 'draft',
         lastEditedRegion: cf.lastEditedRegion || 'global',
+        hasOptions: optionsOf(p).length > 0,
         colors: Array.isArray(cf.colors) ? cf.colors : undefined,
         sizes: Array.isArray(cf.sizes) ? cf.sizes : undefined,
         vendorId: cf.vendorId,
@@ -169,11 +170,19 @@ function serializeInvestment(raw) {
     };
 }
 
+// Sizes and colours a buyer can pick (none for a plain listing).
+function optionsOf(p) {
+    return (p.variants || [])
+        .filter((v) => !v.isDefault && v.isActive !== false && v.attributeValues?.[0]?.stock !== undefined)
+        .map((v) => ({ id: v.id, name: v.name, size: v.attributeValues[0].size || '', colour: v.attributeValues[0].colour || '', price: Number(v.price), stock: Number(v.attributeValues[0].stock) }));
+}
+
 function serializeProductDetail(p, opts = {}) {
     const cf = asObject(p.customFields);
     const seo = asObject(p.seoMetadata);
     return {
         ...serializeProductListItem(p, opts),
+        options: optionsOf(p),
         description: p.description || '',
         specialNotes: cf.specialNotes,
         investment: serializeInvestment(cf.investment),

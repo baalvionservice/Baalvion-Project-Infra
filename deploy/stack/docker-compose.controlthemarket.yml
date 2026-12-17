@@ -32,6 +32,18 @@ services:
       JWT_ISSUER: ${JWT_ISSUER:-baalvion-auth}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-baalvion-platform}
       JWKS_URI: ${JWKS_URI:-}
+      # Notices are emailed too; the sender settings are the ones the login service uses (.env).
+      CTM_EMAIL_SENDING: ${CTM_EMAIL_SENDING:-on}
+      EMAIL_PROVIDERS: ${EMAIL_PROVIDERS:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      AWS_REGION: ${AWS_REGION:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      SES_CONFIGURATION_SET: ${SES_CONFIGURATION_SET:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
       CMS_INTERNAL_URL: ${CMS_INTERNAL_URL:-}
       INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-}
     volumes:

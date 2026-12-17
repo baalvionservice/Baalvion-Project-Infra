@@ -23,7 +23,7 @@ const STATUS_CONFIG: Record<BookingStatus, { label: string; color: string; icon:
 function BookingCard({ b }: { b: ClubBooking }) {
   const st = STATUS_CONFIG[b.status];
   const isGuestList = b.kind === "guest_list";
-  const date = new Date(b.visitDate).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const date = new Date(b.visitDate).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const created = new Date(b.createdAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
   return (
@@ -162,7 +162,8 @@ export default function MyBookingsPage() {
             <h1 className="text-3xl font-black tracking-tight">My Bookings</h1>
           </div>
           <p className="text-gray-400 ml-[52px]">
-            Track all your guest list and VIP table requests in one place.
+            Track all your guest list and VIP table requests in one place.{" "}
+            <Link href="/clubs/my-tickets" className="underline">Tickets you bought are under My tickets.</Link>
           </p>
         </div>
 

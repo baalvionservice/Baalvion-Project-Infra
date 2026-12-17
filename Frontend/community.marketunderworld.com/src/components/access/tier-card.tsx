@@ -53,16 +53,16 @@ export function TierCard({ tier, status, onSelect }: { tier: TierCardData; statu
       className={cn("relative rounded-3xl border p-10 backdrop-blur-xl overflow-hidden", tone.card)}
     >
       {tier.badge && (
-        <div className={cn("absolute top-6 right-6 text-[10px] font-black uppercase tracking-widest border rounded-full px-3 py-1", tone.badge)}>
+        <div className={cn("absolute top-6 right-6 text-xs font-black uppercase tracking-widest border rounded-full px-3 py-1", tone.badge)}>
           {tier.badge}
         </div>
       )}
 
-      <div className={cn("text-[11px] font-bold uppercase tracking-[0.2em] mb-3", tone.level)}>{tier.level}</div>
+      <div className={cn("text-xs font-bold uppercase tracking-[0.2em] mb-3", tone.level)}>{tier.level}</div>
       <h3 className="text-3xl font-bold text-white mb-6">{tier.name}</h3>
 
       <div className="mb-8">
-        <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">Deposit Required</div>
+        <div className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">One-time fee</div>
         <div className="text-5xl font-black text-white">{tier.priceLabel}</div>
       </div>
 

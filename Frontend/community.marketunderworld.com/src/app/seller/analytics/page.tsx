@@ -25,7 +25,7 @@ function BarChart({ data }: { data: { label: string; value: number; max: number 
     <div className="flex items-end gap-2 h-32">
       {data.map((d) => (
         <div key={d.label} className="flex-1 flex flex-col items-center gap-1.5">
-          <span className="text-[9px] text-gray-600 font-bold tabular-nums">
+          <span className="text-xs text-gray-600 font-bold tabular-nums">
             {d.value > 0 ? d.value : ""}
           </span>
           <div className="w-full rounded-t-md bg-white/5 relative overflow-hidden" style={{ height: "100%" }}>
@@ -34,7 +34,7 @@ function BarChart({ data }: { data: { label: string; value: number; max: number 
               style={{ height: `${Math.max((d.value / peak) * 100, d.value > 0 ? 4 : 0)}%` }}
             />
           </div>
-          <span className="text-[9px] text-gray-600 font-medium truncate w-full text-center">{d.label}</span>
+          <span className="text-xs text-gray-600 font-medium truncate w-full text-center">{d.label}</span>
         </div>
       ))}
     </div>
@@ -62,7 +62,7 @@ function StatCard({
         )}
       </div>
       <div>
-        <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">{label}</div>
+        <div className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">{label}</div>
         <div className={`text-2xl font-bold ${tone}`}>{value}</div>
         {sub && <div className="text-xs text-gray-600 mt-1">{sub}</div>}
       </div>
@@ -204,7 +204,7 @@ export default function SellerAnalyticsPage() {
 
         {/* Header */}
         <header>
-          <p className="text-cyan-400 font-bold text-[11px] uppercase tracking-[0.2em] mb-3">Seller · Analytics</p>
+          <p className="text-cyan-400 font-bold text-xs uppercase tracking-[0.2em] mb-3">Seller · Analytics</p>
           <h1 className="text-4xl font-bold tracking-tight mb-2">Store Analytics</h1>
           <p className="text-gray-500 text-lg">Performance metrics for your listings and sales.</p>
         </header>
@@ -244,7 +244,7 @@ export default function SellerAnalyticsPage() {
               <NexusCard key={item.label} className="p-5 bg-white/[0.02] border-white/5 text-center space-y-2">
                 <div className={`w-2 h-2 rounded-full ${item.color} mx-auto`} />
                 <div className="text-2xl font-bold text-white">{item.value}</div>
-                <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">{item.label}</div>
+                <div className="text-xs font-bold text-gray-500 uppercase tracking-widest">{item.label}</div>
               </NexusCard>
             ))}
           </div>
@@ -306,10 +306,10 @@ export default function SellerAnalyticsPage() {
               <table className="w-full text-left">
                 <thead className="bg-white/[0.02] border-b border-white/5">
                   <tr>
-                    <th className="px-6 py-4 text-[10px] font-bold text-gray-500 uppercase tracking-widest">Product</th>
-                    <th className="px-6 py-4 text-[10px] font-bold text-gray-500 uppercase tracking-widest text-right">Units Sold</th>
-                    <th className="px-6 py-4 text-[10px] font-bold text-gray-500 uppercase tracking-widest text-right">Revenue</th>
-                    <th className="px-6 py-4 text-[10px] font-bold text-gray-500 uppercase tracking-widest text-right">Share</th>
+                    <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-widest">Product</th>
+                    <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-widest text-right">Units Sold</th>
+                    <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-widest text-right">Revenue</th>
+                    <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-widest text-right">Share</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5">
@@ -349,19 +349,19 @@ export default function SellerAnalyticsPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <NexusCard className="p-5 bg-white/[0.02] border-white/5 text-center space-y-2">
               <div className="text-2xl font-bold text-white">{seller.sales.orders}</div>
-              <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Total Orders</div>
+              <div className="text-xs font-bold text-gray-500 uppercase tracking-widest">Total Orders</div>
             </NexusCard>
             <NexusCard className="p-5 bg-white/[0.02] border-white/5 text-center space-y-2">
               <div className="text-2xl font-bold text-white">{seller.sales.toFulfil}</div>
-              <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">To Ship</div>
+              <div className="text-xs font-bold text-gray-500 uppercase tracking-widest">To Ship</div>
             </NexusCard>
             <NexusCard className="p-5 bg-white/[0.02] border-white/5 text-center space-y-2">
               <div className="text-2xl font-bold text-emerald-400">{seller.sales.delivered}</div>
-              <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Delivered</div>
+              <div className="text-xs font-bold text-gray-500 uppercase tracking-widest">Delivered</div>
             </NexusCard>
             <NexusCard className="p-5 bg-white/[0.02] border-white/5 text-center space-y-2">
               <div className="text-2xl font-bold text-amber-400">{seller.sales.toRate}</div>
-              <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Awaiting Rating</div>
+              <div className="text-xs font-bold text-gray-500 uppercase tracking-widest">Awaiting Rating</div>
             </NexusCard>
           </div>
         )}

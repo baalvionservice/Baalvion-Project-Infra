@@ -20,7 +20,7 @@ export default function Error({
   return (
     <div className="min-h-screen bg-[#0B0C0F] flex items-center justify-center px-4 sm:px-6 py-24">
       <div className="mu-card rounded-lg max-w-lg w-full p-8 sm:p-10 text-center">
-        <span className="text-[10px] sm:text-[12px] font-bold text-[#EF4444] uppercase tracking-[0.2em]">
+        <span className="text-xs sm:text-[12px] font-bold text-[#EF4444] uppercase tracking-[0.2em]">
           Connection fault
         </span>
 
@@ -33,7 +33,7 @@ export default function Error({
         </p>
 
         {error.digest && (
-          <p className="mt-6 font-mono text-[11px] uppercase tracking-widest text-[#6B7280]">
+          <p className="mt-6 font-mono text-xs uppercase tracking-widest text-[#6B7280]">
             Ref: {error.digest}
           </p>
         )}

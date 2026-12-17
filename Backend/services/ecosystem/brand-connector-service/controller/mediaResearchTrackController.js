@@ -91,7 +91,7 @@ const regionOf = (req) => {
 };
 
 // Searches by visitors and customers. The team's own searches are never listed.
-const listed = { [Op.or]: [{ created_by: 'public' }, { created_by: { [Op.like]: 'user:%' } }] };
+const listed = { [Op.or]: [{ created_by: 'public' }, { created_by: 'auto' }, { created_by: { [Op.like]: 'user:%' } }] };
 const savedSearches = (region, days, limit) => db.MediaResearchExplore.findAll({
     where: { kind: 'keyword', ...(region === 'ALL' ? {} : { region }), explored_at: { [Op.gte]: new Date(Date.now() - days * 86_400_000) }, ...listed },
     order: [['explored_at', 'DESC']], limit,
@@ -124,6 +124,13 @@ exports.niches = handler(async (req, res) => {
     return sendSuccess(req, res, { days: NICHE_DAYS, items: board(rows).slice(0, 120) });
 });
 
+/** Niches whose score or small-channel wins rose between two checks at least a week apart. Empty until the same keyword has been checked twice. */
+exports.rising = handler(async (req, res) => {
+    const region = regionOf(req);
+    const rows = await savedSearches(region, NICHE_DAYS, 3000);
+    return sendSuccess(req, res, { region, days: NICHE_DAYS, items: require('../service/nicheRising').rising(rows), note: 'Compares the newest saved check of a keyword with its oldest one from the last 30 days, at least a week apart. A reading of saved searches, not of all of YouTube.' });
+});
+
 // Marks are kept with their letters, so words in Hindi and other scripts stay whole.
 const wordsOf = (text) => String(text).toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter((w) => w.length > 1);
 const FILLER = new Set('a an the and or of to in on at for with from is are my your how what why'.split(' '));
@@ -140,3 +147,6 @@ exports.proven = handler(async (req, res) => {
     return sendSuccess(req, res, { region, q, days: OUTLIER_DAYS, items });
 });
 
+
+/** The week's fastest-growing videos, built once a day from the saved trending lists. `data` is null until the first build. */
+exports.weeklyFastest = handler(async (req, res) => sendSuccess(req, res, await require('../service/trendingWeekly').latest()));

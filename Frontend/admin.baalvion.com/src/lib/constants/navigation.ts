@@ -39,12 +39,6 @@ export const NAVIGATION: NavGroup[] = [
         roles: ['super_admin', 'owner', 'admin'],
       },
       {
-        title: 'Baalvion Research',
-        href: '/research',
-        iconName: 'GraduationCap',
-        roles: ['super_admin'],
-      },
-      {
         title: 'Revenue & Payments',
         href: '/revenue',
         iconName: 'DollarSign',

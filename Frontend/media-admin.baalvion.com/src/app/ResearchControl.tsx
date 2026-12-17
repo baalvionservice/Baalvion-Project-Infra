@@ -3,11 +3,10 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { fetchData, sendData, type Me } from '@/lib/api';
 import { askText, confirmAction, toast } from './ui/feedback';
-import { ResearchApplications } from './ResearchApplications';
 import { Alert, Badge, Empty, Loading, PageHeader, RefreshButton, Segmented, title } from './ui/kit';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const TABS = ['applications', 'overview', 'people', 'plans', 'countries', 'free access', 'coupons', 'risk signals', 'ai and providers', 'feedback', 'switches'] as const;
+const TABS = ['overview', 'people', 'plans', 'countries', 'free access', 'coupons', 'risk signals', 'ai and providers', 'feedback', 'switches'] as const;
 type Tab = (typeof TABS)[number];
 
 const digits = (currency: string) => new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
@@ -381,15 +380,14 @@ function Countries() {
 }
 
 export function ResearchControl({ me }: { me: Me }) {
-  const [tab, setTab] = useState<Tab>(me.permissions.includes('research.manage') ? 'applications' : 'overview');
+  const [tab, setTab] = useState<Tab>('overview');
   const canManage = me.permissions.includes('research.manage');
   return (
     <>
       <PageHeader title="Research platform" description="People, plans and prices, free access, coupons, risk signals, AI and provider health, and feature switches for research.baalvion.com." />
       <nav className="tabs section" aria-label="Research platform sections">
-        {TABS.filter((t) => t !== 'applications' || canManage).map((t) => <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}>{title(t)}</button>)}
+        {TABS.map((t) => <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}>{title(t)}</button>)}
       </nav>
-      {tab === 'applications' && canManage && <ResearchApplications />}
       {tab === 'overview' && <Overview />}
       {tab === 'people' && <People canManage={canManage} />}
       {tab === 'plans' && <Plans canManage={canManage} />}

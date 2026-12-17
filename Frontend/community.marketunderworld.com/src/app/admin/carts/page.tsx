@@ -58,13 +58,13 @@ export default function AdminCartsPage() {
       <div className="flex gap-2 p-1 bg-white/5 border border-white/10 rounded-lg w-fit">
         <button
           onClick={() => setTab("live")}
-          className={`px-5 py-2 rounded-md text-xs font-bold uppercase tracking-widest transition-all ${tab === "live" ? "bg-cyan-500 text-black" : "text-gray-400 hover:text-white"}`}
+          className={`px-5 py-2 rounded-md text-xs font-bold uppercase tracking-widest transition-all ${tab === "live" ? "bg-blue-600 text-white" : "text-gray-400 hover:text-white"}`}
         >
           Live
         </button>
         <button
           onClick={() => setTab("abandoned")}
-          className={`px-5 py-2 rounded-md text-xs font-bold uppercase tracking-widest transition-all ${tab === "abandoned" ? "bg-cyan-500 text-black" : "text-gray-400 hover:text-white"}`}
+          className={`px-5 py-2 rounded-md text-xs font-bold uppercase tracking-widest transition-all ${tab === "abandoned" ? "bg-blue-600 text-white" : "text-gray-400 hover:text-white"}`}
         >
           Abandoned (30m+)
         </button>
@@ -100,11 +100,11 @@ export default function AdminCartsPage() {
                 </div>
                 <div className="flex flex-wrap gap-1.5 max-w-md">
                   {cart.items.slice(0, 4).map((item, i) => (
-                    <span key={i} className="text-[10px] bg-white/5 text-gray-400 px-2 py-1 rounded">
+                    <span key={i} className="text-xs bg-white/5 text-gray-400 px-2 py-1 rounded">
                       {item.quantity}× {item.name}
                     </span>
                   ))}
-                  {cart.items.length > 4 && <span className="text-[10px] text-gray-600">+{cart.items.length - 4} more</span>}
+                  {cart.items.length > 4 && <span className="text-xs text-gray-600">+{cart.items.length - 4} more</span>}
                 </div>
               </div>
             </NexusCard>

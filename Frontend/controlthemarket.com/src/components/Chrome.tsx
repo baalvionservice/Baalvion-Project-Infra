@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import { LEGAL_ENTITY_NAME, CIN, OPERATING_ADDRESS as A } from '@baalvion/company';
 import { SITE } from '@/lib/site';
+import { Mark } from './Mark';
+import { AUDIENCES } from '@/lib/audiences';
 
-export const Logo = () => <Link href="/" className="logo">Control<span>The</span>Market</Link>;
+export const Logo = () => <Link href="/" className="logo"><Mark /><span className="word">Control<span>The</span>Market</span></Link>;
 
 const NAV = [
   ['/campaigns', 'Explore'], ['/for-brands', 'For brands'], ['/for-creators', 'For creators'],
-  ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'],
+  ['/pricing', 'Pricing'], ['/enterprise', 'Enterprise'], ['/developers', 'API'], ['/affiliates', 'Affiliates'],
 ];
 const Links = () => <>{NAV.map(([href, label]) => <li key={href}><Link href={href}>{label}</Link></li>)}</>;
 
@@ -31,11 +33,13 @@ export function Header() {
 }
 
 const FOOTER: [string, [string, string][]][] = [
-  ['Product', [['/campaigns', 'Campaigns'], ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'], ['/faq', 'Questions']]],
-  ['For brands', [['/for-brands', 'Why campaigns'], ['/brand', 'Brand portal'], ['/policies/brand-terms', 'Brand terms']]],
-  ['For creators', [['/for-creators', 'Get paid to post'], ['/creator', 'Creator portal'], ['/policies/creator-terms', 'Creator terms'], ['/policies/reward-policy', 'Reward policy']]],
+  ['Product', [['/campaigns', 'Campaigns'], ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'], ['/developers', 'Developer API'], ['/faq', 'Questions']]],
+  ['For brands', [['/for-brands', 'Why campaigns'], ['/brand', 'Brand portal'], ['/enterprise', 'Enterprise'], ['/policies/brand-terms', 'Brand terms']]],
+  ['For creators', [['/for-creators', 'Get paid to post'], ['/creator', 'Creator portal'], ['/leaderboard', 'Leaderboard'], ['/policies/creator-terms', 'Creator terms'], ['/policies/reward-policy', 'Reward policy']]],
+  ['Earn', [['/affiliates', 'Affiliate program'], ['/affiliate', 'Affiliate sign-in'], ['/policies/affiliate-terms', 'Affiliate terms']]],
+  ['Who it is for', AUDIENCES.map((a) => [`/${a.slug}`, a.name])],
   ['Company', [['/about', 'About'], ['/contact', 'Contact and support']]],
-  ['Legal', [['/policies/content-policy', 'Content and disclosure'], ['/policies/disputes-and-refunds', 'Disputes and refunds'], ['/policies/privacy', 'Privacy'], ['/policies/cookies', 'Cookies']]],
+  ['Legal', [['/policies/terms', 'Terms and conditions'], ['/policies/content-policy', 'Content and disclosure'], ['/policies/disputes-and-refunds', 'Refund and cancellation'], ['/policies/privacy', 'Privacy'], ['/policies/cookies', 'Cookies'], ['#cookie-settings', 'Cookie settings']]],
 ];
 
 export function Footer() {
@@ -45,14 +49,14 @@ export function Footer() {
         {FOOTER.map(([title, links]) => (
           <nav key={title} aria-label={title}>
             <p className="head">{title}</p>
-            {links.map(([href, label]) => <div key={href}>{/^\/(creator|brand)$/.test(href) ? <a href={href}>{label}</a> : <Link href={href}>{label}</Link>}</div>)}
+            {links.map(([href, label]) => <div key={href}>{/^(#|\/(creator|brand|affiliate)$)/.test(href) ? <a href={href}>{label}</a> : <Link href={href}>{label}</Link>}</div>)}
           </nav>
         ))}
       </div>
       <div className="wrap base">
         <p><Logo /><br />{SITE.tagline} {SITE.poweredBy}.</p>
-        <p>{LEGAL_ENTITY_NAME}, CIN {CIN}<br />{A.street}, {A.locality}, {A.region} {A.postalCode}, India<br />
-          <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+        <p>{LEGAL_ENTITY_NAME}, CIN {CIN}, GSTIN {SITE.gstin}<br />{A.street}, {A.locality}, {A.region} {A.postalCode}, India<br />
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>{SITE.phone && <> · <a href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a></>}</p>
       </div>
     </footer>
   );

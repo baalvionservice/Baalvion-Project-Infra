@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
-import { Inter } from 'next/font/google';
+import { Inter, Inter_Tight, Source_Serif_4 } from 'next/font/google';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import { AuthProvider } from '@/components/Auth';
@@ -13,6 +13,8 @@ import './globals.css';
 import { SeoBreadcrumbs } from '@/components/seo-breadcrumbs';
 
 const inter = Inter({ subsets: ['latin', 'latin-ext'], variable: '--font-inter', display: 'swap' });
+const serif = Source_Serif_4({ subsets: ['latin', 'latin-ext'], variable: '--font-serif', display: 'swap', weight: ['500', '600'] });
+const display = Inter_Tight({ subsets: ['latin', 'latin-ext'], variable: '--font-display', display: 'swap', weight: ['600', '700', '800'] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -38,7 +40,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   await connection();
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${inter.variable} ${display.variable} ${serif.variable}`}>
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <JsonLd data={{
@@ -62,7 +64,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <Footer />
           </AuthProvider>
         </I18nProvider>
-        <script src="/consent-analytics.js" defer nonce={nonce} suppressHydrationWarning data-privacy="/privacy" data-private="/explore,/shorts,/long-form,/hidden,/micro-niches,/publishing-time,/channels,/protect,/workspace,/business,/plan,/tracking,/gap,/compare,/seo-check,/reports,/welcome,/waitlist,/shared,/extension,/ai,/analyzer,/thumbnails,/clips"></script>
+        <script src="/consent-analytics.js" defer nonce={nonce} suppressHydrationWarning data-privacy="/privacy" data-private="/explore,/shorts,/long-form,/hidden,/micro-niches,/publishing-time,/channels,/protect,/workspace,/business,/plan,/tracking,/gap,/compare,/seo-check,/reports,/welcome,/shared,/extension,/ai,/analyzer,/thumbnails,/clips"></script>
       </body>
     </html>
   );

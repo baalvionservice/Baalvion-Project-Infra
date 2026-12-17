@@ -19,6 +19,10 @@ const sessionToken = require('../utils/sessionToken');
 const cartService = require('../service/cartService');
 const orderService = require('../service/orderService');
 
+// Cart writes run in a transaction and leave an outbox row; neither needs a database here.
+models.sequelize.transaction = async (fn) => fn({});
+require('../service/cartEventsOutbox').enqueueCartEvent = async () => {};
+
 const STORE = 'store-1';
 const OWNER = 100;
 const actor = (userId, isStaff = false, sessionId = null) => ({ userId, sessionId, requestId: 'r', isStaff: async () => isStaff });

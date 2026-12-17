@@ -41,7 +41,7 @@ export const NextClassCard = ({ session }: { session: ClassSession }) => {
       <div className="relative z-10">
         <div className="flex justify-between items-start mb-10">
           <div>
-            <div className="text-[10px] font-bold text-blue-400 uppercase tracking-widest mb-2 flex items-center gap-2">
+            <div className="text-xs font-bold text-blue-400 uppercase tracking-widest mb-2 flex items-center gap-2">
               <span className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse" /> NEXT CLASS
             </div>
             <h2 className="text-3xl font-bold mb-2">{session.subject}</h2>
@@ -51,7 +51,7 @@ export const NextClassCard = ({ session }: { session: ClassSession }) => {
             </div>
           </div>
           <div className="text-right">
-            <div className="text-[10px] font-bold text-gray-500 uppercase mb-2">T-Minus</div>
+            <div className="text-xs font-bold text-gray-500 uppercase mb-2">T-Minus</div>
             <div className="font-mono text-4xl font-bold text-white tracking-tight">{timeLeft}</div>
           </div>
         </div>
@@ -73,7 +73,7 @@ export const NextClassCard = ({ session }: { session: ClassSession }) => {
           <NexusButton variant="outline" className="flex-1 border-white/10 h-14 font-bold">Reschedule</NexusButton>
         </div>
         <div className="mt-6 text-center">
-           <button className="text-[11px] font-bold text-gray-600 hover:text-blue-400 transition-colors uppercase tracking-widest">
+           <button className="text-xs font-bold text-gray-600 hover:text-blue-400 transition-colors uppercase tracking-widest">
              Add to Google Calendar
            </button>
         </div>

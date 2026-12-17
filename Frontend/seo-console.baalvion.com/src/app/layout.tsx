@@ -5,7 +5,7 @@ import { AuthProvider } from '@/lib/auth';
 import { PRODUCT } from '@/lib/text';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://seo.baalvion.com'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://seo.baalvion.com'),
   title: { default: PRODUCT, template: `%s · ${PRODUCT}` },
   description: 'Website checks, ranked fixes and proof they worked, for business owners and agencies.',
   robots: { index: false, follow: false },

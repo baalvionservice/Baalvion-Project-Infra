@@ -168,10 +168,10 @@ async function getPublic(memberNumberInput) {
 }
 
 // A seller's live listings, for their public shop page. Members only: the products are the thing the
-// buyer access pass protects, so this needs the same access as /shop.
+// membership protects, so this needs the same access as /shop.
 async function getListings(memberNumberInput, viewer) {
     const access = await buyerAccessService.accessFor(viewer.userId, viewer.roles);
-    if (!access.hasAccess) throw new AppError('ACCESS_PASS_REQUIRED', `Browsing the marketplace needs the one-time $${config.buyerAccess.amountUsd} access pass`, 402, { priceUsd: config.buyerAccess.amountUsd });
+    if (!access.hasAccess) throw new AppError('ACCESS_PASS_REQUIRED', `Browsing the marketplace needs a membership, from $${config.communityTiers['marketplace-access'].amountUsd}`, 402, { priceUsd: config.communityTiers['marketplace-access'].amountUsd });
     const n = parseMemberNumber(memberNumberInput);
     const profile = n ? await CommerceMemberProfile.findOne({ where: { memberNumber: n } }) : null;
     if (!profile) throw new AppError('NOT_FOUND', 'Member not found', 404);

@@ -83,7 +83,7 @@ export default function InvoicePage({ params }: { params: Promise<{ orderId: str
           <div className="flex justify-between items-start">
             <div className="space-y-4">
               <div className="font-bold text-xl text-[#1A1A2E] tracking-tight uppercase">Baal Marketplace</div>
-              <div className="text-[10px] text-gray-500 font-bold uppercase tracking-widest leading-loose">
+              <div className="text-xs text-gray-500 font-bold uppercase tracking-widest leading-loose">
                 Baalvion Industries Private Limited <br />
                 CIN U43121OD2025PTC048479 • GSTIN 21AANCB3490M1ZF <br />
                 Yeshwant Avenue Building, NX Road, Y K Nagar, Virar West, Virar, Maharashtra 401303, India <br />
@@ -97,7 +97,7 @@ export default function InvoicePage({ params }: { params: Promise<{ orderId: str
                 <div className="text-xs font-bold text-[#1A1A2E]">
                   {new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
                 </div>
-                <div className={`mt-4 text-white text-[10px] font-bold px-4 py-1.5 rounded-full inline-block uppercase ${paid ? 'bg-emerald-500' : 'bg-amber-500'}`}>
+                <div className={`mt-4 text-white text-xs font-bold px-4 py-1.5 rounded-full inline-block uppercase ${paid ? 'bg-emerald-500' : 'bg-amber-500'}`}>
                   {order.paymentStatus.replace('_', ' ')}
                 </div>
               </div>
@@ -106,11 +106,11 @@ export default function InvoicePage({ params }: { params: Promise<{ orderId: str
 
           <div className="grid grid-cols-2 gap-12">
             <div className="space-y-4">
-              <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Bill To</div>
+              <div className="text-xs font-bold text-gray-400 uppercase tracking-widest">Bill To</div>
               <Address address={order.billingAddress ?? order.shippingAddress} />
             </div>
             <div className="space-y-4">
-              <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Ship To</div>
+              <div className="text-xs font-bold text-gray-400 uppercase tracking-widest">Ship To</div>
               <Address address={order.shippingAddress} />
             </div>
           </div>
@@ -119,11 +119,11 @@ export default function InvoicePage({ params }: { params: Promise<{ orderId: str
             <table className="w-full text-left">
               <thead className="bg-[#1A1A2E] text-white">
                 <tr>
-                  <th className="p-4 text-[10px] font-bold uppercase tracking-widest">#</th>
-                  <th className="p-4 text-[10px] font-bold uppercase tracking-widest">Item</th>
-                  <th className="p-4 text-[10px] font-bold uppercase tracking-widest text-center">Qty</th>
-                  <th className="p-4 text-[10px] font-bold uppercase tracking-widest text-right">Unit price</th>
-                  <th className="p-4 text-[10px] font-bold uppercase tracking-widest text-right">Total</th>
+                  <th className="p-4 text-xs font-bold uppercase tracking-widest">#</th>
+                  <th className="p-4 text-xs font-bold uppercase tracking-widest">Item</th>
+                  <th className="p-4 text-xs font-bold uppercase tracking-widest text-center">Qty</th>
+                  <th className="p-4 text-xs font-bold uppercase tracking-widest text-right">Unit price</th>
+                  <th className="p-4 text-xs font-bold uppercase tracking-widest text-right">Total</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E0E0E8] text-[#1A1A2E]">
@@ -132,7 +132,7 @@ export default function InvoicePage({ params }: { params: Promise<{ orderId: str
                     <td className="p-4 text-xs font-bold text-gray-400">{idx + 1}</td>
                     <td className="p-4">
                       <div className="text-sm font-bold">{item.name}</div>
-                      <div className="text-[10px] text-gray-500 font-bold uppercase">{item.sku}</div>
+                      <div className="text-xs text-gray-500 font-bold uppercase">{item.sku}</div>
                     </td>
                     <td className="p-4 text-sm font-bold text-center">{item.quantity}</td>
                     <td className="p-4 text-sm font-bold text-right">{money(item.price, currency)}</td>
@@ -166,7 +166,7 @@ export default function InvoicePage({ params }: { params: Promise<{ orderId: str
                 <div className="text-3xl font-black text-[#1A1A2E] tracking-tighter">{money(order.totalAmount, currency)}</div>
               </div>
               {order.payments.length > 0 && (
-                <div className="pt-2 text-[10px] text-gray-500 font-bold uppercase tracking-widest">
+                <div className="pt-2 text-xs text-gray-500 font-bold uppercase tracking-widest">
                   Paid via {order.payments[0].provider}
                   {order.payments[0].transactionId ? ` • ref ${order.payments[0].transactionId}` : ''}
                 </div>
@@ -174,7 +174,7 @@ export default function InvoicePage({ params }: { params: Promise<{ orderId: str
             </div>
           </div>
 
-          <div className="pt-12 border-t border-[#E0E0E8] flex justify-between items-center text-[9px] font-bold text-gray-400 uppercase tracking-widest">
+          <div className="pt-12 border-t border-[#E0E0E8] flex justify-between items-center text-xs font-bold text-gray-400 uppercase tracking-widest">
             <div>Baalvion Industries Private Limited</div>
             <div>community.marketunderworld.com</div>
           </div>

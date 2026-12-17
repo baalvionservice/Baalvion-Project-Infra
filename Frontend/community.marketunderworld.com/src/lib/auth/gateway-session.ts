@@ -32,6 +32,15 @@ const toIdentity = (s: {
 }): GatewayIdentity | null =>
   s.userId ? { id: s.userId, email: s.email ?? '', roles: s.roles, permissions: s.permissions, orgId: s.orgId } : null;
 
+// What a password sign-in leads to. Accounts with two-step sign-in get no session yet: the service sends a short-lived
+// challenge, and the session starts only after the code (or the first-time set-up) is confirmed.
+export type LoginOutcome =
+  | { kind: 'signedIn'; identity: GatewayIdentity | null }
+  | { kind: 'code'; challengeToken: string }
+  | { kind: 'enroll'; challengeToken: string };
+
+export interface MfaSetup { qrCodeUrl: string; secret: string; recoveryCodes: string[] }
+
 async function register(email: string, password: string, fullName?: string): Promise<GatewayIdentity | null> {
   const base = GATEWAY_URL.replace(/\/$/, '');
   const r = await fetch(`${base}/auth/register`, {
@@ -62,15 +71,39 @@ async function gatewayPost(path: string, body: unknown): Promise<{ message: stri
   return json?.data ?? json;
 }
 
+// Only ask the sign-in service about a visitor who holds a sign-in cookie. Asking everyone makes it answer
+// "401 Unauthorized" for every signed-out page view. If the check itself fails we ask as before, so nobody who is
+// signed in is ever treated as signed out because of it.
+async function mayBeSignedIn(): Promise<boolean> {
+  try {
+    const r = await fetch('/api/session-hint', { cache: 'no-store', credentials: 'same-origin' });
+    if (!r.ok) return true;
+    return (await r.json())?.hint !== false;
+  } catch { return true; }
+}
+
 export const gatewayAuth = {
-  async login(email: string, password: string): Promise<GatewayIdentity | null> {
-    await session.login(email, password);
+  async login(email: string, password: string): Promise<LoginOutcome> {
+    const out = (await session.login(email, password)) as { mfaRequired?: boolean; mfaEnrollmentRequired?: boolean; challengeToken?: string } | null;
+    if (out?.mfaRequired && out.challengeToken) return { kind: 'code', challengeToken: out.challengeToken };
+    if (out?.mfaEnrollmentRequired && out.challengeToken) return { kind: 'enroll', challengeToken: out.challengeToken };
+    return { kind: 'signedIn', identity: toIdentity(await session.getSession(true)) };
+  },
+  /** Second step: the 6-digit code from the authenticator app (or a recovery code). */
+  async completeMfa(challengeToken: string, code: string): Promise<GatewayIdentity | null> {
+    await gatewayPost('/auth/mfa-challenge', { challengeToken, code });
+    return toIdentity(await session.getSession(true));
+  },
+  /** First-time set-up: the QR code, the key to type in by hand and the recovery codes. */
+  mfaEnrollStart: (challengeToken: string) => gatewayPost('/auth/mfa-enroll/start', { challengeToken }) as unknown as Promise<MfaSetup>,
+  async mfaEnroll(challengeToken: string, code: string): Promise<GatewayIdentity | null> {
+    await gatewayPost('/auth/mfa-enroll', { challengeToken, code });
     return toIdentity(await session.getSession(true));
   },
   register,
   logout: () => session.logout(),
-  getCurrentUser: async () => toIdentity(await session.getSession()),
-  isAuthenticated: async () => (await session.getSession()).authenticated,
+  getCurrentUser: async () => ((await mayBeSignedIn()) ? toIdentity(await session.getSession()) : null),
+  isAuthenticated: async () => ((await mayBeSignedIn()) ? (await session.getSession()).authenticated : false),
   forgotPassword: (email: string) => gatewayPost('/auth/forgot-password', { email }),
   resetPassword: (token: string, newPassword: string) => gatewayPost('/auth/reset-password', { token, newPassword }),
   verifyEmail: async (token: string): Promise<{ message: string }> => {

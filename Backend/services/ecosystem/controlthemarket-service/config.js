@@ -111,6 +111,19 @@ module.exports = {
   // Staff pages approve money, so they need two-factor sign-in (always in production).
   requireStaffMfa: process.env.CTM_REQUIRE_STAFF_MFA ? process.env.CTM_REQUIRE_STAFF_MFA === 'true' : production,
   authApiUrl: process.env.AUTH_API_URL || 'http://127.0.0.1:3101/v1/auth',
+  // The fee Control The Market adds on top of a creator's fee in a direct offer, in percent. The brand pays it.
+  offerAutoApproveDays: Math.max(1, Number(process.env.CTM_OFFER_AUTO_APPROVE_DAYS || 5)),
+  offerFeeBps: Math.round(Number(process.env.CTM_OFFER_FEE_PERCENT || 15) * 100),
+  // Affiliate program: share of a referred company's first monthly payment, and days it is held before it can be paid.
+  affiliateBps: Math.round(Number(process.env.CTM_AFFILIATE_PERCENT || 25) * 100),
+  affiliateHoldDays: Math.max(0, Number(process.env.CTM_AFFILIATE_HOLD_DAYS || 14)),
+  // Creator referrals: the inviter earns a share of what the invited creator earns for a set time. 0 switches it off.
+  referralBps: Math.round(Math.min(100, Math.max(0, Number(process.env.CTM_REFERRAL_PERCENT ?? 25))) * 100),
+  // Paying for twelve months at once costs this much less than twelve single months.
+  yearlyDiscountPercent: Math.min(60, Math.max(0, Number(process.env.CTM_YEARLY_DISCOUNT_PERCENT ?? 20))),
+  referralWindowDays: Math.max(1, Number(process.env.CTM_REFERRAL_WINDOW_DAYS || 30)),
+  referralHoldDays: Math.max(0, Number(process.env.CTM_REFERRAL_HOLD_DAYS || 14)),
+  referralMaxPerCreator: Math.max(1, Number(process.env.CTM_REFERRAL_MAX || 25)),
   // Smallest balance that can be paid out, across all of a creator's campaigns. Rs 1,000 (owner, 2026-12-14).
   minPayoutPaise: Number(process.env.CTM_MIN_PAYOUT_PAISE || 100_000),
   termsVersion: process.env.CTM_TERMS_VERSION || '2026-12-14',

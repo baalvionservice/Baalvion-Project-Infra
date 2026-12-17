@@ -25,6 +25,9 @@ export function ProductDetailClient({ product, related, categorySlug }: ProductD
   const [wishlisted, setWishlisted] = useState(false);
   const [wishlistBusy, setWishlistBusy] = useState(false);
   const trackedRef = useRef(false);
+  const options = product.options ?? [];
+  const [picked, setPicked] = useState<string>("");
+  const choice = options.find((o) => o.id === picked);
 
   useEffect(() => {
     if (!trackedRef.current) {
@@ -45,12 +48,15 @@ export function ProductDetailClient({ product, related, categorySlug }: ProductD
       .catch(() => {});
   }, [isAuthenticated, product.id, product.name, product.price, categorySlug]);
 
-  const priced = Number(product.price) > 0;
+  const price = choice ? choice.price : Number(product.price);
+  const priced = price > 0;
+  const inStock = options.length ? (choice ? choice.stock > 0 : options.some((o) => o.stock > 0)) : product.inStock;
 
   const handleAddToCart = async () => {
     try {
-      await addItem({ productId: product.id, sku: product.id, name: product.name, price: product.price });
-      toast({ title: "Added to cart", description: `${product.name} is in your cart.` });
+      const name = choice ? `${product.name} (${choice.name})` : product.name;
+      await addItem({ productId: product.id, variantId: choice?.id ?? null, sku: product.id, name, price });
+      toast({ title: "Added to cart", description: `${name} is in your cart.` });
     } catch (err) {
       toast({ variant: "destructive", title: "Couldn't add to cart", description: err instanceof Error ? err.message : "Please try again." });
     }
@@ -98,7 +104,7 @@ export function ProductDetailClient({ product, related, categorySlug }: ProductD
             </div>
           )}
           {priced
-            ? <p className="text-2xl font-bold text-white">{Number(product.price).toFixed(2)} <span className="text-sm opacity-50">{product.currencyCode}</span></p>
+            ? <p className="text-2xl font-bold text-white">{price.toFixed(2)} <span className="text-sm opacity-50">{product.currencyCode}</span></p>
             : <p className="text-sm text-amber-300">This listing has no price yet, so it can't be bought right now.</p>}
           <p className="text-sm text-gray-400 leading-relaxed">{product.description}</p>
           {product.investment && (
@@ -130,9 +136,20 @@ export function ProductDetailClient({ product, related, categorySlug }: ProductD
               <Link href={`/kyc?next=${encodeURIComponent(`/shop/${categorySlug}/${product.slug}`)}`} className="underline font-bold">Verify my identity</Link>
             </div>
           )}
-          <p className="text-xs text-gray-500">{product.inStock ? `${product.stock} in stock` : "Out of stock"}</p>
+          {options.length > 0 && (
+            <fieldset className="space-y-2">
+              <legend className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Choose one</legend>
+              <div className="flex flex-wrap gap-2">
+                {options.map((o) => (
+                  <button key={o.id} type="button" onClick={() => setPicked(o.id)} disabled={o.stock === 0} aria-pressed={picked === o.id}
+                    className={`h-11 px-4 rounded-lg border text-sm disabled:opacity-40 disabled:line-through ${picked === o.id ? "border-cyan-400 bg-cyan-400/10 text-white" : "border-white/15 text-gray-300 hover:border-white/40"}`}>{o.name}</button>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          <p className="text-xs text-gray-500">{!inStock ? "Out of stock" : options.length ? (choice ? `${choice.stock} in stock` : "Choose one to see how many are left") : `${product.stock} in stock`}</p>
           <div className="flex gap-3">
-            <NexusButton onClick={handleAddToCart} disabled={!product.inStock || !priced} className="gap-2 h-12 px-8 flex-1 sm:flex-none">
+            <NexusButton onClick={handleAddToCart} disabled={!inStock || !priced || (options.length > 0 && !choice)} className="gap-2 h-12 px-8 flex-1 sm:flex-none">
               <ShoppingCart className="w-4 h-4" /> Add to Cart
             </NexusButton>
             <button
@@ -160,7 +177,7 @@ export function ProductDetailClient({ product, related, categorySlug }: ProductD
                 </div>
                 <div className="p-2">
                   <p className="text-xs font-bold text-white line-clamp-2">{p.name}</p>
-                  <p className="text-[10px] text-gray-500">{p.price} {p.currencyCode}</p>
+                  <p className="text-xs text-gray-500">{p.price} {p.currencyCode}</p>
                 </div>
               </Link>
             ))}

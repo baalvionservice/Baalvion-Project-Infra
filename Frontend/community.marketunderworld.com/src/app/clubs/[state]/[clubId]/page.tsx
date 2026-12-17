@@ -80,19 +80,7 @@ function ClubJsonLd({ club, clubId, state }: { club: any; clubId: string; state:
     geo: { "@type": "GeoCoordinates" },
     url: `https://community.marketunderworld.com/clubs/${state}/${clubId}`,
     image: club.image || "",
-    aggregateRating: club.rating > 0 ? {
-      "@type": "AggregateRating",
-      ratingValue: club.rating,
-      bestRating: 5,
-      ratingCount: 120,
-    } : undefined,
-    openingHoursSpecification: {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: club.daysOpen,
-      opens: "20:00",
-      closes: "01:30",
-    },
-    priceRange: "₹₹₹",
+    priceRange: club.priceRange,
     servesCuisine: "Cocktails & Bar Food",
     amenityFeature: [
       { "@type": "LocationFeatureSpecification", name: "VIP Tables", value: true },
@@ -367,7 +355,7 @@ export default async function ClubDetailPage({
                         { icon: Clock, label: "Opens", value: club.daysOpen ? `${club.daysOpen} from 8 PM` : "Check venue" },
                         { icon: MapPin, label: "Address", value: club.address || `${club.suburb ?? city}, ${club.state}` },
                         { icon: GlassWater, label: "Cover Charge", value: club.coverCharge || "Check with venue" },
-                        { icon: Star, label: "Rating", value: club.rating > 0 ? `${club.rating}/5` : "Top Rated" },
+                        { icon: Star, label: "Rating", value: club.rating > 0 ? `${club.rating}/5` : "Not rated yet" },
                       ].map(({ icon: Icon, label, value }) => (
                         <div key={label} className="flex gap-3">
                           <Icon className="w-4 h-4 text-[#ed6c2a] flex-shrink-0 mt-0.5" />
@@ -415,7 +403,7 @@ export default async function ClubDetailPage({
                 <div className="bg-gradient-to-br from-[#ed6c2a] to-[#ff9b6a] rounded-2xl p-5 text-white shadow-lg">
                   <Ticket className="w-6 h-6 mb-2 opacity-90" />
                   <h3 className="font-bold text-lg mb-1">Monthly Ticket Lottery</h3>
-                  <p className="text-white/85 text-sm mb-4">Win free VIP tickets for top venues this month. Just ₹499 to enter.</p>
+                  <p className="text-white/85 text-sm mb-4">Win free VIP tickets for top venues this month. Enter with wallet points.</p>
                   <Link href="/clubs/lottery" className="block text-center bg-white/20 hover:bg-white/30 font-bold py-2.5 rounded-xl transition-colors text-sm">
                     Enter Lottery →
                   </Link>

@@ -111,9 +111,9 @@ export default function ListingOversightPage() {
                         <span className={`absolute top-1 w-6 h-6 rounded-full bg-white transition-all ${p.status === "published" ? "left-7" : "left-1"}`} />
                       </button>
                     ) : (
-                      <Link href="/admin/moderation" className="text-[11px] font-bold text-cyan-400 uppercase tracking-widest">Open review queue</Link>
+                      <Link href="/admin/moderation" className="text-xs font-bold text-cyan-400 uppercase tracking-widest">Open review queue</Link>
                     )}
-                    <span className="text-[11px] font-bold text-gray-500 w-10">{p.status === "published" ? "On" : canSwitch ? "Off" : ""}</span>
+                    <span className="text-xs font-bold text-gray-500 w-10">{p.status === "published" ? "On" : canSwitch ? "Off" : ""}</span>
                   </div>
                 </div>
               </NexusCard>

@@ -1,28 +1,15 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { api, auth, useData } from '@/lib/client';
+import { link, List, words } from './List';
+import { BrandDecision, CompanyPage, CreatorPage, Enquiries, Staff } from './People';
 import { count, day, PLATFORM_NAMES, price, rupees } from '@/lib/site';
-import { Act, Column, Form, Invoices, Load, Notifications, Table, VersionMaker, versionLook, VideoFile } from '@/components/ui';
+import { Act, Form, Invoices, Load, Notifications, Table, VersionMaker, versionLook, VideoFile } from '@/components/ui';
 import { Badge, Card, go, many, NavItem, PlatformBars, Segments, Shell, Stats, Step, Todos, two, useLive, useRoute } from '@/components/kit';
+import { OffersScreen } from '@/components/offers';
 
 type Reload = () => void;
 
-/** One admin list: a titled card with search and row actions. */
-export function List({ name, title, help, empty, columns }: { name: string; title: string; help?: string; empty: string; columns: (reload: () => void) => Column[] }) {
-  const q = useData(`/admin/list/${name}`);
-  const [find, setFind] = useState('');
-  const words = find.trim().toLowerCase();
-  return (
-    <Card title={title} help={help} action={(q.data?.length ?? 0) > 5 && <input type="search" className="find" placeholder="Search" aria-label={`Search ${title}`} value={find} onChange={(e) => setFind(e.target.value)} />}>
-      <Load q={q}>{(rows: any[]) => {
-        const shown = words ? rows.filter((row) => JSON.stringify(Object.values(row)).toLowerCase().includes(words)) : rows;
-        return <Table rows={shown} empty={words ? 'Nothing matches your search.' : empty} columns={columns(q.reload)} />;
-      }}</Load>
-    </Card>
-  );
-}
-
-const link = (url: string, text = 'Open') => <a href={url} target="_blank" rel="noreferrer">{text}</a>;
 const post = (path: string, body: object) => () => api(`/admin${path}`, body);
 /** Asks for a line of text before sending; cancelling sends nothing. */
 const ask = (question: string, send: (answer: string) => Promise<unknown>) => async () => {
@@ -63,10 +50,8 @@ const poolBar = (c: any) => (
   </>
 );
 
-/** "campaign.price_approved" reads "Campaign price approved"; "campaign:3" reads "Campaign 3". */
-const words = (code: string) => code.replace(/[._]/g, ' ').replace(':', ' ').replace(/^./, (l) => l.toUpperCase());
 const details = (detail: Record<string, unknown> | null) => Object.entries(detail ?? {})
-  .map(([k, v]) => (k.endsWith('_paise') ? `${words(k.slice(0, -6))}: ${rupees(Number(v))}` : `${words(k)}: ${v}`)).join(' · ');
+  .map(([k, v]) => (k === 'rate_paise_per_million' ? `Rate per 10,00,000 views: ${rupees(Number(v))}` : k.endsWith('_paise') ? `${words(k.slice(0, -6))}: ${rupees(Number(v))}` : `${words(k)}: ${v}`)).join(' · ');
 
 /* ---------- Home ---------- */
 
@@ -77,6 +62,8 @@ const TODO: [string, string, string, string][] = [
   ['unusual_views', 'review/unusual', 'Unusual views to check', 'Their reward is held until you decide.'],
   ['applications', 'review/applications', 'Creators asking to join', 'Accept or decline them.'],
   ['open_disputes', 'review/disputes', 'Open disputes', 'A creator is waiting for your answer.'],
+  ['offers_to_pay', 'offers', 'Direct offers waiting for money', 'A brand agreed to pay. Record the payment when it arrives.'],
+  ['offers_to_payout', 'offers', 'Direct offers ready for payout', 'The brand approved the post. Prepare the creator payout.'],
   ['kyc_to_check', 'people/creators', 'Payout details to check', 'A creator cannot be paid until this is done.'],
   ['accounts_to_check', 'people/accounts', 'Social accounts to check', 'Look for the code in the profile bio.'],
   ['brands_to_check', 'people/companies', 'Companies to verify', 'A campaign cannot start before this.'],
@@ -123,8 +110,10 @@ function Home({ overview }: { overview: { data?: any; error?: string; reload: Re
       const todo = TODO.filter(([key]) => w[key] > 0);
       const stats: [string, string, string][] = [
         ['Checked views', reach.data ? count(reach.data.verified) : '…', reach.data ? `${count(reach.data.reported)} reported by platforms` : ''],
-        ['Cash collected', rupees(m.cash_collected_paise), `${rupees(m.refunds_paise)} refunded`],
-        ['Owed to creators', rupees(m.reward_liability_paise), `${rupees(m.payouts_paid_paise)} already paid`],
+        ...(m ? [
+          ['Cash collected', rupees(m.cash_collected_paise), `${rupees(m.refunds_paise)} refunded`],
+          ['Owed to creators', rupees(m.reward_liability_paise), `${rupees(m.payouts_paid_paise)} already paid`],
+        ] as [string, string, string][] : []),
         ['Running campaigns', count(w.active_campaigns), `${many(w.creators, 'creator')} · ${many(w.brands, 'verified brand')}`],
       ];
       return (
@@ -143,14 +132,16 @@ function Home({ overview }: { overview: { data?: any; error?: string; reload: Re
               <ViewTotals />
             </div>
             <div>
-              <Card title="Money" help="Before tax and company overhead. Not accounting statements.">
-                <dl className="lines">
-                  {([['Bookings (approved prices)', m.bookings_paise], ['Cash collected', m.cash_collected_paise], ['Refunds', m.refunds_paise], ['Owed to creators', m.reward_liability_paise],
-                    ['Reserved pool, not yet earned', m.unearned_pool_paise], ['Paid to creators', m.payouts_paid_paise], ['Tax held from creators', m.tax_deducted_paise],
-                    ['Fees on finished campaigns', m.earned_fees_paise], ['Recorded costs', m.recorded_costs_paise], ['Contribution (fees less costs)', m.contribution_paise]] as [string, number][])
-                    .map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{rupees(value)}</dd></div>)}
-                </dl>
-              </Card>
+              {m && (
+                <Card title="Money" help="Before tax and company overhead. Not accounting statements.">
+                  <dl className="lines">
+                    {([['Bookings (approved prices)', m.bookings_paise], ['Cash collected', m.cash_collected_paise], ['Refunds', m.refunds_paise], ['Owed to creators', m.reward_liability_paise],
+                      ['Reserved pool, not yet earned', m.unearned_pool_paise], ['Paid to creators', m.payouts_paid_paise], ['Tax held from creators', m.tax_deducted_paise],
+                      ['Fees on finished campaigns', m.earned_fees_paise], ['Recorded costs', m.recorded_costs_paise], ['Contribution (fees less costs)', m.contribution_paise]] as [string, number][])
+                      .map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{rupees(value)}</dd></div>)}
+                  </dl>
+                </Card>
+              )}
               <Switches />
             </div>
           </div>
@@ -218,7 +209,7 @@ function Videos({ c }: { c: any }) {
             <div className="videos">
               {d.videos.map((x: any) => (
                 <div key={x.id}>
-                  <p>{two(x.original_name, `${Math.round(x.duration_seconds)} seconds · sent ${day(x.created_at)}${x.ai_content ? ' · AI-generated content' : ''}${x.rights_confirmed_at ? ' · ownership confirmed' : ''}`)}</p>
+                  <div style={{ marginBottom: 8 }}>{two(x.original_name, `${Math.round(x.duration_seconds)} seconds · sent ${day(x.created_at)}${x.ai_content ? ' · AI-generated content' : ''}${x.rights_confirmed_at ? ' · ownership confirmed' : ''}`)}</div>
                   <VideoFile id={x.id} source />
                 </div>
               ))}
@@ -231,7 +222,7 @@ function Videos({ c }: { c: any }) {
             </Step>
           )}
           <Step n={3} title="Check and approve" help="Only approved versions can be posted.">
-            {waiting.length > 0 && <p><Act label={`Approve all ${waiting.length} ready versions`} kind="primary" run={post(`/campaigns/${c.id}/versions/review`, { ids: waiting, decision: 'approved' })} then={both} /></p>}
+            {waiting.length > 0 && <p><Act label={`Approve all ${waiting.length} ready versions`} kind="primary" run={post(`/campaigns/${c.id}/versions/review`, { ids: waiting.slice(0, 1000), decision: 'approved' })} then={both} /></p>}
             <Table rows={d.versions} empty="No versions yet." columns={[
               ['Version', (v) => two(v.hook, `${versionLook(d.styles, v)}${v.caption ? ` · ${v.caption}` : ''}`)],
               ['Video', (v) => (v.removed ? <span className="quiet">Removed</span> : v.status === 'ready' ? <VideoFile id={v.id} /> : v.status === 'failed' ? <span className="quiet">Failed: {v.error}</span> : 'Being made…')],
@@ -245,7 +236,7 @@ function Videos({ c }: { c: any }) {
                 {p.platforms.length === 0 && <p className="note warn">Automatic posting is not set up yet for this campaign’s platforms. It needs each platform’s keys and approval.</p>}
                 <p><strong>{count(p.waiting_accounts)}</strong> accounts gave permission and are waiting. <strong>{count(p.ready_videos)}</strong> approved videos are free.</p>
                 <p className="sub">Posted {count(p.jobs.done ?? 0)} · waiting {count((p.jobs.queued ?? 0) + (p.jobs.posting ?? 0))} · failed {count(p.jobs.failed ?? 0)}</p>
-                <p><Act label="Publish now" kind="primary" confirm={`Post to up to ${Math.min(p.waiting_accounts, p.ready_videos)} creator accounts now? This is public.`}
+                <p><Act label="Publish now" kind="primary" disabled={!p.platforms.length || !Math.min(p.waiting_accounts, p.ready_videos)} confirm={`Post to up to ${Math.min(p.waiting_accounts, p.ready_videos)} creator accounts now? This is public.`}
                   run={async () => { const r = await api(`/admin/campaigns/${c.id}/publish`, {}); if (r.without_video) window.alert(`${r.queued} queued. ${r.without_video} accounts need more approved versions.`); }} then={both} /></p>
                 {p.failures.length > 0 && <Table rows={p.failures} empty="" columns={[['Creator', (f) => f.handle], ['Platform', (f) => PLATFORM_NAMES[f.platform]], ['Why it failed', (f) => f.error]]} />}
               </>
@@ -375,7 +366,11 @@ const Unusual = () => (
 );
 
 const Applications = () => (
-  <List name="applications" title="Creator applications" empty="No applications." columns={(reload) => [
+  <List name="applications" title="Creator applications" help="Tick several to decide them together. Search first to narrow by campaign, country or language." empty="No applications."
+    bulk={{ waiting: (a) => a.status === 'applied', actions: [
+      { label: 'Accept ticked', status: 'accepted', kind: 'primary', ask: (n) => `Accept ${many(n, 'application')}?` },
+      { label: 'Decline ticked', status: 'rejected', kind: 'danger', ask: (n) => `Decline ${many(n, 'application')}?` },
+    ] }} columns={(reload) => [
     ['Creator', (a) => two(a.handle, `${a.country} · ${a.language}`)], ['Campaign', (a) => a.campaign], ['Status', (a) => <Badge status={a.status} />],
     ['', (a) => a.status === 'applied' && <>
       <Act label="Accept" kind="primary" run={post(`/applications/${a.id}`, { status: 'accepted' })} then={reload} />
@@ -411,8 +406,8 @@ const REVIEW: [string, string, () => React.ReactNode, string][] = [
 /* ---------- People ---------- */
 
 const Creators = () => (
-  <List name="creators" title="Creators" empty="No creators." columns={(reload) => [
-    ['Creator', (c) => two(c.handle, c.display_name)], ['Email', (c) => c.email], ['Country', (c) => c.country], ['Status', (c) => <Badge status={c.status} />],
+  <List name="creators" file="creators" title="Creators" help="Press a name to see everything about that creator." empty="No creators." columns={(reload) => [
+    ['Creator', (c) => <button className="name" onClick={() => go(`creator/${c.user_id}`)}>{two(c.handle, c.display_name)}</button>], ['Email', (c) => c.email], ['Country', (c) => c.country], ['Status', (c) => <Badge status={c.status} />],
     ['Payout check', (c) => <Badge status={c.kyc_status} label={({ none: 'Not sent', submitted: 'To check', verified: 'Verified', rejected: 'Refused' } as Record<string, string>)[c.kyc_status]} />],
     ['', (c) => <>
       {c.kyc_status === 'submitted' && <>
@@ -426,7 +421,11 @@ const Creators = () => (
 );
 
 const Accounts = () => (
-  <List name="accounts" title="Social accounts" help="Open the profile and look for the code in its bio." empty="No accounts." columns={(reload) => [
+  <List name="accounts" title="Social accounts" help="Open each profile and look for the code in its bio. Tick the ones where you saw it, then confirm them together." empty="No accounts."
+    bulk={{ waiting: (a) => a.status === 'pending', actions: [
+      { label: 'Code found on ticked', status: 'verified', kind: 'primary', ask: (n) => `Did you see the code on every ticked profile? This verifies ${many(n, 'account')}.` },
+      { label: 'Refuse ticked', status: 'rejected', kind: 'danger', ask: (n) => `Refuse ${many(n, 'account')}?` },
+    ] }} columns={(reload) => [
     ['Creator', (a) => a.handle], ['Platform', (a) => PLATFORM_NAMES[a.platform]], ['Profile', (a) => link(a.url)], ['Code in bio', (a) => <code>{a.check_code}</code>], ['Status', (a) => <Badge status={a.status} />],
     ['', (a) => a.status === 'pending' && <>
       <Act label="Code found" kind="primary" run={post(`/accounts/${a.id}`, { status: 'verified' })} then={reload} />
@@ -436,9 +435,9 @@ const Accounts = () => (
 );
 
 const Companies = () => (
-  <List name="brands" title="Companies" empty="No companies." columns={(reload) => [
-    ['Brand', (b) => two(b.name, b.legal_name)], ['Email', (b) => b.contact_email], ['Website', (b) => b.website && link(b.website)], ['Status', (b) => <Badge status={b.status} />],
-    ['', (b) => b.status !== 'verified' && <Act label="Verify" kind="primary" run={post(`/brands/${b.id}`, { status: 'verified' })} then={reload} />],
+  <List name="brands" file="companies" title="Companies" help="Press a name to see its campaigns, team and payments." empty="No companies." columns={(reload) => [
+    ['Brand', (b) => <button className="name" onClick={() => go(`company/${b.id}`)}>{two(b.name, b.legal_name)}</button>], ['Email', (b) => b.contact_email], ['Website', (b) => b.website && link(b.website)], ['Status', (b) => <Badge status={b.status} />],
+    ['', (b) => <BrandDecision brand={b} done={reload} />],
   ]} />
 );
 
@@ -458,7 +457,7 @@ function Payouts() {
         ['Creator', (b) => b.handle], ['Not yet paid', (b) => <strong>{rupees(b.unpaid_paise)}</strong>], ['Payout check', (b) => <Badge status={b.kyc_status} />],
         ['', (b) => <Act label="Prepare payout" kind="primary" run={post('/payouts', { creator_id: b.user_id })} then={all} />],
       ]} />
-      <List name="payouts" title="Payouts" help={`The person who prepares a payout cannot approve it. ${settings.data?.gateway_payouts ? 'An approved payout can be sent through the gateway, or paid by bank and recorded.' : 'Send the money from the bank yourself, then record the reference.'}`} empty="No payouts." columns={() => [
+      <List name="payouts" file="payouts" title="Payouts" help={`The person who prepares a payout cannot approve it. ${settings.data?.gateway_payouts ? 'An approved payout can be sent through the gateway, or paid by bank and recorded.' : 'Send the money from the bank yourself, then record the reference.'}`} empty="No payouts." columns={() => [
         ['Creator', (p) => two(p.handle, p.payout_hint)], ['Amount', (p) => rupees(p.amount_paise)], ['Tax held', (p) => rupees(p.tds_paise)], ['To pay', (p) => <strong>{rupees(p.amount_paise - p.tds_paise)}</strong>],
         ['Status', (p) => <><Badge status={p.status} />{p.provider_status && <div className="sub">{p.provider_status}</div>}</>], ['Reference', (p) => p.reference ?? ''],
         ['', (p) => <>
@@ -488,7 +487,7 @@ function Bills() {
 
 function MoneyIn() {
   return (
-    <List name="funding" title="Money in and refunds" help="Record new money from the campaign’s own page." empty="No entries." columns={(reload) => [
+    <List name="funding" file="payments" title="Money in and refunds" help="Record new money from the campaign’s own page." empty="No entries." columns={(reload) => [
       ['Date', (f) => day(f.created_at)], ['Campaign', (f) => f.campaign], ['Type', (f) => (f.kind === 'receipt' ? 'Received' : 'Refund')], ['Amount', (f) => <strong>{rupees(f.amount_paise)}</strong>], ['Reference', (f) => f.reference], ['Status', (f) => <Badge status={f.status} />],
       ['', (f) => f.kind === 'refund' && f.status === 'pending' && <>
         <Act label="Approve" kind="primary" run={post(`/refunds/${f.id}`, { decision: 'approve' })} then={reload} />
@@ -500,6 +499,82 @@ function MoneyIn() {
 
 const MONEY: [string, string, () => React.ReactNode][] = [['payouts', 'Creator payouts', Payouts], ['received', 'Money in and refunds', MoneyIn], ['invoices', 'Invoices', Bills]];
 
+/* ---------- Affiliates ---------- */
+
+function AffiliateApplications() {
+  return (
+    <List name="affiliates" title="Affiliates" help="Approve a person to give them a link. A link can be switched off at any time." empty="Nobody has applied yet." columns={(reload) => [
+      ['Person', (a) => two(a.name, a.email)], ['How they will promote', (a) => <span className="sub">{a.channel}{a.website && <> · {link(a.website, 'Site')}</>}</span>],
+      ['Status', (a) => <Badge status={a.status === 'suspended' ? 'rejected' : a.status} label={({ pending: 'To decide', approved: 'Active', rejected: 'Refused', suspended: 'Switched off' } as Record<string, string>)[a.status]} />],
+      ['Visits / sign-ups / paid', (a) => a.code ? `${count(a.visits)} / ${count(a.signups)} / ${count(a.paying)}` : '—'],
+      ['', (a) => (
+        <>
+          {a.status !== 'approved' && <Act label="Approve" kind="primary" run={post(`/affiliates/${a.id}`, { status: 'approved' })} then={reload} />}
+          {a.status === 'pending' && <Act label="Refuse" kind="danger" run={ask('Reason shown to the person', (note) => api(`/admin/affiliates/${a.id}`, { status: 'rejected', note }))} then={reload} />}
+          {a.status === 'approved' && <Act label="Switch off" kind="danger" run={ask('Reason shown to the person', (note) => api(`/admin/affiliates/${a.id}`, { status: 'suspended', note }))} then={reload} />}
+        </>
+      )],
+    ]} />
+  );
+}
+
+function AffiliatePayouts() {
+  const [version, setVersion] = useState(0);
+  const all = () => setVersion((v) => v + 1);
+  return (
+    <div key={version}>
+      <List name="affiliate_balances" title="Waiting to be paid" help="Commissions past their hold. Prepare a payout; a second person approves it." empty="Nothing is ready to pay." columns={() => [
+        ['Affiliate', (b) => two(b.name, b.payout_hint ?? 'No payout details yet')], ['Ready', (b) => <strong>{rupees(b.payable_paise)}</strong>],
+        ['', (b) => <Act label="Prepare payout" kind="primary" run={post('/affiliate-payouts', { affiliate_id: b.id })} then={all} />],
+      ]} />
+      <List name="affiliate_payouts" title="Affiliate payouts" help="The person who prepares a payout cannot approve it. Send the money from the bank yourself, then record the reference." empty="No payouts." columns={() => [
+        ['Affiliate', (p) => two(p.name, p.payout_hint)], ['Amount', (p) => <strong>{rupees(p.amount_paise)}</strong>], ['Status', (p) => <Badge status={p.status} />], ['Reference', (p) => p.reference ?? '—'],
+        ['', (p) => (
+          <>
+            <Act label="View account" run={async () => { const d = await api(`/admin/affiliates/${p.affiliate_id}/payout-details`); window.alert(Object.entries(d).map(([k, v]) => `${k}: ${v}`).join('\n')); }} />
+            {p.status === 'prepared' && <Act label="Approve" kind="primary" run={post(`/affiliate-payouts/${p.id}`, { action: 'approve' })} then={all} />}
+            {p.status === 'approved' && <Act label="Mark paid" run={ask('Bank or UPI transaction reference', (reference) => api(`/admin/affiliate-payouts/${p.id}`, { action: 'paid', reference }))} then={all} />}
+            {['prepared', 'approved'].includes(p.status) && <Act label="Failed" kind="danger" run={ask('What happened?', (note) => api(`/admin/affiliate-payouts/${p.id}`, { action: 'fail', note }))} then={all} />}
+          </>
+        )],
+      ]} />
+    </div>
+  );
+}
+
+function AffiliateCommissions() {
+  return (
+    <List name="affiliate_commissions" title="Commissions" help="One per company, on its first monthly payment. Cancel one if the company is refunded or the sign-up is not genuine." empty="No commissions yet." columns={(reload) => [
+      ['Affiliate', (c) => c.affiliate], ['Company', (c) => c.company], ['First payment', (c) => rupees(c.base_paise)], ['Commission', (c) => <strong>{rupees(c.amount_paise)}</strong>],
+      ['Status', (c) => (c.status === 'void' ? <Badge status="rejected" label="Cancelled" /> : c.payout_id ? <Badge status="prepared" label="In a payout" /> : <Badge status={new Date(c.releases_at) > new Date() ? 'pending' : 'ready'} label={new Date(c.releases_at) > new Date() ? `Held until ${day(c.releases_at)}` : 'Ready'} />)],
+      ['', (c) => c.status === 'held' && !c.payout_id && <Act label="Cancel" kind="danger" run={ask('Why is this cancelled?', (reason) => api(`/admin/affiliate-commissions/${c.id}/void`, { reason }))} then={reload} />],
+    ]} />
+  );
+}
+
+function CreatorReferrals() {
+  return (
+    <List name="creator_referrals" title="Creator referrals" help="A creator invited another creator. The inviter earns a share of the friend's paid rewards for a set time." empty="No creator has joined through an invite yet." columns={() => [
+      ['Inviter', (c) => c.inviter], ['Friend', (c) => c.friend], ['Joined', (c) => day(c.joined_at)], ['Share', (c) => `${c.referral_bps / 100}%`], ['Earned so far', (c) => (c.earned_paise > 0 ? <strong>{rupees(c.earned_paise)}</strong> : '—')],
+    ]} />
+  );
+}
+
+function CreatorReferralShares() {
+  return (
+    <List name="creator_referral_bonuses" title="Referral shares" help="One per paid payout of an invited creator. Each is held, then paid with the inviter's other earnings. Cancel one if the sign-up is not genuine." empty="Nothing earned yet." columns={(reload) => [
+      ['Inviter', (c) => c.inviter], ['Friend', (c) => c.friend], ['Friend was paid', (c) => rupees(c.base_paise)], ['Share', (c) => <strong>{rupees(c.amount_paise)}</strong>],
+      ['Status', (c) => (c.status === 'void' ? <Badge status="rejected" label="Cancelled" /> : c.payout_id ? <Badge status="prepared" label="In a payout" /> : <Badge status={new Date(c.releases_at) > new Date() ? 'pending' : 'ready'} label={new Date(c.releases_at) > new Date() ? `Held until ${day(c.releases_at)}` : 'Ready'} />)],
+      ['', (c) => c.status === 'held' && !c.payout_id && <Act label="Cancel" kind="danger" run={ask('Why is this cancelled?', (reason) => api(`/admin/creator-referrals/${c.id}/void`, { reason }))} then={reload} />],
+    ]} />
+  );
+}
+
+const AFFILIATES: [string, string, () => React.ReactNode, string?][] = [
+  ['people', 'Affiliates', AffiliateApplications, 'affiliates_to_decide'], ['commissions', 'Commissions', AffiliateCommissions], ['payouts', 'Payouts', AffiliatePayouts, 'affiliates_to_pay'],
+  ['creators', 'Creator referrals', CreatorReferrals], ['shares', 'Referral shares', CreatorReferralShares],
+];
+
 /* ---------- Plans, enquiries, team, security ---------- */
 
 function Plans() {
@@ -509,7 +584,7 @@ function Plans() {
     <>
       <Card title="Credit plans" help="Plans appear on the public pricing page as soon as you save them.">
         <Load q={q}>{(rows) => <Table rows={rows} empty="No plans yet." columns={[
-          ['Name', (p) => <strong>{p.name}</strong>], ['Price', (p) => price(p.price_minor, p.currency)], ['Credits', (p) => count(p.credits)],
+          ['Name', (p) => <strong>{p.name}</strong>], ['Type', (p) => (p.kind === 'pack' ? 'Credit pack' : 'Monthly plan')], ['Price', (p) => price(p.price_minor, p.currency)], ['Credits', (p) => `${count(p.credits)}${p.bonus_credits ? ` (${count(p.bonus_credits)} bonus)` : ''}`],
           ['On the site', (p) => <Badge status={p.active ? 'active' : 'hidden'} label={p.active ? 'Shown' : 'Hidden'} />],
           ['', (p) => <Act label={p.active ? 'Hide' : 'Show'} run={post(`/plans/${p.id}`, { active: !p.active })} then={q.reload} />],
         ]} />}</Load>
@@ -520,7 +595,9 @@ function Plans() {
             { name: 'name', label: 'Plan name', required: true },
             { name: 'price_minor', label: 'Price', type: 'money', required: true },
             { name: 'currency', label: 'Currency', type: 'select', options: ['USD', 'INR'] },
-            { name: 'credits', label: 'Credits', type: 'number', required: true },
+            { name: 'credits', label: 'Credits (for a pack: the total the company receives)', type: 'number', required: true },
+            { name: 'kind', label: 'Type', type: 'select', options: [['monthly', 'Monthly plan'], ['pack', 'Credit pack (top-up)']] },
+            { name: 'bonus_credits', label: 'Bonus credits (monthly plan: added once in the first month; pack: the free part)', type: 'number' },
           ]} />
         </Card>
         <Card title="Add credits to a company" help="For money received by bank.">
@@ -538,33 +615,10 @@ function Plans() {
   );
 }
 
-const STAGES = ['new', 'contacted', 'proposal', 'won', 'lost'];
-const Enquiries = () => (
-  <List name="enquiries" title="Enquiries" help="Move each one along as you talk to the person." empty="No enquiries." columns={(reload) => [
-    ['From', (e) => two(e.name, <>{e.email}<br />{e.company}</>)], ['About', (e) => two(words(e.topic), day(e.created_at))],
-    ['Message', (e) => <>{e.message}{e.note && <div className="sub">{e.note}</div>}</>],
-    ['Stage', (e) => (
-      <select aria-label={`Stage for ${e.name}`} value={e.status} onChange={(event) => api(`/admin/enquiries/${e.id}`, { status: event.target.value }).then(() => { reload(); window.dispatchEvent(new Event('ctm:changed')); }, (error) => window.alert(error.message))}>
-        {STAGES.map((s) => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
-      </select>
-    )],
-  ]} />
-);
-
-function Team() {
-  const [version, setVersion] = useState(0);
+function Team({ me }: { me?: string }) {
   return (
     <>
-      <div className="two">
-        <List key={version} name="staff" title="Staff" empty="Only platform super admins have access." columns={() => [['Name', (s) => s.name], ['Role', (s) => <Badge status={s.role} />], ['User ID', (s) => <code>{s.user_id}</code>]]} />
-        <Card title="Add or change a staff member">
-          <Form submit="Save staff member" done="Saved." onSubmit={async (v) => { await api('/admin/staff', v); setVersion((n) => n + 1); }} fields={[
-            { name: 'user_id', label: 'User ID from the central login', required: true },
-            { name: 'name', label: 'Name', required: true },
-            { name: 'role', label: 'Role', type: 'select', options: [['campaign_manager', 'Campaign manager'], ['moderator', 'Moderator'], ['finance', 'Finance'], ['admin', 'Admin']] },
-          ]} />
-        </Card>
-      </div>
+      <Staff me={me} />
       <List name="audit" title="Activity log" help="Every change made by staff. Entries cannot be edited or deleted." empty="Nothing recorded yet." columns={() => [
         ['When', (a) => new Date(a.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })], ['What happened', (a) => <strong>{words(a.action)}</strong>], ['On', (a) => words(a.subject)],
         ['Detail', (a) => <span className="sub">{details(a.detail)}</span>], ['Who', (a) => (a.actor_id === 'public' ? 'Visitor' : <code title={a.actor_id}>User {String(a.actor_id).slice(0, 8)}</code>)],
@@ -597,6 +651,7 @@ export default function AdminPortal() {
   const [page, part] = useRoute();
   const overview = useLive('/admin/overview');
   const work = overview.data?.work;
+  const who = useLive<{ role: string; user_id: string }>('/admin/me');
   const sum = (...keys: string[]) => keys.reduce((n, key) => n + (work?.[key] ?? 0), 0);
   const groups: [string, NavItem[]][] = [
     ['', [{ id: 'home', label: 'Home', icon: 'home' }]],
@@ -604,9 +659,10 @@ export default function AdminPortal() {
       { id: 'campaigns', label: 'Campaigns', icon: 'campaigns', waiting: sum('campaigns_to_price') },
       { id: 'review', label: 'Review queue', icon: 'review', waiting: sum('posts_to_review', 'views_to_verify', 'unusual_views', 'applications', 'open_disputes') },
       { id: 'people', label: 'People', icon: 'people', waiting: sum('kyc_to_check', 'accounts_to_check', 'brands_to_check') },
+      { id: 'offers', label: 'Direct offers', icon: 'posts', waiting: sum('offers_to_pay', 'offers_to_payout') },
       { id: 'enquiries', label: 'Enquiries', icon: 'enquiries', waiting: sum('new_enquiries') },
     ]],
-    ['Money', [{ id: 'money', label: 'Payments', icon: 'money' }, { id: 'plans', label: 'Plans and credits', icon: 'plans' }]],
+    ['Money', [{ id: 'money', label: 'Payments', icon: 'money' }, { id: 'plans', label: 'Plans and credits', icon: 'plans' }, { id: 'affiliates', label: 'Affiliates', icon: 'link', waiting: sum('affiliates_to_decide', 'affiliates_to_pay') }]],
     ['Settings', [{ id: 'team', label: 'Staff and activity', icon: 'team' }, { id: 'security', label: 'Security', icon: 'security' }]],
   ];
   const screens: Record<string, [string, string, React.ReactNode]> = {
@@ -614,12 +670,16 @@ export default function AdminPortal() {
     campaigns: part ? ['Campaign', 'One campaign, step by step.', <Campaign key={part} id={Number(part)} />] : ['Campaigns', 'Every video and campaign sent to you.', <Campaigns key="all" />],
     review: ['Review queue', 'Everything waiting for a yes or no.', <Sections key="review" page="review" part={part} sections={REVIEW} work={work} />],
     people: ['People', 'Creators, their accounts, and companies.', <Sections key="people" page="people" part={part} sections={PEOPLE} work={work} />],
-    enquiries: ['Enquiries', 'Messages from the contact form.', <Enquiries key="enquiries" />],
+    offers: part ? ['Direct offer', 'One offer between a brand and a creator.', <OffersScreen key={part} role="admin" part={part} />] : ['Direct offers', 'Brand to creator offers: record payments, then pay the creator.', <OffersScreen key="offers" role="admin" part="" />],
+    enquiries: ['Enquiries', 'Messages from the contact form.', <Enquiries key="enquiries" role={who.data?.role} />],
+    creator: ['Creator', 'Everything about one creator.', <CreatorPage key={part} userId={part} role={who.data?.role} />],
+    company: ['Company', 'Everything about one company.', <CompanyPage key={part} id={Number(part)} />],
     money: ['Payments', 'What you pay out and what you received.', <Sections key="money" page="money" part={part} sections={MONEY} />],
     plans: ['Plans and credits', 'What brands can buy.', <Plans key="plans" />],
-    team: ['Staff and activity', 'Who can use this panel, and what they did.', <Team key="team" />],
+    affiliates: ['Affiliates', 'People who refer companies, and what they earn.', <Sections key="affiliates" page="affiliates" part={part} sections={AFFILIATES} work={work} />],
+    team: ['Staff and activity', 'Who can use this panel, and what they did.', <Team key="team" me={who.data?.user_id} />],
     security: ['Security', 'Protect your sign-in.', <Security key="security" />],
   };
   const [title, help, screen] = screens[page] ?? screens.home;
-  return <Shell tag="Admin" path="/admin" groups={groups} page={screens[page] ? page : 'home'} title={title} help={help}>{screen}</Shell>;
+  return <Shell tag="Admin" path="/admin" groups={groups} page={page === 'creator' || page === 'company' ? 'people' : screens[page] ? page : 'home'} title={title} help={help}>{screen}</Shell>;
 }

@@ -28,4 +28,10 @@ function rewardDelta({ views, rate, earned, cap, accrued }) {
   return Math.max(0, Math.min(delta, cap - accrued));
 }
 
-module.exports = { rewardFor, accrualCap, rewardDelta };
+/** The price of twelve months paid at once, in the smallest unit. */
+function yearlyPrice(monthlyMinor, discountPercent) {
+  // whole rupees only (100 paise)
+  return Math.round((Number(monthlyMinor) * 12 * (100 - discountPercent)) / 10000) * 100;
+}
+
+module.exports = { rewardFor, accrualCap, rewardDelta, yearlyPrice };

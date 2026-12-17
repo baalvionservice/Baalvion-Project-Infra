@@ -132,8 +132,8 @@ function CandidatesTab() {
               <div className="mb-4">
                 <div className="text-xs text-gray-500 font-bold uppercase mb-1">Roles</div>
                 <div className="flex flex-wrap gap-1.5">
-                  {c.roles.slice(0, 3).map((r) => <span key={r} className="text-[10px] bg-white/10 px-2 py-0.5 rounded text-gray-300">{r}</span>)}
-                  {c.roles.length > 3 && <span className="text-[10px] bg-white/10 px-2 py-0.5 rounded text-gray-300">+{c.roles.length - 3}</span>}
+                  {c.roles.slice(0, 3).map((r) => <span key={r} className="text-xs bg-white/10 px-2 py-0.5 rounded text-gray-300">{r}</span>)}
+                  {c.roles.length > 3 && <span className="text-xs bg-white/10 px-2 py-0.5 rounded text-gray-300">+{c.roles.length - 3}</span>}
                 </div>
               </div>
               <div className="mt-auto pt-4 flex gap-2">
@@ -183,7 +183,7 @@ function PostGigForm({ onPosted }: { onPosted: () => void }) {
     <div className="max-w-3xl mx-auto bg-white/[0.02] border border-white/10 rounded-3xl p-8 space-y-6">
       <div><label className={labelCls}>Gig Title</label><input className={inputCls} placeholder="e.g. 8 Hostesses — Saturday Night, Juhu" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
       <div className="grid md:grid-cols-3 gap-6">
-        <div><label className={labelCls}>Pay (₹ per person)</label><input type="number" min="0" className={inputCls} value={form.payAmount} onChange={(e) => setForm({ ...form, payAmount: e.target.value })} /></div>
+        <div><label className={labelCls}>Pay ($ per person)</label><input type="number" min="0" className={inputCls} value={form.payAmount} onChange={(e) => setForm({ ...form, payAmount: e.target.value })} /></div>
         <div><label className={labelCls}>Pay Cycle</label>
           <select className={cn(inputCls, "appearance-none")} value={form.payCycle} onChange={(e) => setForm({ ...form, payCycle: e.target.value })}>{PAY_CYCLES.map((c) => <option key={c}>{c}</option>)}</select></div>
         <div><label className={labelCls}>Event Date</label><input type="date" className={inputCls} value={form.eventDate} onChange={(e) => setForm({ ...form, eventDate: e.target.value })} /></div>
@@ -249,7 +249,7 @@ function MyGigsTab() {
           <div className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="font-bold text-lg">{g.title}</div>
-              <div className="text-sm text-gray-400">{g.eventDate} · ₹{g.payAmount.toLocaleString("en-IN")} · <span className="uppercase text-xs font-bold text-blue-300">{g.status}</span> · {g.applicationCount ?? 0} applicant(s)</div>
+              <div className="text-sm text-gray-400">{g.eventDate} · ${g.payAmount.toLocaleString("en-IN")} · <span className="uppercase text-xs font-bold text-blue-300">{g.status}</span> · {g.applicationCount ?? 0} applicant(s)</div>
             </div>
             <div className="flex gap-2 shrink-0">
               <button onClick={() => toggle(g.id)} className="h-10 px-4 rounded-lg bg-white/5 hover:bg-white/10 text-sm font-bold">{open === g.id ? "Hide" : "Applicants"}</button>

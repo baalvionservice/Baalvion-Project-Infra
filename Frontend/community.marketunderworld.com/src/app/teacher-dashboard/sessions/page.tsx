@@ -117,7 +117,7 @@ export default function TeacherSessionsPage() {
                   <div key={e.id} className="flex items-center justify-between gap-3 p-3 rounded-lg bg-white/[0.02]">
                     <div className="text-sm"><span className="font-bold">{e.student ?? "Student"}</span>{e.note && <span className="text-gray-500"> — “{e.note}”</span>}</div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold uppercase text-gray-400">{e.status}</span>
+                      <span className="text-xs font-bold uppercase text-gray-400">{e.status}</span>
                       {e.status !== "cancelled" && e.status !== "approved" && <button onClick={() => decide(e.id, "approved")} className="h-8 px-3 rounded-lg bg-green-500/20 text-green-300 text-xs font-bold">Approve</button>}
                       {e.status !== "cancelled" && e.status !== "declined" && <button onClick={() => decide(e.id, "declined")} className="h-8 px-3 rounded-lg bg-white/5 text-xs font-bold">Decline</button>}
                     </div>

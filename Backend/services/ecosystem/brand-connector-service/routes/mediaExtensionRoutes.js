@@ -11,9 +11,13 @@ router.use(
     rateLimit({ windowMs: 60_000, max: 90, standardHeaders: true, legacyHeaders: false, message: { success: false, error: { code: 'RATE_LIMITED', message: 'Too many requests, try again in a minute' } } }),
     ext.extAuth,
     planCtl.suspendedCheck,
-    require('../service/researchAccess').gate,
 );
+const aiHelp = require('../controller/mediaResearchAiController');
 router.get('/me', ext.me);
+router.get('/channel', ext.channel);
+router.get('/ai/usage', aiHelp.usage);
+router.post('/ai/ideas', aiHelp.needCredits, aiHelp.ideas);
+router.post('/ai/title-check', aiHelp.needCredits, aiHelp.titleCheck);
 router.get('/saved', account.list);
 router.post('/saved', account.save);
 router.get('/suggestions', ext.suggestions);

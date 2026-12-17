@@ -85,7 +85,7 @@ export default function NotificationCenter() {
                     key={cat}
                     onClick={() => setFilter(cat)}
                     className={cn(
-                      "px-5 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all whitespace-nowrap",
+                      "px-5 py-2 rounded-xl text-xs font-bold uppercase tracking-widest transition-all whitespace-nowrap",
                       filter === cat ? "bg-white/10 text-white shadow-lg shadow-white/5" : "text-gray-500 hover:text-white"
                     )}
                   >
@@ -140,14 +140,14 @@ export default function NotificationCenter() {
                     <div className="flex-1 space-y-1">
                       <div className="flex justify-between items-start gap-4">
                         <h4 className={cn("text-sm font-bold", !n.read ? "text-white" : "text-gray-400")}>{n.title}</h4>
-                        <span className="text-[10px] font-bold text-gray-600 uppercase tracking-tighter shrink-0 mt-1">
+                        <span className="text-xs font-bold text-gray-600 uppercase tracking-tighter shrink-0 mt-1">
                           {format(n.timestamp, 'HH:mm')}
                         </span>
                       </div>
                       <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">{n.body}</p>
                       {n.actionLabel && !selectedId && (
                         <div className="pt-2">
-                          <NexusBadge variant="info" className="text-[8px] bg-blue-500/10 text-blue-400 border-none">{n.actionLabel}</NexusBadge>
+                          <NexusBadge variant="info" className="text-xs bg-blue-500/10 text-blue-400 border-none">{n.actionLabel}</NexusBadge>
                         </div>
                       )}
                     </div>
@@ -194,13 +194,12 @@ export default function NotificationCenter() {
                         {getIcon(selected.type, true)}
                       </div>
                       <div className="flex gap-2">
-                        <button className="p-2 text-gray-500 hover:text-white transition-colors border border-white/10 rounded-xl bg-white/5"><MoreVertical size={18} /></button>
                         <button onClick={() => setSelectedId(null)} className="p-2 text-gray-500 hover:text-white transition-colors border border-white/10 rounded-xl bg-white/5"><X size={18} /></button>
                       </div>
                     </header>
 
                     <div className="space-y-4">
-                      <div className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em]">{selected.type} Update</div>
+                      <div className="text-xs font-bold text-gray-500 uppercase tracking-[0.3em]">{selected.type} Update</div>
                       <h2 className="text-2xl font-bold text-white leading-tight">{selected.title}</h2>
                       <div className="text-sm text-gray-400 font-medium leading-relaxed">
                         {selected.body}
@@ -214,13 +213,13 @@ export default function NotificationCenter() {
                         </div>
                         <div>
                           <div className="text-sm font-bold text-white">{selected.source.name}</div>
-                          <div className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">{selected.source.role || 'Service'}</div>
+                          <div className="text-xs text-gray-500 font-bold uppercase tracking-widest">{selected.source.role || 'Service'}</div>
                         </div>
                       </div>
                     )}
 
                     <div className="mt-auto space-y-4">
-                      <div className="text-[10px] text-gray-600 font-bold uppercase tracking-widest text-center border-t border-white/5 pt-6">
+                      <div className="text-xs text-gray-600 font-bold uppercase tracking-widest text-center border-t border-white/5 pt-6">
                         Received {format(selected.timestamp, 'MMMM d, yyyy • HH:mm')}
                       </div>
                       {selected.actionUrl && (

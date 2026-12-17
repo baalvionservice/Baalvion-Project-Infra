@@ -18,7 +18,7 @@ function Stat({ label, value, hint, icon: Icon, tone = "text-cyan-400", href }: 
   const card = (
     <NexusCard className="p-5 bg-white/[0.02] border-white/5 h-full hover:border-white/15 transition-colors">
       <div className="flex items-center justify-between mb-3">
-        <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">{label}</span>
+        <span className="text-xs font-bold text-gray-500 uppercase tracking-widest">{label}</span>
         <Icon className={`w-4 h-4 ${tone}`} />
       </div>
       <div className="text-2xl font-bold text-white">{value}</div>
@@ -76,7 +76,7 @@ export function SellerOverviewPanel({ seller, sales }: { seller: SellerOverview;
       {/* Needs attention */}
       {attention.length > 0 && (
         <NexusCard className="p-5 bg-amber-500/5 border-amber-500/20 space-y-3">
-          <p className="text-[10px] font-bold text-amber-400 uppercase tracking-widest flex items-center gap-2"><AlertCircle className="w-3.5 h-3.5" /> Needs your attention</p>
+          <p className="text-xs font-bold text-amber-400 uppercase tracking-widest flex items-center gap-2"><AlertCircle className="w-3.5 h-3.5" /> Needs your attention</p>
           <ul className="space-y-2">
             {attention.map((a) => (
               <li key={a.text}><Link href={a.href} className="text-sm text-gray-200 hover:text-white flex items-center justify-between gap-4">{a.text}<ArrowRight className="w-4 h-4 text-gray-500 shrink-0" /></Link></li>
@@ -97,7 +97,7 @@ export function SellerOverviewPanel({ seller, sales }: { seller: SellerOverview;
         <NexusCard className="p-6 bg-white/[0.02] border-white/5 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-white flex items-center gap-2"><FolderCheck className="w-4 h-4 text-cyan-400" /> Categories you can sell in</h3>
-            <Link href="/seller/access" className="text-[11px] font-bold text-cyan-400 uppercase tracking-widest">{approved ? "Unlock more" : "Manage"}</Link>
+            <Link href="/seller/access" className="text-xs font-bold text-cyan-400 uppercase tracking-widest">{approved ? "Unlock more" : "Manage"}</Link>
           </div>
           {seller.categories.length === 0 ? (
             <p className="text-sm text-gray-500">None yet. Each category is a one-time $2,000 payment in USDT, Bitcoin or Binance Pay and covers all its sub-categories.</p>
@@ -114,7 +114,7 @@ export function SellerOverviewPanel({ seller, sales }: { seller: SellerOverview;
         <NexusCard className="p-6 bg-white/[0.02] border-white/5 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-white flex items-center gap-2"><Coins className="w-4 h-4 text-amber-400" /> Tokens</h3>
-            <span className="text-[10px] text-gray-500 uppercase tracking-widest">not withdrawable</span>
+            <span className="text-xs text-gray-500 uppercase tracking-widest">not withdrawable</span>
           </div>
           <div className="text-4xl font-bold text-white">{seller.tokens.toLocaleString()}</div>
           <p className="text-sm text-gray-500">Spend 5 tokens to talk to the admin for 5 minutes.</p>
@@ -126,7 +126,7 @@ export function SellerOverviewPanel({ seller, sales }: { seller: SellerOverview;
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold text-white">Recent sales</h2>
-          <Link href="/seller/sales" className="text-[11px] font-bold text-cyan-400 uppercase tracking-widest">View all</Link>
+          <Link href="/seller/sales" className="text-xs font-bold text-cyan-400 uppercase tracking-widest">View all</Link>
         </div>
         {sales.length === 0 ? (
           <NexusCard className="p-10 text-center bg-white/[0.02] border-white/5 space-y-3">

@@ -86,7 +86,7 @@ function PayInner() {
         <NexusCard className="p-8 bg-white/[0.02] border-white/10 space-y-6">
           {pay?.status === "rejected" && <div className="flex items-start gap-3 p-3 rounded-lg bg-red-500/5 border border-red-500/20 text-sm text-red-300"><XCircle className="w-4 h-4 mt-0.5 shrink-0" /> We couldn&apos;t find that payment{pay.note ? `: ${pay.note}` : "."} You can start again.</div>}
           <div className="space-y-3">
-            <p className="text-[11px] text-gray-500 uppercase tracking-widest font-bold">Pay with</p>
+            <p className="text-xs text-gray-500 uppercase tracking-widest font-bold">Pay with</p>
             <div className="flex gap-2 flex-wrap">
               {methods.map((m) => (
                 <button key={m.method} onClick={() => setMethod(m.method)} disabled={!m.available}

@@ -63,11 +63,15 @@ const nextConfig: NextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         ],
       },
+      // The staff area is not for search engines, whatever links to it.
+      { source: '/admin/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     ];
   },
 
   async redirects() {
     return [
+      // The one-time access pass was replaced by membership.
+      { source: '/buyer-pass', destination: '/access', permanent: true },
       // One canonical address for search engines and visitors: www goes to the bare domain in a single hop.
       {
         source: '/',

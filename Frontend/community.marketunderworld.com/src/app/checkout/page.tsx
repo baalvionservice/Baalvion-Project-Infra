@@ -14,7 +14,7 @@ import { useCart } from '@/context/cart-context';
 import { MARKET_UNDERWORLD_STORE_ID, getStorePaymentSettings, previewDiscount, type DiscountPreview } from '@/lib/api/commerce';
 import { getPointsWallet, payOrderWithPoints, usdToPoints, type PointsWallet } from '@/lib/api/points';
 import Link from 'next/link';
-import { createOrder, createPaymentIntent, confirmPayment, type OrderAddressInput, type Order, type PaymentIntent } from '@/lib/api/orders';
+import { createOrder, createPaymentIntent, confirmPayment, listPaymentGateways, type OrderAddressInput, type Order, type PaymentIntent } from '@/lib/api/orders';
 
 declare global {
   interface Window {
@@ -74,6 +74,8 @@ export default function CheckoutPage() {
   const [wallet, setWallet] = useState<PointsWallet | null>(null);
   const [cryptoStep, setCryptoStep] = useState<{ order: Order; intent: PaymentIntent } | null>(null);
   const [gateway, setGateway] = useState<'razorpay' | 'payu'>('razorpay');
+  // Card gateways the server has keys for; null until it answers.
+  const [cardGateways, setCardGateways] = useState<('razorpay' | 'payu')[] | null>(null);
   const [discountCode, setDiscountCode] = useState('');
   const [appliedDiscount, setAppliedDiscount] = useState<DiscountPreview | null>(null);
   const [checkingDiscount, setCheckingDiscount] = useState(false);
@@ -83,6 +85,16 @@ export default function CheckoutPage() {
       setCryptoOnly(s.paymentMode === 'crypto_only');
       setPointsMode(s.paymentMode === 'points');
     });
+  }, []);
+
+  useEffect(() => {
+    listPaymentGateways(MARKET_UNDERWORLD_STORE_ID)
+      .then((all) => {
+        const cards = (['razorpay', 'payu'] as const).filter((g) => all.includes(g));
+        setCardGateways(cards);
+        if (cards[0]) setGateway(cards[0]);
+      })
+      .catch(() => setCardGateways([]));
   }, []);
 
   useEffect(() => {
@@ -215,7 +227,7 @@ export default function CheckoutPage() {
           }
           throw err;
         }
-        await clear();
+        await clear().catch(() => {}); // the order is already paid; an unemptied cart must not look like a failed payment
         router.push(`/checkout/confirmation/${order.id}`);
         return;
       }
@@ -286,7 +298,7 @@ export default function CheckoutPage() {
         throw new Error('Payment could not be started. Please choose another method or try again shortly.');
       }
 
-      await clear();
+      await clear().catch(() => {});
       router.push(`/checkout/confirmation/${order.id}`);
     } catch (err) {
       // Investment listings need a one-time identity check; send the buyer to complete it.
@@ -308,7 +320,7 @@ export default function CheckoutPage() {
       // Stays 'pending' — cryptoManualProvider never auto-captures (see paymentProvider.js).
       // An admin verifies the on-chain transaction and marks it paid separately.
       await confirmPayment(MARKET_UNDERWORLD_STORE_ID, cryptoStep.order.id, { intentId: cryptoStep.intent.intentId, gateway: 'crypto' });
-      await clear();
+      await clear().catch(() => {});
       router.push(`/checkout/confirmation/${cryptoStep.order.id}`);
     } catch (err) {
       toast({ variant: 'destructive', title: 'Something went wrong', description: err instanceof Error ? err.message : 'Please try again.' });
@@ -328,6 +340,8 @@ export default function CheckoutPage() {
     ? (pointsNeeded != null ? `Pay ${pointsNeeded.toLocaleString()} points` : 'Pay with points')
     : cryptoOnly ? 'Continue to crypto payment' : `Pay ${formatMoney(discountedTotal, currencyCode)}`;
   const nothingPriced = items.length > 0 && subtotal <= 0;
+  // Without a gateway an order could be placed but never paid, so do not place one.
+  const cannotPay = !cryptoOnly && !pointsMode && cardGateways !== null && cardGateways.length === 0;
 
   return (
     <div className="min-h-screen bg-brand-base text-text-primary flex flex-col">
@@ -363,7 +377,7 @@ export default function CheckoutPage() {
                 {Object.entries(cryptoStep.intent.wallets || {}).filter(([, addr]) => addr).map(([coin, addr]) => (
                   <div key={coin} className="flex items-center justify-between gap-3 p-4 bg-brand-void border border-brand-border rounded-lg">
                     <div className="min-w-0">
-                      <div className="text-[10px] font-bold text-text-muted uppercase">{coin}</div>
+                      <div className="text-xs font-bold text-text-muted uppercase">{coin}</div>
                       <div className="font-mono text-sm text-white break-all">{addr}</div>
                     </div>
                     <button onClick={() => copyAddress(addr)} aria-label={`Copy ${coin} address`} className="p-3 text-text-ghost hover:text-brand-green shrink-0">
@@ -450,7 +464,7 @@ export default function CheckoutPage() {
                   <div><label htmlFor="co-first" className={label}>First name</label><input id="co-first" autoComplete="given-name" value={address.firstName} onChange={(e) => handleAddressChange('firstName', e.target.value)} className={field} /></div>
                   <div><label htmlFor="co-last" className={label}>Last name</label><input id="co-last" autoComplete="family-name" value={address.lastName} onChange={(e) => handleAddressChange('lastName', e.target.value)} className={field} /></div>
                 </div>
-                <div><label htmlFor="co-email" className={label}>Email (we send your confirmation here)</label><input id="co-email" type="email" inputMode="email" autoComplete="email" value={address.email} onChange={(e) => handleAddressChange('email', e.target.value)} className={field} /></div>
+                <div><label htmlFor="co-email" className={label}>Email (for delivery questions)</label><input id="co-email" type="email" inputMode="email" autoComplete="email" value={address.email} onChange={(e) => handleAddressChange('email', e.target.value)} className={field} /></div>
                 <div><label htmlFor="co-address" className={label}>Address</label><input id="co-address" autoComplete="street-address" value={address.address1} onChange={(e) => handleAddressChange('address1', e.target.value)} className={field} /></div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div><label htmlFor="co-city" className={label}>City</label><input id="co-city" autoComplete="address-level2" value={address.city} onChange={(e) => handleAddressChange('city', e.target.value)} className={field} /></div>
@@ -494,11 +508,11 @@ export default function CheckoutPage() {
                   </div>
                 )}
 
-                {!cryptoOnly && !pointsMode && (
+                {!cryptoOnly && !pointsMode && !!cardGateways?.length && (
                   <fieldset>
                     <legend className={label}>Payment method</legend>
                     <div className="grid grid-cols-2 gap-3">
-                      {(['razorpay', 'payu'] as const).map((g) => (
+                      {cardGateways.map((g) => (
                         <button
                           key={g}
                           type="button"
@@ -513,10 +527,14 @@ export default function CheckoutPage() {
                   </fieldset>
                 )}
 
+                {cannotPay && (
+                  <p role="status" className="text-sm text-amber-300 text-center">Online payment is not open yet, so orders cannot be placed. Your cart is kept.</p>
+                )}
+
                 <AppButton
                   onClick={isAuthenticated ? handlePayment : goSignIn}
                   isLoading={isProcessing}
-                  disabled={nothingPriced || (isAuthenticated && pointsMode && (!wallet || pointsShort > 0))}
+                  disabled={nothingPriced || cannotPay || (isAuthenticated && pointsMode && (!wallet || pointsShort > 0))}
                   className="w-full h-14 text-base font-bold"
                 >
                   {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : isAuthenticated ? payLabel : 'Sign in to pay'}

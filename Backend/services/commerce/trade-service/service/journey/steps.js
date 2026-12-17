@@ -19,6 +19,8 @@ const REQUIRED_DOCUMENTS = Object.freeze({
 });
 
 const DOC_READY = new Set(['available', 'verified']);
+/** Proof of product quality. Optional: shown on the documents step, never blocks it. */
+const QUALITY_TYPES = ['inspection_report', 'quality_certificate', 'phytosanitary_certificate'];
 const DOC_BAD = new Set(['quarantined', 'rejected']);
 const BOOKING_DONE = new Set(['booked', 'confirmed', 'in_transit', 'delivered']);
 const BOOKING_OPEN = new Set(['draft', 'booking']);
@@ -56,8 +58,12 @@ function stepDocuments(j, records, parties, me) {
     if (rejected.length) { state = 'blocked'; summary = `${rejected.length} document${rejected.length === 1 ? ' was' : 's were'} rejected and must be replaced.`; }
     else if (!missing.length) { state = 'done'; summary = 'All required documents are ready.'; }
     else if (docs.length) { state = 'in_progress'; summary = `Still needed: ${missing.map((t) => t.replace(/_/g, ' ')).join(', ')}.`; }
+    const qualityDocs = docs.filter((d) => QUALITY_TYPES.includes(d.detail.docType));
+    const quality = qualityDocs.some((d) => d.status === 'verified') ? 'verified'
+        : qualityDocs.some((d) => DOC_READY.has(d.status)) ? 'submitted'
+            : qualityDocs.some((d) => DOC_BAD.has(d.status)) ? 'rejected' : 'not_provided';
     return {
-        key: 'documents', title: 'Documents', state, summary, partial: !canSeeAll,
+        key: 'documents', title: 'Documents', state, summary, partial: !canSeeAll, quality,
         nextActor: state === 'done' ? null : actor(['seller'], me),
         required, missing,
         records: docs.map((d) => ({ kind: d.kind, id: d.record_id, status: d.status, title: d.title, docType: d.detail.docType })),

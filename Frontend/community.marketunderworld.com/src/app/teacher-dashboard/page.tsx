@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 import { SignInNotice } from "@/components/nightlife/sign-in-notice"
 import { edu, isUnauthorized, type Teacher } from "@/lib/api/education"
 import { cn } from "@/lib/utils"
+import { useSellerType, SellerTypeClosed } from "@/components/seller/seller-type-closed"
 import { ImageUpload } from "@/components/upload/image-upload"
 
 const REGIONS = ["sas", "eap", "mea", "eur", "nam", "lat", "afr"]
@@ -19,6 +20,7 @@ const STATUS_COPY: Record<Teacher["status"], { text: string; cls: string }> = {
 }
 
 export default function TeacherProfilePage() {
+  const classesType = useSellerType("classes")
   const [loading, setLoading] = useState(true)
   const [needsLogin, setNeedsLogin] = useState(false)
   const [teacher, setTeacher] = useState<Teacher | null>(null)
@@ -79,7 +81,9 @@ export default function TeacherProfilePage() {
       {loading && <p className="text-gray-500">Loading…</p>}
       {teacher && <div className={cn("p-4 rounded-xl border text-sm font-medium", STATUS_COPY[teacher.status].cls)}>{STATUS_COPY[teacher.status].text}{teacher.reviewNote ? ` Note: ${teacher.reviewNote}` : ""}</div>}
 
-      {!loading && (
+      {!loading && !teacher && !classesType.open && <SellerTypeClosed what="classes" note={classesType.note} />}
+
+      {!loading && (teacher || classesType.open) && (
         <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-8 space-y-6">
           <div className="grid md:grid-cols-2 gap-6">
             <div><label className={label}>Display name</label><input className={input} value={form.displayName} onChange={(e) => setForm({ ...form, displayName: e.target.value })} /></div>
@@ -87,7 +91,7 @@ export default function TeacherProfilePage() {
             <div><label className={label}>Region</label>
               <select className={input} value={form.regionId} onChange={(e) => setForm({ ...form, regionId: e.target.value })}>{REGIONS.map((r) => <option key={r} value={r}>{r.toUpperCase()}</option>)}</select></div>
             <div><label className={label}>Country</label><input className={input} value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} /></div>
-            <div><label className={label}>Price note (optional)</label><input className={input} placeholder="e.g. ₹1,500 per hour" value={form.priceNote} onChange={(e) => setForm({ ...form, priceNote: e.target.value })} /></div>
+            <div><label className={label}>Price note (optional)</label><input className={input} placeholder="e.g. $20 per hour" value={form.priceNote} onChange={(e) => setForm({ ...form, priceNote: e.target.value })} /></div>
             <ImageUpload label="Profile photo (optional)" purpose="teacher_avatar" value={form.avatarUrl} onChange={(url) => setForm({ ...form, avatarUrl: url })} />
           </div>
           <div><label className={label}>Short bio (shown on cards)</label><textarea className={cn(input, "h-24 py-3")} maxLength={400} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} /></div>

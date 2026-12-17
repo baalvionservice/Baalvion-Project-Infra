@@ -53,13 +53,13 @@ export const CryptoPayment = () => {
           <div className="absolute -inset-4 nexus-gradient-bg opacity-20 blur-2xl rounded-[2.5rem]" />
           <div className="glass-card p-10 relative overflow-hidden border-white/20">
             <div className="flex items-center justify-between mb-10">
-              <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Transaction Process</span>
+              <span className="text-xs font-bold text-gray-500 uppercase tracking-widest">Transaction Process</span>
               <CheckCircle2 className="w-5 h-5 text-emerald-400" />
             </div>
 
             <div className="space-y-8">
               <div>
-                <div className="text-[10px] text-gray-500 font-bold uppercase mb-2">Amount Paid</div>
+                <div className="text-xs text-gray-500 font-bold uppercase mb-2">Amount Paid</div>
                 <div className="text-3xl font-bold">0.025 ETH <span className="text-lg text-gray-500 ml-2">($74.50)</span></div>
               </div>
 
@@ -76,9 +76,9 @@ export const CryptoPayment = () => {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs text-emerald-400 font-bold">✅ Confirmed</span>
-                  <span className="text-[10px] text-gray-500">2.3 seconds</span>
+                  <span className="text-xs text-gray-500">2.3 seconds</span>
                 </div>
-                <div className="font-mono text-[11px] text-gray-500 bg-black/40 p-3 rounded-lg border border-white/5 break-all">
+                <div className="font-mono text-xs text-gray-500 bg-black/40 p-3 rounded-lg border border-white/5 break-all">
                   0x71C7656EC7ab88b098defB751B7401B5f6d8976F
                 </div>
               </div>

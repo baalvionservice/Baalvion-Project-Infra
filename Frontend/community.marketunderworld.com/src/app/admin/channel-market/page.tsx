@@ -221,7 +221,7 @@ export default function AdminChannelMarketPage() {
                 </p>
               )}
               <div className="flex gap-2">
-                <button className={btn} disabled={!(l.proofIds ?? []).length} onClick={() => run(() => channelMarket.admin.reviewListing(l.id, { status: "approved", statsChecked: !!checks[l.id] }))}>Approve</button>
+                <button className={btn} disabled={!(l.proofIds ?? []).length} onClick={() => run(() => channelMarket.admin.reviewListing(l.id, { status: "approved", statsChecked: !!checks[l.id] }))}>{l.seller?.status === "pending" ? "Approve channel and seller" : "Approve"}</button>
                 <button className={btn} onClick={() => withReason((note) => channelMarket.admin.reviewListing(l.id, { status: "rejected", note }))}>Reject</button>
               </div>
             </div>
@@ -247,15 +247,15 @@ export default function AdminChannelMarketPage() {
       <h2 className="text-xl font-bold text-white">Paid orders ({orders.length})</h2>
       {orders.map((o) => (
         <div key={o.id} className={box}>
-          <b>{o.listingTitle}</b> <span className="text-sm text-gray-500">{money(o.amount, "INR")} · commission {money(o.commission, "INR")} · {o.status.replace("_", " ")}</span>
+          <b>{o.listingTitle}</b> <span className="text-sm text-gray-500">{money(o.amount, "USD")} · commission {money(o.commission, "USD")} · {o.status.replace("_", " ")}</span>
           {o.problemNote && <p className="text-sm text-red-700">Problem: {o.problemNote}</p>}
           <p className="text-sm text-gray-600">Buyer&apos;s Google account: {o.buyerGoogleEmail}</p>
           <div className="mt-2 flex gap-2">
             {(o.status === "handed_over" || o.status === "disputed") && (
-              <button className={btn} onClick={() => { if (window.confirm(`Pay the seller ${money(o.sellerAmount, "INR")}? This cannot be undone.`)) run(() => channelMarket.admin.release(o.id)); }}>Pay seller</button>
+              <button className={btn} onClick={() => { if (window.confirm(`Pay the seller ${money(o.sellerAmount, "USD")}? This cannot be undone.`)) run(() => channelMarket.admin.release(o.id)); }}>Pay seller</button>
             )}
             {(o.status === "paid" || o.status === "handed_over" || o.status === "disputed") && (
-              <button className={btn} onClick={() => { if (window.confirm(`Refund ${money(o.amount, "INR")} to the buyer? This cannot be undone.`)) run(() => channelMarket.admin.refund(o.id)); }}>Refund buyer</button>
+              <button className={btn} onClick={() => { if (window.confirm(`Refund ${money(o.amount, "USD")} to the buyer? This cannot be undone.`)) run(() => channelMarket.admin.refund(o.id)); }}>Refund buyer</button>
             )}
           </div>
         </div>

@@ -31,7 +31,7 @@
     chip.id = 'baalvion-research-chip';
     const shadow = chip.attachShadow({ mode: 'open' });
     const style = document.createElement('style');
-    style.textContent = ':host{all:initial}button{position:fixed;right:18px;bottom:68px;z-index:2147482999;display:flex;gap:8px;align-items:center;padding:9px 14px;border:1px solid #d5d5e2;border-radius:999px;background:#fff;color:#0a0a14;font:600 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgb(30 20 110 / 18%)}button:hover{border-color:#5b3df5}span{color:#5b3df5}@media (prefers-color-scheme:dark){button{background:#15151f;color:#f4f4fb;border-color:#33334f}}';
+    style.textContent = ':host{all:initial}button{position:fixed;right:18px;bottom:68px;z-index:2147482999;display:flex;gap:8px;align-items:center;padding:9px 14px;border:1px solid #d5d5e2;border-radius:999px;background:#fff;color:#0a0a14;font:600 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgb(30 20 110 / 18%)}button:hover{border-color:#17409a}span{color:#17409a}@media (prefers-color-scheme:dark){button{background:#15151f;color:#f4f4fb;border-color:#33334f}}';
     const button = document.createElement('button');
     button.type = 'button';
     const label = document.createElement('span');

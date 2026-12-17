@@ -8,6 +8,7 @@ import { Footer } from "@/components/layout/footer"
 import { SignInNotice } from "@/components/nightlife/sign-in-notice"
 import { ImageUpload } from "@/components/upload/image-upload"
 import { useAuth } from "@/context/auth-context"
+import { useSellerType, SellerTypeClosed } from "@/components/seller/seller-type-closed"
 import { myEvents, searchClubs, type ApiClub, type ApiEvent } from "@/lib/api/nightlife"
 
 const field = "w-full h-12 bg-white/5 border border-white/10 rounded-xl px-4 outline-none focus:border-fuchsia-500/60 text-white text-base"
@@ -15,6 +16,7 @@ const label = "block text-xs font-bold text-gray-400 uppercase mb-2"
 const STATUS: Record<string, string> = { pending_review: "Waiting for the events team", active: "Live on the events page", rejected: "Not approved", cancelled: "Cancelled" }
 
 export default function SubmitEventPage() {
+  const ticketsType = useSellerType("tickets")
   const { isAuthenticated, isLoading } = useAuth()
   const [q, setQ] = useState("")
   const [results, setResults] = useState<ApiClub[]>([])
@@ -61,7 +63,7 @@ export default function SubmitEventPage() {
         {isLoading ? <Loader2 className="w-5 h-5 animate-spin text-gray-500" /> : !isAuthenticated ? <SignInNotice next="/clubs/events/submit" what="post an event" /> : (
           <>
             {sent && <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-200 text-sm flex gap-2"><CheckCircle2 className="w-5 h-5 shrink-0" /> Sent. The events team will review it and it appears below with its status.</div>}
-            <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-5 sm:p-7 space-y-5">
+            {!ticketsType.open ? <SellerTypeClosed what="event tickets" note={ticketsType.note} /> : <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-5 sm:p-7 space-y-5">
               <div>
                 <span className={label}>1. Venue</span>
                 {club ? (
@@ -83,11 +85,11 @@ export default function SubmitEventPage() {
               <ImageUpload label="4. Event poster (optional)" purpose="event_poster" value={f.image} onChange={(url) => setF({ ...f, image: url })} />
               <div className="grid sm:grid-cols-2 gap-4">
                 <div><label className={label}>5. Ticket link (optional)</label><input className={field} value={f.ticketUrl} placeholder="https://" onChange={(e) => setF({ ...f, ticketUrl: e.target.value })} /></div>
-                <div><label className={label}>Ticket price (optional)</label><input className={field} value={f.ticketPriceText} maxLength={60} placeholder="e.g. ₹1,500 per person" onChange={(e) => setF({ ...f, ticketPriceText: e.target.value })} /></div>
+                <div><label className={label}>Ticket price (optional)</label><input className={field} value={f.ticketPriceText} maxLength={60} placeholder="e.g. $20 per person" onChange={(e) => setF({ ...f, ticketPriceText: e.target.value })} /></div>
               </div>
               {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
               <button onClick={submit} disabled={busy} className="w-full h-14 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 disabled:opacity-60 font-bold text-lg">{busy ? "Sending…" : "Send for review"}</button>
-            </div>
+            </div>}
             {mine.length > 0 && (
               <section className="space-y-3">
                 <h2 className="text-xl font-bold">Your events</h2>

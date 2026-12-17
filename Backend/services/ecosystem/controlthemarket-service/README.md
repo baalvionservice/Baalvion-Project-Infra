@@ -40,7 +40,7 @@ with `CTM_REQUIRE_VERIFIED_EMAIL=true CTM_LOCAL_SMTP_PORT=3992`).
 `JWT_PUBLIC_KEY` or `JWKS_URI`, `DB_*`, `CTM_PAYOUT_KEY` (32 bytes, base64; save it in the
 credentials folder, losing it makes payout details unreadable), `AUTH_API_URL`, `SITE_URL`,
 `CTM_MIN_PAYOUT_PAISE` (default 100000), `TRUST_PROXY_HOPS` (default 2 in production).
-Migrations, in order: `001` to `004` in `migrations/` (rollback: the matching `.down.sql`, after a backup).
+Migrations, in order: `001` to `007` in `migrations/` (rollback: the matching `.down.sql`, after a backup).
 
 ## Videos, versions and the creator queue
 

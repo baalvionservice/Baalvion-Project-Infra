@@ -119,7 +119,6 @@ export default function MarketplacePage() {
 
           <div className="flex flex-wrap gap-4 pt-2">
             {[
-              { icon: ShieldCheck, label: "Crypto checkout" },
               { icon: Tag, label: "Promo Codes Accepted" },
             ].map((b) => (
               <div key={b.label} className="flex items-center gap-2 text-xs font-bold text-gray-400 border border-white/10 rounded-full px-4 py-2">
@@ -253,7 +252,7 @@ export default function MarketplacePage() {
                           <Link href={`/seller/listings/${p.id}/edit`} className="absolute top-3 right-3 z-10 inline-flex items-center min-h-[36px] px-3 rounded-lg bg-black/80 border border-fuchsia-500/50 text-fuchsia-300 text-xs font-bold hover:bg-fuchsia-500 hover:text-black">Edit</Link>
                         )}
                         <div className="p-5 flex flex-col flex-1">
-                          <div className="text-[10px] text-gray-500 uppercase font-bold tracking-widest mb-1">{p.categoryName}</div>
+                          <div className="text-xs text-gray-500 uppercase font-bold tracking-widest mb-1">{p.categoryName}</div>
                           <Link href={href}><h3 className="font-bold text-lg mb-4 group-hover:text-fuchsia-400 transition-colors line-clamp-2">{p.name}</h3></Link>
                           <div className="flex items-end justify-between mt-auto">
                             <div>
@@ -268,6 +267,7 @@ export default function MarketplacePage() {
                               disabled={!p.inStock}
                               aria-label={`Add ${p.name} to cart`}
                               onClick={() => {
+                                if (p.hasOptions) { window.location.assign(`/shop/${(p.categoryName || "general").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "general"}/${p.slug}`); return }
                                 addItem({ sku: p.slug, name: p.name, price: Number(finalPrice), productId: p.id, quantity: 1 })
                                   .then(() => toast({ title: "Added to cart", description: `${p.name} has been added to your cart.` }))
                                   .catch((err) => toast({ variant: "destructive", title: "Couldn't add", description: err.message || "Please try again." }))

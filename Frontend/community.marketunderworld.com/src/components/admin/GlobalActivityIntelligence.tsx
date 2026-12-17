@@ -47,7 +47,7 @@ export const GlobalActivityIntelligence = () => {
             <Link key={q.key} href={q.href}>
               <ListingCard className={`p-6 space-y-2 hover:border-brand-green transition-all ${data.queues[q.key] > 0 ? 'border-brand-green/30 bg-brand-green/5' : 'border-white/5'}`}>
                 <div className="text-4xl font-bold text-white font-mono">{data.queues[q.key].toLocaleString()}</div>
-                <div className="text-[10px] font-bold text-text-muted uppercase tracking-[0.2em]">{q.label}</div>
+                <div className="text-xs font-bold text-text-muted uppercase tracking-[0.2em]">{q.label}</div>
               </ListingCard>
             </Link>
           ))}
@@ -60,7 +60,7 @@ export const GlobalActivityIntelligence = () => {
           {INVENTORY.map((i) => (
             <ListingCard key={i.key} className="p-6 space-y-2 border-white/5">
               <div className="text-3xl font-bold text-white font-mono">{data.inventory[i.key].toLocaleString()}</div>
-              <div className="text-[10px] font-bold text-text-muted uppercase tracking-[0.2em]">{i.label}</div>
+              <div className="text-xs font-bold text-text-muted uppercase tracking-[0.2em]">{i.label}</div>
             </ListingCard>
           ))}
         </div>

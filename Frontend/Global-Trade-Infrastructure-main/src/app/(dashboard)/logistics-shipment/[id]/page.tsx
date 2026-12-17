@@ -144,22 +144,6 @@ export default function ShipmentMissionControl() {
                     </motion.div>
                  </div>
 
-                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-8">
-                    {[
-                      { icon: Thermometer, label: 'Ambient Temp', val: '22.4°C', color: 'text-orange-400' },
-                      { icon: Droplets, label: 'Humidity', val: '45%', color: 'text-blue-400' },
-                      { icon: Activity, label: 'G-Force/Shock', val: '0.1g', color: 'text-indigo-400' },
-                      { icon: PackageCheck, label: 'Seal State', val: 'INTACT', color: 'text-emerald-400' }
-                    ].map((stat, i) => (
-                       <div key={i} className="p-6 rounded-3xl bg-white/5 border border-white/5 backdrop-blur-md hover:bg-white/10 transition-all cursor-default group">
-                          <div className="flex items-center justify-between mb-2">
-                             <stat.icon className={cn("h-5 w-5", stat.color)} />
-                             <span className="text-[9px] font-black uppercase text-white/40">{stat.label}</span>
-                          </div>
-                          <p className="text-xl font-black tabular-nums">{stat.val}</p>
-                       </div>
-                    ))}
-                 </div>
               </CardContent>
            </Card>
 
@@ -194,35 +178,6 @@ export default function ShipmentMissionControl() {
 
         <div className="lg:col-span-4 space-y-8">
            {/* RISK ORACLE PANEL */}
-           <Card className="shadow-2xl border-none bg-primary text-primary-foreground relative overflow-hidden group rounded-2xl">
-              <div className="absolute top-0 right-0 p-6 opacity-10 rotate-12 scale-125 group-hover:scale-150 transition-transform duration-1000">
-                 <BrainCircuit className="h-80 w-80 brightness-0 invert" />
-              </div>
-              <CardHeader className="pb-6 border-b border-white/10 p-6 relative">
-                 <CardTitle className="text-[10px] font-black uppercase tracking-widest opacity-80 flex items-center gap-6 text-white">
-                    <Zap className="h-5 w-5 text-yellow-400 animate-pulse" />
-                    Operational Oracle
-                 </CardTitle>
-              </CardHeader>
-              <CardContent className="p-6 relative space-y-8">
-                 <p className="text-3xl font-bold italic leading-[1.1] opacity-95 tracking-tighter">
-                    "AI Analysis: Systemic congestion in the Mumbai-Newark corridor is trending +14%. Predicted delay index: +42h. Recommend prioritizing customs-dossier audit now."
-                 </p>
-                 <div className="grid grid-cols-2 gap-8">
-                    <div className="p-8 rounded-2xl bg-white/10 border border-white/10 shadow-inner backdrop-blur-md">
-                       <span className="text-[10px] font-black uppercase tracking-widest opacity-60 text-white">Delay Prob.</span>
-                       <span className="text-4xl font-black text-emerald-300 block mt-2">22%</span>
-                    </div>
-                    <div className="p-8 rounded-2xl bg-white/10 border border-white/10 shadow-inner backdrop-blur-md">
-                       <span className="text-[10px] font-black uppercase tracking-widest opacity-60 text-white">Risk Score</span>
-                       <span className="text-4xl font-black text-blue-300 block mt-2">LOW</span>
-                    </div>
-                 </div>
-                 <Button variant="secondary" className="w-full h-14 font-black uppercase text-[12px] tracking-widest shadow-lg bg-white text-primary border-none rounded-xl hover:scale-[1.02] transition-transform">
-                    INITIATE CORRIDOR BYPASS
-                 </Button>
-              </CardContent>
-           </Card>
 
            {/* SHIPMENT ENTITY CONTEXT */}
            <Card className="shadow-none border-2 bg-background p-6 space-y-6 rounded-2xl">

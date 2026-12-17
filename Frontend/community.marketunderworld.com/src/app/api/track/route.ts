@@ -63,7 +63,7 @@ export async function GET(req: Request) {
     );
 
     const data = await upstream.text();
-    return new NextResponse(data, {
+    return new NextResponse(data || null, {
       status: upstream.status,
       headers: { 'content-type': 'application/json' },
     });

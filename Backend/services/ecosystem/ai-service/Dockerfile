@@ -16,6 +16,7 @@ RUN pnpm dlx turbo@2.10.4 prune ai-service --docker
 FROM base AS pkgbuild
 COPY deploy/consolidated/pnpm-workspace.docker.yaml ./pnpm-workspace.yaml
 COPY package.json pnpm-lock.yaml tsconfig.base.json ./
+COPY patches ./patches
 COPY Backend ./Backend
 RUN pnpm install --no-frozen-lockfile --prod=false \
  && pnpm -r --filter "./Backend/packages/*" run build \

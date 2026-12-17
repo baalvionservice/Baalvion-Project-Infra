@@ -120,7 +120,7 @@ export function VipTablesClient({ club, state }: { club: Club; state: string }) 
                     }`}
                   >
                     {pkg.popular && (
-                      <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#ed6c2a] text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1">
+                      <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#ed6c2a] text-white text-xs font-bold uppercase tracking-widest px-3 py-1">
                         Most Popular
                       </span>
                     )}
@@ -298,14 +298,14 @@ export function VipTablesClient({ club, state }: { club: Club; state: string }) 
                 Need Help? Contact Us
               </h4>
               <p className="text-gray-400 text-sm mb-4">
-                Speak directly with a VIP host to plan your perfect night out at {club.name}.
+                Questions about a table at {club.name}? Send us a message and we will help.
               </p>
-              <a
-                href="tel:+919999999999"
+              <Link
+                href="/contact"
                 className="flex items-center justify-center gap-2 w-full bg-[#f96a30] hover:bg-[#e05520] text-black font-bold py-3 transition-colors text-sm uppercase"
               >
-                <Phone className="w-4 h-4" /> Call VIP Host
-              </a>
+                <Phone className="w-4 h-4" /> Contact us
+              </Link>
             </div>
 
             {/* Club Info */}
@@ -319,7 +319,7 @@ export function VipTablesClient({ club, state }: { club: Club; state: string }) 
                 <p><strong className="text-[#111]">City:</strong> {club.city}</p>
                 <p><strong className="text-[#111]">Music:</strong> {club.musicType.join(", ")}</p>
                 <p><strong className="text-[#111]">Open:</strong> {club.daysOpen}</p>
-                <p><strong className="text-[#111]">Rating:</strong> ★ {club.rating} / 5</p>
+                {club.rating > 0 && <p><strong className="text-[#111]">Rating:</strong> ★ {club.rating} / 5</p>}
               </div>
               <Link
                 href={`/clubs/${state}/${club.id}/guest-list`}
@@ -327,23 +327,6 @@ export function VipTablesClient({ club, state }: { club: Club; state: string }) 
               >
                 Free Guest List Instead
               </Link>
-            </div>
-
-            {/* Trust Signals */}
-            <div className="bg-white p-6 shadow-sm border border-gray-200 text-center">
-              <h4 className="text-sm font-bold uppercase tracking-widest border-b border-gray-100 pb-4 mb-4">
-                Why Book With Us?
-              </h4>
-              {[
-                ["★★★★★", "Trusted by 10,000+ guests"],
-                ["24h", "Booking confirmation"],
-                ["🔒", "Secure, private inquiry"],
-              ].map(([icon, text]) => (
-                <div key={text} className="flex items-center gap-3 py-2 border-b border-gray-50 last:border-0 text-left">
-                  <span className="text-[#ed6c2a] font-bold text-sm w-16 text-center flex-shrink-0">{icon}</span>
-                  <span className="text-xs text-[#555]">{text}</span>
-                </div>
-              ))}
             </div>
 
           </aside>

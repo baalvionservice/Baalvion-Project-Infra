@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { authed } from '@/lib/auth';
-import { short } from '@/lib/format';
 import { useAuth } from './Auth';
 import { VerifyNotice } from './VerifyNotice';
 import { ChannelOverview } from './ChannelOverview';
+import { ChannelHome } from './ChannelHome';
 
 interface Channel {
   id: number;
+  youtube_channel_id?: string;
   title: string;
   views: number;
   watch_hours: number;
@@ -33,8 +34,12 @@ const PROBLEMS: Record<string, string> = {
   limit: 'You have reached the number of channels you can connect. Disconnect one first.',
   failed: 'Something went wrong while connecting. Please try again.',
 };
-const money = (n: number | null) => (n === null ? '—' : `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
-const ago = (at: string | null) => (at ? `${Math.max(0, Math.floor((Date.now() - new Date(at).getTime()) / 3_600_000))} hours ago` : 'not yet');
+const ago = (at: string | null) => {
+  if (!at) return 'not yet';
+  const h = Math.max(0, Math.floor((Date.now() - new Date(at).getTime()) / 3_600_000));
+  return h < 48 ? `${h} hours ago` : `${Math.floor(h / 24)} days ago`;
+};
+const staleDays = (at: string | null) => (at ? Math.floor((Date.now() - new Date(at).getTime()) / 86_400_000) : 0);
 
 function Daily({ rows }: { rows: Detail['daily'] }) {
   if (rows.length < 2) return null;
@@ -66,14 +71,14 @@ export function MyChannels() {
     if (status !== 'in') return;
     const q = new URLSearchParams(window.location.search);
     if (q.get('error')) setError(PROBLEMS[q.get('error') as string] ?? PROBLEMS.failed);
-    if (q.get('connected')) setNotice(q.get('revenue') === 'on' ? 'Channel connected, and revenue is now shown.' : q.get('revenue') === 'declined' ? 'Channel connected without revenue, because that permission was not allowed. Everything else works. You can add it later.' : 'Channel connected. Your numbers are below.');
+    if (q.get('connected')) setNotice('Channel connected. Your numbers are below.');
     if (q.get('error') || q.get('connected')) window.history.replaceState(null, '', '/channels');
     load();
   }, [status, router, load]);
 
-  async function connect(revenue = false) {
+  async function connect() {
     setBusy('connect'); setError('');
-    try { const { url } = await authed<{ url: string }>('/api/account/channels/connect', { method: 'POST', body: JSON.stringify(revenue ? { revenue: true } : {}) }); window.location.href = url; }
+    try { const { url } = await authed<{ url: string }>('/api/account/channels/connect', { method: 'POST', body: '{}' }); window.location.href = url; }
     catch (err) { setError(err instanceof Error ? err.message : 'Could not start the connection.'); setBusy(null); }
   }
   async function act(c: Channel, path: string, after?: () => void) {
@@ -88,49 +93,64 @@ export function MyChannels() {
   }
 
   if (status !== 'in') return <div className="wrap page-top" style={{ minHeight: '60vh' }}><div className="skeleton" style={{ height: 120, marginTop: 40 }} /></div>;
-  return (
-    <div className="wrap page-top" style={{ paddingBottom: 96, minHeight: '65vh' }}>
-      <h1 className="ov-page">My channels</h1>
-      <VerifyNotice />
-      <ChannelOverview />
-      <h2 className="ov-private">Private numbers: revenue, RPM and watch time</h2>
-      <p className="muted" style={{ maxWidth: 720 }}>Only a channel&rsquo;s owner can see these. Connect your channel and allow revenue to see your real RPM. We ask for read-only access, never change anything, and you can disconnect at any time.</p>
-      {notice && <p role="status" className="alert" style={{ marginTop: 18 }}>{notice}</p>}
-      {error && <p role="alert" className="alert bad" style={{ marginTop: 18 }}>{error}</p>}
+  // Until a channel is connected, connecting comes first; afterwards it sits below the report.
+  const first = !data || data.items.length === 0;
+  const connectBlock = (
+    <>
+      <h2 className="ov-private">{data && data.items.length ? 'Manage your connection' : 'Connect your channel'}</h2>
+      <p className="muted" style={{ maxWidth: 720 }}>Only a channel&rsquo;s owner can see private numbers. We ask for read-only access, never change anything, and you can disconnect at any time.</p>
       {data && !data.enabled && <p className="alert warn" style={{ marginTop: 18 }}>Channel connection is not switched on yet.</p>}
       {data?.enabled && (
-        <section className="card consent-box" aria-labelledby="consent-h" style={{ marginTop: 22 }}>
-          <h2 id="consent-h" style={{ fontSize: 20, marginTop: 0 }}>What you are agreeing to when you connect</h2>
+        <details className="card consent-box" aria-labelledby="consent-h" style={{ marginTop: 22 }} open={!data.items.length}>
+          <summary><h2 id="consent-h" style={{ fontSize: 20, margin: 0, display: 'inline' }}>What you are agreeing to when you connect</h2></summary>
           <ul>
             <li><b>Read-only.</b> Google will ask you to allow two permissions: <i>see your YouTube account</i> (we use it only to identify your channel) and <i>view your channel&rsquo;s YouTube Analytics reports</i> (daily views, watch time, subscribers gained and lost). We cannot post, edit or delete anything.</li>
-            <li><b>Revenue is separate and optional.</b> It is not requested now. If you want revenue shown, use &ldquo;Also show my revenue&rdquo; on a connected channel; that asks Google for one more permission.</li>
             <li><b>Refreshed daily.</b> We keep the last 28 days of those numbers in your account, updated once a day, so charts can show change.</li>
             <li><b>AI coach.</b> Only if you pick a channel when you ask the coach a question, that channel&rsquo;s last 28 days of views, watch time and subscriber change are sent to our AI provider to answer you. Revenue, your name and your email are never sent.</li>
             <li><b>You stay in control.</b> Disconnect any time below: we revoke our access at Google and delete the token and the numbers. You can also remove access in your <a href="https://myaccount.google.com/permissions" rel="noopener noreferrer" target="_blank">Google Account permissions</a>.</li>
           </ul>
           <p className="note">We do not sell this data, use it for ads or train AI models on it. Read the <Link href="/privacy#google">privacy policy</Link>. Our use of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener noreferrer" target="_blank">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
-        </section>
+        </details>
       )}
       {data?.enabled && verified && (
         <p style={{ marginTop: 22 }}><button className="btn btn-primary btn-lg" onClick={() => connect()} disabled={busy === 'connect' || data.items.length >= data.limit}>{busy === 'connect' ? 'Opening Google…' : 'Connect a YouTube channel'}</button> <span className="note">{data.items.length} of {data.limit} connected</span></p>
       )}
-      {data && data.items.length === 0 && data.enabled && <div className="card" style={{ marginTop: 28 }}>No channel connected yet. Connecting shows how your own channel is really doing and lets the research tools use your numbers.</div>}
+      {data && data.items.length === 0 && data.enabled && (
+        <div className="card" style={{ marginTop: 28 }}>
+          <h3 style={{ marginTop: 0 }}>What you will see within a minute of connecting</h3>
+          <ul>
+            <li>Your last 28 days of views, watch hours and subscribers, and whether you are going up or down.</li>
+            <li>How your newest video is doing against your usual.</li>
+            <li>Channels in your topic that you can follow and compare against.</li>
+            <li>The next three things worth doing for your channel.</li>
+          </ul>
+        </div>
+      )}
+    </>
+  );
+  return (
+    <div className="wrap page-top" style={{ paddingBottom: 96, minHeight: '65vh' }}>
+      <h1 className="ov-page">My channels</h1>
+      <VerifyNotice />
+      {notice && <p role="status" className="alert" style={{ marginTop: 18 }}>{notice}</p>}
+      {error && <p role="alert" className="alert bad" style={{ marginTop: 18 }}>{error}</p>}
+      {data?.items.map((c) => <ChannelHome key={c.id} channel={c} onRefresh={load} />)}
+      {first && connectBlock}
+      <h2 className="ov-private" id="report">{data && data.items.length ? 'Full report on your channel, or look up any channel' : 'Look up any channel'}</h2>
+      {data && <ChannelOverview initial={data.items[0]?.youtube_channel_id} />}
+      {!first && connectBlock}
       {data && data.items.map((c) => (
         <section key={c.id} className="card" style={{ marginTop: 24 }}>
           <h2 style={{ fontSize: 22, marginTop: 0 }}>{c.title}</h2>
-          <div className="tiles" style={{ marginTop: 16 }}>
-            <div className="tile"><small>Views (28 days)</small><b>{short(c.views)}</b></div>
-            <div className="tile"><small>Watch hours</small><b>{c.watch_hours}</b></div>
-            <div className="tile"><small>Subscribers (net)</small><b>{c.subs_net >= 0 ? '+' : ''}{c.subs_net}</b></div>
-            <div className="tile"><small>Revenue</small><b>{money(c.revenue)}</b></div>
-            <div className="tile"><small>Per 1,000 views</small><b>{money(c.rpm)}</b></div>
-          </div>
-          <p className="note">{c.note ?? 'Not synced yet.'} Last updated {ago(c.last_synced_at)}.</p>
-          <p className="note">Permissions: channel and analytics (read-only). Revenue: <b>{c.revenue_allowed ? 'allowed' : 'not allowed'}</b>.{!c.revenue_allowed && ' Revenue stays blank unless you allow it.'}</p>
+          <p className="note">{c.last_synced_at ? `${c.note ? `${c.note} ` : ''}Last updated ${ago(c.last_synced_at)}.` : `${c.note ?? 'Not synced yet.'} Reading your numbers from YouTube now.`}</p>
+          {staleDays(c.last_synced_at) >= 3 && (
+            <p className="alert warn" role="status">These numbers have not updated for {staleDays(c.last_synced_at)} days. Press Refresh now. If they still do not update, Google may have ended our access: press Reconnect and allow it again.</p>
+          )}
+          <p className="note">Permissions: channel and analytics (read-only).</p>
           <p style={{ marginTop: 14, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <button className="btn" onClick={() => open(c)}>{detail?.id === c.id ? 'Hide daily views' : 'Daily views'}</button>
             <button className="btn" disabled={busy === c.id} onClick={() => act(c, 'sync')}>Refresh now</button>
-            {!c.revenue_allowed && <button className="btn" disabled={busy === 'connect'} onClick={() => connect(true)}>Also show my revenue</button>}
+            {staleDays(c.last_synced_at) >= 3 && <button className="btn btn-primary" disabled={busy === 'connect'} onClick={() => connect()}>Reconnect</button>}
             <button className="btn btn-quiet" disabled={busy === c.id} onClick={() => { if (window.confirm(`Disconnect ${c.title}? This removes our access at Google and deletes the numbers saved here.`)) act(c, 'disconnect', () => setDetail(null)); }}>Disconnect</button>
           </p>
           {detail?.id === c.id && <Daily rows={detail.daily} />}

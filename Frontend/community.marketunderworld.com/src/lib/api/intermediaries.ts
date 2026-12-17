@@ -17,7 +17,7 @@ export interface Intermediary {
 export interface OwnIntermediary extends Intermediary { status: 'applied' | 'payment_submitted' | 'active' | 'rejected' | 'suspended'; userId: string | null }
 export interface AdminApplication extends OwnIntermediary { createdAt: string; qrImages?: { id: string; label: string; dataUrl: string }[] }
 
-export type QuoteCurrency = 'INR' | 'AED' | 'USD';
+export type QuoteCurrency = 'USD';
 // The price of a trade, worked out and locked: what the buyer pays the intermediary, and how it was reached.
 export interface TradeQuote {
   by: 'system' | 'intermediary'; currency: QuoteCurrency; usdt: number | null; totalLocal: number; note?: string | null; at: string;

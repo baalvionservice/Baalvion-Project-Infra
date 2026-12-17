@@ -58,6 +58,8 @@ export async function logout() {
 
 /** A call that needs the signed-in user. A rejected token is refreshed once and retried. */
 export async function authed<T = unknown>(path: string, init?: RequestInit): Promise<T> {
+  // A page often asks before the session is back after a reload; wait for it once instead of sending a call that is bound to be refused.
+  if (accessToken === null) await restoreSession();
   try {
     return await raw(path, init);
   } catch (err) {

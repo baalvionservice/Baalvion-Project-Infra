@@ -5,6 +5,7 @@ const { tx, fail, found, audit, notify, decrypt } = require('../lib/core');
 const { accrualCap, rewardDelta } = require('../lib/money');
 const { financialYear, taxToDeduct } = require('../lib/tax');
 const { peopleOf } = require('../lib/brands');
+const referrals = require('./referrals');
 
 const GRACE_HOURS = 48; // view counts reported this long after the end date still count
 const rupees = (p) => `Rs ${(p / 100).toLocaleString('en-IN')}`;
@@ -97,11 +98,14 @@ async function preparePayout(actor, creatorId) {
     if (creator.status !== 'active') fail(409, 'SUSPENDED', 'This creator is suspended');
     if (creator.kyc_status !== 'verified') fail(409, 'KYC', 'Identity and payout details are not verified yet');
     const entries = await db.q(`SELECT e.id, e.amount_paise ${PAYABLE}`, [creatorId]);
-    const amount = entries.reduce((sum, e) => sum + e.amount_paise, 0);
+    // Referral bonuses that have finished their hold are paid in the same payout.
+    const bonuses = await db.q(`SELECT b.id, b.amount_paise FROM ctmarket.creator_referral_bonuses b WHERE ${referrals.PAYABLE}`, [creatorId]);
+    const amount = entries.reduce((sum, e) => sum + e.amount_paise, 0) + bonuses.reduce((sum, b) => sum + b.amount_paise, 0);
     if (amount < config.minPayoutPaise) fail(409, 'BELOW_MINIMUM', `Payable balance ${rupees(amount)} is below the minimum ${rupees(config.minPayoutPaise)}`);
     const tds = await taxFor(db, creator, amount);
     const payout = await db.one('INSERT INTO ctmarket.payouts (creator_id, amount_paise, tds_paise, prepared_by) VALUES ($1,$2,$3,$4) RETURNING *', [creatorId, amount, tds, actor]);
     await db.q('UPDATE ctmarket.reward_entries SET payout_id=$1 WHERE id = ANY($2)', [payout.id, entries.map((e) => e.id)]);
+    if (bonuses.length) await db.q('UPDATE ctmarket.creator_referral_bonuses SET payout_id=$1 WHERE id = ANY($2)', [payout.id, bonuses.map((b) => b.id)]);
     await audit(db, actor, 'payout.prepared', `payout:${payout.id}`, { amount_paise: amount, tds_paise: tds });
     return payout;
   });
@@ -118,11 +122,14 @@ async function movePayout(actor, payoutId, { action, reference, note }) {
       if (payout.status !== 'approved') fail(409, 'STATE', `Payout is ${payout.status}`);
       if (!reference) fail(400, 'INVALID', 'Enter the bank or UPI transaction reference');
       await db.q("UPDATE ctmarket.payouts SET status='paid', reference=$2, paid_at=now() WHERE id=$1", [payoutId, reference]);
+      await require('./offers').payoutPaid(db, payout); // an offer closes when its creator is paid
+      await referrals.onPaid(db, payout); // an invited creator's rewards earn the inviter a share
       await notify(db, payout.creator_id, 'Payout sent', `${rupees(payout.amount_paise - payout.tds_paise)}, reference ${reference}${payout.tds_paise ? `, after ${rupees(payout.tds_paise)} tax deducted` : ''}`);
     } else {
       if (!['prepared', 'approved'].includes(payout.status)) fail(409, 'STATE', `Payout is ${payout.status}`);
       await db.q("UPDATE ctmarket.payouts SET status='failed', note=$2 WHERE id=$1", [payoutId, note]);
       await db.q('UPDATE ctmarket.reward_entries SET payout_id=NULL WHERE payout_id=$1', [payoutId]);
+      await db.q('UPDATE ctmarket.creator_referral_bonuses SET payout_id=NULL WHERE payout_id=$1', [payoutId]);
       await notify(db, payout.creator_id, 'Payout did not go through', note || 'The amount is back in your balance.');
     }
     await audit(db, actor, `payout.${action}`, `payout:${payoutId}`, { reference, note });
@@ -130,4 +137,4 @@ async function movePayout(actor, payoutId, { action, reference, note }) {
   });
 }
 
-module.exports = { reviewSnapshot, preparePayout, movePayout, PAYABLE };
+module.exports = { reviewSnapshot, preparePayout, movePayout, taxFor, PAYABLE, GRACE_HOURS };

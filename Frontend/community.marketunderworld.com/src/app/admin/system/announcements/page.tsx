@@ -68,7 +68,7 @@ export default function AnnouncementsPage() {
         {items.map((a) => (
           <div key={a.id} className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{a.title}</span><span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase ${SEV[a.severity]}`}>{a.severity}</span><span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase ${STATUS[a.status]}`}>{a.status}</span></div>
+              <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{a.title}</span><span className={`px-2 py-0.5 rounded-md text-xs font-semibold uppercase ${SEV[a.severity]}`}>{a.severity}</span><span className={`px-2 py-0.5 rounded-md text-xs font-semibold uppercase ${STATUS[a.status]}`}>{a.status}</span></div>
               <div className="text-sm text-gray-600">{a.body}</div>
               <div className="text-xs text-gray-400">From {new Date(a.startsAt).toLocaleString("en-IN")}{a.endsAt ? ` until ${new Date(a.endsAt).toLocaleString("en-IN")}` : ""}</div>
             </div>

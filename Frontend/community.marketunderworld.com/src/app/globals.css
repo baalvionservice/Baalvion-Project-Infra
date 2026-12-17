@@ -98,22 +98,30 @@ body { font-size: 16px; line-height: 1.6; letter-spacing: 0; }
 h1, h2, h3, h4, .font-display { font-style: normal; letter-spacing: -0.01em; }
 .italic { font-style: normal; }
 .font-mono:not(code):not(pre):not(kbd):not(samp) { font-family: var(--font-inter), system-ui, sans-serif; font-variant-numeric: tabular-nums; }
-[class*="text-[8px]"], [class*="text-[9px]"], [class*="text-[10px]"] { font-size: 0.75rem; line-height: 1.4; }
-[class*="text-[11px]"] { font-size: 0.8125rem; line-height: 1.45; }
+[class*="text-xs"], [class*="text-xs"], [class*="text-xs"] { font-size: 0.75rem; line-height: 1.4; }
+[class*="text-xs"] { font-size: 0.8125rem; line-height: 1.45; }
 [class*="tracking-[0.3em]"], [class*="tracking-[0.25em]"], [class*="tracking-[0.2em]"], [class*="tracking-[0.15em]"], .tracking-widest, .tracking-wider { letter-spacing: 0.04em; }
 
-/* Admin console: several pages were built as white cards. Keep their text dark so it reads on the dark shell, and use one accent colour. */
-.admin-main .bg-white,
-.admin-main .bg-gray-50,
-.admin-main .bg-gray-100 { color: #111827; }
-.admin-main .bg-white input,
-.admin-main .bg-white select,
-.admin-main .bg-white textarea { color: #111827; }
-.admin-main .bg-fuchsia-600 { background-color: #dc2626; }
-.admin-main .hover\:bg-fuchsia-700:hover { background-color: #b91c1c; }
-.admin-main .bg-fuchsia-50 { background-color: #fef2f2; }
-.admin-main .text-fuchsia-800, .admin-main .text-fuchsia-600, .admin-main .text-fuchsia-700 { color: #b91c1c; }
-.admin-main .focus\:border-fuchsia-500:focus, .admin-main .focus\:border-fuchsia-500\/50:focus { border-color: #ef4444; }
-.admin-main .border-fuchsia-500 { border-color: #ef4444; }
-.admin-main .text-text-ghost { color: #8a93a3; }
-.admin-main .bg-white .text-gray-300, .admin-main .bg-white .text-gray-200 { color: #9ca3af; }
+
+/* iOS Safari zooms the whole page when a field's text is under 16px.
+   On touch screens, keep every text field at 16px so the page never jumps. */
+@media (pointer: coarse) {
+  html input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+  html select,
+  html textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Touch screens: links get an invisible, larger tap area (about 44px tall)
+   so a thumb can hit them. The look does not change. */
+@media (pointer: coarse) {
+  a:not([class*="absolute"]):not([class*="fixed"]):not([class*="sticky"]):not([class*="inset-"]) {
+    position: relative;
+  }
+  a:not([class*="absolute"]):not([class*="fixed"]):not([class*="sticky"]):not([class*="inset-"])::after {
+    content: "";
+    position: absolute;
+    inset: -12px -6px;
+  }
+}

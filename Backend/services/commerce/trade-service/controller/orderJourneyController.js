@@ -7,6 +7,8 @@ const { sendSuccess } = require('../utils/response');
 const { AppError } = require('../utils/errors');
 const journeys = require('../service/journey/journeys');
 const parties = require('../service/journey/parties');
+const messages = require('../service/journey/messages');
+const documents = require('../service/journey/documents');
 const db = require('../service/journey/db');
 const internalAuth = require('../service/journey/internalAuth');
 const { ROLES, PERMISSIONS, DEFAULT_PERMISSIONS, DEFAULT_DOCUMENT_SCOPES, DOCUMENT_SCOPES } = require('../service/journey/permissions');
@@ -24,6 +26,25 @@ const one = wrap(async (req, res) => sendSuccess(req, res, await journeys.getJou
 const steps = wrap(async (req, res) => sendSuccess(req, res, await journeys.getSteps({ ...who(req), journeyId: req.params.id })));
 const listParties = wrap(async (req, res) => sendSuccess(req, res, await parties.listParties({ ...who(req), journeyId: req.params.id })));
 const events = wrap(async (req, res) => sendSuccess(req, res, await parties.listEvents({ ...who(req), journeyId: req.params.id, limit: req.query.limit })));
+
+const listMessages = wrap(async (req, res) => sendSuccess(req, res, await messages.listMessages({ ...who(req), journeyId: req.params.id, channel: req.query.channel || 'shared', limit: req.query.limit })));
+const sendMessage = wrap(async (req, res) => sendSuccess(req, res, await messages.sendMessage({ ...who(req), journeyId: req.params.id, channel: (req.body || {}).channel || 'shared', body: (req.body || {}).body }), 201));
+const readMessages = wrap(async (req, res) => sendSuccess(req, res, await messages.markRead({ ...who(req), journeyId: req.params.id, channel: (req.body || {}).channel || 'shared' })));
+
+const listDocs = wrap(async (req, res) => sendSuccess(req, res, await documents.listDocuments({ ...who(req), journeyId: req.params.id })));
+const addDoc = wrap(async (req, res) => {
+    const b = req.body || {};
+    return sendSuccess(req, res, await documents.addDocument({ ...who(req), journeyId: req.params.id, docType: b.docType, title: b.title, issuedAt: b.issuedAt, expiresAt: b.expiresAt }), 201);
+});
+const downloadDoc = wrap(async (req, res) => {
+    const out = await documents.downloadDocument({ ...who(req), journeyId: req.params.id, documentId: req.params.docId });
+    res.setHeader('Content-Type', out.mime || 'application/octet-stream');
+    res.setHeader('Content-Disposition', `attachment; filename="${String(out.fileName).replace(/[^\w.\- ]/g, '_')}"`);
+    res.setHeader('Content-Length', out.bytes.length);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    return res.status(200).end(out.bytes);
+});
+const reviewDoc = wrap(async (req, res) => sendSuccess(req, res, await documents.reviewDocument({ ...who(req), journeyId: req.params.id, documentId: req.params.docId, decision: (req.body || {}).decision, reason: (req.body || {}).reason })));
 
 const invite = wrap(async (req, res) => {
     const b = req.body || {};
@@ -65,4 +86,4 @@ const openFromOrder = wrap(async (req, res) => {
     return sendSuccess(req, res, out, 201);
 });
 
-module.exports = { steps, mine, byOrder, one, listParties, events, invite, respond, grants, remove, rules, status, openFromOrder };
+module.exports = { listDocs, addDoc, downloadDoc, reviewDoc, listMessages, sendMessage, readMessages, steps, mine, byOrder, one, listParties, events, invite, respond, grants, remove, rules, status, openFromOrder };

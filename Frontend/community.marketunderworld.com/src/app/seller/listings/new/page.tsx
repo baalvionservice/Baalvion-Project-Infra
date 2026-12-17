@@ -7,14 +7,15 @@ import { Check, Copy, ExternalLink, ImagePlus, Loader2, Lock, Plus, Rocket, Save
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/context/auth-context"
 import {
-  listMyStores, createStoreProduct, updateStoreProduct, updateStoreProductPricing, listStoreCategories, uploadProductMedia, getStoreProduct,
+  listMyStores, createStoreProduct, updateStoreProduct, updateStoreProductPricing, listStoreCategories, uploadProductMedia, getStoreProduct, saveProductOptions,
   type CommerceCategory, type CommerceProduct,
 } from "@/lib/api/commerce-admin"
 import { listingReadiness } from "@/lib/seller-listing"
 import { pickMarketStore, publicListingPath } from "@/lib/seller-store"
+import { OptionsEditor, readOptions, type OptionRow } from "@/components/seller/options-editor"
 
 const field = "w-full h-12 px-4 rounded-xl bg-black/40 border border-white/10 text-base text-white outline-none focus:border-cyan-500/60"
-const label = "block text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2"
+const label = "block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2"
 const MAX_PHOTOS = 8
 const slugify = (s: string) => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
 
@@ -36,6 +37,7 @@ export default function NewListingPage() {
   const [price, setPrice] = useState("")
   const [currency, setCurrency] = useState("USD")
   const [stock, setStock] = useState("1")
+  const [options, setOptions] = useState<OptionRow[]>([])
   const [short, setShort] = useState("")
   const [long, setLong] = useState("")
   const [shots, setShots] = useState<Shot[]>([])
@@ -93,6 +95,8 @@ export default function NewListingPage() {
     if (!name.trim() || !categoryId) { toast({ variant: "destructive", title: "Add a name and choose a category" }); return }
     if (infoLink.trim() && !isHttps(infoLink.trim())) { toast({ variant: "destructive", title: "The information link must start with https://" }); return }
     if (publish && !ready.ready) { toast({ variant: "destructive", title: "Almost there", description: `Still needed: ${ready.missing.join(", ")}.` }); return }
+    const choices = readOptions(options)
+    if ("problem" in choices) { toast({ variant: "destructive", title: choices.problem }); return }
     setBusy(publish ? "publish" : "draft")
     let product: CommerceProduct | null = null
     try {
@@ -105,6 +109,7 @@ export default function NewListingPage() {
         ...(infoLink.trim() ? { customFields: { infoLink: infoLink.trim() } } : {}),
       })
       if (priceNum && priceNum > 0) await updateStoreProductPricing(storeId, product.id, { price: priceNum, currencyCode: currency })
+      if (choices.options.length) await saveProductOptions(storeId, product.id, choices.options)
       for (let i = 0; i < shots.length; i += 1) {
         setStep(`Uploading photo ${i + 1} of ${shots.length}…`)
         await uploadProductMedia(storeId, product.id, shots[i].file, { isFeatured: i === 0 })
@@ -146,7 +151,7 @@ export default function NewListingPage() {
           <p className="text-gray-400">{live ? "Members can see it in the marketplace now." : done.product.status === "draft" ? "Only you can see it. Open it any time to finish and publish." : "An admin is checking it. It goes live at the link below as soon as it is approved."}</p>
           {done.link && (
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-left space-y-3">
-              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">{live ? "Your public link" : "Your public link (works once approved)"}</p>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">{live ? "Your public link" : "Your public link (works once approved)"}</p>
               <p className="break-all font-mono text-sm text-cyan-300">{typeof window !== "undefined" ? window.location.origin : ""}{done.link}</p>
               <div className="flex flex-wrap gap-2">
                 <button onClick={() => copyLink(done.link!)} className="h-11 px-5 rounded-lg bg-cyan-400 text-black font-bold flex items-center gap-2">{copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copied ? "Copied" : "Copy link"}</button>
@@ -155,7 +160,7 @@ export default function NewListingPage() {
             </div>
           )}
           <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <button onClick={() => { setDone(null); setName(""); setPrice(""); setShort(""); setLong(""); setStock("1"); shots.forEach((s) => URL.revokeObjectURL(s.url)); setShots([]) }} className="h-12 px-6 rounded-xl bg-white text-black font-bold flex items-center gap-2"><Plus className="w-4 h-4" /> Add another product</button>
+            <button onClick={() => { setDone(null); setName(""); setPrice(""); setShort(""); setLong(""); setStock("1"); setOptions([]); shots.forEach((s) => URL.revokeObjectURL(s.url)); setShots([]) }} className="h-12 px-6 rounded-xl bg-white text-black font-bold flex items-center gap-2"><Plus className="w-4 h-4" /> Add another product</button>
             <Link href="/seller/listings" className="h-12 px-6 rounded-xl border border-white/15 flex items-center">See all my products</Link>
             <Link href={`/seller/listings/${done.product.id}/edit?storeId=${storeId}`} className="h-12 px-6 rounded-xl border border-white/15 flex items-center">Edit this one</Link>
           </div>
@@ -206,9 +211,10 @@ export default function NewListingPage() {
           <h2 className="font-bold">2. Price and stock</h2>
           <div className="grid grid-cols-[1fr_120px] gap-4">
             <div><label className={label} htmlFor="p-price">Price</label><input id="p-price" type="number" inputMode="decimal" min={0} step="0.01" className={field} value={price} onChange={(e) => setPrice(e.target.value)} placeholder="0.00" /></div>
-            <div><label className={label} htmlFor="p-cur">Currency</label><select id="p-cur" className={field} value={currency} onChange={(e) => setCurrency(e.target.value)}><option>USD</option><option>INR</option><option>AED</option></select></div>
+            <div><label className={label} htmlFor="p-cur">Currency</label><select id="p-cur" className={field} value={currency} onChange={(e) => setCurrency(e.target.value)}><option>USD</option></select></div>
           </div>
-          <div><label className={label} htmlFor="p-stock">How many do you have?</label><input id="p-stock" type="number" inputMode="numeric" min={0} className={field} value={stock} onChange={(e) => setStock(e.target.value)} /></div>
+          {options.length === 0 && <div><label className={label} htmlFor="p-stock">How many do you have?</label><input id="p-stock" type="number" inputMode="numeric" min={0} className={field} value={stock} onChange={(e) => setStock(e.target.value)} /></div>}
+          <OptionsEditor rows={options} onChange={setOptions} />
         </section>
 
         <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 sm:p-7 space-y-4">
@@ -225,7 +231,7 @@ export default function NewListingPage() {
                 <li key={s.url} className="relative aspect-square rounded-xl overflow-hidden border border-white/10">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={s.url} alt="" className="w-full h-full object-cover" />
-                  {i === 0 && <span className="absolute top-1.5 left-1.5 bg-cyan-400 text-black text-[9px] font-bold uppercase px-1.5 py-0.5 rounded">Main</span>}
+                  {i === 0 && <span className="absolute top-1.5 left-1.5 bg-cyan-400 text-black text-xs font-bold uppercase px-1.5 py-0.5 rounded">Main</span>}
                   <button type="button" onClick={() => removeShot(i)} aria-label="Remove photo" className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-black/70 flex items-center justify-center"><X className="w-4 h-4" /></button>
                 </li>
               ))}

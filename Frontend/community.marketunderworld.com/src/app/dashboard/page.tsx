@@ -60,7 +60,7 @@ const QUICK_LINKS = [
   { label: "Wishlist", description: "Items you've saved", href: "/wishlist", icon: Heart },
   { label: "Gift Cards", description: "Your redeemable cards", href: "/my-cards", icon: Gift },
   { label: "Help & support", description: "Open a ticket, track replies", href: "/support", icon: MessageSquare },
-  { label: "Settings", description: "Notifications & language", href: "/settings/notifications", icon: Settings },
+  { label: "Settings", description: "Notifications", href: "/settings/notifications", icon: Settings },
 ]
 
 const SELLER_LINKS = [
@@ -117,7 +117,7 @@ export default function DashboardPage() {
   const stats = useMemo(() => {
     const paid = orders.filter((o) => o.paymentStatus === "paid")
     const totalSpent = paid.reduce((sum, o) => sum + Number(o.totalAmount), 0)
-    const pending = orders.filter((o) => o.paymentStatus === "pending").length
+    const pending = orders.filter((o) => o.paymentStatus === "pending" && o.status !== 'cancelled').length
     const currency = orders[0]?.currencyCode || "USD"
     return {
       totalSpent: `${totalSpent.toLocaleString(undefined, { minimumFractionDigits: 2 })} ${currency}`,
@@ -190,21 +190,21 @@ export default function DashboardPage() {
         {access && !access.hasAccess && (
           <NexusCard className="p-6 bg-amber-500/5 border-amber-500/20 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <h2 className="font-bold text-white mb-1">{access.payment?.status === "payment_submitted" ? "Your access pass is being confirmed" : "Get your marketplace access pass"}</h2>
-              <p className="text-sm text-gray-400">{access.payment?.status === "payment_submitted" ? "An admin is checking your payment. Access starts as soon as it is confirmed." : `A one-time $${access.priceUsd} pass lets you browse every category and buy anything listed by our sellers.`}</p>
+              <h2 className="font-bold text-white mb-1">Get a membership to buy</h2>
+              <p className="text-sm text-gray-400">Membership is paid once, from ${access.priceUsd}. It lets you buy from our sellers and post in the forum.</p>
             </div>
-            <Link href="/buyer-pass" className="shrink-0"><NexusButton>{access.payment?.status === "payment_submitted" ? "View status" : `Pay $${access.priceUsd}`}</NexusButton></Link>
+            <Link href="/access" className="shrink-0"><NexusButton>See membership levels</NexusButton></Link>
           </NexusCard>
         )}
         {access?.hasAccess && access.reason === "paid" && (
-          <p className="text-xs text-emerald-400 font-bold uppercase tracking-widest">Marketplace access pass: active</p>
+          <p className="text-xs text-emerald-400 font-bold uppercase tracking-widest">Marketplace access: active</p>
         )}
         {showShop && (<>
         <Link href="/wallet" className="block max-w-sm">
           <NexusCard className="p-6 bg-white/[0.02] border-white/5 hover:border-amber-400/30 transition-colors space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Wallet points</span>
-              <span className="text-[11px] font-bold text-cyan-400 uppercase tracking-widest">+ Load wallet</span>
+              <span className="text-xs font-bold text-gray-500 uppercase tracking-widest">Wallet points</span>
+              <span className="text-xs font-bold text-cyan-400 uppercase tracking-widest">+ Load wallet</span>
             </div>
             <div className="text-3xl font-bold">{points ? points.points.toLocaleString() : "—"} <span className="text-sm text-gray-500 font-medium">pts</span></div>
             {points && <div className="text-xs text-gray-500">≈ ${points.usdValue.toFixed(2)} · {points.pointsPerUsd} points = $1{points.openTopup ? " · a load is waiting" : ""}</div>}
@@ -223,7 +223,7 @@ export default function DashboardPage() {
                 <stat.icon className={`w-5 h-5 ${stat.color}`} />
               </div>
               <div>
-                <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">{stat.label}</div>
+                <div className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">{stat.label}</div>
                 <div className="text-2xl font-bold">{stat.val}</div>
               </div>
             </NexusCard>
@@ -245,7 +245,7 @@ export default function DashboardPage() {
                   <p className="text-xs text-gray-600">Manage your store</p>
                 </div>
               </div>
-              <Link href="/seller/listings" className="text-[11px] font-bold text-cyan-400 uppercase tracking-widest hover:text-cyan-300">
+              <Link href="/seller/listings" className="text-xs font-bold text-cyan-400 uppercase tracking-widest hover:text-cyan-300">
                 Open Store →
               </Link>
             </div>
@@ -257,7 +257,7 @@ export default function DashboardPage() {
                       <link.icon className={`w-4 h-4 ${link.tone}`} />
                     </div>
                     <div className="text-xs font-bold text-white mb-1">{link.label}</div>
-                    <p className="text-[11px] text-gray-600 leading-snug">{link.description}</p>
+                    <p className="text-xs text-gray-600 leading-snug">{link.description}</p>
                   </NexusCard>
                 </Link>
               ))}
@@ -291,7 +291,7 @@ export default function DashboardPage() {
         <section className="space-y-6">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold text-white">Recent Orders</h2>
-            <Link href="/invoices" className="text-[11px] font-bold text-cyan-400 uppercase tracking-widest hover:text-cyan-300">
+            <Link href="/invoices" className="text-xs font-bold text-cyan-400 uppercase tracking-widest hover:text-cyan-300">
               View All
             </Link>
           </div>
@@ -307,11 +307,11 @@ export default function DashboardPage() {
               <table className="w-full text-left">
                 <thead className="bg-white/[0.01] border-b border-white/5">
                   <tr>
-                    <th className="p-6 text-[10px] font-bold text-gray-500 uppercase tracking-widest">Order #</th>
-                    <th className="p-6 text-[10px] font-bold text-gray-500 uppercase tracking-widest">Date</th>
-                    <th className="p-6 text-[10px] font-bold text-gray-500 uppercase tracking-widest text-right">Amount</th>
-                    <th className="p-6 text-[10px] font-bold text-gray-500 uppercase tracking-widest text-center">Status</th>
-                    <th className="p-6 text-[10px] font-bold text-gray-500 uppercase tracking-widest text-right">Actions</th>
+                    <th className="p-6 text-xs font-bold text-gray-500 uppercase tracking-widest">Order #</th>
+                    <th className="p-6 text-xs font-bold text-gray-500 uppercase tracking-widest">Date</th>
+                    <th className="p-6 text-xs font-bold text-gray-500 uppercase tracking-widest text-right">Amount</th>
+                    <th className="p-6 text-xs font-bold text-gray-500 uppercase tracking-widest text-center">Status</th>
+                    <th className="p-6 text-xs font-bold text-gray-500 uppercase tracking-widest text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5">
@@ -325,11 +325,11 @@ export default function DashboardPage() {
                         <div className="font-bold text-sm text-white">{order.totalAmount} {order.currencyCode}</div>
                       </td>
                       <td className="p-6 text-center">
-                        <NexusBadge variant={STATUS_VARIANT[order.paymentStatus]}>{order.paymentStatus}</NexusBadge>
+                        <NexusBadge variant={order.status === 'cancelled' ? 'default' : STATUS_VARIANT[order.paymentStatus]}>{order.status === 'cancelled' ? 'cancelled' : order.paymentStatus}</NexusBadge>
                       </td>
                       <td className="p-6 text-right">
                         <Link href={`/checkout/confirmation/${order.id}`}>
-                          <button className="text-[10px] font-bold text-gray-500 hover:text-white uppercase tracking-widest">View</button>
+                          <button className="text-xs font-bold text-gray-500 hover:text-white uppercase tracking-widest">View</button>
                         </Link>
                       </td>
                     </tr>
@@ -344,7 +344,7 @@ export default function DashboardPage() {
           <section className="space-y-6">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-bold text-white">Gift Cards</h2>
-              <Link href="/my-cards" className="text-[11px] font-bold text-cyan-400 uppercase tracking-widest hover:text-cyan-300">
+              <Link href="/my-cards" className="text-xs font-bold text-cyan-400 uppercase tracking-widest hover:text-cyan-300">
                 View All
               </Link>
             </div>

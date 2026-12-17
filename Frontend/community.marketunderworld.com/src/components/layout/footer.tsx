@@ -27,7 +27,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
   {
     title: 'Trade and wallet',
     links: [
-      ['Buyer pass', '/buyer-pass'],
+      ['Membership', '/access'],
       ['Load your wallet', '/payments'],
       ['Intermediaries', '/escrow/intermediaries'],
       ['Sell on Hell Road', '/sell'],
@@ -105,9 +105,9 @@ export const Footer = () => {
       <div className="mt-10 md:mt-12 pt-6 pb-24 sm:pb-0 border-t border-[#1F232B] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500 text-center sm:text-left">
         <span>© {new Date().getFullYear()} Hell Road. All rights reserved.</span>
         <span className="flex flex-wrap justify-center gap-x-5 gap-y-2">
-          <Link href="/terms" className="hover:text-white">Terms</Link>
-          <Link href="/privacy" className="hover:text-white">Privacy</Link>
-          <Link href="/contact" className="hover:text-white">Contact</Link>
+          <Link href="/terms" className="hover:text-white inline-flex min-h-11 items-center px-1">Terms</Link>
+          <Link href="/privacy" className="hover:text-white inline-flex min-h-11 items-center px-1">Privacy</Link>
+          <Link href="/contact" className="hover:text-white inline-flex min-h-11 items-center px-1">Contact</Link>
         </span>
       </div>
     </div>

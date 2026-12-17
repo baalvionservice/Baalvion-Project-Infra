@@ -13,7 +13,7 @@ export default function AboutPage() {
     <>
     <main className="min-h-screen bg-[#0B0C0F] text-white">
       <div className="mx-auto max-w-3xl px-6 py-24">
-        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#39FF14]">About</p>
+        <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#39FF14]">About</p>
         <h1 className="mt-3 text-4xl font-bold uppercase tracking-tight font-display">About the Community</h1>
         <div className="mt-10 space-y-5 text-sm text-[#9CA3AF] leading-relaxed">
           <p>

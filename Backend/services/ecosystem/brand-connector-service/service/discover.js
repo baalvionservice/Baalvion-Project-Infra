@@ -55,4 +55,4 @@ const formats = (videos) => SHAPES.map(({ key, label, test }) => {
     };
 }).filter((f) => f.videos >= 3).sort((a, b) => b.videos - a.videos);
 
-module.exports = { pool, formats };
+module.exports = { pool, formats, SHAPES };

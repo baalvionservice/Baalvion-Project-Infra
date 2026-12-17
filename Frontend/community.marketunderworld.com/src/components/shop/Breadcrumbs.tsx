@@ -29,7 +29,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
         <span key={i} className="flex items-center gap-1.5">
           {i > 0 && <ChevronRight className="w-3 h-3 text-gray-700" />}
           {item.href ? (
-            <Link href={item.href} className="hover:text-white transition-colors font-medium">{item.label}</Link>
+            <Link href={item.href} className="hover:text-white transition-colors font-medium inline-block py-2.5 -my-2.5">{item.label}</Link>
           ) : (
             <span className="text-gray-300 font-medium">{item.label}</span>
           )}

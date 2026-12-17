@@ -27,10 +27,10 @@ export function EducationClient({ teachers, sessions, initialRegion }: { teacher
       {sessions.length > 0 && (
         <section className="mb-16">
           <h2 className="text-sm font-bold uppercase tracking-widest text-text-muted mb-4">Upcoming sessions</h2>
-          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
             {sessions.slice(0, 6).map((s) => (
               <Link key={s.id} href={`/education/teacher/${s.teacherId}`} className="p-4 rounded-lg bg-brand-surface border border-brand-border hover:border-brand-green transition-colors">
-                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest">
                   {new Date(s.startAt).getTime() <= now ? <span className="text-red-400">Live now</span> : <span className="text-brand-green">{formatWhen(s.startAt)}</span>}
                 </div>
                 <div className="font-bold text-white mt-1">{s.title}</div>
@@ -66,7 +66,7 @@ export function EducationClient({ teachers, sessions, initialRegion }: { teacher
           {teachers.length === 0 && <Link href="/teacher-dashboard" className="text-brand-green underline text-sm">Apply to teach</Link>}
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((t) => <TeacherTile key={t.id} teacher={t} />)}
         </div>
       )}

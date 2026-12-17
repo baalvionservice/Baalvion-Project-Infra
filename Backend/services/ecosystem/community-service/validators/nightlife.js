@@ -34,7 +34,7 @@ const clubFields = {
     phone: z.string().trim().max(80).optional(),
     openingHours: z.string().trim().max(300).optional(),
     venueType: z.enum(['pub', 'bar', 'nightclub', 'biergarten']).optional(),
-    priceRange: z.enum(['₹', '₹₹', '₹₹₹', '₹₹₹₹']).optional(),
+    priceRange: z.enum(['$', '$$', '$$$', '$$$$']).optional(),
     seoTitle: z.string().trim().max(160).optional(),
     seoDescription: z.string().trim().max(320).optional(),
     about: z.string().trim().max(10000).optional(),
@@ -124,7 +124,7 @@ const applyListingSchema = z.object({
 const applicationStatusSchema = z.object({ status: z.enum(['pending', 'shortlisted', 'accepted', 'rejected']) });
 
 const eventFields = {
-    clubId: z.string().uuid(),
+    clubId: z.string().guid(),
     eventName: z.string().trim().min(3).max(200),
     djName: z.string().trim().max(160).optional(),
     eventDate: isoDate,
@@ -135,7 +135,7 @@ const eventFields = {
 };
 const createEventSchema = z.object(eventFields);
 const submitEventSchema = z.object({
-    clubId: z.string().uuid(),
+    clubId: z.string().guid(),
     eventName: z.string().trim().min(3).max(200),
     eventDate: isoDate,
     djName: z.string().trim().max(160).optional(),
@@ -149,7 +149,7 @@ const updateEventSchema = z.object({ ...eventFields, status: z.enum(['active', '
     .refine((d) => Object.keys(d).length > 0, { message: 'No fields to update' });
 
 const eliteHostApplySchema = z.object({
-    budget: z.coerce.number().int().min(100000).max(1000000000),
+    budget: z.coerce.number().int().min(5000).max(1000000000),
     state: z.string().trim().min(2).max(80),
     city: z.string().trim().min(2).max(80),
     area: z.string().trim().max(80).optional(),

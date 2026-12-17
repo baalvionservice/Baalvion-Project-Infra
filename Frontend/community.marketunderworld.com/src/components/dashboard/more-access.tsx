@@ -6,7 +6,7 @@ import { NexusCard } from "@/components/ui/nexus-card"
 
 const TILES = [
   { title: "Forum communities", text: "Join open forums or ask to enter private ones.", href: "/forum/join" },
-  { title: "Buy in the marketplace", text: "Get a buyer pass to shop and pay.", href: "/buyer-pass" },
+  { title: "Buy in the marketplace", text: "Get a membership to shop and pay.", href: "/access" },
   { title: "Sell on Hell Road", text: "Apply as a seller. One page, reviewed by the team.", href: "/seller/onboarding" },
   { title: "Be a trusted middleman", text: "Hold payments between buyer and seller.", href: "/escrow/apply-agent" },
   { title: "Host an Elite party", text: "Invite-only parties with guest approval.", href: "/clubs/elite-host" },

@@ -53,7 +53,7 @@ export const LanguageSelector = () => {
               )}
             >
               <div className="p-4 border-b border-white/5">
-                <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-3">Select Language</div>
+                <div className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3">Select Language</div>
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-600" />
                   <input 
@@ -83,11 +83,11 @@ export const LanguageSelector = () => {
                       <span className="text-xl">{lang.flag}</span>
                       <div className="text-left">
                         <div className="font-bold text-sm">{lang.native}</div>
-                        <div className="text-[10px] opacity-60">{lang.name}</div>
+                        <div className="text-xs opacity-60">{lang.name}</div>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[8px] font-bold uppercase px-1.5 py-0.5 rounded bg-white/5 border border-white/5">{lang.region}</span>
+                      <span className="text-xs font-bold uppercase px-1.5 py-0.5 rounded bg-white/5 border border-white/5">{lang.region}</span>
                       {language === lang.id && <Check className="w-4 h-4" />}
                     </div>
                   </button>
@@ -95,7 +95,7 @@ export const LanguageSelector = () => {
               </div>
 
               <div className="p-4 bg-white/[0.02] border-t border-white/5 text-center">
-                <button className="text-[10px] font-bold text-cyan-500 uppercase hover:underline">Help us translate NEXUS →</button>
+                <button className="text-xs font-bold text-cyan-500 uppercase hover:underline">Help us translate NEXUS →</button>
               </div>
             </motion.div>
           </>

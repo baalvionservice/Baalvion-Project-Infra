@@ -1,9 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { api, upload, useData } from '@/lib/client';
+import { api, referral, upload, useData } from '@/lib/client';
 import { count, day, PLATFORM_NAMES, price as money, rupees, SITE } from '@/lib/site';
-import { Act, Form, Invoices, Load, Notifications, Table, VersionMaker, versionLook, VideoFile } from '@/components/ui';
+import { Act, Form, Invoices, Load, Notifications, Table, VersionMaker, versionLook, VideoFile, type Field } from '@/components/ui';
 import { Badge, Card, go, many, NavItem, PlatformBars, Segments, Shell, Stats, Step, Todo, Todos, two, useLive, useRoute } from '@/components/kit';
+import { FindCreators, OffersScreen } from '@/components/offers';
 
 const INVITE = 'ctm_invite';
 const changed = () => window.dispatchEvent(new Event('ctm:changed'));
@@ -19,7 +20,7 @@ const nextStep = (c: any, owner: boolean) => {
   if (c.status === 'draft') return 'Upload your video, then send the campaign to us.';
   if (c.status === 'review') return 'We are watching your video and working out a price. Nothing for you to do.';
   if (c.status === 'priced' && !c.brand_approved_at) return owner ? 'Read the price below and approve it.' : 'The account owner needs to approve the price.';
-  if (owes(c)) return owner ? `Pay ${rupees(priceOf(c) - c.funded_paise)} by card here, or by bank transfer.` : 'The account owner needs to pay.';
+  if (owes(c)) return owner ? `Pay ${rupees(priceOf(c) - c.funded_paise)}. See how under Price below.` : 'The account owner needs to pay.';
   if (c.status === 'funded') return 'Payment received. We will start the campaign.';
   if (c.status === 'active') return 'Running. Approve new versions and watch the results.';
   return ({ paused: 'Paused by our team.', capped: 'The reward pool is used up.', completed: 'Finished. Views are being confirmed.', reconciled: 'Finished.', settled: 'Finished.', rejected: c.status_note || 'We could not accept this one.', cancelled: 'Cancelled.' } as Record<string, string>)[c.status];
@@ -46,6 +47,38 @@ function JoinTeam() {
       <button className="btn small" onClick={forget}>Not now</button>
       {message && <p className="note bad" role="status">{message.text}</p>}
     </Card>
+  );
+}
+
+/* ---------- Developers ---------- */
+
+function Developers() {
+  const q = useData('/brand/api-keys');
+  const [fresh, setFresh] = useState<{ name: string; key: string }>();
+  const [copied, setCopied] = useState(false);
+  return (
+    <>
+      <Card title="API keys" help="A key lets your own program upload videos, make versions and read results. Keep it secret: anyone with it can spend your credits. It cannot change your company, team or payments.">
+        {fresh && (
+          <div className="note warn" role="status">
+            <p><strong>Copy your key now.</strong> It is shown only this once. If you lose it, revoke it and make a new one.</p>
+            <div className="link-box">
+              <input readOnly value={fresh.key} aria-label="New API key" onFocus={(e) => e.currentTarget.select()} />
+              <button className="btn primary" onClick={() => navigator.clipboard.writeText(fresh.key).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); })}>{copied ? 'Copied' : 'Copy key'}</button>
+            </div>
+          </div>
+        )}
+        <Load q={q}>{(rows: any[]) => <Table rows={rows} empty="No keys yet." columns={[
+          ['Name', (k) => <strong>{k.name}</strong>], ['Starts with', (k) => <code>{k.prefix}…</code>], ['Made', (k) => day(k.created_at)],
+          ['Last used', (k) => (k.last_used_at ? day(k.last_used_at) : 'Never')],
+          ['', (k) => (k.revoked_at ? <Badge status="rejected" label="Revoked" /> : <Act label="Revoke" kind="danger" confirm={`Revoke "${k.name}"? Programs using it stop working at once.`} run={() => api(`/brand/api-keys/${k.id}`, undefined, 'DELETE')} then={q.reload} />)],
+        ]} />}</Load>
+      </Card>
+      <Card title="Make a key" help="Up to five at a time. Give each program its own key, so you can revoke one without stopping the others.">
+        <Form submit="Make key" onSubmit={async (v) => { setFresh(await api('/brand/api-keys', v)); setCopied(false); q.reload(); }} fields={[{ name: 'name', label: 'Name (for example "Production server")', required: true }]} />
+        <p className="quiet"><a href="/developers" target="_blank" rel="noreferrer">Read the API guide</a></p>
+      </Card>
+    </>
   );
 }
 
@@ -103,7 +136,7 @@ function Promote() {
           <Form submit="Send my video" onSubmit={async (v) => {
             if (!file) throw new Error('Choose your video first');
             if (!rights) throw new Error('Confirm that the video is yours to use');
-            if (!brand) await api('/brand/me', { name: v.name, legal_name: v.name, contact_email: v.contact_email }, 'PUT');
+            if (!brand) await api('/brand/me', { name: v.name, legal_name: v.name, contact_email: v.contact_email, ref: referral() }, 'PUT');
             let id = draft;
             if (!id) {
               id = (await api('/brand/campaigns', {
@@ -132,25 +165,30 @@ function Promote() {
   );
 }
 
+const dateOnly = (value?: string) => value?.slice(0, 10);
+const briefFields = (c?: any): Field[] => [
+  { name: 'title', label: 'Campaign title', required: true, value: c?.title },
+  { name: 'objective', label: 'Goal', required: true, hint: 'For example: launch awareness for a new shoe among runners.', value: c?.objective },
+  { name: 'brief', label: 'Brief', type: 'textarea', required: true, hint: 'Product, audience, what creators should show and say.', value: c?.brief },
+  { name: 'asset_url', label: 'Link to the campaign video and assets', type: 'url', value: c?.asset_url },
+  { name: 'landing_url', label: 'Landing page', type: 'url', value: c?.landing_url },
+  { name: 'allowed_edits', label: 'Allowed edits', type: 'textarea', value: c?.allowed_edits },
+  { name: 'prohibited_claims', label: 'Claims creators must not make', type: 'textarea', value: c?.prohibited_claims },
+  { name: 'disclosure_tag', label: 'Advertising label', type: 'select', options: ['#Ad', '#Sponsored', 'Paid partnership'], value: c?.disclosure_tag },
+  { name: 'platforms', label: 'Platforms', type: 'multi', options: Object.entries(PLATFORM_NAMES), value: c?.platforms },
+  { name: 'country', label: 'Target country (two letters)', value: c?.country ?? 'IN', required: true },
+  { name: 'language', label: 'Language', value: c?.language },
+  { name: 'starts_at', label: 'Start date', type: 'date', required: true, value: dateOnly(c?.starts_at) },
+  { name: 'ends_at', label: 'End date', type: 'date', required: true, value: dateOnly(c?.ends_at) },
+  { name: 'requested_budget_paise', label: 'Budget you have in mind (₹)', type: 'money', required: true, value: c ? c.requested_budget_paise / 100 : undefined },
+];
+// The end date is a whole day.
+const briefBody = (v: any) => ({ ...v, ends_at: v.ends_at && `${v.ends_at}T23:59:59Z` });
+
 function NewCampaign() {
   return (
     <Card title="Campaign brief" help="We review it and reply with a price for you to approve. Nothing is charged at this step.">
-      <Form submit="Save draft" done="Saved as a draft. Open Campaigns and send it for review." onSubmit={async (v) => { await api('/brand/campaigns', v); changed(); }} fields={[
-        { name: 'title', label: 'Campaign title', required: true },
-        { name: 'objective', label: 'Goal', required: true, hint: 'For example: launch awareness for a new shoe among runners.' },
-        { name: 'brief', label: 'Brief', type: 'textarea', required: true, hint: 'Product, audience, what creators should show and say.' },
-        { name: 'asset_url', label: 'Link to the campaign video and assets', type: 'url' },
-        { name: 'landing_url', label: 'Landing page', type: 'url' },
-        { name: 'allowed_edits', label: 'Allowed edits', type: 'textarea' },
-        { name: 'prohibited_claims', label: 'Claims creators must not make', type: 'textarea' },
-        { name: 'disclosure_tag', label: 'Advertising label', type: 'select', options: ['#Ad', '#Sponsored', 'Paid partnership'] },
-        { name: 'platforms', label: 'Platforms', type: 'multi', options: Object.entries(PLATFORM_NAMES) },
-        { name: 'country', label: 'Target country (two letters)', value: 'IN', required: true },
-        { name: 'language', label: 'Language' },
-        { name: 'starts_at', label: 'Start date', type: 'date', required: true },
-        { name: 'ends_at', label: 'End date', type: 'date', required: true },
-        { name: 'requested_budget_paise', label: 'Budget you have in mind (₹)', type: 'money', required: true },
-      ]} />
+      <Form submit="Save draft" done="Saved as a draft. Open Campaigns and send it for review." onSubmit={async (v) => { await api('/brand/campaigns', briefBody(v)); changed(); }} fields={briefFields()} />
     </Card>
   );
 }
@@ -216,7 +254,7 @@ function Versions({ id }: { id: number }) {
               try { await sendVideo(id, file!, ai); setState('Uploaded.'); q.reload(); }
               catch (e) { setState((e as Error).message); }
             }}>Upload</button> <span role="status" className="muted">{state}</span></p>
-            <div className="videos">{d.videos.map((x: any) => <div key={x.id}><p>{two(x.original_name, `Sent ${day(x.created_at)}`)}</p><VideoFile id={x.id} source /></div>)}</div>
+            <div className="videos">{d.videos.map((x: any) => <div key={x.id}><div style={{ marginBottom: 8 }}>{two(x.original_name, `Sent ${day(x.created_at)}`)}</div><VideoFile id={x.id} source />{' '}<Act label="Remove" kind="danger" confirm={`Remove ${x.original_name} and the versions made from it? This cannot be undone.`} run={() => api(`/brand/campaigns/${id}/videos/${x.id}`, undefined, 'DELETE')} then={q.reload} /></div>)}</div>
           </Step>
           {d.videos.length > 0 && (
             <Step n={2} title="Make versions" help={`One video becomes many versions. Credits: ${count(d.credits)} (${d.credits_per_version} per version).`}>
@@ -225,7 +263,7 @@ function Versions({ id }: { id: number }) {
             </Step>
           )}
           <Step n={3} title="Check and approve" help="Only approved versions can be posted.">
-            {waiting.length > 0 && <p><Act label={`Approve all ${waiting.length} ready versions`} kind="primary" run={review(waiting, 'approved')} then={q.reload} /></p>}
+            {waiting.length > 0 && <p><Act label={`Approve all ${waiting.length} ready versions`} kind="primary" run={review(waiting.slice(0, 1000), 'approved')} then={q.reload} /></p>}
             <Table rows={d.versions} empty="No versions yet." columns={[
               ['Version', (v) => two(v.hook, `${versionLook(d.styles, v)}${v.caption ? ` · ${v.caption}` : ''}`)],
               ['Video', (v) => (v.removed ? <span className="quiet">Removed</span> : v.status === 'ready' ? <VideoFile id={v.id} /> : v.status === 'failed' ? <span className="quiet">Failed, credit returned</span> : 'Being made…')],
@@ -244,6 +282,10 @@ function Versions({ id }: { id: number }) {
 
 function Campaign({ id, owner }: { id: number; owner: boolean }) {
   const q = useData(`/brand/campaigns/${id}`);
+  const plans = useData('/public/plans').data;
+  const cards = plans?.card_payments;
+  const tax = plans?.tax_included;
+  const [editing, setEditing] = useState(false);
   const [tab, setTab] = useState('videos');
   const reload = () => { q.reload(); changed(); };
   return (
@@ -260,17 +302,24 @@ function Campaign({ id, owner }: { id: number; owner: boolean }) {
             <p className="next"><strong>Next step:</strong> {nextStep(c, owner)}</p>
             <dl className="facts-row">
               <div><dt>Verified views</dt><dd>{count(c.views)}</dd></div>
-              <div><dt>Videos by creators</dt><dd>{count(c.videos)} <span className="sub">from {many(c.creators, 'creator')}</span></dd></div>
+              <div><dt>Videos with checked views</dt><dd>{count(c.videos)} <span className="sub">from {many(c.creators, 'creator')}</span></dd></div>
               <div><dt>Reward pool used</dt><dd>{c.creator_pool_paise ? <>{rupees(c.accrued_paise)} <span className="sub">of {rupees(c.creator_pool_paise)}</span></> : 'No price yet'}</dd></div>
               <div><dt>Cost per 1,000 views</dt><dd>{c.views ? rupees(Math.round((c.funded_paise * 1000) / c.views)) : 'No views yet'}</dd></div>
             </dl>
             <p className="buttons">
               {c.status === 'draft' && <Act label="Send for review" kind="primary" run={() => api(`/brand/campaigns/${id}/submit`, {})} then={reload} />}
+              {c.status === 'draft' && <button className="btn small" onClick={() => setEditing(!editing)}>{editing ? 'Close' : 'Edit draft'}</button>}
+              {c.status === 'draft' && <Act label="Delete draft" kind="danger" confirm="Delete this draft and its videos? This cannot be undone." run={() => api(`/brand/campaigns/${id}`, undefined, 'DELETE')} then={() => go('campaigns')} />}
               <button className="btn small" onClick={() => window.print()}>Print report</button>
             </p>
           </section>
+          {editing && c.status === 'draft' && (
+            <Card title="Edit draft">
+              <Form submit="Save changes" onSubmit={async (v) => { await api(`/brand/campaigns/${id}`, briefBody(v), 'PUT'); setEditing(false); reload(); }} fields={briefFields(c)} />
+            </Card>
+          )}
           {price > 0 && (
-            <Card title="Price" help={owner ? 'Prices include tax.' : 'Only the account owner can approve the price and pay.'}>
+            <Card title="Price" help={owner ? (tax ? 'Prices include tax.' : undefined) : 'Only the account owner can approve the price and pay.'}>
               <dl className="lines">
                 <div><dt>Creator reward pool</dt><dd>{rupees(c.creator_pool_paise)}</dd></div>
                 <div><dt>Service fee</dt><dd>{rupees(c.service_fee_paise)}</dd></div>
@@ -278,7 +327,7 @@ function Campaign({ id, owner }: { id: number; owner: boolean }) {
                 <div><dt>Payment needed to start</dt><dd>{rupees(c.activation_minimum_paise)}</dd></div>
                 <div><dt>Creator rate per 10,00,000 views</dt><dd>{rupees(c.rate_paise_per_million)}</dd></div>
                 <div><dt>Received from you</dt><dd>{rupees(c.funded_paise)}</dd></div>
-                <div><dt>Total, tax included</dt><dd>{rupees(price)}</dd></div>
+                <div><dt>{tax ? 'Total, tax included' : 'Total'}</dt><dd>{rupees(price)}</dd></div>
               </dl>
               {owner && c.status === 'priced' && !c.brand_approved_at && (
                 <Form submit="Approve price" onSubmit={async (v) => { await api(`/brand/campaigns/${id}/approve-price`, v); reload(); }} fields={[
@@ -288,8 +337,8 @@ function Campaign({ id, owner }: { id: number; owner: boolean }) {
               )}
               {owner && owes(c) && (
                 <>
-                  <p className="note">Approved. {rupees(price - c.funded_paise)} is still to be paid. Pay by card here, or by bank transfer against our invoice. The campaign starts after the money is received.</p>
-                  <p><Act label="Pay by card" kind="primary" run={async () => { window.location.href = (await api(`/brand/campaigns/${id}/pay`, {})).url; }} /></p>
+                  <p className="note">Approved. {rupees(price - c.funded_paise)} is still to be paid. {cards ? 'Pay by card here, or by bank transfer.' : 'Pay by bank transfer.'} Write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a> for the bank details. The campaign starts after the money is received.</p>
+                  {cards && <p><Act label="Pay by card" kind="primary" run={async () => { window.location.href = (await api(`/brand/campaigns/${id}/pay`, {})).url; }} /></p>}
                 </>
               )}
             </Card>
@@ -342,12 +391,19 @@ function BrandGuide() {
 function Home({ campaigns, brand, owner }: { campaigns: any[]; brand: any; owner: boolean }) {
   const reach = useData('/brand/reach');
   const credits = useData('/brand/credits');
+  const tax = useData('/public/plans').data?.tax_included;
+  const offerList = useData<any[]>('/brand/offers');
   const running = campaigns.filter((c) => ['active', 'paused', 'capped'].includes(c.status)).length;
   const todo: Todo[] = [];
   for (const c of campaigns) {
     if (c.status === 'draft') todo.push({ key: `d${c.id}`, to: `campaigns/${c.id}`, label: `Send “${c.title}” to us`, help: 'It is still a draft.' });
-    if (owner && c.status === 'priced' && !c.brand_approved_at) todo.push({ key: `p${c.id}`, to: `campaigns/${c.id}`, label: `Approve the price for “${c.title}”`, help: `${rupees(priceOf(c))}, tax included.` });
+    if (owner && c.status === 'priced' && !c.brand_approved_at) todo.push({ key: `p${c.id}`, to: `campaigns/${c.id}`, label: `Approve the price for “${c.title}”`, help: `${rupees(priceOf(c))}${tax ? ', tax included' : ''}.` });
     if (owner && owes(c)) todo.push({ key: `m${c.id}`, to: `campaigns/${c.id}`, label: `Pay for “${c.title}”`, help: `${rupees(priceOf(c) - c.funded_paise)} still to be paid.` });
+  }
+  for (const o of offerList.data ?? []) {
+    if (owner && o.status === 'countered' && !o.expired) todo.push({ key: `oc${o.id}`, to: `offers/${o.id}`, label: `@${o.handle} asked for a new fee`, help: o.title });
+    if (owner && o.status === 'accepted') todo.push({ key: `op${o.id}`, to: `offers/${o.id}`, label: `Pay for the offer “${o.title}”`, help: `${rupees(o.total_paise)} to Control The Market.` });
+    if (o.status === 'delivered') todo.push({ key: `od${o.id}`, to: `offers/${o.id}`, label: `Check the post for “${o.title}”`, help: 'Approve it or ask for a change.' });
   }
   return (
     <>
@@ -390,20 +446,20 @@ function Home({ campaigns, brand, owner }: { campaigns: any[]; brand: any; owner
 function Credits({ owner }: { owner: boolean }) {
   const q = useData('/brand/credits');
   const plans = useData('/public/plans');
-  const open = (path: string, planId: number) => async () => { window.location.href = (await api(path, { plan_id: planId })).url; };
+  const open = (path: string, planId: number, interval?: string) => async () => { window.location.href = (await api(path, { plan_id: planId, ...(interval ? { interval } : {}) })).url; };
   return (
     <Load q={q}>{(c) => (
       <>
         <Stats items={[['Credit balance', count(c.balance), 'for making versions']]} />
         {c.subscription && (
-          <Card title={`Monthly plan: ${c.subscription.name}`} help={`${money(c.subscription.price_minor, c.subscription.currency)} for ${count(c.subscription.credits)} credits.`}>
+          <Card title={`${c.subscription.billing_interval === 'year' ? 'Yearly' : 'Monthly'} plan: ${c.subscription.name}`} help={`${money(c.subscription.amount_minor, c.subscription.currency)} ${c.subscription.billing_interval === 'year' ? 'a year' : 'a month'} for ${count(c.subscription.credits_per_payment)} credits.`}>
             <p>
               {c.subscription.status === 'created' ? 'The payment was not finished.'
                 : c.subscription.status === 'halted' ? 'Stopped: the last payment did not go through.'
-                  : c.subscription.cancel_at_end ? `Ends ${c.subscription.current_end ? day(c.subscription.current_end) : 'after this month'}.`
-                    : `Renews ${c.subscription.current_end ? day(c.subscription.current_end) : 'every month'}.`}
+                  : c.subscription.cancel_at_end ? `Ends ${c.subscription.current_end ? day(c.subscription.current_end) : (c.subscription.billing_interval === 'year' ? 'after this year' : 'after this month')}.`
+                    : `Renews ${c.subscription.current_end ? day(c.subscription.current_end) : (c.subscription.billing_interval === 'year' ? 'every year' : 'every month')}.`}
             </p>
-            {owner && !c.subscription.cancel_at_end && <Act label="Cancel plan" kind="danger" confirm="Stop the monthly plan?" run={() => api('/brand/subscription', undefined, 'DELETE')} then={q.reload} />}
+            {owner && !c.subscription.cancel_at_end && <Act label="Cancel plan" kind="danger" confirm="Stop this plan from renewing?" run={() => api('/brand/subscription', undefined, 'DELETE')} then={q.reload} />}
           </Card>
         )}
         <Card title="Buy credits" help={owner ? undefined : 'Only the account owner can buy credits.'}>
@@ -413,10 +469,11 @@ function Credits({ owner }: { owner: boolean }) {
               {p.plans.length > 0 && !p.card_payments && <p className="note warn">Card payments are not open yet. Pay by bank transfer and we add the credits.</p>}
               <div className="cards">{p.plans.map((plan: any) => (
                 <div className="panel" key={plan.id}>
-                  <h3>{plan.name}</h3><div className="rate">{money(plan.price_minor, plan.currency)}</div><p className="quiet">{count(plan.credits)} credits</p>
+                  <h3>{plan.name}</h3><div className="rate">{money(plan.price_minor, plan.currency)}</div><p className="quiet">{count(plan.credits)} credits{plan.yearly_price_minor ? ` a month, or ${money(plan.yearly_price_minor, plan.currency)} a year for ${count(plan.yearly_credits)} credits (save ${p.yearly_discount_percent}%)` : ''}</p>
                   {p.card_payments && owner && <p className="buttons">
                     <Act label="Pay once" kind="primary" run={open('/brand/orders', plan.id)} />
-                    {(!c.subscription || c.subscription.status === 'created') && <Act label="Renew monthly" confirm={`Pay ${money(plan.price_minor, plan.currency)} every month until you cancel?`} run={open('/brand/subscription', plan.id)} />}
+                    {(!c.subscription || c.subscription.status === 'created') && plan.kind === 'monthly' && <Act label="Renew monthly" confirm={`Pay ${money(plan.price_minor, plan.currency)} every month until you cancel?`} run={open('/brand/subscription', plan.id)} />}
+                    {(!c.subscription || c.subscription.status === 'created') && plan.yearly_price_minor > 0 && <Act label={`Pay yearly (save ${p.yearly_discount_percent}%)`} confirm={`Pay ${money(plan.yearly_price_minor, plan.currency)} now for twelve months, with all ${count(plan.yearly_credits)} credits added at once, and every year until you cancel?`} run={open('/brand/subscription', plan.id, 'year')} />}
                   </p>}
                 </div>
               ))}</div>
@@ -434,9 +491,18 @@ function Credits({ owner }: { owner: boolean }) {
 function Company() {
   const q = useData('/brand/me');
   return (
-    <Load q={q}>{({ brand: b }) => (
+    <Load q={q}>{({ brand: b }) => (b?.my_role === 'member' ? (
+      <Card title="Company details" help="Only the account owner can change these.">
+        <dl className="lines about">
+          <div><dt>Brand name</dt><dd>{b.name}</dd></div>
+          <div><dt>Legal company name</dt><dd>{b.legal_name}</dd></div>
+          <div><dt>Billing email</dt><dd>{b.contact_email}</dd></div>
+        </dl>
+      </Card>
+    ) : (
       <Card title="Company details" help={b ? undefined : 'Add your company to create a campaign.'} action={b && <Badge status={b.status} label={({ pending: 'Being checked', verified: 'Verified', rejected: 'Not verified' } as Record<string, string>)[b.status]} />}>
-        <Form submit="Save company" done="Saved." onSubmit={async (v) => { await api('/brand/me', v, 'PUT'); q.reload(); changed(); }} fields={[
+        {b?.status === 'rejected' && <p className="note warn">We could not verify your company. Correct the details, or keep them as they are, and send them again.</p>}
+        <Form submit={b?.status === 'rejected' ? 'Send again' : 'Save company'} done="Saved." onSubmit={async (v) => { await api('/brand/me', { ...v, ref: referral() }, 'PUT'); q.reload(); changed(); }} fields={[
           { name: 'name', label: 'Brand name', required: true, value: b?.name },
           { name: 'legal_name', label: 'Legal company name', required: true, value: b?.legal_name },
           { name: 'website', label: 'Website', type: 'url', value: b?.website },
@@ -445,7 +511,7 @@ function Company() {
           { name: 'contact_phone', label: 'Phone', type: 'tel', value: b?.contact_phone },
         ]} />
       </Card>
-    )}</Load>
+    ))}</Load>
   );
 }
 
@@ -502,6 +568,8 @@ export default function BrandPortal() {
   const owner = brand?.my_role !== 'member';
   const list = useLive<any[]>(brand ? '/brand/campaigns' : null);
   const campaigns = list.data ?? [];
+  const offerRows = useLive<any[]>(brand ? '/brand/offers' : null);
+  const offersWaiting = offerRows.data?.filter((o) => !o.expired && (o.status === 'countered' || o.status === 'accepted' || o.status === 'delivered')).length ?? 0;
 
   const groups: [string, NavItem[]][] = [
     ['', [{ id: 'home', label: 'Home', icon: 'home' }]],
@@ -510,9 +578,14 @@ export default function BrandPortal() {
       { id: 'campaigns', label: 'Campaigns', icon: 'campaigns', waiting: campaigns.filter(FILTERS[1][2]).length },
       { id: 'new', label: 'New campaign', icon: 'add' },
     ]],
+    ['Direct offers', [
+      { id: 'creators', label: 'Find creators', icon: 'people' },
+      { id: 'offers', label: 'Offers', icon: 'enquiries', waiting: offersWaiting },
+    ]],
     ['Account', [
       { id: 'credits', label: 'Credits', icon: 'plans' },
       ...(brand && owner ? [{ id: 'invoices', label: 'Invoices', icon: 'money' }] : []),
+      ...(brand && owner ? [{ id: 'developers', label: 'Developers', icon: 'link' }] : []),
       { id: 'company', label: 'Company', icon: 'company' },
       { id: 'team', label: 'Team', icon: 'people' },
     ]],
@@ -530,8 +603,11 @@ export default function BrandPortal() {
     home: ['Home', 'Your results and what needs you.', home],
     promote: ['Promote a video', 'One form: your video, where it goes and your budget.', <Promote key="promote" />],
     campaigns: part ? ['Campaign', 'Price, videos and results.', gate(<Campaign key={part} id={Number(part)} owner={owner} />)] : ['Campaigns', 'Everything you have sent us.', gate(<Campaigns key="all" />)],
+    creators: ['Find creators', 'Creators who want direct offers from brands.', gate(<FindCreators key="creators" owner={owner} />)],
+    offers: part ? ['Offer', 'One offer to a creator.', gate(<OffersScreen key={part} role="brand" part={part} />)] : ['Offers', 'Offers you sent to creators.', gate(<OffersScreen key="offers" role="brand" part="" />)],
     new: ['New campaign', 'For a detailed brief with dates and rules.', gate(<NewCampaign key="new" />)],
     credits: ['Credits', 'Credits pay for making video versions.', gate(<Credits key="credits" owner={owner} />)],
+    developers: ['Developers', 'API keys for your own programs.', gate(<Developers key="developers" />)],
     invoices: ['Invoices', 'Tax invoices for money we received.', gate(<Bills key="invoices" />)],
     company: ['Company', 'Who we invoice and contact.', <Company key="company" />],
     team: ['Team', 'People who can work on your campaigns.', gate(<Members key="team" owner={owner} />)],

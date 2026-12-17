@@ -21,7 +21,7 @@ exports.profileSchema = z.object({
     knownFor: z.string().trim().max(600).optional(),
     socialLinks: z.record(z.string(), z.string().trim().max(300)).optional(),
     gender: z.enum(['woman', 'man', 'other', '']).optional(),
-    photoAssetId: z.string().uuid().nullable().optional(),
+    photoAssetId: z.string().guid().nullable().optional(),
 });
 exports.requestSchema = z.object({
     department: z.enum(DEPARTMENTS),

@@ -21,12 +21,12 @@ const limit = rateLimit({
 });
 
 // Every route needs a signed-in user, and works only on that user's own rows.
-const accessCtl = require('../controller/mediaResearchAccessController');
-const trial = (req, res, next) => (req.waiting ? next() : growthCtl.trial(req, res, next)); // the free trial starts when the account opens, not while it waits
-router.use(limit, authMiddleware, require('../service/researchRegion').remember, planCtl.suspendedCheck, require('../service/researchAccess').gate, trial, require('../service/researchFeatures').guard);
-router.get('/access', accessCtl.mine);
-router.post('/access', accessCtl.apply);
+router.use(limit, authMiddleware, require('../service/researchRegion').remember, planCtl.suspendedCheck, growthCtl.trial, require('../service/researchFeatures').guard);
 router.get('/plan', planCtl.plan);
+router.post('/visit', require('../controller/mediaResearchEmailController').visit);
+router.get('/email-prefs', require('../controller/mediaResearchEmailController').get);
+router.put('/email-prefs', require('../controller/mediaResearchEmailController').save);
+router.get('/weekly-preview', require('../controller/mediaResearchEmailController').preview);
 router.get('/profile', require('../controller/mediaResearchProfileController').get);
 router.put('/profile', require('../controller/mediaResearchProfileController').save);
 const shareCtl = require('../controller/mediaResearchShareController');
@@ -156,15 +156,15 @@ router.get('/channels/:id', channels.detail);
 router.post('/channels/:id/sync', channels.sync);
 router.post('/channels/:id/disconnect', channels.disconnect);
 router.get('/ai/usage', aiHelp.usage);
-router.post('/ai/titles', aiHelp.titles);
+router.post('/ai/titles', aiHelp.needCredits, aiHelp.titles);
 router.post('/trends', require('../controller/mediaResearchTrendsController').get);
-router.post('/ai/ideas', aiHelp.ideas);
-router.post('/ai/title-check', aiHelp.titleCheck);
-router.post('/ai/plan30', aiHelp.plan30);
-router.post('/ai/coach', aiHelp.coach);
-router.post('/ai/thumbnail', aiHelp.thumbnail);
+router.post('/ai/ideas', aiHelp.needCredits, aiHelp.ideas);
+router.post('/ai/title-check', aiHelp.needCredits, aiHelp.titleCheck);
+router.post('/ai/plan30', aiHelp.needCredits, aiHelp.plan30);
+router.post('/ai/coach', aiHelp.needCredits, aiHelp.coach);
+router.post('/ai/thumbnail', aiHelp.needCredits, aiHelp.thumbnail);
 router.post('/ai/thumbnail-image', aiHelp.thumbnailImage);
-router.post('/ai/clips', aiHelp.clips);
+router.post('/ai/clips', aiHelp.needCredits, aiHelp.clips);
 router.get('/channels/:id/audit', aiHelp.audit);
 
 module.exports = router;

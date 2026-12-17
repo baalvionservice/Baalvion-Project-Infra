@@ -73,17 +73,9 @@ export default function SignupPage() {
         <h1 className="text-2xl">Start free</h1>
         <p className="text-sm text-muted-foreground">100 requests/day, no credit card required.</p>
 
-        <div className="mt-6">
-          <SocialLoginButtons returnTo="/dashboard/overview" />
-        </div>
+        <SocialLoginButtons returnTo="/dashboard/overview" />
 
-        <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="h-px flex-1 bg-border" />
-          or
-          <span className="h-px flex-1 bg-border" />
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
           <div className="space-y-2">
             <Label htmlFor="signup-name">Full name</Label>
             <Input id="signup-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />

@@ -172,7 +172,7 @@ const fake = http.createServer((req, res) => {
     check(`${label} is shown as not a member for pictures`, (await call(who, 'GET', `${base}/ai/usage`)).data.pictures.member === false);
   }
   const trialCredits = (await call(tara, 'GET', `${base}/ai/usage`)).data.monthly_credits;
-  check('free days get a limited AI allowance, not the full paid one', trialCredits > 3 && trialCredits <= 500);
+  check('free days give only the Free plan allowance, never the full paid one', trialCredits === 3);
   await pays('gina'); await pays('hari');
   expect('no sign-in for pictures', await make(null, 'a calm desk'), 401);
   expect('unverified cannot make pictures', await make(carl, 'a calm desk'), 403);

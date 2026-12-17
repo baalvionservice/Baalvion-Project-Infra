@@ -193,8 +193,8 @@ export default function BountyPage() {
               <div className="flex-1 space-y-2">
                 <div className="flex flex-wrap items-center gap-3">
                   <h3 className="font-bold text-white text-lg">{task.title}</h3>
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${DIFF_COLOR[task.difficulty]}`}>{task.difficulty}</span>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border border-yellow-500/30 text-yellow-400 bg-yellow-400/5">{task.rewardLabel}</span>
+                  <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase border ${DIFF_COLOR[task.difficulty]}`}>{task.difficulty}</span>
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase border border-yellow-500/30 text-yellow-400 bg-yellow-400/5">{task.rewardLabel}</span>
                 </div>
                 <p className="text-sm text-gray-400 leading-relaxed">{task.description}</p>
                 {task.rules && <p className="text-xs text-gray-500 leading-relaxed whitespace-pre-wrap"><span className="font-bold text-gray-400">Rules: </span>{task.rules}</p>}
@@ -251,7 +251,7 @@ export default function BountyPage() {
               <div key={r.id} className="bg-[#0D0D12] border border-[#1E2028] rounded-2xl p-5 space-y-2">
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="font-bold">{r.title}</span>
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${STATUS_STYLE[r.status]}`}>{r.status}</span>
+                  <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase border ${STATUS_STYLE[r.status]}`}>{r.status}</span>
                   <span className="text-xs text-gray-600">{r.task?.title} · {new Date(r.createdAt).toLocaleDateString()}</span>
                 </div>
                 {r.reviewerNote && <p className="text-sm text-gray-400"><span className="text-gray-500">Admin: </span>{r.reviewerNote}</p>}

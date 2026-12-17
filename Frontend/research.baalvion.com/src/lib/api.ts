@@ -1,3 +1,4 @@
+import type { SpeedWindow } from './timing';
 // What the research service sends back. The browser talks only to this site (/api/research/…), which forwards to the service.
 export interface RankedVideo {
   rank: number;
@@ -11,6 +12,10 @@ export interface RankedVideo {
   /** Views an hour since it was published. Absent on results saved before this existed. */
   views_per_hour?: number;
   /** What the same channel's other recent uploads of the same kind usually get, how many were used, and how many times that this video got. */
+  published?: string;
+  /** The channel’s own country, when it has set one. */
+  country?: string | null;
+  channel_id?: string;
   usual_views?: number;
   usual_from?: number;
   times_usual?: number;
@@ -35,6 +40,7 @@ export interface Verdict { verdict: 'enter' | 'wait' | 'avoid' | 'unclear'; chec
 export interface TagUse { tag: string; videos: number; avg_views: number }
 export interface Times {
   enough: boolean;
+  local_offset_hours?: number | null;
   sample: number;
   note: string;
   days?: { day: string; videos: number }[];
@@ -67,10 +73,12 @@ export interface Exploration {
   /** Phrases the winners also use for this topic, from their own titles and tags. Absent on results saved before this existed. */
   related?: { phrase: string; videos: number; avg_views: number }[];
   times: Times;
+  /** Are newer videos pulling views while few were uploaded. Absent on results saved before this existed. */
+  window?: SpeedWindow;
   ranking: RankedVideo[];
   note: string;
 }
-export interface TrendItem { rank: number; id: string; title: string; channel: string; views: number; hashtags: string[] }
+export interface TrendItem { rank: number; id: string; title: string; channel: string; views: number; hashtags: string[]; seconds?: number; published?: string; views_per_hour?: number }
 export interface Trending {
   cached: boolean;
   region: string;
@@ -111,7 +119,7 @@ export async function trendingOnServer(region: string, category = ''): Promise<T
   const base = process.env.BRAND_API_URL || 'http://localhost:3006';
   try {
     const res = await fetch(`${base}/api/v1/media/public/research/trending?${new URLSearchParams({ region, ...(category ? { category } : {}) })}`, {
-      next: { revalidate: 3600 },
+      next: { revalidate: 600 },
       signal: AbortSignal.timeout(15_000),
     });
     return await unwrap<Trending>(res);
@@ -153,3 +161,17 @@ export async function offersOnServer(): Promise<Offers | null> {
   } catch { return null; }
 }
 export const offers = () => fetch('/api/research/plans').then((r) => unwrap<Offers>(r));
+
+export interface WeeklyVideo { id: string; title: string; channel: string; published: string | null; views: number; gained: number; hours: number; per_hour: number; regions: string[]; seen_in: number }
+export interface Weekly {
+  generated_at: string; from: string | null; to: string | null; lists: number; videos_seen: number; videos_with_growth: number;
+  world: WeeklyVideo[]; regions: Record<string, WeeklyVideo[]>; note: string;
+}
+/** The week's fastest-growing videos, or null before the first one is built or when the service is not reachable. */
+export async function weeklyOnServer(): Promise<Weekly | null> {
+  const base = process.env.BRAND_API_URL || 'http://localhost:3006';
+  try {
+    const res = await fetch(`${base}/api/v1/media/public/research/trending-weekly`, { next: { revalidate: 1800 }, signal: AbortSignal.timeout(15_000) });
+    return await unwrap<Weekly | null>(res);
+  } catch { return null; }
+}

@@ -1,13 +1,14 @@
 'use strict';
 // Creator channel marketplace. Trust model: a seller needs approved KYC and a staff decision, each
 // listing needs screenshots and its own staff decision, and nothing is public until both are
-// approved. Screenshots are not proof of ownership. No money moves here: a buy request is followed up by staff.
+// approved. A waiting seller may already add channels; approving a channel approves that seller too. Screenshots are not proof of ownership. No money moves here: a buy request is followed up by staff.
 const crypto = require('crypto');
 const { Op } = require('sequelize');
 const db = require('../models');
 const kyc = require('./kycService');
 const kycRule = require('./channelKycRule');
 const { AppError } = require('../utils/errors');
+const sellerTypes = require('./sellerTypeService');
 const { platformOf, listingSchema, priceSchema, MAX_PROOF_BYTES, REQUIRED_FIGURES } = require('../validators/channelMarket');
 const { parseImage } = require('./channelProofImage');
 const events = require('./notifyEvents');
@@ -89,7 +90,7 @@ async function listPublic({ niche, category, platform, maxPrice, sort, minSubscr
     const where = { status: 'approved' };
     if (platform) where.platform = String(platform).slice(0, 20);
     // A price ceiling only makes sense within one currency.
-    if (Number(maxPrice) > 0) Object.assign(where, { price: { [Op.lte]: Math.floor(Number(maxPrice)) }, currency: 'INR' });
+    if (Number(maxPrice) > 0) Object.assign(where, { price: { [Op.lte]: Math.floor(Number(maxPrice)) }, currency: 'USD' });
     if (category) where.category = String(category).slice(0, 30);
     if (Number(minSubscribers) > 0) where.subscribers = { [Op.gte]: Math.floor(Number(minSubscribers)) };
     if (niche) where.niche = { [Op.iLike]: String(niche).slice(0, 60).replace(/[\\%_]/g, (m) => `\\${m}`) };
@@ -139,6 +140,8 @@ async function getMine(userId) {
 async function saveSeller(userId, data) {
     await requireKyc(userId);
     const existing = await db.ChannelSeller.findOne({ where: { user_id: userId } });
+    // Closed to new sellers; a store that already exists can still be edited.
+    if (!existing) await sellerTypes.assertOpen('channels');
     if (existing && existing.status === 'suspended') throw new AppError('SELLER_SUSPENDED', 'Your seller account is suspended', 403);
     const clash = await db.ChannelSeller.findOne({ where: { handle: data.handle, user_id: { [Op.ne]: userId } } });
     if (clash) throw new AppError('CONFLICT', 'That store address is taken', 409);
@@ -166,7 +169,7 @@ async function assertChannelFree(channelUrl, exceptId) {
 async function listingSeller(userId) {
     await requireKyc(userId);
     const seller = await mySeller(userId);
-    if (seller.status !== 'verified') throw new AppError('SELLER_NOT_VERIFIED', 'Your seller account is awaiting approval', 403);
+    if (!['pending', 'verified'].includes(seller.status)) throw new AppError('SELLER_NOT_VERIFIED', 'Your seller account is not approved', 403);
     return seller;
 }
 
@@ -263,7 +266,7 @@ async function updateListing(userId, id, body) {
 // ── Extra platforms ──────────────────────────────────────────────────────────
 async function requestPlatform(userId, platform) {
     const seller = await mySeller(userId);
-    if (seller.status !== 'verified') throw new AppError('SELLER_NOT_VERIFIED', 'Your seller account is awaiting approval', 403);
+    if (!['pending', 'verified'].includes(seller.status)) throw new AppError('SELLER_NOT_VERIFIED', 'Your seller account is not approved', 403);
     assertAllowedForCountry(platform, seller.country);
     if (seller.enabled_platforms.includes(platform)) throw new AppError('CONFLICT', 'This platform is already enabled', 409);
     if (!seller.requested_platforms.includes(platform)) {
@@ -454,6 +457,10 @@ async function decideListing(adminId, id, { status, note, statsChecked }) {
         assertAllowedForCountry(row.platform, seller.country);
         assertPlatformEnabled(row.platform, seller);
         await assertChannelFree(row.channel_url, row.id);
+        // One approval for both: staff see the store name beside the channel they are approving.
+        if (seller.status === 'pending') await reviewSeller(adminId, seller.id, { status: 'verified' });
+        else if (seller.status !== 'verified') throw new AppError('SELLER_NOT_VERIFIED', 'Approve this seller again before approving their channels', 409);
+        await seller.reload();
     }
     await row.update({
         status, review_note: note || null, reviewed_by: adminId, reviewed_at: new Date(),

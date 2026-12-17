@@ -6,6 +6,7 @@
  *   Dashboard - management view, rebuilt on every check
  *   Sites     - register of websites; edit this to add/remove sites, set owners and notes
  *   History   - one row per check, kept 30 days, used for uptime figures
+ * It emails the person who ran setup() when a site goes down, and when it is back.
  * No passwords or keys are used. Every figure comes from a real request to the site.
  */
 const COMPANY = 'Baalvion Industries Private Limited';
@@ -40,6 +41,7 @@ const DEFAULT_SITES = [
   ['Market Underworld Community', 'community.marketunderworld.com', 'Brands', 'Public'],
   ['Law Elite Network', 'lawelitenetwork.com', 'Brands', 'Public'],
   ['Amarise Maison Avenue', 'amarisemaisonavenue.com', 'Brands', 'Public'],
+  ['Control The Market', 'controlthemarket.com', 'Brands', 'Public'],
 ];
 
 const C = {
@@ -63,7 +65,19 @@ function onOpen() {
 function setup() {
   ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('checkAll').timeBased().everyMinutes(EVERY_MINUTES).create();
+  addMissingSites_();
   checkAll();
+}
+
+// New sites added to DEFAULT_SITES above are added to the Sites tab; your own edits are kept.
+function addMissingSites_() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Sites');
+  if (!sh || sh.getRange(1, 1).getValue() !== SITE_HEADER[0]) return;
+  const have = sh.getLastRow() > 1 ? sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues().map(r => String(r[0]).trim()) : [];
+  const missing = DEFAULT_SITES.filter(s => have.indexOf(s[1]) < 0);
+  if (missing.length) {
+    sh.getRange(sh.getLastRow() + 1, 1, missing.length, SITE_HEADER.length).setValues(missing.map(s => s.concat(['', ''])));
+  }
 }
 
 function checkAll() {
@@ -78,6 +92,7 @@ function checkAll() {
     const now = new Date();
     const history = writeHistory_(ss, results, now);
     writeDashboard_(ss, results, history, now);
+    sendAlerts_(results, now);
     // Optional extra tabs, from a separate private script file if the sheet has one.
     if (typeof buildBusiness === 'function') buildBusiness();
   } finally {
@@ -133,6 +148,33 @@ function checkSite_(site) {
     ms: status === 'DOWN' ? '' : Date.now() - started,
     up: status === 'LIVE' || status === 'RESTRICTED',
   });
+}
+
+// Emails the sheet's owner when a site is down in two checks in a row, and again when it is back.
+function sendAlerts_(results, now) {
+  const store = PropertiesService.getScriptProperties();
+  const before = JSON.parse(store.getProperty('failing') || '{}');
+  const failing = {};
+  const down = [];
+  const back = [];
+  results.forEach(r => {
+    if (!r.up) {
+      failing[r.domain] = (before[r.domain] || 0) + 1;
+      if (failing[r.domain] === 2) down.push(r.domain + ' (' + r.code + ')');
+    } else if (before[r.domain] >= 2) {
+      back.push(r.domain);
+    }
+  });
+  if (down.length || back.length) {
+    const lines = [];
+    if (down.length) lines.push('Not working:', ...down, '');
+    if (back.length) lines.push('Working again:', ...back, '');
+    lines.push('Checked ' + Utilities.formatDate(now, TZ, "d MMM yyyy, h:mm a 'IST'"));
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
+      down.length ? 'Website down: ' + down.length : 'Website back: ' + back.length, lines.join('\n'));
+  }
+  // Saved after sending, so an alert that could not be sent is tried again.
+  store.setProperty('failing', JSON.stringify(failing));
 }
 
 function average_(numbers) {

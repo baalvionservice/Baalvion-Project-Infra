@@ -114,7 +114,7 @@ export default function CategoryMarketplace({ params }: { params: Promise<{ coun
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={cn(
-                  "px-6 py-2 rounded-lg text-[10px] font-bold uppercase transition-all whitespace-nowrap border",
+                  "px-6 py-2 rounded-lg text-xs font-bold uppercase transition-all whitespace-nowrap border",
                   activeTab === tab 
                     ? "bg-red-500/10 border-red-500/30 text-red-500" 
                     : "bg-brand-surface border-brand-border text-text-muted hover:text-white"
@@ -158,33 +158,33 @@ export default function CategoryMarketplace({ params }: { params: Promise<{ coun
                       <h3 className="text-2xl font-bold text-white group-hover:text-brand-green transition-colors leading-tight italic line-clamp-2">
                         {item.title}
                       </h3>
-                      <div className="flex items-center gap-2 text-text-muted text-[10px] font-bold uppercase tracking-widest">
+                      <div className="flex items-center gap-2 text-text-muted text-xs font-bold uppercase tracking-widest">
                         <MapPin size={12} className="text-brand-green" /> {item.creator_name || item.seller}
                       </div>
                     </div>
 
                     {item.type === 'investment' ? (
                       <div className="p-5 bg-red-500/5 rounded-2xl border border-red-500/20 space-y-4 relative z-10">
-                        <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest">
+                        <div className="flex justify-between items-center text-xs font-bold uppercase tracking-widest">
                           <span className="text-text-muted">Investment</span>
-                          <span className="text-white">₹{item.investment_amount?.toLocaleString()}</span>
+                          <span className="text-white">${item.investment_amount?.toLocaleString()}</span>
                         </div>
-                        <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest">
+                        <div className="flex justify-between items-center text-xs font-bold uppercase tracking-widest">
                           <span className="text-text-muted">Expected Rev.</span>
-                          <span className="text-brand-green">₹{item.expected_revenue?.toLocaleString()}</span>
+                          <span className="text-brand-green">${item.expected_revenue?.toLocaleString()}</span>
                         </div>
-                        <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest">
+                        <div className="flex justify-between items-center text-xs font-bold uppercase tracking-widest">
                           <span className="text-text-muted">Profit Share</span>
                           <span className="text-red-400">{item.investor_share}%</span>
                         </div>
                       </div>
                     ) : (
                       <div className="p-5 bg-brand-void/50 rounded-2xl border border-brand-border space-y-4 relative z-10">
-                        <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest">
+                        <div className="flex justify-between items-center text-xs font-bold uppercase tracking-widest">
                           <span className="text-text-muted">Verified Seller</span>
                           <span className="text-white">{item.seller}</span>
                         </div>
-                        <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest">
+                        <div className="flex justify-between items-center text-xs font-bold uppercase tracking-widest">
                           <span className="text-text-muted">Protocol Node</span>
                           <span className="text-brand-green">{item.id.slice(-4).toUpperCase()}</span>
                         </div>
@@ -193,11 +193,11 @@ export default function CategoryMarketplace({ params }: { params: Promise<{ coun
 
                     <div className="pt-6 border-t border-brand-border flex items-center justify-between relative z-10">
                       <div className="space-y-1">
-                        <div className="text-[9px] font-bold text-text-muted uppercase tracking-widest">Settlement Value</div>
-                        <div className="text-2xl font-bold text-white font-mono leading-none">{item.price?.toLocaleString()} <span className="text-xs opacity-40">{isYoutube ? "INR" : "USDT"}</span></div>
+                        <div className="text-xs font-bold text-text-muted uppercase tracking-widest">Settlement Value</div>
+                        <div className="text-2xl font-bold text-white font-mono leading-none">{item.price?.toLocaleString()} <span className="text-xs opacity-40">USD</span></div>
                       </div>
                       <Link href={`/marketplace/${country}/${category}/${item.id}`}>
-                        <AppButton className="h-12 px-8 text-[10px] uppercase font-mono tracking-widest shadow-xl shadow-brand-green/10 group-hover:scale-105 transition-all">
+                        <AppButton className="h-12 px-8 text-xs uppercase font-mono tracking-widest shadow-xl shadow-brand-green/10 group-hover:scale-105 transition-all">
                           Analyze <ArrowRight size={14} className="ml-2" />
                         </AppButton>
                       </Link>

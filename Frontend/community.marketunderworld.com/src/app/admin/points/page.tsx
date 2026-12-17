@@ -33,9 +33,9 @@ export default function PointsReceiptsPage() {
               { label: 'Still in wallets', v: data.totals.outstanding },
             ].map((t) => (
               <ListingCard key={t.label} className="p-5 border-brand-border bg-brand-surface">
-                <div className="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1">{t.label}</div>
+                <div className="text-xs font-bold text-text-muted uppercase tracking-widest mb-1">{t.label}</div>
                 <div className="text-2xl font-bold text-white">{usd(t.v, data.pointsPerUsd)}</div>
-                <div className="text-[11px] text-text-ghost">{t.v.toLocaleString()} points</div>
+                <div className="text-xs text-text-ghost">{t.v.toLocaleString()} points</div>
               </ListingCard>
             ))}
           </div>
@@ -51,9 +51,9 @@ export default function PointsReceiptsPage() {
                 <ListingCard key={r.id} className="p-5 border-brand-border bg-brand-surface space-y-3">
                   <div className="flex items-center gap-3 flex-wrap">
                     <span className="font-mono text-white font-bold">{r.orderNumber}</span>
-                    <Badge variant="default" className="text-[8px]">{r.points.toLocaleString()} pts · {usd(r.points, data.pointsPerUsd)}</Badge>
-                    <Badge variant={r.paymentStatus === 'refunded' ? 'warning' : 'success'} className="text-[8px]">{r.paymentStatus === 'refunded' ? 'refunded' : r.orderStatus}</Badge>
-                    <span className="text-[11px] text-text-ghost">{new Date(r.createdAt).toLocaleString()}</span>
+                    <Badge variant="default" className="text-xs">{r.points.toLocaleString()} pts · {usd(r.points, data.pointsPerUsd)}</Badge>
+                    <Badge variant={r.paymentStatus === 'refunded' ? 'warning' : 'success'} className="text-xs">{r.paymentStatus === 'refunded' ? 'refunded' : r.orderStatus}</Badge>
+                    <span className="text-xs text-text-ghost">{new Date(r.createdAt).toLocaleString()}</span>
                   </div>
                   <p className="text-xs text-text-muted">Paid by <span className="font-mono text-white">{r.buyerMemberNumber ?? 'unknown member'}</span></p>
                   <ul className="text-sm text-text-secondary space-y-1">

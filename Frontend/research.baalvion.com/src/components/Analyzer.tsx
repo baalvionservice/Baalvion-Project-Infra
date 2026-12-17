@@ -1,5 +1,6 @@
 'use client';
 
+import { ProLock } from './ProLock';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { authed } from '@/lib/auth';
@@ -20,7 +21,7 @@ interface TitleOpinion {
   credits_charged: number; credits_remaining: number; based_on: string;
 }
 interface PictureReview { summary: string; text_on_picture: string; strengths: string[]; problems: string[]; suggestions: string[]; credits_charged: number; based_on: string }
-interface Usage { enabled: boolean; monthly_credits: number; remaining: number }
+interface Usage { enabled: boolean; locked?: boolean; monthly_credits: number; remaining: number }
 
 /** A copy of the picture at a given width, keeping its shape. */
 function resized(img: ImageBitmap, width: number): HTMLCanvasElement {
@@ -139,7 +140,7 @@ export function Analyzer() {
         <p className="note" style={{ marginTop: 10 }}>Lists cut long titles after about two lines. The exact point depends on the device.</p>
 
         <h3 style={{ marginTop: 22 }}>AI opinion of both</h3>
-        {off ? <p className="alert warn" style={{ marginTop: 10 }}>The AI opinion is not switched on yet. The checks below work without it.</p> : (
+        {usage?.locked ? <ProLock what="The AI opinion" /> : off ? <p className="alert warn" style={{ marginTop: 10 }}>The AI opinion is not switched on yet. The checks below work without it.</p> : (
           <>
             <p className="note">Uses AI credits{usage ? ` (${usage.remaining} of ${usage.monthly_credits} left this month)` : ''}. With a keyword it also reads a real search for it, so the opinion sits beside what viewers of that topic already see.</p>
             <p style={{ marginTop: 10 }}><button className="btn btn-primary" disabled={!verified || busy || !usage || title.trim().length < 5}>{busy ? 'Reading…' : file ? 'Review title and thumbnail' : 'Review title'}</button></p>

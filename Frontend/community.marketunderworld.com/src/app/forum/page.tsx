@@ -168,7 +168,7 @@ export default async function ForumHubPage() {
                     {recent.map((c) => (
                       <li key={c.slug} className="p-3">
                         <Link href={`/forum/thread/${c.latest!.tid}?c=${c.slug}`} className="block text-xs font-semibold text-[#cfcfdc] hover:text-red-400 truncate" title={c.latest!.title}>{c.latest!.title}</Link>
-                        <p className="text-[11px] text-gray-400 mt-0.5 truncate">{c.name} · {c.latest!.by}</p>
+                        <p className="text-xs text-gray-400 mt-0.5 truncate">{c.name} · {c.latest!.by}</p>
                       </li>
                     ))}
                   </ul>

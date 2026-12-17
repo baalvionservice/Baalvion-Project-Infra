@@ -18,6 +18,11 @@ const STATUS_BADGE: Record<OrderReturn["status"], "default" | "success" | "warni
   closed: "default",
 };
 
+// Mirrors the server: a return only moves forward.
+const NEXT_STATUS: Record<OrderReturn["status"], OrderReturn["status"][]> = {
+  requested: ["approved", "rejected"], approved: ["received"], received: ["refunded"], refunded: ["closed"], rejected: [], closed: [],
+};
+
 export default function AdminReturnsPage() {
   const { toast } = useToast();
   const [returns, setReturns] = useState<OrderReturn[]>([]);
@@ -69,10 +74,10 @@ export default function AdminReturnsPage() {
                 <div>
                   <div className="flex items-center gap-3">
                     <span className="font-mono text-sm font-bold text-white">{r.returnNumber}</span>
-                    <Badge variant={STATUS_BADGE[r.status]} className="text-[8px]">{r.status}</Badge>
+                    <Badge variant={STATUS_BADGE[r.status]} className="text-xs">{r.status}</Badge>
                   </div>
                   <p className="text-sm text-text-muted mt-1">{r.reason}</p>
-                  <p className="text-[10px] text-text-ghost font-mono mt-1">{r.items.length} item(s) · Refund: {r.totalRefund} {r.currencyCode}</p>
+                  <p className="text-xs text-text-ghost font-mono mt-1">{r.items.length} item(s) · {r.status === 'refunded' || r.status === 'closed' ? 'Refunded' : 'To refund'}: {(Number(r.totalRefund) || r.items.reduce((sum, i) => sum + Number(i.refundAmount || 0), 0)).toFixed(2)} {r.currencyCode}</p>
                 </div>
                 <select
                   value={r.status}
@@ -80,7 +85,7 @@ export default function AdminReturnsPage() {
                   disabled={busyId === r.id}
                   className="bg-brand-void border border-brand-border rounded-lg h-9 px-3 text-xs text-white outline-none"
                 >
-                  {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+                  {STATUS_OPTIONS.filter((s) => s === r.status || NEXT_STATUS[r.status].includes(s)).map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>
             </ListingCard>

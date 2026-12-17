@@ -20,8 +20,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <html lang="en" className={font.variable}>
       <body>
         {children}
+        {/* Google Analytics, only after the visitor accepts. Signed-in pages are never measured. */}
+        <script src="/consent-analytics.js" defer data-privacy="/policies/privacy" data-private="/creator,/brand,/affiliate,/a,/r" />
         <Json data={{
-          '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url, slogan: SITE.tagline,
+          '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url, slogan: SITE.tagline, logo: `${SITE.url}/logo.png`,
           email: SITE.email, parentOrganization: { '@type': 'Organization', name: LEGAL_ENTITY_NAME },
         }} />
       </body>

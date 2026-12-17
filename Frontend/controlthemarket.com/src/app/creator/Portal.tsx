@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { api, useData } from '@/lib/client';
+import { api, creatorReferral, useData } from '@/lib/client';
 import { count, day, PLATFORM_NAMES, rupees } from '@/lib/site';
 import { Act, Form, Load, Table, VideoFile } from '@/components/ui';
 import { Badge, Card, go, NavItem, Shell, Stats, two, useLive, useRoute } from '@/components/kit';
 import { HelpScreen, Home, Welcome } from './Home';
+import { OffersScreen, OpenToOffers } from '@/components/offers';
 
 const platforms = Object.entries(PLATFORM_NAMES);
 const changed = () => window.dispatchEvent(new Event('ctm:changed'));
@@ -18,15 +19,57 @@ const countryOptions = (current?: string) => [...new Set([...COUNTRIES, ...(curr
 const LANGUAGES = ['English', 'Hindi', 'Hinglish', 'Assamese', 'Bengali', 'Gujarati', 'Kannada', 'Malayalam', 'Marathi', 'Odia', 'Punjabi', 'Tamil', 'Telugu', 'Urdu', 'Arabic', 'Chinese', 'French', 'German', 'Indonesian', 'Japanese', 'Korean', 'Portuguese', 'Russian', 'Spanish', 'Thai', 'Turkish', 'Vietnamese'];
 const languageOptions = (current?: string): [string, string][] => [['', 'Choose…'], ...[...new Set([...LANGUAGES, ...(current ? [current] : [])])].map((l) => [l, l] as [string, string])];
 
+/** Appear on the public leaderboard, or not. Off until the creator says yes. */
+function LeaderboardSwitch({ profile }: { profile: any }) {
+  return (
+    <Card title="Public leaderboard" help="Show your handle, country and verified views on the public leaderboard. Nothing else about you is shown. You can leave at any time.">
+      <Form submit="Save" done="Saved." fields={[{ name: 'show', label: 'Show me on the leaderboard', type: 'check', value: Boolean(profile.on_leaderboard) }]}
+        onSubmit={async (v) => { await api('/creator/leaderboard', { show: Boolean(v.show) }, 'PUT'); changed(); }} />
+      <p className="quiet"><a href="/leaderboard" target="_blank" rel="noreferrer">See the leaderboard</a></p>
+    </Card>
+  );
+}
+
+/** The creator's own invite link, and what it has earned. Friends are never named. */
+function Invite() {
+  const q = useData('/creator/referral');
+  const [copied, setCopied] = useState(false);
+  return (
+    <Load q={q}>{(r) => (r.open ? (
+      <>
+        <Card title="Your invite link" help={`When a creator joins through your link, you earn ${r.percent}% of the rewards they are paid for ${r.window_days} days, counted from their first reward. Each share is held for ${r.hold_days} days, then added to your payable balance. This works for up to ${r.max} creators.`}>
+          <div className="link-box">
+            <input readOnly value={r.link} aria-label="Your invite link" onFocus={(e) => e.currentTarget.select()} />
+            <button className="btn primary" onClick={() => navigator.clipboard.writeText(r.link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); })}>{copied ? 'Copied' : 'Copy link'}</button>
+          </div>
+        </Card>
+        <Stats items={[
+          ['Creators joined', count(r.invited.length), `${count(r.visits)} opened your link`],
+          ['Held', rupees(r.holding_paise), `released after ${r.hold_days} days`],
+          ['Ready to pay out', rupees(r.payable_paise), 'paid with your other earnings'],
+          ['Paid to you', rupees(r.paid_paise)],
+        ]} />
+        <Card title="Creators you invited" help="Names are private. A share is counted when the creator’s payout is paid.">
+          <Table rows={r.invited} empty="Nobody has joined through your link yet." columns={[
+            ['Joined', (i) => day(i.joined_at)],
+            ['Status', (i) => (!i.window_ends ? <Badge status="pending" label="Waiting for their first reward" /> : new Date(i.window_ends) > new Date() ? <Badge status="paid" label={`Earning until ${day(i.window_ends)}`} /> : <Badge status="ready" label="Window over" />)],
+            ['You earned', (i) => (i.earned_paise > 0 ? <strong>{rupees(i.earned_paise)}</strong> : '—')],
+          ]} />
+        </Card>
+      </>
+    ) : <Card title="Invite creators"><p className="note">Creator referrals are not open yet. Your link will appear here when it is.</p></Card>)}</Load>
+  );
+}
+
 function Profile() {
   const q = useData('/creator/me');
   return (
     <Load q={q}>{({ profile: p }) => (
-      <div className="profile"><Card title={p ? 'Your profile' : 'Create your profile'} help={p ? undefined : 'You need it before you can join campaigns.'}
+      <div className="profile"><Card title={p ? 'Your profile' : 'Create your profile'} help={p ? undefined : 'You need it before you can join campaigns. Next, you connect your accounts.'}
         action={p && <Badge status={p.status} label={p.status === 'active' ? 'Account active' : 'Account suspended'} />}>
-        <Form submit="Save profile" done="Profile saved." onSubmit={async (v) => { await api('/creator/me', v, 'PUT'); q.reload(); changed(); }} fields={[
+        <Form submit="Save profile" done="Profile saved." onSubmit={async (v) => { await api('/creator/me', p ? v : { ...v, ref: creatorReferral() }, 'PUT'); q.reload(); changed(); if (!p) go('accounts'); }} fields={[
           { name: 'display_name', label: 'Creator name', required: true, value: p?.display_name },
-          { name: 'handle', label: 'Handle (shown to brands)', required: true, value: p?.handle },
+          { name: 'handle', label: 'Username (shown to brands)', required: true, value: p?.handle, hint: 'Like on Instagram, for example allen.krewzz. You can type @ too.' },
           { name: 'email', label: 'Contact email', type: 'email', required: true, value: p?.email },
           { name: 'phone', label: 'Phone (optional)', type: 'tel', value: p?.phone },
           { name: 'country', label: 'Country', type: 'select', options: countryOptions(p?.country), required: true, value: p?.country ?? 'IN' },
@@ -35,7 +78,7 @@ function Profile() {
           { name: 'adult', label: 'I am 18 or older.', type: 'check', value: Boolean(p) },
           { name: 'accept_terms', label: 'I accept the creator terms, reward policy, content policy and privacy policy (see the links on the public site).', type: 'check', value: Boolean(p) },
         ]} />
-      </Card></div>
+      </Card>{p && <LeaderboardSwitch profile={p} />}</div>
     )}</Load>
   );
 }
@@ -55,7 +98,7 @@ function Connections({ reload }: { reload: () => void }) {
           ['Account', (r) => r.account ?? <Badge status="none" label={r.available ? 'Not connected' : 'Not open yet'} />],
           ['', (r) => (r.account
             ? <Act label="Disconnect" kind="danger" confirm={`Disconnect your ${PLATFORM_NAMES[r.platform]} account?`} run={() => api(`/creator/social/${r.platform}`, undefined, 'DELETE')} then={done} />
-            : r.available && <Act label="Connect" kind="primary" run={async () => { window.location.href = (await api(`/creator/social/${r.platform}/connect`, {})).url; }} />)],
+            : r.available && <Act label="Connect" kind="primary" run={() => connect(r.platform)} />)],
         ]} />
       )}</Load>
       {q.data?.facebook?.pages?.length > 1 && (
@@ -65,6 +108,22 @@ function Connections({ reload }: { reload: () => void }) {
           </select>
         </label>
       )}
+    </Card>
+  );
+}
+
+const connect = async (platform: string) => { window.location.href = (await api(`/creator/social/${platform}/connect`, {})).url; };
+
+/** One button for each platform that is open and not connected yet. */
+function QuickConnect() {
+  const q = useData('/creator/social');
+  const open = Object.entries(q.data ?? {}).filter(([, x]: [string, any]) => x.available && !x.account).map(([platform]) => platform);
+  if (!open.length) return null;
+  return (
+    <Card title="Connect your accounts" help="One click. You sign in on the platform itself, and we never see your password.">
+      <p className="buttons">{open.map((platform) => (
+        <Act key={platform} label={`Connect ${PLATFORM_NAMES[platform]}`} kind="primary" run={() => connect(platform)} />
+      ))}</p>
     </Card>
   );
 }
@@ -79,12 +138,13 @@ function Accounts() {
           ['Platform', (a) => <strong>{PLATFORM_NAMES[a.platform]}</strong>],
           ['Account', (a) => <a href={a.url} rel="noreferrer" target="_blank">{a.url}</a>],
           ['Status', (a) => (a.status === 'pending' ? <>Put <code>{a.check_code}</code> in your public bio. We will check it.</> : <Badge status={a.status} />)],
+          ['', (a) => <Act label="Remove" kind="danger" confirm={`Remove ${a.url}?`} run={() => api(`/creator/accounts/${a.id}`, undefined, 'DELETE')} then={q.reload} />],
         ]} />}</Load>
       </Card>
       <Card title="Add an account" help="Where connecting is not open yet, add the profile link and we confirm it with a code in your bio.">
         <Form submit="Add account" onSubmit={async (v) => { await api('/creator/accounts', v); q.reload(); changed(); }} fields={[
           { name: 'platform', label: 'Platform', type: 'select', options: platforms },
-          { name: 'url', label: 'Public profile link', type: 'url', required: true },
+          { name: 'url', label: 'Username or profile link', required: true, hint: 'For example @yourname' },
         ]} />
       </Card>
     </>
@@ -176,7 +236,7 @@ function Videos() {
         <>
           {d.videos.length === 0 && <Card><p className="quiet">You have no videos waiting. Join a campaign, then ask for a video here.</p></Card>}
           {d.videos.map((v: any) => (
-            <Card key={v.id} title={`${v.campaign}: ${v.hook}`} help={`Post within ${d.hold_hours} hours. Label it ${v.disclosure_tag}.${v.caption ? ` Suggested caption: ${v.caption}` : ''}`}>
+            <Card key={v.id} title={`${v.campaign}: ${v.hook}`} help={`Post before ${new Date(Date.parse(v.assigned_at) + d.hold_hours * 3_600_000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}, or it goes to another creator. Label it ${v.disclosure_tag}.${v.caption ? ` Suggested caption: ${v.caption}` : ''}`}>
               <VideoFile id={v.id} />
               {v.platforms.filter((p: string) => d.connections[p]?.available && d.connections[p].account).map((p: string) => (
                 <div key={p}>
@@ -300,7 +360,7 @@ const NeedsProfile = () => (
 );
 
 export default function CreatorPortal() {
-  const [page] = useRoute();
+  const [page, part] = useRoute();
   // Platforms send people back with ?connect=; show them their accounts.
   useEffect(() => { if (new URLSearchParams(window.location.search).has('connect') && !window.location.hash) go('accounts'); }, []);
   const me = useLive('/creator/me');
@@ -308,6 +368,8 @@ export default function CreatorPortal() {
   const campaigns = useLive<any[]>(profile ? '/creator/campaigns' : null);
   const queue = useLive(profile ? '/creator/queue' : null);
   const waiting = queue.data?.videos.length ?? 0;
+  const offerList = useLive<any[]>(profile ? '/creator/offers' : null);
+  const offersWaiting = offerList.data?.filter((o) => !o.expired && (o.status === 'sent' || o.status === 'paid' || o.status === 'changes')).length ?? 0;
 
   const groups: [string, NavItem[]][] = [
     ['', [{ id: 'home', label: 'Home', icon: 'home' }]],
@@ -315,8 +377,9 @@ export default function CreatorPortal() {
       { id: 'campaigns', label: 'Campaigns', icon: 'campaigns', waiting: campaigns.data?.filter((c) => !c.my_status).length },
       { id: 'videos', label: 'My videos', icon: 'video', waiting },
       { id: 'posts', label: 'My posts', icon: 'posts' },
+      { id: 'offers', label: 'Offers', icon: 'enquiries', waiting: offersWaiting },
     ]],
-    ['Money', [{ id: 'earnings', label: 'Earnings', icon: 'money' }, { id: 'payout', label: 'Payout details', icon: 'security' }]],
+    ['Money', [{ id: 'earnings', label: 'Earnings', icon: 'money' }, { id: 'payout', label: 'Payout details', icon: 'security' }, { id: 'invite', label: 'Invite creators', icon: 'link' }]],
     ['Account', [{ id: 'accounts', label: 'Social accounts', icon: 'link' }, { id: 'profile', label: 'Profile', icon: 'user' }, { id: 'help', label: 'Help', icon: 'help' }]],
   ];
 
@@ -324,7 +387,7 @@ export default function CreatorPortal() {
   // Someone new starts with the profile form.
   const home = (
     <Load q={me}>{({ profile: p }) => (p
-      ? <Load q={campaigns}>{(rows) => <Home profile={p} campaigns={rows} queue={waiting} />}</Load>
+      ? <Load q={campaigns}>{(rows) => <><QuickConnect /><Home profile={p} campaigns={rows} queue={waiting} /></>}</Load>
       : <Welcome form={<Profile />} />)}</Load>
   );
   const screens: Record<string, [string, string, React.ReactNode]> = {
@@ -332,7 +395,9 @@ export default function CreatorPortal() {
     campaigns: ['Campaigns', 'Campaigns you can join and the ones you are in.', gate(<Campaigns key="campaigns" />)],
     videos: ['My videos', 'Ready versions for you to post.', gate(<Videos key="videos" />)],
     posts: ['My posts', 'Your published videos, their views and rewards.', gate(<Posts key="posts" />)],
+    offers: part ? ['Offer', 'One offer from a brand.', gate(<OffersScreen key={part} role="creator" part={part} />)] : ['Offers', 'Brands that want to work with you directly.', gate(<OffersScreen key="all" role="creator" part="" intro={profile ? <OpenToOffers profile={profile} /> : null} />)],
     earnings: ['Earnings', 'What is approved, payable and paid.', gate(<Earnings key="earnings" />)],
+    invite: ['Invite creators', 'Earn a share of the rewards creators you invite are paid.', gate(<Invite key="invite" />)],
     payout: ['Payout details', 'Where we send your money.', gate(<Payout key="payout" kyc={profile?.kyc_status} hint={profile?.payout_hint} />)],
     accounts: ['Social accounts', 'The accounts you post from.', gate(<Accounts key="accounts" />)],
     profile: ['Profile', 'Your details.', <Profile key="profile" />],

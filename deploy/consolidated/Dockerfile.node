@@ -37,6 +37,7 @@ WORKDIR /app
 #    (Backend/tsconfig.base.json re-exports it); the tsup --dts builds below need it.
 COPY deploy/consolidated/pnpm-workspace.docker.yaml ./pnpm-workspace.yaml
 COPY package.json pnpm-lock.yaml tsconfig.base.json ./
+COPY patches ./patches
 
 # 2) Backend source (services + shared packages). pnpm wires each service's node_modules
 #    to the shared store, so `node index.js` resolves deps from its own cwd unchanged.

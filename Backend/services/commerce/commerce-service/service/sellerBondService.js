@@ -69,7 +69,6 @@ async function issuePayment(authCtx, { kind, categoryId, currency, network, amou
 }
 
 const createBond = (authCtx, body) => issuePayment(authCtx, { ...body, kind: 'category' });
-const createAccessPass = (authCtx, body) => issuePayment(authCtx, { ...body, kind: 'buyer_access' });
 const createWalletTopup = (authCtx, body) => issuePayment(authCtx, { ...body, kind: 'wallet_topup' });
 
 async function present(bond) {
@@ -295,4 +294,4 @@ async function assertCanSellInCategory(userId, categoryId) {
 
 const createCommunityTier = (authCtx, body) => issuePayment(authCtx, { ...body, kind: 'community_tier' });
 
-module.exports = { changeMethod, changeNetwork, createCommunityTier, listProofs, createWalletTopup, presentBond: present, issuePayment, createAccessPass, createBond, submitPayment, listMine, listAll, confirmPayment, rejectPayment, forfeitBond, assertCanSellInCategory, rootCategoryId };
+module.exports = { changeMethod, changeNetwork, createCommunityTier, listProofs, createWalletTopup, presentBond: present, issuePayment, createBond, submitPayment, listMine, listAll, confirmPayment, rejectPayment, forfeitBond, assertCanSellInCategory, rootCategoryId };

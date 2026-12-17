@@ -9,7 +9,7 @@ const source = readFileSync(join(root, 'scripts/analytics/consent-analytics.js')
 // Not listed on purpose: canwemarry blocks Google by design (page addresses are sensitive).
 const apps = [
   'Global-Trade-Infrastructure-main', 'Imperialpedia-nextjs-main', 'about.baalvion.com', 'ai.baalvion.com',
-  'amarisemaisonavenue.com', 'baalvion.com', 'baalvionstack.com',
+  'amarisemaisonavenue.com', 'baalvion.com', 'controlthemarket.com', 'baalvionstack.com',
   'community.marketunderworld.com', 'ir.baalvion.com', 'jobs.baalvion.com', 'lawelitenetwork.com',
   'marketunderworld.com', 'media.baalvion.com', 'mining.baalvion.com', 'newaiskillsteam.baalvion.com',
   'proxy.baalvionstack.com', 'research.baalvion.com', 'sales.baalvion.com', 'signal.baalvion.com',

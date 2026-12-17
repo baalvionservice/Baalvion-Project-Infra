@@ -1,4 +1,4 @@
-# Baalvion Research for YouTube (browser extension)
+# Baalvion Research: Keyword & Niche Finder (browser extension)
 
 Adds a small panel to YouTube and YouTube Studio. On a YouTube search page a chip offers to check the keyword searched for; in Studio the panel
 suggests a keyword from the title being typed. Pressing **Check** sends only the keyword and country to Baalvion Research and shows the opportunity
@@ -38,7 +38,7 @@ Unit tests: `node --test test/`.
 - Single purpose: show whether a YouTube keyword is open to a small channel, with tags, hashtags and posting times from public search results.
 - Permission justification: `storage` remembers the chosen country; host access to research.baalvion.com sends only the keyword the person presses Check on.
 - Data: no personal data collected by the extension; no remote code; see https://research.baalvion.com/privacy.
-- Reviewers' note: the extension runs on youtube.com and studio.youtube.com to show a button; it does not read video or account data.
+- Reviewers' note: the extension runs on youtube.com and studio.youtube.com to show a button and a panel. It reads only the search text or the title of the video you are viewing to fill in the keyword, and sends a title only when you press a title or AI button. Full current listing text: `store/LISTING.md`.
 
 ## Version 0.3: connect to your account (optional)
 
@@ -52,3 +52,11 @@ The extension still works with no account. Connecting adds: saving a keyword str
 - **Not included:** suggestions are drawn only from keywords you saved (no guessing about your channel, no other people's data). Channel-specific opportunities that use your channel's analytics need the Google channel connection on the site and are not in the extension.
 
 Tests: `node --test test/` (helpers) and `scripts/e2e-account.cjs` (runs the real background worker against a running service; instructions at the top of the file). The panel's on-page look was not exercised in a real browser for this version: load `dist-dev` and click through connect, save and disconnect once.
+
+## Version 0.4: a plain verdict, proof, and your own channel
+
+- **Plain verdict.** Above the numbers, a few sentences built only from the result: how many small channels already win, whether Shorts dominate, what holds the keyword back, and a next step.
+- **Small channels that won.** Up to three real videos from channels under 100K subscribers with 10,000+ views, each opening on YouTube.
+- **Your channel vs this keyword.** After connecting the browser and connecting a YouTube channel on the site, the panel sets your usual views and subscriber count beside the winners. It uses the channel's public YouTube figures, nothing private. New call: `GET /api/ext/channel`, sent when the panel opens while connected.
+- **AI title help in Studio (Pro).** A button that sends the typed title and keyword to Baalvion and returns a short reading and up to three rewrites. Plans without AI see a locked card with a link to the plans. Sent only when the button is pressed: `GET /api/ext/ai/usage` (plan status) and `POST /api/ext/ai/title-check`.
+- Permissions are unchanged (`storage`; host research.baalvion.com only). Update the store listing text: the extension now sends a title to Baalvion when the person presses the AI button.

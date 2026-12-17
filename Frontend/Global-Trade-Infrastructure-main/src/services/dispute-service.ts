@@ -92,15 +92,21 @@ export const disputeService = {
     return res.success && res.data ? mapDisputeFromApi(res.data) : null;
   },
 
+  /** Either party may add a statement; the backend records which company filed it. */
+  async addEvidence(disputeId: string, note: string): Promise<void> {
+    const res = await apiClient.post(`/disputes/${disputeId}/evidence`, { note });
+    if (!res.success) {
+      throw new Error(res.error?.message || 'The statement could not be filed.');
+    }
+  },
+
   /**
    * Issues a binding resolution via the real PATCH /disputes/:id/resolve endpoint.
    */
-  async resolveCase(disputeId: string, arbitratorId: string, outcome: string, logic: string): Promise<DisputeCase> {
-    logger.forensic('DisputeService', 'DISPUTE_RESOLVED', `Case ${disputeId} resolved with outcome: ${outcome}`, arbitratorId, 'SYSTEM');
+  async resolveCase(disputeId: string, resolution: string): Promise<DisputeCase> {
+    logger.info('DisputeService', `DISPUTE_RESOLVED: Case ${disputeId}`);
 
-    const res = await apiClient.patch<any>(`/disputes/${disputeId}/resolve`, {
-      resolution: `${outcome}: ${logic}`,
-    });
+    const res = await apiClient.patch<any>(`/disputes/${disputeId}/resolve`, { resolution });
     if (!res.success || !res.data) {
       throw new Error(res.error?.message || 'Failed to resolve dispute.');
     }
@@ -109,7 +115,7 @@ export const disputeService = {
     await eventBus.emit('GOVERNANCE_DECISION_ISSUED', {
       entityId: disputeId,
       entityType: 'dispute',
-      actorId: arbitratorId,
+      actorId: dispute.raisedBy,
       payload: dispute,
     });
 

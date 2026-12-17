@@ -165,9 +165,9 @@ export default function ChatPage() {
         {/* Room list */}
         <aside className="w-[300px] shrink-0 h-full border-r border-brand-green/15 bg-[#050705] flex flex-col">
           <div className="p-4 border-b border-brand-green/15 space-y-3">
-            <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.25em] text-brand-green/70">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-brand-green/70">
               <Terminal className="w-3.5 h-3.5" /> Channels
-              <span className={cn('ml-auto flex items-center gap-1 text-[9px]', wsConnected ? 'text-brand-green' : 'text-red-500')}>
+              <span className={cn('ml-auto flex items-center gap-1 text-xs', wsConnected ? 'text-brand-green' : 'text-red-500')}>
                 {wsConnected ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
                 {wsConnected ? 'live' : 'offline'}
               </span>
@@ -216,7 +216,7 @@ export default function ChatPage() {
             <div className="flex-1 flex items-center justify-center p-10">
               <div className="max-w-md w-full space-y-6">
                 <div className="text-center space-y-2">
-                  <h2 className="text-xl font-bold text-white"># {activeDetail.name}</h2>
+                  <h1 className="text-xl font-bold text-white"># {activeDetail.name}</h1>
                   <p className="text-xs text-brand-green/60">Join this channel to see and send messages.</p>
                 </div>
                 <AccessGate community={activeDetail} onJoined={() => getCommunity(activeSlug).then(setActiveDetail)} />

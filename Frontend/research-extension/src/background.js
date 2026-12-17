@@ -55,8 +55,40 @@ async function account(method, path, body, { auth = true } = {}) {
   }
 }
 
+// Niches for one country, from the same public site answers the website's boards use. Nothing about the person is sent, only the country.
+async function niche({ region }) {
+  if (!/^[A-Z]{2}$/.test(region)) return { ok: false, message: 'Choose a country.' };
+  try {
+    const get = async (name) => {
+      const res = await fetch(`${BAALVION_CONFIG.apiBase}/api/research/${name}?${new URLSearchParams({ region })}`, { credentials: 'omit' });
+      const body = await res.json().catch(() => null);
+      return res.ok && body && body.success ? body.data : null;
+    };
+    const [rising, niches, outliers] = await Promise.all([get('rising'), get('niches'), get('outliers')]);
+    if (!rising && !niches && !outliers) return { ok: false, message: 'Could not read niches just now. Please try again.' };
+    return { ok: true, data: { rising, niches, outliers } };
+  } catch {
+    return { ok: false, message: 'Could not reach Baalvion Research. Check your connection and try again.' };
+  }
+}
+
+// How one public channel posts, from its latest videos. Only the channel id is sent.
+async function pattern({ channel }) {
+  if (typeof channel !== 'string' || !/^UC[\w-]{22}$/.test(channel)) return { ok: false, message: 'That channel could not be read.' };
+  try {
+    const res = await fetch(`${BAALVION_CONFIG.apiBase}/api/research/channel-patterns?${new URLSearchParams({ channel })}`, { credentials: 'omit' });
+    const body = await res.json().catch(() => null);
+    if (!res.ok || !body || !body.success) return { ok: false, message: (body && body.error && body.error.message) || 'Could not read this channel just now.' };
+    return { ok: true, data: body.data };
+  } catch {
+    return { ok: false, message: 'Could not reach Baalvion Research. Check your connection and try again.' };
+  }
+}
+
 const handlers = {
   explore,
+  niche,
+  pattern,
   // The summary shown when the panel opens. Without a token nothing is sent anywhere.
   async account() {
     if (!(await getToken())) return { ok: true, data: null };
@@ -71,6 +103,38 @@ const handlers = {
     if (!got.ok) return got;
     await setToken(got.data.token);
     return handlers.account();
+  },
+  // The keywords this person already tracks, to show how a score has moved. Only when connected.
+  async savedlist() {
+    if (!(await getToken())) return { ok: true, data: null };
+    const got = await account('GET', '/api/ext/saved');
+    return got.ok ? { ok: true, data: { items: (got.data.items || []).map((i) => ({ q: i.q, region: i.region, language: i.language, score: i.score, change: i.change })) } } : got;
+  },
+  // The person's own channel in a few numbers, for the "your channel vs this keyword" panel. Only when connected.
+  async channel() {
+    if (!(await getToken())) return { ok: true, data: null };
+    const got = await account('GET', '/api/ext/channel');
+    return got.ok ? { ok: true, data: got.data } : got;
+  },
+  // Whether AI is part of this plan, and whether it is switched on. Only when connected.
+  async aiusage() {
+    if (!(await getToken())) return { ok: true, data: null };
+    const got = await account('GET', '/api/ext/ai/usage');
+    return got.ok ? { ok: true, data: { enabled: got.data.enabled, locked: got.data.locked, remaining: got.data.remaining } } : got;
+  },
+  // Video ideas for a keyword, built from its real search result. A Pro feature: the server refuses it on plans without AI.
+  async ideas({ q, region, language }) {
+    if (!valid({ q, region, language })) return { ok: false, message: 'Type a keyword of at least two letters.' };
+    const got = await account('POST', '/api/ext/ai/ideas', { q, region, language, mode: 'any' });
+    return got.ok ? { ok: true, data: got.data } : { ...got, locked: got.code === 'PLAN_REQUIRED' };
+  },
+  // Sends the title and keyword the person chose to improve, and nothing else. A Pro feature: the server refuses it on plans without AI.
+  async titlecheck({ title, q, region, language }) {
+    if (typeof title !== 'string' || title.trim().length < 5 || title.length > 100) return { ok: false, message: 'Type a title of at least 5 characters.' };
+    const body = { title: title.trim(), region, language };
+    if (valid({ q, region, language })) body.q = q;
+    const got = await account('POST', '/api/ext/ai/title-check', body);
+    return got.ok ? { ok: true, data: got.data } : { ...got, locked: got.code === 'PLAN_REQUIRED' };
   },
   async save({ q, region, language }) {
     if (!valid({ q, region, language })) return { ok: false, message: 'Type a keyword of at least two letters.' };

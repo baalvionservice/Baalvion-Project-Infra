@@ -18,13 +18,13 @@ export function WalletBalanceCard({ balance, onDeposit }: { balance: number; onD
         </div>
         <button
           onClick={onDeposit}
-          className="flex items-center gap-1 text-[10px] font-bold text-emerald-400 uppercase tracking-widest hover:text-emerald-300 transition-colors"
+          className="flex items-center gap-1 text-xs font-bold text-emerald-400 uppercase tracking-widest hover:text-emerald-300 transition-colors"
         >
           <Plus className="w-3.5 h-3.5" /> Add Funds
         </button>
       </div>
       <div>
-        <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">Wallet Balance</div>
+        <div className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">Wallet Balance</div>
         <div className="text-2xl font-bold">${balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
       </div>
     </NexusCard>

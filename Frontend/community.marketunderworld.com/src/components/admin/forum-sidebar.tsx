@@ -29,7 +29,7 @@ export const ForumSidebar = () => {
           </div>
           <div>
             <h3 className="font-bold text-white leading-none">Community Mod</h3>
-            <span className="text-[10px] font-bold text-cyan-500 uppercase tracking-widest">Forum Moderator</span>
+            <span className="text-xs font-bold text-cyan-500 uppercase tracking-widest">Forum Moderator</span>
           </div>
         </div>
       </div>

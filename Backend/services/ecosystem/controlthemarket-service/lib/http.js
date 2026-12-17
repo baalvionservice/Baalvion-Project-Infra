@@ -4,14 +4,16 @@ const rateLimit = require('express-rate-limit');
 const { z } = require('zod');
 const { createAuthMiddleware } = require('@baalvion/auth-node');
 const config = require('../config');
-const { one, fail, HttpError } = require('./core');
+const { one, tx, audit, fail, HttpError } = require('./core');
 
-const verify = createAuthMiddleware({
+const verifyToken = createAuthMiddleware({
   jwksUri: config.jwt.jwksUri,
   issuer: config.jwt.issuer,
   audience: config.jwt.audience,
   staticPublicKey: config.jwt.publicKey,
 });
+// A request that came in with an API key was already checked by routes/developer.js, which alone sets viaApiKey.
+const verify = (req, res, next) => (req.viaApiKey === true ? next() : verifyToken(req, res, next));
 
 const signedIn = (req, res, next) =>
   verify(req, res, (err) => (err ? next(new HttpError(401, 'UNAUTHORIZED', 'Please sign in again')) : next()));
@@ -31,11 +33,26 @@ const loginProfile = async (req) => {
 };
 const hasMfa = async (req) => (await loginProfile(req))?.mfaEnabled === true;
 
+// Someone invited by email becomes staff the first time they sign in with that address, verified.
+const acceptInvite = async (req) => {
+  const email = (await loginProfile(req))?.email?.toLowerCase();
+  if (!email) return undefined;
+  return tx(async (t) => {
+    const invite = await t.one('DELETE FROM ctmarket.staff_invites WHERE email=$1 AND expires_at>now() RETURNING name, role', [email]);
+    if (!invite) return undefined;
+    await t.q('INSERT INTO ctmarket.staff (user_id, name, role) VALUES ($1,$2,$3) ON CONFLICT (user_id) DO UPDATE SET name=$2, role=$3',
+      [req.auth.userId, invite.name, invite.role]);
+    await audit(t, req.auth.userId, 'staff.joined', `user:${req.auth.userId}`, { role: invite.role });
+    return invite.role;
+  });
+};
+
 // Staff = a platform super admin, or a person listed in ctmarket.staff.
 const staff = (...allowed) => async (req, res, next) => {
   const roles = req.auth.roles || [];
   let role = roles.includes('super_admin') ? 'admin' : null;
   if (!role) role = (await one('SELECT role FROM ctmarket.staff WHERE user_id=$1', [req.auth.userId]))?.role;
+  if (!role && req.auth.emailVerified === true && !req.auth.isImpersonation) role = await acceptInvite(req);
   if (!role) return next(new HttpError(403, 'NOT_STAFF', 'This page is for Control The Market staff'));
   if (allowed.length && role !== 'admin' && !allowed.includes(role)) {
     return next(new HttpError(403, 'ROLE', `Only ${allowed.join(' or ')} staff can do this`));
@@ -49,11 +66,25 @@ const staff = (...allowed) => async (req, res, next) => {
   return next();
 };
 
+// Said the way a person filling in the form would understand it.
+const explain = (issue) => {
+  const field = String(issue.path[0] ?? 'value');
+  const money = /_(paise|minor)$/.test(field);
+  const label = field.replace(/_(paise|minor)$/, '').replace(/_/g, ' ').replace(/^./, (l) => l.toUpperCase());
+  const amount = (n) => (money ? (n / 100).toLocaleString('en-IN') : n);
+  if (/received undefined/.test(issue.message)) return `${label} is required`;
+  const small = issue.code === 'too_small';
+  if (!small && issue.code !== 'too_big') return `${label}: ${issue.message}`;
+  const n = small ? issue.minimum : issue.maximum;
+  if (issue.origin === 'string') return small && n === 1 ? `${label} is required` : `${label} must be ${small ? 'at least' : 'at most'} ${n} characters`;
+  if (issue.origin === 'array') return `${label}: choose ${small ? 'at least' : 'at most'} ${n}`;
+  return `${label} must be ${small ? 'at least' : 'at most'} ${amount(n)}`;
+};
+
 const body = (schema, req) => {
   const result = z.object(schema).safeParse(req.body ?? {});
   if (!result.success) {
-    const issue = result.error.issues[0];
-    fail(400, 'INVALID', `${issue.path.join('.')}: ${issue.message}`);
+    fail(400, 'INVALID', explain(result.error.issues[0]));
   }
   return result.data;
 };

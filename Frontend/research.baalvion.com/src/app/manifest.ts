@@ -2,5 +2,5 @@ import type { MetadataRoute } from 'next';
 import { site } from '@/config/site';
 
 export default function manifest(): MetadataRoute.Manifest {
-  return { name: site.name, short_name: site.short, description: site.description, start_url: '/', display: 'standalone', background_color: '#ffffff', theme_color: '#5b3df5', icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }] };
+  return { name: site.name, short_name: site.short, description: site.description, start_url: '/', display: 'standalone', background_color: '#ffffff', theme_color: '#17409a', icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }] };
 }

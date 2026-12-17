@@ -83,9 +83,9 @@ export default function SellerSalesPage() {
           <ListingCard key={sale.id} className="p-6 border-brand-border bg-brand-surface space-y-5">
             <div className="flex items-center gap-3 flex-wrap">
               <h3 className="text-white font-bold">#{sale.orderNumber}</h3>
-              <Badge variant={sale.status === 'delivered' ? 'success' : 'default'} className="text-[8px]">{sale.status}</Badge>
-              <Badge variant={sale.paymentStatus === 'paid' ? 'success' : 'warning'} className="text-[8px]">{sale.paymentStatus}</Badge>
-              <span className="text-[10px] text-text-ghost">{new Date(sale.createdAt).toLocaleString()}</span>
+              <Badge variant={sale.status === 'delivered' ? 'success' : 'default'} className="text-xs">{sale.status}</Badge>
+              <Badge variant={sale.paymentStatus === 'paid' ? 'success' : 'warning'} className="text-xs">{sale.paymentStatus}</Badge>
+              <span className="text-xs text-text-ghost">{new Date(sale.createdAt).toLocaleString()}</span>
             </div>
 
             <ul className="text-sm text-gray-300 space-y-1">
@@ -96,18 +96,18 @@ export default function SellerSalesPage() {
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="p-4 rounded-lg bg-brand-void/60 border border-brand-border space-y-1">
-                <p className="text-[10px] uppercase tracking-widest text-text-muted font-bold flex items-center gap-1.5"><UserRound className="w-3 h-3" /> Buyer</p>
+                <p className="text-xs uppercase tracking-widest text-text-muted font-bold flex items-center gap-1.5"><UserRound className="w-3 h-3" /> Buyer</p>
                 <p className="text-white font-bold">{sale.buyer.name || 'Unnamed buyer'}</p>
-                {sale.buyer.memberNumber && <p className="font-mono text-[11px] text-gray-500">{sale.buyer.memberNumber}</p>}
+                {sale.buyer.memberNumber && <p className="font-mono text-xs text-gray-500">{sale.buyer.memberNumber}</p>}
                 {sale.buyer.email && <p className="text-xs text-text-muted">{sale.buyer.email}</p>}
                 {sale.buyer.phone && <p className="text-xs text-text-muted">{sale.buyer.phone}</p>}
                 <div className="flex items-center gap-2 pt-1">
-                  {sale.buyer.ratingCount > 0 ? (<><Stars value={sale.buyer.ratingAverage ?? 0} /><span className="text-[11px] text-text-muted">{sale.buyer.ratingAverage?.toFixed(1)} ({sale.buyer.ratingCount})</span></>) : <span className="text-[11px] text-text-ghost">No seller ratings yet</span>}
+                  {sale.buyer.ratingCount > 0 ? (<><Stars value={sale.buyer.ratingAverage ?? 0} /><span className="text-xs text-text-muted">{sale.buyer.ratingAverage?.toFixed(1)} ({sale.buyer.ratingCount})</span></>) : <span className="text-xs text-text-ghost">No seller ratings yet</span>}
                 </div>
-                <p className="text-[11px] text-text-ghost">{sale.buyer.paidOrders} paid order{sale.buyer.paidOrders === 1 ? '' : 's'}</p>
+                <p className="text-xs text-text-ghost">{sale.buyer.paidOrders} paid order{sale.buyer.paidOrders === 1 ? '' : 's'}</p>
               </div>
               <div className="p-4 rounded-lg bg-brand-void/60 border border-brand-border space-y-1">
-                <p className="text-[10px] uppercase tracking-widest text-text-muted font-bold">Ship to</p>
+                <p className="text-xs uppercase tracking-widest text-text-muted font-bold">Ship to</p>
                 {ship && (ship.address1 || ship.city) ? (
                   <p className="text-xs text-gray-300 whitespace-pre-line">
                     {[`${ship.firstName ?? ''} ${ship.lastName ?? ''}`.trim(), ship.address1, ship.address2, [ship.city, ship.state, ship.zip].filter(Boolean).join(', '), ship.countryCode, ship.phone].filter(Boolean).join('\n')}
@@ -118,7 +118,7 @@ export default function SellerSalesPage() {
 
             {sale.paymentStatus === 'paid' && NEXT[sale.status] && (
               <div className="space-y-3 p-4 rounded-lg bg-brand-void/60 border border-brand-border">
-                <p className="text-[10px] uppercase tracking-widest text-text-muted font-bold">Fulfilment</p>
+                <p className="text-xs uppercase tracking-widest text-text-muted font-bold">Fulfilment</p>
                 <div className="flex gap-2 flex-wrap items-center">
                   <input value={tracking[sale.id]?.carrier ?? ''} onChange={(e) => setTracking((p) => ({ ...p, [sale.id]: { carrier: e.target.value, trackingNumber: p[sale.id]?.trackingNumber ?? '' } }))}
                     placeholder="Carrier" className="h-9 w-36 px-3 rounded-lg bg-black border border-brand-border text-sm text-white" />
@@ -132,7 +132,7 @@ export default function SellerSalesPage() {
                     Mark as {NEXT[sale.status]}
                   </AppButton>
                 ) : (
-                  <p className="text-[11px] text-text-ghost">This order also has another seller&apos;s items, so an admin updates its status. You can still add your tracking.</p>
+                  <p className="text-xs text-text-ghost">This order also has another seller&apos;s items, so an admin updates its status. You can still add your tracking.</p>
                 )}
               </div>
             )}
@@ -149,7 +149,7 @@ export default function SellerSalesPage() {
                 <AppButton onClick={() => submit(sale)} disabled={busyId === sale.id || !d.rating}>{busyId === sale.id ? 'Saving…' : 'Submit rating'}</AppButton>
               </div>
             ) : (
-              <p className="text-[11px] text-text-ghost">You can rate this buyer once the order is delivered and paid.</p>
+              <p className="text-xs text-text-ghost">You can rate this buyer once the order is delivered and paid.</p>
             )}
           </ListingCard>
         )

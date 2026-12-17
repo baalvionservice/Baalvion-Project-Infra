@@ -175,7 +175,7 @@ export default function ForumMembersPage() {
                           size="sm"
                           isLoading={busyUserId === m.userId}
                           onClick={() => handleUnban(m.userId)}
-                          className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px] h-9 gap-2"
+                          className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs h-9 gap-2"
                         >
                           <ShieldCheck className="w-3.5 h-3.5" /> Reinstate
                         </NexusButton>
@@ -185,7 +185,7 @@ export default function ForumMembersPage() {
                           variant="outline"
                           isLoading={busyUserId === m.userId}
                           onClick={() => handleBan(m.userId)}
-                          className="border-red-500/20 text-red-400 hover:bg-red-500/10 font-bold text-[10px] h-9 gap-2"
+                          className="border-red-500/20 text-red-400 hover:bg-red-500/10 font-bold text-xs h-9 gap-2"
                         >
                           <Ban className="w-3.5 h-3.5" /> Ban
                         </NexusButton>

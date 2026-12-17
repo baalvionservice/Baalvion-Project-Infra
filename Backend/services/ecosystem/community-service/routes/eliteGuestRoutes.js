@@ -15,7 +15,7 @@ router.param('id', (req, res, next, id) => (UUID.test(id) ? next() : next(new Ap
 
 const parse = (schema, body) => {
     const r = schema.safeParse(body || {});
-    if (!r.success) throw new AppError('VALIDATION_ERROR', `${r.error.issues[0].path.join('.') || 'body'}: ${r.error.issues[0].message}`, 422);
+    if (!r.success) throw new AppError('VALIDATION_ERROR', `${r.error.issues[0].path.length ? `${r.error.issues[0].path.join('.')}: ` : ''}${r.error.issues[0].message}`, 422);
     return r.data;
 };
 const h = (fn, status) => async (req, res, next) => {

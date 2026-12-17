@@ -37,7 +37,7 @@ export function BulkUpload({ onDone }: { onDone: () => Promise<void> | void }) {
         // Row 1 of the sheet is the column names.
         problems.push(...sent.failed.map((f) => `Row ${at + f.index + 2}: ${f.message}`));
       }
-      setResult(`${created} channels added. Now upload screenshots for each one.`);
+      setResult(created === 1 ? "1 channel added. Now upload its screenshots." : `${created} channels added. Now upload screenshots for each one.`);
     } catch (e) {
       setResult(`${created ? `${created} channels added, then it stopped. ` : ""}${(e as Error).message}`);
     } finally {
@@ -49,7 +49,7 @@ export function BulkUpload({ onDone }: { onDone: () => Promise<void> | void }) {
 
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-7">
-      <h2 className="text-lg font-bold text-white">Many channels? Add them from one spreadsheet</h2>
+      <h2 className="text-lg font-bold text-white">Add your channels from a spreadsheet</h2>
       <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-gray-300">
         <li>Download the template and open it in Excel or Google Sheets.</li>
         <li>Fill one row for each channel. Use your real dashboard numbers.</li>
@@ -68,7 +68,7 @@ export function BulkUpload({ onDone }: { onDone: () => Promise<void> | void }) {
         {result && <p className="text-white">{result}</p>}
         {failed.length > 0 && (
           <div className="mt-2 max-h-48 overflow-auto rounded-lg border border-amber-500/30 p-3 text-amber-300">
-            <p className="font-semibold">{failed.length} rows were not added. Fix them and upload the file again.</p>
+            <p className="font-semibold">{failed.length === 1 ? "1 row was" : `${failed.length} rows were`} not added. Fix and upload the file again.</p>
             {failed.map((f) => <p key={f}>{f}</p>)}
           </div>
         )}

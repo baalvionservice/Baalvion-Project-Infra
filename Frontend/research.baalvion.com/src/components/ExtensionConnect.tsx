@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { authed } from '@/lib/auth';
+import { AddToChrome } from './AddToChrome';
 import { useAuth } from './Auth';
 import { VerifyNotice } from './VerifyNotice';
 
@@ -48,7 +49,7 @@ export function ExtensionConnect() {
       {error && <p role="alert" className="alert bad" style={{ marginTop: 18 }}>{error}</p>}
 
       <ol style={{ marginTop: 22, paddingLeft: 20, display: 'grid', gap: 8 }}>
-        <li>Install the extension and open its panel on YouTube or YouTube Studio.</li>
+        <li><AddToChrome className="" label="Install the extension from the Chrome Web Store" />, then open its panel on YouTube or YouTube Studio.</li>
         <li>Choose <b>Connect account</b> in the panel.</li>
         <li>Press the button below, then type the code into the panel. It works once, for {code?.minutes ?? 10} minutes.</li>
       </ol>

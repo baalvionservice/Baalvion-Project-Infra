@@ -145,13 +145,6 @@ export default function SupplierOnboardingCommandPage() {
                                 ))}
                              </div>
 
-                             <div className="space-y-4">
-                                <div className="flex justify-between text-[9px] font-black uppercase tracking-widest text-muted-foreground">
-                                   <span>Adoption Maturity</span>
-                                   <span>45% Complete</span>
-                                </div>
-                                <Progress value={45} className="h-1.5 bg-muted rounded-full" />
-                             </div>
                           </CardContent>
                           <CardFooter className="p-8 pt-0 flex gap-4">
                              <Button 
@@ -199,29 +192,6 @@ export default function SupplierOnboardingCommandPage() {
               </CardContent>
            </Card>
 
-           <Card className="shadow-none border-2 bg-background p-6 space-y-8 rounded-2xl">
-              <div className="flex items-center justify-between">
-                 <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground ml-1">Ecosystem Pipeline</h4>
-                 <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              </div>
-              <div className="space-y-6">
-                 {[
-                   { label: 'KYC Completion', val: '92.4%', icon: ShieldCheck, color: 'text-emerald-500' },
-                   { label: 'Technical Sync', val: '88.2%', icon: Activity, color: 'text-blue-500' },
-                   { label: 'Avg. Decision Latency', val: '4.2 Days', icon: History, color: 'text-indigo-500' }
-                 ].map(stat => (
-                   <div key={stat.label} className="flex items-center justify-between group cursor-default">
-                      <div className="flex items-center gap-6">
-                         <div className="p-4 rounded-3xl bg-muted border-2 shadow-inner group-hover:bg-primary/5 transition-colors">
-                            <stat.icon className={cn("h-6 w-6", stat.color)} />
-                         </div>
-                         <span className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{stat.label}</span>
-                      </div>
-                      <span className="text-2xl font-black tracking-tighter text-foreground">{stat.val}</span>
-                   </div>
-                 ))}
-              </div>
-           </Card>
         </div>
       </div>
     </main>

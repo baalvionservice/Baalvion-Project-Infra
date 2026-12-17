@@ -5,11 +5,11 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { authed } from '@/lib/auth';
 import { useAuth } from './Auth';
-import { isClosedPage, isWaiting, type AccessState } from '@/lib/access';
 import { LocaleSwitcher, useI18n } from './I18n';
-import { MenuIcon } from './Icon';
+import { MenuIcon , LogoMark } from './Icon';
 import type { Key } from '@/i18n';
 import { ToolSearch } from './ToolSearch';
+import { PageHelpDialog } from './Dialogs';
 import { AREAS, TOOLS, groupsOf, toolFor, type Tool, type AreaId } from '@/lib/tools';
 
 interface NavItem { href: string; label: string; icon: string }
@@ -43,17 +43,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { status, email, signOut } = useAuth();
   const { t } = useI18n();
   const signedIn = status === 'in';
-  // Whether this account is open. null while we are still asking.
-  const [access, setAccess] = useState<AccessState | null>(null);
-  const waiting = access !== null && isWaiting(access);
-  const on = signedIn && access !== null && !waiting;
-  useEffect(() => {
-    if (!signedIn) { setAccess(null); return; }
-    if (access !== null && !isWaiting(access)) return;
-    // If the question cannot be asked, the pages still open: the service itself refuses anyone who is not approved.
-    authed<{ state: AccessState }>('/api/account/access').then((a) => setAccess(a.state), () => setAccess('open'));
-  }, [signedIn, path]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (signedIn && waiting && isClosedPage(path)) router.replace('/waitlist'); }, [signedIn, waiting, path, router]);
   const [brief, setBrief] = useState<Brief | null>(null);
   const [menu, setMenu] = useState(false);
   const [q, setQ] = useState('');
@@ -61,21 +50,24 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [openArea, setOpenArea] = useState<AreaId | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [palette, setPalette] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const railRef = useRef<HTMLElement>(null);
   useEffect(() => { try { setCollapsed(localStorage.getItem('bv-rail') === 'collapsed'); } catch { /* storage blocked: keep expanded */ } }, []);
   const toggleRail = () => setCollapsed((v) => { try { localStorage.setItem('bv-rail', v ? 'open' : 'collapsed'); } catch { /* ignore */ } return !v; });
-  useEffect(() => { setOpenArea(null); }, [path]);
+  // On a wide screen the panel stays open while you move between its pages. On a phone it closes after a choice, so it does not cover the page.
+  const wide = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 901px)').matches;
+  useEffect(() => { setOpenArea((cur) => (cur && wide() && toolFor(path)?.area === cur ? cur : null)); }, [path]);
   // When a flyout opens, move focus to its first link so keyboard users can reach it with the next Tab.
   useEffect(() => { if (openArea) requestAnimationFrame(() => railRef.current?.querySelector<HTMLElement>('.rail-fly a')?.focus()); }, [openArea]);
   useEffect(() => {
     if (!openArea) return;
-    const away = (e: MouseEvent) => { if (!railRef.current?.contains(e.target as Node)) setOpenArea(null); };
+    const away = (e: MouseEvent) => { if (!wide() && !railRef.current?.contains(e.target as Node)) setOpenArea(null); };
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpenArea(null); railRef.current?.querySelector<HTMLElement>(`[data-area="${openArea}"]`)?.focus(); } };
     document.addEventListener('mousedown', away); document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
   }, [openArea]);
   useEffect(() => {
-    if (!on) return;
+    if (!signedIn) return;
     const key = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       const typing = !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
@@ -84,15 +76,15 @@ export function AppShell({ children }: { children: ReactNode }) {
     };
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
-  }, [on]);
+  }, [signedIn]);
 
   // The marketing header and footer give way to the app's own chrome.
   useEffect(() => {
-    if (!on) return;
+    if (!signedIn) return;
     document.body.classList.add('in-app');
     return () => document.body.classList.remove('in-app');
-  }, [on]);
-  useEffect(() => { if (on) authed<Brief>('/api/account/plan').then(setBrief, () => setBrief(null)); }, [on]);
+  }, [signedIn]);
+  useEffect(() => { if (signedIn) authed<Brief>('/api/account/plan').then(setBrief, () => setBrief(null)); }, [signedIn]);
   useEffect(() => {
     if (!menu) return;
     const close = (e: MouseEvent) => { if (!menuRef.current?.contains(e.target as Node)) setMenu(false); };
@@ -101,8 +93,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); };
   }, [menu]);
 
-  if (signedIn && !on && isClosedPage(path)) return <div className="wrap section"><p className="note">Loading…</p></div>;
-  if (!on) return <>{children}</>;
+  if (!signedIn) return <>{children}</>;
   const left = brief ? Math.max(0, brief.limits.ai_credits - brief.usage.ai_credits) : null;
   const initial = (email ?? '?').slice(0, 1).toUpperCase();
   const active = (href: string) => path === href || (href !== '/dashboard' && path.startsWith(`${href}/`));
@@ -113,7 +104,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className={`app app-rail${collapsed ? ' rail-collapsed' : ''}`}>
       <nav className="rail" aria-label={t('app.navLabel')} ref={railRef}>
-        <Link href="/dashboard" className="rail-brand" aria-label="Baalvion Research, dashboard"><b aria-hidden="true">B</b><span className="rail-label">Baalvion Research</span></Link>
+        <Link href="/dashboard" className="rail-brand" aria-label="Baalvion Research, dashboard"><LogoMark /><span className="rail-label">Baalvion Research</span></Link>
         <ul className="rail-areas">
           {AREAS.map((a) => (
             <li key={a.id}>
@@ -132,7 +123,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {g.title && <h3>{g.title}</h3>}
                 <ul>
                   {g.items.map((x) => (
-                    <li key={x.href}><Link href={x.href} aria-current={isHere(x) ? 'page' : undefined} onClick={() => setOpenArea(null)}><span aria-hidden="true" className="app-ico"><MenuIcon of={x.href} /></span><span>{labelOf(x)}</span></Link></li>
+                    <li key={x.href}><Link href={x.href} aria-current={isHere(x) ? 'page' : undefined} onClick={() => { if (!wide()) setOpenArea(null); }}><span aria-hidden="true" className="app-ico"><MenuIcon of={x.href} /></span><span>{labelOf(x)}</span></Link></li>
                   ))}
                 </ul>
               </div>
@@ -151,7 +142,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </form>
           <div className="app-top-right">
             <LocaleSwitcher />
-            {left != null && <Link href="/ai" className="chip" title="AI credits left this month">✦ {t('app.credits', { n: left.toLocaleString() })}</Link>}
+            {brief && brief.limits.ai_credits === 0 && <Link href="/plan" className="chip" title="AI tools are part of the Pro plans">✦ AI · Pro</Link>}
+            {left != null && brief && brief.limits.ai_credits > 0 && <Link href="/ai" className="chip" title="AI credits left this month">✦ {t('app.credits', { n: left.toLocaleString() })}</Link>}
             {brief && <Link href="/plan" className="chip chip-plan">{brief.name}</Link>}
             {brief?.can_upgrade && <Link href="/plan" className="btn btn-primary btn-sm">{t('app.upgrade')}</Link>}
             <div className="app-menu" ref={menuRef}>
@@ -159,6 +151,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {menu && (
                 <div className="acct-menu" role="menu">
                   <small title={email ?? ''}>{email}</small>
+                  <div className="acct-lang"><LocaleSwitcher /></div>
                   <Link role="menuitem" href="/account" onClick={() => setMenu(false)}>{t('app.saved')}</Link>
                   <Link role="menuitem" href="/plan" onClick={() => setMenu(false)}>{t('app.plan')}</Link>
                   <Link role="menuitem" href="/" onClick={() => setMenu(false)}>{t('app.publicSite')}</Link>
@@ -170,7 +163,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
         <div className="app-main">{children}</div>
         <ToolSearch open={palette} onClose={() => setPalette(false)} labelOf={labelOf} />
-        <Link href="/help" className="help-fab" aria-label={t('app.helpFab')} title={t('app.helpFab')}>?</Link>
+        <button type="button" className="help-fab" aria-label={t('app.helpFab')} title={t('app.helpFab')} onClick={() => setHelpOpen(true)}>?</button>
+        {helpOpen && <PageHelpDialog path={path} title={toolFor(path)?.label ?? 'Help'} onClose={() => setHelpOpen(false)} />}
       </div>
     </div>
   );

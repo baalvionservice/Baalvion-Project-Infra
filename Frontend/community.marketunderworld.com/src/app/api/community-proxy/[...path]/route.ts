@@ -42,7 +42,7 @@ async function proxy(request: NextRequest, path: string[]) {
     });
   }
   const body = await upstream.text();
-  return new NextResponse(body, {
+  return new NextResponse(body || null, {
     status: upstream.status,
     headers: { 'content-type': contentType },
   });

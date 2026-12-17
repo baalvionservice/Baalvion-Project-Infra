@@ -52,7 +52,7 @@ export function BountyChatWidget() {
                 <Skull className="w-6 h-6 text-red-500" />
                 <div>
                   <h3 className="font-bold text-white text-sm">Bounty Chat</h3>
-                  <p className="text-[10px] text-red-400 font-mono">Private thread with the admin team</p>
+                  <p className="text-xs text-red-400 font-mono">Private thread with the admin team</p>
                 </div>
               </div>
               <button onClick={() => setIsOpen(false)} aria-label="Close" className="text-gray-400 hover:text-white">

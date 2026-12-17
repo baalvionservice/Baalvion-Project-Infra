@@ -290,7 +290,6 @@ export class ApiMirrorWorkflowStore implements WorkflowStorePort {
 
   async save(record: WorkflowRecord): Promise<void> {
     this.cache.set(record.tradeId, record);
-    await bestEffort('mirrorWorkflow', () => apiClient.post('/trade_workflows', record));
   }
 }
 
@@ -304,7 +303,6 @@ export class ApiAuditSink implements AuditSinkPort {
       entry.actorId,
       'PLATFORM',
     );
-    await bestEffort('persistAudit', () => apiClient.post('/audit_logs', entry));
   }
 }
 

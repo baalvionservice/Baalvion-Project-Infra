@@ -50,7 +50,7 @@ export default function AdminLotteryPage() {
           <label>Winners<input className={input} inputMode="numeric" value={form.winnersCount} onChange={(e) => setForm({ ...form, winnersCount: e.target.value.replace(/\D/g, "") })} /></label>
           <label>Closes<input required type="datetime-local" className={input} value={form.closesAt} onChange={(e) => setForm({ ...form, closesAt: e.target.value })} /></label>
         </div>
-        <button disabled={busy === "create"} className="bg-red-600 text-white text-sm font-semibold px-5 py-2.5 rounded-lg disabled:opacity-50">Create as draft</button>
+        <button disabled={busy === "create"} className="bg-blue-600 text-white text-sm font-semibold px-5 py-2.5 rounded-lg disabled:opacity-50">Create as draft</button>
       </form>
 
       <div className="space-y-4">
@@ -68,7 +68,7 @@ export default function AdminLotteryPage() {
             <div className="mt-3 flex flex-wrap gap-2 text-sm">
               {d.status === "draft" && <button disabled={!!busy} onClick={() => run(d.id, () => adminApi.drawAction(d.id, "open"))} className="border border-white/20 text-white px-4 py-2 rounded-lg">Open for entries</button>}
               {d.status === "open" && <button disabled={!!busy} onClick={() => run(d.id, () => adminApi.drawAction(d.id, "close"), "Close entries now?")} className="border border-white/20 text-white px-4 py-2 rounded-lg">Close entries</button>}
-              {(d.status === "open" || d.status === "closed") && <button disabled={!!busy} onClick={() => run(d.id, () => adminApi.drawAction(d.id, "draw"), "Run the draw now? This can only be done once.")} className="bg-red-600 text-white px-4 py-2 rounded-lg">Run the draw</button>}
+              {(d.status === "open" || d.status === "closed") && <button disabled={!!busy} onClick={() => run(d.id, () => adminApi.drawAction(d.id, "draw"), "Run the draw now? This can only be done once.")} className="bg-blue-600 text-white px-4 py-2 rounded-lg">Run the draw</button>}
               {["draft", "open", "closed"].includes(d.status) && <button disabled={!!busy} onClick={() => run(d.id, () => adminApi.drawAction(d.id, "cancel"), "Cancel this draw and refund every entry?")} className="border border-red-500/40 text-red-300 px-4 py-2 rounded-lg">Cancel and refund</button>}
             </div>
             {d.status === "drawn" && (

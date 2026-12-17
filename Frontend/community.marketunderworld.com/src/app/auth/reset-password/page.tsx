@@ -48,7 +48,7 @@ function ResetPasswordForm() {
   return (
     <form onSubmit={handleSubmit} className="bg-[#111318] border border-[#252A33] rounded-3xl p-8 space-y-6">
       <div className="space-y-1.5">
-        <label htmlFor="password" className="text-[10px] font-bold text-gray-500 uppercase tracking-widest ml-1">New Password</label>
+        <label htmlFor="password" className="text-xs font-bold text-gray-500 uppercase tracking-widest ml-1">New Password</label>
         <div className="relative">
           <input
             id="password"
@@ -84,7 +84,7 @@ export default function ResetPassword() {
     <div className="min-h-screen bg-[#0A0A0F] flex flex-col items-center justify-center p-6 relative overflow-hidden">
       <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#39FF14 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
 
-      <Link href="/auth/signin" className="absolute top-8 left-8 flex items-center gap-2 text-gray-500 hover:text-white transition-colors text-xs font-bold uppercase tracking-widest z-10">
+      <Link href="/auth/signin" className="min-h-11 absolute top-8 left-8 flex items-center gap-2 text-gray-500 hover:text-white transition-colors text-xs font-bold uppercase tracking-widest z-10">
         <ChevronLeft className="w-4 h-4" /> Back to Sign In
       </Link>
 

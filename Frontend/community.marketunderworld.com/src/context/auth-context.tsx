@@ -1,14 +1,17 @@
 "use client"
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { gatewayAuth, GatewayIdentity } from '@/lib/auth/gateway-session';
+import { gatewayAuth, GatewayIdentity, LoginOutcome, MfaSetup } from '@/lib/auth/gateway-session';
 import { getMyMember } from '@/lib/api/members';
 
 interface AuthContextType {
   user: GatewayIdentity | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<GatewayIdentity | null>;
+  login: (email: string, password: string) => Promise<LoginOutcome>;
+  completeMfa: (challengeToken: string, code: string) => Promise<GatewayIdentity | null>;
+  mfaEnrollStart: (challengeToken: string) => Promise<MfaSetup>;
+  mfaEnroll: (challengeToken: string, code: string) => Promise<GatewayIdentity | null>;
   register: (email: string, password: string, fullName?: string) => Promise<GatewayIdentity | null>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -45,7 +48,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [user]);
 
   const login = useCallback(async (email: string, password: string) => {
-    const identity = await gatewayAuth.login(email, password);
+    const outcome = await gatewayAuth.login(email, password);
+    if (outcome.kind === 'signedIn') setUser(outcome.identity);
+    return outcome;
+  }, []);
+
+  const completeMfa = useCallback(async (challengeToken: string, code: string) => {
+    const identity = await gatewayAuth.completeMfa(challengeToken, code);
+    setUser(identity);
+    return identity;
+  }, []);
+
+  const mfaEnrollStart = useCallback((challengeToken: string) => gatewayAuth.mfaEnrollStart(challengeToken), []);
+
+  const mfaEnroll = useCallback(async (challengeToken: string, code: string) => {
+    const identity = await gatewayAuth.mfaEnroll(challengeToken, code);
     setUser(identity);
     return identity;
   }, []);
@@ -62,7 +79,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, isAuthenticated: !!user, login, register, logout, refresh }}>
+    <AuthContext.Provider value={{ user, isLoading, isAuthenticated: !!user, login, completeMfa, mfaEnrollStart, mfaEnroll, register, logout, refresh }}>
       {children}
     </AuthContext.Provider>
   );

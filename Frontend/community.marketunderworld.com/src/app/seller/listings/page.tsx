@@ -106,15 +106,18 @@ export default function SellerListingsPage() {
     <div className="p-4 sm:p-10 space-y-8 w-full max-w-[1000px] mx-auto">
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <p className="text-[11px] text-cyan-400 font-bold uppercase tracking-[0.2em] mb-2">My store</p>
+          <p className="text-xs text-cyan-400 font-bold uppercase tracking-[0.2em] mb-2">My store</p>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-2">{shopName ?? "Your listings"}</h1>
           <p className="text-gray-500 font-medium">
             {member ? <><span className="font-mono text-gray-400">{member.memberNumber}</span> · <Link href={member.profilePath} className="text-cyan-400 hover:text-cyan-300">View your public shop</Link></> : "Everything you sell, in one place."}
           </p>
         </div>
-        <NexusButton onClick={handleCreate} isLoading={creating} disabled={!storeId} className="gap-2">
-          <Plus className="w-4 h-4" /> Add product
-        </NexusButton>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/seller/listings/bulk"><NexusButton variant="outline" disabled={!storeId}>Add many</NexusButton></Link>
+          <NexusButton onClick={handleCreate} isLoading={creating} disabled={!storeId} className="gap-2">
+            <Plus className="w-4 h-4" /> Add product
+          </NexusButton>
+        </div>
       </header>
 
       {products.length > 0 && (
@@ -127,7 +130,7 @@ export default function SellerListingsPage() {
           ].map((c) => (
             <NexusCard key={c.label} className="p-4 border-white/5 bg-white/[0.02]">
               <div className={`text-2xl font-bold ${c.tone}`}>{c.n}</div>
-              <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">{c.label}</div>
+              <div className="text-xs font-bold text-gray-500 uppercase tracking-widest">{c.label}</div>
             </NexusCard>
           ))}
         </div>
@@ -190,22 +193,22 @@ export default function SellerListingsPage() {
                       <NexusBadge variant={STATUS_BADGE[p.status]}>{copy.label}</NexusBadge>
                     </div>
                     <p className="text-xs text-gray-400">{money(price, p.variants?.[0]?.currencyCode)} · {p.stockQuantity} in stock{typeof p.viewCount === "number" ? ` · ${p.viewCount} views` : ""}</p>
-                    <p className="text-[11px] text-gray-600">{copy.next}</p>
+                    <p className="text-xs text-gray-600">{copy.next}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
                     {slug && (
                       <button type="button" onClick={() => copyLink(p.id, `/shop/${slug}/${p.slug}`)} title={p.status === "published" ? "Copy the public link" : "Copy the link. It works once the product is live."}
-                        className="h-8 px-3 rounded-lg border border-white/10 text-[10px] font-bold uppercase tracking-wider text-gray-300 hover:text-white flex items-center gap-1.5">
+                        className="h-8 px-3 rounded-lg border border-white/10 text-xs font-bold uppercase tracking-wider text-gray-300 hover:text-white flex items-center gap-1.5">
                         {copiedId === p.id ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />} {copiedId === p.id ? "Copied" : "Copy link"}
                       </button>
                     )}
                     {p.status === "published" && slug && (
                       <Link href={`/shop/${slug}/${p.slug}`} target="_blank">
-                        <NexusButton size="sm" variant="ghost" className="gap-2 text-[10px] h-8"><ExternalLink className="w-3 h-3" /> View live</NexusButton>
+                        <NexusButton size="sm" variant="ghost" className="gap-2 text-xs h-8"><ExternalLink className="w-3 h-3" /> View live</NexusButton>
                       </Link>
                     )}
                     <Link href={`/seller/listings/${p.id}/edit?storeId=${storeId}`}>
-                      <NexusButton size="sm" variant="outline" className="gap-2 text-[10px] h-8"><Pencil className="w-3 h-3" /> Edit</NexusButton>
+                      <NexusButton size="sm" variant="outline" className="gap-2 text-xs h-8"><Pencil className="w-3 h-3" /> Edit</NexusButton>
                     </Link>
                   </div>
                 </div>

@@ -2,6 +2,8 @@
 const crypto = require('crypto');
 const { Op, QueryTypes } = require('sequelize');
 const { ensureBuyerCustomer } = require('./buyerCustomer');
+const { isUsdStore } = require('./usdStore');
+const listingStock = require('./listingStock');
 const buyerAccess = require('./buyerAccess');
 const { OrdersOrder, OrdersOrderItem, OrdersOrderPayment, OrdersInvoice, OrdersCustomer, OrdersShipment, sequelize } = require('../models');
 const { AppError } = require('../utils/errors');
@@ -336,12 +338,16 @@ async function resolveAuthoritativeItems(storeId, items, marketCode = null) {
 
         const variants = await sequelize.query(
             variantId
-                ? `SELECT id, sku, name, price, is_active FROM commerce.commerce_product_variants WHERE id = :variantId AND product_id = :productId LIMIT 1`
-                : `SELECT id, sku, name, price, is_active FROM commerce.commerce_product_variants WHERE product_id = :productId AND is_active = true ORDER BY is_default DESC, sort_order ASC LIMIT 1`,
+                ? `SELECT id, sku, name, price, is_active, is_default, attribute_values FROM commerce.commerce_product_variants WHERE id = :variantId AND product_id = :productId LIMIT 1`
+                : `SELECT id, sku, name, price, is_active, is_default, attribute_values FROM commerce.commerce_product_variants WHERE product_id = :productId AND is_active = true ORDER BY is_default DESC, sort_order ASC LIMIT 1`,
             { replacements: { productId, variantId }, type: QueryTypes.SELECT },
         );
         const variant = variants[0];
         if (!variant) throw new AppError('VALIDATION_ERROR', `No purchasable variant for product ${productId}`, 400);
+        // With sizes or colours the plain variant is switched off: never pick one for the buyer.
+        if (!variantId && variant.is_default === false && variant.attribute_values?.[0]?.stock !== undefined) {
+            throw new AppError('VALIDATION_ERROR', `Choose a size or colour for ${product.name}`, 400);
+        }
         if (variant.is_active === false) throw new AppError('VALIDATION_ERROR', `Variant ${variant.id} is inactive`, 400);
 
         const [priceRow] = await sequelize.query(
@@ -430,9 +436,11 @@ async function createOrder(storeId, body, actor) {
     // falls back to `country` (the storefront sends ?country=). For a known market the order is
     // priced in that market's currency (base USD × FX, matching the storefront); for an unknown/
     // absent market the legacy USD path applies (currencyCode from the request, default USD).
-    const resolvedMarket = markets.getMarket(body.market || body.country);
+    // The Hell Road marketplace is priced in dollars: its prices are never converted and the buyer cannot pick the currency.
+    const usdStore = isUsdStore(storeId);
+    const resolvedMarket = usdStore ? null : markets.getMarket(body.market || body.country);
     const market = resolvedMarket ? resolvedMarket.country : null;
-    const currencyCode = resolvedMarket ? resolvedMarket.currency : (body.currencyCode || 'USD');
+    const currencyCode = resolvedMarket ? resolvedMarket.currency : ((!usdStore && body.currencyCode) || 'USD');
     const taxType = resolvedMarket ? resolvedMarket.taxType : (body.taxType || null);
     const taxInclusive = resolvedMarket ? resolvedMarket.taxInclusive : (body.taxInclusive === true);
     const orderTaxRate = (body.taxRate != null && Number.isFinite(Number(body.taxRate))) ? Number(body.taxRate) : null;
@@ -540,7 +548,8 @@ async function createOrder(storeId, body, actor) {
             productId: i.productId,
             variantId: i.variantId,
             sku: i.sku,
-            name: i.name,
+            // The chosen size / colour is part of the name, so every receipt and order screen shows it.
+            name: i.variantName ? `${i.name} (${i.variantName})` : i.name,
             variantName: i.variantName,
             quantity: i.quantity,
             price: i.price,                 // per-unit price in the order (market) currency
@@ -556,6 +565,10 @@ async function createOrder(storeId, body, actor) {
 
         // Phase 1: reserve stock atomically (row-locked); throws OUT_OF_STOCK → rolls back the order.
         await reserveInventory(t, storeId, items);
+        if (isUsdStore(storeId)) {
+            await listingStock.take(t, storeId, items);
+            await o.update({ metadata: { ...(o.metadata || {}), listingStockTaken: true } }, { transaction: t });
+        }
 
         if (customerId) await OrdersCustomer.increment({ totalOrders: 1, totalSpent: totals.totalAmount }, { where: { id: customerId }, transaction: t });
         return o;
@@ -607,13 +620,19 @@ async function updateOrderStatus(storeId, orderId, status, userId) {
         processing: ['shipped', 'cancelled'],
         shipped: ['delivered'],
         delivered: ['refunded'],
+        cancelled: [],
+        refunded: [],
     };
     if (allowed[order.status] && !allowed[order.status].includes(status)) {
         throw new AppError('CONFLICT', `Cannot transition from ${order.status} to ${status}`, 409);
     }
-    const updates = { status };
-    if (status === 'cancelled') { updates.cancelledAt = new Date(); updates.cancelReason = 'Manual cancellation'; }
-    await order.update(updates);
+    // Setting a label by hand moves no money, so it must not stand in for a refund.
+    if (status === 'refunded' && ['paid', 'partially_paid'].includes(order.paymentStatus)) {
+        throw new AppError('CONFLICT', 'This order was paid. Use Refund, which returns the money and marks it refunded', 409);
+    }
+    // Cancelling also frees the reserved stock, so it goes through the one cancel path.
+    if (status === 'cancelled') return cancelOrder(storeId, orderId, 'Manual cancellation');
+    await order.update({ status });
     await cache.del(cache.keys.order(orderId));
     return order.toJSON();
 }
@@ -654,10 +673,15 @@ async function cancelOrder(storeId, orderId, reason) {
     const order = await OrdersOrder.findOne({ where: { id: orderId, storeId } });
     if (!order) throw new AppError('NOT_FOUND', 'Order not found', 404);
     if (['delivered', 'refunded', 'cancelled'].includes(order.status)) throw new AppError('CONFLICT', `Cannot cancel a ${order.status} order`, 409);
+    if (['paid', 'partially_paid'].includes(order.paymentStatus)) throw new AppError('CONFLICT', 'This order was paid. Refund it instead of cancelling', 409);
     const locks = locksFromOrder(order);
     await sequelize.transaction(async (t) => {
         await order.update({ status: 'cancelled', cancelledAt: new Date(), cancelReason: reason }, { transaction: t });
         await unwindReservation(t, storeId, orderId, 'release'); // Phase 3: free reserved stock
+        if (order.metadata && order.metadata.listingStockTaken) {
+            const lines = await OrdersOrderItem.findAll({ where: { orderId }, attributes: ['productId', 'variantId', 'quantity'], transaction: t });
+            await listingStock.giveBack(t, storeId, lines);
+        }
     });
     // Release the cross-service inventory holds (post-commit, idempotent, fail-open).
     await releaseLocks(storeId, locks, orderId);
@@ -747,7 +771,10 @@ async function refundPayment(storeId, orderId, body = {}) {
     if (refundMoney.greaterThan(captureMoney)) throw new AppError('VALIDATION_ERROR', `Refund amount exceeds captured amount (${captureMoney.toDecimalString()})`, 400);
     const amount = refundMoney.toDecimalString();
 
-    const provider = getProvider();
+    // Money taken outside the site (recorded by hand, bank or crypto transfer) is sent back by the
+    // admin; there is no gateway to call, so the refund is only recorded.
+    const offline = captured && ['manual', 'bank', 'bank_transfer', 'crypto'].includes(captured.provider);
+    const provider = offline ? { name: captured.provider, refundPayment: async () => ({ status: 'refunded' }) } : getProvider();
     if (typeof provider.refundPayment !== 'function') {
         throw new AppError('NOT_IMPLEMENTED', `Payment provider '${provider.name}' does not support refunds`, 501);
     }

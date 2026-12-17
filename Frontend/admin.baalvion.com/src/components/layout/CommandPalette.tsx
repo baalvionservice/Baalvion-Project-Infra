@@ -18,7 +18,6 @@ import { useRealtimeStore } from '@/lib/store/realtimeStore';
 import { useQuery } from '@tanstack/react-query';
 import { usersApi } from '@/lib/api/users';
 import { useAccess } from '@/lib/authz/useAccess';
-import { useResearchWaiting } from '@/lib/queries/research.queries';
 
 interface Cmd {
   id:       string;
@@ -38,7 +37,6 @@ const NAV_COMMANDS: Cmd[] = [
   { id: 'dashboard',    label: 'Command Center',         desc: 'Platform overview & live metrics',       href: '/dashboard',         icon: LayoutDashboard, group: 'Overview', keywords: ['home','kpi','metrics'] },
   { id: 'analytics',   label: 'Analytics Platform',      desc: 'Funnels, cohorts, BI dashboards',        href: '/analytics',         icon: BarChart3,       group: 'Overview' },
 
-  { id: 'research',    label: 'Baalvion Research',        desc: 'Applications waiting for approval',      href: '/research',          icon: UserCheck,       group: 'Overview', keywords: ['applications','waitlist','waiting list','creator','youtube','influencer','followers','approve'] },
 
   // Identity
   { id: 'identity',    label: 'Identity Center',          desc: 'Users, sessions, RBAC, OAuth',           href: '/identity',          icon: UserCheck,       group: 'Identity' },
@@ -97,7 +95,6 @@ export default function CommandPalette() {
   const services = useRealtimeStore((s) => s.services);
   const [search, setSearch] = useState('');
   const { checkRoute } = useAccess();
-  const waiting = useResearchWaiting();
 
   // People are looked up on the server, shortly after typing stops.
   const [term, setTerm] = useState('');
@@ -136,9 +133,7 @@ export default function CommandPalette() {
   };
 
   // Only what this person may open is offered.
-  const commands = ALL_COMMANDS.filter((c) => !c.href || checkRoute(c.href.split('?')[0]).allowed).map((c) =>
-    c.id === 'research' && waiting ? { ...c, badge: `${waiting} waiting` } : c,
-  );
+  const commands = ALL_COMMANDS.filter((c) => !c.href || checkRoute(c.href.split('?')[0]).allowed);
   const groups = [...new Set(commands.map((c) => c.group))];
 
   const downServices = services.filter((s) => s.status === 'down').length;

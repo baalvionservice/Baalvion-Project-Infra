@@ -29,7 +29,7 @@ const CHAPTERS: { id: string; numeral: string; name: string; line: string; doors
   {
     id: "work", numeral: "III", name: "The Work", line: "Earn, learn, and be found.",
     doors: [
-      { numeral: "i", title: "Local jobs and gigs", text: "Casting calls, dance shows and event work. Candidates and employers are reviewed before they can contact each other.", access: "Members, reviewed", href: "/locals", cta: "Find work" },
+      { numeral: "i", title: "Local jobs and gigs", text: "Casting calls, dance shows and event work. Candidates and employers are reviewed before they can contact each other.", access: "Free account", href: "/locals", cta: "Find work" },
       { numeral: "ii", title: "Hire people", text: "Register a business or venue and post local jobs. See who applies.", access: "Employers, reviewed", href: "/nightlife/employer", cta: "Post a job" },
       { numeral: "iii", title: "Education", text: "Live sessions with approved teachers. Browse by subject, request a place, and keep your classes in one classroom.", access: "Members", href: "/education", cta: "Start learning" },
       { numeral: "iv", title: "Bounty tasks", text: "Listed security tasks with their rewards. You are paid only for reports the team accepts, after review.", access: "Verified members", href: "/bounty", cta: "See the tasks" },
@@ -38,11 +38,11 @@ const CHAPTERS: { id: string; numeral: string; name: string; line: string; doors
   {
     id: "exchange", numeral: "IV", name: "The Exchange", line: "Value moves here, in the open.",
     doors: [
-      { numeral: "i", title: "The marketplace", text: "Buy from sellers the team has reviewed. A one-time buyer pass opens every category.", access: "Buyer pass", href: "/marketplace", cta: "Enter the market" },
+      { numeral: "i", title: "The marketplace", text: "Buy from sellers the team has reviewed. A paid membership opens every category.", access: "Membership", href: "/marketplace", cta: "Enter the market" },
       { numeral: "ii", title: "Sell here", text: "Apply once in a single page. Approved sellers unlock a category with a payment and list their products.", access: "By application", href: "/seller/onboarding", cta: "Apply to sell" },
       { numeral: "iii", title: "Wallet points", text: "Load your wallet with crypto and it becomes points (100 points = $1) that pay for draws, pledges and the marketplace.", access: "Members", href: "/wallet", cta: "Open your wallet" },
       { numeral: "iv", title: "Intermediaries", text: "Pick a listed intermediary to help with a crypto trade. Disputes are decided by the team.", access: "Members", href: "/escrow/intermediaries", cta: "Find an intermediary" },
-      { numeral: "v", title: "Gift cards", text: "Send a gift card to anyone by email.", access: "Open to all", href: "/gift-cards", cta: "Send a card" },
+      { numeral: "v", title: "Gift cards", text: "Store gift cards, with your codes kept under My cards.", access: "Open to all", href: "/gift-cards", cta: "See gift cards" },
     ],
   },
   {
@@ -88,7 +88,7 @@ export default async function ServicesPage() {
 
         <dl className="mt-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-[#ef4444]/25 border border-[#ef4444]/25">
           {stats.map(([n, l]) => (
-            <div key={l} className="bg-[#0a0a0f] py-5 text-center"><dt className="sr-only">{l}</dt><dd className="text-3xl text-[#ffffff]">{n}</dd><dd className="text-[10px] tracking-widest uppercase text-[#6b7280] mt-1">{l}</dd></div>
+            <div key={l} className="bg-[#0a0a0f] py-5 text-center"><dt className="sr-only">{l}</dt><dd className="text-3xl text-[#ffffff]">{n}</dd><dd className="text-xs tracking-widest uppercase text-[#6b7280] mt-1">{l}</dd></div>
           ))}
         </dl>
 
@@ -110,7 +110,7 @@ export default async function ServicesPage() {
                   <h3 className="text-xl tracking-wide text-[#ffffff]">{d.title}</h3>
                   <p className="mt-3 text-[15px] leading-relaxed text-[#9ca3af]">{d.text}</p>
                   <div className="mt-5 flex items-center justify-between gap-3">
-                    <span className="text-[10px] tracking-widest uppercase text-[#ef4444]">{d.access}</span>
+                    <span className="text-xs tracking-widest uppercase text-[#ef4444]">{d.access}</span>
                     <Link href={d.href} className="text-sm tracking-widest uppercase text-[#ffffff] border-b border-[#ef4444] hover:text-[#ef4444]">{d.cta} →</Link>
                   </div>
                 </li>

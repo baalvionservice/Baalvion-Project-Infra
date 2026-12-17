@@ -22,7 +22,6 @@ export const articles: Article[] = [
       { h: 'What we ask Google for' },
       { ul: [
         'Read-only access to your channel (youtube.readonly) and to YouTube Analytics (yt-analytics.readonly).',
-        'Read-only access to Analytics revenue (yt-analytics-monetary.readonly). Revenue appears only if YouTube returns it for your channel. If your channel is not monetised, there is none to show.',
         'We never post, edit, delete or change anything on your channel.',
       ] },
       { h: 'What happens next' },
@@ -156,7 +155,7 @@ export const articles: Article[] = [
       { ul: [
         'Search volume. YouTube does not publish how many times a term is searched.',
         'Another channel’s private analytics: their traffic sources, watch time, impressions or click-through rate. Only the owner can see those. We show public numbers for channels you track.',
-        'Other channels’ earnings. Revenue appears only for your own connected channel, and only when YouTube returns it.',
+        'Other channels’ earnings. Your own earnings stay private in YouTube Studio.',
         'Backlinks and website traffic. This product is about YouTube.',
         'A guaranteed ranking, or a promise that a high score means views.',
       ] },

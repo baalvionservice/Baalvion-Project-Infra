@@ -27,7 +27,7 @@ export function EliteHostClient() {
   const [guests, setGuests] = useState(5);
   const [perks, setPerks] = useState<string[]>(PERKS);
   const [ladiesFree, setLadiesFree] = useState(false);
-  const [budget, setBudget] = useState("500000");
+  const [budget, setBudget] = useState("5000");
   const [termsAgreed, setTermsAgreed] = useState(false);
   const [selectedState, setSelectedState] = useState("Maharashtra");
   const [selectedCity, setSelectedCity] = useState("Mumbai");
@@ -42,8 +42,8 @@ export function EliteHostClient() {
           hostAlias: i.hostAlias || "Anonymous host",
           clubName: i.clubName || "Venue shared on approval",
           city: i.city,
-          date: i.date ? new Date(i.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Date to be announced",
-          budget: `₹${Number(i.budget).toLocaleString("en-IN")}`,
+          date: i.date ? new Date(i.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "Date to be announced",
+          budget: `$${Number(i.budget).toLocaleString("en-US")}`,
           slots: i.guests || null,
           slotsLeft: i.slotsLeft ?? null,
           perks: i.perks || [],
@@ -167,8 +167,7 @@ export function EliteHostClient() {
         {/* Hero Header */}
         <div className="relative pt-20 pb-16 overflow-hidden">
           <div className="absolute inset-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="https://images.unsplash.com/photo-1574365561657-3f820253f545?q=80&w=2000" alt="VIP Night" className="w-full h-full object-cover opacity-20 grayscale" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(245,158,11,0.12),transparent_60%)]" />
             <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a] via-transparent to-[#0a0a0a]" />
           </div>
           
@@ -213,11 +212,11 @@ export function EliteHostClient() {
           {/* ── GUEST VIEW ── */}
           {activeTab === "guest" && (
             <div>
-              <div className="flex items-center justify-between mb-8">
+              <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
                 <h2 className="text-2xl font-bold">Upcoming Elite Parties</h2>
-                <div className="relative">
+                <div className="relative w-full sm:w-auto">
                   <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
-                  <input type="text" placeholder="Search by city..." className="bg-white/5 border border-white/10 rounded-full pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-amber-500 text-white w-64" />
+                  <input type="text" placeholder="Search by city..." className="bg-white/5 border border-white/10 rounded-full pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-amber-500 text-white w-full sm:w-64" />
                 </div>
               </div>
 
@@ -308,17 +307,17 @@ export function EliteHostClient() {
                   <div className="space-y-5">
                     {/* Budget */}
                     <div>
-                      <label className="block text-sm font-semibold text-gray-300 mb-2">Committed Budget (Minimum ₹5,00,000)</label>
+                      <label className="block text-sm font-semibold text-gray-300 mb-2">Committed Budget (Minimum $5,000)</label>
                       <select 
                         value={budget} 
                         onChange={(e) => setBudget(e.target.value)}
                         className="w-full bg-black border border-white/20 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-500"
                       >
-                        <option value="500000">₹5,00,000</option>
-                        <option value="750000">₹7,50,000</option>
-                        <option value="1000000">₹10,00,000 (1 Million)</option>
-                        <option value="2500000">₹25,00,000</option>
-                        <option value="5000000">₹50,00,000+</option>
+                        <option value="5000">$5,000</option>
+                        <option value="10000">$10,000</option>
+                        <option value="15000">$15,000</option>
+                        <option value="30000">$30,000</option>
+                        <option value="60000">$60,000+</option>
                       </select>
                     </div>
 

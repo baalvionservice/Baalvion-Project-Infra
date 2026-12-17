@@ -10,6 +10,7 @@ const { authMiddleware, decodeEmailFromRequest } = require('../middleware/authMi
 const { rememberContact } = require('../middleware/rememberContact');
 const { requirePerm, resolveTier, permissionsOf, can, PERMISSIONS } = require('../middleware/staffAccess');
 const userRateLimit = require('../middleware/userRateLimit');
+const rateLimit = require('express-rate-limit');
 const { notify } = require('../service/notify');
 const { sendSuccess } = require('../utils/response');
 const { AppError } = require('../utils/errors');
@@ -21,7 +22,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const h = (fn) => async (req, res, next) => { try { return await fn(req, res); } catch (e) { return next(e); } };
 const parse = (schema, body) => {
     const r = schema.safeParse(body || {});
-    if (!r.success) { const i = r.error.issues[0]; throw new AppError('VALIDATION_ERROR', `${i.path.join('.') || 'body'}: ${i.message}`, 422); }
+    if (!r.success) { const i = r.error.issues[0]; throw new AppError('VALIDATION_ERROR', `${i.path.length ? `${i.path.join('.')}: ` : ''}${i.message}`, 422); }
     return r.data;
 };
 const label = (req) => { const e = decodeEmailFromRequest(req); return e ? e.slice(0, 160) : null; };
@@ -58,6 +59,17 @@ router.post('/admin/notify', ...authed, requirePerm('notify.send'), notifyLimit,
 // ── Support: members ──────────────────────────────────────────────────────────
 const createLimit = userRateLimit({ windowMs: 60 * 60 * 1000, max: 5, message: 'Too many tickets, try again later' });
 const msgLimit = userRateLimit({ windowMs: 60 * 1000, max: 20 });
+
+// Public contact form. The web app's proxy hides visitor addresses, so the limits are per email
+// address and for the form as a whole.
+const tooMany = { success: false, error: { code: 'RATE_LIMITED', message: 'Too many messages just now. Please try again later or email support@baalvion.com.' } };
+const contactLimit = (max, keyGenerator) => rateLimit({ windowMs: 60 * 60 * 1000, max, keyGenerator, standardHeaders: true, legacyHeaders: false, message: tooMany });
+router.post('/support/contact', contactLimit(60, () => 'all'), contactLimit(3, (req) => `e:${String((req.body && req.body.email) || '').trim().toLowerCase().slice(0, 160)}`), h(async (req, res) => {
+    const d = parse(v.contactSchema, req.body);
+    // A filled trap field means a bot: answer as usual and keep nothing.
+    if (!d.website) await support.createFromContact(d);
+    return sendSuccess(req, res, { received: true }, 201);
+}));
 
 router.post('/support/tickets', ...authed, createLimit, h(async (req, res) =>
     sendSuccess(req, res, await support.create(req.auth.userId, label(req), parse(v.ticketCreateSchema, req.body)), 201)));

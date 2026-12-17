@@ -17,7 +17,7 @@ router.get('/pages', h((req) => (req.query.slug ? svc.get(req.query.slug) : svc.
 router.get('/admin/pages', ...authMw, requirePerm('content.manage'), h((req) => (req.query.slug ? svc.get(req.query.slug) : svc.list())));
 router.put('/admin/pages', ...authMw, requirePerm('content.manage'), h((req) => {
     const r = v.pageSchema.safeParse(req.body || {});
-    if (!r.success) throw new AppError('VALIDATION_ERROR', `${r.error.issues[0].path.join('.') || 'body'}: ${r.error.issues[0].message}`, 422);
+    if (!r.success) throw new AppError('VALIDATION_ERROR', `${r.error.issues[0].path.length ? `${r.error.issues[0].path.join('.')}: ` : ''}${r.error.issues[0].message}`, 422);
     return svc.save(req.auth.userId, r.data);
 }));
 

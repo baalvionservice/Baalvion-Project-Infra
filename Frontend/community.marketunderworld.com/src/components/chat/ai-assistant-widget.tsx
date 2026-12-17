@@ -144,7 +144,7 @@ export function AiAssistantWidget() {
                 <Bot className="w-6 h-6 text-blue-500" />
                 <div>
                   <h3 className="font-bold text-white text-sm">AI Assistant</h3>
-                  <p className="text-[10px] text-blue-400 font-mono">Powered by OpenAI</p>
+                  <p className="text-xs text-blue-400 font-mono">Powered by OpenAI</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">

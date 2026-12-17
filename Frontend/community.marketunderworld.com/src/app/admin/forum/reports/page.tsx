@@ -59,7 +59,7 @@ export default function ReportsQueuePage() {
                       <Flag className="w-3 h-3" /> {flag.type}
                     </NexusBadge>
                     {flag.createdAt && (
-                      <div className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">
+                      <div className="text-xs text-gray-500 font-bold uppercase tracking-widest">
                         {new Date(flag.createdAt).toLocaleDateString()}
                       </div>
                     )}
@@ -71,11 +71,11 @@ export default function ReportsQueuePage() {
                     <p className="text-gray-300 text-sm leading-relaxed line-clamp-3">{flag.target.content}</p>
                   )}
                   {flag.reasons.length > 0 && (
-                    <div className="flex items-center gap-2 text-[10px] font-bold text-amber-400 uppercase tracking-widest">
+                    <div className="flex items-center gap-2 text-xs font-bold text-amber-400 uppercase tracking-widest">
                       <ShieldAlert className="w-3.5 h-3.5" /> {flag.reasons.join(", ")}
                     </div>
                   )}
-                  <div className="text-[10px] font-bold text-gray-600 uppercase tracking-widest">
+                  <div className="text-xs font-bold text-gray-600 uppercase tracking-widest">
                     {flag.target.author && <>Author: {flag.target.author} · </>}
                     {flag.reporter?.username && <>Reported by: {flag.reporter.username}</>}
                   </div>
@@ -86,7 +86,7 @@ export default function ReportsQueuePage() {
                     variant="outline"
                     isLoading={busyId === flag.flagId}
                     onClick={() => handleResolve(flag, "dismiss")}
-                    className="border-white/10 text-gray-500 font-bold text-[10px] h-9 gap-2"
+                    className="border-white/10 text-gray-500 font-bold text-xs h-9 gap-2"
                   >
                     <ShieldCheck className="w-3.5 h-3.5" /> Dismiss
                   </NexusButton>
@@ -94,7 +94,7 @@ export default function ReportsQueuePage() {
                     size="sm"
                     isLoading={busyId === flag.flagId}
                     onClick={() => handleResolve(flag, "remove")}
-                    className="bg-red-600 hover:bg-red-500 text-white font-bold text-[10px] h-9 gap-2"
+                    className="bg-red-600 hover:bg-red-500 text-white font-bold text-xs h-9 gap-2"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Remove Content
                   </NexusButton>

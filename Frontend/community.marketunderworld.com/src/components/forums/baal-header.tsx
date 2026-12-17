@@ -6,11 +6,16 @@ import { usePathname } from "next/navigation";
 import { Home, LogIn, UserPlus, KeyRound, Compass } from "lucide-react";
 import { getCommunities, type Community } from "@/lib/api/community";
 import { groupBoards } from "@/lib/forum-groups";
+import { useAuth } from "@/context/auth-context";
 
 // The forum's own navigation, shown under the site menu: the real communities, getting started, and access.
 export function BaalHeader() {
   const pathname = usePathname();
+  const { isAuthenticated, isLoading } = useAuth();
   const [communities, setCommunities] = useState<Community[]>([]);
+  // The server cannot know who is signed in, so decide only after the page is in the browser.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     getCommunities().then((all) => setCommunities(all.filter((c) => c.isForum)));
@@ -33,14 +38,14 @@ export function BaalHeader() {
           <Link href="/access" className={tab(pathname === "/access")}><KeyRound className="w-3.5 h-3.5 text-amber-500" /> Access</Link>
         </nav>
 
-        <div className="hidden sm:flex items-center gap-2 shrink-0">
+        {mounted && !isLoading && !isAuthenticated && <div className="hidden sm:flex items-center gap-2 shrink-0">
           <Link href="/auth/signin" className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-bold text-gray-300 hover:text-white hover:bg-white/10">
             <LogIn className="w-3.5 h-3.5 text-red-400" /> Log in
           </Link>
           <Link href="/auth/registration" className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-bold bg-[#c0392b] hover:bg-[#d63031] text-white">
             <UserPlus className="w-3.5 h-3.5" /> Register
           </Link>
-        </div>
+        </div>}
       </div>
     </header>
   );

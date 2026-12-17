@@ -10,6 +10,16 @@ import { MARKET_UNDERWORLD_STORE_ID } from "@/lib/api/commerce"
 
 const STATUS_OPTIONS: Order["status"][] = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled", "refunded"];
 
+// Mirrors the server: orders only move forward, and money moves only through Mark Paid and Refund.
+const NEXT: Record<Order["status"], Order["status"][]> = {
+  pending: ["confirmed", "cancelled"], confirmed: ["processing", "cancelled"], processing: ["shipped", "cancelled"],
+  shipped: ["delivered"], delivered: ["refunded"], cancelled: [], refunded: [],
+};
+const allowedStatuses = (order: Order) => {
+  const paid = order.paymentStatus === "paid" || order.paymentStatus === "partially_paid";
+  return NEXT[order.status].filter((s) => !(paid && (s === "cancelled" || s === "refunded")));
+};
+
 const STATUS_BADGE: Record<Order["status"], "default" | "success" | "warning" | "info"> = {
   pending: "warning",
   confirmed: "info",
@@ -77,14 +87,14 @@ export default function AdminOrdersPage() {
   const handleMarkPaid = async (order: Order) => {
     setBusyId(order.id);
     try {
-      const updated = await recordPayment(MARKET_UNDERWORLD_STORE_ID, order.id, {
-        provider: order.payments[0]?.provider || "manual",
+      await recordPayment(MARKET_UNDERWORLD_STORE_ID, order.id, {
+        provider: order.payments?.[0]?.provider || "manual",
         amount: Number(order.totalAmount),
         currencyCode: order.currencyCode,
         status: "captured",
         paidAt: new Date().toISOString(),
       });
-      setOrders((prev) => prev.map((o) => (o.id === order.id ? updated : o)));
+      load({ page, search, status: statusFilter }); // the server answers with the payment, not the order
       toast({ title: "Payment recorded" });
     } catch (err) {
       toast({ variant: "destructive", title: "Couldn't record payment", description: err instanceof Error ? err.message : "Please try again." });
@@ -94,11 +104,11 @@ export default function AdminOrdersPage() {
   };
 
   const handleRefund = async (order: Order) => {
-    if (!window.confirm(`Refund order ${order.orderNumber} for ${order.totalAmount} ${order.currencyCode}?`)) return;
+    if (!window.confirm(`Refund order ${order.orderNumber} for ${order.totalAmount} ${order.currencyCode}? Wallet points go back automatically. If it was paid outside the site, send the money back yourself.`)) return;
     setBusyId(order.id);
     try {
-      const updated = await refundOrder(MARKET_UNDERWORLD_STORE_ID, order.id);
-      setOrders((prev) => prev.map((o) => (o.id === order.id ? updated : o)));
+      await refundOrder(MARKET_UNDERWORLD_STORE_ID, order.id);
+      load({ page, search, status: statusFilter });
       toast({ title: "Order refunded" });
     } catch (err) {
       toast({ variant: "destructive", title: "Couldn't refund", description: err instanceof Error ? err.message : "Please try again." });
@@ -132,7 +142,7 @@ export default function AdminOrdersPage() {
               <button
                 key={s || "all"}
                 onClick={() => handleStatusFilter(s)}
-                className={`px-3 h-9 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-colors ${statusFilter === s ? "bg-brand-green text-black" : "bg-brand-void border border-brand-border text-text-muted hover:text-white"}`}
+                className={`px-3 h-9 rounded-lg text-xs font-bold uppercase tracking-widest transition-colors ${statusFilter === s ? "bg-brand-green text-black" : "bg-brand-void border border-brand-border text-text-muted hover:text-white"}`}
               >
                 {s || "All"}
               </button>
@@ -163,11 +173,11 @@ export default function AdminOrdersPage() {
                   <button onClick={() => setExpandedId(expanded ? null : order.id)} className="w-full p-6 flex items-center justify-between gap-4 text-left hover:bg-brand-void/30 transition-colors">
                     <div className="min-w-0">
                       <div className="font-bold text-white font-mono text-sm">{order.orderNumber}</div>
-                      <div className="text-[10px] text-text-muted">{new Date(order.createdAt).toLocaleString()} · {order.items.length} items</div>
+                      <div className="text-xs text-text-muted">{new Date(order.createdAt).toLocaleString()} · {order.items.length} items</div>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
-                      <Badge variant={STATUS_BADGE[order.status]} className="text-[8px]">{order.status}</Badge>
-                      <Badge variant={order.paymentStatus === "paid" ? "success" : "warning"} className="text-[8px]">{order.paymentStatus}</Badge>
+                      <Badge variant={STATUS_BADGE[order.status]} className="text-xs">{order.status}</Badge>
+                      <Badge variant={order.paymentStatus === "paid" ? "success" : "warning"} className="text-xs">{order.paymentStatus}</Badge>
                       <span className="text-sm font-bold text-white font-mono">{order.totalAmount} {order.currencyCode}</span>
                     </div>
                   </button>
@@ -189,9 +199,9 @@ export default function AdminOrdersPage() {
                           disabled={busyId === order.id}
                           className="bg-brand-void border border-brand-border rounded-lg h-9 px-3 text-xs text-white outline-none"
                         >
-                          {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+                          {STATUS_OPTIONS.filter((s) => s === order.status || allowedStatuses(order).includes(s)).map((s) => <option key={s} value={s}>{s}</option>)}
                         </select>
-                        {order.paymentStatus !== "paid" && (
+                        {order.paymentStatus === "pending" && order.status !== "cancelled" && (
                           <AppButton size="sm" onClick={() => handleMarkPaid(order)} isLoading={busyId === order.id} className="bg-brand-green text-black text-xs">
                             Mark Paid
                           </AppButton>
@@ -214,8 +224,8 @@ export default function AdminOrdersPage() {
           <div className="p-6 border-t border-brand-border flex items-center justify-between text-xs text-text-muted font-mono">
             <span>Page {page} of {Math.ceil(total / PAGE_SIZE)}</span>
             <div className="flex gap-2">
-              <AppButton disabled={page <= 1} onClick={() => load({ page: page - 1, search, status: statusFilter })} className="bg-brand-void border border-brand-border text-white px-4 h-9 text-[10px] font-bold uppercase disabled:opacity-40">Prev</AppButton>
-              <AppButton disabled={!hasMore} onClick={() => load({ page: page + 1, search, status: statusFilter })} className="bg-brand-void border border-brand-border text-white px-4 h-9 text-[10px] font-bold uppercase disabled:opacity-40">Next</AppButton>
+              <AppButton disabled={page <= 1} onClick={() => load({ page: page - 1, search, status: statusFilter })} className="bg-brand-void border border-brand-border text-white px-4 h-9 text-xs font-bold uppercase disabled:opacity-40">Prev</AppButton>
+              <AppButton disabled={!hasMore} onClick={() => load({ page: page + 1, search, status: statusFilter })} className="bg-brand-void border border-brand-border text-white px-4 h-9 text-xs font-bold uppercase disabled:opacity-40">Next</AppButton>
             </div>
           </div>
         )}

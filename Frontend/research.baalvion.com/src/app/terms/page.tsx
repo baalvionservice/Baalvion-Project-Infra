@@ -30,7 +30,7 @@ export default function Terms() {
       <p>We may limit or block use that breaks these rules or puts the Service at risk. The Service has daily capacity limits, so at busy times a new search may ask you to try again later.</p>
 
       <h2>5. Plans, payments and waiting lists</h2>
-      <p>Some features are free. Paid plans can be bought only when a price is shown to you before you pay, and access to some features may first require an approved application from the waiting list. Joining a list creates no obligation for you or for us.</p>
+      <p>Some features are free. Paid plans can be bought only when a price is shown to you before you pay. Joining a list creates no obligation for you or for us.</p>
       <ul>
         <li>A paid plan is a subscription that renews every month or year, as you chose, until you cancel it. The price and currency are shown before you pay; taxes may be added.</li>
         <li>Some currencies are offered only to customers in their own country; Indian rupee prices are for customers in India. We may refuse or cancel, with a refund, a subscription bought at a price not offered in your country.</li>

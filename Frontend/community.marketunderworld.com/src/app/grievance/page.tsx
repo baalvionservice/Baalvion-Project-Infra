@@ -12,10 +12,10 @@ export default function GrievancePage() {
     <>
     <main className="min-h-screen bg-[#0B0C0F] text-white">
       <div className="mx-auto max-w-3xl px-6 py-24">
-        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#39FF14]">Legal</p>
+        <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#39FF14]">Legal</p>
         <h1 className="mt-3 text-4xl font-bold uppercase tracking-tight font-display">Grievance Redressal</h1>
         <p className="mt-3 text-sm text-[#9CA3AF]">How to raise a complaint about the Market Underworld Community marketplace (community.marketunderworld.com), who receives it, and how quickly it is answered.</p>
-        <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.3em] text-[#6B7280]">Last updated: October 4, 2026</p>
+        <p className="mt-1 text-xs font-bold uppercase tracking-[0.3em] text-[#6B7280]">Last updated: October 4, 2026</p>
         <div className="mt-12 space-y-10">
           <section className="space-y-3">
             <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-white border-b border-[#1F232B] pb-2">1. Who we are</h2>

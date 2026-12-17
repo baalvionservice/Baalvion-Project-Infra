@@ -9,13 +9,17 @@ const bankpayouts = require('../services/bankpayouts');
 const ai = require('../services/ai');
 const cleanup = require('../services/cleanup');
 const { peopleOf } = require('../lib/brands');
+const affiliates = require('../services/affiliates');
+const referrals = require('../services/referrals');
 
 const r = router();
 r.use(signedIn, staff());
 
 const paise = z.number().int().min(0).max(100_000_000_000);
 
-r.get('/me', (req, res) => res.json({ role: req.staffRole }));
+r.get('/me', (req, res) => res.json({ role: req.staffRole, user_id: req.auth.userId }));
+r.use(require('./people'));
+r.use('/offers', require('./offers').admin);
 
 r.get('/overview', async (req, res) => {
   const money = await one(`
@@ -46,8 +50,13 @@ r.get('/overview', async (req, res) => {
            (SELECT count(*)::int FROM ctmarket.enquiries WHERE status='new') AS new_enquiries,
            (SELECT count(*)::int FROM ctmarket.campaigns WHERE status='active') AS active_campaigns,
            (SELECT count(*)::int FROM ctmarket.creators WHERE status='active') AS creators,
-           (SELECT count(*)::int FROM ctmarket.brands WHERE status='verified') AS brands`);
-  res.json({ money: { ...money, contribution_paise: money.earned_fees_paise - money.recorded_costs_paise }, work });
+           (SELECT count(*)::int FROM ctmarket.brands WHERE status='verified') AS brands,
+           (SELECT count(*)::int FROM ctmarket.offers WHERE status='accepted') AS offers_to_pay,
+           (SELECT count(*)::int FROM ctmarket.offers o WHERE status='approved' AND NOT EXISTS (SELECT 1 FROM ctmarket.payouts y WHERE y.offer_id=o.id AND y.status<>'failed')) AS offers_to_payout,
+           (SELECT count(*)::int FROM ctmarket.affiliates WHERE status='pending') AS affiliates_to_decide,
+           (SELECT count(DISTINCT c.affiliate_id)::int FROM ctmarket.affiliate_commissions c WHERE ${affiliates.PAYABLE}) AS affiliates_to_pay`);
+  const seesMoney = ['admin', 'finance'].includes(req.staffRole);
+  res.json({ money: seesMoney ? { ...money, contribution_paise: money.earned_fees_paise - money.recorded_costs_paise } : null, work });
 });
 
 const LISTS = {
@@ -67,8 +76,10 @@ const LISTS = {
           JOIN ctmarket.creators k ON k.user_id=p.creator_id ORDER BY s.status='pending' DESC, s.id DESC LIMIT 500`,
   funding: `SELECT f.*, c.title AS campaign FROM ctmarket.funding_entries f JOIN ctmarket.campaigns c ON c.id=f.campaign_id ORDER BY f.id DESC LIMIT 500`,
   payouts: `SELECT y.*, k.handle, k.payout_hint FROM ctmarket.payouts y JOIN ctmarket.creators k ON k.user_id=y.creator_id ORDER BY y.id DESC LIMIT 500`,
-  balances: `SELECT k.user_id, k.handle, k.kyc_status, sum(e.amount_paise)::bigint AS unpaid_paise FROM ctmarket.reward_entries e
-             JOIN ctmarket.creators k ON k.user_id=e.creator_id WHERE e.payout_id IS NULL GROUP BY k.user_id HAVING sum(e.amount_paise) <> 0 ORDER BY 4 DESC`,
+  balances: `SELECT k.user_id, k.handle, k.kyc_status, (coalesce(e.t,0) + coalesce(b.t,0))::bigint AS unpaid_paise FROM ctmarket.creators k
+             LEFT JOIN (SELECT creator_id, sum(amount_paise) AS t FROM ctmarket.reward_entries WHERE payout_id IS NULL GROUP BY 1) e ON e.creator_id=k.user_id
+             LEFT JOIN (SELECT referrer_id, sum(amount_paise) AS t FROM ctmarket.creator_referral_bonuses WHERE status='held' AND payout_id IS NULL GROUP BY 1) b ON b.referrer_id=k.user_id
+             WHERE coalesce(e.t,0) + coalesce(b.t,0) <> 0 ORDER BY 4 DESC`,
   disputes: `SELECT d.*, k.handle, p.url FROM ctmarket.disputes d JOIN ctmarket.creators k ON k.user_id=d.creator_id
              JOIN ctmarket.posts p ON p.id=d.post_id ORDER BY d.status='open' DESC, d.id DESC LIMIT 500`,
   enquiries: 'SELECT * FROM ctmarket.enquiries ORDER BY id DESC LIMIT 500',
@@ -78,8 +89,26 @@ const LISTS = {
           JOIN ctmarket.campaigns c ON c.id=p.campaign_id JOIN ctmarket.creators k ON k.user_id=p.creator_id
           ORDER BY f.status='open' DESC, f.id DESC LIMIT 500`,
   invoices: 'SELECT * FROM ctmarket.invoices ORDER BY id DESC LIMIT 500',
+  affiliates: `SELECT a.id, a.name, a.email, a.channel, a.website, a.code, a.status, a.status_note, a.visits, a.payout_hint, a.created_at,
+                (SELECT count(*)::int FROM ctmarket.brands WHERE referred_by=a.id) AS signups,
+                (SELECT count(*)::int FROM ctmarket.affiliate_commissions WHERE affiliate_id=a.id AND status='held') AS paying
+                FROM ctmarket.affiliates a ORDER BY a.status='pending' DESC, a.id DESC LIMIT 500`,
+  affiliate_commissions: `SELECT c.id, c.amount_paise, c.base_paise, c.status, c.releases_at, c.payout_id, c.void_reason, c.created_at, a.name AS affiliate, b.name AS company
+                FROM ctmarket.affiliate_commissions c JOIN ctmarket.affiliates a ON a.id=c.affiliate_id JOIN ctmarket.brands b ON b.id=c.brand_id ORDER BY c.id DESC LIMIT 500`,
+  affiliate_balances: `SELECT a.id, a.name, a.payout_hint, sum(c.amount_paise)::bigint AS payable_paise FROM ctmarket.affiliate_commissions c
+                JOIN ctmarket.affiliates a ON a.id=c.affiliate_id WHERE ${affiliates.PAYABLE} GROUP BY a.id ORDER BY 4 DESC`,
+  creator_referrals: `SELECT k.user_id AS id, k.handle AS friend, i.handle AS inviter, k.referred_at AS joined_at, k.referral_bps,
+                coalesce(sum(b.amount_paise) FILTER (WHERE b.status='held'),0)::bigint AS earned_paise
+                FROM ctmarket.creators k JOIN ctmarket.creators i ON i.user_id=k.referred_by LEFT JOIN ctmarket.creator_referral_bonuses b ON b.referred_id=k.user_id
+                GROUP BY k.user_id, i.user_id ORDER BY k.referred_at DESC LIMIT 500`,
+  creator_referral_bonuses: `SELECT b.id, i.handle AS inviter, k.handle AS friend, b.base_paise, b.percent_bps, b.amount_paise, b.status, b.releases_at, b.payout_id, b.void_reason, b.created_at
+                FROM ctmarket.creator_referral_bonuses b JOIN ctmarket.creators i ON i.user_id=b.referrer_id JOIN ctmarket.creators k ON k.user_id=b.referred_id ORDER BY b.id DESC LIMIT 500`,
+  affiliate_payouts: `SELECT y.*, a.name, a.payout_hint FROM ctmarket.affiliate_payouts y JOIN ctmarket.affiliates a ON a.id=y.affiliate_id ORDER BY y.id DESC LIMIT 500`,
 };
-const LIST_ROLES = { funding: ['finance'], payouts: ['finance'], balances: ['finance'], invoices: ['finance'], staff: [], audit: [] };
+const LIST_ROLES = {
+  funding: ['finance'], payouts: ['finance'], balances: ['finance'], invoices: ['finance'], staff: [], audit: [],
+  affiliates: ['campaign_manager', 'finance'], affiliate_commissions: ['finance'], affiliate_balances: ['finance'], affiliate_payouts: ['finance'], creator_referrals: ['finance'], creator_referral_bonuses: ['finance'],
+};
 
 r.get('/list/:name', async (req, res) => {
   const { name } = req.params;
@@ -91,11 +120,30 @@ r.get('/list/:name', async (req, res) => {
 
 const act = async (req, action, subject, detail) => audit(db, req.auth.userId, action, subject, detail);
 
+const accountNews = (platform, status) => [`${platform} account ${status}`, status === 'verified' ? 'You can now apply to campaigns on it.' : 'We could not confirm you own it.'];
+
+// Deciding several at once changes only what is still waiting, so an earlier decision is never overwritten.
+const picked = (req, decisions) => body({ ids: z.array(z.number().int().positive()).min(1).max(500), status: z.enum(decisions) }, req);
+const tally = (ids, done) => ({ done, skipped: new Set(ids).size - done });
+
+r.post('/accounts/bulk', staff('moderator', 'campaign_manager'), async (req, res) => {
+  const { ids, status } = picked(req, ['verified', 'rejected']);
+  const done = await tx(async (t) => {
+    const rows = await t.q("UPDATE ctmarket.social_accounts SET status=$2 WHERE id = ANY($1) AND status='pending' RETURNING id, creator_id, platform", [ids, status]);
+    for (const row of rows) {
+      await audit(t, req.auth.userId, `account.${status}`, `account:${row.id}`);
+      await notify(t, row.creator_id, ...accountNews(row.platform, status));
+    }
+    return rows.length;
+  });
+  res.json(tally(ids, done));
+});
+
 r.post('/accounts/:id', staff('moderator', 'campaign_manager'), async (req, res) => {
   const { status } = body({ status: z.enum(['verified', 'rejected']) }, req);
   const row = found(await one('UPDATE ctmarket.social_accounts SET status=$2 WHERE id=$1 RETURNING creator_id, platform', [id(req.params.id), status]), 'Account');
   await act(req, `account.${status}`, `account:${req.params.id}`);
-  await notify(db, row.creator_id, `${row.platform} account ${status}`, status === 'verified' ? 'You can now apply to campaigns on it.' : 'We could not confirm you own it.');
+  await notify(db, row.creator_id, ...accountNews(row.platform, status));
   res.json({ status });
 });
 
@@ -192,6 +240,7 @@ r.post('/campaigns/:id/funds', staff('finance'), async (req, res) => {
   await tx(async (t) => {
     const c = await lockCampaign(t, req);
     if (input.kind === 'receipt') {
+      if (['rejected', 'cancelled'].includes(c.status)) fail(409, 'STATE', `Money cannot be received for a ${c.status} campaign`);
       if (!c.brand_approved_at) fail(409, 'NOT_APPROVED', 'The brand has not approved the price yet');
       if (c.funded_paise + input.amount_paise > c.creator_pool_paise + c.service_fee_paise + c.operations_paise) fail(409, 'OVERPAID', 'That is more than the agreed budget');
     }
@@ -243,6 +292,20 @@ r.post('/campaigns/:id/costs', staff('finance'), async (req, res) => {
   res.status(201).json({ recorded: true });
 });
 
+r.post('/applications/bulk', staff('campaign_manager'), async (req, res) => {
+  const { ids, status } = picked(req, ['accepted', 'rejected']);
+  const done = await tx(async (t) => {
+    const rows = await t.q(`UPDATE ctmarket.participations p SET status=$2 FROM ctmarket.campaigns c
+      WHERE c.id=p.campaign_id AND p.id = ANY($1) AND p.status='applied' RETURNING p.id, p.creator_id, c.title`, [ids, status]);
+    for (const row of rows) {
+      await audit(t, req.auth.userId, `application.${status}`, `participation:${row.id}`);
+      await notify(t, row.creator_id, `Application ${status}`, row.title);
+    }
+    return rows.length;
+  });
+  res.json(tally(ids, done));
+});
+
 r.post('/applications/:id', staff('campaign_manager'), async (req, res) => {
   const { status } = body({ status: z.enum(['accepted', 'rejected']) }, req);
   const row = found(await one('UPDATE ctmarket.participations SET status=$2 WHERE id=$1 RETURNING creator_id, campaign_id', [id(req.params.id), status]), 'Application');
@@ -261,6 +324,10 @@ r.post('/posts/:id', staff('moderator', 'campaign_manager'), async (req, res) =>
     }
     if (post.status === 'rejected') fail(409, 'STATE', 'This post was already rejected');
     await t.q('UPDATE ctmarket.posts SET status=$2, review_note=$3 WHERE id=$1', [post.id, status, note || null]);
+    if (status === 'rejected') {
+      await t.q("UPDATE ctmarket.snapshots SET status='rejected', reviewed_by=$2, reviewed_at=now(), review_note='the post was not accepted' WHERE post_id=$1 AND status='pending'",
+        [post.id, req.auth.userId]);
+    }
     await audit(t, req.auth.userId, `post.${status}`, `post:${post.id}`, { note });
     return post;
   });
@@ -280,6 +347,34 @@ r.post('/payouts', staff('finance'), async (req, res) => {
 r.post('/payouts/:id', staff('finance'), async (req, res) => {
   const input = body({ action: z.enum(['approve', 'paid', 'fail']), reference: text(100, 4).optional(), note: text(1000, 0).optional() }, req);
   res.json(await rewards.movePayout(req.auth.userId, id(req.params.id), input));
+});
+
+r.post('/affiliates/:id', staff('campaign_manager'), async (req, res) => {
+  const input = body({ status: z.enum(['approved', 'rejected', 'suspended']), note: text(1000, 0).optional() }, req);
+  const a = await affiliates.decide(req.auth.userId, id(req.params.id), input);
+  res.json({ status: a.status, code: a.code });
+});
+r.get('/affiliates/:id/payout-details', staff('finance'), async (req, res) => {
+  const a = found(await one('SELECT payout_encrypted FROM ctmarket.affiliates WHERE id=$1', [id(req.params.id)]), 'Affiliate');
+  if (!a.payout_encrypted) fail(404, 'NOT_FOUND', 'No payout details saved');
+  await act(req, 'affiliate_payout_details.viewed', `affiliate:${req.params.id}`);
+  res.set('Cache-Control', 'no-store').json(decrypt(a.payout_encrypted));
+});
+r.post('/creator-referrals/:id/void', staff('finance'), async (req, res) => {
+  const { reason } = body({ reason: text(300, 3) }, req);
+  res.json(await referrals.voidBonus(req.auth.userId, id(req.params.id), reason));
+});
+r.post('/affiliate-commissions/:id/void', staff('finance'), async (req, res) => {
+  const { reason } = body({ reason: text(500, 5) }, req);
+  res.json(await affiliates.voidCommission(req.auth.userId, id(req.params.id), reason));
+});
+r.post('/affiliate-payouts', staff('finance'), async (req, res) => {
+  const { affiliate_id: affiliateId } = body({ affiliate_id: z.number().int().positive() }, req);
+  res.status(201).json(await affiliates.preparePayout(req.auth.userId, affiliateId));
+});
+r.post('/affiliate-payouts/:id', staff('finance'), async (req, res) => {
+  const input = body({ action: z.enum(['approve', 'paid', 'fail']), reference: text(100, 4).optional(), note: text(1000, 0).optional() }, req);
+  res.json(await affiliates.movePayout(req.auth.userId, id(req.params.id), input));
 });
 
 // Dismiss: the numbers are fine. Confirm: they are not, and the post's money stays held.

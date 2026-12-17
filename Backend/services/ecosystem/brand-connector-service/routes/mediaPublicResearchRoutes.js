@@ -18,10 +18,13 @@ const limited = (max, message) => rateLimit({
 // Searches are cheap when saved, so they get a generous limit; joining a list is tight.
 router.get('/explore', limited(30, 'Too many searches, try again in a minute'), ctrl.explore);
 router.get('/shorts', limited(30, 'Too many searches, try again in a minute'), ctrl.shorts);
-router.get('/trending', limited(30, 'Too many requests, try again in a minute'), ctrl.trending);
+router.get('/trending', limited(120, 'Too many requests, try again in a minute'), ctrl.trending);
+router.get('/trending-weekly', limited(120, 'Too many requests, try again in a minute'), track.weeklyFastest);
 router.get('/outliers', limited(30, 'Too many requests, try again in a minute'), track.outliers);
 router.get('/title-changes', limited(30, 'Too many requests, try again in a minute'), track.titleChanges);
 router.get('/niches', limited(30, 'Too many requests, try again in a minute'), track.niches);
+router.get('/channel-patterns', limited(20, 'Too many requests, try again in a minute'), require('../controller/mediaResearchPatternController').get);
+router.get('/rising', limited(30, 'Too many requests, try again in a minute'), track.rising);
 router.get('/proven', limited(30, 'Too many requests, try again in a minute'), track.proven);
 // Where Google sends the browser back to after a creator connects a channel. The signed state says who started it.
 router.get('/connect/google/callback', limited(20, 'Too many attempts, try again in a minute'), channels.callback);
@@ -35,6 +38,7 @@ router.post('/extension/redeem', limited(8, 'Too many attempts, try again in a m
 router.post('/billing/webhook', limited(120, 'Too many requests'), planCtl.webhook);
 router.get('/kits/:handle', limited(60, 'Too many requests, try again in a minute'), require('../service/researchFeatures').requireOn('business'), require('../controller/mediaResearchBusinessController').publicKit);
 router.post('/kits/:handle/enquiries', limited(10, 'Too many attempts, try again in a minute'), require('../service/researchFeatures').requireOn('business'), require('../controller/mediaResearchBusinessController').sendEnquiry);
+router.post('/unsubscribe', limited(20, 'Too many attempts, try again in a minute'), require('../controller/mediaResearchEmailController').unsubscribe);
 router.post('/waitlist', limited(5, 'Too many attempts, try again in a minute'), ctrl.waitlist);
 
 module.exports = router;

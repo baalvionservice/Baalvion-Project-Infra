@@ -52,6 +52,13 @@ exports.setOrganizationStatus = async (req, res, next) => {
     } catch (err) { next(err); }
 };
 
+exports.inviteOwner = async (req, res, next) => {
+    try {
+        const data = parse(schemas.platformInviteOwner, req.body);
+        sendSuccess(req, res, await platformService.inviteOwner({ requesterId: req.auth.userId, orgId: req.params.orgId, ...data, ipAddress: req.ip }), 201);
+    } catch (err) { next(err); }
+};
+
 exports.listOrganizationUsers = async (req, res, next) => {
     try {
         sendSuccess(req, res, await platformService.listOrganizationUsers({ requesterId: req.auth.userId, orgId: req.params.orgId }));

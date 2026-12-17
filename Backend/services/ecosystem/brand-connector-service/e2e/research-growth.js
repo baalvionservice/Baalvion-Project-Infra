@@ -22,17 +22,22 @@ const errCode = (r) => r.error && r.error.code;
   check('existing user stays on free', old.data.plan === 'free' && old.data.access === null);
   await db.MediaResearchSetting.destroy({ where: { key: 'trial_enabled_from' } });
 
-  // Trial: verified accounts get 3 days automatically; unverified get nothing until verified.
+  // Trial: verified accounts get 7 days automatically; unverified get nothing until verified.
   const anna = token('anna'); const carl = token('carl', ['member'], { email_verified: false });
   const c0 = await get(carl, `${me}/plan`, 3);
   check('unverified: no trial', c0.data.plan === 'free' && c0.data.access === null);
   const a0 = expect('plan', await get(anna, `${me}/plan`, 2), 200);
-  check('verified: Pro for 3 days', a0.plan === 'creator' && a0.access.source === 'trial' && a0.access.remaining_ms > 2.99 * 86_400_000 && a0.access.remaining_ms <= 3 * 86_400_000);
+  check('verified: Pro for 7 days', a0.plan === 'creator' && a0.access.source === 'trial' && a0.access.remaining_ms > 6.99 * 86_400_000 && a0.access.remaining_ms <= 7 * 86_400_000);
   check('trial lifts limits', a0.limits.saved === 200);
+  check('trial never gives the paid AI allowance: no AI credits', a0.limits.ai_credits === 0 && old.data.limits.ai_credits === 0);
+  const lockedUse = (await get(anna, `${me}/ai/usage`, 2)).data;
+  check('AI shows as locked during the trial', lockedUse.locked === true && lockedUse.monthly_credits === 0);
+  const lockedCall = await post(anna, `${me}/ai/titles`, { q: 'budget tips' }, 2);
+  check('AI help is refused with a Pro message, nothing charged', lockedCall.status === 403 && errCode(lockedCall) === 'PLAN_REQUIRED' && /Pro plans/.test(lockedCall.error.message));
   const a1 = await get(anna, `${me}/plan`, 2);
   check('trial is only once', a1.data.access.ends_at === a0.access.ends_at);
   const ledger = (await get(anna, `${me}/grants`)).data;
-  check('ledger row for the trial', ledger.length === 1 && ledger[0].source === 'trial' && ledger[0].days === 3);
+  check('ledger row for the trial', ledger.length === 1 && ledger[0].source === 'trial' && ledger[0].days === 7);
 
   // Expiry: move the trial into the past and the account falls back to Free with its data intact.
   expect('save', await post(anna, `${me}/saved`, { q: 'budget travel', region: 'US', language: 'en' }, 2), 201);

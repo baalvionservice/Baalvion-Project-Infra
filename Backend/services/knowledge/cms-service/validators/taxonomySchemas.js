@@ -14,7 +14,7 @@ const categorySeoSchema = z.object({
 }).optional();
 
 const createCategorySchema = z.object({
-    parentId: z.string().uuid().optional().nullable(),
+    parentId: z.string().guid().optional().nullable(),
     name: z.string().min(1).max(200),
     slug: z.string().min(1).max(200).regex(/^[a-z0-9-]+$/, 'Slug must be lowercase alphanumeric with hyphens').optional(),
     description: z.string().max(1000).optional().nullable(),
@@ -24,7 +24,7 @@ const createCategorySchema = z.object({
 });
 
 const updateCategorySchema = z.object({
-    parentId: z.string().uuid().optional().nullable(),
+    parentId: z.string().guid().optional().nullable(),
     name: z.string().min(1).max(200).optional(),
     slug: z.string().min(1).max(200).regex(/^[a-z0-9-]+$/).optional(),
     description: z.string().max(1000).optional().nullable(),
@@ -36,7 +36,7 @@ const updateCategorySchema = z.object({
 
 const reorderCategoriesSchema = z.object({
     order: z.array(z.object({
-        id: z.string().uuid(),
+        id: z.string().guid(),
         sortOrder: z.number().int().min(0),
     })).min(1),
 });

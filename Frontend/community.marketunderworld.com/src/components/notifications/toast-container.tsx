@@ -55,7 +55,7 @@ const ToastItem = ({ toast, onRemove }: { toast: ToastType; onRemove: () => void
           {toast.action && (
             <button 
               onClick={toast.action.onClick}
-              className="mt-2 text-[10px] font-bold text-blue-400 uppercase tracking-widest hover:text-blue-300 transition-colors"
+              className="mt-2 text-xs font-bold text-blue-400 uppercase tracking-widest hover:text-blue-300 transition-colors"
             >
               {toast.action.label}
             </button>

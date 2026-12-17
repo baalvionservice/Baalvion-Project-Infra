@@ -35,6 +35,8 @@ const mails = [];
 const payoutCalls = [];
 const aiCalls = [];
 const cancels = [];
+const gatewayPlans = [];
+let subscriptionCalls = 0;
 let youtubeStats = { viewCount: '1000', likeCount: '50', commentCount: '5' };
 let payoutFault = true;
 const stub = http.createServer((req, res) => {
@@ -49,8 +51,8 @@ const stub = http.createServer((req, res) => {
     const send = (status, out) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(out)); };
     if (p === '/mail') { mails.push(json()); return send(200, {}); }
     if (p === '/payment_links') return send(200, { id: `plink_${json().reference_id}_${run}`, short_url: 'https://pay.example/link' });
-    if (p === '/plans') return send(200, { id: `plan_${run}` });
-    if (p === '/subscriptions') return send(200, { id: `sub_${run}`, short_url: 'https://pay.example/sub' });
+    if (p === '/plans') { const b = json(); gatewayPlans.push(b); return send(200, { id: `plan_${gatewayPlans.length}_${run}` }); }
+    if (p === '/subscriptions') { subscriptionCalls += 1; return send(200, { id: subscriptionCalls === 1 ? `sub_${run}` : `suby_${run}`, short_url: 'https://pay.example/sub' }); }
     if (/^\/subscriptions\/[^/]+\/cancel$/.test(p)) { cancels.push(json()); return send(200, { id: `sub_${run}` }); }
     if (p === '/contacts') return send(200, { id: `cont_${run}` });
     if (p === '/fund_accounts') return send(200, { id: `fa_${run}` });
@@ -247,18 +249,36 @@ const signed = (route, secret, event) => {
   check('a reversal puts the money back', earnings.payable_paise === 2_000_000 && earnings.paid_paise === 0, earnings);
 
   // ---- Monthly plan ----
-  const plan = (await api(boss, '/admin/plans', { name: 'Monthly test', price_minor: 118_000, currency: 'INR', credits: 40 })).data;
+  const plan = (await api(boss, '/admin/plans', { name: 'Monthly test', price_minor: 118_000, currency: 'INR', credits: 40, bonus_credits: 10 })).data;
   check('only the owner can start a monthly plan', (await api(member, '/brand/subscription', { plan_id: plan.id })).code === 'OWNER_ONLY');
   check('the monthly payment page opens', (await api(owner, '/brand/subscription', { plan_id: plan.id })).data.url === 'https://pay.example/sub');
   const charge = { event: 'subscription.charged', payload: { subscription: { entity: { id: `sub_${run}`, current_end: Math.floor(Date.now() / 1000) + 2_592_000 } }, payment: { entity: { id: `pay_sub_${run}`, amount: 118_000, currency: 'INR' } } } };
   await signed('subscription', 'hook', charge);
   await signed('subscription', 'hook', charge);
   const credits = (await api(owner, '/brand/credits')).data;
-  check('each monthly payment adds credits once', credits.balance === 40 && credits.subscription.status === 'active', credits);
+  check('a monthly payment adds credits once, with the welcome bonus once', credits.balance === 50 && credits.subscription.status === 'active', credits);
   check('a second plan cannot be started', (await api(owner, '/brand/subscription', { plan_id: plan.id })).code === 'SUBSCRIBED');
   const stopped = (await api(owner, '/brand/subscription', undefined, 'DELETE')).data;
   check('cancelling stops renewal at the end of the month', stopped.at_period_end === true && cancels[0].cancel_at_cycle_end === 1, stopped);
   check('the monthly payment has an invoice', (await api(owner, '/brand/invoices')).data.some((i) => i.total_paise === 118_000));
+
+  // ---- Yearly plan ----
+  const listed = (await call(`${API}/public/plans`)).data;
+  const listedPlan = listed.plans.find((p) => p.id === plan.id);
+  check('the plans show a yearly price at the discount', listed.yearly_discount_percent === 20 && listedPlan.yearly_price_minor === 1_132_800 && listedPlan.yearly_credits === 480, listedPlan);
+  psql(`UPDATE ctmarket.subscriptions SET status='cancelled' WHERE provider_id='sub_${run}'`);
+  check('the yearly payment page opens', (await api(owner, '/brand/subscription', { plan_id: plan.id, interval: 'year' })).data.url === 'https://pay.example/sub');
+  check('the gateway plan is a yearly one at the yearly price', gatewayPlans.at(-1)?.period === 'yearly' && gatewayPlans.at(-1)?.item.amount === 1_132_800, gatewayPlans.at(-1));
+  check('a wrong interval is refused', (await api(owner, '/brand/subscription', { plan_id: plan.id, interval: 'week' })).status === 400);
+  const yearCharge = (amount, pay) => ({ event: 'subscription.charged', payload: { subscription: { entity: { id: `suby_${run}`, current_end: Math.floor(Date.now() / 1000) + 31_536_000 } }, payment: { entity: { id: pay, amount, currency: 'INR' } } } });
+  check('a yearly payment of the monthly amount is refused', (await signed('subscription', 'hook', yearCharge(118_000, `pay_y0_${run}`))).status >= 400 || (await api(owner, '/brand/credits')).data.balance === 50);
+  const before = (await api(owner, '/brand/credits')).data.balance;
+  await signed('subscription', 'hook', yearCharge(1_132_800, `pay_y1_${run}`));
+  await signed('subscription', 'hook', yearCharge(1_132_800, `pay_y1_${run}`));
+  const yearly = (await api(owner, '/brand/credits')).data;
+  check('a yearly payment adds twelve months of credits once', yearly.balance === before + 480 && yearly.subscription.billing_interval === 'year' && yearly.subscription.credits_per_payment === 480 && yearly.subscription.amount_minor === 1_132_800, yearly);
+  check('the yearly payment has an invoice for the yearly amount', (await api(owner, '/brand/invoices')).data.some((i) => i.total_paise === 1_132_800));
+  check('the history names it', yearly.history.some((h) => h.reason === 'Yearly plan' && h.credits === 480));
 
   // ---- Old videos ----
   const videoId = upload.data.id;

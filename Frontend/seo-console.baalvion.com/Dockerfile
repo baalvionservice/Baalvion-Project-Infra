@@ -36,6 +36,9 @@ COPY Backend/tsconfig.base.json ./Backend/tsconfig.base.json
 RUN pnpm dlx turbo@2.10.4 run build --filter=seo-console.baalvion.com --env-mode=loose
 
 FROM base AS runner
+# Security fixes newer than the base image; npm is not needed to run the server.
+RUN apk upgrade --no-cache \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 ARG ADMIN_BASE_PATH=
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3125 HOSTNAME=0.0.0.0 ADMIN_BASE_PATH=$ADMIN_BASE_PATH
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs

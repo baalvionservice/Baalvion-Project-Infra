@@ -76,19 +76,19 @@ export function CryptoPaymentPanel({
 
       <div className="grid grid-cols-2 gap-4 text-xs">
         <div className="space-y-1">
-          <p className="text-gray-600 uppercase tracking-widest text-[10px]">Amount</p>
+          <p className="text-gray-600 uppercase tracking-widest text-xs">Amount</p>
           <p className="font-bold text-white">{amountDisplay}</p>
         </div>
         <div className="space-y-1">
-          <p className="text-gray-600 uppercase tracking-widest text-[10px]">Network</p>
+          <p className="text-gray-600 uppercase tracking-widest text-xs">Network</p>
           <p className="font-bold text-white">{network}</p>
         </div>
       </div>
 
       <div className="space-y-1.5">
-        <p className="text-gray-600 uppercase tracking-widest text-[10px]">Address</p>
+        <p className="text-gray-600 uppercase tracking-widest text-xs">Address</p>
         <div className="flex items-center gap-2 bg-black/50 border border-fuchsia-500/20 rounded-lg p-3">
-          <code className="text-[11px] text-fuchsia-300 break-all flex-1">{address}</code>
+          <code className="text-xs text-fuchsia-300 break-all flex-1">{address}</code>
           <button onClick={copyAddress} className="shrink-0 text-gray-500 hover:text-fuchsia-400 transition-colors">
             {copied ? <Check className="w-4 h-4 text-fuchsia-400" /> : <Copy className="w-4 h-4" />}
           </button>
@@ -98,9 +98,9 @@ export function CryptoPaymentPanel({
       <div className="border-t border-white/5 pt-4 space-y-2">
         <div className="flex items-center gap-2 text-fuchsia-400">
           <Loader2 className="w-3.5 h-3.5 animate-spin" />
-          <p className="text-[11px] uppercase tracking-widest">{waitingLabel}</p>
+          <p className="text-xs uppercase tracking-widest">{waitingLabel}</p>
         </div>
-        <p className="text-[10px] text-gray-600">This updates automatically — no need to refresh.</p>
+        <p className="text-xs text-gray-600">This updates automatically — no need to refresh.</p>
       </div>
     </div>
   );

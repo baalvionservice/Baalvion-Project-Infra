@@ -56,16 +56,16 @@ export default async function MemberProfilePage({ params }: Props) {
           <>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               <NexusCard className="p-5 bg-white/[0.02] border-white/5">
-                <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 flex items-center gap-2"><Star className="w-3.5 h-3.5 text-amber-300" /> Rating</div>
+                <div className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 flex items-center gap-2"><Star className="w-3.5 h-3.5 text-amber-300" /> Rating</div>
                 <div className="text-2xl font-bold">{s.rating.count ? `${s.rating.average?.toFixed(1)} ★` : "No reviews yet"}</div>
                 {s.rating.count > 0 && <div className="text-xs text-gray-500 mt-1">{s.rating.count} verified review{s.rating.count === 1 ? "" : "s"}</div>}
               </NexusCard>
               <NexusCard className="p-5 bg-white/[0.02] border-white/5">
-                <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 flex items-center gap-2"><PackageCheck className="w-3.5 h-3.5 text-emerald-400" /> Completed sales</div>
+                <div className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 flex items-center gap-2"><PackageCheck className="w-3.5 h-3.5 text-emerald-400" /> Completed sales</div>
                 <div className="text-2xl font-bold">{s.completedSales}</div>
               </NexusCard>
               <NexusCard className="p-5 bg-white/[0.02] border-white/5">
-                <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 flex items-center gap-2"><Boxes className="w-3.5 h-3.5 text-purple-400" /> Live listings</div>
+                <div className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 flex items-center gap-2"><Boxes className="w-3.5 h-3.5 text-purple-400" /> Live listings</div>
                 <div className="text-2xl font-bold">{s.liveListings}</div>
               </NexusCard>
             </div>
@@ -101,9 +101,9 @@ export default async function MemberProfilePage({ params }: Props) {
                 )
               ) : (
                 <NexusCard className="p-8 bg-white/[0.02] border-white/5 text-sm text-gray-400 space-y-3">
-                  <p>{listings?.status === "pass" ? "Listings are visible to marketplace members. Get your one-time access pass to browse." : listings?.status === "signin" ? "Sign in to see this seller's listings." : "Listings can't be shown right now."}</p>
-                  {listings?.status === "pass" && <Link href="/buyer-pass" className="inline-block text-[11px] font-bold text-cyan-400 uppercase tracking-widest">Get access</Link>}
-                  {listings?.status === "signin" && <Link href={`/auth/signin?redirect=${encodeURIComponent(member.profilePath)}`} className="inline-block text-[11px] font-bold text-cyan-400 uppercase tracking-widest">Sign in</Link>}
+                  <p>{listings?.status === "pass" ? "Listings are visible to marketplace members. Get a membership to browse." : listings?.status === "signin" ? "Sign in to see this seller's listings." : "Listings can't be shown right now."}</p>
+                  {listings?.status === "pass" && <Link href="/access" className="inline-block text-xs font-bold text-cyan-400 uppercase tracking-widest">Get access</Link>}
+                  {listings?.status === "signin" && <Link href={`/auth/signin?redirect=${encodeURIComponent(member.profilePath)}`} className="inline-block text-xs font-bold text-cyan-400 uppercase tracking-widest">Sign in</Link>}
                 </NexusCard>
               )}
             </section>

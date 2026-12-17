@@ -78,8 +78,15 @@ services:
       RESEARCH_IMAGE_COST_USD: ${RESEARCH_IMAGE_COST_USD:-}
       RESEARCH_AUTO: ${RESEARCH_AUTO:-false}
       RESEARCH_TITLE_WATCH: ${RESEARCH_TITLE_WATCH:-false}
+      RESEARCH_WEEKLY_EMAIL: ${RESEARCH_WEEKLY_EMAIL:-off}
+      RESEARCH_CHANNEL_SYNC: ${RESEARCH_CHANNEL_SYNC:-off}
+      RESEARCH_TRENDING_SYNC: ${RESEARCH_TRENDING_SYNC:-off}
+      RESEARCH_NICHE_SCAN: ${RESEARCH_NICHE_SCAN:-off}
+      # Deletes stored YouTube data past YouTube's 30-day limit. DRY_RUN=true only counts.
+      RESEARCH_RETENTION: ${RESEARCH_RETENTION:-off}
+      RESEARCH_RETENTION_DRY_RUN: ${RESEARCH_RETENTION_DRY_RUN:-false}
+      RESEARCH_CHANNEL_ESTIMATES: ${RESEARCH_CHANNEL_ESTIMATES:-false}
       # New research accounts wait for staff approval (the switch in the admin panel overrides this).
-      RESEARCH_WAITLIST: ${RESEARCH_WAITLIST:-true}
       RESEARCH_SITE_URL: ${RESEARCH_SITE_URL:-https://research.baalvion.com}
       RESEARCH_TOKEN_KEY: ${RESEARCH_TOKEN_KEY:-}
       GOOGLE_OAUTH_CLIENT_ID: ${RESEARCH_GOOGLE_CLIENT_ID:-}

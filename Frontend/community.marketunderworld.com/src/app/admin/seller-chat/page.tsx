@@ -49,10 +49,10 @@ export default function SellerChatPage() {
                 className={`w-full text-left p-4 rounded-lg border transition-colors ${openId === s.id ? 'border-brand-green bg-brand-surface' : 'border-brand-border bg-brand-void hover:bg-brand-surface'}`}>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-white font-bold text-sm">{s.memberNumber ?? `Seller #${s.sellerUserId}`}</span>
-                  <Badge variant={s.isActive ? 'success' : 'default'} className="text-[8px]">{s.isActive ? 'live' : 'closed'}</Badge>
+                  <Badge variant={s.isActive ? 'success' : 'default'} className="text-xs">{s.isActive ? 'live' : 'closed'}</Badge>
                 </div>
-                <p className="text-[11px] text-text-muted truncate mt-1">{s.lastMessage || 'No messages yet'}</p>
-                <p className="text-[10px] text-text-ghost mt-1">{new Date(s.startsAt).toLocaleString()}</p>
+                <p className="text-xs text-text-muted truncate mt-1">{s.lastMessage || 'No messages yet'}</p>
+                <p className="text-xs text-text-ghost mt-1">{new Date(s.startsAt).toLocaleString()}</p>
               </button>
             ))}
           </div>

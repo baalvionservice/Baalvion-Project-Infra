@@ -10,7 +10,7 @@ import { getPointsWallet, type PointsWallet } from "@/lib/api/points"
 import { listMyPayments, type CategoryPayment } from "@/lib/api/seller-access"
 
 const money = (n: number, cur = "USD") => `${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cur}`
-const KIND: Record<string, string> = { category: "Seller category payment", buyer_access: "Marketplace buyer pass", wallet_topup: "Wallet load", agent_activation: "Intermediary deposit", community_tier: "Access tier" }
+const KIND: Record<string, string> = { category: "Seller category payment", buyer_access: "Old buyer pass", wallet_topup: "Wallet load", agent_activation: "Intermediary deposit", community_tier: "Membership" }
 
 // One place for a member to see their money and what is waiting: spent, deposited, wallet, average order, wishlist, pending, and a way to ask the team.
 export function AccountSummary({ orders }: { orders: Order[] }) {
@@ -28,7 +28,7 @@ export function AccountSummary({ orders }: { orders: Order[] }) {
     const spent = paid.reduce((n, o) => n + Number(o.totalAmount), 0)
     const deposited = (wallet?.topups ?? []).filter((t) => t.status === "active").reduce((n, t) => n + Number(t.amountReceived ?? t.amountUsd), 0)
     const waiting = payments.filter((p) => p.status === "payment_submitted" || p.status === "awaiting_payment")
-    const pendingOrders = orders.filter((o) => o.paymentStatus === "pending" || o.paymentStatus === "authorized")
+    const pendingOrders = orders.filter((o) => (o.paymentStatus === "pending" || o.paymentStatus === "authorized") && o.status !== "cancelled")
     return { spent, deposited, avg: paid.length ? spent / paid.length : 0, paid: paid.length, waiting, pendingOrders, currency: orders[0]?.currencyCode || "USD" }
   }, [orders, wallet, payments])
 
@@ -47,7 +47,7 @@ export function AccountSummary({ orders }: { orders: Order[] }) {
         {tiles.map((t) => (
           <NexusCard key={t.label} className="p-5 bg-white/[0.02] border-white/5">
             <t.icon className={`w-5 h-5 ${t.color} mb-3`} />
-            <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">{t.label}</div>
+            <div className="text-xs font-bold text-gray-500 uppercase tracking-widest">{t.label}</div>
             <div className="text-xl sm:text-2xl font-bold mt-1 break-words">{t.value}</div>
             {t.sub && <div className="text-xs text-gray-500 mt-0.5">{t.sub}</div>}
           </NexusCard>
@@ -62,7 +62,7 @@ export function AccountSummary({ orders }: { orders: Order[] }) {
             {s.waiting.map((p) => (
               <li key={p.id} className="py-3 flex flex-wrap items-center justify-between gap-2">
                 <span><span className="text-white font-medium">{KIND[p.kind ?? "category"] ?? "Payment"}</span> · ${Number(p.amountUsd).toLocaleString()} · {p.status === "payment_submitted" ? <span className="text-amber-300">sent, waiting for the team to confirm{p.review ? ` (about ${p.review.waitMinutes} minutes)` : ""}</span> : <span className="text-gray-400">started, waiting for your payment and screenshot</span>}</span>
-                <Link className="text-cyan-400 underline" href={p.kind === "buyer_access" ? "/buyer-pass" : p.kind === "wallet_topup" ? "/wallet" : p.kind === "community_tier" ? `/access/pay?tier=${p.tierSlug}` : "/seller/access"}>Open</Link>
+                <Link className="text-cyan-400 underline" href={p.kind === "buyer_access" ? "/access" : p.kind === "wallet_topup" ? "/wallet" : p.kind === "community_tier" ? `/access/pay?tier=${p.tierSlug}` : "/seller/access"}>Open</Link>
               </li>
             ))}
             {s.pendingOrders.map((o) => (

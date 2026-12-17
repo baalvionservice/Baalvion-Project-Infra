@@ -148,3 +148,6 @@ export const listDestinations = () => call<PaymentDestination[]>('/payment-desti
 export const destinationHistory = () => call<PaymentDestinationChange[]>('/payment-destinations/history');
 export const saveDestination = (method: PaymentMethod, body: { address: string; confirmAddress: string; network?: string | null; label?: string | null; isActive?: boolean }) =>
   call<{ method: PaymentMethod; network: string | null; address: string; label: string | null }>(`/payment-destinations/${method}`, { method: 'PUT', body: JSON.stringify(body) });
+
+/** One-time payment to sell in a category (covers every sub-category). The seller payments page and the application page both show it. */
+export const CATEGORY_PRICE_USD = 2000

@@ -86,7 +86,7 @@ export default function GlobalCommandPage() {
       {/* EXECUTIVE KPI ROW — live platform telemetry at a glance */}
       <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
         {[
-          { label: 'Global Trade Volume', val: stats ? formatCurrency(stats.volume.total) : '—', sub: 'Escrow-backed', icon: TrendingUp, tone: 'text-emerald-600' },
+          { label: 'Global Trade Volume', val: stats ? formatCurrency(stats.volume?.total ?? 0) : '—', sub: 'Escrow-backed', icon: TrendingUp, tone: 'text-emerald-600' },
           { label: 'Active Deals', val: stats ? String(stats.operations.activeDeals) : '—', sub: 'In orchestration', icon: Zap, tone: 'text-primary' },
           { label: 'Live Incidents', val: String(incidents.length), sub: incidents.length ? 'Require attention' : 'All clear', icon: Siren, tone: incidents.length ? 'text-red-600' : 'text-emerald-600' },
           { label: 'Institutions', val: stats ? String(stats.entities.total) : '—', sub: `${stats?.entities.activeTenants ?? 0} active`, icon: Users, tone: 'text-blue-600' },

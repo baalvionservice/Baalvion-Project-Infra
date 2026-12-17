@@ -185,10 +185,7 @@ export default function OrderDetailPage() {
                    <p className="text-sm font-medium">Verify terms and confirm order to initiate financial provisioning.</p>
                  ) : order.status === 'confirmed' ? (
                    <div className="space-y-4">
-                      <p className="text-sm font-medium">Order confirmed. Funds must now be authorized for platform escrow.</p>
-                      <Button variant="secondary" disabled={!escrowId} className="w-full font-black text-[10px] py-6 shadow-sm disabled:opacity-50" onClick={() => escrowId && router.push(`${PATHS.ESCROW}/${escrowId}`)}>
-                         <Wallet className="mr-2 h-4 w-4" /> {escrowId ? 'AUTHORIZE ESCROW FUNDING' : 'ESCROW PENDING PROVISION'}
-                      </Button>
+                      <p className="text-sm font-medium">Order confirmed. Online payment and escrow are not available yet; agree payment with the other company directly.</p>
                    </div>
                  ) : order.status === 'processing' || order.status === 'shipped' ? (
                    <div className="space-y-4">

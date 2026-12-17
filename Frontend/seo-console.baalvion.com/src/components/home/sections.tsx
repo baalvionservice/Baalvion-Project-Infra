@@ -149,7 +149,7 @@ export type Trail = readonly (readonly [label: string, href: string])[];
 
 /** Visible breadcrumbs plus the same trail as structured data. The last item is the current page. */
 export function Crumbs({ trail, dark = true }: { trail: Trail; dark?: boolean }) {
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://seo.baalvion.com';
+  const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://seo.baalvion.com';
   const all: Trail = [['Home', '/'], ...trail];
   const data = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: all.map(([name, href], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${site}${href === '/' ? '' : href}` })) };
   return (

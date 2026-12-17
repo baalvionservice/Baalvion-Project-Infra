@@ -51,6 +51,11 @@ async function openJourneyForOrder({ orderId, buyerOrgId, sellerOrgId, reference
             },
         );
         const id = rows[0].id;
+        // create_journey does not take document scopes, and a buyer with none could see no documents at all.
+        await exec(
+            "UPDATE tradeops.order_parties SET document_scopes = :scopes::text[] WHERE journey_id = :j AND org_id = :buyer",
+            { j: id, buyer: String(buyerOrgId), scopes: `{${DEFAULT_DOCUMENT_SCOPES.buyer.join(',')}}` },
+        );
         await exec(
             `INSERT INTO tradeops.order_parties (journey_id, org_id, party_role, status, permissions, document_scopes, added_by_org_id, added_by_user_id, responded_at)
              VALUES (:j, :seller, 'seller', 'active', :perms::text[], :scopes::text[], :buyer, :user, now())`,

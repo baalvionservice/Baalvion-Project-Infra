@@ -8,7 +8,7 @@ const { AppError } = require('../utils/errors');
 
 const DAY = 86_400_000;
 const DEFAULTS = {
-    trial_days: 3,
+    trial_days: 7,
     trial_max_per_network: 3,        // trials one network (IP) may start in 30 days
     referral_reward_days: 3,
     referral_max_rewards: 10,        // rewarded referrals per person

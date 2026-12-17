@@ -56,7 +56,7 @@ export default function OrdersListPage() {
   const stats = useMemo(() => {
     const paid = orders.filter((o) => o.paymentStatus === 'paid');
     const totalSpent = paid.reduce((sum, o) => sum + Number(o.totalAmount), 0);
-    const pending = orders.filter((o) => o.paymentStatus === 'pending').length;
+    const pending = orders.filter((o) => o.paymentStatus === 'pending' && o.status !== 'cancelled').length;
     const currency = orders[0]?.currencyCode || 'USD';
     return {
       totalSpent: `${totalSpent.toLocaleString(undefined, { minimumFractionDigits: 2 })} ${currency}`,
@@ -115,12 +115,12 @@ export default function OrdersListPage() {
             <table className="w-full text-left">
               <thead className="bg-white/[0.01] border-b border-white/5">
                 <tr>
-                  <th className="p-6 text-[10px] font-bold text-gray-500 uppercase tracking-widest">Order #</th>
-                  <th className="p-6 text-[10px] font-bold text-gray-500 uppercase tracking-widest">Date</th>
-                  <th className="p-6 text-[10px] font-bold text-gray-500 uppercase tracking-widest">Items</th>
-                  <th className="p-6 text-[10px] font-bold text-gray-500 uppercase tracking-widest text-right">Amount</th>
-                  <th className="p-6 text-[10px] font-bold text-gray-500 uppercase tracking-widest text-center">Status</th>
-                  <th className="p-6 text-[10px] font-bold text-gray-500 uppercase tracking-widest text-right">Actions</th>
+                  <th className="p-6 text-xs font-bold text-gray-500 uppercase tracking-widest">Order #</th>
+                  <th className="p-6 text-xs font-bold text-gray-500 uppercase tracking-widest">Date</th>
+                  <th className="p-6 text-xs font-bold text-gray-500 uppercase tracking-widest">Items</th>
+                  <th className="p-6 text-xs font-bold text-gray-500 uppercase tracking-widest text-right">Amount</th>
+                  <th className="p-6 text-xs font-bold text-gray-500 uppercase tracking-widest text-center">Status</th>
+                  <th className="p-6 text-xs font-bold text-gray-500 uppercase tracking-widest text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
@@ -141,11 +141,11 @@ export default function OrdersListPage() {
                       <div className="font-bold text-sm text-white">{order.totalAmount} {order.currencyCode}</div>
                     </td>
                     <td className="p-6 text-center">
-                      <NexusBadge variant={STATUS_VARIANT[order.paymentStatus]}>{order.paymentStatus}</NexusBadge>
+                      <NexusBadge variant={order.status === 'cancelled' ? 'default' : STATUS_VARIANT[order.paymentStatus]}>{order.status === 'cancelled' ? 'cancelled' : order.paymentStatus}</NexusBadge>
                     </td>
                     <td className="p-6 text-right">
                       <Link href={`/checkout/confirmation/${order.id}`}>
-                        <button className="text-[10px] font-bold text-gray-500 hover:text-white uppercase tracking-widest">View</button>
+                        <button className="text-xs font-bold text-gray-500 hover:text-white uppercase tracking-widest">View</button>
                       </Link>
                     </td>
                   </motion.tr>

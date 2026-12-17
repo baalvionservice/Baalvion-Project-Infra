@@ -12,10 +12,10 @@ export default function RefundPolicyPage() {
     <>
     <main className="min-h-screen bg-[#0B0C0F] text-white">
       <div className="mx-auto max-w-3xl px-6 py-24">
-        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#39FF14]">Legal</p>
+        <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#39FF14]">Legal</p>
         <h1 className="mt-3 text-4xl font-bold uppercase tracking-tight font-display">Refund &amp; Cancellation Policy</h1>
         <p className="mt-3 text-sm text-[#9CA3AF]">Cancellation, return and refund terms for orders, memberships and classes on the Market Underworld Community.</p>
-        <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.3em] text-[#6B7280]">Last updated: October 4, 2026</p>
+        <p className="mt-1 text-xs font-bold uppercase tracking-[0.3em] text-[#6B7280]">Last updated: October 4, 2026</p>
         <div className="mt-12 space-y-10">
           <section className="space-y-3">
             <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-white border-b border-[#1F232B] pb-2">1. Who sells what</h2>
@@ -26,6 +26,7 @@ export default function RefundPolicyPage() {
             <ul className="list-disc pl-6 space-y-2 text-sm text-[#9CA3AF] leading-relaxed">
               <li>Physical goods can be cancelled before dispatch. Cancel from your orders page or email support@baalvion.com.</li>
               <li>Digital goods and live-session tickets cannot be cancelled after delivery or after the session has started.</li>
+              <li>Club event tickets and passes can be cancelled for a full refund until 8 pm India time on the day before the event, from the My tickets page. After that they are not refunded, unless the event is cancelled. Online payments are refunded to the method you paid with; UPI QR payments are refunded by our team.</li>
             </ul>
           </section>
           <section className="space-y-3">

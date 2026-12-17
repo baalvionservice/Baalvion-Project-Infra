@@ -51,10 +51,14 @@ async function makeAdmin(name) {
   const profile = (handle) => ({ display_name: handle, handle, email: `${handle}@example.com`, country: 'IN', language: 'Hindi', categories: ['Food'], adult: true, accept_terms: true });
   check('under 18 is refused', (await api(creator, '/creator/me', { ...profile('maya'), adult: false }, 'PUT')).code === 'AGE');
   check('creator profile', (await api(creator, '/creator/me', profile('maya'), 'PUT')).status === 200);
+  check('a handle typed like a name is cleaned', (await api(creator, '/creator/me', { ...profile('maya'), handle: '@Ma ya' }, 'PUT')).data?.profile?.handle === 'maya');
   check('handle cannot be taken twice', (await api(rival, '/creator/me', profile('MAYA'), 'PUT')).code === 'HANDLE_TAKEN');
   await api(rival, '/creator/me', profile('rival'), 'PUT');
   const acct = await api(creator, '/creator/accounts', { platform: 'youtube', url: 'https://youtube.com/@maya' });
   check('add a social account', acct.status === 201 && acct.data.check_code, acct.raw);
+  const typed = await api(creator, '/creator/accounts', { platform: 'instagram', url: '@maya.films' });
+  check('a username alone becomes the profile link', typed.data?.url === 'https://www.instagram.com/maya.films', typed);
+  await api(creator, `/creator/accounts/${typed.data?.id}`, undefined, 'DELETE');
   check('same account cannot be claimed by another', (await api(rival, '/creator/accounts', { platform: 'youtube', url: 'https://youtube.com/@MAYA' })).code === 'ACCOUNT_TAKEN');
   const rivalAcct = await api(rival, '/creator/accounts', { platform: 'youtube', url: 'https://youtube.com/@rival' });
   for (const a of [acct, rivalAcct]) await api(boss, `/admin/accounts/${a.data.id}`, { status: 'verified' });
@@ -128,6 +132,16 @@ async function makeAdmin(name) {
   check('public total is the verified views', stats.views === 5_000_000, stats);
   check('public figures carry no money', !/paise|amount/.test(JSON.stringify(stats)));
   check('public case study listed', (await api(null, '/public/campaigns')).data[0]?.views === 5_000_000);
+
+  // Leaderboard: only creators who choose it, only verified views
+  check('nobody is listed until they choose', (await api(null, '/public/leaderboard')).data.length === 0);
+  check('a creator can join the leaderboard', (await api(creator, '/creator/leaderboard', { show: true }, 'PUT')).data.on_leaderboard === true);
+  const board = (await api(null, '/public/leaderboard')).data;
+  check('the leaderboard shows the handle and verified views', board.length === 1 && board[0].views === 5_000_000 && board[0].videos === 1, board);
+  check('it shows nothing private', !/email|phone|payout|user_id|paise/.test(JSON.stringify(board)), board);
+  check('the 30 day view works', (await api(null, '/public/leaderboard?period=30d')).data.length === 1);
+  check('a creator can leave the leaderboard', (await api(creator, '/creator/leaderboard', { show: false }, 'PUT')).status === 200 && (await api(null, '/public/leaderboard')).data.length === 0);
+  check('the choice must be yes or no', (await api(creator, '/creator/leaderboard', { show: 'maybe' }, 'PUT')).status === 400);
 
   // Payout
   const userId = () => JSON.parse(Buffer.from(creator.token.split('.')[1], 'base64url')).sub;

@@ -39,6 +39,7 @@ const GROUPS: { title: string; note: string; keys: string[] }[] = [
 const DO_NOW = [
   { href: "/admin/clubs", label: "Add or edit a venue", note: "Write its page, add photos" },
   { href: "/admin/clubs/events", label: "Post an event", note: "Poster, date, tickets" },
+  { href: "/admin/tickets", label: "Sell tickets", note: "Prices, payments, door check-in" },
   { href: "/admin/clubs/lottery", label: "Create or run a draw", note: "India $6, Dubai $10" },
   { href: "/admin/content", label: "Write page content", note: "Google title, intro, FAQs" },
   { href: "/admin/seller-payments", label: "Confirm payments", note: "Deposits, passes, tiers" },
@@ -100,7 +101,7 @@ export default function AdminHome() {
     <div className="max-w-6xl mx-auto space-y-10 pt-2">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold text-red-400">Hell Road Admin</p>
+          <p className="text-sm font-semibold text-gray-400">Hell Road Admin</p>
           <h1 className="text-3xl font-bold text-white mt-1">{greeting}</h1>
           <p className="text-gray-400 mt-1">
             {items === null ? "Checking what needs you…" : notices.total === 0 ? "Nothing is waiting. You are all caught up." : `${notices.total} thing${notices.total === 1 ? "" : "s"} waiting for you${notices.unseen > 0 ? `, ${notices.unseen} new` : ""}.`}

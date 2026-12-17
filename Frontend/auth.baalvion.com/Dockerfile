@@ -9,6 +9,7 @@ WORKDIR /app
 # workspace deps, so the full lockfile + its own manifest is enough for a frozen install.
 FROM base AS build
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
 COPY Frontend/auth.baalvion.com/package.json Frontend/auth.baalvion.com/package.json
 # auth-baalvion DOES have a @baalvion/* workspace dep now — @baalvion/design, which it imports
 # as `@baalvion/design/base.css`. Its manifest must be present for the filtered install to
@@ -42,6 +43,9 @@ RUN pnpm build
 # Minimal runner. Next's standalone output preserves the monorepo path, so root the app at /app:
 # server.js is emitted at /app/Frontend/auth.baalvion.com/server.js.
 FROM base AS runner
+# Security fixes newer than the base image; npm is not needed to run the server.
+RUN apk upgrade --no-cache \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 ENV NODE_ENV=production PORT=3055 HOSTNAME=0.0.0.0
 WORKDIR /app
 COPY --from=build /app/Frontend/auth.baalvion.com/.next/standalone ./

@@ -23,9 +23,25 @@ describe('launch scope', () => {
       '/', '/login', '/dashboard', '/compliance', '/compliance-regulatory/hs-codes',
       '/sanctions-screening', '/documents', '/shipments', '/trade-ops', '/customs/abc',
       '/settings', '/organization/users', '/governance', '/governance/onboarding',
-      '/governance/organizations', '/governance/audit-logs', '/governance/platform-status',
-      '/governance/security/rbac', '/shipping-directory',
+      '/governance/audit-logs', '/governance/compliance-admin', '/governance/disputes/abc',
+      '/governance/security/audit', '/shipping-directory', '/agent/dashboard', '/agent/tasks',
     ]) {
+      expect(isHiddenAtLaunch(path, undefined), path).toBe(false);
+    }
+  });
+
+  it('keeps screens with no working feature switched off', () => {
+    for (const path of [
+      '/agents', '/messages', '/negotiations/contracts', '/governance/approvals', '/governance/policies',
+      '/governance/permissions', '/governance/platform-admin', '/governance/security',
+      '/governance/security/rbac', '/governance/compliance-admin/risk', '/onboard/buyer', '/onboard/seller',
+    ]) {
+      expect(isHiddenAtLaunch(path, undefined), path).toBe(true);
+    }
+  });
+
+  it('keeps the institution sign-up paths open', () => {
+    for (const path of ['/onboard', '/onboard/logistics', '/onboard/banking', '/onboard/customs', '/onboard/government', '/institution']) {
       expect(isHiddenAtLaunch(path, undefined), path).toBe(false);
     }
   });

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { COUNTRIES, countryByCode } from '@/lib/countries';
 import { short } from '@/lib/format';
+import { NICHE_IDEAS, nicheCount } from '@/content/nicheIdeas';
 
 interface Card {
   q: string; region: string; language: string; verdict: 'enter' | 'wait' | 'avoid'; score: number; passed: number; total: number;
@@ -14,6 +15,7 @@ interface Card {
 const VERDICT = { enter: ['Enter now', 'good'], wait: ['Wait', 'warn'], avoid: ['Avoid', 'bad'] } as const;
 const SORTS = { score: 'Highest score', small_wins: 'Most small-channel wins', median_views: 'Most views', ease: 'Easiest to rank', checked_at: 'Newest' } as const;
 type Sort = keyof typeof SORTS;
+interface Rise { q: string; region: string; language: string; days: number; score_change: number; wins_change: number; from: { score: number; small_wins: number }; to: { score: number; small_wins: number } }
 
 /** Every keyword searched lately with its verdict, so a creator can pick a topic without guessing what to type. */
 export function NicheBoard() {
@@ -23,6 +25,7 @@ export function NicheBoard() {
   const [sort, setSort] = useState<Sort>('score');
   const [items, setItems] = useState<Card[] | null>(null);
   const [error, setError] = useState('');
+  const [rising, setRising] = useState<{ items: Rise[]; note: string } | null>(null);
 
   useEffect(() => {
     setItems(null); setError('');
@@ -30,7 +33,15 @@ export function NicheBoard() {
       .then((r) => r.json())
       .then((b) => (b.success ? setItems(b.data.items) : setError(b.error?.message ?? 'Could not load the niches.')), () => setError('Could not load the niches.'));
   }, [region]);
+  useEffect(() => {
+    setRising(null);
+    fetch(`/api/research/rising?${new URLSearchParams({ region: region === 'ALL' ? 'US' : region })}`)
+      .then((r) => r.json())
+      .then((b) => setRising(b.success ? b.data : { items: [], note: '' }), () => setRising({ items: [], note: '' }));
+  }, [region]);
 
+  const [area, setArea] = useState(NICHE_IDEAS[0].area);
+  const ideaRegion = region === 'ALL' ? 'US' : region;
   const found = (items ?? []).filter((c) => c.q.includes(find.trim().toLowerCase()));
   const count = (v: Card['verdict']) => found.filter((c) => c.verdict === v).length;
   const shown = found.filter((c) => verdict === 'all' || c.verdict === verdict)
@@ -42,6 +53,18 @@ export function NicheBoard() {
         <h1>Niche board</h1>
         <p className="muted">Topics searched here in the last 30 days, each with our verdict and the videos behind it. A reading of up to 50 search results per topic, not of all of YouTube, and never a promise of views.</p>
       </header>
+      <section className="nb-ideas" aria-labelledby="nb-ideas-h">
+        <h2 id="nb-ideas-h">Start from an idea</h2>
+        <p className="muted">The board below lists only topics searched here in the last 30 days, so it grows as people search. These {nicheCount} starting topics cover the main areas of YouTube. Pick one to run a real check now. They are ideas, not verdicts: no score is attached until you check. The ideas are in English; in the explorer you can type a keyword in any language.</p>
+        <div className="seg nb-areas" role="group" aria-label="Area">
+          {NICHE_IDEAS.map((a) => <button key={a.area} type="button" aria-pressed={area === a.area} onClick={() => setArea(a.area)}>{a.area}</button>)}
+        </div>
+        <ul className="nb-chips">
+          {(NICHE_IDEAS.find((a) => a.area === area)?.topics ?? []).map((t) => (
+            <li key={t}><Link className="chip" href={`/explore?${new URLSearchParams({ q: t, country: ideaRegion, lang: 'en' })}`}>{t}</Link></li>
+          ))}
+        </ul>
+      </section>
       <div className="nb-bar">
         <input className="input" type="search" aria-label="Find a niche" placeholder="Find a niche" value={find} onChange={(e) => setFind(e.target.value)} />
         <div className="seg" role="group" aria-label="Verdict">
@@ -55,12 +78,35 @@ export function NicheBoard() {
           {Object.entries(SORTS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>
       </div>
+      {rising && (
+        <section className="dcard nb-rising" aria-labelledby="rising-h">
+          <h2 id="rising-h">Rising now in {region === 'ALL' ? 'the US' : countryByCode(region)?.name ?? region}</h2>
+          {rising.items.length === 0 ? <p className="note">Nothing is clearly rising yet. A topic is listed once the same keyword has been checked at least a week apart and its score or its small-channel wins went up. {rising.note}</p> : (
+            <>
+              <ul>
+                {rising.items.map((x) => (
+                  <li key={`${x.q}|${x.region}`}>
+                    <b>{x.q}</b>
+                    <small>Score {x.from.score} to {x.to.score} over {x.days} days · {x.to.small_wins} small-channel wins now{x.wins_change > 0 ? ` (+${x.wins_change})` : ''}</small>
+                    <Link className="btn btn-sm" href={`/explore?${new URLSearchParams({ q: x.q, country: x.region, lang: x.language })}`}>Open research</Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="note">{rising.note}</p>
+            </>
+          )}
+        </section>
+      )}
       {error && <p role="alert" className="alert bad">{error}</p>}
       {!items && !error && <div className="skeleton" style={{ height: 320 }} />}
       {items && shown.length === 0 && (
         <div className="card" style={{ textAlign: 'center' }}>
-          <p>No niche matches yet. Search a topic and it appears here once there are enough videos to judge it.</p>
-          <p style={{ marginTop: 14 }}><Link href="/explore" className="btn btn-primary">Search a topic</Link></p>
+          <p>{region === 'ALL' || find ? 'No niche matches yet. Search a topic and it appears here once there are enough videos to judge it.' : `Nobody has searched a topic for ${countryByCode(region)?.name ?? region} in the last 30 days yet, so there is nothing to show here.`}</p>
+          <p style={{ marginTop: 14, display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+            {region !== 'ALL' && <button type="button" className="btn" onClick={() => setRegion('ALL')}>Show all countries</button>}
+            <Link href={`/explore?country=${ideaRegion}`} className="btn btn-primary">Search a topic{region !== 'ALL' ? ` in ${countryByCode(region)?.name ?? region}` : ''}</Link>
+          </p>
+          {region !== 'ALL' && <p className="note" style={{ marginTop: 10 }}>Or pick an idea above: it runs a real check for {countryByCode(region)?.name ?? region} and the topic joins this board.</p>}
         </div>
       )}
       <div className="nb-grid">

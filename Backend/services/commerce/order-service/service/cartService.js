@@ -1,5 +1,6 @@
 'use strict';
 const crypto = require('crypto');
+const { isUsdStore } = require('./usdStore');
 const { OrdersCart, sequelize } = require('../models');
 const { AppError } = require('../utils/errors');
 const cache = require('./cacheService');
@@ -34,6 +35,21 @@ async function loadOwnedCart(storeId, cartId, actor, action) {
     return cart;
 }
 
+// One cart line per product and option. Lines without an option are told apart by product.
+const sameLine = (line, key) => (key.productId
+    ? line.productId === key.productId && (line.variantId || null) === (key.variantId || null)
+    : !!key.variantId && line.variantId === key.variantId);
+
+// The cart the signed-in shopper touched last, so it follows them to another phone or computer.
+// Only the newest one counts: if they emptied it, older items must not come back.
+const MY_CART_KEPT_MS = 30 * 24 * 3600 * 1000;
+async function findMyCart(storeId, actor) {
+    if (!actor || actor.userId == null) return null; // a guest's cart is known to their browser only
+    const cart = await OrdersCart.findOne({ where: { storeId, userId: actor.userId }, order: [['updatedAt', 'DESC']] });
+    if (!cart || Date.now() - new Date(cart.updatedAt).getTime() > MY_CART_KEPT_MS) return null;
+    return present(cart.toJSON());
+}
+
 async function getCart(storeId, cartId, actor) {
     const cached = await cache.get(cache.keys.cart(cartId));
     if (cached && cached.storeId === storeId) {
@@ -57,6 +73,7 @@ async function createCart(storeId, { userId, customerId, currencyCode = 'USD' })
         sessionId = sessionToken.newSessionId();      // not the cartId, not guessable
         sessionTokenValue = sessionToken.sign(sessionId); // throws 503 if guest sessions are disabled
     }
+    if (isUsdStore(storeId)) currencyCode = 'USD';
     const cart = await OrdersCart.create({ storeId, userId: userId ?? null, customerId, sessionId, currencyCode, items: [], subtotal: 0, discountAmount: 0, totalAmount: 0, expiresAt });
     const data = cart.toJSON();
     delete data.sessionId; // never expose the raw session id; only the signed token
@@ -66,7 +83,7 @@ async function createCart(storeId, { userId, customerId, currencyCode = 'USD' })
 async function addItem(storeId, cartId, item, actor) {
     const cart = await loadOwnedCart(storeId, cartId, actor, 'cart.update');
     const items = cart.items ? [...cart.items] : [];
-    const existing = items.findIndex(i => i.variantId === item.variantId || (i.productId === item.productId && !i.variantId));
+    const existing = items.findIndex(i => sameLine(i, item));
     if (existing >= 0) items[existing].quantity += item.quantity;
     else items.push({ productId: item.productId, variantId: item.variantId || null, sku: item.sku, name: item.name, price: item.price, quantity: item.quantity, metadata: item.metadata || {} });
     const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
@@ -84,9 +101,10 @@ async function addItem(storeId, cartId, item, actor) {
 async function updateItem(storeId, cartId, variantId, productId, quantity, actor) {
     const cart = await loadOwnedCart(storeId, cartId, actor, 'cart.update');
     let items = cart.items ? [...cart.items] : [];
-    const updated = items.find(i => (variantId ? i.variantId === variantId : i.productId === productId));
+    const key = { variantId, productId };
+    const updated = items.find(i => sameLine(i, key));
     items = items.map(i => {
-        if (variantId ? i.variantId === variantId : i.productId === productId) return { ...i, quantity };
+        if (sameLine(i, key)) return { ...i, quantity };
         return i;
     }).filter(i => i.quantity > 0);
     const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
@@ -103,8 +121,9 @@ async function updateItem(storeId, cartId, variantId, productId, quantity, actor
 
 async function removeItem(storeId, cartId, variantId, productId, actor) {
     const cart = await loadOwnedCart(storeId, cartId, actor, 'cart.update');
-    const removed = (cart.items || []).find(i => variantId ? i.variantId === variantId : i.productId === productId);
-    const items = (cart.items || []).filter(i => variantId ? i.variantId !== variantId : i.productId !== productId);
+    const key = { variantId, productId };
+    const removed = (cart.items || []).find(i => sameLine(i, key));
+    const items = (cart.items || []).filter(i => !sameLine(i, key));
     const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
     await sequelize.transaction(async (t) => {
         await cart.update({ items, subtotal, totalAmount: subtotal - parseFloat(cart.discountAmount || 0) }, { transaction: t });
@@ -189,11 +208,11 @@ async function claimCart(storeId, cartId, actor, targetCartId) {
 function mergeItems(base, incoming) {
     const items = base.map((i) => ({ ...i }));
     for (const it of incoming) {
-        const idx = items.findIndex((i) => i.variantId === it.variantId || (i.productId === it.productId && !i.variantId));
+        const idx = items.findIndex((i) => sameLine(i, it));
         if (idx >= 0) items[idx].quantity += it.quantity;
         else items.push({ ...it });
     }
     return items;
 }
 
-module.exports = { getCart, createCart, addItem, updateItem, removeItem, clearCart, claimCart };
+module.exports = { findMyCart, getCart, createCart, addItem, updateItem, removeItem, clearCart, claimCart };

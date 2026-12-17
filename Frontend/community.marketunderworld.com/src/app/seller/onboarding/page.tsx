@@ -6,13 +6,15 @@ import { useRouter } from "next/navigation"
 import { CheckCircle2, Circle, Clock, Loader2, XCircle } from "lucide-react"
 import { useAuth } from "@/context/auth-context"
 import { useToast } from "@/hooks/use-toast"
+import { CATEGORY_PRICE_USD } from "@/lib/api/seller-access"
 import { listMySellerApplications, submitSellerApplication, type SellerApplication, type SellerDetails } from "@/lib/api/commerce-admin"
+import { useSellerType, SellerTypeClosed } from "@/components/seller/seller-type-closed"
 
 const DRAFT_KEY = "hr_seller_application_draft_v1"
 const COUNTRIES = [
-  { label: "India", code: "IN", currency: "INR" }, { label: "United States", code: "US", currency: "USD" },
-  { label: "United Kingdom", code: "GB", currency: "GBP" }, { label: "United Arab Emirates", code: "AE", currency: "AED" },
-  { label: "Singapore", code: "SG", currency: "SGD" }, { label: "Germany", code: "DE", currency: "EUR" },
+  { label: "India", code: "IN", currency: "USD" }, { label: "United States", code: "US", currency: "USD" },
+  { label: "United Kingdom", code: "GB", currency: "USD" }, { label: "United Arab Emirates", code: "AE", currency: "USD" },
+  { label: "Singapore", code: "SG", currency: "USD" }, { label: "Germany", code: "DE", currency: "USD" },
 ]
 const SUGGESTED = ["Electronics", "Phones and accessories", "Fashion", "Beauty", "Home and kitchen", "Gaming", "Books and courses", "Collectibles", "Gift cards", "Services"]
 
@@ -29,6 +31,28 @@ function Section({ n, title, hint, done, children }: { n: number; title: string;
       </div>
       <div className="space-y-4">{children}</div>
     </section>
+  )
+}
+// What selling involves, in order. Every fact here is what the site actually does after approval.
+function HowSellingWorks({ current }: { current?: 1 | 2 | 3 | 4 }) {
+  const steps = [
+    { title: "Apply", text: "This page. It is free. An admin reads every application." },
+    { title: "Get approved", text: "You get a notification with the decision." },
+    { title: "Unlock a category", text: `A one-time payment of $${CATEGORY_PRICE_USD.toLocaleString()} for each category you sell in, in USDT, Bitcoin or Binance Pay. It covers every sub-category, an admin confirms it by hand, and it is not refundable. It also lets you buy and post on the site.` },
+    { title: "Verify and list", text: "Complete the ID check (KYC), then add your products. They go live in the marketplace once the category is paid." },
+  ]
+  return (
+    <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 sm:p-6">
+      <h2 className="text-sm font-bold uppercase tracking-widest text-gray-300">How selling works</h2>
+      <ol className="mt-4 grid gap-4 sm:grid-cols-2">
+        {steps.map((st, i) => (
+          <li key={st.title} className="flex gap-3">
+            <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${current === i + 1 ? "bg-amber-500 text-black" : current && i + 1 < current ? "bg-emerald-600 text-white" : "bg-white/10 text-gray-300"}`}>{current && i + 1 < current ? <CheckCircle2 className="h-3.5 w-3.5" /> : i + 1}</span>
+            <div><p className="text-sm font-semibold text-white">{st.title}</p><p className="text-xs leading-relaxed text-gray-400">{st.text}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
   )
 }
 const Field = ({ label, hint, children, required }: { label: string; hint?: string; children: React.ReactNode; required?: boolean }) => (
@@ -55,6 +79,7 @@ const EMPTY: Form = {
 const adult = (dob: string) => { const d = new Date(dob); if (isNaN(+d)) return false; const t = new Date(); t.setFullYear(t.getFullYear() - 18); return d <= t }
 
 export default function SellerOnboardingPage() {
+  const productsType = useSellerType("products")
   const router = useRouter()
   const { toast } = useToast()
   const { isAuthenticated, isLoading: authLoading, user } = useAuth()
@@ -134,6 +159,18 @@ export default function SellerOnboardingPage() {
           {pending ? <Clock className="w-12 h-12 text-amber-400 mx-auto" /> : <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto" />}
           <h1 className="text-2xl font-bold">{pending ? "Your application is being reviewed" : "You are approved as a seller"}</h1>
           <p className="text-gray-400"><strong className="text-white">{a.storeName}</strong>{pending ? " is waiting for an admin. You will get a notification as soon as there is a decision." : " can sell on Hell Road."}</p>
+          {pending && (
+            <div className="text-left text-sm bg-black/40 rounded-xl p-5 space-y-2">
+              <p className="font-semibold text-white">What you sent</p>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-gray-300">
+                <dt className="text-gray-500">Store</dt><dd>{a.storeName}</dd>
+                {a.details?.city && <><dt className="text-gray-500">City</dt><dd>{a.details.city}</dd></>}
+                {a.details?.sampleProducts?.length ? <><dt className="text-gray-500">Sample products</dt><dd>{a.details.sampleProducts.map((p) => p.name).join(", ")}</dd></> : null}
+                <dt className="text-gray-500">Sent on</dt><dd>{new Date(a.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</dd>
+              </dl>
+              <p className="pt-2 text-xs text-gray-500">Something wrong in it? Write to us from <Link className="underline" href="/support">Support</Link> and we will fix it before the review.</p>
+            </div>
+          )}
           {approved && (
             <ol className="text-left text-sm text-gray-300 space-y-2 bg-black/40 rounded-xl p-5">
               <li><strong className="text-white">1. Choose where you sell.</strong> Pay once for each category you want to sell in. <Link className="underline" href="/seller/access">Open category payments</Link></li>
@@ -146,7 +183,14 @@ export default function SellerOnboardingPage() {
             {approved && <Link href="/seller/listings" className="px-5 py-2.5 rounded-lg bg-red-600 text-white text-sm font-semibold">My listings</Link>}
           </div>
         </div>
+        <div className="max-w-xl mx-auto mt-6"><HowSellingWorks current={pending ? 2 : 3} /></div>
       </div>
+    )
+  }
+
+  if (!productsType.open) {
+    return (
+      <div className="min-h-screen bg-[#050508] text-white px-5 pt-28 pb-24"><div className="max-w-xl mx-auto"><SellerTypeClosed what="products" note={productsType.note} /></div></div>
     )
   }
 
@@ -161,6 +205,8 @@ export default function SellerOnboardingPage() {
             <div className="mt-4 flex items-start gap-3 p-3 rounded-lg bg-red-500/5 border border-red-500/20 text-sm text-red-300"><XCircle className="w-4 h-4 mt-0.5 shrink-0" /> Your last application was not approved{latest.rejectionReason ? `: ${latest.rejectionReason}` : "."} You can fix things and apply again.</div>
           )}
         </header>
+
+        <HowSellingWorks />
 
         <div className="sticky top-16 z-30 -mx-1 px-1 py-2 bg-[#050508]/95 backdrop-blur">
           <div className="flex items-center justify-between text-xs text-gray-400 mb-1.5"><span>{done} of {checks.length} done</span><span>{checks.find((c) => !c.ok)?.label ? `Next: ${checks.find((c) => !c.ok)!.label}` : "Ready to send"}</span></div>
@@ -203,12 +249,12 @@ export default function SellerOnboardingPage() {
           {f.samples.map((s, i) => (
             <div key={i} className="grid sm:grid-cols-[2fr_1fr] gap-3 p-4 rounded-xl border border-white/10">
               <Field label={`Product ${i + 1}`} required={i === 0}><input className={box} value={s.name} maxLength={120} onChange={(e) => setSample(i, { name: e.target.value })} placeholder="Product name" /></Field>
-              <Field label="Price"><input className={box} value={s.price} maxLength={40} onChange={(e) => setSample(i, { price: e.target.value })} placeholder="e.g. ₹12,999" /></Field>
+              <Field label="Price"><input className={box} value={s.price} maxLength={40} onChange={(e) => setSample(i, { price: e.target.value })} placeholder="e.g. $150" /></Field>
               <div className="sm:col-span-2"><Field label="A line about it"><input className={box} value={s.note} maxLength={300} onChange={(e) => setSample(i, { note: e.target.value })} placeholder="Condition, brand, warranty…" /></Field></div>
               {i > 0 && <button type="button" onClick={() => set("samples", f.samples.filter((_, idx) => idx !== i))} className="text-xs text-red-300 underline justify-self-start">Remove</button>}
             </div>
           ))}
-          {f.samples.length < 3 && <button type="button" onClick={() => set("samples", [...f.samples, { name: "", price: "", note: "" }])} className="text-sm text-cyan-400">+ Add another product</button>}
+          {f.samples.length < 3 && <button type="button" onClick={() => set("samples", [...f.samples, { name: "", price: "", note: "" }])} className="text-sm text-cyan-400 inline-flex min-h-11 items-center">+ Add another product</button>}
         </Section>
 
         <Section n={4} title="Shipping and returns" hint="So buyers know what to expect." done={secDone(4)}>

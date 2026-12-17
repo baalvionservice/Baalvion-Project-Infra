@@ -1,7 +1,7 @@
 'use strict';
 const { z } = require('zod');
 
-const CURRENCIES = ['INR', 'USD', 'GBP', 'EUR', 'AED', 'SGD', 'AUD', 'CAD'];
+const CURRENCIES = ['USD'];
 const MAX_FIGURE = 1e12;
 const CATEGORIES = ['Gaming', 'Finance', 'Education', 'Entertainment', 'Tech', 'Music', 'Comedy', 'News', 'Lifestyle', 'Food', 'Travel',
     'Health & Fitness', 'Beauty & Fashion', 'Sports', 'Kids', 'Business', 'Automobile', 'Devotional', 'Vlogs', 'Other'];
@@ -45,12 +45,12 @@ const sellerSchema = z.object({
     displayName: text(2, 80),
     country: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/, 'Pick a country'),
     about: z.string().trim().max(600).optional().default(''),
-    acceptTerms: z.literal(true, { errorMap: () => ({ message: 'Accept the seller terms' }) }),
+    acceptTerms: z.literal(true, { message: 'Accept the seller terms' }),
 });
 
 const listingSchema = z.object({
     channelUrl,
-    category: z.enum(CATEGORIES, { errorMap: () => ({ message: 'Pick a category' }) }),
+    category: z.enum(CATEGORIES, { message: 'Pick a category' }),
     title: text(2, 120),
     niche: text(2, 60),
     language: text(2, 40),
@@ -62,23 +62,23 @@ const listingSchema = z.object({
     subscribersGained90d: figure,
     revenue90d: figure.optional().default(0),
     monetised: z.boolean().optional().default(false),
-    price: z.coerce.number().int().min(1).max(MAX_FIGURE),
-    currency: z.enum(CURRENCIES).default('INR'),
+    price: z.coerce.number({ invalid_type_error: 'Enter the price as a number' }).int('Enter the price in whole numbers').min(1, 'Price must be at least 1').max(MAX_FIGURE),
+    currency: z.enum(CURRENCIES).default('USD'),
 });
 
 const priceSchema = z.object({ price: z.coerce.number().int().min(1).max(MAX_FIGURE) });
 // Spreadsheet upload and "approve selected". Each row is checked on its own with listingSchema.
 const REQUIRED_FIGURES = ['subscribers', 'videos', 'views90d', 'subscribersGained90d', 'price'];
-const bulkListingSchema = z.object({ rows: z.array(z.record(z.unknown())).min(1).max(50) });
+const bulkListingSchema = z.object({ rows: z.array(z.record(z.string(), z.unknown())).min(1).max(50) });
 const bulkApproveSchema = z.object({
-    items: z.array(z.object({ id: z.string().uuid(), statsChecked: z.boolean().optional().default(false) })).min(1).max(20),
+    items: z.array(z.object({ id: z.string().guid(), statsChecked: z.boolean().optional().default(false) })).min(1).max(20),
 });
 
 const MAX_PROOF_BYTES = 2_000_000;
 const proofSchema = z.object({ image: z.string().max(2_800_000) });
 const checkoutSchema = z.object({
     googleEmail: z.string().trim().toLowerCase().email('Enter the Google account email that should receive the channel').max(160),
-    acceptTerms: z.literal(true, { errorMap: () => ({ message: 'Accept the terms' }) }),
+    acceptTerms: z.literal(true, { message: 'Accept the terms' }),
 });
 const verifySchema = z.object({ paymentId: z.string().regex(/^pay_[A-Za-z0-9]+$/), signature: z.string().regex(/^[a-f0-9]{64}$/) });
 const problemSchema = z.object({ note: z.string().trim().min(5, 'Say what went wrong').max(600) });

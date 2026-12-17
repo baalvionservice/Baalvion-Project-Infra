@@ -30,10 +30,10 @@ export const CryptoTicker = () => {
       <div className="flex h-full items-center animate-ticker">
         {[...items, ...items, ...items].map((item, idx) => (
           <div key={idx} className="inline-flex items-center mx-12 gap-3 group cursor-default">
-            <span className="text-[#6B7280] text-[10px] font-bold uppercase tracking-widest">{item.pair}</span>
-            <span className="text-white text-[11px] font-mono font-bold tracking-tight">${item.price}</span>
+            <span className="text-[#6B7280] text-xs font-bold uppercase tracking-widest">{item.pair}</span>
+            <span className="text-white text-xs font-mono font-bold tracking-tight">${item.price}</span>
             <div className={cn(
-              "flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded",
+              "flex items-center gap-1 text-xs font-bold px-1.5 py-0.5 rounded",
               item.pos ? "text-[#39FF14] bg-[#39FF14]/5" : "text-[#EF4444] bg-[#EF4444]/5"
             )}>
               {item.pos ? '▲' : '▼'} {item.change}

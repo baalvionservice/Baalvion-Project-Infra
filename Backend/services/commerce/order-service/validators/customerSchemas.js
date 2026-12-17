@@ -1,5 +1,6 @@
 'use strict';
 const { z } = require('zod');
+const { withoutDefaults } = require('./withoutDefaults');
 
 exports.upsertCustomerSchema = z.object({
     email: z.string().email(),
@@ -35,4 +36,4 @@ exports.createAddressSchema = z.object({
     isDefault: z.boolean().default(false),
 });
 
-exports.updateAddressSchema = exports.createAddressSchema.partial();
+exports.updateAddressSchema = withoutDefaults(exports.createAddressSchema).partial();

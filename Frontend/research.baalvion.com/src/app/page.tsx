@@ -1,4 +1,6 @@
+import Image from 'next/image';
 import Link from 'next/link';
+import { AddToChrome } from '@/components/AddToChrome';
 import { Icon } from '@/components/Icon';
 import { JsonLd } from '@/components/JsonLd';
 import { ResultView } from '@/components/Results';
@@ -20,6 +22,12 @@ const MEMBERS = [
   { icon: 'trend', title: 'Proven thumbnails', text: 'See real thumbnails from videos that did at least three times their channel’s size on your topic, beside your own.' },
   { icon: 'clock', title: 'Short clips from your video', text: 'Cut the best moments from your own video on your own device, with captions you already have.' },
   { icon: 'users', title: 'Brand deals and media kit', text: 'A public media kit, an enquiry inbox and a deal tracker, so sponsors can find and reach you.' },
+] as const;
+
+const SEE = [
+  { f: '2-verdict-and-opening', title: 'A plain verdict before you commit', text: 'A clear verdict and the opening a small channel has, from official YouTube data. When the data is thin, it says so, like here: not enough to judge.', alt: 'Baalvion Research panel showing a verdict and an opening for a small channel' },
+  { f: '3-speed-window-and-gaps', title: 'How fast the topic moves, and what you are missing', text: 'The speed window shows how quickly new videos are winning. Gaps list the tags and subtopics competitors use that you do not.', alt: 'Baalvion Research panel showing the speed window and topic gaps' },
+  { f: '4-winners-and-posting-times', title: 'Who won, and when they posted', text: 'The winning videos, with posted times in your time zone and the channel country’s time zone.', alt: 'Baalvion Research panel listing winning videos and posting times' },
 ] as const;
 
 const STEPS = [
@@ -47,25 +55,57 @@ export default function Home() {
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }} />
 
       <section className="hero">
-        <div className="wrap">
-          <span className="eyebrow"><span className="dot" />Free · Official YouTube data · 30+ countries</span>
-          <h1>Know what to make next, <span>in any niche.</span></h1>
-          <p className="sub">Type a keyword and a country. See who ranks, which hashtags the winners use, when they posted, and whether a small channel has a real chance.</p>
-          <SearchForm />
-          <p className="try">
-            Try
-            <Link href="/explore?q=budget+tips&country=US&lang=en">budget tips</Link>
-            <Link href="/explore?q=passkeys+explained&country=US&lang=en">passkeys explained</Link>
-            <Link href="/explore?q=ramayan+story&country=IN&lang=en">ramayan story</Link>
-            <Link href="/explore?q=meal+prep&country=GB&lang=en">meal prep</Link>
-          </p>
-          <div className="trust">
-            <span><Icon name="check" size={16} />No sign-up</span>
-            <span><Icon name="check" size={16} />No scraping</span>
-            <span><Icon name="check" size={16} />Saved results load instantly</span>
+        <div className="wrap hero-grid">
+          <div className="hero-copy">
+            <span className="hero-kicker">Baalvion Research · YouTube research · Free to start</span>
+            <h1>Know what to make next, in any niche.</h1>
+            <p className="sub">Type a keyword and a country. See who ranks, which hashtags the winners use, when they posted, and whether a small channel has a real chance.</p>
+            <SearchForm />
+            <p style={{ marginTop: 14 }}><AddToChrome className="btn" label="Get the Chrome extension, free" /></p>
+            <p className="try">
+              Try
+              <Link href="/explore?q=budget+tips&country=US&lang=en">budget tips</Link>
+              <Link href="/explore?q=passkeys+explained&country=US&lang=en">passkeys explained</Link>
+              <Link href="/explore?q=ramayan+story&country=IN&lang=en">ramayan story</Link>
+              <Link href="/explore?q=meal+prep&country=GB&lang=en">meal prep</Link>
+            </p>
           </div>
+          <aside className="datapanel" aria-label="Example result">
+            <div className="dp-head"><span>EXAMPLE RESULT</span><span>{SAMPLE.region} · checked 1 Dec 2026</span></div>
+            <p className="dp-q">{SAMPLE.q}</p>
+            <div className="dp-score"><b>{SAMPLE.score}</b><span>/ 100</span><i>Possible opening</i></div>
+            <dl className="dp-rows">
+              <div><dt>Small-channel wins</dt><dd>{SAMPLE.small_wins}</dd></div>
+              <div><dt>Typical views</dt><dd>{SAMPLE.median_views}</dd></div>
+              <div><dt>Typical length</dt><dd>{SAMPLE.typical_minutes} min</dd></div>
+              <div><dt>Shorts in results</dt><dd>{SAMPLE.shorts_share}%</dd></div>
+              <div><dt>Posted last 30 days</dt><dd>{SAMPLE.fresh_share}%</dd></div>
+            </dl>
+            <p className="dp-foot">A real result from our tool. The score is our own rule of thumb, not a YouTube number.</p>
+          </aside>
         </div>
       </section>
+
+      <section className="section soft" id="about" aria-labelledby="about-title">
+        <div className="wrap narrow">
+          <div className="head-center">
+            <span className="kicker">About the app</span>
+            <h2 id="about-title">What is Baalvion Research?</h2>
+          </div>
+          <p style={{ marginTop: 24 }}>Baalvion Research is a web tool from {site.company} that helps YouTube creators decide what video to make next. Type a keyword and a country, and Baalvion Research shows who ranks, which tags the top videos use, and whether a small channel has a real chance. You can search without an account.</p>
+          <p style={{ marginTop: 14 }}>If you choose to connect your own YouTube channel, Baalvion Research reads it with your permission, read-only, to show your channel’s own views, watch time and subscriber changes in your private dashboard. It never posts, edits or deletes anything on your channel, and you can disconnect at any time.</p>
+          <p style={{ marginTop: 14 }}><Link href="/privacy#google">How Baalvion Research uses Google and YouTube data</Link> · <Link href="/privacy">Privacy policy</Link> · <Link href="/terms">Terms of use</Link></p>
+        </div>
+      </section>
+
+      <div className="facts" role="list" aria-label="What we stand on">
+        <div className="wrap">
+          <div role="listitem"><b>Official data</b><span>YouTube Data API, never scraped</span></div>
+          <div role="listitem"><b>30+ countries</b><span>Any keyword, any language</span></div>
+          <div role="listitem"><b>Dated snapshots</b><span>Every result shows when it was checked</span></div>
+          <div role="listitem"><b>Built for small channels</b><span>Scores favour openings you can win</span></div>
+        </div>
+      </div>
 
       <section className="wrap" aria-labelledby="sample-title" style={{ paddingBottom: 96 }}>
         <h2 id="sample-title" className="sr-only">An example result</h2>
@@ -90,7 +130,25 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section" id="features">
+
+      <section className="section" id="see">
+        <div className="wrap">
+          <div className="head-center">
+            <span className="kicker">On YouTube itself</span>
+            <h2>The answer sits next to the video you are about to copy</h2>
+            <p className="lede">The browser extension puts the same verdict, speed window and topic gaps on YouTube search and watch pages. Real screenshots.</p>
+          </div>
+          {SEE.map((s, i) => (
+            <div className={`see-row${i % 2 ? ' flip' : ''}`} key={s.f}>
+              <div className="see-text"><span className="step-no">0{i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></div>
+              <figure className="see-shot"><Image src={`/screens/${s.f}.webp`} alt={s.alt} width={1280} height={800} loading="lazy" unoptimized /></figure>
+            </div>
+          ))}
+          <p style={{ textAlign: 'center', marginTop: 12 }}><Link href="/features" className="btn">All features <Icon name="arrow" size={17} /></Link> <Link href="/vs" className="btn">Compare with other tools</Link></p>
+        </div>
+      </section>
+
+      <section className="section soft" id="features">
         <div className="wrap">
           <div className="head-center">
             <span className="kicker">What you get</span>

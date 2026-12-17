@@ -16,6 +16,13 @@ router.post('/:id/parties',                           authMiddleware, ctrl.invit
 router.post('/:id/parties/:partyId/respond',          authMiddleware, ctrl.respond);
 router.patch('/:id/parties/:partyId',                 authMiddleware, ctrl.grants);
 router.delete('/:id/parties/:partyId',                authMiddleware, ctrl.remove);
+router.get('/:id/messages',                          authMiddleware, ctrl.listMessages);
+router.post('/:id/messages',                         authMiddleware, ctrl.sendMessage);
+router.post('/:id/messages/read',                    authMiddleware, ctrl.readMessages);
+router.get('/:id/documents',                         authMiddleware, ctrl.listDocs);
+router.post('/:id/documents',                        authMiddleware, ctrl.addDoc);
+router.get('/:id/documents/:docId/download',         authMiddleware, ctrl.downloadDoc);
+router.post('/:id/documents/:docId/review',          authMiddleware, ctrl.reviewDoc);
 router.get('/:id/events',                             authMiddleware, ctrl.events);
 
 module.exports = router;

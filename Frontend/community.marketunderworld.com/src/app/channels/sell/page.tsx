@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Check } from "lucide-react";
+import { useSellerType, SellerTypeClosed } from "@/components/seller/seller-type-closed";
 import { ApiError, CATEGORIES, channelMarket, money, platformName, proofUrl, type BuyRequest, type KycState, type Listing, type Seller } from "@/lib/api/channel-market";
 import { prepareImage } from "@/lib/api/media";
 import { BulkUpload } from "@/components/channels/bulk-upload";
@@ -10,13 +11,13 @@ import { BulkUpload } from "@/components/channels/bulk-upload";
 const input = "mt-1.5 w-full h-11 rounded-lg border border-white/15 bg-black/60 px-3 text-white placeholder:text-gray-600 outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500";
 const area = `${input} h-auto py-2.5`;
 const label = "block text-sm font-medium text-gray-200";
-const hint = "mt-1 block text-xs font-normal text-gray-500";
+const hint = "mt-1 block text-xs font-normal text-gray-500 [overflow-wrap:anywhere]";
 const card = "rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-7";
 const heading = "text-lg font-bold text-white";
 const primary = "inline-flex items-center justify-center rounded-lg bg-red-600 hover:bg-red-700 px-5 py-2.5 font-semibold text-white disabled:opacity-60";
 const secondary = "inline-flex items-center justify-center rounded-lg border border-white/20 hover:border-white/40 px-5 py-2.5 font-semibold text-white disabled:opacity-60";
 
-const STEPS = ["Your store", "Our approval", "Add your channel", "Screenshots and publish"];
+const STEPS = ["Your store", "Add your channel", "Upload screenshots", "Our approval"];
 const COUNTRIES: [string, string][] = [["IN", "India"], ["AE", "United Arab Emirates"], ["US", "United States"], ["GB", "United Kingdom"], ["SG", "Singapore"], ["AU", "Australia"], ["CA", "Canada"], ["DE", "Germany"], ["PK", "Pakistan"], ["BD", "Bangladesh"], ["NP", "Nepal"], ["LK", "Sri Lanka"], ["ID", "Indonesia"], ["PH", "Philippines"], ["NG", "Nigeria"], ["ZA", "South Africa"], ["BR", "Brazil"]];
 const SELLER_STATE: Record<string, [string, string]> = {
   pending: ["Waiting for approval", "border-amber-500/40 text-amber-300"],
@@ -76,7 +77,7 @@ function EditForm({ listing, busy, onSave, onCancel }: { listing: Listing; busy:
     <form onSubmit={submit} className="mt-4 space-y-4 border-t border-white/10 pt-4">
       {!live && (
         <>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Inputs fields={CHANNEL_FIELDS.slice(1)} values={listing} />
             <label className={label}>Category
               <select name="category" required defaultValue={listing.category} className={input}>
@@ -118,6 +119,7 @@ function Steps({ current }: { current: number }) {
 export default function SellPage() {
   const [kyc, setKyc] = useState<KycState | null>(null);
   const [seller, setSeller] = useState<Seller | null>(null);
+  const channelsType = useSellerType("channels");
   const [listings, setListings] = useState<Listing[]>([]);
   const [requests, setRequests] = useState<BuyRequest[]>([]);
   const [error, setError] = useState<Error | null>(null);
@@ -153,7 +155,8 @@ export default function SellPage() {
   const saveProfile = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
-    run(() => channelMarket.saveSeller({ handle: f.handle, displayName: f.displayName, country: f.country, about: f.about, acceptTerms: f.acceptTerms === "on" }));
+    run(() => channelMarket.saveSeller({ handle: f.handle, displayName: f.displayName, country: f.country, about: f.about, acceptTerms: f.acceptTerms === "on" }))
+      .then((saved) => { if (saved) { setNotice("Store saved. Now add your channel."); window.scrollTo({ top: 0, behavior: "smooth" }); } });
   };
 
   const addListing = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -184,9 +187,13 @@ export default function SellPage() {
 
   const signedOut = error instanceof ApiError && error.status === 401;
   const approved = seller?.status === "verified";
-  const step = !seller ? 0 : !approved ? 1 : listings.length === 0 ? 2 : listings.some((l) => l.status === "approved" || l.status === "sold") ? STEPS.length : 3;
+  // A waiting seller adds channels straight away; the store and channel are approved together.
+  const canList = approved || seller?.status === "pending";
+  const needsScreens = listings.some((l) => l.status === "pending" && !(l.proofIds ?? []).length);
+  const step = !seller ? 0 : listings.length === 0 ? 1 : approved && listings.some((l) => l.status === "approved" || l.status === "sold") ? STEPS.length : needsScreens ? 2 : 3;
   const state = seller ? SELLER_STATE[seller.status] : null;
   const mayApply = kyc && (kyc.approved || !kyc.required);
+  const closedToNew = !channelsType.open && !seller;
   const matching = listings.filter(FILTERS.find(([key]) => key === filter)![2]);
   const pages = Math.max(1, Math.ceil(matching.length / PAGE));
   const current = Math.min(page, pages - 1);
@@ -209,8 +216,8 @@ export default function SellPage() {
               <ol className="mt-3 list-decimal space-y-2 pl-5 text-gray-300">
                 <li>Create a free account, or sign in.</li>
                 <li>Set up your store: name and country.</li>
-                <li>After Hell Road approves you, add your channel and its price.</li>
-                <li>Upload screenshots of your dashboard. We check them and publish your listing.</li>
+                <li>Add your channel and its price.</li>
+                <li>Upload screenshots of your dashboard. We check everything once and publish your listing.</li>
               </ol>
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link href="/auth/registration?redirect=/channels/sell" className={primary}>Create account</Link>
@@ -241,12 +248,16 @@ export default function SellPage() {
 
         {seller && state && (
           <div role="status" className={`rounded-xl border p-4 ${state[1]}`}>
-            <p className="font-semibold">{state[0]}</p>
+            <p className="font-semibold">{seller.status === "pending" ? "Sent for approval. You do not need to wait." : state[0]}</p>
             <p className="mt-1 text-sm text-gray-300">
-              {seller.status === "pending" && "Your store has been sent to us. Come back to this page to see the decision."}
+              {seller.status === "pending" && (!listings.length ? "Carry on and add all your channels now. We check your store and channels together."
+                : needsScreens ? "Add screenshots to your channel so we can check it." : "Everything is with us. Come back to this page to see the decision.")}
               {approved && (listings.length ? "Your store is open. Manage your listings below." : "Your store is open. Add your first channel below.")}
               {(seller.status === "rejected" || seller.status === "suspended") && "See the note below, or contact support."}
             </p>
+            {canList && !listings.length && (
+              <button type="button" className={`${primary} mt-3`} onClick={() => document.getElementById("listings")?.scrollIntoView({ behavior: "smooth" })}>Add your channels now</button>
+            )}
             {seller.reviewNote && <p className="mt-2 text-sm text-gray-200">{seller.reviewNote}</p>}
             {approved && seller.certificateNo && (
               <p className="mt-2 text-sm text-gray-300">
@@ -282,9 +293,9 @@ export default function SellPage() {
           </div>
         )}
 
-        {approved && <BulkUpload onDone={load} />}
-
         <span id="listings" className="block scroll-mt-28" />
+        {canList && <BulkUpload onDone={load} />}
+
         {listings.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {FILTERS.map(([key, text, test]) => (
@@ -329,7 +340,7 @@ export default function SellPage() {
               </div>
             )}
             {l.reviewNote && <p className="mt-2 text-sm text-red-300">{l.reviewNote}</p>}
-            {approved && ["approved", "pending", "rejected"].includes(l.status) && (
+            {canList && ["approved", "pending", "rejected"].includes(l.status) && (
               <div className="mt-4 flex flex-wrap gap-4 text-sm">
                 <button disabled={busy} className="underline" onClick={() => setEditing(editing === l.id ? "" : l.id)}>
                   {l.status === "approved" ? "Change price" : l.status === "rejected" ? "Fix and send again" : "Edit details"}
@@ -354,10 +365,11 @@ export default function SellPage() {
           </nav>
         )}
 
-        {approved && (
-          <form onSubmit={addListing} className={`${card} space-y-6`}>
-            <h2 className={heading}>{listings.length ? "Add another channel" : "Add a channel"}</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
+        {canList && (
+          <details className={card}>
+          <summary className={`${heading} cursor-pointer`}>Or add one channel by hand</summary>
+          <form onSubmit={addListing} className="mt-4 space-y-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Inputs fields={CHANNEL_FIELDS} />
               <label className={label}>Category
                 <select name="category" required defaultValue="" className={input}>
@@ -373,11 +385,11 @@ export default function SellPage() {
               </div>
               <label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" name="monetised" className="h-4 w-4 accent-red-600" /> This account is monetised</label>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className={label}>Your price<input name="price" type="number" min={0} required placeholder="0" className={input} /></label>
               <label className={label}>Currency
-                <select name="currency" defaultValue="INR" className={input}>
-                  {["INR", "USD", "GBP", "EUR", "AED", "SGD", "AUD", "CAD"].map((c) => <option key={c}>{c}</option>)}
+                <select name="currency" defaultValue="USD" className={input}>
+                  {["USD"].map((c) => <option key={c}>{c}</option>)}
                 </select>
               </label>
               <label className={`${label} sm:col-span-2`}>Description<textarea name="description" maxLength={2000} rows={4} placeholder="What makes this channel worth buying?" className={area} /></label>
@@ -387,9 +399,10 @@ export default function SellPage() {
               <span className={hint}>Next you upload screenshots. We review the listing after that.</span>
             </div>
           </form>
+          </details>
         )}
 
-        {approved && seller && (
+        {canList && seller && (
           <div className={card}>
             <h2 className={heading}>Other platforms</h2>
             <p className="mt-1 text-sm text-gray-400">Ask us to enable these; you can list on them once we do.</p>
@@ -406,11 +419,13 @@ export default function SellPage() {
           </div>
         )}
 
-        {mayApply && (
-          <details className={card} open={!approved} key={seller?.status ?? "new"}>
+        {closedToNew && <SellerTypeClosed what="channels" note={channelsType.note} />}
+
+        {mayApply && !closedToNew && (
+          <details className={card} open={!seller} key={seller?.status ?? "new"}>
           <summary className={`${heading} cursor-pointer`}>{seller ? "Edit store details" : "Set up your store"}</summary>
           <form onSubmit={saveProfile} className="mt-4 space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className={label}>Creator name<input name="displayName" required maxLength={80} defaultValue={seller?.displayName} placeholder="Name buyers will see" className={input} /></label>
               <label className={label}>Store link name
                 <input name="handle" required minLength={3} maxLength={30} defaultValue={seller?.handle} placeholder="yourname" className={input} />

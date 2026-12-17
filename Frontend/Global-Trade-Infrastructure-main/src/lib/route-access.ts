@@ -21,6 +21,7 @@
 export const AUTH_REQUIRED_PREFIXES: readonly string[] = [
   '/dashboard',
   '/account-unavailable',
+  '/institution',
   '/buyer',
   '/seller',
   '/agent', // singular: /agent/dashboard, /agent/requests (was previously unguarded — only /agents existed)
@@ -159,6 +160,9 @@ const PUBLIC_MARKETING_PREFIXES: readonly string[] = [
 ];
 
 export function skipsSessionRehydration(pathname: string): boolean {
+  // The staff organization queue sits under the public /platform marketing prefix but is a signed-in
+  // console: skipping the session check there made a direct load or refresh show "Please sign in".
+  if (matchesPrefix(['/platform/organizations'], pathname)) return false;
   return (
     isAnonymousProperty(pathname) ||
     pathname === '/' ||
