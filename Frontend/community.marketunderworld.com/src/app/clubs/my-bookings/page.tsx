@@ -23,7 +23,7 @@ const STATUS_CONFIG: Record<BookingStatus, { label: string; color: string; icon:
 function BookingCard({ b }: { b: ClubBooking }) {
   const st = STATUS_CONFIG[b.status];
   const isGuestList = b.kind === "guest_list";
-  const date = new Date(b.visitDate).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const date = new Date(b.visitDate).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const created = new Date(b.createdAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
   return (

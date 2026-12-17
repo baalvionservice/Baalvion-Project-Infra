@@ -37,7 +37,7 @@ export function BulkUpload({ onDone }: { onDone: () => Promise<void> | void }) {
         // Row 1 of the sheet is the column names.
         problems.push(...sent.failed.map((f) => `Row ${at + f.index + 2}: ${f.message}`));
       }
-      setResult(`${created} channels added. Now upload screenshots for each one.`);
+      setResult(created === 1 ? "1 channel added. Now upload its screenshots." : `${created} channels added. Now upload screenshots for each one.`);
     } catch (e) {
       setResult(`${created ? `${created} channels added, then it stopped. ` : ""}${(e as Error).message}`);
     } finally {
@@ -68,7 +68,7 @@ export function BulkUpload({ onDone }: { onDone: () => Promise<void> | void }) {
         {result && <p className="text-white">{result}</p>}
         {failed.length > 0 && (
           <div className="mt-2 max-h-48 overflow-auto rounded-lg border border-amber-500/30 p-3 text-amber-300">
-            <p className="font-semibold">{failed.length} rows were not added. Fix them and upload the file again.</p>
+            <p className="font-semibold">{failed.length === 1 ? "1 row was" : `${failed.length} rows were`} not added. Fix and upload the file again.</p>
             {failed.map((f) => <p key={f}>{f}</p>)}
           </div>
         )}

@@ -8,7 +8,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const [e, p] = await Promise.all([getEvent(id), getPage(`clubs/events/${id}`)]);
   if (!e) return { title: "Event not found", robots: { index: false } };
-  const when = new Date(e.date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+  const when = new Date(e.date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const title = p?.seoTitle || `${e.eventName} at ${e.venue}, ${e.city} (${when})`;
   const description = p?.seoDescription || `${e.eventName}${e.djName ? ` with ${e.djName}` : ""} at ${e.venue}, ${e.city} on ${when}.${e.ticketPriceText ? ` ${e.ticketPriceText}.` : ""} Guest list and VIP table requests on Hell Road.`;
   return {

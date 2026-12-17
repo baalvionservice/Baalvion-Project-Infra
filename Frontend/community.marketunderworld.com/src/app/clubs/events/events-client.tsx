@@ -8,7 +8,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumb"
 import { Loader2 } from "lucide-react"
 import { getEvents, type ClubEvent } from "@/lib/api/nightlife"
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "long", year: "numeric" })
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
 
 export function CelebrityEventsClient() {
   const [events, setEvents] = useState<ClubEvent[] | null>(null)

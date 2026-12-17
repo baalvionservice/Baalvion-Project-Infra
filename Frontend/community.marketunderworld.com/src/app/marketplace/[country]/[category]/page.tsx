@@ -194,7 +194,7 @@ export default function CategoryMarketplace({ params }: { params: Promise<{ coun
                     <div className="pt-6 border-t border-brand-border flex items-center justify-between relative z-10">
                       <div className="space-y-1">
                         <div className="text-xs font-bold text-text-muted uppercase tracking-widest">Settlement Value</div>
-                        <div className="text-2xl font-bold text-white font-mono leading-none">{item.price?.toLocaleString()} <span className="text-xs opacity-40">{isYoutube ? "USD" : "USDT"}</span></div>
+                        <div className="text-2xl font-bold text-white font-mono leading-none">{item.price?.toLocaleString()} <span className="text-xs opacity-40">USD</span></div>
                       </div>
                       <Link href={`/marketplace/${country}/${category}/${item.id}`}>
                         <AppButton className="h-12 px-8 text-xs uppercase font-mono tracking-widest shadow-xl shadow-brand-green/10 group-hover:scale-105 transition-all">

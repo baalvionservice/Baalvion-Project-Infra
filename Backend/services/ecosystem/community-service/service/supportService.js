@@ -7,6 +7,8 @@ const profiles = require('./profileService');
 
 const MAX_OPEN_PER_USER = 10;
 const PAGE_MAX = 200;
+// Messages from the public contact form have no account behind them; staff answer by email.
+const GUEST = 'guest';
 
 const toTicket = (t, { staff = false, level = null } = {}) => ({
     id: t.id, category: t.category, subject: t.subject, status: t.status, priority: t.priority,
@@ -25,6 +27,15 @@ async function create(userId, label, d) {
         await db.SupportMessage.create({ ticket_id: ticket.id, sender_id: userId, from_staff: false, sender_label: label, body: d.message }, { transaction: t });
         fire(alertAdmins({ key: `ticket-new-${ticket.id}`, title: `New support ticket: ${d.subject}`, body: `${label || 'A member'} (${d.category})${levels.length ? `, ${levels[0].name} member: priority` : ''}.`, url: '/admin/support/tickets' }));
         return toTicket(ticket);
+    });
+}
+
+async function createFromContact({ name, email, subject, message }) {
+    const body = `From the contact form. No account is linked, so reply by email.\nName: ${name}\nEmail: ${email}\n\n${message}`;
+    await db.sequelize.transaction(async (t) => {
+        const ticket = await db.SupportTicket.create({ user_id: GUEST, user_label: email, category: 'other', subject }, { transaction: t });
+        await db.SupportMessage.create({ ticket_id: ticket.id, sender_id: GUEST, from_staff: false, sender_label: email, body }, { transaction: t });
+        fire(alertAdmins({ key: `ticket-new-${ticket.id}`, title: `Contact form: ${subject}`, body: `${name} (${email}) wrote in.`, url: '/admin/support/tickets' }));
     });
 }
 
@@ -52,7 +63,9 @@ async function addMessage(ticketId, viewer, body) {
     });
     // A staff reply waits on the member; a member reply puts it back in the team's queue.
     await t.update({ last_message_at: new Date(), status: viewer.staff ? 'pending' : 'open' });
-    if (viewer.staff) {
+    if (viewer.staff && t.user_id === GUEST) {
+        // Nothing to notify: there is no account. The message above tells staff to email them.
+    } else if (viewer.staff) {
         fire(notify({ userId: t.user_id, type: 'support', key: `ticket-reply-${msg.id}`, title: `Support replied: ${t.subject}`, body: body.slice(0, 300), url: '/support' }));
     } else {
         fire(alertAdmins({ key: `ticket-msg-${msg.id}`, title: `Reply on ticket: ${t.subject}`, body: `${viewer.label || 'A member'} wrote back.`, url: '/admin/support/tickets' }));
@@ -90,10 +103,10 @@ async function adminUpdate(ticketId, viewer, d) {
     if (d.assignedTo === 'me') { patch.assigned_to = viewer.userId; patch.assigned_label = viewer.label; }
     if (d.assignedTo === null) { patch.assigned_to = null; patch.assigned_label = null; }
     await t.update(patch);
-    if (d.status === 'resolved') {
+    if (d.status === 'resolved' && t.user_id !== GUEST) {
         fire(notify({ userId: t.user_id, type: 'support', key: `ticket-resolved-${t.id}-${+new Date()}`, title: `Your ticket was marked resolved`, body: t.subject, url: '/support' }));
     }
     return toTicket(t, { staff: true });
 }
 
-module.exports = { create, listMine, detail, addMessage, closeMine, adminList, adminUpdate };
+module.exports = { create, createFromContact, listMine, detail, addMessage, closeMine, adminList, adminUpdate };

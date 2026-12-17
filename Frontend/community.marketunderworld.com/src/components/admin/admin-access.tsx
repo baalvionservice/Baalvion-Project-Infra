@@ -22,6 +22,7 @@ export const PAGE_REQUIREMENTS: [string, Permission | "platform"][] = [
   ["/admin/clubs/dj-demands", "platform"],
   ["/admin/clubs", "content.manage"],
   ["/nightlife/verify", "verify.review"],
+  ["/escrow/admin-dashboard", "platform"],
   ["/admin/locals/applications", "content.handle"],
   ["/admin/locals", "content.manage"],
   ["/admin/education/approvals", "verify.review"],

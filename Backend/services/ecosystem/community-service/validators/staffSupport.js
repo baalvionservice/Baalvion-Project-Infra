@@ -20,6 +20,14 @@ const ticketCreateSchema = z.object({
     subject: z.string().trim().min(5).max(200),
     message: z.string().trim().min(10).max(4000),
 });
+// The public contact form. "website" is a trap field that people never see or fill.
+const contactSchema = z.object({
+    name: z.string().trim().min(2, 'Enter your name').max(120),
+    email: z.string().trim().toLowerCase().email('Enter a valid email address').max(160),
+    subject: z.string().trim().min(5, 'Subject needs at least 5 characters').max(200),
+    message: z.string().trim().min(10, 'Message needs at least 10 characters').max(3500),
+    website: z.string().max(200).optional(),
+});
 const messageSchema = z.object({ body: z.string().trim().min(1).max(4000) });
 const ticketStaffUpdateSchema = z.object({
     status: z.enum(['open', 'pending', 'resolved', 'closed']).optional(),
@@ -48,6 +56,6 @@ const notifySchema = z.object({
 });
 
 module.exports = {
-    staffGrantSchema, ticketCreateSchema, messageSchema, ticketStaffUpdateSchema,
+    staffGrantSchema, ticketCreateSchema, contactSchema, messageSchema, ticketStaffUpdateSchema,
     announcementCreateSchema, announcementUpdateSchema, notifySchema,
 };

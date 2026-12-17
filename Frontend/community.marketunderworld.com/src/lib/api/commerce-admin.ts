@@ -389,6 +389,11 @@ export async function updateStoreProductPricing(storeId: string, productId: stri
   return commerceFetch<unknown>(`/stores/${storeId}/products/${productId}/pricing`, { method: 'PUT', body: JSON.stringify(body) });
 }
 
+export interface ProductOptionInput { size: string; colour: string; stock: number; price: number | null }
+export async function saveProductOptions(storeId: string, productId: string, options: ProductOptionInput[]): Promise<unknown> {
+  return commerceFetch<unknown>(`/stores/${storeId}/products/${productId}/options`, { method: 'PUT', body: JSON.stringify({ options }) });
+}
+
 // ── Product media (seller photo upload) ──────────────────────────────────────────────────────
 
 export interface CommerceProductMedia {

@@ -28,7 +28,7 @@ export function AccountSummary({ orders }: { orders: Order[] }) {
     const spent = paid.reduce((n, o) => n + Number(o.totalAmount), 0)
     const deposited = (wallet?.topups ?? []).filter((t) => t.status === "active").reduce((n, t) => n + Number(t.amountReceived ?? t.amountUsd), 0)
     const waiting = payments.filter((p) => p.status === "payment_submitted" || p.status === "awaiting_payment")
-    const pendingOrders = orders.filter((o) => o.paymentStatus === "pending" || o.paymentStatus === "authorized")
+    const pendingOrders = orders.filter((o) => (o.paymentStatus === "pending" || o.paymentStatus === "authorized") && o.status !== "cancelled")
     return { spent, deposited, avg: paid.length ? spent / paid.length : 0, paid: paid.length, waiting, pendingOrders, currency: orders[0]?.currencyCode || "USD" }
   }, [orders, wallet, payments])
 

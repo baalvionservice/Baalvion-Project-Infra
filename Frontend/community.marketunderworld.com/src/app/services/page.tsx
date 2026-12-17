@@ -42,7 +42,7 @@ const CHAPTERS: { id: string; numeral: string; name: string; line: string; doors
       { numeral: "ii", title: "Sell here", text: "Apply once in a single page. Approved sellers unlock a category with a payment and list their products.", access: "By application", href: "/seller/onboarding", cta: "Apply to sell" },
       { numeral: "iii", title: "Wallet points", text: "Load your wallet with crypto and it becomes points (100 points = $1) that pay for draws, pledges and the marketplace.", access: "Members", href: "/wallet", cta: "Open your wallet" },
       { numeral: "iv", title: "Intermediaries", text: "Pick a listed intermediary to help with a crypto trade. Disputes are decided by the team.", access: "Members", href: "/escrow/intermediaries", cta: "Find an intermediary" },
-      { numeral: "v", title: "Gift cards", text: "Send a gift card to anyone by email.", access: "Open to all", href: "/gift-cards", cta: "Send a card" },
+      { numeral: "v", title: "Gift cards", text: "Store gift cards, with your codes kept under My cards.", access: "Open to all", href: "/gift-cards", cta: "See gift cards" },
     ],
   },
   {

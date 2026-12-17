@@ -80,19 +80,7 @@ function ClubJsonLd({ club, clubId, state }: { club: any; clubId: string; state:
     geo: { "@type": "GeoCoordinates" },
     url: `https://community.marketunderworld.com/clubs/${state}/${clubId}`,
     image: club.image || "",
-    aggregateRating: club.rating > 0 ? {
-      "@type": "AggregateRating",
-      ratingValue: club.rating,
-      bestRating: 5,
-      ratingCount: 120,
-    } : undefined,
-    openingHoursSpecification: {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: club.daysOpen,
-      opens: "20:00",
-      closes: "01:30",
-    },
-    priceRange: "$$$",
+    priceRange: club.priceRange,
     servesCuisine: "Cocktails & Bar Food",
     amenityFeature: [
       { "@type": "LocationFeatureSpecification", name: "VIP Tables", value: true },
@@ -367,7 +355,7 @@ export default async function ClubDetailPage({
                         { icon: Clock, label: "Opens", value: club.daysOpen ? `${club.daysOpen} from 8 PM` : "Check venue" },
                         { icon: MapPin, label: "Address", value: club.address || `${club.suburb ?? city}, ${club.state}` },
                         { icon: GlassWater, label: "Cover Charge", value: club.coverCharge || "Check with venue" },
-                        { icon: Star, label: "Rating", value: club.rating > 0 ? `${club.rating}/5` : "Top Rated" },
+                        { icon: Star, label: "Rating", value: club.rating > 0 ? `${club.rating}/5` : "Not rated yet" },
                       ].map(({ icon: Icon, label, value }) => (
                         <div key={label} className="flex gap-3">
                           <Icon className="w-4 h-4 text-[#ed6c2a] flex-shrink-0 mt-0.5" />
