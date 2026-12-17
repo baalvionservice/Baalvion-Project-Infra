@@ -51,5 +51,5 @@ CREATE POLICY messages_read ON tradeops.order_messages FOR SELECT USING (tradeop
 DROP POLICY IF EXISTS messages_insert ON tradeops.order_messages;
 CREATE POLICY messages_insert ON tradeops.order_messages FOR INSERT WITH CHECK (sender_org_id = tradeops.current_party_org() AND tradeops.can_use_channel(journey_id, tradeops.current_party_org(), channel));
 
-DROP POLICY IF EXISTS reads_own ON tradeops.order_message_reads;
-CREATE POLICY reads_own ON tradeops.order_message_reads FOR ALL USING (org_id = tradeops.current_party_org() AND tradeops.can_use_channel(journey_id, org_id, channel)) WITH CHECK (org_id = tradeops.current_party_org() AND tradeops.can_use_channel(journey_id, org_id, channel));
+DROP POLICY IF EXISTS order_message_reads_tenant_isolation ON tradeops.order_message_reads;
+CREATE POLICY order_message_reads_tenant_isolation ON tradeops.order_message_reads FOR ALL USING (org_id = tradeops.current_party_org() AND tradeops.can_use_channel(journey_id, org_id, channel)) WITH CHECK (org_id = tradeops.current_party_org() AND tradeops.can_use_channel(journey_id, org_id, channel));
