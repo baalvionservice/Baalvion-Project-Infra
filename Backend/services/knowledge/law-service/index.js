@@ -15,6 +15,7 @@ const db = require('./models');
 const { runMigrations } = require('./db/migrate');
 const { startBillingWorker, stopBillingWorker } = require('./service/billingWorker');
 const { startIngestWorker, stopIngestWorker } = require('./service/ingestWorker');
+const { startNewsletterWorker, stopNewsletterWorker } = require('./service/newsletter');
 const realtime = require('./service/realtime');
 const { metricsMiddleware, metricsHandler } = require('./middleware/metrics');
 const { initGracefulShutdown, registerShutdown } = require('@baalvion/graceful-shutdown');
@@ -66,6 +67,7 @@ const start = async () => {
     server.listen(config.port, () => console.log(`[law-service] running on port ${config.port}`));
     startBillingWorker();
     startIngestWorker();
+    startNewsletterWorker();
 
     // Drain this service's payment outbox onto the event bus. Each service owns its own `pcl`
     // schema in its own database, so each needs its own relay — without it, payments record
@@ -77,6 +79,7 @@ const start = async () => {
     registerShutdown('payment-outbox', async () => { await paymentSpine.stopPaymentRelay(); });
     registerShutdown('billing-worker', async () => { stopBillingWorker(); });
     registerShutdown('ingest-worker', async () => { stopIngestWorker(); });
+    registerShutdown('newsletter-worker', async () => { stopNewsletterWorker(); });
     registerShutdown('db', async () => {
         if (db.sequelize && db.sequelize.close) await db.sequelize.close();
     });

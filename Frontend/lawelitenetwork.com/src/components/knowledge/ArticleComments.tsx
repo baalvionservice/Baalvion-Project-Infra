@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { MessageCircle } from 'lucide-react';
+import { useAuthContext } from '@/context/AuthContext';
 
 interface Comment {
   id: string;
@@ -17,10 +19,9 @@ interface Comment {
  * echoed back as if it were live.
  */
 export function ArticleComments({ slug }: { slug: string }) {
+  const { user, loading: authLoading } = useAuthContext();
   const [comments, setComments] = useState<Comment[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
   const [body, setBody] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<'idle' | 'submitted' | 'error'>('idle');
@@ -40,19 +41,19 @@ export function ArticleComments({ slug }: { slug: string }) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !body.trim() || submitting) return;
+    const authorName = (user?.name || user?.email || '').trim();
+    const authorEmail = (user?.email || '').trim();
+    if (!authorName || !authorEmail || !body.trim() || submitting) return;
     setSubmitting(true);
     setStatus('idle');
     try {
       const r = await fetch(`/api/cms/articles/${encodeURIComponent(slug)}/comments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ authorName: name.trim(), authorEmail: email.trim(), body: body.trim() }),
+        body: JSON.stringify({ authorName, authorEmail, body: body.trim() }),
       });
       if (!r.ok) throw new Error('failed');
       setStatus('submitted');
-      setName('');
-      setEmail('');
       setBody('');
     } catch {
       setStatus('error');
@@ -88,30 +89,17 @@ export function ArticleComments({ slug }: { slug: string }) {
         </ul>
       )}
 
-      {status === 'submitted' ? (
+      {!authLoading && !user ? (
+        <p className="text-[14px] text-slate-600 bg-slate-50 rounded-lg px-4 py-3">
+          <Link href="/login" className="font-bold text-blue-600 hover:underline">Sign in</Link> to join the discussion. Signing in takes one email code.
+        </p>
+      ) : status === 'submitted' ? (
         <p className="text-[14px] font-semibold text-blue-700 bg-blue-50 rounded-lg px-4 py-3">
           Thanks — your comment has been submitted and is awaiting moderation.
         </p>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input
-              type="text"
-              placeholder="Your name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              className="rounded-md border border-slate-200 px-3.5 py-2.5 text-[14px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-400"
-            />
-            <input
-              type="email"
-              placeholder="Your email (not published)"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="rounded-md border border-slate-200 px-3.5 py-2.5 text-[14px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-400"
-            />
-          </div>
+          <p className="text-[13px] text-slate-500">Commenting as <strong>{user?.name || user?.email}</strong></p>
           <textarea
             placeholder="Add a comment..."
             value={body}
