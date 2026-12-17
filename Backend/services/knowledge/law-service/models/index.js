@@ -69,6 +69,7 @@ db.ShowParticipant = require('./showParticipants')(sequelize, Sequelize.DataType
 db.IngestRun = require('./ingestRuns')(sequelize, Sequelize.DataTypes);
 db.MemberFollow       = require('./memberFollows')(sequelize, Sequelize.DataTypes);
 db.MemberSavedArticle = require('./memberSavedArticles')(sequelize, Sequelize.DataTypes);
+db.NewsletterSubscription = require('./newsletterSubscriptions')(sequelize, Sequelize.DataTypes);
 
 Object.values(db).forEach(model => {
     if (model && model.associate) model.associate(db);
