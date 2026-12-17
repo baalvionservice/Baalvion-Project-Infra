@@ -18,7 +18,8 @@ export async function proxyAuth(
   opts: { forwardBody?: boolean; forwardCookies?: boolean; okOnUnauthorized?: boolean } = {},
 ): Promise<NextResponse> {
   const { forwardBody = true, forwardCookies = false, okOnUnauthorized = false } = opts;
-  const headers: Record<string, string> = { "content-type": "application/json" };
+  // The sign-in service names its emails after the calling site, which it reads from Origin.
+  const headers: Record<string, string> = { "content-type": "application/json", origin: "https://lawelitenetwork.com" };
   if (forwardCookies) {
     const cookie = req.headers.get("cookie");
     if (cookie) headers["cookie"] = cookie;

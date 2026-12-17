@@ -73,18 +73,25 @@ const FONT_DISPLAY = "Georgia, 'Times New Roman', serif";
 const FONT_BODY = '-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
 const FONT_MONO = "'SF Mono', 'Courier New', monospace";
 
+/** Sites whose code email carries their own name; every other brand keeps the default above. */
+const SITES = {
+    law: { name: 'Law Elite Network', domain: 'https://lawelitenetwork.com' },
+};
+
 function buildOtpEmail(code, minutes, firstName, brand) {
     if (brand === 'community') return buildRitualOtpEmail(code, minutes, firstName);
+    const { name, domain } = SITES[brand] || { name: BRAND, domain: BRAND_DOMAIN };
     const greeting = firstName ? `Hi ${escapeHtml(firstName)},` : 'Hi,';
     return {
-        subject: `${code} is your ${BRAND} verification code`,
+        fromName: SITES[brand] ? name : undefined,
+        subject: `${code} is your ${name} verification code`,
         html: `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="color-scheme" content="light">
-<title>${code} is your ${BRAND} verification code</title>
+<title>${code} is your ${name} verification code</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{background:#f5f5f7;font-family:${FONT_BODY};color:#1d1d1f;-webkit-font-smoothing:antialiased;}
@@ -109,9 +116,9 @@ body{background:#f5f5f7;font-family:${FONT_BODY};color:#1d1d1f;-webkit-font-smoo
 <body>
 <div class="ew">
 <div class="hdr">
-  <a href="${BRAND_DOMAIN}" class="logo">
+  <a href="${domain}" class="logo">
     <div class="logo-mark"><svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="6" height="6" rx="0.5" fill="white"/><rect x="8" y="1" width="6" height="6" rx="0.5" fill="white" opacity="0.6"/><rect x="1" y="8" width="6" height="6" rx="0.5" fill="white" opacity="0.6"/><rect x="8" y="8" width="6" height="6" rx="0.5" fill="white" opacity="0.3"/></svg></div>
-    <span class="logo-name">${BRAND}</span>
+    <span class="logo-name">${name}</span>
   </a>
 </div>
 <div class="hero">
@@ -124,7 +131,7 @@ body{background:#f5f5f7;font-family:${FONT_BODY};color:#1d1d1f;-webkit-font-smoo
 </div>
 <p class="otp-expiry">This code expires in ${minutes} minutes. If you didn't request this, you can safely ignore this email — no one can sign in without the code.</p>
 <div class="ftr">
-  <p class="ftr-meta">&copy; ${BRAND} &middot; Pune, Maharashtra, India</p>
+  <p class="ftr-meta">&copy; ${name} &middot; Pune, Maharashtra, India</p>
 </div>
 </div>
 </body>
@@ -193,11 +200,11 @@ async function requestOtp({ email, firstName, lastName, captchaToken, ipAddress,
     });
 
     const minutes = Math.round(OTP.ttlSeconds / 60);
-    const { subject, html } = buildOtpEmail(code, minutes, first, brand);
+    const { subject, html, fromName } = buildOtpEmail(code, minutes, first, brand);
     try {
         // NOT fire-and-forget: a delivery failure must surface so the user can retry, and the
         // burned code is released so the cooldown does not block an immediate second attempt.
-        await sendMail({ to: normEmail, subject, html });
+        await sendMail({ to: normEmail, subject, html, fromName });
     } catch (err) {
         await record.update({ consumed_at: new Date() }).catch(() => {});
         throw new AppError('EMAIL_SEND_FAILED', 'Could not send your code. Please try again.', 502);
