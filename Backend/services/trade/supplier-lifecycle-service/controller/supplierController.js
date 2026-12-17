@@ -70,7 +70,7 @@ const createSupplier = async (req, res, next) => {
         });
         return sendSuccess(req, res, supplier, created ? 201 : 200);
     } catch (err) {
-        if (err instanceof z.ZodError) return next(new AppError('BAD_REQUEST', err.errors[0].message, 422));
+        if (err instanceof z.ZodError) return next(new AppError('BAD_REQUEST', err.issues[0].message, 422));
         if (err.name === 'SequelizeUniqueConstraintError') {
             // Lost a concurrent race — return the now-existing row idempotently.
             try {

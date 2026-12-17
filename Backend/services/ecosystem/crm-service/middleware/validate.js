@@ -14,7 +14,10 @@ const { AppError } = require('../utils/errors');
 
 // A non-empty string after trimming. Matches a NOT NULL string column that callers must supply.
 const requiredString = z
-    .string({ required_error: 'is required', invalid_type_error: 'must be a string' })
+    .string({ error: (issue) => {
+            if (issue.code !== 'invalid_type') return undefined;
+            return issue.input === undefined ? 'is required' : 'must be a string';
+        } })
     .trim()
     .min(1, 'is required');
 

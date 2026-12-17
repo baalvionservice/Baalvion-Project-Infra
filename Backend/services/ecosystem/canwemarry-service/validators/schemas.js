@@ -1,5 +1,6 @@
 'use strict';
 const { z } = require('zod');
+const { withoutDefaults } = require('./withoutDefaults');
 const config = require('../config/appConfig');
 const { ALL_ROLES } = require('../domain/roles');
 const { ALL_RELATIONS, CONSENT } = require('../domain/consent');
@@ -8,7 +9,7 @@ const { ALL_RELATIONS, CONSENT } = require('../domain/consent');
 // here. That is what stops a client from posting `moderation_state` or `owner_id` into a
 // create call and having Sequelize happily persist it.
 
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const countryCode = z.string().length(2).regex(/^[A-Za-z]{2}$/, 'Use a two-letter country code');
 const shortText = (max) => z.string().trim().min(1).max(max);
 
@@ -266,7 +267,8 @@ const createResource = z.object({
     isPublished: z.boolean().default(false),
 });
 
-const updateResource = createResource.partial().omit({ slug: true })
+// Without this, a default (isPublished: false) would be applied to every partial update.
+const updateResource = withoutDefaults(createResource).partial().omit({ slug: true })
     .refine((d) => Object.keys(d).length > 0, { message: 'Nothing to update' });
 
 const listResources = pagination.extend({
