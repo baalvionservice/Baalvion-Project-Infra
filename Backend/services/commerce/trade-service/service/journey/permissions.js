@@ -55,6 +55,7 @@ const GRANTABLE = Object.freeze({
 const DOCUMENT_SCOPES = Object.freeze([
     'bill_of_lading', 'packing_list', 'booking_confirmation', 'delivery_order', 'certificate_of_origin',
     'commercial_invoice', 'proforma_invoice', 'letter_of_credit', 'insurance_certificate', 'customs_declaration', 'inspection_report',
+    'quality_certificate', 'phytosanitary_certificate',
 ]);
 
 /** Documents that show a price. A party may hold one only with an explicit value permission. */
@@ -64,7 +65,7 @@ const DEFAULT_DOCUMENT_SCOPES = Object.freeze({
     buyer: DOCUMENT_SCOPES,
     seller: DOCUMENT_SCOPES,
     freight_forwarder: ['bill_of_lading', 'packing_list', 'booking_confirmation', 'delivery_order'],
-    customs_broker: ['packing_list', 'bill_of_lading', 'certificate_of_origin', 'customs_declaration'],
+    customs_broker: ['packing_list', 'bill_of_lading', 'certificate_of_origin', 'customs_declaration', 'phytosanitary_certificate'],
     bank: ['commercial_invoice', 'bill_of_lading', 'letter_of_credit'],
     insurer: ['packing_list', 'bill_of_lading', 'insurance_certificate'],
     trade_agent: [],
