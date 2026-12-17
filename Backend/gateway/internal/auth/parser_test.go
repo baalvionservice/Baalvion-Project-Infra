@@ -66,3 +66,9 @@ func TestParseProxyUsername_CarrierAndISP(t *testing.T) {
 		t.Errorf("session implies sticky, got %q", d.Rotation)
 	}
 }
+
+func TestParseProxyUsername_AnyCountryMeansNoPreference(t *testing.T) {
+	if got := ParseProxyUsername("customer-x-country-any").Country; got != "" {
+		t.Fatalf("country = %q, want empty", got)
+	}
+}

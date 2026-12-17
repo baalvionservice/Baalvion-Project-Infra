@@ -210,7 +210,7 @@ async function igPublish(session, video) {
   return { apiId: media.id, url: info.permalink || 'https://www.instagram.com/' };
 }
 
-const facebookInstagramUrl = metaAuthUrl('instagram_basic,instagram_content_publish,instagram_manage_insights,pages_show_list,pages_read_engagement,business_management');
+const facebookInstagramUrl = metaAuthUrl('instagram_basic,instagram_content_publish,instagram_manage_insights,pages_show_list,pages_read_engagement');
 
 // "Unified login": a login configuration made in the Meta dashboard decides what is asked. The token may belong to the
 // person or to a business system user, so the account is read from whichever list the token can see.

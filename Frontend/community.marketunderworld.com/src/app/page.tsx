@@ -94,7 +94,7 @@ function AgeGate({ onEnter }: { onEnter: () => void }) {
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="age-title" className="fixed inset-0 z-[1200] flex items-start sm:items-center justify-center overflow-y-auto bg-black/90 px-4 py-10">
       <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#111318] p-8">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#cc2200]">Hell Road</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#ff5c3d]">Hell Road</p>
         <h2 id="age-title" className="mt-3 text-2xl font-bold text-white">This site is for adults</h2>
         <p className="mt-2 text-sm leading-relaxed text-gray-400">Please confirm your age before you continue.</p>
         <label className="mt-6 flex items-start gap-3 text-sm text-gray-200">

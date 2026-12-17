@@ -43,6 +43,9 @@ func ParseProxyUsername(username string) model.Directives {
 			d.Zone = val
 		case "country", "cc":
 			d.Country = strings.ToLower(val)
+			if d.Country == "any" {
+				d.Country = "" // the dashboard sends country-any for "no preference"
+			}
 		case "state":
 			d.State = strings.ToLower(val)
 		case "city":

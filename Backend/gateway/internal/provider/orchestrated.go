@@ -56,7 +56,7 @@ func (u *Upstream) AllocateIP(ctx context.Context, req model.AllocationRequest) 
 		Provider:  u.cfg.Name,
 		Host:      host,
 		Port:      port,
-		Username:  formatUsername(u.cfg.UsernameTemplate, dirs),
+		Username:  formatUsername(u.cfg.UsernameTemplate, dirs, req.OrgID),
 		Password:  u.cfg.Password,
 		Kind:      u.cfg.Kind,
 		Country:   req.Country,

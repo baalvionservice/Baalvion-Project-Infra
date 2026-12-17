@@ -32,6 +32,10 @@ The database user must be able to look up proxy keys across all tenants (it runs
 is known), the same access proxy-service has today.
 
 Supplier-specific targeting syntax goes in `usernameTemplate`; see `providers.example.json`.
+
+For DataImpulse use `"address":"gw.dataimpulse.com:823"` and `"usernameTemplate":"LOGIN{dataimpulse}"`.
+Only country and sticky session are forwarded; state, city, ZIP and ASN targeting are dropped
+because the supplier bills them at double rate.
 Then run `docker compose -f docker-compose.gateway.yml up -d --build`.
 
 ## 4. Check

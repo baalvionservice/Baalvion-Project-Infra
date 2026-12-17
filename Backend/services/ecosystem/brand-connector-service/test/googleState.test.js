@@ -67,3 +67,9 @@ test('the nonce cookie is HttpOnly, SameSite=Lax, limited to the connect path, S
   assert.equal(g.cookieOf('a=1; rc_nonce=xyz; b=2'), 'xyz');
   assert.equal(g.cookieOf('a=1'), '');
 });
+
+test('connecting opens on the account the person signed in with, when it is known', () => {
+  const hinted = new URL(g.authorizeUrl('u1', { loginHint: 'creator@example.com' }).url).searchParams;
+  assert.equal(hinted.get('login_hint'), 'creator@example.com');
+  assert.equal(new URL(g.authorizeUrl('u1').url).searchParams.has('login_hint'), false);
+});

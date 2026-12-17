@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { LEGAL_ENTITY_NAME, CIN, OPERATING_ADDRESS as A } from '@baalvion/company';
+import { LEGAL_ENTITY_NAME, CIN, OPERATING_ADDRESS as A, REGISTERED_ADDRESS as R } from '@baalvion/company';
 import { SITE } from '@/lib/site';
 import { Mark } from './Mark';
 import { AUDIENCES } from '@/lib/audiences';
@@ -55,7 +55,7 @@ export function Footer() {
       </div>
       <div className="wrap base">
         <p><Logo /><br />{SITE.tagline} {SITE.poweredBy}.</p>
-        <p>{LEGAL_ENTITY_NAME}, CIN {CIN}, GSTIN {SITE.gstin}<br />{A.street}, {A.locality}, {A.region} {A.postalCode}, India<br />
+        <p>{LEGAL_ENTITY_NAME}, CIN {CIN}, GSTIN {SITE.gstin}<br />Registered office: {R.street}, {R.locality}, {R.region} {R.postalCode}, India<br />Operating office: {A.street}, {A.locality}, {A.region} {A.postalCode}, India<br />
           <a href={`mailto:${SITE.email}`}>{SITE.email}</a>{SITE.phone && <> · <a href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a></>}</p>
       </div>
     </footer>

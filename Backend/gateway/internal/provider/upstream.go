@@ -78,7 +78,7 @@ func (u *Upstream) Supports(country string, asn int) bool {
 }
 
 // formatUsername expands targeting placeholders into the provider's username.
-func formatUsername(tmpl string, d model.Directives) string {
+func formatUsername(tmpl string, d model.Directives, orgID string) string {
 	r := strings.NewReplacer(
 		"{country}", d.Country,
 		"{state}", d.State,
@@ -92,11 +92,12 @@ func formatUsername(tmpl string, d model.Directives) string {
 	out := r.Replace(tmpl)
 	// Drop dangling separators left by empty optional segments.
 	out = strings.ReplaceAll(out, "--", "-")
-	return strings.Trim(out, "-")
+	out = strings.Trim(out, "-")
+	return strings.Replace(out, dataImpulsePlaceholder, dataImpulseSuffix(d, orgID), 1)
 }
 
 func (u *Upstream) Connect(ctx context.Context, req model.ProxyRequest) (*UpstreamConnection, error) {
-	username := formatUsername(u.cfg.UsernameTemplate, req.Directives)
+	username := formatUsername(u.cfg.UsernameTemplate, req.Directives, req.Auth.OrgID)
 	dest := net.JoinHostPort(req.DestHost, fmt.Sprintf("%d", req.DestPort))
 
 	switch strings.ToLower(u.cfg.Kind) {
