@@ -6,6 +6,8 @@ import { listWrittenPages } from '@/lib/cms';
 import { allIndexablePeople } from '@/lib/people';
 import { groupByCity } from '@/lib/clubs-seo';
 import { channelMarket } from '@/lib/api/channel-market';
+import { TALENT_ROLES } from '@/data/talent-roles';
+import { TALENT_CATEGORIES, categoryUrl, roleUrl } from '@/lib/talent-guides';
 
 // Deliberately NOT process.env.NEXT_PUBLIC_APP_URL — that var exists purely for internal
 // same-origin SSR fetches (community.ts/giftcards.ts absoluteUrl()) and .env.local pins it to
@@ -129,8 +131,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...listings.map((l) => ({ url: `${SITE_URL}/locals/${l.slug}`, priority: 0.5, changeFrequency: 'weekly' as const })),
   ];
 
+  // Casting and talent guides: the hub, nine categories and one page per role.
+  const talentRoutes: MetadataRoute.Sitemap = [
+    { url: `${SITE_URL}/jobs`, priority: 0.8, changeFrequency: 'weekly' },
+    ...TALENT_CATEGORIES.map((c) => ({ url: `${SITE_URL}${categoryUrl(c)}`, priority: 0.7, changeFrequency: 'monthly' as const })),
+    ...TALENT_ROLES.map((r) => ({ url: `${SITE_URL}${roleUrl(r)}`, priority: 0.6, changeFrequency: 'monthly' as const })),
+  ];
+
   const seen = new Set<string>();
-  return [...staticRoutes, ...clubRoutes, ...nightlifeRoutes, ...forumRoutes, ...categoryRoutes, ...productRoutes].filter((r) => {
+  return [...staticRoutes, ...clubRoutes, ...nightlifeRoutes, ...talentRoutes, ...forumRoutes, ...categoryRoutes, ...productRoutes].filter((r) => {
     if (seen.has(r.url) || hidden.has(r.url)) return false;
     seen.add(r.url);
     return true;

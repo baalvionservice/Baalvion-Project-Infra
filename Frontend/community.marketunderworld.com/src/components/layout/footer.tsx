@@ -18,6 +18,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
       ['Clubs', '/clubs'],
       ['Events and DJ nights', '/clubs/events'],
       ['Locals', '/locals'],
+      ['Jobs in Mumbai', '/jobs'],
       ['Calendar', '/calendar'],
       ['Live sessions', '/live-sessions'],
       ['Channels for sale', '/channels'],
