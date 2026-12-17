@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import nodemailer from "nodemailer";
+import { getDb, now, newId, logEvent } from "@/lib/server/db";
+import { getSession } from "@/lib/server/auth";
 
 export const runtime = "nodejs";
 
@@ -42,13 +44,18 @@ export async function POST(req: Request) {
   const b = await req.json().catch(() => null);
   if (!b || b.website) return NextResponse.json({ error: "Invalid" }, { status: 400 }); // honeypot
   const legs: Leg[] = Array.isArray(b.legs) ? b.legs.slice(0, 6).map((l: Record<string, unknown>) => ({ from: s(l.from, 8), to: s(l.to, 8), date: s(l.date, 12) })) : [];
-  const rec: Rec = { id: crypto.randomUUID(), at: new Date().toISOString(), trip: s(b.trip, 20), legs,
+  const rec: Rec = { id: newId("JQ"), at: new Date().toISOString(), trip: s(b.trip, 20), legs,
     pax: s(b.pax, 3), category: s(b.category, 60), name: s(b.name, 100), phone: s(b.phone, 30), email: s(b.email, 120), notes: s(b.notes, 1000) };
   if (!rec.name || !rec.phone || !legs.length || legs.some(l => !l.from || !l.to || !l.date))
     return NextResponse.json({ error: "Missing fields" }, { status: 400 });
   const dir = path.join(process.cwd(), "data");
   await mkdir(dir, { recursive: true });
   await appendFile(path.join(dir, "quote-requests.jsonl"), JSON.stringify(rec) + "\n");
+  // Also stored in the database so the admin dashboard and the member dashboard can show it.
+  const sess = await getSession(req);
+  getDb().prepare("INSERT INTO quotes (id, created_at, updated_at, member_id, email, name, phone, trip_type, legs, pax, category, notes, ip) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
+    .run(rec.id, now(), now(), sess?.id ?? null, (sess?.email ?? rec.email).toLowerCase(), rec.name, rec.phone, rec.trip, JSON.stringify(legs), Number(rec.pax) || null, rec.category, rec.notes, ip);
+  logEvent(rec.email || "visitor", "quote.created", "quote", rec.id, legs.map(l => l.from + "-" + l.to).join(","));
   let emailed = false;
   try { emailed = await notify(rec); } catch (e) { console.error("[quote] email failed:", (e as Error).message); }
   return NextResponse.json({ ok: true, id: rec.id, emailed });
