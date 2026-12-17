@@ -34,23 +34,23 @@ const validateBody = (schema) => (req, res, next) => {
 // register: email + password required (strings); username / full_name optional.
 // Matches authController.register: `if (!email || !password) … 400`.
 const registerSchema = z.object({
-    email: z.string({ required_error: 'email and password are required' }).min(1, 'email and password are required'),
-    password: z.string({ required_error: 'email and password are required' }).min(1, 'email and password are required'),
+    email: z.string({ error: (issue) => (issue.input === undefined ? 'email and password are required' : undefined) }).min(1, 'email and password are required'),
+    password: z.string({ error: (issue) => (issue.input === undefined ? 'email and password are required' : undefined) }).min(1, 'email and password are required'),
     username: z.string().optional(),
     full_name: z.string().optional(),
 }).passthrough();
 
 // login: email + password required (strings). Matches authController.login.
 const loginSchema = z.object({
-    email: z.string({ required_error: 'email and password are required' }).min(1, 'email and password are required'),
-    password: z.string({ required_error: 'email and password are required' }).min(1, 'email and password are required'),
+    email: z.string({ error: (issue) => (issue.input === undefined ? 'email and password are required' : undefined) }).min(1, 'email and password are required'),
+    password: z.string({ error: (issue) => (issue.input === undefined ? 'email and password are required' : undefined) }).min(1, 'email and password are required'),
 }).passthrough();
 
 // reset-password: token + password required (strings). Matches authController.resetPassword.
 // (Password length ≥ 8 stays in the controller — not enforced here.)
 const resetPasswordSchema = z.object({
-    token: z.string({ required_error: 'token and password are required' }).min(1, 'token and password are required'),
-    password: z.string({ required_error: 'token and password are required' }).min(1, 'token and password are required'),
+    token: z.string({ error: (issue) => (issue.input === undefined ? 'token and password are required' : undefined) }).min(1, 'token and password are required'),
+    password: z.string({ error: (issue) => (issue.input === undefined ? 'token and password are required' : undefined) }).min(1, 'token and password are required'),
 }).passthrough();
 
 module.exports = {
