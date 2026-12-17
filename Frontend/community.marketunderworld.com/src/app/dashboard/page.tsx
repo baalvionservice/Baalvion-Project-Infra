@@ -191,7 +191,7 @@ export default function DashboardPage() {
           <NexusCard className="p-6 bg-amber-500/5 border-amber-500/20 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h2 className="font-bold text-white mb-1">Get a membership to buy</h2>
-              <p className="text-sm text-gray-400">Membership is paid once, from ${access.priceUsd}. It lets you buy from our sellers, post in the forum and apply to jobs.</p>
+              <p className="text-sm text-gray-400">Membership is paid once, from ${access.priceUsd}. It lets you buy from our sellers and post in the forum.</p>
             </div>
             <Link href="/access" className="shrink-0"><NexusButton>See membership levels</NexusButton></Link>
           </NexusCard>

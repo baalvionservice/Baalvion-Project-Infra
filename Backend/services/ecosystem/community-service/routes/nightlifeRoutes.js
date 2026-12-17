@@ -5,7 +5,6 @@ const { authMiddleware, optionalAuthMiddleware } = require('../middleware/authMi
 const { AppError } = require('../utils/errors');
 const { rememberContact } = require('../middleware/rememberContact');
 const { requirePerm } = require('../middleware/staffAccess');
-const { requireAccessPass } = require('../middleware/requireAccessPass');
 const { overview } = require('../service/adminOverviewService');
 const { sendSuccess } = require('../utils/response');
 
@@ -27,7 +26,7 @@ const bookingMw = [softAuth, rememberContact];
 
 router.get('/nightlife/stats', ctrl.stats);
 
-// Clubs: reads and booking requests (guest list, VIP table) are public. Applying to a local listing needs an account and a membership.
+// Clubs: reads and booking requests (guest list, VIP table) are public. Applying to a local listing needs an account only.
 router.get('/nightlife/clubs', ctrl.listClubs);
 router.get('/nightlife/clubs/:id', ctrl.getClub);
 router.get('/nightlife/events', ctrl.listEvents);
@@ -53,7 +52,8 @@ router.patch('/admin/nightlife/bookings/:id', ...adminAuth, requirePerm('content
 // Locals hub
 router.get('/nightlife/locals', ctrl.listListings);
 router.get('/nightlife/locals/:slug', ctrl.getListing);
-router.post('/nightlife/locals/:slug/applications', ...authMw, requireAccessPass, ctrl.applyToListing);
+// Free for any signed-in member: the team collects the applicants, so no membership is asked for.
+router.post('/nightlife/locals/:slug/applications', ...authMw, ctrl.applyToListing);
 router.get('/nightlife/applications/mine', authMw, ctrl.myApplications);
 
 router.get('/admin/nightlife/locals', ...adminAuth, requirePerm('content.manage'), ctrl.adminListListings);

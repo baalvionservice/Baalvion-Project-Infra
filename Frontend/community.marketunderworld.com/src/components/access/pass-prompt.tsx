@@ -7,7 +7,6 @@ import { PASS_REQUIRED_EVENT } from "@/lib/access-pass-event"
 
 const PERKS = [
   "Post and reply in forums and live chat",
-  "Apply to casting calls and jobs",
   "Buy on the marketplace",
 ]
 
