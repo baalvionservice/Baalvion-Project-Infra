@@ -98,7 +98,7 @@ async function disconnect(creatorId, platform) {
   const twin = { facebook: 'instagram', instagram: 'facebook' }[platform];
   const other = twin && !tokens.direct && await one('SELECT tokens_encrypted FROM ctmarket.connections WHERE creator_id=$1 AND platform=$2', [creatorId, twin]);
   if (!other || decrypt(other.tokens_encrypted).direct) {
-    await PROVIDERS[platform].revoke(tokens).catch((err) => console.error(`${platform} revoke failed: ${err.message}`));
+    await PROVIDERS[platform].revoke(tokens).catch((err) => console.error(`revoke failed: ${err.message}`));
   }
   await audit({ q }, creatorId, `${platform}.disconnected`, `account:${link.external_id}`);
 }

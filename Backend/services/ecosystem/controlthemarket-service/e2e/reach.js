@@ -98,7 +98,7 @@ const stub = http.createServer((req, res) => {
       serial += 1;
       sent.instagram.push({ caption: form().get('caption'), type: form().get('media_type') });
       const link = form().get('video_url');
-      if (link) {
+      if (link && link.startsWith('http://localhost:3130/api/public/media/')) {
         // Instagram downloads the file; the website would pass this address on to the service.
         const entry = sent.instagram.at(-1);
         entry.link = link.replace(/^.*\/api\//, `${API}/`);
