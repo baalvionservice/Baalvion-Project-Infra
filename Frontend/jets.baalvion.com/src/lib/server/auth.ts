@@ -2,6 +2,7 @@
 // service confirms the bearer token (GET /me); we then read the roles from that same, confirmed token.
 import { createHash } from "node:crypto";
 import { getDb, now, logEvent } from "./db";
+import { sendMail } from "./mail";
 
 const ME_URL = process.env.AUTH_ME_URL || "https://api.baalvion.com/api/v1/identity/auth/v1/auth/me";
 export type Session = { id: string; email: string; name: string | null; phone: string | null; roles: string[]; isAdmin: boolean; emailVerified: boolean };
@@ -47,6 +48,7 @@ export function ensureMember(s: Session) {
   db.prepare("INSERT INTO members (id, email, name, phone, status, created_at, last_seen) VALUES (?,?,?,?,?,?,?)")
     .run(s.id, s.email, s.name, s.phone, s.isAdmin ? "active" : "pending", now(), now());
   logEvent(s.email, "member.joined", "member", s.id);
+  if (!s.isAdmin) void sendMail(process.env.QUOTE_TO || "founder@baalvion.com", `New Baalvion Jets member waiting for approval: ${s.email}`, `${s.name || "A new member"} (${s.email}) signed in to Baalvion Jets for the first time.\nReview and approve them in the admin dashboard.`);
   return db.prepare("SELECT * FROM members WHERE id = ?").get(s.id) as Member;
 }
 export type Member = { id: string; email: string; name: string | null; phone: string | null; company: string | null; status: "pending" | "active" | "suspended"; created_at: string; last_seen: string | null };
@@ -60,6 +62,6 @@ export async function requireMember(req: Request): Promise<{ s: Session; m: Memb
 }
 export async function requireAdmin(req: Request): Promise<{ s: Session } | Response> {
   const s = await getSession(req); if (!s) return json({ error: "Please sign in." }, 401);
-  if (!s.isAdmin) return json({ error: "Not allowed." }, 403);
+  if (!s.isAdmin || !s.emailVerified) return json({ error: "Not allowed." }, 403);
   return { s };
 }

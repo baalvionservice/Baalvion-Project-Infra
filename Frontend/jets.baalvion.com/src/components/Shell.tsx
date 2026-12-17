@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { brand } from "@/content";
 import { SITE_URL } from "@/lib/site";
-const links: [string, string][] = [["Why Baalvion Jets", "/why-baalvion-jets"], ["Empty legs", "/empty-legs"], ["Payments", "/payments"], ["Pricing", "/pricing"], ["For operators", "/for-operators"], ["Member area", "/dashboard"]];
+const links: [string, string][] = [["Why Baalvion Jets", "/why-baalvion-jets"], ["Empty legs", "/empty-legs"], ["Payments", "/payments"], ["Pricing", "/pricing"], ["For operators", "/for-operators"], ["Join", "/join"], ["Member area", "/dashboard"]];
 // Frame for every page except the home page: simple header, breadcrumb, footer.
 export default function Shell({ title, path, children, wide }: { title: string; path: string; children: React.ReactNode; wide?: boolean }) {
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
