@@ -1,15 +1,21 @@
-# Baalvion Jets (jets.baalvion.com). Standalone app: build context is this folder, not the monorepo root.
+# Baalvion Jets (jets.baalvion.com). Standalone app (own lockfile, outside the root workspace).
+# Repo-root context (CI):   docker build -f Frontend/jets.baalvion.com/Dockerfile .
+# App-folder context (server): docker build --build-arg APP_DIR=. .
 FROM node:26.13-alpine AS base
 RUN apk add --no-cache libc6-compat && npm install -g corepack && corepack enable
 WORKDIR /app
 
+ARG APP_DIR=Frontend/jets.baalvion.com
+
 FROM base AS deps
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+ARG APP_DIR
+COPY ${APP_DIR}/package.json ${APP_DIR}/pnpm-lock.yaml ${APP_DIR}/pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
 FROM base AS build
+ARG APP_DIR
 COPY --from=deps /app/node_modules ./node_modules
-COPY . .
+COPY ${APP_DIR}/ ./
 ENV NEXT_TELEMETRY_DISABLED=1 STANDALONE=1
 ARG NEXT_PUBLIC_SITE_URL=https://jets.baalvion.com
 ARG NEXT_PUBLIC_GA_ID=
