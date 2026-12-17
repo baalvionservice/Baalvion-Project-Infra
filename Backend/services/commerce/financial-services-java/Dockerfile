@@ -31,9 +31,10 @@ FROM eclipse-temurin:25-jre@sha256:4ed132f6832e9804b123e89a849a7b4502756ae64a4ee
 # openssl/libssl3t64 3.5.5-1ubuntu3 (CVE-2026-45447 HIGH: heap use-after-free in PKCS7_verify);
 # 3.5.5-1ubuntu3.2 fixes it. Upstream eclipse-temurin:17-jre had not yet republished a digest with
 # the patched package, so --only-upgrade pulls it from the Ubuntu archive without adding any new
-# packages. SERVICE-independent (placed before ARG SERVICE) so the layer is reused across builds.
+# packages. The same line takes the glibc fix (CVE-2026-136270, HIGH: privilege escalation in
+# AT_SECURE programs; libc6 2.43-2ubuntu2.8). SERVICE-independent (placed before ARG SERVICE) so the layer is reused across builds.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends --only-upgrade openssl libssl3t64 openssl-provider-legacy \
+ && apt-get install -y --no-install-recommends --only-upgrade openssl libssl3t64 openssl-provider-legacy libc6 libc-bin libc-gconv-modules-extra locales \
  && rm -rf /var/lib/apt/lists/*
 
 ARG SERVICE
