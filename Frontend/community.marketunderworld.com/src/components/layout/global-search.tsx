@@ -96,7 +96,7 @@ export const GlobalSearch = () => {
               <input 
                 autoFocus
                 type="text"
-                placeholder="Search global nodes, operators, assets..."
+                placeholder="Search products..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 className="w-full h-20 bg-[#111318] border border-white/10 rounded-[2rem] pl-16 pr-24 text-xl text-white outline-none focus:border-[#39FF14]/50 transition-all shadow-2xl"
@@ -138,7 +138,7 @@ export const GlobalSearch = () => {
                       </button>
                     )) : (
                       <div className="p-8 text-center text-gray-500 font-mono text-sm">
-                        Zero matches detected for this identifier.
+                        No products match that.
                       </div>
                     )}
                   </div>
@@ -149,9 +149,9 @@ export const GlobalSearch = () => {
             {!query && (
               <div className="mt-8 grid grid-cols-3 gap-4 px-4">
                 {[
-                  { label: 'Exchange', icon: ShoppingBag, href: '/marketplace' },
-                  { label: 'Intelligence', icon: MessageSquare, href: '/forum' },
-                  { label: 'Streams', icon: Search, href: '/live-sessions' }
+                  { label: 'Marketplace', icon: ShoppingBag, href: '/marketplace' },
+                  { label: 'Forum', icon: MessageSquare, href: '/forum' },
+                  { label: 'Live sessions', icon: Search, href: '/live-sessions' }
                 ].map(item => (
                   <button 
                     key={item.label} 

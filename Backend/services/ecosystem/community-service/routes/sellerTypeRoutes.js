@@ -20,7 +20,7 @@ router.get('/sell/types', h(() => svc.publicStatus()));
 router.get('/admin/seller-types', ...authMw, requirePerm('content.manage'), h(async () => ({ items: await svc.list() })));
 router.put('/admin/seller-types/:type', ...authMw, requirePerm('content.manage'), h((req) => {
     const r = switchSchema.safeParse(req.body || {});
-    if (!r.success) throw new AppError('VALIDATION_ERROR', `${r.error.issues[0].path.join('.') || 'body'}: ${r.error.issues[0].message}`, 422);
+    if (!r.success) throw new AppError('VALIDATION_ERROR', `${r.error.issues[0].path.length ? `${r.error.issues[0].path.join('.')}: ` : ''}${r.error.issues[0].message}`, 422);
     return svc.set(req.params.type, r.data, req.auth.userId);
 }));
 

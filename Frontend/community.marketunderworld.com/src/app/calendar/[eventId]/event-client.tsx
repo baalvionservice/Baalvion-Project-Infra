@@ -95,7 +95,7 @@ export function EventClient({ event }: { event: ClubEvent }) {
                   {event.ticketUrl && event.tag !== "SOLD OUT" && (
                     <li className="pb-2"><a href={event.ticketUrl} target="_blank" rel="noopener noreferrer" className="inline-block bg-[#f96a30] hover:bg-[#e05520] text-black font-bold text-xs px-4 py-2 uppercase">Buy tickets</a></li>
                   )}
-                  <li><b className="text-[#111]">Date:</b> {new Date(event.date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</li>
+                  <li><b className="text-[#111]">Date:</b> {new Date(event.date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}</li>
                   <li><b className="text-[#111]">Location:</b> {event.venue}, {event.city}</li>
                   {event.djName && <li><b className="text-[#111]">DJ:</b> {event.djName}</li>}
                 </ul>
@@ -187,7 +187,7 @@ export function EventClient({ event }: { event: ClubEvent }) {
                         
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                           <div className="w-full bg-[#303030] text-gray-400 border-0 p-3 text-[14px]">
-                            Date: {new Date(event.date).toLocaleDateString()}
+                            Date: {new Date(event.date).toLocaleDateString(undefined, { timeZone: "UTC" })}
                           </div>
                           <div className="flex gap-3">
                             <select 

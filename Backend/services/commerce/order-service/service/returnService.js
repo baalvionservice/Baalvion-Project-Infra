@@ -102,11 +102,19 @@ async function createReturn(storeId, body, actor) {
     if (items?.length) {
         const orderItems = await OrdersOrderItem.findAll({ where: { orderId } });
         const byId = new Map(orderItems.map((oi) => [oi.id, oi]));
+        // A unit can only be returned once: count what earlier (not rejected) returns already claim.
+        const earlier = await OrdersReturn.findAll({ where: { orderId, storeId, status: { [Op.ne]: 'rejected' } }, include: [{ model: OrdersReturnItem, as: 'items' }] });
+        const claimed = new Map();
+        for (const r of earlier) for (const it of r.items || []) claimed.set(it.orderItemId, (claimed.get(it.orderItemId) || 0) + Number(it.quantity));
+        // With a discount the buyer paid less than the list price, so each line gives back its share of what was paid.
+        const gross = orderItems.reduce((sum, oi) => sum + (Number(oi.price) || 0) * oi.quantity, 0);
+        const paidShare = gross > 0 ? Math.min(1, Number(order.totalAmount) / gross) : 1;
         normalizedItems = items.map((i) => {
             const oi = byId.get(i.orderItemId);
             if (!oi) throw new AppError('VALIDATION_ERROR', `Order item ${i.orderItemId} does not belong to this order`, 400);
             if (i.quantity > oi.quantity) throw new AppError('VALIDATION_ERROR', `Return quantity (${i.quantity}) exceeds purchased quantity for item ${i.orderItemId}`, 400);
-            const unit = Number(oi.price) || 0;
+            if (i.quantity + (claimed.get(oi.id) || 0) > oi.quantity) throw new AppError('CONFLICT', 'A return for this item is already open or done', 409);
+            const unit = (Number(oi.price) || 0) * paidShare;
             return { orderItemId: oi.id, quantity: i.quantity, reason: i.reason, condition: i.condition || 'good', refundAmount: Number((unit * i.quantity).toFixed(2)) };
         });
     }
@@ -179,7 +187,8 @@ async function updateReturnStatus(storeId, returnId, status, userId) {
 
         const itemsTotal = (ret.items || []).reduce((s, i) => s + Number(i.refundAmount || 0), 0);
         // Per-item server-derived total when present, else the full captured order total.
-        let amount = itemsTotal > 0 ? itemsTotal : (order ? Number(order.totalAmount) : 0);
+        // Never more than the order was charged (returns opened before discounts were counted can say more).
+        const amount = itemsTotal > 0 ? Math.min(itemsTotal, Number(order.totalAmount)) : (order ? Number(order.totalAmount) : 0);
         if (!(amount > 0)) throw new AppError('VALIDATION_ERROR', 'Cannot determine a positive refund amount for this return', 400);
 
         // Idempotency / crash-safety: if the order was already refunded (e.g. a prior attempt

@@ -51,6 +51,8 @@ export function CommoditiesPageClient({ products }: CommoditiesPageClientProps) 
   }, [products, selectedDept]);
 
   const handleAddToCart = async (product: StorefrontProduct) => {
+    // A size or colour has to be chosen first, on the product's own page.
+    if (product.hasOptions) { window.location.assign(`/shop/${(product.categoryName || "general").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "general"}/${product.slug}`); return; }
     try {
       await addItem({ productId: product.id, sku: product.id, name: product.name, price: product.price });
       toast({ title: "Added to cart", description: `${product.name} is in your cart.` });
@@ -77,40 +79,18 @@ export function CommoditiesPageClient({ products }: CommoditiesPageClientProps) 
             className="flex-1 space-y-8"
           >
             <NexusBadge variant="success" className="bg-[#00E676]/10 text-[#00E676] border border-[#00E676]/20 px-5 py-2">
-              📦 Real Inventory • Global Sellers
+              📦 Everyday goods
             </NexusBadge>
             <h1 className="text-5xl md:text-7xl font-bold tracking-tight leading-[1.1]">
               Everything You Need. <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00E676] to-[#00BCD4]">Crypto Prices.</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00E676] to-[#00BCD4]">Priced in dollars.</span>
             </h1>
             <p className="text-gray-400 text-xl font-medium max-w-xl leading-relaxed">
-              Electronics, books, home goods and more — delivered globally. Pay with BTC, ETH or USDT instantly.
+              Electronics, books, home goods and more, listed by sellers on Hell Road.
             </p>
           </motion.div>
         </div>
       </section>
-
-      {/* Trust Strip */}
-      <div className="border-y border-white/5 bg-black/40 py-8 relative z-10">
-        <div className="container mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
-          {[
-            { icon: Zap, label: "Free Delivery", sub: "Above 20 USDT" },
-            { icon: ShieldCheck, label: "Buyer Protection", sub: "100% Guaranteed" },
-            { icon: RotateCcw, label: "Easy Returns", sub: "Within 7 days" },
-            { icon: CheckCircle2, label: "Instant Crypto", sub: "Blockchain Verified" }
-          ].map((item, i) => (
-            <div key={i} className="flex items-center gap-4 group">
-              <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-[#00E676] group-hover:scale-110 transition-transform">
-                <item.icon className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="font-bold text-sm">{item.label}</div>
-                <div className="text-xs text-gray-500 font-bold uppercase tracking-widest">{item.sub}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
 
       <main className="container mx-auto px-6 py-20 space-y-32">
 
@@ -192,18 +172,13 @@ export function CommoditiesPageClient({ products }: CommoditiesPageClientProps) 
                       <NexusCard className="p-0 overflow-hidden border-white/5 bg-white/[0.02] group hover:border-[#00E676]/30 transition-all duration-500 h-full flex flex-col">
                         <div className="relative aspect-square bg-gray-900/50 overflow-hidden shrink-0">
                           <Image
-                            src={product.imageUrl?.[0] || `https://picsum.photos/seed/${product.slug}/500/500`}
+                            src={product.imageUrl?.[0] || "/no-image.svg"}
                             fill
                             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                             className="object-cover transition-transform duration-1000 group-hover:scale-110"
                             alt={product.name}
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0F] to-transparent opacity-60" />
-                          <div className="absolute top-3 right-3 flex flex-col gap-2">
-                            <button className="w-8 h-8 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-gray-400 hover:text-[#00E676] transition-colors">
-                              <Heart className="w-4 h-4" />
-                            </button>
-                          </div>
                           <div className="absolute top-3 left-3">
                             <NexusBadge className="bg-[#00E676]/10 text-[#00E676] border-none text-xs">{product.categoryName.toUpperCase()}</NexusBadge>
                           </div>
@@ -240,12 +215,6 @@ export function CommoditiesPageClient({ products }: CommoditiesPageClientProps) 
                 </AnimatePresence>
               </div>
             )}
-
-            <div className="mt-20 text-center">
-              <NexusButton variant="outline" className="px-12 h-14 border-white/10 text-gray-500 font-bold hover:text-white">
-                Load More Products <ChevronRight className="ml-2 w-4 h-4" />
-              </NexusButton>
-            </div>
           </div>
         </section>
       </main>

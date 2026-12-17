@@ -194,7 +194,6 @@ export default function NotificationCenter() {
                         {getIcon(selected.type, true)}
                       </div>
                       <div className="flex gap-2">
-                        <button className="p-2 text-gray-500 hover:text-white transition-colors border border-white/10 rounded-xl bg-white/5"><MoreVertical size={18} /></button>
                         <button onClick={() => setSelectedId(null)} className="p-2 text-gray-500 hover:text-white transition-colors border border-white/10 rounded-xl bg-white/5"><X size={18} /></button>
                       </div>
                     </header>

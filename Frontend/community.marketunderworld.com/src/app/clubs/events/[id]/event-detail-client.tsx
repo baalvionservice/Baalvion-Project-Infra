@@ -25,7 +25,7 @@ export function EventDetailClient({ id }: { id: string }) {
         ) : (
           <article className="bg-white border border-gray-200 p-6">
             {event.image && <img src={event.image} alt={event.eventName} className="w-full max-h-80 object-cover mb-5" />}
-            <p className="text-xs text-gray-500">{new Date(event.date).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+            <p className="text-xs text-gray-500">{new Date(event.date).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</p>
             <h1 className="text-2xl font-bold mt-1">{event.eventName}</h1>
             <p className="text-gray-700 mt-1">{event.djName ? `${event.djName} · ` : ""}{event.venue}{event.city ? `, ${event.city}` : ""}</p>
             {event.description && <p className="mt-4 text-gray-700 whitespace-pre-line">{event.description}</p>}

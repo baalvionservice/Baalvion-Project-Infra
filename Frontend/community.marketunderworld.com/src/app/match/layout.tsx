@@ -5,7 +5,6 @@ export const generateMetadata = (): Promise<Metadata> => pageMetadata("match", {
 
 import { Navbar } from "@/components/layout/navbar"
 import { NeuralNetworkBg } from "@/components/match/neural-network-bg"
-import { AIChatWidget } from "@/components/match/ai-chat-widget"
 
 function AIMatchLayout({
   children,
@@ -19,7 +18,6 @@ function AIMatchLayout({
       <main className="relative z-10">
         {children}
       </main>
-      <AIChatWidget />
     </div>
   )
 }

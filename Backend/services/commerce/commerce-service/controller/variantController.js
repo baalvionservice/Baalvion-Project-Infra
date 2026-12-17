@@ -30,6 +30,11 @@ const deleteVariant = async (req, res, next) => {
     } catch (err) { return next(err); }
 };
 
+const saveOptions = async (req, res, next) => {
+    try { return sendSuccess(req, res, await variantService.saveOptions(req.params.storeId, req.params.productId, req.validated)); }
+    catch (err) { return next(err); }
+};
+
 const upsertPricing = async (req, res, next) => {
     try {
         const pricing = await variantService.upsertPricing(req.params.storeId, req.params.productId, req.params.variantId || null, req.validated);
@@ -37,4 +42,4 @@ const upsertPricing = async (req, res, next) => {
     } catch (err) { return next(err); }
 };
 
-module.exports = { listVariants, createVariant, updateVariant, deleteVariant, upsertPricing };
+module.exports = { saveOptions, listVariants, createVariant, updateVariant, deleteVariant, upsertPricing };

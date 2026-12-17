@@ -80,11 +80,17 @@ function GenericTrail({ parts, flow = false }: { parts: string[]; flow?: boolean
   );
 }
 
+// Sections whose pages all carry an id in the address are not in the route list, so they are named here.
+const SECTION_ROOTS = new Set(['invoice', 'p', 'u', 'student', 'admin', ...[...PAGE_ROUTES].map((route) => route.split('/')[1])]);
+
 // flow: the page has its own side menu and header, so the trail sits in the page's own flow instead of under the site header.
 export function SeoBreadcrumbs({ inPage = false, flow = false }: { inPage?: boolean; flow?: boolean }) {
   const path = usePathname() ?? '';
   const parts = path.split('/').filter(Boolean);
   const section = parts.length === 2 ? SECTIONS[parts[0]] : undefined;
+  // An address outside every section of the site is a "not found" page. The server renders that page under
+  // another address, so a trail built from the address would not match in the browser.
+  if (parts.length > 0 && !SECTION_ROOTS.has(parts[0])) return null;
   const title = (slug: string) => slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   if (flow) return <GenericTrail parts={parts} flow />;
   const name = LABELS[path] ?? (section ? title(parts[1]) : '');

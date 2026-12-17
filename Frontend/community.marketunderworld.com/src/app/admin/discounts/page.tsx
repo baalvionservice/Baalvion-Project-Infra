@@ -134,7 +134,7 @@ export default function AdminDiscountsPage() {
                   <Badge variant={d.isActive ? "success" : "default"} className="text-xs">{d.isActive ? "active" : "inactive"}</Badge>
                 </div>
                 <p className="text-xs text-text-muted mt-1">
-                  {d.name} · {d.type === "percentage" ? `${d.value}% off` : d.type === "fixed_amount" ? `${d.value} off` : "Free shipping"}
+                  {d.name} · {d.type === "percentage" ? `${d.value}% off` : d.type === "fixed_amount" ? `$${Number(d.value).toFixed(2)} off` : "Free shipping"}
                   {d.usageLimit ? ` · ${d.usageCount}/${d.usageLimit} used` : ""}
                 </p>
               </div>

@@ -62,7 +62,7 @@ const listingSchema = z.object({
     subscribersGained90d: figure,
     revenue90d: figure.optional().default(0),
     monetised: z.boolean().optional().default(false),
-    price: z.coerce.number().int().min(1).max(MAX_FIGURE),
+    price: z.coerce.number({ invalid_type_error: 'Enter the price as a number' }).int('Enter the price in whole numbers').min(1, 'Price must be at least 1').max(MAX_FIGURE),
     currency: z.enum(CURRENCIES).default('USD'),
 });
 

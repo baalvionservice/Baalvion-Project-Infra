@@ -110,14 +110,6 @@ export function EliteHostAdminClient() {
               >
                 Host Applications
               </button>
-              <button
-                onClick={() => setActiveTab("banners")}
-                className={`px-6 py-2.5 rounded-lg font-bold text-sm transition-all ${
-                  activeTab === "banners" ? "bg-blue-600 text-white" : "text-gray-400 hover:text-white"
-                }`}
-              >
-                Promotional Banners
-              </button>
             </div>
           </div>
 
@@ -126,15 +118,6 @@ export function EliteHostAdminClient() {
         {/* APPLICATIONS TAB */}
         {activeTab === "applications" && (
           <div className="animate-in fade-in duration-300">
-            <div className="flex gap-4 mb-6">
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
-                <input type="text" placeholder="Search hosts, cities, venues..." className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:border-amber-500 text-white" />
-              </div>
-              <button className="flex items-center gap-2 px-6 py-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors">
-                <Filter className="w-4 h-4" /> Filter
-              </button>
-            </div>
 
             <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
               <table className="w-full text-left text-sm">
@@ -192,63 +175,6 @@ export function EliteHostAdminClient() {
                   ))}
                 </tbody>
               </table>
-            </div>
-          </div>
-        )}
-
-        {/* BANNERS TAB */}
-        {activeTab === "banners" && (
-          <div className="animate-in fade-in duration-300">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              
-              {/* Upload New Banner */}
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
-                <h3 className="text-xl font-bold mb-4 flex items-center gap-2"><Upload className="w-5 h-5 text-amber-500" /> Upload New Banner</h3>
-                <p className="text-gray-400 text-sm mb-6">Upload promotional banners for the Elite Host feature to be displayed on the Clubs dashboard or homepage. Recommended size: 1200x400px.</p>
-                
-                <div className="border-2 border-dashed border-white/20 rounded-xl p-10 flex flex-col items-center justify-center text-center hover:border-amber-500/50 hover:bg-amber-500/5 transition-all cursor-pointer">
-                  <ImageIcon className="w-10 h-10 text-gray-500 mb-3" />
-                  <p className="text-white font-medium mb-1">Click to upload or drag and drop</p>
-                  <p className="text-gray-500 text-xs">PNG, JPG or WebP (max. 5MB)</p>
-                </div>
-                
-                <div className="mt-6 space-y-4">
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-300 mb-2">Banner Title</label>
-                    <input type="text" placeholder="e.g. Billionaire Night Special" className="w-full bg-black border border-white/20 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-500" />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-300 mb-2">Link/URL</label>
-                    <input type="text" defaultValue="/clubs/elite-host" className="w-full bg-black border border-white/20 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-500" />
-                  </div>
-                  <button className="w-full py-3 bg-amber-500 text-black font-bold rounded-xl hover:bg-amber-400 transition-colors">
-                    Upload & Publish Banner
-                  </button>
-                </div>
-              </div>
-
-              {/* Active Banners */}
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
-                <h3 className="text-xl font-bold mb-6 flex items-center gap-2"><ImageIcon className="w-5 h-5 text-amber-500" /> Active Banners</h3>
-                
-                <div className="space-y-4">
-                  <div className="border border-white/10 rounded-xl overflow-hidden bg-black">
-                    <div className="h-32 bg-cover bg-center" style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1574365561657-3f820253f545?q=80&w=2000)' }}>
-                      <div className="w-full h-full bg-black/40 flex items-center justify-center">
-                        <span className="text-white font-bold tracking-widest uppercase">Hero Banner 1</span>
-                      </div>
-                    </div>
-                    <div className="p-4 flex justify-between items-center">
-                      <div>
-                        <div className="text-sm font-bold text-white">Default Elite Host Banner</div>
-                        <div className="text-xs text-gray-500">Links to: /clubs/elite-host</div>
-                      </div>
-                      <button className="text-xs font-bold text-red-500 hover:text-red-400 transition-colors">Remove</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
             </div>
           </div>
         )}

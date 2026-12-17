@@ -60,7 +60,7 @@ const QUICK_LINKS = [
   { label: "Wishlist", description: "Items you've saved", href: "/wishlist", icon: Heart },
   { label: "Gift Cards", description: "Your redeemable cards", href: "/my-cards", icon: Gift },
   { label: "Help & support", description: "Open a ticket, track replies", href: "/support", icon: MessageSquare },
-  { label: "Settings", description: "Notifications & language", href: "/settings/notifications", icon: Settings },
+  { label: "Settings", description: "Notifications", href: "/settings/notifications", icon: Settings },
 ]
 
 const SELLER_LINKS = [
@@ -117,7 +117,7 @@ export default function DashboardPage() {
   const stats = useMemo(() => {
     const paid = orders.filter((o) => o.paymentStatus === "paid")
     const totalSpent = paid.reduce((sum, o) => sum + Number(o.totalAmount), 0)
-    const pending = orders.filter((o) => o.paymentStatus === "pending").length
+    const pending = orders.filter((o) => o.paymentStatus === "pending" && o.status !== 'cancelled').length
     const currency = orders[0]?.currencyCode || "USD"
     return {
       totalSpent: `${totalSpent.toLocaleString(undefined, { minimumFractionDigits: 2 })} ${currency}`,
@@ -325,7 +325,7 @@ export default function DashboardPage() {
                         <div className="font-bold text-sm text-white">{order.totalAmount} {order.currencyCode}</div>
                       </td>
                       <td className="p-6 text-center">
-                        <NexusBadge variant={STATUS_VARIANT[order.paymentStatus]}>{order.paymentStatus}</NexusBadge>
+                        <NexusBadge variant={order.status === 'cancelled' ? 'default' : STATUS_VARIANT[order.paymentStatus]}>{order.status === 'cancelled' ? 'cancelled' : order.paymentStatus}</NexusBadge>
                       </td>
                       <td className="p-6 text-right">
                         <Link href={`/checkout/confirmation/${order.id}`}>

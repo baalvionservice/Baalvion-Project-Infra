@@ -49,14 +49,14 @@ export function ClothingPageClient({ products }: ClothingPageClientProps) {
               className="flex-1 space-y-8"
             >
               <NexusBadge variant="info" className="bg-purple-500/10 text-purple-400 border border-purple-500/20 px-5 py-2">
-                👗 Global Brands • Real Inventory
+                👗 Clothing and fashion
               </NexusBadge>
               <h1 className="text-5xl md:text-7xl font-bold tracking-tight leading-[1.1]">
                 Wear the Future. <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500">Pay in Crypto.</span>
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500">Priced in dollars.</span>
               </h1>
               <p className="text-gray-400 text-xl font-medium max-w-xl leading-relaxed">
-                Premium streetwear, luxury fashion and everyday essentials — curated globally. Delivered to your door.
+                Clothing and fashion listed by sellers on Hell Road.
               </p>
             </motion.div>
           </div>
@@ -96,9 +96,6 @@ export function ClothingPageClient({ products }: ClothingPageClientProps) {
                   <button onClick={() => setViewMode('grid')} className={`p-3 rounded-lg ${viewMode === 'grid' ? 'bg-white/10 text-white' : 'text-gray-500'}`}><Grid className="w-4 h-4" /></button>
                   <button onClick={() => setViewMode('list')} className={`p-3 rounded-lg ${viewMode === 'list' ? 'bg-white/10 text-white' : 'text-gray-500'}`}><List className="w-4 h-4" /></button>
                 </div>
-                <NexusButton variant="outline" size="sm" className="h-10 border-white/5 text-gray-500">
-                  <SlidersHorizontal className="w-4 h-4 mr-2" /> Sort: Featured
-                </NexusButton>
               </div>
             </div>
 
@@ -122,18 +119,13 @@ export function ClothingPageClient({ products }: ClothingPageClientProps) {
                       <NexusCard className="p-0 overflow-hidden border-white/5 bg-white/[0.02] group hover:border-purple-500/30 transition-all duration-500">
                         <div className="relative aspect-[3/4] overflow-hidden bg-gray-900/50">
                           <Image
-                            src={product.imageUrl?.[0] || `https://picsum.photos/seed/${product.slug}/600/800`}
+                            src={product.imageUrl?.[0] || "/no-image.svg"}
                             fill
                             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                             className="object-cover group-hover:scale-110 transition-transform duration-1000"
                             alt={product.name}
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0F] to-transparent opacity-0 group-hover:opacity-60 transition-opacity" />
-                          <div className="absolute top-4 right-4">
-                            <button className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors">
-                              <Heart className="w-5 h-5" />
-                            </button>
-                          </div>
                         </div>
                         <div className="p-6 space-y-3">
                           <div>

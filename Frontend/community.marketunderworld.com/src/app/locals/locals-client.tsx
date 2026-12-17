@@ -104,9 +104,6 @@ export function LocalsClient({ initialListings }: { initialListings: LocalListin
                 className="w-full h-14 bg-white/5 border border-white/10 rounded-2xl pl-12 pr-4 outline-none focus:border-fuchsia-500/50 transition-colors"
               />
             </div>
-            <button className="h-14 px-8 rounded-2xl bg-white/10 text-white font-bold hover:bg-white/20 transition-colors flex items-center justify-center gap-2">
-              <MapPin className="w-4 h-4" /> Mumbai
-            </button>
           </div>
         </header>
 
