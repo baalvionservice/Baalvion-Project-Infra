@@ -58,6 +58,16 @@ Architecture is governed by a **service catalog** and an enforced contract. Run
 
 Keep branches small and rebase on `main` before requesting review.
 
+### Keeping the branch list clean
+
+- One branch per pull request. Do not reuse a branch for unrelated work.
+- Once merged, the branch is gone: GitHub deletes it automatically, so delete your
+  local copy too (`git fetch --prune`, then `git branch -d <name>`).
+- Do not keep long-lived side branches. Work that is not ready goes in a draft PR,
+  not a parked branch; work that is abandoned is closed and its branch deleted.
+- Never park work only on your machine. Push it in a draft PR so the team can see it.
+- Before starting a change, check `main` first: the work may already be there.
+
 ## Commit Conventions
 
 We follow [Conventional Commits](https://www.conventionalcommits.org/):
