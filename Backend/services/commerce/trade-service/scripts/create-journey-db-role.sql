@@ -17,3 +17,6 @@ GRANT EXECUTE ON FUNCTION tradeops.current_party_org() TO baalvion_journey;
 GRANT EXECUTE ON FUNCTION tradeops.party_can(uuid, text, text) TO baalvion_journey;
 GRANT EXECUTE ON FUNCTION tradeops.create_journey(uuid, text, text, text, text, text, text, text, text, text, text[]) TO baalvion_journey;
 GRANT EXECUTE ON FUNCTION tradeops.journey_records(uuid, text) TO baalvion_journey;
+GRANT SELECT, INSERT ON tradeops.order_messages TO baalvion_journey;
+GRANT SELECT, INSERT, UPDATE ON tradeops.order_message_reads TO baalvion_journey;
+GRANT EXECUTE ON FUNCTION tradeops.can_use_channel(uuid, text, text) TO baalvion_journey;
