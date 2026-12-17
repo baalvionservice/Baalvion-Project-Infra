@@ -48,7 +48,7 @@ export function PassPrompt() {
         <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="absolute top-3 right-3 w-11 h-11 flex items-center justify-center text-gray-500 hover:text-white">
           <X className="w-5 h-5" />
         </button>
-        <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#cc2200] mb-2">Members only</p>
+        <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#ff5c3d] mb-2">Members only</p>
         <h2 id="pass-title" className="text-2xl font-black text-white mb-2">This needs a membership.</h2>
         <p className="text-sm text-gray-400 mb-5">Looking around is free. Posting, applying and buying are for paid members.</p>
         <ul className="space-y-2.5 mb-6">

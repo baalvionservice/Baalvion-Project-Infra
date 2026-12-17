@@ -19,7 +19,7 @@ export function CommunityJoinSection() {
   return (
     <section className="px-4 sm:px-6 py-5 border-y border-white/5" style={{ background: '#08090c' }}>
       <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-center gap-3 sm:gap-5">
-        <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#cc2200] text-center sm:text-left">Join the community</span>
+        <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#ff5c3d] text-center sm:text-left">Join the community</span>
         <div className="grid grid-cols-2 sm:flex gap-2">
           {COMMUNITY_LINKS.map((l) => {
             const Icon = ICONS[l.id];
@@ -28,7 +28,7 @@ export function CommunityJoinSection() {
                 key={l.id}
                 href={l.href}
                 {...linkProps}
-                className="inline-flex items-center justify-center gap-2 px-4 min-h-[44px] sm:min-h-[38px] rounded text-xs font-bold text-white hover:opacity-85 transition-opacity"
+                className="inline-flex items-center justify-center gap-2 px-4 min-h-[44px] sm:min-h-[38px] rounded text-xs font-bold text-black hover:opacity-85 transition-opacity"
                 style={{ background: l.color }}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -84,7 +84,7 @@ export function InviteSection() {
     <section className="py-16 sm:py-20 px-4 sm:px-6" style={{ background: '#0a0a0a' }}>
       <div className="max-w-[1100px] mx-auto">
         <div className="text-center mb-10">
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#cc2200] mb-3">Take part</p>
+          <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#ff5c3d] mb-3">Take part</p>
           <h2 className="text-3xl sm:text-4xl font-black text-white">Find your place</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -95,7 +95,7 @@ export function InviteSection() {
               <a
                 href={i.href}
                 {...(i.external ? linkProps : {})}
-                className="inline-flex items-center gap-2 self-start min-h-[44px] sm:min-h-[40px] text-sm font-bold text-white hover:text-[#cc2200] transition-colors"
+                className="inline-flex items-center gap-2 self-start min-h-[44px] sm:min-h-[40px] text-sm font-bold text-white hover:text-[#ff5c3d] transition-colors"
               >
                 {i.cta}
                 <ArrowUpRight className="w-4 h-4" />
@@ -152,7 +152,7 @@ export function DashboardCommunityBar() {
         aria-label="Join the Hell Road community"
         className="fixed z-[9990] left-3 right-3 bottom-24 sm:bottom-3 sm:left-3 sm:right-72 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 rounded-lg border border-white/10 bg-[#0B0C0F]/95 backdrop-blur"
       >
-        <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#cc2200]">Join the community</span>
+        <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#ff5c3d]">Join the community</span>
         <div className="flex flex-wrap gap-2">
           {COMMUNITY_LINKS.map((l) => {
             const Icon = ICONS[l.id];
@@ -161,7 +161,7 @@ export function DashboardCommunityBar() {
                 key={l.id}
                 href={l.href}
                 {...linkProps}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-bold text-white hover:opacity-80 transition-opacity"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-bold text-black hover:opacity-80 transition-opacity"
                 style={{ background: l.color }}
               >
                 <Icon className="w-3.5 h-3.5" />
