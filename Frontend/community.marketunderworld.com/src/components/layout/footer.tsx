@@ -74,7 +74,7 @@ export const Footer = () => {
             <Image src="/logo.jpg" alt="" width={36} height={36} className="w-9 h-9 rounded object-cover border border-white/10" />
             <span className="text-white font-bold tracking-wide">Hell Road</span>
           </Link>
-          <p className="mt-4 text-sm leading-relaxed text-gray-500 max-w-xs">
+          <p className="mt-4 text-sm leading-relaxed text-gray-400 max-w-xs">
             Clubs, locals, events, a marketplace and a forum in one community.
           </p>
           {isAuthenticated ? (
@@ -104,7 +104,7 @@ export const Footer = () => {
         ))}
       </div>
 
-      <div className="mt-10 md:mt-12 pt-6 pb-24 sm:pb-0 border-t border-[#1F232B] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500 text-center sm:text-left">
+      <div className="mt-10 md:mt-12 pt-6 pb-24 sm:pb-0 border-t border-[#1F232B] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-400 text-center sm:text-left">
         <span>© {new Date().getFullYear()} Hell Road. All rights reserved.</span>
         <span className="flex flex-wrap justify-center gap-x-5 gap-y-2">
           <Link href="/terms" className="hover:text-white inline-flex min-h-11 items-center px-1">Terms</Link>
