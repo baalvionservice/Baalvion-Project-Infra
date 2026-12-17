@@ -18,6 +18,8 @@ const path = require('node:path');
 const AUTH = 'http://127.0.0.1:3101/v1/auth';
 const API = 'http://127.0.0.1:3120/v1';
 const STUB = 'http://127.0.0.1:3991';
+// With INSTAGRAM_APP_ID set, Instagram connects with its own sign-in instead of through Facebook.
+const DIRECT = Boolean(process.env.INSTAGRAM_APP_ID);
 const run = Date.now().toString(36);
 const digits = String(Date.now());
 let failures = 0;
@@ -75,6 +77,10 @@ const stub = http.createServer((req, res) => {
     if (p === '/tt-put') { const last = sent.tiktok.at(-1); last.bytes = (last.bytes || 0) + body.length; return send(201, {}); }
     if (p === '/v2/post/publish/status/fetch/') return send(200, { data: { status: 'PUBLISH_COMPLETE', publicaly_available_post_id: [digits] }, error: { code: 'ok' } });
     if (p === '/v2/video/query/') return send(200, { data: { videos: [{ id: digits, view_count: 4000 }] }, error: { code: 'ok' } });
+    // Instagram's own sign-in
+    if (p === '/oauth/access_token') return send(200, { data: [{ access_token: form().get('code'), user_id: 'app-scoped' }] });
+    if (p === '/access_token') return send(200, { access_token: url.searchParams.get('access_token'), expires_in: 5184000 });
+    if (p === '/v23.0/me') { const who = token(); return send(200, { data: [{ user_id: `ig-${who}`, username: `ig_${who}` }] }); }
     // Meta
     if (p === '/v23.0/oauth/access_token') return send(200, { access_token: url.searchParams.get('code') || url.searchParams.get('fb_exchange_token') });
     if (p === '/v23.0/me/accounts') {
@@ -91,6 +97,13 @@ const stub = http.createServer((req, res) => {
     if (/^\/v23\.0\/ig-[^/]+\/media$/.test(p)) {
       serial += 1;
       sent.instagram.push({ caption: form().get('caption'), type: form().get('media_type') });
+      const link = form().get('video_url');
+      if (link) {
+        // Instagram downloads the file; the website would pass this address on to the service.
+        const entry = sent.instagram.at(-1);
+        entry.link = link.replace(/^.*\/api\//, `${API}/`);
+        return fetch(entry.link).then((r) => r.arrayBuffer()).then((file) => { entry.bytes = file.byteLength; send(200, { id: `container${serial}` }); });
+      }
       return send(200, { id: `container${serial}`, uri: `${STUB}/ig-put` });
     }
     if (p === '/ig-put') { sent.instagram.at(-1).bytes = body.length; return send(200, { success: true }); }
@@ -274,6 +287,12 @@ const psql = (sql) => execFileSync('docker', ['exec', 'ctm-local-pg', 'psql', '-
   check('another customer sees nothing', (await api(stranger, '/brand/reach')).data.posts === 0);
   const spent = (await api(person, `/brand/campaigns/${cid}`)).data;
   check('rewards follow the checked views', spent.accrued_paise === total, spent.accrued_paise);
+
+  if (DIRECT) {
+    const { link } = sent.instagram[0];
+    check('Instagram was given a signed link to the video', /sig=[0-9a-f]{64}/.test(link || ''), link);
+    check('a changed link is refused', (await fetch(link.replace(/sig=../, 'sig=zz'))).status === 404 && (await fetch(link.replace(/expires=\d+/, 'expires=1'))).status === 404);
+  }
 
   // ---- Leaving ----
   check('permission can be withdrawn', (await api(one, `/creator/campaigns/${cid}/auto-post`, { enabled: false }, 'PUT')).status === 200

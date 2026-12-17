@@ -93,12 +93,22 @@ async function disconnect(creatorId, platform) {
   if (!Object.hasOwn(PROVIDERS, platform)) fail(404, 'NOT_FOUND', 'No such platform');
   const link = await one('DELETE FROM ctmarket.connections WHERE creator_id=$1 AND platform=$2 RETURNING tokens_encrypted, external_id', [creatorId, platform]);
   if (!link) return;
-  // Facebook and Instagram share one permission grant, so it is withdrawn with the last of the two.
+  // Facebook, and Instagram reached through it, share one permission grant: withdrawn with the last of the two.
+  const tokens = decrypt(link.tokens_encrypted);
   const twin = { facebook: 'instagram', instagram: 'facebook' }[platform];
-  if (!twin || !await one('SELECT 1 FROM ctmarket.connections WHERE creator_id=$1 AND platform=$2', [creatorId, twin])) {
-    await PROVIDERS[platform].revoke(decrypt(link.tokens_encrypted)).catch((err) => console.error(`${platform} revoke failed: ${err.message}`));
+  const other = twin && !tokens.direct && await one('SELECT tokens_encrypted FROM ctmarket.connections WHERE creator_id=$1 AND platform=$2', [creatorId, twin]);
+  if (!other || decrypt(other.tokens_encrypted).direct) {
+    await PROVIDERS[platform].revoke(tokens).catch((err) => console.error(`${platform} revoke failed: ${err.message}`));
   }
   await audit({ q }, creatorId, `${platform}.disconnected`, `account:${link.external_id}`);
+}
+
+/** Renews sign-ins that would otherwise run out while a creator is away. Each platform renews only when due. */
+async function keepConnected() {
+  const links = await q("SELECT creator_id FROM ctmarket.connections WHERE platform='instagram'");
+  for (const { creator_id: creatorId } of links) {
+    await session(creatorId, 'instagram').catch((err) => console.error(`instagram renewal failed for ${creatorId}: ${err.message}`));
+  }
 }
 
 /** Uploads a version the creator holds to their own account and records it as their post. */
@@ -181,4 +191,4 @@ async function syncViews() {
   return { posts: posts.length, recorded, failed };
 }
 
-module.exports = { NAMES, PROVIDERS, anyEnabled, choosePage, status, start, finish, session, disconnect, publish, syncViews };
+module.exports = { NAMES, PROVIDERS, anyEnabled, choosePage, status, start, finish, session, disconnect, keepConnected, publish, syncViews };
