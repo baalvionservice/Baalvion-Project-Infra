@@ -12,7 +12,7 @@ test('newsletter table is created idempotently and starts empty of members', () 
     assert.doesNotMatch(sql, /INSERT/i);
 });
 
-test('the weekly job is off unless switched on', () => {
+test('the newsletter job is off unless switched on', () => {
     const src = fs.readFileSync(path.join(__dirname, '..', 'service', 'newsletter.js'), 'utf8');
     assert.match(src, /NEWSLETTER_ENABLED \|\| 'false'/);
     assert.match(src, /if \(!ENABLED \|\| timer\) return;/);
