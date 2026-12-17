@@ -8,7 +8,7 @@ import { apiClient } from "@/lib/api/client";
 import { useAuthContext } from "@/context/AuthContext";
 
 /**
- * First thing a signed-in reader sees: finish the profile, choose the weekly newsletter
+ * First thing a signed-in reader sees: finish the profile, choose the newsletter
  * (off until they switch it on), and a reminder that they can comment on articles.
  */
 export default function MemberPanel() {
@@ -52,16 +52,16 @@ export default function MemberPanel() {
         <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
           <Mail className="w-5 h-5 text-blue-600 mb-3" aria-hidden="true" />
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-bold text-slate-900">Weekly newsletter</h2>
+            <h2 className="text-sm font-bold text-slate-900">Newsletter</h2>
             <Switch
               checked={!!subscribed}
               disabled={busy || subscribed === null}
               onCheckedChange={toggle}
-              aria-label="Send me the weekly newsletter"
+              aria-label="Send me the newsletter every 15 days"
             />
           </div>
           <p className="text-[13px] text-slate-500 mt-1">
-            {subscribed ? "On. You get the week's new articles by email, with an unsubscribe link." : "Off. Switch it on to get the week's new articles by email."}
+            {subscribed ? "On. You get new articles by email every 15 days, with an unsubscribe link." : "Off. Switch it on to get new articles by email every 15 days."}
           </p>
           {error && <p className="text-[12px] text-red-600 mt-2">{error}</p>}
         </div>
