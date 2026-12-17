@@ -216,6 +216,18 @@ export const apiClient = {
     }
     return json as ApiResponse<T>;
   },
+
+  /** Fetch a file the API sends as a download, so a screen can save it. Throws the server's message on failure. */
+  async download(path: string): Promise<{ blob: Blob; fileName: string }> {
+    const res = await fetch(`${BASE_URL}${path}`, { method: 'GET', credentials: 'include' });
+    if (!res.ok) {
+      const json = await res.json().catch(() => null);
+      throw new Error(json?.error?.message || `download failed (${res.status})`);
+    }
+    const disposition = res.headers.get('Content-Disposition') || '';
+    const match = /filename="?([^";]+)"?/i.exec(disposition);
+    return { blob: await res.blob(), fileName: match ? match[1] : 'document' };
+  },
 };
 
 export interface AuthSession {

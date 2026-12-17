@@ -281,6 +281,14 @@ async function setStatus(req, res, next, status, action) {
     if (status === 'verified' && doc.status === 'quarantined') {
         return next(new AppError('QUARANTINED', 'Cannot verify a quarantined document', 409));
     }
+    // A document on an order is reviewed by the other side. The organisation that owns it cannot mark
+    // its own invoice or certificate as verified or rejected (it can upload a corrected version).
+    if (!isAdmin(req) && doc.trade_operation_id && callerTenantId(req) === doc.tenant_id) {
+        const [ops] = await db.sequelize.query('SELECT order_id FROM tradeops.trade_operations WHERE id = :id', { replacements: { id: doc.trade_operation_id } });
+        if (ops[0] && ops[0].order_id) {
+            return next(new AppError('FORBIDDEN', 'This document belongs to an order. The other side reviews it, not you.', 403));
+        }
+    }
     doc.status = status;
     doc.updated_by = actorOf(req);
     await doc.save();

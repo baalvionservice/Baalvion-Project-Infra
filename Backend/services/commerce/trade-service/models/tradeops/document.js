@@ -4,6 +4,8 @@
 // immutable tradeops.document_versions. Schema `tradeops`, UUID PK, paranoid,
 // optimistically locked (version:true). Optionally bound to a shipment and/or
 // trade operation — that binding is the "document linking to shipments" feature.
+const { DOC_TYPES } = require('../../lib/documentValidation');
+
 module.exports = (sequelize, DataTypes) => {
     const TradeDocument = sequelize.define('TradeDocument', {
         id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
@@ -11,15 +13,9 @@ module.exports = (sequelize, DataTypes) => {
         doc_type: {
             type: DataTypes.TEXT,
             allowNull: false,
-            // Kept in sync with the chk_documents_doc_type CHECK constraint — the
-            // original 6 trade doc types (migration 011) plus the Phase 2 KYC/
-            // verification doc types added additively in migration 025.
-            validate: { isIn: [[
-                'commercial_invoice', 'packing_list', 'bill_of_lading', 'certificate_of_origin', 'insurance_document', 'other',
-                'government_id', 'passport', 'driving_license', 'selfie',
-                'tax_certificate', 'bank_letter', 'utility_bill', 'lease_agreement',
-                'product_certificate', 'quality_certificate', 'safety_certificate', 'inspection_report',
-            ]] },
+            // The one list of document types (lib/documentValidation), which mirrors the
+            // chk_documents_doc_type CHECK constraint (migrations 011, 025 and 092).
+            validate: { isIn: [DOC_TYPES] },
         },
         title: { type: DataTypes.TEXT },
         description: { type: DataTypes.TEXT },

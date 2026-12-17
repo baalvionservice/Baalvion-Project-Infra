@@ -71,6 +71,29 @@ export interface MessageThread {
   unread: number;
 }
 
+export type DocumentStatus = 'draft' | 'scanning' | 'available' | 'verified' | 'rejected' | 'quarantined' | 'archived' | 'expired';
+
+export interface OrderDocument {
+  id: string;
+  docType: string;
+  title: string | null;
+  status: DocumentStatus;
+  mine: boolean;
+  ownerRole: string | null;
+  issuedAt: string | null;
+  expiresAt: string | null;
+  updatedAt: string;
+  file: { name: string; size: number; scan: string } | null;
+  reviewNote: string | null;
+  canReview: boolean;
+}
+
+export interface OrderDocuments {
+  canAdd: boolean;
+  allowedTypes: string[];
+  documents: OrderDocument[];
+}
+
 async function get<T>(path: string): Promise<T> {
   const res = await apiClient.get<T>(path);
   // A failed call must throw so a screen can say "couldn't load" instead of showing an empty order.
@@ -88,6 +111,20 @@ export const journeyService = {
     if (!res.success || res.data == null) throw new Error(res.error?.message || 'Your message was not sent');
     return res.data;
   },
+  documents: (id: string) => get<OrderDocuments>(`/order_journeys/${encodeURIComponent(id)}/documents`),
+  addDocument: async (id: string, input: { docType: string; title?: string; issuedAt?: string; expiresAt?: string }) => {
+    const res = await apiClient.post<{ id: string; uploadTo: string }>(`/order_journeys/${encodeURIComponent(id)}/documents`, input);
+    if (!res.success || res.data == null) throw new Error(res.error?.message || 'The document was not added');
+    return res.data;
+  },
+  uploadFile: async (documentId: string, file: File) => {
+    await apiClient.upload(`/trade_documents/${encodeURIComponent(documentId)}/versions`, file);
+  },
+  reviewDocument: async (id: string, documentId: string, decision: 'verified' | 'rejected', reason?: string) => {
+    const res = await apiClient.post(`/order_journeys/${encodeURIComponent(id)}/documents/${encodeURIComponent(documentId)}/review`, { decision, reason });
+    if (!res.success) throw new Error(res.error?.message || 'The review was not saved');
+  },
+  downloadDocument: (id: string, documentId: string) => apiClient.download(`/order_journeys/${encodeURIComponent(id)}/documents/${encodeURIComponent(documentId)}/download`),
   markRead: async (id: string, channel: MessageChannel): Promise<void> => {
     await apiClient.post(`/order_journeys/${encodeURIComponent(id)}/messages/read`, { channel });
   },

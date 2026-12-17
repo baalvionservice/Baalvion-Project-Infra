@@ -55,7 +55,7 @@ async function enqueueDeliveries(deliveries = []) {
                 url: d.url,
                 secret: d.secret,
                 payload: d.payload,
-            }, { jobId: `wfwh:${d.deliveryId}` });
+            }, { jobId: `wfwh-${d.deliveryId}` });
             enqueued += 1;
         } catch {
             /* leave the row pending for replay; never throw into the request path */

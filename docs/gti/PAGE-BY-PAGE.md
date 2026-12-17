@@ -8,7 +8,7 @@ An item is finished only when it works end to end; code waiting on a partner or 
 | 1 | No screen pretends to work | Live 2026-12-15 (PR #1085) |
 | 2 | The "Who are you?" choices all lead somewhere | Live 2026-12-16 (PR #1100) |
 | 3 | One complete order: quote, deal, order, shared order screen | In progress: order service linked to the trade service on live 2026-12-16; owner is testing with a buyer and a seller account; order messaging built and tested on my computer (migration 091, not yet deployed) |
-| 4 | Documents and product quality on the order | Not started |
+| 4 | Documents and product quality on the order | Built and tested on my computer (migration 092); waiting for owner's yes to deploy. Live storage/scan/encryption settings need the owner (see below) |
 | 5 | Truck and container request to a partner | Not started |
 | 6 | Customs broker and product rules | Not started |
 | 7 | Shipping line, ship tracking, payment | Not started |
@@ -62,6 +62,9 @@ folder or the server `.env`; do not paste them into chat.
 |---|---|---|
 | 3 | Two settings on the live server: `JOURNEY_INTERNAL_SECRET`, `JOURNEY_TRADE_URL` (I can generate and set them when you approve) | Live orders are not connected to the shared order screen |
 | 3 | Two real accounts (one buyer, one seller) for the live test | Signed-in live behaviour is untested |
+| 4 | Where uploaded files are kept: a storage bucket (any S3-compatible one) with its access keys, as `DOC_STORAGE_PROVIDER=s3` plus `DOC_S3_BUCKET`, `DOC_S3_ACCESS_KEY_ID`, `DOC_S3_SECRET_ACCESS_KEY` (and `DOC_S3_ENDPOINT` if it is not AWS) | Today files sit on the container's own disk and are lost if the container is rebuilt |
+| 4 | A new `DOCUMENT_ENCRYPTION_KEY` (32 random bytes, base64). I can generate it; you save it in the credentials folder | Without it files are stored unencrypted, and losing the key later makes stored files unreadable |
+| 4 | A virus scanner (ClamAV) running next to the trade service, `DOC_VIRUS_SCAN_PROVIDER=clamav` | Today the scan setting is `none`: only the test virus file is caught |
 | 5 | A truck company and a freight forwarder that agree to receive requests: company name, contact email, lanes and prices they cover | Nobody receives a request today |
 | 5 | Their API details, only if they have an API. Without one they use a Baalvion login | |
 | 6 | A licensed customs broker in India and one in the UAE, with how they accept filings | Customs cannot be filed without them |

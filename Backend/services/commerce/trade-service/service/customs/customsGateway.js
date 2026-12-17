@@ -58,7 +58,8 @@ function getEnqueue() {
 }
 
 const plain = (x) => (x && typeof x.toJSON === 'function' ? x.toJSON() : x);
-const jobId = (submissionId) => `customs:${submissionId}`;
+// BullMQ rejects a custom job id that contains ':', so the parts are joined with '-'.
+const jobId = (submissionId) => `customs-${submissionId}`;
 
 /** Append an immutable lifecycle event (best-effort — never breaks the caller). */
 async function appendEvent(submission, { eventType, status, attempt = null, message = null, detail = {}, actor = null }) {
@@ -326,7 +327,7 @@ async function retrySubmission(submissionId, { actor = 'system', tenantId = null
         try {
             await enqueue(SUBMISSION_QUEUE, 'submit',
                 { submissionId: submission.id, tenantId: submission.tenant_id },
-                { jobId: `${jobId(submission.id)}:retry:${submission.attempts}` });
+                { jobId: `${jobId(submission.id)}-retry-${submission.attempts}` });
             return { record: submission, view: toView(submission) };
         } catch { /* fall through to inline */ }
     }
@@ -356,7 +357,7 @@ async function recoverStalled({ olderThanMs = STALLED_AFTER_MS, limit = 100, now
             if (enqueue) {
                 await enqueue(SUBMISSION_QUEUE, 'submit',
                     { submissionId: row.id, tenantId: row.tenant_id },
-                    { jobId: `${jobId(row.id)}:recover:${row.attempts}` });
+                    { jobId: `${jobId(row.id)}-recover-${row.attempts}` });
             } else {
                 await processSubmission({ data: { submissionId: row.id, tenantId: row.tenant_id }, opts: { attempts: 1 }, attemptsMade: 0 });
             }

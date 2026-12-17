@@ -23,6 +23,9 @@ const DOC_TYPES = Object.freeze([
     'government_id', 'passport', 'driving_license', 'selfie',
     'tax_certificate', 'bank_letter', 'utility_bill', 'lease_agreement',
     'product_certificate', 'quality_certificate', 'safety_certificate', 'inspection_report',
+    // Documents an order journey can hold (migration 092).
+    'proforma_invoice', 'letter_of_credit', 'booking_confirmation', 'delivery_order',
+    'customs_declaration', 'insurance_certificate', 'phytosanitary_certificate',
 ]);
 
 const CLASSIFICATIONS = Object.freeze(['PUBLIC', 'OPERATIONAL', 'CONFIDENTIAL', 'RESTRICTED']);

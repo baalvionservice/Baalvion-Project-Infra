@@ -165,7 +165,7 @@ async function addVersion(input) {
 
     // 6. SCAN (async, best-effort enqueue) -----------------------------------
     try {
-        await enqueue(SCAN_QUEUE, 'scan', { versionId: version.id, documentId: document.id, tenantId: document.tenant_id }, { jobId: `scan:${version.id}` });
+        await enqueue(SCAN_QUEUE, 'scan', { versionId: version.id, documentId: document.id, tenantId: document.tenant_id }, { jobId: `scan-${version.id}` });
     } catch (err) {
         logger.error('Failed to enqueue virus scan', { versionId: version.id, error: err.message });
         await recordEvent({ documentId: document.id, versionId: version.id, tenantId: document.tenant_id, eventType: 'scan_enqueue_failed', actor, detail: { reason: err.message } });
@@ -222,7 +222,7 @@ async function fetchPlaintext(version) {
 
 /** Re-enqueue a scan for a version stuck in 'pending' (admin recovery). */
 async function rescan(version) {
-    await enqueue(SCAN_QUEUE, 'scan', { versionId: version.id, documentId: version.document_id, tenantId: version.tenant_id }, { jobId: `scan:${version.id}:retry:${Date.now()}` });
+    await enqueue(SCAN_QUEUE, 'scan', { versionId: version.id, documentId: version.document_id, tenantId: version.tenant_id }, { jobId: `scan-${version.id}-retry-${Date.now()}` });
 }
 
 module.exports = {
