@@ -9,8 +9,8 @@ An item is finished only when it works end to end; code waiting on a partner or 
 | 2 | The "Who are you?" choices all lead somewhere | Live 2026-12-16 (PR #1100) |
 | 3 | One complete order: quote, deal, order, shared order screen | In progress: order service linked to the trade service on live 2026-12-16; owner is testing with a buyer and a seller account; order messaging live 2026-12-17 (PR #1138, migration 091) |
 | 4 | Documents and product quality on the order | Live 2026-12-17 (PR #1146, migration 092). Treat uploads as test files until storage, encryption key and virus scanner are set (see below) |
-| 5 | Truck and container request to a partner | Built and tested on my computer (migration 093); waiting for owner's yes to deploy. Needs a real logistics company to answer; no alerts are sent to partners yet (they see requests in their inbox) |
-| 6 | Customs broker and product rules | Built and tested on my computer (migrations 094 and 095); waiting for owner's yes to deploy. Customs broker request works like the truck request. Product rules show only what is checked against an official page: today that is the India export rules for rice (APEDA). No rice import rules for the UAE and no onion rules are loaded yet. No real customs broker is registered yet |
+| 5 | Truck and container request to a partner | Live 2026-12-17 (PR #1156, migration 093). Needs a real logistics company to answer; no alerts are sent to partners yet (they see requests in their inbox) |
+| 6 | Customs broker and product rules | Live 2026-12-18 (PR #1167, migrations 094 and 095). Customs broker request works like the truck request. Product rules show only what is checked against an official page: today that is the India export rules for rice (APEDA). No UAE import rules for rice and no onion rules are loaded yet. No real customs broker is registered yet |
 | 7 | Shipping line, ship tracking, payment | Not started |
 
 ## Item 1 — what changed
