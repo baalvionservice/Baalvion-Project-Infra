@@ -1,0 +1,53 @@
+// Small embedded database (Node's built-in SQLite) stored on the mounted data volume.
+// Holds members, quote requests, offers, payments, empty legs and an activity log.
+import { DatabaseSync } from "node:sqlite";
+import { mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { randomBytes } from "node:crypto";
+
+let db: DatabaseSync | null = null;
+export function getDb(): DatabaseSync {
+  if (db) return db;
+  const file = process.env.JETS_DB || join(process.cwd(), "data", "jets.db");
+  mkdirSync(dirname(file), { recursive: true });
+  db = new DatabaseSync(file);
+  db.exec(`
+    PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;
+    CREATE TABLE IF NOT EXISTS members (
+      id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, name TEXT, phone TEXT, company TEXT,
+      status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL, last_seen TEXT);
+    CREATE TABLE IF NOT EXISTS quotes (
+      id TEXT PRIMARY KEY, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, member_id TEXT,
+      email TEXT NOT NULL, name TEXT NOT NULL, phone TEXT, trip_type TEXT, legs TEXT NOT NULL,
+      pax INTEGER, category TEXT, notes TEXT, status TEXT NOT NULL DEFAULT 'new', assigned_to TEXT, ip TEXT);
+    CREATE INDEX IF NOT EXISTS quotes_email ON quotes(email);
+    CREATE INDEX IF NOT EXISTS quotes_status ON quotes(status);
+    CREATE TABLE IF NOT EXISTS offers (
+      id TEXT PRIMARY KEY, quote_id TEXT NOT NULL REFERENCES quotes(id), created_at TEXT NOT NULL,
+      operator TEXT NOT NULL, aircraft TEXT NOT NULL, price_minor INTEGER NOT NULL, currency TEXT NOT NULL,
+      valid_until TEXT, inclusions TEXT, exclusions TEXT, deposit_pct INTEGER NOT NULL DEFAULT 100,
+      balance_due_days INTEGER NOT NULL DEFAULT 0, cancellation_terms TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'sent');
+    CREATE TABLE IF NOT EXISTS payments (
+      id TEXT PRIMARY KEY, offer_id TEXT NOT NULL REFERENCES offers(id), quote_id TEXT NOT NULL,
+      amount_minor INTEGER NOT NULL, currency TEXT NOT NULL, kind TEXT NOT NULL, provider TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'created', gateway_id TEXT, provider_ref TEXT,
+      created_at TEXT NOT NULL, updated_at TEXT NOT NULL, created_by TEXT);
+    CREATE TABLE IF NOT EXISTS empty_legs (
+      id TEXT PRIMARY KEY, created_at TEXT NOT NULL, from_code TEXT NOT NULL, from_city TEXT NOT NULL,
+      to_code TEXT NOT NULL, to_city TEXT NOT NULL, depart_date TEXT NOT NULL, aircraft TEXT NOT NULL,
+      seats INTEGER, note TEXT, status TEXT NOT NULL DEFAULT 'active');
+    CREATE TABLE IF NOT EXISTS operator_leads (
+      id TEXT PRIMARY KEY, created_at TEXT NOT NULL, company TEXT NOT NULL, contact TEXT NOT NULL,
+      email TEXT NOT NULL, phone TEXT, country TEXT, fleet TEXT, status TEXT NOT NULL DEFAULT 'new');
+    CREATE TABLE IF NOT EXISTS events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL,
+      entity TEXT, entity_id TEXT, detail TEXT);
+  `);
+  return db;
+}
+export const now = () => new Date().toISOString();
+export const newId = (prefix: string) => `${prefix}-${randomBytes(4).toString("hex").toUpperCase()}`;
+export function logEvent(actor: string, action: string, entity?: string, entityId?: string, detail?: string) {
+  getDb().prepare("INSERT INTO events (ts, actor, action, entity, entity_id, detail) VALUES (?,?,?,?,?,?)").run(now(), actor, action, entity ?? null, entityId ?? null, detail ?? null);
+}

@@ -54,7 +54,7 @@ export default function Home() {
       <section id="book" className="sec"><Reveal><p className="eyebrow">Request a flight</p><h2>Your quote, from a real broker.</h2></Reveal><QuoteForm /></section>
       <section className="sec endcta"><Reveal><h2>Wheels up. From any airport, to anywhere.</h2><a className="btn" href="#book">Book now →</a></Reveal></section>
     </main>
-    <footer className="foot"><nav><a href="#book">Request a flight</a><a href="#fleet">Aircraft categories</a><a href="#routes">Routes</a><a href="#gallery">Photos and credits</a><a href="#trust">Safety</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refunds">Refunds</a></nav>
+    <footer className="foot"><nav><a href="#book">Request a flight</a><a href="#fleet">Aircraft categories</a><a href="#routes">Routes</a><a href="#gallery">Photos and credits</a><a href="#trust">Safety</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refunds">Refunds</a><a href="/why-baalvion-jets">Why Baalvion Jets</a><a href="/payments">Payments</a><a href="/pricing">Pricing</a><a href="/empty-legs">Empty legs</a><a href="/for-operators">For operators</a><a href="/how-to-charter">How to charter</a><a href="/dashboard">Member area</a></nav>
       <strong>{brand.full}</strong> <span className="muted">· a brand of {brand.legal}</span>
       <p>Call or WhatsApp: <a href={"tel:+" + brand.phoneRaw}>{brand.phone}</a> · <a href={"https://wa.me/" + brand.phoneRaw}>WhatsApp us</a></p>
       <p>Flights from any airport to any airport, in any country. Our team works from Mumbai, Visakhapatnam and Hyderabad.</p>
