@@ -22,6 +22,8 @@ const DEPARTMENT_TYPE = {
   banking: 'bank',
   customs: 'customs_authority',
   logistics: 'logistics_provider',
+  // A broker works for traders, unlike a customs authority. The platform's type for it is trade_agent.
+  'customs-broker': 'trade_agent',
   buyer: 'buyer',
   seller: 'seller',
   government: 'regulator',

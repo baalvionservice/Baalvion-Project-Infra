@@ -28,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/onboard', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/onboard/buyer', changeFrequency: 'monthly', priority: 0.6 },
     { path: '/onboard/seller', changeFrequency: 'monthly', priority: 0.6 },
+    { path: '/onboard/customs-broker', changeFrequency: 'monthly', priority: 0.6 },
     { path: '/pricing', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/about', changeFrequency: 'monthly', priority: 0.6 },
     { path: '/contact', changeFrequency: 'monthly', priority: 0.6 },

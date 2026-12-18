@@ -15,6 +15,7 @@ import { moneyText, statusLabel, transportSummary } from '@/lib/journey-labels';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { CompanyDetails } from '@/components/journey/company-details';
 import { EmptyState, InlineError, PageHeader, Panel, PanelSkeleton } from '@/components/dashboard/dashboard-kit';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -88,6 +89,7 @@ export default function TransportRequestsPage() {
   return (
     <main id="transport-requests" className="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-6">
       <PageHeader title="Partner requests" description="Trucks, containers and customs clearance that traders need. Send a price, and if you win you are added to the order." />
+      <CompanyDetails onSaved={refresh} />
       {q.isLoading && <PanelSkeleton rows={4} />}
       {forbidden && <EmptyState icon={Truck} title="This page is for logistics companies and customs brokers" description="Only an active logistics company, customs broker or trade agent can answer these requests." />}
       {q.isError && !forbidden && <InlineError message="We couldn't load the requests." onRetry={() => void q.refetch()} />}

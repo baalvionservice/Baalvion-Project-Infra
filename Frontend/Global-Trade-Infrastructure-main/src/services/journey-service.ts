@@ -200,6 +200,28 @@ export interface ProductRules {
   import: ProductRule[];
 }
 
+export interface CompanyRecord {
+  name: string;
+  contactEmail: string | null;
+  country: string | null;
+  registrationNumber: string | null;
+  type: string;
+  status: 'active' | 'pending' | 'suspended';
+}
+
+export interface MyCompany {
+  record: CompanyRecord | null;
+  canEdit: boolean;
+  canBeListed: boolean;
+}
+
+export interface CompanyInput {
+  name: string;
+  contactEmail: string;
+  country?: string;
+  registrationNumber?: string;
+}
+
 async function get<T>(path: string): Promise<T> {
   const res = await apiClient.get<T>(path);
   // A failed call must throw so a screen can say "couldn't load" instead of showing an empty order.
@@ -245,6 +267,11 @@ export const journeyService = {
   acceptQuote: async (id: string, requestId: string, quoteId: string) => {
     const res = await apiClient.post(`/order_journeys/${encodeURIComponent(id)}/transport-requests/${encodeURIComponent(requestId)}/quotes/${encodeURIComponent(quoteId)}/accept`, {});
     if (!res.success) throw new Error(res.error?.message || 'The quote was not accepted');
+  },
+  myCompany: () => get<MyCompany>('/order_journeys/_company'),
+  saveCompany: async (input: CompanyInput) => {
+    const res = await apiClient.put<CompanyRecord>('/order_journeys/_company', input);
+    if (!res.success) throw new Error(res.error?.message || 'Your company details were not saved');
   },
   partnerInbox: () => get<{ requests: PartnerRequest[] }>('/order_journeys/_transport/inbox'),
   submitQuote: async (requestId: string, input: { price: string; currency: string; validUntil?: string; note?: string }) => {

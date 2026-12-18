@@ -24,6 +24,7 @@ const INSTITUTION_TYPES: { value: string; label: string; slug: string }[] = [
   { value: 'customs', label: 'Customs Authority', slug: 'customs' },
   { value: 'enterprise', label: 'Enterprise (Importer/Exporter)', slug: 'enterprise' },
   { value: 'logistics', label: 'Logistics / Supply Chain Operator', slug: 'logistics' },
+  { value: 'customs-broker', label: 'Customs Broker', slug: 'customs-broker' },
 ];
 
 export default function AccessRequestPage() {

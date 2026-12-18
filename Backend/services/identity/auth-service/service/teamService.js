@@ -96,8 +96,8 @@ async function issueInvitation({ orgId, email, role, fullName = null, invitedBy,
     // Per-site branding: callers (e.g. the CTM bulk-invite script) may override the accept-link
     // base so invites point at the right product domain; default to the platform frontend. ONLY
     // http(s) is accepted — never a javascript:/data: scheme in the email href.
-    const rawBase = frontendUrl || config.frontendUrl || 'http://localhost:8080';
-    const baseUrl = /^https?:\/\//i.test(rawBase) ? rawBase.replace(/\/$/, '') : (config.frontendUrl || 'http://localhost:8080');
+    const rawBase = frontendUrl || config.inviteBaseUrl();
+    const baseUrl = /^https?:\/\//i.test(rawBase) ? rawBase.replace(/\/$/, '') : config.inviteBaseUrl();
     const inviteLink = `${baseUrl}/accept-invite?inviteToken=${token}&email=${encodeURIComponent(email)}`;
     // Every dynamic value is HTML-escaped before going into the email body (token is hex-safe).
     const orgName = escapeHtml(org?.name);
@@ -186,7 +186,7 @@ async function resendInvitation({ orgId, invitationId, requesterId, ipAddress })
     await inviteRepo.refreshToken(invitationId, hashToken(token), expires_at);
 
     const org = await orgRepo.findById(orgId);
-    const frontendUrl = config.frontendUrl || 'http://localhost:8080';
+    const frontendUrl = config.inviteBaseUrl();
     const inviteLink = `${frontendUrl}/accept-invite?inviteToken=${token}&email=${encodeURIComponent(invitation.email)}`;
     sendMail({
         to: invitation.email,

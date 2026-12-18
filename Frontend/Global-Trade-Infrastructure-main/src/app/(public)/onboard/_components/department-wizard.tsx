@@ -221,22 +221,23 @@ function StepHeader({ icon: Icon, title, sub }: { icon: React.ElementType; title
 }
 
 function FieldControl({ field, value, onChange }: { field: WizardField; value: string; onChange: (v: string) => void }) {
+  const id = `onboard-${field.key}`;
   return (
     <div className={cn('space-y-2', field.full && 'sm:col-span-2')}>
-      <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+      <Label htmlFor={id} className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
         {field.label}{!field.optional && <span className="text-primary ml-1">*</span>}
       </Label>
       {field.type === 'select' ? (
         <Select value={value} onValueChange={onChange}>
-          <SelectTrigger className="h-12 border-2 rounded-xl"><SelectValue placeholder="Select…" /></SelectTrigger>
+          <SelectTrigger id={id} className="h-12 border-2 rounded-xl"><SelectValue placeholder="Select…" /></SelectTrigger>
           <SelectContent>
             {(field.options ?? []).map((opt) => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}
           </SelectContent>
         </Select>
       ) : field.type === 'textarea' ? (
-        <Textarea value={value} onChange={(e) => onChange(e.target.value)} placeholder={field.placeholder} className="border-2 rounded-xl min-h-[88px]" />
+        <Textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} placeholder={field.placeholder} className="border-2 rounded-xl min-h-[88px]" />
       ) : (
-        <Input type={field.type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={field.placeholder} className="h-12 border-2 rounded-xl" />
+        <Input id={id} type={field.type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={field.placeholder} className="h-12 border-2 rounded-xl" />
       )}
     </div>
   );

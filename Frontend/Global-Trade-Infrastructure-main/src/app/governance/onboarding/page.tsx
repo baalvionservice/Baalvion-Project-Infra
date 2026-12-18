@@ -9,6 +9,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
+import { platformApi } from '@/lib/admin-api';
 import { onboardingService, type OnboardingStatus } from '@/services/onboarding-service';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -57,7 +58,13 @@ export default function OnboardingReviewQueuePage() {
     try {
       if (action === 'approve') await onboardingService.approve(id);
       else await onboardingService.reject(id);
+      const email = queue.find((item) => item.companyId === id)?.contactEmail;
       setQueue((q) => q.filter((item) => item.companyId !== id));
+      // The applicant was told an invitation follows approval, so send it now.
+      if (action === 'approve') {
+        const invited = email ? (await platformApi.inviteOwner(id, email)).success : false;
+        setError(invited ? null : 'Approved, but the invitation was not sent. Open the organization under Platform and invite its owner.');
+      }
     } catch {
       setError(`Failed to ${action} the application. Please retry.`);
     } finally {

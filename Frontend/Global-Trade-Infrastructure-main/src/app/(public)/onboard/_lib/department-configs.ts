@@ -216,6 +216,34 @@ export const DEPARTMENT_CONFIGS: Record<string, DepartmentConfig> = {
     },
   },
 
+  'customs-broker': {
+    slug: 'customs-broker',
+    eyebrow: 'Customs Broker Application',
+    title: 'Clear Goods for Traders',
+    icon: ScrollText,
+    steps: [
+      ACCOUNT_STEP('ops@broker.com'),
+      {
+        kind: 'form', nav: 'Company', icon: Building2,
+        title: 'Company details', sub: 'The broker that will file and clear goods.',
+        fields: [
+          { key: 'legalName', label: 'Legal Company Name', type: 'text', placeholder: 'Company name as registered' },
+          { key: 'jurisdiction', label: 'Country where you are licensed', type: 'select', options: COUNTRIES },
+        ],
+      },
+    ],
+    screening: {
+      title: 'Sending your application',
+      sub: 'Our team will ask you for your customs broker licence before the account is opened.',
+      checks: ['Application received'],
+    },
+    success: {
+      title: 'Customs Broker Application Submitted',
+      blurb: 'Our team will email you to ask for your customs broker licence.',
+      reviewNote: 'You can receive customs requests only after approval.',
+    },
+  },
+
   government: {
     slug: 'government',
     eyebrow: 'Government & Regulator Verification',
@@ -335,5 +363,6 @@ export const DEPARTMENT_CARDS: DepartmentCard[] = [
   { slug: 'banking', title: 'Bank / Financier', desc: 'Hold escrow, post the ledger, and settle trade flows.', icon: Landmark },
   { slug: 'customs', title: 'Customs Authority', desc: 'File declarations through ICEGATE, ACE, CDS, or Mirsal.', icon: Globe },
   { slug: 'logistics', title: 'Logistics / Carrier', desc: 'Move freight and plug into the route + tracking network.', icon: Truck },
+  { slug: 'customs-broker', title: 'Customs Broker', desc: 'Price and clear goods for traders, export and import.', icon: ScrollText },
   { slug: 'government', title: 'Government / Regulator', desc: 'Oversight, customs, and financial regulators with statutory access needs.', icon: Scale },
 ];

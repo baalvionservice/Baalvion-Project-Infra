@@ -14,7 +14,7 @@ module.exports = (sequelize, DataTypes) => {
         company_size: { type: DataTypes.STRING(40) },
         website: { type: DataTypes.STRING(255) },
         type: {
-            type: DataTypes.ENUM('buyer', 'seller', 'carrier', 'bank', 'insurer', 'regulator'),
+            type: DataTypes.ENUM('buyer', 'seller', 'carrier', 'bank', 'insurer', 'regulator', 'trade_agent'),
         },
         country: { type: DataTypes.STRING(100) },
         registration_number: { type: DataTypes.STRING(100) },

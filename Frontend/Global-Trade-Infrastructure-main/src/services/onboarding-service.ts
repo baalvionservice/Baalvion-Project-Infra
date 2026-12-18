@@ -21,6 +21,7 @@ export type OnboardingPhase =
 export interface OnboardingStatus {
   companyId: string;
   institutionName: string;
+  contactEmail?: string | null;
   phase: OnboardingPhase;
   progress: number; // 0-100
   requirementsMet: string[];
@@ -139,6 +140,7 @@ class OnboardingEngine {
     const res = await apiClient.get<any[]>('/auth/svc/platform/organizations', { status: 'pending', limit: 100 });
     return toList(res).map((org) => ({
       companyId: org.id,
+      contactEmail: org.contact_email || null,
       institutionName: org.legal_name || org.name,
       phase: 'GOVERNANCE_REVIEW',
       progress: 40,
