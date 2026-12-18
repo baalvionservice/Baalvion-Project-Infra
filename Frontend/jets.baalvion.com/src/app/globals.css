@@ -254,3 +254,5 @@ body.pn-lock{overflow:hidden}
 .pn-leg legend{padding:0 8px;font-weight:600}
 .pn-compare th[scope=row]{white-space:nowrap;color:var(--mut,#5f6b7e);font-weight:500}
 .pn-compare td,.pn-compare th{vertical-align:top}
+.pn-switch{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line,#e5e0d5);cursor:pointer}
+.pn-switch input{width:20px;height:20px;margin-top:3px;accent-color:#14213d}

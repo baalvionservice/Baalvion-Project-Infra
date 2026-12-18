@@ -1,7 +1,7 @@
 import { getDb, now, newId, logEvent } from "@/lib/server/db";
 import { json } from "@/lib/server/auth";
 import { requireStaff } from "@/lib/server/staff";
-import { sendMail, } from "@/lib/server/mail";
+import { sendClientMail } from "@/lib/server/prefs";
 import { money } from "@/lib/server/payments";
 import { SITE_URL } from "@/lib/site";
 export const runtime = "nodejs";
@@ -23,6 +23,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     .run(oid, id, now(), operator, aircraft, price, cur, t(b.valid_until, 10) || null, t(b.inclusions, 1500) || null, t(b.exclusions, 1500) || null, dep, bal, cancel);
   db.prepare("UPDATE quotes SET status = 'offered', updated_at = ? WHERE id = ?").run(now(), id);
   logEvent(a.s.email, "offer.created", "offer", oid, `${id} ${money(price, cur)}`);
-  if (q.email) await sendMail(q.email, `Your Baalvion Jets offer for request ${id}`, `Hello ${q.name},\n\nWe have an offer for your request ${id}: ${aircraft}, operated by ${operator}, ${money(price, cur)} all-in.\nSign in to see what is included, the payment split and the cancellation terms before you decide:\n${SITE_URL}/dashboard\n\nBaalvion Jets`);
+  if (q.email) await sendClientMail(q.email, "offers", `Your Baalvion Jets offer for request ${id}`, `Hello ${q.name},\n\nWe have an offer for your request ${id}: ${aircraft}, operated by ${operator}, ${money(price, cur)} all-in.\nSign in to see what is included, the payment split and the cancellation terms before you decide:\n${SITE_URL}/dashboard\n\nBaalvion Jets`);
   return json({ ok: true, id: oid });
 }

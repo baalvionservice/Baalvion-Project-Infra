@@ -1,7 +1,7 @@
 import { getDb, now, newId, logEvent } from "@/lib/server/db";
 import { json } from "@/lib/server/auth";
 import { requireStaff } from "@/lib/server/staff";
-import { sendMail } from "@/lib/server/mail";
+import { sendClientMail } from "@/lib/server/prefs";
 import { SITE_URL } from "@/lib/site";
 export const runtime = "nodejs";
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -21,6 +21,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   db.prepare("UPDATE quotes SET updated_at = ? WHERE id = ?").run(now(), id);
   logEvent(a.s.email, "message.staff", "quote", id);
   let emailed = false;
-  if (q.email) emailed = await sendMail(q.email, `New message from Baalvion Jets about request ${id}`, `Hello ${q.name},\n\nYou have a new message from the Baalvion Jets team about your request ${id}.\nSign in to read it and reply:\n${SITE_URL}/dashboard\n\nBaalvion Jets`);
+  if (q.email) emailed = await sendClientMail(q.email, "messages", `New message from Baalvion Jets about request ${id}`, `Hello ${q.name},\n\nYou have a new message from the Baalvion Jets team about your request ${id}.\nSign in to read it and reply:\n${SITE_URL}/dashboard\n\nBaalvion Jets`);
   return json({ ok: true, id: mid, emailed });
 }

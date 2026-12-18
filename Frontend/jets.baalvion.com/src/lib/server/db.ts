@@ -67,7 +67,7 @@ export function getDb(): DatabaseSync {
   const cols = (db.prepare("PRAGMA table_info(quotes)").all() as { name: string }[]).map(c => c.name);
   if (!cols.includes("follow_up")) db.exec("ALTER TABLE quotes ADD COLUMN follow_up TEXT");
   const mcols = (db.prepare("PRAGMA table_info(members)").all() as { name: string }[]).map(c => c.name);
-  for (const c of ["manager_name", "manager_email", "manager_phone"]) if (!mcols.includes(c)) db.exec("ALTER TABLE members ADD COLUMN " + c + " TEXT");
+  for (const c of ["manager_name", "manager_email", "manager_phone", "prefs"]) if (!mcols.includes(c)) db.exec("ALTER TABLE members ADD COLUMN " + c + " TEXT");
   return db;
 }
 export const now = () => new Date().toISOString();

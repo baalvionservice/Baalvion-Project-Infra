@@ -7,6 +7,7 @@ import PanelShell, { PanelFrame, type NavItem } from "./panel/PanelShell";
 import { useHashRoute } from "./panel/useHashRoute";
 import Icon from "./panel/Icon";
 import Itinerary from "./member/Itinerary";
+import Notifications from "./member/Notifications";
 import { brand } from "@/content";
 import { money, day, pillClass, label, route as routeText, type Leg } from "./Fmt";
 
@@ -224,6 +225,8 @@ export default function MemberDashboard() {
         <label>Phone or WhatsApp<input name="phone" defaultValue={m.phone ?? ""} maxLength={30} /></label>
         <label>Company (optional)<input name="company" defaultValue={m.company ?? ""} maxLength={120} /></label>
         <button className="btn" type="submit">Save my details</button></form></section>}
+
+    {nav.id === "profile" && <section className="pn-card"><h2>Email notifications</h2><p className="muted">Choose which emails you want from us.</p><Notifications token={s.token} onSaved={setMsg} /></section>}
 
     {nav.id === "help" && <div className="pn-grid">
       <section className="pn-card"><h2>Talk to us</h2><p className="muted">A person answers. Our team works from Mumbai, Visakhapatnam and Hyderabad.</p>
