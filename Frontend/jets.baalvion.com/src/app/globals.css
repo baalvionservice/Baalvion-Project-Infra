@@ -142,3 +142,18 @@ html,body{overflow-x:clip}
 .tl li::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid #4b5675;flex:none}
 .tl li.done{color:#e8e6e1}.tl li.done::before{background:#4ade80;border-color:#4ade80}
 .tl li.now{color:#e8b24a}.tl li.now::before{border-color:#e8b24a}
+
+/* Printable quotation and receipt */
+.doc{max-width:760px;margin:0 auto}
+.doc-head{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:1px solid #ffffff33;padding-bottom:14px;margin-bottom:10px}
+.doc-brand{letter-spacing:.2em}
+.doc h2{font-size:1.05rem;margin:18px 0 6px}
+.doc-tbl{width:100%;border-collapse:collapse}.doc-tbl th{text-align:left;width:30%;vertical-align:top;font-weight:600;color:#9aa3b8;padding:6px 10px 6px 0}.doc-tbl td{padding:6px 0}
+.doc-foot{border-top:1px solid #ffffff33;margin-top:22px;padding-top:10px;font-size:.85rem;color:#9aa3b8}
+@media print{
+  .snav,.foot,.crumbs,.noprint,.sticky-cta,.consent{display:none!important}
+  html,body{background:#fff!important;color:#000!important}
+  .page{padding:0!important;max-width:none!important}
+  .doc,.doc *{color:#000!important;background:transparent!important;border-color:#999!important}
+  .doc-tbl th,.doc-foot,.doc .muted{color:#333!important}
+}
