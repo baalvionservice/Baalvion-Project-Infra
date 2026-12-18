@@ -74,6 +74,9 @@ const nextConfig: NextConfig = {
   // product serves. Permanent redirects keep existing links and search rankings working.
   async redirects() {
     return [
+      // The old buyer and seller wizards are switched off; /register is the real sign-up.
+      { source: '/onboard/buyer', destination: '/register', permanent: true },
+      { source: '/onboard/seller', destination: '/register', permanent: true },
       { source: '/banks', destination: '/developers', permanent: true },
       { source: '/enterprises', destination: '/exporters', permanent: true },
       { source: '/logistics', destination: '/customs-brokers', permanent: true },
