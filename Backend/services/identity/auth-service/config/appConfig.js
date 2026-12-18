@@ -29,11 +29,24 @@ module.exports = {
     frontendUrlFor(brand) {
         const base = process.env.FRONTEND_URL || 'http://localhost:8080';
         if (!brand) return base;
+        // The group apex has no verify-email page, so GTI's links go to GTI in production.
+        const fallback = brand === 'gti' && process.env.NODE_ENV === 'production' ? 'https://trade.baalvion.com' : base;
         const key = `FRONTEND_URL_${String(brand).toUpperCase().replace(/[^A-Z0-9]/g, '_')}`;
         const override = process.env[key];
         // Only an absolute http(s) origin is accepted: a malformed override must not turn a
         // verification link into something that points nowhere, or somewhere else.
-        return /^https?:\/\//i.test(String(override || '')) ? override.replace(/\/$/, '') : base;
+        return /^https?:\/\//i.test(String(override || '')) ? override.replace(/\/$/, '') : fallback;
+    },
+    /**
+     * Where an invitation link points when the caller names no site. The group apex has no
+     * accept-invite page, so every such link led to "page not found"; GTI serves one.
+     *   INVITE_URL  overrides it
+     */
+    inviteBaseUrl() {
+        const set = String(process.env.INVITE_URL || '').replace(/\/+$/, '');
+        if (/^https?:\/\//i.test(set)) return set;
+        if (process.env.NODE_ENV === 'production') return 'https://trade.baalvion.com';
+        return process.env.FRONTEND_URL || 'http://localhost:8080';
     },
     /**
      * Where a password-reset link points. Only a site that really serves a reset page may be named
