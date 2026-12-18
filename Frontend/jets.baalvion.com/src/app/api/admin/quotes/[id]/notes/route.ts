@@ -1,9 +1,10 @@
 import { getDb, now, newId, logEvent } from "@/lib/server/db";
-import { requireAdmin, json } from "@/lib/server/auth";
+import { json } from "@/lib/server/auth";
+import { requireStaff } from "@/lib/server/staff";
 export const runtime = "nodejs";
 // Internal notes on a request. Never shown to the client.
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const a = await requireAdmin(req); if (a instanceof Response) return a;
+  const a = await requireStaff(req, "requests.write"); if (a instanceof Response) return a;
   const { id } = await params; const b = await req.json().catch(() => ({}));
   const body = String(b.body ?? "").trim().slice(0, 2000);
   if (!body) return json({ error: "Write a note first." }, 400);

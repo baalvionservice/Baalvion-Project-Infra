@@ -1,15 +1,16 @@
 import { getDb, now, newId, logEvent } from "@/lib/server/db";
-import { requireAdmin, json } from "@/lib/server/auth";
+import { json } from "@/lib/server/auth";
+import { requireStaff } from "@/lib/server/staff";
 import { fields, STATUSES } from "@/lib/server/operators";
 export const runtime = "nodejs";
 // The operator register: who we fly with, their licence (AOC) and insurance dates, and the safety review we did.
 // Everything here is entered by staff from documents they have seen; nothing is filled in automatically.
 export async function GET(req: Request) {
-  const a = await requireAdmin(req); if (a instanceof Response) return a;
+  const a = await requireStaff(req, "requests.read"); if (a instanceof Response) return a;
   return json({ operators: getDb().prepare("SELECT * FROM operators ORDER BY name").all() });
 }
 export async function POST(req: Request) {
-  const a = await requireAdmin(req); if (a instanceof Response) return a;
+  const a = await requireStaff(req, "operators.write"); if (a instanceof Response) return a;
   const b = await req.json().catch(() => ({})); const f = fields(b); const status = STATUSES.includes(b.status) ? b.status : "prospect";
   if (!f.name) return json({ error: "The operator name is required." }, 400);
   if (status === "verified" && (!f.aoc_number || !f.aoc_expiry || !f.insurance_expiry)) return json({ error: "To mark an operator verified, enter the AOC number, the AOC expiry and the insurance expiry from the documents you have seen." }, 400);

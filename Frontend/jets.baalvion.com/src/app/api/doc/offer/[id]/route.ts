@@ -1,5 +1,6 @@
 import { getDb } from "@/lib/server/db";
 import { getSession, ensureMember, json } from "@/lib/server/auth";
+import { roleOf, can } from "@/lib/server/staff";
 export const runtime = "nodejs";
 // Data for the printable quote document. Staff, or the client the request belongs to once their membership is active.
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -7,7 +8,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params; const db = getDb();
   const o = db.prepare("SELECT o.*, q.name AS qname, q.email AS qemail, q.legs AS qlegs, q.pax AS qpax, q.category AS qcat, q.member_id AS qmember FROM offers o JOIN quotes q ON q.id = o.quote_id WHERE o.id = ?").get(id) as Record<string, unknown> | undefined;
   if (!o) return json({ error: "Not found." }, 404);
-  if (!s.isAdmin) {
+  const role = roleOf(s); const staff = !!role && can(role, "requests.read");
+  if (!staff) {
     if (!s.emailVerified || (o.qmember !== s.id && o.qemail !== s.email)) return json({ error: "Not found." }, 404);
     if (ensureMember(s).status !== "active") return json({ error: "Your membership is still under review." }, 403);
   }

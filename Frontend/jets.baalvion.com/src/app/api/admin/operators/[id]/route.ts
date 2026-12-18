@@ -1,9 +1,10 @@
 import { getDb, now, logEvent } from "@/lib/server/db";
-import { requireAdmin, json } from "@/lib/server/auth";
+import { json } from "@/lib/server/auth";
+import { requireStaff } from "@/lib/server/staff";
 import { fields, STATUSES } from "@/lib/server/operators";
 export const runtime = "nodejs";
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const a = await requireAdmin(req); if (a instanceof Response) return a;
+  const a = await requireStaff(req, "operators.write"); if (a instanceof Response) return a;
   const { id } = await params; const b = await req.json().catch(() => ({})); const db = getDb();
   const cur = db.prepare("SELECT * FROM operators WHERE id = ?").get(id) as Record<string, string | null> | undefined;
   if (!cur) return json({ error: "Not found." }, 404);
