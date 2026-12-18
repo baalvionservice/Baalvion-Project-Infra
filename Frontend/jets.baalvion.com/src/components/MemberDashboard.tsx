@@ -48,6 +48,24 @@ function Passengers({ id, token }: { id: string; token: string }) {
   </div>);
 }
 
+type Msg = { id: string; created_at: string; side: string; author: string; body: string };
+function Messages({ id, token }: { id: string; token: string }) {
+  const [list, setList] = useState<Msg[] | null>(null); const [msg, setMsg] = useState(""); const base = `/api/member/quotes/${id}/messages`;
+  const load = useCallback(async () => { const r = await api<{ messages: Msg[] }>(token, base); if (r.ok) setList(r.data.messages); }, [token, base]);
+  useEffect(() => { load(); }, [load]);
+  async function send(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); const form = e.currentTarget; const body = String(new FormData(form).get("body") || "");
+    const r = await api(token, base, { method: "POST", body: JSON.stringify({ body }) }); setMsg(r.ok ? "Sent. We will reply here and email you when we do." : r.data.error || "Failed."); if (r.ok) { form.reset(); load(); }
+  }
+  return (<details className="offer" style={{ background: "#10163a" }} open={!!list && list.length > 0}>
+    <summary><b>Messages with your broker</b>{list && list.length > 0 ? <span className="muted"> · {list.length}</span> : null}</summary>
+    {list && list.length === 0 && <p className="muted">No messages yet. Ask a question or share a detail about this trip.</p>}
+    {list && list.map(m => <p key={m.id} style={{ margin: "6px 0", padding: "6px 10px", borderRadius: 10, background: m.side === "staff" ? "#1b2250" : "#14301f", maxWidth: 560, marginLeft: m.side === "client" ? "auto" : 0 }}><span className="muted">{m.side === "staff" ? "Baalvion Jets" : "You"} · {new Date(m.created_at).toLocaleString("en-GB")}</span><br />{m.body}</p>)}
+    {msg && <p className="note" role="status">{msg}</p>}
+    <form onSubmit={send} style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}><input name="body" aria-label="Your message" placeholder="Write a message to your broker" maxLength={2000} required style={{ flex: "1 1 260px" }} /><button className="btn small" type="submit">Send</button></form>
+  </details>);
+}
+
 type Ov = { member: M; quotes: Q[]; offers: O[]; payments: P[]; paymentsOpen: boolean; error?: string };
 
 export default function MemberDashboard() {
@@ -86,7 +104,7 @@ export default function MemberDashboard() {
           <Timeline q={q} offers={offers} pays={pays} />
           <p className="muted" style={{ margin: 0 }}>Request {q.id} · {day(q.created_at)} · {q.legs[0]?.date}{q.pax ? ` · ${q.pax} passengers` : ""}{q.category ? ` · ${q.category}` : ""}</p>
           {offers.map(o => (<div key={o.id} className="offer" style={{ background: "#10163a" }}>
-            <h4>{o.aircraft} · {money(o.price_minor, o.currency)} <span className={pillClass(o.status)}>{o.status}</span></h4>
+            <h4>{o.aircraft} · {money(o.price_minor, o.currency)} <span className={pillClass(o.status)}>{o.status}</span> <a className="link" style={{ fontSize: 14 }} href={`/doc/offer/${o.id}`} target="_blank" rel="noreferrer">Quotation (print or PDF)</a></h4>
             <dl><dt>Operator</dt><dd>{o.operator}</dd>
               {o.valid_until && <><dt>Valid until</dt><dd>{day(o.valid_until)}</dd></>}
               {o.inclusions && <><dt>Included</dt><dd>{o.inclusions}</dd></>}
@@ -95,8 +113,9 @@ export default function MemberDashboard() {
               <dt>Cancellation</dt><dd>{o.cancellation_terms}</dd></dl>
             {o.status === "sent" && <p style={{ display: "flex", gap: 10, flexWrap: "wrap" }}><button className="btn small" onClick={() => respond(o.id, "accept")}>Accept offer</button><button className="btn small alt" onClick={() => respond(o.id, "decline")}>Decline</button></p>}
           </div>))}
-          {pays.map(p => (<p key={p.id} style={{ margin: "8px 0" }}>{label(p.kind)} payment {money(p.amount_minor, p.currency)} <span className={pillClass(p.status)}>{p.status}</span> {p.status !== "paid" && p.status !== "refunded" && <Link className="btn small" href={`/pay/${p.id}`}>Review and pay</Link>}</p>))}
+          {pays.map(p => (<p key={p.id} style={{ margin: "8px 0" }}>{label(p.kind)} payment {money(p.amount_minor, p.currency)} <span className={pillClass(p.status)}>{p.status}</span> {p.status !== "paid" && p.status !== "refunded" && <Link className="btn small" href={`/pay/${p.id}`}>Review and pay</Link>} {(p.status === "paid" || p.status === "refunded") && <a className="link" href={`/doc/receipt/${p.id}`} target="_blank" rel="noreferrer">Receipt (print or PDF)</a>}</p>))}
           {(BOOKED.includes(q.status) || offers.some(o => o.status === "accepted")) && m.status === "active" && <Passengers id={q.id} token={s.token} />}
+          <Messages id={q.id} token={s.token} />
         </div>);
       })}
 

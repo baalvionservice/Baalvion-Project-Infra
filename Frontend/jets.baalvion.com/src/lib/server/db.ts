@@ -50,6 +50,14 @@ export function getDb(): DatabaseSync {
       id TEXT PRIMARY KEY, quote_id TEXT NOT NULL REFERENCES quotes(id), created_at TEXT NOT NULL, full_name TEXT NOT NULL,
       nationality TEXT NOT NULL, dob TEXT NOT NULL, passport_no TEXT NOT NULL, passport_expiry TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS passengers_quote ON passengers(quote_id);
+    CREATE TABLE IF NOT EXISTS messages (
+      id TEXT PRIMARY KEY, quote_id TEXT NOT NULL REFERENCES quotes(id), created_at TEXT NOT NULL, author TEXT NOT NULL,
+      side TEXT NOT NULL, body TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS messages_quote ON messages(quote_id);
+    CREATE TABLE IF NOT EXISTS operators (
+      id TEXT PRIMARY KEY, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, name TEXT NOT NULL, country TEXT, base_airport TEXT,
+      contact_name TEXT, contact_email TEXT, contact_phone TEXT, aoc_number TEXT, aoc_expiry TEXT, insurance_expiry TEXT,
+      safety_rating TEXT, safety_checked_on TEXT, fleet TEXT, notes TEXT, status TEXT NOT NULL DEFAULT 'prospect');
   `);
   // Older databases: add columns that were introduced later.
   const cols = (db.prepare("PRAGMA table_info(quotes)").all() as { name: string }[]).map(c => c.name);
