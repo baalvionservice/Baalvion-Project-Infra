@@ -4,6 +4,9 @@ import path from "node:path";
 import nodemailer from "nodemailer";
 import { getDb, now, newId, logEvent } from "@/lib/server/db";
 import { getSession } from "@/lib/server/auth";
+import { sendMail } from "@/lib/server/mail";
+import { SITE_URL } from "@/lib/site";
+import { brand } from "@/content";
 
 export const runtime = "nodejs";
 
@@ -13,6 +16,12 @@ function limited(ip: string) {
   const now = Date.now(), list = (hits.get(ip) ?? []).filter(t => now - t < 600_000);
   list.push(now); hits.set(ip, list);
   return list.length > 5;
+}
+// At most 2 confirmation emails per address per hour, so the form cannot be used to mail strangers.
+const sentTo = new Map<string, number[]>();
+function confirmAllowed(email: string) {
+  const k = email.toLowerCase(), t = Date.now(), list = (sentTo.get(k) ?? []).filter(x => t - x < 3_600_000);
+  if (list.length >= 2) return false; list.push(t); sentTo.set(k, list); if (sentTo.size > 2000) sentTo.clear(); return true;
 }
 const s = (v: unknown, n = 500) => String(v ?? "").slice(0, n).trim();
 const oneLine = (v: string) => v.replace(/[\r\n]+/g, " ");
@@ -58,5 +67,10 @@ export async function POST(req: Request) {
   logEvent(rec.email || "visitor", "quote.created", "quote", rec.id, legs.map(l => l.from + "-" + l.to).join(","));
   let emailed = false;
   try { emailed = await notify(rec); } catch (e) { console.error("[quote] email failed:", (e as Error).message); }
+  if (rec.email && /^\S+@\S+\.\S+$/.test(rec.email) && confirmAllowed(rec.email)) {
+    const route = rec.legs.map(l => `${l.from} to ${l.to} on ${l.date}`).join("\n");
+    void sendMail(rec.email, `We received your flight request ${rec.id}`,
+      `Hello ${rec.name},\n\nThank you for contacting ${brand.full}. We have your request:\n\n${route}\nPassengers: ${rec.pax || "not given"}\nRequest ID: ${rec.id}\n\nA broker will reply with options and all-in prices. If it is urgent, call or WhatsApp ${brand.phone}.\nYou can follow your request, offers and payments in your member area: ${SITE_URL}/dashboard\n\nIf you did not make this request, you can ignore this email.\n\n${brand.full}, a brand of ${brand.legal}`, process.env.QUOTE_TO?.split(",")[0]);
+  }
   return NextResponse.json({ ok: true, id: rec.id, emailed });
 }

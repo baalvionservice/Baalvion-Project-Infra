@@ -6,9 +6,48 @@ import SignInGate from "./SignInGate";
 import { money, day, pillClass, label, route, type Leg } from "./Fmt";
 
 type Q = { id: string; created_at: string; status: string; legs: Leg[]; pax: number | null; category: string | null };
-type O = { id: string; quote_id: string; operator: string; aircraft: string; price_minor: number; currency: string; valid_until: string | null; inclusions: string | null; exclusions: string | null; deposit_pct: number; balance_due_days: number; cancellation_terms: string; status: string };
-type P = { id: string; offer_id: string; quote_id: string; kind: string; amount_minor: number; currency: string; provider: string; status: string };
+type O = { id: string; created_at: string; quote_id: string; operator: string; aircraft: string; price_minor: number; currency: string; valid_until: string | null; inclusions: string | null; exclusions: string | null; deposit_pct: number; balance_due_days: number; cancellation_terms: string; status: string };
+type P = { id: string; created_at?: string; offer_id: string; quote_id: string; kind: string; amount_minor: number; currency: string; provider: string; status: string };
 type M = { name: string | null; phone: string | null; company: string | null; status: "pending" | "active" | "suspended"; email: string };
+type Pax = { id: string; full_name: string; nationality: string; dob: string; passport_no: string; passport_expiry: string };
+const BOOKED = ["accepted", "paid", "completed"];
+
+function Timeline({ q, offers, pays }: { q: Q; offers: O[]; pays: P[] }) {
+  if (q.status === "cancelled" || q.status === "lost") return <p className="muted" style={{ margin: "8px 0" }}>This request is closed ({label(q.status)}). Contact us if you would like to reopen it.</p>;
+  const steps = [
+    { t: "Request received", done: true, at: q.created_at },
+    { t: "Offer sent", done: offers.length > 0 || q.status !== "new" && q.status !== "in_progress", at: offers[offers.length - 1]?.created_at },
+    { t: "Offer accepted", done: BOOKED.includes(q.status) || offers.some(o => o.status === "accepted") },
+    { t: "Payment received", done: q.status === "paid" || q.status === "completed" || pays.some(p => p.status === "paid") },
+    { t: "Trip completed", done: q.status === "completed" },
+  ];
+  const cur = steps.findIndex(x => !x.done);
+  return (<ol className="tl" aria-label="Progress of this request">{steps.map((x, i) => <li key={x.t} className={x.done ? "done" : i === cur ? "now" : ""}><b>{x.t}</b>{x.at && x.done ? <span> · {day(x.at)}</span> : null}</li>)}</ol>);
+}
+
+function Passengers({ id, token }: { id: string; token: string }) {
+  const [list, setList] = useState<Pax[] | null>(null); const [msg, setMsg] = useState(""); const base = `/api/member/quotes/${id}/passengers`;
+  const load = useCallback(async () => { const r = await api<{ passengers: Pax[] }>(token, base); if (r.ok) setList(r.data.passengers); }, [token, base]);
+  useEffect(() => { load(); }, [load]);
+  async function add(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); const form = e.currentTarget; const r = await api(token, base, { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+    setMsg(r.ok ? "Passenger added." : r.data.error || "Failed."); if (r.ok) { form.reset(); load(); }
+  }
+  return (<div className="offer" style={{ background: "#10163a" }}>
+    <h4>Passengers</h4>
+    <p className="muted" style={{ marginTop: 0 }}>Operators and authorities need these details before the flight. Enter each name exactly as on the passport. We use them only to arrange this trip.</p>
+    {list && list.length === 0 && <p className="muted">No passengers added yet.</p>}
+    {list && list.map(p => <p key={p.id} style={{ margin: "4px 0", display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}><b>{p.full_name}</b><span className="muted">{p.nationality} · passport {p.passport_no.slice(0, 2)}•••{p.passport_no.slice(-2)} · expires {day(p.passport_expiry)}</span>
+      <button className="btn small alt" onClick={async () => { const r = await api(token, `${base}?pid=${p.id}`, { method: "DELETE" }); setMsg(r.ok ? "Removed." : r.data.error || "Failed."); load(); }}>Remove</button></p>)}
+    {msg && <p className="note" role="status">{msg}</p>}
+    <form className="fm" onSubmit={add}>
+      <div className="row"><label>Full name as on passport<input name="full_name" required maxLength={100} autoComplete="off" /></label><label>Nationality<input name="nationality" required maxLength={60} autoComplete="off" /></label></div>
+      <div className="row"><label>Date of birth<input name="dob" type="date" required /></label><label>Passport expiry<input name="passport_expiry" type="date" required /></label></div>
+      <label>Passport number<input name="passport_no" required maxLength={20} autoComplete="off" /></label>
+      <button className="btn small" type="submit">Add passenger</button></form>
+  </div>);
+}
+
 type Ov = { member: M; quotes: Q[]; offers: O[]; payments: P[]; paymentsOpen: boolean; error?: string };
 
 export default function MemberDashboard() {
@@ -44,6 +83,7 @@ export default function MemberDashboard() {
       d.quotes.map(q => {
         const offers = d.offers.filter(o => o.quote_id === q.id), pays = d.payments.filter(p => p.quote_id === q.id);
         return (<div key={q.id} className="offer"><h4>{route(q.legs)} <span className={pillClass(q.status)}>{label(q.status)}</span></h4>
+          <Timeline q={q} offers={offers} pays={pays} />
           <p className="muted" style={{ margin: 0 }}>Request {q.id} · {day(q.created_at)} · {q.legs[0]?.date}{q.pax ? ` · ${q.pax} passengers` : ""}{q.category ? ` · ${q.category}` : ""}</p>
           {offers.map(o => (<div key={o.id} className="offer" style={{ background: "#10163a" }}>
             <h4>{o.aircraft} · {money(o.price_minor, o.currency)} <span className={pillClass(o.status)}>{o.status}</span></h4>
@@ -56,6 +96,7 @@ export default function MemberDashboard() {
             {o.status === "sent" && <p style={{ display: "flex", gap: 10, flexWrap: "wrap" }}><button className="btn small" onClick={() => respond(o.id, "accept")}>Accept offer</button><button className="btn small alt" onClick={() => respond(o.id, "decline")}>Decline</button></p>}
           </div>))}
           {pays.map(p => (<p key={p.id} style={{ margin: "8px 0" }}>{label(p.kind)} payment {money(p.amount_minor, p.currency)} <span className={pillClass(p.status)}>{p.status}</span> {p.status !== "paid" && p.status !== "refunded" && <Link className="btn small" href={`/pay/${p.id}`}>Review and pay</Link>}</p>))}
+          {(BOOKED.includes(q.status) || offers.some(o => o.status === "accepted")) && m.status === "active" && <Passengers id={q.id} token={s.token} />}
         </div>);
       })}
 

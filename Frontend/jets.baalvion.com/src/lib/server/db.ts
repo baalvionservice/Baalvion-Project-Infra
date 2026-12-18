@@ -43,7 +43,17 @@ export function getDb(): DatabaseSync {
     CREATE TABLE IF NOT EXISTS events (
       id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL,
       entity TEXT, entity_id TEXT, detail TEXT);
+    CREATE TABLE IF NOT EXISTS notes (
+      id TEXT PRIMARY KEY, quote_id TEXT NOT NULL REFERENCES quotes(id), created_at TEXT NOT NULL, author TEXT NOT NULL, body TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS notes_quote ON notes(quote_id);
+    CREATE TABLE IF NOT EXISTS passengers (
+      id TEXT PRIMARY KEY, quote_id TEXT NOT NULL REFERENCES quotes(id), created_at TEXT NOT NULL, full_name TEXT NOT NULL,
+      nationality TEXT NOT NULL, dob TEXT NOT NULL, passport_no TEXT NOT NULL, passport_expiry TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS passengers_quote ON passengers(quote_id);
   `);
+  // Older databases: add columns that were introduced later.
+  const cols = (db.prepare("PRAGMA table_info(quotes)").all() as { name: string }[]).map(c => c.name);
+  if (!cols.includes("follow_up")) db.exec("ALTER TABLE quotes ADD COLUMN follow_up TEXT");
   return db;
 }
 export const now = () => new Date().toISOString();

@@ -135,3 +135,10 @@ html,body{overflow-x:clip}
 .page ol{padding-left:22px}.page ol li{margin:8px 0}
 @media(max-width:860px){.snav{gap:10px}.snav nav{order:3;flex-basis:100%;justify-content:flex-start;gap:0 18px}.snav .btn{margin-left:auto}}
 .kpi b{font-size:clamp(20px,2.2vw,30px);overflow-wrap:anywhere}.bars i{max-width:44px}
+
+/* Request progress timeline (member area) */
+.tl{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0;padding:0}
+.tl li{font-size:.9rem;color:#9aa3b8;display:flex;align-items:center;gap:6px}
+.tl li::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid #4b5675;flex:none}
+.tl li.done{color:#e8e6e1}.tl li.done::before{background:#4ade80;border-color:#4ade80}
+.tl li.now{color:#e8b24a}.tl li.now::before{border-color:#e8b24a}

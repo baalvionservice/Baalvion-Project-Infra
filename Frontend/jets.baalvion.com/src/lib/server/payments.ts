@@ -57,4 +57,4 @@ export async function refreshPayment(p: PaymentRow): Promise<PaymentRow> {
   } catch { /* leave as is */ }
   return p;
 }
-export const money = (minor: number, cur: string) => new Intl.NumberFormat("en-IN", { style: "currency", currency: cur }).format(minor / 100);
+export const money = (minor: number, cur: string) => new Intl.NumberFormat(cur === "INR" ? "en-IN" : "en-US", { style: "currency", currency: cur }).format(minor / 100);
