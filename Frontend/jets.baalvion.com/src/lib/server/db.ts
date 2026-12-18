@@ -70,6 +70,8 @@ export function getDb(): DatabaseSync {
     CREATE INDEX IF NOT EXISTS concierge_quote ON concierge(quote_id);
     CREATE TABLE IF NOT EXISTS feedback (
       quote_id TEXT PRIMARY KEY REFERENCES quotes(id), rating INTEGER NOT NULL, comment TEXT, created_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS delegates (
+      id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, email TEXT NOT NULL, access TEXT NOT NULL DEFAULT 'view', created_at TEXT NOT NULL, UNIQUE(owner_id, email));
     CREATE TABLE IF NOT EXISTS itineraries (
       quote_id TEXT PRIMARY KEY REFERENCES quotes(id), data TEXT NOT NULL, published INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL);
   `);

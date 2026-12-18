@@ -27,8 +27,12 @@ export function useSession(): Sess {
   }, []);
   return s;
 }
+// When an assistant views a client's account, member calls carry that client's id. The server checks the access every time.
+let actingFor = "";
+export const setActingFor = (id: string) => { actingFor = id; if (typeof sessionStorage !== "undefined") id ? sessionStorage.setItem("jets-acting", id) : sessionStorage.removeItem("jets-acting"); };
+export const getActingFor = () => actingFor || (typeof sessionStorage !== "undefined" ? sessionStorage.getItem("jets-acting") || "" : "");
 export async function api<T = unknown>(token: string, path: string, init: RequestInit = {}): Promise<{ ok: boolean; status: number; data: T & { error?: string } }> {
-  const r = await fetch(path, { ...init, headers: { "content-type": "application/json", authorization: `Bearer ${token}`, ...(init.headers || {}) } });
+  const r = await fetch(path, { ...init, headers: { "content-type": "application/json", authorization: `Bearer ${token}`, ...(path.startsWith("/api/member/") && getActingFor() ? { "x-acting-for": getActingFor() } : {}), ...(init.headers || {}) } });
   return { ok: r.ok, status: r.status, data: (await r.json().catch(() => ({}))) as T & { error?: string } };
 }
 export async function signOut(token: string) {
