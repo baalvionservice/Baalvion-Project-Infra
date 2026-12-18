@@ -8,6 +8,7 @@ import { useHashRoute } from "./panel/useHashRoute";
 import Icon from "./panel/Icon";
 import Itinerary from "./member/Itinerary";
 import Notifications from "./member/Notifications";
+import Travellers, { type Traveller } from "./member/Travellers";
 import { brand } from "@/content";
 import { money, day, pillClass, label, route as routeText, type Leg } from "./Fmt";
 
@@ -32,11 +33,13 @@ function Timeline({ q, offers, pays }: { q: Q; offers: O[]; pays: P[] }) {
 }
 
 function Passengers({ id, token }: { id: string; token: string }) {
-  const [list, setList] = useState<Pax[] | null>(null); const [msg, setMsg] = useState(""); const base = `/api/member/quotes/${id}/passengers`;
+  const [list, setList] = useState<Pax[] | null>(null); const [saved, setSaved] = useState<Traveller[]>([]); const [msg, setMsg] = useState(""); const base = `/api/member/quotes/${id}/passengers`;
+  useEffect(() => { api<{ travellers: Traveller[] }>(token, "/api/member/travellers").then(r => r.ok && setSaved(r.data.travellers)); }, [token]);
+  async function addSaved(tid: string) { const r = await api(token, base, { method: "POST", body: JSON.stringify({ traveller_id: tid }) }); setMsg(r.ok ? "Passenger added." : r.data.error || "Failed."); if (r.ok) load(); }
   const load = useCallback(async () => { const r = await api<{ passengers: Pax[] }>(token, base); if (r.ok) setList(r.data.passengers); }, [token, base]);
   useEffect(() => { load(); }, [load]);
   async function add(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault(); const form = e.currentTarget; const r = await api(token, base, { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+    e.preventDefault(); const form = e.currentTarget; const fd = new FormData(form); const r = await api(token, base, { method: "POST", body: JSON.stringify({ ...Object.fromEntries(fd), save: fd.get("save") === "on" }) });
     setMsg(r.ok ? "Passenger added." : r.data.error || "Failed."); if (r.ok) { form.reset(); load(); }
   }
   return (<div>
@@ -45,10 +48,12 @@ function Passengers({ id, token }: { id: string; token: string }) {
     {list && list.map(p => <p key={p.id} style={{ margin: "4px 0", display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}><b>{p.full_name}</b><span className="muted">{p.nationality} · passport {p.passport_no.slice(0, 2)}•••{p.passport_no.slice(-2)} · expires {day(p.passport_expiry)}</span>
       <button className="btn small alt" onClick={async () => { const r = await api(token, `${base}?pid=${p.id}`, { method: "DELETE" }); setMsg(r.ok ? "Removed." : r.data.error || "Failed."); load(); }}>Remove</button></p>)}
     {msg && <p className="note" role="status">{msg}</p>}
+    {saved.filter(t => !(list ?? []).some(p => p.full_name === t.full_name)).length > 0 && <p style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}><span className="muted">Add from your saved travellers:</span>{saved.filter(t => !(list ?? []).some(p => p.full_name === t.full_name)).map(t => <button key={t.id} className="btn small alt" onClick={() => addSaved(t.id)}>{t.full_name}</button>)}</p>}
     <form className="fm" onSubmit={add}>
       <div className="row"><label>Full name as on passport<input name="full_name" required maxLength={100} autoComplete="off" /></label><label>Nationality<input name="nationality" required maxLength={60} autoComplete="off" /></label></div>
       <div className="row"><label>Date of birth<input name="dob" type="date" required /></label><label>Passport expiry<input name="passport_expiry" type="date" required /></label></div>
       <label>Passport number<input name="passport_no" required maxLength={20} autoComplete="off" /></label>
+      <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" name="save" style={{ width: 18, height: 18 }} /> Save this traveller for my next trips</label>
       <button className="btn small" type="submit">Add passenger</button></form>
   </div>);
 }
@@ -83,7 +88,7 @@ function Manager({ m }: { m: M }) {
     </div></section>);
 }
 
-type Ov = { itineraries: { quote_id: string }[]; member: M; quotes: Q[]; offers: O[]; payments: P[]; paymentsOpen: boolean; error?: string };
+type Ov = { passportAlerts: { id: string; full_name: string; passport_expiry: string }[]; itineraries: { quote_id: string }[]; member: M; quotes: Q[]; offers: O[]; payments: P[]; paymentsOpen: boolean; error?: string };
 
 export default function MemberDashboard() {
   const s = useSession();
@@ -131,6 +136,7 @@ export default function MemberDashboard() {
     </button>); };
   const attn = [
     ...waiting.map(o => ({ k: o.id, label: `Decide on the ${o.aircraft} offer (${money(o.price_minor, o.currency)})`, to: o.quote_id, href: "" })),
+    ...(d.passportAlerts ?? []).map(t => ({ k: "pp" + t.id, label: `${t.full_name}'s passport expires ${day(t.passport_expiry)}. Renew it before you travel`, to: "", href: "#profile" })),
     ...dueNow.map(p => ({ k: p.id, label: `Pay the ${label(p.kind)} payment of ${money(p.amount_minor, p.currency)}`, to: "", href: `/pay/${p.id}` })),
   ];
 
@@ -225,6 +231,8 @@ export default function MemberDashboard() {
         <label>Phone or WhatsApp<input name="phone" defaultValue={m.phone ?? ""} maxLength={30} /></label>
         <label>Company (optional)<input name="company" defaultValue={m.company ?? ""} maxLength={120} /></label>
         <button className="btn" type="submit">Save my details</button></form></section>}
+
+    {nav.id === "profile" && <section className="pn-card"><h2>Saved travellers</h2><p className="muted">The people you fly with. Add them to a trip in one click.</p><Travellers token={s.token} onSaved={m => { setMsg(m); load(); }} /></section>}
 
     {nav.id === "profile" && <section className="pn-card"><h2>Email notifications</h2><p className="muted">Choose which emails you want from us.</p><Notifications token={s.token} onSaved={setMsg} /></section>}
 

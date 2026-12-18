@@ -60,6 +60,10 @@ export function getDb(): DatabaseSync {
       id TEXT PRIMARY KEY, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, name TEXT NOT NULL, country TEXT, base_airport TEXT,
       contact_name TEXT, contact_email TEXT, contact_phone TEXT, aoc_number TEXT, aoc_expiry TEXT, insurance_expiry TEXT,
       safety_rating TEXT, safety_checked_on TEXT, fleet TEXT, notes TEXT, status TEXT NOT NULL DEFAULT 'prospect');
+    CREATE TABLE IF NOT EXISTS travellers (
+      id TEXT PRIMARY KEY, member_id TEXT NOT NULL, created_at TEXT NOT NULL, full_name TEXT NOT NULL, nationality TEXT NOT NULL,
+      dob TEXT NOT NULL, passport_no TEXT NOT NULL, passport_expiry TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS travellers_member ON travellers(member_id);
     CREATE TABLE IF NOT EXISTS itineraries (
       quote_id TEXT PRIMARY KEY REFERENCES quotes(id), data TEXT NOT NULL, published INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL);
   `);
