@@ -1,0 +1,16 @@
+# Used for repo-root builds (`docker build -f Frontend/jets.baalvion.com/Dockerfile .`): it replaces the
+# root .dockerignore, which hides every Frontend app that is not listed there.
+.git
+.github
+Backend
+docs
+node_modules
+**/node_modules
+**/.next
+**/*.log
+**/.env
+**/.env.*
+!**/.env.example
+Frontend/*
+!Frontend/jets.baalvion.com
+Frontend/jets.baalvion.com/data

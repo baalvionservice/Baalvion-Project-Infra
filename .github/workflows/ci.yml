@@ -139,9 +139,19 @@ jobs:
         run: |
           pnpm exec tsc --noEmit --project Backend/packages/sdk/tsconfig.json
           for dir in Frontend/*/; do
-            if [ -f "$dir/tsconfig.json" ]; then
+            # Standalone apps (own pnpm-workspace.yaml and lockfile) are typechecked in the next step.
+            if [ -f "$dir/tsconfig.json" ] && [ ! -f "$dir/pnpm-workspace.yaml" ]; then
               echo "Typechecking $dir..."
               pnpm exec tsc --noEmit --project "$dir/tsconfig.json" || exit 1
+            fi
+          done
+
+      - name: TypeScript Typecheck (standalone apps)
+        run: |
+          for dir in Frontend/*/; do
+            if [ -f "$dir/tsconfig.json" ] && [ -f "$dir/pnpm-workspace.yaml" ]; then
+              echo "Typechecking standalone app $dir..."
+              (cd "$dir" && npx --yes pnpm@12.23.0 install --frozen-lockfile && npx --yes pnpm@12.23.0 exec tsc --noEmit) || exit 1
             fi
           done
 
