@@ -8,6 +8,7 @@ import { useHashRoute } from "./panel/useHashRoute";
 import Icon from "./panel/Icon";
 import Itinerary from "./member/Itinerary";
 import Notifications from "./member/Notifications";
+import Privacy from "./member/Privacy";
 import Travellers, { type Traveller } from "./member/Travellers";
 import { brand } from "@/content";
 import { money, day, pillClass, label, route as routeText, type Leg } from "./Fmt";
@@ -99,7 +100,7 @@ export default function MemberDashboard() {
     if (r.ok) setD(r.data); else setErr(r.data.error || "Could not load your dashboard.");
   }, [s]);
   useEffect(() => { load(); }, [load]);
-  const nav = useHashRoute(["overview", "requests", "documents", "profile", "help"], "overview");
+  const nav = useHashRoute(["overview", "requests", "payments", "documents", "profile", "privacy", "help"], "overview");
   useEffect(() => { setDtab("progress"); }, [nav.arg]);
 
   if (s.state !== "in") return <PanelFrame><SignInGate s={s} path="/dashboard" what="your member area" /></PanelFrame>;
@@ -121,12 +122,14 @@ export default function MemberDashboard() {
   const items: NavItem[] = [
     { id: "overview", label: "Overview", icon: "overview" },
     { id: "requests", label: "My flight requests", icon: "requests", badge: waiting.length + dueNow.length },
+    { id: "payments", label: "Payments", icon: "payments", badge: dueNow.length },
     { id: "documents", label: "My documents", icon: "file" },
     { id: "profile", label: "My details", icon: "profile" },
+    { id: "privacy", label: "Privacy and security", icon: "activity" },
     { id: "help", label: "Help and contact", icon: "help" },
   ];
   const quote = nav.id === "requests" && nav.arg ? d.quotes.find(q => q.id === nav.arg) : undefined;
-  const heading = nav.id === "requests" ? (quote ? routeText(quote.legs) : "My flight requests") : nav.id === "profile" ? "My details" : nav.id === "documents" ? "My documents" : nav.id === "help" ? "Help and contact" : "Overview";
+  const heading = nav.id === "requests" ? (quote ? routeText(quote.legs) : "My flight requests") : nav.id === "profile" ? "My details" : nav.id === "documents" ? "My documents" : nav.id === "payments" ? "Payments" : nav.id === "privacy" ? "Privacy and security" : nav.id === "help" ? "Help and contact" : "Overview";
   const sub = nav.id === "overview" ? (m.name ? `Welcome, ${m.name}` : "Welcome") : nav.id === "requests" ? (quote ? `Request ${quote.id}` : "Every trip you asked us about, with offers, payments and messages.") : undefined;
   const reqCard = (q: Q) => { const o = offersFor(q.id), act = o.filter(x => x.status === "sent").length; return (
     <button key={q.id} className="pn-req" onClick={() => nav.go("requests", q.id)}>
@@ -211,6 +214,18 @@ export default function MemberDashboard() {
 
       {dtab === "messages" && <section className="pn-card"><h2>Messages with your broker</h2><p className="muted">Ask a question or share a detail about this trip. We reply here and email you when we do.</p><Messages id={quote.id} token={s.token} prefill={ask} /></section>}
     </div>); })()}
+
+    {nav.id === "privacy" && <Privacy token={s.token} onDone={setMsg} />}
+
+    {nav.id === "payments" && <div className="pn-section">{(() => {
+      if (!active) return <div className="pn-empty"><h3>Payments appear after approval</h3><p>Payment requests and receipts are shown here once your membership is approved.</p></div>;
+      if (!d.payments.length) return <div className="pn-empty"><h3>No payments yet</h3><p>When you accept an offer, your broker sends a payment request. It appears here, with its receipt after you pay.</p></div>;
+      const totals = new Map<string, number>(); d.payments.filter(p => p.status === "paid").forEach(p => totals.set(p.currency, (totals.get(p.currency) ?? 0) + p.amount_minor));
+      const qOf = (id: string) => d.quotes.find(q => q.id === id);
+      return <><section className="pn-card"><h2>Paid so far</h2>{totals.size ? <div className="kpi">{Array.from(totals).map(([c, n]) => <div key={c}><b>{money(n, c)}</b><span>paid in {c}</span></div>)}</div> : <p className="muted">Nothing paid yet.</p>}</section>
+        <section className="pn-card"><h2>Payment history</h2><p className="muted">You pay directly through our payment partner. We never see your card details. Refunds show here as refunded.</p><div className="tblwrap"><table className="tbl"><thead><tr><th>Date</th><th>Trip</th><th>Payment</th><th>Amount</th><th>Status</th><th /></tr></thead><tbody>{d.payments.map(p => <tr key={p.id}><td>{p.created_at ? day(p.created_at) : ""}</td><td>{qOf(p.quote_id) ? routeText(qOf(p.quote_id)!.legs) : p.quote_id}<br /><span className="muted">{p.quote_id}</span></td><td>{label(p.kind)}</td><td>{money(p.amount_minor, p.currency)}</td><td><span className={pillClass(p.status)}>{p.status}</span></td>
+          <td>{p.status === "paid" || p.status === "refunded" ? <a className="link" href={`/doc/receipt/${p.id}`} target="_blank" rel="noreferrer">Receipt</a> : p.status !== "failed" ? <Link className="link" href={`/pay/${p.id}`}>Pay now</Link> : null}</td></tr>)}</tbody></table></div></section></>;
+    })()}</div>}
 
     {nav.id === "documents" && <div className="pn-section">{(() => {
       const rows = [

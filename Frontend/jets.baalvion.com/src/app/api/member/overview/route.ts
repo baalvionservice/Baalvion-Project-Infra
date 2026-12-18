@@ -1,11 +1,12 @@
 import { getDb } from "@/lib/server/db";
 import { requireMember, json } from "@/lib/server/auth";
+import { recordVisit } from "@/lib/server/mine";
 import { refreshPayment, paymentsLive, type PaymentRow } from "@/lib/server/payments";
 export const runtime = "nodejs";
 
 export async function GET(req: Request) {
   const a = await requireMember(req); if (a instanceof Response) return a;
-  const db = getDb();
+  const db = getDb(); recordVisit(a.s, req);
   const quotes = db.prepare("SELECT * FROM quotes WHERE member_id = ? OR (email = ? AND ? = 1) ORDER BY created_at DESC LIMIT 100").all(a.s.id, a.s.email, a.s.emailVerified ? 1 : 0) as { id: string; legs: string }[];
   const ids = quotes.map(q => q.id);
   const ph = ids.map(() => "?").join(",") || "''";
