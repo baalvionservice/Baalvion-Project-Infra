@@ -246,13 +246,13 @@ async function register({ email, password: plainPw, fullName, orgName, accountTy
         expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000),
     });
     // Brand-aware: the link goes back to the site the person actually signed up on.
-    const frontendUrl = config.frontendUrlFor(brand);
+    const verifyLink = config.verifyUrlFor(brand, verifyToken);
     sendMail({
         to:      email,
         subject: `Verify your ${accountName(brand)} account`,
         fromName: senderName(brand),
-        html:    `<p>Welcome! <a href="${frontendUrl}/verify-email?token=${verifyToken}">Verify your email</a>. Expires in 24 hours.</p>`,
-        ...brandEmail(brand, 'verify', `${frontendUrl}/verify-email?token=${verifyToken}`),
+        html:    `<p>Welcome! <a href="${verifyLink}">Verify your email</a>. Expires in 24 hours.</p>`,
+        ...brandEmail(brand, 'verify', verifyLink),
     }).catch(() => {});
 
     const session = await sessionRepo.create({ userId: user.id, orgId: org.id, ipAddress, userAgent });
@@ -275,7 +275,7 @@ async function register({ email, password: plainPw, fullName, orgName, accountTy
     eventBus.publish('auth.email_verification_requested', {
         userId:     String(user.id),
         email:      user.email,
-        verifyUrl:  `${frontendUrl}/verify-email?token=${verifyToken}`,
+        verifyUrl:  verifyLink,
         expiresAt:  new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
         brand,
     }).catch(() => {});
@@ -625,8 +625,7 @@ async function resendVerification({ email, ipAddress, brand }) {
 
     // The brand of the site the request came from, falling back to the one the account was
     // created on — a verification link must return somebody to the app they are actually using.
-    const frontendUrl = config.frontendUrlFor(brand || user.signup_brand);
-    const verifyUrl   = `${frontendUrl}/verify-email?token=${token}`;
+    const verifyUrl = config.verifyUrlFor(brand || user.signup_brand, token);
 
     sendMail({
         to:      email,

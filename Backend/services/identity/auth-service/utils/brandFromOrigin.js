@@ -28,6 +28,7 @@ const HOST_BRAND = {
     // This app is its own site (registry id `community`), distinct from the apex, which is
     // Baalvion Insiders. Exact hosts are looked up before the apex suffix, so this wins.
     'community.marketunderworld.com': 'community',
+    'canwemarry.baalvion.com': 'canwemarry',
     'canwemarry.com': 'canwemarry',
     'www.canwemarry.com': 'canwemarry',
 };
