@@ -6,7 +6,7 @@ export type ItLeg = { from: string; to: string; departs: string; arrives: string
 export type Itinerary = { legs: ItLeg[]; published: boolean; updated_at: string | null };
 
 const stamp = (t: string) => t.replace(/[-:]/g, "") + "00";
-const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 /** iCalendar file with one event per leg. Times are "floating": they show as the local time written in the itinerary. */
 export function buildIcs(quoteId: string, legs: ItLeg[]): string {
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Baalvion Jets//Itinerary//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
