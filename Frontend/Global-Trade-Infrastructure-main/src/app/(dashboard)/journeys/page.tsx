@@ -10,6 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Workflow } from 'lucide-react';
 import { journeyService } from '@/services/journey-service';
 import { roleLabel, routeLabel } from '@/lib/journey-labels';
+import { CompanyDetails } from '@/components/journey/company-details';
 import { EmptyState, InlineError, PageHeader, Panel, PanelSkeleton } from '@/components/dashboard/dashboard-kit';
 
 export default function JourneysPage() {
@@ -18,6 +19,7 @@ export default function JourneysPage() {
   return (
     <main id="journeys" className="mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-6">
       <PageHeader title="Order journeys" description="Every order you are part of, from confirmation to delivery." />
+      <CompanyDetails />
       <Panel title="Your orders">
         {q.isLoading && <PanelSkeleton />}
         {q.isError && <InlineError message="We couldn't load your orders." onRetry={() => void q.refetch()} />}

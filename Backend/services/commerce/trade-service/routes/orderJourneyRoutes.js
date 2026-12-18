@@ -8,6 +8,8 @@ const ctrl = require('../controller/orderJourneyController');
 router.get('/',                                       authMiddleware, ctrl.mine);
 router.get('/_status',                                authMiddleware, ctrl.status);
 router.get('/_rules',                                 authMiddleware, ctrl.rules);
+router.get('/_company',                              authMiddleware, ctrl.myCompany);
+router.put('/_company',                              authMiddleware, ctrl.saveCompany);
 router.get('/_transport/inbox',                      authMiddleware, ctrl.transportInbox);
 router.post('/_transport/requests/:rid/quote',       authMiddleware, ctrl.transportQuote);
 router.post('/_transport/requests/:rid/decline',     authMiddleware, ctrl.transportDecline);
