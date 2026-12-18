@@ -1,31 +1,36 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { useSession, api, signOut } from "@/lib/session";
 import SignInGate from "./SignInGate";
 import { money, day, pillClass, label, route, type Leg } from "./Fmt";
 
 type N = { status: string; n: number };
-type Sum = { members: N[]; membersNew7: number; quotes: N[]; quotesNew7: number; series: { day: string; n: number }[]; offers: N[]; payments: { status: string; currency: string; n: number; minor: number }[]; emptyLegs: number; operatorLeads: { id: string; created_at: string; company: string; contact: string; email: string; country: string | null; fleet: string | null }[]; events: { id: number; ts: string; actor: string; action: string; entity: string | null; entity_id: string | null; detail: string | null }[]; config: { paymentsLive: boolean; smtp: boolean; gateway: boolean }; you: string };
-type Q = { id: string; created_at: string; name: string; email: string; phone: string | null; status: string; legs: Leg[]; pax: number | null; category: string | null; notes: string | null; assigned_to: string | null; member_id: string | null };
+type Sum = { members: N[]; membersNew7: number; quotes: N[]; quotesNew7: number; series: { day: string; n: number }[]; offers: N[]; payments: { status: string; currency: string; n: number; minor: number }[]; emptyLegs: number; operatorLeads: { id: string; created_at: string; company: string; contact: string; email: string; country: string | null; fleet: string | null }[]; events: { id: number; ts: string; actor: string; action: string; entity: string | null; entity_id: string | null; detail: string | null }[]; config: { paymentsLive: boolean; smtp: boolean; gateway: boolean }; followUpsDue: number; oldestNewAt: string | null; team: string[]; you: string };
+type Q = { id: string; created_at: string; name: string; email: string; phone: string | null; status: string; legs: Leg[]; pax: number | null; category: string | null; notes: string | null; assigned_to: string | null; member_id: string | null; follow_up: string | null };
+type Note = { id: string; quote_id: string; created_at: string; author: string; body: string };
+type Pax = { id: string; full_name: string; nationality: string; dob: string; passport_no: string; passport_expiry: string };
 type O = { id: string; quote_id: string; operator: string; aircraft: string; price_minor: number; currency: string; status: string; deposit_pct: number };
 type P = { id: string; offer_id: string; quote_id: string; kind: string; amount_minor: number; currency: string; provider: string; status: string; created_at: string };
 type Mem = { id: string; email: string; name: string | null; phone: string | null; company: string | null; status: string; created_at: string; last_seen: string | null; requests: number };
 type EL = { id: string; from_code: string; from_city: string; to_code: string; to_city: string; depart_date: string; aircraft: string; seats: number | null; status: string };
 const STATUSES = ["new", "in_progress", "offered", "accepted", "paid", "completed", "cancelled", "lost"];
+const ageText = (iso: string) => { const h = Math.floor((Date.now() - new Date(iso).getTime()) / 36e5); return h < 1 ? "<1 hour" : h < 48 ? `${h} hours` : `${Math.floor(h / 24)} days`; };
+const today = () => new Date().toISOString().slice(0, 10);
 const count = (a: N[], s?: string) => a.filter(x => !s || x.status === s).reduce((t, x) => t + x.n, 0);
 
 export default function AdminDashboard() {
   const s = useSession();
   const [tab, setTab] = useState("requests"); const [sum, setSum] = useState<Sum | null>(null); const [err, setErr] = useState(""); const [msg, setMsg] = useState("");
-  const [qs, setQs] = useState<{ quotes: Q[]; offers: O[]; payments: P[] } | null>(null); const [mem, setMem] = useState<Mem[]>([]); const [legs, setLegs] = useState<EL[]>([]);
-  const [open, setOpen] = useState("");
+  const [qs, setQs] = useState<{ quotes: Q[]; offers: O[]; payments: P[]; notes: Note[]; passengerCounts: { quote_id: string; n: number }[] } | null>(null); const [mem, setMem] = useState<Mem[]>([]); const [legs, setLegs] = useState<EL[]>([]);
+  const [open, setOpen] = useState(""); const [detail, setDetail] = useState(""); const [pax, setPax] = useState<Record<string, Pax[]>>({});
+  const [fq, setFq] = useState(""); const [fs, setFs] = useState(""); const [fa, setFa] = useState(""); const [due, setDue] = useState(false); const [sort, setSort] = useState("new");
   const call = useCallback(async <T,>(p: string, init?: RequestInit) => api<T>(s.token, p, init), [s.token]);
   const load = useCallback(async () => {
     if (s.state !== "in") return;
     const a = await call<Sum>("/api/admin/summary");
     if (!a.ok) { setErr(a.status === 403 ? "This account is not a Baalvion Jets administrator." : a.data.error || "Could not load."); return; }
     setSum(a.data);
-    const [b, c, d] = await Promise.all([call<{ quotes: Q[]; offers: O[]; payments: P[] }>("/api/admin/quotes"), call<{ members: Mem[] }>("/api/admin/members"), call<{ legs: EL[] }>("/api/admin/empty-legs")]);
+    const [b, c, d] = await Promise.all([call<{ quotes: Q[]; offers: O[]; payments: P[]; notes: Note[]; passengerCounts: { quote_id: string; n: number }[] }>("/api/admin/quotes"), call<{ members: Mem[] }>("/api/admin/members"), call<{ legs: EL[] }>("/api/admin/empty-legs")]);
     if (b.ok) setQs(b.data); if (c.ok) setMem(c.data.members); if (d.ok) setLegs(d.data.legs);
   }, [s.state, call]);
   useEffect(() => { load(); }, [load]);
@@ -53,6 +58,8 @@ export default function AdminDashboard() {
       <div><b>{count(sum.quotes)}</b><span>flight requests (+{sum.quotesNew7} this week)</span></div>
       <div><b>{count(sum.quotes, "new")}</b><span>new, not yet handled</span></div>
       <div><b>{count(sum.offers)}</b><span>offers sent ({count(sum.offers, "accepted")} accepted)</span></div>
+      <div><b>{sum.followUpsDue}</b><span>follow-ups due today or overdue</span></div>
+      <div><b>{sum.oldestNewAt ? ageText(sum.oldestNewAt) : "—"}</b><span>oldest request not yet handled</span></div>
       <div><b>{conv}%</b><span>requests that became bookings</span></div>
       <div><b>{paid.length ? paid.map(p => money(p.minor, p.currency)).join(" + ") : "0"}</b><span>collected through the site</span></div>
     </div>
@@ -61,21 +68,39 @@ export default function AdminDashboard() {
 
     <div className="tabs2" role="tablist">{["requests", "members", "payments", "empty legs", "operators", "activity"].map(t => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{t}</button>)}</div>
 
-    {tab === "requests" && <div className="tblwrap"><table className="tbl"><thead><tr><th>Request</th><th>Client</th><th>Trip</th><th>Status</th><th>Handled by</th><th /></tr></thead><tbody>
-      {qs.quotes.length === 0 && <tr><td colSpan={6} className="muted">No requests yet.</td></tr>}
-      {qs.quotes.map(q => { const offers = qs.offers.filter(o => o.quote_id === q.id); return (<tr key={q.id}>
+    {tab === "requests" && (() => {
+      const needle = fq.trim().toLowerCase();
+      const shown = qs.quotes.filter(q => (!fs || q.status === fs) && (!fa || (fa === "none" ? !q.assigned_to : q.assigned_to === fa)) && (!due || (q.follow_up && q.follow_up <= today() && ["new", "in_progress", "offered"].includes(q.status))) &&
+        (!needle || [q.id, q.name, q.email, q.phone ?? "", route(q.legs), q.notes ?? ""].join(" ").toLowerCase().includes(needle)))
+        .sort((a, b) => sort === "old" ? a.created_at.localeCompare(b.created_at) : sort === "follow" ? (a.follow_up || "9999").localeCompare(b.follow_up || "9999") : b.created_at.localeCompare(a.created_at));
+      return (<>
+      <div className="filters" role="search" style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "0 0 12px" }}>
+        <input aria-label="Search requests" placeholder="Search name, email, phone, request ID or airport" value={fq} onChange={e => setFq(e.target.value)} style={{ flex: "1 1 260px" }} />
+        <select aria-label="Filter by status" value={fs} onChange={e => setFs(e.target.value)}><option value="">All statuses</option>{STATUSES.map(x => <option key={x} value={x}>{label(x)}</option>)}</select>
+        <select aria-label="Filter by owner" value={fa} onChange={e => setFa(e.target.value)}><option value="">Anyone</option><option value="none">Unassigned</option>{sum.team.map(t => <option key={t} value={t}>{t}</option>)}</select>
+        <select aria-label="Sort" value={sort} onChange={e => setSort(e.target.value)}><option value="new">Newest first</option><option value="old">Oldest first</option><option value="follow">Follow-up date</option></select>
+        <label style={{ display: "flex", alignItems: "center", gap: 6 }}><input type="checkbox" checked={due} onChange={e => setDue(e.target.checked)} /> Follow-up due</label>
+      </div>
+      <p className="muted" style={{ margin: "0 0 8px" }}>Showing {shown.length} of {qs.quotes.length} requests.</p>
+      <div className="tblwrap"><table className="tbl"><thead><tr><th>Request</th><th>Client</th><th>Trip</th><th>Status</th><th>Owner and follow-up</th><th /></tr></thead><tbody>
+      {shown.length === 0 && <tr><td colSpan={6} className="muted">{qs.quotes.length ? "No requests match these filters." : "No requests yet."}</td></tr>}
+      {shown.map(q => { const offers = qs.offers.filter(o => o.quote_id === q.id); const notes = qs.notes.filter(n => n.quote_id === q.id); const pn = qs.passengerCounts.find(p => p.quote_id === q.id)?.n ?? 0;
+        const overdue = !!q.follow_up && q.follow_up <= today() && ["new", "in_progress", "offered"].includes(q.status);
+        return (<Fragment key={q.id}><tr>
         <td>{q.id}<br /><span className="muted">{day(q.created_at)}</span></td>
         <td>{q.name}<br /><span className="muted">{q.email || "no email"} · {q.phone}</span>{q.member_id && <><br /><span className="pill ok">member</span></>}</td>
         <td>{route(q.legs)}<br /><span className="muted">{q.legs[0]?.date}{q.pax ? ` · ${q.pax} pax` : ""}{q.category ? ` · ${q.category}` : ""}</span>{q.notes && <><br /><span className="muted">“{q.notes}”</span></>}</td>
         <td><select aria-label="Status" value={q.status} onChange={e => act(`/api/admin/quotes/${q.id}`, "PATCH", { status: e.target.value })}>{STATUSES.map(x => <option key={x} value={x}>{label(x)}</option>)}</select></td>
-        <td><input aria-label="Handled by" defaultValue={q.assigned_to ?? ""} placeholder="name" onBlur={e => e.target.value !== (q.assigned_to ?? "") && act(`/api/admin/quotes/${q.id}`, "PATCH", { assigned_to: e.target.value })} style={{ width: 110 }} /></td>
+        <td><select aria-label="Owner" value={q.assigned_to ?? ""} onChange={e => act(`/api/admin/quotes/${q.id}`, "PATCH", { assigned_to: e.target.value })}><option value="">Unassigned</option>{Array.from(new Set([...sum.team, ...(q.assigned_to ? [q.assigned_to] : [])])).map(t => <option key={t} value={t}>{t}</option>)}</select>
+          <br /><label className="muted" style={{ fontSize: 12 }}>Follow up <input type="date" aria-label="Follow-up date" defaultValue={q.follow_up ?? ""} onBlur={e => e.target.value !== (q.follow_up ?? "") && act(`/api/admin/quotes/${q.id}`, "PATCH", { follow_up: e.target.value })} /></label>{overdue && <> <span className="pill warn">due</span></>}</td>
         <td style={{ minWidth: 260 }}>
           {offers.map(o => (<div key={o.id} style={{ marginBottom: 8 }}>{o.aircraft} · {money(o.price_minor, o.currency)} <span className={pillClass(o.status)}>{o.status}</span>
             {o.status === "accepted" && <form onSubmit={e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.currentTarget)); act(`/api/admin/offers/${o.id}/payment`, "POST", f, "Payment request created and the client emailed."); }} style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
               <select name="kind" aria-label="Payment type">{o.deposit_pct < 100 ? <><option value="deposit">deposit</option><option value="balance">balance</option></> : null}<option value="full">full</option></select>
               <select name="provider" aria-label="Provider"><option>razorpay</option><option>cashfree</option><option>payu</option><option>stripe</option><option>paypal</option></select>
               <button className="btn small" type="submit">Request payment</button></form>}</div>))}
-          <button className="btn small alt" onClick={() => setOpen(open === q.id ? "" : q.id)}>{open === q.id ? "Close" : "Make an offer"}</button>
+          <button className="btn small alt" onClick={() => setOpen(open === q.id ? "" : q.id)}>{open === q.id ? "Close" : "Make an offer"}</button>{" "}
+          <button className="btn small alt" onClick={() => setDetail(detail === q.id ? "" : q.id)}>{detail === q.id ? "Hide details" : `Notes (${notes.length}) · Passengers (${pn})`}</button>
           {open === q.id && <form className="fm" style={{ marginTop: 10 }} onSubmit={e => makeOffer(e, q.id)}>
             <label>Operator<input name="operator" required maxLength={120} /></label><label>Aircraft<input name="aircraft" required maxLength={120} placeholder="e.g. Challenger 350" /></label>
             <div className="row"><label>All-in price<input name="price" type="number" min="1" step="0.01" required /></label><label>Currency<input name="currency" defaultValue="INR" maxLength={3} required /></label></div>
@@ -84,8 +109,21 @@ export default function AdminDashboard() {
             <label>Included<textarea name="inclusions" rows={2} maxLength={1500} /></label><label>Not included<textarea name="exclusions" rows={2} maxLength={1500} /></label>
             <label>Cancellation terms (from the operator contract)<textarea name="cancellation_terms" rows={3} required maxLength={2000} /></label>
             <button className="btn" type="submit">Send offer</button></form>}
-        </td></tr>); })}
-    </tbody></table></div>}
+        </td></tr>
+        {detail === q.id && <tr><td colSpan={6}><div className="offer" style={{ background: "#10163a" }}>
+          <h4>Internal notes <span className="muted">(never shown to the client)</span></h4>
+          {notes.length === 0 && <p className="muted">No notes yet.</p>}
+          {notes.map(n => <p key={n.id} style={{ margin: "4px 0" }}><span className="muted">{new Date(n.created_at).toLocaleString("en-GB")} · {n.author}</span><br />{n.body}</p>)}
+          <form onSubmit={async e => { e.preventDefault(); const form = e.currentTarget; const body = String(new FormData(form).get("body") || ""); if (await act(`/api/admin/quotes/${q.id}/notes`, "POST", { body }, "Note added.")) form.reset(); }} style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
+            <input name="body" aria-label="New note" placeholder="Add a note, for example what the client asked for on the phone" maxLength={2000} style={{ flex: "1 1 320px" }} required /><button className="btn small" type="submit">Add note</button></form>
+          <h4 style={{ marginTop: 16 }}>Passengers</h4>
+          {pax[q.id] ? (pax[q.id].length === 0 ? <p className="muted">The client has not added passenger details yet. They can after accepting an offer.</p> :
+            <div className="tblwrap"><table className="tbl"><thead><tr><th>Name as on passport</th><th>Nationality</th><th>Date of birth</th><th>Passport</th><th>Expires</th></tr></thead><tbody>{pax[q.id].map(p => <tr key={p.id}><td>{p.full_name}</td><td>{p.nationality}</td><td>{p.dob}</td><td>{p.passport_no}</td><td>{p.passport_expiry}</td></tr>)}</tbody></table></div>) :
+            <button className="btn small alt" onClick={async () => { const r = await call<{ passengers: Pax[] }>(`/api/admin/quotes/${q.id}/passengers`); if (r.ok) setPax({ ...pax, [q.id]: r.data.passengers }); }}>Show passenger details{pn ? ` (${pn})` : ""}</button>}
+          {pax[q.id] && <p className="muted" style={{ marginBottom: 0 }}>Passport details are sensitive. Viewing them is recorded in the activity log. Use them only to arrange this trip.</p>}
+        </div></td></tr>}
+        </Fragment>); })}
+    </tbody></table></div></>); })()}
 
     {tab === "members" && <div className="tblwrap"><table className="tbl"><thead><tr><th>Member</th><th>Company</th><th>Requests</th><th>Joined</th><th>Status</th></tr></thead><tbody>
       {mem.length === 0 && <tr><td colSpan={5} className="muted">No members yet.</td></tr>}

@@ -20,6 +20,9 @@ export async function GET(req: Request) {
     operatorLeads: rows("SELECT * FROM operator_leads ORDER BY created_at DESC LIMIT 20"),
     events: rows("SELECT * FROM events ORDER BY id DESC LIMIT 40"),
     config: { paymentsLive: paymentsLive(), smtp: !!process.env.SMTP_HOST, gateway: !!process.env.INTERNAL_SERVICE_SECRET },
+    followUpsDue: count("SELECT COUNT(*) c FROM quotes WHERE follow_up IS NOT NULL AND follow_up <= ? AND status IN ('new','in_progress','offered')", new Date().toISOString().slice(0, 10)),
+    oldestNewAt: (db.prepare("SELECT MIN(created_at) AS t FROM quotes WHERE status = 'new'").get() as { t: string | null }).t,
+    team: Array.from(new Set([...(process.env.JETS_ADMIN_EMAILS || "").split(",").map(x => x.trim().toLowerCase()).filter(Boolean), a.s.email, ...(rows("SELECT DISTINCT assigned_to AS v FROM quotes WHERE assigned_to IS NOT NULL") as { v: string }[]).map(x => x.v)])),
     you: a.s.email,
   });
 }
