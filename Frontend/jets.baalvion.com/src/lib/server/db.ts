@@ -64,6 +64,12 @@ export function getDb(): DatabaseSync {
       id TEXT PRIMARY KEY, member_id TEXT NOT NULL, created_at TEXT NOT NULL, full_name TEXT NOT NULL, nationality TEXT NOT NULL,
       dob TEXT NOT NULL, passport_no TEXT NOT NULL, passport_expiry TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS travellers_member ON travellers(member_id);
+    CREATE TABLE IF NOT EXISTS concierge (
+      id TEXT PRIMARY KEY, quote_id TEXT NOT NULL REFERENCES quotes(id), created_at TEXT NOT NULL, updated_at TEXT NOT NULL, category TEXT NOT NULL,
+      detail TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'requested', reply TEXT);
+    CREATE INDEX IF NOT EXISTS concierge_quote ON concierge(quote_id);
+    CREATE TABLE IF NOT EXISTS feedback (
+      quote_id TEXT PRIMARY KEY REFERENCES quotes(id), rating INTEGER NOT NULL, comment TEXT, created_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS itineraries (
       quote_id TEXT PRIMARY KEY REFERENCES quotes(id), data TEXT NOT NULL, published INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL);
   `);

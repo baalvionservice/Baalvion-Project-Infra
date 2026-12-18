@@ -8,6 +8,7 @@ import { useHashRoute } from "./panel/useHashRoute";
 import Icon from "./panel/Icon";
 import Itinerary from "./member/Itinerary";
 import Notifications from "./member/Notifications";
+import Extras from "./member/Extras";
 import Privacy from "./member/Privacy";
 import Travellers, { type Traveller } from "./member/Travellers";
 import { brand } from "@/content";
@@ -176,7 +177,7 @@ export default function MemberDashboard() {
         <div><span className={pillClass(quote.status)}>{label(quote.status)}</span> <span className="muted" style={{ marginLeft: 8 }}>{quote.legs.map(l => `${l.from} → ${l.to} on ${day(l.date)}`).join(" · ")}{quote.pax ? ` · ${quote.pax} passengers` : ""}{quote.category ? ` · ${quote.category}` : ""}</span></div>
         <span className="muted" style={{ fontSize: 14 }}>Requested {day(quote.created_at)}</span></div>
         <Timeline q={quote} offers={offers} pays={pays} /></div>
-      <div className="pn-tabs" role="tablist" aria-label="Request sections">{[["progress", "Offers and payments"], ["trip", "Trip itinerary"], ["passengers", "Passengers"], ["messages", "Messages"]].map(([id, t]) => <button key={id} role="tab" aria-selected={dtab === id} onClick={() => setDtab(id)}>{t}</button>)}</div>
+      <div className="pn-tabs" role="tablist" aria-label="Request sections">{[["progress", "Offers and payments"], ["trip", "Trip itinerary"], ["extras", "Extras"], ["passengers", "Passengers"], ["messages", "Messages"]].map(([id, t]) => <button key={id} role="tab" aria-selected={dtab === id} onClick={() => setDtab(id)}>{t}</button>)}</div>
 
       {dtab === "progress" && <div className="pn-section">
         {offers.length === 0 && <div className="pn-empty"><h3>No offer yet</h3><p>{active ? "Your broker is preparing options. You will get an email when an offer is ready." : "Offers appear here once your membership is approved."}</p></div>}
@@ -208,6 +209,8 @@ export default function MemberDashboard() {
       </div>}
 
       {dtab === "trip" && <section className="pn-card"><h2>Trip itinerary</h2>{active ? <Itinerary id={quote.id} token={s.token} /> : <p className="muted" style={{ margin: 0 }}>Itineraries appear here once your membership is approved.</p>}</section>}
+
+      {dtab === "extras" && (active ? <Extras id={quote.id} token={s.token} booked={booked} completed={quote.status === "completed"} onDone={setMsg} /> : <section className="pn-card"><p className="muted" style={{ margin: 0 }}>Extras are available once your membership is approved.</p></section>)}
 
       {dtab === "passengers" && <section className="pn-card"><h2>Passengers</h2>
         {booked && active ? <Passengers id={quote.id} token={s.token} /> : <p className="muted" style={{ margin: 0 }}>You can add passenger details after you accept an offer. Operators and authorities need them before the flight.</p>}</section>}
