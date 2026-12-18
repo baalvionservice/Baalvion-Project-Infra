@@ -1,8 +1,7 @@
 import { getDb, now, newId, logEvent } from "@/lib/server/db";
 import { requireMember, json } from "@/lib/server/auth";
+import { cleanPassenger } from "@/lib/server/passengers";
 export const runtime = "nodejs";
-const t = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
-const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 
 type Owned = { id: string; status: string };
 // A member may add passengers only to their own request, and only once an offer has been accepted.
@@ -22,13 +21,21 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const accepted = !!getDb().prepare("SELECT 1 FROM offers WHERE quote_id = ? AND status = 'accepted'").get(id);
   if (!accepted && !["accepted", "paid", "completed"].includes(o.q.status)) return json({ error: "Passenger details are collected after you accept an offer." }, 409);
   const b = await req.json().catch(() => ({}));
-  const name = t(b.full_name, 100), nat = t(b.nationality, 60), dob = t(b.dob, 10), no = t(b.passport_no, 20).toUpperCase(), exp = t(b.passport_expiry, 10);
-  if (!name || !nat || !isDate(dob) || !/^[A-Z0-9]{5,20}$/.test(no) || !isDate(exp)) return json({ error: "Enter the name as on the passport, nationality, date of birth, passport number and expiry date." }, 400);
-  if (exp <= now().slice(0, 10)) return json({ error: "That passport has expired." }, 400);
   const db = getDb();
+  // Either pick one of the client's saved travellers, or enter new details (and optionally save them for next time).
+  let src: Record<string, unknown> = b;
+  if (b.traveller_id) {
+    const sv = db.prepare("SELECT * FROM travellers WHERE id = ? AND member_id = ?").get(String(b.traveller_id), o.a.s.id) as Record<string, unknown> | undefined;
+    if (!sv) return json({ error: "Saved traveller not found." }, 404);
+    src = sv;
+  }
+  const p = cleanPassenger(src); if (typeof p === "string") return json({ error: p }, 400);
+  if (db.prepare("SELECT 1 FROM passengers WHERE quote_id = ? AND passport_no = ?").get(id, p.passport_no)) return json({ error: "That passenger is already on this trip." }, 409);
   if ((db.prepare("SELECT COUNT(*) c FROM passengers WHERE quote_id = ?").get(id) as { c: number }).c >= 30) return json({ error: "Too many passengers." }, 400);
   const pid = newId("JP");
-  db.prepare("INSERT INTO passengers (id, quote_id, created_at, full_name, nationality, dob, passport_no, passport_expiry) VALUES (?,?,?,?,?,?,?,?)").run(pid, id, now(), name, nat, dob, no, exp);
+  db.prepare("INSERT INTO passengers (id, quote_id, created_at, full_name, nationality, dob, passport_no, passport_expiry) VALUES (?,?,?,?,?,?,?,?)").run(pid, id, now(), p.full_name, p.nationality, p.dob, p.passport_no, p.passport_expiry);
+  if (b.save === true && !b.traveller_id && !db.prepare("SELECT 1 FROM travellers WHERE member_id = ? AND passport_no = ?").get(o.a.s.id, p.passport_no))
+    db.prepare("INSERT INTO travellers (id, member_id, created_at, full_name, nationality, dob, passport_no, passport_expiry) VALUES (?,?,?,?,?,?,?,?)").run(newId("JT"), o.a.s.id, now(), p.full_name, p.nationality, p.dob, p.passport_no, p.passport_expiry);
   logEvent(o.a.s.email, "passenger.added", "quote", id); // the details themselves are never written to the log
   return json({ ok: true, id: pid });
 }

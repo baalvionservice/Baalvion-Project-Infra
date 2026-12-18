@@ -1,5 +1,6 @@
 import { getDb } from "@/lib/server/db";
 import { getSession, ensureMember, json } from "@/lib/server/auth";
+import { delegateOfQuote } from "@/lib/server/delegates";
 import { roleOf, can } from "@/lib/server/staff";
 export const runtime = "nodejs";
 // Data for the printable quote document. Staff, or the client the request belongs to once their membership is active.
@@ -10,8 +11,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!o) return json({ error: "Not found." }, 404);
   const role = roleOf(s); const staff = !!role && can(role, "requests.read");
   if (!staff) {
-    if (!s.emailVerified || (o.qmember !== s.id && o.qemail !== s.email)) return json({ error: "Not found." }, 404);
-    if (ensureMember(s).status !== "active") return json({ error: "Your membership is still under review." }, 403);
+    const own = s.emailVerified && (o.qmember === s.id || o.qemail === s.email);
+    const del = !own && delegateOfQuote(s, o.qmember as string | null, String(o.qemail));
+    if (!own && !del) return json({ error: "Not found." }, 404);
+    if (own && ensureMember(s).status !== "active") return json({ error: "Your membership is still under review." }, 403);
   }
   const { qname, qemail, qlegs, qpax, qcat, qmember, ...offer } = o; void qmember;
   return json({ offer, quote: { id: offer.quote_id, name: qname, email: qemail, legs: JSON.parse(String(qlegs)), pax: qpax, category: qcat } });

@@ -12,9 +12,9 @@ export type Role = "admin" | (typeof ROLES)[number];
 
 const CAPS: Record<Role, string[]> = {
   admin: ["*"],
-  sales: ["requests.read", "requests.write", "offers.create", "members.manage", "passengers.read", "emptylegs.write"],
+  sales: ["requests.read", "requests.write", "offers.create", "members.manage", "passengers.read", "emptylegs.write", "itinerary.write"],
   finance: ["requests.read", "payments.read", "payments.request"],
-  operations: ["requests.read", "passengers.read", "operators.write", "emptylegs.write"],
+  operations: ["requests.read", "passengers.read", "operators.write", "emptylegs.write", "itinerary.write"],
 };
 export const capsOf = (r: Role) => CAPS[r];
 export const can = (r: Role, cap: string) => CAPS[r].includes("*") || CAPS[r].includes(cap);

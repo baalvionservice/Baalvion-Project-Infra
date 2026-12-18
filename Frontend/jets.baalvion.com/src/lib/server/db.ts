@@ -60,10 +60,26 @@ export function getDb(): DatabaseSync {
       id TEXT PRIMARY KEY, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, name TEXT NOT NULL, country TEXT, base_airport TEXT,
       contact_name TEXT, contact_email TEXT, contact_phone TEXT, aoc_number TEXT, aoc_expiry TEXT, insurance_expiry TEXT,
       safety_rating TEXT, safety_checked_on TEXT, fleet TEXT, notes TEXT, status TEXT NOT NULL DEFAULT 'prospect');
+    CREATE TABLE IF NOT EXISTS travellers (
+      id TEXT PRIMARY KEY, member_id TEXT NOT NULL, created_at TEXT NOT NULL, full_name TEXT NOT NULL, nationality TEXT NOT NULL,
+      dob TEXT NOT NULL, passport_no TEXT NOT NULL, passport_expiry TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS travellers_member ON travellers(member_id);
+    CREATE TABLE IF NOT EXISTS concierge (
+      id TEXT PRIMARY KEY, quote_id TEXT NOT NULL REFERENCES quotes(id), created_at TEXT NOT NULL, updated_at TEXT NOT NULL, category TEXT NOT NULL,
+      detail TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'requested', reply TEXT);
+    CREATE INDEX IF NOT EXISTS concierge_quote ON concierge(quote_id);
+    CREATE TABLE IF NOT EXISTS feedback (
+      quote_id TEXT PRIMARY KEY REFERENCES quotes(id), rating INTEGER NOT NULL, comment TEXT, created_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS delegates (
+      id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, email TEXT NOT NULL, access TEXT NOT NULL DEFAULT 'view', created_at TEXT NOT NULL, UNIQUE(owner_id, email));
+    CREATE TABLE IF NOT EXISTS itineraries (
+      quote_id TEXT PRIMARY KEY REFERENCES quotes(id), data TEXT NOT NULL, published INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL);
   `);
   // Older databases: add columns that were introduced later.
   const cols = (db.prepare("PRAGMA table_info(quotes)").all() as { name: string }[]).map(c => c.name);
   if (!cols.includes("follow_up")) db.exec("ALTER TABLE quotes ADD COLUMN follow_up TEXT");
+  const mcols = (db.prepare("PRAGMA table_info(members)").all() as { name: string }[]).map(c => c.name);
+  for (const c of ["manager_name", "manager_email", "manager_phone", "prefs"]) if (!mcols.includes(c)) db.exec("ALTER TABLE members ADD COLUMN " + c + " TEXT");
   return db;
 }
 export const now = () => new Date().toISOString();

@@ -51,7 +51,7 @@ export function ensureMember(s: Session) {
   if (!s.isAdmin) void sendMail(process.env.QUOTE_TO || "founder@baalvion.com", `New Baalvion Jets member waiting for approval: ${s.email}`, `${s.name || "A new member"} (${s.email}) signed in to Baalvion Jets for the first time.\nReview and approve them in the admin dashboard.`);
   return db.prepare("SELECT * FROM members WHERE id = ?").get(s.id) as Member;
 }
-export type Member = { id: string; email: string; name: string | null; phone: string | null; company: string | null; status: "pending" | "active" | "suspended"; created_at: string; last_seen: string | null };
+export type Member = { id: string; email: string; name: string | null; phone: string | null; company: string | null; status: "pending" | "active" | "suspended"; created_at: string; last_seen: string | null; manager_name?: string | null; manager_email?: string | null; manager_phone?: string | null; prefs?: string | null };
 
 export const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { "cache-control": "no-store" } });
 export async function requireMember(req: Request): Promise<{ s: Session; m: Member } | Response> {
