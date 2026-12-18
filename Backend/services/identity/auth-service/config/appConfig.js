@@ -38,6 +38,29 @@ module.exports = {
         return /^https?:\/\//i.test(String(override || '')) ? override.replace(/\/$/, '') : fallback;
     },
     /**
+     * The whole link in a "verify your email" message. A site that serves its own page keeps it;
+     * every other account lands on the central sign-in site, which confirms addresses for all
+     * brands. Before this they were sent to the group apex, which has no such page.
+     *   FRONTEND_URL_<BRAND>  moves a site's own page
+     *   AUTH_PORTAL_URL       the central page, default https://auth.baalvion.com
+     */
+    verifyUrlFor(brand, token) {
+        const trim = (u) => String(u || '').replace(/\/+$/, '');
+        const query = `token=${token}`;
+        const set = brand ? trim(process.env[`FRONTEND_URL_${String(brand).toUpperCase().replace(/[^A-Z0-9]/g, '_')}`]) : '';
+        if (/^https?:\/\//i.test(set)) return `${set}/verify-email?${query}`;
+        if (process.env.NODE_ENV !== 'production') return `${this.frontendUrlFor(brand)}/verify-email?${query}`;
+        const own = {
+            gti: 'https://trade.baalvion.com/verify-email',
+            ai: 'https://ai.baalvion.com/verify-email',
+            canwemarry: 'https://canwemarry.baalvion.com/verify-email',
+            community: 'https://community.marketunderworld.com/auth/verify-email',
+        };
+        if (own[brand]) return `${own[brand]}?${query}`;
+        const portal = trim(process.env.AUTH_PORTAL_URL || 'https://auth.baalvion.com');
+        return `${portal}/verify-email?brand=${encodeURIComponent(brand || 'baalvion')}&${query}`;
+    },
+    /**
      * Where an invitation link points when the caller names no site. The group apex has no
      * accept-invite page, so every such link led to "page not found"; GTI serves one.
      *   INVITE_URL  overrides it
