@@ -1,5 +1,5 @@
 // All brand copy lives here. Brand name is a working value until the owner confirms it.
-export const brand = { name: "BAALVION JETS", full: "Baalvion Jets", tag: "Private jet charter", legal: "Baalvion Industries Private Limited", phone: "+91 89512 84770", phoneRaw: "918951284770" };
+export const brand = { name: "BAALVION JETS", full: "Baalvion Jets", tag: "Private jet charter", legal: "Baalvion Industries Private Limited", phone: "+91 89512 84770", phoneRaw: "918951284770", email: "jets@baalvion.com" };
 
 export type City = { code: string; city: string; lat: number; lon: number; region: "India" | "International"; airport: string; rwFt: number; elevFt: number; popular?: boolean };
 // Airport name, position, longest runway and elevation come from the OurAirports public-domain database (checked Dec 2026).
