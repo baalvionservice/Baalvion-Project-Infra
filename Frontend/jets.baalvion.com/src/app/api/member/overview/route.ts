@@ -11,7 +11,14 @@ export async function GET(req: Request) {
   const ph = ids.map(() => "?").join(",") || "''";
   // Offers and payment details are shown only to approved (active) members.
   const active = a.m.status === "active";
-  const offers = active && ids.length ? db.prepare(`SELECT * FROM offers WHERE quote_id IN (${ph}) ORDER BY created_at DESC`).all(...ids) : [];
+  const rawOffers = (active && ids.length ? db.prepare(`SELECT * FROM offers WHERE quote_id IN (${ph}) ORDER BY created_at DESC`).all(...ids) : []) as { operator: string }[];
+  // Safety details are shown only when the operator is verified and its licence and insurance are in date. Contacts are never shared.
+  const today = new Date().toISOString().slice(0, 10);
+  const offers = rawOffers.map(o => {
+    const op = db.prepare("SELECT aoc_expiry, insurance_expiry, safety_rating, safety_checked_on FROM operators WHERE lower(name) = lower(?) AND status = 'verified'").get(o.operator) as { aoc_expiry: string | null; insurance_expiry: string | null; safety_rating: string | null; safety_checked_on: string | null } | undefined;
+    const valid = !!op && !!op.aoc_expiry && !!op.insurance_expiry && op.aoc_expiry >= today && op.insurance_expiry >= today;
+    return { ...o, operator_check: valid ? op : null };
+  });
   let payments = (active && ids.length ? db.prepare(`SELECT * FROM payments WHERE quote_id IN (${ph}) ORDER BY created_at DESC`).all(...ids) : []) as PaymentRow[];
   payments = await Promise.all(payments.map(refreshPayment));
   const itineraries = active && ids.length ? db.prepare(`SELECT quote_id FROM itineraries WHERE published = 1 AND quote_id IN (${ph})`).all(...ids) : [];

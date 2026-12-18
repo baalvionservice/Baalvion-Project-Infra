@@ -252,3 +252,5 @@ body.pn-lock{overflow:hidden}
 .pn-mgr-links{display:flex;gap:8px;flex-wrap:wrap}
 .pn-leg{border:1px solid var(--line,#e5e0d5);border-radius:12px;padding:14px;margin:0 0 14px;display:grid;gap:10px}
 .pn-leg legend{padding:0 8px;font-weight:600}
+.pn-compare th[scope=row]{white-space:nowrap;color:var(--mut,#5f6b7e);font-weight:500}
+.pn-compare td,.pn-compare th{vertical-align:top}

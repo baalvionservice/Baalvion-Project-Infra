@@ -11,7 +11,7 @@ import { brand } from "@/content";
 import { money, day, pillClass, label, route as routeText, type Leg } from "./Fmt";
 
 type Q = { id: string; created_at: string; status: string; legs: Leg[]; pax: number | null; category: string | null };
-type O = { id: string; created_at: string; quote_id: string; operator: string; aircraft: string; price_minor: number; currency: string; valid_until: string | null; inclusions: string | null; exclusions: string | null; deposit_pct: number; balance_due_days: number; cancellation_terms: string; status: string };
+type O = { id: string; created_at: string; quote_id: string; operator: string; aircraft: string; price_minor: number; currency: string; valid_until: string | null; inclusions: string | null; exclusions: string | null; deposit_pct: number; balance_due_days: number; cancellation_terms: string; status: string; operator_check: { aoc_expiry: string; insurance_expiry: string; safety_rating: string | null; safety_checked_on: string | null } | null };
 type P = { id: string; created_at?: string; offer_id: string; quote_id: string; kind: string; amount_minor: number; currency: string; provider: string; status: string };
 type M = { name: string | null; phone: string | null; company: string | null; status: "pending" | "active" | "suspended"; email: string; manager_name: string | null; manager_email: string | null; manager_phone: string | null };
 type Pax = { id: string; full_name: string; nationality: string; dob: string; passport_no: string; passport_expiry: string };
@@ -53,7 +53,7 @@ function Passengers({ id, token }: { id: string; token: string }) {
 }
 
 type Msg = { id: string; created_at: string; side: string; author: string; body: string };
-function Messages({ id, token }: { id: string; token: string }) {
+function Messages({ id, token, prefill }: { id: string; token: string; prefill?: string }) {
   const [list, setList] = useState<Msg[] | null>(null); const [msg, setMsg] = useState(""); const base = `/api/member/quotes/${id}/messages`;
   const load = useCallback(async () => { const r = await api<{ messages: Msg[] }>(token, base); if (r.ok) setList(r.data.messages); }, [token, base]);
   useEffect(() => { load(); }, [load]);
@@ -65,7 +65,7 @@ function Messages({ id, token }: { id: string; token: string }) {
     {list && list.length === 0 && <p className="muted">No messages yet. Ask a question or share a detail about this trip.</p>}
     {list && list.map(m => <p key={m.id} className={"pn-bubble" + (m.side === "client" ? " mine" : "")}><span className="muted">{m.side === "staff" ? "Baalvion Jets" : "You"} · {new Date(m.created_at).toLocaleString("en-GB")}</span><br />{m.body}</p>)}
     {msg && <p className="note" role="status">{msg}</p>}
-    <form onSubmit={send} style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}><input name="body" aria-label="Your message" placeholder="Write a message to your broker" maxLength={2000} required style={{ flex: "1 1 260px" }} /><button className="btn small" type="submit">Send</button></form>
+    <form onSubmit={send} style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}><input name="body" key={prefill} defaultValue={prefill} aria-label="Your message" placeholder="Write a message to your broker" maxLength={2000} required style={{ flex: "1 1 260px" }} /><button className="btn small" type="submit">Send</button></form>
   </div>);
 }
 
@@ -86,7 +86,7 @@ type Ov = { itineraries: { quote_id: string }[]; member: M; quotes: Q[]; offers:
 
 export default function MemberDashboard() {
   const s = useSession();
-  const [d, setD] = useState<Ov | null>(null); const [err, setErr] = useState(""); const [msg, setMsg] = useState(""); const [dtab, setDtab] = useState("progress");
+  const [d, setD] = useState<Ov | null>(null); const [err, setErr] = useState(""); const [msg, setMsg] = useState(""); const [dtab, setDtab] = useState("progress"); const [ask, setAsk] = useState("");
   const load = useCallback(async () => {
     if (s.state !== "in") return;
     const r = await api<Ov>(s.token, "/api/member/overview");
@@ -170,6 +170,15 @@ export default function MemberDashboard() {
 
       {dtab === "progress" && <div className="pn-section">
         {offers.length === 0 && <div className="pn-empty"><h3>No offer yet</h3><p>{active ? "Your broker is preparing options. You will get an email when an offer is ready." : "Offers appear here once your membership is approved."}</p></div>}
+        {offers.length > 1 && <section className="pn-card"><h2>Compare your offers</h2><p className="muted">Side by side, so you can choose with confidence.</p><div className="tblwrap"><table className="tbl pn-compare"><thead><tr><th /> {offers.map(o => <th key={o.id}>{o.aircraft}</th>)}</tr></thead><tbody>
+          <tr><th scope="row">Operator</th>{offers.map(o => <td key={o.id}>{o.operator}</td>)}</tr>
+          <tr><th scope="row">All-in price</th>{offers.map(o => <td key={o.id}><b>{money(o.price_minor, o.currency)}</b></td>)}</tr>
+          <tr><th scope="row">To confirm</th>{offers.map(o => <td key={o.id}>{o.deposit_pct === 100 ? "Full payment" : `${o.deposit_pct}% deposit`}</td>)}</tr>
+          <tr><th scope="row">Valid until</th>{offers.map(o => <td key={o.id}>{o.valid_until ? day(o.valid_until) : "—"}</td>)}</tr>
+          <tr><th scope="row">Operator checked</th>{offers.map(o => <td key={o.id}>{o.operator_check ? <span className="pill ok">verified</span> : <span className="muted">not shown</span>}</td>)}</tr>
+          <tr><th scope="row">Cancellation</th>{offers.map(o => <td key={o.id}>{o.cancellation_terms}</td>)}</tr>
+          <tr><th scope="row">Status</th>{offers.map(o => <td key={o.id}><span className={pillClass(o.status)}>{o.status}</span></td>)}</tr>
+        </tbody></table></div></section>}
         {offers.map(o => (<div key={o.id} className="pn-card">
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}><h2 style={{ margin: 0 }}>{o.aircraft} · {money(o.price_minor, o.currency)} <span className={pillClass(o.status)}>{o.status}</span></h2>
             <a className="link" href={`/doc/offer/${o.id}`} target="_blank" rel="noreferrer">Quotation (print or PDF)</a></div>
@@ -178,8 +187,9 @@ export default function MemberDashboard() {
             {o.inclusions && <><dt>Included</dt><dd>{o.inclusions}</dd></>}
             {o.exclusions && <><dt>Not included</dt><dd>{o.exclusions}</dd></>}
             <dt>Payment terms</dt><dd>{o.deposit_pct === 100 ? "Paid in full when you confirm." : `${o.deposit_pct}% deposit (${money(Math.round(o.price_minor * o.deposit_pct / 100), o.currency)}) to confirm, balance ${money(o.price_minor - Math.round(o.price_minor * o.deposit_pct / 100), o.currency)} due ${o.balance_due_days} days before departure.`}</dd>
-            <dt>Cancellation</dt><dd>{o.cancellation_terms}</dd></dl></div>
-          {o.status === "sent" && <p style={{ display: "flex", gap: 10, flexWrap: "wrap", margin: 0 }}><button className="btn small" onClick={() => respond(o.id, "accept")}>Accept offer</button><button className="btn small alt" onClick={() => respond(o.id, "decline")}>Decline</button></p>}
+            <dt>Cancellation</dt><dd>{o.cancellation_terms}</dd>
+            {o.operator_check && <><dt>Operator checks</dt><dd><span className="pill ok">verified by Baalvion Jets</span> Air operator certificate valid until {day(o.operator_check.aoc_expiry)}, insurance valid until {day(o.operator_check.insurance_expiry)}{o.operator_check.safety_rating ? `, safety rating: ${o.operator_check.safety_rating}` : ""}{o.operator_check.safety_checked_on ? ` (checked ${day(o.operator_check.safety_checked_on)})` : ""}.</dd></>}</dl></div>
+          {o.status === "sent" && <p style={{ display: "flex", gap: 10, flexWrap: "wrap", margin: 0 }}><button className="btn small" onClick={() => respond(o.id, "accept")}>Accept offer</button><button className="btn small alt" onClick={() => respond(o.id, "decline")}>Decline</button><button className="btn small alt" onClick={() => { setAsk(`About the ${o.aircraft} offer (${money(o.price_minor, o.currency)}): `); setDtab("messages"); }}>Ask a question about this offer</button></p>}
         </div>))}
         {pays.length > 0 && <div className="pn-card"><h2>Payments</h2><p className="muted">You pay directly through our payment partner. We never see your card details.</p>
           {pays.map(p => (<p key={p.id} style={{ margin: "8px 0", display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}><span>{label(p.kind)} payment {money(p.amount_minor, p.currency)}</span> <span className={pillClass(p.status)}>{p.status}</span>
@@ -192,7 +202,7 @@ export default function MemberDashboard() {
       {dtab === "passengers" && <section className="pn-card"><h2>Passengers</h2>
         {booked && active ? <Passengers id={quote.id} token={s.token} /> : <p className="muted" style={{ margin: 0 }}>You can add passenger details after you accept an offer. Operators and authorities need them before the flight.</p>}</section>}
 
-      {dtab === "messages" && <section className="pn-card"><h2>Messages with your broker</h2><p className="muted">Ask a question or share a detail about this trip. We reply here and email you when we do.</p><Messages id={quote.id} token={s.token} /></section>}
+      {dtab === "messages" && <section className="pn-card"><h2>Messages with your broker</h2><p className="muted">Ask a question or share a detail about this trip. We reply here and email you when we do.</p><Messages id={quote.id} token={s.token} prefill={ask} /></section>}
     </div>); })()}
 
     {nav.id === "documents" && <div className="pn-section">{(() => {
