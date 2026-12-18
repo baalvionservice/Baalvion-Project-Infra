@@ -4,11 +4,21 @@ import { sendMail } from "./mail";
 // What a client can choose. Payment requests and account or security messages are always sent.
 export const TOPICS = ["offers", "messages", "trips"] as const;
 export type Topic = (typeof TOPICS)[number];
-export type Prefs = { notify: Record<Topic, boolean> };
-const DEFAULT: Prefs = { notify: { offers: true, messages: true, trips: true } };
+export type Travel = { home_airport: string; aircraft: string; catering: string; notes: string };
+export type SavedRoute = { id: string; from: string; to: string; pax: number };
+export type Prefs = { notify: Record<Topic, boolean>; travel: Travel; routes: SavedRoute[] };
+const BLANK_TRAVEL: Travel = { home_airport: "", aircraft: "", catering: "", notes: "" };
 
 export function readPrefs(raw: string | null | undefined): Prefs {
-  try { const p = JSON.parse(raw || "{}"); return { notify: { ...DEFAULT.notify, ...Object.fromEntries(TOPICS.filter(t => typeof p?.notify?.[t] === "boolean").map(t => [t, p.notify[t]])) } }; } catch { return DEFAULT; }
+  let p: Record<string, unknown> = {};
+  try { p = JSON.parse(raw || "{}") ?? {}; } catch { p = {}; }
+  const n = (p.notify ?? {}) as Record<string, unknown>;
+  const tr = (p.travel ?? {}) as Record<string, unknown>;
+  return {
+    notify: Object.fromEntries(TOPICS.map(t => [t, typeof n[t] === "boolean" ? n[t] : true])) as Record<Topic, boolean>,
+    travel: Object.fromEntries(Object.keys(BLANK_TRAVEL).map(k => [k, typeof tr[k] === "string" ? tr[k] : ""])) as Travel,
+    routes: Array.isArray(p.routes) ? (p.routes as SavedRoute[]).filter(r => r && typeof r.id === "string" && typeof r.from === "string" && typeof r.to === "string").slice(0, 10) : [],
+  };
 }
 export function prefsFor(email: string): Prefs {
   const r = getDb().prepare("SELECT prefs FROM members WHERE lower(email) = lower(?)").get(email) as { prefs: string | null } | undefined;

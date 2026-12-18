@@ -28,7 +28,7 @@ const count = (a: N[], s?: string) => a.filter(x => !s || x.status === s).reduce
 export default function AdminDashboard() {
   const s = useSession();
   const [sum, setSum] = useState<Sum | null>(null); const [err, setErr] = useState(""); const [msg, setMsg] = useState("");
-  const [qs, setQs] = useState<{ quotes: Q[]; offers: O[]; payments: P[]; notes: Note[]; passengerCounts: { quote_id: string; n: number }[]; messageStats: { quote_id: string; n: number; last_side: string }[] } | null>(null); const [mem, setMem] = useState<Mem[]>([]); const [legs, setLegs] = useState<EL[]>([]);
+  const [qs, setQs] = useState<{ memberTravel: Record<string, { home_airport: string; aircraft: string; catering: string; notes: string }>; quotes: Q[]; offers: O[]; payments: P[]; notes: Note[]; passengerCounts: { quote_id: string; n: number }[]; messageStats: { quote_id: string; n: number; last_side: string }[] } | null>(null); const [mem, setMem] = useState<Mem[]>([]); const [legs, setLegs] = useState<EL[]>([]);
   const [open, setOpen] = useState(""); const [detail, setDetail] = useState(""); const [pax, setPax] = useState<Record<string, Pax[]>>({});
   const [thread, setThread] = useState<Record<string, Msg[]>>({}); const [ops, setOps] = useState<Op[]>([]); const [editOp, setEditOp] = useState<Op | "new" | null>(null);
   const blankQ = { actor: "", action: "", ref: "", from: "", to: "" };
@@ -64,7 +64,7 @@ export default function AdminDashboard() {
     setSum(a.data);
     const has = (cap: string) => a.data.caps.includes("*") || a.data.caps.includes(cap);
     const none = { ok: false, data: {} } as { ok: boolean; data: never };
-    const [b, c, d, e] = await Promise.all([call<{ quotes: Q[]; offers: O[]; payments: P[]; notes: Note[]; passengerCounts: { quote_id: string; n: number }[]; messageStats: { quote_id: string; n: number; last_side: string }[] }>("/api/admin/quotes"), has("members.manage") ? call<{ members: Mem[] }>("/api/admin/members") : none, call<{ legs: EL[] }>("/api/admin/empty-legs"), call<{ operators: Op[] }>("/api/admin/operators")]);
+    const [b, c, d, e] = await Promise.all([call<{ memberTravel: Record<string, { home_airport: string; aircraft: string; catering: string; notes: string }>; quotes: Q[]; offers: O[]; payments: P[]; notes: Note[]; passengerCounts: { quote_id: string; n: number }[]; messageStats: { quote_id: string; n: number; last_side: string }[] }>("/api/admin/quotes"), has("members.manage") ? call<{ members: Mem[] }>("/api/admin/members") : none, call<{ legs: EL[] }>("/api/admin/empty-legs"), call<{ operators: Op[] }>("/api/admin/operators")]);
     if (b.ok) setQs(b.data); if (c.ok) setMem((c.data as { members: Mem[] }).members); if (d.ok) setLegs(d.data.legs); if (e.ok) setOps(e.data.operators);
   }, [s.state, call]);
   useEffect(() => { load(); }, [load]);
@@ -147,6 +147,7 @@ export default function AdminDashboard() {
               <div style={{ textAlign: "right" }}><b>{q.id}</b><br /><span className="muted">Requested {day(q.created_at)}</span></div></div>
             <p style={{ margin: "14px 0 4px", fontSize: 18 }}>{q.legs.map(l => `${l.from} → ${l.to} on ${day(l.date)}`).join("  ·  ")}</p>
             <p className="muted" style={{ margin: 0 }}>{[q.pax ? `${q.pax} passengers` : "", q.category || ""].filter(Boolean).join(" · ")}{q.notes ? ` · “${q.notes}”` : ""}</p>
+            {q.member_id && qs.memberTravel[q.member_id] && (() => { const t = qs.memberTravel[q.member_id!]; return <p className="pn-pref"><b>How this client likes to fly:</b> {[t.home_airport && `home airport ${t.home_airport}`, t.aircraft && `prefers ${t.aircraft}`, t.catering && `catering: ${t.catering}`, t.notes].filter(Boolean).join(" · ")}</p>; })()}
             <div className="pn-ctl">
               <label>Status<select aria-label="Status" disabled={!w} value={q.status} onChange={e => act(`/api/admin/quotes/${q.id}`, "PATCH", { status: e.target.value }, "Status updated.")}>{STATUSES.map(x => <option key={x} value={x}>{label(x)}</option>)}</select></label>
               <label>Handled by<select aria-label="Owner" disabled={!w} value={q.assigned_to ?? ""} onChange={e => act(`/api/admin/quotes/${q.id}`, "PATCH", { assigned_to: e.target.value }, "Owner updated.")}><option value="">Unassigned</option>{Array.from(new Set([...sum.team, ...(q.assigned_to ? [q.assigned_to] : [])])).map(t => <option key={t} value={t}>{t}</option>)}</select></label>

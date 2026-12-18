@@ -8,6 +8,7 @@ import { useHashRoute } from "./panel/useHashRoute";
 import Icon from "./panel/Icon";
 import Itinerary from "./member/Itinerary";
 import Notifications from "./member/Notifications";
+import Preferences from "./member/Preferences";
 import Extras from "./member/Extras";
 import Privacy from "./member/Privacy";
 import Travellers, { type Traveller } from "./member/Travellers";
@@ -101,7 +102,7 @@ export default function MemberDashboard() {
     if (r.ok) setD(r.data); else setErr(r.data.error || "Could not load your dashboard.");
   }, [s]);
   useEffect(() => { load(); }, [load]);
-  const nav = useHashRoute(["overview", "requests", "payments", "documents", "profile", "privacy", "help"], "overview");
+  const nav = useHashRoute(["overview", "requests", "payments", "documents", "profile", "preferences", "privacy", "help"], "overview");
   useEffect(() => { setDtab("progress"); }, [nav.arg]);
 
   if (s.state !== "in") return <PanelFrame><SignInGate s={s} path="/dashboard" what="your member area" /></PanelFrame>;
@@ -126,11 +127,12 @@ export default function MemberDashboard() {
     { id: "payments", label: "Payments", icon: "payments", badge: dueNow.length },
     { id: "documents", label: "My documents", icon: "file" },
     { id: "profile", label: "My details", icon: "profile" },
+    { id: "preferences", label: "Preferences and routes", icon: "legs" },
     { id: "privacy", label: "Privacy and security", icon: "activity" },
     { id: "help", label: "Help and contact", icon: "help" },
   ];
   const quote = nav.id === "requests" && nav.arg ? d.quotes.find(q => q.id === nav.arg) : undefined;
-  const heading = nav.id === "requests" ? (quote ? routeText(quote.legs) : "My flight requests") : nav.id === "profile" ? "My details" : nav.id === "documents" ? "My documents" : nav.id === "payments" ? "Payments" : nav.id === "privacy" ? "Privacy and security" : nav.id === "help" ? "Help and contact" : "Overview";
+  const heading = nav.id === "requests" ? (quote ? routeText(quote.legs) : "My flight requests") : nav.id === "profile" ? "My details" : nav.id === "documents" ? "My documents" : nav.id === "payments" ? "Payments" : nav.id === "preferences" ? "Preferences and routes" : nav.id === "privacy" ? "Privacy and security" : nav.id === "help" ? "Help and contact" : "Overview";
   const sub = nav.id === "overview" ? (m.name ? `Welcome, ${m.name}` : "Welcome") : nav.id === "requests" ? (quote ? `Request ${quote.id}` : "Every trip you asked us about, with offers, payments and messages.") : undefined;
   const reqCard = (q: Q) => { const o = offersFor(q.id), act = o.filter(x => x.status === "sent").length; return (
     <button key={q.id} className="pn-req" onClick={() => nav.go("requests", q.id)}>
@@ -217,6 +219,8 @@ export default function MemberDashboard() {
 
       {dtab === "messages" && <section className="pn-card"><h2>Messages with your broker</h2><p className="muted">Ask a question or share a detail about this trip. We reply here and email you when we do.</p><Messages id={quote.id} token={s.token} prefill={ask} /></section>}
     </div>); })()}
+
+    {nav.id === "preferences" && <Preferences token={s.token} name={m.name} email={m.email} phone={m.phone} onDone={setMsg} onRequested={() => { load(); nav.go("requests"); }} />}
 
     {nav.id === "privacy" && <Privacy token={s.token} onDone={setMsg} />}
 

@@ -256,3 +256,4 @@ body.pn-lock{overflow:hidden}
 .pn-compare td,.pn-compare th{vertical-align:top}
 .pn-switch{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line,#e5e0d5);cursor:pointer}
 .pn-switch input{width:20px;height:20px;margin-top:3px;accent-color:#14213d}
+.pn-pref{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#f4ead3;color:#5b3f08;font-size:14px}
