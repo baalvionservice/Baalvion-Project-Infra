@@ -17,7 +17,7 @@ export default function Shell({ title, path, children, wide }: { title: string; 
     </main>
     <footer className="foot"><nav>{links.map(([t, h]) => <Link key={h} href={h}>{t}</Link>)}<Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/refunds">Refunds</Link><Link href="/contact">Contact</Link></nav>
       <strong>{brand.full}</strong> <span className="muted">· a brand of {brand.legal}</span>
-      <p>Call or WhatsApp: <a href={"tel:+" + brand.phoneRaw}>{brand.phone}</a></p>
+      <p>Call or WhatsApp: <a href={"tel:+" + brand.phoneRaw}>{brand.phone}</a> · <a href={"mailto:" + brand.email}>{brand.email}</a></p>
       <p className="muted">{brand.full} is a charter broker and does not own or operate aircraft. Flights are operated by licensed operators.</p></footer>
   </>);
 }
