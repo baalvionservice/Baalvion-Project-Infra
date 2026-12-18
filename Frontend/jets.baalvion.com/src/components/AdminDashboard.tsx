@@ -2,6 +2,9 @@
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { useSession, api, signOut } from "@/lib/session";
 import SignInGate from "./SignInGate";
+import PanelShell, { PanelFrame, type NavItem } from "./panel/PanelShell";
+import { useHashRoute } from "./panel/useHashRoute";
+import Icon, { type IconName } from "./panel/Icon";
 import { money, day, pillClass, label, route, type Leg } from "./Fmt";
 
 type N = { status: string; n: number };
@@ -22,15 +25,36 @@ const count = (a: N[], s?: string) => a.filter(x => !s || x.status === s).reduce
 
 export default function AdminDashboard() {
   const s = useSession();
-  const [tab, setTab] = useState("requests"); const [sum, setSum] = useState<Sum | null>(null); const [err, setErr] = useState(""); const [msg, setMsg] = useState("");
+  const [sum, setSum] = useState<Sum | null>(null); const [err, setErr] = useState(""); const [msg, setMsg] = useState("");
   const [qs, setQs] = useState<{ quotes: Q[]; offers: O[]; payments: P[]; notes: Note[]; passengerCounts: { quote_id: string; n: number }[]; messageStats: { quote_id: string; n: number; last_side: string }[] } | null>(null); const [mem, setMem] = useState<Mem[]>([]); const [legs, setLegs] = useState<EL[]>([]);
   const [open, setOpen] = useState(""); const [detail, setDetail] = useState(""); const [pax, setPax] = useState<Record<string, Pax[]>>({});
   const [thread, setThread] = useState<Record<string, Msg[]>>({}); const [ops, setOps] = useState<Op[]>([]); const [editOp, setEditOp] = useState<Op | "new" | null>(null);
   const blankQ = { actor: "", action: "", ref: "", from: "", to: "" };
   const [aq, setAq] = useState(blankQ); const [applied, setApplied] = useState(blankQ); const [audit, setAudit] = useState<Sum["events"]>([]);
   const [team, setTeam] = useState<{ staff: { email: string; role: string; active: number; created_at: string; added_by: string }[]; owners: string[] } | null>(null);
+  const [rtab, setRtab] = useState("offers");
   const [fq, setFq] = useState(""); const [fs, setFs] = useState(""); const [fa, setFa] = useState(""); const [due, setDue] = useState(false); const [sort, setSort] = useState("new");
   const call = useCallback(async <T,>(p: string, init?: RequestInit) => api<T>(s.token, p, init), [s.token]);
+  const hasCap = (c: string) => !!sum && (sum.caps.includes("*") || sum.caps.includes(c));
+  const SECTIONS: { id: string; label: string; icon: IconName; group: string; cap: string; sub: string }[] = [
+    { id: "overview", label: "Overview", icon: "overview", group: "Work", cap: "requests.read", sub: "What needs attention, and how the business is doing." },
+    { id: "requests", label: "Flight requests", icon: "requests", group: "Work", cap: "requests.read", sub: "Every request, who handles it, offers and messages." },
+    { id: "members", label: "Members", icon: "members", group: "Work", cap: "members.manage", sub: "Approve new members and see who is flying with you." },
+    { id: "payments", label: "Payments", icon: "payments", group: "Work", cap: "payments.read", sub: "Payment requests, status and receipts." },
+    { id: "empty-legs", label: "Empty legs", icon: "legs", group: "Fleet", cap: "requests.read", sub: "Real empty legs that operators have told you about." },
+    { id: "operators", label: "Operator register", icon: "operators", group: "Fleet", cap: "requests.read", sub: "Licences, insurance and safety reviews." },
+    { id: "enquiries", label: "Operator enquiries", icon: "enquiries", group: "Fleet", cap: "requests.read", sub: "Operators who asked to work with you." },
+    { id: "activity", label: "Activity log", icon: "activity", group: "Admin", cap: "audit.read", sub: "Who did what, with filters and CSV download." },
+    { id: "team", label: "Team", icon: "team", group: "Admin", cap: "team.manage", sub: "Give staff a role, or switch them off." },
+  ];
+  const allowed = SECTIONS.filter(x => hasCap(x.cap));
+  const nav = useHashRoute(allowed.length ? allowed.map(x => x.id) : ["overview"], "overview");
+  const tab = nav.id;
+  useEffect(() => { setRtab("offers"); setOpen(""); }, [nav.arg]);
+  useEffect(() => {
+    if (tab !== "requests" || !nav.arg || rtab !== "messages" || s.state !== "in") return;
+    call<{ messages: Msg[] }>(`/api/admin/quotes/${nav.arg}/messages`).then(r => r.ok && setThread(t => ({ ...t, [nav.arg]: r.data.messages })));
+  }, [tab, nav.arg, rtab, s.state, call]);
   const load = useCallback(async () => {
     if (s.state !== "in") return;
     const a = await call<Sum>("/api/admin/summary");
@@ -52,9 +76,9 @@ export default function AdminDashboard() {
     api<{ staff: NonNullable<typeof team>["staff"]; owners: string[] }>(s.token, "/api/admin/team").then(r => r.ok && setTeam(r.data));
   }, [tab, s.state, s.token, msg]);
 
-  if (s.state !== "in") return <SignInGate s={s} path="/admin" what="the admin dashboard" />;
-  if (err) return <p className="err">{err}</p>;
-  if (!sum || !qs) return <p className="muted">Loading…</p>;
+  if (s.state !== "in") return <PanelFrame><SignInGate s={s} path="/admin" what="the admin dashboard" /></PanelFrame>;
+  if (err) return <PanelFrame><p className="err">{err}</p><p><a className="link" href="/">Back to the website</a></p></PanelFrame>;
+  if (!sum || !qs) return <PanelFrame><p className="muted">Loading your dashboard…</p></PanelFrame>;
   const act = async (p: string, method: string, body?: unknown, ok = "Saved.") => { const r = await call(p, { method, body: body ? JSON.stringify(body) : undefined }); setMsg(r.ok ? ok : r.data.error || "Failed."); await load(); return r.ok; };
   const can = (c: string) => sum.caps.includes("*") || sum.caps.includes(c);
   const paid = sum.payments.filter(p => p.status === "paid");
@@ -65,94 +89,140 @@ export default function AdminDashboard() {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.currentTarget));
     if (await act(`/api/admin/quotes/${qid}/offers`, "POST", f, "Offer created and the client emailed.")) setOpen("");
   }
-  return (<>
-    <p className="muted">Signed in as {sum.you} · <span className="pill ok">{sum.role === "admin" ? "owner" : sum.role}</span> · <button className="link" onClick={() => signOut(s.token)}>Sign out</button></p>
-    <div className="note" style={{ margin: "12px 0" }}>
-      Payments: <b>{sum.config.paymentsLive ? "LIVE" : "OFF"}</b> {!sum.config.paymentsLive && "(payment links cannot be paid until live provider keys are confirmed)"} · Payment gateway: <b>{sum.config.gateway ? "connected" : "not configured"}</b> · Email: <b>{sum.config.smtp ? "on" : "not configured (alerts are only saved)"}</b>
-    </div>
-    {msg && <p className="note" role="status">{msg}</p>}
+  const newReq = count(sum.quotes, "new"), pend = count(sum.members, "pending");
+  const needPay = can("payments.request") ? qs.offers.filter(o => o.status === "accepted" && !qs.payments.some(p => p.offer_id === o.id)).length : 0;
+  const clearReq = () => { setFq(""); setFs(""); setFa(""); setDue(false); };
+  const attn: { n: number; label: string; to: string; apply: () => void }[] = [
+    { n: newReq, label: newReq === 1 ? "new request has not been handled" : "new requests have not been handled", to: "requests", apply: () => { clearReq(); setFs("new"); } },
+    { n: sum.awaitingReply, label: sum.awaitingReply === 1 ? "client message is waiting for a reply" : "client messages are waiting for a reply", to: "requests", apply: clearReq },
+    { n: sum.followUpsDue, label: sum.followUpsDue === 1 ? "follow-up is due today or overdue" : "follow-ups are due today or overdue", to: "requests", apply: () => { clearReq(); setDue(true); } },
+    ...(can("members.manage") ? [{ n: pend, label: pend === 1 ? "new member is waiting for approval" : "new members are waiting for approval", to: "members", apply: () => {} }] : []),
+    { n: needPay, label: needPay === 1 ? "accepted offer has no payment request yet" : "accepted offers have no payment request yet", to: "requests", apply: () => { clearReq(); setFs("accepted"); } },
+    { n: sum.operatorExpiries, label: sum.operatorExpiries === 1 ? "operator licence or insurance expires within 60 days" : "operator licences or insurance expire within 60 days", to: "operators", apply: () => {} },
+  ].filter(x => x.n > 0);
+  const badges: Record<string, number> = { requests: newReq + sum.awaitingReply, members: pend, operators: sum.operatorExpiries };
+  const items: NavItem[] = allowed.map(x => ({ id: x.id, label: x.label, icon: x.icon, group: x.group, badge: badges[x.id] }));
+  const cur = allowed.find(x => x.id === tab) ?? allowed[0];
+  return (<PanelShell panel="Admin" items={items} active={cur.id} user={sum.you} badge={sum.role === "admin" ? "owner" : sum.role} onSignOut={() => signOut(s.token)}
+    heading={cur.label} sub={cur.sub} notice={msg} onNoticeClear={() => setMsg("")}>
+    {tab === "overview" && <div className="pn-section">
+      <div className="pn-grid">
+        <section className="pn-card"><h2>Needs your attention</h2><p className="muted">Pick one to go straight to the work.</p>
+          {attn.length ? <ul className="pn-attn">{attn.map(x => <li key={x.label}><a href={"#" + x.to} onClick={x.apply}><b>{x.n}</b><span>{x.label}</span><span className="go" aria-hidden="true">→</span></a></li>)}</ul> : <p className="pn-ok">✓ All caught up. Nothing is waiting for you.</p>}</section>
+        <section className="pn-card"><h2>What is switched on</h2><p className="muted">The state of this site right now.</p>
+          <div className="pn-chips"><span className={"pn-chip" + (sum.config.paymentsLive ? "" : " off")}><i />Payments {sum.config.paymentsLive ? "live" : "off"}</span>
+            <span className={"pn-chip" + (sum.config.gateway ? "" : " off")}><i />Payment gateway {sum.config.gateway ? "connected" : "not configured"}</span>
+            <span className={"pn-chip" + (sum.config.smtp ? "" : " off")}><i />Email {sum.config.smtp ? "on" : "off"}</span></div>
+          {!sum.config.paymentsLive && <p className="muted" style={{ margin: "14px 0 0", fontSize: 14 }}>Payment links cannot be paid until live provider keys are confirmed.</p>}
+          {!sum.config.smtp && <p className="muted" style={{ margin: "6px 0 0", fontSize: 14 }}>Email is not configured, so alerts are only saved.</p>}</section>
+      </div>
     <div className="kpi">
-      <div><b>{count(sum.members)}</b><span>members ({count(sum.members, "pending")} waiting for approval, +{sum.membersNew7} this week)</span></div>
-      <div><b>{count(sum.quotes)}</b><span>flight requests (+{sum.quotesNew7} this week)</span></div>
-      <div><b>{count(sum.quotes, "new")}</b><span>new, not yet handled</span></div>
-      <div><b>{count(sum.offers)}</b><span>offers sent ({count(sum.offers, "accepted")} accepted)</span></div>
-      <div><b>{sum.awaitingReply}</b><span>client messages waiting for a reply</span></div>
-      <div><b>{sum.operatorExpiries}</b><span>operator licences or insurance expiring within 60 days</span></div>
-      <div><b>{sum.followUpsDue}</b><span>follow-ups due today or overdue</span></div>
-      <div><b>{sum.oldestNewAt ? ageText(sum.oldestNewAt) : "—"}</b><span>oldest request not yet handled</span></div>
-      <div><b>{conv}%</b><span>requests that became bookings</span></div>
-      {can("payments.read") && <div><b style={{ fontSize: "clamp(16px, 1.7vw, 22px)" }}>{paid.length ? paid.map(p => <span key={p.currency} style={{ display: "block", whiteSpace: "nowrap" }}>{money(p.minor, p.currency)}</span>) : "0"}</b><span>collected through the site</span></div>}
-    </div>
-    <p className="muted" style={{ marginBottom: 0 }}>Requests per day, last 14 days</p>
-    <div className="bars" role="img" aria-label="Requests per day">{sum.series.length ? sum.series.map(x => <i key={x.day} title={`${x.day}: ${x.n}`} style={{ height: `${(x.n / max) * 100}%` }} />) : <span className="muted">No requests yet.</span>}</div>
-
-    <div className="tabs2" role="tablist">{[["requests", "requests.read"], ["members", "members.manage"], ["payments", "payments.read"], ["empty legs", "requests.read"], ["operator register", "requests.read"], ["operator enquiries", "requests.read"], ["activity", "audit.read"], ["team", "team.manage"]].filter(([, c]) => can(c)).map(([t]) => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{t}</button>)}</div>
+        <div><b>{count(sum.members)}</b><span>members ({count(sum.members, "pending")} waiting for approval, +{sum.membersNew7} this week)</span></div>
+        <div><b>{count(sum.quotes)}</b><span>flight requests (+{sum.quotesNew7} this week)</span></div>
+        <div><b>{count(sum.offers)}</b><span>offers sent ({count(sum.offers, "accepted")} accepted)</span></div>
+        <div><b>{conv}%</b><span>requests that became bookings</span></div>
+        {can("payments.read") && <div><b style={{ fontSize: "clamp(16px, 1.7vw, 22px)" }}>{paid.length ? paid.map(p => <span key={p.currency} style={{ display: "block", whiteSpace: "nowrap" }}>{money(p.minor, p.currency)}</span>) : "0"}</b><span>collected through the site</span></div>}
+      </div>
+  
+      <section className="pn-card"><h2>Requests per day</h2><p className="muted">The last 14 days.</p>
+        <div className="bars" role="img" aria-label="Requests per day">{sum.series.length ? sum.series.map(x => <i key={x.day} title={`${x.day}: ${x.n}`} style={{ height: `${(x.n / max) * 100}%` }} />) : <span className="muted">No requests yet.</span>}</div></section>
+    </div>}
 
     {tab === "requests" && (() => {
+      const isDue = (q: Q) => !!q.follow_up && q.follow_up <= today() && ["new", "in_progress", "offered"].includes(q.status);
+      const sel = nav.arg ? qs.quotes.find(q => q.id === nav.arg) : undefined;
+      if (nav.arg) {
+        if (!sel) return <div className="pn-empty"><h3>Request not found</h3><p>It may have been removed.</p><a className="btn" href="#requests">Back to requests</a></div>;
+        const q = sel; const offers = qs.offers.filter(o => o.quote_id === q.id), notes = qs.notes.filter(n => n.quote_id === q.id), pays = qs.payments.filter(p => p.quote_id === q.id);
+        const pn = qs.passengerCounts.find(p => p.quote_id === q.id)?.n ?? 0, ms = qs.messageStats.find(m => m.quote_id === q.id), w = can("requests.write");
+        const tabs: [string, string][] = [["offers", `Offers and payments (${offers.length})`], ...(w ? [["messages", `Messages (${ms?.n ?? 0})`], ["notes", `Notes (${notes.length})`]] as [string, string][] : []), ...(can("passengers.read") ? [["passengers", `Passengers (${pn})`]] as [string, string][] : [])];
+        return (<div className="pn-section">
+          <p style={{ margin: 0 }}><a className="pn-back" href="#requests"><Icon name="back" size={18} />All requests</a></p>
+          <section className="pn-card">
+            <div style={{ display: "flex", gap: 14, flexWrap: "wrap", justifyContent: "space-between" }}>
+              <div><h2 style={{ marginBottom: 2 }}>{q.name} {q.member_id && <span className="pill ok">member</span>} {ms?.last_side === "client" && <span className="pill warn">awaiting reply</span>}</h2>
+                <p className="muted" style={{ margin: 0 }}>{q.email ? <a className="link" href={"mailto:" + q.email}>{q.email}</a> : "no email"}{q.phone ? <> · <a className="link" href={"tel:" + q.phone}>{q.phone}</a></> : null}</p></div>
+              <div style={{ textAlign: "right" }}><b>{q.id}</b><br /><span className="muted">Requested {day(q.created_at)}</span></div></div>
+            <p style={{ margin: "14px 0 4px", fontSize: 18 }}>{q.legs.map(l => `${l.from} → ${l.to} on ${day(l.date)}`).join("  ·  ")}</p>
+            <p className="muted" style={{ margin: 0 }}>{[q.pax ? `${q.pax} passengers` : "", q.category || ""].filter(Boolean).join(" · ")}{q.notes ? ` · “${q.notes}”` : ""}</p>
+            <div className="pn-ctl">
+              <label>Status<select aria-label="Status" disabled={!w} value={q.status} onChange={e => act(`/api/admin/quotes/${q.id}`, "PATCH", { status: e.target.value }, "Status updated.")}>{STATUSES.map(x => <option key={x} value={x}>{label(x)}</option>)}</select></label>
+              <label>Handled by<select aria-label="Owner" disabled={!w} value={q.assigned_to ?? ""} onChange={e => act(`/api/admin/quotes/${q.id}`, "PATCH", { assigned_to: e.target.value }, "Owner updated.")}><option value="">Unassigned</option>{Array.from(new Set([...sum.team, ...(q.assigned_to ? [q.assigned_to] : [])])).map(t => <option key={t} value={t}>{t}</option>)}</select></label>
+              <label>Follow up on {isDue(q) && <span className="pill warn">due</span>}<input type="date" aria-label="Follow-up date" disabled={!w} defaultValue={q.follow_up ?? ""} onBlur={e => e.target.value !== (q.follow_up ?? "") && act(`/api/admin/quotes/${q.id}`, "PATCH", { follow_up: e.target.value }, "Follow-up date saved.")} /></label></div>
+          </section>
+          <div className="pn-tabs" role="tablist" aria-label="Request sections">{tabs.map(([id, t]) => <button key={id} role="tab" aria-selected={rtab === id} onClick={() => setRtab(id)}>{t}</button>)}</div>
+
+          {rtab === "offers" && <div className="pn-section">
+            {offers.length === 0 && <div className="pn-empty"><h3>No offer sent yet</h3><p>{can("offers.create") ? "Make an offer with the aircraft, operator, all-in price and terms." : "No offer has been sent for this request."}</p></div>}
+            {offers.map(o => (<section key={o.id} className="pn-card">
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "space-between", alignItems: "center" }}><h2 style={{ margin: 0 }}>{o.aircraft} · {money(o.price_minor, o.currency)} <span className={pillClass(o.status)}>{o.status}</span></h2><a className="link" href={`/doc/offer/${o.id}`} target="_blank" rel="noreferrer">Quotation (print or PDF)</a></div>
+              <p className="muted" style={{ margin: "6px 0 0" }}>Operator {o.operator} · {o.deposit_pct === 100 ? "paid in full" : `${o.deposit_pct}% deposit`}</p>
+              {o.status === "accepted" && can("payments.request") && <form onSubmit={e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.currentTarget)); act(`/api/admin/offers/${o.id}/payment`, "POST", f, "Payment request created and the client emailed."); }} className="pn-ctl" style={{ marginTop: 14 }}>
+                <label>Payment type<select name="kind">{o.deposit_pct < 100 ? <><option value="deposit">deposit</option><option value="balance">balance</option></> : null}<option value="full">full</option></select></label>
+                <label>Provider<select name="provider"><option>razorpay</option><option>cashfree</option><option>payu</option><option>stripe</option><option>paypal</option></select></label>
+                <div style={{ alignSelf: "end" }}><button className="btn small" type="submit">Request payment</button></div></form>}
+            </section>))}
+            {can("offers.create") && <section className="pn-card"><div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "center", flexWrap: "wrap" }}><h2 style={{ margin: 0 }}>New offer</h2><button className="btn small alt" onClick={() => setOpen(open === q.id ? "" : q.id)}>{open === q.id ? "Close the form" : "Make an offer"}</button></div>
+              {open === q.id && <form className="fm" style={{ marginTop: 14 }} onSubmit={e => makeOffer(e, q.id)}>
+                <label>Operator<input name="operator" required maxLength={120} /></label><label>Aircraft<input name="aircraft" required maxLength={120} placeholder="e.g. Challenger 350" /></label>
+                <div className="row"><label>All-in price<input name="price" type="number" min="1" step="0.01" required /></label><label>Currency<input name="currency" defaultValue="INR" maxLength={3} required /></label></div>
+                <div className="row"><label>Deposit % to confirm<input name="deposit_pct" type="number" min="1" max="100" defaultValue="100" /></label><label>Balance due (days before departure)<input name="balance_due_days" type="number" min="0" max="90" defaultValue="0" /></label></div>
+                <label>Offer valid until<input name="valid_until" type="date" /></label>
+                <label>Included<textarea name="inclusions" rows={2} maxLength={1500} /></label><label>Not included<textarea name="exclusions" rows={2} maxLength={1500} /></label>
+                <label>Cancellation terms (from the operator contract)<textarea name="cancellation_terms" rows={3} required maxLength={2000} /></label>
+                <button className="btn" type="submit">Send offer to the client</button></form>}</section>}
+            {pays.length > 0 && <section className="pn-card"><h2>Payments for this request</h2><div className="tblwrap" style={{ marginTop: 10 }}><table className="tbl"><thead><tr><th>Payment</th><th>Type</th><th>Amount</th><th>Provider</th><th>Status</th></tr></thead><tbody>
+              {pays.map(p => <tr key={p.id}><td>{p.id}</td><td>{p.kind}</td><td>{money(p.amount_minor, p.currency)}</td><td>{p.provider}</td><td><span className={pillClass(p.status)}>{p.status}</span>{(p.status === "paid" || p.status === "refunded") && <> <a className="link" href={`/doc/receipt/${p.id}`} target="_blank" rel="noreferrer">receipt</a></>}</td></tr>)}</tbody></table></div></section>}
+          </div>}
+
+          {rtab === "messages" && w && <section className="pn-card"><h2>Messages with the client</h2><p className="muted">The client reads and replies in their member area. They get an email when you write.</p>
+            {(thread[q.id] ?? []).length === 0 && <p className="muted">No messages yet.</p>}
+            {(thread[q.id] ?? []).map(m => <p key={m.id} className={"pn-bubble" + (m.side === "staff" ? " mine" : "")}><span className="muted">{m.side === "client" ? "Client" : m.author} · {new Date(m.created_at).toLocaleString("en-GB")}</span><br />{m.body}</p>)}
+            <form onSubmit={async e => { e.preventDefault(); const form = e.currentTarget; const body = String(new FormData(form).get("body") || ""); if (await act(`/api/admin/quotes/${q.id}/messages`, "POST", { body }, "Message sent. The client was emailed to read it.")) { form.reset(); const r = await call<{ messages: Msg[] }>(`/api/admin/quotes/${q.id}/messages`); if (r.ok) setThread(t => ({ ...t, [q.id]: r.data.messages })); } }} style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
+              <input name="body" aria-label="Reply to the client" placeholder="Write a reply to the client" maxLength={2000} style={{ flex: "1 1 320px" }} required /><button className="btn small" type="submit">Send reply</button></form></section>}
+
+          {rtab === "notes" && w && <section className="pn-card"><h2>Internal notes</h2><p className="muted">Only your team sees these. The client never does.</p>
+            {notes.length === 0 && <p className="muted">No notes yet.</p>}
+            {notes.map(n => <p key={n.id} style={{ margin: "8px 0" }}><span className="muted">{new Date(n.created_at).toLocaleString("en-GB")} · {n.author}</span><br />{n.body}</p>)}
+            <form onSubmit={async e => { e.preventDefault(); const form = e.currentTarget; const body = String(new FormData(form).get("body") || ""); if (await act(`/api/admin/quotes/${q.id}/notes`, "POST", { body }, "Note added.")) form.reset(); }} style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
+              <input name="body" aria-label="New note" placeholder="Add a note, for example what the client asked for on the phone" maxLength={2000} style={{ flex: "1 1 320px" }} required /><button className="btn small" type="submit">Add note</button></form></section>}
+
+          {rtab === "passengers" && can("passengers.read") && <section className="pn-card"><h2>Passengers</h2>
+            {pax[q.id] ? (pax[q.id].length === 0 ? <p className="muted">The client has not added passenger details yet. They can after accepting an offer.</p> :
+              <div className="tblwrap"><table className="tbl"><thead><tr><th>Name as on passport</th><th>Nationality</th><th>Date of birth</th><th>Passport</th><th>Expires</th></tr></thead><tbody>{pax[q.id].map(p => <tr key={p.id}><td>{p.full_name}</td><td>{p.nationality}</td><td>{p.dob}</td><td>{p.passport_no}</td><td>{p.passport_expiry}</td></tr>)}</tbody></table></div>) :
+              <><p className="muted">Passport details are sensitive. Opening them is recorded in the activity log.</p><button className="btn small alt" onClick={async () => { const r = await call<{ passengers: Pax[] }>(`/api/admin/quotes/${q.id}/passengers`); if (r.ok) setPax({ ...pax, [q.id]: r.data.passengers }); }}>Show passenger details{pn ? ` (${pn})` : ""}</button></>}
+            {pax[q.id] && <p className="muted" style={{ marginBottom: 0 }}>Use these only to arrange this trip.</p>}</section>}
+        </div>);
+      }
+
       const needle = fq.trim().toLowerCase();
-      const shown = qs.quotes.filter(q => (!fs || q.status === fs) && (!fa || (fa === "none" ? !q.assigned_to : q.assigned_to === fa)) && (!due || (q.follow_up && q.follow_up <= today() && ["new", "in_progress", "offered"].includes(q.status))) &&
+      const shown = qs.quotes.filter(q => (!fs || q.status === fs) && (!fa || (fa === "none" ? !q.assigned_to : q.assigned_to === fa)) && (!due || isDue(q)) &&
         (!needle || [q.id, q.name, q.email, q.phone ?? "", route(q.legs), q.notes ?? ""].join(" ").toLowerCase().includes(needle)))
         .sort((a, b) => sort === "old" ? a.created_at.localeCompare(b.created_at) : sort === "follow" ? (a.follow_up || "9999").localeCompare(b.follow_up || "9999") : b.created_at.localeCompare(a.created_at));
-      return (<>
-      <div className="filters" role="search" style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "0 0 12px" }}>
-        <input aria-label="Search requests" placeholder="Search name, email, phone, request ID or airport" value={fq} onChange={e => setFq(e.target.value)} style={{ flex: "1 1 260px" }} />
-        <select aria-label="Filter by status" value={fs} onChange={e => setFs(e.target.value)}><option value="">All statuses</option>{STATUSES.map(x => <option key={x} value={x}>{label(x)}</option>)}</select>
-        <select aria-label="Filter by owner" value={fa} onChange={e => setFa(e.target.value)}><option value="">Anyone</option><option value="none">Unassigned</option>{sum.team.map(t => <option key={t} value={t}>{t}</option>)}</select>
-        <select aria-label="Sort" value={sort} onChange={e => setSort(e.target.value)}><option value="new">Newest first</option><option value="old">Oldest first</option><option value="follow">Follow-up date</option></select>
-        <label style={{ display: "flex", alignItems: "center", gap: 6 }}><input type="checkbox" checked={due} onChange={e => setDue(e.target.checked)} /> Follow-up due</label>
-      </div>
-      <p className="muted" style={{ margin: "0 0 8px" }}>Showing {shown.length} of {qs.quotes.length} requests.</p>
-      <div className="tblwrap"><table className="tbl"><thead><tr><th>Request</th><th>Client</th><th>Trip</th><th>Status</th><th>Owner and follow-up</th><th /></tr></thead><tbody>
-      {shown.length === 0 && <tr><td colSpan={6} className="muted">{qs.quotes.length ? "No requests match these filters." : "No requests yet."}</td></tr>}
-      {shown.map(q => { const offers = qs.offers.filter(o => o.quote_id === q.id); const notes = qs.notes.filter(n => n.quote_id === q.id); const pn = qs.passengerCounts.find(p => p.quote_id === q.id)?.n ?? 0; const ms = qs.messageStats.find(m => m.quote_id === q.id);
-        const overdue = !!q.follow_up && q.follow_up <= today() && ["new", "in_progress", "offered"].includes(q.status);
-        return (<Fragment key={q.id}><tr>
-        <td>{q.id}<br /><span className="muted">{day(q.created_at)}</span>{ms?.last_side === "client" && <><br /><span className="pill warn">awaiting reply</span></>}</td>
-        <td>{q.name}<br /><span className="muted">{q.email || "no email"} · {q.phone}</span>{q.member_id && <><br /><span className="pill ok">member</span></>}</td>
-        <td>{route(q.legs)}<br /><span className="muted">{q.legs[0]?.date}{q.pax ? ` · ${q.pax} pax` : ""}{q.category ? ` · ${q.category}` : ""}</span>{q.notes && <><br /><span className="muted">“{q.notes}”</span></>}</td>
-        <td><select aria-label="Status" disabled={!can("requests.write")} value={q.status} onChange={e => act(`/api/admin/quotes/${q.id}`, "PATCH", { status: e.target.value })}>{STATUSES.map(x => <option key={x} value={x}>{label(x)}</option>)}</select></td>
-        <td><select aria-label="Owner" disabled={!can("requests.write")} value={q.assigned_to ?? ""} onChange={e => act(`/api/admin/quotes/${q.id}`, "PATCH", { assigned_to: e.target.value })}><option value="">Unassigned</option>{Array.from(new Set([...sum.team, ...(q.assigned_to ? [q.assigned_to] : [])])).map(t => <option key={t} value={t}>{t}</option>)}</select>
-          <br /><label className="muted" style={{ fontSize: 12 }}>Follow up <input type="date" aria-label="Follow-up date" disabled={!can("requests.write")} defaultValue={q.follow_up ?? ""} onBlur={e => e.target.value !== (q.follow_up ?? "") && act(`/api/admin/quotes/${q.id}`, "PATCH", { follow_up: e.target.value })} /></label>{overdue && <> <span className="pill warn">due</span></>}</td>
-        <td style={{ minWidth: 260 }}>
-          {offers.map(o => (<div key={o.id} style={{ marginBottom: 8 }}>{o.aircraft} · {money(o.price_minor, o.currency)} <span className={pillClass(o.status)}>{o.status}</span> <a className="link" href={`/doc/offer/${o.id}`} target="_blank" rel="noreferrer">quotation</a>
-            {o.status === "accepted" && can("payments.request") && <form onSubmit={e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.currentTarget)); act(`/api/admin/offers/${o.id}/payment`, "POST", f, "Payment request created and the client emailed."); }} style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
-              <select name="kind" aria-label="Payment type">{o.deposit_pct < 100 ? <><option value="deposit">deposit</option><option value="balance">balance</option></> : null}<option value="full">full</option></select>
-              <select name="provider" aria-label="Provider"><option>razorpay</option><option>cashfree</option><option>payu</option><option>stripe</option><option>paypal</option></select>
-              <button className="btn small" type="submit">Request payment</button></form>}</div>))}
-          {can("offers.create") && <button className="btn small alt" onClick={() => setOpen(open === q.id ? "" : q.id)}>{open === q.id ? "Close" : "Make an offer"}</button>}{" "}
-          {(can("requests.write") || can("passengers.read")) && <button className="btn small alt" onClick={async () => { const open2 = detail === q.id ? "" : q.id; setDetail(open2); if (open2) { const r = await call<{ messages: Msg[] }>(`/api/admin/quotes/${q.id}/messages`); if (r.ok) setThread(t => ({ ...t, [q.id]: r.data.messages })); } }}>{detail === q.id ? "Hide details" : `Messages (${ms?.n ?? 0}) · Notes (${notes.length}) · Passengers (${pn})`}</button>}
-          {open === q.id && can("offers.create") && <form className="fm" style={{ marginTop: 10 }} onSubmit={e => makeOffer(e, q.id)}>
-            <label>Operator<input name="operator" required maxLength={120} /></label><label>Aircraft<input name="aircraft" required maxLength={120} placeholder="e.g. Challenger 350" /></label>
-            <div className="row"><label>All-in price<input name="price" type="number" min="1" step="0.01" required /></label><label>Currency<input name="currency" defaultValue="INR" maxLength={3} required /></label></div>
-            <div className="row"><label>Deposit % to confirm<input name="deposit_pct" type="number" min="1" max="100" defaultValue="100" /></label><label>Balance due (days before departure)<input name="balance_due_days" type="number" min="0" max="90" defaultValue="0" /></label></div>
-            <label>Offer valid until<input name="valid_until" type="date" /></label>
-            <label>Included<textarea name="inclusions" rows={2} maxLength={1500} /></label><label>Not included<textarea name="exclusions" rows={2} maxLength={1500} /></label>
-            <label>Cancellation terms (from the operator contract)<textarea name="cancellation_terms" rows={3} required maxLength={2000} /></label>
-            <button className="btn" type="submit">Send offer</button></form>}
-        </td></tr>
-        {detail === q.id && <tr><td colSpan={6}><div className="offer" style={{ background: "#10163a" }}>
-          {can("requests.write") && <>
-          <h4>Messages with the client</h4>
-          {(thread[q.id] ?? []).length === 0 && <p className="muted">No messages yet.</p>}
-          {(thread[q.id] ?? []).map(m => <p key={m.id} style={{ margin: "6px 0", padding: "6px 10px", borderRadius: 10, background: m.side === "client" ? "#1b2250" : "#14301f", maxWidth: 640, marginLeft: m.side === "staff" ? "auto" : 0 }}><span className="muted">{m.side === "client" ? "Client" : m.author} · {new Date(m.created_at).toLocaleString("en-GB")}</span><br />{m.body}</p>)}
-          <form onSubmit={async e => { e.preventDefault(); const form = e.currentTarget; const body = String(new FormData(form).get("body") || ""); if (await act(`/api/admin/quotes/${q.id}/messages`, "POST", { body }, "Message sent. The client was emailed to read it in their member area.")) { form.reset(); const r = await call<{ messages: Msg[] }>(`/api/admin/quotes/${q.id}/messages`); if (r.ok) setThread(t => ({ ...t, [q.id]: r.data.messages })); } }} style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
-            <input name="body" aria-label="Reply to the client" placeholder="Write a reply to the client" maxLength={2000} style={{ flex: "1 1 320px" }} required /><button className="btn small" type="submit">Send reply</button></form>
-          <h4 style={{ marginTop: 16 }}>Internal notes <span className="muted">(never shown to the client)</span></h4>
-          {notes.length === 0 && <p className="muted">No notes yet.</p>}
-          {notes.map(n => <p key={n.id} style={{ margin: "4px 0" }}><span className="muted">{new Date(n.created_at).toLocaleString("en-GB")} · {n.author}</span><br />{n.body}</p>)}
-          <form onSubmit={async e => { e.preventDefault(); const form = e.currentTarget; const body = String(new FormData(form).get("body") || ""); if (await act(`/api/admin/quotes/${q.id}/notes`, "POST", { body }, "Note added.")) form.reset(); }} style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
-            <input name="body" aria-label="New note" placeholder="Add a note, for example what the client asked for on the phone" maxLength={2000} style={{ flex: "1 1 320px" }} required /><button className="btn small" type="submit">Add note</button></form>
-          </>}
-          {can("passengers.read") && <>
-          <h4 style={{ marginTop: 16 }}>Passengers</h4>
-          {pax[q.id] ? (pax[q.id].length === 0 ? <p className="muted">The client has not added passenger details yet. They can after accepting an offer.</p> :
-            <div className="tblwrap"><table className="tbl"><thead><tr><th>Name as on passport</th><th>Nationality</th><th>Date of birth</th><th>Passport</th><th>Expires</th></tr></thead><tbody>{pax[q.id].map(p => <tr key={p.id}><td>{p.full_name}</td><td>{p.nationality}</td><td>{p.dob}</td><td>{p.passport_no}</td><td>{p.passport_expiry}</td></tr>)}</tbody></table></div>) :
-            <button className="btn small alt" onClick={async () => { const r = await call<{ passengers: Pax[] }>(`/api/admin/quotes/${q.id}/passengers`); if (r.ok) setPax({ ...pax, [q.id]: r.data.passengers }); }}>Show passenger details{pn ? ` (${pn})` : ""}</button>}
-          {pax[q.id] && <p className="muted" style={{ marginBottom: 0 }}>Passport details are sensitive. Viewing them is recorded in the activity log. Use them only to arrange this trip.</p>}
-          </>}
-        </div></td></tr>}
-        </Fragment>); })}
-    </tbody></table></div></>); })()}
+      const filtered = !!(fq || fs || fa || due);
+      return (<div className="pn-section">
+        <div className="pn-filters" role="search">
+          <input aria-label="Search requests" placeholder="Search name, email, phone, request ID or airport" value={fq} onChange={e => setFq(e.target.value)} />
+          <select aria-label="Filter by status" value={fs} onChange={e => setFs(e.target.value)}><option value="">All statuses</option>{STATUSES.map(x => <option key={x} value={x}>{label(x)}</option>)}</select>
+          <select aria-label="Filter by owner" value={fa} onChange={e => setFa(e.target.value)}><option value="">Anyone</option><option value="none">Unassigned</option>{sum.team.map(t => <option key={t} value={t}>{t}</option>)}</select>
+          <select aria-label="Sort" value={sort} onChange={e => setSort(e.target.value)}><option value="new">Newest first</option><option value="old">Oldest first</option><option value="follow">By follow-up date</option></select>
+          <label className="pn-check"><input type="checkbox" checked={due} onChange={e => setDue(e.target.checked)} /> Follow-up due</label>
+          {filtered && <button className="btn small alt" onClick={clearReq}>Clear filters</button>}
+        </div>
+        <p className="muted" style={{ margin: 0 }}>Showing {shown.length} of {qs.quotes.length} requests{filtered ? " (filtered)" : ""}.</p>
+        {shown.length === 0 ? <div className="pn-empty"><h3>{qs.quotes.length ? "No requests match these filters" : "No requests yet"}</h3><p>{qs.quotes.length ? "Try clearing a filter." : "New requests from the website appear here and are emailed to the team."}</p></div> :
+        <div className="tblwrap"><table className="tbl"><thead><tr><th>Request</th><th>Client</th><th>Trip</th><th>Status</th><th>Handled by</th><th>Follow up</th></tr></thead><tbody>
+          {shown.map(q => { const ms = qs.messageStats.find(m => m.quote_id === q.id), no = qs.offers.filter(o => o.quote_id === q.id).length; return (
+            <tr key={q.id} className="pn-row" onClick={() => nav.go("requests", q.id)}>
+              <td style={{ whiteSpace: "nowrap" }}><a className="link" href={"#requests/" + encodeURIComponent(q.id)} onClick={e => e.stopPropagation()}>{q.id}</a><br /><span className="muted">{day(q.created_at)}</span></td>
+              <td>{q.name}{q.member_id ? <> <span className="pill ok">member</span></> : null}<br /><span className="muted">{q.email || q.phone || "no contact"}</span></td>
+              <td>{route(q.legs)}<br /><span className="muted">{q.legs[0]?.date ? day(q.legs[0].date) : ""}{q.pax ? ` · ${q.pax} pax` : ""}</span></td>
+              <td><span className={pillClass(q.status)}>{label(q.status)}</span>{ms?.last_side === "client" && <><br /><span className="pill warn" style={{ marginTop: 4 }}>awaiting reply</span></>}{no > 0 && q.status === "new" ? null : null}</td>
+              <td>{q.assigned_to ? <span title={q.assigned_to}>{q.assigned_to.split("@")[0]}</span> : <span className="muted">Unassigned</span>}</td>
+              <td>{q.follow_up ? <>{day(q.follow_up)}{isDue(q) && <> <span className="pill warn">due</span></>}</> : <span className="muted">—</span>}</td></tr>); })}
+        </tbody></table></div>}
+      </div>);
+    })()}
 
     {tab === "members" && <div className="tblwrap"><table className="tbl"><thead><tr><th>Member</th><th>Company</th><th>Requests</th><th>Joined</th><th>Status</th></tr></thead><tbody>
       {mem.length === 0 && <tr><td colSpan={5} className="muted">No members yet.</td></tr>}
@@ -165,7 +235,7 @@ export default function AdminDashboard() {
       {qs.payments.map(p => <tr key={p.id}><td>{p.id}</td><td>{p.quote_id}</td><td>{p.kind}</td><td>{money(p.amount_minor, p.currency)}</td><td>{p.provider}</td><td><span className={pillClass(p.status)}>{p.status}</span>{(p.status === "paid" || p.status === "refunded") && <> <a className="link" href={`/doc/receipt/${p.id}`} target="_blank" rel="noreferrer">receipt</a></>}</td><td>{day(p.created_at)}</td></tr>)}
     </tbody></table></div>}
 
-    {tab === "empty legs" && <>
+    {tab === "empty-legs" && <>
       <p className="muted">Add only legs that an operator has actually told you about. They appear on the public Empty legs page until the departure date.</p>
       {can("emptylegs.write") && <form className="fm" onSubmit={async e => { e.preventDefault(); const form = e.currentTarget; if (await act("/api/admin/empty-legs", "POST", Object.fromEntries(new FormData(form)), "Empty leg added.")) form.reset(); }}>
         <div className="row"><label>From code<input name="from_code" required maxLength={4} placeholder="BOM" /></label><label>From city<input name="from_city" required maxLength={80} /></label></div>
@@ -177,7 +247,7 @@ export default function AdminDashboard() {
         {legs.map(l => <tr key={l.id}><td>{l.from_city} ({l.from_code}) → {l.to_city} ({l.to_code})</td><td>{l.depart_date}</td><td>{l.aircraft}</td><td><span className={pillClass(l.status === "active" ? "active" : "cancelled")}>{l.status}</span></td><td>{l.status === "active" && can("emptylegs.write") && <button className="btn small alt" onClick={() => act(`/api/admin/empty-legs?id=${l.id}`, "DELETE", undefined, "Removed.")}>Remove</button>}</td></tr>)}
       </tbody></table></div></>}
 
-    {tab === "operator register" && (() => {
+    {tab === "operators" && (() => {
       const soon = new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10), t0 = today();
       const dateCell = (d: string | null) => d ? <span className={d <= t0 ? "pill bad" : d <= soon ? "pill warn" : "pill ok"}>{d}{d <= t0 ? " expired" : d <= soon ? " soon" : ""}</span> : <span className="muted">—</span>;
       const cur = editOp && editOp !== "new" ? editOp : null;
@@ -200,7 +270,7 @@ export default function AdminDashboard() {
             <td>{o.contact_name || "—"}<br /><span className="muted">{[o.contact_email, o.contact_phone].filter(Boolean).join(" · ")}</span></td><td>{can("operators.write") && <button className="btn small alt" onClick={() => setEditOp(o)}>Edit</button>}</td></tr>)}
         </tbody></table></div></>); })()}
 
-    {tab === "operator enquiries" && <div className="tblwrap"><table className="tbl"><thead><tr><th>Company</th><th>Contact</th><th>Country</th><th>Fleet</th><th>Received</th></tr></thead><tbody>
+    {tab === "enquiries" && <div className="tblwrap"><table className="tbl"><thead><tr><th>Company</th><th>Contact</th><th>Country</th><th>Fleet</th><th>Received</th></tr></thead><tbody>
       {sum.operatorLeads.length === 0 && <tr><td colSpan={5} className="muted">No operator enquiries yet.</td></tr>}
       {sum.operatorLeads.map(o => <tr key={o.id}><td>{o.company}</td><td>{o.contact}<br /><span className="muted">{o.email}</span></td><td>{o.country || "—"}</td><td>{o.fleet || "—"}</td><td>{day(o.created_at)}</td></tr>)}
     </tbody></table></div>}
@@ -239,5 +309,5 @@ export default function AdminDashboard() {
           <td><span className={m.active ? "pill ok" : "pill bad"}>{m.active ? "on" : "off"}</span></td><td>{day(m.created_at)}</td>
           <td><button className="btn small alt" onClick={() => act("/api/admin/team/" + encodeURIComponent(m.email), "PATCH", { active: !m.active }, m.active ? "Switched off." : "Switched on.")}>{m.active ? "Switch off" : "Switch on"}</button></td></tr>)}
       </tbody></table></div></>}
-  </>);
+  </PanelShell>);
 }

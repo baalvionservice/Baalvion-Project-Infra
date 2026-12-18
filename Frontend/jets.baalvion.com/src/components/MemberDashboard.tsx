@@ -3,7 +3,11 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession, api, signOut } from "@/lib/session";
 import SignInGate from "./SignInGate";
-import { money, day, pillClass, label, route, type Leg } from "./Fmt";
+import PanelShell, { PanelFrame, type NavItem } from "./panel/PanelShell";
+import { useHashRoute } from "./panel/useHashRoute";
+import Icon from "./panel/Icon";
+import { brand } from "@/content";
+import { money, day, pillClass, label, route as routeText, type Leg } from "./Fmt";
 
 type Q = { id: string; created_at: string; status: string; legs: Leg[]; pax: number | null; category: string | null };
 type O = { id: string; created_at: string; quote_id: string; operator: string; aircraft: string; price_minor: number; currency: string; valid_until: string | null; inclusions: string | null; exclusions: string | null; deposit_pct: number; balance_due_days: number; cancellation_terms: string; status: string };
@@ -33,8 +37,7 @@ function Passengers({ id, token }: { id: string; token: string }) {
     e.preventDefault(); const form = e.currentTarget; const r = await api(token, base, { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(form))) });
     setMsg(r.ok ? "Passenger added." : r.data.error || "Failed."); if (r.ok) { form.reset(); load(); }
   }
-  return (<div className="offer" style={{ background: "#10163a" }}>
-    <h4>Passengers</h4>
+  return (<div>
     <p className="muted" style={{ marginTop: 0 }}>Operators and authorities need these details before the flight. Enter each name exactly as on the passport. We use them only to arrange this trip.</p>
     {list && list.length === 0 && <p className="muted">No passengers added yet.</p>}
     {list && list.map(p => <p key={p.id} style={{ margin: "4px 0", display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}><b>{p.full_name}</b><span className="muted">{p.nationality} · passport {p.passport_no.slice(0, 2)}•••{p.passport_no.slice(-2)} · expires {day(p.passport_expiry)}</span>
@@ -57,31 +60,32 @@ function Messages({ id, token }: { id: string; token: string }) {
     e.preventDefault(); const form = e.currentTarget; const body = String(new FormData(form).get("body") || "");
     const r = await api(token, base, { method: "POST", body: JSON.stringify({ body }) }); setMsg(r.ok ? "Sent. We will reply here and email you when we do." : r.data.error || "Failed."); if (r.ok) { form.reset(); load(); }
   }
-  return (<details className="offer" style={{ background: "#10163a" }} open={!!list && list.length > 0}>
-    <summary><b>Messages with your broker</b>{list && list.length > 0 ? <span className="muted"> · {list.length}</span> : null}</summary>
+  return (<div>
     {list && list.length === 0 && <p className="muted">No messages yet. Ask a question or share a detail about this trip.</p>}
-    {list && list.map(m => <p key={m.id} style={{ margin: "6px 0", padding: "6px 10px", borderRadius: 10, background: m.side === "staff" ? "#1b2250" : "#14301f", maxWidth: 560, marginLeft: m.side === "client" ? "auto" : 0 }}><span className="muted">{m.side === "staff" ? "Baalvion Jets" : "You"} · {new Date(m.created_at).toLocaleString("en-GB")}</span><br />{m.body}</p>)}
+    {list && list.map(m => <p key={m.id} className={"pn-bubble" + (m.side === "client" ? " mine" : "")}><span className="muted">{m.side === "staff" ? "Baalvion Jets" : "You"} · {new Date(m.created_at).toLocaleString("en-GB")}</span><br />{m.body}</p>)}
     {msg && <p className="note" role="status">{msg}</p>}
     <form onSubmit={send} style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}><input name="body" aria-label="Your message" placeholder="Write a message to your broker" maxLength={2000} required style={{ flex: "1 1 260px" }} /><button className="btn small" type="submit">Send</button></form>
-  </details>);
+  </div>);
 }
 
 type Ov = { member: M; quotes: Q[]; offers: O[]; payments: P[]; paymentsOpen: boolean; error?: string };
 
 export default function MemberDashboard() {
   const s = useSession();
-  const [d, setD] = useState<Ov | null>(null); const [err, setErr] = useState(""); const [msg, setMsg] = useState("");
+  const [d, setD] = useState<Ov | null>(null); const [err, setErr] = useState(""); const [msg, setMsg] = useState(""); const [dtab, setDtab] = useState("progress");
   const load = useCallback(async () => {
     if (s.state !== "in") return;
     const r = await api<Ov>(s.token, "/api/member/overview");
     if (r.ok) setD(r.data); else setErr(r.data.error || "Could not load your dashboard.");
   }, [s]);
   useEffect(() => { load(); }, [load]);
+  const nav = useHashRoute(["overview", "requests", "profile", "help"], "overview");
+  useEffect(() => { setDtab("progress"); }, [nav.arg]);
 
-  if (s.state !== "in") return <SignInGate s={s} path="/dashboard" what="your member area" />;
-  if (err) return <p className="err">{err}</p>;
-  if (!d) return <p className="muted">Loading…</p>;
-  const m = d.member;
+  if (s.state !== "in") return <PanelFrame><SignInGate s={s} path="/dashboard" what="your member area" /></PanelFrame>;
+  if (err) return <PanelFrame><p className="err">{err}</p><p><a className="link" href="/">Back to the website</a></p></PanelFrame>;
+  if (!d) return <PanelFrame><p className="muted">Loading your member area…</p></PanelFrame>;
+  const m = d.member; const active = m.status === "active";
   async function respond(id: string, decision: "accept" | "decline") {
     setMsg(""); const r = await api(s.token, `/api/member/offers/${id}`, { method: "POST", body: JSON.stringify({ decision }) });
     setMsg(r.ok ? (decision === "accept" ? "Offer accepted. Your broker will send the payment request." : "Offer declined.") : r.data.error || "Failed."); load();
@@ -89,41 +93,103 @@ export default function MemberDashboard() {
   async function saveProfile(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); const f = new FormData(e.currentTarget);
     const r = await api(s.token, "/api/member/profile", { method: "PATCH", body: JSON.stringify({ name: f.get("name"), phone: f.get("phone"), company: f.get("company") }) });
-    setMsg(r.ok ? "Profile saved." : r.data.error || "Failed."); load();
+    setMsg(r.ok ? "Your details were saved." : r.data.error || "Failed."); load();
   }
-  return (<>
-    <p className="muted">Signed in as {m.email} · <span className={pillClass(m.status)}>{m.status === "pending" ? "membership under review" : m.status}</span> · <button className="link" onClick={() => signOut(s.token)}>Sign out</button></p>
-    {m.status === "pending" && <p className="note">Thank you for joining. We review every new member before offers and payments are shown here. You can already see your requests below, and your broker will be in touch.</p>}
-    {msg && <p className="note" role="status">{msg}</p>}
+  const offersFor = (id: string) => d.offers.filter(o => o.quote_id === id), paysFor = (id: string) => d.payments.filter(p => p.quote_id === id);
+  const waiting = d.offers.filter(o => o.status === "sent");
+  const dueNow = d.payments.filter(p => p.status !== "paid" && p.status !== "refunded" && p.status !== "failed");
+  const items: NavItem[] = [
+    { id: "overview", label: "Overview", icon: "overview" },
+    { id: "requests", label: "My flight requests", icon: "requests", badge: waiting.length + dueNow.length },
+    { id: "profile", label: "My details", icon: "profile" },
+    { id: "help", label: "Help and contact", icon: "help" },
+  ];
+  const quote = nav.id === "requests" && nav.arg ? d.quotes.find(q => q.id === nav.arg) : undefined;
+  const heading = nav.id === "requests" ? (quote ? routeText(quote.legs) : "My flight requests") : nav.id === "profile" ? "My details" : nav.id === "help" ? "Help and contact" : "Overview";
+  const sub = nav.id === "overview" ? (m.name ? `Welcome, ${m.name}` : "Welcome") : nav.id === "requests" ? (quote ? `Request ${quote.id}` : "Every trip you asked us about, with offers, payments and messages.") : undefined;
+  const reqCard = (q: Q) => { const o = offersFor(q.id), act = o.filter(x => x.status === "sent").length; return (
+    <button key={q.id} className="pn-req" onClick={() => nav.go("requests", q.id)}>
+      <span style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "center" }}><b>{routeText(q.legs)}</b><span className={pillClass(q.status)}>{label(q.status)}</span></span>
+      <span className="meta"><span>{q.legs[0]?.date ? day(q.legs[0].date) : ""}</span>{q.pax ? <span>{q.pax} passengers</span> : null}{q.category ? <span>{q.category}</span> : null}<span>Request {q.id}</span></span>
+      {act > 0 && <span className="pill warn" style={{ width: "max-content" }}>{act === 1 ? "1 offer is waiting for your decision" : `${act} offers are waiting for your decision`}</span>}
+    </button>); };
+  const attn = [
+    ...waiting.map(o => ({ k: o.id, label: `Decide on the ${o.aircraft} offer (${money(o.price_minor, o.currency)})`, to: o.quote_id, href: "" })),
+    ...dueNow.map(p => ({ k: p.id, label: `Pay the ${label(p.kind)} payment of ${money(p.amount_minor, p.currency)}`, to: "", href: `/pay/${p.id}` })),
+  ];
 
-    <h2>Your flight requests</h2>
-    {d.quotes.length === 0 ? <p className="muted">No requests yet. <Link href="/#book" className="link">Request a flight</Link> and it will appear here.</p> :
-      d.quotes.map(q => {
-        const offers = d.offers.filter(o => o.quote_id === q.id), pays = d.payments.filter(p => p.quote_id === q.id);
-        return (<div key={q.id} className="offer"><h4>{route(q.legs)} <span className={pillClass(q.status)}>{label(q.status)}</span></h4>
-          <Timeline q={q} offers={offers} pays={pays} />
-          <p className="muted" style={{ margin: 0 }}>Request {q.id} · {day(q.created_at)} · {q.legs[0]?.date}{q.pax ? ` · ${q.pax} passengers` : ""}{q.category ? ` · ${q.category}` : ""}</p>
-          {offers.map(o => (<div key={o.id} className="offer" style={{ background: "#10163a" }}>
-            <h4>{o.aircraft} · {money(o.price_minor, o.currency)} <span className={pillClass(o.status)}>{o.status}</span> <a className="link" style={{ fontSize: 14 }} href={`/doc/offer/${o.id}`} target="_blank" rel="noreferrer">Quotation (print or PDF)</a></h4>
-            <dl><dt>Operator</dt><dd>{o.operator}</dd>
-              {o.valid_until && <><dt>Valid until</dt><dd>{day(o.valid_until)}</dd></>}
-              {o.inclusions && <><dt>Included</dt><dd>{o.inclusions}</dd></>}
-              {o.exclusions && <><dt>Not included</dt><dd>{o.exclusions}</dd></>}
-              <dt>Payment terms</dt><dd>{o.deposit_pct === 100 ? "Paid in full when you confirm." : `${o.deposit_pct}% deposit (${money(Math.round(o.price_minor * o.deposit_pct / 100), o.currency)}) to confirm, balance ${money(o.price_minor - Math.round(o.price_minor * o.deposit_pct / 100), o.currency)} due ${o.balance_due_days} days before departure.`}</dd>
-              <dt>Cancellation</dt><dd>{o.cancellation_terms}</dd></dl>
-            {o.status === "sent" && <p style={{ display: "flex", gap: 10, flexWrap: "wrap" }}><button className="btn small" onClick={() => respond(o.id, "accept")}>Accept offer</button><button className="btn small alt" onClick={() => respond(o.id, "decline")}>Decline</button></p>}
-          </div>))}
-          {pays.map(p => (<p key={p.id} style={{ margin: "8px 0" }}>{label(p.kind)} payment {money(p.amount_minor, p.currency)} <span className={pillClass(p.status)}>{p.status}</span> {p.status !== "paid" && p.status !== "refunded" && <Link className="btn small" href={`/pay/${p.id}`}>Review and pay</Link>} {(p.status === "paid" || p.status === "refunded") && <a className="link" href={`/doc/receipt/${p.id}`} target="_blank" rel="noreferrer">Receipt (print or PDF)</a>}</p>))}
-          {(BOOKED.includes(q.status) || offers.some(o => o.status === "accepted")) && m.status === "active" && <Passengers id={q.id} token={s.token} />}
-          <Messages id={q.id} token={s.token} />
-        </div>);
-      })}
+  return (<PanelShell panel="Member area" items={items} active={nav.id} user={m.email} badge={m.status === "pending" ? "under review" : m.status} onSignOut={() => signOut(s.token)}
+    heading={heading} sub={sub} notice={msg} onNoticeClear={() => setMsg("")}
+    actions={<Link href="/#book" className="btn small"><span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}><Icon name="plus" size={16} />Request a flight</span></Link>}>
 
-    <h2>Your details</h2>
-    <form className="fm" onSubmit={saveProfile}>
-      <label>Name<input name="name" defaultValue={m.name ?? ""} maxLength={100} /></label>
-      <label>Phone or WhatsApp<input name="phone" defaultValue={m.phone ?? ""} maxLength={30} /></label>
-      <label>Company (optional)<input name="company" defaultValue={m.company ?? ""} maxLength={120} /></label>
-      <button className="btn" type="submit">Save</button></form>
-  </>);
+    {m.status === "pending" && <p className="note" style={{ marginTop: 0 }}>Thank you for joining. We review every new member before offers and payments are shown here. You can already see your requests, and your broker will be in touch.</p>}
+    {m.status === "suspended" && <p className="note err" style={{ marginTop: 0 }}>This membership is suspended. Please contact us.</p>}
+
+    {nav.id === "overview" && <div className="pn-section">
+      <div className="pn-grid">
+        <section className="pn-card"><h2>Needs your action</h2><p className="muted">Offers to decide on and payments to make.</p>
+          {attn.length ? <ul className="pn-attn">{attn.map(a => <li key={a.k}>{a.href ? <Link href={a.href}><b>!</b><span>{a.label}</span><span className="go" aria-hidden="true">→</span></Link> : <button onClick={() => nav.go("requests", a.to)}><b>!</b><span>{a.label}</span><span className="go" aria-hidden="true">→</span></button>}</li>)}</ul> : <p className="pn-ok">✓ Nothing needs your action right now.</p>}</section>
+        <section className="pn-card"><h2>Your trips at a glance</h2><p className="muted">All your requests with us.</p>
+          <div className="kpi"><div><b>{d.quotes.length}</b><span>flight requests</span></div><div><b>{d.offers.length}</b><span>offers received</span></div><div><b>{d.quotes.filter(q => BOOKED.includes(q.status)).length}</b><span>trips confirmed</span></div></div></section>
+      </div>
+      <section className="pn-card"><h2>Recent requests</h2><p className="muted">Open one to see its progress, offers, passengers and messages.</p>
+        {d.quotes.length === 0 ? <div className="pn-empty"><h3>No flight requests yet</h3><p>Tell us where and when you want to fly. A broker replies with options and all-in prices.</p><Link href="/#book" className="btn">Request a flight</Link></div> :
+          <div className="pn-rows">{d.quotes.slice(0, 3).map(reqCard)}{d.quotes.length > 3 && <a className="link" href="#requests">See all {d.quotes.length} requests →</a>}</div>}</section>
+    </div>}
+
+    {nav.id === "requests" && !nav.arg && <div className="pn-section">
+      {d.quotes.length === 0 ? <div className="pn-empty"><h3>No flight requests yet</h3><p>Tell us where and when you want to fly. A broker replies with options and all-in prices.</p><Link href="/#book" className="btn">Request a flight</Link></div> :
+        <div className="pn-rows">{d.quotes.map(reqCard)}</div>}
+    </div>}
+
+    {nav.id === "requests" && nav.arg && !quote && <div className="pn-empty"><h3>We could not find that request</h3><p>It may belong to another account.</p><a className="btn" href="#requests">Back to my requests</a></div>}
+
+    {nav.id === "requests" && quote && (() => { const offers = offersFor(quote.id), pays = paysFor(quote.id); const booked = BOOKED.includes(quote.status) || offers.some(o => o.status === "accepted"); return (<div className="pn-section">
+      <p style={{ margin: 0 }}><a className="pn-back" href="#requests"><Icon name="back" size={18} />All requests</a></p>
+      <div className="pn-card"><div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
+        <div><span className={pillClass(quote.status)}>{label(quote.status)}</span> <span className="muted" style={{ marginLeft: 8 }}>{quote.legs.map(l => `${l.from} → ${l.to} on ${day(l.date)}`).join(" · ")}{quote.pax ? ` · ${quote.pax} passengers` : ""}{quote.category ? ` · ${quote.category}` : ""}</span></div>
+        <span className="muted" style={{ fontSize: 14 }}>Requested {day(quote.created_at)}</span></div>
+        <Timeline q={quote} offers={offers} pays={pays} /></div>
+      <div className="pn-tabs" role="tablist" aria-label="Request sections">{[["progress", "Offers and payments"], ["passengers", "Passengers"], ["messages", "Messages"]].map(([id, t]) => <button key={id} role="tab" aria-selected={dtab === id} onClick={() => setDtab(id)}>{t}</button>)}</div>
+
+      {dtab === "progress" && <div className="pn-section">
+        {offers.length === 0 && <div className="pn-empty"><h3>No offer yet</h3><p>{active ? "Your broker is preparing options. You will get an email when an offer is ready." : "Offers appear here once your membership is approved."}</p></div>}
+        {offers.map(o => (<div key={o.id} className="pn-card">
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}><h2 style={{ margin: 0 }}>{o.aircraft} · {money(o.price_minor, o.currency)} <span className={pillClass(o.status)}>{o.status}</span></h2>
+            <a className="link" href={`/doc/offer/${o.id}`} target="_blank" rel="noreferrer">Quotation (print or PDF)</a></div>
+          <div className="offer" style={{ background: "transparent", border: 0, padding: 0 }}><dl><dt>Operator</dt><dd>{o.operator}</dd>
+            {o.valid_until && <><dt>Valid until</dt><dd>{day(o.valid_until)}</dd></>}
+            {o.inclusions && <><dt>Included</dt><dd>{o.inclusions}</dd></>}
+            {o.exclusions && <><dt>Not included</dt><dd>{o.exclusions}</dd></>}
+            <dt>Payment terms</dt><dd>{o.deposit_pct === 100 ? "Paid in full when you confirm." : `${o.deposit_pct}% deposit (${money(Math.round(o.price_minor * o.deposit_pct / 100), o.currency)}) to confirm, balance ${money(o.price_minor - Math.round(o.price_minor * o.deposit_pct / 100), o.currency)} due ${o.balance_due_days} days before departure.`}</dd>
+            <dt>Cancellation</dt><dd>{o.cancellation_terms}</dd></dl></div>
+          {o.status === "sent" && <p style={{ display: "flex", gap: 10, flexWrap: "wrap", margin: 0 }}><button className="btn small" onClick={() => respond(o.id, "accept")}>Accept offer</button><button className="btn small alt" onClick={() => respond(o.id, "decline")}>Decline</button></p>}
+        </div>))}
+        {pays.length > 0 && <div className="pn-card"><h2>Payments</h2><p className="muted">You pay directly through our payment partner. We never see your card details.</p>
+          {pays.map(p => (<p key={p.id} style={{ margin: "8px 0", display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}><span>{label(p.kind)} payment {money(p.amount_minor, p.currency)}</span> <span className={pillClass(p.status)}>{p.status}</span>
+            {p.status !== "paid" && p.status !== "refunded" && <Link className="btn small" href={`/pay/${p.id}`}>Review and pay</Link>}
+            {(p.status === "paid" || p.status === "refunded") && <a className="link" href={`/doc/receipt/${p.id}`} target="_blank" rel="noreferrer">Receipt (print or PDF)</a>}</p>))}</div>}
+      </div>}
+
+      {dtab === "passengers" && <section className="pn-card"><h2>Passengers</h2>
+        {booked && active ? <Passengers id={quote.id} token={s.token} /> : <p className="muted" style={{ margin: 0 }}>You can add passenger details after you accept an offer. Operators and authorities need them before the flight.</p>}</section>}
+
+      {dtab === "messages" && <section className="pn-card"><h2>Messages with your broker</h2><p className="muted">Ask a question or share a detail about this trip. We reply here and email you when we do.</p><Messages id={quote.id} token={s.token} /></section>}
+    </div>); })()}
+
+    {nav.id === "profile" && <section className="pn-card"><h2>Your details</h2><p className="muted">Your broker uses these to reach you about your trips.</p>
+      <form className="fm" onSubmit={saveProfile}>
+        <label>Email<input value={m.email} readOnly aria-readonly="true" /></label>
+        <label>Name<input name="name" defaultValue={m.name ?? ""} maxLength={100} /></label>
+        <label>Phone or WhatsApp<input name="phone" defaultValue={m.phone ?? ""} maxLength={30} /></label>
+        <label>Company (optional)<input name="company" defaultValue={m.company ?? ""} maxLength={120} /></label>
+        <button className="btn" type="submit">Save my details</button></form></section>}
+
+    {nav.id === "help" && <div className="pn-grid">
+      <section className="pn-card"><h2>Talk to us</h2><p className="muted">A person answers. Our team works from Mumbai, Visakhapatnam and Hyderabad.</p>
+        <ul className="pn-attn"><li><a href={"tel:+" + brand.phoneRaw}><b>☎</b><span>Call {brand.phone}</span></a></li><li><a href={"https://wa.me/" + brand.phoneRaw} target="_blank" rel="noreferrer"><b>✆</b><span>WhatsApp {brand.phone}</span></a></li><li><a href={"mailto:" + brand.email}><b>✉</b><span>{brand.email}</span></a></li></ul></section>
+      <section className="pn-card"><h2>How it works</h2><ol style={{ margin: 0, paddingLeft: 20, lineHeight: 1.7 }}><li>Request a flight from any airport to any airport.</li><li>Your broker sends an offer with the aircraft, operator, all-in price, payment split and cancellation terms.</li><li>Accept the offer, then add your passengers.</li><li>Pay through the payment link we send. You get a receipt here.</li></ol>
+        <p style={{ margin: "14px 0 0", fontSize: 14 }}><Link className="link" href="/payments">Payments</Link> · <Link className="link" href="/refunds">Refunds</Link> · <Link className="link" href="/terms">Terms</Link> · <Link className="link" href="/privacy">Privacy</Link></p></section>
+    </div>}
+  </PanelShell>);
 }
