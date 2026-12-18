@@ -14,5 +14,6 @@ export async function GET(req: Request) {
   const offers = active && ids.length ? db.prepare(`SELECT * FROM offers WHERE quote_id IN (${ph}) ORDER BY created_at DESC`).all(...ids) : [];
   let payments = (active && ids.length ? db.prepare(`SELECT * FROM payments WHERE quote_id IN (${ph}) ORDER BY created_at DESC`).all(...ids) : []) as PaymentRow[];
   payments = await Promise.all(payments.map(refreshPayment));
-  return json({ member: a.m, quotes: quotes.map(q => ({ ...q, legs: JSON.parse(q.legs) })), offers, payments, paymentsOpen: paymentsLive() });
+  const itineraries = active && ids.length ? db.prepare(`SELECT quote_id FROM itineraries WHERE published = 1 AND quote_id IN (${ph})`).all(...ids) : [];
+  return json({ itineraries, member: a.m, quotes: quotes.map(q => ({ ...q, legs: JSON.parse(q.legs) })), offers, payments, paymentsOpen: paymentsLive() });
 }

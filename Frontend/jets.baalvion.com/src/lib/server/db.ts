@@ -60,6 +60,8 @@ export function getDb(): DatabaseSync {
       id TEXT PRIMARY KEY, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, name TEXT NOT NULL, country TEXT, base_airport TEXT,
       contact_name TEXT, contact_email TEXT, contact_phone TEXT, aoc_number TEXT, aoc_expiry TEXT, insurance_expiry TEXT,
       safety_rating TEXT, safety_checked_on TEXT, fleet TEXT, notes TEXT, status TEXT NOT NULL DEFAULT 'prospect');
+    CREATE TABLE IF NOT EXISTS itineraries (
+      quote_id TEXT PRIMARY KEY REFERENCES quotes(id), data TEXT NOT NULL, published INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL);
   `);
   // Older databases: add columns that were introduced later.
   const cols = (db.prepare("PRAGMA table_info(quotes)").all() as { name: string }[]).map(c => c.name);

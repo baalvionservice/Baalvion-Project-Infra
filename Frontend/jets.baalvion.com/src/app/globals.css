@@ -250,3 +250,5 @@ body.pn-lock{overflow:hidden}
 .pn-mgr{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .pn-avatar{width:52px;height:52px;border-radius:50%;background:var(--soft,#f4ead3);color:#8a5d0f;display:grid;place-items:center;font-weight:700;letter-spacing:.04em}
 .pn-mgr-links{display:flex;gap:8px;flex-wrap:wrap}
+.pn-leg{border:1px solid var(--line,#e5e0d5);border-radius:12px;padding:14px;margin:0 0 14px;display:grid;gap:10px}
+.pn-leg legend{padding:0 8px;font-weight:600}

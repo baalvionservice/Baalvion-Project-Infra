@@ -6,6 +6,7 @@ import SignInGate from "./SignInGate";
 import PanelShell, { PanelFrame, type NavItem } from "./panel/PanelShell";
 import { useHashRoute } from "./panel/useHashRoute";
 import Icon from "./panel/Icon";
+import Itinerary from "./member/Itinerary";
 import { brand } from "@/content";
 import { money, day, pillClass, label, route as routeText, type Leg } from "./Fmt";
 
@@ -81,7 +82,7 @@ function Manager({ m }: { m: M }) {
     </div></section>);
 }
 
-type Ov = { member: M; quotes: Q[]; offers: O[]; payments: P[]; paymentsOpen: boolean; error?: string };
+type Ov = { itineraries: { quote_id: string }[]; member: M; quotes: Q[]; offers: O[]; payments: P[]; paymentsOpen: boolean; error?: string };
 
 export default function MemberDashboard() {
   const s = useSession();
@@ -92,7 +93,7 @@ export default function MemberDashboard() {
     if (r.ok) setD(r.data); else setErr(r.data.error || "Could not load your dashboard.");
   }, [s]);
   useEffect(() => { load(); }, [load]);
-  const nav = useHashRoute(["overview", "requests", "profile", "help"], "overview");
+  const nav = useHashRoute(["overview", "requests", "documents", "profile", "help"], "overview");
   useEffect(() => { setDtab("progress"); }, [nav.arg]);
 
   if (s.state !== "in") return <PanelFrame><SignInGate s={s} path="/dashboard" what="your member area" /></PanelFrame>;
@@ -114,11 +115,12 @@ export default function MemberDashboard() {
   const items: NavItem[] = [
     { id: "overview", label: "Overview", icon: "overview" },
     { id: "requests", label: "My flight requests", icon: "requests", badge: waiting.length + dueNow.length },
+    { id: "documents", label: "My documents", icon: "file" },
     { id: "profile", label: "My details", icon: "profile" },
     { id: "help", label: "Help and contact", icon: "help" },
   ];
   const quote = nav.id === "requests" && nav.arg ? d.quotes.find(q => q.id === nav.arg) : undefined;
-  const heading = nav.id === "requests" ? (quote ? routeText(quote.legs) : "My flight requests") : nav.id === "profile" ? "My details" : nav.id === "help" ? "Help and contact" : "Overview";
+  const heading = nav.id === "requests" ? (quote ? routeText(quote.legs) : "My flight requests") : nav.id === "profile" ? "My details" : nav.id === "documents" ? "My documents" : nav.id === "help" ? "Help and contact" : "Overview";
   const sub = nav.id === "overview" ? (m.name ? `Welcome, ${m.name}` : "Welcome") : nav.id === "requests" ? (quote ? `Request ${quote.id}` : "Every trip you asked us about, with offers, payments and messages.") : undefined;
   const reqCard = (q: Q) => { const o = offersFor(q.id), act = o.filter(x => x.status === "sent").length; return (
     <button key={q.id} className="pn-req" onClick={() => nav.go("requests", q.id)}>
@@ -164,7 +166,7 @@ export default function MemberDashboard() {
         <div><span className={pillClass(quote.status)}>{label(quote.status)}</span> <span className="muted" style={{ marginLeft: 8 }}>{quote.legs.map(l => `${l.from} → ${l.to} on ${day(l.date)}`).join(" · ")}{quote.pax ? ` · ${quote.pax} passengers` : ""}{quote.category ? ` · ${quote.category}` : ""}</span></div>
         <span className="muted" style={{ fontSize: 14 }}>Requested {day(quote.created_at)}</span></div>
         <Timeline q={quote} offers={offers} pays={pays} /></div>
-      <div className="pn-tabs" role="tablist" aria-label="Request sections">{[["progress", "Offers and payments"], ["passengers", "Passengers"], ["messages", "Messages"]].map(([id, t]) => <button key={id} role="tab" aria-selected={dtab === id} onClick={() => setDtab(id)}>{t}</button>)}</div>
+      <div className="pn-tabs" role="tablist" aria-label="Request sections">{[["progress", "Offers and payments"], ["trip", "Trip itinerary"], ["passengers", "Passengers"], ["messages", "Messages"]].map(([id, t]) => <button key={id} role="tab" aria-selected={dtab === id} onClick={() => setDtab(id)}>{t}</button>)}</div>
 
       {dtab === "progress" && <div className="pn-section">
         {offers.length === 0 && <div className="pn-empty"><h3>No offer yet</h3><p>{active ? "Your broker is preparing options. You will get an email when an offer is ready." : "Offers appear here once your membership is approved."}</p></div>}
@@ -185,11 +187,25 @@ export default function MemberDashboard() {
             {(p.status === "paid" || p.status === "refunded") && <a className="link" href={`/doc/receipt/${p.id}`} target="_blank" rel="noreferrer">Receipt (print or PDF)</a>}</p>))}</div>}
       </div>}
 
+      {dtab === "trip" && <section className="pn-card"><h2>Trip itinerary</h2>{active ? <Itinerary id={quote.id} token={s.token} /> : <p className="muted" style={{ margin: 0 }}>Itineraries appear here once your membership is approved.</p>}</section>}
+
       {dtab === "passengers" && <section className="pn-card"><h2>Passengers</h2>
         {booked && active ? <Passengers id={quote.id} token={s.token} /> : <p className="muted" style={{ margin: 0 }}>You can add passenger details after you accept an offer. Operators and authorities need them before the flight.</p>}</section>}
 
       {dtab === "messages" && <section className="pn-card"><h2>Messages with your broker</h2><p className="muted">Ask a question or share a detail about this trip. We reply here and email you when we do.</p><Messages id={quote.id} token={s.token} /></section>}
     </div>); })()}
+
+    {nav.id === "documents" && <div className="pn-section">{(() => {
+      const rows = [
+        ...d.offers.map(o => ({ k: "o" + o.id, at: o.created_at, title: `Quotation · ${o.aircraft} · ${money(o.price_minor, o.currency)}`, req: o.quote_id, href: `/doc/offer/${o.id}`, ext: true })),
+        ...d.payments.filter(p => p.status === "paid" || p.status === "refunded").map(p => ({ k: "p" + p.id, at: p.created_at ?? "", title: `Receipt · ${label(p.kind)} payment ${money(p.amount_minor, p.currency)}`, req: p.quote_id, href: `/doc/receipt/${p.id}`, ext: true })),
+        ...(d.itineraries ?? []).map(i => ({ k: "i" + i.quote_id, at: "", title: "Trip itinerary", req: i.quote_id, href: `#requests/${i.quote_id}`, ext: false })),
+      ].sort((a, b) => b.at.localeCompare(a.at));
+      if (!active) return <div className="pn-empty"><h3>Documents appear after approval</h3><p>Quotations, receipts and itineraries are shown here once your membership is approved.</p></div>;
+      if (!rows.length) return <div className="pn-empty"><h3>No documents yet</h3><p>Your quotations, receipts and trip itineraries will be listed here, ready to print or save as PDF.</p></div>;
+      const qOf = (id: string) => d.quotes.find(q => q.id === id);
+      return <section className="pn-card"><h2>Everything in one place</h2><p className="muted">Open a document to print it or save it as a PDF.</p><div className="tblwrap"><table className="tbl"><thead><tr><th>Document</th><th>Trip</th><th>Date</th><th /></tr></thead><tbody>{rows.map(r => <tr key={r.k}><td>{r.title}</td><td>{qOf(r.req) ? routeText(qOf(r.req)!.legs) : r.req}<br /><span className="muted">{r.req}</span></td><td>{r.at ? day(r.at) : ""}</td><td>{r.ext ? <a className="link" href={r.href} target="_blank" rel="noreferrer">Open</a> : <a className="link" href={r.href}>Open</a>}</td></tr>)}</tbody></table></div></section>;
+    })()}</div>}
 
     {nav.id === "profile" && <section className="pn-card"><h2>Your details</h2><p className="muted">Your broker uses these to reach you about your trips.</p>
       <form className="fm" onSubmit={saveProfile}>

@@ -5,6 +5,7 @@ import SignInGate from "./SignInGate";
 import PanelShell, { PanelFrame, type NavItem } from "./panel/PanelShell";
 import { useHashRoute } from "./panel/useHashRoute";
 import Icon, { type IconName } from "./panel/Icon";
+import ItineraryEditor from "./ItineraryEditor";
 import { money, day, pillClass, label, route, type Leg } from "./Fmt";
 
 type N = { status: string; n: number };
@@ -135,7 +136,7 @@ export default function AdminDashboard() {
         if (!sel) return <div className="pn-empty"><h3>Request not found</h3><p>It may have been removed.</p><a className="btn" href="#requests">Back to requests</a></div>;
         const q = sel; const offers = qs.offers.filter(o => o.quote_id === q.id), notes = qs.notes.filter(n => n.quote_id === q.id), pays = qs.payments.filter(p => p.quote_id === q.id);
         const pn = qs.passengerCounts.find(p => p.quote_id === q.id)?.n ?? 0, ms = qs.messageStats.find(m => m.quote_id === q.id), w = can("requests.write");
-        const tabs: [string, string][] = [["offers", `Offers and payments (${offers.length})`], ...(w ? [["messages", `Messages (${ms?.n ?? 0})`], ["notes", `Notes (${notes.length})`]] as [string, string][] : []), ...(can("passengers.read") ? [["passengers", `Passengers (${pn})`]] as [string, string][] : [])];
+        const tabs: [string, string][] = [["offers", `Offers and payments (${offers.length})`], ...(w ? [["messages", `Messages (${ms?.n ?? 0})`], ["notes", `Notes (${notes.length})`]] as [string, string][] : []), ...(can("passengers.read") ? [["passengers", `Passengers (${pn})`]] as [string, string][] : []), ["trip", "Trip itinerary"]];
         return (<div className="pn-section">
           <p style={{ margin: 0 }}><a className="pn-back" href="#requests"><Icon name="back" size={18} />All requests</a></p>
           <section className="pn-card">
@@ -186,6 +187,8 @@ export default function AdminDashboard() {
             {notes.map(n => <p key={n.id} style={{ margin: "8px 0" }}><span className="muted">{new Date(n.created_at).toLocaleString("en-GB")} · {n.author}</span><br />{n.body}</p>)}
             <form onSubmit={async e => { e.preventDefault(); const form = e.currentTarget; const body = String(new FormData(form).get("body") || ""); if (await act(`/api/admin/quotes/${q.id}/notes`, "POST", { body }, "Note added.")) form.reset(); }} style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
               <input name="body" aria-label="New note" placeholder="Add a note, for example what the client asked for on the phone" maxLength={2000} style={{ flex: "1 1 320px" }} required /><button className="btn small" type="submit">Add note</button></form></section>}
+
+          {rtab === "trip" && <ItineraryEditor key={q.id} quoteId={q.id} legs={q.legs} token={s.token} canWrite={can("itinerary.write")} onDone={setMsg} />}
 
           {rtab === "passengers" && can("passengers.read") && <section className="pn-card"><h2>Passengers</h2>
             {pax[q.id] ? (pax[q.id].length === 0 ? <p className="muted">The client has not added passenger details yet. They can after accepting an offer.</p> :
