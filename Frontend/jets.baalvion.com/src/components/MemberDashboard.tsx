@@ -12,7 +12,7 @@ import { money, day, pillClass, label, route as routeText, type Leg } from "./Fm
 type Q = { id: string; created_at: string; status: string; legs: Leg[]; pax: number | null; category: string | null };
 type O = { id: string; created_at: string; quote_id: string; operator: string; aircraft: string; price_minor: number; currency: string; valid_until: string | null; inclusions: string | null; exclusions: string | null; deposit_pct: number; balance_due_days: number; cancellation_terms: string; status: string };
 type P = { id: string; created_at?: string; offer_id: string; quote_id: string; kind: string; amount_minor: number; currency: string; provider: string; status: string };
-type M = { name: string | null; phone: string | null; company: string | null; status: "pending" | "active" | "suspended"; email: string };
+type M = { name: string | null; phone: string | null; company: string | null; status: "pending" | "active" | "suspended"; email: string; manager_name: string | null; manager_email: string | null; manager_phone: string | null };
 type Pax = { id: string; full_name: string; nationality: string; dob: string; passport_no: string; passport_expiry: string };
 const BOOKED = ["accepted", "paid", "completed"];
 
@@ -66,6 +66,19 @@ function Messages({ id, token }: { id: string; token: string }) {
     {msg && <p className="note" role="status">{msg}</p>}
     <form onSubmit={send} style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}><input name="body" aria-label="Your message" placeholder="Write a message to your broker" maxLength={2000} required style={{ flex: "1 1 260px" }} /><button className="btn small" type="submit">Send</button></form>
   </div>);
+}
+
+function Manager({ m }: { m: M }) {
+  const digits = (m.manager_phone || "").replace(/\D/g, "");
+  const initials = (m.manager_name || "?").split(/\s+/).map(x => x[0]).slice(0, 2).join("").toUpperCase();
+  return (<section className="pn-card pn-mgr" aria-label="Your relationship manager">
+    <span className="pn-avatar" aria-hidden="true">{initials}</span>
+    <div style={{ flex: "1 1 200px" }}><p className="muted" style={{ margin: 0, fontSize: 13 }}>Your relationship manager</p><h2 style={{ margin: "2px 0 0" }}>{m.manager_name}</h2></div>
+    <div className="pn-mgr-links">
+      {digits && <a className="btn small alt" href={"tel:+" + digits}>Call</a>}
+      {digits && <a className="btn small alt" href={"https://wa.me/" + digits} target="_blank" rel="noreferrer">WhatsApp</a>}
+      {m.manager_email && <a className="btn small alt" href={"mailto:" + m.manager_email}>Email</a>}
+    </div></section>);
 }
 
 type Ov = { member: M; quotes: Q[]; offers: O[]; payments: P[]; paymentsOpen: boolean; error?: string };
@@ -126,6 +139,7 @@ export default function MemberDashboard() {
     {m.status === "suspended" && <p className="note err" style={{ marginTop: 0 }}>This membership is suspended. Please contact us.</p>}
 
     {nav.id === "overview" && <div className="pn-section">
+      {m.manager_name && <Manager m={m} />}
       <div className="pn-grid">
         <section className="pn-card"><h2>Needs your action</h2><p className="muted">Offers to decide on and payments to make.</p>
           {attn.length ? <ul className="pn-attn">{attn.map(a => <li key={a.k}>{a.href ? <Link href={a.href}><b>!</b><span>{a.label}</span><span className="go" aria-hidden="true">→</span></Link> : <button onClick={() => nav.go("requests", a.to)}><b>!</b><span>{a.label}</span><span className="go" aria-hidden="true">→</span></button>}</li>)}</ul> : <p className="pn-ok">✓ Nothing needs your action right now.</p>}</section>

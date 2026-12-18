@@ -246,3 +246,7 @@ body.pn-lock{overflow:hidden}
   .pn-title p{display:none}.pn .offer dl{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.pn-side{transition:none}}
+
+.pn-mgr{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.pn-avatar{width:52px;height:52px;border-radius:50%;background:var(--soft,#f4ead3);color:#8a5d0f;display:grid;place-items:center;font-weight:700;letter-spacing:.04em}
+.pn-mgr-links{display:flex;gap:8px;flex-wrap:wrap}

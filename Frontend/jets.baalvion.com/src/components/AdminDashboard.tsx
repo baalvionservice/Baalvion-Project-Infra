@@ -16,7 +16,7 @@ type Op = { id: string; name: string; country: string | null; base_airport: stri
 type Pax = { id: string; full_name: string; nationality: string; dob: string; passport_no: string; passport_expiry: string };
 type O = { id: string; quote_id: string; operator: string; aircraft: string; price_minor: number; currency: string; status: string; deposit_pct: number };
 type P = { id: string; offer_id: string; quote_id: string; kind: string; amount_minor: number; currency: string; provider: string; status: string; created_at: string };
-type Mem = { id: string; email: string; name: string | null; phone: string | null; company: string | null; status: string; created_at: string; last_seen: string | null; requests: number };
+type Mem = { id: string; email: string; name: string | null; phone: string | null; company: string | null; status: string; created_at: string; last_seen: string | null; requests: number; manager_name: string | null; manager_email: string | null; manager_phone: string | null };
 type EL = { id: string; from_code: string; from_city: string; to_code: string; to_city: string; depart_date: string; aircraft: string; seats: number | null; status: string };
 const STATUSES = ["new", "in_progress", "offered", "accepted", "paid", "completed", "cancelled", "lost"];
 const ageText = (iso: string) => { const h = Math.floor((Date.now() - new Date(iso).getTime()) / 36e5); return h < 1 ? "<1 hour" : h < 48 ? `${h} hours` : `${Math.floor(h / 24)} days`; };
@@ -224,9 +224,11 @@ export default function AdminDashboard() {
       </div>);
     })()}
 
-    {tab === "members" && <div className="tblwrap"><table className="tbl"><thead><tr><th>Member</th><th>Company</th><th>Requests</th><th>Joined</th><th>Status</th></tr></thead><tbody>
-      {mem.length === 0 && <tr><td colSpan={5} className="muted">No members yet.</td></tr>}
+    {tab === "members" && <div className="tblwrap"><table className="tbl"><thead><tr><th>Member</th><th>Company</th><th>Requests</th><th>Joined</th><th>Relationship manager</th><th>Status</th></tr></thead><tbody>
+      {mem.length === 0 && <tr><td colSpan={6} className="muted">No members yet.</td></tr>}
       {mem.map(m => <tr key={m.id}><td>{m.name || "—"}<br /><span className="muted">{m.email}{m.phone ? ` · ${m.phone}` : ""}</span></td><td>{m.company || "—"}</td><td>{m.requests}</td><td>{day(m.created_at)}</td>
+        <td><form className="pn-ctl" style={{ flexDirection: "column", alignItems: "stretch", minWidth: 200 }} onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget); act(`/api/admin/members/${m.id}`, "PATCH", { manager: { name: f.get("name"), email: f.get("email"), phone: f.get("phone") } }, "Relationship manager saved."); }}>
+          <input name="name" aria-label="Manager name" placeholder="Name" defaultValue={m.manager_name ?? ""} maxLength={100} /><input name="phone" aria-label="Manager phone" placeholder="Phone / WhatsApp" defaultValue={m.manager_phone ?? ""} maxLength={30} /><input name="email" aria-label="Manager email" placeholder="Email" defaultValue={m.manager_email ?? ""} maxLength={120} /><button className="btn small alt" type="submit">Save</button></form></td>
         <td><select aria-label="Member status" value={m.status} onChange={e => act(`/api/admin/members/${m.id}`, "PATCH", { status: e.target.value })}><option value="pending">pending review</option><option value="active">active</option><option value="suspended">suspended</option></select></td></tr>)}
     </tbody></table></div>}
 
