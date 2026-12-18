@@ -11,6 +11,7 @@
 const { AppError } = require('../../utils/errors');
 const db = require('./db');
 const orgDirectory = require('./orgDirectory');
+const partnerAlerts = require('./partnerAlerts');
 const { myParty } = require('./journeys');
 const { resolveGrant, ALLOWED_ORG_TYPES } = require('./permissions');
 
@@ -107,7 +108,7 @@ async function createRequest({ orgId, userId = null, journeyId, input = {} }) {
         if (partner.status !== 'active') throw bad(`That company is ${partner.status}, so it cannot receive requests yet.`);
     }
 
-    return db.withOrg(orgId, async (query) => {
+    const created = await db.withOrg(orgId, async (query) => {
         await requireRequester(query, journeyId, String(orgId));
         const open = await query("SELECT count(*)::int AS n FROM tradeops.transport_requests WHERE journey_id = :j AND requester_org_id = :org AND status = 'open'", { j: journeyId, org: String(orgId) });
         if (open[0].n >= MAX_OPEN_PER_ORDER) throw conflict(`This order already has ${MAX_OPEN_PER_ORDER} open transport requests. Cancel or award some first.`);
@@ -123,6 +124,8 @@ async function createRequest({ orgId, userId = null, journeyId, input = {} }) {
         );
         return view(rows[0]);
     });
+    void partnerAlerts.newRequest({ request: created, requesterOrgId: String(orgId), targetOrgId: input.partnerOrgId ? String(input.partnerOrgId) : null });
+    return created;
 }
 
 /** Ask a customs broker to clear the goods in one country. `partnerOrgId` sends it to one broker; without it, to every broker. */
@@ -142,7 +145,7 @@ async function createCustomsRequest({ orgId, userId, journeyId, input }) {
         if (!PARTNER_TYPES.customs.includes(partner.type)) throw bad('That organisation cannot act as a customs broker.');
         if (partner.status !== 'active') throw bad(`That company is ${partner.status}, so it cannot receive requests yet.`);
     }
-    return db.withOrg(orgId, async (query) => {
+    const created = await db.withOrg(orgId, async (query) => {
         await requireRequester(query, journeyId, String(orgId));
         const open = await query("SELECT count(*)::int AS n FROM tradeops.transport_requests WHERE journey_id = :j AND requester_org_id = :org AND status = 'open'", { j: journeyId, org: String(orgId) });
         if (open[0].n >= MAX_OPEN_PER_ORDER) throw conflict(`This order already has ${MAX_OPEN_PER_ORDER} open requests. Cancel or award some first.`);
@@ -153,6 +156,8 @@ async function createCustomsRequest({ orgId, userId, journeyId, input }) {
         );
         return view(rows[0]);
     });
+    void partnerAlerts.newRequest({ request: created, requesterOrgId: String(orgId), targetOrgId: input.partnerOrgId ? String(input.partnerOrgId) : null });
+    return created;
 }
 
 /** The requester's own requests on an order, each with the quotes received. */
@@ -198,7 +203,7 @@ async function cancelRequest({ orgId, journeyId, requestId }) {
 /** Choose a quote: the partner is added to the order as its freight forwarder, and the other quotes are declined. */
 async function acceptQuote({ orgId, userId = null, journeyId, requestId, quoteId }) {
     if (![journeyId, requestId, quoteId].every((x) => UUID.test(String(x)))) throw notFound();
-    return db.withOrg(orgId, async (query, _tx, exec) => {
+    const awarded = await db.withOrg(orgId, async (query, _tx, exec) => {
         await requireRequester(query, journeyId, String(orgId));
         const r = await query('SELECT id, status, kind FROM tradeops.transport_requests WHERE id = :r AND journey_id = :j AND requester_org_id = :org', { r: requestId, j: journeyId, org: String(orgId) });
         if (!r[0]) throw notFound('Request');
@@ -237,6 +242,8 @@ async function acceptQuote({ orgId, userId = null, journeyId, requestId, quoteId
         );
         return { requestId, quoteId, status: 'awarded', partnerOrgId: q[0].partner_org_id, partner: how };
     });
+    void partnerAlerts.chosen({ requestId, partnerOrgId: awarded.partnerOrgId, journeyId });
+    return awarded;
 }
 
 /** What a transport partner sees: open requests it could answer, requests sent to it, and its own quotes. */
@@ -292,7 +299,7 @@ async function submitQuote({ orgId, userId = null, requestId, price, currency, v
     const cur = String(currency || '').toUpperCase();
     if (!/^[A-Z]{3}$/.test(cur)) throw bad('Give the currency as a three-letter code, for example USD or INR.');
     const until = validUntil ? validDate(validUntil, 'The valid-until date') : null;
-    return db.withOrg(orgId, async (query) => {
+    const { quote, request } = await db.withOrg(orgId, async (query) => {
         if (!(await answerable(query, requestId, orgId, kinds))) throw notFound('Request');
         const existing = await query('SELECT status FROM tradeops.transport_quotes WHERE request_id = :r AND partner_org_id = :org', { r: requestId, org: String(orgId) });
         if (existing[0] && existing[0].status === 'accepted') throw conflict('Your quote was already accepted.');
@@ -304,8 +311,11 @@ async function submitQuote({ orgId, userId = null, requestId, price, currency, v
              RETURNING *`,
             { r: requestId, org: String(orgId), user: userId, price: p, cur, until, note: clean(note, 1000) },
         );
-        return quoteView(rows[0]);
+        const owner = await query('SELECT requester_org_id, journey_id FROM tradeops.transport_requests WHERE id = :r', { r: requestId });
+        return { quote: quoteView(rows[0]), request: owner[0] };
     });
+    if (request) void partnerAlerts.priceReceived({ requestId, quoteId: quote.id, requesterOrgId: request.requester_org_id, journeyId: request.journey_id });
+    return quote;
 }
 
 async function declineRequest({ orgId, userId = null, requestId }) {
