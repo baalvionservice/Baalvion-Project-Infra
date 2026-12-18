@@ -81,7 +81,7 @@ export default function Privacy() {
       {site.grievanceEmail ? <p><b>Grievance officer.</b> For complaints about how we handle your personal data, write to <a href={`mailto:${site.grievanceEmail}`}>{site.grievanceEmail}</a>.</p> : null}
 
       <h2>8. Security</h2>
-      <p>Passwords are hashed. Google tokens are encrypted. Share and browser-link tokens are stored only as hashes. Traffic is encrypted in transit. No system is perfectly secure; if a breach affects you we will tell you as the law requires.</p>
+      <p>Passwords are hashed. Google tokens are encrypted. Share and browser-link tokens are stored only as hashes. All traffic between your browser and our servers is encrypted in transit with HTTPS (TLS), and the site tells browsers to use HTTPS only. Access to stored account and Google data is limited to the services that need it. No system is perfectly secure; if a breach affects you we will tell you as the law requires.</p>
 
       <h2>9. Children</h2>
       <p>The Service is not directed to children under 18 and we do not knowingly collect their information.</p>
