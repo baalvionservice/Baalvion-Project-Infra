@@ -1,5 +1,6 @@
 import { getDb, now, newId, logEvent } from "@/lib/server/db";
-import { requireAdmin, json } from "@/lib/server/auth";
+import { json } from "@/lib/server/auth";
+import { requireStaff } from "@/lib/server/staff";
 import { sendMail, } from "@/lib/server/mail";
 import { money } from "@/lib/server/payments";
 import { SITE_URL } from "@/lib/site";
@@ -7,7 +8,7 @@ export const runtime = "nodejs";
 const t = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
 // Creates an offer (aircraft, operator, all-in price and the payment and cancellation terms) for a request.
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const a = await requireAdmin(req); if (a instanceof Response) return a;
+  const a = await requireStaff(req, "offers.create"); if (a instanceof Response) return a;
   const { id } = await params; const b = await req.json().catch(() => ({}));
   const db = getDb();
   const q = db.prepare("SELECT * FROM quotes WHERE id = ?").get(id) as { email: string; name: string } | undefined;

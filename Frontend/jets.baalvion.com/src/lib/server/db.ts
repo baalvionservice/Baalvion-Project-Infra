@@ -50,6 +50,8 @@ export function getDb(): DatabaseSync {
       id TEXT PRIMARY KEY, quote_id TEXT NOT NULL REFERENCES quotes(id), created_at TEXT NOT NULL, full_name TEXT NOT NULL,
       nationality TEXT NOT NULL, dob TEXT NOT NULL, passport_no TEXT NOT NULL, passport_expiry TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS passengers_quote ON passengers(quote_id);
+    CREATE TABLE IF NOT EXISTS staff (
+      email TEXT PRIMARY KEY, role TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, added_by TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS messages (
       id TEXT PRIMARY KEY, quote_id TEXT NOT NULL REFERENCES quotes(id), created_at TEXT NOT NULL, author TEXT NOT NULL,
       side TEXT NOT NULL, body TEXT NOT NULL);

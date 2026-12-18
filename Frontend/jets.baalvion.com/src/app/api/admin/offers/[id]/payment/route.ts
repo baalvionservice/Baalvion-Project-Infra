@@ -1,12 +1,13 @@
 import { getDb, now, newId, logEvent } from "@/lib/server/db";
-import { requireAdmin, json } from "@/lib/server/auth";
+import { json } from "@/lib/server/auth";
+import { requireStaff } from "@/lib/server/staff";
 import { sendMail } from "@/lib/server/mail";
 import { PROVIDERS, money, paymentsLive } from "@/lib/server/payments";
 import { SITE_URL } from "@/lib/site";
 export const runtime = "nodejs";
 // Creates a payment request for an ACCEPTED offer. The client pays directly through the provider.
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const a = await requireAdmin(req); if (a instanceof Response) return a;
+  const a = await requireStaff(req, "payments.request"); if (a instanceof Response) return a;
   const { id } = await params; const b = await req.json().catch(() => ({}));
   const db = getDb();
   const o = db.prepare("SELECT o.*, q.email AS qemail, q.name AS qname FROM offers o JOIN quotes q ON q.id = o.quote_id WHERE o.id = ?").get(id) as { id: string; quote_id: string; status: string; price_minor: number; currency: string; deposit_pct: number; qemail: string; qname: string } | undefined;
