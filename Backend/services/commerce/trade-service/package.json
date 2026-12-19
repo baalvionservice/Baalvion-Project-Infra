@@ -28,6 +28,7 @@
     "@baalvion/email": "workspace:*",
     "@baalvion/events": "workspace:*",
     "@baalvion/graceful-shutdown": "workspace:*",
+    "@baalvion/maritime-jurisdiction": "workspace:*",
     "@baalvion/money": "workspace:*",
     "@baalvion/search": "workspace:*",
     "bcrypt": "^6.0.0",
